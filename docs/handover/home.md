@@ -16,9 +16,15 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-11-28 (home): FUNCTION-BRACKETS (a function's argument is always in round brackets: the rule in canon, every page and bank brought to it, a check that holds it)
+
+Claude Code (home lane), worktree `~/mg-function-brackets`, branch `claude/function-brackets`. In flight. The contract is at `docs/handover/contracts/2026-11-28-function-brackets.md` (verbatim).
+
+- **Close-out of TODO-RULINGS (#945), each confirmed from GitHub Actions:** merged 28 Nov as c0345f5 (squash) by main's merge-pr.py from the primary checkout, which ended "main c0345f5 run 46131242450: GREEN". PR head bd49ae82: check-site 46129822570 and phone-fit-full 46129822550, both success. Main on c0345f5: check-site 46131242450, phone-fit-full 46131242487 and the pages build 46131242382, each success, first attempt. Its contract moved to `docs/history/contracts/2026-11-28-todo-rulings.md`.
+
 ## 2026-11-28 (home): TODO-RULINGS (Jon's rulings on TODO-AUDIT's 35 STALE? items applied to docs/todo.md; three rows corrected)
 
-Claude Code (home lane), worktree `~/mg-todo-rulings`, branch `claude/todo-rulings`. PR #945. The contract is at `docs/handover/contracts/2026-11-28-todo-rulings.md` (verbatim).
+Claude Code (home lane), worktree `~/mg-todo-rulings`, branch `claude/todo-rulings`. PR #945. The contract is at `docs/history/contracts/2026-11-28-todo-rulings.md` (verbatim).
 
 - **Close-out of TODO-AUDIT (#944), each confirmed from GitHub Actions:** merged 28 Nov as 9072d16 (squash) by main's merge-pr.py from the primary checkout, which ended "main 9072d16 run 46128288170: GREEN". The first Gate (head f5caf612: check-site 46125369409, phone-fit-full 46125369349, both success) was refused because main gained c5d9d70 (3-GON-LINE-UP-BUILD); main was merged in. PR head 7f060ad9: check-site 46126859607 and phone-fit-full 46126859615, both success. Main on 9072d16: check-site 46128288170, phone-fit-full 46128288177 and the pages build 46128287938, each success. Its contract moved to `docs/history/contracts/2026-11-28-todo-audit.md`.
 - **Totals:** `docs/todo.md` 101,535 bytes before, 87,803 after (13,732 moved; 19,717 under TODO_LIMIT). Of the 35: 32 closed (31 items moved whole, and the constant-100 part of item 1), 3 kept with Jon's change (items 6, 8, 15; item 15's idea line folded into NUMBER-BONDS). 3 rows corrected (GRAPH-SKETCHER-REDESIGN, CGD-PHONE-LONG, 3.21).
