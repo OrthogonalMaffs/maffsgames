@@ -1,7 +1,7 @@
 {
- "as_of": "2026-11-28T14:29:59Z",
+ "as_of": "2026-11-28T22:56:32Z",
  "games": {
-  "3-gon-line-up": 5,
+  "3-gon-line-up": 32,
   "52dle": 25,
   "angle-ace": 60,
   "as-you-can-see": 1,
@@ -68,7 +68,7 @@
   "how-many-parts": 65,
   "i-dropped-my-ice-cream": 102,
   "i-found-a-mark": 71,
-  "index-laws": 494,
+  "index-laws": 506,
   "integration-duel": 87,
   "its-a-sine": 64,
   "its-just-base-60-bruv": 42,
@@ -101,7 +101,7 @@
   "simultaneous-solver": 59,
   "six-sevens-bruv": 4407,
   "some-thingies": 1100,
-  "split-it": 1084,
+  "split-it": 1087,
   "spot-the-error": 71,
   "spot-the-muppet": 75,
   "squared-squirrel": 41,
@@ -129,5 +129,5 @@
   "y-so-steep": 13
  },
  "since": "2026-09-01",
- "total": 34385
+ "total": 34427
 }
