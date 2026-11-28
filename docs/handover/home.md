@@ -16,9 +16,23 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-11-28 (home): FUNCTION-BRACKETS-FIT (main red after FUNCTION-BRACKETS: Cast Away's Stage 3 questions back above the fold at 320 x 568)
+
+Claude Code (home lane), worktree `~/mg-fb-fit`, branch `claude/function-brackets-fit`. PR #949. No contract: the fix of a fault FUNCTION-BRACKETS put on main (standing rule: main red is fixed first).
+
+- **Close-out of FUNCTION-BRACKETS (#948), each confirmed from GitHub Actions:** merged 28 Nov as d5a7320 (squash) by main's merge-pr.py from the primary checkout, which ended "main d5a7320 run 46188233755: RED: Content verifiers 15, Gate (every job passed)". PR head 1545f496 (main's #947 merged in): check-site 46186575581 and phone-fit-full 46186575450, both success. Main on d5a7320: check-site 46188233755 failure (Content verifiers 15), phone-fit-full 46188233761 and the pages build 46188233375 success. Its contract moves to `docs/history/contracts/2026-11-28-function-brackets.md` here.
+- **The fault:** "CAST Away" failed on main's push run: "320x568 stage 3 q2 (s3|tan|-t3|le): the answer controls end at 534, below the fold at 528". With "tan(x) = " bracketed, the longest Stage 3 questions (a negative surd or fraction, 16 of the pool) wrap onto a third line at 320 px. The verifier deals a random session, so neither the PR's run nor the local run met one; main's did.
+- **Measured** with `CA.ui.preview` over every pool question of all four stages at the verifier's sizes: on main before #948 the worst at 320 x 568 was 521 (fold 528); after #948, 16 questions at 533 to 534; with this fix, 520.7. 375 x 667, 390 x 844, 1366 x 768, 1280 x 720 and Aa 375 x 667 / 390 x 844 all inside their folds, before and after.
+- **The fix (`games/cast-away/index.html`):** under 420 px wide the question's maths is 1em, not 1.08em (the text around it is unchanged). Also one more argument built at run time, bracketed: "sin(x) is never more than 1" (Stage 4's impossible feedback), which neither the survey nor the check can see (the name is a variable).
+- `scripts/verify-cast-away.py` passes; the function-bracket check reads 0 in 376 files.
+- **/updates/:** none (the screen is as it was before #948 on small phones).
+- **Run IDs and the merge:** in the next home contract's first commit, as usual (AGENTS.md, close-outs).
+
+Record: agent Claude Code; wall 0:20; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-11-28 (home): FUNCTION-BRACKETS (a function's argument is always in round brackets: the rule in canon, every page and bank brought to it, a check that holds it)
 
-Claude Code (home lane), worktree `~/mg-function-brackets`, branch `claude/function-brackets`. PR #948. The contract is at `docs/handover/contracts/2026-11-28-function-brackets.md` (verbatim).
+Claude Code (home lane), worktree `~/mg-function-brackets`, branch `claude/function-brackets`. PR #948. The contract is at `docs/history/contracts/2026-11-28-function-brackets.md` (verbatim).
 
 - **Close-out of TODO-RULINGS (#945), each confirmed from GitHub Actions:** merged 28 Nov as c0345f5 (squash) by main's merge-pr.py from the primary checkout, which ended "main c0345f5 run 46131242450: GREEN". PR head bd49ae82: check-site 46129822570 and phone-fit-full 46129822550, both success. Main on c0345f5: check-site 46131242450, phone-fit-full 46131242487 and the pages build 46131242382, each success, first attempt. Its contract moved to `docs/history/contracts/2026-11-28-todo-rulings.md`.
 - **The rule:** canon §7.1.1 states it (Jon, 27 Nov 2026): sin(4x), sin(θ), sin(30°), sin²(x), sin⁻¹(0.5), ln(2x), log(50), log₂(8); `\left( \right)` round a fraction; a function named as a word is left alone.
