@@ -221,7 +221,7 @@ det:[
   {m:[[5,-2],[3,1]],ctx:'Circuit mesh equations matrix.',ask:'Find the determinant',correct:'11',d:['-1','7','-11'],steps:['\\det = (5)(1) - (-2)(3)','= 5 + 6 = 11']},
   // This m array is never drawn: isTheory sends the render down the branch that uses the hardcoded
   // pmatrix (with the thetas) instead, so the entries below only have to parse. Kept correct anyway.
-  {m:[['\\cos','-\\sin'],['\\sin','\\cos']],ctx:'Rotation matrix for angle \u03b8.',ask:'What is det(R) for any rotation?',correct:'1',d:['0','\\cos^2\\theta','\\sin^2\\theta'],steps:['\\det = \\cos^2\\theta + \\sin^2\\theta = 1','All rotation matrices have determinant 1'],isTheory:true},
+  {m:[['\\cos','-\\sin'],['\\sin','\\cos']],ctx:'Rotation matrix for angle \u03b8.',ask:'What is det(R) for any rotation?',correct:'1',d:['0','\\cos^2(\\theta)','\\sin^2(\\theta)'],steps:['\\det = \\cos^2(\\theta) + \\sin^2(\\theta) = 1','All rotation matrices have determinant 1'],isTheory:true},
   {m:[[3,6],[1,2]],ctx:'Load distribution matrix.',ask:'Find the determinant',correct:'0',d:['12','6','-12'],steps:['\\det = 6 - 6 = 0','Singular — the loads are linearly dependent'],singular:true},
   {m:[[2,3],[1,4]],ctx:'Transfer function coefficients.',ask:'Find the determinant',correct:'5',d:['11','8','-5'],steps:['\\det = 8 - 3 = 5']},
 ],
@@ -315,7 +315,7 @@ function nextQ(){
   } else if(currentQ.sys){
     currentQ.sys.forEach(eq=>{const d=document.createElement('div');rk(d,eq);mEl.appendChild(d)});
   } else if(currentQ.isTheory){
-    rk(mEl,'\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{pmatrix}');
+    rk(mEl,'\\begin{pmatrix}\\cos(\\theta)&-\\sin(\\theta)\\\\\\sin\\theta&\\cos(\\theta)\\end{pmatrix}');
   }
 
   document.getElementById('prompt').textContent=currentQ.ask;

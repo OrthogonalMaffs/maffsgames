@@ -282,7 +282,7 @@ AUDIT_I = {('\\sum_{r=1}^{n} r =', 3): 't5-009', ('8^n', 2): 't5-010', ('r!', 1)
 VALID_ORDERS = [
     ('Prove that n^2 + n is even', [[0, 1, 2, 3, 4], [0, 2, 1, 3, 4], [1, 0, 2, 3, 4], [2, 0, 1, 3, 4],
                                     [1, 2, 0, 3, 4], [2, 1, 0, 3, 4], [1, 2, 3, 0, 4], [2, 1, 3, 0, 4]]),
-    ('Prove that \\cos^2\\theta + \\sin^2\\theta = 1', [[0, 1, 2, 3], [0, 2, 1, 3]]),
+    ('Prove that \\cos^2(\\theta) + \\sin^2(\\theta) = 1', [[0, 1, 2, 3], [0, 2, 1, 3]]),
 ]
 # 3^n > 2n+1 (s1-002, R9, SR-24): line 3 (6k+3 = (2k+3) + 4k, an identity) needs only the assumption that names k; line 4 (4k > 0, so
 # 6k+3 > 2(k+1)+1) needs that identity and k >= 2; line 5 needs lines 2 and 4; the base case may come anywhere before the last line.
@@ -292,7 +292,7 @@ def dag_orders(after, n):
 
 
 VALID_ORDERS.append(('Prove that 3^n > 2n+1', dag_orders({2: [1], 3: [1], 4: [1, 3], 5: [2, 4], 6: [0, 5]}, 7)))
-AUDIT_O = {'Prove that n^2 + n is even': 't5-013', 'Prove that \\cos^2\\theta + \\sin^2\\theta = 1': 's1-001',
+AUDIT_O = {'Prove that n^2 + n is even': 't5-013', 'Prove that \\cos^2(\\theta) + \\sin^2(\\theta) = 1': 's1-001',
            'Prove that 3^n > 2n+1': 's1-002'}
 
 TRUE_OPTION = 'This statement is actually TRUE'

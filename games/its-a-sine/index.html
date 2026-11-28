@@ -482,10 +482,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   };
   var VERSIONS = ['sine-side', 'sine-angle', 'cosine-side', 'cosine-angle'];
   var VERSION_TEX = {
-    'sine-side': '\\frac{a}{\\sin A} = \\frac{b}{\\sin B}',
-    'sine-angle': '\\frac{\\sin A}{a} = \\frac{\\sin B}{b}',
-    'cosine-side': 'a^2 = b^2 + c^2 - 2bc\\cos A',
-    'cosine-angle': '\\cos A = \\frac{b^2 + c^2 - a^2}{2bc}'
+    'sine-side': '\\frac{a}{\\sin(A)} = \\frac{b}{\\sin(B)}',
+    'sine-angle': '\\frac{\\sin(A)}{a} = \\frac{\\sin(B)}{b}',
+    'cosine-side': 'a^2 = b^2 + c^2 - 2bc\\cos(A)',
+    'cosine-angle': '\\cos(A) = \\frac{b^2 + c^2 - a^2}{2bc}'
   };
   var VERSION_REASON = {
     'sine-side': 'You want a side, so use the version with the sides on top: \\(' + VERSION_TEX['sine-side'] + '\\).',
@@ -534,16 +534,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       if (k === 'ext') L.push('First the missing angle: angles on a straight line add to \\(180^\\circ\\), so \\(B = 180^\\circ - ' + deg(g.B_exterior) + ' = ' + deg(t.B) + '\\).');
       if (q.find === 'c') {
         L.push('First the missing angle: \\(C = 180^\\circ - ' + deg(g.A) + ' - ' + deg(g.B) + ' = ' + deg(t.C) + '\\).');
-        L.push('Pair c with C, and a with A: \\(\\frac{c}{\\sin C} = \\frac{a}{\\sin A}\\).');
-        L.push('\\(c = \\frac{' + g.a + '\\sin ' + deg(t.C) + '}{\\sin ' + deg(g.A) + '} = ' + n(t.c, 3) + '\\ldots\\)');
+        L.push('Pair c with C, and a with A: \\(\\frac{c}{\\sin(C)} = \\frac{a}{\\sin(A)}\\).');
+        L.push('\\(c = \\frac{' + g.a + '\\sin(' + deg(t.C) + ')}{\\sin(' + deg(g.A) + ')} = ' + n(t.c, 3) + '\\ldots\\)');
       } else {
-        L.push('Pair b with B, and a with A: \\(\\frac{b}{\\sin B} = \\frac{a}{\\sin A}\\).');
-        L.push('\\(b = \\frac{' + g.a + '\\sin ' + deg(t.B) + '}{\\sin ' + deg(g.A) + '} = ' + n(t.b, 3) + '\\ldots\\)');
+        L.push('Pair b with B, and a with A: \\(\\frac{b}{\\sin(B)} = \\frac{a}{\\sin(A)}\\).');
+        L.push('\\(b = \\frac{' + g.a + '\\sin(' + deg(t.B) + ')}{\\sin(' + deg(g.A) + ')} = ' + n(t.b, 3) + '\\ldots\\)');
       }
     } else if (k === 'ssa') {
       t = solvePlain(q);
       s = g.b * sin(g.A) / g.a; v = asin(s);
-      L.push('\\(\\frac{\\sin B}{b} = \\frac{\\sin A}{a}\\), so \\(\\sin B = \\frac{' + g.b + '\\sin ' + deg(g.A) + '}{' + g.a + '} = ' + n(s, 4) + '\\ldots\\)');
+      L.push('\\(\\frac{\\sin(B)}{b} = \\frac{\\sin(A)}{a}\\), so \\(\\sin(B) = \\frac{' + g.b + '\\sin(' + deg(g.A) + ')}{' + g.a + '} = ' + n(s, 4) + '\\ldots\\)');
       if (q.ambiguous) {
         L.push('\\(\\sin^{-1}\\) gives \\(B = ' + n(v, 3) + '\\ldots^\\circ\\). But sine is positive in two places: \\(B = 180^\\circ - ' + n(v, 3) + '\\ldots^\\circ = ' + n(180 - v, 3) + '\\ldots^\\circ\\) works too.');
         L.push('Both make a triangle (each leaves room for C). The question says B is obtuse, so B is the one over \\(90^\\circ\\): \\(' + n(180 - v, 3) + '\\ldots^\\circ\\).');
@@ -552,17 +552,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       }
     } else if (k === 'sas' || k === 'frame-sas') {
       v = g.b * g.b + g.c * g.c - 2 * g.b * g.c * cos(g.A);
-      L.push('\\(a^2 = ' + g.b + '^2 + ' + g.c + '^2 - 2 \\times ' + g.b + ' \\times ' + g.c + ' \\cos ' + deg(g.A) + ' = ' + n(v, 3) + '\\ldots\\)');
+      L.push('\\(a^2 = ' + g.b + '^2 + ' + g.c + '^2 - 2 \\times ' + g.b + ' \\times ' + g.c + ' \\cos(' + deg(g.A) + ') = ' + n(v, 3) + '\\ldots\\)');
       L.push('\\(a = \\sqrt{' + n(v, 3) + '\\ldots} = ' + n(Math.sqrt(v), 3) + '\\ldots\\)');
     } else if (k === 'sss' || k === 'frame-sss') {
       v = (g.b * g.b + g.c * g.c - g.a * g.a) / (2 * g.b * g.c);
-      L.push('\\(\\cos A = \\frac{' + g.b + '^2 + ' + g.c + '^2 - ' + g.a + '^2}{2 \\times ' + g.b + ' \\times ' + g.c + '} = ' + n(v, 4) + '\\ldots\\)');
+      L.push('\\(\\cos(A) = \\frac{' + g.b + '^2 + ' + g.c + '^2 - ' + g.a + '^2}{2 \\times ' + g.b + ' \\times ' + g.c + '} = ' + n(v, 4) + '\\ldots\\)');
       L.push('\\(A = \\cos^{-1}(' + n(v, 4) + '\\ldots) = ' + n(acos(v), 3) + '\\ldots^\\circ\\)');
     } else if (k === 'bear') {
       var turn = q.working.angle_at_turn;
       L.push('The angle at the turn: the first leg\'s back bearing is \\(' + deg(g.bearing1 + 180) + '\\), and \\(' + deg(g.bearing1 + 180) + ' - ' + deg(g.bearing2) + ' = ' + deg(turn) + '\\).');
       v = g.leg1_km * g.leg1_km + g.leg2_km * g.leg2_km - 2 * g.leg1_km * g.leg2_km * cos(turn);
-      L.push('\\(d^2 = ' + g.leg1_km + '^2 + ' + g.leg2_km + '^2 - 2 \\times ' + g.leg1_km + ' \\times ' + g.leg2_km + ' \\cos ' + deg(turn) + ' = ' + n(v, 3) + '\\ldots\\)');
+      L.push('\\(d^2 = ' + g.leg1_km + '^2 + ' + g.leg2_km + '^2 - 2 \\times ' + g.leg1_km + ' \\times ' + g.leg2_km + ' \\cos(' + deg(turn) + ') = ' + n(v, 3) + '\\ldots\\)');
       L.push('\\(d = \\sqrt{' + n(v, 3) + '\\ldots} = ' + n(Math.sqrt(v), 3) + '\\ldots\\)');
     } else if (k === 'light') {
       var w = q.working;
@@ -570,28 +570,28 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       L.push('At B, the bearing back to A is \\(' + deg(g.bearing_A_to_B) + ' + 180^\\circ = ' + deg(g.bearing_A_to_B + 180) + '\\); from there round to L is \\(' + deg(w.angle_B) + '\\).');
       L.push('The missing angle: \\(L = 180^\\circ - ' + deg(w.angle_A) + ' - ' + deg(w.angle_B) + ' = ' + deg(w.angle_L) + '\\).');
       v = g.AB_km * sin(w.angle_A) / sin(w.angle_L);
-      L.push('BL is opposite A, and AB is opposite L: \\(BL = \\frac{' + g.AB_km + '\\sin ' + deg(w.angle_A) + '}{\\sin ' + deg(w.angle_L) + '} = ' + n(v, 3) + '\\ldots\\)');
+      L.push('BL is opposite A, and AB is opposite L: \\(BL = \\frac{' + g.AB_km + '\\sin(' + deg(w.angle_A) + ')}{\\sin(' + deg(w.angle_L) + ')} = ' + n(v, 3) + '\\ldots\\)');
     } else if (k === 'force' || k === 'phasor') {
       var p1 = k === 'force' ? g.F1 : g.V1, p2 = k === 'force' ? g.F2 : g.V2, th = k === 'force' ? g.angle_between : g.phase, ta = q.working.triangle_angle;
       L.push('Draw the second on the end of the first. The triangle\'s angle is \\(180^\\circ - ' + deg(th) + ' = ' + deg(ta) + '\\), not \\(' + deg(th) + '\\): that is the slip to watch.');
       v = p1 * p1 + p2 * p2 - 2 * p1 * p2 * cos(ta);
-      L.push('\\(' + (k === 'force' ? 'R' : 'V') + '^2 = ' + p1 + '^2 + ' + p2 + '^2 - 2 \\times ' + p1 + ' \\times ' + p2 + ' \\cos ' + deg(ta) + ' = ' + n(v, 3) + '\\ldots\\)');
+      L.push('\\(' + (k === 'force' ? 'R' : 'V') + '^2 = ' + p1 + '^2 + ' + p2 + '^2 - 2 \\times ' + p1 + ' \\times ' + p2 + ' \\cos(' + deg(ta) + ') = ' + n(v, 3) + '\\ldots\\)');
       L.push('\\(' + (k === 'force' ? 'R' : 'V') + ' = \\sqrt{' + n(v, 3) + '\\ldots} = ' + n(Math.sqrt(v), 3) + '\\ldots\\)');
     } else if (k === 'fdir') {
       v = (g.F1 * g.F1 + g.R * g.R - g.F2 * g.F2) / (2 * g.F1 * g.R);
       L.push('In the triangle of forces, \\(\\alpha\\) is between ' + g.F1 + ' N and ' + g.R + ' N, opposite the ' + g.F2 + ' N side.');
-      L.push('\\(\\cos\\alpha = \\frac{' + g.F1 + '^2 + ' + g.R + '^2 - ' + g.F2 + '^2}{2 \\times ' + g.F1 + ' \\times ' + g.R + '} = ' + n(v, 4) + '\\ldots\\)');
+      L.push('\\(\\cos(\\alpha) = \\frac{' + g.F1 + '^2 + ' + g.R + '^2 - ' + g.F2 + '^2}{2 \\times ' + g.F1 + ' \\times ' + g.R + '} = ' + n(v, 4) + '\\ldots\\)');
       L.push('\\(\\alpha = \\cos^{-1}(' + n(v, 4) + '\\ldots) = ' + n(acos(v), 3) + '\\ldots^\\circ\\)');
     } else if (k === 'crank') {
       s = g.crank_mm * sin(g.crank_angle) / g.rod_mm;
-      L.push('The rod is opposite the crank angle, and the crank is opposite \\(\\varphi\\): \\(\\frac{\\sin\\varphi}{' + g.crank_mm + '} = \\frac{\\sin ' + deg(g.crank_angle) + '}{' + g.rod_mm + '}\\).');
-      L.push('\\(\\sin\\varphi = \\frac{' + g.crank_mm + '\\sin ' + deg(g.crank_angle) + '}{' + g.rod_mm + '} = ' + n(s, 4) + '\\ldots\\)');
+      L.push('The rod is opposite the crank angle, and the crank is opposite \\(\\varphi\\): \\(\\frac{\\sin(\\varphi)}{' + g.crank_mm + '} = \\frac{\\sin(' + deg(g.crank_angle) + ')}{' + g.rod_mm + '}\\).');
+      L.push('\\(\\sin(\\varphi) = \\frac{' + g.crank_mm + '\\sin(' + deg(g.crank_angle) + ')}{' + g.rod_mm + '} = ' + n(s, 4) + '\\ldots\\)');
       L.push('\\(\\varphi = \\sin^{-1}(' + n(s, 4) + '\\ldots) = ' + n(asin(s), 3) + '\\ldots^\\circ\\). (The rod is longer than the crank, so \\(\\varphi\\) is acute.)');
     } else if (k === 'survey') {
       var P = 180 - g.angle_A - g.angle_B;
       L.push('First the missing angle: \\(P = 180^\\circ - ' + deg(g.angle_A) + ' - ' + deg(g.angle_B) + ' = ' + deg(P) + '\\).');
       v = g.AB_m * sin(g.angle_B) / sin(P);
-      L.push('AP is opposite B, and AB is opposite P: \\(AP = \\frac{' + g.AB_m + '\\sin ' + deg(g.angle_B) + '}{\\sin ' + deg(P) + '} = ' + n(v, 3) + '\\ldots\\)');
+      L.push('AP is opposite B, and AB is opposite P: \\(AP = \\frac{' + g.AB_m + '\\sin(' + deg(g.angle_B) + ')}{\\sin(' + deg(P) + ')} = ' + n(v, 3) + '\\ldots\\)');
     }
     L.push('To 1 d.p.: \\(' + ans(q) + '\\).');
     return L;
@@ -878,25 +878,25 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     { letter: 'A', version: 'sine-side', title: 'Sine rule, finding a side',
       setup: '\\(A = 50^\\circ\\), \\(B = 70^\\circ\\), \\(a = 10\\text{ cm}\\). Find \\(b\\).',
       why: 'Two angles and a side: it\'s a SINE.',
-      work: '\\(\\frac{b}{\\sin 70^\\circ} = \\frac{10}{\\sin 50^\\circ}\\), so \\(b = \\frac{10 \\sin 70^\\circ}{\\sin 50^\\circ} = 12.266\\ldots = 12.3\\text{ cm}\\).',
+      work: '\\(\\frac{b}{\\sin(70^\\circ)} = \\frac{10}{\\sin(50^\\circ)}\\), so \\(b = \\frac{10 \\sin(70^\\circ)}{\\sin(50^\\circ)} = 12.266\\ldots = 12.3\\text{ cm}\\).',
       answer: '12.3',
       item: { id: 'example_A', given: { A: 50, B: 70, a: 10 }, find: 'b', unit: 'cm', prompt: 'Worked example A: find side b.' } },
     { letter: 'B', version: 'sine-angle', title: 'Sine rule, finding an angle',
       setup: '\\(a = 12\\text{ cm}\\), \\(b = 8\\text{ cm}\\), \\(A = 70^\\circ\\). Find \\(B\\).',
       why: 'Two sides and an angle opposite one of them: it\'s a SINE.',
-      work: '\\(\\frac{\\sin B}{8} = \\frac{\\sin 70^\\circ}{12}\\), so \\(\\sin B = \\frac{8 \\sin 70^\\circ}{12} = 0.62646\\ldots\\), \\(B = 38.8^\\circ\\).',
+      work: '\\(\\frac{\\sin(B)}{8} = \\frac{\\sin(70^\\circ)}{12}\\), so \\(\\sin(B) = \\frac{8 \\sin(70^\\circ)}{12} = 0.62646\\ldots\\), \\(B = 38.8^\\circ\\).',
       answer: '38.8',
       item: { id: 'example_B', given: { a: 12, b: 8, A: 70 }, find: 'B', unit: '°', prompt: 'Worked example B: find angle B.' } },
     { letter: 'C', version: 'cosine-side', title: 'Cosine rule, finding a side',
       setup: '\\(b = 9\\text{ cm}\\), \\(c = 11\\text{ cm}\\), \\(A = 50^\\circ\\). Find \\(a\\).',
       why: 'Two sides and the angle between them: no, it\'s not.',
-      work: '\\(a^2 = 9^2 + 11^2 - 2 \\times 9 \\times 11 \\times \\cos 50^\\circ = 202 - 127.271\\ldots = 74.728\\ldots\\), so \\(a = 8.6\\text{ cm}\\).',
+      work: '\\(a^2 = 9^2 + 11^2 - 2 \\times 9 \\times 11 \\times \\cos(50^\\circ) = 202 - 127.271\\ldots = 74.728\\ldots\\), so \\(a = 8.6\\text{ cm}\\).',
       answer: '8.6',
       item: { id: 'example_C', given: { b: 9, c: 11, A: 50 }, find: 'a', unit: 'cm', prompt: 'Worked example C: find side a.' } },
     { letter: 'D', version: 'cosine-angle', title: 'Cosine rule, finding an angle',
       setup: '\\(a = 7\\text{ cm}\\), \\(b = 6\\text{ cm}\\), \\(c = 11\\text{ cm}\\). Find \\(A\\).',
       why: 'All three sides: no, it\'s not.',
-      work: '\\(\\cos A = \\frac{6^2 + 11^2 - 7^2}{2 \\times 6 \\times 11} = \\frac{108}{132} = 0.81818\\ldots\\), so \\(A = 35.1^\\circ\\).',
+      work: '\\(\\cos(A) = \\frac{6^2 + 11^2 - 7^2}{2 \\times 6 \\times 11} = \\frac{108}{132} = 0.81818\\ldots\\), so \\(A = 35.1^\\circ\\).',
       answer: '35.1',
       item: { id: 'example_D', given: { a: 7, b: 6, c: 11 }, find: 'A', unit: '°', prompt: 'Worked example D: find angle A.' } }
   ];

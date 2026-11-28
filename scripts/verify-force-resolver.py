@@ -165,9 +165,9 @@ WORKING = {
 }
 
 REVIEWED = {
-    ('alevel', 31): '9961b5b3', ('alevel', 33): '46ee4e26', ('alevel', 34): '3a70ffc8', ('alevel', 41): '8194136d',
-    ('alevel', 43): '231e59e2', ('alevel', 48): '5ac7988b', ('alevel', 49): 'ea4371ce', ('level4', 16): 'd7cdb64c',
-    ('level4', 19): 'c25764d0',
+    ('alevel', 31): '9961b5b3', ('alevel', 33): 'a0f3de3c', ('alevel', 34): '763ef95c', ('alevel', 41): '8194136d',
+    ('alevel', 43): '231e59e2', ('alevel', 48): '5ac7988b', ('alevel', 49): 'ea4371ce', ('level4', 16): '175453b6',
+    ('level4', 19): '2b25ff49',  # 33, 34, L4 16, 19 re-pinned by FUNCTION-BRACKETS: brackets only
 }
 
 TAGS = {('level4', 8): 't5-002', ('level4', 18): 't5-003', ('alevel', 47): 't5-004', ('alevel', 23): 't5-005',
@@ -211,7 +211,7 @@ PREFIX = {'kN': ('N', 1000), 'kNm': ('Nm', 1000), 'kW': ('W', 1000)}
 def quantity(opt):
     """A single quantity -> (value, unit, decimals): '5.375 \\text{ kN}', '25\\sqrt{3} \\approx 43.3 \\text{ N}' (the
     value after the last = or \\approx), '36.9°', '4 \\text{ m/s}^2 \\text{ upward}', or an expression with a unit,
-    '10\\tan 30° \\text{ N}' (evaluated; decimals 6). None for anything else (text, two quantities, a symbol)."""
+    '10\\tan(30°) \\text{ N}' (evaluated; decimals 6). None for anything else (text, two quantities, a symbol)."""
     s = opt
     for sep in ('\\approx', '='):
         if sep in s:
@@ -527,7 +527,7 @@ PLANTS = [
     ('level4[8]', 't5-002: the rope item keyed 1.79',
      "correct:'1.40 \\\\text{ m/s}^2'", "correct:'1.79 \\\\text{ m/s}^2'"),
     ('alevel[23]', "t5-005: '50 cos 30 N' beside 25 root 3",
-     "d:['25 \\\\text{ N}','50 \\\\text{ N}','4.33 \\\\text{ N}']},", "d:['25 \\\\text{ N}','50 \\\\text{ N}','50\\\\cos 30° \\\\text{ N}']},"),
+     "d:['25 \\\\text{ N}','50 \\\\text{ N}','4.33 \\\\text{ N}']},", "d:['25 \\\\text{ N}','50 \\\\text{ N}','50\\\\cos(30°) \\\\text{ N}']},"),
     ('level4[11]', 's1-001: the old "Same system" ctx',
      "{ctx:'A 1500 kg car tows a 500 kg trailer. a = 2.5 m/s². Trailer", "{ctx:'Same system. a = 2.5 m/s². Trailer"),
     ('level4[17]', 's1-002: the beam without "light"', 'of a light 4 m beam', 'of a 4 m beam'),

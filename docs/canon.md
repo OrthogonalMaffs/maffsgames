@@ -895,6 +895,18 @@ instances from rewrite.
 The line is what the character is *doing*, not which character it is. `v² = u² + 2as` is an
 expression and must be KaTeX. The `²` in `45 m²` is a unit and may stay as it is.
 
+**A function's argument is always in round brackets** (Jon, 27 Nov 2026: "Id like it to be the standard approach
+always please"; contract FUNCTION-BRACKETS). Every function name (sin, cos, tan, sec, cosec or csc, cot, their powers
+such as sin², their inverses sin⁻¹ and arcsin, ln, log, log with a base, exp) is followed by its argument in round
+brackets, in every question, option, answer, working line, hint, table, label and caption, single letters and angles
+included: `\sin(4x)`, `\sin(\theta)`, `\sin(30^\circ)`, `\sin^2(x)`, `\sin^{-1}(0.5)`, `\ln(2x)`, `\log(50)`,
+`\log_{2}(8)`, `\ln(|x|)`. A tall argument (a fraction) takes `\left( \right)`: `\cos\left(\dfrac{\pi}{3}\right)`.
+"sin 4x" can be read as (sin 4)x; the bracket leaves no doubt. A function named as a word ("the sin key", "Take ln of
+both sides") is not an argument and is left alone. Where an answer's TeX changes, its option and its `dataset.val`
+change together, so marking is unchanged. `scripts/check-katex-pages.py` (CI, "KaTeX on load") fails any TeX function
+name followed by an argument without its bracket, in every page, game, room, data file and bank generator, with five
+planted forms that must fail on every run.
+
 **Still to re-check against this narrower scope:** `estimation-golf` and `estimation-engine`
 were queued as category B offenders on the wider reading. Some of their instances may turn
 out to be units rather than expressions, so re-check each before queueing either for work.

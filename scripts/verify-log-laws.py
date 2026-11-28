@@ -508,11 +508,11 @@ def laws_plants(laws):
     """The two faults this check exists for, planted in a copy of the bank: each must be caught."""
     def find(qtext):
         return next(i for i, q in enumerate(laws) if q["q"] == qtext)
-    i22, i24 = find("\\tfrac{1}{3}\\log 27"), find("-2\\log x")
+    i22, i24 = find("\\tfrac{1}{3}\\log(27)"), find("-2\\log(x)")
     old22 = [dict(q) for q in laws]
-    old22[i22] = dict(old22[i22], correct="1", distractors=["3", "\\log 9", "\\log 3"])
+    old22[i22] = dict(old22[i22], correct="1", distractors=["3", "\\log(9)", "\\log(3)"])
     old24 = [dict(q) for q in laws]
-    old24[i24] = dict(old24[i24], distractors=["\\log(x^2)", "\\log(-2x)", "2\\log x"])
+    old24[i24] = dict(old24[i24], distractors=["\\log(x^2)", "\\log(-2x)", "2\\log(x)"])
     return [("QUESTIONS[%d] keyed 1 (before 10 Oct)" % i22, old22, "is keyed '1'"),
             ("QUESTIONS[%d] offering 2 log x (before 10 Oct)" % i24, old24, "are equal")]
 

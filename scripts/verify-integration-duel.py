@@ -358,7 +358,7 @@ def play(fails, html):
 PLANTS = [
     ('level4[21]', 't5-001: the impulse integral keyed 8/3',
      "correct:'\\\\frac{16}{3}',\n      wrong:['-\\\\frac{16}{3}'", "correct:'\\\\frac{8}{3}',\n      wrong:['-\\\\frac{16}{3}'"),
-    ('alevel[24]', "t5-002: 'ln x + c' as a wrong option", "'-x^{-2} + c','x^{-1} + c']", "'\\\\ln x + c','x^{-1} + c']"),
+    ('alevel[24]', "t5-002: 'ln x + c' as a wrong option", "'-x^{-2} + c','x^{-1} + c']", "'\\\\ln(x) + c','x^{-1} + c']"),
     ('alevel[20]', 't5-004: 4e^{2x}/2 beside 2e^{2x}', "'8e^{2x} + c'", "'\\\\frac{4e^{2x}}{2}'"),
     ('level4[19]', 's1-001: a number set equal to a function', "exp:'100 × e^(−5t)/(−5) + c = −20e^(−5t) + c'",
      "exp:'100/(−5) = −20e^(−5t) + c'"),

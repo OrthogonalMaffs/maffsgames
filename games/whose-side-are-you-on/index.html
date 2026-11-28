@@ -725,10 +725,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       if (Q.dir === 'name') {
         $('ask').innerHTML = 'Which is this?';
         frac.innerHTML = tex(fracWords(Q.top, Q.bottom) + '=' + fracNums(Q.top, Q.bottom, Q.frac[0], Q.frac[1]));
-        buildOptions(FNS.map(function (f) { return { val: f, html: tex('\\' + f + '\\theta') }; }));
+        buildOptions(FNS.map(function (f) { return { val: f, html: tex('\\' + f + '(\\theta)') }; }));
       } else {
         $('ask').innerHTML = 'Which fraction is this?';
-        frac.innerHTML = tex('\\' + Q.fn + '\\theta');
+        frac.innerHTML = tex('\\' + Q.fn + '(\\theta)');
         buildOptions(RATIOS.map(function (r) { var p = r.split('/'); return { val: r, html: tex(fracWords(p[0], p[1])) }; }), true);
       }
       drawFigure(Q, { lit: allLit(), labels: lengthLabels(Q), reserve: RESERVE[3] });
@@ -837,7 +837,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // The rule as an equation (Stages 2-4, right and wrong alike): the function of θ equals its stacked fraction of side words, each
   // in its side's colour, from FN.
   function ruleHtml(fn) {
-    return '<div class="fb-rule">' + tex('\\' + fn + '\\theta=' + fracWords(FN[fn][0], FN[fn][1])) + '</div>';
+    return '<div class="fb-rule">' + tex('\\' + fn + '(\\theta)=' + fracWords(FN[fn][0], FN[fn][1])) + '</div>';
   }
   // A plain line of feedback, the side words in their colours; on a wrong answer the last one is the reason.
   function lineHtml(text, reason) {

@@ -828,15 +828,15 @@
    "route": "engineering",
    "job": "Toolmaker",
    "tier": "F",
-   "headline": "100 × sin 10° = 17.365 mm",
-   "formula": "h = L \\sin\\theta",
+   "headline": "100 × sin(10°) = 17.365 mm",
+   "formula": "h = L \\sin(\\theta)",
    "formulaNote": "L is the sine bar's length",
    "question": "How do you tilt a part to exactly 10°?",
    "inside": "Trigonometry",
-   "text": "A sine bar sets a part at an exact angle. Its rollers are a fixed distance apart, and a stack of gauge blocks under one roller makes the angle: height = length × sin θ.",
+   "text": "A sine bar sets a part at an exact angle. Its rollers are a fixed distance apart, and a stack of gauge blocks under one roller makes the angle: height = length × sin(θ).",
    "steps": [
-    "A 100 mm sine bar at 10°: 100 × sin 10° = 17.365 mm of blocks.",
-    "A 200 mm sine bar at 25°: 200 × sin 25° = 84.52 mm."
+    "A 100 mm sine bar at 10°: 100 × sin(10°) = 17.365 mm of blocks.",
+    "A 200 mm sine bar at 25°: 200 × sin(25°) = 84.52 mm."
    ],
    "sources": [
     {"title": "Hoffmann Group, \"Sine bar 100 mm\"", "url": "https://www.hoffmann-group.com/BG/en/Metrology/Gauges/Sine-bar-100-mm-HOLEX/p/483000", "type": "public"},
@@ -850,15 +850,15 @@
    "route": "engineering",
    "job": "CNC programmer",
    "tier": "H",
-   "headline": "50 × cos 120° = −25 mm",
-   "formula": "(x, y) = (r\\cos\\theta,\\ r\\sin\\theta)",
+   "headline": "50 × cos(120°) = −25 mm",
+   "formula": "(x, y) = (r\\cos(\\theta),\\ r\\sin(\\theta))",
    "formulaNote": "r is the circle's radius",
    "question": "Where exactly do the bolt holes go?",
    "inside": "Trigonometry",
-   "text": "Bolt holes on a circle (a pitch circle) are programmed as coordinates: x = r cos θ, y = r sin θ. Three holes 120° apart on a circle of radius 50 mm (example figures):",
+   "text": "Bolt holes on a circle (a pitch circle) are programmed as coordinates: x = r cos(θ), y = r sin(θ). Three holes 120° apart on a circle of radius 50 mm (example figures):",
    "steps": [
     "At 0°: (50, 0).",
-    "At 120°: x = 50 × cos 120° = −25, y = 50 × sin 120° = 43.301."
+    "At 120°: x = 50 × cos(120°) = −25, y = 50 × sin(120°) = 43.301."
    ],
    "sources": [
     {"title": "Omni Calculator, \"Bolt circle calculator\"", "url": "https://www.omnicalculator.com/math/bolt-circle", "type": "public"}
@@ -1034,12 +1034,12 @@
    "job": "Crime scene investigator",
    "tier": "F",
    "headline": "sin⁻¹(2 ÷ 4) = 30°",
-   "formula": "\\sin\\theta = \\dfrac{\\text{width}}{\\text{length}}",
+   "formula": "\\sin(\\theta) = \\dfrac{\\text{width}}{\\text{length}}",
    "question": "What angle did this blood drop hit at?",
    "inside": "Trigonometry",
    "text": "A blood drop that hits a surface at an angle leaves a stretched mark. The width ÷ the length is the sine of the angle it hit at. A mark 2 mm wide and 4 mm long (example figures):",
    "steps": [
-    "sin θ = 2 ÷ 4 = 0.5, so θ = sin⁻¹(0.5) = 30°.",
+    "sin(θ) = 2 ÷ 4 = 0.5, so θ = sin⁻¹(0.5) = 30°.",
     "A mark 1 mm by 4 mm: sin⁻¹(0.25) = 14.5°, a shallower hit."
    ],
    "sources": [

@@ -14,6 +14,17 @@ KaTeX's script. Today that is the 20 parent guides (parents/*/index.html, auto-r
 loads KaTeX and renders nothing on load) and the-6-ps/index.html (which renders as it is played: on load it shows no
 maths, so this check reaches only what it draws before play). Each page is served from the checkout and loaded once at
 390x844; KaTeX comes from the pinned copy in scripts/fonts/ (bank_common.real_font_response), nothing from the network.
+
+Function brackets (contract FUNCTION-BRACKETS, Jon 27 Nov 2026; canon 7.1.1), static, before the pages are loaded: a
+function's argument is always in round brackets. In every tracked file a student's maths can come from (FB_SCOPE: the
+pages, the games, the rooms, data/, schools/assets/ and the bank generators under tools/), a TeX function name (sin, cos,
+tan, sec, csc, cosec, cot, arcsin, arccos, arctan, ln, log, exp, with any power or base: \\sin^2, \\sin^{-1}, \\log_{2})
+must be followed by "(", "\\left(" or "\\bigl(" (spacing such as "\\!" or a space between is allowed). A name with nothing
+after it is not an argument and passes: the name alone ("Take \\(\\ln\\) of both sides"), a string that ends there because
+its argument is added in brackets at run time ('\\cos' + arg), a code pattern. A name followed by a space and then the
+end of its string fails (its argument is added at run time without one). FB_ALLOW holds the few prose uses, each with
+its reason. Five plants (\\sin 4x, \\sin\\theta, \\ln 2, \\log_{2} 8, \\sin^2 x) must each fail and five bracketed forms
+must pass, on every run.
 """
 import argparse
 import mimetypes
@@ -106,6 +117,91 @@ def browse(rels, planted=None):
     return out
 
 
+# ---- Function brackets (FUNCTION-BRACKETS) ----
+FB_NAMES = "arcsin|arccos|arctan|cosec|sin|cos|tan|sec|csc|cot|ln|log|exp"
+# A backslash (or two, inside a JS, JSON or Python string), the name, then any power or base: ^2, ^{-1}, _2, _{10}.
+FB_FN = re.compile(r"(?<!\\)(\\{1,2})(" + FB_NAMES + r")(?![A-Za-z])((?:\s*[\^_](?:\{[^{}]*\}|\\{1,2}[A-Za-z]+|-?[0-9A-Za-z]))*)")
+FB_SPACING = re.compile(r"(?:[ \t]|\\{1,2}[,;:! ])*")
+FB_OPEN = re.compile(r"\(|\\{1,2}(?:left|bigl|Bigl|biggl|Biggl|big|Big)\s*\(")
+FB_CLOSE_MATHS = re.compile(r"\\{1,2}[)\]]")          # the end of \( ... \) or \[ ... \]
+FB_ARG_START = re.compile(r"[A-Za-z0-9{|\\]|[°θαβγφπ]|\\u03b8|\\u00b0|\$\{")
+FB_EXT = (".html", ".js", ".json")
+FB_SCOPE_DIRS = ("games/", "escape-rooms/", "schools/", "parents/", "when-will-i-use-this/", "data/", "the-6-ps/",
+                 "core-maths/", "essentials/", "resit/", "spec-map/", "year6/", "6-7/", "class/", "printables/",
+                 "leaderboards/", "about/", "updates/", "ugh-stats/", "op/", "feedback/", "privacy/")
+FB_SCOPE_FILES = ("index.html",)
+FB_TOOLS = ("tools/",)                             # bank generators: their .py files too
+# (file, the text around the hit, the reason): a function named in prose or in code, not maths a student reads.
+FB_ALLOW = (
+    ("games/trig-identity-duel/index.html", "the bank keeps \\csc and KaTeX",
+     "a code comment naming the TeX command (the page tells KaTeX to print \\csc as cosec)"),
+)
+
+
+def fb_files():
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    out = []
+    for r in tracked:
+        if r.startswith(FB_TOOLS) and r.endswith(FB_EXT + (".py",)):
+            out.append(r)
+        elif (r.startswith(FB_SCOPE_DIRS) or r in FB_SCOPE_FILES) and r.endswith(FB_EXT):
+            out.append(r)
+    return sorted(out)
+
+
+def fb_faults(where, text, allow=FB_ALLOW):
+    """[fault] for each function name in `text` whose argument is not in round brackets."""
+    out = []
+    for m in FB_FN.finditer(text):
+        p = m.end()
+        sp = FB_SPACING.match(text, p).group(0)
+        q = p + len(sp)
+        rest = text[q:q + 24]
+        if FB_OPEN.match(rest) or FB_CLOSE_MATHS.match(rest):
+            continue
+        if not FB_ARG_START.match(rest):
+            # nothing that starts an argument: the name alone, or a string ending here. A space and then the end of a
+            # string is an argument added at run time without its bracket.
+            if not (sp and rest[:1] in "'\"`"):
+                continue
+        ctx = text[max(0, m.start() - 30):q + 24]
+        if any(where == f and needle in ctx for f, needle, _why in allow):
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        out.append("%s:%d: %s with its argument not in brackets: %r" % (
+            where, line, m.group(2), text[m.start():q + 12].replace("\n", " ")))
+    return out
+
+
+FB_PLANTS_FAIL = ("\\sin 4x", "\\sin\\theta", "\\ln 2", "\\log_{2} 8", "\\sin^2 x")
+FB_PLANTS_PASS = ("\\sin(4x)", "\\sin(\\theta)", "\\ln(2)", "\\log_{2}(8)", "\\sin^2\\left(\\dfrac{x}{2}\\right)")
+
+
+def fb_selftest():
+    """[failure]: each FB_PLANTS_FAIL must fail and each FB_PLANTS_PASS pass, as page markup (\\(...\\)) and as a JS string
+    (doubled backslashes)."""
+    failures = []
+    for t in FB_PLANTS_FAIL + FB_PLANTS_PASS:
+        for form, text in (("markup", "<p>\\(" + t + "\\)</p>"), ("js", "q:'" + t.replace("\\", "\\\\") + "',")):
+            got = fb_faults("plant", text, ())
+            want = t in FB_PLANTS_FAIL
+            ok = bool(got) == want
+            print("  %-6s function brackets: %-38s %s" % (("caught" if want else "passes") if ok else "WRONG",
+                                                         t + " (" + form + ")", "fails" if got else "passes"))
+            if not ok:
+                failures.append("function-bracket plant %r (%s) %s" % (t, form, "passed" if want else "failed"))
+    return failures
+
+
+def function_brackets():
+    """([fault], files read): the rule over every file in scope."""
+    faults, files = [], fb_files()
+    for r in files:
+        with open(os.path.join(ROOT, r), encoding="utf-8", errors="replace") as fh:
+            faults += fb_faults(r, fh.read())
+    return faults, len(files)
+
+
 def selftest():
     """[failure]: two plants on a parent guide (one LaTeX mistake each) must be caught, the guide untouched must pass."""
     base = "parents/fractions/index.html"
@@ -124,7 +220,7 @@ def selftest():
                                       "\\dfrac{1}{ (an unclosed brace): auto-render never finds its end, raw source"),
     }
     found = browse([base] + sorted(plants), {p: t for p, (t, _n, _w) in plants.items()})
-    failures = []
+    failures = fb_selftest()
     ok_base = not found[base] and found[base + "#katex"] > 0
     print("  %-6s %-34s %s" % ("OK" if ok_base else "FAILED", base + " untouched", found[base] or "no fault"))
     if not ok_base:
@@ -149,9 +245,13 @@ def main():
         for f in failures:
             print("SELF-TEST FAIL: " + f)
         return 1 if failures else 0
+    fb, n_fb = function_brackets()
+    plant_fail = fb_selftest()
+    print("Function brackets: %d file(s) read, %d argument(s) not in brackets; plants %s"
+          % (n_fb, len(fb), "all caught" if not plant_fail else "WRONG"))
     rels = pages()
     found = browse(rels)
-    faults = [f for rel in rels for f in found[rel]]
+    faults = fb + plant_fail + [f for rel in rels for f in found[rel]]
     print("KaTeX on load: %d page(s) outside games/ and when-will-i-use-this/ load KaTeX:" % len(rels))
     for rel in rels:
         print("  %-44s %3d .katex  %s" % (rel, found[rel + "#katex"], "FAIL" if found[rel] else "ok"))

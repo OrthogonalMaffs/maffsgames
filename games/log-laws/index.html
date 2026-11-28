@@ -761,12 +761,12 @@ let mode = 'laws';   // 'laws' | 'solve'; Solve mode lives in the second script 
 
 // ── Reference laws (LaTeX) ──────────────────────────────────────────────────
 const LAWS = [
-  '\\log(ab) = \\log a + \\log b',
-  '\\log\\!\\left(\\tfrac{a}{b}\\right) = \\log a - \\log b',
-  '\\log(a^n) = n\\log a',
+  '\\log(ab) = \\log(a) + \\log(b)',
+  '\\log\\!\\left(\\tfrac{a}{b}\\right) = \\log(a) - \\log(b)',
+  '\\log(a^n) = n\\log(a)',
   '\\log_a(a) = 1',
   '\\log_a(1) = 0',
-  '\\log_a b = \\dfrac{\\log b}{\\log a}',
+  '\\log_a(b) = \\dfrac{\\log(b)}{\\log(a)}',
 ];
 
 // ── Question bank (45 questions, LaTeX throughout) ────────────────────────
@@ -774,109 +774,109 @@ const QUESTIONS = [
 
   // ── Product Rule (8) ───────────────────────────────────────────────────
   { rule:'Product Rule',
-    q:'\\log 6 + \\log 2', correct:'\\log 12',
-    distractors:['\\log 8','\\log 3','\\log 4'],
-    exp:'\\log a + \\log b = \\log(ab),\\text{ so }\\log(6{\\times}2) = \\log 12' },
+    q:'\\log(6) + \\log(2)', correct:'\\log(12)',
+    distractors:['\\log(8)','\\log(3)','\\log(4)'],
+    exp:'\\log(a) + \\log(b) = \\log(ab),\\text{ so }\\log(6{\\times}2) = \\log(12)' },
   { rule:'Product Rule',
-    q:'\\log 5 + \\log 4', correct:'\\log 20',
-    distractors:['\\log 9','2\\log 5','\\log 1'],
-    exp:'\\log(5{\\times}4) = \\log 20' },
+    q:'\\log(5) + \\log(4)', correct:'\\log(20)',
+    distractors:['\\log(9)','2\\log(5)','\\log(1)'],
+    exp:'\\log(5{\\times}4) = \\log(20)' },
   { rule:'Product Rule',
-    q:'\\log x + \\log y', correct:'\\log(xy)',
-    distractors:['\\log(x+y)','\\log x \\cdot \\log y','\\log(x-y)'],
-    exp:'\\log a + \\log b = \\log(ab)' },
+    q:'\\log(x) + \\log(y)', correct:'\\log(xy)',
+    distractors:['\\log(x+y)','\\log(x) \\cdot \\log(y)','\\log(x-y)'],
+    exp:'\\log(a) + \\log(b) = \\log(ab)' },
   { rule:'Product Rule',
-    q:'\\ln 3 + \\ln 5', correct:'\\ln 15',
-    distractors:['\\ln 8','\\ln 2','3\\ln 5'],
-    exp:'\\ln(3{\\times}5) = \\ln 15' },
+    q:'\\ln(3) + \\ln(5)', correct:'\\ln(15)',
+    distractors:['\\ln(8)','\\ln(2)','3\\ln(5)'],
+    exp:'\\ln(3{\\times}5) = \\ln(15)' },
   { rule:'Product Rule',
-    q:'\\log 7 + \\log 3', correct:'\\log 21',
-    distractors:['\\log 10','\\log 4','\\log 73'],
-    exp:'\\log(7{\\times}3) = \\log 21' },
+    q:'\\log(7) + \\log(3)', correct:'\\log(21)',
+    distractors:['\\log(10)','\\log(4)','\\log(73)'],
+    exp:'\\log(7{\\times}3) = \\log(21)' },
   { rule:'Product Rule',
-    q:'\\ln x + \\ln x', correct:'\\ln(x^2)',
-    distractors:['2\\ln x^2','\\ln(2x)','(\\ln x)^2'],
-    exp:'\\ln x + \\ln x = 2\\ln x = \\ln(x^2)' },
+    q:'\\ln(x) + \\ln(x)', correct:'\\ln(x^2)',
+    distractors:['2\\ln(x^2)','\\ln(2x)','(\\ln(x))^2'],
+    exp:'\\ln(x) + \\ln(x) = 2\\ln(x) = \\ln(x^2)' },
   { rule:'Product Rule',
-    q:'\\log_3 2 + \\log_3 4', correct:'\\log_3 8',
-    distractors:['\\log_3 6','\\log_3 16','2\\log_3 3'],
-    exp:'\\log_3(2{\\times}4) = \\log_3 8' },
+    q:'\\log_3(2) + \\log_3(4)', correct:'\\log_3(8)',
+    distractors:['\\log_3(6)','\\log_3(16)','2\\log_3(3)'],
+    exp:'\\log_3(2{\\times}4) = \\log_3(8)' },
   { rule:'Product Rule',
-    q:'\\log 100 + \\log 10', correct:'3',
-    distractors:['1000','2','\\log 110'],
-    exp:'\\log(100{\\times}10) = \\log 1000 = 3' },
+    q:'\\log(100) + \\log(10)', correct:'3',
+    distractors:['1000','2','\\log(110)'],
+    exp:'\\log(100{\\times}10) = \\log(1000) = 3' },
 
   // ── Quotient Rule (8) ──────────────────────────────────────────────────
   { rule:'Quotient Rule',
-    q:'\\log 12 - \\log 3', correct:'\\log 4',
-    distractors:['\\log 9','\\log 36','\\log 15'],
-    exp:'\\log\\tfrac{12}{3} = \\log 4' },
+    q:'\\log(12) - \\log(3)', correct:'\\log(4)',
+    distractors:['\\log(9)','\\log(36)','\\log(15)'],
+    exp:'\\log\\left(\\tfrac{12}{3}\\right) = \\log(4)' },
   { rule:'Quotient Rule',
-    q:'\\log\\!\\left(\\tfrac{x}{y}\\right)', correct:'\\log x - \\log y',
-    distractors:['\\log x + \\log y','\\dfrac{\\log x}{\\log y}','\\log(x-y)'],
-    exp:'\\log\\tfrac{a}{b} = \\log a - \\log b' },
+    q:'\\log\\!\\left(\\tfrac{x}{y}\\right)', correct:'\\log(x) - \\log(y)',
+    distractors:['\\log(x) + \\log(y)','\\dfrac{\\log(x)}{\\log(y)}','\\log(x-y)'],
+    exp:'\\log\\left(\\tfrac{a}{b}\\right) = \\log(a) - \\log(b)' },
   { rule:'Quotient Rule',
-    q:'\\ln 8 - \\ln 2', correct:'\\ln 4',
-    distractors:['\\ln 6','\\ln 16','\\ln 10'],
-    exp:'\\ln\\tfrac{8}{2} = \\ln 4' },
+    q:'\\ln(8) - \\ln(2)', correct:'\\ln(4)',
+    distractors:['\\ln(6)','\\ln(16)','\\ln(10)'],
+    exp:'\\ln\\left(\\tfrac{8}{2}\\right) = \\ln(4)' },
   { rule:'Quotient Rule',
-    q:'\\log 100 - \\log 4', correct:'\\log 25',
-    distractors:['\\log 96','\\log 400','\\log 104'],
-    exp:'\\log\\tfrac{100}{4} = \\log 25' },
+    q:'\\log(100) - \\log(4)', correct:'\\log(25)',
+    distractors:['\\log(96)','\\log(400)','\\log(104)'],
+    exp:'\\log\\left(\\tfrac{100}{4}\\right) = \\log(25)' },
   { rule:'Quotient Rule',
-    q:'\\log_2 16 - \\log_2 4', correct:'2',
-    distractors:['1','4','\\log_2 12'],
-    exp:'\\log_2\\tfrac{16}{4} = \\log_2 4 = 2' },
+    q:'\\log_2(16) - \\log_2(4)', correct:'2',
+    distractors:['1','4','\\log_2(12)'],
+    exp:'\\log_2\\left(\\tfrac{16}{4}\\right) = \\log_2(4) = 2' },
   { rule:'Quotient Rule',
-    q:'\\ln e^3 - \\ln e', correct:'2',
+    q:'\\ln(e^3) - \\ln(e)', correct:'2',
     distractors:['3','1','e^2'],
-    exp:'\\ln e^3 - \\ln e = 3 - 1 = 2' },
+    exp:'\\ln(e^3) - \\ln(e) = 3 - 1 = 2' },
   { rule:'Quotient Rule',
-    q:'\\log x - \\log y - \\log z', correct:'\\log\\!\\left(\\tfrac{x}{yz}\\right)',
+    q:'\\log(x) - \\log(y) - \\log(z)', correct:'\\log\\!\\left(\\tfrac{x}{yz}\\right)',
     distractors:['\\log\\!\\left(\\tfrac{xy}{z}\\right)','\\log(x-y-z)','\\log\\!\\left(\\tfrac{xz}{y}\\right)'],
-    exp:'\\log x - \\log y - \\log z = \\log\\tfrac{x}{yz}' },
+    exp:'\\log(x) - \\log(y) - \\log(z) = \\log\\left(\\tfrac{x}{yz}\\right)' },
   { rule:'Quotient Rule',
-    q:'\\log 1000 - \\log 10', correct:'2',
-    distractors:['\\log 990','100','3'],
-    exp:'\\log\\tfrac{1000}{10} = \\log 100 = 2' },
+    q:'\\log(1000) - \\log(10)', correct:'2',
+    distractors:['\\log(990)','100','3'],
+    exp:'\\log\\left(\\tfrac{1000}{10}\\right) = \\log(100) = 2' },
 
   // ── Power Rule (9) ─────────────────────────────────────────────────────
   { rule:'Power Rule',
-    q:'\\log(x^3)', correct:'3\\log x',
-    distractors:['\\log x + 3','\\log(3x)','x\\log 3'],
-    exp:'\\log(a^n) = n\\log a' },
+    q:'\\log(x^3)', correct:'3\\log(x)',
+    distractors:['\\log(x) + 3','\\log(3x)','x\\log(3)'],
+    exp:'\\log(a^n) = n\\log(a)' },
   { rule:'Power Rule',
-    q:'3\\log 2', correct:'\\log 8',
-    distractors:['\\log 6','\\log 9','\\log 23'],
-    exp:'\\log(2^3) = \\log 8' },
+    q:'3\\log(2)', correct:'\\log(8)',
+    distractors:['\\log(6)','\\log(9)','\\log(23)'],
+    exp:'\\log(2^3) = \\log(8)' },
   { rule:'Power Rule',
-    q:'\\tfrac{1}{2}\\log 9', correct:'\\log 3',
-    distractors:['\\log 4.5','\\log 18','\\log 81'],
-    exp:'\\log(9^{1/2}) = \\log 3' },
+    q:'\\tfrac{1}{2}\\log(9)', correct:'\\log(3)',
+    distractors:['\\log(4.5)','\\log(18)','\\log(81)'],
+    exp:'\\log(9^{1/2}) = \\log(3)' },
   { rule:'Power Rule',
-    q:'\\log(x^{1/2})', correct:'\\tfrac{1}{2}\\log x',
-    distractors:['2\\log x','\\log(2x)','\\sqrt{\\log x}'],
-    exp:'\\log(x^{1/2}) = \\tfrac{1}{2}\\log x' },
+    q:'\\log(x^{1/2})', correct:'\\tfrac{1}{2}\\log(x)',
+    distractors:['2\\log(x)','\\log(2x)','\\sqrt{\\log(x)}'],
+    exp:'\\log(x^{1/2}) = \\tfrac{1}{2}\\log(x)' },
   { rule:'Power Rule',
-    q:'4\\log 3', correct:'\\log 81',
-    distractors:['\\log 12','\\log 64','\\log 34'],
-    exp:'\\log(3^4) = \\log 81' },
+    q:'4\\log(3)', correct:'\\log(81)',
+    distractors:['\\log(12)','\\log(64)','\\log(34)'],
+    exp:'\\log(3^4) = \\log(81)' },
   { rule:'Power Rule',
-    q:'\\log(x^{-1})', correct:'-\\log x',
-    distractors:['\\log x','\\tfrac{1}{\\log x}','\\log(-x)'],
-    exp:'\\log(x^{-1}) = -1\\cdot\\log x = -\\log x' },
+    q:'\\log(x^{-1})', correct:'-\\log(x)',
+    distractors:['\\log(x)','\\tfrac{1}{\\log(x)}','\\log(-x)'],
+    exp:'\\log(x^{-1}) = -1\\cdot\\log(x) = -\\log(x)' },
   { rule:'Power Rule',
-    q:'\\tfrac{1}{3}\\log 27', correct:'\\log 3',
-    distractors:['1','3','\\log 9'],
-    exp:'\\log(27^{1/3}) = \\log 3\\text{, since }27^{1/3} = 3' },
+    q:'\\tfrac{1}{3}\\log(27)', correct:'\\log(3)',
+    distractors:['1','3','\\log(9)'],
+    exp:'\\log(27^{1/3}) = \\log(3)\\text{, since }27^{1/3} = 3' },
   { rule:'Power Rule',
     q:'\\ln(e^5)', correct:'5',
-    distractors:['e^5','\\ln 5','5e'],
+    distractors:['e^5','\\ln(5)','5e'],
     exp:'\\ln(e^n) = n,\\text{ so }\\ln(e^5) = 5' },
   { rule:'Power Rule',
-    q:'-2\\log x', correct:'\\log\\!\\left(\\tfrac{1}{x^2}\\right)',
+    q:'-2\\log(x)', correct:'\\log\\!\\left(\\tfrac{1}{x^2}\\right)',
     distractors:['\\log(x^2)','\\log(-2x)','\\log\\!\\left(\\tfrac{1}{2x}\\right)'],
-    exp:'-2\\log x = \\log(x^{-2}) = \\log\\tfrac{1}{x^2}' },
+    exp:'-2\\log(x) = \\log(x^{-2}) = \\log\\left(\\tfrac{1}{x^2}\\right)' },
 
   // ── Special Values (6) ─────────────────────────────────────────────────
   { rule:'Special Values',
@@ -936,33 +936,33 @@ const QUESTIONS = [
 
   // ── Combined Laws (7) ──────────────────────────────────────────────────
   { rule:'Combined Laws',
-    q:'2\\log 3 + \\log 2', correct:'\\log 18',
-    distractors:['\\log 8','2\\log 6','\\log 12'],
-    exp:'2\\log 3 = \\log 9,\\text{ then }\\log 9 + \\log 2 = \\log 18' },
+    q:'2\\log(3) + \\log(2)', correct:'\\log(18)',
+    distractors:['\\log(8)','2\\log(6)','\\log(12)'],
+    exp:'2\\log(3) = \\log(9),\\text{ then }\\log(9) + \\log(2) = \\log(18)' },
   { rule:'Combined Laws',
-    q:'\\log 50 - \\log 5', correct:'1',
-    distractors:['\\log 45','10','\\log 250'],
-    exp:'\\log\\tfrac{50}{5} = \\log 10 = 1' },
+    q:'\\log(50) - \\log(5)', correct:'1',
+    distractors:['\\log(45)','10','\\log(250)'],
+    exp:'\\log\\left(\\tfrac{50}{5}\\right) = \\log(10) = 1' },
   { rule:'Combined Laws',
     q:'\\log_2(4) + \\log_2(8)', correct:'5',
     distractors:['3','4','6'],
-    exp:'\\log_2 4 = 2\\text{ and }\\log_2 8 = 3,\\text{ so }2+3=5' },
+    exp:'\\log_2(4) = 2\\text{ and }\\log_2(8) = 3,\\text{ so }2+3=5' },
   { rule:'Combined Laws',
-    q:'3\\log 2 + \\log 5', correct:'\\log 40',
-    distractors:['\\log 30','\\log 10','\\log 80'],
-    exp:'3\\log 2 = \\log 8,\\text{ then }\\log 8 + \\log 5 = \\log 40' },
+    q:'3\\log(2) + \\log(5)', correct:'\\log(40)',
+    distractors:['\\log(30)','\\log(10)','\\log(80)'],
+    exp:'3\\log(2) = \\log(8),\\text{ then }\\log(8) + \\log(5) = \\log(40)' },
   { rule:'Combined Laws',
-    q:'\\log 4 + \\log 5 - \\log 2', correct:'1',
-    distractors:['10','\\log 7','2'],
-    exp:'\\log 4 + \\log 5 = \\log 20,\\text{ then }\\log 20 - \\log 2 = \\log 10 = 1' },
+    q:'\\log(4) + \\log(5) - \\log(2)', correct:'1',
+    distractors:['10','\\log(7)','2'],
+    exp:'\\log(4) + \\log(5) = \\log(20),\\text{ then }\\log(20) - \\log(2) = \\log(10) = 1' },
   { rule:'Combined Laws',
-    q:'2\\ln 3 - \\ln 9', correct:'0',
-    distractors:['\\ln 0','\\ln 18','1'],
-    exp:'2\\ln 3 = \\ln 9,\\text{ so }\\ln 9 - \\ln 9 = 0' },
+    q:'2\\ln(3) - \\ln(9)', correct:'0',
+    distractors:['\\ln(0)','\\ln(18)','1'],
+    exp:'2\\ln(3) = \\ln(9),\\text{ so }\\ln(9) - \\ln(9) = 0' },
   { rule:'Combined Laws',
-    q:'\\tfrac{1}{2}\\log 4 + 2\\log 3', correct:'\\log 18',
-    distractors:['\\log 11','\\log 36','\\log 54'],
-    exp:'\\tfrac{1}{2}\\log 4 = \\log 2\\text{ and }2\\log 3 = \\log 9,\\text{ so }\\log 2 + \\log 9 = \\log 18' },
+    q:'\\tfrac{1}{2}\\log(4) + 2\\log(3)', correct:'\\log(18)',
+    distractors:['\\log(11)','\\log(36)','\\log(54)'],
+    exp:'\\tfrac{1}{2}\\log(4) = \\log(2)\\text{ and }2\\log(3) = \\log(9),\\text{ so }\\log(2) + \\log(9) = \\log(18)' },
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────
@@ -1222,7 +1222,7 @@ waitForKaTeX(buildRefPanels);
       case 'div': return inExp ? operand(n.a, true) + '/' + operand(n.b, true)
                                : '\\dfrac{' + tex(n.a) + '}{' + tex(n.b) + '}';
       case 'pow': return (atomic(n.a) ? tex(n.a) : paren(tex(n.a), hasFrac(n.a))) + '^{' + tex(n.b, true) + '}';
-      case 'log': return (n.b === 10 ? '\\log' : '\\ln') + (atomic(n.a) ? ' ' + tex(n.a) : paren(tex(n.a), hasFrac(n.a)));
+      case 'log': return (n.b === 10 ? '\\log' : '\\ln') + (atomic(n.a) ? '(' + tex(n.a) + ')' : paren(tex(n.a), hasFrac(n.a)));
       case 'eq': return tex(n.a) + ' = ' + tex(n.b);
     }
     throw new Error('unknown node ' + n.t);
@@ -1284,8 +1284,8 @@ waitForKaTeX(buildRefPanels);
     { id: 'power',     label: 'Power law' },
     { id: 'product',   label: 'Product law' },
     { id: 'quotient',  label: 'Quotient law' },
-    { id: 'sp1',       label: '\\(\\log 10 = 1\\) / \\(\\ln e = 1\\)' },
-    { id: 'sp0',       label: '\\(\\log 1 = 0\\)' },
+    { id: 'sp1',       label: '\\(\\log(10) = 1\\) / \\(\\ln(e) = 1\\)' },
+    { id: 'sp0',       label: '\\(\\log(1) = 0\\)' },
     { id: 'undo',      label: 'Undo the log (\\(10^{\\square}\\) or \\(e^{\\square}\\))' },
     { id: 'rearrange', label: 'Rearrange' },
   ];
@@ -1298,36 +1298,36 @@ waitForKaTeX(buildRefPanels);
   const REASONS = {
     L_again:  { t: 'You already have logs. Taking logs again gives a log of a log, which makes things worse. Use a law on the logs you have.' },
     L_alg:    { t: '\\({v}\\) is not in an index any more, so taking logs will not help. This is algebra now: rearrange.' },
-    L_e10:    { ok: true, t: 'That works, but it leaves \\(\\log e\\) in your answer. With a base of \\(e\\), take ln instead, because \\(\\ln e = 1\\).' },
+    L_e10:    { ok: true, t: 'That works, but it leaves \\(\\log(e)\\) in your answer. With a base of \\(e\\), take ln instead, because \\(\\ln(e) = 1\\).' },
     L_div:    { ok: true, t: 'That works, but you would then need the product law to split the right-hand side. Divide both sides by the number in front first, so the \\(e\\) term is on its own.' },
-    P_logs:   { t: 'The power law, \\(\\log(a^n) = n\\log a\\), works on the log of a power. There are no logs here yet, so take logs of both sides first.' },
+    P_logs:   { t: 'The power law, \\(\\log(a^n) = n\\log(a)\\), works on the log of a power. There are no logs here yet, so take logs of both sides first.' },
     P_index:  { t: 'The power law moves an index to the front — there is no index here.' },
     P_alg:    { t: 'The power law works on the log of a power, and there are no logs left. This is algebra now: rearrange.' },
-    PR_none:  { t: 'The product law turns \\(\\log a + \\log b\\) into \\(\\log(ab)\\). There are no logs here to combine.' },
-    PR_sum:   { t: 'The product law needs two logs added together, \\(\\log a + \\log b\\). There is no sum of logs here.' },
+    PR_none:  { t: 'The product law turns \\(\\log(a) + \\log(b)\\) into \\(\\log(ab)\\). There are no logs here to combine.' },
+    PR_sum:   { t: 'The product law needs two logs added together, \\(\\log(a) + \\log(b)\\). There is no sum of logs here.' },
     PR_pow:   { t: 'That is the log of a power, not the log of a product, so the law you want is the power law.' },
     PR_minus: { t: 'Those logs are subtracted, not added, so it is the quotient law you want.' },
     SPLIT:    { ok: true, t: 'That is true, but it splits up the log you have just combined, which takes you backwards. With a single log on each side, undo the log.' },
-    Q_none:   { t: 'The quotient law turns \\(\\log a - \\log b\\) into \\(\\log\\frac{a}{b}\\). There are no logs here.' },
-    Q_diff:   { t: 'The quotient law needs one log minus another, \\(\\log a - \\log b\\). There is no difference of logs here.' },
-    Q_mult:   { t: 'The quotient law needs one log minus another, \\(\\log a - \\log b\\), with nothing multiplying them. Here the logs have \\({v}\\) and numbers in front, so rearrange first.' },
+    Q_none:   { t: 'The quotient law turns \\(\\log(a) - \\log(b)\\) into \\(\\log\\left(\\frac{a}{b}\\right)\\). There are no logs here.' },
+    Q_diff:   { t: 'The quotient law needs one log minus another, \\(\\log(a) - \\log(b)\\). There is no difference of logs here.' },
+    Q_mult:   { t: 'The quotient law needs one log minus another, \\(\\log(a) - \\log(b)\\), with nothing multiplying them. Here the logs have \\({v}\\) and numbers in front, so rearrange first.' },
     Q_plus:   { t: 'Those logs are added, not subtracted, so it is the product law you want.' },
-    Q_rhs:    { ok: true, t: 'True, \\(\\ln\\frac{a}{b} = \\ln a - \\ln b\\), but splitting the right-hand side does not get you any nearer to \\({v}\\). Leave it as it is.' },
-    Q_factor: { ok: true, t: 'That will work once \\({v}\\) is taken out as a factor, because then you have \\({v}(\\log a - \\log b)\\). Rearrange first.' },
-    S1_nolog: { t: 'There are no logs here yet, so there is no \\(\\log 10\\) or \\(\\ln e\\) to replace with 1.' },
-    S1_noln:  { t: '\\(\\ln e = 1\\) needs an ln, and there is not one yet. Take ln of both sides first.' },
-    S1_none:  { t: 'There is no \\(\\log 10\\) or \\(\\ln e\\) here to replace with 1.' },
-    S1_later: { ok: true, t: 'True, \\(\\log 10 = 1\\), but it does not move \\({v}\\). Leave it until you work out the answer.' },
-    S1_back:  { ok: true, t: 'That just turns \\(\\log 10\\) back into 1. It is true, but it does not move you forward.' },
-    S0:       { t: '\\(\\log 1 = 0\\) only helps when there is a log of 1, and there is not one here.' },
+    Q_rhs:    { ok: true, t: 'True, \\(\\ln\\left(\\frac{a}{b}\\right) = \\ln(a) - \\ln(b)\\), but splitting the right-hand side does not get you any nearer to \\({v}\\). Leave it as it is.' },
+    Q_factor: { ok: true, t: 'That will work once \\({v}\\) is taken out as a factor, because then you have \\({v}(\\log(a) - \\log(b))\\). Rearrange first.' },
+    S1_nolog: { t: 'There are no logs here yet, so there is no \\(\\log(10)\\) or \\(\\ln(e)\\) to replace with 1.' },
+    S1_noln:  { t: '\\(\\ln(e) = 1\\) needs an ln, and there is not one yet. Take ln of both sides first.' },
+    S1_none:  { t: 'There is no \\(\\log(10)\\) or \\(\\ln(e)\\) here to replace with 1.' },
+    S1_later: { ok: true, t: 'True, \\(\\log(10) = 1\\), but it does not move \\({v}\\). Leave it until you work out the answer.' },
+    S1_back:  { ok: true, t: 'That just turns \\(\\log(10)\\) back into 1. It is true, but it does not move you forward.' },
+    S0:       { t: '\\(\\log(1) = 0\\) only helps when there is a log of 1, and there is not one here.' },
     U_nolog:  { t: 'There is no log to undo. \\({v}\\) is stuck in the index, and taking logs is how you bring it down.' },
     U_back:   { ok: true, t: 'That is true, but it takes you back to an earlier line.' },
     U_combine:{ t: 'To undo the log you need a single log on each side. Combine the logs into one first.' },
     U_single: { t: 'To undo the log you need a single log on each side and nothing else. Here \\({v}\\) is outside the logs, so rearrange.' },
     R_index:  { t: '\\({v}\\) is in the index, and no rearranging will get it out. Take logs of both sides first.' },
     R_power:  { t: '\\({v}\\) is still inside the log, up in the index. Use the power law to bring it down to the front first.' },
-    R_powerE: { t: '\\({v}\\) is still inside the log, up in the index. Bring it down first: use the power law, or \\(\\ln e = 1\\), which does it in one go.' },
-    R_lne:    { ok: true, t: 'That works, but replace \\(\\ln e\\) with 1 first. It makes the rearranging much cleaner.' },
+    R_powerE: { t: '\\({v}\\) is still inside the log, up in the index. Bring it down first: use the power law, or \\(\\ln(e) = 1\\), which does it in one go.' },
+    R_lne:    { ok: true, t: 'That works, but replace \\(\\ln(e)\\) with 1 first. It makes the rearranging much cleaner.' },
     R_inside: { t: '\\({v}\\) is inside the logs, so you cannot rearrange yet. Combine the logs into a single log first.' },
     R_single: { t: '\\({v}\\) is still inside a log. With a single log on each side, undo the log first; then the insides are equal.' },
     ALG:      { t: 'There are no logs left. This is algebra now: rearrange.' },
@@ -1496,7 +1496,7 @@ waitForKaTeX(buildRefPanels);
       const s0 = S(it, eq(pw(E, ex), bN), 'expE');
       const s1 = S(it, eq(L('e', pw(E, ex)), L('e', bN)), 'lnE');
       const s2 = S(it, eq(exLnE, L('e', bN)), 'lnE1');
-      const s3 = S(it, eq(ex, L('e', bN)), 'coefLin', '\\(\\ln e = 1\\)');
+      const s3 = S(it, eq(ex, L('e', bN)), 'coefLin', '\\(\\ln(e) = 1\\)');
       const s4 = S(it, eq(x, fin), 'final', 'Divide by \\(' + k + '\\)');
       go(it, s0, 'ln', s1); go(it, s1, 'sp1', s3); go(it, s1, 'power', s2); go(it, s2, 'sp1', s3); go(it, s3, 'rearrange', s4);
       it.mis.push({ id: 'misK', v: ev(L('e', bN)),
@@ -1521,7 +1521,7 @@ waitForKaTeX(buildRefPanels);
       const s1 = S(it, eq(pw(E, ex), ratio), 'expE', 'Divide by \\(' + V0 + '\\)');
       const s2 = S(it, eq(L('e', pw(E, ex)), L('e', ratio)), 'lnE');
       const s3 = S(it, eq(mul(ex, lnE), L('e', ratio)), 'lnE1');
-      const s4 = S(it, eq(ex, L('e', ratio)), 'coefLin', '\\(\\ln e = 1\\)');
+      const s4 = S(it, eq(ex, L('e', ratio)), 'coefLin', '\\(\\ln(e) = 1\\)');
       const s5 = S(it, eq(t, one ? neg(L('e', ratio)) : neg(mul(RC, L('e', ratio)))), 'final',
         'Multiply by \\(-' + tex(RC) + '\\)');
       go(it, s0, 'rearrange', s1); go(it, s1, 'ln', s2); go(it, s2, 'sp1', s4); go(it, s2, 'power', s3);
@@ -1581,8 +1581,8 @@ waitForKaTeX(buildRefPanels);
       if (m === null) {
         const s0 = S(it, eq(sum, N(1)), 'sum');
         s1 = S(it, eq(L(10, prod), N(1)), 'singleConst');
-        const s0b = S(it, eq(sum, L(10, N(10))), 'sum10', 'Write 1 as \\(\\log 10\\)');
-        s1b = S(it, eq(L(10, prod), L(10, N(10))), 'single10', 'Write 1 as \\(\\log 10\\)');
+        const s0b = S(it, eq(sum, L(10, N(10))), 'sum10', 'Write 1 as \\(\\log(10)\\)');
+        s1b = S(it, eq(L(10, prod), L(10, N(10))), 'single10', 'Write 1 as \\(\\log(10)\\)');
         s2 = S(it, eq(prod, N(10)), 'alg');
         go(it, s0, 'product', s1); go(it, s0, 'sp1', s0b); go(it, s0b, 'product', s1b);
         go(it, s1, 'sp1', s1b); go(it, s1, 'undo', s2); go(it, s1b, 'undo', s2);
@@ -1609,7 +1609,7 @@ waitForKaTeX(buildRefPanels);
       go(it, s2, 'rearrange', s3); go(it, s3, 'rearrange', s4); go(it, s4, 'rearrange', s5);
       it.answer = r;
       it.mis.push({ id: 'misRoot', v: -s,
-        msg: '\\(x = ' + (-s) + '\\) cannot be a solution: it makes \\(\\log x = \\log(' + (-s) +
+        msg: '\\(x = ' + (-s) + '\\) cannot be a solution: it makes \\(\\log(x) = \\log(' + (-s) +
           ')\\), and logs are only defined for positive numbers.' });
       items.push(it);
     });
@@ -1650,8 +1650,8 @@ waitForKaTeX(buildRefPanels);
     { id: 'F1', stage: 1, name: 'Take logs', eg: '3^x = 20', build: buildF1 },
     { id: 'F2', stage: 2, name: 'Power law, then rearrange', eg: '2^{3x} = 50,\\; 5^{x+1} = 30', build: buildF2 },
     { id: 'F3', stage: 3, name: 'Base e, and a capacitor', eg: 'e^{2x} = 7,\\; V = V_0e^{-t/RC}', build: buildF3 },
-    { id: 'F4', stage: 4, name: 'Quotient law', eg: '\\log(x + 3) - \\log x = \\log 4', build: buildF4 },
-    { id: 'F5', stage: 5, name: 'Product law', eg: '\\log x + \\log(x + 3) = 1', build: buildF5 },
+    { id: 'F4', stage: 4, name: 'Quotient law', eg: '\\log(x + 3) - \\log(x) = \\log(4)', build: buildF4 },
+    { id: 'F5', stage: 5, name: 'Product law', eg: '\\log(x) + \\log(x + 3) = 1', build: buildF5 },
     { id: 'F6', stage: 6, name: 'Two bases', eg: '2^x = 5^{x - 1}', build: buildF6 },
   ].map(f => {
     const built = f.build();
@@ -1662,12 +1662,12 @@ waitForKaTeX(buildRefPanels);
   FAMILIES.forEach(f => { famById[f.id] = f; });
 
   const SOLVE_LAWS = [
-    '\\log(ab) = \\log a + \\log b',
-    '\\log\\!\\left(\\tfrac{a}{b}\\right) = \\log a - \\log b',
-    '\\log(a^n) = n\\log a',
-    '\\log 10 = 1 \\qquad \\ln e = 1',
-    '\\log 1 = 0 \\qquad \\ln 1 = 0',
-    '10^{\\log y} = y \\qquad e^{\\ln y} = y',
+    '\\log(ab) = \\log(a) + \\log(b)',
+    '\\log\\!\\left(\\tfrac{a}{b}\\right) = \\log(a) - \\log(b)',
+    '\\log(a^n) = n\\log(a)',
+    '\\log(10) = 1 \\qquad \\ln(e) = 1',
+    '\\log(1) = 0 \\qquad \\ln(1) = 0',
+    '10^{\\log(y)} = y \\qquad e^{\\ln(y)} = y',
   ];
 
   // ── Session ────────────────────────────────────────────────────────────
@@ -1723,7 +1723,7 @@ waitForKaTeX(buildRefPanels);
 
   // ── Start screen ───────────────────────────────────────────────────────
   function applySkip() {
-    const i = LAWS.findIndex(l => l.indexOf('\\log_a b') === 0);
+    const i = LAWS.findIndex(l => l.indexOf('\\log_a(b)') === 0);
     const hide = mode === 'laws' && $('skipCob').checked;
     [$('startLaws'), ...document.querySelectorAll('.ref-grid')].forEach(p => { if (p.children[i]) p.children[i].hidden = hide; });
   }
