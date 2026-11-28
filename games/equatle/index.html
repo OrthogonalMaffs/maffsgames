@@ -283,7 +283,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="lbh"><span class="lbt">Daily Leaderboard</span><span class="lbdate" id="lbd">—</span></div>
     <div id="lbrows"></div>
     <div id="lbsub" style="display:none"><div class="lbsr">
-      <input class="lbname" id="lbname" type="text" maxlength="20" placeholder="Your name…" style="background:var(--surface2);border:1px solid var(--bdr);border-radius:3px;padding:.4rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--body);outline:none;width:100%;margin-bottom:.4rem">
+      <input class="lbname" id="lbname" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your initials" aria-label="Your initials" style="background:var(--surface2);border:1px solid var(--bdr);border-radius:3px;padding:.4rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--body);outline:none;width:100%;margin-bottom:.4rem">
       <button class="btn bg" id="lbsbtn" onclick="submitLB()" disabled>Submit Score (finish puzzle first)</button>
     </div></div>
   </div>
@@ -914,14 +914,46 @@ function enableSub(){
   btn.disabled=!(done&&daily);
   btn.textContent=done?'Submit Score to Leaderboard':'Submit Score (finish puzzle first)';
 }
+// Initials, never a name (contract INITIALS-STANDARD, 28 Nov 2026): the shared rule is MaffsInitials
+// (schools/assets/firebase-leaderboard.js), checked and saved as mfg_initials exactly as the leaderboard pop-up does.
+// Blank is the anonymous default. scripts/check-name-inputs.py holds every name box on the site to this.
+const ANON='Anonymous';
+function iniCheck(raw){
+  const MI=window.MaffsInitials, t=String(raw==null?'':raw).trim();
+  if(!t) return {ok:true,ini:''};
+  if(!MI) return {ok:false,msg:'Initials cannot be checked on this page.'};
+  const ini=MI.normaliseInitials(t);
+  if(ini.length!==3) return {ok:false,msg:'Type three letters, or leave it blank.'};
+  if(MI.isBlocked(ini)) return {ok:false,msg:'Those initials are not allowed.'};
+  return {ok:true,ini};
+}
+// Names stored before initials: past days' lists are removed; in today's list a name that is not initials shows as ---.
+function cleanLists(){
+  try{
+    const today=LBK(), gone=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('eq_lb_')===0&&k!==today)gone.push(k);}
+    gone.forEach(k=>localStorage.removeItem(k));
+    const MI=window.MaffsInitials, lb=llb(); let changed=false;
+    lb.forEach(e=>{if(e&&e.n!==ANON&&e.n!=='---'&&!(/^[A-Z]{3}$/.test(e.n)&&!(MI&&MI.isBlocked(e.n)))){e.n='---';changed=true;}});
+    if(changed) slb(lb);
+  }catch(e){}
+}
+function initIniBox(){
+  const el=document.getElementById('lbname'); if(!el) return;
+  try{const saved=localStorage.getItem('mfg_initials');if(saved&&saved.length===3)el.value=saved;}catch(e){}
+  el.addEventListener('input',()=>{const MI=window.MaffsInitials;if(!MI)return;const n=MI.normaliseInitials(el.value).slice(0,3);if(el.value!==n)el.value=n;});
+}
 function submitLB(){
   if(G.status==='playing'){toast('Finish the puzzle first.');return;}
   const lb=llb();
-  const name=(document.getElementById('lbname').value||'').trim().slice(0,20)||'Anonymous';
+  const v=iniCheck(document.getElementById('lbname').value);
+  if(!v.ok){toast(v.msg,2500);return;}
+  const name=v.ini||ANON;
   if(lb.find(e=>e.n===name)){toast('Already submitted today.',2500);return;}
   const s=lstats(), elapsed=G.t1?Math.round((G.t1-G.t0)/1000):999;
   lb.push({n:name,g:G.status==='won'?G.guesses.length:7,t:elapsed,s:s.streak||0});
   lb.sort((a,b)=>a.g-b.g||a.t-b.t||b.s-a.s);
+  if(v.ini){try{localStorage.setItem('mfg_initials',v.ini);}catch(e){}}
   slb(lb); renderLB(); toast('Score submitted!',2500);
   document.getElementById('lbsbtn').disabled=true;
   document.getElementById('lbsbtn').textContent='Submitted ✓';
@@ -959,6 +991,7 @@ function loadA11y(){
 function init(){
   loadA11y();
   lp();
+  cleanLists(); initIniBox();
   document.body.classList.toggle('cb',PREFS.cb);
   document.getElementById('t-hard').checked=PREFS.hard;
   document.getElementById('t-free').checked=PREFS.free;
