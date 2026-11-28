@@ -113,6 +113,7 @@ a.back-link:hover{color:var(--text)}
 .daily-list ol{margin-left:1.4rem;font-size:.92rem;line-height:1.6}
 .name-row{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
 .name-row input{min-height:44px;padding:.3rem .5rem;border-radius:8px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;width:12em}
+.name-err{color:var(--w1);font-size:.85rem;text-align:center;margin-top:.3rem}
 
 @media (max-width:420px){
   .container{padding:.5rem}
@@ -209,7 +210,8 @@ body.accessible p,body.accessible .fb-line,body.accessible .dyk,body.accessible 
       <div class="daily-list" id="dailyList" hidden>
         <h3>Today’s list on this device</h3>
         <ol id="dailyOl"></ol>
-        <div class="name-row" id="nameRow"><input id="nameIn" type="text" maxlength="20" placeholder="Your name" aria-label="Your name for today’s list"><button class="btn" type="button" id="saveBtn">Add to the list</button></div>
+        <div class="name-row" id="nameRow"><input id="nameIn" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your initials" aria-label="Your initials for today’s list"><button class="btn" type="button" id="saveBtn">Add to the list</button></div>
+        <p class="name-err" id="nameErr" role="alert" hidden></p>
       </div>
       <div class="res-btns">
         <button class="btn solid" id="againBtn" type="button">Play again</button>
@@ -1624,19 +1626,68 @@ var LADDERS = {
     $('againBtn').hidden = true;
     show('results');
   }
-  // Today's list: names and scores kept on this device only, never sent anywhere.
+  // Today's list: initials and scores kept on this device only, never sent anywhere.
   function listKey() { return '52dle_list_' + level + '_' + date; }
+  // Initials, never a name (contract INITIALS-STANDARD, 28 Nov 2026): the shared rule is MaffsInitials
+  // (schools/assets/firebase-leaderboard.js), checked and saved as mfg_initials exactly as the leaderboard pop-up does.
+  // Blank is the anonymous default. scripts/check-name-inputs.py holds every name box on the site to this.
+  var ANON = 'Anonymous';
+  function iniCheck(raw) {
+    var MI = window.MaffsInitials, t = String(raw == null ? '' : raw).trim();
+    if (!t) return { ok: true, ini: '' };
+    if (!MI) return { ok: false, msg: 'Initials cannot be checked on this page.' };
+    var ini = MI.normaliseInitials(t);
+    if (ini.length !== 3) return { ok: false, msg: 'Type three letters, or leave it blank.' };
+    if (MI.isBlocked(ini)) return { ok: false, msg: 'Those initials are not allowed.' };
+    return { ok: true, ini: ini };
+  }
+  // Names stored before initials: past days' lists are removed; in today's lists a name that is not initials shows as ---.
+  function cleanLists() {
+    try {
+      var today = '_' + ukDate(new Date()), MI = window.MaffsInitials, keep = [], gone = [], i, k;
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (!k || k.indexOf('52dle_list_') !== 0) continue;
+        if (k.slice(-today.length) === today) keep.push(k); else gone.push(k);
+      }
+      gone.forEach(function (key) { localStorage.removeItem(key); });
+      keep.forEach(function (key) {
+        var arr = [], changed = false;
+        try { arr = JSON.parse(lsGet(key) || '[]'); } catch (e) {}
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (e) {
+          if (e && e.name !== ANON && e.name !== '---' && !(/^[A-Z]{3}$/.test(e.name) && !(MI && MI.isBlocked(e.name)))) { e.name = '---'; changed = true; }
+        });
+        if (changed) lsSet(key, JSON.stringify(arr));
+      });
+    } catch (e) {}
+  }
+  function initIniBox() {
+    var el = $('nameIn');
+    var saved = lsGet('mfg_initials');
+    if (saved && saved.length === 3) el.value = saved;
+    el.addEventListener('input', function () {
+      var MI = window.MaffsInitials; if (!MI) return;
+      var n = MI.normaliseInitials(el.value).slice(0, 3);
+      if (el.value !== n) el.value = n;
+      $('nameErr').hidden = true;
+    });
+  }
   function renderDailyList() {
     var arr = [];
     try { arr = JSON.parse(lsGet(listKey()) || '[]'); } catch (e) {}
     $('dailyOl').innerHTML = arr.length ? arr.map(function (e) { return '<li>' + esc(e.name) + ': ' + e.score + '</li>'; }).join('') : '<li>Nobody yet.</li>';
   }
   function saveName() {
-    var name = $('nameIn').value.trim().slice(0, 20) || 'Anonymous', st = dailyState(date, level) || {}, arr = [];
+    var v = iniCheck($('nameIn').value);
+    if (!v.ok) { $('nameErr').textContent = v.msg; $('nameErr').hidden = false; return; }
+    $('nameErr').hidden = true;
+    var name = v.ini || ANON, st = dailyState(date, level) || {}, arr = [];
     try { arr = JSON.parse(lsGet(listKey()) || '[]'); } catch (e) {}
     arr.push({ name: name, score: st.score || 0 });
     arr.sort(function (a, b) { return b.score - a.score; });
     lsSet(listKey(), JSON.stringify(arr));
+    if (v.ini) lsSet('mfg_initials', v.ini);
     $('nameIn').value = '';
     renderDailyList();
   }
@@ -1658,6 +1709,7 @@ var LADDERS = {
   $('menuBtn').addEventListener('click', function () { state = 'menu'; dailyNote(); show('menu'); });
   $('shareBtn').addEventListener('click', share);
   $('saveBtn').addEventListener('click', saveName);
+  cleanLists(); initIniBox();
   (function () {
     var KEY = 'mfg_accessible', btn = $('a11yToggle');
     function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }

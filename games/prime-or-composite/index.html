@@ -136,6 +136,7 @@ body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:'Out
 .modal-name label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim)}
 .name-input{background:#0f172a;border:2px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text);outline:none;width:100%;transition:border-color 0.2s}
 .name-input:focus{border-color:var(--accent)}
+.name-err{font-size:13px;color:var(--red)}
 .modal-acts{display:flex;gap:8px;padding:16px 24px 24px}
 .modal-acts .btn{flex:1}
 
@@ -233,8 +234,9 @@ driver did, so the tap-through still meets right and wrong answers. -->
     <div class="modal-header"><div class="modal-result" id="modal-result">Game Over</div></div>
     <div class="modal-score" id="modal-score"></div>
     <div class="modal-name">
-      <label>Your name for the leaderboard</label>
-      <input class="name-input" id="name-input" type="text" maxlength="20" placeholder="Anonymous">
+      <label for="name-input">Your initials for the leaderboard</label>
+      <input class="name-input" id="name-input" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your initials">
+      <div class="name-err" id="name-err" role="alert" hidden></div>
     </div>
     <div class="modal-acts">
       <button class="btn btn-ghost" onclick="closeModal()">Play Again</button>
@@ -535,13 +537,46 @@ function renderLB(hl){
     </div>`).join('');
 }
 function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+// Initials, never a name (contract INITIALS-STANDARD, 28 Nov 2026): the shared rule is MaffsInitials
+// (schools/assets/firebase-leaderboard.js), checked and saved as mfg_initials exactly as the leaderboard pop-up does.
+// Blank is the anonymous default. scripts/check-name-inputs.py holds every name box on the site to this.
+const ANON='Anonymous';
+function iniCheck(raw){
+  const MI=window.MaffsInitials, t=String(raw==null?'':raw).trim();
+  if(!t) return {ok:true,ini:''};
+  if(!MI) return {ok:false,msg:'Initials cannot be checked on this page.'};
+  const ini=MI.normaliseInitials(t);
+  if(ini.length!==3) return {ok:false,msg:'Type three letters, or leave it blank.'};
+  if(MI.isBlocked(ini)) return {ok:false,msg:'Those initials are not allowed.'};
+  return {ok:true,ini};
+}
+// Names stored before initials: past days' lists are removed; in today's list a name that is not initials shows as ---.
+function cleanLists(){
+  try{
+    const today=LKEY(), gone=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('poc_lb_')===0&&k!==today)gone.push(k);}
+    gone.forEach(k=>localStorage.removeItem(k));
+    const MI=window.MaffsInitials, arr=loadLB(); let changed=false;
+    arr.forEach(e=>{if(e&&e.name!==ANON&&e.name!=='---'&&!(/^[A-Z]{3}$/.test(e.name)&&!(MI&&MI.isBlocked(e.name)))){e.name='---';changed=true;}});
+    if(changed) localStorage.setItem(today,JSON.stringify(arr));
+  }catch(e){}
+}
+function initIniBox(){
+  const el=document.getElementById('name-input'); if(!el) return;
+  try{const saved=localStorage.getItem('mfg_initials');if(saved&&saved.length===3)el.value=saved;}catch(e){}
+  el.addEventListener('input',()=>{const MI=window.MaffsInitials;if(!MI)return;const n=MI.normaliseInitials(el.value).slice(0,3);if(el.value!==n)el.value=n;document.getElementById('name-err').hidden=true;});
+}
 function submitToLB(){
-  const name=document.getElementById('name-input').value.trim().slice(0,20)||'Anonymous';
+  const v=iniCheck(document.getElementById('name-input').value), err=document.getElementById('name-err');
+  if(!v.ok){err.textContent=v.msg;err.hidden=false;return;}
+  err.hidden=true;
+  const name=v.ini||ANON;
   const arr=loadLB();
   const _prevBest=arr.length>0?arr[0].sc:0;
   arr.push({name,sc:score,acc:Math.round(correct/questions.length*100),ts:Date.now()});
   arr.sort((a,b)=>b.sc-a.sc);
   localStorage.setItem(LKEY(),JSON.stringify(arr));
+  if(v.ini){try{localStorage.setItem('mfg_initials',v.ini);}catch(e){}}
   document.getElementById('modal').classList.add('hidden');
   renderLB(name);
   document.getElementById('start-btn').style.display='block';
@@ -554,6 +589,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='c'||e.key==='C')answer(false);
 });
 
+cleanLists(); initIniBox();
 renderLB('');
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
 </script>
