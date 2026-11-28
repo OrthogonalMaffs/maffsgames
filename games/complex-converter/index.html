@@ -812,7 +812,7 @@ const WHY = (function () {
     const c = Math.cos(q.argDeg * Math.PI / 180), s = Math.sin(q.argDeg * Math.PI / 180);
     const cz = x => (Math.abs(x) < 1e-9 ? 0 : x);
     switch (kind) {
-      case 'upside': return '\\text{The fraction is upside down: }\\tan\\theta = \\dfrac{\\mathrm{Im}}{\\mathrm{Re}}\\text{, opposite over adjacent.}';
+      case 'upside': return '\\text{The fraction is upside down: }\\tan(\\theta) = \\dfrac{\\mathrm{Im}}{\\mathrm{Re}}\\text{, opposite over adjacent.}';
       case 'mod_part': return '\\text{r uses both parts: }r = \\sqrt{\\mathrm{Re}^2 + \\mathrm{Im}^2}\\text{, not one of them.}';
       case 'mod_sum': return '\\text{r is not Re + Im: square both parts, add, then take the square root.}';
       case 'mod_noroot': return '\\text{That is }\\mathrm{Re}^2 + \\mathrm{Im}^2\\text{: r is its square root.}';
@@ -852,8 +852,8 @@ const WHY = (function () {
     } else if (q.target === 'cartesian') {
       const R = G.rTex === '1' ? '' : G.rTex, rad = G.deg ? G.th * Math.PI / 180 : G.th;
       const arg = '(' + G.thTex + ')';
-      L.push('\\mathrm{Re} = r\\cos\\theta = ' + R + '\\cos' + arg + ' ' + rel(G.r * Math.cos(rad), A.re) + ' ' + A.reTex);
-      L.push('\\mathrm{Im} = r\\sin\\theta = ' + R + '\\sin' + arg + ' ' + rel(G.r * Math.sin(rad), A.im) + ' ' + A.imTex);
+      L.push('\\mathrm{Re} = r\\cos(\\theta) = ' + R + '\\cos' + arg + ' ' + rel(G.r * Math.cos(rad), A.re) + ' ' + A.reTex);
+      L.push('\\mathrm{Im} = r\\sin(\\theta) = ' + R + '\\sin' + arg + ' ' + rel(G.r * Math.sin(rad), A.im) + ' ' + A.imTex);
       if (ax) L.push('\\text{The point is on the ' + ax + '.}');
     } else {
       // polar <-> exponential: r stays; only the angle's unit changes, then it is brought into range.

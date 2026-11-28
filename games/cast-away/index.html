@@ -232,7 +232,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     <div class="header"><h1>CAST Away</h1><div class="sub" id="tagline">Your calculator says one. The graph says infinity. Make up your mind: it's two.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <div class="band" id="bandMenu" aria-hidden="true"></div>
     <div class="panel menu-info">
-      <p>Solve <span class="tx" data-tex="\sin x = k"></span>, <span class="tx" data-tex="\cos x = k"></span> and <span class="tx" data-tex="\tan x = k"></span> between <span class="tx" data-tex="0^\circ"></span> and <span class="tx" data-tex="360^\circ"></span>. Find the size of the angle, use CAST to find the quadrants, and check every answer against the graph and the interval.</p>
+      <p>Solve <span class="tx" data-tex="\sin(x) = k"></span>, <span class="tx" data-tex="\cos(x) = k"></span> and <span class="tx" data-tex="\tan(x) = k"></span> between <span class="tx" data-tex="0^\circ"></span> and <span class="tx" data-tex="360^\circ"></span>. Find the size of the angle, use CAST to find the quadrants, and check every answer against the graph and the interval.</p>
       <div class="watch">
         <div class="watch-h">Watch one first</div>
         <div class="watch-d">Six short steps, one idea at a time. No score, no clock.</div>
@@ -541,7 +541,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   // Interval wording
   function ivTex(q) { return q.closed ? '0^\\circ \\le x \\le 360^\\circ' : '0^\\circ \\le x < 360^\\circ'; }
-  function eqTex(q) { return '\\' + q.fn + ' x = ' + q.tex; }
+  function eqTex(q) { return '\\' + q.fn + '(x) = ' + q.tex; }
   function deg(x, whole) { return fmt(x, whole) + '^\\circ'; }
   function list(xs, whole) {
     if (!xs.length) return 'no solutions';
@@ -1130,7 +1130,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   var WALK = {
     sin: {
       title: 'Sine', fn: 'sin', m: 'half', sign: 1, kind: 'std', closed: false,
-      ask: 'Solve \\(\\sin x = 0.5\\) for \\(0^\\circ \\le x < 360^\\circ\\).',
+      ask: 'Solve \\(\\sin(x) = 0.5\\) for \\(0^\\circ \\le x < 360^\\circ\\).',
       steps: [
         { text: 'Your calculator says \\(\\sin^{-1}(0.5) = 30^\\circ\\). That\'s one answer.', cast: { rays: [30] }, graph: { line: true, points: [30] } },
         { text: 'But look at the graph: the line \\(y = 0.5\\) crosses the sine curve twice between \\(0^\\circ\\) and \\(360^\\circ\\).', cast: { rays: [30] }, graph: { line: true, points: 'sols', labels: false } },
@@ -1143,7 +1143,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     },
     cos: {
       title: 'Cosine', fn: 'cos', m: '0.4', sign: -1, kind: 'non', closed: false,
-      ask: 'Solve \\(\\cos x = -0.4\\) for \\(0^\\circ \\le x < 360^\\circ\\), to 1 d.p.',
+      ask: 'Solve \\(\\cos(x) = -0.4\\) for \\(0^\\circ \\le x < 360^\\circ\\), to 1 d.p.',
       steps: [
         { text: 'Start with the size: \\(\\cos^{-1}(0.4) = 66.4^\\circ\\). Call it \\(\\alpha\\).', cast: { alpha: 'alpha' }, graph: {} },
         { text: 'The answer is negative, so cosine must be negative: the S and T quadrants.', cast: { lit: ['S', 'T'], alpha: 'alpha' }, graph: {} },
@@ -1156,7 +1156,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     },
     tan: {
       title: 'Tangent', fn: 'tan', m: 'one', sign: -1, kind: 'std', closed: true,
-      ask: 'Solve \\(\\tan x = -1\\) for \\(0^\\circ \\le x \\le 360^\\circ\\).',
+      ask: 'Solve \\(\\tan(x) = -1\\) for \\(0^\\circ \\le x \\le 360^\\circ\\).',
       steps: [
         { text: 'Your calculator says \\(\\tan^{-1}(-1) = -45^\\circ\\). That\'s not in the interval — don\'t stop there.', cast: { calc: -45 }, graph: { ivEm: true } },
         { text: 'Take the size: \\(\\alpha = 45^\\circ\\).', cast: { alpha: 'alpha' }, graph: {} },

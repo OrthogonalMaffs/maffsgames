@@ -77,23 +77,24 @@ QUOTA = {1: {'std': 7, 'special': 3}, 2: {'std': 4, 'non': 6}, 3: {'non': 6, 'st
          4: {'non': 6, 'std': 1, 'special': 2, 'impossible': 1}}
 CALC = {1: 'optional', 2: 'optional', 3: 'optional', 4: 'scientific'}
 
-# The contract's scripts (CAST-AWAY-BUILD, item 6), word for word.
+# The contract's scripts (CAST-AWAY-BUILD, item 6), word for word, but for each title's function argument, in brackets
+# since FUNCTION-BRACKETS (Jon, 27 Nov 2026: a function's argument is always in round brackets; canon 7.1.1).
 CONTRACT_WALK = {
-    'sin': ('Solve sin x = 0.5 for 0° ≤ x < 360°.', [
+    'sin': ('Solve sin(x) = 0.5 for 0° ≤ x < 360°.', [
         "Your calculator says sin⁻¹(0.5) = 30°. That's one answer.",
         "But look at the graph: the line y = 0.5 crosses the sine curve twice between 0° and 360°.",
         "Sine is positive in the S and A quadrants — the first two.",
         "In the S quadrant the angle is 180° − 30° = 150°.",
         "Check the interval: 30° and 150° are both in it.",
         "x = 30° or x = 150°. Not one. Not infinity. Two."]),
-    'cos': ('Solve cos x = −0.4 for 0° ≤ x < 360°, to 1 d.p.', [
+    'cos': ('Solve cos(x) = −0.4 for 0° ≤ x < 360°, to 1 d.p.', [
         "Start with the size: cos⁻¹(0.4) = 66.4°. Call it α.",
         "The answer is negative, so cosine must be negative: the S and T quadrants.",
         "In S: 180° − 66.4° = 113.6°.",
         "In T: 180° + 66.4° = 246.4°.",
         "On the graph, y = −0.4 crosses the cosine curve at exactly those two places.",
         "x = 113.6° or x = 246.4°."]),
-    'tan': ('Solve tan x = −1 for 0° ≤ x ≤ 360°.', [
+    'tan': ('Solve tan(x) = −1 for 0° ≤ x ≤ 360°.', [
         "Your calculator says tan⁻¹(−1) = −45°. That's not in the interval — don't stop there.",
         "Take the size: α = 45°.",
         "Tangent is negative in the S and C quadrants.",

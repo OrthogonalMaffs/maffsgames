@@ -368,9 +368,9 @@ const Q_ALEVEL=[
 hints:['Subtract ½at² from both sides','Divide by t'],
 steps:['s - \\dfrac{1}{2}at^2 = ut','u = \\dfrac{s - \\frac{1}{2}at^2}{t} = \\dfrac{2s - at^2}{2t}']},
 
-{stage:2,formula:'\\ln y = \\ln a + bx',target:'y',correct:'y = ae^{bx}',d:['y = a + e^{bx}','y = e^{a + bx}','y = \\dfrac{e^{bx}}{a}'],
-hints:['Use the log law: \\(\\ln a + bx = \\ln a + \\ln(e^{bx}) = \\ln(ae^{bx})\\)','Exponentiate both sides'],
-steps:['\\ln y = \\ln a + bx','\\ln y = \\ln(ae^{bx})','y = ae^{bx}']},
+{stage:2,formula:'\\ln(y) = \\ln(a) + bx',target:'y',correct:'y = ae^{bx}',d:['y = a + e^{bx}','y = e^{a + bx}','y = \\dfrac{e^{bx}}{a}'],
+hints:['Use the log law: \\(\\ln(a) + bx = \\ln(a) + \\ln(e^{bx}) = \\ln(ae^{bx})\\)','Exponentiate both sides'],
+steps:['\\ln(y) = \\ln(a) + bx','\\ln(y) = \\ln(ae^{bx})','y = ae^{bx}']},
 
 // Stage 3
 {stage:3,formula:'T = 2\\pi\\sqrt{\\dfrac{m}{k}}',target:'k',correct:'k = \\dfrac{4\\pi^2 m}{T^2}',d:['k = \\dfrac{T^2 m}{4\\pi^2}','k = \\dfrac{2\\pi m}{T}','k = \\dfrac{m}{T^2}'],
@@ -414,7 +414,7 @@ steps:['F = \\dfrac{mv^2}{r}','Fr = mv^2','r = \\dfrac{mv^2}{F}']},
 hints:['Multiply both sides by 2','Divide both sides by x²'],
 steps:['E = \\dfrac{1}{2}kx^2','2E = kx^2','k = \\dfrac{2E}{x^2}']},
 
-{stage:2,formula:'y = ae^{kx}',target:'k',correct:'k = \\dfrac{1}{x}\\ln\\left(\\dfrac{y}{a}\\right)',d:['k = \\ln\\left(\\dfrac{y}{ax}\\right)','k = \\dfrac{\\ln y - a}{x}','k = x\\ln\\left(\\dfrac{y}{a}\\right)'],
+{stage:2,formula:'y = ae^{kx}',target:'k',correct:'k = \\dfrac{1}{x}\\ln\\left(\\dfrac{y}{a}\\right)',d:['k = \\ln\\left(\\dfrac{y}{ax}\\right)','k = \\dfrac{\\ln(y) - a}{x}','k = x\\ln\\left(\\dfrac{y}{a}\\right)'],
 hints:['Divide both sides by a','Take ln of both sides, then divide by x'],
 steps:['y = ae^{kx}','\\dfrac{y}{a} = e^{kx}','\\ln\\left(\\dfrac{y}{a}\\right) = kx','k = \\dfrac{1}{x}\\ln\\left(\\dfrac{y}{a}\\right)']},
 
@@ -430,7 +430,7 @@ steps:['F = \\dfrac{Gm_1 m_2}{r^2}','r^2 = \\dfrac{Gm_1 m_2}{F}','r = \\sqrt{\\d
 hints:['Divide both sides by P','Take the nth root, then subtract 1'],
 steps:['A = P(1 + r)^n','\\dfrac{A}{P} = (1 + r)^n','\\sqrt[n]{\\dfrac{A}{P}} = 1 + r','r = \\sqrt[n]{\\dfrac{A}{P}} - 1']},
 
-{stage:3,formula:'y = ae^{kx}',target:'x',correct:'x = \\dfrac{1}{k}\\ln\\left(\\dfrac{y}{a}\\right)',d:['x = \\ln\\left(\\dfrac{y}{ak}\\right)','x = k\\ln\\left(\\dfrac{y}{a}\\right)','x = \\dfrac{\\ln y}{ak}'],
+{stage:3,formula:'y = ae^{kx}',target:'x',correct:'x = \\dfrac{1}{k}\\ln\\left(\\dfrac{y}{a}\\right)',d:['x = \\ln\\left(\\dfrac{y}{ak}\\right)','x = k\\ln\\left(\\dfrac{y}{a}\\right)','x = \\dfrac{\\ln(y)}{ak}'],
 hints:['Divide both sides by a','Take ln of both sides, then divide by k'],
 steps:['y = ae^{kx}','\\ln\\left(\\dfrac{y}{a}\\right) = kx','x = \\dfrac{1}{k}\\ln\\left(\\dfrac{y}{a}\\right)']},
 
@@ -442,7 +442,7 @@ steps:['E = \\dfrac{1}{2}kx^2','\\dfrac{2E}{k} = x^2','x = \\sqrt{\\dfrac{2E}{k}
 hints:['Divide by ω, then square both sides','Rearrange for x², then square root'],
 steps:['\\dfrac{v}{\\omega} = \\sqrt{A^2 - x^2}','\\dfrac{v^2}{\\omega^2} = A^2 - x^2','x = \\sqrt{A^2 - \\dfrac{v^2}{\\omega^2}}']},
 
-{stage:3,formula:'y = \\ln(3x - 2)',target:'x',correct:'x = \\dfrac{e^y + 2}{3}',d:['x = \\dfrac{e^y - 2}{3}','x = \\dfrac{e^{y + 2}}{3}','x = \\dfrac{\\ln y + 2}{3}'],
+{stage:3,formula:'y = \\ln(3x - 2)',target:'x',correct:'x = \\dfrac{e^y + 2}{3}',d:['x = \\dfrac{e^y - 2}{3}','x = \\dfrac{e^{y + 2}}{3}','x = \\dfrac{\\ln(y) + 2}{3}'],
 hints:['Undo ln: raise e to the power of both sides','Add 2, then divide by 3'],
 steps:['y = \\ln(3x - 2)','e^y = 3x - 2','x = \\dfrac{e^y + 2}{3}']},
 

@@ -392,7 +392,7 @@ PLANTS = [
     ('alevel[31]', 't2-002: sin(A+B) keyed 56/65',
      "ask:'Find sin(A+B)',correct:'\\\\dfrac{63}{65}'", "ask:'Find sin(A+B)',correct:'\\\\dfrac{56}{65}'"),
     ('alevel[47]', 't2-005: the identical option 1 + 2 sin x cos x',
-     "'1 + \\\\cos 2x']", "'1 + 2\\\\sin x\\\\cos x']"),
+     "'1 + \\\\cos(2x)']", "'1 + 2\\\\sin(x)\\\\cos(x)']"),
 ]
 
 

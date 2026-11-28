@@ -657,10 +657,10 @@ function tex(latex) {
 // ─── Reference rules ────────────────────────────────────────────────
 const RULES = [
   {latex: '\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + c', note: 'power rule, n ≠ −1'},
-  {latex: '\\int \\sin x\\,dx = -\\cos x + c', note: 'sine'},
-  {latex: '\\int \\cos x\\,dx = \\sin x + c', note: 'cosine'},
+  {latex: '\\int \\sin(x)\\,dx = -\\cos(x) + c', note: 'sine'},
+  {latex: '\\int \\cos(x)\\,dx = \\sin(x) + c', note: 'cosine'},
   {latex: '\\int e^x\\,dx = e^x + c', note: 'exponential'},
-  {latex: '\\int \\frac{1}{x}\\,dx = \\ln|x| + c', note: 'reciprocal'},
+  {latex: '\\int \\frac{1}{x}\\,dx = \\ln(|x|) + c', note: 'reciprocal'},
   {latex: '\\int u\\,dv = uv - \\int v\\,du', note: 'by parts'},
 ];
 
@@ -702,22 +702,22 @@ const QUESTIONS = {
       wrong:['\\frac{3x^{4/3}}{4}','\\frac{x^{4/3}}{4} + c','\\frac{4x^{4/3}}{3} + c'], exp:'x^(4/3)/(4/3) = 3x^(4/3)/4 + c'},
 
     // ── Trig (8) ─────────────────────────────────────────────────────
-    {rule:'Trig', q:'\\int \\cos x\\,dx', correct:'\\sin x + c',
-      wrong:['\\sin x','-\\sin x + c','\\cos x + c'], exp:'Standard: sin x + c'},
-    {rule:'Trig', q:'\\int \\sin x\\,dx', correct:'-\\cos x + c',
-      wrong:['-\\cos x','\\cos x + c','-\\sin x + c'], exp:'Standard: −cos x + c'},
-    {rule:'Trig', q:'\\int 3\\cos x\\,dx', correct:'3\\sin x + c',
-      wrong:['3\\sin x','-3\\sin x + c','\\sin 3x + c'], exp:'3 × sin x + c = 3sin x + c'},
-    {rule:'Trig', q:'\\int \\sec^2 x\\,dx', correct:'\\tan x + c',
-      wrong:['\\tan x','\\sec x + c','2\\sec x \\tan x + c'], exp:'Standard: tan x + c'},
-    {rule:'Trig', q:'\\int -\\sin x\\,dx', correct:'\\cos x + c',
-      wrong:['\\cos x','-\\cos x + c','\\sin x + c'], exp:'−(−cos x) + c = cos x + c'},
-    {rule:'Trig', q:'\\int 5\\sin x\\,dx', correct:'-5\\cos x + c',
-      wrong:['-5\\cos x','5\\cos x + c','-\\cos 5x + c'], exp:'5 × (−cos x) + c = −5cos x + c'},
-    {rule:'Trig', q:'\\int 2\\sec^2 x\\,dx', correct:'2\\tan x + c',
-      wrong:['2\\tan x','\\tan 2x + c','2\\sec x + c'], exp:'2 × tan x + c = 2tan x + c'},
-    {rule:'Trig', q:'\\int (\\cos x - \\sin x)\\,dx', correct:'\\sin x + \\cos x + c',
-      wrong:['\\sin x + \\cos x','\\sin x - \\cos x + c','-\\sin x + \\cos x + c'], exp:'sin x + (−(−cos x)) + c = sin x + cos x + c'},
+    {rule:'Trig', q:'\\int \\cos(x)\\,dx', correct:'\\sin(x) + c',
+      wrong:['\\sin(x)','-\\sin(x) + c','\\cos(x) + c'], exp:'Standard: sin x + c'},
+    {rule:'Trig', q:'\\int \\sin(x)\\,dx', correct:'-\\cos(x) + c',
+      wrong:['-\\cos(x)','\\cos(x) + c','-\\sin(x) + c'], exp:'Standard: −cos x + c'},
+    {rule:'Trig', q:'\\int 3\\cos(x)\\,dx', correct:'3\\sin(x) + c',
+      wrong:['3\\sin(x)','-3\\sin(x) + c','\\sin(3x) + c'], exp:'3 × sin x + c = 3sin x + c'},
+    {rule:'Trig', q:'\\int \\sec^2(x)\\,dx', correct:'\\tan(x) + c',
+      wrong:['\\tan(x)','\\sec(x) + c','2\\sec(x) \\tan(x) + c'], exp:'Standard: tan x + c'},
+    {rule:'Trig', q:'\\int -\\sin(x)\\,dx', correct:'\\cos(x) + c',
+      wrong:['\\cos(x)','-\\cos(x) + c','\\sin(x) + c'], exp:'−(−cos x) + c = cos x + c'},
+    {rule:'Trig', q:'\\int 5\\sin(x)\\,dx', correct:'-5\\cos(x) + c',
+      wrong:['-5\\cos(x)','5\\cos(x) + c','-\\cos(5x) + c'], exp:'5 × (−cos x) + c = −5cos x + c'},
+    {rule:'Trig', q:'\\int 2\\sec^2(x)\\,dx', correct:'2\\tan(x) + c',
+      wrong:['2\\tan(x)','\\tan(2x) + c','2\\sec(x) + c'], exp:'2 × tan x + c = 2tan x + c'},
+    {rule:'Trig', q:'\\int (\\cos(x) - \\sin(x))\\,dx', correct:'\\sin(x) + \\cos(x) + c',
+      wrong:['\\sin(x) + \\cos(x)','\\sin(x) - \\cos(x) + c','-\\sin(x) + \\cos(x) + c'], exp:'sin x + (−(−cos x)) + c = sin x + cos x + c'},
 
     // ── Exponential (6) ──────────────────────────────────────────────
     {rule:'Exponential', q:'\\int e^x\\,dx', correct:'e^x + c',
@@ -734,14 +734,14 @@ const QUESTIONS = {
       wrong:['-e^{-x}','e^{-x} + c','-xe^{-x} + c'], exp:'e^(−x)/(−1) + c = −e^(−x) + c'},
 
     // ── Logarithm (4) ────────────────────────────────────────────────
-    {rule:'Logarithm', q:'\\int \\frac{1}{x}\\,dx', correct:'\\ln|x| + c',
-      wrong:['\\ln|x|','-x^{-2} + c','x^{-1} + c'], exp:'Standard: ln|x| + c'},
-    {rule:'Logarithm', q:'\\int \\frac{3}{x}\\,dx', correct:'3\\ln|x| + c',
-      wrong:['3\\ln|x|','\\ln|3x| + c','\\frac{3}{x^2} + c'], exp:'3 × ln|x| + c = 3ln|x| + c'},
-    {rule:'Logarithm', q:'\\int \\frac{5}{x}\\,dx', correct:'5\\ln|x| + c',
-      wrong:['5\\ln|x|','\\ln|5x| + c','\\frac{5}{x^2} + c'], exp:'5 × ln|x| + c'},
-    {rule:'Logarithm', q:'\\int \\frac{-2}{x}\\,dx', correct:'-2\\ln|x| + c',
-      wrong:['-2\\ln|x|','2\\ln|x| + c','\\frac{2}{x^2} + c'], exp:'−2 × ln|x| + c'},
+    {rule:'Logarithm', q:'\\int \\frac{1}{x}\\,dx', correct:'\\ln(|x|) + c',
+      wrong:['\\ln(|x|)','-x^{-2} + c','x^{-1} + c'], exp:'Standard: ln|x| + c'},
+    {rule:'Logarithm', q:'\\int \\frac{3}{x}\\,dx', correct:'3\\ln(|x|) + c',
+      wrong:['3\\ln(|x|)','\\ln(|3x|) + c','\\frac{3}{x^2} + c'], exp:'3 × ln|x| + c = 3ln|x| + c'},
+    {rule:'Logarithm', q:'\\int \\frac{5}{x}\\,dx', correct:'5\\ln(|x|) + c',
+      wrong:['5\\ln(|x|)','\\ln(|5x|) + c','\\frac{5}{x^2} + c'], exp:'5 × ln|x| + c'},
+    {rule:'Logarithm', q:'\\int \\frac{-2}{x}\\,dx', correct:'-2\\ln(|x|) + c',
+      wrong:['-2\\ln(|x|)','2\\ln(|x|) + c','\\frac{2}{x^2} + c'], exp:'−2 × ln|x| + c'},
 
     // ── Definite Integrals (7) ───────────────────────────────────────
     {rule:'Definite', q:'\\int_0^1 2x\\,dx', correct:'1',
@@ -750,10 +750,10 @@ const QUESTIONS = {
       wrong:['-8','6','10'], exp:'[x²]₁³ = 9 − 1 = 8'},
     {rule:'Definite', q:'\\int_0^2 3x^2\\,dx', correct:'8',
       wrong:['-8','6','12'], exp:'[x³]₀² = 8 − 0 = 8'},
-    {rule:'Definite', q:'\\int_0^{\\pi} \\sin x\\,dx', correct:'2',
+    {rule:'Definite', q:'\\int_0^{\\pi} \\sin(x)\\,dx', correct:'2',
       wrong:['-2','0','\\pi'], exp:'[−cos x]₀^π = 1+1 = 2'},
     {rule:'Definite', q:'\\int_1^e \\frac{1}{x}\\,dx', correct:'1',
-      wrong:['-1','e','\\ln 2'], exp:'[ln|x|]₁ᵉ = ln e − ln 1 = 1'},
+      wrong:['-1','e','\\ln(2)'], exp:'[ln|x|]₁ᵉ = ln e − ln 1 = 1'},
     {rule:'Definite', q:'\\int_0^3 x^2\\,dx', correct:'9',
       wrong:['-9','6','27'], exp:'[x³/3]₀³ = 27/3 = 9'},
     {rule:'Definite', q:'\\int_1^4 2x\\,dx', correct:'15',
@@ -774,16 +774,16 @@ const QUESTIONS = {
     // ── By Parts (3) ────────────────────────────────────────────────
     {rule:'By Parts', q:'\\int xe^x\\,dx', correct:'xe^x - e^x + c',
       wrong:['xe^x - e^x','xe^x + c','\\frac{x^2 e^x}{2} + c'], exp:'u = x, dv = eˣ dx, so xeˣ − ∫eˣ dx = xeˣ − eˣ + c'},
-    {rule:'By Parts', q:'\\int x\\cos x\\,dx', correct:'x\\sin x + \\cos x + c',
-      wrong:['x\\sin x + \\cos x','x\\sin x + c','x\\cos x - \\sin x + c'], exp:'u = x, dv = cos x dx: x sin x − ∫sin x dx = x sin x + cos x + c'},
-    {rule:'By Parts', q:'\\int \\ln x\\,dx', correct:'x\\ln x - x + c',
-      wrong:['x\\ln x - x','\\frac{1}{x} + c','x\\ln x + c'], exp:'u = ln x, dv = dx, so x ln x − ∫1 dx = x ln x − x + c'},
+    {rule:'By Parts', q:'\\int x\\cos(x)\\,dx', correct:'x\\sin(x) + \\cos(x) + c',
+      wrong:['x\\sin(x) + \\cos(x)','x\\sin(x) + c','x\\cos(x) - \\sin(x) + c'], exp:'u = x, dv = cos x dx: x sin x − ∫sin x dx = x sin x + cos x + c'},
+    {rule:'By Parts', q:'\\int \\ln(x)\\,dx', correct:'x\\ln(x) - x + c',
+      wrong:['x\\ln(x) - x','\\frac{1}{x} + c','x\\ln(x) + c'], exp:'u = ln x, dv = dx, so x ln x − ∫1 dx = x ln x − x + c'},
 
     // ── Partial Fractions (2) ────────────────────────────────────────
-    {rule:'Partial Fractions', q:'\\int \\frac{1}{(x+1)(x+2)}\\,dx', correct:'\\ln|x+1| - \\ln|x+2| + c',
-      wrong:['\\ln|x+1| - \\ln|x+2|','\\ln|(x+1)(x+2)| + c','\\frac{1}{x+1} - \\frac{1}{x+2} + c'], exp:'1/((x+1)(x+2)) = 1/(x+1) − 1/(x+2), so ln|x+1| − ln|x+2| + c'},
-    {rule:'Partial Fractions', q:'\\int \\frac{3}{(x-1)(x+2)}\\,dx', correct:'\\ln|x-1| - \\ln|x+2| + c',
-      wrong:['\\ln|x-1| - \\ln|x+2|','3\\ln|(x-1)(x+2)| + c','\\frac{3}{x-1} - \\frac{3}{x+2} + c'], exp:'3/((x−1)(x+2)) = 1/(x−1) − 1/(x+2), so ln|x−1| − ln|x+2| + c'},
+    {rule:'Partial Fractions', q:'\\int \\frac{1}{(x+1)(x+2)}\\,dx', correct:'\\ln(|x+1|) - \\ln(|x+2|) + c',
+      wrong:['\\ln(|x+1|) - \\ln(|x+2|)','\\ln(|(x+1)(x+2)|) + c','\\frac{1}{x+1} - \\frac{1}{x+2} + c'], exp:'1/((x+1)(x+2)) = 1/(x+1) − 1/(x+2), so ln|x+1| − ln|x+2| + c'},
+    {rule:'Partial Fractions', q:'\\int \\frac{3}{(x-1)(x+2)}\\,dx', correct:'\\ln(|x-1|) - \\ln(|x+2|) + c',
+      wrong:['\\ln(|x-1|) - \\ln(|x+2|)','3\\ln(|(x-1)(x+2)|) + c','\\frac{3}{x-1} - \\frac{3}{x+2} + c'], exp:'3/((x−1)(x+2)) = 1/(x−1) − 1/(x+2), so ln|x−1| − ln|x+2| + c'},
   ],
 
   level4: [
@@ -870,10 +870,10 @@ const QUESTIONS = {
     // ── By Parts (4) ────────────────────────────────────────────────
     {rule:'By Parts', q:'\\int te^{-t}\\,dt', correct:'-te^{-t} - e^{-t} + c',
       wrong:['-te^{-t} - e^{-t}','te^{-t} + c','-te^{-t} + c'], exp:'u = t, dv = e⁻ᵗ dt: −te⁻ᵗ − ∫(−e⁻ᵗ) dt = −te⁻ᵗ − e⁻ᵗ + c'},
-    {rule:'By Parts', q:'\\int t\\cos t\\,dt', correct:'t\\sin t + \\cos t + c',
-      wrong:['t\\sin t + \\cos t','t\\sin t + c','t\\cos t - \\sin t + c'], exp:'u = t, dv = cos t dt: t sin t − ∫sin t dt = t sin t + cos t + c'},
-    {rule:'By Parts', q:'\\int t\\sin t\\,dt', correct:'-t\\cos t + \\sin t + c',
-      wrong:['-t\\cos t + \\sin t','t\\sin t + c','-t\\cos t + c'], exp:'u = t, dv = sin t dt, so −t cos t + ∫cos t dt = −t cos t + sin t + c'},
+    {rule:'By Parts', q:'\\int t\\cos(t)\\,dt', correct:'t\\sin(t) + \\cos(t) + c',
+      wrong:['t\\sin(t) + \\cos(t)','t\\sin(t) + c','t\\cos(t) - \\sin(t) + c'], exp:'u = t, dv = cos t dt: t sin t − ∫sin t dt = t sin t + cos t + c'},
+    {rule:'By Parts', q:'\\int t\\sin(t)\\,dt', correct:'-t\\cos(t) + \\sin(t) + c',
+      wrong:['-t\\cos(t) + \\sin(t)','t\\sin(t) + c','-t\\cos(t) + c'], exp:'u = t, dv = sin t dt, so −t cos t + ∫cos t dt = −t cos t + sin t + c'},
     {rule:'By Parts', q:'\\int t^2 e^t\\,dt', correct:'t^2 e^t - 2te^t + 2e^t + c',
       wrong:['t^2 e^t - 2te^t + 2e^t','t^2 e^t + c','t^2 e^t - 2te^t + c'], exp:'By parts twice: t²eᵗ − ∫2teᵗ dt = t²eᵗ − 2teᵗ + 2eᵗ + c'},
 
@@ -888,10 +888,10 @@ const QUESTIONS = {
       wrong:['\\frac{15}{4} + c','4','\\frac{17}{4}'], exp:'[x⁴/4]₁² = 16/4 − 1/4 = 15/4'},
 
     // ── Logarithmic (3) ─────────────────────────────────────────────
-    {rule:'Logarithm', q:'\\int_1^4 \\frac{8}{t}\\,dt', correct:'8\\ln 4',
-      wrong:['8\\ln 4 + c','\\ln 4','8\\ln 3'], exp:'8[ln|t|]₁⁴ = 8 ln 4'},
-    {rule:'Logarithm', q:'\\int \\frac{6}{t}\\,dt', correct:'6\\ln|t| + c',
-      wrong:['6\\ln|t|','\\ln|6t| + c','\\frac{6}{t^2} + c'], exp:'6 × ln|t| + c'},
+    {rule:'Logarithm', q:'\\int_1^4 \\frac{8}{t}\\,dt', correct:'8\\ln(4)',
+      wrong:['8\\ln(4) + c','\\ln(4)','8\\ln(3)'], exp:'8[ln|t|]₁⁴ = 8 ln 4'},
+    {rule:'Logarithm', q:'\\int \\frac{6}{t}\\,dt', correct:'6\\ln(|t|) + c',
+      wrong:['6\\ln(|t|)','\\ln(|6t|) + c','\\frac{6}{t^2} + c'], exp:'6 × ln|t| + c'},
     {rule:'Logarithm', q:'\\int_1^e \\frac{3}{t}\\,dt', correct:'3',
       wrong:['-3','e','3 + c'], exp:'3[ln|t|]₁ᵉ = 3(1−0) = 3'},
   ]

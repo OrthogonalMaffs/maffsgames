@@ -426,8 +426,8 @@ def why_faults(q, pick, card):
         head, lines = lines[0], lines[1:]
         if kind == 'r_part':
             # the slip line repeats the card's own Re and Im working lines, which are checked below with the rest
-            re_l = next((l for l in lines if l.startswith('\\mathrm{Re} = r\\cos\\theta = ')), None)
-            im_l = next((l for l in lines if l.startswith('\\mathrm{Im} = r\\sin\\theta = ')), None)
+            re_l = next((l for l in lines if l.startswith('\\mathrm{Re} = r\\cos(\\theta) = ')), None)
+            im_l = next((l for l in lines if l.startswith('\\mathrm{Im} = r\\sin(\\theta) = ')), None)
             if not (re_l and im_l and head == '\\text{Re and Im aren’t r: }' + re_l + '\\text{, }' + im_l + '\\text{.}'):
                 out.append('%s: the r slip line %r does not give Re = r cos θ and Im = r sin θ from the working' % (w, head))
         if kind == 'signs':
@@ -468,7 +468,7 @@ def why_faults(q, pick, card):
                 got.add('theta') if angle_ok(last, q) else out.append('%s: Why gives θ = %s, the key\'s angle is %s°' % (w, segs[-1], q['argDeg']))
         elif re.search(r'[+-] (180°|\\pi) = ', maths):
             got.add('theta') if angle_ok(last, q) else out.append('%s: Why\'s quadrant step gives %s, the key\'s angle is %s°' % (w, segs[-1], q['argDeg']))
-        elif line.startswith('\\mathrm{Re} = r\\cos\\theta = ') or line.startswith('\\mathrm{Im} = r\\sin\\theta = '):
+        elif line.startswith('\\mathrm{Re} = r\\cos(\\theta) = ') or line.startswith('\\mathrm{Im} = r\\sin(\\theta) = '):
             part, fn = ('re', 'cos') if line.startswith('\\mathrm{Re}') else ('im', 'sin')
             m = re.fullmatch(r'(.*)\\%s\((.*)\)' % fn, segs[2])
             given_rad = math.radians(G[2]) if G[3] else G[2]

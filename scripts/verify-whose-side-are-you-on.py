@@ -474,7 +474,7 @@ READ_FB = """() => { const f = document.querySelector('#feedback .fb'); if (!f) 
 
 
 def check_feedback(page, it, ok, label, fails, tapped=None):
-    """Item 6 with Jon's answers: the verdict; on Stages 2-4 one rule, the equation `fn θ = top/bottom` stacked, top and bottom the
+    """Item 6 with Jon's answers: the verdict; on Stages 2-4 one rule, the equation `fn(θ) = top/bottom` stacked (FUNCTION-BRACKETS), top and bottom the
     sides FN_SIDES gives for the function the geometry needs, each in its side colour, at the fraction line's size; on Stage 1 no
     equation; and the plain lines expected_feedback works out, in order. Nothing else."""
     page.evaluate(NORM_JS)
@@ -497,8 +497,8 @@ def check_feedback(page, it, ok, label, fails, tapped=None):
         return
     top, bottom = FN_SIDES.get(fn, ('?', '?'))
     words = r['words']
-    if r['fn'] != fn or not r['text'].replace(' ', '').startswith(fn + 'θ=') or len(words) != 2 or not r['bar']:
-        fails.append('%s: the rule is %r (function %s, %d side words, fraction bar %s), should be %s θ = %s/%s stacked'
+    if r['fn'] != fn or not r['text'].replace(' ', '').startswith(fn + '(θ)=') or len(words) != 2 or not r['bar']:
+        fails.append('%s: the rule is %r (function %s, %d side words, fraction bar %s), should be %s(θ) = %s/%s stacked'
                      % (label, r['text'], r['fn'], len(words), r['bar'], fn, top, bottom))
         return
     up, down = sorted(words, key=lambda w: w['top'])
@@ -1547,7 +1547,7 @@ PLANTS = [
      "fb.innerHTML = '<div class=\"fb done\">' + head(true) + rule + '<div class=\"fb-line\">OPP: “Spot on. Do carry on.”</div></div>';", 'lines'),
     ('the rule missing on a right answer', "fb.innerHTML = '<div class=\"fb done\">' + head(true) + rule + '</div>';", "fb.innerHTML = '<div class=\"fb done\">' + head(true) + '</div>';", 'lines'),
     ('numerator and denominator swapped', "fracWords(FN[fn][0], FN[fn][1])", "fracWords(FN[fn][1], FN[fn][0])", 'lines'),
-    ('the equation shown as a sentence again', "'<div class=\"fb-rule\">' + tex('\\\\' + fn + '\\\\theta=' + fracWords(FN[fn][0], FN[fn][1])) + '</div>'",
+    ('the equation shown as a sentence again', "'<div class=\"fb-rule\">' + tex('\\\\' + fn + '(\\\\theta)=' + fracWords(FN[fn][0], FN[fn][1])) + '</div>'",
      "'<div class=\"fb-rule\">' + rich(fn + ' θ is ' + FN[fn][0] + ' over ' + FN[fn][1] + '.') + '</div>'", 'lines'),
     ('the misconception line dropped from a wrong tap', "[RULE1[Q.ask], LINE[whyTap(Q, val)]]", "[RULE1[Q.ask]]", 'lines'),
 ]

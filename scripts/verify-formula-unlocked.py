@@ -401,7 +401,7 @@ PLANTS = [
     ('Q_LEVEL4[1]', 's1-007: the worked solution is only the answer line',
      "steps:['\\\\sigma = \\\\dfrac{F}{A}','F = \\\\sigma A']}", "steps:['\\\\sigma A = F']}"),
     ('Q_ALEVEL[1]', 's1-002: a hint written as raw TeX',
-     "'Use the log law: \\\\(\\\\ln a + bx = \\\\ln a + \\\\ln(e^{bx}) = \\\\ln(ae^{bx})\\\\)'", "'Use the log law: ln a + bx = ln a + ln(e^{bx}) = ln(ae^{bx})'"),
+     "'Use the log law: \\\\(\\\\ln(a) + bx = \\\\ln(a) + \\\\ln(e^{bx}) = \\\\ln(ae^{bx})\\\\)'", "'Use the log law: ln a + bx = ln a + ln(e^{bx}) = ln(ae^{bx})'"),
     ('start:', 's1-005: Stage 2 called Two steps again',
      '<span class="stage-pill sp2">Stage 2: Up to two steps</span>', '<span class="stage-pill sp2">Stage 2: Two steps</span>'),
     ('Q_GCSE[20]', 's1-004: "not 2π²"', "Leaving it as 2π is the error.'", "not 2π².'"),
