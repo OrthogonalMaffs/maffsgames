@@ -2927,6 +2927,8 @@ python scripts/end-task.py <branch>            # from the primary; removes workt
 `end-task.py` refuses (and deletes nothing) if the PR is not merged, the local tip is not the PR's head, or the
 worktree is dirty. **A refusal is reported in the handover with its reason, never worked around by hand.**
 
+It first copies data/audit/ and dist-packs/ to ~/maffs-kept/<date>-<branch>/ and names the folder in its output; a failed copy deletes nothing.
+
 ## 5. Known gaps (to fix after the freeze, Mon 2 Nov)
 
 The 29 Oct audit found 20 worktrees: 10 idle on merged branches, 5 detached, plus 5 empty folders that are no
