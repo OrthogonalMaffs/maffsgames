@@ -72,7 +72,13 @@ Claude Code (cloud), branch `claude/ecstatic-wozniak-32d3s1` from main 1806521 (
 - **Close-out, INITIALS-STANDARD:** [#947](https://github.com/OrthogonalMaffs/maffsgames/pull/947) squash-merged as 9761c0f (PR head aa2d042) by merge-pr.py, the only route; its last line is not in this session (a fresh container). Main's runs on 9761c0f, read by `gh api` this session: check-site 46184639233, phone-fit-full 46184639261, pages 46184638798, each success, first attempt. The contract moved to `docs/history/contracts/`.
 - **Main before starting:** a75cbbe (#949, home lane) check-site 46247121678, phone-fit-full 46247121717, pages 46247121221, each success.
 - **The picture:** `origin/art/3-gon-line-up-start` (e43774c) holds `docs/art/3-gon-line-up-start.webp`, sha256 d45f9b1157f29b88cb496149f64c16e2f29d420f4d392fdaacfddd3fbb80096c as the contract states.
-- **Next:** the picture, the page, the verifier's check and plant, the roster line.
+- **The picture:** copied byte for byte (`git show`) to `games/3-gon-line-up/assets/start.webp`, sha256 as above, a VP8 WebP of 1672 x 941; nothing under `docs/art/`; the art branch left as it is.
+- **The page:** Ice Cream's `.start-art` rule and its `max-height:600px` cap (120 px, cropped from the centre), copied unchanged, at the end of the style block; the contract's img directly after the header div. Nothing else on the page changed.
+- **The verifier:** `check_start` in the "bank" unit: the file exists and is a WebP, the img right after the header with src `assets/start.webp`, its width and height equal to the size read from the file's own header, a non-empty alt. Tenth plant, the img's width 1600: caught ("the img is 1600 x 941, the file is 1672 x 941").
+- **Ran here:** `--selftest` PASS (10 of 10 caught); the "bank" and "play 375x667" units on the real page, no findings; check-content-safety, check-context-size, check-look-signoff and ci-groups --check PASS. Phone fit is the PR's own run (AGENTS.md); not measured here.
+- **Roster:** row 118's description gains "Jon's start picture."; still unlisted. No /updates/ line (unlisted).
+- **Report only:** `webp_size` is now copied in five verifiers (Ice Cream, It's a SINE!!, Base 60, Sums in Disguise, 3-gon); one helper in `bank_common.py` would replace them, but that is a shared module outside this contract.
+- **Next:** push, the PR, the Gate, merge-pr.py on green.
 
 ## 2026-11-28 (cloud): INITIALS-STANDARD (three-letter initials the only way a student names anything: Equatle, 52-dle and Prime or Composite onto MaffsInitials, a guard, the privacy page; `docs/handover/contracts/2026-11-28-initials-standard.md`)
 
