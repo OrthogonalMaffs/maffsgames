@@ -16,6 +16,13 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-11-29 (home): ANSWER-AUDIT-RUN (the answer audit run over its 21 games on Jon's API credit; the report committed for Project Claude to triage)
+
+Claude Code (home lane), worktree `~/mg-answer-audit-run`, branch `claude/answer-audit-run`. The contract is at `docs/handover/contracts/2026-11-29-answer-audit-run.md` (verbatim).
+
+- **Close-out of FUNCTION-BRACKETS-FIT (#949), each confirmed from GitHub Actions:** merged 29 Nov as a75cbbe (squash) by main's merge-pr.py from the primary checkout under Jon's one-off override of 29 Nov 2026 (main was red from #948, the fault this PR fixed), which ended "main a75cbbe run 46247121678: GREEN". PR head c809640b: check-site 46190540953 and phone-fit-full 46190540961, both success. Main on a75cbbe: check-site 46247121678, phone-fit-full 46247121717 and the pages build 46247121221, each success, first attempt. It had no contract file to move.
+- **In progress:** the dry run, the pilot (surd-simplifier) and the full run; figures follow here.
+
 ## 2026-11-28 (home): FUNCTION-BRACKETS-FIT (main red after FUNCTION-BRACKETS: Cast Away's Stage 3 questions back above the fold at 320 x 568)
 
 Claude Code (home lane), worktree `~/mg-fb-fit`, branch `claude/function-brackets-fit`. PR #949. No contract: the fix of a fault FUNCTION-BRACKETS put on main (standing rule: main red is fixed first).
