@@ -2010,6 +2010,23 @@
    ]
   },
   {
+   "slug": "venn-diagrams-again",
+   "search_phrase": "HCF and LCM",
+   "description": "HCF and LCM by prime-factor Venn diagrams: fill the diagram, read the HCF and LCM off it, then do it from scratch.",
+   "keywords": [
+    "hcf",
+    "lcm",
+    "highest common factor",
+    "lowest common multiple",
+    "prime factors",
+    "prime factorisation",
+    "venn diagram",
+    "multiples",
+    "factors",
+    "index form"
+   ]
+  },
+  {
    "slug": "maffscards",
    "search_phrase": "MaffsCards Number Card",
    "description": "Compare-and-win number cards against Marvin, the computer: factors, primes, Roman numerals, squares, superpowers and pi.",
