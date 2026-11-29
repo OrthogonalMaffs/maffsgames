@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: 3-gon Line-up (the 48-item bank held to the contract's SHA-256 and counts, the generator's file to its own; every line-up's congruent pair, every SSA decoy's two triangles, every drawing's marks, every stage 3 rule and every witness worked out again with this script's own triangle solver, never the generator; every label one per fact, clear of every edge, mark and other label, on its own side and inside or outside its triangle as it should be; LINES exactly the contract's fourteen, every one used; every stage played to the end, the score, one game_completed and one submission; every working line the contract's; every rendered label's ink box inside its bank box at four sizes (Amendment 1); every item's every answer, right or wrong, showing its own line(s), the answer lit, the working and Next above the fold at 375x667, 390x844, 1280x720 and 1366x768, normal and Aa; fault-injection self-test) | | 4
+# ci-shards: 3-gon Line-up (the 48-item bank held to the contract's SHA-256 and counts, the generator's file to its own; every line-up's congruent pair, every SSA decoy's two triangles, every drawing's marks, every stage 3 rule and every witness worked out again with this script's own triangle solver, never the generator; every label one per fact, clear of every edge, mark and other label, on its own side and inside or outside its triangle as it should be; LINES exactly the contract's fourteen, every one used; the start picture (the file's real size on the img after the header); every stage played to the end, the score, one game_completed and one submission; every working line the contract's; every rendered label's ink box inside its bank box at four sizes (Amendment 1); every item's every answer, right or wrong, showing its own line(s), the answer lit, the working and Next above the fold at 375x667, 390x844, 1280x720 and 1366x768, normal and Aa; fault-injection self-test) | | 4
 # ci-deps: games/3-gon-line-up/ tools/3-gon-line-up/
 r"""Independent verification for 3-gon Line-up (games/3-gon-line-up/), contract 3-GON-LINE-UP-BUILD (28 Nov 2026).
 SR-30: checked from its first PR.
@@ -34,6 +34,9 @@ from the page and works everything out again with its own code:
   Lines    LINES in the page is exactly the contract's fourteen lines, word for word; every one is used by some answer
            this bank allows, none unused.
   Working  for every item the page's working line is the contract's, worked out here from the item.
+  Picture  (contract 3-GON-START-ART) assets/start.webp exists and is a WebP; the img directly after the start screen's
+           header has src assets/start.webp, width and height equal to the file's own size, read from its header here,
+           and a non-empty alt.
   Labels   in Chromium, on every drawing of every item at 375x667, 390x844, 1280x720 and 1366x768: each triangle drawn at the
   drawn    bank's corners (y turned down), each label's text at its point in Outfit 600 at its size, anchored middle and
            central, and each rendered label's INK box (Amendment 1: the browser's own text measurement, never getBBox)
@@ -62,6 +65,7 @@ import json
 import math
 import os
 import re
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -73,6 +77,7 @@ import plant_common as pc  # noqa: E402
 SLUG = '3-gon-line-up'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 GENERATOR = os.path.join(ROOT, 'tools', SLUG, 'bank.py')
+PICTURE = os.path.join(ROOT, 'games', SLUG, 'assets', 'start.webp')
 SHA256 = 'a69d0470842df22d3dab23dc0642679010d8b8f8574d7c5674d042b52bea3aa7'       # the bank's lines (contract step 2)
 GEN_SHA256 = 'ea863565c7724dac54a839afd8e1116e160822d35ccd7a798cd1e66fd15b4d55'   # the generator's file (contract step 2)
 MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4']
@@ -450,6 +455,43 @@ def label_faults(P, facts, labels):
         if not boxes_apart(a['box'], b['box'], GAP - SLACK):
             bad.append('labels %s and %s are closer than %g' % (a['text'], b['text'], GAP))
     return bad
+
+
+def webp_size(path):
+    """(width, height) from a WebP file's own header, or None if it is not a WebP."""
+    b = open(path, 'rb').read(64)
+    if b[:4] != b'RIFF' or b[8:12] != b'WEBP':
+        return None
+    kind = b[12:16]
+    if kind == b'VP8 ':
+        w, h = struct.unpack('<HH', b[26:30])
+        return w & 0x3fff, h & 0x3fff
+    if kind == b'VP8L':
+        v = struct.unpack('<I', b[21:25])[0]
+        return (v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1
+    if kind == b'VP8X':
+        return int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1
+    return None
+
+
+def check_start(html, out):
+    """The start picture (contract 3-GON-START-ART): right after the header, its size the file's own, an alt."""
+    menu = html[html.find('<div id="menu"'):html.find('<div id="game"')]
+    size = webp_size(PICTURE) if os.path.exists(PICTURE) else None
+    if size is None:
+        out.append('start picture: games/%s/assets/start.webp is %s' % (SLUG, 'not a WebP' if os.path.exists(PICTURE) else 'missing'))
+    m = re.search(r'</div>\s*<img class="start-art" src="assets/start\.webp"([^>]*)>', menu)
+    if not m:
+        out.append('start picture: no img class="start-art" src="assets/start.webp" right after the header')
+        return
+    tag = m.group(1)
+    w, h = re.search(r' width="(\d+)"', tag), re.search(r' height="(\d+)"', tag)
+    got = (int(w.group(1)) if w else None, int(h.group(1)) if h else None)
+    if size is not None and got != size:
+        out.append('start picture: the img is %s x %s, the file is %d x %d' % (got + size))
+    a = re.search(r' alt="([^"]*)"', tag)
+    if not a or not a.group(1).strip():
+        out.append('start picture: the img has no alt text')
 
 
 def check_bank(html, out, info):
@@ -914,6 +956,7 @@ def check(html, out, units, shard=None, sample=None):
                 check_bank(html, out, info)
             except Exception as e:  # noqa: BLE001
                 out.append('the bank checks threw: %s' % str(e).splitlines()[0][:200])
+            check_start(html, out)
     browser = [u for u in units if u != 'bank']
     if not browser:
         return info
@@ -955,7 +998,7 @@ def check(html, out, units, shard=None, sample=None):
     return info
 
 
-# ---------------------------------------------------------------- the self-test: the contract's eight plants (5e) and Amendment 1's ninth
+# ---------------------------------------------------------------- the self-test: the contract's eight plants (5e), Amendment 1's ninth and 3-GON-START-ART's tenth
 PLANT_SAMPLE = 2
 PLANTS = [
     ('a second congruent pair in a stage 1 line-up',
@@ -974,6 +1017,10 @@ PLANTS = [
     ('a wrong LINES line shown for a decoy',
      [("var role = suspectN(Q, n).role;", "var role = suspectN(Q, n).role === 'one_differs' ? 'drawn_alike' : suspectN(Q, n).role;")],
      'fit 375x667 normal', r'shows the line\(s\) .*drawn_alike.*, not the LINES line\(s\) for \[\'one_differs\'\]'),
+    # Contract 3-GON-START-ART: the start picture's width changed on the img, so it no longer matches the file.
+    ('the start picture\'s width changed',
+     [('<img class="start-art" src="assets/start.webp" width="1672" height="941"', '<img class="start-art" src="assets/start.webp" width="1600" height="941"')],
+     'bank', r'^start picture: the img is 1600 x 941, the file is 1672 x 941$'),
 ]
 
 
@@ -1098,7 +1145,7 @@ def main():
     run = [u for u in units if u in mine]
     info = check(html, out, run, shard) if run else {}
     if 'bank' in info:
-        print('%s: %d items, the contract\'s hashes and counts; every pair, SSA decoy, drawing, rule, witness and label worked out again here; LINES the contract\'s fourteen, every one used' % (SLUG, info['bank']))
+        print('%s: %d items, the contract\'s hashes and counts; every pair, SSA decoy, drawing, rule, witness and label worked out again here; LINES the contract\'s fourteen, every one used; the start picture the file\'s own size' % (SLUG, info['bank']))
     if 'working' in info:
         print('%s: the working line of all %d items is the contract\'s' % (SLUG, info['working']))
     for size, n in info.get('labels', []):
