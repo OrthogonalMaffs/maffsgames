@@ -175,6 +175,8 @@ a.back-link:hover{color:var(--text)}
   .container{padding:.5rem}
   .qcard{padding:.45rem .5rem;gap:.3rem}
   .ask{font-size:.98rem}
+  /* FUNCTION-BRACKETS-FIT: with sin(x) bracketed, Stage 3's longest questions wrapped onto a third line at 320 px */
+  .ask .katex{font-size:1em}
 }
 @media (max-height:620px){.hud-label{display:none}.prompt{font-size:.86rem}.stage-label{display:none}}
 @media (min-width:1024px){
@@ -574,7 +576,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       case 'period': return { name: cap(NAME[q.fn]) + ' repeats every \\(360^\\circ\\), not every \\(180^\\circ\\).', help: 'Adding \\(180^\\circ\\) is tangent\'s habit. ' + (q.kind === 'special' ? '' : ruleLine(q)) };
       case 'notsol': return { name: V + ' does not solve it: \\(\\' + q.fn + ' ' + deg(v, q.whole) + ' = ' + String(Math.round(f(q.fn, v) * 1000) / 1000) + '\\), not \\(' + q.tex + '\\).', help: q.kind === 'special' ? 'Look at where the line meets the curve.' : ruleLine(q) };
       case 'nonebut': return { name: 'There are solutions: the line \\(y = ' + q.tex + '\\) does cross the ' + NAME[q.fn] + ' curve.', help: q.kind === 'special' ? '' : ruleLine(q) };
-      case 'impossible': return { name: '\\(\\' + q.fn + ' x\\) is never more than \\(1\\) or less than \\(-1\\).', help: 'So \\(' + eqTex(q) + '\\) has no solutions: the line \\(y = ' + q.tex + '\\) never meets the curve. Press No solutions.' };
+      case 'impossible': return { name: '\\(\\' + q.fn + '(x)\\) is never more than \\(1\\) or less than \\(-1\\).', help: 'So \\(' + eqTex(q) + '\\) has no solutions: the line \\(y = ' + q.tex + '\\) never meets the curve. Press No solutions.' };
       case 'quadsign': return { name: 'Those are where ' + NAME[q.fn] + ' is ' + (q.sign < 0 ? 'positive' : 'negative') + '.', help: 'Here \\(\\' + q.fn + ' x\\) is ' + sideWord(q) + ': ' + cap(NAME[q.fn]) + ' is ' + sideWord(q) + ' in the ' + qWords(q.quads) + ' quadrants.' };
       case 'quadfn': return { name: 'Those are ' + NAME[info.fn2] + '\'s quadrants.', help: cap(NAME[q.fn]) + ' is ' + sideWord(q) + ' in the ' + qWords(q.quads) + ' quadrants.' };
       case 'quadmissed': return { name: 'There are two quadrants.', help: '\\(' + eqTex(q) + '\\) has two solutions here: ' + NAME[q.fn] + ' is ' + sideWord(q) + ' in the ' + qWords(q.quads) + ' quadrants.' };
