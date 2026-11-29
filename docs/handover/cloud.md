@@ -66,6 +66,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-11-29 (cloud): VENN-DIAGRAMS-AGAIN-BUILD (Venn Diagrams AGAIN?, HCF and LCM by prime-factor Venn diagrams in five stages, merged unlisted; `docs/handover/contracts/2026-11-29-venn-diagrams-again-build.md`)
+
+Claude Code (cloud), branch `claude/dazzling-allen-psfotz` from main 0ba121d (4732e35 plus one [skip ci] bot commit). Medium tier (merge on green).
+- **Close-out, 3-GON-START-ART:** [#950](https://github.com/OrthogonalMaffs/maffsgames/pull/950) (head b973bf3) squash-merged as faa4304 by merge-pr.py, the only route; its last line, as the contract records it, "main faa4304 run 46286108686: GREEN" (exit 0; not in this session, a fresh container). Main's runs on faa4304, read by `gh api` this session: check-site 46286108686, phone-fit-full 46286108671, pages 46286108341, each success, first attempt. The contract moved to `docs/history/contracts/`.
+- **Main before starting:** 4732e35 (#951, home lane) check-site 46288309063, phone-fit-full 46288309050, pages 46288308736, each success.
+- **Next:** the bank block, the page, integration, the verifier.
+
 ## 2026-11-29 (cloud): 3-GON-START-ART (Jon's line-up picture on 3-gon Line-up's start screen, the game still unlisted; `docs/handover/contracts/2026-11-29-3-gon-start-art.md`)
 
 Claude Code (cloud), branch `claude/ecstatic-wozniak-32d3s1` from main 1806521 (a75cbbe plus three [skip ci] bot commits). Small tier (merge on green).
