@@ -392,7 +392,7 @@ def answer_text(q, step):
         return 'The other number is %d.' % q['answer']
     if step == 'missing_powers':
         return 'A = \\(%s\\), B = \\(%s\\).' % (index_tex(q['a_powers']), index_tex(q['b_powers']))
-    return 'HCF = \\(%s\\), LCM = \\(%s\\).' % (index_tex(q['hcf_powers']), index_tex(q['lcm_powers']))
+    return ''      # index form: the working's second line, HCF = ... LCM = ..., is the answer (no line repeats it)
 
 
 def scenarios(q, content):
@@ -576,7 +576,7 @@ def read_screen(tag, q, sc, a, ran, out, content):
         out.append('%s: shows the line(s) %s, not the LINES line for %s' % (tag, a['errs'], key))
     if a['work'] != work:
         out.append('%s: the working reads %s, not %s' % (tag, a['work'], work))
-    if ans and a['ans'] != ans:
+    if ans is not None and a['ans'] != ans:
         out.append('%s: the right answer reads %r, not %r' % (tag, a['ans'], ans))
     if lit and a['lit'] != [lit]:
         out.append('%s: the buttons light %s, not %s' % (tag, a['lit'], lit))

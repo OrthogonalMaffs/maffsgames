@@ -117,21 +117,33 @@ button.ptile{cursor:pointer}
 .box{display:flex;align-items:center;gap:.35rem;font-weight:600}
 .box input,.pbox{width:84px;min-height:44px;font-family:var(--font-num);font-size:1.1rem;text-align:center;padding:.3rem;border:2px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
 .box input:focus,.pbox:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
-.pbox{width:44px;padding:.2rem;font-size:1rem;vertical-align:super;margin-left:1px}
+.pbox{width:44px;padding:.2rem;font-size:1rem;margin-left:1px}
 .unit{color:var(--muted)}
-.prow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;line-height:1.3;min-height:48px}
-.prow .lab{font-weight:700;margin-right:.2rem}
+.prow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:.25rem;line-height:1.2;min-height:48px}
+.prow .lab{font-weight:700}
+/* A row's primes stay together: where the row is too wide, the label goes above them, never one prime below the rest. */
+.prow .its{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 /* A and B side by side where the width allows, one under the other where it does not. */
 .prows-ab{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1.4rem}
+.prows-ab .prow{min-height:0;padding:.15rem 0}
 .pw{display:inline-flex;align-items:flex-start}
+.pw .katex{display:inline-block;padding-top:20px}
 .choose{display:flex;justify-content:center;gap:.7rem}
 .choose .opt{min-width:110px;min-height:48px;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer}
 .choose .opt:disabled{cursor:default}
 .choose .opt.is-right{border-color:var(--correct);background:var(--right-bg);color:var(--correct)}
 .choose .opt.is-wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
 .kp-holder:empty{display:none}
+/* Stage 4: the two choices and the answer box on one row where the width allows (the scratch pad keeps its own rows). */
+.s4row{display:flex;flex-direction:column;gap:.45rem}
+.qcard.st4 .s4row{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;column-gap:.6rem}
+.qcard.st4 #vennStep,.qcard.st4 #scratchRow{flex-basis:100%}
+.qcard.st4 .choose{gap:.4rem}
+.qcard.st4 .choose .opt{min-width:74px;padding:0 .6rem}
+.qcard.st4 .box input{width:68px}
+.qcard.st4 #boxStep{display:flex;flex-direction:column;gap:.45rem}
 
-.fb{border-radius:12px;padding:.5rem .7rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.3rem}
+.fb{border-radius:12px;padding:.4rem .6rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.2rem}
 .fb.right{border-color:var(--correct)}
 .fb.wrong{border-color:var(--wrong)}
 .fb-head{font-weight:700;font-size:1rem;color:var(--correct);line-height:1.4}
@@ -142,7 +154,7 @@ button.ptile{cursor:pointer}
 .feedback:empty{display:none}
 /* Once marked, nothing in the tray, the keypad or the Check rows can be used: they go, so the feedback and Next take
    their place (canon §7.6.1, SR-35). */
-.qcard.fb-open .tray,.qcard.fb-open .kp-holder,.qcard.fb-open .chk,.qcard.fb-open .msg,.qcard.fb-open .lad-keys,.qcard.fb-open .scratch-row{display:none}
+.qcard.fb-open .ask-do,.qcard.fb-open .tray,.qcard.fb-open .kp-holder,.qcard.fb-open .chk,.qcard.fb-open .msg,.qcard.fb-open .lad-keys,.qcard.fb-open .scratch-row{display:none}
 
 .results{text-align:center;padding:.6rem 0}
 .results h2{font-size:1.35rem;margin-bottom:.3rem}
@@ -154,7 +166,7 @@ button.ptile{cursor:pointer}
   .qcard{padding:.45rem .5rem;gap:.4rem}
   .ask{font-size:.97rem}
 }
-@media (max-height:700px){.hud-label{display:none}.stage-label{display:none}}
+@media (max-height:700px){.hud-label{display:none}.stage-label{display:none}.qcard{gap:.3rem}}
 body.accessible p,body.accessible .fb-err,body.accessible .fb-ans,body.accessible .worked,body.accessible .fb-head{line-height:1.6}
 @media (max-width:420px){
   body.accessible .hud-label,body.accessible .stage-label{display:none}
@@ -228,6 +240,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         <div class="ladders" id="ladders"></div>
         <div class="row lad-keys" id="ladKeys"></div>
       </div>
+      <div class="s4row" id="s4row">
       <div id="chooseStep" class="choose" hidden></div>
       <div id="vennStep" hidden>
         <div class="tray" id="tray"></div>
@@ -239,6 +252,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div id="boxStep" hidden>
         <div id="boxes"></div>
         <div class="row chk" id="boxChk"><button class="btn solid" type="button" id="boxCheck">Check</button></div>
+      </div>
       </div>
       <div class="kp-holder" id="kpHolder"></div>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -601,6 +615,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (qi >= qs.length) { finish(); return; }
     Q = qs[qi++];
     itemOk = true;
+    $('qcard').classList.toggle('st4', Q.stage === 4);
     $('hudQ').textContent = qi + '/' + qs.length;
     $('hudScore').textContent = score;
     var st = Q.stage;
@@ -617,17 +632,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var q = Q, s = q.stage;
     function nm(i) { return '<span class="n' + letterOf(i) + '">' + esc(q.nums[i]) + '</span>'; }
     if (s === 1) {
-      return '<span>Put each prime where it belongs.</span>' + q.nums.map(function (n, i) {
+      return '<span class="ask-do">Put each prime where it belongs.</span>' + q.nums.map(function (n, i) {
         return '<span class="facts">' + line('\\(' + n + ' = ' + times(q.fact[i]) + '\\)') + '</span>';
       }).join('');
     }
-    if (s === 2) return 'The prime factors of ' + nm(0) + ' and ' + nm(1) + '. What are the HCF and the LCM?';
+    if (s === 2) return 'The HCF and the LCM of ' + nm(0) + ' and ' + nm(1) + '?';
     if (s === 3) return 'Find the HCF and the LCM of ' + nm(0) + ' and ' + nm(1) + '.';
     if (s === 4) return esc(q.text);
-    if (q.kind === 'three') return 'Put each prime where it belongs, then find the HCF and the LCM of ' + nm(0) + ', ' + nm(1) + ' and ' + nm(2) + '.';
+    if (q.kind === 'three') return '<span class="ask-do">Put each prime where it belongs, then find</span> the HCF and the LCM of ' + nm(0) + ', ' + nm(1) + ' and ' + nm(2) + '.';
     if (q.kind === 'other_number') return line('The HCF of \\(' + q.given + '\\) and another number is \\(' + q.hcf + '\\). Their LCM is \\(' + q.lcm + '\\). What is the other number?');
     if (q.kind === 'missing_powers') return 'Find the missing powers.';
-    return 'Find the HCF and the LCM in index form. A power of 0 means the prime is not in it.';
+    return 'Find the HCF and the LCM in index form.<span class="ask-do"> A power of 0 means the prime is not in it.</span>';
   }
   function runStep(s) {
     step = s;
@@ -650,7 +665,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function buildTiles(facts, linked, centre) {
     var tiles = [];
     facts.forEach(function (f, i) {
-      f.forEach(function (p, j) { tiles.push({ id: letterOf(i) + j, letter: letterOf(i), prime: p, region: null, link: null, locked: false }); });
+      f.forEach(function (p, j) { tiles.push({ id: letterOf(i) + j, letter: letterOf(i), prime: p, region: null, link: null, given: false }); });
     });
     if (linked) {
       // One tile of each number for each prime in the middle, joined: they move together, and only to the middle.
@@ -663,12 +678,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       });
     }
     if (centre) {
-      // The centre given (Stage 5): one tile of each number for each prime in it, placed and locked.
+      // The centre given (Stage 5): one tile of each number for each prime in it, placed and fixed.
       var taken = {};
       Q.regions.abc.forEach(function (p) {
         ['a', 'b', 'c'].forEach(function (L) {
           var t = tiles.filter(function (x) { return x.letter === L && x.prime === p && !taken[x.id]; })[0];
-          taken[t.id] = 1; t.region = 'abc'; t.locked = true;
+          taken[t.id] = 1; t.region = 'abc'; t.given = true;
         });
       });
     }
@@ -691,7 +706,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var tiles = [];
     Object.keys(Q.regions).forEach(function (R) {
       lettersOf(R).forEach(function (L) {
-        Q.regions[R].forEach(function (p, j) { tiles.push({ id: L + R + j, letter: L, prime: p, region: R, link: null, locked: true }); });
+        Q.regions[R].forEach(function (p, j) { tiles.push({ id: L + R + j, letter: L, prime: p, region: R, link: null, given: true }); });
       });
     });
     V = { tiles: tiles, sel: null, three: three, mode: 'display', geom: null, hCap: Infinity, display: Q.stage === 2 ? Q.show : 'list' };
@@ -775,7 +790,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     // Last, SR-35: once its step is marked and the feedback is open, the student's own diagram steps aside if even its
     // smallest size would cost the fold. The right diagram drawn after a wrong one is the feedback, and always stays.
     $('venn').hidden = false;
-    if (V.mode === 'done' && $('qcard').classList.contains('fb-open') && lowest() > foldLine() - 2) $('venn').hidden = true;
+    if ((V.mode === 'done' || (V.mode === 'display' && Q.stage === 2)) && $('qcard').classList.contains('fb-open') && lowest() > foldLine() - 2) $('venn').hidden = true;
     return true;
   }
   var COL = { a: 'var(--na)', b: 'var(--nb)', c: 'var(--nc)' };
@@ -812,7 +827,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       gs.forEach(function (grp, i) {
         var p = slots[i];
         if (!p) return;
-        var live = isLive() && !grp.tiles.every(function (t) { return t.locked; });
+        var live = isLive() && !grp.tiles.every(function (t) { return t.given; });
         var b = document.createElement(live ? 'button' : 'span');
         if (live) b.type = 'button';
         b.className = 'ptile' + (grp.full ? '' : ' dashed') + (live ? '' : ' locked');
@@ -903,7 +918,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     for (var i = 0; i < regs.length; i++) regs[i].classList.toggle('can', !!V.sel && allowed(V.sel, regs[i].dataset.val));
   }
   function select(t) {
-    if (!isLive() || t.region !== null || t.locked) return;
+    if (!isLive() || t.region !== null || t.given) return;
     if (V.mode === 'play' && step !== 'venn') return;
     V.sel = V.sel === t || (V.sel && V.sel.link === t.id) ? null : t;
     trayState(); markTargets();
@@ -929,7 +944,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (!isLive()) return;
     if (V.mode === 'play' && (step !== 'venn' || state !== 'asking')) return;
     var moving = [];
-    list.forEach(function (t) { if (!t.locked) { moving.push(t); if (t.link) moving.push(tileById(t.link)); } });
+    list.forEach(function (t) { if (!t.given) { moving.push(t); if (t.link) moving.push(tileById(t.link)); } });
     moving.forEach(function (t) { t.region = null; });
     V.sel = null;
     trayState();
@@ -971,7 +986,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     var key = vennLine();
     // The right diagram in place of the student's, then the line and the working.
-    showFilled('The right diagram:');
+    showFilled('');
     endItem(false, { line: key, ans: '' });
   });
 
@@ -1064,8 +1079,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       if (boxIds === 'all') { parts.push('<span class="pw">' + line('\\(' + p + '\\)') + '<input class="pbox" type="text" inputmode="numeric" autocomplete="off" data-prime="' + p + '" aria-label="The power of ' + p + ' in the ' + esc(lab) + '"></span>'); return; }
       if (pw[p] > 0) parts.push(line('\\(' + powTex(p, pw[p]) + '\\)'));
     });
-    var body = parts.length ? parts.join(line(' \\(\\times\\) ')) : line('\\(1\\)');
-    return '<div class="prow" data-row="' + esc(lab) + '"><span class="lab">' + esc(lab) + ' =</span>' + body + '</div>';
+    var body = parts.length ? parts.join(line('\\(\\times\\)')) : line('\\(1\\)');
+    return '<div class="prow" data-row="' + esc(lab) + '"><span class="lab">' + esc(lab) + ' =</span><span class="its">' + body + '</span></div>';
   }
   function primesAB() {
     var s = {};
@@ -1130,7 +1145,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var eq = function (x, y) { return all.every(function (p) { return (x[p] || 0) === (y[p] || 0); }); };
       key = eq(got.HCF, Q.lcm_powers) || eq(got.LCM, Q.hcf_powers) ? 'powers_swapped' : 'powers_wrong';
     }
-    endItem(false, { line: key, ans: answerText() });
+    endItem(false, { line: key, ans: step === 'index_form' ? '' : answerText() });   // index form: the working's own line is the answer
   }
   function answerText() {
     if (step === 'read') return 'HCF = ' + Q.hcf + ', LCM = ' + Q.lcm + '.';
@@ -1239,21 +1254,21 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function placeAll(right) {
     var regs = V.three ? REGIONS3 : REGIONS2, want = {};
     if (right) {
-      // the overlaps first, and in them the linked and locked tiles first: they can only be there
+      // the overlaps first, and in them the linked and given tiles first: they can only be there
       regs.slice().sort(function (p, q) { return q[1].length - p[1].length; }).forEach(function (r) {
         lettersOf(r[0]).forEach(function (L) {
           Q.regions[r[0]].forEach(function (p) {
             var t = V.tiles.filter(function (x) { return x.letter === L && x.prime === p && !want[x.id] && (x.region === null || x.region === r[0]); })
-              .sort(function (x, y) { return ((y.link || y.locked) ? 1 : 0) - ((x.link || x.locked) ? 1 : 0); })[0];
+              .sort(function (x, y) { return ((y.link || y.given) ? 1 : 0) - ((x.link || x.given) ? 1 : 0); })[0];
             if (t) want[t.id] = r[0];
           });
         });
       });
     } else {
       var shared = V.three ? Q.regions.abc.length + Q.regions.ab.length : Q.regions.both.length;
-      V.tiles.forEach(function (t) { want[t.id] = t.locked ? t.region : t.letter; });
+      V.tiles.forEach(function (t) { want[t.id] = t.given ? t.region : t.letter; });
       if (!shared || V.tiles.some(function (t) { return t.link; })) {
-        var t0 = V.tiles.filter(function (t) { return !t.locked && !t.link; })[0];
+        var t0 = V.tiles.filter(function (t) { return !t.given && !t.link; })[0];
         if (t0) want[t0.id] = V.three ? (t0.letter === 'c' ? 'ac' : 'ab') : 'both';
         V.tiles.forEach(function (t) { if (t.link) want[t.id] = 'both'; });
       }
@@ -1261,7 +1276,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var ids = Object.keys(want);
     for (var i = 0; i < ids.length; i++) {
       var t = tileById(ids[i]);
-      if (t.locked || t.region === want[ids[i]]) continue;
+      if (t.given || t.region === want[ids[i]]) continue;
       if (t.link && t.letter === 'b') continue;   // moves with its partner
       if (!place(ids[i], want[ids[i]])) return false;
     }
