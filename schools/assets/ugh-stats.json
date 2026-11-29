@@ -1,17 +1,17 @@
 {
- "as_of": "2026-11-28T22:56:34Z",
+ "as_of": "2026-11-29T14:31:59Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 1901
+   "sessions": 1907
   },
   {
    "country": "Singapore",
-   "sessions": 227
+   "sessions": 229
   },
   {
    "country": "United States",
-   "sessions": 163
+   "sessions": 162
   },
   {
    "country": "New Zealand",
@@ -23,7 +23,11 @@
   },
   {
    "country": "Ireland",
-   "sessions": 54
+   "sessions": 55
+  },
+  {
+   "country": "Unknown",
+   "sessions": 38
   },
   {
    "country": "Malaysia",
@@ -38,10 +42,6 @@
    "sessions": 24
   },
   {
-   "country": "Spain",
-   "sessions": 19
-  },
-  {
    "country": "Hong Kong",
    "sessions": 17
   },
@@ -54,8 +54,12 @@
    "sessions": 16
   },
   {
+   "country": "Spain",
+   "sessions": 16
+  },
+  {
    "country": "India",
-   "sessions": 13
+   "sessions": 14
   },
   {
    "country": "Germany",
@@ -67,10 +71,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-10-29",
-   "starts": 22
-  },
   {
    "date": "2026-10-30",
    "starts": 11
@@ -186,6 +186,10 @@
   {
    "date": "2026-11-27",
    "starts": 70
+  },
+  {
+   "date": "2026-11-28",
+   "starts": 25
   }
  ],
  "hours": {
@@ -220,44 +224,44 @@
    "<10",
    "<10",
    0,
-   13,
+   15,
    "<10",
-   "<10",
+   10,
    0,
-   "<10",
    11,
-   19,
-   14,
-   "<10",
+   11,
+   18,
+   18,
+   10,
    11,
    28,
    22,
-   17,
-   35,
+   16,
+   34,
    "<10",
+   29,
    26,
-   26,
-   23,
-   11,
+   22,
+   "<10",
    "<10"
   ]
  },
  "levels": [
   {
    "level": "year6",
-   "starts": 230
+   "starts": 216
   },
   {
    "level": "gcse",
-   "starts": 192
+   "starts": 172
   },
   {
    "level": "ks3",
-   "starts": 99
+   "starts": 90
   },
   {
    "level": "core",
-   "starts": 57
+   "starts": 59
   },
   {
    "level": "level3",
@@ -269,7 +273,7 @@
   },
   {
    "level": "alevel",
-   "starts": 24
+   "starts": 23
   },
   {
    "level": "main-hard",
@@ -278,6 +282,10 @@
   {
    "level": "level4",
    "starts": 13
+  },
+  {
+   "level": "main-easy",
+   "starts": 10
   },
   {
    "level": "all48-easy",
@@ -289,10 +297,6 @@
   },
   {
    "level": "further",
-   "starts": "<10"
-  },
-  {
-   "level": "main-easy",
    "starts": "<10"
   }
  ]
