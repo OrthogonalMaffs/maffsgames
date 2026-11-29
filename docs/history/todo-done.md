@@ -3,6 +3,16 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by ANSWER-AUDIT-RUN, 29 Nov 2026
+
+The row as it stood in `docs/todo.md` on main 1806521, word for word; the run steps (1) to (4) were done on 29 Nov 2026 and the row now holds only the triage and Jon's decision.
+
+### ANSWER-AUDIT-RUN
+
+| ANSWER-AUDIT-RUN | **Run the answer audit pilot and triage what it finds** (contract ANSWER-AUDIT-PILOT, 16 Nov 2026; `scripts/audit-answers.py`, its docstring has the steps). Jon: (1) create an API key in the Claude Console, save it alone in `~/.config/maffs/anthropic-audit-key` and `chmod 600` it (never in the shell as ANTHROPIC_API_KEY); (2) `python -X utf8 scripts/extract-banks.py`, then `python -X utf8 scripts/audit-answers.py --dry-run` (16 Nov: 1,228 questions sent from 21 games, 137 not audited because they need their figure, pass 1 about $13, pass 2 at most about $50); (3) pilot one game (`--game surd-simplifier`), (4) all 21 (`--max-usd 50` by default). The credit ($100) expires 6 Dec 2026. Then Project Claude triages every DISAGREE and UNCLEAR in `docs/audits/answer-audit-<date>.md` (a lead, not a verdict), and Jon decides whether to widen it to more games through per-game declarations. | Jon, then Project Claude |
+
+The run, 29 Nov 2026 (report `docs/audits/answer-audit-2026-11-29.md`): dry run 1,263 to send from 21 games, 137 not audited (need their figure), pass 1 estimated $13.06, pass 2 at most $51.39. Pilot (surd-simplifier): 100 sent, 95 agree, 5 resolved, 0 disagree, 0 unclear, 0 error; $0.15. All 21: 1,263 sent, 1,253 agree, 10 resolved, 0 disagree, 0 unclear, 0 error; pass 1 (claude-sonnet-5-5) 530,218 input and 169,576 output tokens, $1.38; pass 2 (claude-opus-5-5, 10 requests) 4,356 input and 4,837 output tokens, $0.06; $1.44. Credit used, pilot and full run together: $1.59 of the $100.
+
 ## Moved by D-BY-DX-GRAPH, 27 Nov 2026
 
 The row as it stood in `docs/todo.md` on main e91a25a, word for word; the graph was built on 27 Nov 2026 and the row now says so, with what Jon and Project Claude still owe.

@@ -21,7 +21,15 @@
 Claude Code (home lane), worktree `~/mg-answer-audit-run`, branch `claude/answer-audit-run`. The contract is at `docs/handover/contracts/2026-11-29-answer-audit-run.md` (verbatim).
 
 - **Close-out of FUNCTION-BRACKETS-FIT (#949), each confirmed from GitHub Actions:** merged 29 Nov as a75cbbe (squash) by main's merge-pr.py from the primary checkout under Jon's one-off override of 29 Nov 2026 (main was red from #948, the fault this PR fixed), which ended "main a75cbbe run 46247121678: GREEN". PR head c809640b: check-site 46190540953 and phone-fit-full 46190540961, both success. Main on a75cbbe: check-site 46247121678, phone-fit-full 46247121717 and the pages build 46247121221, each success, first attempt. It had no contract file to move.
-- **In progress:** the dry run, the pilot (surd-simplifier) and the full run; figures follow here.
+- **Dry run:** 1,263 to send (16 Nov: 1,228; coordinate-geometry-dash is now 80), 137 not audited (need their figure: angle-ace 85, normal-navigator 47, core-maths-paper1 4, core-maths-paper2a 1); pass 1 estimated $13.06, pass 2 at most $51.39.
+- **Pilot (surd-simplifier):** 100 sent, 95 agree, 5 resolved, 0 disagree, 0 unclear, 0 error; $0.15.
+- **All 21:** 1,263 sent, 1,253 agree, 10 resolved, **0 disagree, 0 unclear, 0 error**. Resolved (Sonnet differed, Opus agreed with the key): surd-simplifier 6, fermi-lab 2, binomial-blaster 1, screening-room 1; every other game agreed on all it sent (binomial-blaster 100, coordinate-geometry-dash 80, core-maths-paper1 32, 2a 35, 2b 36, 2c 36, curling-friction 76, fermi-lab 65, force-resolver 72, log-laws 45, moments-master 69, partial-fractions-duel 50, probability-paradox 38, proportion-blaster 100, screening-room 70, standard-form-blitz 100, surd-simplifier 100, trig-identity-duel 99, truth-buster 60).
+- **Tokens and cost:** pass 1 (claude-sonnet-5-5) 530,218 in, 169,576 out, $1.38; pass 2 (claude-opus-5-5, 10 requests) 4,356 in, 4,837 out, $0.06; $1.44. Credit used with the pilot: $1.59 of $100 (it expires 6 Dec 2026). Replies averaged 134 output tokens, not the 2,000 the estimate assumes.
+- **Report:** `docs/audits/answer-audit-2026-11-29.md`, committed as the script wrote it (its title still says "pilot"). Row ANSWER-AUDIT-RUN now holds the triage; the run steps moved to `docs/history/todo-done.md`. The key was never read, printed or committed; raw results stay in `data/audit/` (gitignored).
+- **For Project Claude:** the report does not list pass 2's RESOLVED items, so the 10 are listed in the PR body (the 6 in surd-simplifier are options equal in value to the key but not simplified, such as \sqrt{16} beside 4, where Sonnet named several letters). Seen in passing: screening-room core 14 shows "(10%)" in its own question text, and that is its answer.
+- **/updates/:** none (internal).
+
+Record: agent Claude Code; wall 0:40; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-11-28 (home): FUNCTION-BRACKETS-FIT (main red after FUNCTION-BRACKETS: Cast Away's Stage 3 questions back above the fold at 320 x 568)
 
