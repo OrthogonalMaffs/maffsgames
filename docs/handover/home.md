@@ -16,6 +16,13 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-11-30 (home): SURD-SIMPLIFY-FULLY (Surd Simplifier's asks say "fully" wherever they mean the simplest form; its verifier fails an equal-value wrong option under an ask that names no form)
+
+Claude Code (home lane), worktree `~/mg-surd-simplify-fully`, branch `claude/surd-simplify-fully`. The contract is at `docs/handover/contracts/2026-11-29-surd-simplify-fully.md` (verbatim). Medium tier: merge on green with merge-pr.py.
+
+- **Close-out of END-TASK-KEEP (#952), each confirmed from GitHub Actions:** merged 29 Nov as f425be9 (squash) on Jon's "merge", by merge-pr.py from the primary checkout with `--head 5f5b05d8`, which ended "main f425be9 run 46305003216: GREEN". Main on f425be9: check-site 46305003216, phone-fit-full 46305003209 and the pages build 46305002639, each success, first attempt. Its end-task, run from main's new copy, printed no "kept" lines (the worktree held nothing under data/audit/ or dist-packs/; none expected). Its contract moved to `docs/history/contracts/2026-11-29-end-task-keep.md`.
+- **Next:** the 69 asks, the verifier's rule and plant, the 43 re-keyed allowlist entries, SR-4's sentence and the /updates/ line; then the Gate and merge-pr.py.
+
 ## 2026-11-29 (home): END-TASK-KEEP (end-task.py copies a worktree's costly ignored outputs, data/audit/ and dist-packs/, out before it removes the worktree)
 
 Claude Code (home lane), worktree `~/mg-end-task-keep`, branch `claude/end-task-keep`. The contract is at `docs/handover/contracts/2026-11-29-end-task-keep.md` (verbatim). Shared tier: stops at Gate green for Project Claude's review and Jon's "merge".
