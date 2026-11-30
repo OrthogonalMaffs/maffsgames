@@ -330,9 +330,12 @@ def working(q):
                  % (tex_times(q['regions']['both']), math.gcd(*q['nums']), math.lcm(*q['nums'])))
     else:
         w.append('Nothing is shared, so the HCF is 1 and the LCM is the two numbers multiplied: %d.' % math.lcm(*q['nums']))
-    if q['stage'] == 4:      # Stage 4's working ends on the answer with the item's unit (Jon, 30 Nov 2026)
-        own = math.gcd(*q['nums']) if q['want'] == 'hcf' else math.lcm(*q['nums'])
-        w[-1] += ' So %d %s.' % (own, q['unit'])
+    if q['stage'] == 4:      # Stage 4: the answer's own value carries the item's unit (Jon, 30 Nov 2026)
+        own = ('HCF = the middle multiplied = %d' % math.gcd(*q['nums']) if q['want'] == 'hcf'
+               else 'LCM = everything in the diagram multiplied = %d' % math.lcm(*q['nums']))
+        if w[-1].count(own + '.') != 1:
+            raise AssertionError('%s: no place for the unit in %r' % (q['id'], w[-1]))
+        w[-1] = w[-1].replace(own + '.', '%s %s.' % (own, q['unit']))
     return w
 
 
@@ -414,12 +417,9 @@ def stated(q, step, work):
     if step == 'answer':
         need = ['so the %s.' % q['want'].upper(), '%s = ' % q['want'].upper()]
         miss = [n for n in need if n not in text]
-        m = re.search(r'%s = [a-z ]+ = (\d+)\.' % q['want'].upper(), text)
+        m = re.search(r'%s = [a-z ]+ = (\d+) %s\.' % (q['want'].upper(), re.escape(q['unit'])), text)
         if not m or int(m.group(1)) != q['answer']:
-            miss.append('%s = ... = %d.' % (q['want'].upper(), q['answer']))
-        end = 'So %d %s.' % (q['answer'], q['unit'])
-        if not text.endswith(end):
-            miss.append(end)
+            miss.append('%s = ... = %d %s.' % (q['want'].upper(), q['answer'], q['unit']))
         return miss
     if step == 'other_number':
         want = '= %d\\).' % q['answer']

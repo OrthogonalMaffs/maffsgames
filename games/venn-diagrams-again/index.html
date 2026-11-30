@@ -151,6 +151,9 @@ button.ptile{cursor:pointer}
 .fb-err{font-size:1rem;font-weight:700;color:var(--wrong);line-height:1.4}
 .fb-ans{font-size:.97rem;line-height:1.4}
 .worked{font-size:.94rem;line-height:1.5}
+/* The working reads as one paragraph, as it does after a right answer: each line starting its own block cost a line. */
+.worked .w-line{display:inline}
+.worked .w-line::after{content:' '}
 .fb-next{display:flex;justify-content:center}
 .feedback:empty{display:none}
 /* Once marked, nothing in the tray, the keypad or the Check rows can be used: they go, so the feedback and Next take
@@ -1165,7 +1168,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function workingLines() {
     var q = Q, out = [];
     if (q.stage === 4) out.push(q.want === 'hcf' ? 'It has to go into both numbers exactly: a common factor, so the HCF.' : 'It has to be in both times tables: a common multiple, so the LCM.');
-    function unitEnd() { if (q.stage === 4) out[out.length - 1] += ' So ' + q.answer + ' ' + q.unit + '.'; }   // Stage 4 ends on the answer with its unit (Jon, 30 Nov 2026)
+    // Stage 4: the answer carries the item's unit (Jon, 30 Nov 2026), on its own value in the line: a closing sentence
+    // of its own ("So 8 teams.") costs a line that 375 x 667 in Aa does not have.
+    function unitEnd() {
+      if (q.stage !== 4) return;
+      var k = q.want === 'hcf' ? 'HCF = the middle multiplied = ' + q.hcf : 'LCM = everything in the diagram multiplied = ' + q.lcm;
+      out[out.length - 1] = out[out.length - 1].replace(k + '.', k + ' ' + q.unit + '.');
+    }
     if (q.kind === 'other_number') {
       out.push('HCF × LCM = the two numbers multiplied, so the other number is \\(' + q.hcf + ' \\times ' + q.lcm + ' \\div ' + q.given + ' = ' + q.answer + '\\).');
     } else if (q.kind === 'missing_powers' || q.kind === 'index_form') {
