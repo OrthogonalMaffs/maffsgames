@@ -1,0 +1,11 @@
+# Findings register for venn-diagrams-again (docs/audits/REGISTER.md; schema in scripts/audit-register.py).
+# New build (contract VENN-DIAGRAMS-AGAIN-BUILD, 29 Nov 2026; SR-30: checked from its first PR by scripts/verify-venn-diagrams-again.py).
+# Not yet audited: tranche says so, head is main when the file was made, served is empty. A fix PR sets status: fixed
+# and pr: <n> on the entries it closes.
+game: venn-diagrams-again
+audited:
+  tranche: none (not yet audited)
+  head: 0ba121d3
+  date: 2026-11-29
+  served: {}
+findings: []

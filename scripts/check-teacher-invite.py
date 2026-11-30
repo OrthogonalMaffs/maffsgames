@@ -99,6 +99,7 @@ RESULTS = {
     "its-just-base-60-bruv": "results",
     "d-by-dx-why": "results",
     "3-gon-line-up": "results",
+    "venn-diagrams-again": "results",
     "maffscards": "results",
 }
 
