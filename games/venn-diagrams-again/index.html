@@ -1054,7 +1054,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       else if (bs[i] === btn) bs[i].classList.add('is-wrong');
     }
     if (right) { nextStep(); return; }
-    endItem(false, { line: 'wrong_operation', ans: 'It is the ' + Q.want.toUpperCase() + '.' });
+    endItem(false, { line: 'wrong_operation', ans: '' });   // the working's first line names it and the right button is lit (Amendment 1, change 3)
   }
   $('scratchBtn').addEventListener('click', function () {
     if (state !== 'asking' || Q.stage !== 4) return;
@@ -1145,14 +1145,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var eq = function (x, y) { return all.every(function (p) { return (x[p] || 0) === (y[p] || 0); }); };
       key = eq(got.HCF, Q.lcm_powers) || eq(got.LCM, Q.hcf_powers) ? 'powers_swapped' : 'powers_wrong';
     }
-    endItem(false, { line: key, ans: step === 'index_form' ? '' : answerText() });   // index form: the working's own line is the answer
+    endItem(false, { line: key, ans: answerText() });
   }
+  // The right answer on its own line, only where the working does not already state it (VENN-DIAGRAMS-AGAIN-BUILD
+  // Amendment 1, change 3; Jon, 29 Nov 2026). The working gives the HCF and the LCM, the Stage 4 answer and the other
+  // number; it never gives A and B's hidden powers, so missing powers keeps its line.
   function answerText() {
-    if (step === 'read') return 'HCF = ' + Q.hcf + ', LCM = ' + Q.lcm + '.';
-    if (step === 'answer') return 'The answer is ' + Q.answer + ' ' + Q.unit + '.';
-    if (step === 'other_number') return 'The other number is ' + Q.answer + '.';
     if (step === 'missing_powers') return 'A = \\(' + indexTex(Q.a_powers) + '\\), B = \\(' + indexTex(Q.b_powers) + '\\).';
-    return 'HCF = \\(' + indexTex(Q.hcf_powers) + '\\), LCM = \\(' + indexTex(Q.lcm_powers) + '\\).';
+    return '';
   }
 
   /* ---------- the working (built from the item; every number from the bank) ---------- */

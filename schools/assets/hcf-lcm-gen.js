@@ -442,14 +442,14 @@
   }
 
   var VENN_CONTEXTS = [
-    ['packs', 'hcf', 12, 90, function (a, b) { return a + ' red pens and ' + b + ' blue pens are shared into identical packs, with none left over. What is the greatest number of packs?'; }, 'packs'],
-    ['ribbon', 'hcf', 24, 150, function (a, b) { return 'Two ribbons, ' + a + ' cm and ' + b + ' cm long, are cut into pieces all the same length, with nothing left over. What is the longest each piece can be?'; }, 'cm'],
-    ['tiles', 'hcf', 40, 150, function (a, b) { return 'A floor ' + a + ' cm by ' + b + ' cm is covered with identical square tiles, none of them cut. What is the largest side length the tiles can have?'; }, 'cm'],
-    ['teams', 'hcf', 12, 60, function (a, b) { return a + ' boys and ' + b + ' girls are split into teams, each team with the same number of boys and the same number of girls, and nobody left out. What is the greatest number of teams?'; }, 'teams'],
-    ['buses', 'lcm', 6, 30, function (a, b) { return 'One bus leaves the station every ' + a + ' minutes and another every ' + b + ' minutes. They both leave at 9:00. How many minutes later do they next leave together?'; }, 'minutes'],
-    ['hotdogs', 'lcm', 4, 24, function (a, b) { return 'Hot dogs come in packs of ' + a + ' and buns in packs of ' + b + '. What is the smallest number of hot dogs you can buy and have exactly the same number of buns?'; }, 'hot dogs'],
-    ['lights', 'lcm', 6, 40, function (a, b) { return 'Two lighthouses flash every ' + a + ' seconds and every ' + b + ' seconds. They flash together now. How many seconds until they next flash together?'; }, 'seconds'],
-    ['laps', 'lcm', 40, 100, function (a, b) { return 'Two runners take ' + a + ' seconds and ' + b + ' seconds to lap a track. They start together on the line. After how many seconds are they next on the line together?'; }, 'seconds']
+    ['packs', 'hcf', 12, 90, function (a, b) { return a + ' red and ' + b + ' blue pens are shared into identical packs, none left over. What is the greatest number of packs?'; }, 'packs'],
+    ['ribbon', 'hcf', 24, 150, function (a, b) { return 'Ribbons of ' + a + ' cm and ' + b + ' cm are cut into equal pieces, none left over. What is the longest a piece can be?'; }, 'cm'],
+    ['tiles', 'hcf', 40, 150, function (a, b) { return 'A floor ' + a + ' cm by ' + b + ' cm is covered with identical square tiles, none cut. What is the largest side the tiles can have?'; }, 'cm'],
+    ['teams', 'hcf', 12, 60, function (a, b) { return a + ' boys and ' + b + ' girls are split into identical teams, nobody left out. What is the greatest number of teams?'; }, 'teams'],
+    ['buses', 'lcm', 6, 30, function (a, b) { return 'Buses leave every ' + a + ' minutes and every ' + b + ' minutes, both at 9:00. How many minutes until they next leave together?'; }, 'minutes'],
+    ['hotdogs', 'lcm', 4, 24, function (a, b) { return 'Hot dogs come in packs of ' + a + ' and buns in packs of ' + b + '. What is the fewest hot dogs you can buy with exactly as many buns?'; }, 'hot dogs'],
+    ['lights', 'lcm', 6, 40, function (a, b) { return 'Two lighthouses flash every ' + a + ' seconds and every ' + b + ' seconds, together now. How long until they next flash together?'; }, 'seconds'],
+    ['laps', 'lcm', 40, 100, function (a, b) { return 'Two runners lap a track in ' + a + ' seconds and ' + b + ' seconds, starting together. When are they next on the line together?'; }, 'seconds']
   ];
   function vStage4(rng) {
     var items = [], seen = {};

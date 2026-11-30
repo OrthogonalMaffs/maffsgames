@@ -30,7 +30,8 @@ out again with its own code (trial division, math.gcd, math.lcm):
            item's id, once an item) and game_completed.
   Fit      at the four sizes, normal and Aa, every item's right answer and wrong answers: the screen marked as it should be;
            at 375x667 normal every slip, each showing exactly its LINES line (worked out here from what was pressed or
-           placed), the right answer, the working (the contract's, built here) and Next; at every size the feedback and
+           placed), the right answer (in the working, with no line of its own, wherever the working states it: Amendment
+           1, change 3), the working (the contract's, built here) and Next; at every size the feedback and
            Next end above the fold (viewport less the fixed footer, page coordinates), no sideways scroll, the answered
            controls locked; every placed tile on screen (the student's diagram, the right one drawn after a wrong one, and
            Stage 2's filled one) has its box inside each circle its region is in and outside every other, clear of each
@@ -60,8 +61,8 @@ import plant_common as pc  # noqa: E402
 SLUG = 'venn-diagrams-again'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 MODULE = os.path.join(ROOT, 'schools', 'assets', 'hcf-lcm-gen.js')
-MODULE_SHA = '6f9ab852e6ecd206c18e2e6421badff25227408bbcb3ce9510316ad0dcef01d8'
-OUTPUT_SHA = 'c7299efc5f69685564ca0be547344336483cde4c57989c89514f62b532dfb407'
+MODULE_SHA = 'e48c7de2771913ab8513d394f4d1ce912d2b1d23f5958537d2445dd09143da02'     # Amendment 1, change 1
+OUTPUT_SHA = '70c18fda1641c68a27aa16b855e98c88c3cf1d0d569ee84027127aa7fb493d73'
 MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5']
 PER = 10
 SIZES = [(375, 667), (390, 844), (1280, 720), (1366, 768)]
@@ -384,15 +385,43 @@ def typed_wrongs(q, step, content):
 
 
 def answer_text(q, step):
-    if step == 'read':
-        return 'HCF = %d, LCM = %d.' % (math.gcd(*q['nums']), math.lcm(*q['nums']))
-    if step == 'answer':
-        return 'The answer is %d %s.' % (q['answer'], q['unit'])
-    if step == 'other_number':
-        return 'The other number is %d.' % q['answer']
+    """The right answer's own line. VENN-DIAGRAMS-AGAIN-BUILD Amendment 1, change 3 (Jon, 29 Nov 2026): the line is
+    dropped wherever the working states that same answer, and the answer then counts as shown; stated() below proves
+    the working does state it. Only missing powers keeps a line: its working gives the HCF and LCM, not A and B."""
     if step == 'missing_powers':
         return 'A = \\(%s\\), B = \\(%s\\).' % (index_tex(q['a_powers']), index_tex(q['b_powers']))
-    return ''      # index form: the working's second line, HCF = ... LCM = ..., is the answer (no line repeats it)
+    return ''
+
+
+def stated(q, step, work):
+    """Amendment 1, change 3: with no answer line, is the right answer in the working? Returns what is missing."""
+    text = ' '.join(work)
+    def has(n):
+        return re.search(r'(?<![\d.])%d(?![\d])' % n, text) is not None
+    if step == 'button':
+        want = 'so the %s.' % q['want'].upper()
+        return [] if want in text else [want]
+    if step == 'read':
+        h, l = math.gcd(*q['nums']), math.lcm(*q['nums'])
+        need = ['HCF = the %s multiplied = %d.' % ('centre' if q.get('kind') == 'three' else 'middle', h),
+                'LCM = everything in the diagram multiplied = %d.' % l]
+        if h == 1 and q.get('kind') != 'three':
+            need = ['the HCF is 1', 'the LCM is the two numbers multiplied: %d.' % l]
+        return [n for n in need if n not in text]
+    if step == 'answer':
+        need = ['so the %s.' % q['want'].upper(), '%s = ' % q['want'].upper()]
+        miss = [n for n in need if n not in text]
+        m = re.search(r'%s = [a-z ]+ = (\d+)\.' % q['want'].upper(), text)
+        if not m or int(m.group(1)) != q['answer']:
+            miss.append('%s = ... = %d.' % (q['want'].upper(), q['answer']))
+        return miss
+    if step == 'other_number':
+        want = '= %d\\).' % q['answer']
+        return [] if want in text else [want]
+    if step == 'index_form':
+        want = 'HCF = \\(%s\\). LCM = \\(%s\\).' % (index_tex(q['hcf_powers']), index_tex(q['lcm_powers']))
+        return [] if want in text else [want]
+    return []
 
 
 def scenarios(q, content):
@@ -411,7 +440,7 @@ def scenarios(q, content):
     elif s == 4:
         other = 'lcm' if q['want'] == 'hcf' else 'hcf'
         sc = [([('choose', q['want']), ('type', [q['answer']])], True, None, None, None),
-              ([('choose', other)], False, 'wrong_operation', 'It is the %s.' % q['want'].upper(), q['want'])]
+              ([('choose', other)], False, 'wrong_operation', '', q['want'])]
         sc += [([('choose', q['want']), ('type', v)], False, key, ans, None) for v, key, ans in typed_wrongs(q, 'answer', content)]
     elif k == 'three':
         sc = [(['venn:right', ('type', right_vals(q, 'read'))], True, None, None, None), (['venn:wrong'], False, 'venn', '', None)]
@@ -420,6 +449,17 @@ def scenarios(q, content):
         sc = [([('type', right_vals(q, k))], True, None, None, None)]
         sc += [([('type', v)], False, key, ans, None) for v, key, ans in typed_wrongs(q, k, content)]
     return sc
+
+
+VENN_KEYS = ('counted_twice', 'repeats_unmatched', 'wrong_region')      # a wrong diagram: the right one is drawn
+
+
+def shown_step(q, plan):
+    """Which step a wrong screen ended on, for stated(): Stage 4's button, or the item's typed step."""
+    if q['stage'] == 4:
+        return 'answer' if len(plan) > 1 else 'button'
+    k = q.get('kind')
+    return 'read' if k in (None, 'three') else k
 
 
 def venn_key(q, tiles):
@@ -578,6 +618,11 @@ def read_screen(tag, q, sc, a, ran, out, content):
         out.append('%s: the working reads %s, not %s' % (tag, a['work'], work))
     if ans is not None and a['ans'] != ans:
         out.append('%s: the right answer reads %r, not %r' % (tag, a['ans'], ans))
+    # Amendment 1, change 3: no answer line of its own, so the working (just held equal to the page's) must state it.
+    if ans == '' and key not in VENN_KEYS:
+        miss = stated(q, shown_step(q, plan), work)
+        if miss:
+            out.append('%s: no answer line, and the working does not state the answer (%s)' % (tag, '; '.join(miss)))
     if lit and a['lit'] != [lit]:
         out.append('%s: the buttons light %s, not %s' % (tag, a['lit'], lit))
 
