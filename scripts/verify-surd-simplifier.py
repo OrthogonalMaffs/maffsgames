@@ -12,10 +12,12 @@ compared with the key exactly in SymPy. The bank was keyed by hand with no verif
 
 Every item, both levels:
   the key equals the stem in value (symbols a and x are positive: sqrt(x^4) = x^2);
-  the key is in simplest form (the form every ask names): each surd's radicand square-free, no surd in a
+  the key is in simplest form (the form the ask must name, below): each surd's radicand square-free, no surd in a
   denominator, a fraction in lowest terms with a denominator above 1, no unexpanded product or unevaluated sum;
-  a wrong option equal in value to the key is allowed only when it is not in simplest form, so the ask tells
-  them apart (SR-4); every other wrong option differs from the key in value (SR-16);
+  a wrong option equal in value to the key is allowed only when it is not in simplest form and the ask names
+  the form, with one of FORM_WORDS ("fully", "simplest form", "in the form"): plain "Simplify" does not tell
+  them apart (SR-4; contract SURD-SIMPLIFY-FULLY, 29 Nov 2026); every other wrong option differs from the key
+  in value (SR-16);
   no two wrong options are equal in value unless the pair is listed as a form question in
   checker-allowlist.json (SR-4; B11-CLEAR, 12 Oct 2026);
   four distinct option strings; and, in Chromium (390x844), every item shown through showQ() and every option
@@ -36,7 +38,8 @@ the same lines, and opening the collapsed copy shows every line. At each size in
 every item answered wrong, its options in each of their three row pairings: with the open card, Next's bottom in
 page coordinates (rect.bottom + scrollY) is within the fold (the viewport less the fixed footer); with the collapsed
 card, Next ends exactly where it ends with no card (the card costs no height, Jon's ruling of 19 Nov 2026).
-A self-test plants each audit fault back into a copy of the page; each must FAIL naming its item.
+A self-test plants each audit fault back into a copy of the page; each must FAIL naming its item. It also checks one
+made-up item twice (FORM_ITEM): asked "Simplify" it must FAIL, asked "Simplify fully" it must pass.
 
     python scripts/verify-surd-simplifier.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
@@ -62,6 +65,11 @@ SYMS = {'a': sp.Symbol('a', positive=True), 'x': sp.Symbol('x', positive=True)}
 WSYMS = dict(SYMS, b=sp.Symbol('b', positive=True))
 TRANSFORMS = standard_transformations + (implicit_multiplication_application,)
 AUDIT = {('gcse', 33): 'surd-simplifier-t1-001', ('alevel', 35): 'surd-simplifier-t1-002'}
+# SR-4 (canon §0.3; contract SURD-SIMPLIFY-FULLY, Jon, 29 Nov 2026): a wrong option may equal the key in value only
+# when the ask names the form that tells them apart. An ask names it with one of these; plain "Simplify" does not.
+FORM_WORDS = ('fully', 'simplest form', 'in the form')
+# The self-test's made-up item: 2 sqrt(12) equals the key 4 sqrt(3). Asked "Simplify" it must fail; "Simplify fully", pass.
+FORM_ITEM = {'q': '\\sqrt{48}', 'correct': '4\\sqrt{3}', 'd': ['2\\sqrt{12}', '16\\sqrt{3}', '3\\sqrt{4}']}
 
 
 def group(s, i):
@@ -242,9 +250,14 @@ def check_bank(fails, bank):
             if why:
                 fails.append('%s: the key %s is not in simplest form (%s)' % (w, q['correct'], why))
             for o, v in zip(opts[1:], vals[1:]):
-                if sp.simplify(v - target) == 0 and not unsimplified(o):
+                if sp.simplify(v - target) != 0:
+                    continue
+                if not unsimplified(o):
                     fails.append('%s: the wrong option %s equals the answer and is in simplest form (SR-16)'
                                  % (w, o))
+                elif not any(word in q['ask'] for word in FORM_WORDS):
+                    fails.append('%s: the wrong option %s equals the answer but the ask "%s" names no form (SR-4)'
+                                 % (w, o, q['ask']))
             # SR-4 (B11-CLEAR, 12 Oct 2026): two wrong options equal in value leave the student three choices, unless
             # the pair is a listed form question (checker-allowlist.json b11_form_questions).
             for x in range(1, 4):
@@ -630,6 +643,15 @@ def main():
           % (SLUG, sum(len(bank.get(k, [])) for k in COUNTS) if bank else 0))
     ok = True
     if not args.no_selftest and not args.against:
+        for ask, must_fail in (('Simplify', True), ('Simplify fully', False)):
+            rep = []
+            check_bank(rep, {'gcse': [dict(FORM_ITEM, ask=ask)], 'alevel': []})
+            rep = [f for f in rep if f.startswith('gcse[0]')]
+            hit = [f for f in rep if 'names no form (SR-4)' in f]
+            good = (len(rep) == 1 and len(hit) == 1) if must_fail else not rep
+            ok = ok and good
+            print('  self-test %-46s %s' % ('SR-4: an equal-value option, asked "%s"' % ask, '*** WRONG: %s ***' % rep
+                  if not good else ('caught: ' + hit[0][:110]) if must_fail else 'passes, as it must'))
         for tag, what, new, old, *need in PLANTS:
             need = need[0] if need else ''
             if html.count(new) != 1:
