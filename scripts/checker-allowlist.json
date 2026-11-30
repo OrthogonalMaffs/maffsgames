@@ -206,283 +206,283 @@
       "reason": "The ask is \"Write (5²)³ as a single power of 5\". 25^3 is the same value but not a power of 5 (Jon's ruling, 1 Oct 2026: reclassified from B to C once the ask named the form)."
     },
     {
-      "id": "surd-simplifier::c9941f7b40f9#1::B11::[\"2\\\\sqrt{3}\", \"\\\\sqrt{12}\"]",
+      "id": "surd-simplifier::ca9b18fdac84#1::B11::[\"2\\\\sqrt{3}\", \"\\\\sqrt{12}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[0]",
       "pair": [
         "2\\sqrt{3}",
         "\\sqrt{12}"
       ],
-      "reason": "The ask is \"Simplify\". \\sqrt{12} equals the marked answer 2\\sqrt{3} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\sqrt{12} equals the marked answer 2\\sqrt{3} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::521c60d9bf49#1::B11::[\"2\\\\sqrt{12}\", \"4\\\\sqrt{3}\"]",
+      "id": "surd-simplifier::5d02140a9e94#1::B11::[\"2\\\\sqrt{12}\", \"4\\\\sqrt{3}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[4]",
       "pair": [
         "2\\sqrt{12}",
         "4\\sqrt{3}"
       ],
-      "reason": "The ask is \"Simplify\". 2\\sqrt{12} equals the marked answer 4\\sqrt{3} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 2\\sqrt{12} equals the marked answer 4\\sqrt{3} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::399926edc3cd#1::B11::[\"3\\\\sqrt{8}\", \"6\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::f9ca637cd9f9#1::B11::[\"3\\\\sqrt{8}\", \"6\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[6]",
       "pair": [
         "3\\sqrt{8}",
         "6\\sqrt{2}"
       ],
-      "reason": "The ask is \"Simplify\". 3\\sqrt{8} equals the marked answer 6\\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 3\\sqrt{8} equals the marked answer 6\\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::195ae3508a96#1::B11::[\"2\\\\sqrt{8}\", \"4\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::46bb11c21571#1::B11::[\"2\\\\sqrt{8}\", \"4\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[9]",
       "pair": [
         "2\\sqrt{8}",
         "4\\sqrt{2}"
       ],
-      "reason": "The ask is \"Simplify\". 2\\sqrt{8} equals the marked answer 4\\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 2\\sqrt{8} equals the marked answer 4\\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::4e2e87cb9799#1::B11::[\"2\\\\sqrt{8}\", \"4\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::9433a1aabfc7#1::B11::[\"2\\\\sqrt{8}\", \"4\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[14]",
       "pair": [
         "2\\sqrt{8}",
         "4\\sqrt{2}"
       ],
-      "reason": "The ask is \"Simplify\". 2\\sqrt{8} equals the marked answer 4\\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 2\\sqrt{8} equals the marked answer 4\\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::30153cc0090f#1::B11::[\"3\\\\sqrt{12}\", \"6\\\\sqrt{3}\"]",
+      "id": "surd-simplifier::2cd31a502664#1::B11::[\"3\\\\sqrt{12}\", \"6\\\\sqrt{3}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[15]",
       "pair": [
         "3\\sqrt{12}",
         "6\\sqrt{3}"
       ],
-      "reason": "The ask is \"Simplify\". 3\\sqrt{12} equals the marked answer 6\\sqrt{3} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 3\\sqrt{12} equals the marked answer 6\\sqrt{3} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::9a56e4428d34#1::B11::[\"18\", \"6\\\\sqrt{9}\"]",
+      "id": "surd-simplifier::5569545d9b6d#1::B11::[\"18\", \"6\\\\sqrt{9}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[19]",
       "pair": [
         "18",
         "6\\sqrt{9}"
       ],
-      "reason": "The ask is \"Simplify\". 6\\sqrt{9} equals the marked answer 18 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 6\\sqrt{9} equals the marked answer 18 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::1b2af2916e02#1::B11::[\"\\\\dfrac{2}{\\\\sqrt{2}}\", \"\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::309d143c3686#1::B11::[\"\\\\dfrac{2}{\\\\sqrt{2}}\", \"\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[20]",
       "pair": [
         "\\dfrac{2}{\\sqrt{2}}",
         "\\sqrt{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\dfrac{\\sqrt{2}}{2}: \\dfrac{2}{\\sqrt{2}} and \\sqrt{2} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\dfrac{\\sqrt{2}}{2}: \\dfrac{2}{\\sqrt{2}} and \\sqrt{2} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
     },
     {
-      "id": "surd-simplifier::479f2bb6638c#1::B11::[\"\\\\dfrac{3}{\\\\sqrt{3}}\", \"\\\\sqrt{3}\"]",
+      "id": "surd-simplifier::20083c2c9d7b#1::B11::[\"\\\\dfrac{3}{\\\\sqrt{3}}\", \"\\\\sqrt{3}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[21]",
       "pair": [
         "\\dfrac{3}{\\sqrt{3}}",
         "\\sqrt{3}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\dfrac{\\sqrt{3}}{3}: \\dfrac{3}{\\sqrt{3}} and \\sqrt{3} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\dfrac{\\sqrt{3}}{3}: \\dfrac{3}{\\sqrt{3}} and \\sqrt{3} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
     },
     {
-      "id": "surd-simplifier::f0a7294bc9c9#1::B11::[\"\\\\dfrac{5}{\\\\sqrt{5}}\", \"\\\\sqrt{5}\"]",
+      "id": "surd-simplifier::2c5e9d541966#1::B11::[\"\\\\dfrac{5}{\\\\sqrt{5}}\", \"\\\\sqrt{5}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[22]",
       "pair": [
         "\\dfrac{5}{\\sqrt{5}}",
         "\\sqrt{5}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\dfrac{\\sqrt{5}}{5}: \\dfrac{5}{\\sqrt{5}} and \\sqrt{5} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\dfrac{\\sqrt{5}}{5}: \\dfrac{5}{\\sqrt{5}} and \\sqrt{5} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
     },
     {
-      "id": "surd-simplifier::dd8a24ca2172#1::B11::[\"\\\\dfrac{4\\\\sqrt{8}}{8}\", \"\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::c46e45fcc74d#1::B11::[\"\\\\dfrac{4\\\\sqrt{8}}{8}\", \"\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[25]",
       "pair": [
         "\\dfrac{4\\sqrt{8}}{8}",
         "\\sqrt{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{4\\sqrt{8}}{8} equals the marked answer \\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{4\\sqrt{8}}{8} equals the marked answer \\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::dd8a24ca2172#1::B11::[\"\\\\dfrac{\\\\sqrt{8}}{2}\", \"\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::c46e45fcc74d#1::B11::[\"\\\\dfrac{\\\\sqrt{8}}{2}\", \"\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[25]",
       "pair": [
         "\\dfrac{\\sqrt{8}}{2}",
         "\\sqrt{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{\\sqrt{8}}{2} equals the marked answer \\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{\\sqrt{8}}{2} equals the marked answer \\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::dd8a24ca2172#1::B11::[\"\\\\dfrac{4\\\\sqrt{8}}{8}\", \"\\\\dfrac{\\\\sqrt{8}}{2}\"]",
+      "id": "surd-simplifier::c46e45fcc74d#1::B11::[\"\\\\dfrac{4\\\\sqrt{8}}{8}\", \"\\\\dfrac{\\\\sqrt{8}}{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[25]",
       "pair": [
         "\\dfrac{4\\sqrt{8}}{8}",
         "\\dfrac{\\sqrt{8}}{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\sqrt{2}: \\dfrac{4\\sqrt{8}}{8} and \\dfrac{\\sqrt{8}}{2} are both its value left unsimplified, which is what this question tests."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\sqrt{2}: \\dfrac{4\\sqrt{8}}{8} and \\dfrac{\\sqrt{8}}{2} are both its value left unsimplified, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::1e5597a1802b#1::B11::[\"\\\\dfrac{6\\\\sqrt{12}}{12}\", \"\\\\sqrt{3}\"]",
+      "id": "surd-simplifier::335f6b1a7409#1::B11::[\"\\\\dfrac{6\\\\sqrt{12}}{12}\", \"\\\\sqrt{3}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[26]",
       "pair": [
         "\\dfrac{6\\sqrt{12}}{12}",
         "\\sqrt{3}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{6\\sqrt{12}}{12} equals the marked answer \\sqrt{3} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{6\\sqrt{12}}{12} equals the marked answer \\sqrt{3} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::0f41f0032690#1::B11::[\"\\\\dfrac{\\\\sqrt{50}}{5}\", \"\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::3bbe6e0ba6a7#1::B11::[\"\\\\dfrac{\\\\sqrt{50}}{5}\", \"\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[27]",
       "pair": [
         "\\dfrac{\\sqrt{50}}{5}",
         "\\sqrt{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{\\sqrt{50}}{5} equals the marked answer \\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{\\sqrt{50}}{5} equals the marked answer \\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::49a738cb9747#1::B11::[\"\\\\dfrac{1}{2}\", \"\\\\dfrac{\\\\sqrt{36}}{12}\"]",
+      "id": "surd-simplifier::01cab245cb05#1::B11::[\"\\\\dfrac{1}{2}\", \"\\\\dfrac{\\\\sqrt{36}}{12}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[32]",
       "pair": [
         "\\dfrac{1}{2}",
         "\\dfrac{\\sqrt{36}}{12}"
       ],
-      "reason": "The ask is \"Simplify\". \\dfrac{\\sqrt{36}}{12} equals the marked answer \\dfrac{1}{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\dfrac{\\sqrt{36}}{12} equals the marked answer \\dfrac{1}{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::c9941f7b40f9#2::B11::[\"2\\\\sqrt{3}\", \"\\\\sqrt{12}\"]",
+      "id": "surd-simplifier::ca9b18fdac84#2::B11::[\"2\\\\sqrt{3}\", \"\\\\sqrt{12}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[0]",
       "pair": [
         "2\\sqrt{3}",
         "\\sqrt{12}"
       ],
-      "reason": "The ask is \"Simplify\". \\sqrt{12} equals the marked answer 2\\sqrt{3} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\sqrt{12} equals the marked answer 2\\sqrt{3} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::2843a69ceea4#1::B11::[\"3\\\\sqrt{20}\", \"6\\\\sqrt{5}\"]",
+      "id": "surd-simplifier::2d7ae6d23dfd#1::B11::[\"3\\\\sqrt{20}\", \"6\\\\sqrt{5}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[1]",
       "pair": [
         "3\\sqrt{20}",
         "6\\sqrt{5}"
       ],
-      "reason": "The ask is \"Simplify\". 3\\sqrt{20} equals the marked answer 6\\sqrt{5} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 3\\sqrt{20} equals the marked answer 6\\sqrt{5} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::4748d8a131bb#1::B11::[\"11\\\\sqrt{2}\", \"\\\\sqrt{242}\"]",
+      "id": "surd-simplifier::0d153d53fdeb#1::B11::[\"11\\\\sqrt{2}\", \"\\\\sqrt{242}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[2]",
       "pair": [
         "11\\sqrt{2}",
         "\\sqrt{242}"
       ],
-      "reason": "The ask is \"Simplify\". \\sqrt{242} equals the marked answer 11\\sqrt{2} but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\sqrt{242} equals the marked answer 11\\sqrt{2} but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::75d610916f40#1::B11::[\"2\\\\sqrt{9}\", \"6\"]",
+      "id": "surd-simplifier::52a4e73a0fe2#1::B11::[\"2\\\\sqrt{9}\", \"6\"]",
       "where": "surd-simplifier QUESTIONS.alevel[5]",
       "pair": [
         "2\\sqrt{9}",
         "6"
       ],
-      "reason": "The ask is \"Simplify\". Neither is the marked answer 12: 2\\sqrt{9} and 6 are one wrong value (a misconception), written once simplified and once not; the ask names the simplified form that tells them apart."
+      "reason": "The ask is \"Simplify fully\". Neither is the marked answer 12: 2\\sqrt{9} and 6 are one wrong value (a misconception), written once simplified and once not; the ask names the simplified form that tells them apart."
     },
     {
-      "id": "surd-simplifier::cc6d54e5634e#1::B11::[\"4\", \"\\\\sqrt{16}\"]",
+      "id": "surd-simplifier::0642e7706452#1::B11::[\"4\", \"\\\\sqrt{16}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[6]",
       "pair": [
         "4",
         "\\sqrt{16}"
       ],
-      "reason": "The ask is \"Simplify\". \\sqrt{16} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\sqrt{16} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::cc6d54e5634e#1::B11::[\"2\\\\sqrt{4}\", \"4\"]",
+      "id": "surd-simplifier::0642e7706452#1::B11::[\"2\\\\sqrt{4}\", \"4\"]",
       "where": "surd-simplifier QUESTIONS.alevel[6]",
       "pair": [
         "2\\sqrt{4}",
         "4"
       ],
-      "reason": "The ask is \"Simplify\". 2\\sqrt{4} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 2\\sqrt{4} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::cc6d54e5634e#1::B11::[\"2\\\\sqrt{4}\", \"\\\\sqrt{16}\"]",
+      "id": "surd-simplifier::0642e7706452#1::B11::[\"2\\\\sqrt{4}\", \"\\\\sqrt{16}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[6]",
       "pair": [
         "2\\sqrt{4}",
         "\\sqrt{16}"
       ],
-      "reason": "The ask is \"Simplify\". Neither is the marked answer 4: 2\\sqrt{4} and \\sqrt{16} are both its value left unsimplified, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". Neither is the marked answer 4: 2\\sqrt{4} and \\sqrt{16} are both its value left unsimplified, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::2439f956100a#1::B11::[\"12\", \"\\\\sqrt{144}\"]",
+      "id": "surd-simplifier::4e38fef0b504#1::B11::[\"12\", \"\\\\sqrt{144}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[7]",
       "pair": [
         "12",
         "\\sqrt{144}"
       ],
-      "reason": "The ask is \"Simplify\". \\sqrt{144} equals the marked answer 12 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\sqrt{144} equals the marked answer 12 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::2439f956100a#1::B11::[\"12\", \"6\\\\sqrt{4}\"]",
+      "id": "surd-simplifier::4e38fef0b504#1::B11::[\"12\", \"6\\\\sqrt{4}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[7]",
       "pair": [
         "12",
         "6\\sqrt{4}"
       ],
-      "reason": "The ask is \"Simplify\". 6\\sqrt{4} equals the marked answer 12 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". 6\\sqrt{4} equals the marked answer 12 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::2439f956100a#1::B11::[\"6\\\\sqrt{4}\", \"\\\\sqrt{144}\"]",
+      "id": "surd-simplifier::4e38fef0b504#1::B11::[\"6\\\\sqrt{4}\", \"\\\\sqrt{144}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[7]",
       "pair": [
         "6\\sqrt{4}",
         "\\sqrt{144}"
       ],
-      "reason": "The ask is \"Simplify\". Neither is the marked answer 12: 6\\sqrt{4} and \\sqrt{144} are both its value left unsimplified, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". Neither is the marked answer 12: 6\\sqrt{4} and \\sqrt{144} are both its value left unsimplified, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::19042fd65242#1::B11::[\"4\", \"\\\\sqrt{16}\"]",
+      "id": "surd-simplifier::a3d585b37348#1::B11::[\"4\", \"\\\\sqrt{16}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[8]",
       "pair": [
         "4",
         "\\sqrt{16}"
       ],
-      "reason": "The ask is \"Simplify\". \\sqrt{16} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\sqrt{16} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::1b5094e4205e#1::B11::[\"15\", \"5+\\\\sqrt{100}\"]",
+      "id": "surd-simplifier::1013bf13479e#1::B11::[\"15\", \"5+\\\\sqrt{100}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[9]",
       "pair": [
         "15",
         "5+\\sqrt{100}"
       ],
-      "reason": "The ask is \"Expand and simplify\". 5+\\sqrt{100} equals the marked answer 15 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Expand and simplify fully\". 5+\\sqrt{100} equals the marked answer 15 but is not in its simplest form, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::8bd19c75a6b2#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{3}+1}\", \"\\\\dfrac{\\\\sqrt{3}-1}{2}\"]",
+      "id": "surd-simplifier::1c4379debd0e#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{3}+1}\", \"\\\\dfrac{\\\\sqrt{3}-1}{2}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[10]",
       "pair": [
         "\\dfrac{1}{\\sqrt{3}+1}",
         "\\dfrac{\\sqrt{3}-1}{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\dfrac{\\sqrt{3}+1}{2}: \\dfrac{1}{\\sqrt{3}+1} and \\dfrac{\\sqrt{3}-1}{2} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\dfrac{\\sqrt{3}+1}{2}: \\dfrac{1}{\\sqrt{3}+1} and \\dfrac{\\sqrt{3}-1}{2} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
     },
     {
-      "id": "surd-simplifier::051a7af73bb2#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{5}-2}\", \"\\\\dfrac{\\\\sqrt{5}+2}{1}\"]",
+      "id": "surd-simplifier::48089100b0c1#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{5}-2}\", \"\\\\dfrac{\\\\sqrt{5}+2}{1}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[11]",
       "pair": [
         "\\dfrac{1}{\\sqrt{5}-2}",
         "\\dfrac{\\sqrt{5}+2}{1}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\sqrt{5}-2: \\dfrac{1}{\\sqrt{5}-2} and \\dfrac{\\sqrt{5}+2}{1} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\sqrt{5}-2: \\dfrac{1}{\\sqrt{5}-2} and \\dfrac{\\sqrt{5}+2}{1} are one wrong value, written once with a surd in the denominator and once without; rationalising is the form the ask names."
     },
     {
-      "id": "surd-simplifier::b34a05d99e75#1::B11::[\"5+2\", \"7\"]",
+      "id": "surd-simplifier::b223d0844b9a#1::B11::[\"5+2\", \"7\"]",
       "where": "surd-simplifier QUESTIONS.alevel[29]",
       "pair": [
         "5+2",
         "7"
       ],
-      "reason": "The ask is \"Expand and simplify\". Neither is the marked answer 7+2\\sqrt{10}: 5+2 and 7 are one wrong value (a misconception), written once simplified and once not; the ask names the simplified form that tells them apart."
+      "reason": "The ask is \"Expand and simplify fully\". Neither is the marked answer 7+2\\sqrt{10}: 5+2 and 7 are one wrong value (a misconception), written once simplified and once not; the ask names the simplified form that tells them apart."
     },
     {
       "id": "surd-simplifier::5fe7347a3390#1::B11::[\"2+\\\\sqrt{3}\", \"\\\\dfrac{4+2\\\\sqrt{3}}{2}\"]",
@@ -557,13 +557,13 @@
       "reason": "The ask is \"Simplify fully\". Neither is the marked answer 2: 3\\sqrt{4}-\\sqrt{16} and 6-4 are both its value left unsimplified, which is what this question tests."
     },
     {
-      "id": "surd-simplifier::8d03fcfde5db#1::B11::[\"4\", \"\\\\dfrac{8}{2}\"]",
+      "id": "surd-simplifier::2cecc928ca98#1::B11::[\"4\", \"\\\\dfrac{8}{2}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[49]",
       "pair": [
         "4",
         "\\dfrac{8}{2}"
       ],
-      "reason": "The ask is \"Simplify\". \\dfrac{8}{2} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
+      "reason": "The ask is \"Simplify fully\". \\dfrac{8}{2} equals the marked answer 4 but is not in its simplest form, which is what this question tests."
     },
     {
       "id": "standard-form-blitz::9b822a241bb1#1::B11::[\"4.5 \\\\times 10^4\", \"45 \\\\times 10^3\"]",
@@ -1259,40 +1259,40 @@
       "reason": "The ask is \"Estimate to 1 s.f., in standard form.\". 10 \\times 10^8 equals the marked answer 1 \\times 10^9 but is not in standard form (its leading number is not at least 1 and less than 10), which is the form the ask names."
     },
     {
-      "id": "surd-simplifier::14d740dafcda#1::B11::[\"\\\\dfrac{5\\\\sqrt{5}}{5}\", \"\\\\sqrt{5}\"]",
+      "id": "surd-simplifier::0f34c1a5566f#1::B11::[\"\\\\dfrac{5\\\\sqrt{5}}{5}\", \"\\\\sqrt{5}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[28]",
       "pair": [
         "\\dfrac{5\\sqrt{5}}{5}",
         "\\sqrt{5}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{5\\sqrt{5}}{5} equals the marked answer \\sqrt{5} and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{5\\sqrt{5}}{5} equals the marked answer \\sqrt{5} and has a rational denominator, but is not simplified, which the ask names."
     },
     {
-      "id": "surd-simplifier::c7b81521dc7f#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{3}}\", \"\\\\dfrac{\\\\sqrt{3}}{3}\"]",
+      "id": "surd-simplifier::bf15667054c8#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{3}}\", \"\\\\dfrac{\\\\sqrt{3}}{3}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[31]",
       "pair": [
         "\\dfrac{1}{\\sqrt{3}}",
         "\\dfrac{\\sqrt{3}}{3}"
       ],
-      "reason": "The ask is \"Simplify, rationalising the denominator\". \\dfrac{1}{\\sqrt{3}} equals the marked answer \\dfrac{\\sqrt{3}}{3} but its denominator is not rationalised, which the ask names."
+      "reason": "The ask is \"Simplify fully, rationalising the denominator\". \\dfrac{1}{\\sqrt{3}} equals the marked answer \\dfrac{\\sqrt{3}}{3} but its denominator is not rationalised, which the ask names."
     },
     {
-      "id": "surd-simplifier::c7b81521dc7f#1::B11::[\"\\\\dfrac{\\\\sqrt{12}}{6}\", \"\\\\dfrac{\\\\sqrt{3}}{3}\"]",
+      "id": "surd-simplifier::bf15667054c8#1::B11::[\"\\\\dfrac{\\\\sqrt{12}}{6}\", \"\\\\dfrac{\\\\sqrt{3}}{3}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[31]",
       "pair": [
         "\\dfrac{\\sqrt{12}}{6}",
         "\\dfrac{\\sqrt{3}}{3}"
       ],
-      "reason": "The ask is \"Simplify, rationalising the denominator\". \\dfrac{\\sqrt{12}}{6} equals the marked answer \\dfrac{\\sqrt{3}}{3} and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Simplify fully, rationalising the denominator\". \\dfrac{\\sqrt{12}}{6} equals the marked answer \\dfrac{\\sqrt{3}}{3} and has a rational denominator, but is not simplified, which the ask names."
     },
     {
-      "id": "surd-simplifier::c7b81521dc7f#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{3}}\", \"\\\\dfrac{\\\\sqrt{12}}{6}\"]",
+      "id": "surd-simplifier::bf15667054c8#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{3}}\", \"\\\\dfrac{\\\\sqrt{12}}{6}\"]",
       "where": "surd-simplifier QUESTIONS.gcse[31]",
       "pair": [
         "\\dfrac{1}{\\sqrt{3}}",
         "\\dfrac{\\sqrt{12}}{6}"
       ],
-      "reason": "The ask is \"Simplify, rationalising the denominator\". \\dfrac{1}{\\sqrt{3}} and \\dfrac{\\sqrt{12}}{6} both equal the marked answer \\dfrac{\\sqrt{3}}{3}: the first has a surd in the denominator and the second is not simplified, and the ask names a simplified answer with a rational denominator."
+      "reason": "The ask is \"Simplify fully, rationalising the denominator\". \\dfrac{1}{\\sqrt{3}} and \\dfrac{\\sqrt{12}}{6} both equal the marked answer \\dfrac{\\sqrt{3}}{3}: the first has a surd in the denominator and the second is not simplified, and the ask names a simplified answer with a rational denominator."
     },
     {
       "id": "surd-simplifier::f417cbbafb13#1::B11::[\"\\\\dfrac{1}{3}\", \"\\\\dfrac{3}{9}\"]",
@@ -1412,31 +1412,31 @@
       "reason": "The ask is \"Convert to a fraction in its simplest form\". \\dfrac{12}{33} equals the marked answer \\dfrac{4}{11} but is not in its simplest form, which the ask names."
     },
     {
-      "id": "surd-simplifier::d9a2cd3c5c80#1::B11::[\"\\\\dfrac{\\\\sqrt{2}-1}{1}\", \"\\\\sqrt{2}-1\"]",
+      "id": "surd-simplifier::4334b6816d0c#1::B11::[\"\\\\dfrac{\\\\sqrt{2}-1}{1}\", \"\\\\sqrt{2}-1\"]",
       "where": "surd-simplifier QUESTIONS.alevel[12]",
       "pair": [
         "\\dfrac{\\sqrt{2}-1}{1}",
         "\\sqrt{2}-1"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{\\sqrt{2}-1}{1} equals the marked answer \\sqrt{2}-1 and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{\\sqrt{2}-1}{1} equals the marked answer \\sqrt{2}-1 and has a rational denominator, but is not simplified, which the ask names."
     },
     {
-      "id": "surd-simplifier::d9a2cd3c5c80#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{2}-1}\", \"\\\\sqrt{2}+1\"]",
+      "id": "surd-simplifier::4334b6816d0c#1::B11::[\"\\\\dfrac{1}{\\\\sqrt{2}-1}\", \"\\\\sqrt{2}+1\"]",
       "where": "surd-simplifier QUESTIONS.alevel[12]",
       "pair": [
         "\\dfrac{1}{\\sqrt{2}-1}",
         "\\sqrt{2}+1"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". Neither is the marked answer \\sqrt{2}-1: \\dfrac{1}{\\sqrt{2}-1} and \\sqrt{2}+1 are one wrong value (the reciprocal of the answer), written once with a surd in the denominator and once rationalised; the ask names the rationalised, simplified form."
+      "reason": "The ask is \"Rationalise and simplify fully\". Neither is the marked answer \\sqrt{2}-1: \\dfrac{1}{\\sqrt{2}-1} and \\sqrt{2}+1 are one wrong value (the reciprocal of the answer), written once with a surd in the denominator and once rationalised; the ask names the rationalised, simplified form."
     },
     {
-      "id": "surd-simplifier::a442b6d73671#1::B11::[\"\\\\dfrac{2(\\\\sqrt{3}-1)}{2}\", \"\\\\sqrt{3}-1\"]",
+      "id": "surd-simplifier::751c4a52aef1#1::B11::[\"\\\\dfrac{2(\\\\sqrt{3}-1)}{2}\", \"\\\\sqrt{3}-1\"]",
       "where": "surd-simplifier QUESTIONS.alevel[14]",
       "pair": [
         "\\dfrac{2(\\sqrt{3}-1)}{2}",
         "\\sqrt{3}-1"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{2(\\sqrt{3}-1)}{2} equals the marked answer \\sqrt{3}-1 and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{2(\\sqrt{3}-1)}{2} equals the marked answer \\sqrt{3}-1 and has a rational denominator, but is not simplified, which the ask names."
     },
     {
       "id": "surd-simplifier::06c641f25759#1::B11::[\"4(2-\\\\sqrt{3})\", \"8-4\\\\sqrt{3}\"]",
@@ -1457,22 +1457,22 @@
       "reason": "The ask is \"Rationalise, giving your answer in the form a + b√3\". Neither is the marked answer 8-4\\sqrt{3}: \\dfrac{4}{2-\\sqrt{3}} and \\dfrac{4(2+\\sqrt{3})}{1} are one wrong value, 8+4\\sqrt{3}, from a sign slip on the conjugate; the first still has a surd in the denominator, and neither is written in the form a + b√3 that the ask names."
     },
     {
-      "id": "surd-simplifier::593830e3801f#1::B11::[\"2+\\\\sqrt{2}\", \"\\\\dfrac{2+\\\\sqrt{2}}{1}\"]",
+      "id": "surd-simplifier::66b2704496d3#1::B11::[\"2+\\\\sqrt{2}\", \"\\\\dfrac{2+\\\\sqrt{2}}{1}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[17]",
       "pair": [
         "2+\\sqrt{2}",
         "\\dfrac{2+\\sqrt{2}}{1}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{2+\\sqrt{2}}{1} equals the marked answer 2+\\sqrt{2} and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{2+\\sqrt{2}}{1} equals the marked answer 2+\\sqrt{2} and has a rational denominator, but is not simplified, which the ask names."
     },
     {
-      "id": "surd-simplifier::f5f0ef96de4e#1::B11::[\"\\\\dfrac{5(\\\\sqrt{6}-1)}{5}\", \"\\\\sqrt{6}-1\"]",
+      "id": "surd-simplifier::fceea1f980de#1::B11::[\"\\\\dfrac{5(\\\\sqrt{6}-1)}{5}\", \"\\\\sqrt{6}-1\"]",
       "where": "surd-simplifier QUESTIONS.alevel[18]",
       "pair": [
         "\\dfrac{5(\\sqrt{6}-1)}{5}",
         "\\sqrt{6}-1"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{5(\\sqrt{6}-1)}{5} equals the marked answer \\sqrt{6}-1 and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{5(\\sqrt{6}-1)}{5} equals the marked answer \\sqrt{6}-1 and has a rational denominator, but is not simplified, which the ask names."
     },
     {
       "id": "surd-simplifier::f417cbbafb13#2::B11::[\"\\\\dfrac{1}{3}\", \"\\\\dfrac{3}{9}\"]",
@@ -1556,22 +1556,22 @@
       "reason": "The ask is \"Convert to a fraction in its simplest form\". \\dfrac{24}{33} equals the marked answer \\dfrac{8}{11} but is not in its simplest form, which the ask names."
     },
     {
-      "id": "surd-simplifier::c7e5b1cd561a#1::B11::[\"\\\\dfrac{\\\\sqrt{3}-\\\\sqrt{2}}{1}\", \"\\\\sqrt{3}-\\\\sqrt{2}\"]",
+      "id": "surd-simplifier::4425f67b7ec4#1::B11::[\"\\\\dfrac{\\\\sqrt{3}-\\\\sqrt{2}}{1}\", \"\\\\sqrt{3}-\\\\sqrt{2}\"]",
       "where": "surd-simplifier QUESTIONS.alevel[42]",
       "pair": [
         "\\dfrac{\\sqrt{3}-\\sqrt{2}}{1}",
         "\\sqrt{3}-\\sqrt{2}"
       ],
-      "reason": "The ask is \"Rationalise and simplify\". \\dfrac{\\sqrt{3}-\\sqrt{2}}{1} equals the marked answer \\sqrt{3}-\\sqrt{2} and has a rational denominator, but is not simplified, which the ask names."
+      "reason": "The ask is \"Rationalise and simplify fully\". \\dfrac{\\sqrt{3}-\\sqrt{2}}{1} equals the marked answer \\sqrt{3}-\\sqrt{2} and has a rational denominator, but is not simplified, which the ask names."
     },
     {
-      "id": "surd-simplifier::802c889394f4#1::B11::[\"4\", \"9-5\"]",
+      "id": "surd-simplifier::a03e2f779d59#1::B11::[\"4\", \"9-5\"]",
       "where": "surd-simplifier QUESTIONS.alevel[45]",
       "pair": [
         "4",
         "9-5"
       ],
-      "reason": "The ask is \"Expand and simplify\". 9-5 equals the marked answer 4 but is not simplified, which the ask names."
+      "reason": "The ask is \"Expand and simplify fully\". 9-5 equals the marked answer 4 but is not simplified, which the ask names."
     },
     {
       "id": "surd-simplifier::34e8d99391ca#1::B11::[\"\\\\dfrac{27}{99}\", \"\\\\dfrac{9}{33}\"]",
