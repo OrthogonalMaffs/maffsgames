@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: End-of-task helper (end-task.py: a squash-merged branch is removed; an unmerged branch, an extra local commit and a dirty worktree each refuse; gh stubbed) | --selftest
+# ci-line: End-of-task helper (end-task.py: a squash-merged branch is removed; an unmerged branch, an extra local commit and a dirty worktree each refuse; gh stubbed; costly ignored outputs kept before removal) | --selftest
 # ci-deps: scripts/bg.py
 """Remove a finished task's worktree and local branch, only when that is safe (RULINGS-12OCT, 12 Oct 2026).
 
@@ -16,8 +16,15 @@ and its children, taskkill /T on Windows, the process group on POSIX) and report
 holds the worktree path without killing it (contract BG-LAUNCHER). Then: git worktree remove (never --force),
 git branch -D, git worktree prune. Otherwise it names the failed
 condition and deletes nothing. It never touches a remote branch (GitHub deletes a merged head branch itself).
+
+Before the worktree is removed it copies the worktree's costly ignored outputs, data/audit/ (the answer audit's raw
+results, from paid API batches) and dist-packs/ (the built printable packs), to ~/maffs-kept/<YYYY-MM-DD>-<branch with
+"/" as "-">/, each file at its path under the worktree, checks every copy's size, and prints "kept <n> file(s) in
+<folder>" (contract END-TASK-KEEP). Why: git deletes ignored files with a worktree and the "clean" check above cannot
+see them; on 29 Nov 2026 an end-task deleted the raw results of an answer-audit run that way. A copy that fails
+refuses, and nothing is deleted. data/banks/ is not kept: scripts/extract-banks.py rebuilds it free.
 """
-import json, os, signal, subprocess, sys, tempfile, time
+import contextlib, datetime, io, json, os, shutil, signal, subprocess, sys, tempfile, time
 
 
 def run(args, cwd=None):
@@ -148,6 +155,57 @@ def unregistered(wt, exclude=()):
     return found
 
 
+# --- costly ignored outputs (contract END-TASK-KEEP) -----------------------------------------------------------------
+# Ignored outputs that cost money or time to remake: copied out of the worktree before it is removed. data/banks/ is
+# left out because extract-banks.py rebuilds it free.
+KEEP = ("data/audit/", "dist-packs/")
+KEEP_ROOT = os.path.join("~", "maffs-kept")
+
+
+class KeepError(Exception):
+    """A KEEP output could not be listed, copied or verified: .path is what failed, .reason is why."""
+    def __init__(self, path, reason):
+        Exception.__init__(self, "%s: %s" % (path, reason))
+        self.path, self.reason = path, reason
+
+
+def keep_outputs(wt, branch, keep_root=None):
+    """Copy the worktree's ignored files under each KEEP entry to <keep_root>/<YYYY-MM-DD>-<branch, "/" as "-">/ (a
+    folder of that name that already exists gets "-2", "-3" and so on), each file at its path under the worktree, and
+    check every copy's size against its source. Returns (folder, file count, [(KEEP entry, its file count)]), or
+    (None, 0, []) when there is nothing to keep (no folder is made). Raises KeepError(path, reason) otherwise."""
+    r = subprocess.run(["git", "-C", wt, "ls-files", "--others", "--ignored", "--exclude-standard", "-z"], capture_output=True)
+    if r.returncode != 0:
+        raise KeepError(wt, "git ls-files failed: %s" % r.stderr.decode("utf-8", "replace").strip())
+    paths = [q for q in r.stdout.decode("utf-8", "surrogateescape").split("\0") if q]
+    found = [(k, [q for q in paths if q.startswith(k)]) for k in KEEP]
+    found = [(k, qs) for k, qs in found if qs]
+    if not found:
+        return None, 0, []
+    base = os.path.join(os.path.expanduser(keep_root or KEEP_ROOT),
+                        "%s-%s" % (datetime.date.today().isoformat(), branch.replace("/", "-")))
+    folder, n = base, 1
+    while os.path.lexists(folder):
+        n += 1
+        folder = "%s-%d" % (base, n)
+    try:
+        os.makedirs(folder)
+    except OSError as e:
+        raise KeepError(folder, "%s: %s" % (type(e).__name__, e.strerror or e))
+    for k, qs in found:
+        for q in qs:
+            src, dst = os.path.join(wt, *q.split("/")), os.path.join(folder, *q.split("/"))
+            try:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+                a, b = os.path.getsize(src), os.path.getsize(dst)
+            except OSError as e:
+                raise KeepError(src, "%s: %s" % (type(e).__name__, e.strerror or e))
+            if a != b:
+                raise KeepError(src, "the copy %s is %d bytes, the source is %d" % (dst, b, a))
+    return folder, sum(len(qs) for k, qs in found), [(k, len(qs)) for k, qs in found]
+
+
 def pr_from_rest(pulls):
     """{state, headRefOid, mergeCommit} of the newest PR in a REST pulls list (state MERGED, CLOSED or OPEN), or None.
     The REST list has no `merged` flag: a PR is merged when merged_at is set."""
@@ -213,7 +271,7 @@ def plan(branch, repo, gh=gh_pr, cwd=None):
     return None, wt
 
 
-def end_task(branch, repo, gh=gh_pr, cwd=None):
+def end_task(branch, repo, gh=gh_pr, cwd=None, keep_root=None):
     fail, wt = plan(branch, repo, gh, cwd)
     if fail:
         print("REFUSED: %s\nNothing was deleted." % fail)
@@ -223,6 +281,13 @@ def end_task(branch, repo, gh=gh_pr, cwd=None):
             print("process %s %s  %s" % (pid, what, " ".join(cmd) if isinstance(cmd, list) else cmd))
         for pid, cmd in unregistered(wt):
             print("NOT REGISTERED, NOT STOPPED: process %s holds this worktree's path: %s" % (pid, cmd))
+        try:                                   # git deletes ignored files with the worktree: copy the costly ones out first
+            folder, _, per = keep_outputs(wt, branch, keep_root)
+        except KeepError as e:
+            print("REFUSED: could not keep %s: %s\nNothing was deleted." % (e.path, e.reason))
+            return 1
+        for k, n in per:
+            print("kept %d file(s) in %s" % (n, os.path.join(folder, *k.rstrip("/").split("/"))))
     steps = ([["git", "worktree", "remove", wt]] if wt else []) + [["git", "branch", "-D", branch], ["git", "worktree", "prune"]]
     for s in steps:
         r = run(s, repo)
@@ -248,7 +313,7 @@ def selftest():
         g = lambda *a, cwd=repo: run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"] + list(a), cwd)
         g("init", "-q", "-b", "main")
         open(os.path.join(repo, "a.txt"), "w", newline='').write("a\n")
-        open(os.path.join(repo, ".gitignore"), "w", newline='').write(".claude/pids.json\n.claude/bg-*.log\n")
+        open(os.path.join(repo, ".gitignore"), "w", newline='').write(".claude/pids.json\n.claude/bg-*.log\ndata/audit/\ndist-packs/\ndata/banks/\n")
         g("add", "."), g("commit", "-qm", "base")
         exists = lambda b: g("rev-parse", "--verify", "-q", "refs/heads/" + b).returncode == 0
 
@@ -285,6 +350,68 @@ def selftest():
         check("a refused removal (PR not merged) leaves the server running",
               end_task("served-open", repo, stub("OPEN", tip), cwd=td) == 1 and alive(entry["pid"], entry["create"]))
         kill_tree(entry["pid"])
+
+        # Costly ignored outputs are copied out before the worktree goes (contract END-TASK-KEEP).
+        def plant(wt, rel, data):
+            path = os.path.join(wt, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as fh:
+                fh.write(data)
+
+        def read(path):
+            try:
+                with open(path, "rb") as fh:
+                    return fh.read()
+            except OSError:
+                return None
+
+        def captured(*a, **kw):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = end_task(*a, **kw)
+            print(buf.getvalue(), end="")
+            return rc, buf.getvalue()
+
+        today = datetime.date.today().isoformat()
+        kr = os.path.join(td, "kept-root")
+        results, pdf = b'{"id": 1}\n{"id": 2}\n', b"%PDF-1.7\n" + bytes(range(256)) * 40
+        wt, tip = make("kept")
+        plant(wt, "data/audit/run/results.jsonl", results), plant(wt, "dist-packs/p.pdf", pdf), plant(wt, "data/banks/x.json", b"{}\n")
+        check("premise: the planted outputs are ignored, so the worktree reads clean", g("status", "--porcelain", cwd=wt).stdout.strip() == "")
+        f1, n1, _ = keep_outputs(wt, "claude/a-task", os.path.join(td, "kr-direct"))
+        f2, n2, _ = keep_outputs(wt, "claude/a-task", os.path.join(td, "kr-direct"))
+        check("git ls-files lists the two planted KEEP files; the folder is <date>-<branch, / as ->, and a second one gets -2",
+              (n1, n2) == (2, 2) and os.path.basename(f1) == today + "-claude-a-task" and os.path.basename(f2) == today + "-claude-a-task-2")
+        rc, out = captured("kept", repo, stub("MERGED", tip), cwd=td, keep_root=kr)
+        folder = os.path.join(kr, today + "-kept")
+        check("data/audit/ and dist-packs/ are kept byte-identical, the output names the folder, then the worktree and branch are removed",
+              rc == 0 and not exists("kept") and not os.path.exists(wt)
+              and read(os.path.join(folder, "data", "audit", "run", "results.jsonl")) == results
+              and read(os.path.join(folder, "dist-packs", "p.pdf")) == pdf
+              and "kept 1 file(s) in " + os.path.join(folder, "data", "audit") in out
+              and "kept 1 file(s) in " + os.path.join(folder, "dist-packs") in out)
+        check("an ignored data/banks/x.json beside them is not kept", not os.path.exists(os.path.join(folder, "data", "banks")))
+
+        wt, tip = make("keep-refused")
+        plant(wt, "data/audit/run/results.jsonl", results), plant(wt, "dist-packs/p.pdf", pdf)
+        blocked = os.path.join(td, "blocked")
+        open(blocked, "w", newline='').write("a file where the folder should be\n")
+        rc, out = captured("keep-refused", repo, stub("MERGED", tip), cwd=td, keep_root=blocked)
+        check("the keep folder cannot be written: REFUSED, the worktree, its outputs and the branch still exist",
+              rc == 1 and "REFUSED: could not keep " in out and "Nothing was deleted." in out and exists("keep-refused")
+              and read(os.path.join(wt, "data", "audit", "run", "results.jsonl")) == results
+              and read(os.path.join(wt, "dist-packs", "p.pdf")) == pdf and os.path.isfile(blocked))
+
+        kr2 = os.path.join(td, "kept-root-2")
+        wt, tip = make("banks-only")
+        plant(wt, "data/banks/x.json", b"{}\n")
+        rc, out = captured("banks-only", repo, stub("MERGED", tip), cwd=td, keep_root=kr2)
+        check("only an ignored data/banks/x.json: removed, nothing kept",
+              rc == 0 and not exists("banks-only") and not os.path.exists(wt) and "file(s) in" not in out and not os.path.exists(kr2))
+        wt, tip = make("plain")
+        rc, out = captured("plain", repo, stub("MERGED", tip), cwd=td, keep_root=kr2)
+        check("no KEEP outputs: removed as before, nothing printed about keeping",
+              rc == 0 and not exists("plain") and not os.path.exists(wt) and "file(s) in" not in out and not os.path.exists(kr2))
 
         wt, tip = make("open-pr")
         check("PR not merged: refuses, nothing deleted",
