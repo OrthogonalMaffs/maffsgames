@@ -346,6 +346,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
         <div class="ch-row"><button class="btn solid" id="ddPlay" type="button">Play today's deal</button></div>
         <p class="dd-status" id="ddStatus">Jon hasn't played today's deal yet.</p>
         <p id="ddRounds" hidden></p>
+        <p class="dd-record" id="ddRecord" hidden></p>
       </div>
       <div class="mode-h">Deck</div>
       <div class="opts" id="optDeck">
@@ -874,7 +875,51 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
     var took = !!j && j.result === 'won' && line.raw.indexOf('{N}') < 0;       // the line already says how many
     $('ddRounds').hidden = !took;
     $('ddRounds').textContent = took ? 'Jon took ' + j.rounds + ' rounds.' : '';
+    var rec = jonRecord();
+    $('ddRecord').hidden = !rec;
+    $('ddRecord').textContent = rec;
     fitArt();
+  }
+  /* Jon's running record (DAILY-RECORD, Jon 30 Nov 2026), from daily.json's history: one {date, result, rounds} for each
+     day Jon played, written by scripts/set-maffscards-daily.py. Shown every day, played or not: it is history, not
+     today's result. Deals played, won, the win percentage (whole, half up) and the mean of the winning rounds only; from
+     RECORD_FULL deals with at least 4 wins, also the median and IQR of the winning rounds (Q1 and Q3 the medians of the
+     lower and upper halves, the median left out of both when the count is odd, as taught for GCSE), the fewest rounds in
+     a win and the most wins in a row in date order (a day not played neither breaks nor adds to a streak). An entry
+     that breaks today's own rules is skipped; a date twice counts once, its last entry. Recomputed independently by
+     scripts/verify-maffscards.py. Returns '' (the line hidden) with no history. */
+  var RECORD_FULL = 20;
+  function okRecord(e) {
+    return !!e && typeof e === 'object' && typeof e.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(e.date)
+      && (e.result === 'won' || e.result === 'lost') && typeof e.rounds === 'number' && Math.floor(e.rounds) === e.rounds
+      && e.rounds >= TEN && e.rounds <= (e.result === 'won' ? 100 : 200);
+  }
+  // num / den to 1 decimal place, half up, with no trailing ".0" (num and den whole, so num * 10 / den is exact at a half)
+  function oneDp(num, den) { return String(Math.round(num * 10 / den) / 10); }
+  function twiceMedian(a) { var k = a.length, h = k >> 1; return k % 2 ? 2 * a[h] : a[h - 1] + a[h]; }
+  function jonRecord() {
+    var h = JON && typeof JON === 'object' && Array.isArray(JON.history) ? JON.history : [], days = [];
+    h.forEach(function (e) {
+      if (!okRecord(e)) return;
+      days = days.filter(function (x) { return x.date !== e.date; });
+      days.push({ date: e.date, result: e.result, rounds: e.rounds });
+    });
+    days.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var n = days.length, won = [], cur = 0, streak = 0;
+    if (!n) return '';
+    days.forEach(function (e) { if (e.result === 'won') won.push(e.rounds); });
+    days.forEach(function (e) { cur = e.result === 'won' ? cur + 1 : 0; if (cur > streak) streak = cur; });
+    var w = won.length, sum = won.reduce(function (a, b) { return a + b; }, 0);
+    var text = 'Jon\'s record: played ' + n + ', won ' + w + ' (' + Math.round(100 * w / n) + '%)'
+      + (w ? ', average ' + oneDp(sum, w) + ' rounds to win' : '') + '.';
+    if (n >= RECORD_FULL && w >= 4) {
+      var r = won.slice().sort(function (a, b) { return a - b; }), k = r.length;
+      var lower = r.slice(0, Math.floor(k / 2)), upper = r.slice(Math.ceil(k / 2));
+      var q1 = twiceMedian(lower), q3 = twiceMedian(upper);
+      text += ' Winning rounds: median ' + oneDp(twiceMedian(r), 2) + ', IQR ' + oneDp(q3 - q1, 2) + ' (' + oneDp(q1, 2) + ' to '
+        + oneDp(q3, 2) + '). Best: ' + r[0] + ' rounds. Longest winning streak: ' + streak + '.';
+    }
+    return text;
   }
   /* The start art's scale (DAILY-FIT, 26 Nov 2026), measured, never a breakpoint. The art sits above the title, so its
      height pushes the whole menu down. It must never put below the fold (the first screen, less a fixed footer):
