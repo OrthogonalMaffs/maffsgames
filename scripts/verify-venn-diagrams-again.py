@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Venn Diagrams AGAIN? (the 240 items of MaffsHcfLcm.venn read in Chromium and held to the contract's SHA-256s, file and output; every region, HCF, LCM, answer, slip, power and count worked out again with this script's own factorising, gcd and lcm, never the module's; LINES exactly the contract's eighteen, every one used; every stage played to the end, the score, one game_completed and one submission, a linked pair, a tile kept to its own number's circles and a refused ladder prime; for every item, every answer, right or wrong: its own line, the right answer, the working and Next above the fold, the choices locked, every placed tile inside its region and clear of the lines and the other tiles, at 375x667, 390x844, 1280x720 and 1366x768, normal and Aa; fault-injection self-test) | | 6
+# ci-shards: Venn Diagrams AGAIN? (the 240 items of MaffsHcfLcm.venn read in Chromium and held to the contract's SHA-256s, file and output; every region, HCF, LCM, answer, slip, power and count worked out again with this script's own factorising, gcd and lcm, never the module's; LINES exactly the contract's eighteen, every one used; every stage played to the end, the score, one game_completed and one submission, a linked pair, a tile kept to its own number's circles and a refused ladder prime; for every item, every answer, right or wrong: its own line, the right answer, the working and Next above the fold, the choices locked, every placed tile inside its region and clear of the lines and the other tiles, at 375x667, 390x844, 1280x720 and 1366x768, normal and Aa; fault-injection self-test) | | 8
 # ci-deps: games/venn-diagrams-again/ schools/assets/hcf-lcm-gen.js
 r"""Independent verification for Venn Diagrams AGAIN? (games/venn-diagrams-again/), contract VENN-DIAGRAMS-AGAIN-BUILD
 (29 Nov 2026). SR-30: checked from its first PR.
@@ -37,7 +37,8 @@ out again with its own code (trial division, math.gcd, math.lcm):
            Stage 2's filled one) has its box inside each circle its region is in and outside every other, clear of each
            line, of every other tile, and at least 36 px.
 
-Work units: "bank" (Chromium, one page), "play 375x667", "fit <W>x<H> <normal|Aa>" (eight) and "plant: <what>".
+Work units: "bank" (Chromium, one page), "play 375x667", "fit <W>x<H> <normal|Aa> s<N>" (forty: a stage at a size
+and mode) and "plant: <what>".
 
     python scripts/verify-venn-diagrams-again.py              # every unit, then the self-test
     python scripts/verify-venn-diagrams-again.py --selftest   # the planted faults only
@@ -772,6 +773,8 @@ def check(html, out, units, shard=None, sample=None, mod_src=None):
                             info['played'] = len(MODES)
                         else:
                             some = items
+                            if len(parts_) > 3:      # 'fit WxH mode sN': that stage only
+                                some = [q for q in items if q['stage'] == int(parts_[3][1:])]
                             if sample:
                                 some = [q for s in range(1, 6) for q in [x for x in items if x['stage'] == s][:sample]]
                                 some += [q for q in items if q['stage'] == 5 and q.get('kind') != 'three'][:0]
@@ -854,7 +857,9 @@ def main():
     ap.add_argument('--selftest', action='store_true', help='the planted faults only')
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    units = ['bank', 'play 375x667'] + ['fit %dx%d %s' % (s + (m,)) for s in SIZES for m in ('normal', 'Aa')]
+    # A fit unit is one stage at one size and mode: a whole size was one unit until CI timed 'fit 375x667 Aa' at 230 s,
+    # past what one CI line may take (PR budget, run 46406641226).
+    units = ['bank', 'play 375x667'] + ['fit %dx%d %s s%d' % (s + (m, n)) for s in SIZES for m in ('normal', 'Aa') for n in range(1, 6)]
     if args.selftest:
         units = []
     mine = shard.pick(units + ['plant: ' + p[0] for p in PLANTS])
