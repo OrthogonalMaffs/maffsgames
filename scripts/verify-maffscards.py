@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: MaffsCards game (games/maffscards/: every card pair on every category judged against cards.json, distance lowest; every how line ends on its value; hard Marvin's best category for every card in both decks; Marvin's share of best-category picks at easy and hard against MARVIN_BEST over 2,000 choices each; a simulated typical player's first-to-10 win rate in Jon's bands (easy 60-74%, hard 39-53%); Marvin's lines verbatim from the contract, every condition reachable, none repeated in 300 games; one tap never plays; the 100-round cap; the leaderboard only for first-to-10 wins, with the round count; game_completed's result and tally (correct, questions_answered, questions_correct, detail) for a won and a lost first-to-10 game and entire-deck games, adding up to the rounds played; full first-to-10 games against easy and hard in Chromium; the card and the reveal fit 320x568 in normal and Aa; challenge codes: encode and decode for all 8 settings over 1,003 seeds against this script's own, every single wrong character and neighbouring swap on 200 codes rejected; one key for each of Marvin's challenge decisions; two players with different strategies on one code get the same deal and the same Marvin for every (card, k) both reach, at all 8 settings; a challenge game never on the leaderboard, challenge true or false on both events, never the code; ?c= fills and never starts; normal seeded games equal to the page before challenges for 3 seeds; the challenge section and results line fit 320x568 in normal and Aa; today's deal: the date-to-code rule against this script's own for 400 days across both clock changes, the same code in two loads, main / ten / hard; every line of the pool verbatim from the contract and every number in one against cards.json; every state of the panel and every branch of the results line; never on the leaderboard, mode daily; the panel and results fit 320x568 and 375x667 in normal and Aa; the start art's three cards (96, 1, 89) equal to cards.json, each beating all 31 other main-deck cards in its category, the title in front, start screen only, no control pushed under the fold at 320x568, 375x667, 1280x720 and 1920x1080 in normal and Aa; DAILY-FIT: no unit reads the committed daily.json (a pinned not-played file); at those sizes with no result, Jon lost with the longest pool line and Jon won with a 240-character line, Play today's deal above Jon's line and above the fold where it can be, the art from 40% to full size and never smaller than the room needs; twenty-six planted faults caught) | | 3
+# ci-shards: MaffsCards game (games/maffscards/: every card pair on every category judged against cards.json, distance lowest; every how line ends on its value; hard Marvin's best category for every card in both decks; Marvin's share of best-category picks at easy and hard against MARVIN_BEST over 2,000 choices each; a simulated typical player's first-to-10 win rate in Jon's bands (easy 60-74%, hard 39-53%); Marvin's lines verbatim from the contract, every condition reachable, none repeated in 300 games; one tap never plays; the 100-round cap; the leaderboard only for first-to-10 wins, with the round count; game_completed's result and tally (correct, questions_answered, questions_correct, detail) for a won and a lost first-to-10 game and entire-deck games, adding up to the rounds played; full first-to-10 games against easy and hard in Chromium; the card and the reveal fit 320x568 in normal and Aa; challenge codes: encode and decode for all 8 settings over 1,003 seeds against this script's own, every single wrong character and neighbouring swap on 200 codes rejected; one key for each of Marvin's challenge decisions; two players with different strategies on one code get the same deal and the same Marvin for every (card, k) both reach, at all 8 settings; a challenge game never on the leaderboard, challenge true or false on both events, never the code; ?c= fills and never starts; normal seeded games equal to the page before challenges for 3 seeds; the challenge section and results line fit 320x568 in normal and Aa; today's deal: the date-to-code rule against this script's own for 400 days across both clock changes, the same code in two loads, main / ten / hard; every line of the pool verbatim from the contract and every number in one against cards.json; every state of the panel and every branch of the results line; never on the leaderboard, mode daily; the panel and results fit 320x568 and 375x667 in normal and Aa; the start art's three cards (96, 1, 89) equal to cards.json, each beating all 31 other main-deck cards in its category, the title in front, start screen only, no control pushed under the fold at 320x568, 375x667, 1280x720 and 1920x1080 in normal and Aa; DAILY-FIT: no unit reads the committed daily.json (a pinned not-played file); at those sizes with no result, Jon lost with the longest pool line and Jon won with a 240-character line, Play today's deal above Jon's line and above the fold where it can be, the art from 40% to full size and never smaller than the room needs; DAILY-RECORD: Jon's running record under his line, every figure (played, won, the percentage half up, the mean of winning rounds, from 20 deals the median and IQR by halves, best and longest winning streak) recomputed here from the history and compared, its fold with a 240-character line at 320x568 and 375x667, normal and Aa; thirty-one planted faults caught) | | 3
 # ci-deps: games/maffscards/ tools/maffscards/ data/maffscards.json schools/assets/firebase-leaderboard.js schools/assets/level.js schools/assets/answer-lock.js docs/handover/contracts/*2026-11-20-maffscards-game.md docs/history/contracts/*2026-11-20-maffscards-game.md docs/handover/contracts/*2026-11-25-daily-deal.md docs/history/contracts/*2026-11-25-daily-deal.md .claude/rules/game-roster.md scripts/plant_common.py
 r"""Independent verification for MaffsCards online (games/maffscards/), contract MAFFSCARDS-GAME, 20 Nov 2026.
 SR-30: checked from its first PR.
@@ -103,10 +103,22 @@ cards.json, never from the page:
             unreadable or failing file reads as not played with no error on screen. DAILY-POLISH (26 Nov 2026): each of
             those loads asks for daily.json once, as daily.json?t=<digits>, and no two loads ask with the same query
             string (the requests are read from the browser, not from the page), so a reload never shows a cached file.
+            DAILY-RECORD (30 Nov 2026), the same unit: #ddRecord directly after #ddRounds, plain text, on played and
+            not-played days; every figure recomputed by py_record() below from the history the test gives, with
+            Fractions, never from the page (deals played and won; the percentage rounded half up; the mean of the winning
+            rounds only, to 1 d.p. with no ".0"; from 20 deals and 4 wins, the median and IQR of the winning rounds, Q1
+            and Q3 the medians of the halves with an odd count's median in neither, the fewest rounds in a win, and the
+            most wins in a row in date order, a day not played neither breaking nor adding): no history, the backfill's
+            four results (exactly "Jon's record: played 4, won 3 (75%), average 12.3 rounds to win."), 0 of 3, 2 of 3,
+            20 with 15 wins, 21 with 16 and 17, 20 with 3, a streak across an unplayed day, one a loss breaks, a date
+            twice (its last entry counts) and entries that break the rules (skipped).
   dailyfit  at 320x568 and 375x667, normal and Aa: the panel with a 240-character line and the rounds, with 240
             characters and no space, and not played: nothing off the screen, no sideways scroll, the button at least
             44 px, no text under 12 px, and the panel (with a line of words) no taller than the screen above the
-            fold; a daily game's results with the longest results line above the fold.
+            fold; a daily game's results with the longest results line above the fold. DAILY-RECORD: the same with
+            Jon's record in both sentences at its longest (RECORD_LONG) under the 240-character line and the rounds, and
+            under the not-played line; the art unit measures both against the fold rules (Play today's deal, and the
+            controls a no-result day keeps above the fold, the record showing on that day too).
   art       (MAFFSCARDS-START-ART, 25 Nov 2026) the start screen's three card tops behind the title. In Python, from
             cards.json: 96, 1 and 89 are main-deck cards and each beats all 31 others in its category (sum of factors,
             superpowers, largest prime factor), no ties. In Chromium at 320x568, 375x667, 1280x720 and 1920x1080, normal and Aa: the
@@ -140,7 +152,9 @@ DAILY-FIT: Play today's deal back below Jon's line; the art's shrink switched of
 committed daily.json.
 For today's deal (their own unit, dailyplants): the day's code from Math.random; a pool line changed by one word; W8's 252
 changed to 250 in this script's facts table; a stale-date daily.json shown as today's; a 241-character line shown; a daily
-game submitted to the leaderboard; daily.json asked for with no query string (DAILY-POLISH).
+game submitted to the leaderboard; daily.json asked for with no query string (DAILY-POLISH); and for Jon's record
+(DAILY-RECORD): a loss's rounds counted in the average; the percentage truncated (2 of 3 shown as 66%); the median
+included in both halves for an odd count; a date counted twice; an unplayed day breaking a streak.
 
     python -X utf8 scripts/verify-maffscards.py [--selftest] [--only UNIT ...] [--shard I/K] [--list-units]
 
@@ -150,6 +164,7 @@ challenge, fit, art, pool, daily, dailyui, dailyfit and the planted faults (self
 """
 import argparse
 import datetime as dt
+from fractions import Fraction
 import glob
 import hashlib
 import json
@@ -391,7 +406,7 @@ def check_data(html, out, info):
 # DAILY-FIT (26 Nov 2026): no unit reads the committed games/maffscards/daily.json, which the maffscards-daily workflow
 # rewrites on any day Jon plays. open_page answers the page's request for it with this pinned file unless a unit passes its
 # own. PIN_DAILY is True always; one planted fault (check()'s pin=False) turns it off to prove the check for it works.
-NOT_PLAYED_FILE = (200, json.dumps({'date': None, 'result': None, 'rounds': None, 'line': None}))
+NOT_PLAYED_FILE = (200, json.dumps({'date': None, 'result': None, 'rounds': None, 'line': None, 'history': []}))
 PIN_DAILY = True
 
 
@@ -1310,6 +1325,7 @@ ART_STATE_JS = r"""() => {
   const o = { fold: fold, scale: scale, cardScale: cardScale, shown: art.getClientRects().length > 0 && getComputedStyle(art).visibility === 'visible' && +getComputedStyle(art).opacity > 0,
               cardsShown: [...art.querySelectorAll('.art-card')].every(c => c.offsetWidth > 0 && c.offsetHeight > 0 && c.getBoundingClientRect().top < art.getBoundingClientRect().bottom),
               status: document.getElementById('ddStatus').textContent, rounds: document.getElementById('ddRounds').hidden ? null : document.getElementById('ddRounds').textContent,
+              record: document.getElementById('ddRecord').hidden ? null : document.getElementById('ddRecord').textContent,
               order: [...document.querySelectorAll('#daily > *')].map(e => e.id || (e.querySelector('#ddPlay') ? 'play' : e.className || e.tagName.toLowerCase())),
               now: bottoms() };
   const at = (k) => { art.style.setProperty('--as', String(k)); return bottoms(); };
@@ -1397,9 +1413,13 @@ def check_art(br, base, html, game, out, info):
     if lost_day is None:
         out.append('art: no day in %d on which the pool gives its longest lost line' % DAILY_DAYS)
         lost_day = ART_DAY
-    states = [('not played', ART_DAY, None, NOT_PLAYED, None),
-              ('Jon lost, the longest pool line', lost_day, {'date': lost_day, 'result': 'lost', 'rounds': 19, 'line': None}, longest.replace('{N}', '19'), None),
-              ('Jon won, a 240-character line', ART_DAY, {'date': ART_DAY, 'result': 'won', 'rounds': 100, 'line': ART_LONG_LINE}, ART_LONG_LINE, 'Jon took 100 rounds.')]
+    states = [('not played', ART_DAY, None, NOT_PLAYED, None, None),
+              ('Jon lost, the longest pool line', lost_day, {'date': lost_day, 'result': 'lost', 'rounds': 19, 'line': None}, longest.replace('{N}', '19'), None, None),
+              ('Jon won, a 240-character line', ART_DAY, {'date': ART_DAY, 'result': 'won', 'rounds': 100, 'line': ART_LONG_LINE}, ART_LONG_LINE, 'Jon took 100 rounds.', None),
+              # DAILY-RECORD: the record at its longest, on a no-result day and under the 240-character line and the rounds
+              ('not played, the longest record', ART_DAY, None, NOT_PLAYED, None, RECORD_LONG),
+              ('Jon won, a 240-character line and the longest record', ART_DAY, {'date': ART_DAY, 'result': 'won', 'rounds': 100, 'line': ART_LONG_LINE},
+               ART_LONG_LINE, 'Jon took 100 rounds.', RECORD_LONG)]
     frames = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
     for size in ART_SIZES:
         for aa in (False, True):
@@ -1407,12 +1427,20 @@ def check_art(br, base, html, game, out, info):
             ctx, page, errs = open_page(br, base, html, size, aa=aa, fonts=True)
             page.evaluate('MC.daily.ready')
             page.evaluate("document.fonts.ready.then(() => 0)")
-            base_above = None
-            for what, day, file, status, rounds in states:
-                # The no-result panel on this state's own day first (a longer date can wrap the panel's heading).
-                page.evaluate('([o, d]) => { MC.daily.setToday(d); MC.daily.file(o); }', [None, day])
+            for what, day, file, status, rounds, hist in states:
+                # The no-result panel on this state's own day first (a longer date can wrap the panel's heading), with this
+                # state's history: Jon's record shows on a no-result day too, so it is part of what that day keeps above the
+                # fold (DAILY-RECORD).
+                idle = dict(NOT_PLAYED_REC, history=hist) if hist else None
+                page.evaluate('([o, d]) => { MC.daily.setToday(d); MC.daily.file(o); }', [idle, day])
                 page.evaluate(frames)
-                base_play = page.evaluate(ART_STATE_JS)['now'][PLAY]
+                st0 = page.evaluate(ART_STATE_JS)
+                base_play = st0['now'][PLAY]
+                base_above = [k for k, b in st0['full'].items() if b <= st0['fold'] + 0.5 and k != PLAY]
+                if file is None:
+                    file = idle
+                elif hist:
+                    file = dict(file, history=hist)
                 page.evaluate('([o, d]) => { MC.daily.setToday(d); MC.daily.file(o); }', [file, day])
                 page.evaluate(frames)
                 st = page.evaluate(ART_STATE_JS)
@@ -1422,14 +1450,14 @@ def check_art(br, base, html, game, out, info):
                 if st['status'] != status or st['rounds'] != rounds:
                     out.append('%s: the panel reads %r and %r, not the state under test' % (t, st['status'][:40], st['rounds']))
                     continue
-                if st['order'] != ['mode-h', 'p', 'play', 'ddStatus', 'ddRounds']:
-                    out.append("%s: the panel's order is %s, expected the heading, the sentence, the Play button, then Jon's line and rounds" % (t, st['order']))
+                if st['order'] != ['mode-h', 'p', 'play', 'ddStatus', 'ddRounds', 'ddRecord']:
+                    out.append("%s: the panel's order is %s, expected the heading, the sentence, the Play button, then Jon's line, rounds and record" % (t, st['order']))
+                if st['record'] != (py_record(hist) if hist else None):
+                    out.append('%s: the record reads %r, expected %r' % (t, st['record'], py_record(hist) if hist else None))
                 if not st['shown'] or not st['cardsShown']:
                     out.append('%s: the art or one of its cards is not showing' % t)
                 if st['scale'] < ART_FLOOR - 0.005 or st['cardScale'] < ART_FLOOR - 0.005 or st['scale'] > 1.005 or abs(st['scale'] - st['cardScale']) > 0.02:
                     out.append('%s: the art is at %.0f%% of its height and its cards at %.0f%% of their width (together, from %d%% to 100%%)' % (t, 100 * st['scale'], 100 * st['cardScale'], 100 * ART_FLOOR))
-                if base_above is None:              # the no-result day: what its full-size art keeps above the fold
-                    base_above = [k for k, b in st['full'].items() if up(b) and k != PLAY]
                 # What the art answers for: Play today's deal and the no-result day's controls, where the floor would keep them.
                 keep = [k for k in base_above + [PLAY] if up(st['floor'][k])]
                 lost_now = [k for k in keep if not up(st['now'][k])]
@@ -1444,7 +1472,7 @@ def check_art(br, base, html, game, out, info):
                 elif play > base_play + 0.5:
                     out.append("%s: Play today's deal ends at %.0f px, lower than on a no-result day (%.0f px)" % (t, play, base_play))
                 under = ['%s %.0f px' % (k, st['now'][k] - fold) for k in base_above if not up(st['now'][k])]
-                if file is None and under:
+                if status == NOT_PLAYED and under:
                     out.append('%s: above the fold with a full-size art, under it now: %s' % (t, ', '.join(under)))
                 info.setdefault('artstates', []).append("%s: art %.0f%%; Play today's deal %s%s" % (
                     t, 100 * st['scale'], ('%.0f px above the fold' % max(0, fold - play)) if up(play) else ('%.0f px under the fold' % (play - fold)),
@@ -1528,6 +1556,85 @@ DAILY_START = dt.date(2026, 11, 25)  # 400 days from here take in the clock chan
 DAILY_DAYS = 400
 LINE_MAX = 240
 NOT_PLAYED = "Jon hasn't played today's deal yet."
+NOT_PLAYED_REC = {'date': None, 'result': None, 'rounds': None, 'line': None}
+
+
+# ---------------------------------------------------------------- Jon's record (DAILY-RECORD, Jon 30 Nov 2026)
+# Recomputed here from the history alone, with Fractions and this script's own rules, never from the page.
+RECORD_FULL = 20
+RECORD_BACKFILL = [{'date': '2026-11-26', 'result': 'lost', 'rounds': 19}, {'date': '2026-11-27', 'result': 'won', 'rounds': 15},
+                   {'date': '2026-11-29', 'result': 'won', 'rounds': 10}, {'date': '2026-11-30', 'result': 'won', 'rounds': 12}]
+RECORD_BACKFILL_LINE = "Jon's record: played 4, won 3 (75%), average 12.3 rounds to win."
+
+
+def _half_up(x):
+    return (Fraction(x) + Fraction(1, 2)).__floor__()
+
+
+def _dp1(x):
+    """x to 1 decimal place, half up, with no trailing '.0'."""
+    q = _half_up(Fraction(x) * 10)
+    return str(q // 10) if q % 10 == 0 else '%d.%d' % (q // 10, q % 10)
+
+
+def _median(a):
+    k = len(a)
+    return Fraction(a[k // 2]) if k % 2 else Fraction(a[k // 2 - 1] + a[k // 2], 2)
+
+
+def py_record(history):
+    """The text #ddRecord should show for this history, or None (hidden). An entry that breaks the day's own rules is
+    skipped; a date twice counts once, its last entry; the order is by date."""
+    days = {}
+    for e in history if isinstance(history, list) else []:
+        if not (isinstance(e, dict) and isinstance(e.get('date'), str) and re.fullmatch(r'\d{4}-\d\d-\d\d', e['date'])
+                and e.get('result') in ('won', 'lost') and type(e.get('rounds')) in (int, float) and e['rounds'] == int(e['rounds'])
+                and 10 <= e['rounds'] <= (100 if e['result'] == 'won' else 200)):
+            continue
+        days.pop(e['date'], None)
+        days[e['date']] = (e['result'], int(e['rounds']))
+    order = [days[d] for d in sorted(days)]
+    n = len(order)
+    if not n:
+        return None
+    wins = [r for res, r in order if res == 'won']
+    w = len(wins)
+    text = "Jon's record: played %d, won %d (%d%%)" % (n, w, _half_up(Fraction(100 * w, n)))
+    text += (', average %s rounds to win' % _dp1(Fraction(sum(wins), w)) if w else '') + '.'
+    if n >= RECORD_FULL and w >= 4:
+        r = sorted(wins)
+        k = len(r)
+        q1, q3 = _median(r[:k // 2]), _median(r[(k + 1) // 2:])     # an odd count's median is in neither half
+        streak = cur = 0
+        for res, _ in order:                     # in date order; a day with no entry is simply not there
+            cur = cur + 1 if res == 'won' else 0
+            streak = max(streak, cur)
+        text += ' Winning rounds: median %s, IQR %s (%s to %s). Best: %d rounds. Longest winning streak: %d.' % (
+            _dp1(_median(r)), _dp1(q3 - q1), _dp1(q1), _dp1(q3), r[0], streak)
+    return text
+
+
+def record_history(results, start='2027-01-01', skip=()):
+    """[(result, rounds), ...] on consecutive days from start, leaving out the day numbers (0-based) in skip."""
+    day, out, i = dt.date.fromisoformat(start), [], 0
+    for res, rounds in results:
+        while i in skip:
+            day, i = day + dt.timedelta(days=1), i + 1
+        out.append({'date': day.isoformat(), 'result': res, 'rounds': rounds})
+        day, i = day + dt.timedelta(days=1), i + 1
+    return out
+
+
+def _mixed(deals, wins, seed):
+    """deals results, wins of them won, in a seeded order, the rounds drawn in range."""
+    g = random.Random(seed)
+    res = ['won'] * wins + ['lost'] * (deals - wins)
+    g.shuffle(res)
+    return [(x, g.randint(10, 100) if x == 'won' else g.randint(10, 200)) for x in res]
+
+
+# A worst case for the fold: 999 deals (165 characters; seed 168 is the longest of 300 tried), three-digit counts, halves.
+RECORD_LONG = record_history(_mixed(999, 908, 168))
 DAILY_SIZES = [(320, 568), (375, 667)]
 DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -1944,7 +2051,7 @@ def check_daily_ui(br, base, html, out, info):
     for what, daily, tz, status in files:
         # Under every one, a stand-in for the committed file that looks like today's result: it must never reach the page.
         seen = []
-        ctx, page, errs = open_page(br, base, html, (390, 844), daily=daily, tz=tz, live=(200, json.dumps({'date': day, 'result': 'lost', 'rounds': 19, 'line': 'THE COMMITTED FILE'})), seen=seen)
+        ctx, page, errs = open_page(br, base, html, (390, 844), daily=daily, tz=tz, live=(200, json.dumps({'date': day, 'result': 'lost', 'rounds': 19, 'line': 'THE COMMITTED FILE', 'history': [{'date': day, 'result': 'lost', 'rounds': 19}]})), seen=seen)
         page.evaluate('MC.daily.ready')
         reqs = [u.split('/games/%s/' % SLUG, 1)[1] for u in seen if re.search(r'/games/%s/daily\.json' % SLUG, u)]
         if len(reqs) != 1 or not re.fullmatch(r'daily\.json\?t=[0-9]+', reqs[0]):
@@ -1963,6 +2070,81 @@ def check_daily_ui(br, base, html, out, info):
     if len(asked) == len(files) and len(set(asked)) != len(asked):
         out.append('daily request: %d loads asked for daily.json with only %d different query strings: %r' % (len(asked), len(set(asked)), asked))
     info['dailyui'] = (len(idle), 24 + len(cases), len(branches), len(files))
+
+
+RECORD_JS = r"""() => { const r = document.getElementById('ddRecord');
+  return r ? { text: r.hidden ? null : r.textContent, marks: r.children.length, after: r.previousElementSibling && r.previousElementSibling.id,
+               cls: r.className, shown: !r.hidden && r.getClientRects().length > 0 } : null; }"""
+
+
+def record_cases():
+    """(what, history, expected text or None). Expected from py_record, except the backfill, which is the contract's own words."""
+    W, L = 'won', 'lost'
+    gap_run = [(W, 14), (L, 30)] + [(W, 12)] * 3 + [(W, 11)] * 3 + [(L, 25), (W, 20)] + [(L, 40), (W, 16)] * 5 + [(L, 22)]
+    loss_run = [(W, 14), (L, 30)] + [(W, 12)] * 3 + [(L, 33)] + [(W, 11)] * 3 + [(L, 25), (W, 20)] + [(L, 40), (W, 16)] * 5
+    twice = record_history([(W, 15), (W, 10), (L, 19)])
+    twice.insert(2, {'date': twice[1]['date'], 'result': 'lost', 'rounds': 50})       # the same day sent again: the later counts
+    bad = RECORD_BACKFILL + [{'date': '2026-12-01', 'result': 'won', 'rounds': 9}, {'date': '2026-12-02', 'result': 'drew', 'rounds': 14},
+                             {'date': '2026-12-03', 'result': 'won', 'rounds': '14'}, {'date': None, 'result': 'won', 'rounds': 14},
+                             {'date': '2026-12-04', 'result': 'won', 'rounds': 14.5}, 'won', None]
+    return [
+        ('no history (the old shape)', None, None),
+        ('an empty history', [], None),
+        ('a history that is not a list', {'2026-11-30': 12}, None),
+        ("the backfill's four results", RECORD_BACKFILL, RECORD_BACKFILL_LINE),
+        ('0 wins of 3 deals', record_history([(L, 19), (L, 40), (L, 200)]), "Jon's record: played 3, won 0 (0%)."),
+        ('2 wins of 3 deals', record_history([(W, 15), (L, 19), (W, 12)]), "Jon's record: played 3, won 2 (67%), average 13.5 rounds to win."),
+        ('19 deals (no second sentence yet)', record_history(_mixed(19, 15, 3)), None),
+        ('20 deals with 15 wins', record_history(_mixed(20, 15, 1)), None),
+        ('21 deals with 16 wins', record_history(_mixed(21, 16, 2)), None),
+        ('21 deals with 17 wins', record_history(_mixed(21, 17, 4)), None),
+        ('20 deals with 3 wins', record_history(_mixed(20, 3, 5)), None),
+        ('20 deals with 4 wins', record_history(_mixed(20, 4, 6)), None),
+        ('an unplayed day between two wins', record_history(gap_run, skip={5}), None),
+        ('a loss breaking a run of wins', record_history(loss_run), None),
+        ('a date twice', twice, None),
+        ('entries that break the rules', bad, None),
+    ]
+
+
+def check_daily_record(br, base, html, out, info):
+    """Jon's running record: every figure against py_record(), on a played and a not-played day."""
+    ctx, page, errs = open_page(br, base, html, (1280, 800))
+    page.evaluate('MC.daily.ready')
+    day = '2027-03-05'
+    n = 0
+    for what, hist, want in record_cases():
+        exp = py_record(hist) if hist is not None else None
+        if want is not None and exp != want:
+            out.append('daily record, %s: this script computes %r, not the contract\'s %r' % (what, exp, want))
+        for today in (dict(NOT_PLAYED_REC), {'date': day, 'result': 'won', 'rounds': 14, 'line': None}):
+            file = dict(today) if hist is None else dict(today, history=hist)
+            got = page.evaluate('([o, d]) => { MC.daily.setToday(d); MC.daily.file(o); return (%s)(); }' % RECORD_JS, [file, day])
+            n += 1
+            tag = '%s (%s)' % (what, 'not played today' if today['date'] is None else 'Jon won today')
+            if got is None:
+                out.append('daily record, %s: no #ddRecord on the page' % tag)
+                continue
+            if got['text'] != exp or got['marks']:
+                out.append('daily record, %s: the line reads %r (%d elements inside), expected %r as plain text' % (tag, got['text'], got['marks'], exp))
+            if got['after'] != 'ddRounds' or got['cls'] != 'dd-record' or (exp is not None and not got['shown']):
+                out.append('daily record, %s: #ddRecord is not a showing .dd-record directly after #ddRounds: %r' % (tag, got))
+    # the second sentence: present exactly from 20 deals with 4 wins, and the streak cases say what they claim
+    for what, hist, _ in record_cases():
+        t = py_record(hist) if isinstance(hist, list) else None
+        has2 = bool(t) and 'Winning rounds:' in t
+        deals = len({e['date'] for e in hist if isinstance(e, dict)}) if isinstance(hist, list) else 0
+        if what.startswith(('20 deals with 15', '21 deals', '20 deals with 4', 'an unplayed', 'a loss breaking')) and not has2:
+            out.append('daily record, %s: the test history gives no second sentence (%r)' % (what, t))
+        if what.startswith(('19 deals', '20 deals with 3')) and has2:
+            out.append('daily record, %s: the test history gives a second sentence (%r)' % (what, t))
+        if what == 'an unplayed day between two wins' and not t.endswith('Longest winning streak: 6.'):
+            out.append('daily record, %s: the test history\'s streak is not 6 across the gap: %r (%d days)' % (what, t, deals))
+        if what == 'a loss breaking a run of wins' and not t.endswith('Longest winning streak: 3.'):
+            out.append('daily record, %s: the test history\'s streak is not 3: %r' % (what, t))
+    out.extend('page error (daily record): %s' % e for e in errs if 'production host' not in e)
+    ctx.close()
+    info['dailyrecord'] = (len(record_cases()), n)
 
 
 DAILY_FIT_JS = r"""() => {
@@ -1989,7 +2171,10 @@ def check_daily_fit(br, base, html, out, info):
     long_words = ('Marvin wants a recount, a rematch and an apology. ' * 6)[:LINE_MAX - 1] + '.'
     files = [('a 240-character line and the rounds', {'date': day, 'result': 'won', 'rounds': 100, 'line': long_words}),
              ('240 characters with no space', {'date': day, 'result': 'won', 'rounds': 100, 'line': 'W' * LINE_MAX}),
-             ('not played', None)]
+             ('not played', None),
+             # DAILY-RECORD: Jon's record in both sentences at its longest, under the longest line and on a no-result day
+             ('a 240-character line, the rounds and the longest record', {'date': day, 'result': 'won', 'rounds': 100, 'line': long_words, 'history': RECORD_LONG}),
+             ('not played, the longest record', dict(NOT_PLAYED_REC, history=RECORD_LONG))]
     for size in DAILY_SIZES:
         for aa in (False, True):
             tag = '%dx%d%s' % (size[0], size[1], ' Aa' if aa else '')
@@ -2102,6 +2287,7 @@ def _check(html, out, units, facts=None):
                     guarded('daily', check_daily, br, base, html, game, out, info)
                 if 'dailyui' in browser:
                     guarded('daily status', check_daily_ui, br, base, html, out, info)
+                    guarded('daily record', check_daily_record, br, base, html, out, info)
                 if 'dailyfit' in browser:
                     guarded('daily fit', check_daily_fit, br, base, html, out, info)
             finally:
@@ -2184,6 +2370,19 @@ DAILY_PLANTS = [
     # DAILY-POLISH
     ('daily.json asked for with no query string', [("x.open('GET', 'daily.json?t=' + Date.now());", "x.open('GET', 'daily.json');")],
      ['dailyui'], r"^daily request, the file for today, first load: the page asked for \['daily\.json'\], expected daily\.json\?t=<digits> once"),
+    # DAILY-RECORD
+    ("a loss's rounds counted in the average", [("sum = won.reduce(function (a, b) { return a + b; }, 0);", "sum = days.reduce(function (a, e) { return a + e.rounds; }, 0);")],
+     ['dailyui'], r"^daily record, the backfill's four results \(not played today\): the line reads "),
+    ('the percentage truncated (2 of 3 shown as 66%)', [("Math.round(100 * w / n)", "Math.floor(100 * w / n)")],
+     ['dailyui'], r"^daily record, 2 wins of 3 deals \(not played today\): the line reads .*66%"),
+    ('the median included in both halves for an odd count', [("lower = r.slice(0, Math.floor(k / 2)), upper = r.slice(Math.ceil(k / 2));",
+                                                              "lower = r.slice(0, Math.ceil(k / 2)), upper = r.slice(Math.floor(k / 2));")],
+     ['dailyui'], r"^daily record, 20 deals with 15 wins \(not played today\): the line reads "),
+    ('a date counted twice', [("      days = days.filter(function (x) { return x.date !== e.date; });\n", "")],
+     ['dailyui'], r"^daily record, a date twice \(not played today\): the line reads "),
+    ('an unplayed day breaking a streak', [("days.forEach(function (e) { cur = e.result === 'won' ? cur + 1 : 0; if (cur > streak) streak = cur; });",
+                                           "days.forEach(function (e, i) { cur = e.result === 'won' ? (i && dayNumber(e.date) - dayNumber(days[i - 1].date) > 1 ? 1 : cur + 1) : 0; if (cur > streak) streak = cur; });")],
+     ['dailyui'], r"^daily record, an unplayed day between two wins \(not played today\): the line reads "),
 ]
 
 
@@ -2317,6 +2516,8 @@ def main():
               % ((SLUG,) + info['daily']))
     if 'dailyui' in info:
         print('%s: today\'s deal: %d not-played records, %d won and lost panels, %d results lines and %d files as fetched, each as the contract words it; each of those loads asked for daily.json?t= with its own query string' % ((SLUG,) + info['dailyui']))
+    if 'dailyrecord' in info:
+        print('%s: Jon\'s record: %d histories, %d panels, every figure equal to this script\'s own count' % ((SLUG,) + info['dailyrecord']))
     for f in info.get('dailyfit', []):
         print('%s: today\'s deal fit %s' % (SLUG, f))
     ok = True

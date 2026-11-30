@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: MaffsCards daily result (scripts/set-maffscards-daily.py: the date, result, rounds and line Jon's Creator sheet sends are validated before games/maffscards/daily.json is written; every planted bad input refused; the committed file is all nulls or a valid result) | --selftest && --check
+# ci-line: MaffsCards daily result (scripts/set-maffscards-daily.py: the date, result, rounds and line Jon's Creator sheet sends are validated before games/maffscards/daily.json is written; every planted bad input refused; the history of Jon's results kept, one entry a date, a corrected day replacing its entry; the committed file is all nulls or a valid result, with a valid history that agrees with it) | --selftest && --check
 # ci-deps: scripts/set-maffscards-daily.py games/maffscards/daily.json
 r"""Write Jon's result for today's MaffsCards deal (contract DAILY-DEAL, 25 Nov 2026).
 
@@ -31,6 +31,16 @@ Contact details: the repository has no personal-details check to call (the list 
 is kept outside this public repository on purpose), so the line is checked here for what can be recognised without
 one: an e-mail address, a web address, an @name, or a run of seven or more digits (a phone number).
 
+THE HISTORY (contract DAILY-RECORD, Jon 30 Nov 2026): the file also holds "history", every result Jon has sent, one
+entry a date in date order: {"date": "YYYY-MM-DD", "result": "won" or "lost", "rounds": n}, by the same rules as the
+day's result. The page shows Jon's running record from it (deals played and won, his average rounds to win and, from
+20 deals, the spread of his winning rounds and his longest winning streak). Before it, each day's result overwrote the
+last, so the record lived only in git; the history up to 30 Nov 2026 was rebuilt from the committed versions of this
+file (the last one for each date). A good run reads the file's history (missing, or not a list: an empty list; an
+entry that breaks the rules is dropped, with a NOTE), takes out any entry for its own date (a corrected result for a
+day replaces the first, as 29 Nov 2026's three submissions did), adds its own, sorts by date and writes it with the
+day's fields. A refused run writes nothing, so the history is untouched. The line is never kept in the history.
+
 The UK date is worked out here, with no time zone database: British Summer Time runs from 01:00 UTC on the last
 Sunday of March to 01:00 UTC on the last Sunday of October.
 """
@@ -49,7 +59,8 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'games', 'maffscards', 'daily.json')
 LINE_MAX = 240
 ROUNDS = {'won': (10, 100), 'lost': (10, 200)}
-EMPTY = {'date': None, 'result': None, 'rounds': None, 'line': None}
+TODAY = ('date', 'result', 'rounds', 'line')
+EMPTY = {'date': None, 'result': None, 'rounds': None, 'line': None, 'history': []}
 CONTACT = [
     ('an e-mail address', re.compile(r'[^\s@]+@[^\s@]+\.[^\s@]+')),
     ('a web address', re.compile(r'(?i)\b(?:https?://|www\.)\S+|\b[\w-]+\.(?:co\.uk|org\.uk|ac\.uk|sch\.uk|com|org|net|io|uk)\b')),
@@ -119,6 +130,47 @@ def validate(date, result, rounds, line, now):
     return {'date': date, 'result': result, 'rounds': n, 'line': text}, why
 
 
+def real_date(value):
+    try:
+        return isinstance(value, str) and bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', value)) and bool(dt.date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
+def entry_faults(e):
+    """Why a history entry breaks the rules; [] if it keeps them (the same rules as the day's result)."""
+    if not isinstance(e, dict) or sorted(e) != ['date', 'result', 'rounds']:
+        return ['%r is not exactly a date, result and rounds' % (e,)]
+    bad = []
+    if not real_date(e['date']):
+        bad.append('date %r is not a real YYYY-MM-DD date' % (e['date'],))
+    if e['result'] not in ROUNDS:
+        bad.append('result %r is not "won" or "lost"' % (e['result'],))
+    elif type(e['rounds']) is not int or not ROUNDS[e['result']][0] <= e['rounds'] <= ROUNDS[e['result']][1]:
+        bad.append('rounds %r is not a whole number in range for a game Jon %s' % (e['rounds'], e['result']))
+    return bad
+
+
+def kept_history(record, path):
+    """(the history to write with record, notes): the file's history, any entry for record's date replaced by record's."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = None
+    old = old.get('history') if isinstance(old, dict) else None
+    notes, history = [], []
+    for e in old if isinstance(old, list) else []:
+        why = entry_faults(e)
+        if why:
+            notes.append('a history entry was dropped: %s' % '; '.join(why))
+        elif e['date'] != record['date']:
+            history.append(e)
+    history.append({'date': record['date'], 'result': record['result'], 'rounds': record['rounds']})
+    history.sort(key=lambda e: e['date'])
+    return history, notes
+
+
 def write(record, path):
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write(json.dumps(record, ensure_ascii=False) + '\n')
@@ -132,15 +184,22 @@ def check_file(path):
     except (OSError, ValueError) as e:
         return ['%s does not read as JSON: %s' % (os.path.basename(path), e)]
     if not isinstance(d, dict) or sorted(d) != sorted(EMPTY):
-        return ['daily.json does not hold exactly date, result, rounds and line']
-    if d == EMPTY:
-        return []
+        return ['daily.json does not hold exactly date, result, rounds, line and history']
     bad = []
-    try:
-        ok_date = isinstance(d['date'], str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', d['date']) and dt.date.fromisoformat(d['date'])
-    except ValueError:
-        ok_date = False
-    if not ok_date:
+    h = d['history']
+    if not isinstance(h, list):
+        bad.append('history %r is not a list' % (h,))
+        h = []
+    for e in h:
+        bad.extend('history: %s' % why for why in entry_faults(e))
+    dates = [e['date'] for e in h if isinstance(e, dict) and isinstance(e.get('date'), str)]
+    if len(set(dates)) != len(dates):
+        bad.append('history holds a date more than once: %s' % sorted({x for x in dates if dates.count(x) > 1}))
+    if dates != sorted(dates):
+        bad.append('history is not in date order')
+    if all(d[k] is None for k in TODAY):
+        return bad
+    if not real_date(d['date']):
         bad.append('date %r is not a real YYYY-MM-DD date' % (d['date'],))
     if d['result'] not in ROUNDS:
         bad.append('result %r is not "won" or "lost"' % (d['result'],))
@@ -148,6 +207,9 @@ def check_file(path):
         bad.append('rounds %r is not a whole number in range for a game Jon %s' % (d['rounds'], d['result']))
     if d['line'] is not None and (not isinstance(d['line'], str) or clean_line(d['line']) != (d['line'], None)):
         bad.append('line %r is not null or a plain line this script would write' % (d['line'],))
+    mine = [e for e in h if isinstance(e, dict) and e.get('date') == d['date']]
+    if mine != [{'date': d['date'], 'result': d['result'], 'rounds': d['rounds']}]:
+        bad.append("history's entry for %s is %r, not the day's result (%s in %r rounds)" % (d['date'], mine or 'missing', d['result'], d['rounds']))
     return bad
 
 
@@ -260,24 +322,84 @@ def selftest():
             status = main(['--date', '2026-11-26', '--result', 'won', '--rounds', '14', '--line=Beat {N}, Marvin says.', '--out', path,
                            '--now', '2026-11-26T07:30:00+00:00'])
         got = json.load(open(path, encoding='utf-8'))
-        expect('a good run exits 0 and writes the result', status == 0 and got == {'date': '2026-11-26', 'result': 'won', 'rounds': 14, 'line': 'Beat {N}, Marvin says.'})
+        expect('a good run exits 0 and writes the result', status == 0 and got == {'date': '2026-11-26', 'result': 'won', 'rounds': 14, 'line': 'Beat {N}, Marvin says.',
+                                                                               'history': [{'date': '2026-11-26', 'result': 'won', 'rounds': 14}]})
         expect('the written file passes --check', check_file(path) == [])
         with contextlib.redirect_stdout(quiet):
             status = main(['--date', '25/11/2026', '--result', 'lost', '--rounds', '31', '--out', path, '--now', '2026-11-26T07:30:00+00:00'])
         got = json.load(open(path, encoding='utf-8'))
-        expect('a run with --date 25/11/2026 writes "date": "2026-11-25"', status == 0 and got == {'date': '2026-11-25', 'result': 'lost', 'rounds': 31, 'line': None})
+        expect('a run with --date 25/11/2026 writes "date": "2026-11-25"', status == 0 and {k: got[k] for k in TODAY} == {'date': '2026-11-25', 'result': 'lost', 'rounds': 31, 'line': None})
+        expect('...and adds 25 Nov before 26 Nov in the history', got['history'] == [{'date': '2026-11-25', 'result': 'lost', 'rounds': 31},
+                                                                                     {'date': '2026-11-26', 'result': 'won', 'rounds': 14}])
         expect('that file passes --check', check_file(path) == [])
         raw = open(path, 'rb').read()
         expect('the written file is one line ending in a line feed', raw.endswith(b'\n') and raw.count(b'\n') == 1 and b'\r' not in raw)
-        for what, body in (('not JSON', '{'), ('a missing key', '{"date": null, "result": null, "rounds": null}'),
-                           ('a result with no date', '{"date": null, "result": "won", "rounds": 14, "line": null}'),
-                           ('rounds as text', '{"date": "2026-11-26", "result": "won", "rounds": "14", "line": null}'),
-                           ('a win in 9 rounds', '{"date": "2026-11-26", "result": "won", "rounds": 9, "line": null}'),
-                           ('a line with a tag', '{"date": "2026-11-26", "result": "won", "rounds": 14, "line": "<b>x</b>"}'),
-                           ('a 241-character line', '{"date": "2026-11-26", "result": "won", "rounds": 14, "line": "%s"}' % ('x' * 241))):
+        h26 = ', "history": [{"date": "2026-11-26", "result": "won", "rounds": 14}]}'
+        for what, body in (('not JSON', '{'), ('a missing key', '{"date": null, "result": null, "rounds": null, "history": []}'),
+                           ('no history (the old shape)', '{"date": "2026-11-26", "result": "won", "rounds": 14, "line": null}'),
+                           ('a result with no date', '{"date": null, "result": "won", "rounds": 14, "line": null, "history": []}'),
+                           ('rounds as text', '{"date": "2026-11-26", "result": "won", "rounds": "14", "line": null' + h26),
+                           ('a win in 9 rounds', '{"date": "2026-11-26", "result": "won", "rounds": 9, "line": null' + h26),
+                           ('a line with a tag', '{"date": "2026-11-26", "result": "won", "rounds": 14, "line": "<b>x</b>"' + h26),
+                           ('a 241-character line', '{"date": "2026-11-26", "result": "won", "rounds": 14, "line": "%s"' % ('x' * 241) + h26)):
             with open(path, 'w', encoding='utf-8', newline='') as f:
                 f.write(body)
             expect('--check refuses a file with %s' % what, bool(check_file(path)))
+
+        # DAILY-RECORD: the history. Each case starts from a file written here, then runs the script as the workflow does.
+        def put(obj):
+            with open(path, 'w', encoding='utf-8', newline='') as f:
+                f.write(json.dumps(obj) + '\n')
+
+        def run(date, result, rounds, at='2026-11-29T09:00:00+00:00'):
+            with contextlib.redirect_stdout(io.StringIO()):
+                return main(['--date', date, '--result', result, '--rounds', rounds, '--out', path, '--now', at])
+
+        def read():
+            return json.load(open(path, encoding='utf-8'))
+        e = lambda d, r, n: {'date': d, 'result': r, 'rounds': n}      # noqa: E731
+        start = {'date': '2026-11-27', 'result': 'won', 'rounds': 15, 'line': None, 'history': [e('2026-11-26', 'lost', 19), e('2026-11-27', 'won', 15)]}
+        put(start)
+        expect('a history of two results passes --check', check_file(path) == [])
+        status = run('2026-11-29', 'won', '12')
+        expect('a new date is added, in date order', status == 0 and read()['history'] == [e('2026-11-26', 'lost', 19), e('2026-11-27', 'won', 15), e('2026-11-29', 'won', 12)])
+        status = run('2026-11-29', 'won', '10')
+        got = read()
+        expect('a second result for the same date replaces the first', status == 0 and got['history'] == [e('2026-11-26', 'lost', 19), e('2026-11-27', 'won', 15), e('2026-11-29', 'won', 10)]
+               and {k: got[k] for k in TODAY} == {'date': '2026-11-29', 'result': 'won', 'rounds': 10, 'line': None})
+        status = run('2026-11-28', 'lost', '40')
+        expect("yesterday's result is put before today's", status == 0 and [x['date'] for x in read()['history']] == ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'])
+        expect('that file passes --check', check_file(path) == [])
+        before = open(path, encoding='utf-8').read()
+        for args in (('2026-11-26', 'won', '14'), ('2026-11-29', 'won', '9'), ('2026-11-29', 'draw', '14')):
+            status = run(*args)
+            expect('a refused run (%s, %s, %s) leaves the history untouched' % args, status == 1 and open(path, encoding='utf-8').read() == before)
+        put({'date': '2026-11-27', 'result': 'won', 'rounds': 15, 'line': None})
+        status = run('2026-11-29', 'won', '10')
+        expect('a file without history (the old shape) gains a one-entry history', status == 0 and read()['history'] == [e('2026-11-29', 'won', 10)])
+        put({'date': None, 'result': None, 'rounds': None, 'line': None, 'history': 'lots'})
+        status = run('2026-11-29', 'won', '10')
+        expect('a history that is not a list is read as empty', status == 0 and read()['history'] == [e('2026-11-29', 'won', 10)])
+        put(dict(start, history=[e('2026-11-26', 'lost', 19), e('2026-11-27', 'won', 9), 'junk']))
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            status = main(['--date', '2026-11-29', '--result', 'won', '--rounds', '10', '--out', path, '--now', '2026-11-29T09:00:00+00:00'])
+        expect('an entry that breaks the rules is dropped, with a NOTE', status == 0 and read()['history'] == [e('2026-11-26', 'lost', 19), e('2026-11-29', 'won', 10)]
+               and said.getvalue().count('NOTE  a history entry was dropped') == 2)
+        put(dict(EMPTY, history=[e('2026-11-26', 'lost', 19)]))
+        expect('nulls for today with a history pass --check', check_file(path) == [])
+        hist = start['history']
+        for what, obj in (('a date twice in the history', dict(start, history=hist[:1] + hist)),
+                          ('a history out of date order', dict(start, history=hist[::-1])),
+                          ('a history entry with a bad result', dict(start, history=[e('2026-11-26', 'drew', 19), hist[1]])),
+                          ('a history entry with rounds out of range', dict(start, history=[e('2026-11-26', 'lost', 201), hist[1]])),
+                          ('a history win in 9 rounds', dict(start, history=[e('2026-11-26', 'won', 9), hist[1]])),
+                          ('a history entry with a line', dict(start, history=[dict(hist[0], line='x'), hist[1]])),
+                          ('a history entry with a date that does not exist', dict(start, history=[e('2026-11-31', 'lost', 19), hist[1]])),
+                          ('a history that is not a list', dict(start, history={'2026-11-27': 15})),
+                          ("a today that disagrees with its history entry", dict(start, rounds=16)),
+                          ("a today with no history entry", dict(start, history=hist[:1]))):
+            put(obj)
+            expect('--check refuses %s' % what, bool(check_file(path)))
     print('self-test: %s' % ('PASS' if ok else 'FAILED'))
     return 0 if ok else 1
 
@@ -303,7 +425,7 @@ def main(argv=None):
         bad = check_file(args.out)
         for b in bad:
             print('FAIL  ' + b)
-        print('FAILED' if bad else 'OK: games/maffscards/daily.json is all nulls or a valid result')
+        print('FAILED' if bad else 'OK: games/maffscards/daily.json is all nulls or a valid result, with a valid history')
         return 1 if bad else 0
     now = dt.datetime.fromisoformat(args.now) if args.now else dt.datetime.now(dt.timezone.utc)
     try:
@@ -311,7 +433,11 @@ def main(argv=None):
     except Refused as e:
         print('FAIL  refused, nothing written: %s' % e)
         return 1
+    record['history'], notes = kept_history(record, args.out)
     write(record, args.out)
+    for note in notes:
+        print('NOTE  ' + note)
+    print('history: %d results, %d won' % (len(record['history']), sum(e['result'] == 'won' for e in record['history'])))
     print('written: Jon %s on %s in %d rounds; %s' % (record['result'], record['date'], record['rounds'],
           'with his line (%d characters)' % len(record['line']) if record['line'] else 'no line, so the page uses its own'))
     if why:
