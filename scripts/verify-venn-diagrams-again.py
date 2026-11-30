@@ -330,6 +330,9 @@ def working(q):
                  % (tex_times(q['regions']['both']), math.gcd(*q['nums']), math.lcm(*q['nums'])))
     else:
         w.append('Nothing is shared, so the HCF is 1 and the LCM is the two numbers multiplied: %d.' % math.lcm(*q['nums']))
+    if q['stage'] == 4:      # Stage 4's working ends on the answer with the item's unit (Jon, 30 Nov 2026)
+        own = math.gcd(*q['nums']) if q['want'] == 'hcf' else math.lcm(*q['nums'])
+        w[-1] += ' So %d %s.' % (own, q['unit'])
     return w
 
 
@@ -414,6 +417,9 @@ def stated(q, step, work):
         m = re.search(r'%s = [a-z ]+ = (\d+)\.' % q['want'].upper(), text)
         if not m or int(m.group(1)) != q['answer']:
             miss.append('%s = ... = %d.' % (q['want'].upper(), q['answer']))
+        end = 'So %d %s.' % (q['answer'], q['unit'])
+        if not text.endswith(end):
+            miss.append(end)
         return miss
     if step == 'other_number':
         want = '= %d\\).' % q['answer']
@@ -546,7 +552,7 @@ SCREEN_JS = r"""() => {
     errs: fb ? [...fb.querySelectorAll('.fb-err')].map(e => [e.dataset.key, e.textContent]) : [],
     ans: fb && fb.querySelector('.fb-ans') ? fb.querySelector('.fb-ans').dataset.src : '',
     work: fb ? [...fb.querySelectorAll('.worked .w-line')].map(e => e.dataset.src) : [],
-    next: !!next,
+    next: !!next, ask: vis(document.querySelector('#ask')),
     lit: [...document.querySelectorAll('#chooseStep .opt.is-right')].map(b => b.dataset.val),
     unlocked: live.filter(e => !(e.disabled || e.getAttribute('aria-disabled') === 'true')).map(e => e.id || e.className || e.tagName).slice(0, 4),
     display: g ? g.mode : null, vtiles: VD.ui.tiles(), geom: g, tiles,
@@ -596,6 +602,9 @@ def read_screen(tag, q, sc, a, ran, out, content):
     if a['unlocked']:
         out.append('%s: answer controls still live once marked: %s' % (tag, a['unlocked']))
     tile_faults(tag, a, out)
+    # The prompt steps aside only after a wrong three-circle diagram that would otherwise cost the fold (Jon, 30 Nov 2026).
+    if not a['ask'] and not (q.get('kind') == 'three' and not right and key == 'venn'):
+        out.append('%s: the prompt is hidden' % tag)
     if not content:
         return
     work = working(q)
