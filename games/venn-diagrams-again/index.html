@@ -362,42 +362,92 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     return true;
   }
-  // Every candidate centre, once per layout and tile size, with the regions it can hold a tile in.
-  function candidates(C, regs, W, H, s) {
-    var by = {}, key = {};
-    regs.forEach(function (r) { by[r[0]] = []; key[r[1].join('')] = r[0]; });
-    var h = s / 2;
-    for (var x = h + 1; x <= W - h - 1; x += STEP) for (var y = h + 1; y <= H - h - 1; y += STEP) {
-      var ins = '', ok = true;
+  // Where a tile's centre can be for it to sit in a region: a box around the region (every circle the region is in
+  // bounds it), so only that box is scanned, never the whole diagram. null: no tile of this size fits at all.
+  function regionBox(C, inside, W, H, s) {
+    var h = s / 2, x0 = h + 1, x1 = W - h - 1, y0 = h + 1, y1 = H - h - 1;
+    for (var k = 0; k < inside.length; k++) {
+      var c = C[inside[k]], R = c.r - CLEAR, q = R * R - h * h;
+      if (q <= 0) return null;
+      var e = Math.sqrt(q) - h;
+      if (e < 0) return null;
+      e += 1e-6;                                   // rounding must never drop a centre the test below would take
+      x0 = Math.max(x0, c.x - e); x1 = Math.min(x1, c.x + e);
+      y0 = Math.max(y0, c.y - e); y1 = Math.min(y1, c.y + e);
+    }
+    return x0 > x1 || y0 > y1 ? null : [x0, x1, y0, y1];
+  }
+  // Every candidate centre for one region, on the diagram's grid (STEP px from h + 1), left to right then top to bottom:
+  // the tile's box inside each circle the region is in, and outside every other circle, by CLEAR px.
+  function candidates(C, inside, box, s) {
+    var out = [], h = s / 2, g0 = h + 1;
+    var xa = g0 + STEP * Math.max(0, Math.ceil((box[0] - g0) / STEP - 1e-9));
+    var ya = g0 + STEP * Math.max(0, Math.ceil((box[2] - g0) / STEP - 1e-9));
+    for (var x = xa; x <= box[1]; x += STEP) for (var y = ya; y <= box[3]; y += STEP) {
+      var ok = true;
       for (var i = 0; i < C.length && ok; i++) {
         var c = C[i], dx = Math.abs(x - c.x) + h, dy = Math.abs(y - c.y) + h;
-        if (dx * dx + dy * dy <= (c.r - CLEAR) * (c.r - CLEAR)) { ins += i; continue; }
+        var isIn = dx * dx + dy * dy <= (c.r - CLEAR) * (c.r - CLEAR);
+        if (inside.indexOf(i) >= 0) { if (!isIn) ok = false; continue; }
+        if (isIn) { ok = false; continue; }
         var nx = Math.min(Math.max(c.x, x - h), x + h) - c.x, ny = Math.min(Math.max(c.y, y - h), y + h) - c.y;
         if (nx * nx + ny * ny < (c.r + CLEAR) * (c.r + CLEAR)) ok = false;     // on a line: no region
       }
-      if (ok && ins && key[ins]) by[key[ins]].push([x, y]);
+      if (ok) out.push([x, y]);
     }
-    return by;
+    return out;
   }
   function packRegion(cands, s, n) {
     if (!n) return [];
     if (cands.length < n) return null;
-    var mx = 0, my = 0;
-    cands.forEach(function (p) { mx += p[0]; my += p[1]; });
+    var mx = 0, my = 0, i, j;
+    for (i = 0; i < cands.length; i++) { mx += cands[i][0]; my += cands[i][1]; }
     mx /= cands.length; my /= cands.length;
-    var orders = [
-      function (p, q) { return (Math.hypot(p[0] - mx, p[1] - my) - Math.hypot(q[0] - mx, q[1] - my)); },
-      function (p, q) { return p[0] - q[0] || p[1] - q[1]; },
-      function (p, q) { return p[1] - q[1] || p[0] - q[0]; },
-      function (p, q) { return q[0] - p[0] || p[1] - q[1]; },
-      function (p, q) { return q[1] - p[1] || p[0] - q[0]; }
-    ];
+    if (n === 1) {                                 // one tile: the candidate nearest the middle (the first of equals)
+      var best = cands[0], bd = Math.hypot(best[0] - mx, best[1] - my);
+      for (i = 1; i < cands.length; i++) { var di = Math.hypot(cands[i][0] - mx, cands[i][1] - my); if (di < bd) { bd = di; best = cands[i]; } }
+      return [best];
+    }
     var d = s + GAP;
+    // Two centres in the same d x d cell are always too close, so the cells in use cap the count, wherever the cells'
+    // corner is put: fewer than n, no order can place n, and the five sorts are skipped.
+    for (var sh = 0; sh < 2; sh++) {
+      var cells = {}, nc = 0, o0 = sh * d / 2;
+      for (i = 0; i < cands.length && nc < n; i++) {
+        var ck = Math.floor((cands[i][0] + o0) / d) * 4096 + Math.floor((cands[i][1] + o0) / d);
+        if (!cells[ck]) { cells[ck] = 1; nc++; }
+      }
+      if (nc < n) return null;
+    }
+    // Five orders to place in. The candidates arrive left to right, each column top to bottom (candidates()), so four
+    // of the orders are that list regrouped, with no sorting: nearest the middle first (the one sort; equals in the
+    // candidates' own order), left to right, top to bottom, right to left, bottom to top. A region that cannot be
+    // packed runs all five, thousands of times over the library: five sorts with two square roots a comparison were
+    // most of that time.
+    function byDist() {
+      var keyed = [];
+      for (var a = 0; a < cands.length; a++) keyed.push([Math.hypot(cands[a][0] - mx, cands[a][1] - my), a]);
+      keyed.sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; });
+      return keyed.map(function (e) { return cands[e[1]]; });
+    }
+    function byRow(down) {                         // rows top to bottom (or bottom to top), each row left to right
+      var rows = {}, ys = [], out = [];
+      for (var a = 0; a < cands.length; a++) { var y = cands[a][1]; if (!rows[y]) { rows[y] = []; ys.push(y); } rows[y].push(cands[a]); }
+      ys.sort(function (u, v) { return down ? u - v : v - u; });
+      for (var b = 0; b < ys.length; b++) out = out.concat(rows[ys[b]]);
+      return out;
+    }
+    function byColBack() {                         // columns right to left, each column top to bottom
+      var out = [], end = cands.length;
+      for (var a = cands.length - 1; a >= 0; a--) if (a === 0 || cands[a - 1][0] !== cands[a][0]) { for (var b = a; b < end; b++) out.push(cands[b]); end = a; }
+      return out;
+    }
+    var orders = [byDist, function () { return cands; }, function () { return byRow(true); }, byColBack, function () { return byRow(false); }];
     for (var o = 0; o < orders.length; o++) {
-      var placed = [], list = cands.slice().sort(orders[o]);
-      for (var i = 0; i < list.length && placed.length < n; i++) {
+      var placed = [], list = orders[o]();
+      for (i = 0; i < list.length && placed.length < n; i++) {
         var p = list[i], ok = true;
-        for (var j = 0; j < placed.length; j++) if (Math.abs(p[0] - placed[j][0]) < d && Math.abs(p[1] - placed[j][1]) < d) { ok = false; break; }
+        for (j = 0; j < placed.length; j++) if (Math.abs(p[0] - placed[j][0]) < d && Math.abs(p[1] - placed[j][1]) < d) { ok = false; break; }
         if (ok) placed.push(p);
       }
       if (placed.length >= n) {
@@ -407,15 +457,39 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     return null;
   }
+  // The bigger tile if the layout holds it, else the smaller. The smaller is tried first: a layout that cannot hold the
+  // smaller is not asked about the bigger, which halves the time spent on the layouts that fail (nearly all of them).
   function tryLayout(C, W, H, regs, needs) {
-    for (var t = 0; t < TS.length; t++) {
-      var s = TS[t], slots = {}, ok = true, by = candidates(C, regs, W, H, s);
-      // The region that needs most goes first: it is the one most likely to fail.
-      var order = regs.slice().sort(function (p, q) { return (needs[q[0]] || 0) - (needs[p[0]] || 0); });
-      for (var k = 0; k < order.length; k++) {
-        var got = packRegion(by[order[k][0]], s, needs[order[k][0]] || 0);
+    var small = tryTiles(C, W, H, regs, needs, TS[TS.length - 1]);
+    if (!small) return null;
+    for (var t = 0; t < TS.length - 1; t++) {
+      var g = tryTiles(C, W, H, regs, needs, TS[t]);
+      if (g) return g;
+    }
+    return small;
+  }
+  function tryTiles(C, W, H, regs, needs, s) {
+    {
+      var slots = {}, ok = true, d = s + GAP, todo = [];
+      // Each region is packed on its own, so the order changes nothing but the time. First, by arithmetic alone: a
+      // region whose box cannot hold its tiles ends the layout. Then the smallest boxes first (the overlaps: the least
+      // to scan and the likeliest to fail), each region's candidates worked out only inside its own box. The whole grid
+      // for every region, for both tile sizes, took 8 to 12 s over the library on a tight screen, once for every tile
+      // placed.
+      for (var k = 0; k < regs.length && ok; k++) {
+        var n = needs[regs[k][0]] || 0;
+        if (!n) { slots[regs[k][0]] = []; continue; }
+        var box = regionBox(C, regs[k][1], W, H, s);
+        // centres at least d apart along a side: a box that cannot hold n of them cannot hold n tiles
+        if (!box || (Math.floor((box[1] - box[0]) / d) + 1) * (Math.floor((box[3] - box[2]) / d) + 1) < n) ok = false;
+        else todo.push([regs[k], n, box, (box[1] - box[0]) * (box[3] - box[2])]);
+      }
+      if (!ok) return null;
+      todo.sort(function (p, q) { return p[3] - q[3]; });
+      for (var m = 0; m < todo.length; m++) {
+        var got = packRegion(candidates(C, todo[m][0][1], todo[m][2], s), s, todo[m][1]);
         if (!got) { ok = false; break; }
-        slots[order[k][0]] = got;
+        slots[todo[m][0][0]] = got;
       }
       if (ok) return { W: W, H: H, circles: C, ts: s, slots: slots, regs: regs };
     }
@@ -483,17 +557,42 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var H = Math.ceil(Math.max(yp + top, ys + rs) + PAD);
     return { C: C, H: H };
   }
-  var L3_LIMIT = 20000;
+  // The same layout's height before rounding, whether or not it fits the width (layout3's arithmetic).
+  function circles3raw(L, W) {
+    var rp = L.pr * W, top = Math.max(rp * L.rl, rp * L.rr), rs = L.sr * W;
+    var yp = PAD + Math.max(top, rs - L.dy * rs), ys = yp + L.dy * rs;
+    return { h: Math.max(yp + top, ys + rs) + PAD };
+  }
+  var L3_LIMIT = 20000, L3_CAPPED = 6000;
+  // What earlier searches under a height cap proved, by width: a layout that cannot hold a diagram cannot hold one that
+  // needs as much or more in every region. FOUND: the first layout that held `needs` under exactly this cap, where a
+  // search for more starts. NONE: no layout held `needs` under this cap; a lower cap means narrower circles, so it is
+  // taken to hold none either (if the grid ever made that untrue, the diagram is only left a size bigger: every size
+  // and tile is still checked by scripts/verify-venn-diagrams-again.py). Without these the whole library was searched
+  // again for every tile placed.
+  var FOUND3 = {}, NONE3 = {};
+  function needsGE(a, b) { return REGIONS3.every(function (r) { return (a[r[0]] || 0) >= (b[r[0]] || 0); }); }
   function layout3(W, hCap, needs) {
-    var tries = 0;
+    var tries = 0, capped = hCap !== Infinity, cap = capped ? Math.floor(hCap) : Infinity, from = 0;
+    var none = NONE3[W] || (NONE3[W] = []), found = FOUND3[W] || (FOUND3[W] = []);
+    if (capped && none.some(function (f) { return cap <= f.cap && needsGE(needs, f.needs); })) return layoutFor(needs, Infinity);
+    found.forEach(function (f) { if (f.cap === cap && needsGE(needs, f.needs)) from = Math.max(from, f.i); });
     // Smaller widths first (as big as the room's height allows), then the full width.
     var widths = [];
     for (var w = W; w >= 200; w -= 12) widths.push(w);
     var fitting = widths;
     for (var pass = 0; pass < 2; pass++) {
-      for (var i = 0; i < L3.length && tries < L3_LIMIT; i++) {
-        var L = L3[i];
-        for (var k = 0; k < fitting.length; k++) {
+      if (pass === 1 && capped) { none.push({ cap: cap, needs: needs }); tries = 0; }
+      for (var i = pass === 0 ? from : 0; i < L3.length && tries < (pass === 0 && capped ? L3_CAPPED : L3_LIMIT); i++) {
+        var L = L3[i], k0 = 0;
+        if (pass === 0 && hCap !== Infinity) {
+          // A layout's height grows with its width (circles3: height = width x a constant of the layout + 2 PAD), so the
+          // widths too tall for the room are stepped over by arithmetic, not by building each one's circles. One step
+          // early, so rounding never skips a width the loop below would have taken; the loop still checks each height.
+          if (L.hr === undefined) { var c0 = circles3raw(L, 1000); L.hr = (c0.h - 2 * PAD) / 1000; }
+          k0 = Math.max(0, Math.ceil((W - (hCap - 2 * PAD) / L.hr) / 12 - 1e-9) - 1);
+        }
+        for (var k = k0; k < fitting.length; k++) {
           var w2 = fitting[k], cc = circles3(L, w2);
           if (!cc) continue;
           if (pass === 0 && cc.H > hCap) continue;      // pass 0: inside the room; pass 1: whatever fits the tiles
@@ -501,7 +600,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
           var off = (W - w2) / 2;
           var C = cc.C.map(function (c) { return { x: c.x + off, y: c.y, r: c.r }; });
           var g = tryLayout(C, W, cc.H, REGIONS3, needs);
-          if (g) return g;
+          if (g) { if (pass === 0) found.push({ cap: cap, needs: needs, i: i }); return g; }
           break;                                        // this layout at its biggest allowed width failed: the next one
         }
       }

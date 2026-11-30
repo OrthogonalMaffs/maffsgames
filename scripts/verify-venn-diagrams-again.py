@@ -52,6 +52,7 @@ import math
 import os
 import re
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -67,6 +68,10 @@ OUTPUT_SHA = '70c18fda1641c68a27aa16b855e98c88c3cf1d0d569ee84027127aa7fb493d73'
 MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5']
 PER = 10
 SIZES = [(375, 667), (390, 844), (1280, 720), (1366, 768)]
+# One answer's whole plan (every tile placed, then marked) on the page. The three-circle layout search once blocked the
+# page for 17 to 133 s on a wrong diagram at 375x667 (found 30 Nov 2026 from CI's times); it now takes about 1 s at worst
+# here. The limit is loose so a slow CI runner never trips it, and tight enough that the old search always would.
+SLOW_S = 8
 EVENTS = {'game_started', 'question_answered', 'game_completed'}
 MIN_TILE = 36
 
@@ -644,7 +649,11 @@ def check_fit(page, items, size, aa, out, info):
         for sc in scenarios(q, content):
             page.evaluate('(id) => VD.ui.preview(id)', q['id'])
             tag = '%s %dx%d%s %s' % (q['id'], size[0], size[1], ' Aa' if aa else '', json.dumps(sc[0]))
+            t0 = time.monotonic()
             ran = page.evaluate(RUN_JS, [list(p) if isinstance(p, tuple) else p for p in sc[0]])
+            took = time.monotonic() - t0
+            if took > SLOW_S:
+                out.append('%s: the page took %.1f s to place the tiles and mark it (limit %d s): the layout search is blocking the page' % (tag, took, SLOW_S))
             if ran['why']:
                 out.append('%s: %s' % (tag, ran['why']))
                 continue
