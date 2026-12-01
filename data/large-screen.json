@@ -702,7 +702,7 @@
       1280,
       741
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     }
@@ -795,87 +795,6 @@
      "level": "gcse",
      "variant": null,
      "start": "G3.ui.start('stage-2')"
-    }
-   }
-  },
-  "games/some-thingies/index.html": {
-   "need": 691,
-   "thresholds": [
-    [
-     "height",
-     "le",
-     620.0
-    ],
-    [
-     "width",
-     "ge",
-     1024.0
-    ],
-    [
-     "width",
-     "le",
-     360.0
-    ],
-    [
-     "width",
-     "le",
-     420.0
-    ],
-    [
-     "width",
-     "le",
-     600.0
-    ],
-    [
-     "width",
-     "le",
-     809.0
-    ]
-   ],
-   "measured": {
-    "how": "the page's lock-hint",
-    "widths": [
-     1280
-    ],
-    "heights": [
-     720
-    ],
-    "seeds": [
-     1,
-     2,
-     3
-    ],
-    "levels": [
-     "year6"
-    ],
-    "starts": [
-     "ST.ui.start('main-1')",
-     "ST.ui.start('main-2')",
-     "ST.ui.start('main-3')",
-     "ST.ui.start('main-4')",
-     "ST.ui.start('pro-1')",
-     "ST.ui.start('pro-2')",
-     "ST.ui.start('pro-3')",
-     "ST.ui.start('pro-4')"
-    ],
-    "variants": [
-     "kids"
-    ],
-    "sessions": 48,
-    "questions": 528,
-    "answers": 528,
-    "wrong_answers": 528,
-    "tallest": {
-     "what": "Next after an answer",
-     "question": 4,
-     "seed": 1,
-     "window": [
-      1280,
-      720
-     ],
-     "level": "year6",
-     "variant": "kids",
-     "start": "ST.ui.start('main-3')"
     }
    }
   },

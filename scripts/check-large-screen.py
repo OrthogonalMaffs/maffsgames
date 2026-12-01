@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/some-thingies/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -109,7 +109,6 @@ MIGRATED = [
     "games/its-on-sale/index.html",
     "games/equatle/index.html",
     "games/3-gon-line-up/index.html",
-    "games/some-thingies/index.html",
     "games/six-sevens-bruv/index.html",
     "games/like-terms-collector/index.html",
     "games/prime-or-composite/index.html",
@@ -135,8 +134,8 @@ hc-factor higher-power how-many-parts i-dropped-my-ice-cream i-found-a-mark inde
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
-scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver split-it
-spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
+scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver some-thingies
+split-it spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
 word-problem-decoder wrong-on-the-internet y-so-steep
@@ -528,6 +527,10 @@ ROUTES = {
                   " if (q && q.stage === 3) G3.ui.rule(i === 0 ? q.answer : (q.answer === 'SSS' ? 'SAS' : 'SSS'));"
                   " else G3.ui.answer(i === 0);",
     },
+    # Not yet MIGRATED: the game passes this check, but scripts/verify-some-thingies.py measures Sarge, the thingy in
+    # glasses and the crowd in screen px at 1920x955 and 1904x864 (SOME-THINGIES-HOST, CROWD-FILL) against unzoomed
+    # CSS sizes, so under the layer's zoom it reads 96 px as 125 and 16 px as 19.2; it joins once that verifier reads
+    # sizes in the page's own units (contract LARGE-SCREEN-RULE). The route and its #kids variant are kept.
     # Four stages in each of two modes (the page's MODES).
     "games/some-thingies/index.html": {
         "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
