@@ -93,10 +93,11 @@ MIGRATED = [
     "52dle",  # rebuilt to the theme, 20 Nov 2026 (contract 52DLE-REBUILD)
     "scale-factor-scaling",  # migrated 24 Nov 2026, contract HALF-THE-SIZE-LOOK
     "think-of-a-number",  # migrated 24 Nov 2026, contract THINK-FIT
+    "equatle",  # migrated 1 Dec 2026, contract EQUATLE-LOOK-MODES
 ]
 NOT_YET = [
     "sequence-solver", "estimation-golf",
-    "prime-or-composite", "equatle",
+    "prime-or-composite",
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
     "wrong-on-the-internet", "maths-court", "expected-damage", "negative-number-line",

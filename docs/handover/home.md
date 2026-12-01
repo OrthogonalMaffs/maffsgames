@@ -16,6 +16,20 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-01 (home): EQUATLE-LOOK-MODES (Equatle on the shared theme and the site logo, no text under 12 px, and its two modes as two buttons on its front screen)
+
+Claude Code (home lane), worktree `~/mg-equatle-look-modes`, branch `claude/equatle-look-modes`. The contract is at `docs/handover/contracts/2026-12-01-equatle-look-modes.md` (verbatim). Medium tier: merge on green with merge-pr.py.
+
+- **Close-out of SURD-SIMPLIFY-FULLY (#954), each confirmed from GitHub Actions:** merged 30 Nov as 1a113ea (squash) by merge-pr.py, which ended "main 1a113ea run 46525282533: GREEN". Main on 1a113ea: check-site 46525282533, phone-fit-full 46525282831 and the pages build 46525278324, each success, first attempt. Its end-task printed no "kept" lines. Its contract moved to `docs/history/contracts/2026-11-29-surd-simplify-fully.md`.
+- **Also owed from 30 Nov:** the remote branch art/3-gon-line-up-start (tip e43774c6) was deleted on Jon's approval of 30 Nov 12:23, after main's games/3-gon-line-up/assets/start.webp was confirmed to be the #950 picture.
+- **The page:** theme.css linked, `data-theme="light"`, its fonts link and base tokens gone, no hex outside :root; its own tokens are a teal accent and the three tile states with an ink each (ratios in the PR). The text logo, the mode pill and `data-site-logo="off"` are gone: a top row holds the standard a.back-link (its arrow alone at 480 px and under) and the four buttons. Smallest text 12 px. Two buttons, "Daily puzzle" and "Free play", under the title; `setFree()` now goes through `initGame()`, so the daily comes back from its saved state; both confirm() calls and the Settings row are gone; the results offer "Play free" after a daily result.
+- **Decided for you:** Free play picks up this visit's unfinished free puzzle (as a reload always did) instead of drawing a new one each switch. Aa is saved as 'true'/'false', the site's value (the page wrote '1'/'0', so phone-fit's Aa run never put it in Aa, and Aa chosen elsewhere did not hold here); a saved '1' is still read. Enter with a mode button in focus enters the guess and does not press the button. A key not yet tried is white, so a grey key is one ruled out. On a phone in Aa the stats bar runs into the margins at 340 px and under (five 12 px labels need the width).
+- **Verifier:** now `# ci-shards` (20 units): the base run, the modes at 320x568, 375x667 and 1280x720 (normal and Aa each), 12 old plants and 4 new, all caught in WSL.
+- **Local:** check-theme, check-site-nav (static and self-test), check-contrast, check-answer-lock, check-name-inputs, check-teacher-invite pass; phone fit for equatle passes in normal, Aa and laptop before and after, with no known-failure entry either side.
+- **Found, not fixed (outside the contract):** a physical Enter with an on-screen key in focus also presses that key; in Free Play the "Next Puzzle" button sits under the keyboard, behind the results; the drivers of phone-fit and check-contrast cannot get an Equatle answer marked, so they judge its first screen only.
+- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **/updates/:** one line, 1 Dec (the contract's).
+
 ## 2026-11-30 (home): SURD-SIMPLIFY-FULLY (Surd Simplifier's asks say "fully" wherever they mean the simplest form; its verifier fails an equal-value wrong option under an ask that names no form)
 
 Claude Code (home lane), worktree `~/mg-surd-simplify-fully`, branch `claude/surd-simplify-fully`. The contract is at `docs/handover/contracts/2026-11-29-surd-simplify-fully.md` (verbatim). Medium tier: merge on green with merge-pr.py.
