@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# ci-line: B2 | Higher Power Pairs (two cards match exactly when they are worth the same; played in Chromium) |
-"""Higher Power, Pairs mode: two cards match exactly when they are worth the same.
+# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa; in Chromium) |
+"""Higher Power. Pairs mode: two cards match exactly when they are worth the same. Higher or Lower: every card
+sits inside its face on a phone.
 
 Pairs deals 10 cards from the level's pool as 20 face-down cards: each card's expression and its value. The
 tranche 2 audit of 6 Oct 2026 found the match decided by the deal's pairId, not by value: 2^8 turned over with
@@ -14,8 +15,21 @@ Checks, every level, in Chromium (390x844), each pair turned over through pairsF
 the cards' state: every card's expression with its own value card matches; every card with every other card
 worth the same (its value card and its expression card) matches; every card with the card nearest to it in
 value but worth something else does not, nor a googolplex with infinity. Cards that look the same must be
-worth the same. A perfect number's fact lists exactly its proper divisors (SWEEP-1, 13 Oct 2026). A self-test
-plants main's pairId rule back, and ks3_35's old fact; each must FAIL.
+worth the same. A perfect number's fact lists exactly its proper divisors (SWEEP-1, 13 Oct 2026).
+
+Card fit (contract HIGHER-POWER-PHONE, 1 Dec 2026). Stacked on a phone, a Higher or Lower card had only a minimum
+height, so its absolutely placed faces collapsed to their padding and the label, expression and value were drawn
+outside the card; a long description (KaTeX \\text, which never wraps) also ran off both sides. Checked in Chromium,
+in the real text faces (scripts/fonts/), at 320x568, 375x667 and 390x844, in normal and Aa mode, for every card of
+every level and the cards RAZOR_PAIRS defines, as the left card and as the revealed right card (drawn as
+holAnswer() draws it: the value rendered and the card flipped; holAnswer itself is not called, so nothing is
+logged): the face fills its card; the label, the expression and the value, with every KaTeX box inside them, lie
+inside the face; the face is at least as tall as its content and padding; the value is on one line. Once per
+size and mode: the flip turns the right card (rotateY), and a new pair starts unturned. This measures the boxes,
+not which face the flip shows.
+
+A self-test plants main's pairId rule back, ks3_35's old fact and the phone rule without the card's height (the
+collapse); each must FAIL.
 
     python scripts/verify-higher-power.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
@@ -182,21 +196,142 @@ SWEEP_JS = r"""(all) => {
 KATEX_DIR = None
 
 
-def play(fails, html):
+FIT_SIZES = ((320, 568), (375, 667), (390, 844))
+FIT_TAG = 'card fit'
+# In the page: draw every card as the left card and as the revealed right card, and measure. Returns
+# {flip: [...], bad: [[id, side, what], ...], tallest: px, card: px, n: cards}.
+FIT_JS = r"""() => {
+  const TOL = 0.75;
+  const cards = [];
+  for (const pool of Object.values(ALL_BANKS)) for (const c of pool) cards.push(c);
+  for (const rp of RAZOR_PAIRS) for (const s of [rp.left, rp.right]) if (typeof s !== 'string') cards.push(s);
+  const stop = document.createElement('style');          // measure the settled card, not a turn in progress
+  stop.textContent = '.hol-card-inner{transition:none!important}.hol-card{animation:none!important}';
+  document.head.appendChild(stop);
+  currentMode = 'hol'; show('holGame');
+  const inner = document.getElementById('rightInner');
+  const turned = () => { const t = getComputedStyle(inner).transform; return t !== 'none' && new DOMMatrix(t).m11 < -0.99; };
+  const out = {flip: [], bad: [], tallest: 0, card: 0};
+  const box = (el) => {                                   // the element and every KaTeX box drawn inside it
+    let b = null;
+    const add = (r) => { if (!r.width && !r.height) return;
+      b = b ? {l: Math.min(b.l, r.left), r: Math.max(b.r, r.right), t: Math.min(b.t, r.top), b: Math.max(b.b, r.bottom)}
+            : {l: r.left, r: r.right, t: r.top, b: r.bottom}; };
+    add(el.getBoundingClientRect());
+    el.querySelectorAll('.katex-html .base').forEach(k => add(k.getBoundingClientRect()));
+    return b;
+  };
+  const measure = (id, side, cardEl) => {
+    const face = cardEl.querySelector('.hol-card-front');
+    const C = cardEl.getBoundingClientRect(), F = face.getBoundingClientRect();
+    const say = (what) => out.bad.push([id, side, what]);
+    out.card = C.height;
+    if (Math.abs(F.top - C.top) > TOL || Math.abs(F.bottom - C.bottom) > TOL || Math.abs(F.left - C.left) > TOL || Math.abs(F.right - C.right) > TOL)
+      say('the face (' + Math.round(F.width) + ' x ' + Math.round(F.height) + ') does not fill its card (' + Math.round(C.width) + ' x ' + Math.round(C.height) + ')');
+    const cs = getComputedStyle(face), px = (v) => parseFloat(v) || 0;
+    const kids = [face.querySelector('.card-label'), face.querySelector('.card-expr'), face.querySelector('.card-val')];
+    const names = ['label', 'expression', 'value'];
+    let need = px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth) + px(cs.rowGap) * (kids.length - 1);
+    kids.forEach((k, i) => {
+      const b = box(k);
+      if (i > 0 && !b) { say('the ' + names[i] + ' is not drawn'); return; }
+      if (!b) return;                                     // the right card's label is empty
+      need += b.b - b.t;
+      if (b.t < F.top - TOL || b.b > F.bottom + TOL) say('the ' + names[i] + ' is outside the face, top to bottom (' + Math.round(b.t) + ' to ' + Math.round(b.b) + ', face ' + Math.round(F.top) + ' to ' + Math.round(F.bottom) + ')');
+      if (b.l < F.left - TOL || b.r > F.right + TOL) say('the ' + names[i] + ' is outside the face, side to side (' + Math.round(b.r - b.l) + ' wide, face ' + Math.round(F.width) + ')');
+    });
+    out.tallest = Math.max(out.tallest, need);
+    if (need > F.height + TOL) say('the face is ' + Math.round(F.height) + ' tall and its content needs ' + Math.round(need));
+    const val = kids[2], h = val.getBoundingClientRect().height, was = val.style.whiteSpace;
+    val.style.whiteSpace = 'nowrap';
+    const one = val.getBoundingClientRect().height;
+    val.style.whiteSpace = was;
+    if (h > one + TOL) say('the value is on more than one line');
+  };
+  cards.forEach((c, n) => {
+    holLeft = c; holRight = c; renderHOLCards();
+    if (n === 0 && turned()) out.flip.push('the right card is turned before it is answered');
+    const rv = document.getElementById('rightVal');       // the reveal, as holAnswer() draws it
+    rv.innerHTML = ''; renderKatex(rv, c.valueDisplay);
+    inner.classList.add('flipped');
+    if (n === 0 && !turned()) out.flip.push('.flipped does not turn the right card (rotateY)');
+    measure(c.id, 'the left card', document.getElementById('leftCard'));
+    measure(c.id, 'the revealed right card', document.getElementById('rightCard'));
+  });
+  out.n = cards.length;
+  return out;
+}"""
+# Every card once, so KaTeX has asked for every font face before anything is measured.
+FIT_WARM_JS = r"""() => {
+  currentMode = 'hol'; show('holGame');
+  const cards = [];
+  for (const pool of Object.values(ALL_BANKS)) for (const c of pool) cards.push(c);
+  for (const rp of RAZOR_PAIRS) for (const s of [rp.left, rp.right]) if (typeof s !== 'string') cards.push(s);
+  const el = document.getElementById('factText');
+  el.innerHTML = cards.map(c => katexStr(c.display) + katexStr(c.valueDisplay)).join(' ');
+  void el.offsetHeight;
+}"""
+
+
+def new_context(browser, base, html, width, height, aa=False, real_fonts=False):
+    ctx = browser.new_context(viewport={'width': width, 'height': height})
+    ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+    if aa:
+        ctx.add_init_script("try { localStorage.setItem('mfg_accessible', 'true'); } catch (e) {}")
+    page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
+    bc.offline(ctx, base)
+    if real_fonts:
+        ctx.route(lambda url: bc.is_font_cdn(url), bc.serve_real_font)
+    if KATEX_DIR:
+        ctx.route(lambda url: '/katex@' in url and '/dist/' in url, lambda route: route.fulfill(
+            path=os.path.join(KATEX_DIR, route.request.url.split('/dist/', 1)[1].split('?')[0])))
+    ctx.route(lambda url: bool(page_url.search(url)), lambda route: route.fulfill(
+        status=200, content_type='text/html; charset=utf-8', body=html))
+    return ctx
+
+
+def card_fit(fails, browser, base, html):
+    """Every Higher or Lower card inside its face, at each phone size, in normal and Aa mode. Returns the figures
+    for the summary line: {mode: (cards, the tallest face any card needs, the card's height)}."""
+    figures = {}
+    for aa in (False, True):
+        mode = 'Aa' if aa else 'normal'
+        for width, height in FIT_SIZES:
+            where = '%s, %s %dx%d' % (FIT_TAG, mode, width, height)
+            ctx = new_context(browser, base, html, width, height, aa=aa, real_fonts=True)
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(base + '/games/%s/?cb=fit' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_function('typeof ALL_BANKS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            if page.evaluate("() => document.body.classList.contains('accessible')") != aa:
+                fails.append('%s: the page is not in %s mode' % (where, mode))
+            page.evaluate(FIT_WARM_JS)
+            bc.wait_settled(page)
+            got = page.evaluate(FIT_JS)
+            ctx.close()
+            for f in got['flip']:
+                fails.append('%s: %s' % (where, f))
+            bad = got['bad']
+            for cid, side, what in bad[:4]:
+                fails.append('%s: %s as %s: %s' % (where, cid, side, what))
+            if len(bad) > 4:
+                fails.append('%s: and %d more (%d cards in all)' % (where, len(bad) - 4, len({b[0] for b in bad})))
+            if errors:
+                fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
+            old = figures.get(mode, (0, 0, 0))
+            figures[mode] = (got['n'], max(old[1], got['tallest']), got['card'])
+    return figures
+
+
+def play(fails, html, pairs=True, fit=True):
+    """Returns (pools, card-fit figures); pools is None when a card's worth cannot be told."""
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
-            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
-            page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
-            bc.offline(ctx, base)
-            if KATEX_DIR:
-                ctx.route(lambda url: '/katex@' in url and '/dist/' in url, lambda route: route.fulfill(
-                    path=os.path.join(KATEX_DIR, route.request.url.split('/dist/', 1)[1].split('?')[0])))
-            ctx.route(lambda url: bool(page_url.search(url)), lambda route: route.fulfill(
-                status=200, content_type='text/html; charset=utf-8', body=html))
+            ctx = new_context(browser, base, html, 390, 844)
             page = ctx.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
@@ -209,14 +344,17 @@ def play(fails, html):
             except ValueError as e:
                 fails.append(str(e))
                 browser.close()
-                return pools
-            page.evaluate("() => show('pairsGame')")
-            for lv, what, why in page.evaluate(SWEEP_JS, all_cases):
-                fails.append('%s Pairs in Chromium: %s %s' % (lv, what, why))
+                return None, {}
+            if pairs:
+                page.evaluate("() => show('pairsGame')")
+                for lv, what, why in page.evaluate(SWEEP_JS, all_cases):
+                    fails.append('%s Pairs in Chromium: %s %s' % (lv, what, why))
+            ctx.close()
+            figures = card_fit(fails, browser, base, html) if fit else {}
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
-            return pools
+            return pools, figures
     finally:
         proc.terminate()
         proc.wait()
@@ -233,6 +371,9 @@ PLANTS = [
     ('ks3 Pairs in Chromium: ks3_02', "t2-001: the deal's pairId decides the match",
      'if(first!==second&&sameValue(pairsCards[first].card,pairsCards[second].card)){',
      'if(pairsCards[first].pairId===pairsCards[second].pairId&&first!==second){'),
+    (FIT_TAG, 'the phone rule without the card\'s height (the collapse)',
+     '.hol-card{flex:none;max-width:100%;min-height:0;height:148px;width:100%}',
+     '.hol-card{max-width:100%;min-height:200px;width:100%}'),
 ]
 
 
@@ -248,11 +389,14 @@ def main():
     html = open(args.against or GAME, encoding='utf-8').read()
     fails = []
     check_text(fails, html)
-    pools = play(fails, html)
+    pools, figures = play(fails, html)
     if pools is not None:
         check_pools(fails, pools)
     n = sum(len(cases(pools[lv])) for lv in LEVELS) if pools and not fails else 0
     print('%s: Pairs, %d pairs of cards turned over in Chromium' % (SLUG, n))
+    for mode, (cards, tallest, card) in figures.items():
+        print('%s: card fit, %s: %d cards as the left and the revealed right card at %s; the tallest face needs %.1f px, '
+              'the card is %.0f px' % (SLUG, mode, cards, ', '.join('%dx%d' % z for z in FIT_SIZES), tallest, card))
     ok = True
     if not args.no_selftest and not args.against:
         for tag, what, new, old in PLANTS:
@@ -263,7 +407,11 @@ def main():
             rep = []
             bad_html = html.replace(new, old)
             check_text(rep, bad_html)
-            planted = play(rep, bad_html) if tag.startswith(('ks3 ', 'gcse ', 'alevel ')) else None
+            planted = None
+            if tag == FIT_TAG:
+                play(rep, bad_html, pairs=False)
+            elif tag.startswith(('ks3 ', 'gcse ', 'alevel ')):
+                planted = play(rep, bad_html, fit=False)[0]
             if planted is not None:
                 check_pools(rep, planted)
             hit = [f for f in rep if f.startswith(tag)]
