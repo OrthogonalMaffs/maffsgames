@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-01 (cloud): THINGY-MEDAL (Some Thingies: in Pro the medal sits on the body, clear of every eye, mouth and accessory; `docs/handover/contracts/2026-12-01-thingy-medal.md`)
+
+Claude Code (cloud), the HIGHER-POWER-PAIRS-BIG session, branch `claude/clever-noether-dksqd3` restarted from main a9529ad. Small tier (merge on green).
+- **Close-out, HIGHER-POWER-PAIRS-BIG:** [#960](https://github.com/OrthogonalMaffs/maffsgames/pull/960) (head 4a375fa) squash-merged 1 Dec 15:07 UTC as a9529ad by merge-pr.py (this session, with --watch). Read by `gh api`: main on a9529ad phone-fit-full 46675358797 success and pages 46675354832 success, each first attempt; check-site 46675358989 was queued for about 40 minutes and is in progress as this commit is made: its result, and merge-pr.py's last line, go in this entry when it ends, before this task's PR is opened. Its contract moved to `docs/history/contracts/`.
+- **Next:** the medal, the verifier's medal-clear check, /updates/, the Gate, then merge-pr.py.
+
 ## 2026-12-01 (cloud): HIGHER-POWER-PAIRS-BIG (Higher Power: Pairs is a big-screen game with big, readable cards; on a phone it is greyed out and says why; `docs/handover/contracts/2026-12-01-higher-power-pairs-big.md`)
 
 Claude Code (cloud), a fresh session, branch `claude/clever-noether-dksqd3` from main e3aa521. Small tier (merge on green).
