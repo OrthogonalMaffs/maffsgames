@@ -37,6 +37,7 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .mode-btn,.level-btn{padding:.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
 .mode-btn:hover,.level-btn:hover{border-color:var(--primary)}
 .mode-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.mode-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--border)}
 .level-btn.active{background:var(--primary);border-color:var(--primary);color:var(--bg)}
 .level-btn[data-level="ks3"].active{background:#22c55e;border-color:#22c55e}
 .level-btn[data-level="gcse"].active{background:#3b82f6;border-color:#3b82f6}
@@ -82,21 +83,33 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 @keyframes slideIn{0%{transform:translateX(120%);opacity:0}100%{transform:translateX(0);opacity:1}}
 
 /* === PAIRS MODE === */
-/* The 20 cards and the HUD fit one screen, and a face is big enough for the longest card's wrapped text: the sizes
-   here and in the phone block are measured over every card (scripts/verify-higher-power.py, Pairs fit). */
-#pairsGame .hud{margin-bottom:.5rem}
-.pairs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin:0 auto 1rem;max-width:600px}
-.pair-card{aspect-ratio:1/1;perspective:600px;cursor:pointer}
+/* A big-screen game (pairsOffered): the Pairs screen is as wide as the window allows, and sizePairsGrid() sets
+   --pair-cols, --pair-w and --pair-h so the HUD and the 20 cards end above the fold; fitPairText() then gives each card the
+   largest text it holds, from 24 px down to 14 px (scripts/verify-higher-power.py, Pairs big). */
+body.pairs-wide .container{max-width:var(--pairs-wide,760px);padding-top:.5rem}
+body.pairs-wide .back-link{margin:.25rem 0}
+#pairsGame .hud{margin-bottom:.5rem;padding:.5rem 1rem}
+.pairs-grid{display:grid;grid-template-columns:repeat(var(--pair-cols,5),var(--pair-w,120px));gap:10px;justify-content:center;margin:0 auto}
+.pair-card{width:var(--pair-w,120px);height:var(--pair-h,120px);perspective:600px;cursor:pointer}
 .pair-card-inner{width:100%;height:100%;position:relative;transition:transform 0.5s;transform-style:preserve-3d}
 .pair-card-inner.flipped{transform:rotateY(180deg)}
-.pair-card-face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:.4rem;text-align:center;font-size:.75rem}
+.pair-card-face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:14px;line-height:1.25}
 .pair-card-front{background:var(--card-back);border:2px solid var(--primary)}
 .pair-card-front .card-q{font-size:2rem;color:rgba(96,165,250,.3);font-weight:700;user-select:none}
 .pair-card-back{background:var(--surface);border:2px solid var(--border);transform:rotateY(180deg)}
 .pair-card.matched .pair-card-back{border-color:var(--correct);box-shadow:0 0 12px rgba(34,197,94,.4)}
-.pair-card.matched::after{content:"\2713";position:absolute;top:4px;right:6px;color:var(--correct);font-size:.7rem;font-weight:700;z-index:2}
+/* The tick is a badge centred on the card's corner: it reaches 8 px in, where the face's border and padding are,
+   so it never covers the card's text. */
+.pair-card.matched::after{content:"\2713";position:absolute;top:-8px;right:-8px;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:var(--correct);color:var(--bg);font-size:11px;font-weight:700;z-index:2}
 .pair-card.disabled{pointer-events:none}
-.pair-card-back .katex{font-size:.7em!important}
+/* The card's text: words wrap at spaces, and maths only after an equals or approximately-equals sign (keepWhole),
+   so a number, a power or a product is never broken. A long sum that is larger on two lines (.pair-loose, set by
+   fitPairText) also breaks after its plus signs, as KaTeX itself would. Words inside a subscript stay together. */
+.pair-text{display:inline-block;max-width:100%}
+.pair-card-back .katex .base,.pair-whole{white-space:nowrap;width:auto}
+.pair-whole{display:inline-block}
+.pair-loose .pair-whole{display:inline;white-space:normal}
+.pair-card-back .katex .base>.text{white-space:normal}
 
 /* Results */
 .results{text-align:center;padding:2rem 1rem}
@@ -122,7 +135,7 @@ body.accessible{background-color:#12141f!important}
 .katex{font-size:1em!important}
 .card-expr .katex{font-size:1.1em!important}
 /* A long description wraps inside its card (with letTextWrap), at every width. */
-.card-expr .katex .base,.pair-card-back .katex .base{white-space:normal;width:auto}
+.card-expr .katex .base{white-space:normal;width:auto}
 
 /* Responsive */
 @media(max-width:600px){
@@ -133,16 +146,7 @@ body.accessible{background-color:#12141f!important}
   .hol-card{flex:none;max-width:100%;min-height:0;height:148px;width:100%}
   body.accessible .hol-card{height:166px}
   .hol-card-face{padding:.5rem 1rem;gap:.4rem}
-  .pairs-grid{grid-template-columns:repeat(4,1fr);gap:.25rem;max-width:400px}
-  .pair-card-face{padding:3px}
-  /* Aa's letters are wider: three cards a row hold the longest number, in rows as tall as the longest text. */
-  body.accessible .pairs-grid{grid-template-columns:repeat(3,1fr)}
-  body.accessible .pair-card{aspect-ratio:auto;height:62px}
   .header h1{font-size:1.5rem}
-}
-@media(max-width:359px){
-  body.accessible .pairs-grid{grid-template-columns:repeat(2,1fr)}
-  body.accessible .pair-card{height:50px}
 }
 
 .leaderboard-note{text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif}
@@ -404,7 +408,7 @@ const ALL_BANKS = { ks3: KS3_CARDS, gcse: GCSE_CARDS, alevel: ALEVEL_CARDS };
 
 /* ===== UTILITY ===== */
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.body.classList.toggle('pairs-wide',id==='pairsGame');MaffsLock.screen(document.getElementById(id))}
 function renderKatex(el,tex){if(typeof katex!=='undefined'){katex.render(tex,el,{throwOnError:false,displayMode:false});}else{el.textContent=tex;}}
 function katexStr(tex){if(typeof katex!=='undefined')return katex.renderToString(tex,{throwOnError:false,displayMode:false});return tex;}
 
@@ -419,11 +423,41 @@ document.querySelectorAll('.mode-btn').forEach(b=>{
     document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     currentMode=b.dataset.mode;
-    document.getElementById('modeDesc').textContent=currentMode==='hol'
-      ? 'Two cards -- one revealed, one hidden. Is the hidden value higher or lower? If the two are equal, either answer is right. Build your streak!'
-      : 'A grid of face-down cards. Match each expression to its value. Fewest attempts wins!';
+    syncPairsOffer();
   });
 });
+
+/* Pairs is a big-screen game (Jon, 1 Dec 2026): its 20 cards cannot be read on a phone, so it is offered only when
+   the window is at least 600 px wide and 500 px tall. Below that its button is greyed out, the line under the mode
+   buttons says why, and startGame() never starts it. Checked when the menu shows and when the window changes size
+   while the menu shows; a game in progress is left alone. */
+const MODE_DESC={
+  hol:'Two cards -- one revealed, one hidden. Is the hidden value higher or lower? If the two are equal, either answer is right. Build your streak!',
+  pairs:'A grid of face-down cards. Match each expression to its value. Fewest attempts wins!'};
+const PAIRS_TOO_SMALL='Pairs needs a bigger screen: try it on a laptop or tablet. Higher or Lower works on any screen.';
+function pairsOffered(){return window.innerWidth>=600&&window.innerHeight>=500;}
+function syncPairsOffer(){
+  const ok=pairsOffered(), btn=document.querySelector('.mode-btn[data-mode="pairs"]');
+  btn.disabled=!ok;
+  btn.setAttribute('aria-disabled',String(!ok));
+  if(!ok&&currentMode==='pairs'){
+    currentMode='hol';
+    document.querySelectorAll('.mode-btn').forEach(x=>x.classList.toggle('active',x.dataset.mode==='hol'));
+  }
+  const desc=document.getElementById('modeDesc');
+  desc.textContent=MODE_DESC[currentMode];
+  if(!ok){                                                 // Higher or Lower's own line stays (it holds the tie rule)
+    const why=document.createElement('span');
+    why.id='pairsWhy'; why.style.cssText='display:block;margin-top:.4rem';
+    why.textContent=PAIRS_TOO_SMALL;
+    desc.appendChild(why);
+  }
+}
+window.addEventListener('resize',()=>{
+  if(document.getElementById('menu').classList.contains('active')) syncPairsOffer();
+  else if(document.getElementById('pairsGame').classList.contains('active')) layoutPairs();
+});
+syncPairsOffer();
 document.querySelectorAll('.level-btn').forEach(b=>{
   b.addEventListener('click',()=>{
     document.querySelectorAll('.level-btn').forEach(x=>x.classList.remove('active'));
@@ -480,6 +514,7 @@ function compareCards(a,b){
 
 /* ===== START GAME ===== */
 function startGame(){
+  if(currentMode==='pairs'&&!pairsOffered()){showMenu();return;}   // too small a screen: the menu says why
   MaffsLock.newSession();
   if(currentMode==='hol') startHOL();
   else startPairs();
@@ -721,6 +756,7 @@ function renderPairsGrid(){
     const back=document.createElement('div');
     back.className='pair-card-face pair-card-back';
     const contentSpan=document.createElement('span');
+    contentSpan.className='pair-text';
     back.appendChild(contentSpan);
 
     inner.appendChild(front);
@@ -734,9 +770,107 @@ function renderPairsGrid(){
     grid.appendChild(card);
 
     // Render KaTeX after DOM
-    waitForKatex(()=>{renderKatex(contentSpan,pc.content);letTextWrap(contentSpan);});
+    waitForKatex(()=>{
+      const words=plainText(pc.content);
+      if(words!==null) contentSpan.textContent=words;      // a description: the page's own font
+      else{renderKatex(contentSpan,pc.content);letTextWrap(contentSpan);keepWhole(contentSpan);}
+      fitPairText(card);
+    });
   });
+  layoutPairs();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layoutPairs);   // the real faces are wider
   MaffsLock.fresh(grid);
+}
+
+/* A card that is only words (\text{...}, with {,} for a comma in a number) is returned as those words, to be shown
+   in the page's font; anything with maths in it returns null and stays KaTeX. The bank's strings are not changed. */
+function plainText(tex){
+  const m=/^\\text\{(.*)\}$/.exec(tex);
+  if(!m) return null;
+  const words=m[1].replace(/\{,\}/g,',');
+  return /[\\{}$^_~]/.test(words)?null:words;
+}
+
+/* KaTeX lets a line break after every operator. Here the pieces are grouped so the only break left is after a
+   relation (=, the approximately-equals sign) that has something before it: "2^32 - 1 =" then "4.3 billion".
+   Words may also part from the maths beside them: the space that ends or starts a \text{} becomes an ordinary one
+   (letTextWrap leaves those; Higher or Lower's cards do not need them). */
+function keepWhole(el){
+  const row=el.querySelector('.katex-html');
+  if(!row) return;
+  row.querySelectorAll('.text').forEach(t=>{
+    const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);
+    for(let n=w.nextNode();n;n=w.nextNode()) n.nodeValue=n.nodeValue.replace(/^\u00a0|\u00a0$/g,' ');
+  });
+  let group=null;
+  [...row.children].forEach((base,i)=>{
+    if(!group){group=document.createElement('span');group.className='pair-whole';row.insertBefore(group,base);}
+    group.appendChild(base);
+    const last=[...base.children].filter(c=>!c.classList.contains('mspace')&&!c.classList.contains('strut')).pop();
+    if(i>0&&last&&last.classList.contains('mrel')) group=null;
+  });
+}
+
+/* The grid's size: the 20 cards as large as the window allows with the last row above the fold (the window less
+   the fixed site footer), at most 220 px each way. Five columns of four, or four columns of five where that gives the
+   larger card (a tablet held upright: a long word at 14 px in Aa needs a wider card than five across leave). A card
+   is square unless one way has room to spare: then it is up to a third longer that way, which the long descriptions
+   need at 14 px. A window too short for rows of 110 px scrolls rather than squash the text. */
+const PAIR_GAP=10, PAIR_MAX=220, PAIR_MIN=60, PAIR_MIN_TALL=110, PAIR_STRETCH=4/3;
+function sizePairsGrid(){
+  const grid=document.getElementById('pairsGrid');
+  const footer=document.querySelector('.site-footer');
+  const fixed=footer&&getComputedStyle(footer).position==='fixed';
+  const fold=window.innerHeight-(fixed?footer.getBoundingClientRect().height:40);
+  const top=grid.getBoundingClientRect().top+window.scrollY;
+  const box=grid.closest('.container'), cs=getComputedStyle(box);
+  const pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const room=Math.min(1400,document.documentElement.clientWidth)-pad;
+  const plan=cols=>{
+    const rows=20/cols;
+    const wide=Math.floor((room-(cols-1)*PAIR_GAP)/cols), tall=Math.floor((fold-top-2-(rows-1)*PAIR_GAP)/rows);
+    const side=Math.min(wide,tall);
+    return {cols:cols,side:side,
+      w:Math.max(PAIR_MIN,Math.min(PAIR_MAX,wide,Math.round(side*PAIR_STRETCH))),
+      h:Math.max(PAIR_MIN_TALL,Math.min(PAIR_MAX,tall,Math.round(side*PAIR_STRETCH)))};
+  };
+  const five=plan(5), four=plan(4), best=four.side>five.side?four:five;
+  grid.style.setProperty('--pair-cols',best.cols);
+  grid.style.setProperty('--pair-w',best.w+'px');
+  grid.style.setProperty('--pair-h',best.h+'px');
+  // The screen is as wide as its cards (never under the page's 760 px), so the HUD lines up with the grid.
+  document.body.style.setProperty('--pairs-wide',Math.max(760,best.cols*best.w+(best.cols-1)*PAIR_GAP+pad)+'px');
+}
+
+/* The largest text the card holds, from 24 px down to 14 px: the text block lies inside the face's padding. Sizes
+   come from layout, not from the turned card, so a card fits the same face down, face up and mid-turn. Maths is
+   tried whole, and then with breaks after its operators: the larger text wins, and whole wins a tie. */
+const PAIR_TEXT_MAX=24, PAIR_TEXT_MIN=14;
+function fitPairText(card){
+  const face=card.querySelector('.pair-card-back'), span=face&&face.querySelector('.pair-text');
+  if(!span||!span.firstChild) return;
+  const cs=getComputedStyle(face), px=v=>parseFloat(v)||0;
+  const W=face.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight), H=face.clientHeight-px(cs.paddingTop)-px(cs.paddingBottom);
+  const maths=!!span.querySelector('.katex');
+  const largest=loose=>{
+    span.classList.toggle('pair-loose',loose);
+    for(let size=PAIR_TEXT_MAX;size>=PAIR_TEXT_MIN;size--){
+      span.style.fontSize=size+'px';
+      // What cannot wrap may be wider than the span that holds it: a KaTeX piece by its own box, a long word by scrollWidth.
+      let w=maths?span.offsetWidth:Math.max(span.offsetWidth,span.scrollWidth);
+      span.querySelectorAll('.pair-whole,.katex-html .base').forEach(k=>{w=Math.max(w,k.offsetWidth);});
+      if(w<=W&&span.offsetHeight<=H) return size;
+    }
+    return 0;
+  };
+  const whole=largest(false), loose=maths?largest(true):0;
+  span.classList.toggle('pair-loose',loose>whole);
+  span.style.fontSize=Math.max(whole,loose,PAIR_TEXT_MIN)+'px';
+}
+function layoutPairs(){
+  if(!document.getElementById('pairsGame').classList.contains('active')) return;
+  sizePairsGrid();
+  document.querySelectorAll('#pairsGrid .pair-card').forEach(fitPairText);
 }
 
 function waitForKatex(fn){
@@ -832,6 +966,7 @@ const endPairs=MaffsLock.finishOnce(function(){
 function showMenu(){
   clearInterval(pairsTimerInterval);
   show('menu');
+  syncPairsOffer();
 }
 
 /* ===== ACCESSIBILITY TOGGLE ===== */
