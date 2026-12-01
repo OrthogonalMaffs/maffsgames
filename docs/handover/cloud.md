@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-01 (cloud): HIGHER-POWER-PAIRS-BIG (Higher Power: Pairs is a big-screen game with big, readable cards; on a phone it is greyed out and says why; `docs/handover/contracts/2026-12-01-higher-power-pairs-big.md`)
+
+Claude Code (cloud), a fresh session, branch `claude/clever-noether-dksqd3` from main e3aa521. Small tier (merge on green).
+- **Close-out, HIGHER-POWER-PAIRS:** [#959](https://github.com/OrthogonalMaffs/maffsgames/pull/959) (head b38534c) squash-merged 1 Dec 13:51 UTC as 735cade. merge-pr.py's last line is not recoverable (a fresh container). Read by `gh api` this session: main on 735cade check-site 46660898945 success on attempt 2, phone-fit-full 46660898883 success (first attempt) and pages 46660892863 success. **Flake (1 Dec):** check-site 46660898945 attempt 1 was red only in Content verifiers 27: pip's download of esprima's build dependencies was cut off ("Connection broken: IncompleteRead"), no test ran; rerun, attempt 2 GREEN. Its contract moved to `docs/history/contracts/`.
+- **Next:** the page, the verifier, /updates/, the Gate, then merge-pr.py.
+
 ## 2026-12-01 (cloud): HIGHER-POWER-PAIRS (Higher Power: Pairs fits one screen with every card readable, and long descriptions wrap on laptops; `docs/handover/contracts/2026-12-01-higher-power-pairs.md`)
 
 Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main a869370. Small tier (merge on green).
