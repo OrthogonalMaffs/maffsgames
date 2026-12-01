@@ -4079,8 +4079,9 @@ def pm_steps(p, B):
 def pm_expected(q):
     """What the question's params say, worked out here and not by the generator: {'answer': Fraction (pence, or a percentage),
     'cands': [(kind, Fraction)] (every named slip the stage may offer, in the generator header's order, each at the exact value of
-    its mistake: pence, or a percentage), 'steps': [Fraction] (the amounts a student works with, which must be whole pence)}.
-    Contract ITS-ON-SALE-BANK (1 Dec 2026): pm_kept() takes the first three candidates that pass the three rules."""
+    its mistake: pence, or a percentage), 'steps': [Fraction] (the amounts a student works with, which must be whole pence),
+    'below': Fraction or None (rule iv, contract ITS-ON-SALE-GAME: every slip is less than it: the price in stage 1, 100% for a
+    sale in stage 3)}. pm_kept() takes every candidate that passes the four rules (ITS-ON-SALE-GAME, 1 Dec 2026)."""
     F = Fraction
     P_, st = q["params"], q["stage"]
     if st == 1:
@@ -4090,7 +4091,7 @@ def pm_expected(q):
         cands = [("gave_new_price", B - x), ("percent_as_pounds", F(100 * p)), ("divided_by_percent", B / p), ("place_value", x / 10)]
         if p != 10:
             cands.append(("ten_percent_only", B / 10))
-        return {"answer": x, "cands": cands, "steps": steps}
+        return {"answer": x, "cands": cands, "steps": steps, "below": B}
     if st == 2:
         p, B = P_["pct"], F(P_["base"])
         steps, mults = pm_steps(p, P_["base"])
@@ -4099,7 +4100,7 @@ def pm_expected(q):
         new = B - x if fall else B + x
         cands = [("only_percentage", x), ("wrong_direction", B + x if fall else B - x),
                  ("percent_as_pounds", B - 100 * p if fall else B + 100 * p), ("place_value", B - x / 10 if fall else B + x / 10)]
-        return {"answer": new, "cands": cands, "steps": steps + [new]}
+        return {"answer": new, "cands": cands, "steps": steps + [new], "below": None}
     if st == 3:
         o, n = F(P_["old"]), F(P_["new"])
         c = abs(n - o)
@@ -4108,7 +4109,7 @@ def pm_expected(q):
         one = o / 100
         p = 100 * c / o
         cands = [("over_new", 100 * c / n), ("what_is_left", 100 * n / o), ("pounds_as_percent", c / 100), ("forgot_times_100", c / o)]
-        return {"answer": p, "cands": cands, "steps": [c, one]}
+        return {"answer": p, "cands": cands, "steps": [c, one], "below": F(100) if n < o else None}
     if st == 4:
         p, n = P_["pct"], F(P_["newp"])
         fall = P_["dir"] == "dec"
@@ -4116,7 +4117,7 @@ def pm_expected(q):
         one = n / k
         cands = [("add_back_on_sale_price", n * (100 + p if fall else 100 - p) / 100), ("off_sale_price", n * k / 100),
                  ("divided_by_percent", n * 100 / p), ("percent_as_pounds", n + 100 * p if fall else n - 100 * p), ("gave_sale_price", n)]
-        return {"answer": one * 100, "cands": cands, "steps": [one, one * 100]}
+        return {"answer": one * 100, "cands": cands, "steps": [one, one * 100], "below": None}
     # stage 5: every value to the nearest penny, halves up, as the stems state
     P, r, y, kind, qty = P_["principal"], P_["rate"], P_["years"], P_["kind"], P_["qty"]
     comp = lambda m, yrs=y: pm_round(F(P) * F(m, 100) ** yrs)
@@ -4140,21 +4141,22 @@ def pm_expected(q):
         if r % 10 == 0:
             cands.append(("multiplier_digit", comp(r)))
         cands += [("simple_depreciation", pm_round(F(P) - F(P) * r * y / 100)), ("one_year_only", comp(100 - r, 1))]
-    return {"answer": ans, "cands": [(k, F(v)) for k, v in cands], "steps": []}
+    return {"answer": ans, "cands": [(k, F(v)) for k, v in cands], "steps": [], "below": None}
 
 
-def pm_passes(v, taken, percent):
-    """The three rules for one slip value against the values already taken (the answer first): positive; different from each; exact
-    (money a whole number of pence; a percentage with at most two decimal places)."""
+def pm_passes(v, taken, percent, below=None):
+    """The four rules for one slip value against the values already taken (the answer first): positive; different from each; exact
+    (money a whole number of pence; a percentage with at most two decimal places); plausible (less than `below`, where there is one)."""
     v = Fraction(v)
-    return v > 0 and v not in taken and ((v * 100).denominator == 1 if percent else v.denominator == 1)
+    return (v > 0 and v not in taken and ((v * 100).denominator == 1 if percent else v.denominator == 1)
+            and (below is None or v < below))
 
 
 def pm_kept(exp, percent):
-    """The first three candidates, in order, that pass the three rules: what the generator must offer, kind and value."""
+    """Every candidate, in order, that passes the four rules: what the generator must offer, kind and value (ITS-ON-SALE-GAME)."""
     kept, taken = [], [exp["answer"]]
     for kind, v in exp["cands"]:
-        if len(kept) < 3 and pm_passes(v, taken, percent):
+        if pm_passes(v, taken, percent, exp["below"]):
             kept.append((kind, v))
             taken.append(v)
     return kept
@@ -4196,12 +4198,12 @@ def pm_faults(q):
             f.append("a compound interest question that does not say so")
         if q["calc"] != "calculator":
             f.append("stage 5 is a calculator stage")
-    # the named slips (contract ITS-ON-SALE-BANK): exactly three; each at the recomputed value of its kind; each passing the three
-    # rules; and the three are the first three candidates that pass, in the stated order
+    # the named slips (contracts ITS-ON-SALE-BANK and ITS-ON-SALE-GAME): at least three; each at the recomputed value of its kind;
+    # each passing the four rules; and they are every candidate that passes, in the stated order
     percent = a["type"] != "money"
     cand = dict(exp["cands"])
-    if len(q["slips"]) != 3:
-        f.append("%d named slips, not exactly three" % len(q["slips"]))
+    if len(q["slips"]) < 3:
+        f.append("%d named slips, fewer than three" % len(q["slips"]))
     taken = [ex]
     for sl in q["slips"]:
         kind = sl["kind"]
@@ -4218,12 +4220,14 @@ def pm_faults(q):
             f.append("slip %s has the value of another slip" % kind)
         if not ((have * 100).denominator == 1 if percent else have.denominator == 1):
             f.append("slip %s is %s: not %s" % (kind, have, "exact to two decimal places" if percent else "a whole number of pence"))
+        if exp["below"] is not None and have >= exp["below"]:
+            f.append("slip %s is %s: not plausible (rule iv: less than %s)" % (kind, have, exp["below"]))
         if not sl.get("line"):
             f.append("slip %s has no line" % kind)
         taken.append(have)
     want = [k for k, _ in pm_kept(exp, percent)]
     if [sl["kind"] for sl in q["slips"]] != want:
-        f.append("the slips are %s; the first three candidates that pass are %s" % ([sl["kind"] for sl in q["slips"]], want))
+        f.append("the slips are %s; the candidates that pass are %s" % ([sl["kind"] for sl in q["slips"]], want))
     if not 2 <= len(q["worked"]) <= 5:
         f.append("%d worked lines" % len(q["worked"]))
     need = []                                      # the numbers the question asks about are in its words
@@ -4271,9 +4275,9 @@ def pm_selftest(sample):
     plant("a simple interest answer a penny out", "simple", lambda q: q["answer"].update(pence=q["answer"]["pence"] + 1))
     plant("a slip that is the key", "s2", lambda q: q["slips"].append({"kind": "only_percentage", "answer": {"pence": q["answer"]["pence"]}, "line": "x"}))
     plant("a stage 5 question marked calculator optional", "compound", lambda q: q.update(calc="optional"))
-    # contract ITS-ON-SALE-BANK (1 Dec 2026): exactly three slips, distinct, never the key, exact, the first three that pass
-    plant("a fourth slip", "s1", lambda q: q["slips"].append({"kind": "ten_percent_only", "answer": {"pence": q["params"]["base"] // 10}, "line": "x"}),
-          r"4 named slips, not exactly three")
+    # contracts ITS-ON-SALE-BANK and ITS-ON-SALE-GAME (1 Dec 2026): at least three slips, distinct, never the key, exact, plausible,
+    # every candidate that passes
+    plant("a passing candidate missing from the set", "s4", lambda q: q["slips"].pop(), r"the candidates that pass are")
     plant("two equal slips", "s2", lambda q: q["slips"][2]["answer"].update(pence=q["slips"][1]["answer"]["pence"]), r"has the value of another slip")
     plant("a slip equal to the answer", "s4", lambda q: q["slips"][1]["answer"].update(pence=q["answer"]["pence"]), r"equals the key")
     plant("a money slip that is not whole pence", "s2", lambda q: q["slips"][2]["answer"].update(pence=q["slips"][2]["answer"]["pence"] + 0.5),
@@ -4281,14 +4285,24 @@ def pm_selftest(sample):
     plant("a slip that is not positive", "s2", lambda q: q["slips"][2]["answer"].update(pence=-q["slips"][2]["answer"]["pence"]), r"is not positive")
     plant("a later candidate kept before an earlier one that passes", "s2", lambda q: q["slips"].__setitem__(2, {
         "kind": "place_value", "answer": {"pence": q["params"]["base"] - q["slips"][0]["answer"]["pence"] // 10}, "line": "x"}),
-        r"the first three candidates that pass are")
+        r"the candidates that pass are")
+    plant("an amount off of the price or more (stage 1, rule iv)", "s1", lambda q: q["slips"].append(
+        {"kind": "percent_as_pounds", "answer": {"pence": q["params"]["base"]}, "line": "x"}), r"not plausible")
+
+    def sale_over_100(q):            # GBP 160 off GBP 800 read as 160%: a sale that knocks off more than the price
+        q["params"].update(dir="dec", old=80000, new=64000)
+        q["answer"].update(value=20)
+        q["stem"] = "Before the sale, a laptop cost £800. Its sale price is £640. What percentage was knocked off?"
+        q["slips"] = [{"kind": "what_is_left", "answer": {"value": 80}, "line": "x"}, {"kind": "pounds_as_percent", "answer": {"value": 160}, "line": "x"},
+                      {"kind": "forgot_times_100", "answer": {"value": 0.2}, "line": "x"}]
+    plant("a slip of 100% or more on a sale (stage 3, rule iv)", "s3", sale_over_100, r"pounds_as_percent is 160: not plausible")
 
     def short_s3(q):                 # 25% off GBP 300 with no re-pick: the change in pounds, 75, is what is left, 75%, so two slips
         q["params"].update(dir="dec", old=30000, new=22500)
         q["answer"].update(value=25)
         q["stem"] = "Before the sale, a bicycle cost £300. Its sale price is £225. What percentage was knocked off?"
         q["slips"] = [{"kind": "what_is_left", "answer": {"value": 75}, "line": "x"}, {"kind": "forgot_times_100", "answer": {"value": 0.25}, "line": "x"}]
-    plant("a stage 3 question left with two slips (25% off GBP 300, not picked again)", "s3", short_s3, r"2 named slips, not exactly three")
+    plant("a stage 3 question left with two slips (25% off GBP 300, not picked again)", "s3", short_s3, r"2 named slips, fewer than three")
     return out
 
 

@@ -24,7 +24,8 @@
      params   everything the answer is recomputed from: S1 {pct, base}; S2 {dir, pct, base}; S3 {dir, old, new}; S4 {dir, pct, newp};
               S5 {kind, principal, rate, years, qty} (money in pence)
      answer   { type: 'money', pence } | { type: 'percent', value }
-     slips    [{ kind, answer: { pence } | { value }, line }]: exactly three, each a named mistake with its own line (the slips, below)
+     slips    [{ kind, answer: { pence } | { value }, line }]: every candidate that passes, at least three, each a named mistake with its
+              own line (the slips, below)
      friendly the "Try it with pen and paper" hint shows on this question and on no other (CALC-OPTIONAL, Jon, 28 Oct 2026; loosened by
               FRIENDLY-LOOSEN the same day). It is not a calculator switch: the calculator is there behind its toggle in every stage that is
               calculator optional. True where every step is a standard Foundation non-calculator method with a few lines of working, on a
@@ -37,18 +38,22 @@
               It is computed here, from the question's own parameters, by friendlyOf() (the hint's wording is HINT below, the one place it
               is written for the games); scripts/verify-its-on-sale.py recomputes it through a separate path.
 
-   The slips (contract ITS-ON-SALE-BANK, Jon, 1 Dec 2026): every question carries exactly three, the wrong prices a multiple-choice game
-   offers beside the right one. Each stage lists its candidates in a fixed order, and the first three that pass all three rules are kept:
+   The slips (contract ITS-ON-SALE-BANK, Jon, 1 Dec 2026; ITS-ON-SALE-GAME, 1 Dec 2026): every question carries every candidate that
+   passes all four rules, at least three: the wrong prices a multiple-choice game draws from (it chooses three) and every mistake The 6 P's
+   names. Each stage lists its candidates in a fixed order, and the slips keep that order:
      (i)   the value is positive;
      (ii)  it differs from the answer and from every slip already kept;
      (iii) it is exact: money a whole number of pence with no rounding (in stage 5 the value rounded half up to the penny, as the stem
-           states); a percentage with at most two decimal places.
+           states); a percentage with at most two decimal places;
+     (iv)  it is plausible (ITS-ON-SALE-GAME): in stage 1 an amount taken off is less than the price B; in stage 3 the percentage
+           knocked off a sale is less than 100%. A mistake a student can rule out without any maths is never offered.
    The candidates, in order (B the price, p the percentage, x = p% of B, N the price after the change, O the original, c the change):
      stage 1   gave_new_price B − x; percent_as_pounds £p; divided_by_percent B ÷ p; place_value x ÷ 10; ten_percent_only B ÷ 10 (p not 10)
      stage 2   only_percentage x; wrong_direction B + x for a fall, B − x for a rise; percent_as_pounds B − £p for a fall, B + £p for a
                rise; place_value B − x ÷ 10 for a fall, B + x ÷ 10 for a rise
      stage 3   over_new 100c ÷ N; what_is_left 100 − p for a fall, 100 + p for a rise; pounds_as_percent c in pounds; forgot_times_100
-               p ÷ 100. If fewer than three pass, the original price is picked again from the slot's list (at most 100 tries).
+               p ÷ 100. If fewer than three pass rules (i)-(iv), the original price is picked again from the slot's list (at most
+               100 tries): 25% off £400 or more makes the change £100 or more, so pounds_as_percent fails (iv).
      stage 4   add_back_on_sale_price N × (100 + p) ÷ 100 for a fall, N × (100 − p) ÷ 100 for a rise; off_sale_price N × (100 − p) ÷ 100
                for a fall, N × (100 + p) ÷ 100 for a rise; divided_by_percent N × 100 ÷ p; percent_as_pounds N + £p for a fall, N − £p
                for a rise; gave_sale_price N
@@ -105,14 +110,16 @@
   function isTie(n, d) { return (2 * n) % (2 * d) === d; }
   // The slips (header): cands is the stage's candidates in order, each [kind, n, d, line] with the value n / d (pence when unit is 'pence',
   // hundredths of a percent when it is 'value'; key is the answer in the same unit) and line a string, or a function where the wording
-  // needs the value to be exact. Returns the first three that are exact, positive and different from the key and from each other.
-  function keepSlips(cands, key, unit) {
+  // needs the value to be exact. below, where given, is rule (iv): every slip is less than it, in the same unit. Returns every candidate
+  // that is exact, positive, below the bound and different from the key and from each slip kept before it, in order.
+  function keepSlips(cands, key, unit, below) {
     var out = [], seen = [key], i, c, v;
-    for (i = 0; i < cands.length && out.length < 3; i++) {
+    for (i = 0; i < cands.length; i++) {
       c = cands[i];
       if (c[1] % c[2] !== 0) continue;
       v = c[1] / c[2];
       if (v <= 0 || seen.indexOf(v) >= 0) continue;
+      if (below !== undefined && v >= below) continue;
       seen.push(v);
       out.push({ kind: c[0], answer: unit === 'pence' ? { pence: v } : { value: v / 100 }, line: typeof c[3] === 'function' ? c[3]() : c[3] });
     }
@@ -170,7 +177,7 @@
       ['place_value', m.x, 10, 'The decimal point slipped one place: ' + p + '% of ' + money(B) + ' is ' + money(m.x) + '.']];
     if (p !== 10) cands.push(['ten_percent_only', B, 10, 'That\'s 10%. The question takes off ' + p + '%.']);
     return { kind: 'pct_of', params: { pct: p, base: B }, ask: { type: 'money', what: 'taken off' }, answer: { type: 'money', pence: m.x },
-      stem: stem, worked: m.lines.concat(['So ' + money(m.x) + ' is taken off the price.']), slips: keepSlips(cands, m.x, 'pence'),
+      stem: stem, worked: m.lines.concat(['So ' + money(m.x) + ' is taken off the price.']), slips: keepSlips(cands, m.x, 'pence', B),
       friendly: friendlyOf(5, p, B) };
   }
 
@@ -208,7 +215,7 @@
 
   function stage3(slot, rng) {
     var dir = S3[slot][0], p = S3[slot][1], dec_ = dir === 'dec', way = dec_ ? 'off' : 'on', it, item, O, c, N, o, slips, tries = 0;
-    do {                                     // the price is picked again where its slips coincide (25% off £300: the change, 75, is what is left, 75%)
+    do {                                     // the price is picked again where fewer than three pass (header: 25% off £300 or £400 and over)
       it = itemFor(3, slot, rng, true); item = it.item;
       O = it.price; c = O * p / 100; N = dec_ ? O - c : O + c; o = O / 100;
       slips = keepSlips([                    // in hundredths of a percent: the change over the new price; what is left; the pounds; the decimal
@@ -218,7 +225,8 @@
           'That\'s the new price as a percentage of the old one. The question asks for the change.'],
         ['pounds_as_percent', c, 1,
           money(c) + ' ' + way + ' isn\'t ' + dec(c, 2) + '% ' + way + '. Divide the change by the original price, ' + money(O) + '.'],
-        ['forgot_times_100', p, 1, 'That\'s the change divided by the original price. Multiply by 100 to make it a percentage.']], p * 100, 'value');
+        ['forgot_times_100', p, 1, 'That\'s the change divided by the original price. Multiply by 100 to make it a percentage.']], p * 100, 'value',
+        dec_ ? 10000 : undefined);           // rule (iv): never 100% or more knocked off a sale
     } while (slips.length < 3 && ++tries < 100);
     var stem = dec_
       ? 'Before the sale, ' + a(item) + ' cost ' + money(O) + '. Its sale price is ' + money(N) + '. What percentage was knocked off?'

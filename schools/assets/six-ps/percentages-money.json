@@ -80,6 +80,12 @@
       "pence": 800
      },
      "line": "The decimal point slipped one place: 50% of £160 is £80."
+    },
+    {
+     "answer": {
+      "pence": 1600
+     },
+     "line": "That's 10%. The question takes off 50%."
     }
    ],
    "try_without": true
@@ -121,6 +127,18 @@
       "pence": 1200
      },
      "line": "Taking 25% isn't dividing by 25. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 750
+     },
+     "line": "The decimal point slipped one place: 25% of £300 is £75."
+    },
+    {
+     "answer": {
+      "pence": 3000
+     },
+     "line": "That's 10%. The question takes off 25%."
     }
    ],
    "try_without": true
@@ -163,6 +181,18 @@
       "pence": 300
      },
      "line": "Taking 20% isn't dividing by 20. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 120
+     },
+     "line": "The decimal point slipped one place: 20% of £60 is £12."
+    },
+    {
+     "answer": {
+      "pence": 600
+     },
+     "line": "That's 10%. The question takes off 20%."
     }
    ],
    "try_without": true
@@ -205,6 +235,18 @@
       "pence": 400
      },
      "line": "Taking 5% isn't dividing by 5. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 10
+     },
+     "line": "The decimal point slipped one place: 5% of £20 is £1."
+    },
+    {
+     "answer": {
+      "pence": 200
+     },
+     "line": "That's 10%. The question takes off 5%."
     }
    ],
    "try_without": true
@@ -247,6 +289,12 @@
       "pence": 1000
      },
      "line": "Taking 30% isn't dividing by 30. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 900
+     },
+     "line": "The decimal point slipped one place: 30% of £300 is £90."
     }
    ],
    "try_without": true
@@ -290,6 +338,18 @@
       "pence": 800
      },
      "line": "Taking 15% isn't dividing by 15. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 180
+     },
+     "line": "The decimal point slipped one place: 15% of £120 is £18."
+    },
+    {
+     "answer": {
+      "pence": 1200
+     },
+     "line": "That's 10%. The question takes off 15%."
     }
    ],
    "try_without": true
@@ -332,6 +392,12 @@
       "pence": 600
      },
      "line": "The decimal point slipped one place: 75% of £80 is £60."
+    },
+    {
+     "answer": {
+      "pence": 800
+     },
+     "line": "That's 10%. The question takes off 75%."
     }
    ],
    "try_without": true
@@ -374,6 +440,18 @@
       "pence": 300
      },
      "line": "Taking 40% isn't dividing by 40. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 480
+     },
+     "line": "The decimal point slipped one place: 40% of £120 is £48."
+    },
+    {
+     "answer": {
+      "pence": 1200
+     },
+     "line": "That's 10%. The question takes off 40%."
     }
    ],
    "try_without": true
@@ -499,6 +577,12 @@
       "pence": 2100
      },
      "line": "The decimal point slipped one place: 35% of £600 is £210."
+    },
+    {
+     "answer": {
+      "pence": 6000
+     },
+     "line": "That's 10%. The question takes off 35%."
     }
    ],
    "try_without": true
@@ -540,6 +624,12 @@
       "pence": 39000
      },
      "line": "10% off isn't £10 off. Work out 10% of £400 first: £40."
+    },
+    {
+     "answer": {
+      "pence": 39600
+     },
+     "line": "The decimal point slipped: 10% of £400 is £40, not £4."
     }
    ],
    "try_without": true
@@ -582,6 +672,12 @@
       "pence": 2000
      },
      "line": "20% off isn't £20 off. Work out 20% of £40 first: £8."
+    },
+    {
+     "answer": {
+      "pence": 3920
+     },
+     "line": "The decimal point slipped: 20% of £40 is £8, not £0.80."
     }
    ],
    "try_without": true
@@ -623,6 +719,12 @@
       "pence": 9500
      },
      "line": "25% off isn't £25 off. Work out 25% of £120 first: £30."
+    },
+    {
+     "answer": {
+      "pence": 11700
+     },
+     "line": "The decimal point slipped: 25% of £120 is £30, not £3."
     }
    ],
    "try_without": true
@@ -665,6 +767,12 @@
       "pence": 5000
      },
      "line": "30% off isn't £30 off. Work out 30% of £80 first: £24."
+    },
+    {
+     "answer": {
+      "pence": 7760
+     },
+     "line": "The decimal point slipped: 30% of £80 is £24, not £2.40."
     }
    ],
    "try_without": true
@@ -708,6 +816,12 @@
       "pence": 22500
      },
      "line": "15% off isn't £15 off. Work out 15% of £240 first: £36."
+    },
+    {
+     "answer": {
+      "pence": 23640
+     },
+     "line": "The decimal point slipped: 15% of £240 is £36, not £3.60."
     }
    ],
    "try_without": true
@@ -750,6 +864,12 @@
       "pence": 56000
      },
      "line": "40% off isn't £40 off. Work out 40% of £600 first: £240."
+    },
+    {
+     "answer": {
+      "pence": 57600
+     },
+     "line": "The decimal point slipped: 40% of £600 is £240, not £24."
     }
    ],
    "try_without": true
@@ -832,6 +952,12 @@
       "pence": 25000
      },
      "line": "10% on isn't £10 on. Work out 10% of £240 first: £24."
+    },
+    {
+     "answer": {
+      "pence": 24240
+     },
+     "line": "The decimal point slipped: 10% of £240 is £24, not £2.40."
     }
    ],
    "try_without": true
@@ -874,6 +1000,12 @@
       "pence": 6500
      },
      "line": "5% on isn't £5 on. Work out 5% of £60 first: £3."
+    },
+    {
+     "answer": {
+      "pence": 6030
+     },
+     "line": "The decimal point slipped: 5% of £60 is £3, not £0.30."
     }
    ],
    "try_without": true
@@ -916,6 +1048,12 @@
       "pence": 52000
      },
      "line": "20% on isn't £20 on. Work out 20% of £500 first: £100."
+    },
+    {
+     "answer": {
+      "pence": 51000
+     },
+     "line": "The decimal point slipped: 20% of £500 is £100, not £10."
     }
    ],
    "try_without": true
@@ -959,6 +1097,12 @@
       "pence": 3500
      },
      "line": "15% on isn't £15 on. Work out 15% of £20 first: £3."
+    },
+    {
+     "answer": {
+      "pence": 2030
+     },
+     "line": "The decimal point slipped: 15% of £20 is £3, not £0.30."
     }
    ],
    "try_without": true
@@ -1083,9 +1227,9 @@
     },
     {
      "answer": {
-      "value": 160
+      "value": 0.2
      },
-     "line": "£160 off isn't 160% off. Divide the change by the original price, £800."
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
     }
    ],
    "try_without": true
@@ -1099,7 +1243,7 @@
    },
    "band": 4,
    "calc": "optional",
-   "stem": "Before the sale, a bicycle cost £400. Its sale price is £300. What percentage was knocked off?",
+   "stem": "Before the sale, a bicycle cost £240. Its sale price is £180. What percentage was knocked off?",
    "diagram": null,
    "format": "number",
    "answer": {
@@ -1107,9 +1251,9 @@
    },
    "unit": "%",
    "worked": [
-    "The price fell by £400 − £300 = £100.",
-    "1% of the original price £400 is £4 (÷ 100).",
-    "£100 ÷ £4 = 25, so the reduction is 25%."
+    "The price fell by £240 − £180 = £60.",
+    "1% of the original price £240 is £2.40 (÷ 100).",
+    "£60 ÷ £2.40 = 25, so the reduction is 25%."
    ],
    "slip": [
     {
@@ -1120,9 +1264,9 @@
     },
     {
      "answer": {
-      "value": 100
+      "value": 60
      },
-     "line": "£100 off isn't 100% off. Divide the change by the original price, £400."
+     "line": "£60 off isn't 60% off. Divide the change by the original price, £240."
     },
     {
      "answer": {
@@ -1429,6 +1573,12 @@
       "value": 40
      },
      "line": "£40 on isn't 40% on. Divide the change by the original price, £160."
+    },
+    {
+     "answer": {
+      "value": 0.25
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
     }
    ],
    "try_without": true
@@ -1556,6 +1706,18 @@
       "pence": 16000
      },
      "line": "£32 is 80% of the original, not 20%. Divide by 80, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 5200
+     },
+     "line": "The 20% was of the original price, not £20."
+    },
+    {
+     "answer": {
+      "pence": 3200
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ],
    "try_without": true
@@ -1598,6 +1760,18 @@
       "pence": 18000
      },
      "line": "£18 is 90% of the original, not 10%. Divide by 90, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 2800
+     },
+     "line": "The 10% was of the original price, not £10."
+    },
+    {
+     "answer": {
+      "pence": 1800
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ],
    "try_without": true
@@ -1640,6 +1814,18 @@
       "pence": 70000
      },
      "line": "£210 is 70% of the original, not 30%. Divide by 70, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 24000
+     },
+     "line": "The 30% was of the original price, not £30."
+    },
+    {
+     "answer": {
+      "pence": 21000
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ],
    "try_without": true
@@ -1682,6 +1868,18 @@
       "pence": 9000
      },
      "line": "£36 is 60% of the original, not 40%. Divide by 60, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 7600
+     },
+     "line": "The 40% was of the original price, not £40."
+    },
+    {
+     "answer": {
+      "pence": 3600
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ],
    "try_without": true
@@ -1724,6 +1922,12 @@
       "pence": 13000
      },
      "line": "The 50% was of the original price, not £50."
+    },
+    {
+     "answer": {
+      "pence": 8000
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ],
    "try_without": true
@@ -1766,6 +1970,18 @@
       "pence": 12000
      },
      "line": "£30 is 75% of the original, not 25%. Divide by 75, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 5500
+     },
+     "line": "The 25% was of the original price, not £25."
+    },
+    {
+     "answer": {
+      "pence": 3000
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ]
   },
@@ -1807,6 +2023,12 @@
       "pence": 44000
      },
      "line": "The 15% was of the original price, not £15."
+    },
+    {
+     "answer": {
+      "pence": 42500
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ]
   },
@@ -1848,6 +2070,12 @@
       "pence": 45200
      },
      "line": "The 12% was of the original price, not £12."
+    },
+    {
+     "answer": {
+      "pence": 44000
+     },
+     "line": "That's the price now. The question asks for the price before the sale."
     }
    ]
   },
@@ -1889,6 +2117,18 @@
       "pence": 300000
      },
      "line": "£600 is 120% of the original, not 20%. Divide by 120, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 58000
+     },
+     "line": "The 20% was of the original price, not £20."
+    },
+    {
+     "answer": {
+      "pence": 60000
+     },
+     "line": "That's the price now. The question asks for the price before the rise."
     }
    ],
    "try_without": true
@@ -1931,6 +2171,18 @@
       "pence": 440000
      },
      "line": "£440 is 110% of the original, not 10%. Divide by 110, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 43000
+     },
+     "line": "The 10% was of the original price, not £10."
+    },
+    {
+     "answer": {
+      "pence": 44000
+     },
+     "line": "That's the price now. The question asks for the price before the rise."
     }
    ],
    "try_without": true
@@ -1973,6 +2225,18 @@
       "pence": 60000
      },
      "line": "£300 is 150% of the original, not 50%. Divide by 150, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 25000
+     },
+     "line": "The 50% was of the original price, not £50."
+    },
+    {
+     "answer": {
+      "pence": 30000
+     },
+     "line": "That's the price now. The question asks for the price before the rise."
     }
    ],
    "try_without": true
@@ -2015,6 +2279,18 @@
       "pence": 150000
      },
      "line": "£375 is 125% of the original, not 25%. Divide by 125, then multiply by 100."
+    },
+    {
+     "answer": {
+      "pence": 35000
+     },
+     "line": "The 25% was of the original price, not £25."
+    },
+    {
+     "answer": {
+      "pence": 37500
+     },
+     "line": "That's the price now. The question asks for the price before the rise."
     }
    ]
   },
@@ -2098,6 +2374,18 @@
       "pence": 784000
      },
      "line": "A 4% rise has the multiplier 1.04, not 1.4."
+    },
+    {
+     "answer": {
+      "pence": 32640
+     },
+     "line": "That's the interest on its own. The question asks for the total."
+    },
+    {
+     "answer": {
+      "pence": 416000
+     },
+     "line": "That's after one year. The question asks about 2 years."
     }
    ]
   },
@@ -2183,6 +2471,18 @@
       "pence": 1458000
      },
      "line": "An 8% rise has the multiplier 1.08, not 1.8."
+    },
+    {
+     "answer": {
+      "pence": 64928
+     },
+     "line": "That's the interest on its own. The question asks for the total."
+    },
+    {
+     "answer": {
+      "pence": 270000
+     },
+     "line": "That's after one year. The question asks about 3 years."
     }
    ]
   },
@@ -2268,6 +2568,12 @@
       "pence": 1680000
      },
      "line": "That takes the same amount off every year. Depreciation takes 10% of what the van is worth now, each year."
+    },
+    {
+     "answer": {
+      "pence": 2160000
+     },
+     "line": "That's after one year. The question asks about 3 years."
     }
    ]
   },
@@ -2311,6 +2617,18 @@
       "pence": 56000
      },
      "line": "An 8% rise has the multiplier 1.08, not 1.8."
+    },
+    {
+     "answer": {
+      "pence": 29160
+     },
+     "line": "That's the total in the fund. The question asks for the interest."
+    },
+    {
+     "answer": {
+      "pence": 2000
+     },
+     "line": "That's after one year. The question asks about 2 years."
     }
    ]
   },
@@ -2354,6 +2672,18 @@
       "pence": 145800
      },
      "line": "An 8% rise has the multiplier 1.08, not 1.8."
+    },
+    {
+     "answer": {
+      "pence": 6493
+     },
+     "line": "That's the interest on its own. The question asks for the total."
+    },
+    {
+     "answer": {
+      "pence": 27000
+     },
+     "line": "That's after one year. The question asks about 3 years."
     }
    ]
   },
@@ -2437,6 +2767,12 @@
       "pence": 640000
      },
      "line": "That takes the same amount off every year. Depreciation takes 10% of what the van is worth now, each year."
+    },
+    {
+     "answer": {
+      "pence": 720000
+     },
+     "line": "That's after one year. The question asks about 2 years."
     }
    ]
   },
@@ -2479,6 +2815,18 @@
       "pence": 98000
      },
      "line": "A 4% rise has the multiplier 1.04, not 1.4."
+    },
+    {
+     "answer": {
+      "pence": 4080
+     },
+     "line": "That's the interest on its own. The question asks for the total."
+    },
+    {
+     "answer": {
+      "pence": 52000
+     },
+     "line": "That's after one year. The question asks about 2 years."
     }
    ]
   },
