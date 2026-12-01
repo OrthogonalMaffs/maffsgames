@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/some-thingies/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/higher-power/ games/sums-in-disguise/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -105,6 +105,17 @@ MIGRATED = [
     "games/core-maths-paper1/index.html",
     "games/its-just-base-60-bruv/index.html",
     "games/d-by-dx-why/index.html",
+    # The first batch of contract LARGE-SCREEN-RULE (1 Dec 2026), joined from NOT_YET.
+    "games/its-on-sale/index.html",
+    "games/equatle/index.html",
+    "games/3-gon-line-up/index.html",
+    "games/some-thingies/index.html",
+    "games/six-sevens-bruv/index.html",
+    "games/like-terms-collector/index.html",
+    "games/prime-or-composite/index.html",
+    "games/free-daily-pizza/index.html",
+    "games/higher-power/index.html",
+    "games/sums-in-disguise/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -114,21 +125,20 @@ OPT_OUT = {}
 # a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
 # LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
 NOT_YET_SLUGS = """
-3-gon-line-up 52dle angle-ace as-you-can-see better-value binomial-blaster boolean-blitz cast-away
-characteristic-quest chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
+52dle angle-ace as-you-can-see better-value binomial-blaster boolean-blitz cast-away characteristic-quest
+chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c correlation-or-coincidence
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
-eigenvector-engine equation-builder equatle estimation-engine estimation-golf expectation-station expected-damage
+eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
 factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
-fraction-equivalence free-daily-pizza given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer
-growth-and-decay hc-factor higher-power how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws
-integration-duel its-a-sine its-on-sale just-pythag-it-bruv like-terms-collector linear-equation-solver log-laws
-maths-court matrix-crunch modular-battle moments-master new-shapes normal-navigator partial-fractions-duel
-percentage-flip possibly-maybe prime-factorisation prime-or-composite prisoners-dilemma probability-paradox
-probability-pioneer proof-builder proportion-blaster quadratic-factoriser scale-factor-scaling screening-room
-sequence-solver seven-bridges shape-shifter simultaneous-solver six-sevens-bruv some-thingies split-it
-spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack sums-in-disguise suvat take-a-walk
-tax-theft terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
+fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
+hc-factor how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
+just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
+new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
+prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
+scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver split-it
+spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
+terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
 word-problem-decoder wrong-on-the-internet y-so-steep
 """
@@ -498,6 +508,40 @@ ROUTES = {
     # Five stages, each with the table and in Pro (no table): the lock-hint starts the first; the measurement plays all ten.
     "games/d-by-dx-why/index.html": {
         "starts": ["DDX.ui.start('%sstage-%d')" % (p, n) for p in ("", "pro-") for n in range(1, 6)],
+    },
+    # The first batch of contract LARGE-SCREEN-RULE (1 Dec 2026): each staged game's stages, by its own ui.start.
+    # Five stages, the worked example skipped (true), as the lock-hint starts the first.
+    "games/its-on-sale/index.html": {
+        "starts": ["IOS.ui.start(%d, true)" % n for n in range(1, 6)],
+    },
+    # Stage 3 is answered through ui.rule as ui.answer's own Stage 3 branch does: ui.answer calls wrongPair() before
+    # that branch, which throws in Stage 3 (no line-up on screen), so the lock-hint's answer cannot play it.
+    "games/3-gon-line-up/index.html": {
+        "starts": ["G3.ui.start('stage-%d')" % n for n in range(1, 5)],
+        "answer": "const q = G3.ui.question();"
+                  " if (q && q.stage === 3) G3.ui.rule(i === 0 ? q.answer : (q.answer === 'SSS' ? 'SAS' : 'SSS'));"
+                  " else G3.ui.answer(i === 0);",
+    },
+    # Four stages in each of two modes (the page's MODES).
+    "games/some-thingies/index.html": {
+        "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
+    },
+    # Five stages; ui.answer takes each item from whatever step it is at, so no stage needs its disguise taken off first.
+    "games/sums-in-disguise/index.html": {
+        "starts": ["SID.ui.start('stage-%d')" % n for n in range(1, 6)],
+    },
+    # A guess is a question: one wrong equation a turn (the lock-hint's list, a different one each guess), the keyboard
+    # the answer controls, no Next. The lock-hint types all six at once, so a session would see no answered screen.
+    "games/equatle/index.html": {
+        "answer": "if (G.status !== 'playing') return; window.__lsGuesses = G.guesses.length;"
+                  " const eqs = ['12+34=46', '10+20=30', '11+22=33', '40+15=55', '25+25=50', '13+14=27', '30+31=61'];"
+                  " for (const ch of eqs[(G.guesses.length + i) % eqs.length]) key(ch); key('ENTER');",
+        "marked": "G.status !== 'playing' || G.guesses.length > window.__lsGuesses",
+    },
+    # Practice on each of the four stages (the menu's stage button, then Start), and today's pizza.
+    "games/free-daily-pizza/index.html": {
+        "starts": ["document.querySelector('.stage-btn[data-stage=\"%d\"]').click(); document.getElementById('startBtn').click();" % n
+                   for n in range(1, 5)] + ["document.getElementById('dailyBtn').click();"],
     },
 }
 

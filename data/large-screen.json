@@ -542,6 +542,167 @@
      "start": "DDX.ui.start('pro-stage-2')"
     }
    }
+  },
+  "games/its-on-sale/index.html": {
+   "need": 458,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse"
+    ],
+    "starts": [
+     "IOS.ui.start(1, true)",
+     "IOS.ui.start(2, true)",
+     "IOS.ui.start(3, true)",
+     "IOS.ui.start(4, true)",
+     "IOS.ui.start(5, true)"
+    ],
+    "sessions": 15,
+    "questions": 150,
+    "answers": 150,
+    "wrong_answers": 150,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "start": "IOS.ui.start(5, true)"
+    }
+   }
+  },
+  "games/equatle/index.html": {
+   "need": 691,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     740.0
+    ],
+    [
+     "width",
+     "ge",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     340.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     374.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720,
+     741
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "sessions": 12,
+    "questions": 12,
+    "answers": 0,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      741
+     ],
+     "level": "gcse",
+     "start": null
+    }
+   }
   }
  }
 }
