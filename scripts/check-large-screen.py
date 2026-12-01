@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -29,7 +29,18 @@ STATIC (unit "static"). Fails when:
      is not. A POINTER_VERIFIED page that reads no pointer, or is not MIGRATED, fails too;
   4. a page carries <html data-large-screen="off"> without an OPT_OUT entry and reason, or an OPT_OUT entry's page
      does not carry it, is not MIGRATED or does not exist;
-  5. a size condition in a page's media queries is one this script cannot read (the layer would refuse to zoom).
+  5. a size condition in a page's media queries is one this script cannot read (the layer would refuse to zoom);
+  6. THE RULE (canon 7.5.9; contract LARGE-SCREEN-RULE, 1 Dec 2026): every game page (games/<slug>/index.html for a
+     numbered roster row, any section, unlisted included) is on exactly one of MIGRATED and NOT_YET. A page on
+     neither, or on both, fails; so does a NOT_YET entry that is not a roster game page, or one listed twice. OPT_OUT
+     pages are MIGRATED pages that carry data-large-screen="off" (rule 4), so they count as MIGRATED here;
+  7. NOT_YET only shrinks: an entry that is not on the base's NOT_YET fails (the pull request's base commit, read
+     with git show as check-look-signoff.py reads its base; locally the merge base with origin/main). A base with no
+     NOT_YET is the baseline. So a new game page is MIGRATED (or OPT_OUT, with its reason) in the PR that adds it, and
+     the roster is one of this check's ci-deps so that PR runs it.
+NOT_YET is a block of slugs in one string, not a list of paths: ci-deps.py reads every literal that names a game as a
+game this check tests, which would put all of NOT_YET's games on this browser check's selection. Only rules 1, 6 and 7
+read it; no browser unit plays a NOT_YET page.
 
 IN THE BROWSER. At 1920x955 and 2560x1310 (real 1080p and 1440p browser windows) and at 1366x650 and 390x844 (both
 must stay unzoomed), each page is played with the game's own lock-hint (canon 7.6.0; ROUTES below for what a hint
@@ -59,7 +70,8 @@ PLANTS (unit "plants"; each must FAIL; plant_common, so a plant that did not app
   rule e removed (a page that reads clientX zooms without being on POINTER_VERIFIED);
   a MIGRATED page without the tag;
   and the static faults: the tag twice, an unlisted page with the tag, an unlisted opt-out, a tag whose need is not
-  the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page).
+  the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page),
+  a game page on neither MIGRATED nor NOT_YET, and a page added to NOT_YET (both planted in this script's own source).
 """
 import argparse
 import asyncio
@@ -93,10 +105,42 @@ MIGRATED = [
     "games/core-maths-paper1/index.html",
     "games/its-just-base-60-bruv/index.html",
     "games/d-by-dx-why/index.html",
+    # The first batch of contract LARGE-SCREEN-RULE (1 Dec 2026), joined from NOT_YET.
+    "games/its-on-sale/index.html",
+    "games/equatle/index.html",
+    "games/3-gon-line-up/index.html",
+    "games/six-sevens-bruv/index.html",
+    "games/like-terms-collector/index.html",
+    "games/prime-or-composite/index.html",
+    "games/free-daily-pizza/index.html",
+    "games/sums-in-disguise/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
 OPT_OUT = {}
+
+# Game pages not on the layer yet (rule 6), by slug, one string (the docstring says why). It may only shrink (rule 7):
+# a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
+# LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
+NOT_YET_SLUGS = """
+52dle angle-ace as-you-can-see better-value binomial-blaster boolean-blitz cast-away characteristic-quest
+chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
+coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c correlation-or-coincidence
+curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
+eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
+factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
+fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
+hc-factor higher-power how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
+just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
+new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
+prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
+scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver some-thingies
+split-it spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
+terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
+truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
+word-problem-decoder wrong-on-the-internet y-so-steep
+"""
+NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 
 # Pages that read the pointer's position and may be zoomed all the same: each has a measured test under zoom in
 # POINTER_TESTS, run by this check. A page that reads the pointer and is not here is held at zoom 1 (rule e).
@@ -289,13 +333,88 @@ def html_pages(root):
         yield rel.as_posix(), p
 
 
-# ---------------------------------------------------------------------------------------------------- the static check
-def check_static(root, migrated=None):
-    """Every failure as a line of text; empty when the tree passes."""
-    migrated = MIGRATED if migrated is None else migrated
+# ---------------------------------------------------------------------------------------------------- the two lists
+THIS = "scripts/check-large-screen.py"
+
+
+def roster_pages():
+    """games/<slug>/index.html for every numbered roster row, in roster order (bank_common's reader, the one every
+    roster parser shares; the withdrawn row, numbered "—", is no game page)."""
+    return ["games/%s/index.html" % s for s in mpf().bc.roster_levels()[1]]
+
+
+def lists_from_source(text):
+    """{"MIGRATED": [...], "NOT_YET": [...] or None} as a copy of this script's text assigns them (None: that text
+    has no NOT_YET, as before LARGE-SCREEN-RULE)."""
+    import ast
+    got = {}
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name in ("MIGRATED", "NOT_YET_SLUGS"):
+                got[name] = ast.literal_eval(node.value)
+    return {"MIGRATED": got.get("MIGRATED", []),
+            "NOT_YET": None if "NOT_YET_SLUGS" not in got else ["games/%s/index.html" % s for s in got["NOT_YET_SLUGS"].split()]}
+
+
+def base_not_yet(root=BASE, env=None):
+    """The base's NOT_YET (rule 7), or None when the base has none. The base is the pull request's base commit (its
+    event), else the merge base with origin/main (on main itself, HEAD: nothing to compare). Fails closed: a git
+    error raises, and the static unit reports it (check-look-signoff.py's base_warn(), the same steps)."""
+    import subprocess
+    env = os.environ if env is None else env
+    if env.get("GITHUB_EVENT_NAME") == "pull_request":
+        with open(env["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+            base = json.load(f)["pull_request"]["base"]["sha"]
+    else:
+        base = subprocess.run(["git", "merge-base", "origin/main", "HEAD"], cwd=root, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    if subprocess.run(["git", "cat-file", "-e", base + "^{commit}"], cwd=root, capture_output=True).returncode:
+        subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", base], cwd=root, capture_output=True,
+                       text=True, check=True)
+    if not subprocess.run(["git", "ls-tree", "--name-only", base, "--", THIS], cwd=root, capture_output=True,
+                          text=True, check=True).stdout.strip():
+        return None
+    src = subprocess.run(["git", "show", "%s:%s" % (base, THIS)], cwd=root, capture_output=True, text=True,
+                         encoding="utf-8", check=True).stdout
+    return lists_from_source(src)["NOT_YET"]
+
+
+def list_faults(root, migrated, not_yet, base=None, roster=None):
+    """Rules 6 and 7. roster: the game pages (default: the roster's); a page that does not exist under root is not
+    judged (the self-test's partial copy). base: the base's NOT_YET, or None for no comparison."""
+    roster = roster_pages() if roster is None else roster
     fails = []
+    for rel in sorted(set(x for x in not_yet if not_yet.count(x) > 1)):
+        fails.append("%s: on NOT_YET twice" % rel)
+    for rel in roster:
+        if not (root / rel).is_file():
+            continue
+        on = [n for n, lst in (("MIGRATED", migrated), ("NOT_YET", not_yet)) if rel in lst]
+        if not on:
+            fails.append("%s: a roster game page on neither MIGRATED nor NOT_YET: a new game joins the large-screen layer "
+                         "in the PR that adds it (canon 7.5.9: measure-large-screen.py, then apply-large-screen.py)" % rel)
+        elif len(on) == 2:
+            fails.append("%s: on both MIGRATED and NOT_YET" % rel)
+    for rel in not_yet:
+        if rel not in roster:
+            fails.append("%s: on NOT_YET but not a roster game page (take it off)" % rel)
+    if base is not None:
+        for rel in not_yet:
+            if rel not in base:
+                fails.append("%s: added to NOT_YET, which may only shrink (rule 7; canon 7.5.9): a game page joins "
+                             "MIGRATED, or OPT_OUT with its reason" % rel)
+    return fails
+
+
+# ---------------------------------------------------------------------------------------------------- the static check
+def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
+    """Every failure as a line of text; empty when the tree passes. base: the base's NOT_YET (rule 7), or None."""
+    migrated = MIGRATED if migrated is None else migrated
+    not_yet = NOT_YET if not_yet is None else not_yet
+    fails = list_faults(root, migrated, not_yet, base, roster)
     if not (root / LAYER).is_file():
-        return ["%s does not exist" % LAYER]
+        return fails + ["%s does not exist" % LAYER]
     data = load_data(root)
     pages = dict(html_pages(root))
     for rel in migrated:
@@ -368,6 +487,13 @@ def check_static(root, migrated=None):
 # stage or mode, for measure-large-screen.py to play each), ready (JS expression), answer (JS
 # using i: 0 right, >= 1 wrong), controls (selector of the answer controls), marked (JS expression: an answer has
 # been marked), next (selector of Next), cont (JS that carries on), done (JS expression: the results screen).
+# The kids look (#kids, read from location.hash as the page loads; schools/assets/kids-look.js): the same page, stages and
+# answers in the kid look's sizes, so it is played as a variant with the plain look's route.
+KIDS = {"hash": "kids"}
+
+# A route's keys: the lock-hint's, plus controls, marked, next, cont, done (below), starts, max_questions (a session longer
+# than MAX_QUESTIONS) and variants ({name: keys over the route's}; a variant may add hash, a URL fragment, and min_width
+# and min_height, the smallest window it is offered at).
 ROUTES = {
     # A card game: no question_answered, no option group (phone-fit's unmeasurable list says the same).
     "games/maffscards/index.html": {
@@ -388,6 +514,84 @@ ROUTES = {
     "games/d-by-dx-why/index.html": {
         "starts": ["DDX.ui.start('%sstage-%d')" % (p, n) for p in ("", "pro-") for n in range(1, 6)],
     },
+    # The first batch of contract LARGE-SCREEN-RULE (1 Dec 2026): each staged game's stages, by its own ui.start.
+    # Five stages, the worked example skipped (true), as the lock-hint starts the first.
+    "games/its-on-sale/index.html": {
+        "starts": ["IOS.ui.start(%d, true)" % n for n in range(1, 6)],
+    },
+    # Stage 3 is answered through ui.rule as ui.answer's own Stage 3 branch does: ui.answer calls wrongPair() before
+    # that branch, which throws in Stage 3 (no line-up on screen), so the lock-hint's answer cannot play it.
+    "games/3-gon-line-up/index.html": {
+        "starts": ["G3.ui.start('stage-%d')" % n for n in range(1, 5)],
+        "answer": "const q = G3.ui.question();"
+                  " if (q && q.stage === 3) G3.ui.rule(i === 0 ? q.answer : (q.answer === 'SSS' ? 'SAS' : 'SSS'));"
+                  " else G3.ui.answer(i === 0);",
+    },
+    # Not yet MIGRATED: the game passes this check, but scripts/verify-some-thingies.py measures Sarge, the thingy in
+    # glasses and the crowd in screen px at 1920x955 and 1904x864 (SOME-THINGIES-HOST, CROWD-FILL) against unzoomed
+    # CSS sizes, so under the layer's zoom it reads 96 px as 125 and 16 px as 19.2; it joins once that verifier reads
+    # sizes in the page's own units (contract LARGE-SCREEN-RULE). The route and its #kids variant are kept.
+    # Four stages in each of two modes (the page's MODES).
+    "games/some-thingies/index.html": {
+        "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
+        "variants": {"kids": KIDS},
+    },
+    # Five stages. Stages 1, 2 and 5 open behind the disguise, with no answer controls until it comes off: those starts
+    # take it off, as the lock-hint's start does for Stage 1 (taking it off marks nothing), and so does every next item.
+    "games/sums-in-disguise/index.html": {
+        "starts": ["SID.ui.start('stage-%d');%s" % (n, " SID.ui.unmask();" if n in (1, 2, 5) else "") for n in range(1, 6)],
+        # Next (the page's ui.next), then the new item's disguise off the same way.
+        "cont": "SID.ui.next(); if (SID.ui.state() === 'mask') SID.ui.unmask();",
+        "variants": {"kids": KIDS},
+    },
+    # A guess is a question: one wrong equation a turn (the lock-hint's list, a different one each guess), the keyboard
+    # the answer controls, no Next. The lock-hint types all six at once, so a session would see no answered screen.
+    "games/equatle/index.html": {
+        "answer": "if (G.status !== 'playing') return; window.__lsGuesses = G.guesses.length;"
+                  " const eqs = ['12+34=46', '10+20=30', '11+22=33', '40+15=55', '25+25=50', '13+14=27', '30+31=61'];"
+                  " for (const ch of eqs[(G.guesses.length + i) % eqs.length]) key(ch); key('ENTER');",
+        "marked": "G.status !== 'playing' || G.guesses.length > window.__lsGuesses",
+    },
+    # Not yet MIGRATED: under zoom Pairs' grid ends below the fold (225 px at 1920x955, 366 px at 2560x1310), because
+    # sizePairsGrid() fits the cards to window.innerHeight and clientWidth, which do not agree with the zoomed layout;
+    # the fix is the game's, so it stays on NOT_YET (contract LARGE-SCREEN-RULE). The route is kept for when it joins.
+    # Higher or Lower is the lock-hint's. Pairs is its other mode, offered only on a window at least 600 x 500
+    # (pairsOffered()): a pair of flips is a question, the grid's cards its controls. Its first three tries are
+    # wrong pairs (the cards turn back by themselves after 1.2 s; there is no Next), then right pairs to the end, so a
+    # session reaches the results screen. Cards are matched by the page's own sameValue(), turned with pairsFlip().
+    "games/higher-power/index.html": {
+        "variants": {
+            "pairs": {
+                "min_width": 600, "min_height": 500,
+                "start": "document.querySelector('.mode-btn[data-mode=\"pairs\"]').click(); startGame();",
+                "ready": "document.getElementById('pairsGame').classList.contains('active')"
+                         " && !MaffsLock.isLocked(document.getElementById('pairsGrid')) && pairsFirst === null",
+                "controls": "#pairsGrid .pair-card",
+                "answer": "window.__lsTries = pairsAttempts;"
+                          " const free = pairsCards.map((c, k) => k).filter(k => !pairsState[k].matched && !pairsState[k].flipped);"
+                          " const a = free[0], wrong = pairsAttempts < 3;"
+                          " const b = free.find(k => k !== a && sameValue(pairsCards[a].card, pairsCards[k].card) !== wrong);"
+                          " pairsFlip(a); pairsFlip(b);",
+                "marked": "pairsAttempts > window.__lsTries",
+                "next": "#large-screen-pairs-has-no-next",
+                "done": "!document.getElementById('pairsGame').classList.contains('active')",
+            },
+        },
+    },
+    # Next (its onclick, nextQuestion()), then on through the screen between stages and Stage 3's checkpoint between
+    # rounds by the handlers their buttons call (Continue, Keep going), so a session plays all three stages.
+    "games/like-terms-collector/index.html": {
+        "cont": "nextQuestion();"
+                " if (document.getElementById('stageTransition').classList.contains('active')) continueToNextStage();"
+                " else if (document.getElementById('checkpointScreen').classList.contains('active')) continueStage3();",
+    },
+    # A session is the whole bank, 66 numbers (initQuestions()), more than MAX_QUESTIONS.
+    "games/prime-or-composite/index.html": {"max_questions": 70},
+    # Practice on each of the four stages (the menu's stage button, then Start), and today's pizza.
+    "games/free-daily-pizza/index.html": {
+        "starts": ["document.querySelector('.stage-btn[data-stage=\"%d\"]').click(); document.getElementById('startBtn').click();" % n
+                   for n in range(1, 5)] + ["document.getElementById('dailyBtn').click();"],
+    },
 }
 
 _mods = {}
@@ -406,13 +610,32 @@ def mpf():
     return _load("measure_phone_fit", "measure-phone-fit.py")
 
 
-def route_for(root, rel):
-    """The page's lock-hint with ROUTES' additions over it."""
+def route_for(root, rel, variant=None):
+    """The page's lock-hint with ROUTES' additions over it, and the named variant's over those."""
     al = _load("check_answer_lock", "check-answer-lock.py")
     hint, faults = al.read_hint(read(root / rel))
     route = {} if faults else dict(hint)
-    route.update(ROUTES.get(rel, {}))
+    route.update({k: v for k, v in ROUTES.get(rel, {}).items() if k != "variants"})
+    if variant is not None:
+        route.update(variants_of(rel)[variant])
     return route
+
+
+def variants_of(rel):
+    """{name: the variant's keys}: the page's other screens a route plays as well (ROUTES' "variants")."""
+    return ROUTES.get(rel, {}).get("variants", {})
+
+
+def variant_fits(rel, variant, size):
+    """A variant that the page offers only on a large enough window (its min_width and min_height) is played only there."""
+    v = variants_of(rel).get(variant, {}) if variant else {}
+    return size[0] >= v.get("min_width", 0) and size[1] >= v.get("min_height", 0)
+
+
+def unit_page(token):
+    """(page, variant) from a unit's first word: "<slug>" or "<slug>~<variant>"."""
+    slug, _, variant = token.partition("~")
+    return "games/%s/index.html" % slug, (variant or None)
 
 
 def seed_js(seed):
@@ -489,10 +712,11 @@ VH_JS = r"""() => { const p = document.createElement('div');
   p.remove(); return r; }"""
 
 
-async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None, html=None, level=None):
+async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None, html=None, level=None, variant=None):
     """A context and page for one play. layer False: the layer's script is not served (the unzoomed page).
     layer_body: the layer's script replaced by this text (a plant). html: the page's own source replaced.
-    level: a roster level key for ?level= (None: the page's default)."""
+    level: a roster level key for ?level= (None: the page's default). variant: a ROUTES variant, whose "hash" is the
+    URL's fragment (a look the page reads from location.hash as it loads, as #kids)."""
     m, cs, bc = mpf(), mpf().cs, mpf().bc
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce")
     await ctx.add_init_script(seed_js(seed))
@@ -522,7 +746,9 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
         except Exception:
             pass
     await page.route("**/*", handle)
-    await page.goto(base + "/" + rel + "?cb=large-screen" + ("&level=" + level if level else ""), wait_until="domcontentloaded", timeout=30000)
+    frag = variants_of(rel).get(variant, {}).get("hash") if variant else None
+    await page.goto(base + "/" + rel + "?cb=large-screen" + ("&level=" + level if level else "") + ("#" + frag if frag else ""),
+                    wait_until="domcontentloaded", timeout=30000)
     try:
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
     except Exception:
@@ -530,13 +756,15 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
     return ctx, page
 
 
-async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=None, stop_after=None):
+async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=None, stop_after=None, variant=None):
     """Play one session to the results screen, calling on_screen(kind, reading, info) at each screen: 'start',
     'question', 'answered' (info["correct"]), 'results'. Returns a note on how far it got ('' for the whole way).
-    start: this JS in place of the route's start. stop_after: stop, with '', once this many questions are answered."""
-    route = route_for(root, rel)
+    start: this JS in place of the route's start. stop_after: stop, with '', once this many questions are answered.
+    variant: play the ROUTES variant's route (open the page with the same variant)."""
+    route = route_for(root, rel, variant)
     if start:
         route["start"] = start
+    max_questions = max(max_questions, route.get("max_questions", 0))     # a session longer than the usual cap
 
     async def ev(js, arg=None):
         return await asyncio.wait_for(page.evaluate(js, arg), timeout=15)
@@ -761,9 +989,9 @@ class Judge:
     """What one page at one size must show, screen by screen: the zoom this script works out, no sideways scroll the
     unzoomed page does not have, and under zoom the answer controls and Next above the fold."""
 
-    def __init__(self, root, rel, engine, size, html=None):
-        self.rel, self.engine, self.size = rel, engine, size
-        self.slug = rel.split("/")[-2]
+    def __init__(self, root, rel, engine, size, html=None, variant=None):
+        self.rel, self.engine, self.size, self.variant = rel, engine, size, variant
+        self.slug = rel.split("/")[-2] + ("~" + variant if variant else "")
         self.tag = "%s %s %dx%d" % (self.slug, engine, size[0], size[1])
         facts = page_facts(root, rel)
         need = (load_data(root).get(rel) or {}).get("need")
@@ -817,9 +1045,9 @@ async def sideways_baseline(browser, base, root, j, html, stop_after):
     async def on(kind, r, info):
         if r["sw"] > r["cw"] + 1:
             flat.add((kind, info.get("q")))
-    ctx, page = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html)
+    ctx, page = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant)
     try:
-        await walk(page, root, j.rel, on, stop_after=stop_after)
+        await walk(page, root, j.rel, on, stop_after=stop_after, variant=j.variant)
     finally:
         await ctx.close()
     for where, kind, q, sw, cw in j.sideways:
@@ -836,7 +1064,7 @@ async def zoomed_facts(browser, base, root, j, page, html):
     answers, flat_vh = [], None
     for rnd in (math.floor, math.ceil):
         eff = (int(rnd(W / j.zoom)), int(rnd(H / j.zoom)))
-        c2, p2 = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html)
+        c2, p2 = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant)
         try:
             answers.append(dict(await p2.evaluate(MEDIA_JS)))
             if flat_vh is None:
@@ -853,21 +1081,21 @@ async def zoomed_facts(browser, base, root, j, page, html):
                        "effective size (100vh is not divided back)" % (j.tag, vh["body"], vh["ih"], j.zoom))
 
 
-async def check_page(browser, base, root, rel, engine, size, whole, shots=None, layer_body=None, html=None):
+async def check_page(browser, base, root, rel, engine, size, whole, shots=None, layer_body=None, html=None, variant=None):
     """(failures, report lines) for one page at one size in one engine. whole: a session to the results screen;
     otherwise the start screen, the first question and Next after a wrong answer."""
-    j = Judge(root, rel, engine, size, html)
+    j = Judge(root, rel, engine, size, html, variant)
     stop_after = None if whole else 1
 
     async def on(kind, r, info):
         await j.screen(kind, r, info, page, shots if (size in SHOT_SIZES and engine == "chromium") else None)
-    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html)
+    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html, variant=variant)
     try:
         first = await page.evaluate(SCREEN_JS, None)
         j.zoom = first["zoom"]
         if first["zoom"] and first["zoom"] > 1:
             await zoomed_facts(browser, base, root, j, page, html)
-        note = await walk(page, root, rel, on, stop_after=stop_after)
+        note = await walk(page, root, rel, on, stop_after=stop_after, variant=variant)
         want = {"start", "question", "answered"} | ({"results"} if whole else set())
         if note:
             j.fails.append("%s: the session stopped: %s" % (j.tag, note))
@@ -877,7 +1105,7 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
         await ctx.close()
     if j.sideways:
         await sideways_baseline(browser, base, root, j, html, stop_after)
-    if rel in POINTER_VERIFIED and j.zoom and j.zoom > 1 and rel in POINTER_TESTS and not whole:
+    if rel in POINTER_VERIFIED and j.zoom and j.zoom > 1 and rel in POINTER_TESTS and not whole and variant is None:
         c3, p3 = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html)
         try:
             bad = await POINTER_TESTS[rel](p3)
@@ -894,8 +1122,13 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
 # in Chromium, a whole session to the results screen at that size. A whole session in every engine at every size
 # would be 84 sessions of up to 90 s; one CI line may take about 110 s (canon 7.8.1).
 def unit_names(engines):
-    out = ["%s %s" % (rel.split("/")[-2], e) for rel in MIGRATED for e in engines]
-    out += ["%s session %dx%d" % (rel.split("/")[-2], w, h) for rel in MIGRATED for w, h in ZOOM_SIZES + FLAT_SIZES]
+    """Each page's units, then each of its ROUTES variants' ("<slug>~<variant>"), a variant's session only at the sizes it
+    is offered at (variant_fits)."""
+    pages = [(rel, v) for rel in MIGRATED for v in [None] + list(variants_of(rel))]
+    tok = lambda rel, v: rel.split("/")[-2] + ("~" + v if v else "")  # noqa: E731
+    out = ["%s %s" % (tok(rel, v), e) for rel, v in pages for e in engines]
+    out += ["%s session %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES + FLAT_SIZES
+            if variant_fits(rel, v, (w, h))]
     return out
 
 
@@ -926,19 +1159,19 @@ async def run_units(units, shots=None):
                 return browsers[engine]
             for uid, shard_unit in units:
                 parts = uid.split(" ")
-                rel = "games/%s/index.html" % parts[0]
+                rel, variant = unit_page(parts[0])
                 with shard_unit:
                     if parts[1] == "session":
                         w, h = (int(x) for x in parts[2].split("x"))
                         jobs = [("chromium", (w, h), True)]
                     else:
-                        jobs = [(parts[1], size, False) for size in ZOOM_SIZES + FLAT_SIZES]
+                        jobs = [(parts[1], size, False) for size in ZOOM_SIZES + FLAT_SIZES if variant_fits(rel, variant, size)]
                     for engine, size, whole in jobs:
                         b = await browser_for(engine)
                         if b is None:
                             continue
                         try:
-                            f, r = await check_page(b, base, BASE, rel, engine, size, whole, shots=shots)
+                            f, r = await check_page(b, base, BASE, rel, engine, size, whole, shots=shots, variant=variant)
                         except Exception as e:  # noqa: BLE001
                             f, r = ["%s: the check itself failed: %s" % (uid, str(e).split("\n")[0][:200])], []
                         fails.extend(f)
@@ -979,6 +1212,33 @@ def static_plants():
         plants.append(('a tag marked "verified" for a page not on POINTER_VERIFIED',
                        edit(held, 'data-pointer="held"', 'data-pointer="verified"', "the pointer status changed by hand")))
     return plants
+
+
+def list_plants():
+    """[(name, plant(root) -> check_static's keyword arguments, the failure expected)]: rules 6 and 7, each planted in
+    this script's own source and read back with lists_from_source(), as the check reads the base's copy."""
+    src = read(BASE / THIS)
+
+    def neither(root):
+        planted = pc.apply_re_plant(src, r"(?<=\s)formula-forge(?=\s)", "", name="formula-forge taken off NOT_YET")
+        got = lists_from_source(planted)
+        return {"migrated": got["MIGRATED"], "not_yet": got["NOT_YET"]}
+
+    def added(root):
+        # A MIGRATED page put back on NOT_YET, its tag taken off: a tree that passes every other rule.
+        rel = MIGRATED[0]
+        planted = pc.apply_plant(src, '    "%s",\n' % rel, "", name="%s taken off MIGRATED" % rel)
+        planted = pc.apply_plant(planted, 'NOT_YET_SLUGS = """\n', 'NOT_YET_SLUGS = """\n%s\n' % rel.split("/")[1],
+                                 name="%s added to NOT_YET" % rel)
+        page = root / rel
+        text = read(page)
+        text = pc.apply_plant(text, TAG_RE.search(text).group(0), "", name="its tag removed")
+        with open(page, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        got = lists_from_source(planted)
+        return {"migrated": got["MIGRATED"], "not_yet": got["NOT_YET"], "base": NOT_YET}
+    return [("a game page on neither MIGRATED nor NOT_YET", neither, "on neither MIGRATED nor NOT_YET"),
+            ("a page added to NOT_YET (it may only shrink)", added, "added to NOT_YET")]
 
 
 def copy_tree(tmp):
@@ -1041,6 +1301,18 @@ async def run_plants(engine="chromium"):
                 print("  %-78s *** %s ***" % (name, e))
                 continue
             found = check_static(root)
+            print("  %-78s %s" % (name, "caught: " + found[0][:90] if found else "*** MISSED ***"))
+            if not found:
+                bad.append("plant not caught: " + name)
+        for name, plant, want in list_plants():
+            root = copy_tree(tmp)
+            try:
+                kw = plant(root)
+            except pc.StalePlant as e:
+                bad.append(str(e))
+                print("  %-78s *** %s ***" % (name, e))
+                continue
+            found = [x for x in check_static(root, **kw) if want in x]
             print("  %-78s %s" % (name, "caught: " + found[0][:90] if found else "*** MISSED ***"))
             if not found:
                 bad.append("plant not caught: " + name)
@@ -1109,9 +1381,17 @@ def main():
     fails = []
     if "static" in mine:
         with shard.unit("static"):
-            fails.extend(check_static(BASE))
-            print("check-large-screen: static %s (%d MIGRATED, %d OPT_OUT, %d POINTER_VERIFIED)"
-                  % ("FAIL" if fails else "PASS", len(MIGRATED), len(OPT_OUT), len(POINTER_VERIFIED)))
+            try:
+                base, how = base_not_yet(), ""
+            except Exception as e:  # noqa: BLE001
+                base, how = None, "unreadable"
+                fails.append("rule 7: the base's NOT_YET cannot be read (%s)" % str(e).split("\n")[0][:200])
+            if base is None and not how:
+                how = "the base has none: this NOT_YET is the baseline"
+            fails.extend(check_static(BASE, base=base))
+            print("check-large-screen: static %s (%d MIGRATED, %d NOT_YET, %d OPT_OUT, %d POINTER_VERIFIED; base NOT_YET: %s)"
+                  % ("FAIL" if fails else "PASS", len(MIGRATED), len(NOT_YET), len(OPT_OUT), len(POINTER_VERIFIED),
+                     how or "%d pages" % len(base)))
     browser_units = [(u, shard.unit(u)) for u in mine if u not in ("static", "plants")]
     if browser_units:
         if args.shots:

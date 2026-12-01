@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by LARGE-SCREEN-RULE, 1 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 503adb3, word for word; the rule and the first ten games were done on 1 Dec 2026 and the row now holds the batches still to come.
+
+### LARGE-SCREEN-ROLLOUT
+
+| LARGE-SCREEN-ROLLOUT | **The large-screen layer on the other 110 games, with canon §7.5.8 and an /updates/ line** (contract LARGE-SCREEN-LAYER, 26 Nov 2026). Each page joins through `check-large-screen.py`'s MIGRATED, a measurement (`measure-large-screen.py`: every roster level; a staged game needs its stages named in ROUTES `starts`; a game with no lock-hint needs a route) and `apply-large-screen.py`. Decide first: the check's cost (seven pages are 51 units; a whole session per page and size does not scale to 117 pages inside one CI line's 110 s) and what counts as a current measurement after a game's layout changes (today: its breakpoints unchanged and the check's own session passing). | Project Claude (contract), after Jon has seen the pilot |
+
 ## Moved by ANSWER-AUDIT-RUN, 29 Nov 2026
 
 The row as it stood in `docs/todo.md` on main 1806521, word for word; the run steps (1) to (4) were done on 29 Nov 2026 and the row now holds only the triage and Jon's decision.

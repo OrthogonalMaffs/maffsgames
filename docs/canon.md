@@ -1744,6 +1744,9 @@ name label on a light and a dark game at 1280x720, absent while the page's title
 anything the page paints by an independent hit test, at 4.5:1 or better against the body's background, and absent on a
 phone, a tablet and wherever the logo is hidden or off), with planted faults caught.
 
+### 7.5.9 Large screens: every game fills a big screen (Jon, 1 Dec 2026; contract LARGE-SCREEN-RULE)
+Every game loads the shared large-screen layer (`schools/assets/large-screen.js`), which scales the page up on a large window within the rules in its header: never smaller than a 1280 x 720 laptop's room, never across the page's own breakpoints, never past its measured height need. A new or rebuilt game joins it in its own build: on MIGRATED in `scripts/check-large-screen.py`, measured by `scripts/measure-large-screen.py` and tagged by `scripts/apply-large-screen.py`, never by hand. The other games are on that check's NOT_YET list, which may only shrink; they join in batches. A page stays off only with a reason on the check's OPT_OUT list. A page that places things from the pointer's position joins held at zoom 1 until a measured test puts it on POINTER_VERIFIED (rule e).
+
 ## 7.7 What the site publishes — SITE and INTERNAL
 
 GitHub Pages builds `main` with Jekyll and publishes every tracked file except dot-paths
