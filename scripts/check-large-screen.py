@@ -535,9 +535,11 @@ ROUTES = {
         "variants": {"kids": KIDS},
     },
     # Five stages. Stages 1, 2 and 5 open behind the disguise, with no answer controls until it comes off: those starts
-    # take it off, as the lock-hint's start does for Stage 1 (taking it off marks nothing).
+    # take it off, as the lock-hint's start does for Stage 1 (taking it off marks nothing), and so does every next item.
     "games/sums-in-disguise/index.html": {
         "starts": ["SID.ui.start('stage-%d');%s" % (n, " SID.ui.unmask();" if n in (1, 2, 5) else "") for n in range(1, 6)],
+        # Next (the page's ui.next), then the new item's disguise off the same way.
+        "cont": "SID.ui.next(); if (SID.ui.state() === 'mask') SID.ui.unmask();",
         "variants": {"kids": KIDS},
     },
     # A guess is a question: one wrong equation a turn (the lock-hint's list, a different one each guess), the keyboard
