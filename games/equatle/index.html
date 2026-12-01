@@ -389,6 +389,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
     <div class="mf"><button class="btn bgh" onclick="closeM('end')">See Board</button><button class="btn bt" onclick="share()">Share 📋</button></div>
     <div class="mf" id="playfree-row"><button class="btn bg" id="playfree" onclick="setFree(true)">Play free</button></div>
+    <div class="mf" id="nextfree-row"><button class="btn bg" id="nextfree" onclick="nextFree()">Next puzzle</button></div>
     <div class="endlinks"><a class="lblink" href="/leaderboards/">&#127942; Global leaderboard</a>
   <a class="homelink" href="/">← Back to Games</a>
     <p id="teacherInvite"></p></div>
@@ -713,8 +714,11 @@ function key(k){
   if(k==='ENTER'||k==='Enter'){submit();return;}
   if('0123456789+-*/='.includes(k)&&cur.length<EQ_LEN){cur+=k;renderCur();popTile();}
 }
-// Enter is the guess's key: with a mode button in focus it must not also press that button (Space still does).
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('.mode'))e.preventDefault();key(e.key);});
+// Enter is the guess's key: with a mode button or an on-screen key in focus (a key clicked with a mouse keeps the
+// focus) it must not also press that button, or the key would be typed into the next row (EQUATLE-ENTER-NEXT). Space
+// still presses the button in focus, so the keys can be played from the keyboard alone. Enter on any other button
+// (the pop-ups', the top row's) keeps its usual action.
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'&&e.target&&e.target.closest&&e.target.closest('.mode,#kbd button'))e.preventDefault();key(e.key);});
 
 function submit(){
   const row=G.guesses.length; if(row>=MAX_G) return;
@@ -861,13 +865,14 @@ function showEnd(){
   document.getElementById('eres').style.color=won?'var(--accent)':'var(--wrong)';
   document.getElementById('esub').textContent=won?`Solved in ${G.guesses.length}/6 — Puzzle #${pnum()}`:`The equation was:`;
   document.getElementById('eeq').innerHTML=G.target.split('').map(ch=>`<div class="etile">${disp(ch)}</div>`).join('');
-  if(!PREFS.free) startCD(); else document.getElementById('cdtxt').textContent='Free Play — tap Next Puzzle for another.';
+  if(!PREFS.free) startCD(); else document.getElementById('cdtxt').textContent='Free Play: tap Next puzzle for another.';
   document.getElementById('endsg').innerHTML=`
     <div class="sb"><div class="sbv" style="color:var(--accent)">${s.streak||0}</div><div class="sbl">🔥 Streak</div></div>
     <div class="sb"><div class="sbv">${s.maxStreak||0}</div><div class="sbl">Max</div></div>
     <div class="sb"><div class="sbv">${s.played||0}</div><div class="sbl">Played</div></div>
     <div class="sb"><div class="sbv">${s.played?Math.round((s.won||0)/s.played*100):0}%</div><div class="sbl">Win %</div></div>`;
   document.getElementById('playfree-row').style.display=PREFS.free?'none':'';   // "Play free" after a daily result only
+  document.getElementById('nextfree-row').style.display=PREFS.free?'':'none';   // "Next puzzle" on Free Play's results only
   openM('end');
   if(PREFS.free) document.getElementById('nxtbtn').style.display='block';
 }
@@ -882,6 +887,9 @@ function startCD(){
 //  FREE PLAY
 // ═══════════════════════════════════════════════════════════════════════════════
 function nextFree(){
+  // The button pressed is about to be hidden, and a hidden button can keep the focus: the next guess's Enter would
+  // press it again and throw the new puzzle away. So the focus is let go first (EQUATLE-ENTER-NEXT).
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   closeM('end'); document.getElementById('nxtbtn').style.display='none';
   if(window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
   G={target:freeTarget(),guesses:[],status:'playing',t0:Date.now(),t1:null};

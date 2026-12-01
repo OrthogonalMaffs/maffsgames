@@ -21,7 +21,13 @@
 Claude Code (home lane), worktree `~/mg-equatle-enter-next`, branch `claude/equatle-enter-next`. The contract is at `docs/handover/contracts/2026-12-01-equatle-enter-next.md` (verbatim). Small tier: merge on green with merge-pr.py.
 
 - **Close-out of EQUATLE-LOOK-MODES (#963):** its entry below now carries the merge line, main's run IDs (each confirmed from GitHub Actions) and its Record line; its contract moved to `docs/history/contracts/2026-12-01-equatle-look-modes.md`.
-- **Next:** the two fixes, their verifier units and plants, the /updates/ line; then the Gate, merge-pr.py, main's runs, end-task.
+- **Enter:** the document keydown handler prevents Enter's default on `.mode,#kbd button`, so Enter after a clicked key enters the guess only. Reproduced first: with the fix planted out, '8' clicked, the rest typed and Enter pressed leaves '8' in the next row. Space still presses the key in focus; Enter on other buttons is unchanged.
+- **Next puzzle:** `#nextfree` in `#m-end`, in a row of its own where "Play free" sits after a daily result (one of the two shows, never both); the line reads "Free Play: tap Next puzzle for another."; the page's `#nxtbtn` is unchanged.
+- **Decided for you:** its own row, not the "See Board" row (three buttons side by side would be about 76 px each on a 320 px phone). `nextFree()` lets go of the focus first: a hidden button can keep it, and the next guess's Enter then pressed Next puzzle again and threw the new puzzle away (found by the verifier; planted, caught).
+- **Verifier:** 24 units: "enter after an on-screen key" is new; the modes units check Next puzzle at the three sizes, normal and Aa; 3 new plants (19 in all), all caught in WSL, three runs.
+- **Local:** phone fit for equatle passes in normal and Aa before and after, no known-failure entry; check-answer-lock, check-contrast, check-theme, check-updates-months pass.
+- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **/updates/:** one line, 1 Dec, in a new Fixed list in December.
 
 ## 2026-12-01 (home): EQUATLE-LOOK-MODES (Equatle on the shared theme and the site logo, no text under 12 px, and its two modes as two buttons on its front screen)
 
