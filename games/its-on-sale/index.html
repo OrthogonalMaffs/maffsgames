@@ -67,12 +67,12 @@ a.back-link:hover{color:var(--text)}
 .sg-closing .l1{font-size:max(1.95cqw,8.5px);line-height:1}
 .sg-closing .l2{font-size:max(1.3cqw,7px);margin-top:.35cqw}
 .sg-closing .l3{font-family:serif;font-size:.7cqw;font-weight:400;text-transform:none;margin-top:.5cqw;color:rgba(122,40,58,.42)}
-.strip{position:absolute;padding:.1cqw .4cqw;font-size:max(.95cqw,7px);white-space:nowrap;box-shadow:0 .1cqw .3cqw rgba(0,0,0,.18)}
-.strip.s1{left:16.7%;top:35%;transform:rotate(-7deg);background:var(--strip-1);color:rgba(168,40,40,.55)}
-.strip.s2{left:18.6%;top:37.3%;transform:rotate(5deg);background:var(--strip-2);color:rgba(184,30,30,.72)}
-.strip.s3{left:16.9%;top:40%;transform:rotate(-3deg);background:var(--strip-3);color:rgba(196,20,20,.86)}
-.strip.s4{left:19.6%;top:42.4%;transform:rotate(8deg);background:var(--strip-4);color:var(--strip-ink)}
-.scrap{position:absolute;left:24.2%;top:36.2%;padding:.15cqw .35cqw;transform:rotate(11deg);background:var(--scrap);color:var(--scrap-ink);font-family:serif;font-style:italic;font-size:.7cqw;white-space:nowrap;box-shadow:0 .1cqw .25cqw rgba(0,0,0,.2)}
+.strip{position:absolute;padding:.1cqw .4cqw;font-size:max(.95cqw,6.2px);white-space:nowrap;box-shadow:0 .1cqw .3cqw rgba(0,0,0,.18)}
+.strip.s1{left:15.8%;top:36.4%;transform:rotate(-7deg);background:var(--strip-1);color:rgba(168,40,40,.55)}
+.strip.s2{left:17%;top:40.6%;transform:rotate(5deg);background:var(--strip-2);color:rgba(184,30,30,.72)}
+.strip.s3{left:15.6%;top:44.8%;transform:rotate(-3deg);background:var(--strip-3);color:rgba(196,20,20,.86)}
+.strip.s4{left:16.8%;top:49%;transform:rotate(8deg);background:var(--strip-4);color:var(--strip-ink)}
+.scrap{position:absolute;left:23.6%;top:42%;padding:.15cqw .35cqw;transform:rotate(11deg);background:var(--scrap);color:var(--scrap-ink);font-family:serif;font-style:italic;font-size:.7cqw;white-space:nowrap;box-shadow:0 .1cqw .25cqw rgba(0,0,0,.2)}
 .sg-upto{left:27.5%;top:27%;width:13.5%;height:29%;color:rgba(150,34,34,.62)}
 .sg-upto .tiny{font-family:serif;font-size:.5cqw;font-weight:400}
 .sg-upto .huge{font-size:4.1cqw;line-height:.95}
@@ -81,12 +81,9 @@ a.back-link:hover{color:var(--text)}
 .sg-sale{left:44.6%;top:38.6%;width:4.6%;height:8%;font-size:max(1.7cqw,8px);color:rgba(160,70,20,.48);transform:rotate(-3deg)}
 .sg-thousand{left:57.6%;top:52.5%;width:6.6%;height:12%;padding:.3cqw;background:var(--flash);border:.15cqw solid var(--flash-edge);color:var(--flash-ink);font-size:max(1.15cqw,7px);transform:rotate(4deg);box-shadow:0 .2cqw .5cqw rgba(0,0,0,.3)}
 .sg-thousand .big{font-size:max(1.75cqw,8.5px)}
-/* A phone-width frame: the words keep a readable size (the floors above), so the strips are spaced further apart and the 1,000% poster
+/* A phone-width frame: the words keep a readable size (the floors above), so the 1,000% poster
    grows round its words. Only "UP TO", the date, "back in 5 mins" and the stickers are left too small to read (the joke). */
 @container (max-width:480px){
-  .strip{font-size:6.2px}
-  .strip.s1{left:15.6%;top:33.6%}.strip.s2{left:16.8%;top:38%}.strip.s3{left:15.4%;top:42.4%}.strip.s4{left:16.6%;top:46.8%}
-  .scrap{left:23.8%;top:30.6%}
   .sg-thousand{width:auto;height:auto;left:55.6%;top:50.5%;padding:1.5px 3px}
 }
 .stk{position:absolute;width:3.5%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sticker);border:.12cqw solid var(--sticker-edge);color:var(--sticker-ink);font-family:serif;font-weight:700;font-size:.62cqw;line-height:1.05;text-align:center;box-shadow:0 .1cqw .2cqw rgba(0,0,0,.25)}
@@ -168,7 +165,8 @@ a.back-link:hover{color:var(--text)}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val,body.accessible .opt,body.accessible .ans-tag,body.accessible .signs{letter-spacing:0}
 body.accessible .opt{font-size:1.05rem}
-body.accessible p,body.accessible .qtext,body.accessible .fb-line,body.accessible .dealz{line-height:2;max-width:65ch}
+body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;max-width:65ch}
+body.accessible .dealz{line-height:1.6}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

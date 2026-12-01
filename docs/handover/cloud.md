@@ -70,7 +70,9 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), a fresh session, branch `claude/pensive-mayer-evhu0l` from main 53df4b1. Medium tier (merge on green).
 - **Close-out, ITS-ON-SALE-BANK:** [#962](https://github.com/OrthogonalMaffs/maffsgames/pull/962) squash-merged as eb36a1e by merge-pr.py; no last line (its watch was stopped at a 10-minute limit while check-site was queued, the lane's report of 1 Dec 19:28). Read by `gh api` this session: main on eb36a1e check-site 46707378780 (152 jobs, every one success; the contract said 100), phone-fit-full 46707378878 and pages 46707376404, each success, first attempt. Its contract moved to `docs/history/contracts/`.
-- **Next:** the generator (every passing slip, rule iv), the picture, the page, the verifiers.
+- **The generator:** `keepSlips()` keeps every candidate that passes, at least three, with rule (iv): a stage 1 amount off is under the price, a stage 3 slip on a sale under 100%. Stage 3's re-pick runs on (i)-(iv). Over 200 seeds a slot no slot falls short; only stage 3 slot 2 changes (67 of 200 re-picked). The 6 P's bank: 60 questions, slips 180 to 238 (by stage 36/36/36/36/36 to 50/46/37/57/48); 3:1 loses pounds_as_percent 160% (£160 off £800), 3:2 moves from £400 (100% off) to £240. Both #962 findings fixed.
+- **The picture:** b84a307's PNG (sha256 4458…be9d, checked) cropped to 1697 x 926, Lanczos to 1600 x 873, WebP q80: `games/its-on-sale/assets/start.webp`, 337,090 bytes, sha256 f41352c1…f0b3. Corner looked at: no mark.
+- **Next:** play checks, phone fit (normal, Aa), the Gate, merge.
 
 ## 2026-12-01 (cloud): ITS-ON-SALE-BANK (the percentages-and-money generator: three named slips a question, Stage 5 on the Vegas fund and the van; `docs/handover/contracts/2026-12-01-its-on-sale-bank.md`)
 
