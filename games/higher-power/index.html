@@ -121,8 +121,14 @@ body.accessible{background-color:#12141f!important}
 
 /* Responsive */
 @media(max-width:600px){
-  .hol-area{flex-direction:column;align-items:center;gap:.8rem}
-  .hol-card{max-width:100%;min-height:200px;width:100%}
+  /* Stacked, a card has no height from its row any more, and its faces are absolutely placed: without a height of
+     its own the faces collapse and the label, expression and value spill out. The height is the tallest face over
+     every card, measured with real KaTeX (scripts/verify-higher-power.py, card fit), in normal and in Aa mode. */
+  .hol-area{flex-direction:column;align-items:center;gap:.6rem;margin:.6rem 0;min-height:0}
+  .hol-card{flex:none;max-width:100%;min-height:0;height:148px;width:100%}
+  body.accessible .hol-card{height:166px}
+  .hol-card-face{padding:.5rem 1rem;gap:.4rem}
+  .card-expr .katex .base{white-space:normal;width:auto}
   .pairs-grid{grid-template-columns:repeat(4,1fr);max-width:400px}
   .header h1{font-size:1.5rem}
 }
@@ -527,10 +533,20 @@ function pickNextRight(){
   return pickCardByDifficulty(holLeft,minD,maxD);
 }
 
+/* KaTeX writes the spaces inside \text{} as no-break spaces, so a long description can never wrap and runs off a
+   narrow card. The spaces between its words become ordinary ones; they wrap only where the CSS lets them (phones). */
+function letTextWrap(el){
+  el.querySelectorAll('.katex-html .text').forEach(t=>{
+    const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);
+    for(let n=w.nextNode();n;n=w.nextNode()) n.nodeValue=n.nodeValue.replace(/(\S)\u00a0(?=\S)/g,'$1 ');
+  });
+}
+
 function renderLeftCard(){
   const el=document.getElementById('leftExpr');
   el.innerHTML='';
   renderKatex(el,holLeft.display);
+  letTextWrap(el);
   const valEl=document.getElementById('leftVal');
   valEl.innerHTML='';
   renderKatex(valEl,holLeft.valueDisplay);
@@ -549,6 +565,7 @@ function renderHOLCards(){
   const rightExpr=document.getElementById('rightExpr');
   rightExpr.innerHTML='';
   renderKatex(rightExpr,holRight.display);
+  letTextWrap(rightExpr);
   const rightVal=document.getElementById('rightVal');
   rightVal.innerHTML='';
   rightVal.textContent='???';
