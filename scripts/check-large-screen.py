@@ -493,6 +493,9 @@ def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
 # answers in the kid look's sizes, so it is played as a variant with the plain look's route.
 KIDS = {"hash": "kids"}
 
+# A route's keys: the lock-hint's, plus controls, marked, next, cont, done (below), starts, max_questions (a session longer
+# than MAX_QUESTIONS) and variants ({name: keys over the route's}; a variant may add hash, a URL fragment, and min_width
+# and min_height, the smallest window it is offered at).
 ROUTES = {
     # A card game: no question_answered, no option group (phone-fit's unmeasurable list says the same).
     "games/maffscards/index.html": {
@@ -531,9 +534,10 @@ ROUTES = {
         "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
         "variants": {"kids": KIDS},
     },
-    # Five stages; ui.answer takes each item from whatever step it is at, so no stage needs its disguise taken off first.
+    # Five stages. Stages 1, 2 and 5 open behind the disguise, with no answer controls until it comes off: those starts
+    # take it off, as the lock-hint's start does for Stage 1 (taking it off marks nothing).
     "games/sums-in-disguise/index.html": {
-        "starts": ["SID.ui.start('stage-%d')" % n for n in range(1, 6)],
+        "starts": ["SID.ui.start('stage-%d');%s" % (n, " SID.ui.unmask();" if n in (1, 2, 5) else "") for n in range(1, 6)],
         "variants": {"kids": KIDS},
     },
     # A guess is a question: one wrong equation a turn (the lock-hint's list, a different one each guess), the keyboard
@@ -574,6 +578,8 @@ ROUTES = {
                 " if (document.getElementById('stageTransition').classList.contains('active')) continueToNextStage();"
                 " else if (document.getElementById('checkpointScreen').classList.contains('active')) continueStage3();",
     },
+    # A session is the whole bank, 66 numbers (initQuestions()), more than MAX_QUESTIONS.
+    "games/prime-or-composite/index.html": {"max_questions": 70},
     # Practice on each of the four stages (the menu's stage button, then Start), and today's pizza.
     "games/free-daily-pizza/index.html": {
         "starts": ["document.querySelector('.stage-btn[data-stage=\"%d\"]').click(); document.getElementById('startBtn').click();" % n
@@ -751,6 +757,7 @@ async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=No
     route = route_for(root, rel, variant)
     if start:
         route["start"] = start
+    max_questions = max(max_questions, route.get("max_questions", 0))     # a session longer than the usual cap
 
     async def ev(js, arg=None):
         return await asyncio.wait_for(page.evaluate(js, arg), timeout=15)
