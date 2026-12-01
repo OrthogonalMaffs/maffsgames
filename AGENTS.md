@@ -78,7 +78,7 @@ python -X utf8 /tmp/maffs-end-task.py <branch>
 
 ## Contracts and handovers
 
-- A PR that changes what a student or teacher sees adds its dated line to /updates/ in the same PR, in plain words; internal work does not.
+- A PR that changes what a student or teacher sees adds its dated line to /updates/ in the same PR, in plain words, in its month's section (create it at the top if missing; check-updates-months.py); internal work does not.
 
 - Corrections arrive as numbered amendments to the in-flight contract (Jon, 30 Oct 2026). Save contracts verbatim in `docs/handover/contracts/` in the task's first commit; work not started or stopped part-way is pointed to by a `docs/todo.md` row, not a Queue line. When the work merges, the file moves to `docs/history/contracts/`. Include contract, amendments and report in the PR. See workflow §3.4.
 - A PR that fixes all or part of a docs/todo.md row rewrites the row to what is still owed and moves the finished part, word for word, to docs/history/todo-done.md; the whole row moves when nothing is owed. A row never records history. Jon, 19 Nov; TODO-TRIM.
