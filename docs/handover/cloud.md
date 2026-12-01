@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-01 (cloud): ITS-ON-SALE-GAME (It's on Sale! rebuilt as Mr Dealz's shop: four prices a question, every plausible named mistake kept; `docs/handover/contracts/2026-12-01-its-on-sale-game.md`)
+
+Claude Code (cloud), a fresh session, branch `claude/pensive-mayer-evhu0l` from main 53df4b1. Medium tier (merge on green).
+- **Close-out, ITS-ON-SALE-BANK:** [#962](https://github.com/OrthogonalMaffs/maffsgames/pull/962) squash-merged as eb36a1e by merge-pr.py; no last line (its watch was stopped at a 10-minute limit while check-site was queued, the lane's report of 1 Dec 19:28). Read by `gh api` this session: main on eb36a1e check-site 46707378780 (152 jobs, every one success; the contract said 100), phone-fit-full 46707378878 and pages 46707376404, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the generator (every passing slip, rule iv), the picture, the page, the verifiers.
+
 ## 2026-12-01 (cloud): ITS-ON-SALE-BANK (the percentages-and-money generator: three named slips a question, Stage 5 on the Vegas fund and the van; `docs/handover/contracts/2026-12-01-its-on-sale-bank.md`)
 
 Claude Code (cloud), a fresh session, branch `claude/zealous-davinci-aweoyo` from main 44ae753. Medium tier (merge on green).
