@@ -886,7 +886,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     9: ['beanie', '<path class="a-beanie" d="M5.4 9.8 Q5.6 2.4 12 2.4 Q18.4 2.4 18.6 9.8 Z"/><rect class="a-cuff" x="5" y="8.2" width="14" height="2.4" rx="1.2"/><circle class="a-pom" cx="12" cy="2" r="1.8"/>'],
     10: ['moustache', '<path class="a-tache" d="M12 16.4 Q9.4 14.6 6.6 16.6 Q8.4 18.9 12 17.5 Q15.6 18.9 17.4 16.6 Q14.6 14.6 12 16.4 Z"/>']
   };
-  var MEDAL = '<g class="medal"><path class="md-ribbon" d="M5.6 15.6 L7.2 18 L8.8 15.6"/><circle class="md-disc" cx="7.2" cy="19.4" r="2"/></g>';
+  // The medal sits low on the body's left, below the moustache (which ends at y 18.2) and left of the mouths (which
+  // start at x 9.0), so it touches no eye, mouth or accessory on any of the ten (scripts/verify-some-thingies.py).
+  var MEDAL = '<g class="medal"><path class="md-ribbon" d="M5.4 19 L6.8 20.4 L8.2 19"/><circle class="md-disc" cx="6.8" cy="20.9" r="1.5"/></g>';
   function thingy(k, extra) {
     var a = ACCESSORY[k];
     return '<svg class="th k' + k + (extra || '') + '" viewBox="0 0 24 24" aria-hidden="true" data-acc="' + a[0] + '">' +
