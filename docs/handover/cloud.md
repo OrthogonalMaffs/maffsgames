@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-01 (cloud): HIGHER-POWER-PAIRS (Higher Power: Pairs fits one screen with every card readable, and long descriptions wrap on laptops; `docs/handover/contracts/2026-12-01-higher-power-pairs.md`)
+
+Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main a869370. Small tier (merge on green).
+- **Close-out, UPDATES-MONTHS:** [#958](https://github.com/OrthogonalMaffs/maffsgames/pull/958) (head 5795b41) squash-merged 1 Dec as c1b0a51 by merge-pr.py; its last line: "main c1b0a51 run 46651042849: GREEN". Confirmed by `gh api`: main on c1b0a51 check-site 46651042849, phone-fit-full 46651042753 and pages 46651039280, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the wrap at every width, the Pairs grid, the verifier's checks; Gate, then merge-pr.py.
+
 ## 2026-12-01 (cloud): UPDATES-MONTHS (/updates/ gets December 2026, and a check that a dated entry sits under its month; `docs/handover/contracts/2026-12-01-updates-months.md`)
 
 Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main c0f408c. Small tier (merge on green).
