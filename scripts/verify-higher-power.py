@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa, and two laptop sizes; Pairs fit: every card's text inside its face and the 20 cards on one screen, phone and laptop; the reveal: Higher or Lower turns the hidden card to the face that shows its value; in Chromium) |
+# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa, and two laptop sizes; Pairs on big screens only: greyed out with the reason at four phone sizes, and at five tablet and laptop sizes, normal and Aa, every card's text inside its face at 14 px or more with the 20 cards on one screen; the reveal: Higher or Lower turns the hidden card to the face that shows its value; in Chromium) |
 """Higher Power. Pairs mode: two cards match exactly when they are worth the same. Higher or Lower: every card
-sits inside its face on a phone and a laptop, and the hidden card turns over to show its value. Pairs: every
-card's text is inside its face and the whole grid is on one screen.
+sits inside its face on a phone and a laptop, and the hidden card turns over to show its value. Pairs is a
+big-screen game: on a phone it is greyed out and says why; on a tablet or laptop every card's text is inside its
+face at 14 px or more and the whole grid is on one screen.
 
 Pairs deals 10 cards from the level's pool as 20 face-down cards: each card's expression and its value. The
 tranche 2 audit of 6 Oct 2026 found the match decided by the deal's pairId, not by value: 2^8 turned over with
@@ -43,20 +44,28 @@ and its value, each compared as text with KaTeX's own rendering of the card's di
 "???"). Every card is turned with prefers-reduced-motion set (the page's own rule makes the turn instant), and
 the first card of each level also with motion, waiting for the 0.6 s turn to end.
 
-Pairs fit (contract HIGHER-POWER-PAIRS, 1 Dec 2026). A Pairs face cut off whatever did not fit (overflow:hidden,
-and KaTeX \text never wraps), and the 20 cards at 3:4 ran below the fold on small phones and on a 1280x720 laptop.
-Checked in Chromium, in the real text faces, at 320x568, 375x667, 390x844, 1280x720 and 1366x768 in normal mode and
-at 320x568, 375x667, 390x844 and 1280x720 in Aa: every card of each level's pool, ten at a time, is dealt as the
-page deals it (its expression card and its value card, 20 cards drawn by renderPairsGrid(), all turned up), and for
-each face the content (its span and every KaTeX box) lies inside the face's border; no card is narrower than 44
-px; the page does not scroll sideways; the HUD and the bottom of the last card are above the fold (the viewport
-less the fixed site footer, as measure-phone-fit.py has it). Aa at 320x568 is canon 7.6.1's exception: there the
-grid must start above the fold and nothing may be cut off.
+Pairs big (contract HIGHER-POWER-PAIRS-BIG, 1 Dec 2026; it replaces HIGHER-POWER-PAIRS's Pairs fit, whose floor
+of "no smaller text than now" kept every card's text at 8.4 px). Jon's ruling: Pairs is for big screens only.
+Checked in Chromium, in the real text faces, in normal and Aa mode.
+(a) The gate, at 320x568, 375x667, 390x844 and 844x390 (a phone held sideways): the Pairs button is disabled
+(the attribute and aria-disabled), #modeDesc shows the line PAIRS_LINE, and with Pairs selected startGame() and the
+Play button leave the menu showing and the Pairs screen hidden. At 1280x720, once: the button is enabled and the
+line is absent; shrinking the window on the menu disables it and growing it enables it again; a Pairs game in
+progress is still on screen after the window shrinks to a phone's size.
+(b) The cards, at 768x1024, 1024x768, 1280x720, 1366x768 and 1920x1080: every card of each level's pool, ten at a
+time, is dealt as the page deals it (its expression card and its value card, 20 cards drawn by renderPairsGrid(),
+all turned up and matched, so each tick is drawn), and for each face: the content (its span, every KaTeX box,
+every glyph's own box, fraction bars and root signs) lies inside the face's border; its text size, as the browser
+computes it (KaTeX's base size, or the plain text's), is at least 14 px; the tick's box (read from the card's
+::after) does not overlap the content; a card that is only words (\text{...}, found here by a pattern of this
+script's own) is plain text in the body's font and any other is KaTeX. Each deal: 20 cards, the HUD on screen, no
+sideways scroll, the last card above the fold (the viewport less the fixed site footer, as measure-phone-fit.py
+has it). At 1920x1080 each card is at least 150 px each way.
 
 A self-test plants main's pairId rule back, ks3_35's old fact, the phone rule without the card's height (the
 collapse), the value written on the face that turns away (main's reveal), the wrap rule back inside the phone block
-(the chessboard card spills on a laptop), a Pairs face that cuts off unwrapped text, and the 3:4 Pairs cards (the
-grid passes the fold); each must FAIL.
+(the chessboard card spills on a laptop), main's 8.4 px Pairs text, the 600 px cap on the Pairs grid (cards under
+150 px at 1920x1080) and the big-screen threshold removed (Pairs starts at 375x667); each must FAIL.
 
     python scripts/verify-higher-power.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
@@ -423,13 +432,43 @@ def card_fit(fails, browser, base, html):
     return figures
 
 
-PAIRS_TAG = 'Pairs fit'
-PAIRS_SIZES = {False: ((320, 568), (375, 667), (390, 844), (1280, 720), (1366, 768)),
-               True: ((320, 568), (375, 667), (390, 844), (1280, 720))}
-PAIRS_SCROLLS = {(True, 320, 568)}                       # canon 7.6.1: Aa at 320x568 may scroll
-# In the page: each level's pool, ten cards at a time, dealt and drawn as Pairs draws them, all turned up.
-# Argument: may this size scroll. Returns {bad: [[where, what], ...], n, ends, fold, card: [w, h]}.
-PAIRS_FIT_JS = r"""(scrolls) => {
+PAIRS_TAG = 'Pairs big'
+GATE_TAG = 'Pairs gate'
+PAIRS_LINE = 'Pairs needs a bigger screen: try it on a laptop or tablet. Higher or Lower works on any screen.'
+GATE_SIZES = ((320, 568), (375, 667), (390, 844), (844, 390))
+BIG_SIZES = ((768, 1024), (1024, 768), (1280, 720), (1366, 768), (1920, 1080))
+BIG_MIN_TEXT = 14                                        # px: Jon's floor, 1 Dec 2026
+BIG_MIN_CARD = {(1920, 1080): 150}                       # px each way: the cards grow with the screen
+ONLY_WORDS = re.compile(r'\\text\{((?:[^{}\\$^_~]|\{,\})*)\}')    # a card that is a description and nothing else
+
+# In the page, on the menu. Argument: the line. Returns [what is wrong, ...].
+GATE_JS = r"""(line) => {
+  const bad = [];
+  const btn = document.querySelector('.mode-btn[data-mode="pairs"]'), desc = document.getElementById('modeDesc');
+  const on = (id) => document.getElementById(id).classList.contains('active');
+  const state = (when) => {
+    if (!btn.disabled) bad.push(when + ': the Pairs button is not disabled');
+    if (btn.getAttribute('aria-disabled') !== 'true') bad.push(when + ': the Pairs button has aria-disabled="' + btn.getAttribute('aria-disabled') + '"');
+    if (!desc.textContent.includes(line)) bad.push(when + ': #modeDesc does not show the line (' + desc.textContent.trim().slice(0, 60) + ')');
+    const r = desc.getBoundingClientRect();
+    if (!r.height || getComputedStyle(desc).visibility === 'hidden') bad.push(when + ': #modeDesc is not drawn');
+    if (!on('menu')) bad.push(when + ': the menu is not showing');
+    if (on('pairsGame')) bad.push(when + ': Pairs starts (the Pairs screen is showing)');
+  };
+  state('on the menu');
+  btn.click();
+  if (currentMode !== 'hol') bad.push('a click on the disabled Pairs button selects Pairs');
+  currentMode = 'pairs'; startGame();
+  state('after startGame() with Pairs selected');
+  currentMode = 'pairs'; document.querySelector('.play-btn').click();
+  state('after Play with Pairs selected');
+  return bad;
+}"""
+
+# In the page: each level's pool, ten cards at a time, dealt and drawn as Pairs draws them, all turned up and matched.
+# Argument: [ids of the cards that are only words, the least text size, the least card size or 0].
+# Returns {bad: [[where, what], ...], n, ends, fold, card: [w, h], text: smallest px}.
+BIG_JS = r"""([words, minText, minCard]) => {
   const TOL = 0.75;
   const stop = document.createElement('style');
   stop.textContent = '.pair-card-inner{transition:none!important}';
@@ -438,7 +477,9 @@ PAIRS_FIT_JS = r"""(scrolls) => {
   const footer = document.querySelector('.site-footer');
   const fixed = footer && getComputedStyle(footer).position === 'fixed';
   const fold = innerHeight - (fixed ? footer.getBoundingClientRect().height : 0);
-  const out = {bad: [], n: 0, ends: 0, fold: fold, card: [1e9, 0]};
+  const bodyFont = getComputedStyle(document.body).fontFamily.split(',')[0].trim();
+  const out = {bad: [], n: 0, ends: 0, fold: fold, card: [1e9, 1e9], text: 1e9};
+  const px = (v) => parseFloat(v) || 0;
   for (const lv of Object.keys(ALL_BANKS)) {
     currentLevel = lv;
     const pool = getCardPool();
@@ -449,64 +490,138 @@ PAIRS_FIT_JS = r"""(scrolls) => {
         pairsCards.push({pairId: k, type: 'expr', card: c, content: c.display});
         pairsCards.push({pairId: k, type: 'val', card: c, content: c.valueDisplay});
       }
-      pairsState = pairsCards.map(() => ({flipped: true, matched: false}));
+      pairsState = pairsCards.map(() => ({flipped: true, matched: true}));
       renderPairsGrid();
       const deal = lv + ' cards ' + (start + 1) + ' to ' + (start + 10);
       const cards = [...document.querySelectorAll('#pairsGrid .pair-card')];
       if (cards.length !== 20) { out.bad.push([deal, cards.length + ' cards drawn, not 20']); continue; }
-      let last = 0, first = 1e9;
+      let last = 0;
       cards.forEach((el, i) => {
         const pc = pairsCards[i], who = pc.card.id + ' (' + (pc.type === 'expr' ? 'expression' : 'value') + ')';
+        const say = (what) => out.bad.push([who, what]);
         const R = el.getBoundingClientRect();
-        last = Math.max(last, R.bottom); first = Math.min(first, R.top);
-        out.card = [Math.min(out.card[0], R.width), R.height];
-        if (R.width < 44 - TOL) out.bad.push([who, 'the card is ' + Math.round(R.width) + ' px wide, under 44']);
+        last = Math.max(last, R.bottom);
+        out.card = [Math.min(out.card[0], R.width), Math.min(out.card[1], R.height)];
+        if (minCard && (R.width < minCard - TOL || R.height < minCard - TOL)) say('the card is ' + Math.round(R.width) + ' x ' + Math.round(R.height) + ' px, under ' + minCard);
         const face = el.querySelector('.pair-card-back'), F = face.getBoundingClientRect(), cs = getComputedStyle(face);
-        const px = (v) => parseFloat(v) || 0;
         const In = {l: F.left + px(cs.borderLeftWidth), r: F.right - px(cs.borderRightWidth), t: F.top + px(cs.borderTopWidth), b: F.bottom - px(cs.borderBottomWidth)};
         let C = null;
         const add = (r) => { if (!r.width && !r.height) return;
           C = C ? {l: Math.min(C.l, r.left), r: Math.max(C.r, r.right), t: Math.min(C.t, r.top), b: Math.max(C.b, r.bottom)}
                 : {l: r.left, r: r.right, t: r.top, b: r.bottom}; };
         const span = face.querySelector('span');
-        if (span) { add(span.getBoundingClientRect()); span.querySelectorAll('.katex-html .base').forEach(k => add(k.getBoundingClientRect())); }
         out.n++;
-        if (!C || !face.querySelector('.katex-html')) { out.bad.push([who, 'nothing is drawn on the face']); return; }
+        if (!span || !span.textContent.trim()) { say('nothing is drawn on the face'); return; }
+        add(span.getBoundingClientRect());
+        span.querySelectorAll('.katex-html .base, .katex-html .frac-line, .katex-html .hide-tail').forEach(k => add(k.getBoundingClientRect()));
+        const walk = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {         // every glyph's own box
+          if (n.parentElement.closest('.katex-mathml')) continue;
+          const r = document.createRange(); r.selectNodeContents(n);
+          for (const q of r.getClientRects()) add(q);
+        }
         if (C.l < In.l - TOL || C.r > In.r + TOL || C.t < In.t - TOL || C.b > In.b + TOL)
-          out.bad.push([who, 'its text is ' + Math.round(C.r - C.l) + ' x ' + Math.round(C.b - C.t) + ' and the face holds ' + Math.round(In.r - In.l) + ' x ' + Math.round(In.b - In.t)]);
+          say('its text is ' + Math.round(C.r - C.l) + ' x ' + Math.round(C.b - C.t) + ' and the face holds ' + Math.round(In.r - In.l) + ' x ' + Math.round(In.b - In.t));
+        const maths = span.querySelector('.katex');
+        const isWords = pc.type === 'expr' && words.includes(pc.card.id);
+        if (isWords && maths) say('a description is drawn by KaTeX, not as plain text in the page font');
+        if (!isWords && !span.querySelector('.katex-html')) say('maths is not drawn by KaTeX');
+        const size = px(getComputedStyle(maths || span).fontSize);
+        out.text = Math.min(out.text, size);
+        if (size < minText - 0.01) say('its text is ' + (Math.round(size * 10) / 10) + ' px, under ' + minText);
+        if (!maths) { const f = getComputedStyle(span).fontFamily.split(',')[0].trim();
+          if (f !== bodyFont) say('its words are in ' + f + ', not the page font ' + bodyFont); }
+        const tk = getComputedStyle(el, '::after');
+        if (tk.content === 'none' || !px(tk.width)) { say('the matched tick is not drawn'); return; }
+        const T = {r: R.right - px(tk.right), t: R.top + px(tk.top)}; T.l = T.r - px(tk.width); T.b = T.t + px(tk.height);
+        if (C.r > T.l + TOL && C.l < T.r - TOL && C.t < T.b - TOL && C.b > T.t + TOL) say('the tick overlaps its text');
       });
       out.ends = Math.max(out.ends, last);
       const hud = document.querySelector('#pairsGame .hud').getBoundingClientRect();
-      if (hud.top < -TOL) out.bad.push([deal, 'the HUD starts above the screen (' + Math.round(hud.top) + ')']);
+      if (hud.top < -TOL || !hud.height) out.bad.push([deal, 'the HUD is not on screen (top ' + Math.round(hud.top) + ')']);
       if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push([deal, 'the page scrolls sideways (' + document.documentElement.scrollWidth + ' in ' + innerWidth + ')']);
-      if (scrolls) { if (first >= fold) out.bad.push([deal, 'the grid starts at ' + Math.round(first) + ', below the fold (' + fold + ')']); }
-      else if (last > fold + TOL) out.bad.push([deal, 'the last card ends at ' + Math.round(last) + ', below the fold (' + fold + ')']);
+      if (last > fold + TOL) out.bad.push([deal, 'the last card ends at ' + Math.round(last) + ', below the fold (' + fold + ')']);
     }
   }
   return out;
 }"""
 
 
-def pairs_fit(fails, browser, base, html):
-    """Every Pairs card's text inside its face, and the HUD and 20 cards on one screen. Returns the figures for the
-    summary: [(mode, width, height, faces, where the last card ends, the fold, the narrowest card, a card's height)]."""
+def open_page(fails, browser, base, html, where, width, height, aa, cb):
+    ctx = new_context(browser, base, html, width, height, aa=aa, real_fonts=True)
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(base + '/games/%s/?cb=%s' % (SLUG, cb), wait_until='load', timeout=20000)
+    page.wait_for_function('typeof ALL_BANKS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+    if page.evaluate("() => document.body.classList.contains('accessible')") != aa:
+        fails.append('%s: the page is not in %s mode' % (where, 'Aa' if aa else 'normal'))
+    return ctx, page, errors
+
+
+def pairs_gate(fails, browser, base, html):
+    """Pairs is not offered on a phone, and says why; a resize on the menu re-checks; a game in progress is left
+    alone. Returns the number of size-and-mode cases checked."""
+    n = 0
+    for aa in (False, True):
+        mode = 'Aa' if aa else 'normal'
+        for width, height in GATE_SIZES:
+            where = '%s, %s %dx%d' % (GATE_TAG, mode, width, height)
+            ctx, page, errors = open_page(fails, browser, base, html, where, width, height, aa, 'gate')
+            bc.wait_settled(page)
+            for what in page.evaluate(GATE_JS, PAIRS_LINE):
+                fails.append('%s: %s' % (where, what))
+            if errors:
+                fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
+            ctx.close()
+            n += 1
+    where = '%s, normal 1280x720' % GATE_TAG
+    ctx, page, errors = open_page(fails, browser, base, html, where, 1280, 720, False, 'gate')
+    bc.wait_settled(page)
+    look = "() => { const b = document.querySelector('.mode-btn[data-mode=pairs]'); return [b.disabled, b.getAttribute('aria-disabled'), document.getElementById('modeDesc').textContent]; }"
+    resized = "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+    off, aria, text = page.evaluate(look)
+    if off or aria != 'false' or PAIRS_LINE in text:
+        fails.append('%s: on a big screen Pairs is not offered (disabled %s, aria-disabled %s)' % (where, off, aria))
+    page.set_viewport_size({'width': 375, 'height': 667})
+    page.evaluate(resized)
+    off, aria, text = page.evaluate(look)
+    if not off or aria != 'true' or PAIRS_LINE not in text:
+        fails.append('%s: shrunk to 375x667 on the menu, Pairs is still offered' % where)
+    page.set_viewport_size({'width': 1280, 'height': 720})
+    page.evaluate(resized)
+    off, aria, text = page.evaluate(look)
+    if off or aria != 'false' or PAIRS_LINE in text:
+        fails.append('%s: grown back to 1280x720 on the menu, Pairs is still not offered' % where)
+    page.click('.mode-btn[data-mode="pairs"]')
+    page.click('.play-btn')
+    if not page.evaluate("() => document.getElementById('pairsGame').classList.contains('active') && document.querySelectorAll('#pairsGrid .pair-card').length === 20"):
+        fails.append('%s: Pairs does not start on a big screen' % where)
+    page.set_viewport_size({'width': 375, 'height': 667})
+    page.evaluate(resized)
+    if not page.evaluate("() => document.getElementById('pairsGame').classList.contains('active') && document.querySelectorAll('#pairsGrid .pair-card').length === 20"):
+        fails.append('%s: a Pairs game in progress is interrupted when the window shrinks' % where)
+    if errors:
+        fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
+    ctx.close()
+    return n + 1
+
+
+def pairs_big(fails, browser, base, html, pools):
+    """Every Pairs card's text inside its face at 14 px or more, and the HUD and 20 cards on one screen, at each big
+    size. Returns the figures for the summary: [(mode, width, height, faces, the smallest card's width and height,
+    the smallest text, where the last card ends, the fold)]."""
+    words = [c['id'] for lv in LEVELS for c in pools[lv] if ONLY_WORDS.fullmatch(c['display'])]
     figures = []
     for aa in (False, True):
         mode = 'Aa' if aa else 'normal'
-        for width, height in PAIRS_SIZES[aa]:
+        for width, height in BIG_SIZES:
             where = '%s, %s %dx%d' % (PAIRS_TAG, mode, width, height)
-            ctx = new_context(browser, base, html, width, height, aa=aa, real_fonts=True)
-            page = ctx.new_page()
-            errors = []
-            page.on('pageerror', lambda e: errors.append(str(e)))
-            page.goto(base + '/games/%s/?cb=pairs' % SLUG, wait_until='load', timeout=20000)
-            page.wait_for_function('typeof ALL_BANKS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
-            if page.evaluate("() => document.body.classList.contains('accessible')") != aa:
-                fails.append('%s: the page is not in %s mode' % (where, mode))
+            ctx, page, errors = open_page(fails, browser, base, html, where, width, height, aa, 'pairs')
             page.evaluate(FIT_WARM_JS)
             page.evaluate("() => { document.getElementById('factText').textContent = ''; }")
             bc.wait_settled(page)
-            got = page.evaluate(PAIRS_FIT_JS, (aa, width, height) in PAIRS_SCROLLS)
+            got = page.evaluate(BIG_JS, [words, BIG_MIN_TEXT, BIG_MIN_CARD.get((width, height), 0)])
             ctx.close()
             bad = got['bad']
             for who, what in bad[:4]:
@@ -515,7 +630,9 @@ def pairs_fit(fails, browser, base, html):
                 fails.append('%s: and %d more' % (where, len(bad) - 4))
             if errors:
                 fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
-            figures.append((mode, width, height, got['n'], got['ends'], got['fold'], got['card'][0], got['card'][1]))
+            figures.append((mode, width, height, got['n'], got['card'][0], got['card'][1], got['text'], got['ends'], got['fold']))
+    if not words:
+        fails.append('%s: no card is only words: ONLY_WORDS no longer matches the bank' % PAIRS_TAG)
     return figures
 
 
@@ -552,9 +669,9 @@ def reveal(fails, browser, base, html):
     return figures
 
 
-def play(fails, html, pairs=True, fit=True, turn=True, grid=True):
-    """Returns (pools, card-fit figures, reveal figures, Pairs-fit figures); pools is None when a card's worth cannot
-    be told."""
+def play(fails, html, pairs=True, fit=True, turn=True, grid=True, gate=True):
+    """Returns (pools, card-fit figures, reveal figures, Pairs-big figures, gate cases); pools is None when a card's
+    worth cannot be told."""
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
@@ -573,7 +690,7 @@ def play(fails, html, pairs=True, fit=True, turn=True, grid=True):
             except ValueError as e:
                 fails.append(str(e))
                 browser.close()
-                return None, {}, {}, []
+                return None, {}, {}, [], 0
             if pairs:
                 page.evaluate("() => show('pairsGame')")
                 for lv, what, why in page.evaluate(SWEEP_JS, all_cases):
@@ -581,11 +698,12 @@ def play(fails, html, pairs=True, fit=True, turn=True, grid=True):
             ctx.close()
             figures = card_fit(fails, browser, base, html) if fit else {}
             turned = reveal(fails, browser, base, html) if turn else {}
-            dealt = pairs_fit(fails, browser, base, html) if grid else []
+            dealt = pairs_big(fails, browser, base, html, pools) if grid else []
+            gated = pairs_gate(fails, browser, base, html) if gate else 0
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
-            return pools, figures, turned, dealt
+            return pools, figures, turned, dealt, gated
     finally:
         proc.terminate()
         proc.wait()
@@ -610,15 +728,20 @@ PLANTS = [
      "const expr=document.getElementById('rightExpr'),val=document.getElementById('rightVal');"),
     # From here: (tag, what, new, old, more edits [(new, old), ...], a word the catch must hold).
     (FIT_TAG + ', normal 1280x720', 'the wrap rule back inside the phone block',
-     '.card-expr .katex .base,.pair-card-back .katex .base{white-space:normal;width:auto}\n', '',
-     [('  .pair-card-face{padding:3px}\n', '  .pair-card-face{padding:3px}\n  .card-expr .katex .base{white-space:normal;width:auto}\n')],
+     '.card-expr .katex .base{white-space:normal;width:auto}\n', '',
+     [('  .hol-card-face{padding:.5rem 1rem;gap:.4rem}\n', '  .hol-card-face{padding:.5rem 1rem;gap:.4rem}\n  .card-expr .katex .base{white-space:normal;width:auto}\n')],
      'ks3_31'),
-    (PAIRS_TAG, 'a Pairs face cuts off unwrapped text',
-     'padding:.4rem;text-align:center;font-size:.75rem}', 'padding:.4rem;text-align:center;font-size:.75rem;overflow:hidden}',
-     [('renderKatex(contentSpan,pc.content);letTextWrap(contentSpan);', 'renderKatex(contentSpan,pc.content);')],
-     'its text is'),
-    (PAIRS_TAG, 'the 3:4 Pairs cards (the grid passes the fold)',
-     '.pair-card{aspect-ratio:1/1;', '.pair-card{aspect-ratio:3/4;', [], 'below the fold'),
+    (PAIRS_TAG, "main's 8.4 px Pairs text",
+     'padding:6px;text-align:center;font-size:14px;line-height:1.25}', 'padding:6px;text-align:center;font-size:.75rem;line-height:1.25}',
+     [('.pair-text{display:inline-block;max-width:100%}\n', '.pair-text{display:inline-block;max-width:100%}\n.pair-card-back .katex{font-size:.7em!important}\n'),
+      ("  span.style.fontSize=Math.max(whole,loose,PAIR_TEXT_MIN)+'px';\n", "  span.style.fontSize='';\n")],
+     'px, under 14'),
+    (PAIRS_TAG + ', normal 1920x1080', 'the 600 px cap on the Pairs grid',
+     'const room=Math.min(1400,document.documentElement.clientWidth)-pad;', 'const room=Math.min(600,document.documentElement.clientWidth)-pad;',
+     [], 'under 150'),
+    (GATE_TAG + ', normal 375x667', 'the big-screen threshold removed',
+     'function pairsOffered(){return window.innerWidth>=600&&window.innerHeight>=500;}', 'function pairsOffered(){return true;}',
+     [], 'Pairs starts'),
 ]
 
 
@@ -634,7 +757,7 @@ def main():
     html = open(args.against or GAME, encoding='utf-8').read()
     fails = []
     check_text(fails, html)
-    pools, figures, turned, dealt = play(fails, html)
+    pools, figures, turned, dealt, gated = play(fails, html)
     if pools is not None:
         check_pools(fails, pools)
     n = sum(len(cases(pools[lv])) for lv in LEVELS) if pools and not fails else 0
@@ -643,10 +766,13 @@ def main():
         print('%s: card fit, %s: %d cards as the left and the revealed right card at %s; the tallest face needs %.1f px, '
               'the card is %.0f px%s' % (SLUG, mode, cards, ', '.join('%dx%d' % z for z in FIT_SIZES), tallest, card,
                                         '; and at %s' % ', '.join('%dx%d' % z for z in FIT_LAPTOP) if mode == 'normal' else ''))
-    for mode, width, height, faces, ends, fold, card_w, card_h in dealt:
-        print('%s: Pairs fit, %s %dx%d: %d faces, each text inside its face; cards %.0f x %.0f px; the last card ends at '
-              '%.0f, the fold is %.0f%s' % (SLUG, mode, width, height, faces, card_w, card_h, ends, fold,
-                                           ' (may scroll: canon 7.6.1)' if (mode == 'Aa', width, height) in PAIRS_SCROLLS else ''))
+    for mode, width, height, faces, card_w, card_h, text, ends, fold in dealt:
+        print('%s: Pairs big, %s %dx%d: %d faces, each text inside its face and clear of the tick; cards %.0f x %.0f px; '
+              'the smallest text %.1f px; the last card ends at %.0f, the fold is %.0f'
+              % (SLUG, mode, width, height, faces, card_w, card_h, text, ends, fold))
+    if gated:
+        print('%s: Pairs gate: greyed out with its line, and startGame() and Play refused, at %s, normal and Aa; the '
+              'resize checks at 1280x720 (%d cases)' % (SLUG, ', '.join('%dx%d' % z for z in GATE_SIZES), gated))
     for mode, (still, moving) in turned.items():
         print('%s: reveal, %s: %d hidden cards turned by Higher or Lower with reduced motion, and %d with motion, at %s; '
               'the face shown checked each time' % (SLUG, mode, still, moving, ', '.join('%dx%d' % z for z in REVEAL_SIZES)))
@@ -667,13 +793,15 @@ def main():
             check_text(rep, bad_html)
             planted = None
             if tag.startswith(FIT_TAG):
-                play(rep, bad_html, pairs=False, turn=False, grid=False)
+                play(rep, bad_html, pairs=False, turn=False, grid=False, gate=False)
             elif tag == REVEAL_TAG:
-                play(rep, bad_html, pairs=False, fit=False, grid=False)
-            elif tag == PAIRS_TAG:
-                play(rep, bad_html, pairs=False, fit=False, turn=False)
+                play(rep, bad_html, pairs=False, fit=False, grid=False, gate=False)
+            elif tag.startswith(PAIRS_TAG):
+                play(rep, bad_html, pairs=False, fit=False, turn=False, gate=False)
+            elif tag.startswith(GATE_TAG):
+                play(rep, bad_html, pairs=False, fit=False, turn=False, grid=False)
             elif tag.startswith(('ks3 ', 'gcse ', 'alevel ')):
-                planted = play(rep, bad_html, fit=False, turn=False, grid=False)[0]
+                planted = play(rep, bad_html, fit=False, turn=False, grid=False, gate=False)[0]
             if planted is not None:
                 check_pools(rep, planted)
             hit = [f for f in rep if f.startswith(tag) and word in f]
