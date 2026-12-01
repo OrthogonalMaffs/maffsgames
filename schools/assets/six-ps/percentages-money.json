@@ -21,7 +21,26 @@
     "10% of £200 is £20 (÷ 10).",
     "So £20 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 18000
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £20."
+    },
+    {
+     "answer": {
+      "pence": 1000
+     },
+     "line": "10% isn't £10. It's 10 hundredths of £200."
+    },
+    {
+     "answer": {
+      "pence": 200
+     },
+     "line": "The decimal point slipped one place: 10% of £200 is £20."
+    }
+   ],
    "try_without": true
   },
   {
@@ -43,7 +62,26 @@
     "£160 ÷ 2 = £80 (50% is a half).",
     "So £80 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 5000
+     },
+     "line": "50% isn't £50. It's 50 hundredths of £160."
+    },
+    {
+     "answer": {
+      "pence": 320
+     },
+     "line": "Taking 50% isn't dividing by 50. Find 10% (or 1%) and build up."
+    },
+    {
+     "answer": {
+      "pence": 800
+     },
+     "line": "The decimal point slipped one place: 50% of £160 is £80."
+    }
+   ],
    "try_without": true
   },
   {
@@ -65,7 +103,26 @@
     "£300 ÷ 4 = £75 (25% is a quarter).",
     "So £75 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 22500
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £75."
+    },
+    {
+     "answer": {
+      "pence": 2500
+     },
+     "line": "25% isn't £25. It's 25 hundredths of £300."
+    },
+    {
+     "answer": {
+      "pence": 1200
+     },
+     "line": "Taking 25% isn't dividing by 25. Find 10% (or 1%) and build up."
+    }
+   ],
    "try_without": true
   },
   {
@@ -88,7 +145,26 @@
     "20% is 2 lots of 10%: 2 × £6 = £12.",
     "So £12 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 4800
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £12."
+    },
+    {
+     "answer": {
+      "pence": 2000
+     },
+     "line": "20% isn't £20. It's 20 hundredths of £60."
+    },
+    {
+     "answer": {
+      "pence": 300
+     },
+     "line": "Taking 20% isn't dividing by 20. Find 10% (or 1%) and build up."
+    }
+   ],
    "try_without": true
   },
   {
@@ -111,7 +187,26 @@
     "5% is half of that: £1.",
     "So £1 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 1900
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £1."
+    },
+    {
+     "answer": {
+      "pence": 500
+     },
+     "line": "5% isn't £5. It's 5 hundredths of £20."
+    },
+    {
+     "answer": {
+      "pence": 400
+     },
+     "line": "Taking 5% isn't dividing by 5. Find 10% (or 1%) and build up."
+    }
+   ],
    "try_without": true
   },
   {
@@ -134,7 +229,26 @@
     "30% is 3 lots of 10%: 3 × £30 = £90.",
     "So £90 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 21000
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £90."
+    },
+    {
+     "answer": {
+      "pence": 3000
+     },
+     "line": "30% isn't £30. It's 30 hundredths of £300."
+    },
+    {
+     "answer": {
+      "pence": 1000
+     },
+     "line": "Taking 30% isn't dividing by 30. Find 10% (or 1%) and build up."
+    }
+   ],
    "try_without": true
   },
   {
@@ -158,7 +272,26 @@
     "15% is £12 + £6 = £18.",
     "So £18 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 10200
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £18."
+    },
+    {
+     "answer": {
+      "pence": 1500
+     },
+     "line": "15% isn't £15. It's 15 hundredths of £120."
+    },
+    {
+     "answer": {
+      "pence": 800
+     },
+     "line": "Taking 15% isn't dividing by 15. Find 10% (or 1%) and build up."
+    }
+   ],
    "try_without": true
   },
   {
@@ -181,7 +314,26 @@
     "75% is 3 quarters: 3 × £20 = £60.",
     "So £60 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 2000
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £60."
+    },
+    {
+     "answer": {
+      "pence": 7500
+     },
+     "line": "75% isn't £75. It's 75 hundredths of £80."
+    },
+    {
+     "answer": {
+      "pence": 600
+     },
+     "line": "The decimal point slipped one place: 75% of £80 is £60."
+    }
+   ],
    "try_without": true
   },
   {
@@ -204,7 +356,26 @@
     "40% is 4 lots of 10%: 4 × £12 = £48.",
     "So £48 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 7200
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £48."
+    },
+    {
+     "answer": {
+      "pence": 4000
+     },
+     "line": "40% isn't £40. It's 40 hundredths of £120."
+    },
+    {
+     "answer": {
+      "pence": 300
+     },
+     "line": "Taking 40% isn't dividing by 40. Find 10% (or 1%) and build up."
+    }
+   ],
    "try_without": true
   },
   {
@@ -227,7 +398,26 @@
     "12% is 12 lots of 1%: 12 × £3.79 = £45.48.",
     "So £45.48 is taken off the price."
    ],
-   "slip": []
+   "slip": [
+    {
+     "answer": {
+      "pence": 33352
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £45.48."
+    },
+    {
+     "answer": {
+      "pence": 1200
+     },
+     "line": "12% isn't £12. It's 12 hundredths of £379."
+    },
+    {
+     "answer": {
+      "pence": 3790
+     },
+     "line": "That's 10%. The question takes off 12%."
+    }
+   ]
   },
   {
    "id": "percentages-money-fca6d97b",
@@ -249,7 +439,26 @@
     "8% is 8 lots of 1%: 8 × £6.49 = £51.92.",
     "So £51.92 is taken off the price."
    ],
-   "slip": []
+   "slip": [
+    {
+     "answer": {
+      "pence": 59708
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £51.92."
+    },
+    {
+     "answer": {
+      "pence": 800
+     },
+     "line": "8% isn't £8. It's 8 hundredths of £649."
+    },
+    {
+     "answer": {
+      "pence": 6490
+     },
+     "line": "That's 10%. The question takes off 8%."
+    }
+   ]
   },
   {
    "id": "percentages-money-5a2760ad",
@@ -272,7 +481,26 @@
     "35% is 3 × £60 + £30 = £210.",
     "So £210 is taken off the price."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "pence": 39000
+     },
+     "line": "That's the price after the discount. The question asks how much is taken off: £210."
+    },
+    {
+     "answer": {
+      "pence": 3500
+     },
+     "line": "35% isn't £35. It's 35 hundredths of £600."
+    },
+    {
+     "answer": {
+      "pence": 2100
+     },
+     "line": "The decimal point slipped one place: 35% of £600 is £210."
+    }
+   ],
    "try_without": true
   },
   {
@@ -300,6 +528,18 @@
       "pence": 4000
      },
      "line": "£40 is the 10% itself. The question asks for the new price, so take it off: £400 − £40 = £360."
+    },
+    {
+     "answer": {
+      "pence": 44000
+     },
+     "line": "A sale takes it off; a rise adds it on: £400 − £40 = £360."
+    },
+    {
+     "answer": {
+      "pence": 39000
+     },
+     "line": "10% off isn't £10 off. Work out 10% of £400 first: £40."
     }
    ],
    "try_without": true
@@ -330,6 +570,18 @@
       "pence": 800
      },
      "line": "£8 is the 20% itself. The question asks for the new price, so take it off: £40 − £8 = £32."
+    },
+    {
+     "answer": {
+      "pence": 4800
+     },
+     "line": "A sale takes it off; a rise adds it on: £40 − £8 = £32."
+    },
+    {
+     "answer": {
+      "pence": 2000
+     },
+     "line": "20% off isn't £20 off. Work out 20% of £40 first: £8."
     }
    ],
    "try_without": true
@@ -359,6 +611,18 @@
       "pence": 3000
      },
      "line": "£30 is the 25% itself. The question asks for the new price, so take it off: £120 − £30 = £90."
+    },
+    {
+     "answer": {
+      "pence": 15000
+     },
+     "line": "A sale takes it off; a rise adds it on: £120 − £30 = £90."
+    },
+    {
+     "answer": {
+      "pence": 9500
+     },
+     "line": "25% off isn't £25 off. Work out 25% of £120 first: £30."
     }
    ],
    "try_without": true
@@ -389,6 +653,18 @@
       "pence": 2400
      },
      "line": "£24 is the 30% itself. The question asks for the new price, so take it off: £80 − £24 = £56."
+    },
+    {
+     "answer": {
+      "pence": 10400
+     },
+     "line": "A sale takes it off; a rise adds it on: £80 − £24 = £56."
+    },
+    {
+     "answer": {
+      "pence": 5000
+     },
+     "line": "30% off isn't £30 off. Work out 30% of £80 first: £24."
     }
    ],
    "try_without": true
@@ -420,6 +696,18 @@
       "pence": 3600
      },
      "line": "£36 is the 15% itself. The question asks for the new price, so take it off: £240 − £36 = £204."
+    },
+    {
+     "answer": {
+      "pence": 27600
+     },
+     "line": "A sale takes it off; a rise adds it on: £240 − £36 = £204."
+    },
+    {
+     "answer": {
+      "pence": 22500
+     },
+     "line": "15% off isn't £15 off. Work out 15% of £240 first: £36."
     }
    ],
    "try_without": true
@@ -450,6 +738,18 @@
       "pence": 24000
      },
      "line": "£240 is the 40% itself. The question asks for the new price, so take it off: £600 − £240 = £360."
+    },
+    {
+     "answer": {
+      "pence": 84000
+     },
+     "line": "A sale takes it off; a rise adds it on: £600 − £240 = £360."
+    },
+    {
+     "answer": {
+      "pence": 56000
+     },
+     "line": "40% off isn't £40 off. Work out 40% of £600 first: £240."
     }
    ],
    "try_without": true
@@ -480,6 +780,18 @@
       "pence": 6588
      },
      "line": "£65.88 is the 12% itself. The question asks for the new price, so take it off: £549 − £65.88 = £483.12."
+    },
+    {
+     "answer": {
+      "pence": 61488
+     },
+     "line": "A sale takes it off; a rise adds it on: £549 − £65.88 = £483.12."
+    },
+    {
+     "answer": {
+      "pence": 53700
+     },
+     "line": "12% off isn't £12 off. Work out 12% of £549 first: £65.88."
     }
    ]
   },
@@ -508,6 +820,18 @@
       "pence": 2400
      },
      "line": "£24 is the 10% itself. The question asks for the new price, so add it on: £240 + £24 = £264."
+    },
+    {
+     "answer": {
+      "pence": 21600
+     },
+     "line": "A sale takes it off; a rise adds it on: £240 + £24 = £264."
+    },
+    {
+     "answer": {
+      "pence": 25000
+     },
+     "line": "10% on isn't £10 on. Work out 10% of £240 first: £24."
     }
    ],
    "try_without": true
@@ -538,6 +862,18 @@
       "pence": 300
      },
      "line": "£3 is the 5% itself. The question asks for the new price, so add it on: £60 + £3 = £63."
+    },
+    {
+     "answer": {
+      "pence": 5700
+     },
+     "line": "A sale takes it off; a rise adds it on: £60 + £3 = £63."
+    },
+    {
+     "answer": {
+      "pence": 6500
+     },
+     "line": "5% on isn't £5 on. Work out 5% of £60 first: £3."
     }
    ],
    "try_without": true
@@ -568,6 +904,18 @@
       "pence": 10000
      },
      "line": "£100 is the 20% itself. The question asks for the new price, so add it on: £500 + £100 = £600."
+    },
+    {
+     "answer": {
+      "pence": 40000
+     },
+     "line": "A sale takes it off; a rise adds it on: £500 + £100 = £600."
+    },
+    {
+     "answer": {
+      "pence": 52000
+     },
+     "line": "20% on isn't £20 on. Work out 20% of £500 first: £100."
     }
    ],
    "try_without": true
@@ -599,6 +947,18 @@
       "pence": 300
      },
      "line": "£3 is the 15% itself. The question asks for the new price, so add it on: £20 + £3 = £23."
+    },
+    {
+     "answer": {
+      "pence": 1700
+     },
+     "line": "A sale takes it off; a rise adds it on: £20 + £3 = £23."
+    },
+    {
+     "answer": {
+      "pence": 3500
+     },
+     "line": "15% on isn't £15 on. Work out 15% of £20 first: £3."
     }
    ],
    "try_without": true
@@ -629,6 +989,18 @@
       "pence": 232
      },
      "line": "£2.32 is the 8% itself. The question asks for the new price, so add it on: £29 + £2.32 = £31.32."
+    },
+    {
+     "answer": {
+      "pence": 2668
+     },
+     "line": "A sale takes it off; a rise adds it on: £29 + £2.32 = £31.32."
+    },
+    {
+     "answer": {
+      "pence": 3700
+     },
+     "line": "8% on isn't £8 on. Work out 8% of £29 first: £2.32."
     }
    ]
   },
@@ -653,7 +1025,26 @@
     "1% of the original price £500 is £5 (÷ 100).",
     "£50 ÷ £5 = 10, so the reduction is 10%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 90
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 50
+     },
+     "line": "£50 off isn't 50% off. Divide the change by the original price, £500."
+    },
+    {
+     "answer": {
+      "value": 0.1
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -683,6 +1074,18 @@
       "value": 25
      },
      "line": "The change was divided by the new price, £640. A percentage change is a percentage of the original price, £800."
+    },
+    {
+     "answer": {
+      "value": 80
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 160
+     },
+     "line": "£160 off isn't 160% off. Divide the change by the original price, £800."
     }
    ],
    "try_without": true
@@ -708,7 +1111,26 @@
     "1% of the original price £400 is £4 (÷ 100).",
     "£100 ÷ £4 = 25, so the reduction is 25%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 75
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 100
+     },
+     "line": "£100 off isn't 100% off. Divide the change by the original price, £400."
+    },
+    {
+     "answer": {
+      "value": 0.25
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -732,7 +1154,26 @@
     "1% of the original price £120 is £1.20 (÷ 100).",
     "£36 ÷ £1.20 = 30, so the reduction is 30%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 70
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 36
+     },
+     "line": "£36 off isn't 36% off. Divide the change by the original price, £120."
+    },
+    {
+     "answer": {
+      "value": 0.3
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -756,7 +1197,26 @@
     "1% of the original price £400 is £4 (÷ 100).",
     "£60 ÷ £4 = 15, so the reduction is 15%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 85
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 60
+     },
+     "line": "£60 off isn't 60% off. Divide the change by the original price, £400."
+    },
+    {
+     "answer": {
+      "value": 0.15
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -780,7 +1240,26 @@
     "1% of the original price £40 is £0.40 (÷ 100).",
     "£16 ÷ £0.40 = 40, so the reduction is 40%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 60
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 16
+     },
+     "line": "£16 off isn't 16% off. Divide the change by the original price, £40."
+    },
+    {
+     "answer": {
+      "value": 0.4
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -804,7 +1283,26 @@
     "1% of the original price £20 is £0.20 (÷ 100).",
     "£2.40 ÷ £0.20 = 12, so the reduction is 12%."
    ],
-   "slip": []
+   "slip": [
+    {
+     "answer": {
+      "value": 88
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 2.4
+     },
+     "line": "£2.40 off isn't 2.4% off. Divide the change by the original price, £20."
+    },
+    {
+     "answer": {
+      "value": 0.12
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ]
   },
   {
    "id": "percentages-money-0c0ac212",
@@ -827,7 +1325,26 @@
     "1% of the original price £600 is £6 (÷ 100).",
     "£60 ÷ £6 = 10, so the increase is 10%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 110
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 60
+     },
+     "line": "£60 on isn't 60% on. Divide the change by the original price, £600."
+    },
+    {
+     "answer": {
+      "value": 0.1
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -851,7 +1368,26 @@
     "1% of the original price £40 is £0.40 (÷ 100).",
     "£8 ÷ £0.40 = 20, so the increase is 20%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 120
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 8
+     },
+     "line": "£8 on isn't 8% on. Divide the change by the original price, £40."
+    },
+    {
+     "answer": {
+      "value": 0.2
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -881,6 +1417,18 @@
       "value": 20
      },
      "line": "The change was divided by the new price, £200. A percentage change is a percentage of the original price, £160."
+    },
+    {
+     "answer": {
+      "value": 125
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 40
+     },
+     "line": "£40 on isn't 40% on. Divide the change by the original price, £160."
     }
    ],
    "try_without": true
@@ -906,7 +1454,26 @@
     "1% of the original price £80 is £0.80 (÷ 100).",
     "£4 ÷ £0.80 = 5, so the increase is 5%."
    ],
-   "slip": [],
+   "slip": [
+    {
+     "answer": {
+      "value": 105
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 4
+     },
+     "line": "£4 on isn't 4% on. Divide the change by the original price, £80."
+    },
+    {
+     "answer": {
+      "value": 0.05
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ],
    "try_without": true
   },
   {
@@ -930,7 +1497,26 @@
     "1% of the original price £200 is £2 (÷ 100).",
     "£16 ÷ £2 = 8, so the increase is 8%."
    ],
-   "slip": []
+   "slip": [
+    {
+     "answer": {
+      "value": 108
+     },
+     "line": "That's the new price as a percentage of the old one. The question asks for the change."
+    },
+    {
+     "answer": {
+      "value": 16
+     },
+     "line": "£16 on isn't 16% on. Divide the change by the original price, £200."
+    },
+    {
+     "answer": {
+      "value": 0.08
+     },
+     "line": "That's the change divided by the original price. Multiply by 100 to make it a percentage."
+    }
+   ]
   },
   {
    "id": "percentages-money-0310bb1a",
@@ -955,9 +1541,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 3840
+     },
+     "line": "20% of £32 isn't 20% of the original. £32 is already 80% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 2560
      },
      "line": "Taking 20% off £32 gives £25.60, which is not the original price. £32 is already 80% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 16000
+     },
+     "line": "£32 is 80% of the original, not 20%. Divide by 80, then multiply by 100."
     }
    ],
    "try_without": true
@@ -985,9 +1583,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 1980
+     },
+     "line": "10% of £18 isn't 10% of the original. £18 is already 90% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 1620
      },
      "line": "Taking 10% off £18 gives £16.20, which is not the original price. £18 is already 90% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 18000
+     },
+     "line": "£18 is 90% of the original, not 10%. Divide by 90, then multiply by 100."
     }
    ],
    "try_without": true
@@ -1015,9 +1625,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 27300
+     },
+     "line": "30% of £210 isn't 30% of the original. £210 is already 70% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 14700
      },
      "line": "Taking 30% off £210 gives £147, which is not the original price. £210 is already 70% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 70000
+     },
+     "line": "£210 is 70% of the original, not 30%. Divide by 70, then multiply by 100."
     }
    ],
    "try_without": true
@@ -1045,9 +1667,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 5040
+     },
+     "line": "40% of £36 isn't 40% of the original. £36 is already 60% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 2160
      },
      "line": "Taking 40% off £36 gives £21.60, which is not the original price. £36 is already 60% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 9000
+     },
+     "line": "£36 is 60% of the original, not 40%. Divide by 60, then multiply by 100."
     }
    ],
    "try_without": true
@@ -1075,9 +1709,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 12000
+     },
+     "line": "50% of £80 isn't 50% of the original. £80 is already 50% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 4000
      },
      "line": "Taking 50% off £80 gives £40, which is not the original price. £80 is already 50% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 13000
+     },
+     "line": "The 50% was of the original price, not £50."
     }
    ],
    "try_without": true
@@ -1105,9 +1751,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 3750
+     },
+     "line": "25% of £30 isn't 25% of the original. £30 is already 75% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 2250
      },
      "line": "Taking 25% off £30 gives £22.50, which is not the original price. £30 is already 75% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 12000
+     },
+     "line": "£30 is 75% of the original, not 25%. Divide by 75, then multiply by 100."
     }
    ]
   },
@@ -1134,9 +1792,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 48875
+     },
+     "line": "15% of £425 isn't 15% of the original. £425 is already 85% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 36125
      },
      "line": "Taking 15% off £425 gives £361.25, which is not the original price. £425 is already 85% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 44000
+     },
+     "line": "The 15% was of the original price, not £15."
     }
    ]
   },
@@ -1163,9 +1833,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 49280
+     },
+     "line": "12% of £440 isn't 12% of the original. £440 is already 88% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 38720
      },
      "line": "Taking 12% off £440 gives £387.20, which is not the original price. £440 is already 88% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 45200
+     },
+     "line": "The 12% was of the original price, not £12."
     }
    ]
   },
@@ -1192,9 +1874,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 48000
+     },
+     "line": "20% of £600 isn't 20% of the original. £600 is already 120% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 72000
      },
      "line": "Adding 20% to £600 gives £720, which is not the original price. £600 is already 120% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 300000
+     },
+     "line": "£600 is 120% of the original, not 20%. Divide by 120, then multiply by 100."
     }
    ],
    "try_without": true
@@ -1222,9 +1916,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 39600
+     },
+     "line": "10% of £440 isn't 10% of the original. £440 is already 110% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 48400
      },
      "line": "Adding 10% to £440 gives £484, which is not the original price. £440 is already 110% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 440000
+     },
+     "line": "£440 is 110% of the original, not 10%. Divide by 110, then multiply by 100."
     }
    ],
    "try_without": true
@@ -1252,9 +1958,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 15000
+     },
+     "line": "50% of £300 isn't 50% of the original. £300 is already 150% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 45000
      },
      "line": "Adding 50% to £300 gives £450, which is not the original price. £300 is already 150% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 60000
+     },
+     "line": "£300 is 150% of the original, not 50%. Divide by 150, then multiply by 100."
     }
    ],
    "try_without": true
@@ -1282,9 +2000,21 @@
    "slip": [
     {
      "answer": {
+      "pence": 28125
+     },
+     "line": "25% of £375 isn't 25% of the original. £375 is already 125% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
       "pence": 46875
      },
      "line": "Adding 25% to £375 gives £468.75, which is not the original price. £375 is already 125% of the original, so work back to 100%."
+    },
+    {
+     "answer": {
+      "pence": 150000
+     },
+     "line": "£375 is 125% of the original, not 25%. Divide by 125, then multiply by 100."
     }
    ]
   },
@@ -1297,7 +2027,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£400 is put into a savings account paying 5% simple interest a year. How much interest is earned in 3 years?",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £400 into a savings account paying 5% simple interest a year. How much interest does it earn in 3 years?",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1314,6 +2044,18 @@
       "pence": 6305
      },
      "line": "That treats the interest as compound, with each year's interest added before the next is worked out. The question says simple interest: the same £20 every year."
+    },
+    {
+     "answer": {
+      "pence": 46000
+     },
+     "line": "That's the total in the fund. The question asks for the interest."
+    },
+    {
+     "answer": {
+      "pence": 2000
+     },
+     "line": "That's after one year. The question asks about 3 years."
     }
    ]
   },
@@ -1326,7 +2068,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£4000 is put into a savings account paying 4% compound interest a year. How much is in the account after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £4000 into a savings account paying 4% compound interest a year. How much is in his Vegas fund after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1368,7 +2110,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A car costs £18000 new. Its value falls by 12% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £18000 new. Its value falls by 12% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1386,6 +2128,18 @@
       "pence": 2257920
      },
      "line": "The value falls, so the multiplier is 100% − 12% = 0.88, not 1.12."
+    },
+    {
+     "answer": {
+      "pence": 1368000
+     },
+     "line": "That takes the same amount off every year. Depreciation takes 12% of what the van is worth now, each year."
+    },
+    {
+     "answer": {
+      "pence": 1584000
+     },
+     "line": "That's after one year. The question asks about 2 years."
     }
    ]
   },
@@ -1398,7 +2152,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£2500 is put into a savings account paying 8% compound interest a year. How much is in the account after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £2500 into a savings account paying 8% compound interest a year. How much is in his Vegas fund after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1441,7 +2195,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£2500 is put into a savings account paying 2% simple interest a year. How much is in the account after 4 years?",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £2500 into a savings account paying 2% simple interest a year. How much is in his Vegas fund after 4 years?",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1459,6 +2213,18 @@
       "pence": 270608
      },
      "line": "That treats the interest as compound, with each year's interest added before the next is worked out. The question says simple interest: the same £50 every year."
+    },
+    {
+     "answer": {
+      "pence": 20000
+     },
+     "line": "That's the interest on its own. The question asks for the total."
+    },
+    {
+     "answer": {
+      "pence": 255000
+     },
+     "line": "That's after one year. The question asks about 4 years."
     }
    ]
   },
@@ -1471,7 +2237,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A car costs £24000 new. Its value falls by 10% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £24000 new. Its value falls by 10% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1496,6 +2262,12 @@
       "pence": 2400
      },
      "line": "A fall of 10% leaves 90%, so the multiplier is 0.9, not 0.1."
+    },
+    {
+     "answer": {
+      "pence": 1680000
+     },
+     "line": "That takes the same amount off every year. Depreciation takes 10% of what the van is worth now, each year."
     }
    ]
   },
@@ -1508,7 +2280,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£250 is put into a savings account paying 8% compound interest a year. How much interest is earned in 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £250 into a savings account paying 8% compound interest a year. How much interest does it earn in 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1551,7 +2323,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£250 is put into a savings account paying 8% compound interest a year. How much is in the account after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £250 into a savings account paying 8% compound interest a year. How much is in his Vegas fund after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1594,7 +2366,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£1000 is put into a savings account paying 2% simple interest a year. How much interest is earned in 5 years?",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £1000 into a savings account paying 2% simple interest a year. How much interest does it earn in 5 years?",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1611,6 +2383,18 @@
       "pence": 10408
      },
      "line": "That treats the interest as compound, with each year's interest added before the next is worked out. The question says simple interest: the same £20 every year."
+    },
+    {
+     "answer": {
+      "pence": 110000
+     },
+     "line": "That's the total in the fund. The question asks for the interest."
+    },
+    {
+     "answer": {
+      "pence": 2000
+     },
+     "line": "That's after one year. The question asks about 5 years."
     }
    ]
   },
@@ -1623,7 +2407,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A car costs £8000 new. Its value falls by 10% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £8000 new. Its value falls by 10% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1647,6 +2431,12 @@
       "pence": 8000
      },
      "line": "A fall of 10% leaves 90%, so the multiplier is 0.9, not 0.1."
+    },
+    {
+     "answer": {
+      "pence": 640000
+     },
+     "line": "That takes the same amount off every year. Depreciation takes 10% of what the van is worth now, each year."
     }
    ]
   },
@@ -1659,7 +2449,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "£500 is put into a savings account paying 4% compound interest a year. How much is in the account after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £500 into a savings account paying 4% compound interest a year. How much is in his Vegas fund after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1701,7 +2491,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A car costs £12000 new. Its value falls by 25% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £12000 new. Its value falls by 25% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -1720,6 +2510,18 @@
       "pence": 2343750
      },
      "line": "The value falls, so the multiplier is 100% − 25% = 0.75, not 1.25."
+    },
+    {
+     "answer": {
+      "pence": 300000
+     },
+     "line": "That takes the same amount off every year. Depreciation takes 25% of what the van is worth now, each year."
+    },
+    {
+     "answer": {
+      "pence": 900000
+     },
+     "line": "That's after one year. The question asks about 3 years."
     }
    ]
   }

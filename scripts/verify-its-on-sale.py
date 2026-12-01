@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: It's on Sale! (every question of the five stages over 40 seeds a slot recomputed from its own params with exact fractions, never from the module's code: answer, every named slip, the numbers in the stem, the worked lines; sessions of 10 slots easiest first with the example never among them; the game's marking against an independent marker on thousands of typed answers: format, unreadable, slip, wrong, right; every stage played in the page at 390 px, a full stage each, and at 375 px, the first questions: worked example, typed answers on the tag with the keypad open, a format answer never marked, a named slip, the calculator note and badge by stage, the Stage 5 calculator open; answer box, Check and Next above the fold; no sideways scroll; one submission a stage; every stage played at 360, 320, 1280 and 1366 px, the first questions: the same checks, the short phones and the two laptop sizes; fault-injection self-test: the planted faults, each caught, including a wrong new price, a reverse percentage worked the wrong way round and a format answer marked right) | | 4
+# ci-shards: It's on Sale! (every question of the five stages over 40 seeds a slot recomputed from its own params with exact fractions, never from the module's code: answer, the three named slips (each the recomputed value of its mistake, positive, exact, different from the answer and from each other, and the first three candidates that pass in the stated order), the numbers in the stem, the worked lines; sessions of 10 slots easiest first with the example never among them; the game's marking against an independent marker on thousands of typed answers: format, unreadable, slip, wrong, right; every stage played in the page at 390 px, a full stage each, and at 375 px, the first questions: worked example, typed answers on the tag with the keypad open, a format answer never marked, a named slip, the calculator note and badge by stage, the Stage 5 calculator open; answer box, Check and Next above the fold; no sideways scroll; one submission a stage; every stage played at 360, 320, 1280 and 1366 px, the first questions: the same checks, the short phones and the two laptop sizes; fault-injection self-test: the planted faults, each caught, including a wrong new price, a reverse percentage worked the wrong way round, a format answer marked right, a fourth slip, two equal slips, a slip equal to the answer, a slip that is not whole pence and a question left with two slips) | | 4
 # ci-deps: games/its-on-sale/ schools/assets/percentages-money-generator.js
 """Independent verification for It's on Sale! (games/its-on-sale/), built 27 Oct 2026 (contract ITS-ON-SALE, Jon).
 SR-30: checked from its first PR.
@@ -13,7 +13,11 @@ Python, from each question's own `params` and with exact fractions, never from t
   Answer    stage 1 p% of B; stage 2 B -+ p% of B; stage 3 the percentage change |N - O| / O x 100; stage 4 the original from
             N = k% of it; stage 5 simple interest P r y / 100, compound and depreciation P (100 -+ r)^y / 100^y rounded half up to
             the penny, interest or total as asked.
-  Slips     every named slip's value is recomputed by its kind, differs from the answer and from every other slip.
+  Slips     exactly three a question (contract ITS-ON-SALE-BANK, 1 Dec 2026). Each stage's candidate mistakes are rebuilt here in
+            the bank header's order, each at the exact value of its mistake, and the first three that pass the three rules
+            (positive; different from the answer and from every slip already kept; exact: whole pence, in stage 5 after
+            rounding half up, or a percentage with at most two decimal places) must be the question's slips, kind for kind
+            and value for value, in that order.
   Stem      the amounts, the percentage and the years in the wording are the params' (a stem that says 20% over a 30% sum fails).
   Worked    at least two lines, and the answer written out in them.
   Session   10 distinct slots of 1 to 11, ascending (easiest first), the worked example (slot 0) never among them; no repeated
@@ -62,49 +66,86 @@ def money(p):
 
 
 # ---------------------------------------------------------------- recompute a question from its params
+def first_three(answer, cands, percent):
+    """The three rules of the bank's header, applied in order: (i) positive, (ii) not the answer and not a slip already kept,
+    (iii) exact (whole pence; a percentage with at most two decimal places). Returns the first three that pass."""
+    kept = []
+    for kind, v in cands:
+        v = Fraction(v)
+        exact = (v * 100 if percent else v).denominator == 1
+        if len(kept) < 3 and v > 0 and exact and v != answer and all(v != w for _, w in kept):
+            kept.append((kind, v))
+    return kept
+
+
 def expected(q):
+    """The answer and the three slips the params give: ({'money': pence} or {'value': percent}, [(kind, {same shape})]).
+    Written from the mistakes themselves, not from the generator's code or gen-six-ps.py's pm_expected()."""
     st, p = q['stage'], q['params']
     if st == 1:
-        return {'money': Fraction(p['base'] * p['pct'], 100)}, []
+        B, pc = p['base'], p['pct']
+        ans = Fraction(B * pc, 100)
+        cands = [('gave_new_price', Fraction(B * (100 - pc), 100)),          # the price after the discount
+                 ('percent_as_pounds', pc * 100),                              # 15% read as GBP 15
+                 ('divided_by_percent', Fraction(B, pc)),                      # the price divided by the percentage
+                 ('place_value', Fraction(B * pc, 1000))]                      # the decimal point one place out
+        if pc != 10:
+            cands.append(('ten_percent_only', Fraction(B, 10)))                # stopped at 10%
+        return {'money': ans}, [(k, {'money': v}) for k, v in first_three(ans, cands, False)]
     if st == 2:
-        x = Fraction(p['base'] * p['pct'], 100)
-        ans = p['base'] - x if p['dir'] == 'dec' else p['base'] + x
-        return {'money': ans}, [('only_percentage', {'money': x})]
+        B, pc, sign = p['base'], p['pct'], (-1 if p['dir'] == 'dec' else 1)
+        ans = Fraction(B * (100 + sign * pc), 100)
+        cands = [('only_percentage', abs(ans - B)),                            # the percentage itself
+                 ('wrong_direction', Fraction(B * (100 - sign * pc), 100)),    # added for a sale, taken off for a rise
+                 ('percent_as_pounds', B + sign * pc * 100),                   # 15% off read as GBP 15 off
+                 ('place_value', Fraction(B * (1000 + sign * pc), 1000))]      # a tenth of the percentage taken off or added
+        return {'money': ans}, [(k, {'money': v}) for k, v in first_three(ans, cands, False)]
     if st == 3:
         O, N = p['old'], p['new']
         v = Fraction(abs(N - O) * 100, O)
-        over = Fraction(abs(N - O) * 100, N)
-        slips = []
-        if (over * 100).denominator == 1 and over != v:        # only where a student can type it exactly
-            slips.append(('over_new', {'value': over}))
-        return {'value': v}, slips
+        cands = [('over_new', Fraction(abs(N - O) * 100, N)),                  # the change over the new price
+                 ('what_is_left', 100 + (v if N > O else -v)),                 # the new price as a percentage of the old
+                 ('pounds_as_percent', Fraction(abs(N - O), 100)),             # the change in pounds, read as a percentage
+                 ('forgot_times_100', v / 100)]                                # the change over the original, not times 100
+        return {'value': v}, [(k, {'value': w}) for k, w in first_three(v, cands, True)]
     if st == 4:
-        k = 100 - p['pct'] if p['dir'] == 'dec' else 100 + p['pct']
-        ans = Fraction(p['newp'] * 100, k)
-        wrong = Fraction(p['newp'] * (100 - p['pct'] if p['dir'] == 'dec' else 100 + p['pct']), 100)
-        slips = [('off_sale_price', {'money': wrong})] if wrong.denominator == 1 and wrong != ans else []
-        return {'money': ans}, slips
+        N, pc, fall = p['newp'], p['pct'], p['dir'] == 'dec'
+        k = 100 - pc if fall else 100 + pc
+        ans = Fraction(N * 100, k)
+        cands = [('add_back_on_sale_price', Fraction(N * (200 - k), 100)),     # the percentage of the new price put back (or taken off)
+                 ('off_sale_price', Fraction(N * k, 100)),                     # the change made a second time
+                 ('divided_by_percent', Fraction(N * 100, pc)),                # the new price treated as pc% of the original
+                 ('percent_as_pounds', N + (pc * 100 if fall else -pc * 100)),  # the percentage read as pounds
+                 ('gave_sale_price', N)]                                       # the price now
+        return {'money': ans}, [(k2, {'money': v}) for k2, v in first_three(ans, cands, False)]
     P, r, y, qty, kind = p['principal'], p['rate'], p['years'], p['qty'], p['kind']
+    grow = lambda m, n: half_up(Fraction(P * m ** n, 100 ** n))                # P at the multiplier m%, n years, to the penny
     if kind == 'simple':
         I = Fraction(P * r * y, 100)
         ans = I if qty == 'interest' else P + I
-        comp = half_up(Fraction(P) * (100 + r) ** y / Fraction(100) ** y)
-        return {'money': ans}, [('compound_for_simple', {'money': comp - P if qty == 'interest' else comp})]
-    m = 100 - r if kind == 'depreciation' else 100 + r
-    amount = half_up(Fraction(P) * m ** y / Fraction(100) ** y)
+        yr = Fraction(P * r, 100)
+        cands = [('compound_for_simple', grow(100 + r, y) - (P if qty == 'interest' else 0)),
+                 ('interest_total_swap', P + I if qty == 'interest' else I),
+                 ('one_year_only', yr if qty == 'interest' else P + yr)]
+        return {'money': ans}, [(k, {'money': v}) for k, v in first_three(ans, cands, False)]
     q0 = P if qty == 'interest' else 0
-    ans = amount - q0
-    slips = []
     if kind == 'compound':
-        slips.append(('simple_for_compound', {'money': half_up(Fraction(P * 100 + P * r * y, 100)) - q0}))
-        slips.append(('times_years', {'money': half_up(Fraction(P * m * y, 100)) - q0}))
+        total = grow(100 + r, y)
+        ans = total - q0
+        cands = [('simple_for_compound', half_up(Fraction(P * 100 + P * r * y, 100)) - q0),
+                 ('times_years', half_up(Fraction(P * (100 + r) * y, 100)) - q0)]
         if r < 10:
-            slips.append(('multiplier_digit', {'money': half_up(Fraction(P) * (100 + r * 10) ** y / Fraction(100) ** y) - q0}))
+            cands.append(('multiplier_digit', grow(100 + r * 10, y) - q0))
+        cands += [('interest_total_swap', total if qty == 'interest' else total - P),
+                  ('one_year_only', grow(100 + r, 1) - q0)]
     else:
-        slips.append(('depreciation_added', {'money': half_up(Fraction(P) * (100 + r) ** y / Fraction(100) ** y) - q0}))
+        ans = grow(100 - r, y)
+        cands = [('depreciation_added', grow(100 + r, y))]
         if r % 10 == 0:
-            slips.append(('multiplier_digit', {'money': half_up(Fraction(P) * r ** y / Fraction(100) ** y) - q0}))
-    return {'money': ans}, [(k, v) for k, v in slips if v['money'] != ans]
+            cands.append(('multiplier_digit', grow(r, y)))
+        cands += [('simple_depreciation', half_up(Fraction(P * (100 - r * y), 100))),
+                  ('one_year_only', grow(100 - r, 1))]
+    return {'money': Fraction(ans)}, [(k, {'money': v}) for k, v in first_three(ans, cands, False)]
 
 
 def friendly_expected(q, ans):
@@ -155,26 +196,31 @@ def check_question(q):
             errs.append('%s: answer %s but the params give %s%%' % (tag, a, ans['value']))
     if (q['stage'] == 3) != (a.get('type') == 'percent'):
         errs.append('%s: only stage 3 has a percentage answer' % tag)
-    # the slips: every expected one is present with the recomputed value; none equals the answer or another slip
-    seen = [val(ans)]
-    have = {s['kind']: s for s in q['slips']}
-    for kind, v in slips:
-        got = have.get(kind)
-        if not got:
-            errs.append('%s: the slip %s is missing' % (tag, kind))
-            continue
-        gv = Fraction(str(bval(got['answer'])))
-        if gv != val(v):
-            errs.append('%s: slip %s is %s but the params give %s' % (tag, kind, gv, val(v)))
+    # the slips: exactly three; each positive, exact, not the answer, not another slip; and they are the first three candidates
+    # that pass, kind for kind and value for value, in the stated order
+    percent = 'value' in ans
+    if len(q['slips']) != 3:
+        errs.append('%s: %d named slips, not exactly three' % (tag, len(q['slips'])))
+    seen = []
     for s in q['slips']:
         gv = Fraction(str(bval(s['answer'])))
+        if gv <= 0:
+            errs.append('%s: slip %s is %s, not positive' % (tag, s['kind'], gv))
+        if gv == val(ans):
+            errs.append('%s: slip %s has the value of the answer' % (tag, s['kind']))
         if gv in seen:
-            errs.append('%s: slip %s has the value of the answer or of another slip' % (tag, s['kind']))
+            errs.append('%s: slip %s has the value of another slip' % (tag, s['kind']))
         seen.append(gv)
+        if (gv * 100 if percent else gv).denominator != 1:
+            errs.append('%s: slip %s is %s, %s' % (tag, s['kind'], float(gv), 'not exact to two decimal places' if percent else 'not a whole number of pence'))
         if not s['line'] or len(s['line']) > 330:
             errs.append('%s: slip %s has no line, or a long one' % (tag, s['kind']))
-        if s['kind'] not in [k for k, _ in slips]:
-            errs.append('%s: an unexpected slip %s' % (tag, s['kind']))
+    for i, (kind, v) in enumerate(slips):
+        got = q['slips'][i] if i < len(q['slips']) else None
+        if got and got['kind'] == kind and Fraction(str(bval(got['answer']))) != val(v):
+            errs.append('%s: slip %s is %s but the params give %s' % (tag, kind, bval(got['answer']), val(v)))
+    if [s['kind'] for s in q['slips']] != [k for k, _ in slips]:
+        errs.append('%s: the slips are %s; the first three candidates that pass are %s' % (tag, [s['kind'] for s in q['slips']], [k for k, _ in slips]))
     # the stem carries the params' numbers
     p, st, stem = q['params'], q['stage'], q['stem']
     need = []
@@ -188,9 +234,10 @@ def check_question(q):
         need = [money(p['newp']), '%d%%' % p['pct'], 'reduction' if p['dir'] == 'dec' else 'rise']
     else:
         need = [money(p['principal']), '%d%%' % p['rate'], '%d years' % p['years'],
-                {'simple': 'simple interest', 'compound': 'compound interest', 'depreciation': 'falls by'}[p['kind']]]
+                {'simple': 'simple interest', 'compound': 'compound interest', 'depreciation': 'falls by'}[p['kind']],
+                "A shopkeeper's delivery van cost" if p['kind'] == 'depreciation' else 'A shopkeeper is saving for a trip to Las Vegas.']
         if p['kind'] != 'depreciation':
-            need.append('interest is earned' if p['qty'] == 'interest' else 'is in the account')
+            need.append('interest does it earn' if p['qty'] == 'interest' else 'is in his Vegas fund')
         need.append('nearest penny') if p['kind'] != 'simple' else None
     for n in need:
         if n and n not in stem:
@@ -562,8 +609,19 @@ PLANTS = [
      [("k = dec_ ? 100 - p : 100 + p, N = O / 100 * k", "k = 100 + p, N = O / 100 * k")], 'engine', r'(answer .* but the params give|does not say|mark\(\))'),
     ('a format answer marked right (one decimal accepted)', 'page',
      [("if (r === 'format') return { kind: 'format', msg: MaffsAnswer.message('format', raw, { currency: '£' }) };", "if (r === 'format') return { kind: 'right' };")], 'engine', r'mark\(.*said right'),
-    ('a slip with the value of the answer (a compound answer for simple interest)', 'module',
-     [("var wrong = qty === 'interest' ? cv - P : cv;\n      if (wrong !== key) slips.push", "var wrong = key;\n      if (true) slips.push")], 'engine', r'(has the value of the answer|is .* but the params give)'),
+    ('a slip with a wrong value (compound for simple interest, a penny out)', 'module',
+     [("['compound_for_simple', qty === 'interest' ? cv - P : cv, 1,", "['compound_for_simple', (qty === 'interest' ? cv - P : cv) + 1, 1,")], 'engine', r'slip compound_for_simple is .* but the params give'),
+    # contract ITS-ON-SALE-BANK (1 Dec 2026): the three rules and the count, each broken in keepSlips() or in stage 3's loop
+    ('a fourth slip (the first four candidates kept)', 'module',
+     [("i < cands.length && out.length < 3; i++", "i < cands.length && out.length < 4; i++")], 'engine', r'4 named slips, not exactly three'),
+    ('two equal slips (a kept value not remembered)', 'module',
+     [("      seen.push(v);\n", "")], 'engine', r'has the value of another slip'),
+    ('a slip equal to the answer (the answer not excluded)', 'module',
+     [("var out = [], seen = [key], i, c, v;", "var out = [], seen = [], i, c, v;")], 'engine', r'has the value of the answer'),
+    ('a money slip that is not whole pence (the exactness rule dropped)', 'module',
+     [("      if (c[1] % c[2] !== 0) continue;\n", "")], 'engine', r's[1-4] slot \d+: slip \w+ is [\d.]+, not a whole number of pence'),
+    ('a stage 3 question left with two slips (25% off £300, the price not picked again)', 'module',
+     [("} while (slips.length < 3 && ++tries < 100);", "} while (false);")], 'engine', r's3 slot 2: 2 named slips, not exactly three'),
     ('the worked example dealt among the questions (slot 0 included)', 'page',
      [("for (i = 1; i < G.SLOTS; i++) slots.push(i);", "for (i = 0; i < G.SLOTS; i++) slots.push(i);")], 'engine', r'session slots'),
     ('a wrong answer scoring (the page)', 'page',

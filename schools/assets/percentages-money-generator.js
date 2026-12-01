@@ -1,5 +1,5 @@
 /* The percentages-and-money question generator (contract PERCENTAGES-MONEY-BANK, Jon, 27 Oct 2026): a high-street shop through the
-   year, a bank for savings, a car dealer for depreciation.
+   year, the shopkeeper's Vegas fund for savings and his delivery van for depreciation (contract ITS-ON-SALE-BANK, Jon, 1 Dec 2026).
 
    A bank-first source, like pie-chart-generator.js (canon 8.2.1): the bank is generated from this file by scripts/gen-six-ps.py, and the
    game "It's on Sale!", when it is built, loads this same file. It never copies the questions.
@@ -24,7 +24,7 @@
      params   everything the answer is recomputed from: S1 {pct, base}; S2 {dir, pct, base}; S3 {dir, old, new}; S4 {dir, pct, newp};
               S5 {kind, principal, rate, years, qty} (money in pence)
      answer   { type: 'money', pence } | { type: 'percent', value }
-     slips    [{ kind, answer: { pence } | { value }, line }]
+     slips    [{ kind, answer: { pence } | { value }, line }]: exactly three, each a named mistake with its own line (the slips, below)
      friendly the "Try it with pen and paper" hint shows on this question and on no other (CALC-OPTIONAL, Jon, 28 Oct 2026; loosened by
               FRIENDLY-LOOSEN the same day). It is not a calculator switch: the calculator is there behind its toggle in every stage that is
               calculator optional. True where every step is a standard Foundation non-calculator method with a few lines of working, on a
@@ -36,6 +36,28 @@
               all of stage 5 (powers and years: a calculator). So 15% of £120 and 20% off £60 have the hint; 12% of £379 does not.
               It is computed here, from the question's own parameters, by friendlyOf() (the hint's wording is HINT below, the one place it
               is written for the games); scripts/verify-its-on-sale.py recomputes it through a separate path.
+
+   The slips (contract ITS-ON-SALE-BANK, Jon, 1 Dec 2026): every question carries exactly three, the wrong prices a multiple-choice game
+   offers beside the right one. Each stage lists its candidates in a fixed order, and the first three that pass all three rules are kept:
+     (i)   the value is positive;
+     (ii)  it differs from the answer and from every slip already kept;
+     (iii) it is exact: money a whole number of pence with no rounding (in stage 5 the value rounded half up to the penny, as the stem
+           states); a percentage with at most two decimal places.
+   The candidates, in order (B the price, p the percentage, x = p% of B, N the price after the change, O the original, c the change):
+     stage 1   gave_new_price B − x; percent_as_pounds £p; divided_by_percent B ÷ p; place_value x ÷ 10; ten_percent_only B ÷ 10 (p not 10)
+     stage 2   only_percentage x; wrong_direction B + x for a fall, B − x for a rise; percent_as_pounds B − £p for a fall, B + £p for a
+               rise; place_value B − x ÷ 10 for a fall, B + x ÷ 10 for a rise
+     stage 3   over_new 100c ÷ N; what_is_left 100 − p for a fall, 100 + p for a rise; pounds_as_percent c in pounds; forgot_times_100
+               p ÷ 100. If fewer than three pass, the original price is picked again from the slot's list (at most 100 tries).
+     stage 4   add_back_on_sale_price N × (100 + p) ÷ 100 for a fall, N × (100 − p) ÷ 100 for a rise; off_sale_price N × (100 − p) ÷ 100
+               for a fall, N × (100 + p) ÷ 100 for a rise; divided_by_percent N × 100 ÷ p; percent_as_pounds N + £p for a fall, N − £p
+               for a rise; gave_sale_price N
+     stage 5   simple interest: compound_for_simple; interest_total_swap (the total when the interest is asked, the interest when the
+               total is); one_year_only
+               compound interest: simple_for_compound; times_years; multiplier_digit (r under 10); interest_total_swap; one_year_only
+               depreciation: depreciation_added; multiplier_digit (r a multiple of 10); simple_depreciation P − (r% of P) × y;
+               one_year_only
+   Both recomputations (pm_expected in scripts/gen-six-ps.py, expected in scripts/verify-its-on-sale.py) rebuild this list from the params.
 */
 (function (root) {
   'use strict';
@@ -81,6 +103,21 @@
   // the nearest penny, halves up: n / d (d > 0)
   function roundDiv(n, d) { return Math.floor((2 * n + d) / (2 * d)); }
   function isTie(n, d) { return (2 * n) % (2 * d) === d; }
+  // The slips (header): cands is the stage's candidates in order, each [kind, n, d, line] with the value n / d (pence when unit is 'pence',
+  // hundredths of a percent when it is 'value'; key is the answer in the same unit) and line a string, or a function where the wording
+  // needs the value to be exact. Returns the first three that are exact, positive and different from the key and from each other.
+  function keepSlips(cands, key, unit) {
+    var out = [], seen = [key], i, c, v;
+    for (i = 0; i < cands.length && out.length < 3; i++) {
+      c = cands[i];
+      if (c[1] % c[2] !== 0) continue;
+      v = c[1] / c[2];
+      if (v <= 0 || seen.indexOf(v) >= 0) continue;
+      seen.push(v);
+      out.push({ kind: c[0], answer: unit === 'pence' ? { pence: v } : { value: v / 100 }, line: typeof c[3] === 'function' ? c[3]() : c[3] });
+    }
+    return out;
+  }
   // The hint's wording, written once for every game on this bank (FRIENDLY-LOOSEN).
   var HINT = 'Try it with pen and paper';
 
@@ -126,8 +163,15 @@
     var p = S1[slot], it = itemFor(1, slot, rng, p % 5 === 0), item = it.item, B = it.price;
     var m = pctMethod(p, B), occ = pick(rng, SALES);
     var stem = occ + ', ' + a(item) + ' costing ' + money(B) + ' has ' + p + '% off. How much is taken off the price?';
+    var cands = [
+      ['gave_new_price', B - m.x, 1, 'That\'s the price after the discount. The question asks how much is taken off: ' + money(m.x) + '.'],
+      ['percent_as_pounds', p * 100, 1, p + '% isn\'t ' + money(p * 100) + '. It\'s ' + p + ' hundredths of ' + money(B) + '.'],
+      ['divided_by_percent', B, p, 'Taking ' + p + '% isn\'t dividing by ' + p + '. Find 10% (or 1%) and build up.'],
+      ['place_value', m.x, 10, 'The decimal point slipped one place: ' + p + '% of ' + money(B) + ' is ' + money(m.x) + '.']];
+    if (p !== 10) cands.push(['ten_percent_only', B, 10, 'That\'s 10%. The question takes off ' + p + '%.']);
     return { kind: 'pct_of', params: { pct: p, base: B }, ask: { type: 'money', what: 'taken off' }, answer: { type: 'money', pence: m.x },
-      stem: stem, worked: m.lines.concat(['So ' + money(m.x) + ' is taken off the price.']), slips: [], friendly: friendlyOf(5, p, B) };
+      stem: stem, worked: m.lines.concat(['So ' + money(m.x) + ' is taken off the price.']), slips: keepSlips(cands, m.x, 'pence'),
+      friendly: friendlyOf(5, p, B) };
   }
 
   // ---------------------------------------------------------------- stage 2: increase or decrease, the new price
@@ -143,9 +187,17 @@
       : pick(rng, RISES) + ', the price of ' + a(item) + ' costing ' + money(B) + ' goes up by ' + p + '%. What is the new price?';
     var worked = m.lines.concat([dec_ ? 'New price = ' + money(B) + ' − ' + money(m.x) + ' = ' + money(N) + '.'
                                       : 'New price = ' + money(B) + ' + ' + money(m.x) + ' = ' + money(N) + '.']);
-    var slips = [{ kind: 'only_percentage', answer: { pence: m.x },
-      line: money(m.x) + ' is the ' + p + '% itself. The question asks for the new price, so ' + (dec_ ? 'take it off' : 'add it on') + ': ' +
-        money(B) + (dec_ ? ' − ' : ' + ') + money(m.x) + ' = ' + money(N) + '.' }];
+    var way = dec_ ? 'off' : 'on';
+    var slips = keepSlips([
+      ['only_percentage', m.x, 1,
+        money(m.x) + ' is the ' + p + '% itself. The question asks for the new price, so ' + (dec_ ? 'take it off' : 'add it on') + ': ' +
+        money(B) + (dec_ ? ' − ' : ' + ') + money(m.x) + ' = ' + money(N) + '.'],
+      ['wrong_direction', dec_ ? B + m.x : B - m.x, 1,
+        'A sale takes it off; a rise adds it on: ' + money(B) + (dec_ ? ' − ' : ' + ') + money(m.x) + ' = ' + money(N) + '.'],
+      ['percent_as_pounds', dec_ ? B - p * 100 : B + p * 100, 1,
+        p + '% ' + way + ' isn\'t ' + money(p * 100) + ' ' + way + '. Work out ' + p + '% of ' + money(B) + ' first: ' + money(m.x) + '.'],
+      ['place_value', dec_ ? 10 * B - m.x : 10 * B + m.x, 10, function () {
+        return 'The decimal point slipped: ' + p + '% of ' + money(B) + ' is ' + money(m.x) + ', not ' + money(m.x / 10) + '.'; }]], N, 'pence');
     return { kind: dir, params: { dir: dir, pct: p, base: B }, ask: { type: 'money', what: 'new price' }, answer: { type: 'money', pence: N },
       stem: stem, worked: worked, slips: slips, friendly: friendlyOf(5, p, B) };
   }
@@ -155,8 +207,19 @@
             ['inc', 10], ['inc', 20], ['inc', 25], ['inc', 5], ['inc', 8]];
 
   function stage3(slot, rng) {
-    var dir = S3[slot][0], p = S3[slot][1], it = itemFor(3, slot, rng, true), item = it.item;
-    var O = it.price, c = O * p / 100, dec_ = dir === 'dec', N = dec_ ? O - c : O + c, o = O / 100;
+    var dir = S3[slot][0], p = S3[slot][1], dec_ = dir === 'dec', way = dec_ ? 'off' : 'on', it, item, O, c, N, o, slips, tries = 0;
+    do {                                     // the price is picked again where its slips coincide (25% off £300: the change, 75, is what is left, 75%)
+      it = itemFor(3, slot, rng, true); item = it.item;
+      O = it.price; c = O * p / 100; N = dec_ ? O - c : O + c; o = O / 100;
+      slips = keepSlips([                    // in hundredths of a percent: the change over the new price; what is left; the pounds; the decimal
+        ['over_new', 10000 * c, N,
+          'The change was divided by the new price, ' + money(N) + '. A percentage change is a percentage of the original price, ' + money(O) + '.'],
+        ['what_is_left', (dec_ ? 100 - p : 100 + p) * 100, 1,
+          'That\'s the new price as a percentage of the old one. The question asks for the change.'],
+        ['pounds_as_percent', c, 1,
+          money(c) + ' ' + way + ' isn\'t ' + dec(c, 2) + '% ' + way + '. Divide the change by the original price, ' + money(O) + '.'],
+        ['forgot_times_100', p, 1, 'That\'s the change divided by the original price. Multiply by 100 to make it a percentage.']], p * 100, 'value');
+    } while (slips.length < 3 && ++tries < 100);
     var stem = dec_
       ? 'Before the sale, ' + a(item) + ' cost ' + money(O) + '. Its sale price is ' + money(N) + '. What percentage was knocked off?'
       : 'The price of ' + a(item) + ' goes up from ' + money(O) + ' to ' + money(N) + '. What is the percentage increase?';
@@ -164,11 +227,6 @@
       'The price ' + (dec_ ? 'fell' : 'rose') + ' by ' + (dec_ ? money(O) + ' − ' + money(N) : money(N) + ' − ' + money(O)) + ' = ' + money(c) + '.',
       '1% of the original price ' + money(O) + ' is ' + money(o) + ' (÷ 100).',
       money(c) + ' ÷ ' + money(o) + ' = ' + p + ', so the ' + (dec_ ? 'reduction' : 'increase') + ' is ' + p + '%.'];
-    var slips = [], over = 100 * c / N;       // the change divided by the new price: a slip only where it is a value a student can type exactly
-    if (Math.abs(over * 100 - Math.round(over * 100)) < 1e-9 && Math.round(over * 100) !== p * 100) {
-      slips.push({ kind: 'over_new', answer: { value: Math.round(over * 100) / 100 },
-        line: 'The change was divided by the new price, ' + money(N) + '. A percentage change is a percentage of the original price, ' + money(O) + '.' });
-    }
     return { kind: dir, params: { dir: dir, old: O, new: N }, ask: { type: 'percent', what: dec_ ? 'knocked off' : 'increase' },
       answer: { type: 'percent', value: p }, stem: stem, worked: worked, slips: slips,
       friendly: friendlyOf(5, p, O) };
@@ -188,12 +246,17 @@
       money(N) + ' is ' + k + '% of the original price' + (dec_ ? ' (100% − ' + p + '%).' : ' (100% + ' + p + '%).'),
       '1% is ' + money(N) + ' ÷ ' + k + ' = ' + money(o) + '.',
       '100% is ' + money(o) + ' × 100 = ' + money(O) + '.'];
-    var slips = [], wrong = dec_ ? N * (100 - p) : N * (100 + p);      // the percentage taken off (or added to) the new price, times 100
-    if (wrong % 100 === 0 && wrong / 100 !== O) {
-      slips.push({ kind: 'off_sale_price', answer: { pence: wrong / 100 },
-        line: (dec_ ? 'Taking ' + p + '% off ' : 'Adding ' + p + '% to ') + money(N) + ' gives ' + money(wrong / 100) + ', which is not the original price. ' +
-          money(N) + ' is already ' + k + '% of the original, so work back to 100%.' });
-    }
+    var wrong = dec_ ? N * (100 - p) : N * (100 + p);      // the percentage taken off (or added to) the new price, times 100
+    var slips = keepSlips([
+      ['add_back_on_sale_price', dec_ ? N * (100 + p) : N * (100 - p), 100,
+        p + '% of ' + money(N) + ' isn\'t ' + p + '% of the original. ' + money(N) + ' is already ' + k + '% of the original, so work back to 100%.'],
+      ['off_sale_price', wrong, 100, function () {
+        return (dec_ ? 'Taking ' + p + '% off ' : 'Adding ' + p + '% to ') + money(N) + ' gives ' + money(wrong / 100) + ', which is not the original price. ' +
+          money(N) + ' is already ' + k + '% of the original, so work back to 100%.'; }],
+      ['divided_by_percent', N * 100, p,
+        money(N) + ' is ' + k + '% of the original, not ' + p + '%. Divide by ' + k + ', then multiply by 100.'],
+      ['percent_as_pounds', dec_ ? N + p * 100 : N - p * 100, 1, 'The ' + p + '% was of the original price, not ' + money(p * 100) + '.'],
+      ['gave_sale_price', N, 1, 'That\'s the price now. The question asks for the price before the ' + (dec_ ? 'sale' : 'rise') + '.']], O, 'pence');
     return { kind: dir, params: { dir: dir, pct: p, newp: N }, ask: { type: 'money', what: 'original price' }, answer: { type: 'money', pence: O },
       stem: stem, worked: worked, slips: slips, friendly: friendlyOf(10, p, O) };
   }
@@ -217,20 +280,26 @@
       P = (kind === 'depreciation' ? pick(rng, CAR) : pick(rng, SAVE)) * 100;
       f = after(P, kind === 'depreciation' ? 100 - r : 100 + r, y);
     } while (kind !== 'simple' && isTie(f[0], f[1]) && ++tries < 100);       // never a half-penny: the rounding must not decide the answer
-    var worked = [], key, slips = [], stem, mult = kind === 'depreciation' ? 100 - r : 100 + r;
+    var worked = [], key, cands = [], stem, mult = kind === 'depreciation' ? 100 - r : 100 + r;
     var P_ = plain(P), i, line;
+    var vegas = 'A shopkeeper is saving for a trip to Las Vegas. He puts ' + money(P) + ' into a savings account paying ' + r + '% ';
+    var asked = qty === 'interest' ? 'How much interest does it earn in ' + y + ' years?' : 'How much is in his Vegas fund after ' + y + ' years?';
+    var swap = qty === 'interest' ? 'That\'s the total in the fund. The question asks for the interest.'
+                                  : 'That\'s the interest on its own. The question asks for the total.';
+    var oneYear = 'That\'s after one year. The question asks about ' + y + ' years.';
     if (kind === 'simple') {
       var each = P * r / 100, I = each * y, T = P + I;
       key = qty === 'interest' ? I : T;
-      stem = money(P) + ' is put into a savings account paying ' + r + '% simple interest a year. ' +
-        (qty === 'interest' ? 'How much interest is earned in ' + y + ' years?' : 'How much is in the account after ' + y + ' years?');
+      stem = vegas + 'simple interest a year. ' + asked;
       worked = ['This is simple interest: the same amount is added every year.', 'Each year: ' + r + '% of ' + money(P) + ' = ' + money(each) + '.',
                 'After ' + y + ' years: ' + y + ' × ' + money(each) + ' = ' + money(I) + ' interest.'];
       if (qty === 'total') worked.push('Total = ' + money(P) + ' + ' + money(I) + ' = ' + money(T) + '.');
       var c = after(P, mult, y), cv = roundDiv(c[0], c[1]);
-      var wrong = qty === 'interest' ? cv - P : cv;
-      if (wrong !== key) slips.push({ kind: 'compound_for_simple', answer: { pence: wrong },
-        line: 'That treats the interest as compound, with each year\'s interest added before the next is worked out. The question says simple interest: the same ' + money(each) + ' every year.' });
+      cands = [
+        ['compound_for_simple', qty === 'interest' ? cv - P : cv, 1,
+          'That treats the interest as compound, with each year\'s interest added before the next is worked out. The question says simple interest: the same ' + money(each) + ' every year.'],
+        ['interest_total_swap', qty === 'interest' ? T : I, 1, swap],
+        ['one_year_only', qty === 'interest' ? each : P + each, 1, oneYear]];
     } else {
       var mt = dec(mult, 2), ys = [];
       key = roundDiv(f[0], f[1]);
@@ -248,11 +317,10 @@
       if (qty === 'interest') { worked.push('Interest = ' + money(key) + ' − ' + money(P) + ' = ' + money(key - P) + '.'); key = key - P; }
       if (worked.length > 5) worked = [pow, ys.join('; ') + '.'].concat(worked.slice(2 + ys.length));
       stem = kind === 'compound'
-        ? money(P) + ' is put into a savings account paying ' + r + '% compound interest a year. ' +
-          (qty === 'interest' ? 'How much interest is earned in ' + y + ' years?' : 'How much is in the account after ' + y + ' years?') + ' Give your answer to the nearest penny.'
-        : 'A car costs ' + money(P) + ' new. Its value falls by ' + r + '% each year. What is it worth after ' + y + ' years? Give your answer to the nearest penny.';
-      var q = qty === 'interest' ? P : 0;
-      function add(kindName, pence, text) { if (pence - q !== key) slips.push({ kind: kindName, answer: { pence: pence - q }, line: text }); }
+        ? vegas + 'compound interest a year. ' + asked + ' Give your answer to the nearest penny.'
+        : 'A shopkeeper\'s delivery van cost ' + money(P) + ' new. Its value falls by ' + r + '% each year. What is it worth after ' + y + ' years? Give your answer to the nearest penny.';
+      var q = qty === 'interest' ? P : 0, amount = roundDiv(f[0], f[1]);
+      function add(kindName, pence, text) { cands.push([kindName, pence - q, 1, text]); }
       if (kind === 'compound') {
         add('simple_for_compound', roundDiv(P * 100 + P * r * y, 100),
             'That is simple interest: the same amount every year. Compound interest is worked out on the new amount each year, so use the multiplier ' + mt + ' once for each year.');
@@ -260,15 +328,20 @@
             'The multiplier was multiplied by the number of years. It has to be applied once for each year: ' + dec(P, 2) + ' × ' + mt + '^' + y + '.');
         if (r < 10) { var m2 = 100 + r * 10, w2 = after(P, m2, y);
           add('multiplier_digit', roundDiv(w2[0], w2[1]), cap(an(r)) + ' ' + r + '% rise has the multiplier ' + mt + ', not ' + dec(m2, 2) + '.'); }
+        cands.push(['interest_total_swap', qty === 'interest' ? amount : amount - P, 1, swap]);
+        add('one_year_only', roundDiv(P * mult, 100), oneYear);
       } else {
         var u = after(P, 100 + r, y);
         add('depreciation_added', roundDiv(u[0], u[1]), 'The value falls, so the multiplier is 100% − ' + r + '% = ' + mt + ', not ' + dec(100 + r, 2) + '.');
         if (r % 10 === 0) { var m3 = r, w3 = after(P, m3, y);
           add('multiplier_digit', roundDiv(w3[0], w3[1]), 'A fall of ' + r + '% leaves ' + mult + '%, so the multiplier is ' + mt + ', not ' + dec(m3, 2) + '.'); }
+        add('simple_depreciation', roundDiv(P * 100 - P * r * y, 100),
+            'That takes the same amount off every year. Depreciation takes ' + r + '% of what the van is worth now, each year.');
+        add('one_year_only', roundDiv(P * mult, 100), oneYear);
       }
     }
     return { kind: kind, params: { kind: kind, principal: P, rate: r, years: y, qty: qty }, ask: { type: 'money', what: qty },
-      answer: { type: 'money', pence: key }, stem: stem, worked: worked, slips: slips, friendly: false };
+      answer: { type: 'money', pence: key }, stem: stem, worked: worked, slips: keepSlips(cands, key, 'pence'), friendly: false };
   }
 
   var STAGE_FN = { 1: stage1, 2: stage2, 3: stage3, 4: stage4, 5: stage5 };

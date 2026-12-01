@@ -70,7 +70,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), a fresh session, branch `claude/zealous-davinci-aweoyo` from main 44ae753. Medium tier (merge on green).
 - **Close-out, THINGY-MEDAL:** [#961](https://github.com/OrthogonalMaffs/maffsgames/pull/961) (head 26955b2) squash-merged 1 Dec 16:52 UTC as da88f8d by merge-pr.py; its last line, from the contract: "main da88f8d run 46696526564: GREEN" (exit 0). Read by `gh api` this session: main on da88f8d check-site 46696526564, phone-fit-full 46696526577 and pages 46696523611, each success, first attempt. **Flake (1 Dec, from the contract):** its PR Gate run 46690655707 was red on attempt 1 only in Tier 3 shard 2/4 (curling-friction and equation-builder, page-load timeouts); failed jobs rerun once, attempt 2 GREEN. Its contract moved to `docs/history/contracts/`.
-- **Next:** the slips and stems in the generator, both recomputations, the bank, /updates/; then Gate and merge-pr.py.
+- **The generator (`schools/assets/percentages-money-generator.js`):** `keepSlips()` keeps the first three candidates that are positive, exact and distinct; every stage lists its candidates in the contract's order (header comment). Stage 3 picks its price again when fewer than three pass (25% off £300; 8 of 480 sweep questions, none in the bank). Stage 5's stems are the Vegas fund and the van. Answers, params and worked lines are unchanged against main over 2,460 questions, those 8 apart.
+- **Recomputed twice:** `pm_expected`/`pm_kept` (gen-six-ps.py, 7 new plants) and `expected`/`first_three` (verify-its-on-sale.py, 5 new plants, 15 in all, each caught; PASS, 149 s). The bank: 60 questions as before, slips 50 to 180 (three each). verify-feedback-teaches-money-pies.py PASS unchanged; sweep-six-ps-wrong.py for this bank: no new finding at the four phone sizes.
+- **Not run here:** gen-six-ps.py --check over every bank (this container blocks the KaTeX CDN, so index-laws' page does not load); `--check --only percentages-money` PASS; the Gate runs the whole of it.
+- **Decided for you:** stage 3's pounds_as_percent line says "on" for a rise ("£8 on isn't 8% on"), as stage 2's does.
+- **For Jon or Project Claude:** (1) pounds_as_percent often gives 100% or more "knocked off" (£160 off £800: 160%), an easy option to rule out in multiple choice. (2) Never kept in the sweep: stage 2 place_value, stage 4 gave_sale_price, compound's interest_total_swap and one_year_only.
+- **Next:** Gate, then merge-pr.py; the merge and main's runs are recorded by the lane's next task's close-out.
 
 ## 2026-12-01 (cloud): THINGY-MEDAL (Some Thingies: in Pro the medal sits on the body, clear of every eye, mouth and accessory; `docs/handover/contracts/2026-12-01-thingy-medal.md`)
 
