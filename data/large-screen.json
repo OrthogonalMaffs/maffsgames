@@ -600,6 +600,7 @@
      "IOS.ui.start(4, true)",
      "IOS.ui.start(5, true)"
     ],
+    "variants": [],
     "sessions": 15,
     "questions": 150,
     "answers": 150,
@@ -613,6 +614,7 @@
       720
      ],
      "level": "gcse",
+     "variant": null,
      "start": "IOS.ui.start(5, true)"
     }
    }
@@ -1132,62 +1134,6 @@
      "level": "ks3",
      "variant": null,
      "start": "document.querySelector('.stage-btn[data-stage=\"1\"]').click(); document.getElementById('startBtn').click();"
-    }
-   }
-  },
-  "games/higher-power/index.html": {
-   "need": 718,
-   "thresholds": [
-    [
-     "width",
-     "le",
-     600.0
-    ],
-    [
-     "width",
-     "le",
-     809.0
-    ]
-   ],
-   "measured": {
-    "how": "the page's lock-hint",
-    "widths": [
-     1280
-    ],
-    "heights": [
-     720
-    ],
-    "seeds": [
-     1,
-     2,
-     3
-    ],
-    "levels": [
-     "ks3",
-     "gcse",
-     "alevel"
-    ],
-    "starts": [
-     null
-    ],
-    "variants": [
-     "pairs"
-    ],
-    "sessions": 18,
-    "questions": 126,
-    "answers": 0,
-    "wrong_answers": 0,
-    "tallest": {
-     "what": "the answer controls",
-     "question": 1,
-     "seed": 1,
-     "window": [
-      1280,
-      720
-     ],
-     "level": "gcse",
-     "variant": "pairs",
-     "start": null
     }
    }
   },

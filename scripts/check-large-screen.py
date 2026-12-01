@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/some-thingies/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/higher-power/ games/sums-in-disguise/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/some-thingies/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -114,7 +114,6 @@ MIGRATED = [
     "games/like-terms-collector/index.html",
     "games/prime-or-composite/index.html",
     "games/free-daily-pizza/index.html",
-    "games/higher-power/index.html",
     "games/sums-in-disguise/index.html",
 ]
 
@@ -132,7 +131,7 @@ curling-friction decimal-detective differentiation-duel dimension-checker distin
 eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
 factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
 fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
-hc-factor how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
+hc-factor higher-power how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
@@ -550,6 +549,9 @@ ROUTES = {
                   " for (const ch of eqs[(G.guesses.length + i) % eqs.length]) key(ch); key('ENTER');",
         "marked": "G.status !== 'playing' || G.guesses.length > window.__lsGuesses",
     },
+    # Not yet MIGRATED: under zoom Pairs' grid ends below the fold (225 px at 1920x955, 366 px at 2560x1310), because
+    # sizePairsGrid() fits the cards to window.innerHeight and clientWidth, which do not agree with the zoomed layout;
+    # the fix is the game's, so it stays on NOT_YET (contract LARGE-SCREEN-RULE). The route is kept for when it joins.
     # Higher or Lower is the lock-hint's. Pairs is its other mode, offered only on a window at least 600 x 500
     # (pairsOffered()): a pair of flips is a question, the grid's cards its controls. Its first three tries are
     # wrong pairs (the cards turn back by themselves after 1.2 s; there is no Next), then right pairs to the end, so a
