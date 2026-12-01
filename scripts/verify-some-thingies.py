@@ -67,7 +67,7 @@ SOME-THINGIES-PERSONALITY (Jon, 21 Nov 2026):
             thingy wears a medal (every place check_thingies looks: plates, conga, array, crowds), the medal's box
             meets the box of no eye, pupil, mouth (all three, shown or not) or accessory shape of that thingy, and the
             disc's centre is inside the body's ellipse. A box is the shape's getBBox(), in the SVG's own units,
-            widened by half its stroke. In a Pro crowd of 55 and of 125 all ten colours must have been checked.
+            widened by half its stroke. A thingy inside a hidden element is not drawn and is not measured. In a Pro crowd of 55 and of 125 all ten colours must have been checked.
   Scenes    the start screen's crowd (12-16 thingies) keeps the first Start button above the fold at every phone-fit size,
             both looks; the conga line (no line before a groups-to-sum item is marked) is g groups of n, one colour each
             in order, one group per line at 360 px and at 320 px (or stepped aside after marking at 320 x 568), with Next
@@ -347,7 +347,7 @@ THINGIES_JS = r"""(scope) => [...document.querySelectorAll(scope + ' svg.th:not(
     return { l: b.x - h, r: b.x + b.width + h, t: b.y - h, b: b.y + b.height + h }; };
   let clash = null;
   const parts = [...t.querySelectorAll('.medal *')];
-  if (parts.length) {
+  if (parts.length && t.getClientRects().length) {                              // a thingy in a hidden box is not drawn: it has no boxes
     const bs = parts.map(box);
     const M = { l: Math.min(...bs.map(x => x.l)), r: Math.max(...bs.map(x => x.r)), t: Math.min(...bs.map(x => x.t)), b: Math.max(...bs.map(x => x.b)) };
     const others = [...t.querySelectorAll('.e, .p, .m, [class^="a-"]')];
