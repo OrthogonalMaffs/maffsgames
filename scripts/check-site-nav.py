@@ -102,7 +102,6 @@ def nav_pages(texts, names):
 # Pages that keep the margin logo off, each with its reason (contract SITE-NAV names them). Shrink or grow only with a
 # reason; a page carrying the attribute and missing here fails, and so does an entry for a page without it.
 LOGO_OPT_OUT = {
-    'games/equatle/index.html': 'its header is the site logo already ("Maffs Games", a.logo to /)',
     'games/52dle/index.html': 'named in SITE-NAV: its header is its own title card ("52-dle"), kept free of a second mark',
     'games/as-you-can-see/index.html': 'its start screen has its own logo artwork (svg.logo, a chart under a magnifying glass)',
     'games/possibly-maybe/index.html': 'its start screen has its own logo artwork (svg.logo, a probability scale with a dice)',
