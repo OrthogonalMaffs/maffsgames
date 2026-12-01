@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa; in Chromium) |
+# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa; the reveal: Higher or Lower turns the hidden card to the face that shows its value; in Chromium) |
 """Higher Power. Pairs mode: two cards match exactly when they are worth the same. Higher or Lower: every card
-sits inside its face on a phone.
+sits inside its face on a phone, and the hidden card turns over to show its value.
 
 Pairs deals 10 cards from the level's pool as 20 face-down cards: each card's expression and its value. The
 tranche 2 audit of 6 Oct 2026 found the match decided by the deal's pairId, not by value: 2^8 turned over with
@@ -21,15 +21,27 @@ Card fit (contract HIGHER-POWER-PHONE, 1 Dec 2026). Stacked on a phone, a Higher
 height, so its absolutely placed faces collapsed to their padding and the label, expression and value were drawn
 outside the card; a long description (KaTeX \\text, which never wraps) also ran off both sides. Checked in Chromium,
 in the real text faces (scripts/fonts/), at 320x568, 375x667 and 390x844, in normal and Aa mode, for every card of
-every level and the cards RAZOR_PAIRS defines, as the left card and as the revealed right card (drawn as
-holAnswer() draws it: the value rendered and the card flipped; holAnswer itself is not called, so nothing is
+every level and the cards RAZOR_PAIRS defines, as the left card and as the revealed right card (drawn by the
+page's own revealRightCard(), which holAnswer() calls; holAnswer itself is not called here, so nothing is
 logged): the face fills its card; the label, the expression and the value, with every KaTeX box inside them, lie
 inside the face; the face is at least as tall as its content and padding; the value is on one line. Once per
-size and mode: the flip turns the right card (rotateY), and a new pair starts unturned. This measures the boxes,
-not which face the flip shows.
+size and mode: the flip turns the right card (rotateY), and a new pair starts unturned. On the revealed right
+card the face measured is the one turned to the viewer after the turn (as the reveal check finds it).
 
-A self-test plants main's pairId rule back, ks3_35's old fact and the phone rule without the card's height (the
-collapse); each must FAIL.
+Reveal (contract HIGHER-POWER-REVEAL, 1 Dec 2026). The right card's value sat on the face that the turn takes
+away, and a "?" face came round instead, so a student never saw the number they had guessed about. Checked in
+Chromium at 390x844 and 1280x720, in normal and Aa mode, for every card of every level (and RAZOR_PAIRS's own) as
+the hidden card. A face is turned to the viewer when its own transform combined with the turning inner's is a
+rotation of 0 (mod 360) about the vertical; every face must hide its back. At rest: exactly one face is turned
+to the viewer, and it shows the card's expression and "???". Then Higher or Lower is pressed through the page's
+own button (alternately), the turn is waited for, and: exactly one face is turned to the viewer, it is not the
+at-rest face, the browser's own hit test at the card's centre lands on it, and it shows the card's expression
+and its value, each compared as text with KaTeX's own rendering of the card's display and valueDisplay (no
+"???"). Every card is turned with prefers-reduced-motion set (the page's own rule makes the turn instant), and
+the first card of each level also with motion, waiting for the 0.6 s turn to end.
+
+A self-test plants main's pairId rule back, ks3_35's old fact, the phone rule without the card's height (the
+collapse) and the value written on the face that turns away (main's reveal); each must FAIL.
 
     python scripts/verify-higher-power.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
@@ -221,8 +233,16 @@ FIT_JS = r"""() => {
     el.querySelectorAll('.katex-html .base').forEach(k => add(k.getBoundingClientRect()));
     return b;
   };
+  const shown = (cardEl) => {                             // the faces turned to the viewer (see REVEAL_JS)
+    const im = new DOMMatrix(getComputedStyle(cardEl.querySelector('.hol-card-inner')).transform);
+    return [...cardEl.querySelectorAll('.hol-card-face')].filter(f => {
+      const m = im.multiply(new DOMMatrix(getComputedStyle(f).transform));
+      return m.m11 > 0.99 && m.m33 > 0.99; });
+  };
   const measure = (id, side, cardEl) => {
-    const face = cardEl.querySelector('.hol-card-front');
+    const faces = shown(cardEl);
+    if (faces.length !== 1) { out.bad.push([id, side, faces.length + ' faces are turned to the viewer']); return; }
+    const face = faces[0];
     const C = cardEl.getBoundingClientRect(), F = face.getBoundingClientRect();
     const say = (what) => out.bad.push([id, side, what]);
     out.card = C.height;
@@ -251,9 +271,7 @@ FIT_JS = r"""() => {
   cards.forEach((c, n) => {
     holLeft = c; holRight = c; renderHOLCards();
     if (n === 0 && turned()) out.flip.push('the right card is turned before it is answered');
-    const rv = document.getElementById('rightVal');       // the reveal, as holAnswer() draws it
-    rv.innerHTML = ''; renderKatex(rv, c.valueDisplay);
-    inner.classList.add('flipped');
+    revealRightCard();                                    // the reveal, as holAnswer() draws it
     if (n === 0 && !turned()) out.flip.push('.flipped does not turn the right card (rotateY)');
     measure(c.id, 'the left card', document.getElementById('leftCard'));
     measure(c.id, 'the revealed right card', document.getElementById('rightCard'));
@@ -270,6 +288,69 @@ FIT_WARM_JS = r"""() => {
   const el = document.getElementById('factText');
   el.innerHTML = cards.map(c => katexStr(c.display) + katexStr(c.valueDisplay)).join(' ');
   void el.offsetHeight;
+}"""
+
+
+REVEAL_SIZES = ((390, 844), (1280, 720))
+REVEAL_TAG = 'reveal'
+# In the page: every card as the hidden card, answered through the page's own button. Argument: with motion or not
+# (with motion only the first card of each level is turned, and the turn's end is waited for).
+# Returns {bad: [[id, what], ...], n: cards turned}.
+REVEAL_JS = r"""async (motion) => {
+  const wait = window.setTimeout.bind(window);
+  MaffsLock.timer = () => 0;                              // the next pair and the results screen never arrive
+  const cards = [];
+  for (const [lv, pool] of Object.entries(ALL_BANKS)) pool.forEach((c, i) => { if (!motion || i === 0) cards.push([lv, c]); });
+  if (!motion) for (const rp of RAZOR_PAIRS) for (const s of [rp.left, rp.right]) if (typeof s !== 'string') cards.push(['alevel', s]);
+  currentMode = 'hol'; show('holGame');
+  const card = document.getElementById('rightCard'), inner = document.getElementById('rightInner');
+  const faces = [...card.querySelectorAll('.hol-card-face')];
+  const angle = () => new DOMMatrix(getComputedStyle(inner).transform);
+  const facing = () => faces.filter(f => {                // rotateY of 0 (mod 360), the face's own with the inner's
+    const m = angle().multiply(new DOMMatrix(getComputedStyle(f).transform));
+    return m.m11 > 0.99 && m.m33 > 0.99; });
+  const text = (el) => { const k = el && el.querySelector('.katex-html'); return (k ? k.textContent : '').replace(/\u00a0/g, ' '); };
+  const katexText = (tex) => { const d = document.createElement('div'); d.innerHTML = katex.renderToString(tex, {throwOnError: false, displayMode: false}); return text(d); };
+  const settled = async () => {                           // the turn has ended: the inner's matrix has stopped moving
+    if (!inner.getAnimations().length) return;            // no turn in progress (reduced motion: it is instant)
+    for (let i = 0, last = null, same = 0; i < 200; i++) {
+      const now = String(angle());
+      same = now === last ? same + 1 : 0; last = now;
+      if (same >= 3 && !inner.getAnimations().length) return;
+      await new Promise(r => wait(r, 25));
+    }
+  };
+  const out = {bad: [], n: 0};
+  let n = 0;
+  for (const [lv, c] of cards) {
+    const say = (what) => out.bad.push([c.id, what]);
+    const want = {expr: katexText(c.display), val: katexText(c.valueDisplay)};
+    currentLevel = lv; holLeft = c; holRight = c; renderHOLCards();
+    await settled();
+    for (const f of faces) if (getComputedStyle(f).backfaceVisibility !== 'hidden') say('a face does not hide its back');
+    const rest = facing();
+    if (rest.length !== 1) { say('at rest ' + rest.length + ' faces are turned to the viewer'); continue; }
+    if (text(rest[0].querySelector('.card-expr')) !== want.expr) say('at rest the face shown does not show the expression');
+    if (rest[0].querySelector('.card-val').textContent !== '???') say('at rest the face shown does not show "???" (' + rest[0].querySelector('.card-val').textContent + ')');
+    document.getElementById(n++ % 2 ? 'btnLower' : 'btnHigher').click();
+    if (!inner.classList.contains('flipped')) { say('the button did not turn the card'); continue; }
+    if (motion && !inner.getAnimations().length) say('with motion the turn is not animated');
+    if (!motion && inner.getAnimations().length) say('with reduced motion the turn is animated');
+    await settled();
+    out.n++;
+    const now = facing();
+    if (now.length !== 1) { say('after the turn ' + now.length + ' faces are turned to the viewer'); continue; }
+    const face = now[0];
+    if (face === rest[0]) say('after the turn the at-rest face is still the one shown');
+    const R = card.getBoundingClientRect();
+    const hit = document.elementFromPoint(R.left + R.width / 2, R.top + R.height / 2);
+    if (!hit || hit.closest('.hol-card-face') !== face) say('after the turn the face at the centre of the card is not the one turned to the viewer');
+    const expr = text(face.querySelector('.card-expr')), val = text(face.querySelector('.card-val'));
+    if (expr !== want.expr) say('the face shown after the turn does not show the expression (' + (expr || 'nothing') + ')');
+    if (!want.val || val !== want.val) say('the face shown after the turn does not show the value ' + want.val + ' (it shows ' + (face.textContent.trim() || 'nothing') + ')');
+    if (face.textContent.includes('???')) say('the face shown after the turn still shows "???"');
+  }
+  return out;
 }"""
 
 
@@ -324,8 +405,41 @@ def card_fit(fails, browser, base, html):
     return figures
 
 
-def play(fails, html, pairs=True, fit=True):
-    """Returns (pools, card-fit figures); pools is None when a card's worth cannot be told."""
+def reveal(fails, browser, base, html):
+    """Higher or Lower turns the hidden card to the face that shows its value. Returns the cards turned, for the
+    summary line: {mode: (with reduced motion, with motion)} at each of REVEAL_SIZES."""
+    figures = {}
+    for aa in (False, True):
+        mode = 'Aa' if aa else 'normal'
+        for width, height in REVEAL_SIZES:
+            for motion in (False, True):
+                where = '%s, %s %dx%d%s' % (REVEAL_TAG, mode, width, height, ', with motion' if motion else '')
+                ctx = new_context(browser, base, html, width, height, aa=aa, real_fonts=True)
+                page = ctx.new_page()
+                page.emulate_media(reduced_motion='no-preference' if motion else 'reduce')
+                errors = []
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                page.goto(base + '/games/%s/?cb=reveal' % SLUG, wait_until='load', timeout=20000)
+                page.wait_for_function('typeof ALL_BANKS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+                if page.evaluate("() => document.body.classList.contains('accessible')") != aa:
+                    fails.append('%s: the page is not in %s mode' % (where, mode))
+                bc.wait_settled(page)
+                got = page.evaluate(REVEAL_JS, motion)
+                ctx.close()
+                bad = got['bad']
+                for cid, what in bad[:4]:
+                    fails.append('%s: %s: %s' % (where, cid, what))
+                if len(bad) > 4:
+                    fails.append('%s: and %d more (%d cards in all)' % (where, len(bad) - 4, len({b[0] for b in bad})))
+                if errors:
+                    fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
+                old = figures.get(mode, (0, 0))
+                figures[mode] = (max(old[0], got['n']), old[1]) if not motion else (old[0], max(old[1], got['n']))
+    return figures
+
+
+def play(fails, html, pairs=True, fit=True, turn=True):
+    """Returns (pools, card-fit figures, reveal figures); pools is None when a card's worth cannot be told."""
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
@@ -344,17 +458,18 @@ def play(fails, html, pairs=True, fit=True):
             except ValueError as e:
                 fails.append(str(e))
                 browser.close()
-                return None, {}
+                return None, {}, {}
             if pairs:
                 page.evaluate("() => show('pairsGame')")
                 for lv, what, why in page.evaluate(SWEEP_JS, all_cases):
                     fails.append('%s Pairs in Chromium: %s %s' % (lv, what, why))
             ctx.close()
             figures = card_fit(fails, browser, base, html) if fit else {}
+            turned = reveal(fails, browser, base, html) if turn else {}
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
-            return pools, figures
+            return pools, figures, turned
     finally:
         proc.terminate()
         proc.wait()
@@ -374,6 +489,9 @@ PLANTS = [
     (FIT_TAG, 'the phone rule without the card\'s height (the collapse)',
      '.hol-card{flex:none;max-width:100%;min-height:0;height:148px;width:100%}',
      '.hol-card{max-width:100%;min-height:200px;width:100%}'),
+    (REVEAL_TAG, 'the value on the face that turns away (main)',
+     "const expr=document.getElementById('revealExpr'),val=document.getElementById('revealVal');",
+     "const expr=document.getElementById('rightExpr'),val=document.getElementById('rightVal');"),
 ]
 
 
@@ -389,7 +507,7 @@ def main():
     html = open(args.against or GAME, encoding='utf-8').read()
     fails = []
     check_text(fails, html)
-    pools, figures = play(fails, html)
+    pools, figures, turned = play(fails, html)
     if pools is not None:
         check_pools(fails, pools)
     n = sum(len(cases(pools[lv])) for lv in LEVELS) if pools and not fails else 0
@@ -397,6 +515,9 @@ def main():
     for mode, (cards, tallest, card) in figures.items():
         print('%s: card fit, %s: %d cards as the left and the revealed right card at %s; the tallest face needs %.1f px, '
               'the card is %.0f px' % (SLUG, mode, cards, ', '.join('%dx%d' % z for z in FIT_SIZES), tallest, card))
+    for mode, (still, moving) in turned.items():
+        print('%s: reveal, %s: %d hidden cards turned by Higher or Lower with reduced motion, and %d with motion, at %s; '
+              'the face shown checked each time' % (SLUG, mode, still, moving, ', '.join('%dx%d' % z for z in REVEAL_SIZES)))
     ok = True
     if not args.no_selftest and not args.against:
         for tag, what, new, old in PLANTS:
@@ -409,9 +530,11 @@ def main():
             check_text(rep, bad_html)
             planted = None
             if tag == FIT_TAG:
-                play(rep, bad_html, pairs=False)
+                play(rep, bad_html, pairs=False, turn=False)
+            elif tag == REVEAL_TAG:
+                play(rep, bad_html, pairs=False, fit=False)
             elif tag.startswith(('ks3 ', 'gcse ', 'alevel ')):
-                planted = play(rep, bad_html, fit=False)[0]
+                planted = play(rep, bad_html, fit=False, turn=False)[0]
             if planted is not None:
                 check_pools(rep, planted)
             hit = [f for f in rep if f.startswith(tag)]

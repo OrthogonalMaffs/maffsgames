@@ -70,7 +70,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main d56f394. Small tier (merge on green).
 - **Close-out, HIGHER-POWER-PHONE:** [#956](https://github.com/OrthogonalMaffs/maffsgames/pull/956) (head a925360) squash-merged 1 Dec 10:19 UTC as d743c67. merge-pr.py's last line is not recoverable here (a fresh container; the merging session's output is not on GitHub). Read by `gh api` this session: PR head check-site 46622442085 and phone-fit-full 46622441700, success; main on d743c67 check-site 46625365141, phone-fit-full 46625365313 and pages 46625363113, each success, first attempt. Its contract moved to `docs/history/contracts/`.
-- **Next:** the right card's faces, the reveal check, Gate, then merge-pr.py.
+- **The card (games/higher-power/index.html):** the "?"-only face is gone. The right card's second face (`.hol-card-reveal`, styled as the front) is the pre-rotated one; `revealRightCard()`, called by `holAnswer()`, draws the expression and value on it and adds `.flipped`. Timing, the 1800 ms and 2000 ms waits and the phone heights are unchanged. At rest 125 cards at 1280, 768, 601 and 390 px wide, normal and Aa, are pixel-identical to main (sha256).
+- **scripts/verify-higher-power.py:** the reveal check (in the docstring); card fit now measures the face turned to the viewer. On main's page the reveal check fails ("it shows ?"). Local: PASS, 58 s (was 15 s).
+- **Decided for you:** (1) the revealed face's label is empty, as the at-rest face's is (renderHOLCards blanks "Hidden"); a word there is Jon's. (2) Every card is turned with reduced motion (instant), and the first card of each level with motion (waiting out 0.6 s): all 125 with motion would add about 5 minutes. (3) When the next pair is drawn the card turns back with the old value still on the face turning away.
+- **Phone fit (this container, scratch --out):** normal 518 / 528, 518 / 627, 518 / 804; Aa 568 at each size (WARN at 320, the recorded exception): as #956. No known-failures entry. The footer precheck fails here on main too; the normal run used a scratch wrapper skipping only that.
+- **Found, not fixed:** `scripts/check-answer-lock.py:1041` cites this page's lines 604-607 for the game-over timer; it is at 625-629 now (622-626 on main).
+- **Next:** Gate, then merge-pr.py; the merge and main's runs are recorded by the lane's next task's close-out.
 
 ## 2026-12-01 (cloud): HIGHER-POWER-PHONE (Higher Power's Higher or Lower cards hold their numbers on phones, and Higher and Lower sit above the fold; `docs/handover/contracts/2026-12-01-higher-power-phone.md`)
 
