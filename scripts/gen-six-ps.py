@@ -4078,58 +4078,86 @@ def pm_steps(p, B):
 
 def pm_expected(q):
     """What the question's params say, worked out here and not by the generator: {'answer': Fraction (pence, or a percentage),
-    'slips': {kind: Fraction}, 'steps': [Fraction] (the amounts a student works with, which must be whole pence)}."""
+    'cands': [(kind, Fraction)] (every named slip the stage may offer, in the generator header's order, each at the exact value of
+    its mistake: pence, or a percentage), 'steps': [Fraction] (the amounts a student works with, which must be whole pence)}.
+    Contract ITS-ON-SALE-BANK (1 Dec 2026): pm_kept() takes the first three candidates that pass the three rules."""
     F = Fraction
     P_, st = q["params"], q["stage"]
-    slips = {}
     if st == 1:
-        steps, mults = pm_steps(P_["pct"], P_["base"])
-        return {"answer": F(P_["base"]) * P_["pct"] / 100, "slips": slips, "steps": steps}
+        p, B = P_["pct"], F(P_["base"])
+        steps, mults = pm_steps(p, P_["base"])
+        x = B * p / 100
+        cands = [("gave_new_price", B - x), ("percent_as_pounds", F(100 * p)), ("divided_by_percent", B / p), ("place_value", x / 10)]
+        if p != 10:
+            cands.append(("ten_percent_only", B / 10))
+        return {"answer": x, "cands": cands, "steps": steps}
     if st == 2:
-        steps, mults = pm_steps(P_["pct"], P_["base"])
-        x = F(P_["base"]) * P_["pct"] / 100
-        new = P_["base"] - x if P_["dir"] == "dec" else P_["base"] + x
-        slips["only_percentage"] = x
-        return {"answer": new, "slips": slips, "steps": steps + [new]}
+        p, B = P_["pct"], F(P_["base"])
+        steps, mults = pm_steps(p, P_["base"])
+        x = B * p / 100
+        fall = P_["dir"] == "dec"
+        new = B - x if fall else B + x
+        cands = [("only_percentage", x), ("wrong_direction", B + x if fall else B - x),
+                 ("percent_as_pounds", B - 100 * p if fall else B + 100 * p), ("place_value", B - x / 10 if fall else B + x / 10)]
+        return {"answer": new, "cands": cands, "steps": steps + [new]}
     if st == 3:
         o, n = F(P_["old"]), F(P_["new"])
         c = abs(n - o)
         if (n < o) != (P_["dir"] == "dec"):
             raise AssertionError("direction does not match old and new")
         one = o / 100
-        over = 100 * c / n
-        if (over * 100).denominator == 1:                      # a value a student can type exactly: the only case the generator may offer
-            slips["over_new"] = over
         p = 100 * c / o
-        return {"answer": p, "slips": slips,
-                "steps": [c, one], "optional_slips": ["over_new"]}
+        cands = [("over_new", 100 * c / n), ("what_is_left", 100 * n / o), ("pounds_as_percent", c / 100), ("forgot_times_100", c / o)]
+        return {"answer": p, "cands": cands, "steps": [c, one]}
     if st == 4:
-        k = 100 - P_["pct"] if P_["dir"] == "dec" else 100 + P_["pct"]
-        one = F(P_["newp"]) / k
-        wrong = F(P_["newp"]) * k / 100
-        slips["off_sale_price"] = wrong
-        return {"answer": one * 100, "slips": slips,
-                "steps": [one, one * 100], "optional_slips": ["off_sale_price"]}
-    # stage 5
+        p, n = P_["pct"], F(P_["newp"])
+        fall = P_["dir"] == "dec"
+        k = 100 - p if fall else 100 + p
+        one = n / k
+        cands = [("add_back_on_sale_price", n * (100 + p if fall else 100 - p) / 100), ("off_sale_price", n * k / 100),
+                 ("divided_by_percent", n * 100 / p), ("percent_as_pounds", n + 100 * p if fall else n - 100 * p), ("gave_sale_price", n)]
+        return {"answer": one * 100, "cands": cands, "steps": [one, one * 100]}
+    # stage 5: every value to the nearest penny, halves up, as the stems state
     P, r, y, kind, qty = P_["principal"], P_["rate"], P_["years"], P_["kind"], P_["qty"]
-    comp = lambda m: pm_round(F(P) * F(m, 100) ** y)
+    comp = lambda m, yrs=y: pm_round(F(P) * F(m, 100) ** yrs)
     lose = P if qty == "interest" else 0
     if kind == "simple":
         interest = F(P) * r * y / 100
         ans = interest if qty == "interest" else P + interest
-        slips["compound_for_simple"] = comp(100 + r) - lose
+        cands = [("compound_for_simple", comp(100 + r) - lose),
+                 ("interest_total_swap", P + interest if qty == "interest" else interest),
+                 ("one_year_only", pm_round(F(P) * r / 100) + (P - lose))]
     elif kind == "compound":
         ans = comp(100 + r) - lose
-        slips["simple_for_compound"] = pm_round(F(P) + F(P) * r * y / 100) - lose
-        slips["times_years"] = pm_round(F(P) * (100 + r) * y / 100) - lose
+        cands = [("simple_for_compound", pm_round(F(P) + F(P) * r * y / 100) - lose),
+                 ("times_years", pm_round(F(P) * (100 + r) * y / 100) - lose)]
         if r < 10:
-            slips["multiplier_digit"] = comp(100 + r * 10) - lose
+            cands.append(("multiplier_digit", comp(100 + r * 10) - lose))
+        cands += [("interest_total_swap", comp(100 + r) - (P - lose)), ("one_year_only", comp(100 + r, 1) - lose)]
     else:
         ans = comp(100 - r)
-        slips["depreciation_added"] = comp(100 + r)
+        cands = [("depreciation_added", comp(100 + r))]
         if r % 10 == 0:
-            slips["multiplier_digit"] = comp(r)
-    return {"answer": ans, "slips": slips, "steps": []}
+            cands.append(("multiplier_digit", comp(r)))
+        cands += [("simple_depreciation", pm_round(F(P) - F(P) * r * y / 100)), ("one_year_only", comp(100 - r, 1))]
+    return {"answer": ans, "cands": [(k, F(v)) for k, v in cands], "steps": []}
+
+
+def pm_passes(v, taken, percent):
+    """The three rules for one slip value against the values already taken (the answer first): positive; different from each; exact
+    (money a whole number of pence; a percentage with at most two decimal places)."""
+    v = Fraction(v)
+    return v > 0 and v not in taken and ((v * 100).denominator == 1 if percent else v.denominator == 1)
+
+
+def pm_kept(exp, percent):
+    """The first three candidates, in order, that pass the three rules: what the generator must offer, kind and value."""
+    kept, taken = [], [exp["answer"]]
+    for kind, v in exp["cands"]:
+        if len(kept) < 3 and pm_passes(v, taken, percent):
+            kept.append((kind, v))
+            taken.append(v)
+    return kept
 
 
 def pm_faults(q):
@@ -4168,23 +4196,34 @@ def pm_faults(q):
             f.append("a compound interest question that does not say so")
         if q["calc"] != "calculator":
             f.append("stage 5 is a calculator stage")
-    got = {s["kind"]: s for s in q["slips"]}
-    for kind, sl in got.items():
-        want = exp["slips"].get(kind)
-        if want is None:
+    # the named slips (contract ITS-ON-SALE-BANK): exactly three; each at the recomputed value of its kind; each passing the three
+    # rules; and the three are the first three candidates that pass, in the stated order
+    percent = a["type"] != "money"
+    cand = dict(exp["cands"])
+    if len(q["slips"]) != 3:
+        f.append("%d named slips, not exactly three" % len(q["slips"]))
+    taken = [ex]
+    for sl in q["slips"]:
+        kind = sl["kind"]
+        have = F(str(sl["answer"].get("pence", sl["answer"].get("value"))))
+        if kind not in cand:
             f.append("slip %s cannot be recomputed from the data" % kind)
-            continue
-        have = sl["answer"].get("pence", sl["answer"].get("value"))
-        if abs(float(have) - float(want)) > 1e-9:
-            f.append("slip %s is %s, recomputed %s" % (kind, have, want))
-        if F(have) == ex or F(want) == ex:
+        elif have != cand[kind]:
+            f.append("slip %s is %s, recomputed %s" % (kind, have, cand[kind]))
+        if have <= 0:
+            f.append("slip %s is not positive" % kind)
+        if have == ex:
             f.append("slip %s equals the key" % kind)
-    for kind, want in exp["slips"].items():       # a slip is offered wherever its value is a distinct, exact answer
-        if kind in got or F(want) == ex:
-            continue
-        if kind == "off_sale_price" and F(want) % 100 != 0:
-            continue
-        f.append("slip %s is missing" % kind)
+        elif have in taken:
+            f.append("slip %s has the value of another slip" % kind)
+        if not ((have * 100).denominator == 1 if percent else have.denominator == 1):
+            f.append("slip %s is %s: not %s" % (kind, have, "exact to two decimal places" if percent else "a whole number of pence"))
+        if not sl.get("line"):
+            f.append("slip %s has no line" % kind)
+        taken.append(have)
+    want = [k for k, _ in pm_kept(exp, percent)]
+    if [sl["kind"] for sl in q["slips"]] != want:
+        f.append("the slips are %s; the first three candidates that pass are %s" % ([sl["kind"] for sl in q["slips"]], want))
     if not 2 <= len(q["worked"]) <= 5:
         f.append("%d worked lines" % len(q["worked"]))
     need = []                                      # the numbers the question asks about are in its words
@@ -4216,10 +4255,10 @@ def pm_selftest(sample):
         if pm_faults(q):
             out.append("pm check: a clean %s question was flagged: %s" % (k, pm_faults(q)[:2]))
 
-    def plant(name, key, edit):
+    def plant(name, key, edit, want=None):
         q = copy.deepcopy(base[key])
         edit(q)
-        if not pm_faults(q):
+        if not [x for x in pm_faults(q) if want is None or re.search(want, x)]:
             out.append("pm check: planted fault not caught: " + name)
     plant("a percentage of an amount off by 1p", "s1", lambda q: q["answer"].update(pence=q["answer"]["pence"] + 1))
     plant("only the percentage given as the new price", "s2", lambda q: q["answer"].update(pence=q["slips"][0]["answer"]["pence"]))
@@ -4232,6 +4271,24 @@ def pm_selftest(sample):
     plant("a simple interest answer a penny out", "simple", lambda q: q["answer"].update(pence=q["answer"]["pence"] + 1))
     plant("a slip that is the key", "s2", lambda q: q["slips"].append({"kind": "only_percentage", "answer": {"pence": q["answer"]["pence"]}, "line": "x"}))
     plant("a stage 5 question marked calculator optional", "compound", lambda q: q.update(calc="optional"))
+    # contract ITS-ON-SALE-BANK (1 Dec 2026): exactly three slips, distinct, never the key, exact, the first three that pass
+    plant("a fourth slip", "s1", lambda q: q["slips"].append({"kind": "ten_percent_only", "answer": {"pence": q["params"]["base"] // 10}, "line": "x"}),
+          r"4 named slips, not exactly three")
+    plant("two equal slips", "s2", lambda q: q["slips"][2]["answer"].update(pence=q["slips"][1]["answer"]["pence"]), r"has the value of another slip")
+    plant("a slip equal to the answer", "s4", lambda q: q["slips"][1]["answer"].update(pence=q["answer"]["pence"]), r"equals the key")
+    plant("a money slip that is not whole pence", "s2", lambda q: q["slips"][2]["answer"].update(pence=q["slips"][2]["answer"]["pence"] + 0.5),
+          r"not a whole number of pence")
+    plant("a slip that is not positive", "s2", lambda q: q["slips"][2]["answer"].update(pence=-q["slips"][2]["answer"]["pence"]), r"is not positive")
+    plant("a later candidate kept before an earlier one that passes", "s2", lambda q: q["slips"].__setitem__(2, {
+        "kind": "place_value", "answer": {"pence": q["params"]["base"] - q["slips"][0]["answer"]["pence"] // 10}, "line": "x"}),
+        r"the first three candidates that pass are")
+
+    def short_s3(q):                 # 25% off GBP 300 with no re-pick: the change in pounds, 75, is what is left, 75%, so two slips
+        q["params"].update(dir="dec", old=30000, new=22500)
+        q["answer"].update(value=25)
+        q["stem"] = "Before the sale, a bicycle cost £300. Its sale price is £225. What percentage was knocked off?"
+        q["slips"] = [{"kind": "what_is_left", "answer": {"value": 75}, "line": "x"}, {"kind": "forgot_times_100", "answer": {"value": 0.25}, "line": "x"}]
+    plant("a stage 3 question left with two slips (25% off GBP 300, not picked again)", "s3", short_s3, r"2 named slips, not exactly three")
     return out
 
 
