@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-01 (cloud): HIGHER-POWER-PHONE (Higher Power's Higher or Lower cards hold their numbers on phones, and Higher and Lower sit above the fold; `docs/handover/contracts/2026-12-01-higher-power-phone.md`)
+
+Claude Code (cloud), branch `claude/exciting-fermi-nkimyx` from main 387ccbc. Small tier (merge on green).
+- **Close-out, DAILY-RECORD:** [#955](https://github.com/OrthogonalMaffs/maffsgames/pull/955) (head abf9efc) squash-merged 30 Nov 22:40 UTC as 36ce612. merge-pr.py's last line is not recoverable here (a fresh container; the merging session's output is not on GitHub). Read by `gh api` this session: PR head check-site 46525398721 and phone-fit-full 46525398846, success; main on 36ce612 check-site 46529431985, phone-fit-full 46529432261 and pages 46529429921, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the cards' height on phones, the verifier's card-fit check, phone fit re-measured, the /updates/ line; then the Gate and merge-pr.py.
+
 ## 2026-11-30 (cloud): DAILY-RECORD (Jon's running record under his Today's deal line on MaffsCards, from a history kept in daily.json; `docs/handover/contracts/2026-11-30-daily-record.md`)
 
 Claude Code (cloud), branch `claude/elegant-cray-tbjbx0` from main 07da94b. Medium tier (merge on green).
