@@ -82,11 +82,14 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 @keyframes slideIn{0%{transform:translateX(120%);opacity:0}100%{transform:translateX(0);opacity:1}}
 
 /* === PAIRS MODE === */
-.pairs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin:1rem auto;max-width:600px}
-.pair-card{aspect-ratio:3/4;perspective:600px;cursor:pointer}
+/* The 20 cards and the HUD fit one screen, and a face is big enough for the longest card's wrapped text: the sizes
+   here and in the phone block are measured over every card (scripts/verify-higher-power.py, Pairs fit). */
+#pairsGame .hud{margin-bottom:.5rem}
+.pairs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin:0 auto 1rem;max-width:600px}
+.pair-card{aspect-ratio:1/1;perspective:600px;cursor:pointer}
 .pair-card-inner{width:100%;height:100%;position:relative;transition:transform 0.5s;transform-style:preserve-3d}
 .pair-card-inner.flipped{transform:rotateY(180deg)}
-.pair-card-face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:.4rem;text-align:center;font-size:.75rem;overflow:hidden}
+.pair-card-face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:.4rem;text-align:center;font-size:.75rem}
 .pair-card-front{background:var(--card-back);border:2px solid var(--primary)}
 .pair-card-front .card-q{font-size:2rem;color:rgba(96,165,250,.3);font-weight:700;user-select:none}
 .pair-card-back{background:var(--surface);border:2px solid var(--border);transform:rotateY(180deg)}
@@ -118,6 +121,8 @@ body.accessible{background-color:#12141f!important}
 /* KaTeX sizing */
 .katex{font-size:1em!important}
 .card-expr .katex{font-size:1.1em!important}
+/* A long description wraps inside its card (with letTextWrap), at every width. */
+.card-expr .katex .base,.pair-card-back .katex .base{white-space:normal;width:auto}
 
 /* Responsive */
 @media(max-width:600px){
@@ -128,9 +133,16 @@ body.accessible{background-color:#12141f!important}
   .hol-card{flex:none;max-width:100%;min-height:0;height:148px;width:100%}
   body.accessible .hol-card{height:166px}
   .hol-card-face{padding:.5rem 1rem;gap:.4rem}
-  .card-expr .katex .base{white-space:normal;width:auto}
-  .pairs-grid{grid-template-columns:repeat(4,1fr);max-width:400px}
+  .pairs-grid{grid-template-columns:repeat(4,1fr);gap:.25rem;max-width:400px}
+  .pair-card-face{padding:3px}
+  /* Aa's letters are wider: three cards a row hold the longest number, in rows as tall as the longest text. */
+  body.accessible .pairs-grid{grid-template-columns:repeat(3,1fr)}
+  body.accessible .pair-card{aspect-ratio:auto;height:62px}
   .header h1{font-size:1.5rem}
+}
+@media(max-width:359px){
+  body.accessible .pairs-grid{grid-template-columns:repeat(2,1fr)}
+  body.accessible .pair-card{height:50px}
 }
 
 .leaderboard-note{text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif}
@@ -722,7 +734,7 @@ function renderPairsGrid(){
     grid.appendChild(card);
 
     // Render KaTeX after DOM
-    waitForKatex(()=>{renderKatex(contentSpan,pc.content);});
+    waitForKatex(()=>{renderKatex(contentSpan,pc.content);letTextWrap(contentSpan);});
   });
   MaffsLock.fresh(grid);
 }
