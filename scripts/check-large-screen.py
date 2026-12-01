@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -29,7 +29,18 @@ STATIC (unit "static"). Fails when:
      is not. A POINTER_VERIFIED page that reads no pointer, or is not MIGRATED, fails too;
   4. a page carries <html data-large-screen="off"> without an OPT_OUT entry and reason, or an OPT_OUT entry's page
      does not carry it, is not MIGRATED or does not exist;
-  5. a size condition in a page's media queries is one this script cannot read (the layer would refuse to zoom).
+  5. a size condition in a page's media queries is one this script cannot read (the layer would refuse to zoom);
+  6. THE RULE (canon 7.5.9; contract LARGE-SCREEN-RULE, 1 Dec 2026): every game page (games/<slug>/index.html for a
+     numbered roster row, any section, unlisted included) is on exactly one of MIGRATED and NOT_YET. A page on
+     neither, or on both, fails; so does a NOT_YET entry that is not a roster game page, or one listed twice. OPT_OUT
+     pages are MIGRATED pages that carry data-large-screen="off" (rule 4), so they count as MIGRATED here;
+  7. NOT_YET only shrinks: an entry that is not on the base's NOT_YET fails (the pull request's base commit, read
+     with git show as check-look-signoff.py reads its base; locally the merge base with origin/main). A base with no
+     NOT_YET is the baseline. So a new game page is MIGRATED (or OPT_OUT, with its reason) in the PR that adds it, and
+     the roster is one of this check's ci-deps so that PR runs it.
+NOT_YET is a block of slugs in one string, not a list of paths: ci-deps.py reads every literal that names a game as a
+game this check tests, which would put all of NOT_YET's games on this browser check's selection. Only rules 1, 6 and 7
+read it; no browser unit plays a NOT_YET page.
 
 IN THE BROWSER. At 1920x955 and 2560x1310 (real 1080p and 1440p browser windows) and at 1366x650 and 390x844 (both
 must stay unzoomed), each page is played with the game's own lock-hint (canon 7.6.0; ROUTES below for what a hint
@@ -59,7 +70,8 @@ PLANTS (unit "plants"; each must FAIL; plant_common, so a plant that did not app
   rule e removed (a page that reads clientX zooms without being on POINTER_VERIFIED);
   a MIGRATED page without the tag;
   and the static faults: the tag twice, an unlisted page with the tag, an unlisted opt-out, a tag whose need is not
-  the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page).
+  the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page),
+  a game page on neither MIGRATED nor NOT_YET, and a page added to NOT_YET (both planted in this script's own source).
 """
 import argparse
 import asyncio
@@ -97,6 +109,30 @@ MIGRATED = [
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
 OPT_OUT = {}
+
+# Game pages not on the layer yet (rule 6), by slug, one string (the docstring says why). It may only shrink (rule 7):
+# a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
+# LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
+NOT_YET_SLUGS = """
+3-gon-line-up 52dle angle-ace as-you-can-see better-value binomial-blaster boolean-blitz cast-away
+characteristic-quest chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
+coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c correlation-or-coincidence
+curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
+eigenvector-engine equation-builder equatle estimation-engine estimation-golf expectation-station expected-damage
+factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
+fraction-equivalence free-daily-pizza given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer
+growth-and-decay hc-factor higher-power how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws
+integration-duel its-a-sine its-on-sale just-pythag-it-bruv like-terms-collector linear-equation-solver log-laws
+maths-court matrix-crunch modular-battle moments-master new-shapes normal-navigator partial-fractions-duel
+percentage-flip possibly-maybe prime-factorisation prime-or-composite prisoners-dilemma probability-paradox
+probability-pioneer proof-builder proportion-blaster quadratic-factoriser scale-factor-scaling screening-room
+sequence-solver seven-bridges shape-shifter simultaneous-solver six-sevens-bruv some-thingies split-it
+spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack sums-in-disguise suvat take-a-walk
+tax-theft terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
+truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
+word-problem-decoder wrong-on-the-internet y-so-steep
+"""
+NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 
 # Pages that read the pointer's position and may be zoomed all the same: each has a measured test under zoom in
 # POINTER_TESTS, run by this check. A page that reads the pointer and is not here is held at zoom 1 (rule e).
@@ -289,13 +325,88 @@ def html_pages(root):
         yield rel.as_posix(), p
 
 
-# ---------------------------------------------------------------------------------------------------- the static check
-def check_static(root, migrated=None):
-    """Every failure as a line of text; empty when the tree passes."""
-    migrated = MIGRATED if migrated is None else migrated
+# ---------------------------------------------------------------------------------------------------- the two lists
+THIS = "scripts/check-large-screen.py"
+
+
+def roster_pages():
+    """games/<slug>/index.html for every numbered roster row, in roster order (bank_common's reader, the one every
+    roster parser shares; the withdrawn row, numbered "—", is no game page)."""
+    return ["games/%s/index.html" % s for s in mpf().bc.roster_levels()[1]]
+
+
+def lists_from_source(text):
+    """{"MIGRATED": [...], "NOT_YET": [...] or None} as a copy of this script's text assigns them (None: that text
+    has no NOT_YET, as before LARGE-SCREEN-RULE)."""
+    import ast
+    got = {}
+    for node in ast.parse(text).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name in ("MIGRATED", "NOT_YET_SLUGS"):
+                got[name] = ast.literal_eval(node.value)
+    return {"MIGRATED": got.get("MIGRATED", []),
+            "NOT_YET": None if "NOT_YET_SLUGS" not in got else ["games/%s/index.html" % s for s in got["NOT_YET_SLUGS"].split()]}
+
+
+def base_not_yet(root=BASE, env=None):
+    """The base's NOT_YET (rule 7), or None when the base has none. The base is the pull request's base commit (its
+    event), else the merge base with origin/main (on main itself, HEAD: nothing to compare). Fails closed: a git
+    error raises, and the static unit reports it (check-look-signoff.py's base_warn(), the same steps)."""
+    import subprocess
+    env = os.environ if env is None else env
+    if env.get("GITHUB_EVENT_NAME") == "pull_request":
+        with open(env["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+            base = json.load(f)["pull_request"]["base"]["sha"]
+    else:
+        base = subprocess.run(["git", "merge-base", "origin/main", "HEAD"], cwd=root, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    if subprocess.run(["git", "cat-file", "-e", base + "^{commit}"], cwd=root, capture_output=True).returncode:
+        subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", base], cwd=root, capture_output=True,
+                       text=True, check=True)
+    if not subprocess.run(["git", "ls-tree", "--name-only", base, "--", THIS], cwd=root, capture_output=True,
+                          text=True, check=True).stdout.strip():
+        return None
+    src = subprocess.run(["git", "show", "%s:%s" % (base, THIS)], cwd=root, capture_output=True, text=True,
+                         encoding="utf-8", check=True).stdout
+    return lists_from_source(src)["NOT_YET"]
+
+
+def list_faults(root, migrated, not_yet, base=None, roster=None):
+    """Rules 6 and 7. roster: the game pages (default: the roster's); a page that does not exist under root is not
+    judged (the self-test's partial copy). base: the base's NOT_YET, or None for no comparison."""
+    roster = roster_pages() if roster is None else roster
     fails = []
+    for rel in sorted(set(x for x in not_yet if not_yet.count(x) > 1)):
+        fails.append("%s: on NOT_YET twice" % rel)
+    for rel in roster:
+        if not (root / rel).is_file():
+            continue
+        on = [n for n, lst in (("MIGRATED", migrated), ("NOT_YET", not_yet)) if rel in lst]
+        if not on:
+            fails.append("%s: a roster game page on neither MIGRATED nor NOT_YET: a new game joins the large-screen layer "
+                         "in the PR that adds it (canon 7.5.9: measure-large-screen.py, then apply-large-screen.py)" % rel)
+        elif len(on) == 2:
+            fails.append("%s: on both MIGRATED and NOT_YET" % rel)
+    for rel in not_yet:
+        if rel not in roster:
+            fails.append("%s: on NOT_YET but not a roster game page (take it off)" % rel)
+    if base is not None:
+        for rel in not_yet:
+            if rel not in base:
+                fails.append("%s: added to NOT_YET, which may only shrink (rule 7; canon 7.5.9): a game page joins "
+                             "MIGRATED, or OPT_OUT with its reason" % rel)
+    return fails
+
+
+# ---------------------------------------------------------------------------------------------------- the static check
+def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
+    """Every failure as a line of text; empty when the tree passes. base: the base's NOT_YET (rule 7), or None."""
+    migrated = MIGRATED if migrated is None else migrated
+    not_yet = NOT_YET if not_yet is None else not_yet
+    fails = list_faults(root, migrated, not_yet, base, roster)
     if not (root / LAYER).is_file():
-        return ["%s does not exist" % LAYER]
+        return fails + ["%s does not exist" % LAYER]
     data = load_data(root)
     pages = dict(html_pages(root))
     for rel in migrated:
@@ -981,6 +1092,33 @@ def static_plants():
     return plants
 
 
+def list_plants():
+    """[(name, plant(root) -> check_static's keyword arguments, the failure expected)]: rules 6 and 7, each planted in
+    this script's own source and read back with lists_from_source(), as the check reads the base's copy."""
+    src = read(BASE / THIS)
+
+    def neither(root):
+        planted = pc.apply_re_plant(src, r"(?<=\s)formula-forge(?=\s)", "", name="formula-forge taken off NOT_YET")
+        got = lists_from_source(planted)
+        return {"migrated": got["MIGRATED"], "not_yet": got["NOT_YET"]}
+
+    def added(root):
+        # A MIGRATED page put back on NOT_YET, its tag taken off: a tree that passes every other rule.
+        rel = MIGRATED[0]
+        planted = pc.apply_plant(src, '    "%s",\n' % rel, "", name="%s taken off MIGRATED" % rel)
+        planted = pc.apply_plant(planted, 'NOT_YET_SLUGS = """\n', 'NOT_YET_SLUGS = """\n%s\n' % rel.split("/")[1],
+                                 name="%s added to NOT_YET" % rel)
+        page = root / rel
+        text = read(page)
+        text = pc.apply_plant(text, TAG_RE.search(text).group(0), "", name="its tag removed")
+        with open(page, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        got = lists_from_source(planted)
+        return {"migrated": got["MIGRATED"], "not_yet": got["NOT_YET"], "base": NOT_YET}
+    return [("a game page on neither MIGRATED nor NOT_YET", neither, "on neither MIGRATED nor NOT_YET"),
+            ("a page added to NOT_YET (it may only shrink)", added, "added to NOT_YET")]
+
+
 def copy_tree(tmp):
     dst = tmp / "tree"
     if dst.exists():
@@ -1041,6 +1179,18 @@ async def run_plants(engine="chromium"):
                 print("  %-78s *** %s ***" % (name, e))
                 continue
             found = check_static(root)
+            print("  %-78s %s" % (name, "caught: " + found[0][:90] if found else "*** MISSED ***"))
+            if not found:
+                bad.append("plant not caught: " + name)
+        for name, plant, want in list_plants():
+            root = copy_tree(tmp)
+            try:
+                kw = plant(root)
+            except pc.StalePlant as e:
+                bad.append(str(e))
+                print("  %-78s *** %s ***" % (name, e))
+                continue
+            found = [x for x in check_static(root, **kw) if want in x]
             print("  %-78s %s" % (name, "caught: " + found[0][:90] if found else "*** MISSED ***"))
             if not found:
                 bad.append("plant not caught: " + name)
@@ -1109,9 +1259,17 @@ def main():
     fails = []
     if "static" in mine:
         with shard.unit("static"):
-            fails.extend(check_static(BASE))
-            print("check-large-screen: static %s (%d MIGRATED, %d OPT_OUT, %d POINTER_VERIFIED)"
-                  % ("FAIL" if fails else "PASS", len(MIGRATED), len(OPT_OUT), len(POINTER_VERIFIED)))
+            try:
+                base, how = base_not_yet(), ""
+            except Exception as e:  # noqa: BLE001
+                base, how = None, "unreadable"
+                fails.append("rule 7: the base's NOT_YET cannot be read (%s)" % str(e).split("\n")[0][:200])
+            if base is None and not how:
+                how = "the base has none: this NOT_YET is the baseline"
+            fails.extend(check_static(BASE, base=base))
+            print("check-large-screen: static %s (%d MIGRATED, %d NOT_YET, %d OPT_OUT, %d POINTER_VERIFIED; base NOT_YET: %s)"
+                  % ("FAIL" if fails else "PASS", len(MIGRATED), len(NOT_YET), len(OPT_OUT), len(POINTER_VERIFIED),
+                     how or "%d pages" % len(base)))
     browser_units = [(u, shard.unit(u)) for u in mine if u not in ("static", "plants")]
     if browser_units:
         if args.shots:
