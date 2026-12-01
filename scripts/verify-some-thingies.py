@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Some Thingies (the thingies' accessories by colour, a medal in pro, nothing moving under reduced motion; the start screen's crowd, the conga line and Sarge never pushing Start or Next below the fold; the winner crowd growing and never scoring, every thingy drawn (CROWD-FILL: 16 px until the screen is full, then shrinking to fit, never under 6 px, nothing above it moving, the cheer by its size, the count on the results screen; at 1280x720, 1904x864 and 375x667 in both looks); Stage 4's thingy in glasses reacting beside every question and each fact drawn as plates only after marking, a plates of b, shrunk or dropped so Next stays above the fold and the crowd keeps its size (SOME-THINGIES-FACTS: all 192 items at 320x568, 375x667 and 1280x720, both looks, normal and Aa); the character beside the question, Sarge and the thingy in glasses, one measured size from 48 to 96 px beside the question where the room allows, else the top row at 22 px, the same before and after marking, never costing the fold, the fact picture or the crowd, the largest that fits (SOME-THINGIES-HOST: every Stage 3 and 4 item at 320x568, 375x667, 1366x768 and 1920x955, both looks, normal and Aa); Stage 3 drawn as thingies coloured by column with gaps after the 5th, fitting 360 px; the scaffold fading 3, 2, 1 steps, never scoring; winner stays on: at least 10, then to the first wrong or End; the bank's SHA-256 and counts against the contract's and the generator's; all 369 items recomputed: groups x each, the sum's terms, rows x cols, a x b, product / b; every decoy distinct and never the answer, no decoy sum with the answer's total, no groups decoy equal to the groups; the fragment never sent or stored; in both looks every item on screen with its picture counted, every option marked by dataset.val alone, right and wrong, one LINES string then the worked maths; the array turned round after marking; the greeting for each fragment; read aloud on local voices only against a mocked speechSynthesis; every item of every mode and stage above the fold at 360x640 in both looks, speaker showing, as question 1 and 11 (arrays also 5 and 8): every control at every step, then Next after every right-answer line and every decoy (fit_common's sweep, nothing sampled); every mode and stage played in both looks at 360x640, the largest picture, array and sum fitting 360 px; one board submission on stage-N or pro-stage-N, no payload naming the look; fault-injection self-test) | | 1
+# ci-shards: Some Thingies (the thingies' accessories by colour, a medal in pro, on the body and clear of every eye, mouth and accessory, nothing moving under reduced motion; the start screen's crowd, the conga line and Sarge never pushing Start or Next below the fold; the winner crowd growing and never scoring, every thingy drawn (CROWD-FILL: 16 px until the screen is full, then shrinking to fit, never under 6 px, nothing above it moving, the cheer by its size, the count on the results screen; at 1280x720, 1904x864 and 375x667 in both looks); Stage 4's thingy in glasses reacting beside every question and each fact drawn as plates only after marking, a plates of b, shrunk or dropped so Next stays above the fold and the crowd keeps its size (SOME-THINGIES-FACTS: all 192 items at 320x568, 375x667 and 1280x720, both looks, normal and Aa); the character beside the question, Sarge and the thingy in glasses, one measured size from 48 to 96 px beside the question where the room allows, else the top row at 22 px, the same before and after marking, never costing the fold, the fact picture or the crowd, the largest that fits (SOME-THINGIES-HOST: every Stage 3 and 4 item at 320x568, 375x667, 1366x768 and 1920x955, both looks, normal and Aa); Stage 3 drawn as thingies coloured by column with gaps after the 5th, fitting 360 px; the scaffold fading 3, 2, 1 steps, never scoring; winner stays on: at least 10, then to the first wrong or End; the bank's SHA-256 and counts against the contract's and the generator's; all 369 items recomputed: groups x each, the sum's terms, rows x cols, a x b, product / b; every decoy distinct and never the answer, no decoy sum with the answer's total, no groups decoy equal to the groups; the fragment never sent or stored; in both looks every item on screen with its picture counted, every option marked by dataset.val alone, right and wrong, one LINES string then the worked maths; the array turned round after marking; the greeting for each fragment; read aloud on local voices only against a mocked speechSynthesis; every item of every mode and stage above the fold at 360x640 in both looks, speaker showing, as question 1 and 11 (arrays also 5 and 8): every control at every step, then Next after every right-answer line and every decoy (fit_common's sweep, nothing sampled); every mode and stage played in both looks at 360x640, the largest picture, array and sum fitting 360 px; one board submission on stage-N or pro-stage-N, no payload naming the look; fault-injection self-test) | | 1
 # ci-deps: games/some-thingies/ tools/some-thingies/
 r"""Independent verification for Some Thingies (games/some-thingies/), contract SOME-THINGIES, 21 Nov 2026.
 SR-30: checked from its first PR.
@@ -63,6 +63,11 @@ SOME-THINGIES-PERSONALITY (Jon, 21 Nov 2026):
             read from its SVG's shapes (k1 bow, k2 spiky hair, k3 cap, k4 flower, k5 sprout, k6 glasses, k7 headphones,
             k8 top hat, k9 beanie, k10 moustache), and a medal exactly in pro mode; nothing animates under reduced
             motion (document.getAnimations()).
+  Medal     THINGY-MEDAL (Jon, 1 Dec 2026: "why does the thingie have a medal hanging from his eye?"). Wherever a
+            thingy wears a medal (every place check_thingies looks: plates, conga, array, crowds), the medal's box
+            meets the box of no eye, pupil, mouth (all three, shown or not) or accessory shape of that thingy, and the
+            disc's centre is inside the body's ellipse. A box is the shape's getBBox(), in the SVG's own units,
+            widened by half its stroke. In a Pro crowd of 55 and of 125 all ten colours must have been checked.
   Scenes    the start screen's crowd (12-16 thingies) keeps the first Start button above the fold at every phone-fit size,
             both looks; the conga line (no line before a groups-to-sum item is marked) is g groups of n, one colour each
             in order, one group per line at 360 px and at 320 px (or stepped aside after marking at 320 x 568), with Next
@@ -334,13 +339,44 @@ FIT_SIZES = [(320, 568), (375, 667), (390, 844), (1366, 768), (1280, 720)]
 THINGIES_JS = r"""(scope) => [...document.querySelectorAll(scope + ' svg.th:not(.sarge)')].map(t => {
   const k = +(((t.getAttribute('class') || '').match(/\bk(\d+)\b/) || [])[1] || 0);
   const shapes = %s.filter(([n, sel]) => t.querySelector(sel)).map(([n]) => n);
-  return { k: k, acc: t.dataset.acc || null, shapes: shapes, medal: !!t.querySelector('.medal') }; })""" % json.dumps(sorted(ACC_SHAPE.items()))
+  // THINGY-MEDAL: the medal's box against every eye, pupil, mouth and accessory shape; the disc's centre in the body.
+  const box = (el) => { const was = el.style.display;
+    if (getComputedStyle(el).display === 'none') el.style.display = 'inline';      // a mouth not shown: measured as drawn
+    const b = el.getBBox(), cs = getComputedStyle(el), h = cs.stroke && cs.stroke !== 'none' ? parseFloat(cs.strokeWidth) / 2 : 0;
+    el.style.display = was;
+    return { l: b.x - h, r: b.x + b.width + h, t: b.y - h, b: b.y + b.height + h }; };
+  let clash = null;
+  const parts = [...t.querySelectorAll('.medal *')];
+  if (parts.length) {
+    const bs = parts.map(box);
+    const M = { l: Math.min(...bs.map(x => x.l)), r: Math.max(...bs.map(x => x.r)), t: Math.min(...bs.map(x => x.t)), b: Math.max(...bs.map(x => x.b)) };
+    const others = [...t.querySelectorAll('.e, .p, .m, [class^="a-"]')];
+    if (t.querySelectorAll('.e').length !== 2 || t.querySelectorAll('.p').length !== 2 || t.querySelectorAll('.m').length !== 3 || others.length < 6)
+      clash = 'its eyes, pupils, mouths and accessory were not all found';
+    for (const el of others) { const B = box(el);
+      if (!clash && M.l < B.r && M.r > B.l && M.t < B.b && M.b > B.t)
+        clash = 'the medal (x ' + M.l.toFixed(2) + ' to ' + M.r.toFixed(2) + ', y ' + M.t.toFixed(2) + ' to ' + M.b.toFixed(2) + ') meets its ' + el.getAttribute('class')
+          + ' (x ' + B.l.toFixed(2) + ' to ' + B.r.toFixed(2) + ', y ' + B.t.toFixed(2) + ' to ' + B.b.toFixed(2) + ')'; }
+    const disc = t.querySelector('.medal circle'), body = t.querySelector('ellipse.b');
+    if (!clash && (!disc || !body)) clash = 'the medal has no disc, or the thingy no body ellipse';
+    if (!clash) { const v = (n, a) => n[a].baseVal.value;
+      const dx = (v(disc, 'cx') - v(body, 'cx')) / v(body, 'rx'), dy = (v(disc, 'cy') - v(body, 'cy')) / v(body, 'ry');
+      if (dx * dx + dy * dy >= 1) clash = 'the medal\'s disc is centred at (' + v(disc, 'cx') + ', ' + v(disc, 'cy') + '), outside the body'; }
+  }
+  return { k: k, acc: t.dataset.acc || null, shapes: shapes, medal: !!t.querySelector('.medal'), clash: clash }; })""" % json.dumps(sorted(ACC_SHAPE.items()))
 RUNNING_JS = "() => document.getAnimations().filter(a => a.playState === 'running').map(a => (a.animationName || a.constructor.name) + ' on ' + (a.effect && a.effect.target ? (a.effect.target.getAttribute('class') || a.effect.target.tagName) : '?'))"
 
 
-def check_thingies(page, scope, pro, what, out):
-    """Every thingy in scope wears its colour's accessory (and no other), and a medal exactly in pro mode."""
-    for t in page.evaluate(THINGIES_JS, scope):
+def check_thingies(page, scope, pro, what, out, all_ten=False):
+    """Every thingy in scope wears its colour's accessory (and no other), and a medal exactly in pro mode, clear of
+    its eyes, mouths and accessory (THINGY-MEDAL). all_ten: in pro, every colour 1 to 10 must be among them."""
+    seen = page.evaluate(THINGIES_JS, scope)
+    if all_ten and pro and {t['k'] for t in seen if t['medal']} != set(range(1, 11)):
+        out.append('%s: medals were checked on colours %s, not all ten' % (what, sorted({t['k'] for t in seen if t['medal']})))
+    for t in seen:
+        if t['clash']:
+            out.append('%s: medal-clear: a thingy of colour %s (%s): %s' % (what, t['k'], t['acc'], t['clash']))
+            return
         want = ACC.get(t['k'])
         if not want or t['acc'] != want or t['shapes'] != [want]:
             out.append('%s: a thingy of colour %s wears %s (shapes %s), expected %s' % (what, t['k'], t['acc'], t['shapes'], want))
@@ -1192,7 +1228,7 @@ def check_crowd(pw, base, html, look, size, mode, out, info):
             if not ok:
                 break
             if want in (1, 55, 125):
-                check_thingies(page, '#crowd', mode.startswith('pro'), '%s (%d in the crowd)' % (tag, want), out)
+                check_thingies(page, '#crowd', mode.startswith('pro'), '%s (%d in the crowd)' % (tag, want), out, all_ten=want >= 55)
             page.evaluate('ST.ui.next()')
             if k >= 10 and not crowd_judge('%s question %d' % (tag, k + 1), view(), want, look, out, seen):
                 ok = False
@@ -2093,6 +2129,10 @@ PLANTS = [
     ('a thingy with the wrong accessory for its colour',
      edit("    var a = ACCESSORY[k];", "    var a = ACCESSORY[k === 6 ? 2 : k];"),
      SCENES, r'a thingy of colour 6 wears hair'),
+    ('main\'s medal, hanging from the eye (THINGY-MEDAL)',
+     edit('<path class="md-ribbon" d="M5.4 19 L6.8 20.4 L8.2 19"/><circle class="md-disc" cx="6.8" cy="20.9" r="1.5"/>',
+          '<path class="md-ribbon" d="M5.6 15.6 L7.2 18 L8.8 15.6"/><circle class="md-disc" cx="7.2" cy="19.4" r="2"/>'),
+     'crowd grown 1280x720', r'medal-clear: a thingy of colour \d+ \(\w+\): the medal .* meets its'),
     ('an animation running under reduced motion',
      edit("@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}", ""),
      SCENES, r'animations running under reduced motion'),
