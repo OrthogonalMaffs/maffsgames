@@ -6,6 +6,40 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2026-12-01 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2026-12-01 (cloud): HIGHER-POWER-PAIRS (Higher Power: Pairs fits one screen with every card readable, and long descriptions wrap on laptops; `docs/handover/contracts/2026-12-01-higher-power-pairs.md`)
+
+Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main a869370. Small tier (merge on green).
+- **Close-out, UPDATES-MONTHS:** [#958](https://github.com/OrthogonalMaffs/maffsgames/pull/958) (head 5795b41) squash-merged 1 Dec as c1b0a51 by merge-pr.py; its last line: "main c1b0a51 run 46651042849: GREEN". Confirmed by `gh api`: main on c1b0a51 check-site 46651042849, phone-fit-full 46651042753 and pages 46651039280, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Wrap (games/higher-power/index.html):** the `.katex .base` wrap rule is out of the phone block and covers Pairs faces; `renderPairsGrid()` calls `letTextWrap()`; `overflow:hidden` is off the Pairs face. Higher or Lower at rest against main (sha256): at 1280x720, 1366x768 and 768x1024 only ks3_31 and gcse_34 changed (both spilled on main; gcse_05 too in Aa); phones identical.
+- **Pairs layout:** square cards (were 3:4); the HUD's margin .5rem and none above the grid. Phones: 4 columns, gap .25rem, face padding 3 px. Aa on phones: 3 columns of 62 px rows (the longest number, 635,013,559,600, is 86 px wide in Aa); Aa under 360 px wide: 2 columns of 50 px rows. No text smaller. Last card / fold: normal 503/528, 571/627, 590/804, 620/680 (1280x720), 620/728; Aa 614/627, 614/804, 634/680, and 692/528 at 320x568 (the exception: the grid starts at 156).
+- **scripts/verify-higher-power.py:** Pairs fit (240 faces a size, 9 sizes) and card fit at the two laptop sizes; three new plants caught. Local: PASS, 92 s (was 58 s).
+- **Phone fit (scratch --out, footer precheck skipped as before):** normal 518 at each size; Aa 568; laptop 492 / 680 and 492 / 728. No known-failures entry.
+- **Decided for you:** (1) Aa under 360 px gets 2 columns (10 rows): 3 columns leave 0.5 px to spare for the longest number. (2) Aa at 601 px wide: ks3_33, ks3_35, ks3_36 and al_15 also changed; on main their text ran into the face's padding, now it wraps. (3) Pairs fit also runs at Aa 1280x720.
+- **Found, not fixed:** on a matched Pairs card the green tick (top right) can sit over the end of a long first line (ks3_31 at 320 px).
+- **Next:** Gate, then merge-pr.py; the merge and main's runs are recorded by the lane's next task's close-out.
+
+## 2026-12-01 (cloud): UPDATES-MONTHS (/updates/ gets December 2026, and a check that a dated entry sits under its month; `docs/handover/contracts/2026-12-01-updates-months.md`)
+
+Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main c0f408c. Small tier (merge on green).
+- **Close-out, HIGHER-POWER-REVEAL:** [#957](https://github.com/OrthogonalMaffs/maffsgames/pull/957) (head 13ff4fc) squash-merged 1 Dec as 0312873 by merge-pr.py; its last line: "main 0312873 run 46638431904: GREEN". Confirmed by `gh api`: main on 0312873 check-site 46638431904, phone-fit-full 46638431930 and pages 46638430391, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **The page:** `<section class="month" id="2026-12">` above November's, one New list holding the two 1 Dec Higher Power lines, wording unchanged, no intro (Jon's). November now starts at 30 Nov.
+- **scripts/check-updates-months.py** (new; one line in the workflow's Site-wide checks, after Links): rules (a)-(d) in its docstring. The real page passes (4 sections, 129 dated entries, 74 undated); main's page fails on both 1 Dec lines. Self-test: the contract's five plants and two more (an id used twice, a date written another way), each caught, on a small page inside the script through plant_common.py.
+- **Decided for you:** the plants use a fixture, not the real page, so they cannot go stale as the page grows; an entry that starts like a date the check cannot read ("1 December 2026:", "31 Nov 2026:") fails and is never guessed; AGENTS.md:81 and the canon §12 entry as the contract words them.
+- **Next:** Gate, then merge-pr.py; the merge and main's runs are recorded by the lane's next task's close-out.
+
+## 2026-12-01 (cloud): HIGHER-POWER-REVEAL (Higher Power's hidden card turns over to show its number; `docs/handover/contracts/2026-12-01-higher-power-reveal.md`)
+
+Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main d56f394. Small tier (merge on green).
+- **Close-out, HIGHER-POWER-PHONE:** [#956](https://github.com/OrthogonalMaffs/maffsgames/pull/956) (head a925360) squash-merged 1 Dec 10:19 UTC as d743c67. merge-pr.py's last line is not recoverable here (a fresh container; the merging session's output is not on GitHub). Read by `gh api` this session: PR head check-site 46622442085 and phone-fit-full 46622441700, success; main on d743c67 check-site 46625365141, phone-fit-full 46625365313 and pages 46625363113, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **The card (games/higher-power/index.html):** the "?"-only face is gone. The right card's second face (`.hol-card-reveal`, styled as the front) is the pre-rotated one; `revealRightCard()`, called by `holAnswer()`, draws the expression and value on it and adds `.flipped`. Timing, the 1800 ms and 2000 ms waits and the phone heights are unchanged. At rest 125 cards at 1280, 768, 601 and 390 px wide, normal and Aa, are pixel-identical to main (sha256).
+- **scripts/verify-higher-power.py:** the reveal check (in the docstring); card fit now measures the face turned to the viewer. On main's page the reveal check fails ("it shows ?"). Local: PASS, 58 s (was 15 s).
+- **Decided for you:** (1) the revealed face's label is empty, as the at-rest face's is (renderHOLCards blanks "Hidden"); a word there is Jon's. (2) Every card is turned with reduced motion (instant), and the first card of each level with motion (waiting out 0.6 s): all 125 with motion would add about 5 minutes. (3) When the next pair is drawn the card turns back with the old value still on the face turning away.
+- **Phone fit (this container, scratch --out):** normal 518 / 528, 518 / 627, 518 / 804; Aa 568 at each size (WARN at 320, the recorded exception): as #956. No known-failures entry. The footer precheck fails here on main too; the normal run used a scratch wrapper skipping only that.
+- **Found, not fixed:** `scripts/check-answer-lock.py:1041` cites this page's lines 604-607 for the game-over timer; it is at 625-629 now (622-626 on main).
+- **Next:** Gate, then merge-pr.py; the merge and main's runs are recorded by the lane's next task's close-out.
+
+## Moved 2026-12-01 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2026-12-01 (cloud): HIGHER-POWER-PHONE (Higher Power's Higher or Lower cards hold their numbers on phones, and Higher and Lower sit above the fold; `docs/handover/contracts/2026-12-01-higher-power-phone.md`)
 
 Claude Code (cloud), branch `claude/exciting-fermi-nkimyx` from main 387ccbc. Small tier (merge on green).
