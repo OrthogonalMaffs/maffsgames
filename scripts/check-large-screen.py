@@ -489,6 +489,10 @@ def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
 # stage or mode, for measure-large-screen.py to play each), ready (JS expression), answer (JS
 # using i: 0 right, >= 1 wrong), controls (selector of the answer controls), marked (JS expression: an answer has
 # been marked), next (selector of Next), cont (JS that carries on), done (JS expression: the results screen).
+# The kids look (#kids, read from location.hash as the page loads; schools/assets/kids-look.js): the same page, stages and
+# answers in the kid look's sizes, so it is played as a variant with the plain look's route.
+KIDS = {"hash": "kids"}
+
 ROUTES = {
     # A card game: no question_answered, no option group (phone-fit's unmeasurable list says the same).
     "games/maffscards/index.html": {
@@ -525,10 +529,12 @@ ROUTES = {
     # Four stages in each of two modes (the page's MODES).
     "games/some-thingies/index.html": {
         "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
+        "variants": {"kids": KIDS},
     },
     # Five stages; ui.answer takes each item from whatever step it is at, so no stage needs its disguise taken off first.
     "games/sums-in-disguise/index.html": {
         "starts": ["SID.ui.start('stage-%d')" % n for n in range(1, 6)],
+        "variants": {"kids": KIDS},
     },
     # A guess is a question: one wrong equation a turn (the lock-hint's list, a different one each guess), the keyboard
     # the answer controls, no Next. The lock-hint types all six at once, so a session would see no answered screen.
@@ -537,6 +543,36 @@ ROUTES = {
                   " const eqs = ['12+34=46', '10+20=30', '11+22=33', '40+15=55', '25+25=50', '13+14=27', '30+31=61'];"
                   " for (const ch of eqs[(G.guesses.length + i) % eqs.length]) key(ch); key('ENTER');",
         "marked": "G.status !== 'playing' || G.guesses.length > window.__lsGuesses",
+    },
+    # Higher or Lower is the lock-hint's. Pairs is its other mode, offered only on a window at least 600 x 500
+    # (pairsOffered()): a pair of flips is a question, the grid's cards its controls. Its first three tries are
+    # wrong pairs (the cards turn back by themselves after 1.2 s; there is no Next), then right pairs to the end, so a
+    # session reaches the results screen. Cards are matched by the page's own sameValue(), turned with pairsFlip().
+    "games/higher-power/index.html": {
+        "variants": {
+            "pairs": {
+                "min_width": 600, "min_height": 500,
+                "start": "document.querySelector('.mode-btn[data-mode=\"pairs\"]').click(); startGame();",
+                "ready": "document.getElementById('pairsGame').classList.contains('active')"
+                         " && !MaffsLock.isLocked(document.getElementById('pairsGrid')) && pairsFirst === null",
+                "controls": "#pairsGrid .pair-card",
+                "answer": "window.__lsTries = pairsAttempts;"
+                          " const free = pairsCards.map((c, k) => k).filter(k => !pairsState[k].matched && !pairsState[k].flipped);"
+                          " const a = free[0], wrong = pairsAttempts < 3;"
+                          " const b = free.find(k => k !== a && sameValue(pairsCards[a].card, pairsCards[k].card) !== wrong);"
+                          " pairsFlip(a); pairsFlip(b);",
+                "marked": "pairsAttempts > window.__lsTries",
+                "next": "#large-screen-pairs-has-no-next",
+                "done": "!document.getElementById('pairsGame').classList.contains('active')",
+            },
+        },
+    },
+    # Next (its onclick, nextQuestion()), then on through the screen between stages and Stage 3's checkpoint between
+    # rounds by the handlers their buttons call (Continue, Keep going), so a session plays all three stages.
+    "games/like-terms-collector/index.html": {
+        "cont": "nextQuestion();"
+                " if (document.getElementById('stageTransition').classList.contains('active')) continueToNextStage();"
+                " else if (document.getElementById('checkpointScreen').classList.contains('active')) continueStage3();",
     },
     # Practice on each of the four stages (the menu's stage button, then Start), and today's pizza.
     "games/free-daily-pizza/index.html": {
@@ -561,13 +597,32 @@ def mpf():
     return _load("measure_phone_fit", "measure-phone-fit.py")
 
 
-def route_for(root, rel):
-    """The page's lock-hint with ROUTES' additions over it."""
+def route_for(root, rel, variant=None):
+    """The page's lock-hint with ROUTES' additions over it, and the named variant's over those."""
     al = _load("check_answer_lock", "check-answer-lock.py")
     hint, faults = al.read_hint(read(root / rel))
     route = {} if faults else dict(hint)
-    route.update(ROUTES.get(rel, {}))
+    route.update({k: v for k, v in ROUTES.get(rel, {}).items() if k != "variants"})
+    if variant is not None:
+        route.update(variants_of(rel)[variant])
     return route
+
+
+def variants_of(rel):
+    """{name: the variant's keys}: the page's other screens a route plays as well (ROUTES' "variants")."""
+    return ROUTES.get(rel, {}).get("variants", {})
+
+
+def variant_fits(rel, variant, size):
+    """A variant that the page offers only on a large enough window (its min_width and min_height) is played only there."""
+    v = variants_of(rel).get(variant, {}) if variant else {}
+    return size[0] >= v.get("min_width", 0) and size[1] >= v.get("min_height", 0)
+
+
+def unit_page(token):
+    """(page, variant) from a unit's first word: "<slug>" or "<slug>~<variant>"."""
+    slug, _, variant = token.partition("~")
+    return "games/%s/index.html" % slug, (variant or None)
 
 
 def seed_js(seed):
@@ -644,10 +699,11 @@ VH_JS = r"""() => { const p = document.createElement('div');
   p.remove(); return r; }"""
 
 
-async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None, html=None, level=None):
+async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None, html=None, level=None, variant=None):
     """A context and page for one play. layer False: the layer's script is not served (the unzoomed page).
     layer_body: the layer's script replaced by this text (a plant). html: the page's own source replaced.
-    level: a roster level key for ?level= (None: the page's default)."""
+    level: a roster level key for ?level= (None: the page's default). variant: a ROUTES variant, whose "hash" is the
+    URL's fragment (a look the page reads from location.hash as it loads, as #kids)."""
     m, cs, bc = mpf(), mpf().cs, mpf().bc
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce")
     await ctx.add_init_script(seed_js(seed))
@@ -677,7 +733,9 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
         except Exception:
             pass
     await page.route("**/*", handle)
-    await page.goto(base + "/" + rel + "?cb=large-screen" + ("&level=" + level if level else ""), wait_until="domcontentloaded", timeout=30000)
+    frag = variants_of(rel).get(variant, {}).get("hash") if variant else None
+    await page.goto(base + "/" + rel + "?cb=large-screen" + ("&level=" + level if level else "") + ("#" + frag if frag else ""),
+                    wait_until="domcontentloaded", timeout=30000)
     try:
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
     except Exception:
@@ -685,11 +743,12 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
     return ctx, page
 
 
-async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=None, stop_after=None):
+async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=None, stop_after=None, variant=None):
     """Play one session to the results screen, calling on_screen(kind, reading, info) at each screen: 'start',
     'question', 'answered' (info["correct"]), 'results'. Returns a note on how far it got ('' for the whole way).
-    start: this JS in place of the route's start. stop_after: stop, with '', once this many questions are answered."""
-    route = route_for(root, rel)
+    start: this JS in place of the route's start. stop_after: stop, with '', once this many questions are answered.
+    variant: play the ROUTES variant's route (open the page with the same variant)."""
+    route = route_for(root, rel, variant)
     if start:
         route["start"] = start
 
@@ -916,9 +975,9 @@ class Judge:
     """What one page at one size must show, screen by screen: the zoom this script works out, no sideways scroll the
     unzoomed page does not have, and under zoom the answer controls and Next above the fold."""
 
-    def __init__(self, root, rel, engine, size, html=None):
-        self.rel, self.engine, self.size = rel, engine, size
-        self.slug = rel.split("/")[-2]
+    def __init__(self, root, rel, engine, size, html=None, variant=None):
+        self.rel, self.engine, self.size, self.variant = rel, engine, size, variant
+        self.slug = rel.split("/")[-2] + ("~" + variant if variant else "")
         self.tag = "%s %s %dx%d" % (self.slug, engine, size[0], size[1])
         facts = page_facts(root, rel)
         need = (load_data(root).get(rel) or {}).get("need")
@@ -972,9 +1031,9 @@ async def sideways_baseline(browser, base, root, j, html, stop_after):
     async def on(kind, r, info):
         if r["sw"] > r["cw"] + 1:
             flat.add((kind, info.get("q")))
-    ctx, page = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html)
+    ctx, page = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant)
     try:
-        await walk(page, root, j.rel, on, stop_after=stop_after)
+        await walk(page, root, j.rel, on, stop_after=stop_after, variant=j.variant)
     finally:
         await ctx.close()
     for where, kind, q, sw, cw in j.sideways:
@@ -991,7 +1050,7 @@ async def zoomed_facts(browser, base, root, j, page, html):
     answers, flat_vh = [], None
     for rnd in (math.floor, math.ceil):
         eff = (int(rnd(W / j.zoom)), int(rnd(H / j.zoom)))
-        c2, p2 = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html)
+        c2, p2 = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant)
         try:
             answers.append(dict(await p2.evaluate(MEDIA_JS)))
             if flat_vh is None:
@@ -1008,21 +1067,21 @@ async def zoomed_facts(browser, base, root, j, page, html):
                        "effective size (100vh is not divided back)" % (j.tag, vh["body"], vh["ih"], j.zoom))
 
 
-async def check_page(browser, base, root, rel, engine, size, whole, shots=None, layer_body=None, html=None):
+async def check_page(browser, base, root, rel, engine, size, whole, shots=None, layer_body=None, html=None, variant=None):
     """(failures, report lines) for one page at one size in one engine. whole: a session to the results screen;
     otherwise the start screen, the first question and Next after a wrong answer."""
-    j = Judge(root, rel, engine, size, html)
+    j = Judge(root, rel, engine, size, html, variant)
     stop_after = None if whole else 1
 
     async def on(kind, r, info):
         await j.screen(kind, r, info, page, shots if (size in SHOT_SIZES and engine == "chromium") else None)
-    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html)
+    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html, variant=variant)
     try:
         first = await page.evaluate(SCREEN_JS, None)
         j.zoom = first["zoom"]
         if first["zoom"] and first["zoom"] > 1:
             await zoomed_facts(browser, base, root, j, page, html)
-        note = await walk(page, root, rel, on, stop_after=stop_after)
+        note = await walk(page, root, rel, on, stop_after=stop_after, variant=variant)
         want = {"start", "question", "answered"} | ({"results"} if whole else set())
         if note:
             j.fails.append("%s: the session stopped: %s" % (j.tag, note))
@@ -1032,7 +1091,7 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
         await ctx.close()
     if j.sideways:
         await sideways_baseline(browser, base, root, j, html, stop_after)
-    if rel in POINTER_VERIFIED and j.zoom and j.zoom > 1 and rel in POINTER_TESTS and not whole:
+    if rel in POINTER_VERIFIED and j.zoom and j.zoom > 1 and rel in POINTER_TESTS and not whole and variant is None:
         c3, p3 = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html)
         try:
             bad = await POINTER_TESTS[rel](p3)
@@ -1049,8 +1108,13 @@ async def check_page(browser, base, root, rel, engine, size, whole, shots=None, 
 # in Chromium, a whole session to the results screen at that size. A whole session in every engine at every size
 # would be 84 sessions of up to 90 s; one CI line may take about 110 s (canon 7.8.1).
 def unit_names(engines):
-    out = ["%s %s" % (rel.split("/")[-2], e) for rel in MIGRATED for e in engines]
-    out += ["%s session %dx%d" % (rel.split("/")[-2], w, h) for rel in MIGRATED for w, h in ZOOM_SIZES + FLAT_SIZES]
+    """Each page's units, then each of its ROUTES variants' ("<slug>~<variant>"), a variant's session only at the sizes it
+    is offered at (variant_fits)."""
+    pages = [(rel, v) for rel in MIGRATED for v in [None] + list(variants_of(rel))]
+    tok = lambda rel, v: rel.split("/")[-2] + ("~" + v if v else "")  # noqa: E731
+    out = ["%s %s" % (tok(rel, v), e) for rel, v in pages for e in engines]
+    out += ["%s session %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES + FLAT_SIZES
+            if variant_fits(rel, v, (w, h))]
     return out
 
 
@@ -1081,19 +1145,19 @@ async def run_units(units, shots=None):
                 return browsers[engine]
             for uid, shard_unit in units:
                 parts = uid.split(" ")
-                rel = "games/%s/index.html" % parts[0]
+                rel, variant = unit_page(parts[0])
                 with shard_unit:
                     if parts[1] == "session":
                         w, h = (int(x) for x in parts[2].split("x"))
                         jobs = [("chromium", (w, h), True)]
                     else:
-                        jobs = [(parts[1], size, False) for size in ZOOM_SIZES + FLAT_SIZES]
+                        jobs = [(parts[1], size, False) for size in ZOOM_SIZES + FLAT_SIZES if variant_fits(rel, variant, size)]
                     for engine, size, whole in jobs:
                         b = await browser_for(engine)
                         if b is None:
                             continue
                         try:
-                            f, r = await check_page(b, base, BASE, rel, engine, size, whole, shots=shots)
+                            f, r = await check_page(b, base, BASE, rel, engine, size, whole, shots=shots, variant=variant)
                         except Exception as e:  # noqa: BLE001
                             f, r = ["%s: the check itself failed: %s" % (uid, str(e).split("\n")[0][:200])], []
                         fails.extend(f)

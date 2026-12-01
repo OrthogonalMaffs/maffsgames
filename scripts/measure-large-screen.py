@@ -26,8 +26,10 @@ and each stage or mode the route names ("starts"), at each window in a small gri
           its lowest height. (Content centred in a taller window ends lower on the page without needing more room;
           measuring at the regime's floor keeps that out of the number.)
 
-The need is the largest reading over the grid. What it cannot see: a question no seed served, and a stage or mode
-that neither the page's lock-hint nor ROUTES' "starts" names. The check plays one more session per page, on a seed this never uses.
+The need is the largest reading over the grid, which also plays each of the page's ROUTES "variants" (another mode
+with its own route, as Higher Power's Pairs, or another look opened by its URL fragment, as #kids), each with its
+stages, wherever the variant is offered. What it cannot see: a question no seed served, and a stage, mode or look that
+neither the page's lock-hint nor ROUTES names. The check plays one more session per page, on a seed this never uses.
 """
 import argparse
 import asyncio
@@ -70,12 +72,15 @@ async def measure(browser, base, rel, sem):
     route = cl.route_for(BASE, rel)
     how = "ROUTES in check-large-screen.py" if cl.ROUTES.get(rel, {}).get("answer") else ("the page's lock-hint" if route.get("answer") else "the generic driver")
     levels = LEVELS.get(rel.split("/")[-2]) or [None]
-    starts = route.get("starts") or [None]
-    grid = [(w, h, seed, level, start) for w in widths for h in heights for seed in SEEDS for level in levels for start in starts]
+    variants = [None] + list(cl.variants_of(rel))
+    plays = [(v, start) for v in variants for start in (cl.route_for(BASE, rel, v).get("starts") or [None])]
+    starts = [start for v, start in plays if v is None]
+    grid = [(w, h, seed, level, v, start) for w in widths for h in heights for seed in SEEDS for level in levels for v, start in plays
+            if cl.variant_fits(rel, v, (w, h))]
 
-    async def one(w, h, seed, level, start):
+    async def one(w, h, seed, level, variant, start):
                 async with sem:
-                    ctx, page = await cl.open_page(browser, base, rel, (w, h), seed, layer=False, level=level)
+                    ctx, page = await cl.open_page(browser, base, rel, (w, h), seed, layer=False, level=level, variant=variant)
                     try:
                         async def on(kind, r, info):
                             if kind not in ("question", "answered") or r["bottom"] is None:
@@ -86,21 +91,21 @@ async def measure(browser, base, rel, sem):
                             need = r["bottom"] + r["inset"]
                             if need > best["need"]:
                                 best.update(need=need, what="the answer controls" if kind == "question" else "Next after an answer",
-                                            question=info.get("q"), seed=seed, window=[w, h], level=level, start=start)
-                        note = await cl.walk(page, BASE, rel, on, start=start)
+                                            question=info.get("q"), seed=seed, window=[w, h], level=level, start=start, variant=variant)
+                        note = await cl.walk(page, BASE, rel, on, start=start, variant=variant)
                     finally:
                         await ctx.close()
                 counts["sessions"] += 1
                 if note:
-                    notes.append("%dx%d seed %d level %s start %s: %s" % (w, h, seed, level, start, note))
+                    notes.append("%dx%d seed %d level %s variant %s start %s: %s" % (w, h, seed, level, variant, start, note))
     await asyncio.gather(*(one(*g) for g in grid))
     entry = {
         "need": int(math.ceil(best["need"] - 1e-6)),
         "thresholds": facts["thresholds"],
-        "measured": {"how": how, "widths": widths, "heights": heights, "seeds": SEEDS, "levels": levels, "starts": starts,
+        "measured": {"how": how, "widths": widths, "heights": heights, "seeds": SEEDS, "levels": levels, "starts": starts, "variants": variants[1:],
                      "sessions": counts["sessions"],
                      "questions": counts["question"], "answers": counts["answered"], "wrong_answers": counts["wrong"],
-                     "tallest": {k: best[k] for k in ("what", "question", "seed", "window", "level", "start") if k in best}},
+                     "tallest": {k: best[k] for k in ("what", "question", "seed", "window", "level", "variant", "start") if k in best}},
     }
     return rel, entry, notes
 
@@ -134,9 +139,9 @@ def main():
     bad = False
     for rel, entry, notes in got:
         m = entry["measured"]
-        print("%s: need %d px (%s, question %s, seed %s, at %s, level %s, start %s); %d sessions, %d questions, %d answers (%d wrong); heights %s"
+        print("%s: need %d px (%s, question %s, seed %s, at %s, level %s, variant %s, start %s); %d sessions, %d questions, %d answers (%d wrong); heights %s"
               % (rel, entry["need"], m["tallest"].get("what"), m["tallest"].get("question"), m["tallest"].get("seed"),
-                 "x".join(map(str, m["tallest"].get("window", []))), m["tallest"].get("level"), m["tallest"].get("start"), m["sessions"], m["questions"], m["answers"], m["wrong_answers"], m["heights"]))
+                 "x".join(map(str, m["tallest"].get("window", []))), m["tallest"].get("level"), m["tallest"].get("variant"), m["tallest"].get("start"), m["sessions"], m["questions"], m["answers"], m["wrong_answers"], m["heights"]))
         for n in notes:
             print("  NOT MEASURED TO THE END: " + n)
             bad = True

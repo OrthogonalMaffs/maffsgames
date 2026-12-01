@@ -703,6 +703,159 @@
      "start": null
     }
    }
+  },
+  "games/some-thingies/index.html": {
+   "need": 684,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "ge",
+     1024.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "year6"
+    ],
+    "starts": [
+     "ST.ui.start('main-1')",
+     "ST.ui.start('main-2')",
+     "ST.ui.start('main-3')",
+     "ST.ui.start('main-4')",
+     "ST.ui.start('pro-1')",
+     "ST.ui.start('pro-2')",
+     "ST.ui.start('pro-3')",
+     "ST.ui.start('pro-4')"
+    ],
+    "sessions": 24,
+    "questions": 264,
+    "answers": 264,
+    "wrong_answers": 264,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 4,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "year6",
+     "start": "ST.ui.start('main-3')"
+    }
+   }
+  },
+  "games/six-sevens-bruv/index.html": {
+   "need": 707,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     560.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ],
+    [
+     "width",
+     "le",
+     860.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "sessions": 6,
+    "questions": 120,
+    "answers": 120,
+    "wrong_answers": 120,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 6,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "start": null
+    }
+   }
   }
  }
 }
