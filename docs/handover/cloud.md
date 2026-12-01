@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-01 (cloud): UPDATES-MONTHS (/updates/ gets December 2026, and a check that a dated entry sits under its month; `docs/handover/contracts/2026-12-01-updates-months.md`)
+
+Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main c0f408c. Small tier (merge on green).
+- **Close-out, HIGHER-POWER-REVEAL:** [#957](https://github.com/OrthogonalMaffs/maffsgames/pull/957) (head 13ff4fc) squash-merged 1 Dec as 0312873 by merge-pr.py; its last line: "main 0312873 run 46638431904: GREEN". Confirmed by `gh api`: main on 0312873 check-site 46638431904, phone-fit-full 46638431930 and pages 46638430391, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the December section, check-updates-months.py, its workflow line, AGENTS.md:81 and the canon entry; Gate, then merge-pr.py.
+
 ## 2026-12-01 (cloud): HIGHER-POWER-REVEAL (Higher Power's hidden card turns over to show its number; `docs/handover/contracts/2026-12-01-higher-power-reveal.md`)
 
 Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main d56f394. Small tier (merge on green).
