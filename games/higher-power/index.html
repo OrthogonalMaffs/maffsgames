@@ -444,14 +444,7 @@ function syncPairsOffer(){
     currentMode='hol';
     document.querySelectorAll('.mode-btn').forEach(x=>x.classList.toggle('active',x.dataset.mode==='hol'));
   }
-  const desc=document.getElementById('modeDesc');
-  desc.textContent=MODE_DESC[currentMode];
-  if(!ok){                                                 // Higher or Lower's own line stays (it holds the tie rule)
-    const why=document.createElement('span');
-    why.id='pairsWhy'; why.style.cssText='display:block;margin-top:.4rem';
-    why.textContent=PAIRS_TOO_SMALL;
-    desc.appendChild(why);
-  }
+  document.getElementById('modeDesc').textContent=ok?MODE_DESC[currentMode]:PAIRS_TOO_SMALL;
 }
 window.addEventListener('resize',()=>{
   if(document.getElementById('menu').classList.contains('active')) syncPairsOffer();
