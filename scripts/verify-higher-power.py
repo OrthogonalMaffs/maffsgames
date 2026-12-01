@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa; the reveal: Higher or Lower turns the hidden card to the face that shows its value; in Chromium) |
+# ci-line: B2 | Higher Power (Pairs: two cards match exactly when they are worth the same; Higher or Lower: every card's label, expression and value inside its face at three phone sizes, normal and Aa, and two laptop sizes; Pairs fit: every card's text inside its face and the 20 cards on one screen, phone and laptop; the reveal: Higher or Lower turns the hidden card to the face that shows its value; in Chromium) |
 """Higher Power. Pairs mode: two cards match exactly when they are worth the same. Higher or Lower: every card
-sits inside its face on a phone, and the hidden card turns over to show its value.
+sits inside its face on a phone and a laptop, and the hidden card turns over to show its value. Pairs: every
+card's text is inside its face and the whole grid is on one screen.
 
 Pairs deals 10 cards from the level's pool as 20 face-down cards: each card's expression and its value. The
 tranche 2 audit of 6 Oct 2026 found the match decided by the deal's pairId, not by value: 2^8 turned over with
@@ -20,7 +21,9 @@ worth the same. A perfect number's fact lists exactly its proper divisors (SWEEP
 Card fit (contract HIGHER-POWER-PHONE, 1 Dec 2026). Stacked on a phone, a Higher or Lower card had only a minimum
 height, so its absolutely placed faces collapsed to their padding and the label, expression and value were drawn
 outside the card; a long description (KaTeX \\text, which never wraps) also ran off both sides. Checked in Chromium,
-in the real text faces (scripts/fonts/), at 320x568, 375x667 and 390x844, in normal and Aa mode, for every card of
+in the real text faces (scripts/fonts/), at 320x568, 375x667 and 390x844, in normal and Aa mode, and at 1280x720 and
+1366x768 in normal mode (contract HIGHER-POWER-PAIRS: the wrap rule was inside the phone block only, so the chessboard
+card's description ran off its card on a laptop), for every card of
 every level and the cards RAZOR_PAIRS defines, as the left card and as the revealed right card (drawn by the
 page's own revealRightCard(), which holAnswer() calls; holAnswer itself is not called here, so nothing is
 logged): the face fills its card; the label, the expression and the value, with every KaTeX box inside them, lie
@@ -40,8 +43,20 @@ and its value, each compared as text with KaTeX's own rendering of the card's di
 "???"). Every card is turned with prefers-reduced-motion set (the page's own rule makes the turn instant), and
 the first card of each level also with motion, waiting for the 0.6 s turn to end.
 
+Pairs fit (contract HIGHER-POWER-PAIRS, 1 Dec 2026). A Pairs face cut off whatever did not fit (overflow:hidden,
+and KaTeX \text never wraps), and the 20 cards at 3:4 ran below the fold on small phones and on a 1280x720 laptop.
+Checked in Chromium, in the real text faces, at 320x568, 375x667, 390x844, 1280x720 and 1366x768 in normal mode and
+at 320x568, 375x667, 390x844 and 1280x720 in Aa: every card of each level's pool, ten at a time, is dealt as the
+page deals it (its expression card and its value card, 20 cards drawn by renderPairsGrid(), all turned up), and for
+each face the content (its span and every KaTeX box) lies inside the face's border; no card is narrower than 44
+px; the page does not scroll sideways; the HUD and the bottom of the last card are above the fold (the viewport
+less the fixed site footer, as measure-phone-fit.py has it). Aa at 320x568 is canon 7.6.1's exception: there the
+grid must start above the fold and nothing may be cut off.
+
 A self-test plants main's pairId rule back, ks3_35's old fact, the phone rule without the card's height (the
-collapse) and the value written on the face that turns away (main's reveal); each must FAIL.
+collapse), the value written on the face that turns away (main's reveal), the wrap rule back inside the phone block
+(the chessboard card spills on a laptop), a Pairs face that cuts off unwrapped text, and the 3:4 Pairs cards (the
+grid passes the fold); each must FAIL.
 
     python scripts/verify-higher-power.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
@@ -209,6 +224,7 @@ KATEX_DIR = None
 
 
 FIT_SIZES = ((320, 568), (375, 667), (390, 844))
+FIT_LAPTOP = ((1280, 720), (1366, 768))                  # normal mode only
 FIT_TAG = 'card fit'
 # In the page: draw every card as the left card and as the revealed right card, and measure. Returns
 # {flip: [...], bad: [[id, side, what], ...], tallest: px, card: px, n: cards}.
@@ -377,7 +393,7 @@ def card_fit(fails, browser, base, html):
     figures = {}
     for aa in (False, True):
         mode = 'Aa' if aa else 'normal'
-        for width, height in FIT_SIZES:
+        for width, height in FIT_SIZES + (() if aa else FIT_LAPTOP):
             where = '%s, %s %dx%d' % (FIT_TAG, mode, width, height)
             ctx = new_context(browser, base, html, width, height, aa=aa, real_fonts=True)
             page = ctx.new_page()
@@ -400,8 +416,106 @@ def card_fit(fails, browser, base, html):
                 fails.append('%s: and %d more (%d cards in all)' % (where, len(bad) - 4, len({b[0] for b in bad})))
             if errors:
                 fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
+            if (width, height) in FIT_LAPTOP:               # a laptop card takes its height from its row
+                continue
             old = figures.get(mode, (0, 0, 0))
             figures[mode] = (got['n'], max(old[1], got['tallest']), got['card'])
+    return figures
+
+
+PAIRS_TAG = 'Pairs fit'
+PAIRS_SIZES = {False: ((320, 568), (375, 667), (390, 844), (1280, 720), (1366, 768)),
+               True: ((320, 568), (375, 667), (390, 844), (1280, 720))}
+PAIRS_SCROLLS = {(True, 320, 568)}                       # canon 7.6.1: Aa at 320x568 may scroll
+# In the page: each level's pool, ten cards at a time, dealt and drawn as Pairs draws them, all turned up.
+# Argument: may this size scroll. Returns {bad: [[where, what], ...], n, ends, fold, card: [w, h]}.
+PAIRS_FIT_JS = r"""(scrolls) => {
+  const TOL = 0.75;
+  const stop = document.createElement('style');
+  stop.textContent = '.pair-card-inner{transition:none!important}';
+  document.head.appendChild(stop);
+  currentMode = 'pairs'; show('pairsGame'); window.scrollTo(0, 0);
+  const footer = document.querySelector('.site-footer');
+  const fixed = footer && getComputedStyle(footer).position === 'fixed';
+  const fold = innerHeight - (fixed ? footer.getBoundingClientRect().height : 0);
+  const out = {bad: [], n: 0, ends: 0, fold: fold, card: [1e9, 0]};
+  for (const lv of Object.keys(ALL_BANKS)) {
+    currentLevel = lv;
+    const pool = getCardPool();
+    for (let start = 0; start < pool.length; start += 10) {
+      pairsCards = [];
+      for (let k = 0; k < 10; k++) {
+        const c = pool[(start + k) % pool.length];
+        pairsCards.push({pairId: k, type: 'expr', card: c, content: c.display});
+        pairsCards.push({pairId: k, type: 'val', card: c, content: c.valueDisplay});
+      }
+      pairsState = pairsCards.map(() => ({flipped: true, matched: false}));
+      renderPairsGrid();
+      const deal = lv + ' cards ' + (start + 1) + ' to ' + (start + 10);
+      const cards = [...document.querySelectorAll('#pairsGrid .pair-card')];
+      if (cards.length !== 20) { out.bad.push([deal, cards.length + ' cards drawn, not 20']); continue; }
+      let last = 0, first = 1e9;
+      cards.forEach((el, i) => {
+        const pc = pairsCards[i], who = pc.card.id + ' (' + (pc.type === 'expr' ? 'expression' : 'value') + ')';
+        const R = el.getBoundingClientRect();
+        last = Math.max(last, R.bottom); first = Math.min(first, R.top);
+        out.card = [Math.min(out.card[0], R.width), R.height];
+        if (R.width < 44 - TOL) out.bad.push([who, 'the card is ' + Math.round(R.width) + ' px wide, under 44']);
+        const face = el.querySelector('.pair-card-back'), F = face.getBoundingClientRect(), cs = getComputedStyle(face);
+        const px = (v) => parseFloat(v) || 0;
+        const In = {l: F.left + px(cs.borderLeftWidth), r: F.right - px(cs.borderRightWidth), t: F.top + px(cs.borderTopWidth), b: F.bottom - px(cs.borderBottomWidth)};
+        let C = null;
+        const add = (r) => { if (!r.width && !r.height) return;
+          C = C ? {l: Math.min(C.l, r.left), r: Math.max(C.r, r.right), t: Math.min(C.t, r.top), b: Math.max(C.b, r.bottom)}
+                : {l: r.left, r: r.right, t: r.top, b: r.bottom}; };
+        const span = face.querySelector('span');
+        if (span) { add(span.getBoundingClientRect()); span.querySelectorAll('.katex-html .base').forEach(k => add(k.getBoundingClientRect())); }
+        out.n++;
+        if (!C || !face.querySelector('.katex-html')) { out.bad.push([who, 'nothing is drawn on the face']); return; }
+        if (C.l < In.l - TOL || C.r > In.r + TOL || C.t < In.t - TOL || C.b > In.b + TOL)
+          out.bad.push([who, 'its text is ' + Math.round(C.r - C.l) + ' x ' + Math.round(C.b - C.t) + ' and the face holds ' + Math.round(In.r - In.l) + ' x ' + Math.round(In.b - In.t)]);
+      });
+      out.ends = Math.max(out.ends, last);
+      const hud = document.querySelector('#pairsGame .hud').getBoundingClientRect();
+      if (hud.top < -TOL) out.bad.push([deal, 'the HUD starts above the screen (' + Math.round(hud.top) + ')']);
+      if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push([deal, 'the page scrolls sideways (' + document.documentElement.scrollWidth + ' in ' + innerWidth + ')']);
+      if (scrolls) { if (first >= fold) out.bad.push([deal, 'the grid starts at ' + Math.round(first) + ', below the fold (' + fold + ')']); }
+      else if (last > fold + TOL) out.bad.push([deal, 'the last card ends at ' + Math.round(last) + ', below the fold (' + fold + ')']);
+    }
+  }
+  return out;
+}"""
+
+
+def pairs_fit(fails, browser, base, html):
+    """Every Pairs card's text inside its face, and the HUD and 20 cards on one screen. Returns the figures for the
+    summary: [(mode, width, height, faces, where the last card ends, the fold, the narrowest card, a card's height)]."""
+    figures = []
+    for aa in (False, True):
+        mode = 'Aa' if aa else 'normal'
+        for width, height in PAIRS_SIZES[aa]:
+            where = '%s, %s %dx%d' % (PAIRS_TAG, mode, width, height)
+            ctx = new_context(browser, base, html, width, height, aa=aa, real_fonts=True)
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(base + '/games/%s/?cb=pairs' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_function('typeof ALL_BANKS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            if page.evaluate("() => document.body.classList.contains('accessible')") != aa:
+                fails.append('%s: the page is not in %s mode' % (where, mode))
+            page.evaluate(FIT_WARM_JS)
+            page.evaluate("() => { document.getElementById('factText').textContent = ''; }")
+            bc.wait_settled(page)
+            got = page.evaluate(PAIRS_FIT_JS, (aa, width, height) in PAIRS_SCROLLS)
+            ctx.close()
+            bad = got['bad']
+            for who, what in bad[:4]:
+                fails.append('%s: %s: %s' % (where, who, what))
+            if len(bad) > 4:
+                fails.append('%s: and %d more' % (where, len(bad) - 4))
+            if errors:
+                fails.append('%s: page errors: %s' % (where, '; '.join(errors[:3])))
+            figures.append((mode, width, height, got['n'], got['ends'], got['fold'], got['card'][0], got['card'][1]))
     return figures
 
 
@@ -438,8 +552,9 @@ def reveal(fails, browser, base, html):
     return figures
 
 
-def play(fails, html, pairs=True, fit=True, turn=True):
-    """Returns (pools, card-fit figures, reveal figures); pools is None when a card's worth cannot be told."""
+def play(fails, html, pairs=True, fit=True, turn=True, grid=True):
+    """Returns (pools, card-fit figures, reveal figures, Pairs-fit figures); pools is None when a card's worth cannot
+    be told."""
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
@@ -458,7 +573,7 @@ def play(fails, html, pairs=True, fit=True, turn=True):
             except ValueError as e:
                 fails.append(str(e))
                 browser.close()
-                return None, {}, {}
+                return None, {}, {}, []
             if pairs:
                 page.evaluate("() => show('pairsGame')")
                 for lv, what, why in page.evaluate(SWEEP_JS, all_cases):
@@ -466,10 +581,11 @@ def play(fails, html, pairs=True, fit=True, turn=True):
             ctx.close()
             figures = card_fit(fails, browser, base, html) if fit else {}
             turned = reveal(fails, browser, base, html) if turn else {}
+            dealt = pairs_fit(fails, browser, base, html) if grid else []
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
-            return pools, figures, turned
+            return pools, figures, turned, dealt
     finally:
         proc.terminate()
         proc.wait()
@@ -492,6 +608,17 @@ PLANTS = [
     (REVEAL_TAG, 'the value on the face that turns away (main)',
      "const expr=document.getElementById('revealExpr'),val=document.getElementById('revealVal');",
      "const expr=document.getElementById('rightExpr'),val=document.getElementById('rightVal');"),
+    # From here: (tag, what, new, old, more edits [(new, old), ...], a word the catch must hold).
+    (FIT_TAG + ', normal 1280x720', 'the wrap rule back inside the phone block',
+     '.card-expr .katex .base,.pair-card-back .katex .base{white-space:normal;width:auto}\n', '',
+     [('  .pair-card-face{padding:3px}\n', '  .pair-card-face{padding:3px}\n  .card-expr .katex .base{white-space:normal;width:auto}\n')],
+     'ks3_31'),
+    (PAIRS_TAG, 'a Pairs face cuts off unwrapped text',
+     'padding:.4rem;text-align:center;font-size:.75rem}', 'padding:.4rem;text-align:center;font-size:.75rem;overflow:hidden}',
+     [('renderKatex(contentSpan,pc.content);letTextWrap(contentSpan);', 'renderKatex(contentSpan,pc.content);')],
+     'its text is'),
+    (PAIRS_TAG, 'the 3:4 Pairs cards (the grid passes the fold)',
+     '.pair-card{aspect-ratio:1/1;', '.pair-card{aspect-ratio:3/4;', [], 'below the fold'),
 ]
 
 
@@ -507,37 +634,49 @@ def main():
     html = open(args.against or GAME, encoding='utf-8').read()
     fails = []
     check_text(fails, html)
-    pools, figures, turned = play(fails, html)
+    pools, figures, turned, dealt = play(fails, html)
     if pools is not None:
         check_pools(fails, pools)
     n = sum(len(cases(pools[lv])) for lv in LEVELS) if pools and not fails else 0
     print('%s: Pairs, %d pairs of cards turned over in Chromium' % (SLUG, n))
     for mode, (cards, tallest, card) in figures.items():
         print('%s: card fit, %s: %d cards as the left and the revealed right card at %s; the tallest face needs %.1f px, '
-              'the card is %.0f px' % (SLUG, mode, cards, ', '.join('%dx%d' % z for z in FIT_SIZES), tallest, card))
+              'the card is %.0f px%s' % (SLUG, mode, cards, ', '.join('%dx%d' % z for z in FIT_SIZES), tallest, card,
+                                        '; and at %s' % ', '.join('%dx%d' % z for z in FIT_LAPTOP) if mode == 'normal' else ''))
+    for mode, width, height, faces, ends, fold, card_w, card_h in dealt:
+        print('%s: Pairs fit, %s %dx%d: %d faces, each text inside its face; cards %.0f x %.0f px; the last card ends at '
+              '%.0f, the fold is %.0f%s' % (SLUG, mode, width, height, faces, card_w, card_h, ends, fold,
+                                           ' (may scroll: canon 7.6.1)' if (mode == 'Aa', width, height) in PAIRS_SCROLLS else ''))
     for mode, (still, moving) in turned.items():
         print('%s: reveal, %s: %d hidden cards turned by Higher or Lower with reduced motion, and %d with motion, at %s; '
               'the face shown checked each time' % (SLUG, mode, still, moving, ', '.join('%dx%d' % z for z in REVEAL_SIZES)))
     ok = True
     if not args.no_selftest and not args.against:
-        for tag, what, new, old in PLANTS:
-            if html.count(new) != 1:
-                print('  self-test %-46s *** CANNOT PLANT (%d) ***' % (what, html.count(new)))
+        for tag, what, new, old, *more in PLANTS:
+            edits = [(new, old)] + (more[0] if more else [])
+            word = more[1] if more else ''
+            stale = [n for n, _ in edits if html.count(n) != 1]
+            if stale:
+                print('  self-test %-46s *** CANNOT PLANT (%d) ***' % (what, html.count(stale[0])))
                 ok = False
                 continue
             rep = []
-            bad_html = html.replace(new, old)
+            bad_html = html
+            for n, o in edits:
+                bad_html = bad_html.replace(n, o)
             check_text(rep, bad_html)
             planted = None
-            if tag == FIT_TAG:
-                play(rep, bad_html, pairs=False, turn=False)
+            if tag.startswith(FIT_TAG):
+                play(rep, bad_html, pairs=False, turn=False, grid=False)
             elif tag == REVEAL_TAG:
-                play(rep, bad_html, pairs=False, fit=False)
+                play(rep, bad_html, pairs=False, fit=False, grid=False)
+            elif tag == PAIRS_TAG:
+                play(rep, bad_html, pairs=False, fit=False, turn=False)
             elif tag.startswith(('ks3 ', 'gcse ', 'alevel ')):
-                planted = play(rep, bad_html, fit=False, turn=False)[0]
+                planted = play(rep, bad_html, fit=False, turn=False, grid=False)[0]
             if planted is not None:
                 check_pools(rep, planted)
-            hit = [f for f in rep if f.startswith(tag)]
+            hit = [f for f in rep if f.startswith(tag) and word in f]
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:110]) if hit else '*** MISSED ***'))
     for f in fails:
