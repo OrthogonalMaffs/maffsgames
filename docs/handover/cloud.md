@@ -70,7 +70,10 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), branch `claude/dazzling-lovelace-tmr8wr` from main c0f408c. Small tier (merge on green).
 - **Close-out, HIGHER-POWER-REVEAL:** [#957](https://github.com/OrthogonalMaffs/maffsgames/pull/957) (head 13ff4fc) squash-merged 1 Dec as 0312873 by merge-pr.py; its last line: "main 0312873 run 46638431904: GREEN". Confirmed by `gh api`: main on 0312873 check-site 46638431904, phone-fit-full 46638431930 and pages 46638430391, each success, first attempt. Its contract moved to `docs/history/contracts/`.
-- **Next:** the December section, check-updates-months.py, its workflow line, AGENTS.md:81 and the canon entry; Gate, then merge-pr.py.
+- **The page:** `<section class="month" id="2026-12">` above November's, one New list holding the two 1 Dec Higher Power lines, wording unchanged, no intro (Jon's). November now starts at 30 Nov.
+- **scripts/check-updates-months.py** (new; one line in the workflow's Site-wide checks, after Links): rules (a)-(d) in its docstring. The real page passes (4 sections, 129 dated entries, 74 undated); main's page fails on both 1 Dec lines. Self-test: the contract's five plants and two more (an id used twice, a date written another way), each caught, on a small page inside the script through plant_common.py.
+- **Decided for you:** the plants use a fixture, not the real page, so they cannot go stale as the page grows; an entry that starts like a date the check cannot read ("1 December 2026:", "31 Nov 2026:") fails and is never guessed; AGENTS.md:81 and the canon §12 entry as the contract words them.
+- **Next:** Gate, then merge-pr.py; the merge and main's runs are recorded by the lane's next task's close-out.
 
 ## 2026-12-01 (cloud): HIGHER-POWER-REVEAL (Higher Power's hidden card turns over to show its number; `docs/handover/contracts/2026-12-01-higher-power-reveal.md`)
 

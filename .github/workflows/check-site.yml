@@ -511,6 +511,7 @@ jobs:
             job_timeout: 20
             checks: |
               Links (no /schools/ redirects; every link on /updates/ resolves)|python scripts/check-canonical-links.py
+              Updates months (every dated entry on /updates/ sits under its own month, newest first)|python scripts/check-updates-months.py --selftest && python scripts/check-updates-months.py
               Site footer (one canonical footer, one stylesheet)|python scripts/check-footer.py
               Theme (canon 7.5: one register, palette from the roster)|python scripts/check-theme.py
               Publish scope (canon 7.7: every published file is SITE; no page uses an excluded one)|python scripts/check-publish-scope.py
