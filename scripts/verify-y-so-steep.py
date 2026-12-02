@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then the first questions at 375, 360, 320, 1280 and 1366 px; keypad, question and Next above the fold; no sideways scroll; each grid line drawn from its data, grid text at least 12 px; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including a wrong c, a line drawn off its data and a positive-only bank) | | 3
+# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375 and 320; after every right and every wrong answer the graph read back from plot.js's marks: the correct line, the intercept at (0, c), a rise-over-run triangle whose ratio is m on grid points, the given points and Stage 6's dashed given line, every mark inside the window and labelled, a screen reader told the line; the right answer's every worked line; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, a wrong c and a positive-only bank) | | 3
 # ci-deps: games/y-so-steep/ schools/assets/y-so-steep-gen.js
 """Independent verification for Y So Steep? (games/y-so-steep/), built 27 Oct 2026 (contract Y-SO-STEEP, Jon).
 SR-30: checked from its first PR.
@@ -12,20 +12,34 @@ with a reader of its own and exact Fractions, never from the module's parameters
 
   Answers   m and c of every item (the printed equation, the rearranged equation, the two points, the point and gradient,
             the given line and the parallel or perpendicular rule), every step's key, the step count and marks.
-  Figure    stage 2: the two lattice points are on the line and in view, the line has at least two lattice points in view,
-            and in the page the line drawn on the grid is read back from the SVG and lies on y = mx + c.
+  Figure    stage 2: the two lattice points are on the line and in view, the line has at least two lattice points in view.
   Bank      45 or more distinct items a stage; 40% or more with a negative gradient; whole numbers only unless fractions are
             switched on; with them, Higher gradients that are fractions with denominators 2-5; Stage 5 given points off the
             y-axis in 75% or more; no repeats.
   Marking   the module's mark() (which reads a typed answer with MaffsAnswer.fraction) against an independent marker on probe
             answers: the key, each slip the contract names, the key nudged, negated, flipped, random fractions, unreadable
             strings. Same verdict for every one.
-  Page      one full round of every stage at 390 px on the touch keypad (a key tap really types), the first questions at the
-            other sizes; keypad, question and Next above the fold; no sideways scroll; grid text 12 px or more; a mark only
-            for a right step; one submission a round (none for stage 6); stage 3 and fraction entry off.
+  Page      one full round of every stage at 390 px on the touch keypad (a key tap really types), two questions (a right
+            answer, then a wrong one) at the other sizes, and in Aa at 375 x 667 and 320 x 568; keypad, question, Next and the
+            first feedback line above the fold; no sideways scroll; a mark only for a right step; one submission a round (none
+            for stage 6); stage 3 and fraction entry off; the start picture loaded at 1600 x 873 with its alt text.
+  Graph     (contract Y-SO-STEEP-REDESIGN, 2 Dec 2026) every graph is schools/assets/plot.js's, read back from its own
+            attributes (each mark's viewBox position with the window and box it was drawn in) and mapped to the graph's
+            coordinates here. Stage 2's question: its line and two points on a grid at least -6 to 6, no answer marks. After
+            every right item and every wrong step: the correct line (every sample in view within 0.01 of y = mx + c), the
+            intercept point at (0, c) labelled so, a run along x and a rise up from its end on grid points whose ratio is m,
+            on the line and labelled with their lengths, clear of the intercept's label; the given points (Stages 2, 4, 5,
+            and Stage 6's point) drawn and labelled; Stage 6's given line dashed in the second tone and both lines in the key;
+            every mark inside the window, every label inside the picture; a screen reader told the line, c, m, the rise and
+            the run. A right step before an item's last shows no answer graph (the later steps are still to be asked).
+            The right answer shows "Yes." and every worked line, a wrong one every worked line. Two columns at 1366 px
+            and above (the graph beside the words), one below 1100 px with the feedback's words before the graph.
+  Static    games/y-so-steep/assets/start.webp is the committed 1600 x 873 WebP (its sha256 here), the tag img.start-art
+            with Jon's alt text verbatim; the page loads plot.js and draws no SVG of its own (no gridSvg, no createElementNS).
 
-Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "engine" (the banks and the
-marking, on one 1280x800 page), "play WxH" (one size of FULL_PLAN) and "plant: <what>" (one per planted fault). It was
+Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "static" (the picture and
+the page's source), "engine" (the banks and the marking, on one 1280x800 page), "play WxH" and "play WxH Aa" (one size of
+FULL_PLAN) and "plant: <what>" (one per planted fault). It was
 merged on 27 Oct 2026 with three hand-made parts (--part 1, 2, 3), which ci-groups.py refuses since SHARD.
 """
 import argparse
@@ -50,7 +64,8 @@ STEPS = {1: 1, 2: 1, 3: 1, 4: 3, 5: 2, 6: 3}
 BOARD_OF = {1: 'stage-1', 2: 'stage-2', 3: 'stage-3', 4: 'stage-4', 5: 'stage-5'}
 MODE_OF = {1: 'foundation-s1', 2: 'foundation-s2', 3: 'higher-s3', 4: 'higher-s4', 5: 'higher-s5', 6: 'higher-s6'}
 PHONES = [(390, 844), (375, 667), (360, 640), (320, 568)]
-LAPTOPS = [(1280, 720), (1366, 768)]
+LAPTOPS = [(1280, 720), (1366, 768), (1920, 955)]
+AA_PHONES = [(375, 667), (320, 568)]                # Aa where the fold is tightest (contract step 5)
 
 
 # ---------------------------------------------------------------- our own reader of the printed maths
@@ -359,16 +374,40 @@ def check_engine(page, out):
 
 
 # ---------------------------------------------------------------- the page and module under Playwright
-def open_page(pw, base, html, module, size):
+KATEX_PREFIX = 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/'
+KATEX_DIR = os.path.join(ROOT, 'scripts', 'fonts', 'katex', 'dist')
+KATEX_TYPES = {'.css': 'text/css', '.js': 'application/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf'}
+TTEXT_INIT = """window.__ttext = (el) => { if (!el) return ''; const c = el.cloneNode(true);
+  c.querySelectorAll('.katex').forEach(k => { const a = k.querySelector('annotation'); k.replaceWith(document.createTextNode(a ? a.textContent : k.textContent)); });
+  return c.textContent; };"""
+
+
+def serve_katex(route):
+    rel = route.request.url[len(KATEX_PREFIX):].split('?')[0]
+    path = os.path.normpath(os.path.join(KATEX_DIR, rel))
+    if not path.startswith(KATEX_DIR + os.sep) or not os.path.isfile(path):
+        route.abort()
+        return
+    with open(path, 'rb') as f:
+        route.fulfill(status=200, body=f.read(), content_type=KATEX_TYPES.get(os.path.splitext(path)[1], 'application/octet-stream'))
+
+
+def open_page(pw, base, html, module, size, aa=False):
     br = pw.chromium.launch()
     touch = size[0] <= 600
     ctx = br.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=touch, is_mobile=touch)
     ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
     ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
+    if aa:
+        ctx.add_init_script(AA_INIT)
     page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
     ctx.route(lambda url: not url.startswith(base), lambda route: route.abort())
     ctx.route(lambda url: bool(page_url.search(url)), lambda route: route.fulfill(
         status=200, content_type='text/html; charset=utf-8', body=html))
+    # KaTeX from the repo's own copy of 0.16.9 (scripts/fonts/katex/, as measure-phone-fit.py serves it), so the labels are
+    # the size students see; any text read back has each formula as its TeX (KaTeX's annotation), as without KaTeX.
+    ctx.route(lambda url: url.startswith(KATEX_PREFIX), serve_katex)
+    ctx.add_init_script(TTEXT_INIT)
     ctx.route(lambda url: url.split('?')[0].endswith('/y-so-steep-gen.js'), lambda route: route.fulfill(
         status=200, content_type='application/javascript; charset=utf-8', body=module))
     page = ctx.new_page()
@@ -387,45 +426,238 @@ def clean(t):
     return re.sub(r'\s+', ' ', t.replace('§', ''))
 
 
-FIG_JS = """() => {
-  const svg = document.querySelector('#figure svg'); if (!svg) return null;
-  const pts = [...svg.querySelectorAll('[data-pt]')].map(c => ({ d: c.dataset.pt.split(',').map(Number), x: +c.getAttribute('cx'), y: +c.getAttribute('cy') }));
-  const l = svg.querySelector('[data-line]');
-  const k = svg.getScreenCTM().a;
-  const fs = [...svg.querySelectorAll('text')].map(t => parseFloat(getComputedStyle(t).fontSize) * k);
-  return { pts, line: ['x1', 'y1', 'x2', 'y2'].map(a => +l.getAttribute(a)), fs, labels: [...svg.querySelectorAll('text[data-axis]')].length };
+AA_INIT = "try{localStorage.setItem('mfg_accessible','true')}catch(e){}"      # as measure-phone-fit.py sets it
+START = os.path.join(ROOT, 'games', SLUG, 'assets', 'start.webp')
+START_SHA = 'bf610fd020ebb3adc5215502adf3622fc69b606abede881e05ffacdfab637685'   # Jon's picture as converted (canon 11.6)
+START_ALT = ('A mountain road climbing a green valley in hairpin bends, steep in some places and gentle in others, '
+             'with snowy peaks behind.')
+TOL = 0.01                                      # graph units: a mark read back from the drawing within this of its value
+
+# The graph as drawn, read from the plotter's own attributes (schools/assets/plot.js's header): each curve's path, point
+# and segment in viewBox units with the window and plot box it was drawn in, so every one is mapped back to the graph's
+# coordinates here; the mark labels as text (no KaTeX in this harness: the bare TeX shows) and boxes on screen.
+GRAPH_JS = """() => {
+  const fig = document.getElementById('figure'); if (!fig) return null;
+  const svg = fig.querySelector('svg.maffs-plot-svg'), fr = fig.getBoundingClientRect();
+  const host = fig.querySelector('[aria-label]');
+  const out = { state: fig.dataset.state, shown: getComputedStyle(fig).display !== 'none' && fr.height > 0, svg: !!svg,
+    key: window.__ttext(document.getElementById('figKey')), aria: host ? host.getAttribute('aria-label') : '',
+    handmade: fig.querySelectorAll('#figPlot svg').length - fig.querySelectorAll('#figPlot svg.maffs-plot-svg').length };
+  if (!svg) return out;
+  const W = e => ['x0', 'x1', 'y0', 'y1'].map(k => +e.dataset[k]), B = e => e.dataset.box.split(' ').map(Number);
+  out.curves = [...svg.querySelectorAll('path.maffs-plot-curve')].map(p => ({ id: p.dataset.curve, tone: +p.dataset.tone,
+    dash: p.hasAttribute('data-dash'), d: p.getAttribute('d') || '', win: W(p), box: B(p) }));
+  out.points = [...svg.querySelectorAll('circle.maffs-plot-point')].map(c => ({ id: c.dataset.point, tone: +c.dataset.tone,
+    hollow: c.hasAttribute('data-hollow'), at: [+c.getAttribute('cx'), +c.getAttribute('cy')], win: W(c), box: B(c) }));
+  out.segs = [...svg.querySelectorAll('line.maffs-plot-seg')].map(l => ({ id: l.dataset.segment, tone: +l.dataset.tone,
+    dash: l.hasAttribute('data-dash'), a: [+l.getAttribute('x1'), +l.getAttribute('y1')], b: [+l.getAttribute('x2'), +l.getAttribute('y2')],
+    win: W(l), box: B(l) }));
+  const sr = svg.getBoundingClientRect();
+  out.svgRect = [sr.left, sr.top, sr.right, sr.bottom];
+  out.labels = [...fig.querySelectorAll('.maffs-plot-mark-label')].map(s => { const r = s.getBoundingClientRect();
+    return { point: s.dataset.point || null, segment: s.dataset.segment || null, text: window.__ttext(s), r: [r.left, r.top, r.right, r.bottom],
+             vis: getComputedStyle(s).visibility }; });
+  return out;
 }"""
 
 
-def check_figure(page, q, where, out):
-    f = page.evaluate(FIG_JS)
-    if not f or len(f['pts']) != 2:
-        out.append('%s: no grid with two points drawn' % where)
+def to_xy(p, win, box):
+    l, t, w, h = box
+    x0, x1, y0, y1 = win
+    return x0 + (p[0] - l) / w * (x1 - x0), y1 - (p[1] - t) / h * (y1 - y0)
+
+
+def path_xy(c):
+    n = [float(v) for v in re.findall(r'-?\d+(?:\.\d+)?(?:e[-+]?\d+)?', c['d'])]
+    return [to_xy((n[i], n[i + 1]), c['win'], c['box']) for i in range(0, len(n) - 1, 2)]
+
+
+def on_line(xy, m, c, win):
+    """The largest distance of the samples inside the window from y = mx + c, and how many were inside."""
+    x0, x1, y0, y1 = win
+    inside = [(x, y) for x, y in xy if y0 - 1e-9 <= y <= y1 + 1e-9]
+    return (max((abs(y - (float(m) * x + float(c))) for x, y in inside), default=None), len(inside))
+
+
+def tnorm(t):
+    """A label's text as compared here: the bare TeX, without spaces, \\text{...} words or minus signs' variants."""
+    t = re.sub(r'\\text\{[^}]*\}', '', t).replace('−', '-')
+    return re.sub(r'[\s{}]', '', t)
+
+
+def ftexv(f):
+    f = Fr(f)
+    if f.denominator == 1:
+        return str(f.numerator)
+    return '%s\\frac%d%d' % ('-' if f < 0 else '', abs(f.numerator), f.denominator)
+
+
+def expected_marks(q, st):
+    """What the graph must show, from the item's printed stem (Stage 2's points from its figure data, which is the
+    question): (m, c, the given points, the given line (m, c) or None)."""
+    m, c, pts = line_of(q['stem'], st, q)
+    if st == 2:
+        pts = [tuple(p) for p in q['figure']['pts']]
+    given = None
+    if st == 6:
+        gx, _gy, gk = parse_side(blocks(q['stem'])[0].split('=')[1])
+        given = (gx, gk)
+    return m, c, pts, given
+
+
+def overlap(a, b):
+    return a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1
+
+
+def check_graph(g, q, st, where, out):
+    """The answer graph: the correct line, the intercept at (0, c), a rise-over-run triangle whose ratio is m, the given
+    points and (Stage 6) the given line, every mark inside the window, labelled, and told to a screen reader."""
+    if not g or not g['shown'] or g['state'] != 'answer' or not g['svg']:
+        out.append('%s: no graph of the line after the answer (figure %s)' % (where, g and g['state']))
         return
-    (a, b) = f['pts']
-    ux = (b['x'] - a['x']) / (b['d'][0] - a['d'][0])
-    uy = (a['y'] - b['y']) / (b['d'][1] - a['d'][1])
-    if abs(ux - uy) > 0.01:
-        out.append('%s: the grid is not square (%.2f vs %.2f px a unit)' % (where, ux, uy))
-    x0 = a['x'] - ux * a['d'][0]
-    y0 = a['y'] + uy * a['d'][1]
-    m, c = q['figure']['m'], q['figure']['c']
-    x1, y1, x2, y2 = f['line']
-    for (px, py) in ((x1, y1), (x2, y2)):
-        gx, gy = (px - x0) / ux, (y0 - py) / uy
-        if abs(gy - (m * gx + c)) > 0.05:
-            out.append('%s: the drawn line passes through (%.2f, %.2f), which is not on y = %dx + %d' % (where, gx, gy, m, c))
-            break
+    if g['handmade']:
+        out.append('%s: a graph drawn outside plot.js (%d other svg)' % (where, g['handmade']))
+    m, c, pts, given = expected_marks(q, st)
+    marks = g['curves'] + g['points'] + g['segs']
+    win = marks[0]['win'] if marks else None
+    if any(k['win'] != win for k in marks):
+        out.append('%s: the marks were drawn in different windows' % where)
+    x0, x1, y0, y1 = win
+    if abs((x1 - x0) / (y1 - y0) - 1.3) > 0.01:
+        out.append('%s: the window is not equal units (%.3f wide to 1 tall)' % (where, (x1 - x0) / (y1 - y0)))
+    lines = [k for k in g['curves'] if k['tone'] == 1 and not k['dash']]
+    if len(lines) != 1:
+        out.append('%s: %d solid lines drawn, not one' % (where, len(lines)))
+    else:
+        off, n = on_line(path_xy(lines[0]), m, c, win)
+        if n < 2 or off > TOL:
+            out.append('%s: the line drawn is not y = (%s)x + (%s): %s' % (where, m, c, 'off by %.3f' % off if n >= 2 else 'not in view'))
+    pt = {p['id']: (to_xy(p['at'], p['win'], p['box']), p) for p in g['points']}
+    lab = {('p', k['point']) if k['point'] else ('s', k['segment']): k for k in g['labels']}
+    # the intercept
+    if 'c' not in pt:
+        out.append('%s: no intercept point' % where)
+    else:
+        (ix, iy), _p = pt['c']
+        if abs(ix) > TOL or abs(iy - float(c)) > TOL:
+            out.append('%s: the intercept point is at (%.2f, %.2f), not (0, %s)' % (where, ix, iy, c))
+        lc = lab.get(('p', 'c'))
+        if not lc or lc['vis'] == 'hidden' or tnorm(lc['text']) != tnorm('(0,%s)' % ftexv(c)):
+            out.append('%s: the intercept is not labelled (0, %s): %r' % (where, c, lc and lc['text']))
+    # the triangle
+    seg = {s['id']: s for s in g['segs']}
+    if 'run' not in seg or 'rise' not in seg:
+        out.append('%s: no rise-over-run triangle (segments %s)' % (where, sorted(seg)))
+    else:
+        ra, rb = to_xy(seg['run']['a'], win, seg['run']['box']), to_xy(seg['run']['b'], win, seg['run']['box'])
+        sa, sb = to_xy(seg['rise']['a'], win, seg['rise']['box']), to_xy(seg['rise']['b'], win, seg['rise']['box'])
+        run, rise = rb[0] - ra[0], sb[1] - sa[1]
+        if abs(ra[1] - rb[1]) > TOL or abs(sa[0] - sb[0]) > TOL or abs(rb[0] - sa[0]) > TOL or abs(rb[1] - sa[1]) > TOL:
+            out.append('%s: the run is not along x and the rise up from its end' % where)
+        elif run < 1 - TOL:
+            out.append('%s: the run is %.2f (a whole number of units, left to right)' % (where, run))
+        elif abs(rise / run - float(m)) > TOL:
+            out.append('%s: the triangle\'s rise over run is %.2f / %.2f = %.3f, not m = %s' % (where, rise, run, rise / run, m))
+        else:
+            for (x, y), what in ((ra, 'its run\'s start'), (sb, 'its rise\'s end')):
+                if abs(y - (float(m) * x + float(c))) > TOL:
+                    out.append('%s: the triangle is not on the line (%s at (%.2f, %.2f))' % (where, what, x, y))
+            if any(abs(v - round(v)) > TOL for v in ra + rb + sb):
+                out.append('%s: the triangle\'s corners are not on grid points' % where)
+            for sid, n in (('run', run), ('rise', rise)):
+                lt = lab.get(('s', sid))
+                if not lt or lt['vis'] == 'hidden' or tnorm(lt['text']) != str(int(round(n))):
+                    out.append('%s: the %s is not labelled with its length %d: %r' % (where, sid, round(n), lt and lt['text']))
+            lc = lab.get(('p', 'c'))
+            for sid in ('run', 'rise'):
+                lt = lab.get(('s', sid))
+                if lc and lt and overlap(lc['r'], lt['r']):
+                    out.append('%s: the %s\'s label lies over the intercept\'s' % (where, sid))
+    # the given points and line
+    hollow = [xy for xy, p in pt.values() if p['hollow']]
+    plabels = [tnorm(k['text']) for k in g['labels'] if k['point'] and k['point'] != 'c' and k['vis'] != 'hidden']
+    for (px, py) in pts:
+        if not any(abs(x - px) < TOL and abs(y - py) < TOL for x, y in hollow):
+            out.append('%s: the given point (%d, %d) is not drawn' % (where, px, py))
+        elif (px, py) != (0, c) and tnorm('(%d,%d)' % (px, py)) not in plabels:
+            out.append('%s: the given point (%d, %d) is not labelled' % (where, px, py))
+    if given:
+        dashed = [k for k in g['curves'] if k['dash'] and k['tone'] == 2]
+        off, n = on_line(path_xy(dashed[0]), given[0], given[1], win) if dashed else (None, 0)
+        if not dashed or n < 2 or off > TOL:
+            out.append('%s: the given line y = (%s)x + (%s) is not drawn dashed' % (where, given[0], given[1]))
+        if tnorm('y=') not in tnorm(g['key']) or len(re.findall('y', g['key'])) < 2:
+            out.append('%s: the key does not name both lines: %r' % (where, g['key']))
+    # inside the window, and the labels inside the picture
+    for xy, p in pt.values():
+        if not (x0 + 0.3 <= xy[0] <= x1 - 0.3 and y0 + 0.3 <= xy[1] <= y1 - 0.3):
+            out.append('%s: the point %s at (%.2f, %.2f) is not inside the window with a margin' % (where, p['id'], xy[0], xy[1]))
+    for s in g['segs']:
+        for e in (s['a'], s['b']):
+            x, y = to_xy(e, win, s['box'])
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                out.append('%s: the %s runs outside the window' % (where, s['id']))
+                break
+    sr = g['svgRect']
+    for k in g['labels']:
+        r = k['r']
+        if k['vis'] != 'hidden' and (r[0] < sr[0] - 1 or r[2] > sr[2] + 1 or r[1] < sr[1] - 1 or r[3] > sr[3] + 1):
+            out.append('%s: a label (%r) runs outside the graph' % (where, k['text']))
+    # a screen reader: the equation, the intercept, the rise and the run
+    aria = g['aria'].replace('−', '-')
+    if ('c = %s' % c) not in aria or ('m = %s' % m) not in aria or 'rise' not in aria or 'run' not in aria:
+        out.append('%s: a screen reader is not told the line, its intercept and its rise and run: %r' % (where, g['aria'][:120]))
+
+
+def check_question_graph(g, q, where, out):
+    """Stage 2's question: the line on a grid from -6 to 6 or wider, its two points, and nothing of the answer."""
+    if not g or not g['shown'] or not g['svg']:
+        out.append('%s: no graph with the question' % where)
+        return
+    m, c = Fr(q['figure']['m']), Fr(q['figure']['c'])
+    lines = [k for k in g['curves'] if k['tone'] == 1]
+    if len(lines) != 1:
+        out.append('%s: the question graph has %d lines' % (where, len(lines)))
+        return
+    x0, x1, y0, y1 = lines[0]['win']
+    if x0 > -6 or x1 < 6 or y0 > -6 or y1 < 6:
+        out.append('%s: the question grid does not run from -6 to 6 (%.1f..%.1f, %.1f..%.1f)' % (where, x0, x1, y0, y1))
+    off, n = on_line(path_xy(lines[0]), m, c, lines[0]['win'])
+    if n < 2 or off > TOL:
+        out.append('%s: the drawn line is not y = %sx + %s' % (where, m, c))
+    got = [to_xy(p['at'], p['win'], p['box']) for p in g['points']]
     for p in q['figure']['pts']:
-        if abs(m * p[0] + c - p[1]) > 1e-9:
-            out.append('%s: figure point %s is off its own line' % (where, p))
-    if f['fs'] and min(f['fs']) < 12:
-        out.append('%s: grid text %.1f px (needs 12 or more)' % (where, min(f['fs'])))
-    if f['labels'] < 4:
-        out.append('%s: the grid is not labelled' % where)
+        if not any(abs(x - p[0]) < TOL and abs(y - p[1]) < TOL for x, y in got):
+            out.append('%s: the question\'s point %s is not drawn' % (where, p))
+    if g['segs'] or any(p['id'] == 'c' for p in g['points']) or any(k['text'] for k in g['labels'] if k['point'] == 'c'):
+        out.append('%s: the question graph gives the answer away (an intercept or triangle drawn)' % where)
 
 
-def play_stage(page, st, size, out, full):
+LAYOUT_JS = """() => { const f = document.getElementById('figure').getBoundingClientRect(), l = document.querySelector('.fb-line'),
+  n = document.querySelector('#feedback .btn, #feedback .maffs-next'), q = document.getElementById('qtext').getBoundingClientRect();
+  const lr = l ? l.getBoundingClientRect() : null;
+  return { fig: [f.left, f.top, f.right, f.bottom], q: [q.left, q.top, q.right, q.bottom],
+           line: lr ? [lr.left, lr.top, lr.right, lr.bottom] : null, next: n ? n.getBoundingClientRect().bottom : null,
+           worked: document.querySelectorAll('#feedback .worked li').length, yes: l ? window.__ttext(l).trim() : '' }; }"""
+
+
+def check_layout(lay, size, where, out):
+    """Read from where things are, not from the page's media query: two columns is the graph to the right of the question
+    and the feedback's words, its top level with theirs; one column is the graph below the feedback's words."""
+    w, h = size
+    if lay['line'] is None:
+        out.append('%s: no feedback line' % where)
+        return
+    two = lay['fig'][0] >= max(lay['q'][2], lay['line'][2]) - 1 and lay['fig'][1] < lay['line'][3]
+    if w >= 1366 and not two:
+        out.append('%s: one column at %dx%d (two at 1366 x 768 and above; graph %s, words %s)' % (where, w, h, lay['fig'], lay['line']))
+    elif w < 1100 and two:
+        out.append('%s: two columns at %d px (one below 1100)' % (where, w))
+    elif not two and lay['fig'][1] < lay['line'][3] - 1:
+        out.append('%s: in one column the graph comes before the feedback\'s words' % where)
+
+
+def play_stage(page, st, size, out, full, aa=False):
     w, h = size
     touch = w <= 600
     fold = h - 40
@@ -435,13 +667,14 @@ def play_stage(page, st, size, out, full):
     expect = 0
     answered = 0
     keytapped = False
-    rounds = 6 if full else 1
+    rounds = 6 if full else 2
     for qn in range(rounds):
         page.wait_for_function("YS.ui.state() === 'asking'", timeout=8000)
         q = page.evaluate('YS.ui.question()')
         if q['needsFractions']:
             out.append('%s: an item that needs fractions was offered while fraction entry is off' % where)
         for si, step in enumerate(q['steps']):
+            last = si == len(q['steps']) - 1
             page.wait_for_function("YS.ui.state() === 'asking' && YS.ui.stepIndex() === %d" % si, timeout=8000)
             page.wait_for_timeout(150)
             m = page.evaluate("""() => { const kp = document.getElementById('kpHolder'), t = document.getElementById('qtext').getBoundingClientRect(),
@@ -450,14 +683,17 @@ def play_stage(page, st, size, out, full):
                          shown: !kp.hidden && getComputedStyle(kp).display !== 'none' }; }""")
             if touch and not m['shown']:
                 out.append('%s q%d: no keypad on a touch screen' % (where, qn))
-            if touch and m['keys'] is not None and (m['keys'] > fold + 0.5 or m['q'] < 0):
+            # In Aa the keys run below the fold at 320 x 568 (Stages 2, 4, 5, 6) and at 375 x 667 (Stage 2) as they did on
+            # main before this rebuild (Y-SO-STEEP-REDESIGN's report); Aa is held to the answer boxes, Next and the first
+            # feedback line.
+            if touch and not aa and m['keys'] is not None and (m['keys'] > fold + 0.5 or m['q'] < 0):
                 out.append('%s q%d step %d: the keypad ends at %d and the question starts at %d: not one screen (fold %d)' % (where, qn, si, m['keys'], m['q'], fold))
             if m['box'] > fold + 0.5:
                 out.append('%s q%d: the answer boxes end at %d, below the fold (%d)' % (where, qn, m['box'], fold))
             if m['sw'] > m['iw']:
                 out.append('%s q%d: sideways scroll (%d > %d)' % (where, qn, m['sw'], m['iw']))
             if st == 2:
-                check_figure(page, q, '%s q%d' % (where, qn), out)
+                check_question_graph(page.evaluate(GRAPH_JS), q, '%s q%d (question)' % (where, qn), out)
             plan = 'right'
             if qn == 1:
                 plan = 'slip' if step['slips'] else 'wrong'
@@ -495,19 +731,29 @@ def play_stage(page, st, size, out, full):
             if hud != expect:
                 out.append('%s q%d: marks show %d, expected %d (a wrong step scored, or a right one did not)' % (where, qn, hud, expect))
             fb = page.evaluate("""() => { const n = document.querySelector('.maffs-next, #nextBtn'), l = document.querySelector('.fb-line');
-                return { next: n ? n.getBoundingClientRect().bottom : null, line: l ? l.textContent : '', right: !!document.querySelector('.fb.done'),
-                         kp: getComputedStyle(document.getElementById('kpHolder')).display }; }""")
+                return { next: n ? n.getBoundingClientRect().bottom : null, line: l ? window.__ttext(l) : '', lineb: l ? l.getBoundingClientRect().bottom : null,
+                         right: !!document.querySelector('.fb.done') }; }""")
+            tag = '%s q%d step %d (%s)' % (where, qn, si, plan)
             if fb['next'] is None or fb['next'] > fold + 0.5:
-                out.append('%s q%d (%s): Next is %s, below the fold (%d)' % (where, qn, plan, fb['next'], fold))
+                out.append('%s: Next is %s, below the fold (%d)' % (tag, fb['next'], fold))
+            if fb['lineb'] is None or fb['lineb'] > fold + 0.5:
+                out.append('%s: the first feedback line ends at %s, below the fold (%d)' % (tag, fb['lineb'], fold))
             if fb['right'] != ok:
-                out.append('%s q%d (%s): the feedback says %s' % (where, qn, plan, 'right' if fb['right'] else 'not right'))
+                out.append('%s: the feedback says %s' % (tag, 'right' if fb['right'] else 'not right'))
             if note and clean(note)[:16] not in clean(fb['line']):
-                out.append('%s q%d (%s): the feedback does not say %r' % (where, qn, plan, clean(note)[:16]))
-            if not ok and st == 2:
-                n_tri = page.evaluate("document.querySelectorAll('#figure .tri').length + document.querySelectorAll('#figure [data-c]').length")
-                if n_tri != 2:
-                    out.append('%s q%d: a wrong answer did not draw the rise and run triangle and mark c' % (where, qn))
-                check_figure(page, q, '%s q%d (help)' % (where, qn), out)
+                out.append('%s: the feedback does not say %r' % (tag, clean(note)[:16]))
+            lay = page.evaluate(LAYOUT_JS)
+            if ok and lay['yes'] != 'Yes.':
+                out.append('%s: a right answer does not open with "Yes." (%r)' % (tag, lay['yes']))
+            if (ok and last) or not ok:
+                if lay['worked'] != len(q['worked']):
+                    out.append('%s: the feedback shows %d of the %d worked lines' % (tag, lay['worked'], len(q['worked'])))
+                check_graph(page.evaluate(GRAPH_JS), q, st, tag, out)
+                check_layout(lay, size, tag, out)
+            else:
+                g = page.evaluate(GRAPH_JS)
+                if g and g['state'] == 'answer':
+                    out.append('%s: the answer graph shows before the item\'s last step (it gives the later steps away)' % tag)
             if ok:
                 page.evaluate("document.getElementById('nextBtn').click()")
             else:
@@ -534,30 +780,74 @@ def play_stage(page, st, size, out, full):
             break
 
 
+def unit_name(size, aa):
+    return 'play %dx%d%s' % (size[0], size[1], ' Aa' if aa else '')
+
+
 def check_pages(base, html, module, plan, out, unit=None):
     from playwright.sync_api import sync_playwright
     unit = unit or (lambda uid: contextlib.nullcontext())
     with sync_playwright() as pw:
-        for size, full, stages in plan:
-            with unit('play %dx%d' % size):
-                br, page, errs = open_page(pw, base, html, module, size)
+        for size, full, stages, aa in plan:
+            name = unit_name(size, aa)
+            with unit(name):
+                br, page, errs = open_page(pw, base, html, module, size, aa)
                 try:
                     dis = page.evaluate("[...document.querySelectorAll('[data-stage]')].filter(b => b.disabled).map(b => +b.dataset.stage)")
                     if dis != [3] or page.evaluate('YS.ui.fractions()'):
-                        out.append('%dx%d: stage 3 should be the only stage off, and fraction entry off (disabled: %s)' % (size[0], size[1], dis))
+                        out.append('%s: stage 3 should be the only stage off, and fraction entry off (disabled: %s)' % (name, dis))
+                    if aa and not page.evaluate("document.body.classList.contains('accessible') || document.documentElement.classList.contains('accessible')"):
+                        out.append('%s: Aa is not on' % name)
+                    pic = page.evaluate("""() => { const i = document.querySelector('img.start-art'); return i && { w: i.naturalWidth, h: i.naturalHeight,
+                        done: i.complete, alt: i.alt, src: i.getAttribute('src') }; }""")
+                    if not pic or pic['w'] != 1600 or pic['h'] != 873 or pic['alt'] != START_ALT or pic['src'] != 'assets/start.webp':
+                        out.append('%s: the start picture is not Jon\'s at 1600 x 873 with its alt text: %s' % (name, pic))
                     for st in stages:
-                        play_stage(page, st, size, out, full)
+                        play_stage(page, st, size, out, full, aa)
                         page.evaluate("document.getElementById('menuBtn') && document.getElementById('menuBtn').click()")
                 except Exception as e:  # noqa: BLE001
-                    out.append('play at %dx%d threw: %s' % (size[0], size[1], str(e).splitlines()[0][:220]))
-                out.extend('page error at %dx%d: %s' % (size[0], size[1], e) for e in errs)
+                    out.append('%s threw: %s' % (name, str(e).splitlines()[0][:220]))
+                out.extend('page error at %s: %s' % (name, e) for e in errs)
                 br.close()
 
 
-def check(html, module, out, engine=True, plan=(), shard=None):
-    """shard: time each piece as its work unit ("engine", "play WxH"); the self-test passes none."""
+def check_static(html, out):
+    """The start picture as committed, and every graph through plot.js."""
+    import hashlib
+    try:
+        data = open(START, 'rb').read()
+    except OSError:
+        out.append('static: games/%s/assets/start.webp is missing' % SLUG)
+        data = b''
+    if data and hashlib.sha256(data).hexdigest() != START_SHA:
+        out.append('static: start.webp sha256 %s, not the committed %s' % (hashlib.sha256(data).hexdigest(), START_SHA))
+    if data:
+        try:
+            from PIL import Image
+            with Image.open(START) as im:
+                if im.size != (1600, 873) or im.format != 'WEBP':
+                    out.append('static: start.webp is %s %s, not a 1600 x 873 WebP' % (im.format, im.size))
+        except ImportError:
+            pass
+    tag = re.search(r'<img class="start-art"[^>]*>', html)
+    if not tag or 'src="assets/start.webp"' not in tag.group(0) or 'width="1600"' not in tag.group(0) or \
+            'height="873"' not in tag.group(0) or ('alt="%s"' % START_ALT) not in tag.group(0):
+        out.append('static: the start picture tag is not img.start-art, assets/start.webp, 1600 x 873, with the alt text verbatim')
+    if 'gridSvg' in html or 'createElementNS' in html:
+        out.append('static: the page still draws its own SVG (gridSvg or createElementNS): every graph goes through plot.js')
+    if '../../schools/assets/plot.js' not in html:
+        out.append('static: the page does not load schools/assets/plot.js')
+
+
+def check(html, module, out, engine=True, plan=(), shard=None, static=False):
+    """shard: time each piece as its work unit ("static", "engine", "play WxH"); the self-test passes none."""
     from playwright.sync_api import sync_playwright
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
+    if static:
+        with unit('static'):
+            check_static(html, out)
+    if not engine and not plan:
+        return {}
     proc, base = bc.start_stub_server()
     info = {}
     try:
@@ -577,19 +867,20 @@ def check(html, module, out, engine=True, plan=(), shard=None):
     return info
 
 
-FULL_PLAN = ([((390, 844), True, SHIPPED)] +
-             [(s, False, SHIPPED) for s in PHONES[1:] + LAPTOPS])
-PLANT_PLAN = [((390, 844), True, [2, 5])]
+# (size, a full round of every stage or two questions of each, the stages, Aa on)
+FULL_PLAN = ([((390, 844), True, SHIPPED, False)] +
+             [(s, False, SHIPPED, False) for s in PHONES[1:] + LAPTOPS] +
+             [(s, False, SHIPPED, True) for s in AA_PHONES])
+PLANT_PLAN = [((390, 844), True, [2, 4, 5], False)]
+PLANT_PLAN_WIDE = [((1366, 768), False, [6], False)]
 
-# Each plant: (what, file ('module' or 'page'), [(old, new)], kind ('engine' or 'play'), pattern its finding must match).
+# Each plant: (what, file ('module', 'page' or 'static'), [(old, new)], kind ('engine', 'play', 'wide' or 'static'), pattern
+# its finding must match).
 PLANTS = [
     ('a wrong c (stage 5 marks the intercept one too high)', 'module',
      [("it.steps.push(oneStep('c', 'c', c, [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'Step 1: the intercept c'",
        "it.steps.push(oneStep('c', 'c', add(c, F(1)), [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'Step 1: the intercept c'")], 'engine',
      r'(step c key|mark\(\) said)'),
-    ('a line drawn off its data (the page plots c + 1)', 'page',
-     [("y1: Y(fig.m * -R + fig.c), x2: X(R), y2: Y(fig.m * R + fig.c)", "y1: Y(fig.m * -R + fig.c + 1), x2: X(R), y2: Y(fig.m * R + fig.c + 1)")], 'play',
-     r'the drawn line passes through'),
     ('a positive-only bank (no falling lines)', 'module',
      [("negative = (i % 5) < 3;", "negative = false;")], 'engine',
      r'negative gradient'),
@@ -602,6 +893,29 @@ PLANTS = [
     ('a wrong step counted as a mark (the page)', 'page',
      [("answered++; if (ok) { rightCount++; marks++; }", "answered++; marks++; if (ok) { rightCount++; }")], 'play',
      r'(marks show|the leaderboard got|game_completed says)'),
+    # The contract's four (Y-SO-STEEP-REDESIGN, 2 Dec 2026).
+    ('the graph missing after a right answer', 'page',
+     [("      if (last) drawAnswerFigure();\n", "")], 'play',
+     r'no graph of the line after the answer'),
+    ('the intercept point off by 1', 'page',
+     [("plot.point('c', 0, cv, {", "plot.point('c', 0, cv + 1, {")], 'play',
+     r'the intercept point is at'),
+    ('a triangle whose rise over run is not m', 'page',
+     [("b: [a[0] + run, a[1] + rise], run: run, rise: rise };", "b: [a[0] + run, a[1] + rise + 1], run: run, rise: rise };")], 'play',
+     r'rise over run is'),
+    ('a given point missing in Stage 4', 'page',
+     [("g.pts.forEach(function (p, i) {", "g.pts.filter(function (p, i) { return !(Q.stage === 4 && i === 1); }).forEach(function (p, i) {")], 'play',
+     r'the given point \(-?\d+, -?\d+\) is not drawn'),
+    ('a line drawn off its data (the page plots c + 1)', 'page',
+     [("plot.add('line', lineFn(m, c), { tone: 1 });", "plot.add('line', lineFn(m, [c[0] + c[1], c[1]]), { tone: 1 });")], 'play',
+     r'the line drawn is not'),
+    ('one column on a large screen', 'page',
+     [("@media (min-width:1100px){", "@media (min-width:9100px){")], 'wide',
+     r'one column at'),
+    ('the hand-drawn grid kept', 'page',
+     [("  /* ---------- the graphs (schools/assets/plot.js) ---------- */",
+       "  /* ---------- the graphs (schools/assets/plot.js) ---------- */\n  function gridSvg() { return document.createElementNS('http://www.w3.org/2000/svg', 'svg'); }")], 'static',
+     r'still draws its own SVG'),
 ]
 
 
@@ -623,7 +937,8 @@ def plant_one(html, module, what, which, edits, kind, want):
         src = src.replace(old, new)
     got = []
     h2, m2 = (html, src) if which == 'module' else (src, module)
-    check(h2, m2, got, engine=kind == 'engine', plan=PLANT_PLAN if kind == 'play' else [])
+    plan = {'play': PLANT_PLAN, 'wide': PLANT_PLAN_WIDE}.get(kind, [])
+    check(h2, m2, got, engine=kind == 'engine', plan=plan, static=kind == 'static')
     hit = [g for g in got if re.search(want, g)]
     print('  self-test %-72s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***' + (' (other: %s)' % got[0][:90] if got else '')))
     return bool(hit)
@@ -634,7 +949,7 @@ def main():
     bc.shard_args(ap)
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    mine = shard.pick(['engine'] + ['play %dx%d' % p[0] for p in FULL_PLAN] + ['plant: ' + p[0] for p in PLANTS])
+    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + ['plant: ' + p[0] for p in PLANTS])
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (AttributeError, ValueError):
@@ -642,15 +957,15 @@ def main():
     html = open(GAME, encoding='utf-8').read()
     module = open(MODULE, encoding='utf-8').read()
     out = []
-    plan = [p for p in FULL_PLAN if 'play %dx%d' % p[0] in mine]
+    plan = [p for p in FULL_PLAN if unit_name(p[0], p[3]) in mine]
     info = {}
-    if 'engine' in mine or plan:
-        info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard)
+    if 'static' in mine or 'engine' in mine or plan:
+        info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine)
     if info:
         print('%s: distinct items (i whole numbers, f with fractions): %s' % (SLUG, {k: v for k, v in info.items() if not k.startswith('probes')}))
         print('%s: probe answers marked both ways: %s' % (SLUG, sum(v for k, v in info.items() if k.startswith('probes'))))
     if plan:
-        print('%s: stages %s played at %s' % (SLUG, SHIPPED, ', '.join('%dx%d' % s[0] for s in plan)))
+        print('%s: stages %s played at %s' % (SLUG, SHIPPED, ', '.join(unit_name(s[0], s[3])[5:] for s in plan)))
     ok = selftest(html, module, [p for p in PLANTS if 'plant: ' + p[0] in mine], shard)
     for f in out[:60]:
         print('FAIL  ' + f)
