@@ -6,6 +6,40 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2026-12-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2026-12-02 (cloud): GRAPH-SKETCHER-NOINDEX (Graph Sketcher carries a robots noindex while unlisted; check-meta.py's NOINDEX list holds which game pages do; `docs/handover/contracts/2026-12-02-graph-sketcher-noindex.md`)
+
+Claude Code (cloud, the session's branch `claude/admiring-wright-hbhznm` from main cc0b857). Small tier (merge on green).
+- **Close-out, CALC-DOCK-ZOOM:** [#969](https://github.com/OrthogonalMaffs/maffsgames/pull/969) (head c969437) squash-merged 2 Dec 12:47 UTC as bfa269a by merge-pr.py; its last line (the contract's quote): "main bfa269a run 46884697887: GREEN". Read by `gh api` this session, main on bfa269a: check-site 46884697887, phone-fit-full 46884697758 and pages 46884695662, each success, first attempt. Its contract moved to `docs/history/contracts/`. (#970's close-out is the other session's.)
+- **Amendment 1 (Jon, 2 Dec, in the session):** Graph Sketcher is a numbered roster row (#71, Unlisted table), so step 4's "not a numbered roster row" reads "not a numbered row in a listed section" (outside the roster's Unlisted and Withdrawn sections).
+- **The page:** `games/graph-sketcher/index.html` carries `<meta name="robots" content="noindex">` (no nofollow); /updates/ names Graph Sketcher in plain text, no link. No other page linked to it.
+- **check-meta.py:** `NOINDEX` (graph-sketcher, regression-rumble) held over every `games/*/index.html`, roster row or not: a listed page carries the tag, no other does, and no entry is in a listed section. No other game page carried noindex. Four plants (the contract's three, and the tag with its attributes reversed), 40 in all, caught.
+- **Canon SR-20's exception and the roster's note:** the contract's words.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
+
+## 2026-12-02 (cloud): LARGE-SCREEN-AA-REFRESH (the large-screen layer follows Aa, a second height need measured in Aa, and tells the page when the zoom changes; `docs/handover/contracts/2026-12-02-large-screen-aa-refresh.md`)
+
+Claude Code (cloud), a fresh session, branch `claude/eloquent-pasteur-6esqxt` from main 720728d. Medium tier (merge on green).
+- **Close-out, LARGE-SCREEN-ZOOM-HELPER:** [#967](https://github.com/OrthogonalMaffs/maffsgames/pull/967) (head d04060d) squash-merged 2 Dec 10:30 UTC as 94024de by merge-pr.py; its last line (the contract's quote): "main 94024de run 46861845279: GREEN". Read by `gh api` this session, main on 94024de: check-site 46861845279, phone-fit-full 46861845443 and pages 46861841873, each success, first attempt. Its contract moved to `docs/history/contracts/`. (#968, the other cloud session's, is not closed out here: the contract names #967 only.)
+- **The layer:** rule d reads `data-need-aa` while `<body>` has class "accessible", else `data-need`; a MutationObserver on `<body>`'s class chooses again when Aa is switched; after every run that changes the applied zoom it dispatches one resize event on window, and none when the zoom stays. No game page edited beyond its tag.
+- **Measured twice** (`measure-large-screen.py`: `need`, `need_aa`), Aa entered by the page's own toggle and the mode checked at every reading. Lower zoom in Aa: at 1920x955 bearing-blitz 1.3 to 1.2, six-sevens-bruv 1.3 to 1.1, free-daily-pizza and some-thingies 1.3 to 1.25; at 2560x1310 six-sevens-bruv 1.6 to 1.5, core-maths-paper1 1.15 to 1.1. Equatle (691, 686 in Aa) and Higher Power (718, 716) read smaller in Aa because both fit themselves to the window (Equatle's `--chrome` allowance 445 to 495 px; Pairs' cards 137 to 133 px under a taller HUD).
+- **Decided for you (the contract's STOP IF on the toggle, read as "do not edit the page"):** Equatle's toggle is `#a11yBtn` (ROUTES `aa`); like-terms-collector and negative-number-line keep theirs off the start screen, so it is pressed once the game has started, before the first question is read. All three set the class.
+- **The check:** 42 "session aa" units (every page and variant at 1920x955 and 2560x1310), `aa-switch` (six-sevens-bruv; bearing-blitz, the first candidate, shows no toggle during a question) and `zoom-change` (Pairs, 2560x1310 to 1920x955 and back; a further resize must move no card, since in the contract's direction an untold page leaves the grid above the fold); three new plants, 19 in all, caught.
+- **Joined: some-thingies** (691, 735 in Aa); its verifier's large-window units pass in Aa. 100 on NOT_YET.
+- **CI:** 134 units to 192; 22 parts until main times the new ones, the longest about 231 s of unit time (16 s setup, 270 s budget; 123 s before); the repack should then choose about 31 parts.
+- **Main merged in:** bfa269a (#969, CALC-DOCK-ZOOM); its-on-sale re-measured (458, 716), unchanged.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
+
+## 2026-12-02 (cloud): CALC-DOCK-ZOOM (the shared calculator docks in page px on a page the large-screen layer has zoomed; check-calc-dock.py tests zoomed sizes; `docs/handover/contracts/2026-12-02-calc-dock-zoom.md`)
+
+Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` restarted from main ca7b1b5. Medium tier (merge on green).
+- **Close-out, ITS-ON-SALE-FIXES:** [#968](https://github.com/OrthogonalMaffs/maffsgames/pull/968) (head 8a7a408, main 94024de merged in after merge-pr.py's first run refused on freshness) squash-merged as 720728d by merge-pr.py; its last line: "main 720728d run 46865932447: GREEN". Read by `gh api` this session: main on 720728d check-site 46865932447, phone-fit-full 46865932298 and pages 46865929857, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Measured (It's on Sale! Stage 5, calculator open, layer served):** before, 1920x955 zoom 1.3, clientWidth 1920 (screen px), card 513-1407, panel 1691-2133, rail left 905.391px, width 340px, 213 px of sideways scroll; 2560x1310 zoom 1.6, panel 2510-3054, left 1111.81px, 493 px of scroll. After: 1920x955 panel 1423-1865, left 699.224px, no scroll; 2560x1310 panel 1850-2394, left 699.383px, no scroll. 1366x768 and 1440x900 unchanged (left 699px; widths 319px and 340px).
+- **calculator.js:** one `toPage()` (the layer's, factor 1 off it) on what column(), room(), makeRoom() and dock() measure. **check-calc-dock.py:** calculator games on MIGRATED also at 1920x955 and 2560x1310 (zoom over 1, docked in the window, no sideways scroll); 23 games pass, 1 on the layer (its-on-sale), 22 not yet; plant caught.
+- **Amendment 1 (Jon, 2 Dec, in the session):** one quoted string in `test-calculator-js.py` follows the converted line (its plant was stale).
+- **Next:** the Gate; merge-pr.py; main's runs.
+
+## Moved 2026-12-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2026-12-02 (cloud): ITS-ON-SALE-FIXES (It's on Sale!: Stage 5 scientific, stages 1-4 non-calculator, the thousands comma, the stickers on the window, plain price tags, one new line; `docs/handover/contracts/2026-12-02-its-on-sale-fixes.md`)
 
 Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` from main 8155b62. Medium tier (merge on green). No close-out in this task (the contract).
