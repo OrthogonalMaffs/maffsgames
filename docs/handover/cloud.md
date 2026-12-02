@@ -66,13 +66,20 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-02 (cloud): CALC-DOCK-ZOOM (the shared calculator docks in page px on a page the large-screen layer has zoomed; check-calc-dock.py tests zoomed sizes; `docs/handover/contracts/2026-12-02-calc-dock-zoom.md`)
+
+Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` restarted from main ca7b1b5. Medium tier (merge on green).
+- **Close-out, ITS-ON-SALE-FIXES:** [#968](https://github.com/OrthogonalMaffs/maffsgames/pull/968) (head 8a7a408, main 94024de merged in after merge-pr.py's first run refused on freshness) squash-merged as 720728d by merge-pr.py; its last line: "main 720728d run 46865932447: GREEN". Read by `gh api` this session: main on 720728d check-site 46865932447, phone-fit-full 46865932298 and pages 46865929857, each success, first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** measure (step 2), calculator.js, check-calc-dock.py, the Gate.
+
 ## 2026-12-02 (cloud): ITS-ON-SALE-FIXES (It's on Sale!: Stage 5 scientific, stages 1-4 non-calculator, the thousands comma, the stickers on the window, plain price tags, one new line; `docs/handover/contracts/2026-12-02-its-on-sale-fixes.md`)
 
 Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` from main 8155b62. Medium tier (merge on green). No close-out in this task (the contract).
 - **Done on the branch (steps 2, 3, 5-10):** stages 1-4 "Non-calculator", no calculator mounted, friendly questions only (read from each question; 9 friendly slots in stages 1-3 and 7 in stage 4, so a run is made up to 10 with a second question from a slot on different numbers); Stage 5 "Scientific calculator required" with the power key; stickers at 57.2/23.6, 42.6/23.5, 47.5/55, 33/59.5 (% left/top); plain tags; the new line. Verifier: 34 plants caught. Large-screen need still 458.
 - **STOP IF hit, step 4, then Amendment 1 (Jon, 2 Dec, in the session; in the contract file):** `percentages-money-tex.js` split "£1,250 − £125 = £1,125" at the comma; Jon allowed it and `verify-feedback-teaches-money-pies.py`'s mirror to read grouped thousands. The 6 P's bank: 8 of 60 items' text changed, commas only.
 - **Decided for you:** in Aa the header badge is not letter-spaced (12.2 px at 340 px and under), so "Scientific calculator required" stays on one line on a phone.
-- **Verifier:** 36 plants caught. **Next:** the Gate; merge-pr.py; main's runs.
+- **Verifier:** 36 plants caught. Merged as 720728d (#968); close-out in CALC-DOCK-ZOOM's entry.
+
 ## 2026-12-02 (cloud): LARGE-SCREEN-ZOOM-HELPER (one conversion from screen px to page px in the large-screen layer, `MaffsLargeScreen.zoom()` and `toPage()`; rule 8 forbids any other reading of the zoom; `docs/handover/contracts/2026-12-02-large-screen-zoom-helper.md`)
 
 Claude Code (cloud), a fresh session, branch `claude/zen-clarke-l65e6b` from main 8155b62. Medium tier (merge on green).
