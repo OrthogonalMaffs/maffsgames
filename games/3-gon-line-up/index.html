@@ -705,7 +705,10 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     board.style.setProperty('--cell', probe + 'px');
     var last = lineup ? $('accuseBtn') : (window.innerWidth >= 900 ? $('pair') : $('rules'));
     var low = last.getBoundingClientRect().bottom + window.scrollY;
-    var room = foldLine() - CELL.SPARE - low;
+    // The fold and the control's place are in screen px, the cell in the page's own: under the large-screen layer's zoom
+    // (schools/assets/large-screen.js) one page px is z screen px, so the room is divided by it.
+    var z = window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1;
+    var room = (foldLine() - CELL.SPARE * z - low) / z;
     var cell = Math.floor(probe + room / rows);
     cell = Math.min(cell, wide, CELL.MAX);
     cell = Math.max(cell, Q.stage === 1 ? CELL.MIN1 : CELL.MIN);
@@ -772,8 +775,8 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
       // The whole answer to the item on screen: right, or wrong (in Stage 4, a wrong first step).
       answer: function (right) {
         if (state !== 'asking') return;
-        var p = right ? Q.pair : wrongPair();
         if (Q.stage === 3) { G3.ui.rule(right ? Q.answer : (Q.answer === 'SSS' ? 'SAS' : 'SSS')); return; }
+        var p = right ? Q.pair : wrongPair();   // after Stage 3's branch: its items have no pair to avoid
         if (Q.stage === 4 && step === 1) {
           G3.ui.judge(right === Q.witness_right ? 'right' : 'wrong');
           if (!right) return;

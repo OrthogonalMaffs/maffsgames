@@ -1109,7 +1109,12 @@ CROWD_FILL_JS = r"""() => { const $ = (id) => document.getElementById(id);
   const f = document.querySelector('.site-footer');
   const fold = innerHeight - (f && getComputedStyle(f).position === 'fixed' ? f.getBoundingClientRect().height : 0);
   const end = () => card.getBoundingClientRect().bottom + scrollY;
-  const ws = ths.map(t => t.getBoundingClientRect().width), hs = ths.map(t => t.getBoundingClientRect().height);
+  // A thingy's size in the page's own px, as the 16 px and 6 px it is judged against and the --ts set below: under the
+  // large-screen layer's zoom a box is in screen px, z of them to a page px. Places are judged screen px against screen px.
+  // A zoomed box is drawn to 1/64 of a screen px, so a size comes back up to 0.02 page px out (19.1875 / 1.2 for 16):
+  // it is read to the nearest 0.05, finer than the half px the crowd's size moves in. Unzoomed, nothing is rounded.
+  const z = (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1), own = (v) => z === 1 ? v : Math.round(v / z * 20) / 20;
+  const ws = ths.map(t => own(t.getBoundingClientRect().width)), hs = ths.map(t => own(t.getBoundingClientRect().height));
   const w = ws.length ? Math.min(...ws) : 0, wmax = ws.length ? Math.max(...ws) : 0;
   const line = $('crowdLine');
   const o = { n: ths.length, w: w, wmax: wmax, hmin: hs.length ? Math.min(...hs) : 0, hmax: hs.length ? Math.max(...hs) : 0,
@@ -1535,7 +1540,11 @@ HOST_JS = r"""async (plays) => { const all = []; let count = 0;
   const fold = () => innerHeight - (f && getComputedStyle(f).position === 'fixed' ? f.getBoundingClientRect().height : 0);
   const card = $('qcard'), p = $('pic'), c = $('crowd');
   const end = (e) => e.getBoundingClientRect().bottom + scrollY;
-  const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY, w: r.width, h: r.height }; };
+  // A box's size (w, h) in the page's own px, as the character's 22 px and 48 to 96 px are: under the large-screen layer's
+  // zoom a box is in screen px, z of them to a page px. Its place (l, r, t, b) stays in screen px, judged against the same.
+  // A zoomed box is drawn to 1/64 of a screen px, so a size is read to the nearest 0.05 page px; unzoomed, as it is.
+  const z = (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1), own = (v) => z === 1 ? v : Math.round(v / z * 20) / 20;
+  const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY, w: own(r.width), h: own(r.height) }; };
   // The character: which of the three places shows it, its drawn box, and where the question is.
   const who = () => { const els = { mini: $('sargeMini'), host: $('host'), wide: $('sargeWide') }, shown = [];
     for (const k of Object.keys(els)) { const e = els[k], t = e && e.querySelector('svg');
@@ -1545,10 +1554,10 @@ HOST_JS = r"""async (plays) => { const all = []; let count = 0;
              card: box(card), qhead: box(card.querySelector('.qhead')), sum: $('sum').textContent.trim() ? box($('sum')) : null,
              arr: arr ? box(arr) : null, wrap: w ? box(w) : null, pic: box(p), sumOver: $('sum').scrollWidth > $('sum').clientWidth + 1 }; };
   const optsLow = () => Math.max(0, ...[...document.querySelectorAll('#opts .opt, #opts1 .opt')].filter(b => b.offsetParent).map(end));
-  const crowdNow = () => { const ths = [...c.querySelectorAll('svg.th')], ws = ths.map(t => t.getBoundingClientRect().width);
+  const crowdNow = () => { const ths = [...c.querySelectorAll('svg.th')], ws = ths.map(t => own(t.getBoundingClientRect().width));
     return { n: ths.length, w: ws.length ? Math.min(...ws) : 0, wmax: ws.length ? Math.max(...ws) : 0 }; };
   const picNow = () => { const ths = [...p.querySelectorAll('.plate svg.th')];
-    return { fact: p.dataset.fact || null, n: ths.length, w: ths.length ? ths[0].getBoundingClientRect().width : 0 }; };
+    return { fact: p.dataset.fact || null, n: ths.length, w: ths.length ? own(ths[0].getBoundingClientRect().width) : 0 }; };
   ST.ui.preview(id, at);
   if (at > 10) ST.ui.crowd(crowd);
   // A size forced here (0: the top row), after the page has chosen its own, to judge the page's choice against.

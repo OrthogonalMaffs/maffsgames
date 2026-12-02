@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -37,7 +37,14 @@ STATIC (unit "static"). Fails when:
   7. NOT_YET only shrinks: an entry that is not on the base's NOT_YET fails (the pull request's base commit, read
      with git show as check-look-signoff.py reads its base; locally the merge base with origin/main). A base with no
      NOT_YET is the baseline. So a new game page is MIGRATED (or OPT_OUT, with its reason) in the PR that adds it, and
-     the roster is one of this check's ci-deps so that PR runs it.
+     the roster is one of this check's ci-deps so that PR runs it;
+  8. ONE CONVERSION (canon 7.5.9; contract LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026): a game page (games/*/index.html,
+     on the layer or not) or a verifier (scripts/verify-*.py) reads the root's zoom by itself: getComputedStyle(...)
+     .zoom (or ["zoom"], or getPropertyValue("zoom")), the root's style.zoom (document.documentElement, or a name the
+     file gives it), currentCSSZoom, or the --maffs-large-zoom property. Under zoom a box and the window are in screen
+     px and a CSS length in the page's own; the one conversion is the layer's, MaffsLargeScreen.toPage(px) or
+     MaffsLargeScreen.zoom() ((window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1) on a page that may be off the
+     layer). The layer and this script are not scanned: theirs are the reads the rule sends everyone to.
 NOT_YET is a block of slugs in one string, not a list of paths: ci-deps.py reads every literal that names a game as a
 game this check tests, which would put all of NOT_YET's games on this browser check's selection. Only rules 1, 6 and 7
 read it; no browser unit plays a NOT_YET page.
@@ -71,7 +78,9 @@ PLANTS (unit "plants"; each must FAIL; plant_common, so a plant that did not app
   a MIGRATED page without the tag;
   and the static faults: the tag twice, an unlisted page with the tag, an unlisted opt-out, a tag whose need is not
   the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page),
-  a game page on neither MIGRATED nor NOT_YET, and a page added to NOT_YET (both planted in this script's own source).
+  a game page on neither MIGRATED nor NOT_YET, and a page added to NOT_YET (both planted in this script's own source);
+  rule 8: a game page given getComputedStyle(document.documentElement).zoom; and every form rule 8 names read as a
+  fault from a line of text, with the layer's own two calls read as none.
 """
 import argparse
 import asyncio
@@ -114,6 +123,8 @@ MIGRATED = [
     "games/prime-or-composite/index.html",
     "games/free-daily-pizza/index.html",
     "games/sums-in-disguise/index.html",
+    # Contract LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026), joined from NOT_YET once its Pairs grid was sized in the page's own px.
+    "games/higher-power/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -130,7 +141,7 @@ curling-friction decimal-detective differentiation-duel dimension-checker distin
 eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
 factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
 fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
-hc-factor higher-power how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
+hc-factor how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
@@ -407,6 +418,47 @@ def list_faults(root, migrated, not_yet, base=None, roster=None):
     return fails
 
 
+# ---------------------------------------------------------------------------------------------------- rule 8
+# A reading of the root's zoom that is not the layer's own conversion. Each is (what it is, pattern).
+ZOOM_READS = [
+    ("getComputedStyle(...).zoom", re.compile(r"getComputedStyle\s*\([^()]*(?:\([^()]*\)[^()]*)*\)\s*"
+                                              r"(?:\.\s*zoom\b|\[\s*[\"']zoom[\"']\s*\]|\.\s*getPropertyValue\s*\(\s*[\"']zoom[\"'])")),
+    ("the root's style.zoom", re.compile(r"\bdocumentElement\s*\.\s*style\s*(?:\.\s*zoom\b|\[\s*[\"']zoom[\"']\s*\]"
+                                         r"|\.\s*getPropertyValue\s*\(\s*[\"']zoom[\"'])")),
+    ("currentCSSZoom", re.compile(r"\bcurrentCSSZoom\b")),
+    ("the --maffs-large-zoom property", re.compile(r"--maffs-large-zoom\b")),
+]
+ROOT_ALIAS = re.compile(r"\b([A-Za-z_$][\w$]*)\s*=\s*document\s*\.\s*documentElement\b(?!\s*\.)")
+ZOOM_SCANNED = ("games/*/index.html", "scripts/verify-*.py")
+
+
+def zoom_reads(text):
+    """[(line number, what)] for every reading of the root's zoom in a file's text that rule 8 forbids."""
+    found = []
+    pats = list(ZOOM_READS)
+    for name in sorted(set(ROOT_ALIAS.findall(text))):
+        pats.append(("the root's style.zoom (as %s)" % name,
+                     re.compile(r"(?<![\w$.])%s\s*\.\s*style\s*(?:\.\s*zoom\b|\[\s*[\"']zoom[\"']\s*\]"
+                                r"|\.\s*getPropertyValue\s*\(\s*[\"']zoom[\"'])" % re.escape(name))))
+    for what, pat in pats:
+        for m in pat.finditer(text):
+            found.append((text.count("\n", 0, m.start()) + 1, what))
+    return sorted(set(found))
+
+
+def zoom_read_faults(root):
+    """Rule 8, over every game page and verifier under root."""
+    fails = []
+    for pattern in ZOOM_SCANNED:
+        for p in sorted(root.glob(pattern)):
+            rel = p.relative_to(root).as_posix()
+            for line, what in zoom_reads(read(p)):
+                fails.append("%s:%d: rule 8: reads the zoom by itself (%s): convert screen px to the page's px with "
+                             "MaffsLargeScreen.toPage(px), or divide by (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1) "
+                             "(canon 7.5.9)" % (rel, line, what))
+    return fails
+
+
 # ---------------------------------------------------------------------------------------------------- the static check
 def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
     """Every failure as a line of text; empty when the tree passes. base: the base's NOT_YET (rule 7), or None."""
@@ -478,6 +530,7 @@ def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
             fails.append("%s: on POINTER_VERIFIED but its scripts never read the pointer's position" % rel)
         if rel not in POINTER_TESTS:
             fails.append("%s: on POINTER_VERIFIED with no measured test in POINTER_TESTS" % rel)
+    fails.extend(zoom_read_faults(root))
     return fails
 
 
@@ -519,18 +572,21 @@ ROUTES = {
     "games/its-on-sale/index.html": {
         "starts": ["IOS.ui.start(%d, true)" % n for n in range(1, 6)],
     },
-    # Stage 3 is answered through ui.rule as ui.answer's own Stage 3 branch does: ui.answer calls wrongPair() before
-    # that branch, which throws in Stage 3 (no line-up on screen), so the lock-hint's answer cannot play it.
+    # Stage 3 is answered through ui.rule, as ui.answer's own Stage 3 branch does. (Until contract
+    # LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026, ui.answer looked for a wrong pair before that branch and threw in Stage 3;
+    # scripts/verify-3-gon-line-up.py now plays the hook there. The route is kept: the data was measured with it.)
     "games/3-gon-line-up/index.html": {
         "starts": ["G3.ui.start('stage-%d')" % n for n in range(1, 5)],
         "answer": "const q = G3.ui.question();"
                   " if (q && q.stage === 3) G3.ui.rule(i === 0 ? q.answer : (q.answer === 'SSS' ? 'SAS' : 'SSS'));"
                   " else G3.ui.answer(i === 0);",
     },
-    # Not yet MIGRATED: the game passes this check, but scripts/verify-some-thingies.py measures Sarge, the thingy in
-    # glasses and the crowd in screen px at 1920x955 and 1904x864 (SOME-THINGIES-HOST, CROWD-FILL) against unzoomed
-    # CSS sizes, so under the layer's zoom it reads 96 px as 125 and 16 px as 19.2; it joins once that verifier reads
-    # sizes in the page's own units (contract LARGE-SCREEN-RULE). The route and its #kids variant are kept.
+    # Not yet MIGRATED. It passes this check, and its verifier now reads sizes in the page's own px (contract
+    # LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026). What keeps it off: in Aa at 1920x955 the layer's zoom of 1.3 leaves a
+    # 1477 x 735 px page, and scripts/verify-some-thingies.py finds Next 5 to 24 px below the fold after six Stage 3
+    # items (the arrays 10 across: m3-2r10c, m3-3r10c, m3-4r10c, m3-5r10c, p3-3r10c, p3-4r10c) with the tallest
+    # feedback line; unzoomed there is over 200 px to spare. The need (691) is measured in the normal reading mode
+    # only, so rule d knows nothing of Aa. The route and its #kids variant are kept for when it joins.
     # Four stages in each of two modes (the page's MODES).
     "games/some-thingies/index.html": {
         "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
@@ -552,9 +608,6 @@ ROUTES = {
                   " for (const ch of eqs[(G.guesses.length + i) % eqs.length]) key(ch); key('ENTER');",
         "marked": "G.status !== 'playing' || G.guesses.length > window.__lsGuesses",
     },
-    # Not yet MIGRATED: under zoom Pairs' grid ends below the fold (225 px at 1920x955, 366 px at 2560x1310), because
-    # sizePairsGrid() fits the cards to window.innerHeight and clientWidth, which do not agree with the zoomed layout;
-    # the fix is the game's, so it stays on NOT_YET (contract LARGE-SCREEN-RULE). The route is kept for when it joins.
     # Higher or Lower is the lock-hint's. Pairs is its other mode, offered only on a window at least 600 x 500
     # (pairsOffered()): a pair of flips is a question, the grid's cards its controls. Its first three tries are
     # wrong pairs (the cards turn back by themselves after 1.2 s; there is no Next), then right pairs to the end, so a
@@ -1241,6 +1294,48 @@ def list_plants():
             ("a page added to NOT_YET (it may only shrink)", added, "added to NOT_YET")]
 
 
+def zoom_read_plants(tmp):
+    """Rule 8's plants: a game page given the zoom read the rule exists for must fail with rule 8's own message; each
+    form the rule names must be read as a fault, and the layer's own two calls as none."""
+    bad = []
+    rel = MIGRATED[0]
+    name = "rule 8: a game page that reads getComputedStyle(document.documentElement).zoom"
+    root = copy_tree(tmp)
+    try:
+        text = pc.apply_plant(read(root / rel), "</body>",
+                              "<script>var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;</script>\n</body>",
+                              name="a private reading of the zoom")
+        with open(root / rel, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        found = [x for x in check_static(root) if "rule 8" in x and x.startswith(rel + ":")]
+        print("  %-78s %s" % (name, "caught: " + found[0][:90] if found else "*** MISSED ***"))
+        if not found:
+            bad.append("plant not caught: " + name)
+    except pc.StalePlant as e:
+        bad.append(str(e))
+        print("  %-78s *** %s ***" % (name, e))
+    forms = ["z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1",
+             "var root = document.documentElement; z = getComputedStyle(root).zoom",
+             "z = getComputedStyle(el.closest('html'))['zoom']",
+             "z = window.getComputedStyle(document.documentElement).getPropertyValue('zoom')",
+             "z = document.documentElement.style.zoom",
+             "var html = document.documentElement;\nz = html.style.zoom",
+             "z = document.documentElement.currentCSSZoom",
+             "z = root.style.getPropertyValue('--maffs-large-zoom')",
+             ".card { width: calc(200px / var(--maffs-large-zoom, 1)); }"]
+    fine = ["var z = window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1;",
+            "var room = MaffsLargeScreen.toPage(window.innerHeight - box.getBoundingClientRect().bottom);",
+            "const zoom = (window.MaffsLargeScreen && MaffsLargeScreen.state().zoom) || 1;",
+            "/* a phone zooms out to show what overflows */ card.style.zoom = 1;"]
+    missed = [f for f in forms if not zoom_reads(f)]
+    wrong = [f for f in fine if zoom_reads(f)]
+    name = "rule 8: every form it names is a fault (%d), the layer's own calls are not (%d)" % (len(forms), len(fine))
+    print("  %-78s %s" % (name, "caught" if not missed and not wrong else "*** MISSED %s; WRONGLY CAUGHT %s ***" % (missed, wrong)))
+    bad.extend("rule 8 does not read this as a fault: " + f for f in missed)
+    bad.extend("rule 8 reads the layer's own conversion as a fault: " + f for f in wrong)
+    return bad
+
+
 def copy_tree(tmp):
     dst = tmp / "tree"
     if dst.exists():
@@ -1316,6 +1411,7 @@ async def run_plants(engine="chromium"):
             print("  %-78s %s" % (name, "caught: " + found[0][:90] if found else "*** MISSED ***"))
             if not found:
                 bad.append("plant not caught: " + name)
+        bad.extend(zoom_read_plants(tmp))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     proc, base = bc.start_stub_server()
