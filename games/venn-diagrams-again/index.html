@@ -52,114 +52,155 @@ a.back-link:hover{color:var(--text)}
 .stage-btn .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700}
 .stage-btn .t{font-weight:700;font-size:.95rem;line-height:1.2}
 .stage-btn .d{display:block;font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.3}
-.calc-row{text-align:center;margin:.2rem 0 .5rem}
+.stage-btn .calc-badge{margin-top:.2rem}
 .note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.7rem}
 
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.25rem .7rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.35rem;gap:.3rem}
 .hud-item{text-align:center;min-width:44px}
 .hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .hud-val{font-family:var(--font-num);font-size:.92rem;font-weight:700}
+/* The badge of the stage being played (canon §4.4, by stage), filled in at run time. */
+.badge-row{min-height:0;text-align:center;line-height:1;margin-bottom:.3rem}
+.badge-row .calc-badge:empty{display:none}
 .qcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.6rem .7rem;display:flex;flex-direction:column;gap:.45rem}
 .stage-label{font-size:.74rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;text-align:center}
 .ask{font-size:1rem;line-height:1.4;text-align:center}
-.ask .facts{display:block}
 .na{color:var(--na)}.nb{color:var(--nb)}.nc{color:var(--nc)}
+.na,.nb,.nc{font-weight:700}
+.step-note{font-size:.92rem;font-weight:600;color:var(--correct);text-align:center;line-height:1.4}
 
-/* The tray: each number's tiles on its own row, under its own label. A placed tile leaves its slot empty, so the rows
-   never move as the diagram fills. A linked pair (Stage 1's first half) is joined by a bar drawn between its two tiles. */
-.tray{position:relative;display:flex;flex-direction:column;gap:12px;align-items:center}
-.trow{display:flex;align-items:center;gap:6px}
-.tlabel{min-width:42px;text-align:right;font-family:var(--font-num);font-weight:700;font-size:1rem}
+/* The route through From scratch (Stages 4 and 5): the three steps, the one being done highlighted. */
+.route{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.2rem .3rem;list-style:none;font-size:.8rem;line-height:1.2}
+.route li{padding:.2rem .5rem;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:var(--surface-alt);white-space:nowrap}
+.route li.is-now{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:700}
+.route li.is-done{color:var(--text)}
+.route .arrow{border:0;background:none;padding:0;color:var(--muted)}
+
+/* The tray: each number's primes as tiles on its own row, in its own colour. A placed tile leaves its place empty, so the
+   rows never move as the diagram fills. Once every tile is placed, Check sits where the tiles were. */
+.tray{position:relative;display:flex;flex-direction:column;gap:6px;align-items:center}
+.trow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 8px}
+.tlabel{font-family:var(--font-num);font-weight:700;font-size:1rem;line-height:1.3;white-space:nowrap}
 .tslots{display:flex;gap:6px}
 .tile{position:relative;width:44px;height:44px;border-radius:9px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .tile::after{content:"";position:absolute;left:3px;right:3px;bottom:2px;height:4px;border-radius:2px;background:var(--stripe,var(--border))}
-.tile[data-letter="a"]{--stripe:var(--na)}.tile[data-letter="b"]{--stripe:var(--nb)}.tile[data-letter="c"]{--stripe:var(--nc)}
+.tile[data-letter="a"]{--stripe:var(--na)}.tile[data-letter="b"]{--stripe:var(--nb)}
 .tile.is-sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
 .tile.is-gone{visibility:hidden}
 .tile:disabled{cursor:default}
-.tlinks{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.tray .chk{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
 
-/* The diagram: the circles drawn in SVG, every region a path of its own (tap it, or Tab to it and press Enter), the
-   placed tiles laid over it. Its size is worked out from the room on screen (fitVenn below), never a breakpoint. */
-.venn{position:relative;margin:0 auto}
-.venn svg{position:absolute;left:0;top:0;overflow:visible}
+/* The diagram: two circles of a fixed shape, drawn in SVG, with fixed places for the tiles in each part (rows clear of
+   the lines). Everything is a share of the diagram's own width, so it is one picture at every size and nothing here is
+   measured in script. It is never the tap target: the three buttons under it place a tile. */
+.venn{position:relative;width:100%;max-width:418px;aspect-ratio:288/192;margin:0 auto;container-type:inline-size}
+.venn svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .venn .circ{fill:none;stroke-width:2}
-.venn .reg{fill:transparent;cursor:pointer;outline:none}
-.venn.is-target .reg.can{fill:var(--accent-dim)}
-.venn .reg:focus-visible{fill:var(--accent-dim);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
-.venn .clab{font-family:var(--font-num);font-weight:700;font-size:16px}
-.ptile{position:absolute;border-radius:8px;border:2px solid var(--text);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:1.05rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 0 3px;line-height:1}
+.venn .lens,.venn .disc{fill:transparent}
+.venn.lit-hcf .lens{fill:var(--accent-dim);stroke:var(--accent);stroke-width:2.5}
+.venn.lit-lcm .disc{fill:var(--accent-dim)}
+.venn.lit-lcm .circ{stroke-width:3}
+.venn .clab{font-family:var(--font-num);font-weight:700;font-size:15px}
+.ptile{position:absolute;border-radius:8px;border:2px solid var(--text);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:16px;font-size:5.6cqw;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 0 .22em;line-height:1}
 button.ptile{cursor:pointer}
-.ptile.dashed{border-style:dashed;border-color:var(--muted)}
-.ptile.locked{background:var(--surface-alt)}
-.ptile .st{position:absolute;left:3px;right:3px;bottom:2px;height:4px;display:flex;gap:1px;border-radius:2px;overflow:hidden}
+.ptile.lone{border-style:dashed;border-color:var(--muted)}
+.ptile.fixed{background:var(--surface-alt)}
+.ptile .st{position:absolute;left:8%;right:8%;bottom:6%;height:11%;display:flex;gap:1px;border-radius:2px;overflow:hidden}
 .ptile .st i{flex:1}
-.ptile .katex{font-size:.95em}
-.venn-cap{font-size:.85rem;color:var(--muted);text-align:center}
+/* A power tile is the same size and weight as a plain one: KaTeX's own font size and weight are taken off it. */
+.ptile .katex,.card .katex{font:inherit;font-size:1em;font-weight:inherit}
+.ptile .katex .mord,.card .katex .mord{font-family:inherit;font-weight:inherit}
+/* In Aa the words around it are taller, so on a short laptop the diagram being filled gives way a little too. */
+body.accessible .venn{max-width:max(288px,min(418px,calc((100vh - 470px)*1.5)))}
+/* A diagram that is only read (Stages 2, 3, 6 and 7) gives way on a short screen before it costs the fold (SR-35). */
+.venn.is-read{max-width:max(232px,min(418px,calc((100vh - 470px)*1.5)))}
+body.accessible .venn.is-read{max-width:max(216px,min(418px,calc((100vh - 520px)*1.5)))}
+/* Once marked it gives way a little more: the feedback and Next come first. */
+.qcard.fb-open .venn.is-read{max-width:max(232px,min(418px,calc((100vh - 540px)*1.5)))}
+body.accessible .qcard.fb-open .venn.is-read{max-width:max(216px,min(418px,calc((100vh - 620px)*1.5)))}
+
+/* The three places a tile can go. */
+.regions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-width:418px;width:100%;margin:0 auto}
+.regions .reg-btn{min-height:44px;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer;padding:.2rem .2rem;line-height:1.15}
+.regions .reg-btn[data-val="a"]{border-color:var(--na);color:var(--na)}
+.regions .reg-btn[data-val="b"]{border-color:var(--nb);color:var(--nb)}
+.regions .reg-btn[data-val="both"]{border-color:var(--text)}
+.regions .reg-btn:hover:not(:disabled){background:var(--accent-dim)}
+.regions .reg-btn kbd{display:block;font:inherit;font-size:.68rem;font-weight:400;color:var(--muted)}
+@media (pointer:coarse){.regions .reg-btn kbd{display:none}}
 
 .row{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap}
 .row .btn{min-width:120px}
 .msg{font-size:.9rem;color:var(--wrong);text-align:center;min-height:1.2em;font-weight:600}
 .msg:empty{display:none}
 
-/* The ladder (Stage 3): divide by a prime until 1. */
-.ladders{display:flex;justify-content:center;gap:1.6rem}
-.ladder{font-family:var(--font-num);font-size:1.02rem;min-width:84px}
-.ladder.is-on{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
-.rung{display:grid;grid-template-columns:26px 1fr;line-height:1.55}
-.rung .p{text-align:right;padding-right:6px;border-right:2px solid var(--text);font-weight:700;color:var(--accent)}
-.rung .v{padding-left:6px;text-align:left}
+/* The ladder (Stages 4 and 5): divide by a prime until 1. One method of finding the prime factors; .methods is a row so
+   that another (a factor tree) can later sit beside it. */
+.methods{display:flex;justify-content:center}
+.ladders{display:flex;justify-content:center;gap:2rem}
+.ladder{font-family:var(--font-num);font-size:1.3rem;min-width:96px;padding:6px 8px;border-radius:8px;border:2px solid transparent}
+.ladder.is-on{border-color:var(--accent)}
+.rung{display:grid;grid-template-columns:34px 1fr;line-height:1.45}
+.rung .p{text-align:right;padding-right:8px;border-right:2px solid var(--text);font-weight:700;color:var(--accent)}
+.rung .p.ask-p{color:var(--muted)}
+.rung .v{padding-left:8px;text-align:left}
 .rung.top .v{font-weight:700}
-.lad-keys .btn{min-width:56px;font-family:var(--font-num);font-size:1.1rem}
+/* Clear space between the ladders and the primes to divide by: the active ladder's outline never reaches them. */
+.divide{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45rem;margin-top:12px}
+#inputRow:not(:has(> :not([hidden]))){display:none}
+.divide-lab{font-weight:700;font-size:.95rem}
+.divide .btn{min-width:48px;padding:.4rem .5rem;font-family:var(--font-num);font-size:1.1rem}
 
-/* Typed boxes */
-.boxes{display:flex;justify-content:center;align-items:center;gap:.6rem;flex-wrap:wrap}
+/* Typed answers: one box at a time. */
+.boxes{display:flex;justify-content:center;align-items:center;gap:.5rem;flex-wrap:wrap}
 .box{display:flex;align-items:center;gap:.35rem;font-weight:600}
-.box input,.pbox{width:84px;min-height:44px;font-family:var(--font-num);font-size:1.1rem;text-align:center;padding:.3rem;border:2px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
-.box input:focus,.pbox:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
-.pbox{width:44px;padding:.2rem;font-size:1rem;margin-left:1px}
+.box input{width:104px;min-height:44px;font-family:var(--font-num);font-size:1.1rem;text-align:center;padding:.3rem;border:2px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.box input.wide{width:150px}
+.box input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
 .unit{color:var(--muted)}
-.prow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:.25rem;line-height:1.2;min-height:48px}
-.prow .lab{font-weight:700}
-/* A row's primes stay together: where the row is too wide, the label goes above them, never one prime below the rest. */
-.prow .its{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
-/* A and B side by side where the width allows, one under the other where it does not. */
-.prows-ab{display:flex;flex-wrap:wrap;justify-content:center;column-gap:1.4rem}
-.prows-ab .prow{min-height:0;padding:.15rem 0}
-.pw{display:inline-flex;align-items:flex-start}
-.pw .katex{display:inline-block;padding-top:20px}
+.boxes .btn{min-width:92px}
+.calc-wrap{display:flex;justify-content:center}
 .choose{display:flex;justify-content:center;gap:.7rem}
 .choose .opt{min-width:110px;min-height:48px;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer}
 .choose .opt:disabled{cursor:default}
 .choose .opt.is-right{border-color:var(--correct);background:var(--right-bg);color:var(--correct)}
 .choose .opt.is-wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
 .kp-holder:empty{display:none}
-/* Stage 4: the two choices and the answer box on one row where the width allows (the scratch pad keeps its own rows). */
-.s4row{display:flex;flex-direction:column;gap:.45rem}
-.qcard.st4 .s4row{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;column-gap:.4rem}
-.qcard.st4 #vennStep,.qcard.st4 #scratchRow{flex-basis:100%}
-.qcard.st4 .choose{gap:.4rem}
-/* 68 px, so the longest unit ("hot dogs") still shares the row at 375 px in Aa (Amendment 1: no Aa exception). */
-.qcard.st4 .choose .opt{min-width:68px;padding:0 .3rem}
-.qcard.st4 .box input{width:68px}
-.qcard.st4 #boxStep{display:flex;flex-direction:column;gap:.45rem}
+
+/* Stage 7: each number in index form on its own row of cards. */
+.cards{display:flex;flex-direction:column;gap:6px;align-items:center}
+.crow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.crow .lab{font-family:var(--font-num);font-weight:700;font-size:1.05rem;min-width:2.2em;text-align:right}
+.crow .x{color:var(--muted);font-size:.95rem}
+.card{min-width:48px;min-height:44px;padding:0 .45rem;border-radius:9px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 0 2px var(--accent)}
+.card:disabled{cursor:default;color:var(--text);opacity:1}
+.card.is-right{border-color:var(--correct);background:var(--right-bg);box-shadow:0 0 0 2px var(--correct)}
+.card.is-wrong{border-color:var(--wrong);background:var(--wrong-bg);box-shadow:0 0 0 2px var(--wrong)}
+.built{text-align:center;font-size:1.05rem;line-height:1.5;min-height:1.6em}
+.built .lab{font-weight:700}
 
 .fb{border-radius:12px;padding:.4rem .6rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.2rem}
 .fb.right{border-color:var(--correct)}
 .fb.wrong{border-color:var(--wrong)}
 .fb-head{font-weight:700;font-size:1rem;color:var(--correct);line-height:1.4}
 .fb-err{font-size:1rem;font-weight:700;color:var(--wrong);line-height:1.4}
-.fb-ans{font-size:.97rem;line-height:1.4}
 .worked{font-size:.94rem;line-height:1.5}
 /* The working reads as one paragraph, as it does after a right answer: each line starting its own block cost a line. */
 .worked .w-line{display:inline}
 .worked .w-line::after{content:' '}
 .fb-next{display:flex;justify-content:center}
 .feedback:empty{display:none}
-/* Once marked, nothing in the tray, the keypad or the Check rows can be used: they go, so the feedback and Next take
-   their place (canon §7.6.1, SR-35). */
-.qcard.ask-aside .ask{display:none}
-.qcard.fb-open .ask-do,.qcard.fb-open .tray,.qcard.fb-open .kp-holder,.qcard.fb-open .chk,.qcard.fb-open .msg,.qcard.fb-open .lad-keys,.qcard.fb-open .scratch-row{display:none}
+/* Once marked, nothing in the tray, the buttons, the keypad or the Check rows can be used: they go, so the feedback and
+   Next take their place (canon §7.6.1, SR-35). The question's own sentence always stays, whole. */
+.qcard.fb-open .tray,.qcard.fb-open .regions,.qcard.fb-open .kp-holder,.qcard.fb-open .chk,.qcard.fb-open .msg,.qcard.fb-open .divide,.qcard.fb-open #boxStep,.qcard.fb-open .step-note,.qcard.fb-open .route,.qcard.fb-open .maffs-calc-toggle,.qcard.fb-open .maffs-calc:not(.docked){display:none}
+
+/* Stages 6 and 7 carry the most words. On a short screen, and on a phone in Aa, the two answered buttons go and the picture
+   of the answer moves below Next (canon §7.6.1: the visual order only; the reason and Next stay above the fold). */
+@media (max-height:700px){.qcard.fb-open #chooseStep{display:none}}
+body.accessible .qcard.fb-open #chooseStep{display:none}
+@media (max-height:600px){.qcard.fb-open.pic-last #vennStep{order:2}}
+@media (max-width:600px){body.accessible .qcard.fb-open.pic-last #vennStep{order:2}}
 
 .results{text-align:center;padding:.6rem 0}
 .results h2{font-size:1.35rem;margin-bottom:.3rem}
@@ -170,14 +211,20 @@ button.ptile{cursor:pointer}
   .container{padding:.5rem}
   .qcard{padding:.45rem .5rem;gap:.4rem}
   .ask{font-size:.97rem}
+  .ladders{gap:1rem}
+  .route{font-size:.72rem;gap:.15rem .2rem}
+  .route li{padding:.18rem .38rem}
 }
 @media (max-height:700px){.hud-label{display:none}.stage-label{display:none}.qcard{gap:.3rem}}
-body.accessible p,body.accessible .fb-err,body.accessible .fb-ans,body.accessible .worked,body.accessible .fb-head{line-height:1.6}
+body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessible .fb-head{line-height:1.6}
 @media (max-width:420px){
   body.accessible .hud-label,body.accessible .stage-label{display:none}
   body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}
+  body.accessible .regions .reg-btn{font-size:.8rem;letter-spacing:0;word-spacing:0}
+  body.accessible .route{font-size:.7rem;letter-spacing:0;word-spacing:0}
 }
 body.accessible .katex{letter-spacing:normal;word-spacing:normal}
+body.accessible .badge-row .calc-badge{letter-spacing:0;word-spacing:0}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -193,13 +240,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/options.js"></script>
 <script src="../../schools/assets/mathtext.js"></script>
 <script src="../../schools/assets/answer.js"></script>
-<!-- The phone keypad for typed answers (MaffsKeypad, canon §4.4): a non-calculator game, so the keypad only. -->
+<!-- The calculator, stage by stage (canon §4.4, `by stage`; contract VENN-DIAGRAMS-AGAIN-REBUILD, Jon, 2 Dec 2026). The
+     small-number stages (1, 2, 4, 6) are non-calculator: none is mounted or offered, and a typed answer uses the phone
+     keypad (MaffsKeypad). The bigger-number stages (3, 5) carry the shared calculator's basic panel, and Stage 7 (Higher)
+     its scientific keys (the power key); there the calculator's own keys type the answer on a phone. -->
+<script type="application/json" id="maffs-calc-stages">{"stage-1": "not allowed", "stage-2": "not allowed", "stage-3": "required", "stage-4": "not allowed", "stage-5": "required", "stage-6": "not allowed", "stage-7": "scientific"}</script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <!-- The game's questions: MaffsHcfLcm.venn(n), the HCF and LCM topic's one source (Jon, 29 Nov 2026; canon 8.2.1). -->
 <script src="../../schools/assets/hcf-lcm-gen.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Venn Diagrams AGAIN?"></script>
 <script src="../../schools/assets/stage-exit.js"></script>
-<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' with i = 0 places every tile where it belongs and presses Check; with i >= 1 it places them wrongly, which is marked wrong and waits on Next.
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' with i = 0 does every step of the item rightly; with i >= 1 it does the item's first marked step wrongly, which is marked wrong and waits on Next.
 {
   "start": "VD.ui.start('stage-1')",
   "ready": "!!window.VD && VD.ui.state() === 'asking'",
@@ -218,13 +270,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     <div class="header"><h1>Venn Diagrams AGAIN?</h1><div class="sub">HCF and LCM the prime-factor way: build the Venn diagram, then read the answers off it.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <div class="panel">
       <div class="mode-h">Pick a stage</div>
-      <div class="calc-row"><span class="calc-badge" data-calc="not-allowed">Non-calculator</span></div>
       <div class="stages" id="stageList">
-        <button class="stage-btn" type="button" data-stage="1" data-mode="stage-1"><span class="n">1</span><span><span class="t">Fill the Venn</span><span class="d">Put each number's primes in the diagram.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="2" data-mode="stage-2"><span class="n">2</span><span><span class="t">Read it off</span><span class="d">The HCF and the LCM from a filled diagram.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="3" data-mode="stage-3"><span class="n">3</span><span><span class="t">From scratch</span><span class="d">Find the primes, fill the diagram, read the answers.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="4" data-mode="stage-4"><span class="n">4</span><span><span class="t">Which one?</span><span class="d">HCF or LCM? Choose, then work it out.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="5" data-mode="stage-5"><span class="n">5</span><span><span class="t">Advanced (Higher)</span><span class="d">Three numbers, working backwards, index form.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="1" data-mode="stage-1"><span class="n">1</span><span><span class="t">Fill the Venn</span><span class="d">Put each number's primes where they belong in the diagram.</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-1">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="2" data-mode="stage-2"><span class="n">2</span><span><span class="t">Read it off</span><span class="d">The diagram is filled in. Find the HCF, then the LCM.</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-2">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="3" data-mode="stage-3"><span class="n">3</span><span><span class="t">Read it off, bigger numbers</span><span class="d">The same, with bigger numbers and a calculator.</span><span class="calc-badge" data-calc="required" data-stage="stage-3">Calculator required</span></span></button>
+        <button class="stage-btn" type="button" data-stage="4" data-mode="stage-4"><span class="n">4</span><span><span class="t">From scratch</span><span class="d">Find the primes, fill the diagram, then the HCF and the LCM.</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-4">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="5" data-mode="stage-5"><span class="n">5</span><span><span class="t">From scratch, bigger numbers</span><span class="d">The same, with bigger numbers and a calculator.</span><span class="calc-badge" data-calc="required" data-stage="stage-5">Calculator required</span></span></button>
+        <button class="stage-btn" type="button" data-stage="6" data-mode="stage-6"><span class="n">6</span><span><span class="t">Which one?</span><span class="d">A word problem: is it the HCF or the LCM? Then work it out.</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-6">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="7" data-mode="stage-7"><span class="n">7</span><span><span class="t">Higher: pick the powers</span><span class="d">Numbers in index form: pick the powers, then work out the value.</span><span class="calc-badge" data-calc="scientific" data-stage="stage-7">Scientific calculator required</span></span></button>
       </div>
       <p class="note">10 questions a run, from 48 in each stage. A point for each one right first time.</p>
     </div>
@@ -238,27 +291,39 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/10</div></div>
       <div class="hud-item"><div class="hud-label">Score</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
+    <div class="badge-row"><span class="calc-badge" id="calcBadge"></span></div>
     <div class="qcard" id="qcard">
       <div class="stage-label" id="stageLabel"></div>
+      <ol class="route" id="route" aria-label="The three steps" hidden></ol>
       <div class="ask" id="ask"></div>
-      <div id="ladderStep" hidden>
-        <div class="ladders" id="ladders"></div>
-        <div class="row lad-keys" id="ladKeys"></div>
+      <div class="step-note" id="stepNote" hidden></div>
+      <div id="factorStep" hidden>
+        <div class="methods" id="methods"><div class="ladders" id="ladders" data-method="ladder"></div></div>
       </div>
-      <div class="s4row" id="s4row">
-      <div id="chooseStep" class="choose" hidden></div>
+      <div id="pickStep" hidden>
+        <div class="cards" id="cards"></div>
+        <div class="built" id="built" aria-live="polite"></div>
+        <div class="row chk" id="pickChk"><button class="btn solid" type="button" id="pickCheck" disabled>Check</button></div>
+      </div>
       <div id="vennStep" hidden>
         <div class="tray" id="tray"></div>
-        <div class="venn-cap" id="vennCap" hidden></div>
         <div class="venn" id="venn"></div>
-        <div class="row chk" id="vennChk"><button class="btn solid" type="button" id="vennCheck" disabled>Check</button></div>
+        <div class="regions" id="regionBtns" role="group" aria-label="Where the prime goes"></div>
       </div>
-      <div class="row scratch-row" id="scratchRow" hidden><button class="btn" type="button" id="scratchBtn">Show a Venn</button></div>
-      <div id="boxStep" hidden>
-        <div id="boxes"></div>
-        <div class="row chk" id="boxChk"><button class="btn solid" type="button" id="boxCheck">Check</button></div>
+      <div id="chooseStep" class="choose" role="group" aria-label="HCF or LCM" hidden></div>
+      <!-- What is pressed or typed for the step in hand: the ladder's primes, or the answer box. One row, so that a
+           calculator opened on a phone keeps it in view (MaffsCalc's keepInView). -->
+      <div id="inputRow">
+        <div class="divide" id="ladKeys" role="group" aria-label="Divide by a prime" hidden></div>
+        <div id="boxStep" hidden>
+          <div class="boxes" id="boxRow">
+            <label class="box"><span id="boxLab"></span><span id="inK"></span><input type="text" inputmode="numeric" autocomplete="off" id="ansC" hidden><input type="text" inputmode="numeric" autocomplete="off" class="wide" id="ansS" hidden><span class="unit" id="boxUnit"></span></label>
+            <button class="btn solid chk" type="button" id="boxCheck">Check</button>
+          </div>
+        </div>
       </div>
-      </div>
+      <div class="calc-wrap" id="calcWrapB" hidden><div id="calcB"></div></div>
+      <div class="calc-wrap" id="calcWrapS" hidden><div id="calcS"></div></div>
       <div class="kp-holder" id="kpHolder"></div>
       <div class="msg" id="msg" aria-live="polite"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -284,13 +349,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 (function () {
   'use strict';
   var SLUG = 'venn-diagrams-again', PER = 10, REVEAL_MS = 600;
-  var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'];
+  // Each stage's calculator value, read from the page's own map (canon §4.4, by stage): one source for the badges, the
+  // calculator that is mounted and the box a typed answer goes in.
+  var CALC = JSON.parse(document.getElementById('maffs-calc-stages').textContent);
+  var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7'];
   // One level of content; the roster lists KS3 and GCSE (Base 60's pattern): the stages are boards, not levels, each its
   // own analytics mode.
   var level = MaffsLevel.resolve({ slug: 'venn-diagrams-again', levels: ['ks3', 'gcse'], fallback: 'ks3',
-    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'] });
+    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7'] });
   var STAGES = {};
-  MaffsHcfLcm.VENN_STAGES.forEach(function (s) { STAGES[s.n] = s.n === 5 ? s.name + ' (Higher)' : s.name; });
+  MaffsHcfLcm.VENN_STAGES.forEach(function (s) { STAGES[s.n] = s.name; });
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -299,689 +367,325 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // A line with its maths between \( and \): MaffsText renders each piece in KaTeX and keeps the prose as text.
   function line(s) { return window.MaffsText ? MaffsText.html(s) : esc(s); }
 
-  // Placeholders by Project Claude, 29 Nov 2026; Jon writes the real lines after playing.
+  // Placeholders by Project Claude and Code Claude, 2 Dec 2026; Jon writes the real lines after playing.
   var LINES = {
     counted_twice: "A shared prime goes in the middle once, not in both circles.",
-    repeats_unmatched: "Match the repeats: only as many of each prime as both numbers have go in the middle.",
+    half_a_pair: "A prime in the middle needs its partner from the other number. No partner, so it isn't shared.",
     wrong_region: "Some primes are in the wrong part of the diagram.",
-    ladder_refused: "That prime doesn't divide it. Try another.",
     swapped: "Those are the other way round: the HCF is the small one, the LCM the big one.",
     product: "Multiplying the numbers gives a common multiple, but not the lowest.",
     hcf_one: "They do share a prime, so the HCF isn't 1.",
     largest_shared_only: "The HCF is every shared prime multiplied, not just the biggest one.",
     larger_number: "The LCM has to be a multiple of both numbers.",
     wrong_operation: "Wrong one: think about whether the answer goes into the numbers, or the numbers go into it.",
-    pair_hcf: "That's the HCF of two of them. The HCF goes into all three.",
-    pair_lcm: "That's the LCM of two of them. The LCM is a multiple of all three.",
-    h_times_l: "HCF × LCM is the two numbers multiplied: divide by the number you know.",
-    l_over_h: "Close: divide HCF × LCM by the number you know.",
-    l_over_a_only: "Close: multiply by the HCF before dividing.",
-    powers_swapped: "Swapped: the HCF takes the smaller power of each prime, the LCM the larger.",
-    powers_wrong: "Check each prime's power: smaller for the HCF, larger for the LCM.",
+    higher_power: "The HCF takes the lower power of each shared prime, not the higher.",
+    unshared_prime: "The HCF only takes primes that are in every number.",
+    shared_left_out: "The HCF takes every prime that is in every number.",
+    prime_left_out: "The LCM takes every prime, even one that is in only one number.",
+    lower_power: "The LCM takes the higher power of each prime, not the lower.",
+    value_wrong: "That isn't the value of the index form. Work out each power, then multiply.",
     not_this_time: "Not this time."
   };
+  function refusedLine(p, n) { return p + " doesn't go into " + n + ', try another.'; }
 
   /* =====================================================================================================
-     THE MATHS ON SCREEN: every product and power in KaTeX (canon §7.1.1). A power of 1 shows no index; a prime whose
-     power is 0 is not shown.
+     THE MATHS ON SCREEN: every product and power in KaTeX (canon §7.1.1). A power of 1 shows no index.
      ===================================================================================================== */
   function num(a, b) { return a - b; }
   function prod(xs) { var p = 1; for (var i = 0; i < xs.length; i++) p *= xs[i]; return p; }
   function times(xs) { return xs.join(' \\times '); }
   function powTex(p, e) { return e === 1 ? String(p) : p + '^{' + e + '}'; }
-  function indexTex(pw) {
-    var ks = Object.keys(pw).map(Number).sort(num).filter(function (p) { return pw[p] > 0; });
-    return ks.length ? ks.map(function (p) { return powTex(p, pw[p]); }).join(' \\times ') : '1';
-  }
-  function countsOf(xs) { var c = {}; xs.forEach(function (p) { c[p] = (c[p] || 0) + 1; }); return c; }
+  function primesOf(pw) { return Object.keys(pw).map(Number).sort(num); }
+  function indexTex(pw) { return primesOf(pw).map(function (p) { return powTex(p, pw[p]); }).join(' \\times '); }
+  function powValue(pw) { return prod(primesOf(pw).map(function (p) { return Math.pow(p, pw[p]); })); }
   function sameMulti(x, y) { return x.slice().sort(num).join(',') === y.slice().sort(num).join(','); }
+  // A whole number as it is written: thin spaces between groups of three once it has five digits or more.
+  function numTex(n) { var s = String(n); return s.length < 5 ? s : s.replace(/\B(?=(\d{3})+$)/g, '\\,'); }
+  function U(want) { return want === 'hcf' ? 'HCF' : 'LCM'; }
 
   /* =====================================================================================================
-     THE DIAGRAM'S GEOMETRY. Every circle, region and tile position in CSS px, worked out from the room on screen.
-     A tile sits in a region when every corner of its box is inside each circle the region is in, by CLEAR px from the
-     line, and its nearest point is outside every other circle by CLEAR px; tiles keep GAP px apart. The slots for a
-     region are packed from a grid of candidate centres (STEP px apart); if a layout cannot hold what a region needs,
-     the next layout is tried, then a bigger one. Nothing here reads the item's answers.
+     THE DIAGRAM. Two circles of one fixed shape, 288 by 192: every circle, label and tile place below is in those
+     units, and the page draws them as a share of the diagram's width (CSS), so nothing is measured or packed. Each part
+     has fixed places, in rows clear of the lines: six in each side part, four in the middle. A tile in a side part is one
+     place; in the middle a pair is one place, and so is a tile still waiting for its partner.
      ===================================================================================================== */
-  var TS = [38, 36], CLEAR = 3, GAP = 4, STEP = 3, PAD = 4;
-  var REGIONS2 = [['a', [0]], ['both', [0, 1]], ['b', [1]]];
-  var REGIONS3 = [['a', [0]], ['b', [1]], ['c', [2]], ['ab', [0, 1]], ['ac', [0, 2]], ['bc', [1, 2]], ['abc', [0, 1, 2]]];
-  function lettersOf(key) { return key === 'both' ? ['a', 'b'] : key.split(''); }
-  function boxOk(C, inside, x, y, s) {
-    var h = s / 2;
-    for (var i = 0; i < C.length; i++) {
-      var c = C[i];
-      if (inside.indexOf(i) >= 0) {
-        var dx = Math.abs(x - c.x) + h, dy = Math.abs(y - c.y) + h;
-        if (dx * dx + dy * dy > (c.r - CLEAR) * (c.r - CLEAR)) return false;
-      } else {
-        var nx = Math.min(Math.max(c.x, x - h), x + h), ny = Math.min(Math.max(c.y, y - h), y + h);
-        var ex = c.x - nx, ey = c.y - ny;
-        if (ex * ex + ey * ey < (c.r + CLEAR) * (c.r + CLEAR)) return false;
-      }
-    }
-    return true;
-  }
-  // Where a tile's centre can be for it to sit in a region: a box around the region (every circle the region is in
-  // bounds it), so only that box is scanned, never the whole diagram. null: no tile of this size fits at all.
-  function regionBox(C, inside, W, H, s) {
-    var h = s / 2, x0 = h + 1, x1 = W - h - 1, y0 = h + 1, y1 = H - h - 1;
-    for (var k = 0; k < inside.length; k++) {
-      var c = C[inside[k]], R = c.r - CLEAR, q = R * R - h * h;
-      if (q <= 0) return null;
-      var e = Math.sqrt(q) - h;
-      if (e < 0) return null;
-      e += 1e-6;                                   // rounding must never drop a centre the test below would take
-      x0 = Math.max(x0, c.x - e); x1 = Math.min(x1, c.x + e);
-      y0 = Math.max(y0, c.y - e); y1 = Math.min(y1, c.y + e);
-    }
-    return x0 > x1 || y0 > y1 ? null : [x0, x1, y0, y1];
-  }
-  // Every candidate centre for one region, on the diagram's grid (STEP px from h + 1), left to right then top to bottom:
-  // the tile's box inside each circle the region is in, and outside every other circle, by CLEAR px.
-  function candidates(C, inside, box, s) {
-    var out = [], h = s / 2, g0 = h + 1;
-    var xa = g0 + STEP * Math.max(0, Math.ceil((box[0] - g0) / STEP - 1e-9));
-    var ya = g0 + STEP * Math.max(0, Math.ceil((box[2] - g0) / STEP - 1e-9));
-    for (var x = xa; x <= box[1]; x += STEP) for (var y = ya; y <= box[3]; y += STEP) {
-      var ok = true;
-      for (var i = 0; i < C.length && ok; i++) {
-        var c = C[i], dx = Math.abs(x - c.x) + h, dy = Math.abs(y - c.y) + h;
-        var isIn = dx * dx + dy * dy <= (c.r - CLEAR) * (c.r - CLEAR);
-        if (inside.indexOf(i) >= 0) { if (!isIn) ok = false; continue; }
-        if (isIn) { ok = false; continue; }
-        var nx = Math.min(Math.max(c.x, x - h), x + h) - c.x, ny = Math.min(Math.max(c.y, y - h), y + h) - c.y;
-        if (nx * nx + ny * ny < (c.r + CLEAR) * (c.r + CLEAR)) ok = false;     // on a line: no region
-      }
-      if (ok) out.push([x, y]);
-    }
-    return out;
-  }
-  function packRegion(cands, s, n) {
-    if (!n) return [];
-    if (cands.length < n) return null;
-    var mx = 0, my = 0, i, j;
-    for (i = 0; i < cands.length; i++) { mx += cands[i][0]; my += cands[i][1]; }
-    mx /= cands.length; my /= cands.length;
-    if (n === 1) {                                 // one tile: the candidate nearest the middle (the first of equals)
-      var best = cands[0], bd = Math.hypot(best[0] - mx, best[1] - my);
-      for (i = 1; i < cands.length; i++) { var di = Math.hypot(cands[i][0] - mx, cands[i][1] - my); if (di < bd) { bd = di; best = cands[i]; } }
-      return [best];
-    }
-    var d = s + GAP;
-    // Two centres in the same d x d cell are always too close, so the cells in use cap the count, wherever the cells'
-    // corner is put: fewer than n, no order can place n, and the five sorts are skipped.
-    for (var sh = 0; sh < 2; sh++) {
-      var cells = {}, nc = 0, o0 = sh * d / 2;
-      for (i = 0; i < cands.length && nc < n; i++) {
-        var ck = Math.floor((cands[i][0] + o0) / d) * 4096 + Math.floor((cands[i][1] + o0) / d);
-        if (!cells[ck]) { cells[ck] = 1; nc++; }
-      }
-      if (nc < n) return null;
-    }
-    // Five orders to place in. The candidates arrive left to right, each column top to bottom (candidates()), so four
-    // of the orders are that list regrouped, with no sorting: nearest the middle first (the one sort; equals in the
-    // candidates' own order), left to right, top to bottom, right to left, bottom to top. A region that cannot be
-    // packed runs all five, thousands of times over the library: five sorts with two square roots a comparison were
-    // most of that time.
-    function byDist() {
-      var keyed = [];
-      for (var a = 0; a < cands.length; a++) keyed.push([Math.hypot(cands[a][0] - mx, cands[a][1] - my), a]);
-      keyed.sort(function (u, v) { return u[0] - v[0] || u[1] - v[1]; });
-      return keyed.map(function (e) { return cands[e[1]]; });
-    }
-    function byRow(down) {                         // rows top to bottom (or bottom to top), each row left to right
-      var rows = {}, ys = [], out = [];
-      for (var a = 0; a < cands.length; a++) { var y = cands[a][1]; if (!rows[y]) { rows[y] = []; ys.push(y); } rows[y].push(cands[a]); }
-      ys.sort(function (u, v) { return down ? u - v : v - u; });
-      for (var b = 0; b < ys.length; b++) out = out.concat(rows[ys[b]]);
-      return out;
-    }
-    function byColBack() {                         // columns right to left, each column top to bottom
-      var out = [], end = cands.length;
-      for (var a = cands.length - 1; a >= 0; a--) if (a === 0 || cands[a - 1][0] !== cands[a][0]) { for (var b = a; b < end; b++) out.push(cands[b]); end = a; }
-      return out;
-    }
-    var orders = [byDist, function () { return cands; }, function () { return byRow(true); }, byColBack, function () { return byRow(false); }];
-    for (var o = 0; o < orders.length; o++) {
-      var placed = [], list = orders[o]();
-      for (i = 0; i < list.length && placed.length < n; i++) {
-        var p = list[i], ok = true;
-        for (j = 0; j < placed.length; j++) if (Math.abs(p[0] - placed[j][0]) < d && Math.abs(p[1] - placed[j][1]) < d) { ok = false; break; }
-        if (ok) placed.push(p);
-      }
-      if (placed.length >= n) {
-        // A tidy order for the eye: top to bottom, then left to right.
-        return placed.sort(function (p, q) { return Math.abs(p[1] - q[1]) > s / 2 ? p[1] - q[1] : p[0] - q[0]; });
-      }
-    }
-    return null;
-  }
-  // The bigger tile if the layout holds it, else the smaller. The smaller is tried first: a layout that cannot hold the
-  // smaller is not asked about the bigger, which halves the time spent on the layouts that fail (nearly all of them).
-  function tryLayout(C, W, H, regs, needs) {
-    var small = tryTiles(C, W, H, regs, needs, TS[TS.length - 1]);
-    if (!small) return null;
-    for (var t = 0; t < TS.length - 1; t++) {
-      var g = tryTiles(C, W, H, regs, needs, TS[t]);
-      if (g) return g;
-    }
-    return small;
-  }
-  function tryTiles(C, W, H, regs, needs, s) {
-    {
-      var slots = {}, ok = true, d = s + GAP, todo = [];
-      // Each region is packed on its own, so the order changes nothing but the time. First, by arithmetic alone: a
-      // region whose box cannot hold its tiles ends the layout. Then the smallest boxes first (the overlaps: the least
-      // to scan and the likeliest to fail), each region's candidates worked out only inside its own box. The whole grid
-      // for every region, for both tile sizes, took 8 to 12 s over the library on a tight screen, once for every tile
-      // placed.
-      for (var k = 0; k < regs.length && ok; k++) {
-        var n = needs[regs[k][0]] || 0;
-        if (!n) { slots[regs[k][0]] = []; continue; }
-        var box = regionBox(C, regs[k][1], W, H, s);
-        // centres at least d apart along a side: a box that cannot hold n of them cannot hold n tiles
-        if (!box || (Math.floor((box[1] - box[0]) / d) + 1) * (Math.floor((box[3] - box[2]) / d) + 1) < n) ok = false;
-        else todo.push([regs[k], n, box, (box[1] - box[0]) * (box[3] - box[2])]);
-      }
-      if (!ok) return null;
-      todo.sort(function (p, q) { return p[3] - q[3]; });
-      for (var m = 0; m < todo.length; m++) {
-        var got = packRegion(candidates(C, todo[m][0][1], todo[m][2], s), s, todo[m][1]);
-        if (!got) { ok = false; break; }
-        slots[todo[m][0][0]] = got;
-      }
-      if (ok) return { W: W, H: H, circles: C, ts: s, slots: slots, regs: regs };
-    }
-    return null;
-  }
-  // Two circles side by side, equal; the centres frac * r apart. Layouts in order of preference.
-  var FRACS = [1.0, 0.9, 0.8, 1.1, 0.7, 0.6, 0.5];
-  function layout2(W, hCap, needs) {
-    for (var f = 0; f < FRACS.length; f++) {
-      var fr = FRACS[f], rW = (W - 2 * PAD) / (2 + fr), r = Math.max(40, Math.min(rW, 140, (hCap - 2 * PAD) / 2));
-      for (; r <= Math.min(rW, 140) + 0.01; r += 4) {
-        var d = fr * r, H = Math.ceil(2 * r + 2 * PAD), cx = W / 2;
-        var C = [{ x: cx - d / 2, y: PAD + r, r: r }, { x: cx + d / 2, y: PAD + r, r: r }];
-        var g = tryLayout(C, W, H, REGIONS2, needs);
-        if (g) return g;
-      }
-    }
-    return null;
-  }
-  // Three circles: one on top, two below it (by default c on top of a and b would hide the order: a and b on top, c
-  // below, then the other two ways round). Each layout is in units of the width; tried in order, at the size the room
-  // allows first, then bigger.
-  var L3 = (function () {
-    var out = [];
-    [[2, 0, 1], [0, 1, 2], [1, 0, 2]].forEach(function (perm) {        // [the single circle, the pair's left, the pair's right]
-      [0.30, 0.28, 0.32, 0.26, 0.34].forEach(function (pr) {
-        [0.9, 0.8, 1.0, 0.7, 1.1, 0.6, 1.2, 1.3, 1.4].forEach(function (pd) {
-          [0.30, 0.27, 0.33, 0.24].forEach(function (sr) {
-            [0.6, 0.7, 0.5, 0.8, 0.4, 0.9].forEach(function (dy) {
-              [0, -0.05, 0.05, -0.08, 0.08, -0.12, 0.12].forEach(function (xo) { out.push({ perm: perm, pr: pr, pd: pd, sr: sr, dy: dy, xo: xo, rl: 1, rr: 1 }); });
-            });
-          });
-        });
-      });
-    });
-    // The second family, for the narrowest screens: the pair's circles of different sizes and a big third circle under
-    // them (found for a phone 320 px wide, where the first family leaves one item's overlaps too thin).
-    [[2, 0, 1], [0, 1, 2], [1, 0, 2]].forEach(function (perm) {
-      [[1.2, 1], [1, 1.2], [1.1, 0.9], [0.9, 1.1]].forEach(function (lr) {
-        [0.30, 0.28].forEach(function (pr) {
-          [1.2, 1.1, 1.3, 1.0].forEach(function (pd) {
-            [0.48, 0.45, 0.42].forEach(function (sr) {
-              [1.0, 0.9, 0.8].forEach(function (dy) {
-                [0, 0.02, -0.02, 0.05, -0.05].forEach(function (xo) { out.push({ perm: perm, pr: pr, pd: pd, sr: sr, dy: dy, xo: xo, rl: lr[0], rr: lr[1] }); });
-              });
-            });
-          });
-        });
-      });
-    });
-    return out;
-  })();
-  function circles3(L, W) {
-    var rp = L.pr * W, r1 = rp * L.rl, r2 = rp * L.rr, rs = L.sr * W, dp = L.pd * rp;
-    // the pair side by side, dp apart, the whole pair centred
-    var x1 = (W - (r1 + dp + r2)) / 2 + r1, x2 = x1 + dp;
-    if (x1 - r1 < PAD - 0.01 || x2 + r2 > W - PAD + 0.01) return null;
-    // the pair at the top, the single circle below (c, by default), its centre dy * rs lower
-    var top = Math.max(r1, r2), yp = PAD + Math.max(top, rs - L.dy * rs), ys = yp + L.dy * rs, xs = W / 2 + L.xo * W;
-    if (xs - rs < PAD - 0.01 || xs + rs > W - PAD + 0.01) return null;
-    var C = [];
-    C[L.perm[1]] = { x: x1, y: yp, r: r1 };
-    C[L.perm[2]] = { x: x2, y: yp, r: r2 };
-    C[L.perm[0]] = { x: xs, y: ys, r: rs };
-    var H = Math.ceil(Math.max(yp + top, ys + rs) + PAD);
-    return { C: C, H: H };
-  }
-  // The same layout's height before rounding, whether or not it fits the width (layout3's arithmetic).
-  function circles3raw(L, W) {
-    var rp = L.pr * W, top = Math.max(rp * L.rl, rp * L.rr), rs = L.sr * W;
-    var yp = PAD + Math.max(top, rs - L.dy * rs), ys = yp + L.dy * rs;
-    return { h: Math.max(yp + top, ys + rs) + PAD };
-  }
-  var L3_LIMIT = 20000, L3_CAPPED = 6000;
-  // What earlier searches under a height cap proved, by width: a layout that cannot hold a diagram cannot hold one that
-  // needs as much or more in every region. FOUND: the first layout that held `needs` under exactly this cap, where a
-  // search for more starts. NONE: no layout held `needs` under this cap; a lower cap means narrower circles, so it is
-  // taken to hold none either (if the grid ever made that untrue, the diagram is only left a size bigger: every size
-  // and tile is still checked by scripts/verify-venn-diagrams-again.py). Without these the whole library was searched
-  // again for every tile placed.
-  var FOUND3 = {}, NONE3 = {};
-  function needsGE(a, b) { return REGIONS3.every(function (r) { return (a[r[0]] || 0) >= (b[r[0]] || 0); }); }
-  function layout3(W, hCap, needs) {
-    var tries = 0, capped = hCap !== Infinity, cap = capped ? Math.floor(hCap) : Infinity, from = 0;
-    var none = NONE3[W] || (NONE3[W] = []), found = FOUND3[W] || (FOUND3[W] = []);
-    if (capped && none.some(function (f) { return cap <= f.cap && needsGE(needs, f.needs); })) return layoutFor(needs, Infinity);
-    found.forEach(function (f) { if (f.cap === cap && needsGE(needs, f.needs)) from = Math.max(from, f.i); });
-    // Smaller widths first (as big as the room's height allows), then the full width.
-    var widths = [];
-    for (var w = W; w >= 200; w -= 12) widths.push(w);
-    var fitting = widths;
-    for (var pass = 0; pass < 2; pass++) {
-      if (pass === 1 && capped) { none.push({ cap: cap, needs: needs }); tries = 0; }
-      for (var i = pass === 0 ? from : 0; i < L3.length && tries < (pass === 0 && capped ? L3_CAPPED : L3_LIMIT); i++) {
-        var L = L3[i], k0 = 0;
-        if (pass === 0 && hCap !== Infinity) {
-          // A layout's height grows with its width (circles3: height = width x a constant of the layout + 2 PAD), so the
-          // widths too tall for the room are stepped over by arithmetic, not by building each one's circles. One step
-          // early, so rounding never skips a width the loop below would have taken; the loop still checks each height.
-          if (L.hr === undefined) { var c0 = circles3raw(L, 1000); L.hr = (c0.h - 2 * PAD) / 1000; }
-          k0 = Math.max(0, Math.ceil((W - (hCap - 2 * PAD) / L.hr) / 12 - 1e-9) - 1);
-        }
-        for (var k = k0; k < fitting.length; k++) {
-          var w2 = fitting[k], cc = circles3(L, w2);
-          if (!cc) continue;
-          if (pass === 0 && cc.H > hCap) continue;      // pass 0: inside the room; pass 1: whatever fits the tiles
-          tries++;
-          var off = (W - w2) / 2;
-          var C = cc.C.map(function (c) { return { x: c.x + off, y: c.y, r: c.r }; });
-          var g = tryLayout(C, W, cc.H, REGIONS3, needs);
-          if (g) { if (pass === 0) found.push({ cap: cap, needs: needs, i: i }); return g; }
-          break;                                        // this layout at its biggest allowed width failed: the next one
-        }
-      }
-    }
-    return null;
-  }
-  // Every region's outline: the arcs of each circle between its crossings with the others, kept where the arc's middle
-  // is in the region, chained end to end and drawn as a polygon (2 degrees a point).
-  function regionPoly(C, inside) {
-    var arcs = [];
-    C.forEach(function (c, k) {
-      var cuts = [];
-      C.forEach(function (o, j) {
-        if (j === k) return;
-        var dx = o.x - c.x, dy = o.y - c.y, d = Math.hypot(dx, dy);
-        if (d >= c.r + o.r || d <= Math.abs(c.r - o.r)) return;
-        var a = (d * d + c.r * c.r - o.r * o.r) / (2 * d), base = Math.atan2(dy, dx), half = Math.acos(Math.max(-1, Math.min(1, a / c.r)));
-        cuts.push(base - half, base + half);
-      });
-      cuts = cuts.map(function (t) { return ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); }).sort(num);
-      if (!cuts.length) cuts = [0];
-      for (var i = 0; i < cuts.length; i++) {
-        var t0 = cuts[i], t1 = i + 1 < cuts.length ? cuts[i + 1] : cuts[0] + 2 * Math.PI;
-        if (t1 - t0 < 1e-6) continue;
-        var tm = (t0 + t1) / 2, mx = c.x + c.r * Math.cos(tm), my = c.y + c.r * Math.sin(tm), ok = true;
-        for (var j = 0; j < C.length && ok; j++) {
-          if (j === k) continue;
-          var inJ = Math.hypot(mx - C[j].x, my - C[j].y) < C[j].r;
-          if (inJ !== (inside.indexOf(j) >= 0)) ok = false;
-        }
-        if (ok) arcs.push({ k: k, t0: t0, t1: t1 });
-      }
-    });
-    function pt(c, t) { return [c.x + c.r * Math.cos(t), c.y + c.r * Math.sin(t)]; }
-    function pts(a, rev) {
-      var c = C[a.k], n = Math.max(2, Math.ceil((a.t1 - a.t0) / (Math.PI / 90))), out = [];
-      for (var i = 0; i <= n; i++) out.push(pt(c, a.t0 + (a.t1 - a.t0) * i / n));
-      return rev ? out.reverse() : out;
-    }
-    if (!arcs.length) return [];
-    var poly = pts(arcs[0], false), used = [true];
-    for (var guard = 0; guard < arcs.length; guard++) {
-      var end = poly[poly.length - 1], best = -1, rev = false, bd = 1e9;
-      for (var i = 0; i < arcs.length; i++) {
-        if (used[i]) continue;
-        var s0 = pt(C[arcs[i].k], arcs[i].t0), s1 = pt(C[arcs[i].k], arcs[i].t1);
-        var d0 = Math.hypot(s0[0] - end[0], s0[1] - end[1]), d1 = Math.hypot(s1[0] - end[0], s1[1] - end[1]);
-        if (d0 < bd) { bd = d0; best = i; rev = false; }
-        if (d1 < bd) { bd = d1; best = i; rev = true; }
-      }
-      if (best < 0 || bd > 1) break;
-      used[best] = true;
-      poly = poly.concat(pts(arcs[best], rev).slice(1));
-    }
-    return poly;
-  }
-  // Where a circle's number goes: just outside its own circle, inside the box, clear of every other circle.
-  function labelSpot(C, k, W, H, txtW) {
-    var c = C[k], best = null;
-    var cx = 0, cy = 0;
-    C.forEach(function (o) { cx += o.x; cy += o.y; });
-    cx /= C.length; cy /= C.length;
-    var away = Math.atan2(c.y - cy, c.x - cx);
-    for (var s = 0; s < 72; s++) {
-      var t = away + (s % 2 ? 1 : -1) * Math.ceil(s / 2) * (Math.PI / 36), R = c.r + 13;
-      var x = c.x + R * Math.cos(t), y = c.y + R * Math.sin(t);
-      if (x - txtW / 2 < 0 || x + txtW / 2 > W || y - 9 < 0 || y + 9 > H) continue;
-      var ok = C.every(function (o, j) { return j === k || Math.hypot(x - o.x, y - o.y) > o.r + 14; });
-      if (ok) { best = [x, y]; break; }
-    }
-    return best || [Math.max(txtW / 2, Math.min(W - txtW / 2, c.x)), 12];
-  }
+  var G = { W: 288, H: 192, r: 95, ax: 96, bx: 192, cy: 96, tile: 34 };
+  var SLOTS = {
+    a: [[39, 96], [77, 96], [39, 58], [77, 58], [39, 134], [77, 134]],
+    both: [[125, 77], [163, 77], [125, 115], [163, 115]],
+    b: [[211, 96], [249, 96], [211, 58], [249, 58], [211, 134], [249, 134]]
+  };
+  var REGIONS = ['a', 'both', 'b'];
+  var COL = { a: 'var(--na)', b: 'var(--nb)', c: 'var(--nc)' };
 
   /* =====================================================================================================
      THE GAME
      ===================================================================================================== */
   var mode = 'stage-1', Q = null, qs = [], qi = 0, state = 'menu', score = 0;
-  var step = '', steps = [], itemOk = true;
-  // The diagram's state: its tiles, where each one is, which is selected, and how the diagram is drawn.
-  var V = null;
-  var kp = null;
+  var step = '', steps = [];
+  // The diagram's state: its tiles, where each one is, which is selected, and how it is drawn.
+  var V = null, LAD = null, PICK = null;
+  var kp = null, calcB = null, calcS = null, box = null;
   function show(id) {
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id !== 'menu');
     MaffsLock.screen($(id));
   }
-  function stageItems(m) { return MaffsHcfLcm.venn(Number(m.slice(-1))); }
+  function stageOf(m) { return Number(m.slice(-1)); }
+  function stageItems(m) { return MaffsHcfLcm.venn(stageOf(m)); }
   // A run: PER items from the stage's 48, without repeats (MaffsOptions' bounded shuffle, then the first PER).
   function run(m) { return MaffsOptions.shuffle(stageItems(m).slice()).slice(0, PER); }
+  // The calculator this stage allows, and no other (canon §4.4): mounted the first time a stage that needs it is played,
+  // on screen only in such a stage. Its own keys type the answer on a phone ({answer}).
+  function setCalc() {
+    var v = CALC[mode];
+    $('calcWrapB').hidden = v !== 'required';
+    $('calcWrapS').hidden = v !== 'scientific';
+    if (!window.MaffsCalc) return;
+    if (v === 'required' && !calcB) calcB = MaffsCalc.mount($('calcB'), { dock: $('qcard'), answer: $('ansC'), keepInView: $('inputRow') });
+    if (v === 'scientific' && !calcS) calcS = MaffsCalc.mount($('calcS'), { keys: 'scientific', dock: $('qcard'), answer: $('ansS'), keepInView: $('inputRow') });
+    var c = calcNow();
+    if (c) c.redock();
+  }
+  function calcNow() { var v = CALC[mode]; return v === 'required' ? calcB : v === 'scientific' ? calcS : null; }
   function begin(m, list) {
     MaffsLock.newSession();
     mode = m; qs = list; qi = 0; score = 0;
     show('game');
-    $('hudStage').textContent = m.slice(-1);
-    $('stageLabel').textContent = 'Stage ' + m.slice(-1) + ' · ' + STAGES[m.slice(-1)];
+    $('hudStage').textContent = stageOf(m);
+    $('stageLabel').textContent = 'Stage ' + stageOf(m) + ' · ' + STAGES[stageOf(m)];
+    // The header shows the badge of the stage being played: a copy of that stage's own badge on the start screen.
+    var src = document.querySelector('.calc-badge[data-stage="' + m + '"]'), b = $('calcBadge');
+    b.setAttribute('data-calc', src.getAttribute('data-calc')); b.textContent = src.textContent;
+    setCalc();
     ev('game_started', { game_slug: SLUG, level: level, mode: mode });
     nextQuestion();
   }
   function startMode(m) { if (MODES.indexOf(m) !== -1) begin(m, run(m)); }
 
   function letterOf(i) { return 'abc'[i]; }
-  function numsOf(q) { return q.nums; }
+  // What a number is called on screen: itself, or in Stage 7 (numbers given in index form) a letter.
+  function nameOf(i) { return Q.stage === 7 ? 'ABC'[i] : String(Q.nums[i]); }
+  function nm(i) { return '<span class="n' + letterOf(i) + '">' + esc(nameOf(i)) + '</span>'; }
+  function namesList() { return Q.nums.length === 3 ? nm(0) + ', ' + nm(1) + ' and ' + nm(2) : nm(0) + ' and ' + nm(1); }
   function hideAll() {
-    ['ladderStep', 'chooseStep', 'vennStep', 'scratchRow', 'boxStep', 'vennCap'].forEach(function (id) { $(id).hidden = true; });
-    $('kpHolder').innerHTML = ''; kp = null;
+    ['factorStep', 'ladKeys', 'pickStep', 'vennStep', 'chooseStep', 'boxStep', 'route', 'stepNote'].forEach(function (id) { $(id).hidden = true; });
+    $('kpHolder').innerHTML = ''; kp = null; box = null;
     $('msg').textContent = '';
-    $('venn').innerHTML = ''; $('tray').innerHTML = ''; $('venn').style.height = ''; $('venn').hidden = false;
-    V = null;
+    $('venn').innerHTML = ''; $('venn').className = 'venn'; $('tray').innerHTML = ''; $('regionBtns').innerHTML = '';
+    $('cards').innerHTML = ''; $('built').innerHTML = ''; $('ladders').innerHTML = '';
+    V = null; LAD = null; PICK = null;
   }
   function nextQuestion() {
     var fb = $('feedback');
     if (window.MaffsNext) MaffsNext.clear(fb);
     fb.innerHTML = '';
-    $('qcard').classList.remove('fb-open', 'ask-aside');
+    $('qcard').classList.remove('fb-open');
     hideAll();
     if (qi >= qs.length) { finish(); return; }
     Q = qs[qi++];
-    itemOk = true;
-    $('qcard').classList.toggle('st4', Q.stage === 4);
     $('hudQ').textContent = qi + '/' + qs.length;
     $('hudScore').textContent = score;
     var st = Q.stage;
+    $('qcard').classList.toggle('pic-last', st >= 6);
     if (st === 1) steps = ['venn'];
-    else if (st === 2) steps = ['read'];
-    else if (st === 3) steps = ['ladder', 'venn', 'read'];
-    else if (st === 4) steps = ['choose', 'answer'];
-    else steps = Q.kind === 'three' ? ['venn', 'read'] : [Q.kind];
-    $('ask').innerHTML = askHtml();
+    else if (st === 2 || st === 3) steps = ['hcf', 'lcm'];
+    else if (st === 4 || st === 5) steps = ['ladder', 'venn', 'hcf', 'lcm'];
+    else if (st === 6) steps = ['choose', 'answer'];
+    else steps = ['pick', 'value'];
+    var c = calcNow();
+    if (c) c.clear();
     state = 'asking';
+    if (st === 2 || st === 3 || st === 6) showFilled(null);
     runStep(steps[0]);
   }
+  // Every ask is a whole sentence, and stays whole on screen after the answer is marked.
   function askHtml() {
-    var q = Q, s = q.stage;
-    function nm(i) { return '<span class="n' + letterOf(i) + '">' + esc(q.nums[i]) + '</span>'; }
-    if (s === 1) {
-      return '<span class="ask-do">Put each prime where it belongs.</span>' + q.nums.map(function (n, i) {
-        return '<span class="facts">' + line('\\(' + n + ' = ' + times(q.fact[i]) + '\\)') + '</span>';
-      }).join('');
+    var q = Q, s = step;
+    if (s === 'ladder') { var cur = LAD.vals[LAD.k][LAD.vals[LAD.k].length - 1]; return 'Divide <span class="n' + letterOf(LAD.k) + '">' + cur + '</span> by a prime that goes into it.'; }
+    if (s === 'venn') return 'Put each prime of ' + namesList() + ' where it belongs in the diagram.';
+    if (s === 'hcf') return 'What is the highest common factor (HCF) of ' + namesList() + '?';
+    if (s === 'lcm') return 'What is the lowest common multiple (LCM) of ' + namesList() + '?';
+    if (s === 'choose' || s === 'answer') return esc(q.text);
+    if (s === 'pick') {
+      return q.want === 'hcf' ? 'Tap the powers that make the highest common factor (HCF) of ' + namesList() + '.'
+        : 'Tap the powers that make the lowest common multiple (LCM) of ' + namesList() + '.';
     }
-    if (s === 2) return 'The HCF and the LCM of ' + nm(0) + ' and ' + nm(1) + '?';
-    if (s === 3) return 'Find the HCF and the LCM of ' + nm(0) + ' and ' + nm(1) + '.';
-    if (s === 4) return esc(q.text);
-    if (q.kind === 'three') return '<span class="ask-do">Put each prime where it belongs, then find</span> the HCF and the LCM of ' + nm(0) + ', ' + nm(1) + ' and ' + nm(2) + '.';
-    if (q.kind === 'other_number') return line('The HCF of \\(' + q.given + '\\) and another number is \\(' + q.hcf + '\\). Their LCM is \\(' + q.lcm + '\\). What is the other number?');
-    if (q.kind === 'missing_powers') return 'Find the missing powers.';
-    return 'Find the HCF and the LCM in index form.<span class="ask-do"> A power of 0 means the prime is not in it.</span>';
+    return 'Now work out its value.';
+  }
+  // The route through From scratch: its three steps, the one in hand highlighted.
+  var ROUTE = [['ladder', '1. Prime factors'], ['venn', '2. Venn diagram'], ['read', '3. HCF and LCM']];
+  function drawRoute() {
+    var el = $('route'), on = Q.stage === 4 || Q.stage === 5;
+    el.hidden = !on;
+    if (!on) return;
+    var now = step === 'hcf' || step === 'lcm' ? 'read' : step, at = ROUTE.map(function (r) { return r[0]; }).indexOf(now);
+    el.innerHTML = ROUTE.map(function (r, i) {
+      return (i ? '<li class="arrow" aria-hidden="true">→</li>' : '') +
+        '<li data-step="' + r[0] + '" class="' + (i === at ? 'is-now' : i < at ? 'is-done' : '') + '"' + (i === at ? ' aria-current="step"' : '') + '>' + r[1] + '</li>';
+    }).join('');
   }
   function runStep(s) {
     step = s;
     $('msg').textContent = '';
-    if (s === 'venn') startVenn(Q.stage === 3 ? ladderTiles() : null, false);
-    else if (s === 'ladder') startLadder();
-    else if (s === 'read') startBoxes();
+    if (s === 'ladder') startLadder();
+    else if (s === 'venn') startVenn(Q.stage === 1 ? Q.fact : LAD.primes);
     else if (s === 'choose') startChoose();
-    else if (s === 'answer') startBoxes();
-    else startBoxes();
+    else if (s === 'pick') startPick();
+    else startBox();
+    $('ask').innerHTML = askHtml();
+    drawRoute();
   }
   function nextStep() {
     var i = steps.indexOf(step);
     if (i + 1 < steps.length) { runStep(steps[i + 1]); return true; }
     return false;
   }
+  function note(html) { var n = $('stepNote'); n.hidden = !html; n.innerHTML = html || ''; }
 
   /* ---------- the diagram ---------- */
-  // Tiles from the item: one per prime of each number, in the order given (fact), or as the ladder found them.
-  function buildTiles(facts, linked, centre) {
-    var tiles = [];
-    facts.forEach(function (f, i) {
-      f.forEach(function (p, j) { tiles.push({ id: letterOf(i) + j, letter: letterOf(i), prime: p, region: null, link: null, given: false }); });
-    });
-    if (linked) {
-      // One tile of each number for each prime in the middle, joined: they move together, and only to the middle.
-      var used = {};
-      Q.regions.both.forEach(function (p, k) {
-        var ta = tiles.filter(function (t) { return t.letter === 'a' && t.prime === p && !used[t.id]; })[0];
-        var tb = tiles.filter(function (t) { return t.letter === 'b' && t.prime === p && !used[t.id]; })[0];
-        used[ta.id] = used[tb.id] = 1;
-        ta.link = tb.id; tb.link = ta.id;
-      });
-    }
-    if (centre) {
-      // The centre given (Stage 5): one tile of each number for each prime in it, placed and fixed.
-      var taken = {};
-      Q.regions.abc.forEach(function (p) {
-        ['a', 'b', 'c'].forEach(function (L) {
-          var t = tiles.filter(function (x) { return x.letter === L && x.prime === p && !taken[x.id]; })[0];
-          taken[t.id] = 1; t.region = 'abc'; t.given = true;
-        });
-      });
-    }
-    return tiles;
-  }
-  function startVenn(facts, scratch) {
-    var three = Q.kind === 'three';
-    var tiles = buildTiles(facts || Q.fact, Q.stage === 1 && Q.linked, three && Q.centre_given);
-    V = { tiles: tiles, sel: null, three: three, mode: scratch ? 'scratch' : 'play', geom: null, hCap: Infinity, display: null };
-    $('vennStep').hidden = false;
-    $('vennChk').hidden = !!scratch;
-    if (!scratch) MaffsLock.fresh($('vennStep'));    // first: fresh() re-enables what the last lock disabled, Check included
-    $('vennCheck').disabled = true;
-    drawTray();
-    fitVenn();
-  }
-  // Display only (Stage 2's filled diagram, and the right diagram after a wrong one): the item's own regions.
-  function showFilled(caption) {
-    var three = Q.kind === 'three';
-    var tiles = [];
-    Object.keys(Q.regions).forEach(function (R) {
-      lettersOf(R).forEach(function (L) {
-        Q.regions[R].forEach(function (p, j) { tiles.push({ id: L + R + j, letter: L, prime: p, region: R, link: null, given: true }); });
-      });
-    });
-    V = { tiles: tiles, sel: null, three: three, mode: 'display', geom: null, hCap: Infinity, display: Q.stage === 2 ? Q.show : 'list' };
-    $('vennStep').hidden = false;
-    $('vennChk').hidden = true;
-    $('tray').innerHTML = '';
-    $('vennCap').hidden = !caption;
-    $('vennCap').textContent = caption || '';
-    fitVenn();
-  }
-  // What each region holds, as drawn: for each prime, one tile of each of the region's numbers makes one paired tile;
-  // what is left of that prime makes a dashed one. A single-number region has one tile a prime.
+  // What a part of the diagram holds, as drawn. A side part: one tile a place. The middle: a tile waits there, half
+  // coloured, until a tile of the same prime from the other number joins it; the two are then one tile in both colours.
+  // A filled diagram shown as powers has each prime once, with its power.
   function groupsIn(R) {
-    var L = lettersOf(R), inR = V.tiles.filter(function (t) { return t.region === R; });
-    var byP = {};
-    inR.forEach(function (t) { (byP[t.prime] = byP[t.prime] || []).push(t); });
-    var out = [];
-    Object.keys(byP).map(Number).sort(num).forEach(function (p) {
-      var pool = {};
-      L.forEach(function (x) { pool[x] = byP[p].filter(function (t) { return t.letter === x; }); });
-      if (V.mode === 'display' && V.display === 'powers') {
-        // Stage 2's "powers": each prime once, with its power (the count of that prime in the region).
-        var k = Math.max.apply(null, L.map(function (x) { return pool[x].length; }));
-        out.push({ prime: p, power: k, tiles: byP[p], full: true });
-        return;
-      }
-      if (L.length === 1) { pool[L[0]].forEach(function (t) { out.push({ prime: p, tiles: [t], full: true }); }); return; }
-      while (L.some(function (x) { return pool[x].length; })) {
-        var g = [];
-        L.forEach(function (x) { if (pool[x].length) g.push(pool[x].shift()); });
-        out.push({ prime: p, tiles: g, full: g.length === L.length });
-      }
+    var inR = V.tiles.filter(function (t) { return t.region === R; }).sort(function (x, y) { return x.seq - y.seq; }), out = [];
+    inR.forEach(function (t) {
+      if (R === 'both') {
+        for (var i = 0; i < out.length; i++) {
+          if (!out[i].full && out[i].prime === t.prime && out[i].tiles[0].letter !== t.letter) { out[i].tiles.push(t); out[i].full = true; return; }
+        }
+        out.push({ prime: t.prime, tiles: [t], full: false });
+      } else out.push({ prime: t.prime, tiles: [t], full: true });
     });
+    if (V.mode === 'display' && V.display === 'powers') {
+      var by = {}, list = [];
+      out.forEach(function (g) {
+        if (!by[g.prime]) { by[g.prime] = { prime: g.prime, power: 0, tiles: [], full: true }; list.push(by[g.prime]); }
+        by[g.prime].power++; by[g.prime].tiles = by[g.prime].tiles.concat(g.tiles);
+      });
+      return list;
+    }
     return out;
   }
-  function needsNow() {
-    var regs = V.three ? REGIONS3 : REGIONS2, n = {};
-    regs.forEach(function (r) { n[r[0]] = groupsIn(r[0]).length; });
-    // The right diagram's counts too, so the layout never changes as the diagram is filled in rightly.
-    if (V.mode !== 'display' && Q.regions) regs.forEach(function (r) { n[r[0]] = Math.max(n[r[0]], Q.regions[r[0]].length); });
-    return n;
+  function roomIn(t, R) {
+    var was = t.region, wasSeq = t.seq;
+    t.region = R; t.seq = V.seq + 1;
+    var ok = groupsIn(R).length <= SLOTS[R].length;
+    t.region = was; t.seq = wasSeq;
+    return ok;
   }
-  function vennWidth() {
-    var q = $('qcard'), cs = getComputedStyle(q);
-    return Math.floor(Math.min(q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), V.three ? 420 : 400));
-  }
-  function foldLine() {
-    var f = document.querySelector('.site-footer');
-    return window.innerHeight - (f && getComputedStyle(f).position === 'fixed' ? f.getBoundingClientRect().height : 0);
-  }
-  // Layouts are pure functions of the width, the room and the counts, so each is worked out once.
-  var LAYOUTS = {};
-  function layoutFor(needs, hCap) {
-    var W = vennWidth(), key = [V.three ? 3 : 2, W, hCap === Infinity ? 'inf' : Math.floor(hCap), JSON.stringify(needs)].join('|');
-    if (!(key in LAYOUTS)) LAYOUTS[key] = V.three ? layout3(W, hCap, needs) : layout2(W, hCap, needs);
-    return LAYOUTS[key];
-  }
-  // The lowest point on screen that must be in view: the open feedback and Next, or else the Check rows and the keypad.
-  function lowest() {
-    var els = [].slice.call(document.querySelectorAll('#qcard .chk, #kpHolder, #feedback, #boxStep, #chooseStep, #scratchRow'));
-    var low = 0;
-    els.forEach(function (e) { if (e.getClientRects().length && e.offsetHeight) low = Math.max(low, e.getBoundingClientRect().bottom + window.scrollY); });
-    return low;
-  }
-  // The size of the diagram: as big as the room allows (SR-35: the diagram gives way before it costs the fold), never so
-  // small that a region cannot hold its tiles at 36 px.
-  function fitVenn() {
-    if (!V || $('vennStep').hidden) return;
-    V.hCap = Infinity;
-    var g = layoutFor(needsNow(), V.hCap);
-    if (!g) return false;
-    V.geom = g; drawVenn();
-    for (var k = 0; k < 3; k++) {
-      var over = lowest() - (foldLine() - 2);
-      if (over <= 0) break;
-      var cap = V.geom.H - over;
-      var g2 = layoutFor(needsNow(), cap);
-      if (!g2 || g2.H >= V.geom.H) break;
-      V.hCap = cap; V.geom = g2; drawVenn();
-    }
-    // Last, SR-35: once its step is marked and the feedback is open, the student's own diagram steps aside if even its
-    // smallest size would cost the fold. The right diagram drawn after a wrong one is the feedback, and always stays.
-    $('venn').hidden = false;
-    if ((V.mode === 'done' || (V.mode === 'display' && Q.stage === 2)) && $('qcard').classList.contains('fb-open') && lowest() > foldLine() - 2) $('venn').hidden = true;
-    // After a wrong three-circle diagram, if the right one (which always stays) still costs the fold, what is left of
-    // the prompt steps aside: the three numbers are labelled on the diagram (Jon, 30 Nov 2026, on s5-04 and s5-10).
-    $('qcard').classList.remove('ask-aside');
-    if (V.three && V.mode === 'display' && state === 'wrong' && lowest() > foldLine() - 2) $('qcard').classList.add('ask-aside');
-    return true;
-  }
-  var COL = { a: 'var(--na)', b: 'var(--nb)', c: 'var(--nc)' };
-  function regionLabel(R) {
-    var ns = lettersOf(R).map(function (L) { return Q.nums['abc'.indexOf(L)]; });
-    var all = V.three ? 3 : 2;
-    if (ns.length === all) return all === 2 ? 'The middle: both ' + ns.join(' and ') : 'The centre: all three';
-    return ns.length === 1 ? 'Only ' + ns[0] : 'Both ' + ns.join(' and ') + ' only';
-  }
-  // A diagram takes taps while it is being filled (or is the scratch pad); once marked, or for display, it is drawn inert.
-  function isLive() { return V && (V.mode === 'play' || V.mode === 'scratch'); }
+  function isLive() { return V && V.mode === 'play'; }
+  function pct(x) { return (100 * x).toFixed(3) + '%'; }
+  function regionName(R) { return R === 'both' ? 'Both' : nameOf(R === 'a' ? 0 : 1) + ' only'; }
   function drawVenn() {
-    var g = V.geom, el = $('venn');
-    el.style.width = g.W + 'px'; el.style.height = g.H + 'px';
-    var svg = '<svg width="' + g.W + '" height="' + g.H + '" viewBox="0 0 ' + g.W + ' ' + g.H + '" aria-hidden="' + (isLive() ? 'false' : 'true') + '">';
-    g.regs.forEach(function (r) {
-      var poly = regionPoly(g.circles, r[1]);
-      var d = poly.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z';
-      var live = isLive();
-      svg += '<path class="reg" data-val="' + r[0] + '" d="' + d + '"' + (live ? ' tabindex="0" role="button" aria-label="' + esc(regionLabel(r[0])) + '"' : '') + '/>';
-    });
-    g.circles.forEach(function (c, i) {
-      svg += '<circle class="circ" data-letter="' + letterOf(i) + '" cx="' + c.x.toFixed(2) + '" cy="' + c.y.toFixed(2) + '" r="' + c.r.toFixed(2) + '" stroke="' + COL[letterOf(i)] + '"/>';
-    });
-    g.circles.forEach(function (c, i) {
-      var t = String(Q.nums[i]), sp = labelSpot(g.circles, i, g.W, g.H, t.length * 10 + 4);
-      svg += '<text class="clab" x="' + sp[0].toFixed(1) + '" y="' + sp[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="central" fill="' + COL[letterOf(i)] + '">' + esc(t) + '</text>';
-    });
-    svg += '</svg>';
+    var el = $('venn'), live = isLive();
+    el.className = 'venn' + (live ? '' : ' is-read') + (V.lit ? ' lit-' + V.lit : '');
+    var top = (G.cy - Math.sqrt(G.r * G.r - 48 * 48)).toFixed(2), bot = (G.cy + Math.sqrt(G.r * G.r - 48 * 48)).toFixed(2);
+    var svg = '<svg viewBox="0 0 ' + G.W + ' ' + G.H + '" role="img" aria-label="' + esc('A Venn diagram: a circle for ' + nameOf(0) + ' and a circle for ' + nameOf(1)) + '">' +
+      '<circle class="disc" cx="' + G.ax + '" cy="' + G.cy + '" r="' + G.r + '"/><circle class="disc" cx="' + G.bx + '" cy="' + G.cy + '" r="' + G.r + '"/>' +
+      '<path class="lens" d="M144 ' + top + 'A' + G.r + ' ' + G.r + ' 0 0 1 144 ' + bot + 'A' + G.r + ' ' + G.r + ' 0 0 1 144 ' + top + 'Z"/>' +
+      '<circle class="circ" data-letter="a" cx="' + G.ax + '" cy="' + G.cy + '" r="' + G.r + '" stroke="' + COL.a + '"/>' +
+      '<circle class="circ" data-letter="b" cx="' + G.bx + '" cy="' + G.cy + '" r="' + G.r + '" stroke="' + COL.b + '"/>' +
+      '<text class="clab" x="3" y="14" text-anchor="start" fill="' + COL.a + '">' + esc(nameOf(0)) + '</text>' +
+      '<text class="clab" x="285" y="14" text-anchor="end" fill="' + COL.b + '">' + esc(nameOf(1)) + '</text></svg>';
     el.innerHTML = svg;
-    var s = g.ts;
-    g.regs.forEach(function (r) {
-      var R = r[0], gs = groupsIn(R), slots = g.slots[R] || [];
-      gs.forEach(function (grp, i) {
-        var p = slots[i];
+    REGIONS.forEach(function (R) {
+      groupsIn(R).forEach(function (grp, i) {
+        var p = SLOTS[R][i];
         if (!p) return;
-        var live = isLive() && !grp.tiles.every(function (t) { return t.given; });
         var b = document.createElement(live ? 'button' : 'span');
         if (live) b.type = 'button';
-        b.className = 'ptile' + (grp.full ? '' : ' dashed') + (live ? '' : ' locked');
-        b.style.left = (p[0] - s / 2) + 'px'; b.style.top = (p[1] - s / 2) + 'px';
-        b.style.width = s + 'px'; b.style.height = s + 'px';
+        b.className = 'ptile' + (grp.full ? '' : ' lone') + (live ? '' : ' fixed');
+        b.style.left = pct((p[0] - G.tile / 2) / G.W); b.style.top = pct((p[1] - G.tile / 2) / G.H);
+        b.style.width = pct(G.tile / G.W); b.style.height = pct(G.tile / G.H);
         b.dataset.val = String(grp.prime);
         b.dataset.region = R;
         b.dataset.letters = grp.tiles.map(function (t) { return t.letter; }).join('');
         b.dataset.tiles = grp.tiles.map(function (t) { return t.id; }).join(' ');
-        b.innerHTML = (grp.power && grp.power > 1 ? line('\\(' + powTex(grp.prime, grp.power) + '\\)') : esc(grp.prime)) +
-          '<span class="st">' + grp.tiles.map(function (t) { return '<i style="background:' + COL[t.letter] + '"></i>'; }).join('') + '</span>';
-        var from = grp.tiles.map(function (t) { return Q.nums['abc'.indexOf(t.letter)]; });
-        b.setAttribute('aria-label', (grp.power > 1 ? grp.prime + ' to the power ' + grp.power : String(grp.prime)) + ', from ' + from.join(' and ') + (live ? ': tap to take it back' : ''));
-        if (live) b.addEventListener('click', function () { takeBack(grp.tiles); });
+        if (grp.power) b.dataset.power = String(grp.power);
+        // The stripe: the tile's number's colour. In the middle it has two halves, one for each number: a pair fills
+        // both, a tile still waiting fills only its own.
+        var letters = R === 'both' ? ['a', 'b'] : [grp.tiles[0].letter];
+        var stripe = letters.map(function (L) {
+          var has = grp.tiles.some(function (t) { return t.letter === L; });
+          return '<i' + (has ? ' style="background:' + COL[L] + '"' : '') + '></i>';
+        }).join('');
+        b.innerHTML = (grp.power > 1 ? line('\\(' + powTex(grp.prime, grp.power) + '\\)') : esc(grp.prime)) + '<span class="st">' + stripe + '</span>';
+        var from = [];
+        grp.tiles.forEach(function (t) { var n = nameOf('ab'.indexOf(t.letter)); if (from.indexOf(n) < 0) from.push(n); });
+        b.setAttribute('aria-label', (grp.power > 1 ? grp.prime + ' to the power ' + grp.power : String(grp.prime)) + ', from ' + from.join(' and ') +
+          ', in ' + regionName(R) + (grp.full ? '' : ', waiting for its partner') + (live ? ': tap to send it back' : ''));
+        if (live) b.addEventListener('click', function () { sendBack(grp.tiles); });
         el.appendChild(b);
       });
     });
-    var regs = el.querySelectorAll('.reg');
-    for (var i = 0; i < regs.length; i++) (function (path) {
-      path.addEventListener('click', function () { drop(path.dataset.val, path); });
-      path.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(path.dataset.val, path); }
+  }
+  // The tiles: one for every prime of each number, in the order given.
+  function buildTiles(facts) {
+    var tiles = [];
+    facts.forEach(function (f, i) {
+      f.forEach(function (p, j) { tiles.push({ id: letterOf(i) + j, letter: letterOf(i), prime: p, region: null, seq: 0 }); });
+    });
+    return tiles;
+  }
+  function startVenn(facts) {
+    V = { tiles: buildTiles(facts), sel: null, mode: 'play', display: 'list', lit: null, seq: 0 };
+    $('factorStep').hidden = true; $('ladKeys').hidden = true;
+    $('vennStep').hidden = false; $('tray').hidden = false; $('regionBtns').hidden = false;
+    var rb = $('regionBtns');
+    rb.innerHTML = '';
+    REGIONS.forEach(function (R, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'reg-btn'; b.dataset.val = R;
+      b.innerHTML = esc(regionName(R)) + '<kbd aria-hidden="true">key ' + (i + 1) + '</kbd>';
+      b.setAttribute('aria-label', regionName(R));
+      b.addEventListener('click', function () { drop(R); });
+      rb.appendChild(b);
+    });
+    drawTray();
+    MaffsLock.fresh($('vennStep'));    // fresh() re-enables what the last lock disabled
+    trayState();
+    drawVenn();
+  }
+  // A filled diagram, only read: the item's own regions (Stages 2, 3 and 6; Stage 7's picture of the answer; and the
+  // right diagram after a wrong one).
+  function showFilled(lit) {
+    var tiles = [], seq = 0;
+    REGIONS.forEach(function (R) {
+      (R === 'both' ? ['a', 'b'] : [R]).forEach(function (L) {
+        Q.regions[R].forEach(function (p, j) { tiles.push({ id: L + R + j, letter: L, prime: p, region: R, seq: ++seq }); });
       });
-    })(regs[i]);
-    markTargets();
+    });
+    // In the middle a prime's two tiles must meet to pair: number a's first, in order, then b's (groupsIn pairs them).
+    V = { tiles: tiles, sel: null, mode: 'display', display: Q.stage === 7 ? 'powers' : (Q.show || 'list'), lit: lit, seq: seq };
+    $('vennStep').hidden = false; $('tray').hidden = true; $('regionBtns').hidden = true;
+    drawVenn();
   }
   function drawTray() {
-    var tr = $('tray'), nums = Q.nums;
+    var tr = $('tray');
     tr.innerHTML = '';
-    var rows = V.three ? ['a', 'b', 'c'] : ['a', 'b'];
-    rows.forEach(function (L, i) {
+    ['a', 'b'].forEach(function (L, i) {
       var row = document.createElement('div');
       row.className = 'trow'; row.dataset.letter = L;
-      row.innerHTML = '<span class="tlabel n' + L + '">' + esc(nums[i]) + '</span><div class="tslots"></div>';
+      // Stage 1 gives each number's factorisation in index form, as an exam does (84 = 2² × 3 × 7).
+      var lab = Q.stage === 1 ? line('\\(' + Q.nums[i] + ' = ' + indexTex(Q.powers[i]) + '\\)') : esc(Q.nums[i]);
+      row.innerHTML = '<span class="tlabel n' + L + '">' + lab + '</span><div class="tslots"></div>';
       var slots = row.querySelector('.tslots');
       V.tiles.filter(function (t) { return t.letter === L; }).forEach(function (t) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'tile'; b.dataset.val = String(t.prime); b.dataset.tile = t.id; b.dataset.letter = L;
         b.textContent = t.prime;
-        b.setAttribute('aria-label', t.prime + ', a prime factor of ' + nums[i] + (t.link ? ', joined to the ' + t.prime + ' of the other number' : ''));
+        b.setAttribute('aria-label', t.prime + ', a prime factor of ' + Q.nums[i]);
         b.addEventListener('click', function () { select(t); });
         slots.appendChild(b);
       });
       tr.appendChild(row);
     });
-    trayState();
+    var chk = document.createElement('div');
+    chk.className = 'row chk'; chk.id = 'vennChk'; chk.hidden = true;
+    chk.innerHTML = '<button class="btn solid" type="button" id="vennCheck">Check</button>';
+    chk.firstChild.addEventListener('click', checkVenn);
+    tr.appendChild(chk);
   }
   function tileBtn(id) { return $('tray').querySelector('.tile[data-tile="' + id + '"]'); }
   function tileById(id) { for (var i = 0; i < V.tiles.length; i++) if (V.tiles[i].id === id) return V.tiles[i]; return null; }
@@ -990,155 +694,119 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var b = tileBtn(t.id);
       if (!b) return;
       b.classList.toggle('is-gone', t.region !== null);
-      var sel = V.sel && (V.sel === t || (V.sel.link === t.id));
-      b.classList.toggle('is-sel', !!sel);
-      b.setAttribute('aria-pressed', String(!!sel));
+      b.classList.toggle('is-sel', V.sel === t);
+      b.setAttribute('aria-pressed', String(V.sel === t));
     });
-    drawLinks();
-    if (V.mode === 'play') $('vennCheck').disabled = V.tiles.some(function (t) { return t.region === null; });
-  }
-  // The bar joining each linked pair, drawn behind the tray from one tile to the other.
-  function drawLinks() {
-    var tr = $('tray'), old = tr.querySelector('.tlinks');
-    if (old) old.remove();
-    var pairs = V.tiles.filter(function (t) { return t.link && t.letter === 'a' && t.region === null; });
-    if (!pairs.length) return;
-    var box = tr.getBoundingClientRect(), s = '';
-    pairs.forEach(function (t) {
-      var a = tileBtn(t.id).getBoundingClientRect(), b = tileBtn(t.link).getBoundingClientRect();
-      s += '<line x1="' + (a.left + a.width / 2 - box.left).toFixed(1) + '" y1="' + (a.bottom - box.top).toFixed(1) + '" x2="' + (b.left + b.width / 2 - box.left).toFixed(1) +
-        '" y2="' + (b.top - box.top).toFixed(1) + '" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>';
-    });
-    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('class', 'tlinks'); svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
-    svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = s;
-    tr.insertBefore(svg, tr.firstChild);
-  }
-  function allowed(t, R) {
-    if (t.link) return R === 'both';
-    return lettersOf(R).indexOf(t.letter) >= 0;
-  }
-  function markTargets() {
-    var el = $('venn');
-    el.classList.toggle('is-target', !!V.sel);
-    var regs = el.querySelectorAll('.reg');
-    for (var i = 0; i < regs.length; i++) regs[i].classList.toggle('can', !!V.sel && allowed(V.sel, regs[i].dataset.val));
+    // Check takes the tiles' place once every one of them is in the diagram.
+    var c = $('vennChk');
+    if (c) c.hidden = !isLive() || V.tiles.some(function (t) { return t.region === null; });
   }
   function select(t) {
-    if (!isLive() || t.region !== null || t.given) return;
-    if (V.mode === 'play' && step !== 'venn') return;
-    V.sel = V.sel === t || (V.sel && V.sel.link === t.id) ? null : t;
-    trayState(); markTargets();
+    if (!isLive() || state !== 'asking' || step !== 'venn' || t.region !== null) return;
+    V.sel = V.sel === t ? null : t;
+    $('msg').textContent = '';
+    trayState();
   }
-  function drop(R, path) {
-    if (!isLive() || !V.sel) return;
+  // Any tile may go in any part: where it belongs is the student's to decide.
+  function drop(R) {
+    if (!isLive() || state !== 'asking' || step !== 'venn') return;
+    if (!V.sel) { $('msg').textContent = 'Tap a prime first, then where it goes.'; return; }
     var t = V.sel;
-    if (!allowed(t, R)) return;                         // a tile only goes where its own number is
-    var moving = [t].concat(t.link ? [tileById(t.link)] : []);
-    moving.forEach(function (x) { x.region = R; });
-    // The diagram must still hold every tile at 36 px or more; if it cannot, the tile stays where it was.
-    var g = layoutFor(needsNow(), V.hCap) || layoutFor(needsNow(), Infinity);
-    if (!g) {
-      moving.forEach(function (x) { x.region = null; });
-      if (path && path.animate) path.animate([{ fill: 'var(--wrong-bg)' }, { fill: 'transparent' }], { duration: 400 });
-      return;
-    }
+    if (!roomIn(t, R)) { $('msg').textContent = 'No more room in ' + regionName(R) + '. Tap a prime in the diagram to send it back.'; return; }
+    t.region = R; t.seq = ++V.seq;
     V.sel = null;
-    trayState();
-    fitVenn();
+    $('msg').textContent = '';
+    trayState(); drawVenn();
   }
-  function takeBack(list) {
-    if (!isLive()) return;
-    if (V.mode === 'play' && (step !== 'venn' || state !== 'asking')) return;
-    var moving = [];
-    list.forEach(function (t) { if (!t.given) { moving.push(t); if (t.link) moving.push(tileById(t.link)); } });
-    moving.forEach(function (t) { t.region = null; });
+  function sendBack(list) {
+    if (!isLive() || state !== 'asking' || step !== 'venn') return;
+    list.forEach(function (t) { t.region = null; });
     V.sel = null;
-    trayState();
-    fitVenn();
+    $('msg').textContent = '';
+    trayState(); drawVenn();
   }
-  window.addEventListener('resize', function () { if (V && V.geom) { fitVenn(); if (V.mode !== 'display') drawLinks(); } });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (V && V.geom) fitVenn(); });
+  // Keys 1, 2 and 3 are the three buttons under the diagram.
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || !isLive() || state !== 'asking' || step !== 'venn') return;
+    var i = ['1', '2', '3'].indexOf(e.key), tag = e.target && e.target.tagName;
+    if (i < 0 || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    drop(REGIONS[i]);
+  });
 
-  // Marking the diagram, by the tiles' own values, never the drawing: for every region and every number in it, that
-  // number's primes there, as a multiset, are the item's.
+  // Marking the diagram by the primes in each part, never the drawing: a pair in the middle counts once, and a tile
+  // still waiting there has no partner, so the middle is not right.
+  function primesIn(R) { return groupsIn(R).map(function (g) { return g.prime; }); }
   function vennRight() {
-    var regs = V.three ? REGIONS3 : REGIONS2;
-    return regs.every(function (r) {
-      return lettersOf(r[0]).every(function (L) {
-        var mine = V.tiles.filter(function (t) { return t.region === r[0] && t.letter === L; }).map(function (t) { return t.prime; });
-        return sameMulti(mine, Q.regions[r[0]]);
-      });
-    });
+    if (groupsIn('both').some(function (g) { return !g.full; })) return false;
+    return REGIONS.every(function (R) { return sameMulti(primesIn(R), Q.regions[R]); });
   }
+  function countOf(xs, p) { return xs.filter(function (x) { return x === p; }).length; }
   function vennLine() {
-    if (V.three) return 'wrong_region';
-    var inA = V.tiles.filter(function (t) { return t.letter === 'a' && t.region === 'a'; }).map(function (t) { return t.prime; });
-    var inB = V.tiles.filter(function (t) { return t.letter === 'b' && t.region === 'b'; }).map(function (t) { return t.prime; });
-    var twice = inA.some(function (p) { return inB.indexOf(p) >= 0; });
+    var a = primesIn('a'), b = primesIn('b');
+    // counted_twice: a prime that should be paired in the middle is left in both side parts instead
+    var twice = Q.regions.both.some(function (p) { return countOf(a, p) > countOf(Q.regions.a, p) && countOf(b, p) > countOf(Q.regions.b, p); });
     if (twice) return 'counted_twice';
-    var ma = V.tiles.filter(function (t) { return t.letter === 'a' && t.region === 'both'; }).map(function (t) { return t.prime; });
-    var mb = V.tiles.filter(function (t) { return t.letter === 'b' && t.region === 'both'; }).map(function (t) { return t.prime; });
-    if (!sameMulti(ma, mb) || !sameMulti(ma, Q.regions.both)) return 'repeats_unmatched';
+    if (groupsIn('both').some(function (g) { return !g.full; })) return 'half_a_pair';
     return 'wrong_region';
   }
-  $('vennCheck').addEventListener('click', function () {
-    if (state !== 'asking' || step !== 'venn' || !V || V.mode !== 'play') return;
+  function checkVenn() {
+    if (state !== 'asking' || step !== 'venn' || !isLive()) return;
     if (V.tiles.some(function (t) { return t.region === null; })) return;
     if (!MaffsLock.lock($('vennStep'))) return;
-    V.mode = 'done';                                   // marked: drawn inert from here on
     if (vennRight()) {
+      V.mode = 'done';                                 // marked: drawn inert from here on
+      $('tray').hidden = true; $('regionBtns').hidden = true;
+      drawVenn();
       if (!nextStep()) endItem(true, null);
       return;
     }
     var key = vennLine();
-    // The right diagram in place of the student's, then the line and the working.
-    showFilled('');
-    endItem(false, { line: key, ans: '' });
-  });
+    V.mode = 'done';
+    endItem(false, key);
+  }
 
-  /* ---------- the ladder (Stage 3) ---------- */
-  var LAD = null;
+  /* ---------- the ladder (Stages 4 and 5): divide by a prime until 1 ---------- */
   function startLadder() {
     LAD = { k: 0, vals: Q.nums.map(function (n) { return [n]; }), primes: Q.nums.map(function () { return []; }) };
-    $('ladderStep').hidden = false;
+    $('factorStep').hidden = false;
     var keys = $('ladKeys');
-    keys.innerHTML = '';
-    [2, 3, 5, 7].forEach(function (p) {
+    keys.hidden = false;
+    keys.innerHTML = '<span class="divide-lab">Divide by</span>';
+    (Q.stage === 5 ? [2, 3, 5, 7, 11] : [2, 3, 5, 7]).forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'btn'; b.dataset.val = String(p); b.textContent = p;
       b.setAttribute('aria-label', 'Divide by ' + p);
       b.addEventListener('click', function () { rung(p); });
       keys.appendChild(b);
     });
+    MaffsLock.fresh(keys);
     drawLadders();
   }
+  // Each number's ladder: what it was divided by on the left, what is left on the right. The rung still to do shows "?".
   function drawLadders() {
     $('ladders').innerHTML = Q.nums.map(function (n, i) {
       var vs = LAD.vals[i], ps = LAD.primes[i], h = '';
-      for (var j = 0; j < vs.length; j++) h += '<div class="rung' + (j === 0 ? ' top' : '') + '"><span class="p">' + (j < ps.length ? ps[j] : '') + '</span><span class="v">' + vs[j] + '</span></div>';
+      for (var j = 0; j < vs.length; j++) {
+        var ask = j === ps.length && i === LAD.k && vs[j] !== 1;
+        h += '<div class="rung' + (j === 0 ? ' top' : '') + '"><span class="p' + (ask ? ' ask-p' : '') + '">' + (j < ps.length ? ps[j] : ask ? '?' : '') + '</span><span class="v">' + vs[j] + '</span></div>';
+      }
       return '<div class="ladder n' + letterOf(i) + (i === LAD.k ? ' is-on' : '') + '" data-letter="' + letterOf(i) + '">' + h + '</div>';
     }).join('');
   }
   function rung(p) {
     if (state !== 'asking' || step !== 'ladder' || !LAD) return;
     var i = LAD.k, vs = LAD.vals[i], cur = vs[vs.length - 1];
-    if (cur % p !== 0) { $('msg').textContent = LINES.ladder_refused; return; }   // trying a prime is the method: it costs nothing
+    if (cur % p !== 0) { $('msg').textContent = refusedLine(p, cur); return; }   // trying a prime is the method: it costs nothing
     $('msg').textContent = '';
     LAD.primes[i].push(p); vs.push(cur / p);
     if (cur / p === 1) LAD.k++;
     drawLadders();
-    if (LAD.k >= Q.nums.length) {
-      $('ladKeys').hidden = true;
-      nextStep();
-      $('ladKeys').hidden = false;
-      $('ladderStep').hidden = true;
-    }
+    if (LAD.k >= Q.nums.length) { nextStep(); return; }   // both ladders at 1: their primes fill the tray (step 2)
+    $('ask').innerHTML = askHtml();
   }
-  function ladderTiles() { return LAD.primes.map(function (ps) { return ps.slice(); }); }
 
-  /* ---------- Stage 4: which one? ---------- */
+  /* ---------- Stage 6: which one? ---------- */
   function startChoose() {
     var el = $('chooseStep');
     el.hidden = false;
@@ -1149,149 +817,200 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       b.addEventListener('click', function () { choose(b); });
       el.appendChild(b);
     });
-    $('scratchRow').hidden = false;
     MaffsLock.fresh(el);
   }
   function choose(btn) {
     if (state !== 'asking' || step !== 'choose') return;
     if (!MaffsLock.lock($('chooseStep'))) return;
-    var right = btn.dataset.val === Q.want;
     var bs = $('chooseStep').querySelectorAll('.opt');
     for (var i = 0; i < bs.length; i++) {
       if (bs[i].dataset.val === Q.want) bs[i].classList.add('is-right');
       else if (bs[i] === btn) bs[i].classList.add('is-wrong');
     }
-    if (right) { nextStep(); return; }
-    endItem(false, { line: 'wrong_operation', ans: '' });   // the working's first line names it and the right button is lit (Amendment 1, change 3)
+    if (btn.dataset.val !== Q.want) { endItem(false, 'wrong_operation'); return; }
+    // The two buttons have done their job: the answer box takes their place, labelled with the one chosen.
+    $('chooseStep').hidden = true;
+    nextStep();
   }
-  $('scratchBtn').addEventListener('click', function () {
-    if (state !== 'asking' || Q.stage !== 4) return;
-    if (!$('vennStep').hidden) return;
-    // A scratch pad: the two numbers' tiles and an unlinked diagram, never marked, nothing sent.
-    startVenn(Q.nums.map(function (n) { return factor(n); }), true);
-    $('scratchRow').hidden = true;
-  });
-  function factor(n) { var out = [], d = 2; while (d * d <= n) { while (n % d === 0) { out.push(d); n /= d; } d++; } if (n > 1) out.push(n); return out; }
 
-  /* ---------- typed boxes ---------- */
-  function boxHtml(id, label, unit) {
-    return '<label class="box">' + (label ? '<span>' + esc(label) + '</span>' : '') +
-      '<input type="text" inputmode="numeric" autocomplete="off" id="' + id + '" aria-label="' + esc(label || 'Your answer') + '">' +
-      (unit ? '<span class="unit">' + esc(unit) + '</span>' : '') + '</label>';
-  }
-  // A number in index form, a power box in place of a hidden prime's power (missing powers), or a box on every prime.
-  function powRow(lab, pw, hidden, boxIds) {
-    var ks = Object.keys(pw).map(Number).sort(num), parts = [];
-    ks.forEach(function (p) {
-      if (hidden !== null && hidden === p) { parts.push('<span class="pw">' + line('\\(' + p + '\\)') + '<input class="pbox" type="text" inputmode="numeric" autocomplete="off" id="' + boxIds[0] + '" aria-label="The power of ' + p + ' in ' + esc(lab) + '"></span>'); return; }
-      if (boxIds === 'all') { parts.push('<span class="pw">' + line('\\(' + p + '\\)') + '<input class="pbox" type="text" inputmode="numeric" autocomplete="off" data-prime="' + p + '" aria-label="The power of ' + p + ' in the ' + esc(lab) + '"></span>'); return; }
-      if (pw[p] > 0) parts.push(line('\\(' + powTex(p, pw[p]) + '\\)'));
+  /* ---------- Stage 7: pick the powers ---------- */
+  function startPick() {
+    PICK = {};                                           // prime -> the card picked for it: { num, power }
+    var el = $('cards');
+    el.innerHTML = '';
+    Q.powers.forEach(function (pw, i) {
+      var row = document.createElement('div');
+      row.className = 'crow'; row.dataset.num = String(i);
+      row.innerHTML = '<span class="lab n' + letterOf(i) + '">' + 'ABC'[i] + ' =</span>';
+      primesOf(pw).forEach(function (p, k) {
+        if (k) { var x = document.createElement('span'); x.className = 'x'; x.setAttribute('aria-hidden', 'true'); x.textContent = '×'; row.appendChild(x); }
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'card'; b.dataset.val = p + '^' + pw[p]; b.dataset.prime = String(p); b.dataset.power = String(pw[p]); b.dataset.num = String(i);
+        b.innerHTML = line('\\(' + powTex(p, pw[p]) + '\\)');
+        b.setAttribute('aria-label', (pw[p] > 1 ? p + ' to the power ' + pw[p] : String(p)) + ', in ' + 'ABC'[i]);
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { pickCard(b); });
+        row.appendChild(b);
+      });
+      el.appendChild(row);
     });
-    var body = parts.length ? parts.join(line('\\(\\times\\)')) : line('\\(1\\)');
-    return '<div class="prow" data-row="' + esc(lab) + '"><span class="lab">' + esc(lab) + ' =</span><span class="its">' + body + '</span></div>';
+    $('pickStep').hidden = false; $('pickChk').hidden = false; $('built').hidden = false;
+    MaffsLock.fresh($('pickStep'));
+    drawPick();
   }
-  function primesAB() {
-    var s = {};
-    Object.keys(Q.a_powers).concat(Object.keys(Q.b_powers)).forEach(function (p) { s[p] = 0; });
-    return s;
+  // One power for each prime: tapping another card of the same prime moves the pick to it; tapping the picked card
+  // takes it off.
+  function pickCard(b) {
+    if (state !== 'asking' || step !== 'pick') return;
+    var p = b.dataset.prime, i = Number(b.dataset.num);
+    if (PICK[p] && PICK[p].num === i) delete PICK[p];
+    else PICK[p] = { num: i, power: Number(b.dataset.power) };
+    drawPick();
   }
-  function startBoxes() {
-    var el = $('boxes'), h = '';
-    if (Q.stage === 2) showFilled('');
-    if (step === 'read') h = '<div class="boxes">' + boxHtml('bxH', 'HCF') + boxHtml('bxL', 'LCM') + '</div>';
-    else if (step === 'answer') h = '<div class="boxes">' + boxHtml('bx1', '', Q.unit) + '</div>';
-    else if (step === 'other_number') h = '<div class="boxes">' + boxHtml('bx1', 'The other number') + '</div>';
-    else if (step === 'missing_powers') {
-      h = '<div class="prows-ab">' + powRow('A', Q.a_powers, Q.hidden[0][1], ['bxA']) + powRow('B', Q.b_powers, Q.hidden[1][1], ['bxB']) + '</div>' +
-        powRow('HCF', Q.hcf_powers, null, null) + powRow('LCM', Q.lcm_powers, null, null);
-    } else if (step === 'index_form') {
-      var all = primesAB();
-      h = '<div class="prows-ab">' + powRow('A', Q.a_powers, null, null) + powRow('B', Q.b_powers, null, null) + '</div>' + powRow('HCF', all, null, 'all') + powRow('LCM', all, null, 'all');
+  function pickedPowers() { var pw = {}; Object.keys(PICK).forEach(function (p) { pw[p] = PICK[p].power; }); return pw; }
+  function drawPick() {
+    var cs = $('cards').querySelectorAll('.card');
+    for (var i = 0; i < cs.length; i++) {
+      var pk = PICK[cs[i].dataset.prime];
+      cs[i].setAttribute('aria-pressed', String(!!pk && pk.num === Number(cs[i].dataset.num)));
     }
-    el.innerHTML = h;
-    $('boxStep').hidden = false;
-    var inputs = [].slice.call(el.querySelectorAll('input'));
-    inputs.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkBoxes(); } }); });
-    var holder = $('kpHolder'), k = document.createElement('div');
-    holder.innerHTML = ''; holder.appendChild(k);
-    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keepInView: $('boxStep') }) : null;
-    if (!holder.querySelector('button')) holder.innerHTML = '';
-    MaffsLock.fresh($('boxStep'));
-    fitVenn();
+    var pw = pickedPowers(), any = Object.keys(pw).length > 0;
+    // The index form builds as the cards are tapped.
+    $('built').innerHTML = '<span class="lab">' + U(Q.want) + ' =</span> ' + (any ? line('\\(' + indexTex(pw) + '\\)') : '…');
+    $('built').dataset.src = any ? indexTex(pw) : '';
+    $('pickCheck').disabled = !any;
   }
-  $('boxCheck').addEventListener('click', function () { checkBoxes(); });
+  // The line a wrong pick earns: a named wrong answer by its value (the bank's slips), else by what was picked.
+  function pickLine() {
+    var pw = pickedPowers(), v = powValue(pw), named = slipLine(Q.slips, v);
+    if (named !== 'not_this_time') return named;
+    var ans = Q.answer_powers, ps = Object.keys(pw);
+    if (Q.want === 'hcf') {
+      if (ps.some(function (p) { return !ans[p]; })) return 'unshared_prime';
+      if (ps.some(function (p) { return pw[p] > ans[p]; })) return 'higher_power';
+      return 'shared_left_out';
+    }
+    if (Object.keys(ans).some(function (p) { return !pw[p]; })) return 'prime_left_out';
+    return 'lower_power';
+  }
+  // Once marked, the cards that make the answer are lit; a card picked wrongly is marked so.
+  function lightCards() {
+    var cs = [].slice.call($('cards').querySelectorAll('.card')), ans = Q.answer_powers, lit = {};
+    cs.forEach(function (c) {
+      var p = c.dataset.prime, right = ans[p] === Number(c.dataset.power);
+      if (c.getAttribute('aria-pressed') === 'true') { c.classList.add(right ? 'is-right' : 'is-wrong'); if (right) lit[p] = 1; }
+    });
+    cs.forEach(function (c) {
+      var p = c.dataset.prime;
+      if (!lit[p] && ans[p] === Number(c.dataset.power)) { c.classList.add('is-right'); lit[p] = 1; }
+    });
+  }
+  $('pickCheck').addEventListener('click', function () {
+    if (state !== 'asking' || step !== 'pick') return;
+    if (!Object.keys(PICK).length) return;
+    if (!MaffsLock.lock($('pickStep'))) return;
+    if (powValue(pickedPowers()) === Q.answer) {
+      $('pickChk').hidden = true;
+      nextStep();
+      return;
+    }
+    endItem(false, pickLine());
+  });
+
+  /* ---------- a typed answer: one box at a time ---------- */
+  function boxKey() { return step === 'hcf' ? Q.hcf : step === 'lcm' ? Q.lcm : Q.answer; }
+  function boxSlips() { return step === 'hcf' ? Q.slips_hcf : step === 'lcm' ? Q.slips_lcm : step === 'answer' ? Q.slips : {}; }
+  function startBox() {
+    var v = CALC[mode], lab, unit = '', said;
+    if (step === 'hcf') { lab = 'HCF ='; said = 'The HCF'; }
+    else if (step === 'lcm') { lab = 'LCM ='; said = 'The LCM'; }
+    else if (step === 'answer') { lab = U(Q.want) + ' ='; unit = Q.unit; said = 'The ' + U(Q.want); }
+    else { lab = U(Q.want) + ' = \\(' + indexTex(Q.answer_powers) + '\\) ='; said = 'The value of the ' + U(Q.want); }
+    $('built').hidden = step === 'value';              // the box's own label carries the index form from here on
+    $('boxLab').innerHTML = line(lab);
+    $('boxUnit').textContent = unit;
+    $('kpHolder').innerHTML = ''; kp = null;
+    $('inK').innerHTML = '';
+    $('ansC').hidden = v !== 'required'; $('ansS').hidden = v !== 'scientific';
+    if (v === 'required') box = $('ansC');
+    else if (v === 'scientific') box = $('ansS');
+    else {
+      // A non-calculator stage: a new box each time, typed on the phone keypad (MaffsKeypad) on a touch screen.
+      box = document.createElement('input');
+      box.type = 'text'; box.inputMode = 'numeric'; box.autocomplete = 'off'; box.id = 'ansK';
+      $('inK').appendChild(box);
+      var k = document.createElement('div');
+      $('kpHolder').appendChild(k);
+      kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: [box], keepInView: $('boxStep') }) : null;
+      if (!$('kpHolder').querySelector('button')) $('kpHolder').innerHTML = '';
+    }
+    box.value = '';
+    box.setAttribute('aria-label', said);
+    $('boxStep').hidden = false;
+    MaffsLock.fresh($('boxStep'));
+    // With a mouse and keyboard the box is ready to type in; on a touch screen it is never focused (canon §4.4).
+    if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) { try { box.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  $('boxStep').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.preventDefault(); checkBox(); } });
+  $('boxCheck').addEventListener('click', function () { checkBox(); });
   function slipLine(slips, v) {
     for (var k in slips) if (Object.prototype.hasOwnProperty.call(slips, k) && slips[k] === v) return k;
     return 'not_this_time';
   }
-  function checkBoxes() {
-    if (state !== 'asking' || $('boxStep').hidden) return;
-    if (['read', 'answer', 'other_number', 'missing_powers', 'index_form'].indexOf(step) < 0) return;
-    var inputs = [].slice.call($('boxes').querySelectorAll('input'));
-    var keys, slips = [];
-    if (step === 'read') { keys = [Q.hcf, Q.lcm]; slips = [Q.slips_hcf, Q.slips_lcm]; }
-    else if (step === 'answer' || step === 'other_number') { keys = [Q.answer]; slips = [Q.slips]; }
-    else if (step === 'missing_powers') keys = Q.answer;
-    else keys = inputs.map(function (inp) {
-      var row = inp.closest('.prow').dataset.row, pw = row === 'HCF' ? Q.hcf_powers : Q.lcm_powers;
-      return pw[inp.dataset.prime] || 0;
-    });
-    var res = inputs.map(function (inp, i) { return MaffsAnswer.exact(inp.value, keys[i]); });
-    var bad = res.indexOf('unreadable');
-    if (bad >= 0) { $('msg').textContent = MaffsAnswer.message('unreadable'); try { inputs[bad].focus({ preventScroll: true }); } catch (e) {} return; }
+  function checkBox() {
+    if (state !== 'asking' || $('boxStep').hidden || !box) return;
+    if (['hcf', 'lcm', 'answer', 'value'].indexOf(step) < 0) return;
+    var res = MaffsAnswer.exact(box.value, boxKey());
+    if (res === 'unreadable') { $('msg').textContent = MaffsAnswer.message('unreadable'); return; }
     if (!MaffsLock.lock($('boxStep'))) return;
-    var ok = res.every(function (r) { return r === 'correct'; });
-    if (ok) { if (!nextStep()) endItem(true, null); return; }
-    var key = 'not_this_time';
-    if (step === 'read' || step === 'answer' || step === 'other_number') {
-      var first = res.indexOf('wrong');
-      key = slipLine(slips[first], Number(inputs[first].value));
-    } else if (step === 'index_form') {
-      var got = { HCF: {}, LCM: {} };
-      inputs.forEach(function (inp) { got[inp.closest('.prow').dataset.row][inp.dataset.prime] = Number(inp.value); });
-      var all = Object.keys(primesAB());
-      var eq = function (x, y) { return all.every(function (p) { return (x[p] || 0) === (y[p] || 0); }); };
-      key = eq(got.HCF, Q.lcm_powers) || eq(got.LCM, Q.hcf_powers) ? 'powers_swapped' : 'powers_wrong';
+    $('msg').textContent = '';
+    if (res === 'correct') {
+      if (step === 'hcf') { note('HCF = ' + Q.hcf + '. Now the LCM.'); nextStep(); return; }
+      endItem(true, null);
+      return;
     }
-    endItem(false, { line: key, ans: answerText() });
-  }
-  // The right answer on its own line, only where the working does not already state it (VENN-DIAGRAMS-AGAIN-BUILD
-  // Amendment 1, change 3; Jon, 29 Nov 2026). The working gives the HCF and the LCM, the Stage 4 answer and the other
-  // number; it never gives A and B's hidden powers, so missing powers keeps its line.
-  function answerText() {
-    if (step === 'missing_powers') return 'A = \\(' + indexTex(Q.a_powers) + '\\), B = \\(' + indexTex(Q.b_powers) + '\\).';
-    return '';
+    endItem(false, step === 'value' ? 'value_wrong' : slipLine(boxSlips(), Number(String(box.value).replace(/[\s,]/g, ''))));
   }
 
   /* ---------- the working (built from the item; every number from the bank) ---------- */
+  // HCF: what is shared. LCM: everything in the diagram. Each line names its own measure.
+  function sharedTex() { return times(Q.regions.both); }
+  function hcfLine(unit) {
+    var both = Q.regions.both, end = 'so HCF = ' + Q.hcf + (unit ? ' ' + unit : '') + '.';
+    if (!both.length) return 'Nothing is shared, ' + end;
+    if (both.length === 1) return 'Only ' + both[0] + ' is shared, ' + end;
+    return '\\(' + sharedTex() + '\\) is shared, ' + end;
+  }
+  function lcmLine(unit) {
+    var all = Q.regions.a.concat(Q.regions.both, Q.regions.b).sort(num);
+    return 'Everything in the diagram: \\(' + times(all) + ' = ' + Q.lcm + '\\), so LCM = ' + Q.lcm + (unit ? ' ' + unit : '') + '.';
+  }
   function workingLines() {
-    var q = Q, out = [];
-    if (q.stage === 4) out.push(q.want === 'hcf' ? 'It has to go into both numbers exactly: a common factor, so the HCF.' : 'It has to be in both times tables: a common multiple, so the LCM.');
-    // Stage 4: the answer carries the item's unit (Jon, 30 Nov 2026), on its own value in the line: a closing sentence
-    // of its own ("So 8 teams.") costs a line that 375 x 667 in Aa does not have.
-    function unitEnd() {
-      if (q.stage !== 4) return;
-      var k = q.want === 'hcf' ? 'HCF = the middle multiplied = ' + q.hcf : 'LCM = everything in the diagram multiplied = ' + q.lcm;
-      out[out.length - 1] = out[out.length - 1].replace(k + '.', k + ' ' + q.unit + '.');
+    var q = Q, both = q.regions ? q.regions.both : [];
+    if (q.stage === 7) {
+      var three = q.nums.length === 3, val = '\\(' + indexTex(q.answer_powers) + ' = ' + numTex(q.answer) + '\\).';
+      return [q.want === 'hcf'
+        ? 'The HCF takes each prime that is in ' + (three ? 'all three numbers, at its lowest power: ' : 'both numbers, at its lower power: ') + val
+        : 'The LCM takes every prime, at its ' + (three ? 'highest' : 'higher') + ' power: ' + val];
     }
-    if (q.kind === 'other_number') {
-      out.push('HCF × LCM = the two numbers multiplied, so the other number is \\(' + q.hcf + ' \\times ' + q.lcm + ' \\div ' + q.given + ' = ' + q.answer + '\\).');
-    } else if (q.kind === 'missing_powers' || q.kind === 'index_form') {
-      out.push("The HCF takes each prime's smaller power and the LCM the larger.");
-      out.push('HCF = \\(' + indexTex(q.hcf_powers) + '\\). LCM = \\(' + indexTex(q.lcm_powers) + '\\).');
-    } else if (q.kind === 'three') {
-      out.push('Shared primes in the centre: \\(' + times(q.regions.abc) + '\\). HCF = the centre multiplied = ' + q.hcf + '. LCM = everything in the diagram multiplied = ' + q.lcm + '.');
-    } else if (q.regions.both.length) {
-      out.push('Shared primes in the middle: \\(' + times(q.regions.both) + '\\). HCF = the middle multiplied = ' + q.hcf + '. LCM = everything in the diagram multiplied = ' + q.lcm + '.');
-    } else {
-      out.push('Nothing is shared, so the HCF is 1 and the LCM is the two numbers multiplied: ' + q.lcm + '.');
+    if (step === 'venn') {
+      return [both.length === 1 ? 'Only ' + both[0] + ' is shared, so one ' + both[0] + ' goes in the middle.'
+        : '\\(' + sharedTex() + '\\) is shared, so that is what goes in the middle, once.'];
     }
-    unitEnd();
-    return out;
+    if (q.stage === 6) {
+      return [q.want === 'hcf' ? 'It has to go into both numbers exactly: a common factor, so the HCF.' : 'It has to be in both times tables: a common multiple, so the LCM.',
+              q.want === 'hcf' ? hcfLine(q.unit) : lcmLine(q.unit)];
+    }
+    return [hcfLine(''), lcmLine('')];
+  }
+  // What the diagram lights once the item is marked: the middle for an HCF, the whole of it for an LCM.
+  function litFor() {
+    if (Q.stage === 6 || Q.stage === 7) return Q.want;
+    return step === 'lcm' ? 'lcm' : 'hcf';
   }
 
   /* ---------- the end of an item ---------- */
-  function endItem(right, wrong) {
+  function endItem(right, key) {
     state = right ? 'done' : 'wrong';
     if (right) score++;
     $('hudScore').textContent = score;
@@ -1299,25 +1018,25 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('qcard').classList.add('fb-open');
     var fb = $('feedback'), work = workingLines();
     var label = qi >= qs.length ? 'See results →' : 'Next →';
-    if (V && V.mode === 'scratch') { $('vennStep').hidden = true; V = null; }
+    // The picture of the answer. A wrong diagram gives way to the right one; Stage 7 draws a two-number item's Venn.
+    if (Q.stage === 7) {
+      lightCards();
+      if (Q.regions) showFilled(litFor());
+    } else if (step === 'venn' && !right) showFilled('hcf');
+    else if (V) { V.lit = litFor(); drawVenn(); }
     if (right) {
       // "Right: " and the working, then Next: a right answer that shows the working waits for the student (canon §7.6),
       // with the short reveal floor, not the wrong answer's three seconds.
       fb.innerHTML = '<div class="fb right" data-why="right"><div class="fb-head" data-src="' + esc('Right: ' + work.join(' ')) + '">' + line('Right: ' + work.join(' ')) + '</div><div class="fb-next"></div></div>';
-      fitVenn();
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'), label: label, floorMs: REVEAL_MS });
-      fitVenn();
       return;
     }
-    // A wrong answer, in order: the line for the slip, the right answer, the working, then Next (it waits).
-    fb.innerHTML = '<div class="fb wrong" data-why="wrong" data-err="' + esc(wrong.line) + '">' +
-      '<div class="fb-err" data-key="' + esc(wrong.line) + '">' + esc(LINES[wrong.line]) + '</div>' +
-      (wrong.ans ? '<div class="fb-ans" data-src="' + esc(wrong.ans) + '">' + line(wrong.ans) + '</div>' : '') +
+    // A wrong answer, in order: the line for the slip, the working, then Next (it waits).
+    fb.innerHTML = '<div class="fb wrong" data-why="wrong" data-err="' + esc(key) + '">' +
+      '<div class="fb-err" data-key="' + esc(key) + '">' + esc(LINES[key]) + '</div>' +
       '<div class="worked">' + work.map(function (w) { return '<div class="w-line" data-src="' + esc(w) + '">' + line(w) + '</div>'; }).join('') + '</div>' +
       '<div class="fb-next"></div></div>';
-    fitVenn();
     MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'), label: label });
-    fitVenn();
   }
   function advance() {
     if (state !== 'done' && state !== 'wrong') return;
@@ -1330,7 +1049,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ev('game_completed', { game_slug: SLUG, level: level, mode: mode, score: score, questions_answered: qs.length, questions_correct: score });
     if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, mode, score, qs.length).catch(function () {});
     if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, mode, score);
-    $('resTitle').textContent = 'Stage ' + mode.slice(-1) + ' done: ' + STAGES[mode.slice(-1)];
+    $('resTitle').textContent = 'Stage ' + stageOf(mode) + ' done: ' + STAGES[stageOf(mode)];
     $('resScore').textContent = score;
     $('resOf').textContent = 'out of ' + qs.length;
     var i = MODES.indexOf(mode);
@@ -1355,70 +1074,59 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function fire(el) { if (typeof el.click === 'function') el.click(); else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }
   function item(id) {
-    for (var n = 1; n <= 5; n++) { var l = MaffsHcfLcm.venn(n); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; }
+    for (var n = 1; n <= MODES.length; n++) { var l = MaffsHcfLcm.venn(n); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; }
     return null;
   }
-  // Place a tile by tapping it and then its region, as a student would.
+  function regBtn(R) { return $('regionBtns').querySelector('.reg-btn[data-val="' + R + '"]'); }
+  // Place a tile by tapping it and then its button, as a student would.
   function place(id, R) {
-    var b = tileBtn(id), p = $('venn').querySelector('.reg[data-val="' + R + '"]');
-    if (!b || !p) return false;
-    fire(b); fire(p);
+    var b = tileBtn(id), r = regBtn(R);
+    if (!b || !r) return false;
+    fire(b); fire(r);
     return tileById(id).region === R;
   }
-  // Every tile where it belongs (right) or a wrong layout (each number's tiles in its own circle only, or, where nothing
-  // is shared, one tile moved into the overlap).
+  // Every tile where it belongs (right), or each number's tiles all in its own circle (wrong: counted twice).
   function placeAll(right) {
-    var regs = V.three ? REGIONS3 : REGIONS2, want = {};
-    if (right) {
-      // the overlaps first, and in them the linked and given tiles first: they can only be there
-      regs.slice().sort(function (p, q) { return q[1].length - p[1].length; }).forEach(function (r) {
-        lettersOf(r[0]).forEach(function (L) {
-          Q.regions[r[0]].forEach(function (p) {
-            var t = V.tiles.filter(function (x) { return x.letter === L && x.prime === p && !want[x.id] && (x.region === null || x.region === r[0]); })
-              .sort(function (x, y) { return ((y.link || y.given) ? 1 : 0) - ((x.link || x.given) ? 1 : 0); })[0];
-            if (t) want[t.id] = r[0];
-          });
-        });
+    var want = {};
+    ['a', 'b'].forEach(function (L) {
+      var left = Q.regions.both.slice();
+      V.tiles.filter(function (t) { return t.letter === L; }).forEach(function (t) {
+        var k = left.indexOf(t.prime);
+        if (right && k >= 0) { left.splice(k, 1); want[t.id] = 'both'; } else want[t.id] = L;
       });
-    } else {
-      var shared = V.three ? Q.regions.abc.length + Q.regions.ab.length : Q.regions.both.length;
-      V.tiles.forEach(function (t) { want[t.id] = t.given ? t.region : t.letter; });
-      if (!shared || V.tiles.some(function (t) { return t.link; })) {
-        var t0 = V.tiles.filter(function (t) { return !t.given && !t.link; })[0];
-        if (t0) want[t0.id] = V.three ? (t0.letter === 'c' ? 'ac' : 'ab') : 'both';
-        V.tiles.forEach(function (t) { if (t.link) want[t.id] = 'both'; });
-      }
-    }
+    });
     var ids = Object.keys(want);
     for (var i = 0; i < ids.length; i++) {
       var t = tileById(ids[i]);
-      if (t.given || t.region === want[ids[i]]) continue;
-      if (t.link && t.letter === 'b') continue;   // moves with its partner
+      if (t.region === want[ids[i]]) continue;
+      if (t.region !== null) return false;
       if (!place(ids[i], want[ids[i]])) return false;
     }
     return true;
   }
-  function typeInto(vals) {
-    var inputs = [].slice.call($('boxes').querySelectorAll('input'));
-    inputs.forEach(function (inp, i) { inp.value = vals[i] === undefined ? '' : String(vals[i]); inp.dispatchEvent(new Event('input', { bubbles: true })); });
-    fire($('boxCheck'));
-  }
-  function rightVals() {
-    if (step === 'read') return [Q.hcf, Q.lcm];
-    if (step === 'answer' || step === 'other_number') return [Q.answer];
-    if (step === 'missing_powers') return Q.answer;
-    return [].slice.call($('boxes').querySelectorAll('input')).map(function (inp) {
-      var pw = inp.closest('.prow').dataset.row === 'HCF' ? Q.hcf_powers : Q.lcm_powers;
-      return pw[inp.dataset.prime] || 0;
-    });
-  }
+  function factor(n) { var out = [], d = 2; while (d * d <= n) { while (n % d === 0) { out.push(d); n /= d; } d++; } if (n > 1) out.push(n); return out; }
   function ladderAll() {
-    Q.nums.forEach(function (n, i) {
+    Q.nums.forEach(function (n) {
       factor(n).forEach(function (p) { var b = $('ladKeys').querySelector('[data-val="' + p + '"]'); if (b) fire(b); });
     });
   }
+  function typeInto(v) {
+    if (!box) return;
+    box.value = String(v); box.dispatchEvent(new Event('input', { bubbles: true }));
+    fire($('boxCheck'));
+  }
+  function cardFor(i, p) { return $('cards').querySelector('.card[data-num="' + i + '"][data-prime="' + p + '"]'); }
+  // The cards that make the answer (right), or the named wrong pick: the other power of a shared prime.
+  function pickAll(right) {
+    var ans = Q.answer_powers;
+    Object.keys(ans).forEach(function (p) {
+      var es = Q.powers.map(function (pw) { return pw[p] || 0; });
+      var want = right ? ans[p] : (Q.want === 'hcf' ? Math.max.apply(null, es) : Math.min.apply(null, es.filter(Boolean)));
+      for (var i = 0; i < es.length; i++) if (es[i] === want) { var c = cardFor(i, p); if (c.getAttribute('aria-pressed') !== 'true') fire(c); break; }
+    });
+  }
   window.VD = {
-    SLUG: SLUG, MODES: MODES, PER: PER, LINES: copy(LINES), STAGES: copy(STAGES),
+    SLUG: SLUG, MODES: MODES.slice(), PER: PER, LINES: copy(LINES), STAGES: copy(STAGES), CALC: copy(CALC), G: copy(G), SLOTS: copy(SLOTS),
     bank: function (n) { return copy(MaffsHcfLcm.venn(n)); },
     ui: {
       state: function () { return state; },
@@ -1431,37 +1139,39 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       // One item on screen by itself in its own stage, so a verifier can see any item.
       preview: function (id) { var q = item(id); if (q) begin('stage-' + q.stage, [q]); return !!q; },
       tiles: function () { return V ? copy(V.tiles) : []; },
-      geom: function () {
-        if (!V || !V.geom) return null;
-        var r = $('venn').getBoundingClientRect();
-        return { left: r.left + scrollX, top: r.top + scrollY, ts: V.geom.ts, mode: V.mode,
-          circles: V.geom.circles.map(function (c) { return { x: c.x + r.left + scrollX, y: c.y + r.top + scrollY, r: c.r }; }) };
+      groups: function () { var o = {}; if (V) REGIONS.forEach(function (R) { o[R] = groupsIn(R).map(function (g) { return { prime: g.prime, full: g.full, power: g.power || 0, letters: g.tiles.map(function (t) { return t.letter; }).join('') }; }); }); return o; },
+      venn: function () { return V ? { mode: V.mode, display: V.display, lit: V.lit } : null; },
+      ladder: function () { return LAD ? copy(LAD) : null; },
+      picked: function () { return PICK ? pickedPowers() : null; },
+      // Which calculators have been mounted, and which one (if any) is on screen now.
+      calc: function () {
+        function seen(id) { var w = $(id), t = w.querySelector('.maffs-calc-toggle'); return !!t && !w.hidden && t.getClientRects().length > 0; }
+        return { basic: !!calcB, scientific: !!calcS, basicShown: seen('calcWrapB'), scientificShown: seen('calcWrapS') };
       },
       place: place,
       select: function (id) { var b = tileBtn(id); if (b) fire(b); return !!(V && V.sel); },
-      tapRegion: function (R) { var p = $('venn').querySelector('.reg[data-val="' + R + '"]'); if (p) fire(p); },
-      takeBack: function (tileId) { var b = $('venn').querySelector('.ptile[data-tiles~="' + tileId + '"]'); if (b) fire(b); },
+      tapRegion: function (R) { var b = regBtn(R); if (b) fire(b); },
+      sendBack: function (tileId) { var b = $('venn').querySelector('.ptile[data-tiles~="' + tileId + '"]'); if (b) fire(b); },
       placeAll: placeAll,
-      check: function () { fire($('vennCheck')); },
-      ladder: function (p) { var b = $('ladKeys').querySelector('[data-val="' + p + '"]'); if (b) fire(b); },
+      check: function () { var b = $('vennCheck'); if (b) fire(b); },
+      divide: function (p) { var b = $('ladKeys').querySelector('[data-val="' + p + '"]'); if (b) fire(b); },
       ladderAll: ladderAll,
       choose: function (v) { var b = $('chooseStep').querySelector('[data-val="' + v + '"]'); if (b) fire(b); },
       type: typeInto,
-      rightVals: rightVals,
-      scratch: function () { fire($('scratchBtn')); },
+      rightVal: function () { return boxKey(); },
+      tapCard: function (i, p) { var c = cardFor(i, p); if (c) fire(c); },
+      pickAll: pickAll,
+      checkPick: function () { fire($('pickCheck')); },
       // The whole item, right (right) or wrong at its first marked step (the lock hint's answer).
       answer: function (right) {
         if (state !== 'asking') return;
-        for (var guard = 0; guard < 6 && state === 'asking'; guard++) {
+        for (var guard = 0; guard < 8 && state === 'asking'; guard++) {
           var s = step;
           if (s === 'ladder') ladderAll();
           else if (s === 'venn') { placeAll(right); fire($('vennCheck')); }
           else if (s === 'choose') window.VD.ui.choose(right ? Q.want : (Q.want === 'hcf' ? 'lcm' : 'hcf'));
-          else {
-            var v = rightVals();
-            if (!right) v = v.map(function (x, i) { return i === 0 ? x + 1 : x; });
-            typeInto(v);
-          }
+          else if (s === 'pick') { pickAll(right); fire($('pickCheck')); }
+          else typeInto(right ? boxKey() : boxKey() + 1);
           if (step === s && state === 'asking') break;    // nothing moved (a fresh window): the driver tries again
         }
       },
