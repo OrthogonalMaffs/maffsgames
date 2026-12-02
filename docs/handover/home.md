@@ -21,7 +21,16 @@
 Claude Code (home lane), worktree `~/mg-aycs`, branch `claude/as-you-can-see-fix-list`. The contract is at `docs/handover/contracts/2026-12-02-as-you-can-see-fix-list.md` (verbatim). Medium tier: merge on green with merge-pr.py.
 
 - **Close-out of DOCS-RULINGS-1-2-DEC (#973):** its entry below now carries the merge line, main's run IDs (each confirmed from GitHub Actions) and its Record line; its contract moved to `docs/history/contracts/2026-12-02-docs-rulings.md`.
-- **Next:** the fixes, the picture, the large-screen layer, the listing, the verifier; then the Gate, merge-pr.py, main's runs, end-task.
+- **Part symbols:** `symbol()` cuts a part symbol through the shape's centre: a half is the left half, a quarter the top-left quadrant. In the bank a quarter chart whose context has a triangle or a star is drawn in diamonds or circles instead (`QUARTER_SHAPE`); no draw from rng is added or dropped, so over 18,000 questions compared with main's bank no answer, value or slip value changed, and 175 charts changed shape. The key shows a half, and a quarter where the chart has one, each named.
+- **Wording:** the symbols bracket is built from the key; the outlier question has an `ask` on each of the eight scatter contexts; "up axis" (5) and "bottom axis" (5) became "vertical axis" and "horizontal axis" in every visible string; the worked-example label is joined by " · ".
+- **Start screen:** `assets/start.webp` (1600 x 873, 165,808 bytes, sha256 b36f69dcb78230f6c82338bf5e43acd8d038a1622ea8ecbfc1c49cd9f433850b) from the art branch's PNG (sha256 checked), with the overlay's words in % of the picture, aria-hidden; the tagline "Oooh, it's got pictures."
+- **Large screens:** on MIGRATED, need 675 px, 821 px in Aa; all five stages measured; its route names the answer controls (the walk's own reading found none on a choice question).
+- **Listed 2 Dec 2026** (Jon approved, 2 Dec 2026, 18:50): KS3 and GCSE cards, an Essentials card, the sitemap, spec map rows S1–S4 and S6, the leaderboard hub, roster row 107 in the Resit Fluency Strand, /updates/. Todo row AS-YOU-CAN-SEE-MORE.
+- **Verifier:** a new unit, "fix list", and 4 new plants (15 in all), all caught; `verify-chart-drawings.py` reads a part symbol by the share of it that is painted.
+- **Decided for you:** quarter charts keep their context and change shape, not context; the key's part symbols go on a line of their own where there is no room beside the key; the roster row carries the contract's sentence and "Look signed off by Jon, 2026-12-02.", the form `check-look-signoff.py` reads; `check-resit-page.py`'s SUITE gained the game (the Essentials card needs it).
+- **Found, not fixed (SR-9):** in Aa on a phone a pictogram's row labels are wider than their column, so the last character ("Class 7A"'s A) sits under the first symbol; on main before this task. `check-site-nav.py`'s opt-out reason for this page still names the drawn logo, which is gone.
+- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **/updates/:** one line, 2 Dec, in December's New list (the contract's).
 
 ## 2026-12-02 (home): DOCS-RULINGS-1-2-DEC (Jon's rulings of 1-2 Dec recorded: SR-36, "Feedback teaches", in canon; the todo rows they change or add)
 

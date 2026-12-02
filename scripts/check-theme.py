@@ -70,7 +70,7 @@ MIGRATED = [
     "whose-side-are-you-on",  # built to the theme, 5 Nov 2026 (unlisted until Jon approves it)
     "who-ate-all-the-pies",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
     "its-on-sale",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
-    "as-you-can-see",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
+    "as-you-can-see",  # built to the theme, 27 Oct 2026 (contract AS-YOU-CAN-SEE); listed 2 Dec 2026 (Jon approved 2 Dec 2026, 18:50)
     "possibly-maybe",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
     "cast-away",  # built to the theme, 10 Nov 2026 (unlisted until Jon approves it)
     "its-a-sine",  # built to the theme, 17 Nov 2026; listed 17 Nov 2026 (Jon approved 17 Nov 2026)

@@ -108,6 +108,7 @@
     { title: 'Visitors to the museum', what: 'visitors', shape: 'star' },
     { title: 'Tickets sold for the school play', what: 'tickets', shape: 'square' }
   ];
+  var QUARTER_SHAPE = { triangle: 'diamond', star: 'circle' };      // a triangle or star chart shows whole and half symbols only
   var PIC_ROWS = [
     ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     ['Class 7A', 'Class 7B', 'Class 7C', 'Class 7D', 'Class 7E'],
@@ -122,7 +123,11 @@
       if (partRows.indexOf(i) >= 0) part = mode === 'half' ? 2 : (rng() < 0.7 ? 1 : 2);
       rows.push({ label: l, q: 4 * n + part });
     });
-    return { type: 'pictogram', title: c.title, shape: c.shape, per: per, what: c.what, rows: rows, keyHidden: false };
+    // A quarter symbol is one quadrant of its shape, which is a quarter of it only where the shape is the same top and bottom as
+    // well as left and right. A quarter chart whose context has another shape is drawn in QUARTER_SHAPE's instead; no draw from
+    // rng is added or dropped, so every chart's title, rows, values and answers are as they were.
+    var shape = mode === 'quarter' && QUARTER_SHAPE[c.shape] ? QUARTER_SHAPE[c.shape] : c.shape;
+    return { type: 'pictogram', title: c.title, shape: shape, per: per, what: c.what, rows: rows, keyHidden: false };
   }
   function val(ch, i) { return ch.rows[i].q * ch.per / 4; }
   function symbols(r) { return Math.ceil(r.q / 4); }          // symbols counted as the picture shows them
@@ -190,7 +195,7 @@
     if (slot === 6) {                                         // how many symbols to show a number
       per = pick(rng, [4, 10, 20]); ch = picChart(rng, per, 'whole');
       var n = rint(rng, 2, 7), half = rng() < 0.5; v = n * per + (half ? per / 2 : 0);
-      stem = 'The pictogram shows the ' + lower(ch.title) + '. ' + keyLine(ch) + ' A new row has ' + v + ' ' + ch.what + '. How many symbols would show it? (A half symbol counts as 0.5.)';
+      stem = 'The pictogram shows the ' + lower(ch.title) + '. ' + keyLine(ch) + ' A new row has ' + v + ' ' + ch.what + '. How many symbols would show it? (Here half a symbol stands for ' + (per / 2) + ' ' + ch.what + '. Type it as .5 of a symbol: three and a half symbols is 3.5.)';
       var syms = v / per;
       w = ['Each symbol stands for ' + per + ' ' + ch.what + '.', 'Divide: ' + v + ' ÷ ' + per + ' = ' + sym(syms) + '.'];
       return finish(1, slot, 'pic-draw', ch, stem, { op: 'draw', value: v }, num(syms), w, [
@@ -466,7 +471,7 @@
     if (slot <= 2) {                                          // read a value at a labelled time
       i = rint(rng, 0, 5); v = vals[i];
       stem = lineStem(ch) + 'What is the reading at ' + pts[i].label + '?';
-      w = ['Find ' + pts[i].label + ' on the bottom axis and go up to the line.', 'Go across to the scale: ' + scaleLine(ch), 'The reading is ' + v + '.'];
+      w = ['Find ' + pts[i].label + ' on the horizontal axis and go up to the line.', 'Go across to the scale: ' + scaleLine(ch), 'The reading is ' + v + '.'];
       return finish(3, slot, 'line-read', ch, stem, { op: 'read', pt: pts[i].label }, num(v, tolOf(ch)), w, readSlips(ch, v));
     }
     if (slot === 3) {                                         // change between two readings
@@ -550,14 +555,14 @@
        points: [{ x, y, tag }], line: { c, m } | null, dataMax }. A tag is a letter on a point (outlier questions).
      ===================================================================================================== */
   var SC = [
-    { sign: 1, title: 'Revision and test scores', xLabel: 'Hours of revision', yLabel: 'Test score', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5 },
-    { sign: 1, title: 'Temperature and ice creams', xLabel: 'Temperature (°C)', yLabel: 'Ice creams sold', xMax: 30, yMax: 60, xMajor: 10, yMajor: 10, xMinor: 2, yMinor: 2 },
-    { sign: 1, title: 'Age and height of children', xLabel: 'Age (years)', yLabel: 'Height (cm)', xMax: 10, yMax: 150, xMajor: 2, yMajor: 30, xMinor: 1, yMinor: 5 },
-    { sign: 1, title: 'Practice and goals', xLabel: 'Hours of practice', yLabel: 'Goals scored', xMax: 10, yMax: 20, xMajor: 2, yMajor: 5, xMinor: 1, yMinor: 1 },
-    { sign: -1, title: 'Temperature and hot drinks', xLabel: 'Temperature (°C)', yLabel: 'Hot drinks sold', xMax: 30, yMax: 60, xMajor: 10, yMajor: 10, xMinor: 2, yMinor: 2 },
-    { sign: -1, title: 'Age and value of a car', xLabel: 'Age (years)', yLabel: 'Value (£100s)', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5 },
-    { sign: -1, title: 'Price and number sold', xLabel: 'Price (£)', yLabel: 'Number sold', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5 },
-    { sign: -1, title: 'Distance and journey time', xLabel: 'Speed (mph)', yLabel: 'Time taken (minutes)', xMax: 60, yMax: 120, xMajor: 20, yMajor: 20, xMinor: 5, yMinor: 5 },
+    { sign: 1, title: 'Revision and test scores', xLabel: 'Hours of revision', yLabel: 'Test score', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5, ask: 'What test score did the outlier get?' },
+    { sign: 1, title: 'Temperature and ice creams', xLabel: 'Temperature (°C)', yLabel: 'Ice creams sold', xMax: 30, yMax: 60, xMajor: 10, yMajor: 10, xMinor: 2, yMinor: 2, ask: 'How many ice creams were sold for the outlier?' },
+    { sign: 1, title: 'Age and height of children', xLabel: 'Age (years)', yLabel: 'Height (cm)', xMax: 10, yMax: 150, xMajor: 2, yMajor: 30, xMinor: 1, yMinor: 5, ask: 'How tall is the outlier, in cm?' },
+    { sign: 1, title: 'Practice and goals', xLabel: 'Hours of practice', yLabel: 'Goals scored', xMax: 10, yMax: 20, xMajor: 2, yMajor: 5, xMinor: 1, yMinor: 1, ask: 'How many goals did the outlier score?' },
+    { sign: -1, title: 'Temperature and hot drinks', xLabel: 'Temperature (°C)', yLabel: 'Hot drinks sold', xMax: 30, yMax: 60, xMajor: 10, yMajor: 10, xMinor: 2, yMinor: 2, ask: 'How many hot drinks were sold for the outlier?' },
+    { sign: -1, title: 'Age and value of a car', xLabel: 'Age (years)', yLabel: 'Value (£100s)', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5, ask: 'What is the outlier\'s value, in £100s?' },
+    { sign: -1, title: 'Price and number sold', xLabel: 'Price (£)', yLabel: 'Number sold', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5, ask: 'How many were sold at the outlier\'s price?' },
+    { sign: -1, title: 'Distance and journey time', xLabel: 'Speed (mph)', yLabel: 'Time taken (minutes)', xMax: 60, yMax: 120, xMajor: 20, yMajor: 20, xMinor: 5, yMinor: 5, ask: 'How many minutes did the outlier\'s journey take?' },
     { sign: 0, title: 'Shoe size and test score', xLabel: 'Shoe size', yLabel: 'Test score', xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5 },
     { sign: 0, title: 'Height and number of pets', xLabel: 'Height (cm)', yLabel: 'Pets owned', xMax: 20, yMax: 10, xMajor: 5, yMajor: 2, xMinor: 1, yMinor: 1 }
   ];
@@ -637,7 +642,7 @@
         if (xq < 1 || xq > ch.dataMax) xq = Math.round(ch.dataMax / 2);
         y = lineY(ch, xq);
         stem = 'The line of best fit is drawn on the scatter graph of ' + lower(ctx.title) + '. Use the line to estimate the ' + lower(ctx.xLabel) + ' when the ' + lower(ctx.yLabel) + ' is ' + y + '.';
-        w = ['Find ' + y + ' on the up axis and go across to the line.', 'Then go down to the bottom axis.', 'The line is at ' + xq + '.'];
+        w = ['Find ' + y + ' on the vertical axis and go across to the line.', 'Then go down to the horizontal axis.', 'The line is at ' + xq + '.'];
         return finish(4, slot, 'scatter-estimate-x', ch, stem, { op: 'estx', y: y }, num(xq, ch.xMinor / 2), w,
           [slipN('axes-swapped', y, 'That is the number you were given. You need the other axis: go from ' + y + ' across to the line, then down.')]);
       }
@@ -646,12 +651,12 @@
         var m = Math.abs(ch.line.m);
         w = ['Pick two points on the line and see how far it goes up (or down) for 1 across.', 'It ' + (ch.line.m > 0 ? 'rises' : 'falls') + ' ' + m + ' for each 1 across.'];
         return finish(4, slot, 'scatter-gradient', ch, stem, { op: 'gradient' }, num(m), w,
-          [slipN('wrong-sign-read', lineY(ch, 0), 'That is where the line meets the up axis. The question asks how much it changes for each extra 1 across.')]);
+          [slipN('wrong-sign-read', lineY(ch, 0), 'That is where the line meets the vertical axis. The question asks how much it changes for each extra 1 across.')]);
       }
       x = rint(rng, Math.max(2, Math.round(ch.xMax * 0.2)), Math.round(ch.dataMax - 1)); x = Math.round(x / ch.xMinor) * ch.xMinor; if (x < 1) x = ch.xMinor;
       v = lineY(ch, x);
       stem = 'The line of best fit is drawn on the scatter graph of ' + lower(ctx.title) + '. Use the line to estimate the ' + lower(ctx.yLabel) + ' when the ' + lower(ctx.xLabel) + ' is ' + x + '.';
-      w = ['Find ' + x + ' on the bottom axis and go up to the line.', 'Then go across to the up axis.', 'The line is at ' + v + '.'];
+      w = ['Find ' + x + ' on the horizontal axis and go up to the line.', 'Then go across to the vertical axis.', 'The line is at ' + v + '.'];
       return finish(4, slot, 'scatter-estimate-y', ch, stem, { op: 'esty', x: x }, num(v, ch.yMinor / 2), w, [
         slipN('axes-swapped', x, 'That is the number you were given. You need the other axis: go from ' + x + ' up to the line, then across.')]);
     }
@@ -677,10 +682,10 @@
         return finish(4, slot, 'scatter-outlier', ch, stem, { op: 'outlier' }, choiceFixed(letters, p.tag), w,
           [slipO('not-outlier', ch.points[near[0]].tag, 'That point is close to the line of best fit, so it fits the pattern. The outlier is the one far from the pattern.')]);
       }
-      stem = 'The scatter graph shows ' + lower(ctx.title) + '. One point is an outlier. What is its ' + lower(ctx.yLabel) + ' (the up axis reading)?';
-      w = ['The outlier is the point far from the others, at ' + p.x + ' across.', 'Go across to the up axis: ' + p.y + '.'];
+      stem = 'The scatter graph shows ' + lower(ctx.title) + '. One point is an outlier: it does not fit the pattern of the others. ' + ctx.ask;
+      w = ['The outlier is the point far from the others, at ' + p.x + ' across.', 'Go across to the vertical axis: ' + p.y + '.'];
       return finish(4, slot, 'scatter-outlier-value', ch, stem, { op: 'outlierY' }, num(p.y, ch.yMinor / 2), w,
-        [slipN('axes-swapped', p.x, 'That is the reading on the bottom axis. The question asks for the up axis.')]);
+        [slipN('axes-swapped', p.x, 'That is the reading on the horizontal axis. The question asks for the vertical axis.')]);
     }
     if (slot === 8) {                                         // correlation is not cause
       var cs = pick(rng, CAUSE); ctx = { sign: cs.sign, title: cs.xl + ' and ' + lower(cs.yl), xLabel: cs.xl, yLabel: cs.yl, xMax: 10, yMax: 100, xMajor: 2, yMajor: 20, xMinor: 1, yMinor: 5 };
@@ -696,7 +701,7 @@
       sgn = pick(rng, [1, -1]); ctx = ctxFor(rng, sgn); ch = scatterChart(rng, ctx, 'strong', true, 0.65);
       var xb = Math.round(ch.xMax * 0.9 / ch.xMinor) * ch.xMinor; var yb = lineY(ch, xb);
       if (yb <= 0 || yb >= ch.yMax) { ch.dataMax = Math.round(ch.xMax * 0.5); xb = Math.round(ch.xMax * 0.8); yb = lineY(ch, xb); }
-      stem = 'The line of best fit is drawn on the scatter graph of ' + lower(ctx.title) + '. The points only go up to ' + ch.dataMax + ' on the bottom axis. A student uses the line to estimate the ' + lower(ctx.yLabel) + ' when the ' + lower(ctx.xLabel) + ' is ' + xb + '. Is the estimate reliable?';
+      stem = 'The line of best fit is drawn on the scatter graph of ' + lower(ctx.title) + '. The points only go up to ' + ch.dataMax + ' on the horizontal axis. A student uses the line to estimate the ' + lower(ctx.yLabel) + ' when the ' + lower(ctx.xLabel) + ' is ' + xb + '. Is the estimate reliable?';
       var bad = 'Yes: the line gives ' + yb, ok = 'No: ' + xb + ' is outside the data, so the line may not hold';
       o = choiceFixed([bad, ok, 'Yes: the correlation is strong', CANT], ok);
       w = ['The points stop at ' + ch.dataMax + '. The line is only trusted inside the data.', xb + ' is beyond ' + ch.dataMax + ', so the estimate is not reliable.'];
