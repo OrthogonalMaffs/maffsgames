@@ -70,7 +70,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), a fresh session, branch `claude/zen-clarke-l65e6b` from main 8155b62. Medium tier (merge on green).
 - **Close-out, LARGE-SCREEN-RULE:** [#966](https://github.com/OrthogonalMaffs/maffsgames/pull/966) (head 2fb7c29) squash-merged 1 Dec 23:55 UTC as 9f4004c by merge-pr.py; its last line, as its watch printed it (the contract's quote): "main 9f4004c run 46774283684: GREEN". Read by `gh api` this session, main on 9f4004c: check-site 46774283684, phone-fit-full 46774283679 and pages 46774281973, each success, first attempt. The merged commit's title says "nine games join" where eight joined (the PR body is right; history is not rewritten). Its contract moved to `docs/history/contracts/`.
-- **Next:** the layer's two functions, rule 8, the callers, the two joins.
+- **The layer:** `MaffsLargeScreen.zoom()` (the zoom applied, 1 when none) and `toPage(px)`; nothing else in it changed. Under zoom documentElement.clientWidth and scrollY are in screen px too (measured; the PR has the table).
+- **Rule 8** (`check-large-screen.py`, static): a game page or `verify-*.py` that reads the zoom by itself fails (getComputedStyle(...).zoom, the root's style.zoom, currentCSSZoom, `--maffs-large-zoom`). It found the contract's four reads and no other; two plants.
+- **Callers moved:** base-60's page and verifier, maffscards' verifier (same value, 192 items the same at seven sizes); Higher Power's `sizePairsGrid()` and `pairsOffered()`; 3-gon's `fitBoard()` (cell 214 px before and after: the column caps it); Some Thingies' verifier (16 px read as 19.2, 96 as 125 before; sizes to the nearest 0.05 page px under zoom, a zoomed box being drawn to 1/64 px).
+- **Joined: higher-power** (need 718): Pairs' grid 226 px below the fold at 1920x955 and 367 px at 2560x1310 before; 3 px and 4 px above it after (zoom 1.3, 1.6); unchanged at zoom 1.
+- **Left on NOT_YET: some-thingies** (the contract's STOP IF). In Aa at 1920x955 (zoom 1.3, a 1477 x 735 page) its verifier's host units find Next 5 to 24 px below the fold on six Stage 3 items (arrays 10 across, the tallest feedback line); unzoomed there is over 200 px spare, and at 1280x720 in Aa the page already loses it by 9 to 15 px. The need is measured in normal mode only. Its verifier's conversion is kept; 101 on NOT_YET.
+- **Found, not fixed:** a page's resize handler runs before the layer applies its new zoom, and nothing tells the page the zoom changed: a window resized during Pairs (1366x650 to 1920x955) leaves the grid 278 px below the fold until the next resize.
+- **3-gon's hook:** `wrongPair()` after the Stage 3 branch; its verifier plays the hook wrong and right on each stage's first item (a plant: the old order, caught).
+- **CI:** 121 units to 134, 20 parts both; the longest part 121 s to about 132 s of unit time (17 s setup, 270 s budget); no rebalance.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
 
 ## 2026-12-01 (cloud): LARGE-SCREEN-RULE (every game page on the large-screen layer or on a NOT_YET list that only shrinks; canon §7.5.9; the first ten games joined; `docs/handover/contracts/2026-12-01-large-screen-rule.md`)
 

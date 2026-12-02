@@ -4861,14 +4861,18 @@ Done by 28 Nov 2026: component-crusher, estimation-engine, graph-sketcher, growt
 
 ## Part closed by LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026)
 
-**LARGE-SCREEN-ROLLOUT: the parts of the row that are done, word for word:**
+**LARGE-SCREEN-ROLLOUT, LARGE-SCREEN-LAYER and LARGE-SCREEN-POINTER (which only gained a sentence): the rows as they stood before the change, word for word:**
 
 ```
-higher-power, whose Pairs grid ends below the fold under zoom (`sizePairsGrid()`, `games/higher-power/index.html:814`, sizes from `window.innerHeight`)
+| LARGE-SCREEN-ROLLOUT | **The large-screen layer on the other 102 games: they join in batches** (canon §7.5.9). Done by contract LARGE-SCREEN-RULE (1 Dec 2026): the rule (`check-large-screen.py`: every game page on MIGRATED or NOT_YET, NOT_YET only shrinks) and eight games (its-on-sale, equatle, 3-gon-line-up, six-sevens-bruv, like-terms-collector, prime-or-composite, free-daily-pizza, sums-in-disguise). 102 left on NOT_YET, among them venn-diagrams-again and y-so-steep (their redesigns); higher-power, whose Pairs grid ends below the fold under zoom (`sizePairsGrid()`, `games/higher-power/index.html:814`, sizes from `window.innerHeight`); and some-thingies, which passes but whose verifier measures sizes in screen px at 1920x955 (`scripts/verify-some-thingies.py:192`), so reads 96 px as 125 under zoom. Both routes are in ROUTES. Each page joins through MIGRATED, `measure-large-screen.py` (stages in ROUTES `starts`, modes and looks in `variants`) and `apply-large-screen.py`. Still to decide: what counts as a current measurement after a layout change. | Project Claude (contract per batch) |
 ```
 
 ```
-some-thingies, which passes but whose verifier measures sizes in screen px at 1920x955 (`scripts/verify-some-thingies.py:192`), so reads 96 px as 125 under zoom.
+| LARGE-SCREEN-LAYER | **Large screens (SR-34's goal; not yet in canon): the shared layer is built and piloted on seven games** (contract LARGE-SCREEN-LAYER, 26 Nov 2026). `schools/assets/large-screen.js` chooses each page's zoom at run time: never leaving less than a 1280x720 laptop's room (Amendment 1), never across the page's own breakpoints, never past its measured height need (`data/large-screen.json`, written by `scripts/measure-large-screen.py`), never on a page that reads the pointer unless a measured test is on `scripts/check-large-screen.py`'s POINTER_VERIFIED. Chromium, 1920x955 / 2560x1310: Base 60, maffscards, factor-race and bearing-blitz 1.3 / 1.6, surd-simplifier 1.1 / 1.3, core-maths-paper1 1 / 1.15, negative-number-line 1 / 1. **Still owed:** Jon looks at the seven on a large screen; Project Claude rules on what Firefox and WebKit do (the check's report) and on reading a breakpoint's conditions together (surd-simplifier's `min-height:980px` applies only under 760 px wide and holds 1440p at 1.3). Then LARGE-SCREEN-ROLLOUT. | Jon; Project Claude |
 ```
 
-Higher Power joined on 2 Dec 2026: `sizePairsGrid()` and `pairsOffered()` work in the page's own px, through `MaffsLargeScreen.zoom()`. Some Thingies' verifier reads its sizes in the page's own px the same way; the game itself is still on NOT_YET, for the reason now in the row.
+```
+| LARGE-SCREEN-POINTER | **Pages the large-screen layer holds at zoom 1 because they place things from the pointer's position (rule e)** (contract LARGE-SCREEN-LAYER, 26 Nov 2026). Of the pilot: `negative-number-line` (its touch drag sets `style.left/top` from `clientX/clientY`, :765-766, zoomed px against screen px; the parked pilot measured the ghost tile 233 px from the finger at zoom 1.25). 13 game pages read clientX; each is held until a measured test puts it on POINTER_VERIFIED (bearing-blitz is on it: 8 presses and a drag within 1 degree) or a shared drag helper converts the units once. | Project Claude (contract) |
+```
+
+Done on 2 Dec 2026: Higher Power joined (`sizePairsGrid()` and `pairsOffered()` work in the page's own px, through `MaffsLargeScreen.zoom()`), and Some Thingies' verifier reads its sizes in the page's own px the same way; the game itself is still on NOT_YET, for the reason now in the row. The layer's rule is in canon §7.5.9.
