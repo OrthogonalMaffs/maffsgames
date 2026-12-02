@@ -133,6 +133,8 @@
     'pro-stage-1':'Pro · Stage 1','pro-stage-2':'Pro · Stage 2','pro-stage-3':'Pro · Stage 3','pro-stage-4':'Pro · Stage 4',
     // Football Pitches per Squared Squirrel's fifth stage (contract FOOTBALL-PITCHES, 23 Oct 2026; Jon's lane exception, 23:05).
     'stage-5':'Stage 5',
+    // Venn Diagrams AGAIN?'s sixth and seventh stages (contract VENN-LIST; Jon's lane exception, 2 Dec 2026).
+    'stage-6':'Stage 6','stage-7':'Stage 7',
     // d by dx? Why? Pro mode, Stage 5 (contract D-BY-DX-BUILD; Jon's lane exception, 26 Nov 2026, 20:48).
     'pro-stage-5':'Pro · Stage 5',
     // It's a SINE!!: one board per level and stage (contract ITS-A-SINE; Jon's lane exception, 17 Nov 2026).
