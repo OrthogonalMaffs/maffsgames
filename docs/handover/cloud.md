@@ -66,6 +66,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-02 (cloud): GRAPH-SKETCHER-NOINDEX (Graph Sketcher carries a robots noindex while unlisted; check-meta.py's NOINDEX list holds which game pages do; `docs/handover/contracts/2026-12-02-graph-sketcher-noindex.md`)
+
+Claude Code (cloud, the session's branch `claude/admiring-wright-hbhznm` from main cc0b857). Small tier (merge on green).
+- **Close-out, CALC-DOCK-ZOOM:** [#969](https://github.com/OrthogonalMaffs/maffsgames/pull/969) (head c969437) squash-merged 2 Dec 12:47 UTC as bfa269a by merge-pr.py; its last line (the contract's quote): "main bfa269a run 46884697887: GREEN". Read by `gh api` this session, main on bfa269a: check-site 46884697887, phone-fit-full 46884697758 and pages 46884695662, each success, first attempt. Its contract moved to `docs/history/contracts/`. (#970's close-out is the other session's.)
+- **Amendment 1 (Jon, 2 Dec, in the session):** Graph Sketcher is a numbered roster row (#71, Unlisted table), so step 4's "not a numbered roster row" reads "not a numbered row in a listed section" (outside the roster's Unlisted and Withdrawn sections).
+- **Next:** the tag, the /updates/ link, check-meta.py's NOINDEX and plants, SR-20's exception, the roster note; PR, Gate, merge-pr.py, main's runs.
+
 ## 2026-12-02 (cloud): LARGE-SCREEN-AA-REFRESH (the large-screen layer follows Aa, a second height need measured in Aa, and tells the page when the zoom changes; `docs/handover/contracts/2026-12-02-large-screen-aa-refresh.md`)
 
 Claude Code (cloud), a fresh session, branch `claude/eloquent-pasteur-6esqxt` from main 720728d. Medium tier (merge on green).
