@@ -16,6 +16,8 @@
  *                             dock element (the game's question card) holds the panel, it docks there
  *                             instead: beside the card, level with its top, sticky while the page
  *                             scrolls, out of the page flow so the game column never moves (canon §4.4).
+ *                             On a page the large-screen layer has zoomed, what it measures (screen px) is
+ *                             converted to the page's px with MaffsLargeScreen.toPage() before it is used (§7.5.9).
  *   MaffsCalc.mount(el, {toggle: 'icon'})
  *                             opt-in (PIES-EXIT, 3 Nov 2026): at phone widths (600px or less) the toggle is a
  *                             44x44 calculator icon, for a page whose HUD row has no room for the word. Same
@@ -368,20 +370,24 @@
     }
     // The game column the card sits in (canon §4.4, "The column makes room"): the dock element's nearest ancestor
     // with a pixel max-width, centred in its parent; never body or html. Looked up on every layout pass.
+    // Screen px to the page's px. On a page the large-screen layer has zoomed (canon §7.5.9), a box and the window answer
+    // in screen px while DOCK's figures and every length written here are the page's own px; the one conversion is the
+    // layer's. Read on every call (the zoom follows the window); a page off the layer has none, and the factor is 1.
+    function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }
     function column() {
       for (var n = host.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
         var cs = getComputedStyle(n), p = n.parentElement;
         if (!/^[0-9.]+px$/.test(cs.maxWidth) || !p) continue;
         var r = n.getBoundingClientRect(), pr = p.getBoundingClientRect(), ps = getComputedStyle(p);
-        var lgap = r.left - pr.left - parseFloat(ps.paddingLeft) - parseFloat(ps.borderLeftWidth);
-        var rgap = pr.right - r.right - parseFloat(ps.paddingRight) - parseFloat(ps.borderRightWidth);
+        var lgap = toPage(r.left - pr.left) - parseFloat(ps.paddingLeft) - parseFloat(ps.borderLeftWidth);
+        var rgap = toPage(pr.right - r.right) - parseFloat(ps.paddingRight) - parseFloat(ps.borderRightWidth);
         if (Math.abs(lgap - rgap) <= 1) return n;
       }
       return null;
     }
     var capped = null, capWas = '';     // the column this mount narrowed, and its own inline max-width before
     function uncap() { if (capped) { capped.style.maxWidth = capWas; capped = null; } }
-    function room(D) { return document.documentElement.clientWidth - host.getBoundingClientRect().right - D.gap - D.edge; }
+    function room(D) { return toPage(document.documentElement.clientWidth - host.getBoundingClientRect().right) - D.gap - D.edge; }
     // Layout only (mount, the card's first layout, resize), never opening or closing, so opening never moves the
     // column. Always from the column's natural width: the cap is cleared first, so a wider window loses it.
     function makeRoom(D) {
@@ -393,7 +399,7 @@
       var col = column();
       if (!col) return;
       // A centred column narrowed by 2s moves the card's right edge left by s.
-      var w = Math.floor(col.getBoundingClientRect().width - 2 * short);
+      var w = Math.floor(toPage(col.getBoundingClientRect().width) - 2 * short);
       if (w < D.colMin) return;
       var cs = getComputedStyle(col), extra = cs.boxSizing === 'border-box' ? 0 : parseFloat(cs.paddingLeft) +
         parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
@@ -408,7 +414,7 @@
       var D = window.MaffsCalc.DOCK;     // read live, so a test can move the threshold
       if (host && !host.getBoundingClientRect().width) return el.classList.contains('docked');   // not laid out yet
       if (host && layout) makeRoom(D);
-      var room = host ? document.documentElement.clientWidth - host.getBoundingClientRect().right - D.gap - D.edge : 0;
+      var room = host ? toPage(document.documentElement.clientWidth - host.getBoundingClientRect().right) - D.gap - D.edge : 0;
       var on = !!host && room >= D.min;
       el.classList.toggle('docked', on);
       rail.style.width = on ? Math.min(D.max, Math.floor(room)) + 'px' : '';
@@ -419,7 +425,7 @@
         var hidden = rail.hidden;
         rail.hidden = false;
         rail.style.left = '0px';
-        rail.style.left = (host.getBoundingClientRect().right + D.gap - rail.getBoundingClientRect().left) + 'px';
+        rail.style.left = (toPage(host.getBoundingClientRect().right - rail.getBoundingClientRect().left) + D.gap) + 'px';
         rail.hidden = hidden;
       }
       return on;
