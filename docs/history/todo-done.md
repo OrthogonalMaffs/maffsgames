@@ -3,6 +3,28 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by DOCS-RULINGS-1-2-DEC, 2 Dec 2026
+
+The two rows as they stood in `docs/todo.md` on main 52397d6, word for word. HIGHER-POWER-PHONE is done: `games/higher-power` is in no list of `scripts/phone-fit-state.json`, in normal or Aa (HIGHER-POWER-PHONE, HIGHER-POWER-PAIRS and HIGHER-POWER-PAIRS-BIG merged on 1 Dec 2026). PRIME-SPRINT-LOOK-REDS is not fixed: it was folded into START-SCREEN-RULE, inside the row START-SIDEWAYS-GATE, as one case of the start-screen fold class (Project Claude, 1 Dec 2026: 79 of 87 games' Start buttons below the fold in Aa).
+
+### HIGHER-POWER-PHONE
+
+| HIGHER-POWER-PHONE | **Higher Power's card values spill on phones** (item 4 of the cloud lane's session queue, Jon, 27 Oct). Unparked (Jon, 28 Nov 2026): Higher Power still fails the phone-fit Gate in normal and Aa (`scripts/phone-fit-state.json`). | cloud lane |
+
+### PRIME-SPRINT-LOOK-REDS
+
+| PRIME-SPRINT-LOOK-REDS | **Prime Sprint's look reds were settled by LOOK-REFRESH-1** (#660, 4 Nov 2026: on theme.css, no Press Start 2P, MIGRATED in `scripts/check-theme.py`). Left from that PR, "not a gate": in Aa mode at 375x667 its Start button ends at 657 against the 627 fold. Jon, 28 Nov 2026: contract that fix. History: `docs/history/todo-done.md` under PRIME-SPRINT-LOOK-REDS. | Project Claude (contract) |
+
+Two more rows were added to, not moved: each as it stood on the same main, word for word. GRAPH-SKETCHER-REDESIGN gained Jon's ruling of 1 Dec 2026 (not needed before September 2027) at its end; START-SIDEWAYS-GATE gained Prime Sprint's case at the end of its START-SCREEN-RULE sentence. Nothing was taken out of either.
+
+### GRAPH-SKETCHER-REDESIGN
+
+| GRAPH-SKETCHER-REDESIGN | **Graph Sketcher: the redesign it needs before it is relisted** (unlisted 15 Nov 2026 by Jon, 10:29, canon SR-20; contract UNLIST-GRAPH-SKETCHER). Jon played it on 15 Nov after its completion figure (13 starts, 0 completions; every recent abandon in the Sheets backend on question 0). Found on main 984851c (`games/graph-sketcher/index.html`): (1) table cells are type="number" with onchange="checkCell(this)" (:698): one click of the box's arrows submits the value; a wrong value adds a penalty (G.qPenalties++, :753) and the box is wiped after 0.8 s (:754); (2) no calculator, though its scenarios need powers (100 x 1.05^t), e and sin/cos (degrees and radians); the site calculator (`schools/assets/calculator.js`) has them all in scientific mode (SCI-CALC, 9 Oct 2026; mount(el, {keys: 'scientific'})), but this game does not mount it; (3) L4_15 (:608-614): yRange [0, 1.1e7] for values up to 1e6, so the curve fills the bottom tenth, and its "read" question asks a value off that curve; (4) the table header is text-transform:uppercase (:79), so stress σ shows as Σ (summation); (5) values and axes in JavaScript e-notation (toExponential, :715, :873: "1.0e+7", "1.00e+6"), against canon's KaTeX standard form; (6) "Give each value to 0 decimal places" for whole numbers; (7) the y-axis title overlaps its numbers; (8) the table scrolls sideways with its last column cut off at 1250-1266 px wide. The redesign also: (9) extends `scripts/verify-graph-sketcher.py` (in CI; it recomputes keys from each printed equation but checks no axis range, notation or label, which is why L4_15 and the σ/Σ fault passed) to check every scenario's axis range against its function's values, its notation and its labels; (10) mounts the shared calculator in scientific mode; (11) takes its answer boxes from the type="number" class fix across 12 games (contract ANSWER-BOX-TEXT). Relisting follows canon SR-21 after the redesign; UNLIST-GRAPH-SKETCHER's PR lists every place it was taken off. | Project Claude to spec; Jon approves |
+
+### START-SIDEWAYS-GATE
+
+| START-SIDEWAYS-GATE | **Sideways scroll on a start screen becomes a CI gate in every mode; the start screen's fold stays report-only** (Jon's ruling (b), LARGE-SCREEN-PILOT, 20 Nov 2026; independent of zoom). Survey first, today's offenders on a known list, each with a row. Known case: formula-forge in Aa is 490 px wide at every phone size, its stage-preview grid overflowing. PHONE-FIT-DRIVER-RULINGS: PHONE-FIT-DRIVER's two rulings, the 11-game exception and a start-screen rule, are Jon's. START-SCREEN-RULE: the start-screen rule, only once a shared compact start screen exists, else write up what it needs and stop. | Project Claude (contract) |
+
 ## Moved by LARGE-SCREEN-RULE, 1 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 503adb3, word for word; the rule and the first ten games were done on 1 Dec 2026 and the row now holds the batches still to come.

@@ -21,7 +21,11 @@
 Claude Code (home lane), worktree `~/mg-docs-rulings`, branch `claude/docs-rulings`. The contract is at `docs/handover/contracts/2026-12-02-docs-rulings.md` (verbatim). Small tier: merge on green with merge-pr.py. Docs only.
 
 - **Close-out of EQUATLE-ENTER-NEXT (#965):** its entry below now carries the merge line, main's run IDs (each confirmed from GitHub Actions; check-site green on its re-run) and its Record line; its contract moved to `docs/history/contracts/2026-12-01-equatle-enter-next.md`.
-- **Next:** the canon row, the todo rows, check-todo-trim.py; then the Gate, merge-pr.py, main's runs, end-task.
+- **Canon:** SR-36, "Feedback teaches", after SR-35 in §0.3's table, the ruling's text verbatim. Canon holds no other list or count of the rulings by number.
+- **Todo:** HIGHER-POWER-PHONE moved to history (Higher Power is in no list of `scripts/phone-fit-state.json`); PRIME-SPRINT-LOOK-REDS moved to history and named as a case in START-SIDEWAYS-GATE's START-SCREEN-RULE sentence; GRAPH-SKETCHER-REDESIGN carries Jon's "not before September 2027"; new rows MAFFS-IT-PLOT-IT, INEQUALITIES-GAME and FEEDBACK-TEACHES-SURVEY, after START-SIDEWAYS-GATE. check-todo-trim.py passes.
+- **Decided for you:** (1) the contract's SR-36 row has three cells and canon's table has four (#, Ruling, Date, Source): the row carries "1 Dec 2026" in Date, as SR-35 carries its date, and the contract's source cell in Source. (2) 3-GON-HOOK is not added: the fault is already fixed on main by LARGE-SCREEN-ZOOM-HELPER (#967, 2 Dec): `games/3-gon-line-up/index.html` :778 takes the Stage 3 branch before :779 calls wrongPair(), and `scripts/verify-3-gon-line-up.py` calls the hook, right and wrong, on the first item of each stage, with a plant. A row for it would record a fault that is gone.
+- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **/updates/:** none (no change a visitor sees).
 
 ## 2026-12-01 (home): EQUATLE-ENTER-NEXT (Equatle: Enter after clicking an on-screen key enters the guess only; Free Play's results carry their own "Next puzzle")
 
