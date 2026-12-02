@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: It's on Sale! (every question of the five stages over 40 seeds a slot recomputed from its own params with exact fractions, never from the module's code: answer, every named slip that passes the four rules (positive, exact, different from the answer and from each other, plausible: in stage 1 less than the price, in stage 3 under 100% off a sale), at least three, each at the recomputed value of its mistake, in the stated order; the numbers in the stem, the worked lines; sessions of 10 slots easiest first with the example never among them; every session's four options: distinct as shown, exactly one the recomputed answer, the other three in the recomputed slip set, never 100% or more off a sale, drawn from the whole set and the answer in every place; every wrong option of every slot picked: its own slip's line and the worked lines; a right one: a RIGHT line and the why; marking by data-val, the shown text swapped; Mr Dealz's lines verbatim from the contract, by stage, never one twice in a row; the start picture's tag and file (1600 x 873, its sha256) and the posters' words aria-hidden; no other picture; every stage played at 390 px, a full stage each, and at 375, 360, 320, 1280 and 1366 px, the first questions: the offer line and the four prices above the fold, Next above the fold, the calculator by stage, no sideways scroll, one submission a stage; fault-injection self-test: the planted faults, each caught, including an option that equals another, a wrong option not in the slip set, the answer missing from the options, a sale option of 100% or more, marking by the shown text, a slip of 100% or more on a sale, an amount off of the price or more, a question with two slips and a passing candidate missing from the set) | | 4
+# ci-shards: It's on Sale! (every question of the five stages over 40 seeds a slot recomputed from its own params with exact fractions, never from the module's code: answer, every named slip that passes the four rules (positive, exact, different from the answer and from each other, plausible: in stage 1 less than the price, in stage 3 under 100% off a sale), at least three, each at the recomputed value of its mistake, in the stated order; the numbers in the stem, the worked lines; sessions of 10 questions easiest first with the example never among them, 40 seeded runs a stage: in stages 1-4 (non-calculator) every question friendly as recomputed here and no slot twice on the same numbers, in stage 5 ten distinct slots; every session's four options: distinct as shown, exactly one the recomputed answer, the other three in the recomputed slip set, never 100% or more off a sale, drawn from the whole set and the answer in every place; every wrong option of every slot picked: its own slip's line and the worked lines; a right one: a RIGHT line and the why; marking by data-val, the shown text swapped; Mr Dealz's lines verbatim from the contract, by stage, never one twice in a row; the start picture's tag and file (1600 x 873, its sha256) and the posters' words aria-hidden; no other picture; every stage played at 390 px, a full stage each, and at 375, 360, 320, 1280 and 1366 px, the first questions: the offer line and the four prices above the fold, Next above the fold, the calculator by stage (stages 1-4 badged Non-calculator with no calculator mounted or on the screen; stage 5 badged Scientific calculator required, its power key working 20000 x 0.8^3 = 10240), no sideways scroll, one submission a stage; the old-money stickers on the window's glass and none on the door; no circle drawn on a price tag or the answer tag; fault-injection self-test: the planted faults, each caught, including an option that equals another, a wrong option not in the slip set, the answer missing from the options, a sale option of 100% or more, marking by the shown text, a slip of 100% or more on a sale, an amount off of the price or more, a question with two slips, a passing candidate missing from the set, stage 5 mounted with the basic panel, a calculator slot in a stage 1-4 run, a calculator in stage 1, a sticker back on the door and the radio circle back on the tags) | | 4
 # ci-deps: games/its-on-sale/ schools/assets/percentages-money-generator.js
 """Independent verification for It's on Sale! (games/its-on-sale/), built 27 Oct 2026 (contract ITS-ON-SALE, Jon), rebuilt as
 Mr Dealz's shop, multiple choice, 1 Dec 2026 (contract ITS-ON-SALE-GAME). SR-30: checked from its first PR.
@@ -21,20 +21,29 @@ Python, from each question's own `params` and with exact fractions, never from t
             and value for value, in that order.
   Stem      the amounts, the percentage and the years in the wording are the params' (a stem that says 20% over a 30% sum fails).
   Worked    at least two lines, and the answer written out in them.
-  Session   10 distinct slots of 1 to 11, ascending (easiest first), the worked example (slot 0) never among them; no repeated
-            stem within a session; the same seed gives the same session.
+  Session   40 seeded runs a stage: 10 questions from slots 1 to 11, ascending (easiest first), the worked example (slot 0) never
+            among them; no repeated stem within a session; the same seed gives the same session. Stages 1-4 are non-calculator
+            (contract ITS-ON-SALE-FIXES, Jon, 1 Dec 2026): every question of a run is friendly by the rule recomputed here from
+            its params (never the bank's flag, never a list of slots), a slot asked twice is on different numbers, and each
+            stage's worked example is friendly. Stage 5: ten distinct slots.
   Options   four per question, distinct as shown and as data-val; exactly one is the recomputed answer; the other three are in the
             recomputed slip set, each labelled with its value; never 100% or more off a sale; over many draws every slip of a
             question is offered and the answer stands in each of the four places.
   Marking   every wrong option of every slot picked in the page: the feedback names that option's slip (recomputed from its value)
             with the bank's line, then the answer and the worked lines; the right option: a RIGHT line, "Yes." and the why. The
             right option is pressed with its shown text swapped for a wrong one's: it is still marked right (data-val, never text).
-  Lines     Mr Dealz's pools verbatim from the contract (Jon, 1 Dec 2026): OFFER (stage 3's first line its own wording; stage 5
-            adds the betting slip), RIGHT and WRONG; every line shown is from its pool; no offer line twice in a row.
+  Lines     Mr Dealz's pools verbatim from the contracts (Jon, 1 Dec 2026): OFFER (stage 3's first line its own wording; stage 5
+            adds the betting slip; "Quick, before the queue builds up. (There is no queue.)" from ITS-ON-SALE-FIXES), RIGHT and WRONG; every line shown is from its pool; no offer line twice in a row.
   Art       the start picture's tag (src assets/start.webp, 1600 x 873, the contract's alt text) and the file (its header's size
             and the sha256 committed); the posters' words in one aria-hidden layer; no other img, svg or picture of a person.
   Page      every stage played; the offer line and the four prices above the fold, Next after an answer above the fold, at six
-            phone and laptop sizes; no sideways scroll; the calculator behind its toggle by stage; one board submission a stage.
+            phone and laptop sizes; no sideways scroll; one board submission a stage. The calculator by stage (ITS-ON-SALE-FIXES):
+            stages 1-4 show "Non-calculator" on the start screen and in the header, mount no calculator and show none; stage 5
+            shows "Scientific calculator required" and its toggle opens the scientific panel, whose power key works the bank's
+            own keying, 20000 x 0.8^3 = 10240.
+  Look      the four old-money stickers measured in the page, in % of the picture: each inside the window's glass (x 12-62%,
+            y 22-72%), none on the door (x 74-90%), none over another; a price tag and the answer tag draw no ::before or
+            ::after circle and keep no one-sided padding for one.
 
 Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "engine" (the bank, the options
 and the marking, on one 1280x800 page), "full 390x844" (every stage played through at 390 px), "first WxH" (the first questions
@@ -64,15 +73,22 @@ ALT = ('The front of an old high-street shop, number 52, its window completely c
 MODULE = os.path.join(ROOT, 'schools', 'assets', 'percentages-money-generator.js')
 GEN_SRC = 'percentages-money-generator.js'
 SEEDS = 40
+RUNS = 40                              # seeded runs a stage (contract ITS-ON-SALE-FIXES, step 8)
 SIZES = [(390, 844), (375, 667), (360, 640), (320, 568), (1280, 720), (1366, 768)]
 FULL = {(390, 844)}                    # the sizes at which a whole stage is played; the others play the first questions
 BOARD = {n: 'stage-%d' % n for n in range(1, 6)}
+# The calculator by stage (contract ITS-ON-SALE-FIXES, Jon, 1 Dec 2026), typed here: stages 1-4 non-calculator, stage 5 scientific.
+BADGE = {1: 'Non-calculator', 2: 'Non-calculator', 3: 'Non-calculator', 4: 'Non-calculator', 5: 'Scientific calculator required'}
+# The start picture in % of its width and height: the front window's glass and the open door (contract ITS-ON-SALE-FIXES, steps 5 and 8).
+WINDOW = (12, 22, 62, 72)              # left, top, right, bottom
+DOOR_X = (74, 90)
 
 # Mr Dealz's lines, verbatim from the contract (Jon, 1 Dec 2026), typed here and not read from the page.
 OFFER = ["Here, it's definitely one of these prices, you figure it out, I have other customers.",
          "One of these is right. I wrote them all down in 1987 and I've lost my glasses since.",
          "The till knows. The till hasn't spoken to me since decimalisation.",
-         "I'd tell you in shillings, but apparently that's 'not allowed' now."]
+         "I'd tell you in shillings, but apparently that's 'not allowed' now.",
+         "Quick, before the queue builds up. (There is no queue.)"]       # Jon, 1 Dec 2026 (contract ITS-ON-SALE-FIXES, step 7)
 OFFER_S3 = "Here, it's definitely one of these, you figure it out, I have other customers."
 OFFER_S5 = "I did these sums on the back of a betting slip. One of them's right."
 RIGHT = ["Should have charged more, I'll never get to visit Vegas at this rate.",
@@ -351,11 +367,11 @@ GEN_JS = """(args) => {
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   for (let st = 1; st <= 5; st++) for (let sl = 0; sl < G.SLOTS; sl++) for (let seed = 1; seed <= args.seeds; seed++) out.push(G.question(st, sl, rng(seed * 7919 + st * 31 + sl)));
   const sessions = [];
-  for (let st = 1; st <= 5; st++) for (let s = 1; s <= 30; s++) {
+  for (let st = 1; st <= 5; st++) for (let s = 1; s <= args.runs; s++) {
     const a = IOS.session(st, s * 977 + 3), b = IOS.session(st, s * 977 + 3);
     sessions.push({ stage: st, qs: a, same: JSON.stringify(a) === JSON.stringify(b) });
   }
-  const ex = [1, 2, 3, 4, 5].map(st => IOS.example(st).slot);
+  const ex = [1, 2, 3, 4, 5].map(st => IOS.example(st).slot), exq = [1, 2, 3, 4, 5].map(st => IOS.example(st));
   // the draw: one question of each stage with the most slips, its options drawn 400 times
   const draws = [];
   for (let st = 1; st <= 5; st++) {
@@ -368,8 +384,40 @@ GEN_JS = """(args) => {
     }
     draws.push({ stage: st, slot: best.slot, kinds: best.slips.map(s => s.kind), seen: Object.keys(seen), at });
   }
-  return { qs: out, sessions, ex, draws, lines: IOS.LINES };
+  // the look (the start screen is up): each sticker's box in % of the picture; a price tag and an answer tag, for a drawn circle
+  const f = document.querySelector('.shop-frame').getBoundingClientRect();
+  const stickers = [...document.querySelectorAll('.signs .stk')].map(e => { const r = e.getBoundingClientRect();
+    return { text: e.textContent, l: (r.left - f.left) / f.width * 100, r: (r.right - f.left) / f.width * 100, t: (r.top - f.top) / f.height * 100, b: (r.bottom - f.top) / f.height * 100 }; });
+  const probe = document.createElement('div');
+  probe.innerHTML = '<button class="opt">1</button><span class="ans-tag">1</span>';
+  document.body.appendChild(probe);
+  const pseudo = [...probe.children].map(e => [getComputedStyle(e, '::before').content, getComputedStyle(e, '::after').content, getComputedStyle(e).paddingLeft === getComputedStyle(e).paddingRight]);
+  probe.remove();
+  return { qs: out, sessions, ex, exq, draws, lines: IOS.LINES, look: { stickers, pseudo } };
 }"""
+
+
+def check_look(look, out):
+    """The stickers on the window's glass, none on the door; the price tags and the answer tag plain (contract ITS-ON-SALE-FIXES, steps 5, 6)."""
+    st = look['stickers']
+    if len(st) != 4:
+        out.append('the start picture has %d old-money stickers, not four' % len(st))
+    for k in st:
+        name = re.sub(r'\s+', ' ', k['text'])
+        if k['r'] > DOOR_X[0] and k['l'] < DOOR_X[1]:
+            out.append('the sticker %r is on the door (x %.1f-%.1f%% of the picture; the door is %d-%d%%)' % (name, k['l'], k['r'], DOOR_X[0], DOOR_X[1]))
+        elif k['l'] < WINDOW[0] or k['t'] < WINDOW[1] or k['r'] > WINDOW[2] or k['b'] > WINDOW[3]:
+            out.append('the sticker %r is not on the window\'s glass (x %.1f-%.1f%%, y %.1f-%.1f%%; the glass is x %d-%d%%, y %d-%d%%)' % (
+                (name, k['l'], k['r'], k['t'], k['b'], WINDOW[0], WINDOW[2], WINDOW[1], WINDOW[3])))
+    for i, a in enumerate(st):
+        for b in st[i + 1:]:
+            if a['l'] < b['r'] and b['l'] < a['r'] and a['t'] < b['b'] and b['t'] < a['b']:
+                out.append('two stickers overlap: %r and %r' % (a['text'], b['text']))
+    for what, (before, after, even) in zip(('a price tag (.opt)', 'the answer tag (.ans-tag)'), look['pseudo']):
+        if before not in ('none', 'normal') or after not in ('none', 'normal'):
+            out.append('%s draws a circle (a ::before or ::after box: %s, %s)' % (what, before, after))
+        if not even:
+            out.append('%s keeps the left padding its circle needed' % what)
 
 # One slot on screen by itself, every option picked in turn (preview again before each), and the right one with its text swapped.
 PICK_JS = """([st, sl, seed]) => {
@@ -432,7 +480,7 @@ def norm(s):
 
 
 def check_engine(page, out):
-    data = page.evaluate(GEN_JS, {'seeds': SEEDS})
+    data = page.evaluate(GEN_JS, {'seeds': SEEDS, 'runs': RUNS})
     info = {}
     check_friendly_cases(out)
     qs = data['qs']
@@ -461,9 +509,22 @@ def check_engine(page, out):
     obad = 0
     for s in data['sessions']:
         sl = [q['slot'] for q in s['qs']]
-        if len(sl) != 10 or sl != sorted(sl) or len(set(sl)) != 10 or 0 in sl or max(sl) > 11:
-            out.append('stage %d session slots %s: want 10 distinct, ascending, within 1-11, never 0' % (s['stage'], sl))
-            break
+        st = s['stage']
+        if st == 5:                      # the scientific stage: 10 of slots 1 to 11, one left out
+            if len(sl) != 10 or sl != sorted(sl) or len(set(sl)) != 10 or 0 in sl or max(sl) > 11:
+                out.append('stage %d session slots %s: want 10 distinct, ascending, within 1-11, never 0' % (st, sl))
+                break
+        else:                            # a non-calculator stage: 10 questions, easiest first, every one friendly as recomputed here
+            if len(sl) != 10 or sl != sorted(sl) or 0 in sl or max(sl) > 11:
+                out.append('stage %d session slots %s: want 10, ascending, within 1-11, never 0' % (st, sl))
+                break
+            hard = [q for q in s['qs'] if not friendly_expected(q, expected(q)[0])]
+            if hard:
+                out.append('stage %d (non-calculator): a run holds a question that is not friendly (slot %d: %r)' % (st, hard[0]['slot'], hard[0]['stem'][:70]))
+                break
+            if len({(q['slot'], repr(sorted(q['params'].items()))) for q in s['qs']}) != 10:
+                out.append('stage %d: one slot asked twice on the same numbers in one session' % st)
+                break
         if len({q['stem'] for q in s['qs']}) != 10:
             out.append('stage %d: a repeated question in one session' % s['stage'])
             break
@@ -479,6 +540,10 @@ def check_engine(page, out):
         out.append('... and %d more findings in the options' % (obad - 6))
     if data['ex'] != [0] * 5:
         out.append('the worked examples are not slot 0: %s' % data['ex'])
+    for st in range(1, 5):               # a non-calculator stage's worked example is a pen-and-paper question too
+        if not friendly_expected(data['exq'][st - 1], expected(data['exq'][st - 1])[0]):
+            out.append('stage %d: the worked example is not a friendly question' % st)
+    check_look(data['look'], out)
     for d in data['draws']:
         if sorted(d['seen']) != sorted(d['kinds']):
             out.append('stage %d slot %d: over 400 draws the options never offered %s' % (d['stage'], d['slot'], sorted(set(d['kinds']) - set(d['seen']))))
@@ -591,7 +656,7 @@ def check_static(html, art, out):
 
 
 # ---------------------------------------------------------------- the page played
-def play_stage(page, st, size, out, nq):
+def play_stage(page, st, size, out, nq, played5=False):
     w, h = size
     fold = h - 40
     where = '%dx%d stage %d' % (w, h, st)
@@ -613,11 +678,15 @@ def play_stage(page, st, size, out, nq):
         out.append('%s: the worked example took %d presses for %d lines' % (where, steps, len(ex['worked'])))
     page.wait_for_function("IOS.ui.state() === 'asking'", timeout=8000)
     badge = page.evaluate("document.getElementById('calcBadge').textContent.trim()")
-    want_badge = 'Calculator required' if st == 5 else 'Calculator optional'
-    if badge != want_badge:
-        out.append('%s: the header badge reads %r, not %r' % (where, badge, want_badge))
-    if not page.evaluate('IOS.ui.calcMounted()'):
+    if badge != BADGE[st]:
+        out.append('%s: the header badge reads %r, not %r' % (where, badge, BADGE[st]))
+    menu_badge = page.evaluate("(document.querySelector('#stageList [data-stage=\"%d\"] .calc-badge') || {}).textContent" % st)
+    if (menu_badge or '').strip() != BADGE[st]:
+        out.append('%s: the stage\'s badge on the start screen reads %r, not %r' % (where, menu_badge, BADGE[st]))
+    if st == 5 and not page.evaluate('IOS.ui.calcMounted()'):
         out.append('%s: no calculator behind its toggle' % where)
+    if st < 5 and not played5 and page.evaluate('IOS.ui.calcMounted()'):
+        out.append('%s: a calculator is mounted in a non-calculator stage' % where)
     expect = 0
     marked = 0
     prev_offer = None
@@ -634,7 +703,9 @@ def play_stage(page, st, size, out, nq):
                      offer: vis(offer) ? offer.textContent : null, offerBottom: vis(offer) ? r(offer).bottom : null,
                      vals: opts.map(x => ({ val: x.dataset.val, label: x.textContent })),
                      sw: document.documentElement.scrollWidth, iw: innerWidth, note: !!vis(note),
-                     tog: !!vis(tog), togOpen: !!document.querySelector('#calc .maffs-calc-toggle.open') }; }""")
+                     tog: !!vis(tog), togOpen: !!document.querySelector('#calc .maffs-calc-toggle.open'),
+                     calcOn: [...document.querySelectorAll('.maffs-calc-toggle, .maffs-calc, .maffs-calc-key')].some(vis),
+                     friendly: (IOS.ui.question() || {}).friendly }; }""")
         if info['n'] != 4:
             out.append('%s q%d: %d prices on screen, not four' % (where, qn, info['n']))
         if info['last'] > fold + 0.5:
@@ -653,16 +724,22 @@ def play_stage(page, st, size, out, nq):
             out.append(e)
         if info['note'] != bool(q['friendly'] and q['calc'] == 'optional'):
             out.append('%s q%d: the "try it with pen and paper" note shows %s for friendly=%s' % (where, qn, info['note'], q['friendly']))
-        if not info['tog'] or info['togOpen']:
+        if st < 5:                       # non-calculator: no calculator on the screen, and a pen-and-paper question
+            if info['calcOn']:
+                out.append('%s q%d: a calculator is on the screen in a non-calculator stage' % (where, qn))
+            if not friendly_expected(q, expected(q)[0]):
+                out.append('%s q%d: a question that is not friendly in a non-calculator stage: %r' % (where, qn, q['stem'][:70]))
+        elif not info['tog'] or info['togOpen']:
             out.append('%s q%d: the calculator toggle is %s' % (where, qn, 'open' if info['togOpen'] else 'not on the screen'))
-        if qn == 0 and info['tog']:      # the toggle opens a working calculator: 12 x 379 / 100 = 45.48
+        if st == 5 and qn == 0 and info['tog']:      # the toggle opens the scientific calculator: its power key, and 20000 x 0.8^3 = 10240
             page.evaluate("document.querySelector('#calc .maffs-calc-toggle').click()")
             page.wait_for_timeout(200)
-            res = page.evaluate("""() => { const k = t => [...document.querySelectorAll('#calc .maffs-calc-key')].find(x => x.textContent.trim() === t);
-                for (const t of ['1','2','×','3','7','9','÷','1','0','0','=']) { const b = k(t); if (!b) return 'no key ' + t; b.click(); }
+            res = page.evaluate("""() => { const k = t => [...document.querySelectorAll('#calc .maffs-calc-key')].find(x => x.offsetParent && x.textContent.trim() === t);
+                if (!k('x\u02b8')) return 'no power key';
+                for (const t of ['2','0','0','0','0','\u00d7','0','.','8','x\u02b8','3','=']) { const b = k(t); if (!b) return 'no key ' + t; b.click(); }
                 return document.querySelector('#calc .maffs-calc-result').textContent.trim(); }""")
-            if res != '45.48':
-                out.append('%s: the calculator gave %r for 12 x 379 / 100, not 45.48' % (where, res))
+            if res != '10240':
+                out.append('%s: the scientific calculator gave %r for 20000 x 0.8^3, not 10240 (no power key: the basic panel?)' % (where, res))
             page.evaluate("document.querySelector('#calc .maffs-calc-toggle').click()")
             page.wait_for_timeout(150)
         right = qn not in (1, 2)
@@ -725,7 +802,7 @@ def check_pages(base, html, module, sizes, out, stages=range(1, 6), unit=None):
             with unit(size_unit(size)):
                 br, page, errs = open_page(pw, base, html, module, size)
                 try:
-                    for st in stages:
+                    for st in sorted(stages):          # stage 5 last, so stages 1-4 are seen before any calculator is mounted
                         play_stage(page, st, size, out, 10 if size in FULL else 3)
                 except Exception as e:  # noqa: BLE001
                     out.append('play at %dx%d threw: %s' % (size[0], size[1], str(e).splitlines()[0][:220]))
@@ -765,7 +842,8 @@ def read_art():
         return None
 
 
-# Each plant: (what, file ('module' or 'page'), [(old, new)], kind ('engine' or 'play'), pattern its finding must match).
+# Each plant: (what, file ('module' or 'page'), [(old, new)], kind ('engine', 'play': stages 1 and 3 played, or 'play5': stage 5
+# played), pattern its finding must match).
 PLANTS = [
     ('a wrong new price (a reduction worked as a rise)', 'module',
      [("var N = dec_ ? B - m.x : B + m.x;", "var N = B + m.x;")], 'engine', r'answer .* but the params give'),
@@ -822,10 +900,28 @@ PLANTS = [
      [("return pct % step === 0 && base % 500 === 0;", "return [10, 25, 50].indexOf(pct) >= 0 && base % 500 === 0;")], 'engine', r'friendly is'),
     ('the friendly rule too loose (12% of an awkward amount counted)', 'module',
      [("return pct % step === 0 && base % 500 === 0;", "return pct % 1 === 0;")], 'engine', r'friendly is'),
-    ('no calculator (never mounted)', 'page',
-     [("if (!calc && window.MaffsCalc) calc = MaffsCalc.mount(", "if (false) calc = MaffsCalc.mount(")], 'play', r'(no calculator|toggle is not on the screen)'),
-    ('the calculator note on every item (not only the friendly ones)', 'page',
-     [("$('tryNote').hidden = !(Q.calc === 'optional' && Q.friendly);", "$('tryNote').hidden = !(Q.calc === 'optional');")], 'play', r'note shows'),
+    ('no calculator in stage 5 (never mounted)', 'page',
+     [("if (sci && !calc && window.MaffsCalc) calc = MaffsCalc.mount(", "if (false) calc = MaffsCalc.mount(")], 'play5', r'(no calculator|toggle is not on the screen)'),
+    # The old plant "the calculator note on every item" is gone (ITS-ON-SALE-FIXES): every question of a stage 1-4 run is friendly now,
+    # so it changed nothing on the screen. Its opposite is planted: the note missing from a pen-and-paper question.
+    ('the pen-and-paper note missing from a friendly question', 'page',
+     [("$('tryNote').hidden = !(Q.calc === 'optional' && Q.friendly);", "$('tryNote').hidden = true;")], 'play', r'note shows'),
+    # contract ITS-ON-SALE-FIXES (2 Dec 2026), step 8
+    ('stage 5 mounted with the basic panel (no power key)', 'page',
+     [("calc = MaffsCalc.mount($('calc'), { keys: 'scientific', dock: $('qcard') });", "calc = MaffsCalc.mount($('calc'), { dock: $('qcard') });")], 'play5', r'no power key'),
+    ('a calculator slot in a stage 1-4 run (the friendly rule not asked)', 'page',
+     [("penOnly = STAGES[stage].calc === 'not allowed', slots", "penOnly = false, slots")], 'engine', r'a run holds a question that is not friendly'),
+    ('a calculator on the screen in stage 1 (mounted in every stage)', 'page',
+     [("var sci = STAGES[stage].calc === 'scientific';", "var sci = true;")], 'play', r'(a calculator is on the screen|a calculator is mounted) in a non-calculator stage'),
+    ('a sticker back on the door', 'page',
+     [(".stk.k1{left:57.2%;top:23.6%;", ".stk.k1{left:79.4%;top:27%;")], 'engine', r'is on the door'),
+    ('a sticker off the glass (on the fascia)', 'page',
+     [(".stk.k2{left:42.6%;top:23.5%;", ".stk.k2{left:42.6%;top:8%;")], 'engine', r"is not on the window's glass"),
+    ('the radio circle back on the price tags', 'page',
+     [(".opt:hover:not(:disabled)", '.opt::before{content:"";position:absolute;left:.55rem;top:50%;width:.6rem;height:.6rem;border-radius:50%;border:2px solid var(--tag-edge)}\n.opt:hover:not(:disabled)')],
+     'engine', r'a price tag \(\.opt\) draws a circle'),
+    ('the new offer line reworded', 'page',
+     [("'Quick, before the queue builds up. (There is no queue.)'", "'Quick, before the queue builds up.'")], 'engine', r"not the contract's, word for word"),
     ('the four prices pushed below the fold (a tall offer line)', 'page',
      [(".dealz{font-size:.9rem;", ".dealz{min-height:900px;font-size:.9rem;")], 'play', r'below the fold'),
 ]
@@ -849,7 +945,7 @@ def plant_one(html, module, what, which, edits, kind, want):
         src = src.replace(old, new)
     got = []
     h2, m2 = (html, src) if which == 'module' else (src, module)
-    check(h2, m2, got, engine=kind == 'engine', sizes=[(390, 844)] if kind == 'play' else [], stages=(1, 3))
+    check(h2, m2, got, engine=kind == 'engine', sizes=[(390, 844)] if kind != 'engine' else [], stages=(5,) if kind == 'play5' else (1, 3))
     hit = [g for g in got if re.search(want, g)]
     print('  self-test %-84s %s' % (what, ('caught: ' + hit[0][:80]) if hit else '*** MISSED ***' + (' (other: %s)' % got[0][:80] if got else '')))
     return bool(hit)

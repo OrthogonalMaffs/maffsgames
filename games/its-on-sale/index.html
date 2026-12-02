@@ -86,11 +86,12 @@ a.back-link:hover{color:var(--text)}
 @container (max-width:480px){
   .sg-thousand{width:auto;height:auto;left:55.6%;top:50.5%;padding:1.5px 3px}
 }
+/* The old-money stickers: on the front window's glass, where a flat circle faces the viewer; never on the open door (Jon, 1 Dec 2026). */
 .stk{position:absolute;width:3.5%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sticker);border:.12cqw solid var(--sticker-edge);color:var(--sticker-ink);font-family:serif;font-weight:700;font-size:.62cqw;line-height:1.05;text-align:center;box-shadow:0 .1cqw .2cqw rgba(0,0,0,.25)}
-.stk.k1{left:79.4%;top:27%;transform:rotate(-12deg)}
-.stk.k2{left:82.6%;top:33.5%;transform:rotate(9deg)}
-.stk.k3{left:79.8%;top:40.5%;transform:rotate(-6deg);background:var(--sticker-2)}
-.stk.k4{left:82.4%;top:46.5%;transform:rotate(14deg)}
+.stk.k1{left:57.2%;top:23.6%;transform:rotate(-12deg)}
+.stk.k2{left:42.6%;top:23.5%;transform:rotate(9deg)}
+.stk.k3{left:47.5%;top:55%;transform:rotate(-6deg);background:var(--sticker-2)}
+.stk.k4{left:33%;top:59.5%;transform:rotate(14deg)}
 
 .stages{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem}
 .stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
@@ -115,14 +116,12 @@ a.back-link:hover{color:var(--text)}
 .dealz{font-size:.9rem;line-height:1.4;color:var(--text);font-style:italic;padding:.3rem .6rem;border-left:3px solid var(--tag-edge);background:var(--surface-alt);border-radius:0 8px 8px 0}
 .dealz b{font-style:normal;color:var(--accent)}
 
-/* The four prices: paper tags, each a hole and a string, two by two. */
+/* The four prices: plain paper tags, two by two (no circle: one tap answers; ITS-ON-SALE-FIXES, 2 Dec 2026). */
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.opt{position:relative;min-height:50px;padding:.35rem .5rem .35rem 1.7rem;border:2px solid var(--tag-edge);border-radius:6px 16px 16px 6px;background:var(--tag);color:var(--tag-ink);font-family:var(--font-num);font-size:1.2rem;font-weight:700;cursor:pointer;text-align:center}
-.opt::before{content:"";position:absolute;left:.55rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:var(--surface);border:2px solid var(--tag-edge)}
+.opt{position:relative;min-height:50px;padding:.35rem .5rem;border:2px solid var(--tag-edge);border-radius:6px 16px 16px 6px;background:var(--tag);color:var(--tag-ink);font-family:var(--font-num);font-size:1.2rem;font-weight:700;cursor:pointer;text-align:center}
 .opt:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim)}
 .opt:disabled{cursor:default}
-.ans-tag{display:inline-block;margin-left:.3rem;padding:.05rem .6rem .05rem 1.3rem;position:relative;border:2px solid var(--correct);border-radius:5px 12px 12px 5px;background:var(--tag);color:var(--tag-ink);font-family:var(--font-num);font-weight:700}
-.ans-tag::before{content:"";position:absolute;left:.4rem;top:50%;width:.45rem;height:.45rem;margin-top:-.225rem;border-radius:50%;background:var(--surface);border:2px solid var(--correct)}
+.ans-tag{display:inline-block;margin-left:.3rem;padding:.05rem .6rem;position:relative;border:2px solid var(--correct);border-radius:5px 12px 12px 5px;background:var(--tag);color:var(--tag-ink);font-family:var(--font-num);font-weight:700}
 
 .fb{border-radius:12px;padding:.7rem .8rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.5rem}
 .fb.wrong{border-color:var(--wrong)}
@@ -189,11 +188,13 @@ body.accessible .dealz{line-height:1.6}
   ]
 }
 -->
-<!-- The calculator, stage by stage (canon §4.4, `by stage`): optional in Stages 1-4 ("Calculator optional"; CALC-OPTIONAL, Jon,
-     28 Oct 2026), required in Stage 5 ("Calculator required"): the shared calculator behind its "Calculator" toggle in every stage,
-     closed until the student opens it (the answers are four prices, so it composes into no answer box; keypad.js stays, as
-     check-calculator.py requires beside calculator.js). The "Try it with pen and paper" hint (its wording is the bank's HINT) shows on friendly questions only (the bank's rule). -->
-<script type="application/json" id="maffs-calc-stages">{"stage-1": "optional", "stage-2": "optional", "stage-3": "optional", "stage-4": "optional", "stage-5": "required"}</script>
+<!-- The calculator, stage by stage (canon §4.4, `by stage`; contract ITS-ON-SALE-FIXES, Jon, 1 Dec 2026): Stages 1-4 are
+     non-calculator ("Non-calculator"): no calculator is mounted or offered, and a run holds only the bank's friendly questions (pen
+     and paper), each with the bank's "Try it with pen and paper" hint (its wording is the bank's HINT). Stage 5 is scientific
+     ("Scientific calculator required"): the shared calculator with its scientific keys (the power key, for terms of 3 to 5
+     years) behind its "Calculator" toggle, closed until the student opens it (the answers are four prices, so it composes into
+     no answer box; keypad.js stays, as check-calculator.py requires beside calculator.js). -->
+<script type="application/json" id="maffs-calc-stages">{"stage-1": "not allowed", "stage-2": "not allowed", "stage-3": "not allowed", "stage-4": "not allowed", "stage-5": "scientific"}</script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
 <script src="../../schools/assets/calculator.js"></script>
@@ -228,11 +229,11 @@ body.accessible .dealz{line-height:1.6}
       <p>Shop No. 52 has a sale on all year: the summer sale, Black Friday, the January sales, and the price rises in between. For every question Mr Dealz offers four prices. One is right; the other three are his mistakes. Pick the right one.</p>
       <p>Play the stages in order, or go straight to the one you need. Each starts with a worked example, then 10 questions.</p>
       <div class="stages" id="stageList">
-        <button class="stage-btn" type="button" data-stage="1"><span class="n">1</span><span><span class="t">Percentage of an amount</span><span class="d">How much is taken off the price?</span><span class="calc-badge" data-calc="optional" data-stage="stage-1">Calculator optional</span></span></button>
-        <button class="stage-btn" type="button" data-stage="2"><span class="n">2</span><span><span class="t">Increase and decrease</span><span class="d">The new price after a sale or a rise.</span><span class="calc-badge" data-calc="optional" data-stage="stage-2">Calculator optional</span></span></button>
-        <button class="stage-btn" type="button" data-stage="3"><span class="n">3</span><span><span class="t">Percentage change</span><span class="d">What percentage was knocked off, or added on?</span><span class="calc-badge" data-calc="optional" data-stage="stage-3">Calculator optional</span></span></button>
-        <button class="stage-btn" type="button" data-stage="4"><span class="n">4</span><span><span class="t">Reverse percentages</span><span class="d">The price before the sale or the rise.</span><span class="calc-badge" data-calc="optional" data-stage="stage-4">Calculator optional</span></span></button>
-        <button class="stage-btn" type="button" data-stage="5"><span class="n">5</span><span><span class="t">Interest and depreciation</span><span class="d">His Vegas fund and his van</span><span class="calc-badge" data-calc="required" data-stage="stage-5">Calculator required</span></span></button>
+        <button class="stage-btn" type="button" data-stage="1"><span class="n">1</span><span><span class="t">Percentage of an amount</span><span class="d">How much is taken off the price?</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-1">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="2"><span class="n">2</span><span><span class="t">Increase and decrease</span><span class="d">The new price after a sale or a rise.</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-2">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="3"><span class="n">3</span><span><span class="t">Percentage change</span><span class="d">What percentage was knocked off, or added on?</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-3">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="4"><span class="n">4</span><span><span class="t">Reverse percentages</span><span class="d">The price before the sale or the rise.</span><span class="calc-badge" data-calc="not-allowed" data-stage="stage-4">Non-calculator</span></span></button>
+        <button class="stage-btn" type="button" data-stage="5"><span class="n">5</span><span><span class="t">Interest and depreciation</span><span class="d">His Vegas fund and his van</span><span class="calc-badge" data-calc="scientific" data-stage="stage-5">Scientific calculator required</span></span></button>
       </div>
       <p class="hud-label" style="text-align:center;margin-top:.7rem">10 questions a stage</p>
     </div>
@@ -263,7 +264,7 @@ body.accessible .dealz{line-height:1.6}
       <div class="dealz" id="offer"></div>
       <div id="ansBlock">
         <div class="opts" id="opts" role="group" aria-label="Mr Dealz's four prices"></div>
-        <div id="calcWrap"><div id="calc"></div></div>
+        <div id="calcWrap" hidden><div id="calc"></div></div>
       </div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
@@ -309,18 +310,19 @@ body.accessible .dealz{line-height:1.6}
 
   // The stages, as the bank defines them. calc is what the page's maffs-calc-stages map says (canon §4.4).
   var STAGES = {
-    1: { name: 'Percentage of an amount', blurb: 'How much is taken off the price?', calc: 'optional' },
-    2: { name: 'Increase and decrease', blurb: 'The new price after a sale or a rise.', calc: 'optional' },
-    3: { name: 'Percentage change', blurb: 'What percentage was knocked off, or added on?', calc: 'optional' },
-    4: { name: 'Reverse percentages', blurb: 'The price before the sale or the rise.', calc: 'optional' },
-    5: { name: 'Interest and depreciation', blurb: 'His Vegas fund and his van', calc: 'required' }
+    1: { name: 'Percentage of an amount', blurb: 'How much is taken off the price?', calc: 'not allowed' },
+    2: { name: 'Increase and decrease', blurb: 'The new price after a sale or a rise.', calc: 'not allowed' },
+    3: { name: 'Percentage change', blurb: 'What percentage was knocked off, or added on?', calc: 'not allowed' },
+    4: { name: 'Reverse percentages', blurb: 'The price before the sale or the rise.', calc: 'not allowed' },
+    5: { name: 'Interest and depreciation', blurb: 'His Vegas fund and his van', calc: 'scientific' }
   };
 
   // Mr Dealz's lines (Jon, 1 Dec 2026, contract ITS-ON-SALE-GAME), verbatim. He is never drawn.
   var OFFER = ['Here, it\'s definitely one of these prices, you figure it out, I have other customers.',
                'One of these is right. I wrote them all down in 1987 and I\'ve lost my glasses since.',
                'The till knows. The till hasn\'t spoken to me since decimalisation.',
-               'I\'d tell you in shillings, but apparently that\'s \'not allowed\' now.'];
+               'I\'d tell you in shillings, but apparently that\'s \'not allowed\' now.',
+               'Quick, before the queue builds up. (There is no queue.)'];        // Jon, 1 Dec 2026 (contract ITS-ON-SALE-FIXES)
   var OFFER_S3 = 'Here, it\'s definitely one of these, you figure it out, I have other customers.';   // stage 3: the options are percentages
   var OFFER_S5 = 'I did these sums on the back of a betting slip. One of them\'s right.';
   var RIGHT = ['Should have charged more, I\'ll never get to visit Vegas at this rate.',
@@ -361,22 +363,39 @@ body.accessible .dealz{line-height:1.6}
     }));
     return shuffled(rng, opts);
   }
-  // The worked example is slot 0 (the easiest) with a fixed seed. The questions are slots 1 to 11 with one left out at random:
-  // 10 questions in the bank's own order, easiest first, and the example never among them.
+  // The worked example is slot 0 (the easiest) with a fixed seed. The questions are slots 1 to 11, 10 a run in the bank's own order,
+  // easiest first, and the example never among them.
+  //   Stage 5 (scientific calculator): one slot left out at random.
+  //   Stages 1-4 (non-calculator; ITS-ON-SALE-FIXES, Jon, 1 Dec 2026): only questions the bank marks friendly (pen and paper). That
+  //   is read from each question drawn, never from a list of slots: a slot that gives no friendly question is left out. The slots
+  //   left are fewer than 10, so the run is made up with a second question from some of them, chosen at random, on different numbers.
   function example(stage) { return G.question(stage, 0, makeRng(7000 + stage)); }
   function session(stage, seed) {
-    var rng = makeRng(seed), slots = [], i;
-    for (i = 1; i < G.SLOTS; i++) slots.push(i);
-    slots.splice(Math.floor(rng() * slots.length), 1);
-    // A slot's numbers are the bank's own random choice; two slots of one shape (Stage 5 has pairs) can land on the same wording, so a
-    // question whose wording is already in the session is drawn again.
-    var seen = {};
-    var qs = slots.map(function (sl, k) {
-      var q, t = 0;
-      do { q = G.question(stage, sl, makeRng(seed * 31 + k * 977 + stage + t * 7919)); } while (seen[q.stem] && ++t < 50);
-      seen[q.stem] = true;
+    var rng = makeRng(seed), penOnly = STAGES[stage].calc === 'not allowed', slots = [], i, k = 0, seen = {}, nums = {};
+    // One question of a slot. The numbers are the bank's own random choice, so a question whose wording is already in the session
+    // is drawn again (Stage 5 has pairs of one shape); so is one on a slot's earlier numbers, and one that is not friendly in a
+    // non-calculator stage. null when 50 draws give none.
+    function draw(sl) {
+      var q, t = 0, key, n = k++;
+      do {
+        q = G.question(stage, sl, makeRng(seed * 31 + n * 977 + stage + t * 7919));
+        key = sl + ':' + JSON.stringify(q.params);
+      } while ((seen[q.stem] || nums[key] || (penOnly && !q.friendly)) && ++t < 50);
+      if (seen[q.stem] || nums[key] || (penOnly && !q.friendly)) return null;
+      seen[q.stem] = true; nums[key] = true;
       return q;
-    });
+    }
+    for (i = 1; i < G.SLOTS; i++) slots.push(i);
+    if (!penOnly) slots.splice(Math.floor(rng() * slots.length), 1);
+    var qs = slots.map(draw).filter(function (q) { return q; });
+    if (penOnly) {
+      var pool = qs.map(function (q) { return q.slot; }), round = 0, extra;
+      while (qs.length < PER && pool.length && round++ < 3) {
+        shuffled(rng, pool).forEach(function (sl) { if (qs.length < PER && (extra = draw(sl))) qs.push(extra); });
+      }
+      while (qs.length > PER) qs.splice(Math.floor(rng() * qs.length), 1);
+      qs = qs.map(function (q, j) { return [q, j]; }).sort(function (a, b) { return a[0].slot - b[0].slot || a[1] - b[1]; }).map(function (e) { return e[0]; });
+    }
     qs.forEach(function (q) { q.options = optionsFor(q, rng); });     // the session's own rng, after the slots are chosen
     return qs;
   }
@@ -458,9 +477,12 @@ body.accessible .dealz{line-height:1.6}
       b.addEventListener('click', function () { pick(b); });   // on the button itself, so each price is its own control
       box.appendChild(b);
     });
-    // The calculator (canon §4.4, by stage): behind its toggle, closed, in every stage; its badge says optional or required.
-    if (!calc && window.MaffsCalc) calc = MaffsCalc.mount($('calc'), { dock: $('qcard') });
+    // The calculator (canon §4.4, by stage): Stage 5 only, with the scientific keys (the power key), behind its toggle, closed.
+    // Mounted the first time Stage 5 is played; in Stages 1-4 (non-calculator) it is neither mounted nor on the screen.
+    var sci = STAGES[stage].calc === 'scientific';
+    if (sci && !calc && window.MaffsCalc) calc = MaffsCalc.mount($('calc'), { keys: 'scientific', dock: $('qcard') });
     if (calc) { calc.close(); calc.clear(); }
+    $('calcWrap').hidden = !sci;
     MaffsLock.fresh(box);
     state = 'asking';
   }
