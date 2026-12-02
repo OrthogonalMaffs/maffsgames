@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-02 (cloud): LARGE-SCREEN-ZOOM-HELPER (one conversion from screen px to page px in the large-screen layer, `MaffsLargeScreen.zoom()` and `toPage()`; rule 8 forbids any other reading of the zoom; `docs/handover/contracts/2026-12-02-large-screen-zoom-helper.md`)
+
+Claude Code (cloud), a fresh session, branch `claude/zen-clarke-l65e6b` from main 8155b62. Medium tier (merge on green).
+- **Close-out, LARGE-SCREEN-RULE:** [#966](https://github.com/OrthogonalMaffs/maffsgames/pull/966) (head 2fb7c29) squash-merged 1 Dec 23:55 UTC as 9f4004c by merge-pr.py; its last line, as its watch printed it (the contract's quote): "main 9f4004c run 46774283684: GREEN". Read by `gh api` this session, main on 9f4004c: check-site 46774283684, phone-fit-full 46774283679 and pages 46774281973, each success, first attempt. The merged commit's title says "nine games join" where eight joined (the PR body is right; history is not rewritten). Its contract moved to `docs/history/contracts/`.
+- **Next:** the layer's two functions, rule 8, the callers, the two joins.
+
 ## 2026-12-01 (cloud): LARGE-SCREEN-RULE (every game page on the large-screen layer or on a NOT_YET list that only shrinks; canon §7.5.9; the first ten games joined; `docs/handover/contracts/2026-12-01-large-screen-rule.md`)
 
 Claude Code (cloud), a fresh session, branch `claude/great-meitner-44vl9l` from main 503adb3. Medium tier (merge on green).
