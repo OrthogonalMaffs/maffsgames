@@ -15,7 +15,8 @@ TWO NEEDS (contract LARGE-SCREEN-AA-REFRESH, 2 Dec 2026). Aa makes a page's text
 measured twice over the same grid, seeds, levels, starts and variants: in the normal reading mode ("need"), and in Aa
 ("need_aa"), entered the way a student enters it: once the page has loaded, its own Aa toggle (#a11yToggle; ROUTES'
 "aa" in check-large-screen.py for a page whose toggle has another id) is pressed once and <body> is confirmed to
-carry class "accessible" before anything is played (a page that keeps its toggle off the start screen, as
+carry class "accessible" before anything is played, and again at every reading (a reading in the wrong mode fails
+the run) (a page that keeps its toggle off the start screen, as
 like-terms-collector and negative-number-line do, has it pressed as soon as the game has started, before the first
 question is read: the first moment a student can). The layer uses need_aa while <body> has that class. A page whose
 toggle cannot be pressed, or does not set the class, is not measured (the run fails and nothing is written).
@@ -99,6 +100,9 @@ async def measure(browser, base, rel, sem):
                         async def on(kind, r, info):
                             if kind not in ("question", "answered") or r["bottom"] is None:
                                 return
+                            if bool(r.get("aa")) != aa:          # every reading is taken in the mode it is counted under
+                                wrong_mode.append("%s %s" % (kind, info.get("q")))
+                                return
                             counts[kind] += 1
                             if kind == "answered" and info.get("correct") is False:
                                 counts["wrong"] += 1
@@ -106,7 +110,11 @@ async def measure(browser, base, rel, sem):
                             if need > best["need"]:
                                 best.update(need=need, what="the answer controls" if kind == "question" else "Next after an answer",
                                             question=info.get("q"), seed=seed, window=[w, h], level=level, start=start, variant=variant)
+                        wrong_mode = []
                         note = await cl.walk(page, BASE, rel, on, start=start, variant=variant)
+                        if wrong_mode and not note:
+                            note = "%d screens were not in %s (<body>'s class \"accessible\"): %s" % (
+                                len(wrong_mode), "Aa" if aa else "normal mode", ", ".join(wrong_mode[:4]))
                     finally:
                         await ctx.close()
                 counts["sessions"] += 1
