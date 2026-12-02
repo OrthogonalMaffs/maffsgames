@@ -479,7 +479,11 @@ BIG_JS = r"""([words, minText, minCard]) => {
   const fold = innerHeight - (fixed ? footer.getBoundingClientRect().height : 0);
   const bodyFont = getComputedStyle(document.body).fontFamily.split(',')[0].trim();
   const out = {bad: [], n: 0, ends: 0, fold: fold, card: [1e9, 1e9], text: 1e9};
-  const px = (v) => parseFloat(v) || 0;
+  // A computed length (a border, the tick's offsets and size) is in the page's own px and a box in screen px: under the
+  // large-screen layer's zoom one page px is z screen px, so a length laid against a box is multiplied by it. Text sizes
+  // are computed lengths, judged in page px; a card's size is its size on screen (it grows with the screen).
+  const z = (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1);
+  const own = (v) => parseFloat(v) || 0, px = (v) => own(v) * z;
   for (const lv of Object.keys(ALL_BANKS)) {
     currentLevel = lv;
     const pool = getCardPool();
@@ -526,7 +530,7 @@ BIG_JS = r"""([words, minText, minCard]) => {
         const isWords = pc.type === 'expr' && words.includes(pc.card.id);
         if (isWords && maths) say('a description is drawn by KaTeX, not as plain text in the page font');
         if (!isWords && !span.querySelector('.katex-html')) say('maths is not drawn by KaTeX');
-        const size = px(getComputedStyle(maths || span).fontSize);
+        const size = own(getComputedStyle(maths || span).fontSize);
         out.text = Math.min(out.text, size);
         if (size < minText - 0.01) say('its text is ' + (Math.round(size * 10) / 10) + ' px, under ' + minText);
         if (!maths) { const f = getComputedStyle(span).fontFamily.split(',')[0].trim();
@@ -737,10 +741,10 @@ PLANTS = [
       ("  span.style.fontSize=Math.max(whole,loose,PAIR_TEXT_MIN)+'px';\n", "  span.style.fontSize='';\n")],
      'px, under 14'),
     (PAIRS_TAG + ', normal 1920x1080', 'the 600 px cap on the Pairs grid',
-     'const room=Math.min(1400,document.documentElement.clientWidth)-pad;', 'const room=Math.min(600,document.documentElement.clientWidth)-pad;',
+     'const room=Math.min(1400,document.documentElement.clientWidth/z)-pad;', 'const room=Math.min(600,document.documentElement.clientWidth)/z-pad;',
      [], 'under 150'),
     (GATE_TAG + ', normal 375x667', 'the big-screen threshold removed',
-     'function pairsOffered(){return window.innerWidth>=600&&window.innerHeight>=500;}', 'function pairsOffered(){return true;}',
+     'function pairsOffered(){const z=pageZoom();return window.innerWidth/z>=600&&window.innerHeight/z>=500;}', 'function pairsOffered(){return true;}',
      [], 'Pairs starts'),
 ]
 
