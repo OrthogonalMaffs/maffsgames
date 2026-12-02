@@ -303,13 +303,17 @@ body.accessible .dealz{line-height:1.6}
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tex(t) {
     if (window.katex) { try { return katex.renderToString(t, { throwOnError: false }); } catch (e) { /* fall through */ } }
-    return esc(t.replace(/\\pounds ?/g, '£').replace(/\\times ?/g, '×').replace(/\\div ?/g, '÷').replace(/\\%/g, '%'));
+    return esc(t.replace(/\\pounds ?/g, '£').replace(/\\times ?/g, '×').replace(/\\div ?/g, '÷').replace(/\\%/g, '%').replace(/\{,\}/g, ','));
   }
   // The bank's plain working becomes KaTeX as it is drawn (MaffsPercentagesMoneyTex); the bank's strings are not rewritten.
   function renderLine(line) {
     return MaffsPercentagesMoneyTex.texify(line).split(/\\\(|\\\)/).map(function (part, i) { return i % 2 ? '<span class="glue">' + tex(part) + '</span>' : esc(part); }).join('');
   }
-  function money(p) { return '£' + (p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2)); }
+  // A price on a tag, written as the bank writes money: pounds of 1,000 or more with their thousands comma (£20,000).
+  function money(p) {
+    var s = p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2), dot = s.indexOf('.'), whole = dot < 0 ? s : s.slice(0, dot);
+    return '£' + whole.replace(/\B(?=(\d{3})+$)/g, ',') + (dot < 0 ? '' : s.slice(dot));
+  }
 
   // The stages, as the bank defines them. calc is what the page's maffs-calc-stages map says (canon §4.4).
   var STAGES = {

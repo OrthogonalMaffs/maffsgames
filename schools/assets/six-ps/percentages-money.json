@@ -2344,7 +2344,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £4000 into a savings account paying 4% compound interest a year. How much is in his Vegas fund after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £4,000 into a savings account paying 4% compound interest a year. How much is in his Vegas fund after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2354,7 +2354,7 @@
     "Compound interest: each year's interest is added, so the next year's is worked out on the new amount. The multiplier is 100% + 4% = 104% = 1.04.",
     "Year 1: 4000 × 1.04 = 4160",
     "Year 2: 4160 × 1.04 = 4326.4",
-    "As a power: 4000 × 1.04^2 = 4326.4, which is £4326.40 to the nearest penny."
+    "As a power: 4000 × 1.04^2 = 4326.4, which is £4,326.40 to the nearest penny."
    ],
    "slip": [
     {
@@ -2398,7 +2398,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper's delivery van cost £18000 new. Its value falls by 12% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £18,000 new. Its value falls by 12% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2408,7 +2408,7 @@
     "Depreciation: the value falls by 12% of its value each year. The multiplier is 100% − 12% = 88% = 0.88.",
     "Year 1: 18000 × 0.88 = 15840",
     "Year 2: 15840 × 0.88 = 13939.2",
-    "As a power: 18000 × 0.88^2 = 13939.2, which is £13939.20 to the nearest penny."
+    "As a power: 18000 × 0.88^2 = 13939.2, which is £13,939.20 to the nearest penny."
    ],
    "slip": [
     {
@@ -2440,7 +2440,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £2500 into a savings account paying 8% compound interest a year. How much is in his Vegas fund after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £2,500 into a savings account paying 8% compound interest a year. How much is in his Vegas fund after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2451,7 +2451,7 @@
     "Year 1: 2500 × 1.08 = 2700",
     "Year 2: 2700 × 1.08 = 2916",
     "Year 3: 2916 × 1.08 = 3149.28",
-    "As a power: 2500 × 1.08^3 = 3149.28, which is £3149.28 to the nearest penny."
+    "As a power: 2500 × 1.08^3 = 3149.28, which is £3,149.28 to the nearest penny."
    ],
    "slip": [
     {
@@ -2495,7 +2495,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £2500 into a savings account paying 2% simple interest a year. How much is in his Vegas fund after 4 years?",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £2,500 into a savings account paying 2% simple interest a year. How much is in his Vegas fund after 4 years?",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2503,9 +2503,9 @@
    },
    "worked": [
     "This is simple interest: the same amount is added every year.",
-    "Each year: 2% of £2500 = £50.",
+    "Each year: 2% of £2,500 = £50.",
     "After 4 years: 4 × £50 = £200 interest.",
-    "Total = £2500 + £200 = £2700."
+    "Total = £2,500 + £200 = £2,700."
    ],
    "slip": [
     {
@@ -2537,7 +2537,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper's delivery van cost £24000 new. Its value falls by 10% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £24,000 new. Its value falls by 10% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2548,7 +2548,7 @@
     "Year 1: 24000 × 0.9 = 21600",
     "Year 2: 21600 × 0.9 = 19440",
     "Year 3: 19440 × 0.9 = 17496",
-    "As a power: 24000 × 0.9^3 = 17496, which is £17496 to the nearest penny."
+    "As a power: 24000 × 0.9^3 = 17496, which is £17,496 to the nearest penny."
    ],
    "slip": [
     {
@@ -2696,7 +2696,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £1000 into a savings account paying 2% simple interest a year. How much interest does it earn in 5 years?",
+   "stem": "A shopkeeper is saving for a trip to Las Vegas. He puts £1,000 into a savings account paying 2% simple interest a year. How much interest does it earn in 5 years?",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2704,7 +2704,7 @@
    },
    "worked": [
     "This is simple interest: the same amount is added every year.",
-    "Each year: 2% of £1000 = £20.",
+    "Each year: 2% of £1,000 = £20.",
     "After 5 years: 5 × £20 = £100 interest."
    ],
    "slip": [
@@ -2737,7 +2737,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper's delivery van cost £8000 new. Its value falls by 10% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £8,000 new. Its value falls by 10% each year. What is it worth after 2 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2747,7 +2747,7 @@
     "Depreciation: the value falls by 10% of its value each year. The multiplier is 100% − 10% = 90% = 0.9.",
     "Year 1: 8000 × 0.9 = 7200",
     "Year 2: 7200 × 0.9 = 6480",
-    "As a power: 8000 × 0.9^2 = 6480, which is £6480 to the nearest penny."
+    "As a power: 8000 × 0.9^2 = 6480, which is £6,480 to the nearest penny."
    ],
    "slip": [
     {
@@ -2839,7 +2839,7 @@
    },
    "band": 5,
    "calc": true,
-   "stem": "A shopkeeper's delivery van cost £12000 new. Its value falls by 25% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
+   "stem": "A shopkeeper's delivery van cost £12,000 new. Its value falls by 25% each year. What is it worth after 3 years? Give your answer to the nearest penny.",
    "diagram": null,
    "format": "money",
    "answer": {
@@ -2850,7 +2850,7 @@
     "Year 1: 12000 × 0.75 = 9000",
     "Year 2: 9000 × 0.75 = 6750",
     "Year 3: 6750 × 0.75 = 5062.5",
-    "As a power: 12000 × 0.75^3 = 5062.5, which is £5062.50 to the nearest penny."
+    "As a power: 12000 × 0.75^3 = 5062.5, which is £5,062.50 to the nearest penny."
    ],
    "slip": [
     {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: It's on Sale! (every question of the five stages over 40 seeds a slot recomputed from its own params with exact fractions, never from the module's code: answer, every named slip that passes the four rules (positive, exact, different from the answer and from each other, plausible: in stage 1 less than the price, in stage 3 under 100% off a sale), at least three, each at the recomputed value of its mistake, in the stated order; the numbers in the stem, the worked lines; sessions of 10 questions easiest first with the example never among them, 40 seeded runs a stage: in stages 1-4 (non-calculator) every question friendly as recomputed here and no slot twice on the same numbers, in stage 5 ten distinct slots; every session's four options: distinct as shown, exactly one the recomputed answer, the other three in the recomputed slip set, never 100% or more off a sale, drawn from the whole set and the answer in every place; every wrong option of every slot picked: its own slip's line and the worked lines; a right one: a RIGHT line and the why; marking by data-val, the shown text swapped; Mr Dealz's lines verbatim from the contract, by stage, never one twice in a row; the start picture's tag and file (1600 x 873, its sha256) and the posters' words aria-hidden; no other picture; every stage played at 390 px, a full stage each, and at 375, 360, 320, 1280 and 1366 px, the first questions: the offer line and the four prices above the fold, Next above the fold, the calculator by stage (stages 1-4 badged Non-calculator with no calculator mounted or on the screen; stage 5 badged Scientific calculator required, its power key working 20000 x 0.8^3 = 10240), no sideways scroll, one submission a stage; the old-money stickers on the window's glass and none on the door; no circle drawn on a price tag or the answer tag; fault-injection self-test: the planted faults, each caught, including an option that equals another, a wrong option not in the slip set, the answer missing from the options, a sale option of 100% or more, marking by the shown text, a slip of 100% or more on a sale, an amount off of the price or more, a question with two slips, a passing candidate missing from the set, stage 5 mounted with the basic panel, a calculator slot in a stage 1-4 run, a calculator in stage 1, a sticker back on the door and the radio circle back on the tags) | | 4
+# ci-shards: It's on Sale! (every question of the five stages over 40 seeds a slot recomputed from its own params with exact fractions, never from the module's code: answer, every named slip that passes the four rules (positive, exact, different from the answer and from each other, plausible: in stage 1 less than the price, in stage 3 under 100% off a sale), at least three, each at the recomputed value of its mistake, in the stated order; the numbers in the stem, the worked lines; sessions of 10 questions easiest first with the example never among them, 40 seeded runs a stage: in stages 1-4 (non-calculator) every question friendly as recomputed here and no slot twice on the same numbers, in stage 5 ten distinct slots; every session's four options: distinct as shown, exactly one the recomputed answer, the other three in the recomputed slip set, never 100% or more off a sale, drawn from the whole set and the answer in every place; every wrong option of every slot picked: its own slip's line and the worked lines; a right one: a RIGHT line and the why; marking by data-val, the shown text swapped; Mr Dealz's lines verbatim from the contract, by stage, never one twice in a row; the start picture's tag and file (1600 x 873, its sha256) and the posters' words aria-hidden; no other picture; every stage played at 390 px, a full stage each, and at 375, 360, 320, 1280 and 1366 px, the first questions: the offer line and the four prices above the fold, Next above the fold, the calculator by stage (stages 1-4 badged Non-calculator with no calculator mounted or on the screen; stage 5 badged Scientific calculator required, its power key working 20000 x 0.8^3 = 10240), no sideways scroll, one submission a stage; the old-money stickers on the window's glass and none on the door; no circle drawn on a price tag or the answer tag; every amount of a thousand pounds or more written with its comma (stem, worked lines, slip lines, tags, the screen) and its data-val unchanged pence; fault-injection self-test: the planted faults, each caught, including an option that equals another, a wrong option not in the slip set, the answer missing from the options, a sale option of 100% or more, marking by the shown text, a slip of 100% or more on a sale, an amount off of the price or more, a question with two slips, a passing candidate missing from the set, stage 5 mounted with the basic panel, a calculator slot in a stage 1-4 run, a calculator in stage 1, money of a thousand pounds without its comma (the bank, and a price tag), a sticker back on the door and the radio circle back on the tags) | | 4
 # ci-deps: games/its-on-sale/ schools/assets/percentages-money-generator.js
 """Independent verification for It's on Sale! (games/its-on-sale/), built 27 Oct 2026 (contract ITS-ON-SALE, Jon), rebuilt as
 Mr Dealz's shop, multiple choice, 1 Dec 2026 (contract ITS-ON-SALE-GAME). SR-30: checked from its first PR.
@@ -41,6 +41,9 @@ Python, from each question's own `params` and with exact fractions, never from t
             stages 1-4 show "Non-calculator" on the start screen and in the header, mount no calculator and show none; stage 5
             shows "Scientific calculator required" and its toggle opens the scientific panel, whose power key works the bank's
             own keying, 20000 x 0.8^3 = 10240.
+  Commas    money of a thousand pounds or more carries its thousands comma (step 4): the stem's amounts and the tags' labels are
+            compared with this script's own formatter, no stem, worked line, why, slip line or played screen holds a pound sign
+            followed by four digits, and a tag's data-val is still the plain number of pence.
   Look      the four old-money stickers measured in the page, in % of the picture: each inside the window's glass (x 12-62%,
             y 22-72%), none on the door (x 74-90%), none over another; a price tag and the answer tag draw no ::before or
             ::after circle and keep no one-sided padding for one.
@@ -116,7 +119,16 @@ def half_up(x):                         # a Fraction to the nearest penny, halve
 
 
 def money(p):
-    return '£' + (str(p // 100) if p % 100 == 0 else '%d.%02d' % (p // 100, p % 100))
+    """Money as it must be written: pounds of 1,000 or more with their thousands comma (contract ITS-ON-SALE-FIXES, step 4)."""
+    return '£' + '{:,}'.format(p // 100) + ('' if p % 100 == 0 else '.%02d' % (p % 100))
+
+
+NO_COMMA = re.compile(r'£\d{4,}')         # an amount of GBP 1,000 or more written without its comma
+
+
+def bare(text):
+    m = NO_COMMA.search(text or '')
+    return m.group(0) if m else None
 
 
 # ---------------------------------------------------------------- recompute a question from its params
@@ -303,6 +315,10 @@ def check_question(q):
     for n in need:
         if n and n not in stem:
             errs.append('%s: the stem %r does not say %r' % (tag, stem[:70], n))
+    # money of GBP 1,000 or more has its comma, wherever the bank writes it
+    for what, text in [('stem', stem), ('why', q.get('why'))] + [('worked line', ln) for ln in q['worked']] + [('%s line' % s['kind'], s['line']) for s in q['slips']]:
+        if bare(text):
+            errs.append('%s: the %s writes %s without its thousands comma' % (tag, what, bare(text)))
     # the worked lines
     w = q['worked']
     if len(w) < 2 or any(not ln for ln in w):
@@ -764,6 +780,9 @@ def play_stage(page, st, size, out, nq, played5=False):
             out.append('%s q%d: the answer showed no worked lines' % (where, qn))
         if fb['sw'] > fb['iw']:
             out.append('%s q%d: sideways scroll after marking' % (where, qn))
+        shown = page.evaluate("document.getElementById('qcard').innerText")
+        if bare(shown) or any(bare(v['label']) for v in info['vals']):
+            out.append('%s q%d: the screen writes %s without its thousands comma' % (where, qn, bare(shown) or [v['label'] for v in info['vals']]))
         page.evaluate('IOS.ui.next()')
         page.wait_for_timeout(100)
     if nq == 10:
@@ -913,6 +932,10 @@ PLANTS = [
      [("penOnly = STAGES[stage].calc === 'not allowed', slots", "penOnly = false, slots")], 'engine', r'a run holds a question that is not friendly'),
     ('a calculator on the screen in stage 1 (mounted in every stage)', 'page',
      [("var sci = STAGES[stage].calc === 'scientific';", "var sci = true;")], 'play', r'(a calculator is on the screen|a calculator is mounted) in a non-calculator stage'),
+    ('money of a thousand pounds or more without its comma (the bank)', 'module',
+     [("return '£' + whole.replace(/\\B(?=(\\d{3})+$)/g, ',') + (dot < 0 ? '' : s.slice(dot));", "return '£' + s;")], 'engine', r'without its thousands comma'),
+    ('a price tag of a thousand pounds or more without its comma (the page)', 'page',
+     [("return '£' + whole.replace(/\\B(?=(\\d{3})+$)/g, ',') + (dot < 0 ? '' : s.slice(dot));", "return '£' + s;")], 'engine', r"is shown as '£\d{4,}"),
     ('a sticker back on the door', 'page',
      [(".stk.k1{left:57.2%;top:23.6%;", ".stk.k1{left:79.4%;top:27%;")], 'engine', r'is on the door'),
     ('a sticker off the glass (on the fascia)', 'page',
