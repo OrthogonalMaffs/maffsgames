@@ -13,7 +13,13 @@
 The guard, from the GitHub REST API through `gh api` (the credentials the lanes already use):
 
   (a) the PR is open, and its Gate ("Gate (every job passed)") is a completed success on the PR's head commit;
-  (a') the PR head's phone-fit run (PHONE-FIT-CHANGED-GAMES, 22 Nov 2026): .github/workflows/phone-fit-full.yml runs on
+  (a-conflict) a PR that conflicts with main (MERGE-RUNS-DIRECT, 2 Dec 2026): GitHub starts no pull_request workflow on
+      a PR it cannot merge, so its Gate never comes (#974 waited about 45 minutes for one on 2 Dec). When the head has no
+      Gate check and the PR record, read on every pass, has `mergeable` false, the guard refuses on that pass, naming
+      mergeable_state, and does not wait out --wait. `mergeable` null (GitHub still computing it) is waited on as before
+      and read again on the next pass. When the head has a Gate check, `mergeable` changes nothing: a Gate that ran is
+      judged as (a) says. --override never waives it.
+  (a')the PR head's phone-fit run (PHONE-FIT-CHANGED-GAMES, 22 Nov 2026): .github/workflows/phone-fit-full.yml runs on
       every pull request and measures the games the PR changes (all of them for a shared path, none when it changes
       neither). The newest pull_request run of it on the head commit must be a completed success, judged as the Gate
       is, by its own status and conclusion. Every push to a PR starts one, so no run on the head means not started yet:
@@ -53,6 +59,16 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
   (c) the squash message it builds has GitHub's skip markers disarmed (GATE-FIX): the PR's title and body become the
       commit's title and message, and a body that quotes "[skip ci]" (#631's did) would stop main's run. Each bracketed
       marker keeps its words in round brackets; "skip-checks: true" loses its colon.
+
+Where the runs are found (MERGE-RUNS-DIRECT, 2 Dec 2026) changes none of the rules above. Every run lookup ((a')'s
+phone-fit run, (a'')'s Gate run and phone-fit run, (b)'s and the watch's main runs) goes through runs_on(): the commit's
+own check runs (commits/<sha>/check-runs, every page, filter=all), the run id in each GitHub Actions check run's
+details_url (/actions/runs/<id>/), and each distinct run's own record (actions/runs/<id>), kept when its path is the
+workflow's file, its head_sha the commit and its event one asked for. GitHub writes both as the runs happen; the
+filtered workflow-run listing read before lagged by up to two hours on 2 Dec 2026 (#972's heads 535925b and a52992f). A
+run that has created no check run yet is not seen, as a run not yet listed was not: "not finished", never green. If an
+Actions check run's details_url carries no run id, that one lookup reads the workflow-run listing as before and says so
+on stderr. (b) reads the runs on main's newest merge as (b') picks it, the watch the runs on the commit it watches.
 
 --override "<ruling>" waives (b) and only (b): it writes the ruling, with the run and any unfinished or red jobs it
 overrode, as a comment on the
@@ -194,6 +210,67 @@ gh_api = with_retry(gh_raw)
 
 R = "repos/{owner}/{repo}"   # gh fills these from the current checkout
 
+RUN_ID = re.compile(r"/actions/runs/(\d+)(?:[/?#]|$)")
+
+
+def _stderr(msg):
+    print(msg, file=sys.stderr)
+
+
+def _same_sha(run, sha):
+    return (run.get("head_sha") or "").lower().startswith(sha.lower())
+
+
+def runs_on(api, sha, workflow, events, listing, say=None, on_sha=_same_sha):
+    """(MERGE-RUNS-DIRECT) The runs of `workflow` (a file in .github/workflows/) on commit `sha` whose event is in `events`,
+    found where GitHub writes them as they happen: the commit's check runs (every page, filter=all), the run id in each
+    GitHub Actions check run's details_url, and each distinct run's own record, kept when its path is the workflow's file,
+    its head_sha `sha` and its event in `events`. A run with no check run yet is not seen. If an Actions check run's
+    details_url carries no run id, this one lookup reads `listing` (the workflow-run listing read before) instead, keeping
+    the runs on `sha` whose event is in `events`, and says so through `say` (default: stderr). `on_sha` is the head_sha
+    test (a short sha matches as a prefix); the selftest plants a fault through it."""
+    checks, page, total = [], 1, None
+    while page <= 50:
+        d = api("GET", "%s/commits/%s/check-runs?per_page=100&filter=all&page=%d" % (R, sha, page))
+        got = d.get("check_runs", [])
+        checks += got
+        total = d.get("total_count", len(checks)) if total is None else total
+        if not got or len(checks) >= total:
+            break
+        page += 1
+    ids, blind = [], []
+    for c in checks:
+        if ((c.get("app") or {}).get("slug") or "github-actions") != "github-actions":
+            continue   # another app's check run has no workflow run behind it
+        m = RUN_ID.search(c.get("details_url") or "")
+        if not m:
+            blind.append(c)
+        elif int(m.group(1)) not in ids:
+            ids.append(int(m.group(1)))
+    if blind:
+        (say or _stderr)("note: check run %s (%r) on %s carries no run id in its details_url (%r); %s's runs on it are read "
+                         "from the workflow-run listing for this lookup" % (blind[0].get("id"), blind[0].get("name"),
+                                                                             sha[:7], blind[0].get("details_url"), workflow))
+        d = api("GET", listing)
+        return [r for r in d.get("workflow_runs", []) if on_sha(r, sha) and r.get("event") in events]
+    path, runs = ".github/workflows/" + workflow, []
+    for i in ids:
+        r = api("GET", "%s/actions/runs/%d" % (R, i))
+        if (r.get("path") or "").split("@", 1)[0] == path and on_sha(r, sha) and r.get("event") in events:
+            runs.append(r)
+    return runs
+
+
+def check_conflict(number, pr, ok_a, why_a):
+    """(a-conflict) -> the refusal, or None. Only when the head has no Gate check: a PR GitHub reports as unmergeable
+    (`mergeable` false) gets no pull_request workflow, so its Gate will never come. `mergeable` null (still being
+    computed) is None here: the guard waits on and reads the PR again next pass. A Gate that ran is (a)'s to judge."""
+    if ok_a or ("no %r check on head" % GATE) not in why_a or pr.get("mergeable") is not False:
+        return None
+    return ("PR #%d conflicts with main (mergeable_state %s): GitHub runs no pull_request workflows on a PR it cannot merge. "
+            "Merge origin/main into the branch, keep both sides, push, and run merge-pr.py again."
+            % (number, pr.get("mergeable_state")))
+
 
 def check_gate(api, pr):
     """(a) -> (ok, why). The Gate on the head commit; the newest Gate check wins (a rerun replaces a failure)."""
@@ -214,9 +291,9 @@ def check_phone_fit(api, pr):
     """(a') -> (ok, why). The newest pull_request run of phone-fit-full.yml on the head commit, judged as the Gate is: by
     its own status and conclusion. No run yet is "not finished" (every PR push starts one), never green."""
     sha = pr["head"]["sha"]
-    d = api("GET", "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=20" % (R, PHONE_FIT, sha))
-    runs = sorted((r for r in d.get("workflow_runs", []) if r.get("head_sha") == sha and r.get("event") == "pull_request"),
-                  key=lambda r: r["id"])
+    found = runs_on(api, sha, PHONE_FIT, ("pull_request",),
+                    "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=20" % (R, PHONE_FIT, sha))
+    runs = sorted((r for r in found if r.get("head_sha") == sha and r.get("event") == "pull_request"), key=lambda r: r["id"])
     if not runs:
         return False, ("no phone-fit run on head %s yet, not finished (every push to a PR starts one; a head pushed before "
                        "PHONE-FIT-CHANGED-GAMES has none: merge main into the branch)" % sha[:7])
@@ -228,9 +305,10 @@ def check_phone_fit(api, pr):
     return True, "phone-fit run %s green on head %s" % (r["id"], sha[:7])
 
 
-def main_runs(api):
-    d = api("GET", "%s/actions/workflows/%s/runs?per_page=50" % (R, WORKFLOW))
-    runs = [r for r in d.get("workflow_runs", []) if r["event"] in MAIN_EVENTS and r["head_branch"] == "main"]
+def main_runs(api, sha):
+    """main's check-site runs (push or manual) on commit `sha`, newest first (MERGE-RUNS-DIRECT: found by runs_on())."""
+    found = runs_on(api, sha, WORKFLOW, MAIN_EVENTS, "%s/actions/workflows/%s/runs?per_page=50" % (R, WORKFLOW))
+    runs = [r for r in found if r["event"] in MAIN_EVENTS and r["head_branch"] == "main"]
     return sorted(runs, key=lambda r: r["created_at"], reverse=True)
 
 
@@ -292,20 +370,17 @@ def newest_merge(api, runs=None):
 def check_main(api, merge_of=newest_merge, jobs_of=run_jobs):
     """(b) -> (ok, why, run). Never guesses: an unfinished run or job, or no run at all, is not green; nor is a merge
     with no run of its own (b'). A Transient read is raised, not judged: the guard counts it as not finished."""
-    runs = main_runs(api)
-    if not runs:
-        return False, "no check-site run on main (push or manual) in the last 50 runs", None
-    going = [r for r in runs if r["status"] != "completed"]
+    sha, why = merge_of(api)
+    if sha is None:
+        return False, why, None
+    own = main_runs(api, sha)   # MERGE-RUNS-DIRECT: the runs on main's newest merge, from its check runs
+    if not own:
+        return False, ("main's newest merge %s has no check-site run of its own (push or manual): not green. A skip marker "
+                       "in its message stops the push run; start one by hand (workflow_dispatch on main)" % sha[:7]), None
+    going = [r for r in own if r["status"] != "completed"]
     if going:
         r = going[0]
         return False, "main's run %s (%s, %s) is %s, not finished" % (r["id"], r["event"], r["head_sha"][:7], r["status"]), r
-    sha, why = merge_of(api, runs)
-    if sha is None:
-        return False, why, None
-    own = [r for r in runs if r["head_sha"] == sha]
-    if not own:
-        return False, ("main's newest merge %s has no check-site run of its own (push or manual): not green. A skip marker "
-                       "in its message stops the push run; start one by hand (workflow_dispatch on main)" % sha[:7]), runs[0]
     r = own[0]
     if r["conclusion"] != "success":
         return False, "main's last full run %s (%s, %s, finished %s) is %s" % (
@@ -355,8 +430,9 @@ def gate_run_created(api, sha, gate):
     suite = (gate.get("check_suite") or {}).get("id")
     if suite is None:
         raise Refused("the Gate check %s names no check suite" % gate.get("id"))
-    d = api("GET", "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=100" % (R, WORKFLOW, sha))
-    own = [r for r in d.get("workflow_runs", [])
+    found = runs_on(api, sha, WORKFLOW, ("pull_request",),
+                    "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=100" % (R, WORKFLOW, sha))
+    own = [r for r in found
            if r.get("check_suite_id") == suite and r.get("head_sha") == sha and r.get("event") == "pull_request"]
     if not own:
         raise Refused("no check-site pull_request run on head %s is in the Gate check's check suite %s" % (sha[:7], suite))
@@ -387,8 +463,9 @@ def check_fresh(api, pr, waived=False, merge_of=newest_merge, inside=in_branch, 
         gates = sorted((x for x in checks if x["name"] == GATE), key=lambda x: x["id"])
         if gates:   # the Gate check (a) judges: the newest
             judged.append(("Gate", gate_when(api, sha, gates[-1])[1]))
-        d = api("GET", "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=20" % (R, PHONE_FIT, sha))
-        runs = sorted((r for r in d.get("workflow_runs", []) if r.get("head_sha") == sha and r.get("event") == "pull_request"),
+        found = runs_on(api, sha, PHONE_FIT, ("pull_request",),
+                        "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=20" % (R, PHONE_FIT, sha))
+        runs = sorted((r for r in found if r.get("head_sha") == sha and r.get("event") == "pull_request"),
                       key=lambda r: r["id"])
         if runs:    # the run (a') judges: the newest
             judged.append(("phone-fit run", runs[-1].get("created_at")))
@@ -425,7 +502,8 @@ def git_local(ref):
 
 
 def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.sleep, log=print, clean=disarm,
-          head=None, local=no_local, clock=time.time, phone_check=check_phone_fit, fresh_check=check_fresh):
+          head=None, local=no_local, clock=time.time, phone_check=check_phone_fit, fresh_check=check_fresh,
+          conflict_check=check_conflict):
     """Merge or raise Refused. Returns (merge_response, judged_run).
 
     MERGE-PR-ROBUST: `head` is the commit expected at the PR's head (--head, or `local(<the PR's head ref>)`, the
@@ -456,6 +534,9 @@ def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.
                 sleep(POLL_S)
                 continue
             ok_a, why_a = check_gate(api, pr)
+            conflict = conflict_check(number, pr, ok_a, why_a)   # (a-conflict), never waived, never waited on
+            if conflict:
+                raise Refused(conflict)
             ok_p, why_p = phone_check(api, pr)          # (a'), never waived
             ok_b, why_b, run = main_check(api) if override is None else (True, "waived by --override", None)
             ok_f, why_f = fresh_check(api, pr, waived=override is not None)   # (a''), never waived, never waited on
@@ -498,7 +579,7 @@ def watch_state(api, sha):
     run, push or manual, on this commit). Green as (b) means it: the run completed success, and its latest attempt has at
     least one job, every one finished, each in JOB_OK. A failed job, or a run that completed anything but success, is red."""
     try:
-        own = [r for r in main_runs(api) if r["head_sha"].startswith(sha)]
+        own = [r for r in main_runs(api, sha) if r["head_sha"].startswith(sha)]
     except Refused as e:
         return "going", None, "main's runs could not be read (%s)" % e
     if not own:
@@ -602,7 +683,8 @@ def _run(i, event, status, concl, created, branch="main", sha="a" * 40):
 
 HEAD = "0ba5dc1be039d30de01f012835b5be7a09dd4a01"
 PR_OPEN = {"state": "open", "merged": False, "base": {"ref": "main"}, "head": {"sha": HEAD},
-           "title": "Handover: MATHTEXT-NOWRAP and CTS-SEVEN done", "body": "Docs only."}
+           "title": "Handover: MATHTEXT-NOWRAP and CTS-SEVEN done", "body": "Docs only.",
+           "mergeable": True, "mergeable_state": "clean"}   # MERGE-RUNS-DIRECT: the PR record's mergeable fields
 GATE_OK = {"check_runs": [{"id": 9, "name": GATE, "status": "completed", "conclusion": "success"},
                           {"id": 3, "name": "Plan", "status": "completed", "conclusion": "success"}]}
 GATE_RED = {"check_runs": [{"id": 9, "name": GATE, "status": "completed", "conclusion": "failure"}]}
@@ -652,8 +734,18 @@ JOBS_RED = JOBS_OK + [_job("Content verifiers 4", concl="failure")]
 class Fake:
     def __init__(self, pr=PR_OPEN, gate=GATE_OK, runs=GREEN, script=None, jobs=None, jobs_script=None, jobs_error=False,
                  max_per_page=None, commits=None, commits_error=False, faults=None, pr_script=None, gates=None,
-                 pf=None, compare=None, gate_runs=None):
+                 pf=None, compare=None, gate_runs=None, lag=False, misfile=None, blind=None, checks_per_page=None):
         self.pr, self.gate, self.runs, self.calls = pr, gate, runs, []
+        # MERGE-RUNS-DIRECT: runs_on() reads commits/<sha>/check-runs?...&filter=all and actions/runs/<id>. Both are
+        # answered from the run lists the listing answers from (main's runs or script, gate_runs, pf), each run under the
+        # commit it ran on, so every older case judges the same runs by the new route. A read on a commit that is not a
+        # PR head moves main's script on, as each listing read did. lag: the listing answers no runs (2 Dec 2026).
+        # misfile: {sha: [(run, workflow file)]} served under that sha's check runs whatever commit the run is on.
+        # blind: {sha: [check run]} whose details_url carries no run id. checks_per_page: the check runs in pages.
+        self.lag, self.misfile, self.blind, self.checks_per_page = lag, misfile or {}, blind or {}, checks_per_page
+        self._by_id, self._main_now = {}, None
+        self._heads = ({pr["head"]["sha"].lower()} | {p["head"]["sha"].lower() for p in (pr_script or [])}
+                       | {s.lower() for s in (gates or {})})
         # MERGE-GUARD (a''): compare is {base sha: status} for GET compare/<base>...<head>; a base not named reads
         # "ahead" (main's newest merge is in the branch), so every fixture older than (a'') passes it unread.
         # gate_runs: check-site.yml's pull_request runs on the head. A phone-fit script (pf) moves on once per poll
@@ -682,6 +774,15 @@ class Fake:
                 if f[2] is not None:
                     f[2] -= 1
                 raise classify(method, path, f[3])
+        if method == "GET" and "/check-runs" in path and "filter=all" in path:   # runs_on()
+            return self._checks(path.split("/commits/", 1)[1].split("/", 1)[0], int(path.rsplit("page=", 1)[1]))
+        if method == "GET" and re.search(r"/actions/runs/\d+$", path):           # runs_on(): one run's own record
+            rid = int(path.rsplit("/", 1)[1])
+            if rid not in self._by_id:
+                raise Refused("gh api GET %s failed: gh: Not Found (HTTP 404)" % path)
+            return self._by_id[rid]
+        if method == "GET" and "/actions/workflows/" in path and self.lag:
+            return {"workflow_runs": []}
         if method == "GET" and "/check-runs" in path:
             if self.gates is not None:
                 return self.gates[path.split("/commits/", 1)[1].split("/", 1)[0]]
@@ -732,6 +833,39 @@ class Fake:
         if method == "GET" and path.endswith("/git/ref/heads/main"):
             return {"object": {"sha": "m" * 40}}
         raise AssertionError("unexpected call %s %s" % (method, path))
+
+    def _main(self, advance):
+        """main's runs as they stand: a read for main moves the script on; a read on a PR head only looks."""
+        if advance or self._main_now is None:
+            now = self.script[0] if self.script else self.runs
+            if advance and len(self.script) > 1:
+                now = self.script.pop(0)
+            if not advance:
+                return now
+            self._main_now = now
+        return self._main_now
+
+    def _pf_runs(self, sha):
+        if self.pf is None:   # one completed success pull_request run on a PR head
+            return [_pfrun(sha, "completed", "success")] if sha.lower() in self._heads else []
+        if self._pf_now is None:
+            self._pf_now = self.pf.pop(0) if len(self.pf) > 1 else self.pf[0]
+        return self._pf_now
+
+    def _checks(self, sha, page):
+        """commits/<sha>/check-runs: one GitHub Actions check run for each run on `sha`, details_url naming its run."""
+        on = [(r, WORKFLOW) for r in self._main(sha.lower() not in self._heads)] + [(r, WORKFLOW) for r in self.gate_runs]
+        on += [(r, PHONE_FIT) for r in self._pf_runs(sha)]
+        picked = [(r, wf) for r, wf in on if r["head_sha"].lower().startswith(sha.lower())] + self.misfile.get(sha, [])
+        checks = []
+        for r, wf in picked:
+            self._by_id[r["id"]] = dict(r, path=".github/workflows/" + wf)
+            checks.append({"id": r["id"] * 10, "name": "a job of " + wf, "status": r["status"], "conclusion": r["conclusion"],
+                           "details_url": "https://github.com/o/r/actions/runs/%d/job/%d" % (r["id"], r["id"] * 10),
+                           "check_suite": {"id": r.get("check_suite_id", 1)}, "app": {"slug": "github-actions"}})
+        checks += self.blind.get(sha, [])
+        per = self.checks_per_page or max(len(checks), 1)
+        return {"total_count": len(checks), "check_runs": checks[(page - 1) * per:page * per]}
 
     def merged(self):
         return [c for c in self.calls if c[0] == "PUT"]
@@ -1212,7 +1346,7 @@ def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGIST
     case("[robust] --wait 0 and a 502 that outlasts the retries: refused, naming it", err and "HTTP 502" in err
          and not f.merged(), err or "MERGED")
 
-    f = Fake(faults=[["GET", "/actions/workflows/", 1, E502]], runs=RED)
+    f = Fake(faults=[["GET", "/commits/%s/check-runs" % ("a" * 40), 1, E502]], runs=RED)   # main's runs, read by runs_on()
     err, c, _ = try_guard(f, wait=600)
     case("[robust] a 502, then a red main: still refused red, not waited out", err and "failure" in err and not f.merged()
          and c.t == 5, err or "MERGED")
@@ -1480,7 +1614,7 @@ def fresh_cases(fresh=check_fresh):
 def watch_state_run_only(api, sha):
     """The planted fault: trusts the run's own status and conclusion and never reads its jobs, so a run that reads
     completed success while a job still runs is called green."""
-    own = [r for r in main_runs(api) if r["head_sha"].startswith(sha)]
+    own = [r for r in main_runs(api, sha) if r["head_sha"].startswith(sha)]
     if not own:
         return "none", None, "no run"
     r = own[0]
@@ -1490,8 +1624,10 @@ def watch_state_run_only(api, sha):
 
 
 def check_main_run_only(api):
-    """The check_main() before 22 Oct 2026, kept as the planted fault: the run's own status and conclusion, no jobs."""
-    runs = main_runs(api)
+    """The check_main() before 22 Oct 2026, kept as the planted fault: the run's own status and conclusion, no jobs.
+    (MERGE-RUNS-DIRECT: the runs it reads are main's newest merge's, as check_main() reads them.)"""
+    m = newest_merge(api)[0]
+    runs = main_runs(api, m) if m else []
     if not runs:
         return False, "no check-site run on main", None
     going = [r for r in runs if r["status"] != "completed"]
@@ -1501,6 +1637,166 @@ def check_main_run_only(api):
     if r["conclusion"] != "success":
         return False, "main's last full run %s is %s" % (r["id"], r["conclusion"]), r
     return True, "main's last full run %s is green" % r["id"], r
+
+
+def newest_run_commit(api, runs=None):
+    """The GATE-FIX planted fault on MERGE-RUNS-DIRECT's route: the old judge took the newest run, whatever commit it ran
+    on; here, the newest commit on main with a check-site run of its own, so a merge with no run is passed over."""
+    for c in api("GET", "%s/commits?sha=main&per_page=50" % R):
+        if main_runs(api, c["sha"]):
+            return c["sha"], None
+    return None, "no commit on main with a run"
+
+
+# ---- MERGE-RUNS-DIRECT (2 Dec 2026): runs found through the commit's check runs and each run's own record. On 2 Dec the
+# filtered workflow-run listing showed no runs for #972's heads 535925b and a52992f for about two hours after both had
+# finished green; `lag` replays that (the listing answers no runs). #974's head 90a362c conflicted with main and GitHub
+# started no Gate on it; merge-pr.py waited about 45 minutes. ----
+PR_DIRTY = dict(PR_OPEN, mergeable=False, mergeable_state="dirty")
+PR_COMPUTING = dict(PR_OPEN, mergeable=None, mergeable_state="unknown")
+NO_GATE = {"check_runs": [{"id": 3, "name": "Plan", "status": "completed", "conclusion": "success"}]}
+CONFLICT_SAID = ("PR #473 conflicts with main (mergeable_state dirty): GitHub runs no pull_request workflows on a PR it "
+                 "cannot merge. Merge origin/main into the branch, keep both sides, push, and run merge-pr.py again.")
+
+
+def direct_cases(conflict=check_conflict):
+    """-> list of (name, ok, detail, plants): `plants` names the planted faults the case must catch (selftest())."""
+    out = []
+
+    def case(name, ok, detail, *plants):
+        out.append((name, bool(ok), detail, set(plants)))
+
+    def go(fake, number=473, wait=0, **kw):
+        c, logs = Clock(), []
+        try:
+            guard(fake, number, wait=wait, sleep=c.sleep, clock=c, log=logs.append, conflict_check=conflict, **kw)
+            return None, c, logs
+        except Refused as e:
+            return str(e), c, logs
+
+    def listed(fake):
+        return [x for x in fake.calls if "/actions/workflows/" in x[1]]
+
+    # ---- each of the four lookups sees a run the listing does not show ----
+    f = Fake(lag=True)
+    ok, why = check_phone_fit(f, PR_OPEN)
+    case("[direct] (a') check_phone_fit finds the head's green phone-fit run the listing does not show, reading no listing",
+         ok and "45000000001" in why and not listed(f), why)
+
+    f = Fake(lag=True)
+    err, c, _ = go(f)
+    case("[direct] (a')+(b) with the listing empty (2 Dec), a PR with green runs merges at once, no listing read",
+         err is None and len(f.merged()) == 1 and c.t == 0 and not listed(f), err or "listing read %d" % len(listed(f)))
+
+    f = _ffake(F_AFTER, F_AFTER, lag=True)
+    got = gate_run_created(f, F_HEAD, _fgate()["check_runs"][0])
+    case("[direct] (a'') gate_run_created finds the Gate check's run the listing does not show (its suite's, not another's)",
+         got == (45866316754, F_AFTER) and not listed(f), repr(got))
+
+    said = ("main gained e72faba (LARGE-SCREEN-LAYER: the shared large-screen layer, piloted o) at 2026-11-26T17:35:08Z "
+            "after this PR's %s: merge main into the branch and let the checks re-run (AGENTS.md:58)")
+    f = _ffake(F_BEFORE, F_AFTER, lag=True)
+    err, c, _ = go(f, 930)
+    case("[direct] (a'') a stale Gate run the listing does not show is still found and refused",
+         err == said % "Gate started at 2026-11-26T17:16:26Z" and not f.merged() and not listed(f), err or "MERGED")
+
+    f = _ffake(F_AFTER, F_BEFORE, gate=_fgate(started="2026-11-26T18:01:00Z"), lag=True)
+    err, c, _ = go(f, 930)
+    case("[direct] (a'') the freshness judge finds a stale phone-fit run the listing does not show: refused (the listing "
+         "alone would have passed it unseen)",
+         err == said % "phone-fit run started at 2026-11-26T17:16:26Z" and not f.merged() and not listed(f), err or "MERGED")
+
+    f = Fake(lag=True)
+    got = [r["id"] for r in main_runs(f, "a" * 40)]
+    ok, why, _ = check_main(f)
+    case("[direct] (b) main_runs finds main's push run the listing does not show (and not the pull_request run on it)",
+         got == [39559008796] and ok and not listed(f), "%s %s" % (got, why))
+
+    c = Clock()
+    code, line = watch_main(Fake(runs=W_GREEN, lag=True), W, 0, sleep=c.sleep, clock=c)
+    case("[direct] (b) the watch finds main's run the listing does not show: GREEN",
+         code == 0 and line == "main fffffff run 41615387944: GREEN", line)
+
+    # ---- judged as before: unfinished is "not finished", failed is red ----
+    f = Fake(lag=True, pf=[[_pfrun(HEAD, "in_progress", None)]])
+    err, c, _ = go(f)
+    case("[direct] a phone-fit run found by the new route and still running is not finished (never green)",
+         err and "in_progress, not finished" in err and not f.merged(), err or "MERGED")
+
+    f = Fake(lag=True, pf=[[_pfrun(HEAD, "completed", "failure")]])
+    err, c, _ = go(f, wait=3600)
+    case("[direct] a failed phone-fit run found by the new route is red, refused at once",
+         err and "is failure" in err and c.t == 0 and not f.merged(), err or "MERGED")
+
+    f = Fake(lag=True, runs=GOING)
+    err, c, _ = go(f)
+    case("[direct] main's run found by the new route and in progress is not finished",
+         err and "in_progress, not finished" in err and not f.merged(), err or "MERGED")
+
+    f = Fake(lag=True, runs=RED)
+    err, c, _ = go(f, wait=3600)
+    case("[direct] main's failed run found by the new route is red, refused at once",
+         err and "39559284220" in err and "failure" in err and c.t == 0 and not f.merged(), err or "MERGED")
+
+    # ---- every page of check runs; a run on another commit; the listing as a fallback ----
+    f = Fake(runs=list(reversed(GREEN)), checks_per_page=1)
+    err, c, _ = go(f)
+    case("[direct] check runs over two pages are both read (main's run is on page 2): merges",
+         err is None and len(f.merged()) == 1, err or "MERGED")
+
+    stray = _run(39600000001, "push", "completed", "failure", "2026-10-21T07:30:00Z", sha="9" * 40)
+    f = Fake(misfile={"a" * 40: [(stray, WORKFLOW)]})
+    err, c, _ = go(f)
+    case("[direct] a run on another commit, though offered among a commit's check runs, is never that commit's run: merges "
+         "on the merge's own green run", err is None and len(f.merged()) == 1, err or "MERGED", "sha")
+
+    blind = {"id": 777, "name": "Every mode passed", "status": "completed", "conclusion": "success",
+             "details_url": "https://github.com/o/r/runs/777", "app": {"slug": "github-actions"}}
+    f, notes = Fake(blind={HEAD: [blind]}), []
+    lst = "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=20" % (R, PHONE_FIT, HEAD)
+    got = runs_on(f, HEAD, PHONE_FIT, ("pull_request",), lst, say=notes.append)
+    case("[direct] an Actions check run with no run id: that lookup reads the listing instead, and says so",
+         [r["id"] for r in got] == [45000000001] and [x[1] for x in listed(f)] == [lst] and len(notes) == 1
+         and "no run id" in notes[0] and "listing" in notes[0]
+         and not [x for x in f.calls if re.search(r"/actions/runs/\d+$", x[1])], "%s %s" % (got, notes))
+
+    f, notes = Fake(blind={HEAD: [dict(blind, app={"slug": "some-other-app"})]}), []
+    got = runs_on(f, HEAD, PHONE_FIT, ("pull_request",), lst, say=notes.append)
+    case("[direct] another app's check run with no run id is passed over: no fallback, no note",
+         [r["id"] for r in got] == [45000000001] and not listed(f) and not notes, "%s %s" % (got, notes))
+
+    # ---- (a-conflict) ----
+    f = Fake(pr=PR_DIRTY, gate=NO_GATE)
+    err, c, _ = go(f, wait=3600)
+    case("[conflict] no Gate on the head and mergeable false: refused on the first pass with the conflict message, no sleep",
+         err == CONFLICT_SAID and c.slept == 0 and not f.merged(), err or "MERGED", "conflict")
+
+    f = Fake(pr=PR_DIRTY, gate=NO_GATE, runs=RED)
+    err, c, _ = go(f, wait=3600, override="Jon, 2 Dec 2026: merge it")
+    case("[conflict] --override never waives it: refused at once, no comment, no merge",
+         err == CONFLICT_SAID and c.slept == 0 and not f.merged() and not f.comments(), err or "MERGED", "conflict")
+
+    f = Fake(pr=PR_COMPUTING, gate=NO_GATE)
+    err, c, _ = go(f, wait=120)
+    case("[conflict] no Gate and mergeable null (still computing): waited on as before, refused only when --wait runs out",
+         err and "no %r check on head" % GATE in err and "conflicts" not in err and c.slept == 4 and not f.merged(),
+         "%s slept %d" % (err or "MERGED", c.slept))
+
+    f = Fake(pr_script=[PR_COMPUTING, PR_DIRTY], gate=NO_GATE)
+    err, c, _ = go(f, wait=3600)
+    case("[conflict] mergeable null, then false on the next pass: read again each pass, refused then",
+         err == CONFLICT_SAID and c.slept == 1 and not f.merged(), "%s slept %d" % (err or "MERGED", c.slept), "conflict")
+
+    f = Fake(pr=PR_DIRTY)
+    err, c, _ = go(f)
+    case("[conflict] mergeable false with a green Gate on the head: the Gate is judged as now, merges",
+         err is None and len(f.merged()) == 1, err or "")
+
+    f = Fake(pr=PR_DIRTY, gate=GATE_RED)
+    err, c, _ = go(f)
+    case("[conflict] mergeable false with a red Gate: refused on the Gate, not the conflict",
+         err and "the Gate on head 0ba5dc1 is failure" in err and "conflicts" not in err and not f.merged(), err or "MERGED")
+    return out
 
 
 def selftest():
@@ -1533,8 +1829,7 @@ def selftest():
         bad += not caught
     # GATE-FIX: the old judge (the newest run, whatever commit it ran on) must fail the unrun-merge case, and a builder
     # that copies the body as it is must fail the disarm case
-    old_b = [n for n, ok, _ in cases(main_check=lambda api: check_main(api, merge_of=lambda a, runs: (runs[0]["head_sha"], None)))
-             if not ok]
+    old_b = [n for n, ok, _ in cases(main_check=lambda api: check_main(api, merge_of=newest_run_commit)) if not ok]
     caught = [n for n in old_b if n.startswith("(b') a merge with no run")]
     print("  %s  planting the newest-run judge (no merge check) fails the unrun-merge case" % ("PASS" if caught else "FAIL"))
     bad += not caught
@@ -1589,6 +1884,30 @@ def selftest():
     for key, label, planted in plants:
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in fresh_cases(fresh=planted) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
+    # MERGE-RUNS-DIRECT: the cases pass, and each planted fault is caught
+    for name, ok, detail, _ in direct_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    real = runs_on
+
+    def any_sha(*a, **k):
+        return real(*a, **dict(k, on_sha=lambda r, s: True))
+
+    want = direct_cases()
+    for key, label in (("sha", "runs_on() keeping a run on another commit"),
+                       ("conflict", "the conflict check removed")):
+        globals()["runs_on"] = any_sha if key == "sha" else real
+        try:
+            got = direct_cases(conflict=(lambda n, pr, ok, why: None) if key == "conflict" else check_conflict)
+        finally:
+            globals()["runs_on"] = real
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in got if not ok}
         missed = [n for n in must if n not in failed]
         print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
