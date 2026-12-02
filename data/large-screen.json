@@ -1864,6 +1864,112 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/y-so-steep/index.html": {
+   "need": 312,
+   "need_aa": 451,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "ge",
+     1100.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ],
+    [
+     "width",
+     "le",
+     1099.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse"
+    ],
+    "starts": [
+     "YS.ui.start(1)",
+     "YS.ui.start(2)",
+     "YS.ui.start(4)",
+     "YS.ui.start(5)",
+     "YS.ui.start(6)"
+    ],
+    "variants": [],
+    "sessions": 15,
+    "questions": 180,
+    "answers": 180,
+    "wrong_answers": 180,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": "YS.ui.start(6)"
+    },
+    "aa": {
+     "sessions": 15,
+     "questions": 180,
+     "answers": 180,
+     "wrong_answers": 180,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 3,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": "YS.ui.start(6)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
