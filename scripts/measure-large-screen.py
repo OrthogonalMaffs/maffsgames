@@ -15,7 +15,9 @@ TWO NEEDS (contract LARGE-SCREEN-AA-REFRESH, 2 Dec 2026). Aa makes a page's text
 measured twice over the same grid, seeds, levels, starts and variants: in the normal reading mode ("need"), and in Aa
 ("need_aa"), entered the way a student enters it: once the page has loaded, its own Aa toggle (#a11yToggle; ROUTES'
 "aa" in check-large-screen.py for a page whose toggle has another id) is pressed once and <body> is confirmed to
-carry class "accessible" before anything is played. The layer uses need_aa while <body> has that class. A page whose
+carry class "accessible" before anything is played (a page that keeps its toggle off the start screen, as
+like-terms-collector and negative-number-line do, has it pressed as soon as the game has started, before the first
+question is read: the first moment a student can). The layer uses need_aa while <body> has that class. A page whose
 toggle cannot be pressed, or does not set the class, is not measured (the run fails and nothing is written).
 
 HOW IT IS MEASURED. With the layer's script not served (so nothing is zoomed), in Chromium with the real fonts, each
@@ -119,7 +121,7 @@ async def measure(browser, base, rel, sem):
                 "tallest": {k: best[k] for k in ("what", "question", "seed", "window", "level", "variant", "start") if k in best}}
     measured = {"how": how, "widths": widths, "heights": heights, "seeds": SEEDS, "levels": levels, "starts": starts, "variants": variants[1:]}
     measured.update(block(False))
-    measured["aa"] = dict(block(True), how="the page's own Aa toggle (%s) pressed once after load" % cl.aa_toggle(rel))
+    measured["aa"] = dict(block(True), how="the page's own Aa toggle (%s) pressed once, after load or as soon as the page shows it" % cl.aa_toggle(rel))
     entry = {
         "need": int(math.ceil(bests[False]["need"] - 1e-6)),
         "need_aa": int(math.ceil(bests[True]["need"] - 1e-6)),

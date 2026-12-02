@@ -58,7 +58,8 @@ does not say), a wrong answer every time, on a seed the measurement never used. 
   "<slug> session WxH"     in Chromium, at each of the four sizes: a whole session to the results screen;
   "<slug> session aa WxH"  in Chromium, at the two large sizes: a whole session in Aa, entered as a student enters it
                            (the page's own Aa toggle pressed once after it loads, <body> then carrying class
-                           "accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle).
+                           "accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle; a page that shows its
+                           toggle only once play begins has it pressed then, before the first question is read).
 (A whole session in every engine at every size is 84 sessions of up to 90 s, and one CI line has about 110 s, canon
 7.8.1; at zoom 1 the layer changes nothing on the page.) On every screen reached:
   - the page's zoom is the one THIS script works out from rules a-f: its own parse of the page's media queries
@@ -736,7 +737,8 @@ SCREEN_JS = r"""(sel) => {
   const out = { fold: window.innerHeight - inset, inset: inset, ih: window.innerHeight, iw: window.innerWidth,
                 sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
                 zoom: ls ? ls.zoom : null, by: ls ? ls.by : null, units: ls ? ls.units : null,
-                style: document.documentElement.style.zoom || '', bottom: null, n: 0 };
+                style: document.documentElement.style.zoom || '', bottom: null, n: 0,
+                aa: !!document.body && document.body.classList.contains('accessible') };
   if (sel) {
     const els = [...document.querySelectorAll(sel)].filter(vis);
     out.n = els.length;
@@ -791,10 +793,16 @@ def aa_toggle(rel):
     return ROUTES.get(rel, {}).get("aa", AA_TOGGLE)
 
 
-async def press_aa(page, rel, on=True):
+async def press_aa(page, rel, on=True, wait=True):
     """Aa as a student switches it: the page's own toggle pressed once, and <body> then carrying class "accessible" (or
-    not, for off). Raises where the page has no such toggle or the press does not switch the class."""
+    not, for off). Raises where the page has no such toggle or the press does not switch the class. wait False: a
+    toggle the page is not showing yet (a header that appears with the first question) is left alone, and False comes
+    back; True once Aa is switched."""
     sel = aa_toggle(rel)
+    if not await page.locator(sel).count():
+        raise RuntimeError("Aa: the page has no toggle %s" % sel)
+    if not wait and not await page.locator(sel).first.is_visible():
+        return False
     try:
         await page.click(sel, timeout=5000)
     except Exception as e:  # noqa: BLE001
@@ -805,6 +813,7 @@ async def press_aa(page, rel, on=True):
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
     except Exception:
         pass
+    return True
 
 
 # Every resize event the window gets, counted before any script of the page runs (the after-load units read it).
@@ -816,7 +825,9 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
     layer_body: the layer's script replaced by this text (a plant). html: the page's own source replaced.
     level: a roster level key for ?level= (None: the page's default). variant: a ROUTES variant, whose "hash" is the
     URL's fragment (a look the page reads from location.hash as it loads, as #kids). aa: Aa switched on once the page
-    has loaded (press_aa)."""
+    has loaded (press_aa); where the page does not show its toggle until play begins (like-terms-collector and
+    negative-number-line keep their header off the start screen), walk() presses it as soon as the game has started,
+    before the first question is read."""
     m, cs, bc = mpf(), mpf().cs, mpf().bc
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce")
     await ctx.add_init_script(seed_js(seed))
@@ -856,7 +867,7 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
         pass
     if aa:
         try:
-            await press_aa(page, rel)
+            page._ls_aa = "on" if await press_aa(page, rel, wait=False) else "pending"
         except Exception:
             await ctx.close()
             raise
@@ -945,6 +956,12 @@ async def walk(page, root, rel, on_screen, max_questions=MAX_QUESTIONS, start=No
         await page.wait_for_timeout(100)
     else:
         return "the game did not start"
+    if getattr(page, "_ls_aa", None) == "pending":       # Aa, on a page whose toggle shows only once play begins
+        try:
+            await press_aa(page, rel)
+        except RuntimeError as e:
+            return str(e)
+        page._ls_aa = "on"
 
     for q in range(max_questions):
         for _ in range(100):                             # a banner or a deal between questions
@@ -1104,6 +1121,9 @@ class Judge:
         need = (load_data(root).get(rel) or {}).get("need_aa" if aa else "need")      # rule d: the need measured in Aa
         opted = bool(OFF.search(read(root / rel) if html is None else html))
         self.want, self.by = expected_zoom(size[0], size[1], facts, need, pointer_status(rel, facts), opted)
+        # A screen is judged in the mode it is in: an Aa session's start screen is in normal mode where the page shows
+        # its Aa toggle only once play begins.
+        self.normal = expected_zoom(size[0], size[1], facts, (load_data(root).get(rel) or {}).get("need"), pointer_status(rel, facts), opted)
         self.fails, self.report, self.kinds, self.sideways = [], [], set(), []
         self.n, self.zoom, self.refused = 0, None, None
 
@@ -1117,9 +1137,12 @@ class Judge:
         refused = str(r["by"]).startswith("engine")
         if refused:
             self.refused = r["by"]
-        if not near(r["zoom"], self.want, 0.001) and not (refused and r["zoom"] == 1):
-            self.fails.append("%s: zoom %s (%s), this script's reading of the rule gives %s (%s)" % (where, r["zoom"], r["by"], self.want, self.by))
-        if self.zoom is None:
+        want, by = (self.want, self.by) if r.get("aa") == self.aa else self.normal if not r.get("aa") else (None, "Aa is on in a session not played in Aa")
+        if self.aa and not r.get("aa") and kind in ("question", "answered"):
+            self.fails.append("%s: the session is not in Aa (<body> has no class \"accessible\")" % where)
+        if not near(r["zoom"], want, 0.001) and not (refused and r["zoom"] == 1):
+            self.fails.append("%s: zoom %s (%s), this script's reading of the rule gives %s (%s)" % (where, r["zoom"], r["by"], want, by))
+        if self.zoom is None or (self.aa and r.get("aa")):
             self.zoom = r["zoom"]
         if r["zoom"] > 1:
             if r["sw"] > r["cw"] + 1:
