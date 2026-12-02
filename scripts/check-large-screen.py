@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/ games/as-you-can-see/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -145,6 +145,8 @@ MIGRATED = [
     "games/some-thingies/index.html",
     # Contract VENN-DIAGRAMS-AGAIN-REBUILD (2 Dec 2026): a rebuilt game joins in its own build (canon 7.5.9).
     "games/venn-diagrams-again/index.html",
+    # Contract AS-YOU-CAN-SEE-FIX-LIST (2 Dec 2026), joined from NOT_YET in the build that listed it (canon 7.5.9).
+    "games/as-you-can-see/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -154,7 +156,7 @@ OPT_OUT = {}
 # a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
 # LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
 NOT_YET_SLUGS = """
-52dle angle-ace as-you-can-see better-value binomial-blaster boolean-blitz cast-away characteristic-quest
+52dle angle-ace better-value binomial-blaster boolean-blitz cast-away characteristic-quest
 chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c correlation-or-coincidence
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
@@ -598,6 +600,12 @@ ROUTES = {
     # Five stages, the worked example skipped (true), as the lock-hint starts the first.
     "games/its-on-sale/index.html": {
         "starts": ["IOS.ui.start(%d, true)" % n for n in range(1, 6)],
+    },
+    # Five stages, the worked example skipped (ui.start(n) with no second argument), as the lock-hint starts the first.
+    # The answer controls are named: the typed box with Check, or the option buttons of a choice question.
+    "games/as-you-can-see/index.html": {
+        "starts": ["ACS.ui.start(%d)" % n for n in range(1, 6)],
+        "controls": "#answer input, #answer #checkBtn, #answer [data-opt]",
     },
     # Stage 3 is answered through ui.rule, as ui.answer's own Stage 3 branch does. (Until contract
     # LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026, ui.answer looked for a wrong pair before that branch and threw in Stage 3;

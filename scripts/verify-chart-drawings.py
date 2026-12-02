@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Chart drawings (every chart the reading-charts, pie-chart and probability banks draw is read back FROM THE SCREEN, by hit-testing what is really painted, and compared with its data: pictogram symbols whole, half and quarter by their visible width; bar and segment lengths, line and scatter points through the numbers on the axes; pie slices by the angle each one really covers; spinner wedges and counters visible; the pictogram key and the symbol counts in the worked steps; fault-injection self-test) | | 3
+# ci-shards: Chart drawings (every chart the reading-charts, pie-chart and probability banks draw is read back FROM THE SCREEN, by hit-testing what is really painted, and compared with its data: pictogram symbols whole, half and quarter by the share of the symbol that is painted; bar and segment lengths, line and scatter points through the numbers on the axes; pie slices by the angle each one really covers; spinner wedges and counters visible; the pictogram key and the symbol counts in the worked steps; fault-injection self-test) | | 3
 # ci-deps: games/as-you-can-see/ games/who-ate-all-the-pies/ games/possibly-maybe/ schools/assets/reading-charts-game.js schools/assets/reading-charts-generator.js schools/assets/pie-game.js schools/assets/probability-game.js schools/assets/probability-generator.js scripts/bank_common.py
 """Drawing against data, for every chart the banks generate (contract PICTOGRAM-DRAWING, 28 Oct 2026).
 
@@ -12,7 +12,8 @@ So this script asks the screen. For each mark it samples a grid of points inside
 document.elementFromPoint() on each: a point is painted only when the mark (or its pattern overlay or label in the same group)
 is what the browser reports there. From that it reads back
 
-  Pictograms  every symbol's visible width as a fraction of a whole symbol (4 = whole, 2 = half, 1 = quarter), summed per row
+  Pictograms  the share of every symbol that is painted (4 = whole, 2 = half, 1 = quarter: a quarter is one quadrant since
+              AS-YOU-CAN-SEE-FIX-LIST, 2 Dec 2026, so its width is a half symbol's and only its area tells them apart), summed per row
               and compared with the row's data; symbols per row; the key symbol whole; the key text "= 6 lunches" (no "Key:").
   Bars        every bar and every stacked or dual segment: painted, and its length through the numbers on the axis equals its data.
   Lines       every plotted point painted and at its value; scatter points painted and at their x and y.
@@ -203,15 +204,19 @@ def unit_pictograms(base, out):
                         if s['hit'] < 0.8 * s['fill'] or s['fill'] < 10:
                             out.append('%s: the key symbol is not painted whole' % where)
                         continue
+                    if s['row'].startswith('key-'):               # the key's named half and quarter symbols: painted as they claim
+                        if s['fill'] < 10 or round(4.0 * s['hit'] / s['fill']) != s['q']:
+                            out.append('%s: the key\'s %s symbol is not painted as %d quarters' % (where, s['row'][4:], s['q']))
+                        continue
                     if s['fill'] < 10:
                         out.append('%s: a %d-quarter symbol of %s has no area' % (where, s['q'], s['row']))
                         continue
                     if s['hit'] == 0:
                         out.append('%s: a %d-quarter symbol of %s is in the picture but not painted (the half or quarter symbol vanishes)' % (where, s['q'], s['row']))
                         continue
-                    seen = round(s['maxX'] * 4)
+                    seen = round(4.0 * s['hit'] / s['fill'])        # the share of the symbol's own area that is painted
                     if seen != s['q'] or s['minX'] > 0.16:
-                        out.append('%s: a symbol of %s is drawn %d quarters wide (from %.2f), its data says %d' % (where, s['row'], seen, s['minX'], s['q']))
+                        out.append('%s: a symbol of %s is painted as %d quarters (from %.2f), its data says %d' % (where, s['row'], seen, s['minX'], s['q']))
                     quarters[s['row']] = quarters.get(s['row'], 0) + seen
                     count[s['row']] = count.get(s['row'], 0) + 1
                 for row in ch['rows']:
@@ -371,7 +376,7 @@ PLANTS = [
     ('the part symbol not drawn at all', ACS, 'index.html',
      [("if (part) symbol(svg, id, ch.shape, x, cy, r, part, row.label);", "if (false) symbol(svg, id, ch.shape, x, cy, r, part, row.label);")], 'pictograms', r'quarters of a symbol|symbols drawn'),
     ('a half symbol drawn as a whole one (no cut)', ACS, 'index.html',
-     [("var g = el('g', { 'data-q': quarters, 'data-row': tag });\n    var cp", "var g = el('g', { 'data-q': quarters, 'data-row': tag }); quarters = 4;\n    var cp")], 'pictograms', r'(quarters wide|quarters of a symbol)'),
+     [("var g = el('g', { 'data-q': quarters, 'data-row': tag, 'data-shape': shape });\n    var cp", "var g = el('g', { 'data-q': quarters, 'data-row': tag, 'data-shape': shape }); quarters = 4;\n    var cp")], 'pictograms', r'(painted as|quarters of a symbol)'),
     ('the stray "Key:" back in the key text', ACS, 'index.html',
      [("'= ' + (ch.keyHidden", "'Key: = ' + (ch.keyHidden")], 'pictograms', r'(Key:|key reads)'),
     ('"1 symbols": counts that do not agree in number', ACS, 'reading-charts-generator.js',

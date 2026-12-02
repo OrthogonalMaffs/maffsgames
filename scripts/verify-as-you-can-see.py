@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: As You Can See (the 60-question fixed-seed bank and 20 seeds of every slot recomputed from each question's own chart data and ask, never from the bank's or the game's code: pictogram rows, bar, dual and stacked heights, line readings, scatter correlation, line of best fit, outlier, every stage-5 flaw read off the chart; accepted intervals; slips outside them; the game's marking compared with an independent marker; every drawn chart read back from its SVG against its data; all five stages played in the page at 390 px and the first questions at 375, 360, 320, 1280 and 1366 px with a wide font; fault-injection self-test) |
+# ci-line: As You Can See (the 60-question fixed-seed bank and 20 seeds of every slot recomputed from each question's own chart data and ask, never from the bank's or the game's code: pictogram rows, bar, dual and stacked heights, line readings, scatter correlation, line of best fit, outlier, every stage-5 flaw read off the chart; accepted intervals; slips outside them; the game's marking compared with an independent marker; every drawn chart read back from its SVG against its data; all five stages played in the page at 390 px and the first questions at 375, 360, 320, 1280 and 1366 px with a wide font; the area every part symbol covers, measured; the fix-list wording, the worked-example label, the start picture and its overlay; fault-injection self-test) |
 # ci-deps: games/as-you-can-see/ schools/assets/reading-charts-game.js schools/assets/reading-charts-generator.js
 """Independent verification for As You Can See (games/as-you-can-see/), built 27 Oct 2026 (contract AS-YOU-CAN-SEE).
 SR-30: checked from its first PR.
@@ -24,8 +24,14 @@ everything here in Python from the CHART DATA and the `ask` of each question (ne
            slip, random numbers, every option): the same verdict.
   Bank     60 questions with the fixed seed, 12 distinct to a stage; the game's files copy no bank question text.
   Charts   every drawn chart read back from its SVG paths and positions (bars and points through the numbers on the axes, pictogram
-           symbols by their clipped width) against its data; all text at least 12 px, no label overlapping another or leaving the
+           symbols by their cut) against its data; all text at least 12 px, no label overlapping another or leaving the
            chart; a key naming each series of a dual or stacked bar.
+  Fix list (contract AS-YOU-CAN-SEE-FIX-LIST, 2 Dec 2026) over 40 seeds of every slot: each part symbol the bank's pictograms use,
+           drawn by the page's own symbol() at r = 100 px and painted on a canvas, covers q/4 of the whole symbol's filled pixels
+           within 1% (a quarter is one quadrant, a half the left half); no quarter on a triangle or star chart; the key shows a
+           half, and a quarter where the chart has one, named; the symbols question's bracket and the outlier question's wording,
+           written here from the contract; no visible "up axis" or "bottom axis"; the worked-example label never "?." or "!.";
+           the start picture 1600 x 873 with the committed sha256, its alt text, the tagline, and the overlay's words aria-hidden.
   Page     one worked example then ten questions a stage; boxes, keys and Next above the fold at the sizes; no sideways scroll; a mark
            only for a right answer; one board submission a stage.
 
@@ -657,13 +663,13 @@ def check_svgs(svgs, q, out, where):
         elif t == 'pictogram':
             rows = {}
             for sy in s['syms']:
-                if sy['row'] == 'key':
-                    continue
-                rows[sy['row']] = rows.get(sy['row'], 0) + sy['q']
                 if sy['q'] < 4 and sy['clip'] is None:
                     out.append('%s: a %d-quarter symbol is drawn whole (no cut)' % (where, sy['q']))
-                if sy['clip'] is not None and abs(sy['clip'] / (sy['full'] + 0.0) - sy['q'] / 4) > 0.12:
-                    out.append('%s: a %d-quarter symbol is drawn %.2f of a whole symbol wide' % (where, sy['q'], sy['clip'] / sy['full']))
+                # (the share of the symbol a cut leaves is measured by area in the fix-list unit, and from the screen by
+                # scripts/verify-chart-drawings.py: a quarter is a quadrant, so its width no longer tells it from a half)
+                if sy['row'].startswith('key'):
+                    continue
+                rows[sy['row']] = rows.get(sy['row'], 0) + sy['q']
             want = {r['label']: r['q'] for r in ch['rows']}
             if rows != want:
                 out.append('%s: pictogram rows drawn %s, the data is %s' % (where, rows, want))
@@ -831,6 +837,185 @@ def play_size(base, html, module, size, out, n, full, font=False, stages=range(1
         br.close()
 
 
+# ---------------------------------------------------------------- contract AS-YOU-CAN-SEE-FIX-LIST (2 Dec 2026)
+FIX_SEEDS = 40
+QUARTER_OK = ('circle', 'square', 'diamond')          # the same top and bottom as well as left and right: a quadrant is a quarter
+AREA_TOL = 0.01
+# The outlier question's last sentence for each scatter context, written here from the contract (never read from the bank).
+OUTLIER_ASK = {
+    'Revision and test scores': 'What test score did the outlier get?',
+    'Temperature and ice creams': 'How many ice creams were sold for the outlier?',
+    'Age and height of children': 'How tall is the outlier, in cm?',
+    'Practice and goals': 'How many goals did the outlier score?',
+    'Temperature and hot drinks': 'How many hot drinks were sold for the outlier?',
+    'Age and value of a car': "What is the outlier's value, in £100s?",
+    'Price and number sold': "How many were sold at the outlier's price?",
+    'Distance and journey time': "How many minutes did the outlier's journey take?",
+}
+START_SHA256 = 'b36f69dcb78230f6c82338bf5e43acd8d038a1622ea8ecbfc1c49cd9f433850b'
+START_ALT = ('A newspaper open on a café table beside a mug of tea, its front page taken up by a bar chart: one bar a tiny stub, '
+             'the other towering off the top of the page and curling over the edge.')
+START_SUB = "Oooh, it's got pictures."
+OVERLAY = ['SALES SOAR!!!', '99.00', '99.01', '99.02', '99.03', '99.04', '99.05', '99.06', 'Them', 'Us', 'Source: trust me']
+
+FIX_GEN_JS = """(n) => { const out = [], B = MaffsReadingCharts;
+  for (let st = 1; st <= 5; st++) for (let slot = 0; slot < B.SLOTS; slot++) for (let s = 1; s <= n; s++) {
+    const q = B.question(st, slot, B.makeRng(st * 200003 + slot * 2003 + s));
+    const opts = q.answer && q.answer.options ? q.answer.options : [];
+    out.push({ stage: st, slot: slot, seed: s, kind: q.kind, stem: q.stem, chart: q.chart,
+      text: [q.stem].concat(q.worked || [], (q.slips || []).map(x => x.line || ''), opts.map(String), [q.why || '']) });
+  }
+  return out; }"""
+# The page's own symbol() draws one symbol at radius r; it is painted on a canvas and its filled pixels counted.
+AREA_JS = """async ([shape, q, r]) => {
+  const svg = ACS.ui.symbol(shape, q, r); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svg.querySelectorAll('path').forEach(p => { p.setAttribute('fill', '#000'); p.setAttribute('stroke', '#000'); p.setAttribute('stroke-width', '1'); });
+  const side = Number(svg.getAttribute('width'));
+  const img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('the symbol would not draw')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+  const c = document.createElement('canvas'); c.width = side; c.height = side;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, side, side).data; let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] >= 128) n++;
+  return n; }"""
+KEY_JS = """() => { const svg = document.querySelector('#figure svg'); if (!svg) return null;
+  return { rows: [...svg.querySelectorAll('g[data-q]')].map(g => [g.dataset.row, Number(g.dataset.q), g.dataset.shape]),
+           parts: [...svg.querySelectorAll('text[data-key-part]')].map(t => t.textContent) }; }"""
+START_JS = """() => { const img = document.querySelector('#menu img.start-art'), lay = document.querySelector('#menu .paper'), sub = document.querySelector('#menu .header .sub');
+  return { img: img ? { w: img.naturalWidth, h: img.naturalHeight, aw: img.getAttribute('width'), ah: img.getAttribute('height'), alt: img.getAttribute('alt'), src: img.getAttribute('src') } : null,
+           hidden: lay ? lay.getAttribute('aria-hidden') : null, texts: lay ? [...lay.querySelectorAll('span')].map(s => s.textContent) : [],
+           over: !!(img && lay && lay.parentElement === img.parentElement), sub: sub ? sub.textContent : null, logo: !!document.querySelector('#menu svg.logo') }; }"""
+
+
+def check_fixlist(page, out):
+    """Part symbols measured, quarter charts' shapes, the key's part symbols, the new wording, the label, the start picture."""
+    qs = page.evaluate(FIX_GEN_JS, FIX_SEEDS)
+    info = {'questions': len(qs)}
+    combos, pics, bad = {}, 0, []
+    for q in qs:
+        where = 's%d slot %d seed %d' % (q['stage'], q['slot'], q['seed'])
+        for line in q['text']:
+            for word in ('up axis', 'bottom axis'):
+                if word in line:
+                    bad.append('%s: visible text says "%s": %r' % (where, word, line[:90]))
+        ch = q['chart']
+        if ch and ch.get('type') == 'pictogram':
+            pics += 1
+            for r in ch['rows']:
+                if r['q'] % 4:
+                    combos.setdefault((ch['shape'], r['q'] % 4), where)
+                if r['q'] % 2 and ch['shape'] not in QUARTER_OK:
+                    bad.append('%s: a quarter symbol on a %s chart (row %s)' % (where, ch['shape'], r['label']))
+        if q['kind'] == 'pic-draw':
+            half = F(ch['per'], 2)
+            want = '(Here half a symbol stands for %s %s. Type it as .5 of a symbol: three and a half symbols is 3.5.)' % (half.numerator if half.denominator == 1 else float(half), ch['what'])
+            if not q['stem'].endswith('How many symbols would show it? ' + want):
+                bad.append('%s: the symbols question does not end %r: %r' % (where, want, q['stem'][-120:]))
+        if q['kind'] == 'scatter-outlier-value':
+            ask = OUTLIER_ASK.get(ch['title'])
+            title = ch['title'][0].lower() + ch['title'][1:]
+            want = 'The scatter graph shows %s. One point is an outlier: it does not fit the pattern of the others. %s' % (title, ask)
+            if ask is None:
+                bad.append('%s: the outlier question uses a context with no ask: %r' % (where, ch['title']))
+            elif q['stem'] != want:
+                bad.append('%s: the outlier question reads %r, not %r' % (where, q['stem'][:160], want))
+    kinds = {q['kind'] for q in qs}
+    for need in ('pic-draw', 'scatter-outlier-value', 'pic-quarter', 'pic-half'):
+        if need not in kinds:
+            bad.append('no %s question in %d seeds: the check would see nothing' % (need, FIX_SEEDS))
+    if not any(k[1] == 1 for k in combos) or not any(k[1] == 2 for k in combos):
+        bad.append('the bank drew no quarter or no half symbol in %d seeds' % FIX_SEEDS)
+    # each part symbol the bank's pictograms use, as the page draws it at r = 100: its area against the whole symbol's
+    whole = {}
+    for (shape, part), where in sorted(combos.items()):
+        if shape not in whole:
+            whole[shape] = page.evaluate(AREA_JS, [shape, 4, 100])
+        got = page.evaluate(AREA_JS, [shape, part, 100])
+        frac = got / float(whole[shape]) if whole[shape] else 0
+        name = {1: 'quarter', 2: 'half', 3: 'three-quarter'}[part]
+        if abs(frac - part / 4.0) > AREA_TOL:
+            bad.append('a %s %s symbol covers %.1f%% of the whole symbol, not %d%% (first drawn in %s)' % (name, shape, 100 * frac, 25 * part, where))
+    info['pictograms'] = pics
+    info['part symbols measured'] = ['%s %d/4' % k for k in sorted(combos)]
+    # the key shows the part symbols a chart uses (drawn in the page: half and quarter charts, and a chart with none)
+    seen = 0
+    for (slot, seed) in [(0, 1), (2, 1), (2, 2), (3, 1), (5, 1), (5, 2), (5, 3), (5, 4), (7, 1), (9, 1), (11, 1)]:
+        page.evaluate('ACS.ui.preview(1, %d, %d)' % (slot, seed))
+        k = page.evaluate(KEY_JS)
+        q = page.evaluate('ACS.ui.question()')
+        ch = (q or {}).get('chart') or {}
+        if not k or ch.get('type') != 'pictogram':
+            continue
+        seen += 1
+        where = 's1 slot %d seed %d' % (slot, seed)
+        parts = {r['q'] % 4 for r in ch['rows']} - {0}
+        want = (['half'] if parts else []) + (['quarter'] if parts & {1, 3} else [])
+        keysyms = sorted(row[0] for row in k['rows'] if row[0].startswith('key'))
+        if k['parts'] != want or keysyms != sorted(['key'] + ['key-' + w for w in want]):
+            bad.append('%s: the key shows %s (symbols %s), the chart needs %s' % (where, k['parts'], keysyms, want or 'none'))
+        for row in k['rows']:
+            if row[0] == 'key-half' and row[1] != 2 or row[0] == 'key-quarter' and row[1] != 1 or row[0] == 'key' and row[1] != 4:
+                bad.append('%s: the key symbol %s is drawn as %d quarters' % (where, row[0], row[1]))
+    if seen < 6:
+        bad.append('only %d pictograms were on screen for the key check' % seen)
+    # the worked-example label
+    stages = page.evaluate('MaffsChartsGame.STAGES')
+    for st in range(1, 6):
+        page.evaluate('ACS.ui.start(%d, true)' % st)
+        tag = page.evaluate("document.getElementById('exTag').textContent")
+        name = stages[st]['name'] if isinstance(stages, list) else stages[str(st)]['name']
+        if '?.' in tag or '!.' in tag:
+            bad.append('stage %d: the worked-example label holds a doubled stop: %r' % (st, tag))
+        elif tag != 'Stage %d: %s · Worked example' % (st, name):
+            bad.append('stage %d: the worked-example label reads %r' % (st, tag))
+    # the start picture and its overlay
+    import hashlib
+    art = os.path.join(ROOT, 'games', SLUG, 'assets', 'start.webp')
+    if not os.path.exists(art):
+        bad.append('games/%s/assets/start.webp is missing' % SLUG)
+    else:
+        sha = hashlib.sha256(open(art, 'rb').read()).hexdigest()
+        if sha != START_SHA256:
+            bad.append('start.webp is not the picture committed (sha256 %s)' % sha)
+    page.reload(wait_until='load')
+    page.wait_for_function("() => { const i = document.querySelector('#menu img.start-art'); return !i || (i.complete && i.naturalWidth > 0); }", timeout=10000)
+    s = page.evaluate(START_JS)
+    if not s['img']:
+        bad.append('the start screen has no img.start-art')
+    else:
+        i = s['img']
+        if (i['w'], i['h']) != (1600, 873) or (i['aw'], i['ah']) != ('1600', '873'):
+            bad.append('the start picture is %sx%s (attributes %sx%s), not 1600x873' % (i['w'], i['h'], i['aw'], i['ah']))
+        if i['alt'] != START_ALT:
+            bad.append('the start picture\'s alt text reads %r' % i['alt'])
+    if s['logo']:
+        bad.append('the old drawn logo is still on the start screen')
+    if s['sub'] != START_SUB:
+        bad.append('the start screen\'s sub line reads %r' % s['sub'])
+    if s['hidden'] != 'true' or not s['over']:
+        bad.append('the overlay is not an aria-hidden layer over the picture (aria-hidden=%r)' % s['hidden'])
+    for w in OVERLAY:
+        if w not in s['texts']:
+            bad.append('the overlay does not say %r' % w)
+    out.extend(bad[:25])
+    if len(bad) > 25:
+        out.append('... and %d more fix-list findings' % (len(bad) - 25))
+    return info
+
+
+def run_fixlist(base, html, module, bank, out):
+    from playwright.sync_api import sync_playwright
+    info = {}
+    with sync_playwright() as pw:
+        br, page, errs = open_page_bank(pw, base, html, module, bank, (1280, 800))
+        try:
+            info = check_fixlist(page, out)
+        except Exception as e:  # noqa: BLE001
+            out.append('the fix-list checks threw: %s' % str(e).splitlines()[0][:200])
+        br.close()
+    return info
+
+
 def run_engine(base, html, module, out):
     from playwright.sync_api import sync_playwright
     info = {}
@@ -880,6 +1065,19 @@ PLANTS = [
     ('chart text under 12 px', 'page',
      [(".charts text{font-family:var(--font-num);font-size:12px;", ".charts text{font-family:var(--font-num);font-size:10px;")], 'play', [2],
      r'chart text .* px'),
+    # Contract AS-YOU-CAN-SEE-FIX-LIST, 2 Dec 2026.
+    ('a quarter symbol drawn as a strip from the left again', 'page',
+     [("width: r + 1, height: quarters === 1 ? r + 1 : 2 * r + 2 }));", "width: 1 + 2 * r * quarters / 4, height: 2 * r + 2 }));")], 'fix', [],
+     r'a quarter \w+ symbol covers'),
+    ('a quarter symbol on a star chart', 'bank',
+     [("var QUARTER_SHAPE = { triangle: 'diamond', star: 'circle' };", "var QUARTER_SHAPE = { triangle: 'diamond' };")], 'fix', [],
+     r'a quarter symbol on a star chart'),
+    ('"the up axis reading" back in the outlier question', 'bank',
+     [("'. One point is an outlier: it does not fit the pattern of the others. ' + ctx.ask;", "'. One point is an outlier. What is its ' + lower(ctx.yLabel) + ' (the up axis reading)?';")], 'fix', [],
+     r'visible text says "up axis"'),
+    ('the worked-example label joined by a full stop again ("?.")', 'page',
+     [("['Stage ' + n + ': ' + G.STAGES[n].name, 'Worked example'].join(' \u00b7 ');", "'Stage ' + n + ': ' + G.STAGES[n].name + '. Worked example';")], 'fix', [],
+     r'worked-example label holds a doubled stop'),
 ]
 
 
@@ -907,6 +1105,8 @@ def run_plant(plant, html, module, bank, shard=None):
         # the bank is served from the planted source for the page and the engine alike
         if kind == 'engine':
             run_engine_planted(base, h2, m2, b2, got)
+        elif kind == 'fix':
+            run_fixlist(base, h2, m2, b2, got)
         else:
             play_planted(base, h2, m2, b2, got, stages)
     finally:
@@ -985,7 +1185,7 @@ def main():
     except (AttributeError, ValueError):
         pass
     shard = bc.Shard(__file__, args) if hasattr(bc, 'Shard') else _Plain(args)
-    units = ['engine', 'full %dx%d' % BIG] + ['first %dx%d' % s for s in SMALL] + ['plant: ' + p[0] for p in PLANTS]
+    units = ['engine', 'fix list', 'full %dx%d' % BIG] + ['first %dx%d' % s for s in SMALL] + ['plant: ' + p[0] for p in PLANTS]
     if args.list_units:
         print('\n'.join(units))
         return 0
@@ -1000,6 +1200,10 @@ def main():
             with shard.unit('engine'):
                 info = run_engine(base, html, module, out)
             print('%s: %s' % (SLUG, info))
+        if 'fix list' in mine:
+            with shard.unit('fix list'):
+                info = run_fixlist(base, html, module, bank, out)
+            print('%s: fix list: %s' % (SLUG, info))
         if 'full %dx%d' % BIG in mine:
             with shard.unit('full %dx%d' % BIG):
                 play_size(base, html, module, BIG, out, 10, True)

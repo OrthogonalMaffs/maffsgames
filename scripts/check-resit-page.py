@@ -63,7 +63,8 @@ SUITE = [
         "whose-side-are-you-on"]),  # whose-side-are-you-on added 12 Nov 2026 (Jon approved its /essentials/ card, 11 Nov 18:23: 'it also sits in resit')
     ("probability", "Probability", ["probability-pioneer", "expected-damage", "given-that"]),
     ("statistics", "Statistics", ["distinctly-average", "stat-attack", "chart-interrogator",
-        "correlation-or-coincidence", "who-ate-all-the-pies"]),
+        "correlation-or-coincidence", "who-ate-all-the-pies", "as-you-can-see"]),  # as-you-can-see added 2 Dec 2026 (Jon approved listing,
+    # 2 Dec 2026, 18:50; contract AS-YOU-CAN-SEE-FIX-LIST): Statistics, after who-ate-all-the-pies; it picks a stage, never a level, so "One level".
     ("technique", "Exam technique", ["i-found-a-mark"]),
 ]
 # Jon, 3 Oct 2026: never on the page. prime-or-composite runs to 9,973 (todo: needs a
