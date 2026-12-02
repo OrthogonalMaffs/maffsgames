@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -123,9 +123,8 @@ MIGRATED = [
     "games/prime-or-composite/index.html",
     "games/free-daily-pizza/index.html",
     "games/sums-in-disguise/index.html",
-    # Contract LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026), joined from NOT_YET once their sizes were in the page's own px.
+    # Contract LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026), joined from NOT_YET once its Pairs grid was sized in the page's own px.
     "games/higher-power/index.html",
-    "games/some-thingies/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -146,7 +145,7 @@ hc-factor how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integr
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
-scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver
+scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver some-thingies
 split-it spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
@@ -582,6 +581,12 @@ ROUTES = {
                   " if (q && q.stage === 3) G3.ui.rule(i === 0 ? q.answer : (q.answer === 'SSS' ? 'SAS' : 'SSS'));"
                   " else G3.ui.answer(i === 0);",
     },
+    # Not yet MIGRATED. It passes this check, and its verifier now reads sizes in the page's own px (contract
+    # LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026). What keeps it off: in Aa at 1920x955 the layer's zoom of 1.3 leaves a
+    # 1477 x 735 px page, and scripts/verify-some-thingies.py finds Next 5 to 24 px below the fold after six Stage 3
+    # items (the arrays 10 across: m3-2r10c, m3-3r10c, m3-4r10c, m3-5r10c, p3-3r10c, p3-4r10c) with the tallest
+    # feedback line; unzoomed there is over 200 px to spare. The need (691) is measured in the normal reading mode
+    # only, so rule d knows nothing of Aa. The route and its #kids variant are kept for when it joins.
     # Four stages in each of two modes (the page's MODES).
     "games/some-thingies/index.html": {
         "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],

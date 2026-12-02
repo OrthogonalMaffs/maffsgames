@@ -4858,3 +4858,17 @@ Corrected (Project Claude, 28 Nov 2026): PHONE-FIT-ALL-ITEMS is no row; the work
 ```
 
 Done by 28 Nov 2026: component-crusher, estimation-engine, graph-sketcher, growth-and-decay, just-pythag-it-bruv, log-laws, quadratic-factoriser, split-it, stat-attack, suvat, test-the-claim (each loads schools/assets/keypad.js).
+
+## Part closed by LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026)
+
+**LARGE-SCREEN-ROLLOUT: the parts of the row that are done, word for word:**
+
+```
+higher-power, whose Pairs grid ends below the fold under zoom (`sizePairsGrid()`, `games/higher-power/index.html:814`, sizes from `window.innerHeight`)
+```
+
+```
+some-thingies, which passes but whose verifier measures sizes in screen px at 1920x955 (`scripts/verify-some-thingies.py:192`), so reads 96 px as 125 under zoom.
+```
+
+Higher Power joined on 2 Dec 2026: `sizePairsGrid()` and `pairsOffered()` work in the page's own px, through `MaffsLargeScreen.zoom()`. Some Thingies' verifier reads its sizes in the page's own px the same way; the game itself is still on NOT_YET, for the reason now in the row.
