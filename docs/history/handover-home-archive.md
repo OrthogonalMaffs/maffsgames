@@ -2,6 +2,53 @@
 
 ## Moved 2026-12-02 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
+## 2026-12-01 (home): EQUATLE-LOOK-MODES (Equatle on the shared theme and the site logo, no text under 12 px, and its two modes as two buttons on its front screen)
+
+Claude Code (home lane), worktree `~/mg-equatle-look-modes`, branch `claude/equatle-look-modes`. The contract is at `docs/handover/contracts/2026-12-01-equatle-look-modes.md` (verbatim). Medium tier: merge on green with merge-pr.py.
+
+- **Close-out of SURD-SIMPLIFY-FULLY (#954), each confirmed from GitHub Actions:** merged 30 Nov as 1a113ea (squash) by merge-pr.py, which ended "main 1a113ea run 46525282533: GREEN". Main on 1a113ea: check-site 46525282533, phone-fit-full 46525282831 and the pages build 46525278324, each success, first attempt. Its end-task printed no "kept" lines. Its contract moved to `docs/history/contracts/2026-11-29-surd-simplify-fully.md`.
+- **Also owed from 30 Nov:** the remote branch art/3-gon-line-up-start (tip e43774c6) was deleted on Jon's approval of 30 Nov 12:23, after main's games/3-gon-line-up/assets/start.webp was confirmed to be the #950 picture.
+- **The page:** theme.css linked, `data-theme="light"`, its fonts link and base tokens gone, no hex outside :root; its own tokens are a teal accent and the three tile states with an ink each (ratios in the PR). The text logo, the mode pill and `data-site-logo="off"` are gone: a top row holds the standard a.back-link (its arrow alone at 480 px and under) and the four buttons. Smallest text 12 px. Two buttons, "Daily puzzle" and "Free play", under the title; `setFree()` now goes through `initGame()`, so the daily comes back from its saved state; both confirm() calls and the Settings row are gone; the results offer "Play free" after a daily result.
+- **Decided for you:** Free play picks up this visit's unfinished free puzzle (as a reload always did) instead of drawing a new one each switch. Aa is saved as 'true'/'false', the site's value (the page wrote '1'/'0', so phone-fit's Aa run never put it in Aa, and Aa chosen elsewhere did not hold here); a saved '1' is still read. Enter with a mode button in focus enters the guess and does not press the button. A key not yet tried is white, so a grey key is one ruled out. On a phone in Aa the stats bar runs into the margins at 340 px and under (five 12 px labels need the width).
+- **Verifier:** now `# ci-shards` (20 units): the base run, the modes at 320x568, 375x667 and 1280x720 (normal and Aa each), 12 old plants and 4 new, all caught in WSL.
+- **Local:** check-theme, check-site-nav (static and self-test), check-contrast, check-answer-lock, check-name-inputs, check-teacher-invite pass; phone fit for equatle passes in normal, Aa and laptop before and after, with no known-failure entry either side.
+- **Found, not fixed (outside the contract):** a physical Enter with an on-screen key in focus also presses that key; in Free Play the "Next Puzzle" button sits under the keyboard, behind the results; the drivers of phone-fit and check-contrast cannot get an Equatle answer marked, so they judge its first screen only.
+- **Merged (recorded by EQUATLE-ENTER-NEXT's first commit; each run confirmed from GitHub Actions):** 1 Dec as a52885f (squash, #963) by merge-pr.py from the primary checkout with `--head dd96eb7b`, which ended "main a52885f run 46737094705: GREEN". PR head dd96eb7b: check-site 46733524775 and phone-fit-full 46733524754, both success. Main on a52885f: check-site 46737094705, phone-fit-full 46737094448 and the pages build 46737092623, each success, first attempt. end-task removed the worktree and branch and printed no "kept" lines.
+- **/updates/:** one line, 1 Dec (the contract's).
+
+Record: agent Claude Code; wall 1:45; review cycles 0; amendments 0; usage n/a.
+
+## 2026-11-30 (home): SURD-SIMPLIFY-FULLY (Surd Simplifier's asks say "fully" wherever they mean the simplest form; its verifier fails an equal-value wrong option under an ask that names no form)
+
+Claude Code (home lane), worktree `~/mg-surd-simplify-fully`, branch `claude/surd-simplify-fully`. The contract is at `docs/handover/contracts/2026-11-29-surd-simplify-fully.md` (verbatim). Medium tier: merge on green with merge-pr.py.
+
+- **Close-out of END-TASK-KEEP (#952), each confirmed from GitHub Actions:** merged 29 Nov as f425be9 (squash) on Jon's "merge", by merge-pr.py from the primary checkout with `--head 5f5b05d8`, which ended "main f425be9 run 46305003216: GREEN". Main on f425be9: check-site 46305003216, phone-fit-full 46305003209 and the pages build 46305002639, each success, first attempt. Its end-task, run from main's new copy, printed no "kept" lines (the worktree held nothing under data/audit/ or dist-packs/; none expected). Its contract moved to `docs/history/contracts/2026-11-29-end-task-keep.md`.
+- **Asks (69):** 'Simplify' 33, 'Rationalise and simplify' 23, 'Expand and simplify' 12, 'Simplify, rationalising the denominator' 1 (the contract's counts) each gain "fully". Checked: the QUESTIONS object before and after with every ask masked is identical; no other ask changed.
+- **Decided for you (not in the contract):** `surdTemplate()` builds the working of 19 questions (GCSE 1-16, A-Level 1-3) only when `q.ask==='Simplify'`, so the new asks alone would have left them with no working on a wrong answer. Its test now reads `'Simplify fully'` (and its comment); no existing "Simplify fully" stem matches the template, so no other question's working changes. The verifier's working checks pass on all 100.
+- **Verifier:** FORM_WORDS = ('fully', 'simplest form', 'in the form'); a wrong option equal in value to the key and not in simplest form now fails unless the ask holds one of them. Self-test (it runs by default; the script has no --selftest flag): a made-up item, sqrt(48) with 2 sqrt(12) offered, asked "Simplify" is caught, asked "Simplify fully" passes. Real bank: PASS in WSL, all 14 self-test lines.
+- **Allowlist:** surd-simplifier B11 entries 81 before, 81 after; 43 re-keyed in place (20 "Simplify", 17 "Rationalise and simplify", 3 "Expand and simplify", 3 "Simplify, rationalising the denominator": one question, three pairs), same "where" and "pair", the reason's quoted ask changed. `check-banks.py --ci --only surd-simplifier`: before the re-key 43 new and 43 unused, after it "matches the ledger exactly".
+- **Docs:** SR-4's sentence (the row's other cells unchanged); /updates/ line dated 30 Nov.
+- **Next:** Gate green, then merge-pr.py, main's runs, end-task.
+- **/updates/:** one line (above).
+
+Record: agent Claude Code; wall 0:45; review cycles 0; amendments 0; usage n/a.
+
+## 2026-11-29 (home): END-TASK-KEEP (end-task.py copies a worktree's costly ignored outputs, data/audit/ and dist-packs/, out before it removes the worktree)
+
+Claude Code (home lane), worktree `~/mg-end-task-keep`, branch `claude/end-task-keep`. The contract is at `docs/handover/contracts/2026-11-29-end-task-keep.md` (verbatim). Shared tier: stops at Gate green for Project Claude's review and Jon's "merge".
+
+- **Close-out of ANSWER-AUDIT-RUN (#951), each confirmed from GitHub Actions:** merged 29 Nov as 4732e35 (squash) by merge-pr.py, which ended "main 4732e35 run 46288309063: GREEN" (the first attempt was refused: main had gained faa4304, so main was merged in and the Gate re-run). PR head cdbfa6d9: check-site 46286175918 and phone-fit-full 46286175928, both success. Main on 4732e35: check-site 46288309063, phone-fit-full 46288309050 and the pages build 46288308736, each success, first attempt. Its contract moved to `docs/history/contracts/2026-11-29-answer-audit-run.md`. Its end-task deleted the run's raw results with the worktree (`data/audit/` is ignored): the fault this task fixes.
+- **`scripts/end-task.py`:** KEEP = ("data/audit/", "dist-packs/") and `keep_outputs(wt, branch, keep_root)`: it lists the worktree's ignored files with `git ls-files --others --ignored --exclude-standard -z`, copies those under a KEEP entry to `~/maffs-kept/<date>-<branch, "/" as "-">/` at their own paths ("-2", "-3" if the folder exists), and checks each copy's size. `end_task()` calls it after the registered processes are stopped and before the first removal step; a failure prints "REFUSED: could not keep <path>: <reason>" and "Nothing was deleted." and returns 1. `plan()` and the removal steps are unchanged.
+- **Self-test:** the four cases of the contract, plus the premise that the planted files leave the worktree "clean" and the folder's name and "-2" suffix: 25 checks, all pass in WSL and on Windows (Python and git from Git Bash), so `git ls-files` lists the planted ignored files on both. `scripts/bg.py --selftest` passes.
+- **Docs:** the contract's sentence in AGENTS.md's end-task bullet (AGENTS.md 13,269 to 13,413 bytes) and after canon §4's refusal paragraph.
+- **Decided, for review:** `keep_outputs()` returns a third value, the count per KEEP entry, so that `end_task()` can print one "kept" line per entry as 2b asks; each line names the entry's folder inside the kept folder. Nothing is made under `~/maffs-kept` when there is nothing to keep.
+- **Next:** Gate green, then Project Claude's review and Jon's "merge"; then merge-pr.py from the primary, and end-task from origin/main's new copy (its "kept" lines reported; none expected).
+- **/updates/:** none (internal).
+
+Record: agent Claude Code; wall 0:30; review cycles 0; amendments 0; usage n/a.
+
+## Moved 2026-12-02 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
 ## 2026-11-29 (home): ANSWER-AUDIT-RUN (the answer audit run over its 21 games on Jon's API credit; the report committed for Project Claude to triage)
 
 Claude Code (home lane), worktree `~/mg-answer-audit-run`, branch `claude/answer-audit-run`. The contract is at `docs/handover/contracts/2026-11-29-answer-audit-run.md` (verbatim).
