@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- UNLISTED (contract AS-YOU-CAN-SEE, 27 Oct 2026): live at its URL for Jon to play; off the portal, the sitemap and the leaderboard hub until he lists it. -->
+<!-- Listed 2 Dec 2026 (contract AS-YOU-CAN-SEE-FIX-LIST; Jon approved 2 Dec 2026, 18:50). Built and merged unlisted by contract AS-YOU-CAN-SEE, 27 Oct 2026. -->
 <meta name="description" content="Read pictograms, bar charts, line and scatter graphs, and spot the chart that is lying. For KS3 and GCSE. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/as-you-can-see/">
 <meta property="og:title" content="Reading Charts Game – KS3/GCSE Maths | MaffsGames">
@@ -26,7 +26,8 @@
    tier served is KS3. This game's own tokens: a teal accent and three series colours (each series also has its own pattern and a
    written label in the key, so colour is never the only thing telling them apart). */
 :root{--accent:#0b6666;--accent-dim:#dcf1ef;--on-accent:#ffffff;--ink:#1a2744;
-  --c0:#2f6fb0;--c1:#c8661a;--c2:#4a8a4a;--pattern:#1a2744;--grid:#cbd5e1;--grid-major:#94a3b8;--lie:#b91c1c}
+  --c0:#2f6fb0;--c1:#c8661a;--c2:#4a8a4a;--pattern:#1a2744;--grid:#cbd5e1;--grid-major:#94a3b8;--lie:#b91c1c;
+  --news-ink:#2a2018;--news-faint:#5b4d3f;--news-paper:#ece2d3}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:720px;width:100%;padding:1rem}
@@ -48,9 +49,21 @@ a.back-link:hover{color:var(--text)}
 .res-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
 .lb-link{text-align:center;font-size:.88rem;margin:.6rem 0}.lb-link a{color:var(--accent)}
 
-.logo{display:block;width:100%;max-width:300px;height:auto;margin:.2rem auto .4rem}
-.logo .bg{fill:var(--accent-dim)}.logo .ax{stroke:var(--ink);stroke-width:2;fill:none}.logo .b0{fill:var(--c0)}.logo .b1{fill:var(--c1)}.logo .b2{fill:var(--c2)}
-.logo .lens{fill:none;stroke:var(--ink);stroke-width:4}.logo .handle{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+/* Jon's start picture (assets/start.webp, contract AS-YOU-CAN-SEE-FIX-LIST): the card's width and corners, and the short-screen
+   crop, as games/its-on-sale/. The newspaper's words are drawn over it in % of the picture (.paper), so the picture and its words
+   are one frame and scale together. */
+.cafe{max-width:600px;margin:.4rem auto .7rem;border-radius:14px;overflow:hidden}
+.cafe-frame{position:relative;container-type:inline-size}
+.start-art{display:block;width:100%;max-width:600px;height:auto}
+@media (max-height:600px){.cafe{max-height:120px;display:flex;flex-direction:column;justify-content:center}}
+/* The front page's words: decoration only (aria-hidden), each placed in % of the picture's width and height and turned to the
+   page's slope. The axis runs from 99.00 to 99.06: the towering bar is a difference of a few hundredths. */
+.paper{position:absolute;inset:0;pointer-events:none;letter-spacing:0;word-spacing:0;line-height:1;font-family:serif;color:var(--news-ink)}
+.paper span{position:absolute;white-space:nowrap}
+.np-head{left:31%;top:18.4%;font-size:3cqw;font-weight:700;letter-spacing:.03em;transform:rotate(4deg);transform-origin:0 0}
+.np-tick{font-family:sans-serif;font-size:max(1.25cqw,6px);font-weight:700;transform:translate(-100%,-50%) rotate(3deg);background:var(--news-paper);padding:0 .25cqw;border-radius:.2cqw}
+.np-them,.np-us{font-family:sans-serif;font-size:max(1.5cqw,6.5px);font-weight:700;transform:translate(-50%,-50%) rotate(4deg)}
+.np-src{left:43%;top:31.6%;font-size:max(1.1cqw,5.5px);font-style:italic;transform:rotate(4deg);transform-origin:0 0;color:var(--news-faint)}
 
 .stages{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem}
 .stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
@@ -167,18 +180,22 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
 <script src="../../schools/assets/reading-charts-game.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="675" data-need-aa="821" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
-    <div class="header"><h1>As You Can See</h1><div class="sub">Reading charts and graphs.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
-    <svg class="logo" viewBox="0 0 300 100" role="img" aria-label="A small bar chart seen through a magnifying glass">
-      <rect class="bg" x="0" y="0" width="300" height="100" rx="12"/>
-      <path class="ax" d="M60 14 V84 H220"/>
-      <rect class="b0" x="74" y="48" width="22" height="36"/><rect class="b1" x="104" y="28" width="22" height="56"/><rect class="b2" x="134" y="58" width="22" height="26"/><rect class="b0" x="164" y="38" width="22" height="46"/>
-      <circle class="lens" cx="206" cy="42" r="24"/><line class="handle" x1="224" y1="60" x2="246" y2="82"/>
-    </svg>
+    <div class="header"><h1>As You Can See</h1><div class="sub">Oooh, it's got pictures.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="cafe"><div class="cafe-frame">
+      <img class="start-art" src="assets/start.webp" width="1600" height="873" alt="A newspaper open on a café table beside a mug of tea, its front page taken up by a bar chart: one bar a tiny stub, the other towering off the top of the page and curling over the edge.">
+      <div class="paper" aria-hidden="true">
+        <span class="np-head">SALES SOAR!!!</span>
+        <span class="np-tick" style="left:33.6%;top:80.2%">99.00</span><span class="np-tick" style="left:34.7%;top:70.2%">99.01</span><span class="np-tick" style="left:35.8%;top:62.6%">99.02</span><span class="np-tick" style="left:36.8%;top:55%">99.03</span><span class="np-tick" style="left:37.7%;top:47.6%">99.04</span><span class="np-tick" style="left:38.6%;top:40.5%">99.05</span><span class="np-tick" style="left:39.5%;top:33.9%">99.06</span>
+        <span class="np-them" style="left:44%;top:84.3%">Them</span><span class="np-us" style="left:60.4%;top:86.8%">Us</span>
+        <span class="np-src">Source: trust me</span>
+      </div>
+    </div></div>
     <div class="panel menu-info">
       <p>Charts are everywhere. Each stage starts with a worked example, then ten questions. Read the scale and the key carefully, and watch for what a chart cannot tell you.</p>
       <p>Type your answer in the box, or choose an option. No calculator needed. For a reading from a graph, a value within half a gridline counts.</p>
@@ -436,15 +453,20 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
 
   var SHAPES = { circle: 'M0 -1 A1 1 0 1 1 0 1 A1 1 0 1 1 0 -1 Z', square: 'M-0.9 -0.9 H0.9 V0.9 H-0.9 Z', triangle: 'M0 -1 L1 0.9 H-1 Z', diamond: 'M0 -1 L1 0 L0 1 L-1 0 Z',
     star: 'M0 -1 L0.29 -0.4 L0.95 -0.31 L0.47 0.15 L0.59 0.81 L0 0.5 L-0.59 0.81 L-0.47 0.15 L-0.95 -0.31 L-0.29 -0.4 Z' };
-  function symbol(svg, id, shape, cx, cy, r, quarters, tag) {      // quarters: 4 whole, 2 half (left half), 1 quarter (left quarter)
-    var g = el('g', { 'data-q': quarters, 'data-row': tag });
-    var cp = id + 'c' + (++uid);
+  // A part symbol is the whole shape cut by the lines through its centre: a half is the left half, a quarter the top-left
+  // quadrant (a circle's 90° sector, a quarter-square, a quarter-diamond). Every shape is the same left and right, so the left
+  // half is half of it; only the circle, square and diamond are also the same top and bottom, so only they may show a quarter (the
+  // bank never asks another shape for one; scripts/verify-as-you-can-see.py measures the area every part symbol covers).
+  function symbol(svg, id, shape, cx, cy, r, quarters, tag) {      // quarters: 4 whole, 2 the left half, 1 the top-left quadrant
+    var g = el('g', { 'data-q': quarters, 'data-row': tag, 'data-shape': shape });
+    var cp = id + 'c' + (++uid), X = +cx.toFixed(1), Y = +cy.toFixed(1);
     if (quarters < 4) {
       var cl = el('clipPath', { id: cp });
-      cl.appendChild(el('rect', { x: (cx - r).toFixed(1), y: (cy - r - 1).toFixed(1), width: (2 * r * quarters / 4).toFixed(1), height: 2 * r + 2 }));
+      cl.appendChild(el('rect', { x: X - r - 1, y: Y - r - 1, width: r + 1, height: quarters === 1 ? r + 1 : 2 * r + 2 }));
+      if (quarters === 3) cl.appendChild(el('rect', { x: X, y: Y, width: r + 1, height: r + 1 }));
       g.appendChild(cl);
     }
-    var p = el('path', { class: 'sym', d: SHAPES[shape], transform: 'translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') scale(' + r + ')', 'vector-effect': 'non-scaling-stroke' });
+    var p = el('path', { class: 'sym', d: SHAPES[shape], transform: 'translate(' + X + ',' + Y + ') scale(' + r + ')', 'vector-effect': 'non-scaling-stroke' });
     // The clip is on a wrapper, not on the transformed path: a clip-path is read in the user space of the element that carries it,
     // so on the path (translate + scale) the cut rectangle landed far off the symbol and a half or quarter symbol vanished.
     if (quarters < 4) { var w = el('g', { 'clip-path': 'url(#' + cp + ')', 'data-cut': 1 }); w.appendChild(p); g.appendChild(w); } else g.appendChild(p);
@@ -466,7 +488,22 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     svg.appendChild(el('line', { class: 'gm', x1: 2, x2: W - 2, y1: y, y2: y }));
     y += 4;
     symbol(svg, id, ch.shape, 2 + r, y + r + 1, r, 4, 'key');
-    svg.appendChild(el('text', { class: 'b', x: 2 + 2 * r + 8, y: (y + r + 5).toFixed(1), 'data-key-text': 1 }, '= ' + (ch.keyHidden ? '?' : ch.per + ' ' + ch.what)));
+    var keyText = '= ' + (ch.keyHidden ? '?' : ch.per + ' ' + ch.what);
+    svg.appendChild(el('text', { class: 'b', x: 2 + 2 * r + 8, y: (y + r + 5).toFixed(1), 'data-key-text': 1 }, keyText));
+    // A chart with part symbols shows them in its key too, named and with no value: a half, and a quarter if a row has one.
+    var parts = ch.rows.some(function (x) { return x.q % 4; }) ? [[2, 'half']].concat(ch.rows.some(function (x) { return x.q % 2; }) ? [[1, 'quarter']] : []) : [];
+    if (parts.length) {
+      // Aa's font is wider than tw() allows for (about 10 px a character at this size), so the widths here are counted for it.
+      var cw = document.body.classList.contains('accessible') ? 10 : 7.4, kw = function (s) { return String(s).length * cw; };
+      var kx = 2 + 2 * r + 8 + kw(keyText) + 12, need = 0;
+      parts.forEach(function (pt) { need += r + 5 + kw(pt[1]) + 10; });
+      if (kx + need > W - 2) { kx = 2; y += 2 * r + 5; }           // no room beside the key: on a line of their own
+      parts.forEach(function (pt) {
+        symbol(svg, id, ch.shape, kx + r, y + r + 1, r, pt[0], 'key-' + pt[1]);
+        svg.appendChild(el('text', { x: (kx + r + 5).toFixed(1), y: (y + r + 5).toFixed(1), 'data-key-part': pt[1] }, pt[1]));
+        kx += r + 5 + kw(pt[1]) + 10;
+      });
+    }
     y += 2 * r + 8;
     svg.setAttribute('width', W); svg.setAttribute('height', Math.ceil(y)); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Math.ceil(y));
     svg.setAttribute('aria-label', 'Pictogram: ' + ch.title);
@@ -562,7 +599,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     if (skipExample) { startQuestions(); return; }
     exQ = G.example(n); exAt = 0;
     show('example');
-    $('exTag').textContent = 'Stage ' + n + ': ' + G.STAGES[n].name + '. Worked example';
+    $('exTag').textContent = ['Stage ' + n + ': ' + G.STAGES[n].name, 'Worked example'].join(' · ');   // joined by a dot, so a name ending in "?" or "!" never gains a full stop
     $('exText').innerHTML = '<p>' + renderLine(exQ.stem) + '</p>';
     drawFigure($('exFigure'), exQ);
     $('exSteps').innerHTML = '';
@@ -736,6 +773,12 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
         MaffsLock.newSession(); stage = n; marks = 0; answered = 0; rightCount = 0; qi = 0;
         session = [G.adapt(window.MaffsReadingCharts.question(n, slot, G.makeRng(seed || 1)))];
         show('game'); $('hudStage').textContent = n; nextQuestion();
+      },
+      // One symbol drawn by the page's own symbol(), by itself in an SVG, so a verifier can measure the area a part symbol covers.
+      symbol: function (shape, quarters, r) {
+        var s = el('svg', { width: 2 * r + 8, height: 2 * r + 8, viewBox: '0 0 ' + (2 * r + 8) + ' ' + (2 * r + 8) });
+        symbol(s, 't', shape, r + 4, r + 4, r, quarters, 'test');
+        return s;
       },
       // Answer the question on screen: the right answer, or a wrong one.
       answer: function (right) {

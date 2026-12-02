@@ -16,6 +16,22 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-02 (home): AS-YOU-CAN-SEE-FIX-LIST (As You Can See: part symbols that show the fraction they claim, clearer wording, Jon's start picture, the large-screen layer, and listed)
+
+Claude Code (home lane), worktree `~/mg-aycs`, branch `claude/as-you-can-see-fix-list`. The contract is at `docs/handover/contracts/2026-12-02-as-you-can-see-fix-list.md` (verbatim). Medium tier: merge on green with merge-pr.py.
+
+- **Close-out of DOCS-RULINGS-1-2-DEC (#973):** its entry below now carries the merge line, main's run IDs (each confirmed from GitHub Actions) and its Record line; its contract moved to `docs/history/contracts/2026-12-02-docs-rulings.md`.
+- **Part symbols:** `symbol()` cuts a part symbol through the shape's centre: a half is the left half, a quarter the top-left quadrant. In the bank a quarter chart whose context has a triangle or a star is drawn in diamonds or circles instead (`QUARTER_SHAPE`); no draw from rng is added or dropped, so over 18,000 questions compared with main's bank no answer, value or slip value changed, and 175 charts changed shape. The key shows a half, and a quarter where the chart has one, each named.
+- **Wording:** the symbols bracket is built from the key; the outlier question has an `ask` on each of the eight scatter contexts; "up axis" (5) and "bottom axis" (5) became "vertical axis" and "horizontal axis" in every visible string; the worked-example label is joined by " · ".
+- **Start screen:** `assets/start.webp` (1600 x 873, 165,808 bytes, sha256 b36f69dcb78230f6c82338bf5e43acd8d038a1622ea8ecbfc1c49cd9f433850b) from the art branch's PNG (sha256 checked), with the overlay's words in % of the picture, aria-hidden; the tagline "Oooh, it's got pictures."
+- **Large screens:** on MIGRATED, need 675 px, 821 px in Aa; all five stages measured; its route names the answer controls (the walk's own reading found none on a choice question).
+- **Listed 2 Dec 2026** (Jon approved, 2 Dec 2026, 18:50): KS3 and GCSE cards, an Essentials card, the sitemap, spec map rows S1–S4 and S6, the leaderboard hub, roster row 107 in the Resit Fluency Strand, /updates/. Todo row AS-YOU-CAN-SEE-MORE.
+- **Verifier:** a new unit, "fix list", and 4 new plants (15 in all), all caught; `verify-chart-drawings.py` reads a part symbol by the share of it that is painted.
+- **Decided for you:** quarter charts keep their context and change shape, not context; the key's part symbols go on a line of their own where there is no room beside the key; the roster row carries the contract's sentence and "Look signed off by Jon, 2026-12-02.", the form `check-look-signoff.py` reads; `check-resit-page.py`'s SUITE gained the game (the Essentials card needs it).
+- **Found, not fixed (SR-9):** in Aa on a phone a pictogram's row labels are wider than their column, so the last character ("Class 7A"'s A) sits under the first symbol; on main before this task. `check-site-nav.py`'s opt-out reason for this page still names the drawn logo, which is gone.
+- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **/updates/:** one line, 2 Dec, in December's New list (the contract's).
+
 ## 2026-12-02 (home): DOCS-RULINGS-1-2-DEC (Jon's rulings of 1-2 Dec recorded: SR-36, "Feedback teaches", in canon; the todo rows they change or add)
 
 Claude Code (home lane), worktree `~/mg-docs-rulings`, branch `claude/docs-rulings`. The contract is at `docs/handover/contracts/2026-12-02-docs-rulings.md` (verbatim). Small tier: merge on green with merge-pr.py. Docs only.
@@ -24,8 +40,10 @@ Claude Code (home lane), worktree `~/mg-docs-rulings`, branch `claude/docs-rulin
 - **Canon:** SR-36, "Feedback teaches", after SR-35 in §0.3's table, the ruling's text verbatim. Canon holds no other list or count of the rulings by number.
 - **Todo:** HIGHER-POWER-PHONE moved to history (Higher Power is in no list of `scripts/phone-fit-state.json`); PRIME-SPRINT-LOOK-REDS moved to history and named as a case in START-SIDEWAYS-GATE's START-SCREEN-RULE sentence; GRAPH-SKETCHER-REDESIGN carries Jon's "not before September 2027"; new rows MAFFS-IT-PLOT-IT, INEQUALITIES-GAME and FEEDBACK-TEACHES-SURVEY, after START-SIDEWAYS-GATE. check-todo-trim.py passes.
 - **Decided for you:** (1) the contract's SR-36 row has three cells and canon's table has four (#, Ruling, Date, Source): the row carries "1 Dec 2026" in Date, as SR-35 carries its date, and the contract's source cell in Source. (2) 3-GON-HOOK is not added: the fault is already fixed on main by LARGE-SCREEN-ZOOM-HELPER (#967, 2 Dec): `games/3-gon-line-up/index.html` :778 takes the Stage 3 branch before :779 calls wrongPair(), and `scripts/verify-3-gon-line-up.py` calls the hook, right and wrong, on the first item of each stage, with a plant. A row for it would record a fault that is gone.
-- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **Merged (recorded by AS-YOU-CAN-SEE-FIX-LIST's first commit; each run confirmed from GitHub Actions):** 2 Dec, 18:46 UTC, as 267b40f (squash, #973) by merge-pr.py from the primary checkout with `--head e7ae499e`, which ended "main 267b40f run 46947103671: GREEN". PR head e7ae499e: check-site 46937572149 and phone-fit-full 46937572163, both success. Main on 267b40f: check-site 46947103671, phone-fit-full 46947103558 and the pages build 46943815685, each success, first attempt. Main's two push runs did not start until 19:04 UTC, 18 minutes after the merge: GitHub's status page showed an Actions outage ("Incident with Webhooks and Actions"), and merge-pr.py waited it out ("no check-site run on main for this commit yet", then "queued"); nothing was dispatched by hand. end-task removed the worktree and branch and printed no "kept" lines.
 - **/updates/:** none (no change a visitor sees).
+
+Record: agent Claude Code; wall 1:00 to the merge, 1:45 to main green (the outage); review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-01 (home): EQUATLE-ENTER-NEXT (Equatle: Enter after clicking an on-screen key enters the guess only; Free Play's results carry their own "Next puzzle")
 
