@@ -70,7 +70,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), a fresh session, branch `claude/eloquent-pasteur-6esqxt` from main 720728d. Medium tier (merge on green).
 - **Close-out, LARGE-SCREEN-ZOOM-HELPER:** [#967](https://github.com/OrthogonalMaffs/maffsgames/pull/967) (head d04060d) squash-merged 2 Dec 10:30 UTC as 94024de by merge-pr.py; its last line (the contract's quote): "main 94024de run 46861845279: GREEN". Read by `gh api` this session, main on 94024de: check-site 46861845279, phone-fit-full 46861845443 and pages 46861841873, each success, first attempt. Its contract moved to `docs/history/contracts/`. (#968, the other cloud session's, is not closed out here: the contract names #967 only.)
-- **Next:** the layer, the measurement in Aa, the check's Aa units.
+- **The layer:** rule d reads `data-need-aa` while `<body>` has class "accessible", else `data-need`; a MutationObserver on `<body>`'s class chooses again when Aa is switched; after every run that changes the applied zoom it dispatches one resize event on window, and none when the zoom stays. No game page edited beyond its tag.
+- **Measured twice** (`measure-large-screen.py`: `need`, `need_aa`), Aa entered by the page's own toggle and the mode checked at every reading. Lower zoom in Aa: at 1920x955 bearing-blitz 1.3 to 1.2, six-sevens-bruv 1.3 to 1.1, free-daily-pizza and some-thingies 1.3 to 1.25; at 2560x1310 six-sevens-bruv 1.6 to 1.5, core-maths-paper1 1.15 to 1.1. Equatle (691, 686 in Aa) and Higher Power (718, 716) read smaller in Aa because both fit themselves to the window (Equatle's `--chrome` allowance 445 to 495 px; Pairs' cards 137 to 133 px under a taller HUD).
+- **Decided for you (the contract's STOP IF on the toggle, read as "do not edit the page"):** Equatle's toggle is `#a11yBtn` (ROUTES `aa`); like-terms-collector and negative-number-line keep theirs off the start screen, so it is pressed once the game has started, before the first question is read. All three set the class.
+- **The check:** 42 "session aa" units (every page and variant at 1920x955 and 2560x1310), `aa-switch` (six-sevens-bruv; bearing-blitz, the first candidate, shows no toggle during a question) and `zoom-change` (Pairs, 2560x1310 to 1920x955 and back; a further resize must move no card, since in the contract's direction an untold page leaves the grid above the fold); three new plants, 19 in all, caught.
+- **Joined: some-thingies** (691, 735 in Aa); its verifier's large-window units pass in Aa. 100 on NOT_YET.
+- **CI:** 134 units to 192; 22 parts until main times the new ones, the longest about 231 s of unit time (16 s setup, 270 s budget; 123 s before); the repack should then choose about 31 parts.
+- **Main merged in:** bfa269a (#969, CALC-DOCK-ZOOM); its-on-sale re-measured (458, 716), unchanged.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
 
 ## 2026-12-02 (cloud): CALC-DOCK-ZOOM (the shared calculator docks in page px on a page the large-screen layer has zoomed; check-calc-dock.py tests zoomed sizes; `docs/handover/contracts/2026-12-02-calc-dock-zoom.md`)
 
