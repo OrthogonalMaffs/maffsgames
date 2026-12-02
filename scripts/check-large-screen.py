@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/
+# ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -16,14 +16,15 @@ that window (its header has the rule, a to f). A page gets it from one tag befor
 scripts/apply-large-screen.py from the lists below and from data/large-screen.json, which
 scripts/measure-large-screen.py writes (never a hand):
 
-    <script src="/schools/assets/large-screen.js" data-need="742" data-pointer="none"></script>
+    <script src="/schools/assets/large-screen.js" data-need="742" data-need-aa="790" data-pointer="none"></script>
 
 STATIC (unit "static"). Fails when:
   1. a MIGRATED page does not carry the tag exactly once, inside <head>, after every stylesheet the head names (the
      layer reads the page's breakpoints as the tag runs); or any page not on MIGRATED carries it;
   2. a MIGRATED page has no entry in data/large-screen.json, or the entry is not current: its thresholds are not the
-     ones this script reads from the page and its stylesheets today, its need is not a positive whole number, or the
-     tag's data-need is not the entry's need;
+     ones this script reads from the page and its stylesheets today, its need or its need_aa (the need measured in
+     Aa; contract LARGE-SCREEN-AA-REFRESH, 2 Dec 2026) is not a positive whole number, or the tag's data-need is not
+     the entry's need, or its data-need-aa not the entry's need_aa;
   3. the tag's data-pointer is not what this script works out: "none" for a page whose scripts never read clientX,
      clientY, pageX or pageY; "verified" for one that does and is on POINTER_VERIFIED; "held" for one that does and
      is not. A POINTER_VERIFIED page that reads no pointer, or is not MIGRATED, fails too;
@@ -51,14 +52,17 @@ read it; no browser unit plays a NOT_YET page.
 
 IN THE BROWSER. At 1920x955 and 2560x1310 (real 1080p and 1440p browser windows) and at 1366x650 and 390x844 (both
 must stay unzoomed), each page is played with the game's own lock-hint (canon 7.6.0; ROUTES below for what a hint
-does not say), a wrong answer every time, on a seed the measurement never used. Two kinds of unit:
+does not say), a wrong answer every time, on a seed the measurement never used. Three kinds of unit:
   "<slug> <engine>"        in Chromium, Firefox and WebKit, at all four sizes: the start screen, the first question
                            and Next after a wrong answer;
-  "<slug> session WxH"     in Chromium, at each of the four sizes: a whole session to the results screen.
+  "<slug> session WxH"     in Chromium, at each of the four sizes: a whole session to the results screen;
+  "<slug> session aa WxH"  in Chromium, at the two large sizes: a whole session in Aa, entered as a student enters it
+                           (the page's own Aa toggle pressed once after it loads, <body> then carrying class
+                           "accessible"; ROUTES' "aa" for a toggle that is not #a11yToggle).
 (A whole session in every engine at every size is 84 sessions of up to 90 s, and one CI line has about 110 s, canon
 7.8.1; at zoom 1 the layer changes nothing on the page.) On every screen reached:
   - the page's zoom is the one THIS script works out from rules a-f: its own parse of the page's media queries
-    (never the layer's), the need from data/large-screen.json and the pointer scan;
+    (never the layer's), the need from data/large-screen.json (need_aa in Aa) and the pointer scan;
   - where the page is zoomed: the answer controls on every question, and Next after every answer, end above the
     fold; no screen scrolls sideways unless the unzoomed page at the effective size does too; the layer's own
     account of the engine is "vh zoomed" or "vh not zoomed";
@@ -67,6 +71,15 @@ does not say), a wrong answer every time, on a seed the measurement never used. 
     window / zoom, rounded down and rounded up: one of the two); and 100vh still ends at the bottom of the screen
     (the body is no taller than the window unless it is on the unzoomed page too);
   - a POINTER_VERIFIED page passes its measured pointer test under zoom (POINTER_TESTS), in every engine.
+AFTER LOAD (contract LARGE-SCREEN-AA-REFRESH, 2 Dec 2026), two Chromium units:
+  "aa-switch"    the first MIGRATED page whose need_aa sets a lower zoom than its need at 1920x955, loaded in normal
+                 mode and played to its first question, then Aa pressed: the zoom becomes the Aa reading, the answer
+                 controls end above the fold, and the window got exactly one resize event (the layer's; the window
+                 itself is never resized); a run of the layer that keeps the zoom fires none; Aa pressed off again
+                 brings the normal zoom back the same way;
+  "zoom-change"  Higher Power's Pairs at 2560x1310, the window resized to 1920x955 with the grid up (across a zoom
+                 step), then back: each time, once the zoom has changed, the grid ends above the fold and is as a
+                 fresh layout leaves it (a resize event sent by this check afterwards moves no card).
 The start and results screens are reported, not judged against the fold (start screens are report-only, canon 7.6.1).
 An engine whose zoom the layer refuses (state().by starts "engine") leaves the page unzoomed and working: that is
 reported loudly on every run, never failed, because no rule is then broken, only unused.
@@ -75,9 +88,11 @@ PLANTS (unit "plants"; each must FAIL; plant_common, so a plant that did not app
   rule c removed from the layer (a page zooms across one of its own height breakpoints);
   rule d removed (a page's zoom ignores its height need);
   rule e removed (a page that reads clientX zooms without being on POINTER_VERIFIED);
+  the layer ignoring data-need-aa (aa-switch: the zoom stays the normal reading in Aa);
+  the layer not dispatching resize after a zoom change (zoom-change: the grid is not laid out under the new zoom);
   a MIGRATED page without the tag;
   and the static faults: the tag twice, an unlisted page with the tag, an unlisted opt-out, a tag whose need is not
-  the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page),
+  the data's, a tag whose data-need-aa is not the data's, a tag marked "verified" for a page not on the list, a stale entry (a breakpoint added to the page),
   a game page on neither MIGRATED nor NOT_YET, and a page added to NOT_YET (both planted in this script's own source);
   rule 8: a game page given getComputedStyle(document.documentElement).zoom; and every form rule 8 names read as a
   fault from a line of text, with the layer's own two calls read as none.
@@ -125,6 +140,8 @@ MIGRATED = [
     "games/sums-in-disguise/index.html",
     # Contract LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026), joined from NOT_YET once its Pairs grid was sized in the page's own px.
     "games/higher-power/index.html",
+    # Contract LARGE-SCREEN-AA-REFRESH (2 Dec 2026), joined from NOT_YET once the layer read a need measured in Aa.
+    "games/some-thingies/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -145,7 +162,7 @@ hc-factor how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integr
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
-scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver some-thingies
+scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver
 split-it spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
@@ -325,8 +342,8 @@ def expected_zoom(W, H, facts, need, pointer, opted_out=False):
     return z, best[1]
 
 
-def tag_for(need, pointer):
-    return '<script src="%s" data-need="%d" data-pointer="%s"></script>' % (LAYER_URL, need, pointer)
+def tag_for(need, need_aa, pointer):
+    return '<script src="%s" data-need="%d" data-need-aa="%d" data-pointer="%s"></script>' % (LAYER_URL, need, need_aa, pointer)
 
 
 def load_data(root):
@@ -502,6 +519,12 @@ def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
             if not need_attr or need_attr.group(1) != str(need):
                 fails.append("%s: the tag's data-need is %s, the data's need is %r (run scripts/apply-large-screen.py)"
                              % (rel, need_attr.group(1) if need_attr else "missing", need))
+            need_aa, aa_attr = entry.get("need_aa"), ATTR_RE("data-need-aa").search(tags[0])
+            if type(need_aa) is not int or need_aa <= 0:
+                fails.append("%s: its need_aa in %s is %r, not a positive whole number (run scripts/measure-large-screen.py)" % (rel, DATA, need_aa))
+            if not aa_attr or aa_attr.group(1) != str(need_aa):
+                fails.append("%s: the tag's data-need-aa is %s, the data's need_aa is %r (run scripts/apply-large-screen.py)"
+                             % (rel, aa_attr.group(1) if aa_attr else "missing", need_aa))
         want = pointer_status(rel, facts)
         if not ptr_attr or ptr_attr.group(1) != want:
             fails.append('%s: the tag\'s data-pointer is %s, expected "%s" (%s)'
@@ -545,8 +568,9 @@ def check_static(root, migrated=None, not_yet=None, base=None, roster=None):
 KIDS = {"hash": "kids"}
 
 # A route's keys: the lock-hint's, plus controls, marked, next, cont, done (below), starts, max_questions (a session longer
-# than MAX_QUESTIONS) and variants ({name: keys over the route's}; a variant may add hash, a URL fragment, and min_width
+# than MAX_QUESTIONS), aa (the page's Aa toggle where it is not AA_TOGGLE) and variants ({name: keys over the route's}; a variant may add hash, a URL fragment, and min_width
 # and min_height, the smallest window it is offered at).
+AA_TOGGLE = "#a11yToggle"
 ROUTES = {
     # A card game: no question_answered, no option group (phone-fit's unmeasurable list says the same).
     "games/maffscards/index.html": {
@@ -581,13 +605,9 @@ ROUTES = {
                   " if (q && q.stage === 3) G3.ui.rule(i === 0 ? q.answer : (q.answer === 'SSS' ? 'SAS' : 'SSS'));"
                   " else G3.ui.answer(i === 0);",
     },
-    # Not yet MIGRATED. It passes this check, and its verifier now reads sizes in the page's own px (contract
-    # LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026). What keeps it off: in Aa at 1920x955 the layer's zoom of 1.3 leaves a
-    # 1477 x 735 px page, and scripts/verify-some-thingies.py finds Next 5 to 24 px below the fold after six Stage 3
-    # items (the arrays 10 across: m3-2r10c, m3-3r10c, m3-4r10c, m3-5r10c, p3-3r10c, p3-4r10c) with the tallest
-    # feedback line; unzoomed there is over 200 px to spare. The need (691) is measured in the normal reading mode
-    # only, so rule d knows nothing of Aa. The route and its #kids variant are kept for when it joins.
-    # Four stages in each of two modes (the page's MODES).
+    # Four stages in each of two modes (the page's MODES). (Kept off the layer until contract LARGE-SCREEN-AA-REFRESH,
+    # 2 Dec 2026: in Aa at 1920x955 a zoom chosen from the normal need left Next 5 to 24 px below the fold after six
+    # Stage 3 items; the layer now reads the need measured in Aa.)
     "games/some-thingies/index.html": {
         "starts": ["ST.ui.start('%s-%d')" % (m, n) for m in ("main", "pro") for n in range(1, 5)],
         "variants": {"kids": KIDS},
@@ -603,6 +623,7 @@ ROUTES = {
     # A guess is a question: one wrong equation a turn (the lock-hint's list, a different one each guess), the keyboard
     # the answer controls, no Next. The lock-hint types all six at once, so a session would see no answered screen.
     "games/equatle/index.html": {
+        "aa": "#a11yBtn",                                # this page's Aa toggle (its own id; it sets the same class)
         "answer": "if (G.status !== 'playing') return; window.__lsGuesses = G.guesses.length;"
                   " const eqs = ['12+34=46', '10+20=30', '11+22=33', '40+15=55', '25+25=50', '13+14=27', '30+31=61'];"
                   " for (const ch of eqs[(G.guesses.length + i) % eqs.length]) key(ch); key('ENTER');",
@@ -765,11 +786,37 @@ VH_JS = r"""() => { const p = document.createElement('div');
   p.remove(); return r; }"""
 
 
-async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None, html=None, level=None, variant=None):
+def aa_toggle(rel):
+    """The selector of the page's own Aa toggle."""
+    return ROUTES.get(rel, {}).get("aa", AA_TOGGLE)
+
+
+async def press_aa(page, rel, on=True):
+    """Aa as a student switches it: the page's own toggle pressed once, and <body> then carrying class "accessible" (or
+    not, for off). Raises where the page has no such toggle or the press does not switch the class."""
+    sel = aa_toggle(rel)
+    try:
+        await page.click(sel, timeout=5000)
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError("Aa: the page's toggle %s could not be pressed (%s)" % (sel, str(e).split("\n")[0][:80]))
+    if bool(await page.evaluate("document.body.classList.contains('accessible')")) != on:
+        raise RuntimeError('Aa: pressing %s left <body> %s class "accessible"' % (sel, "without" if on else "with"))
+    try:
+        await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
+    except Exception:
+        pass
+
+
+# Every resize event the window gets, counted before any script of the page runs (the after-load units read it).
+RESIZES_INIT = "window.__lsResizes = 0; window.addEventListener('resize', function () { window.__lsResizes++; }, true);"
+
+
+async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None, html=None, level=None, variant=None, aa=False):
     """A context and page for one play. layer False: the layer's script is not served (the unzoomed page).
     layer_body: the layer's script replaced by this text (a plant). html: the page's own source replaced.
     level: a roster level key for ?level= (None: the page's default). variant: a ROUTES variant, whose "hash" is the
-    URL's fragment (a look the page reads from location.hash as it loads, as #kids)."""
+    URL's fragment (a look the page reads from location.hash as it loads, as #kids). aa: Aa switched on once the page
+    has loaded (press_aa)."""
     m, cs, bc = mpf(), mpf().cs, mpf().bc
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce")
     await ctx.add_init_script(seed_js(seed))
@@ -777,6 +824,7 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
     await ctx.add_init_script(m.CORRECT_INIT)
     await ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
     await ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+    await ctx.add_init_script(RESIZES_INIT)
     page = await ctx.new_page()
 
     async def handle(r):
@@ -806,6 +854,12 @@ async def open_page(browser, base, rel, size, seed, layer=True, layer_body=None,
         await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
     except Exception:
         pass
+    if aa:
+        try:
+            await press_aa(page, rel)
+        except Exception:
+            await ctx.close()
+            raise
     return ctx, page
 
 
@@ -1042,12 +1096,12 @@ class Judge:
     """What one page at one size must show, screen by screen: the zoom this script works out, no sideways scroll the
     unzoomed page does not have, and under zoom the answer controls and Next above the fold."""
 
-    def __init__(self, root, rel, engine, size, html=None, variant=None):
-        self.rel, self.engine, self.size, self.variant = rel, engine, size, variant
+    def __init__(self, root, rel, engine, size, html=None, variant=None, aa=False):
+        self.rel, self.engine, self.size, self.variant, self.aa = rel, engine, size, variant, aa
         self.slug = rel.split("/")[-2] + ("~" + variant if variant else "")
-        self.tag = "%s %s %dx%d" % (self.slug, engine, size[0], size[1])
+        self.tag = "%s %s%s %dx%d" % (self.slug, engine, " aa" if aa else "", size[0], size[1])
         facts = page_facts(root, rel)
-        need = (load_data(root).get(rel) or {}).get("need")
+        need = (load_data(root).get(rel) or {}).get("need_aa" if aa else "need")      # rule d: the need measured in Aa
         opted = bool(OFF.search(read(root / rel) if html is None else html))
         self.want, self.by = expected_zoom(size[0], size[1], facts, need, pointer_status(rel, facts), opted)
         self.fails, self.report, self.kinds, self.sideways = [], [], set(), []
@@ -1079,7 +1133,7 @@ class Judge:
             self.report.append("%s: the lowest button ends %d px %s the fold (zoom %s; reported, not judged)"
                                % (where, abs(r["lowest"] - r["fold"]), "under" if r["lowest"] > r["fold"] else "above", r["zoom"]))
         if shots and page is not None and (kind in ("start", "results") or info.get("q") == 1):
-            name = "%s-%dx%d-%s.jpg" % (self.slug, self.size[0], self.size[1], {"answered": "wrong-answer"}.get(kind, kind))
+            name = "%s%s-%dx%d-%s.jpg" % (self.slug, "-aa" if self.aa else "", self.size[0], self.size[1], {"answered": "wrong-answer"}.get(kind, kind))
             await page.evaluate("window.scrollTo(0, 0)")
             await page.screenshot(path=os.path.join(shots, name), type="jpeg", quality=72)
 
@@ -1098,7 +1152,7 @@ async def sideways_baseline(browser, base, root, j, html, stop_after):
     async def on(kind, r, info):
         if r["sw"] > r["cw"] + 1:
             flat.add((kind, info.get("q")))
-    ctx, page = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant)
+    ctx, page = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant, aa=j.aa)
     try:
         await walk(page, root, j.rel, on, stop_after=stop_after, variant=j.variant)
     finally:
@@ -1117,7 +1171,7 @@ async def zoomed_facts(browser, base, root, j, page, html):
     answers, flat_vh = [], None
     for rnd in (math.floor, math.ceil):
         eff = (int(rnd(W / j.zoom)), int(rnd(H / j.zoom)))
-        c2, p2 = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant)
+        c2, p2 = await open_page(browser, base, j.rel, eff, CHECK_SEED, layer=False, html=html, variant=j.variant, aa=j.aa)
         try:
             answers.append(dict(await p2.evaluate(MEDIA_JS)))
             if flat_vh is None:
@@ -1134,15 +1188,16 @@ async def zoomed_facts(browser, base, root, j, page, html):
                        "effective size (100vh is not divided back)" % (j.tag, vh["body"], vh["ih"], j.zoom))
 
 
-async def check_page(browser, base, root, rel, engine, size, whole, shots=None, layer_body=None, html=None, variant=None):
+async def check_page(browser, base, root, rel, engine, size, whole, shots=None, layer_body=None, html=None, variant=None, aa=False):
     """(failures, report lines) for one page at one size in one engine. whole: a session to the results screen;
-    otherwise the start screen, the first question and Next after a wrong answer."""
-    j = Judge(root, rel, engine, size, html, variant)
+    otherwise the start screen, the first question and Next after a wrong answer. aa: in Aa, switched on by the page's
+    own toggle once it has loaded."""
+    j = Judge(root, rel, engine, size, html, variant, aa)
     stop_after = None if whole else 1
 
     async def on(kind, r, info):
         await j.screen(kind, r, info, page, shots if (size in SHOT_SIZES and engine == "chromium") else None)
-    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html, variant=variant)
+    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body, html=html, variant=variant, aa=aa)
     try:
         first = await page.evaluate(SCREEN_JS, None)
         j.zoom = first["zoom"]
@@ -1182,7 +1237,165 @@ def unit_names(engines):
     out = ["%s %s" % (tok(rel, v), e) for rel, v in pages for e in engines]
     out += ["%s session %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES + FLAT_SIZES
             if variant_fits(rel, v, (w, h))]
+    out += ["%s session aa %dx%d" % (tok(rel, v), w, h) for rel, v in pages for w, h in ZOOM_SIZES
+            if variant_fits(rel, v, (w, h))]
     return out
+
+
+# ---------------------------------------------------------------------------------------------------- after load
+AFTER_LOAD = ["aa-switch", "zoom-change"]
+PAIRS = ("games/higher-power/index.html", "pairs")
+
+
+class _Reached(Exception):
+    """Raised from a walk's on_screen to stop the session where it stands."""
+
+
+async def play_to_question(page, root, rel, n=1, variant=None):
+    """Play until question n is on screen, unanswered; '' or the walk's note on why it was not reached."""
+    async def on(kind, r, info):
+        if kind == "question" and info.get("q") == n:
+            raise _Reached()
+    try:
+        note = await walk(page, root, rel, on, variant=variant)
+    except _Reached:
+        return ""
+    return note or "the session ended before question %d" % n
+
+
+async def controls_now(page, root, rel, variant=None):
+    """The answer controls on the screen as it stands (walk's own reading), once the layout has gone quiet."""
+    route = route_for(root, rel, variant)
+    try:
+        await asyncio.wait_for(page.evaluate(QUIET_JS, [250, 5000, False]), timeout=10)
+    except Exception:
+        pass
+    await page.evaluate("window.scrollTo(0, 0)")
+    r = await page.evaluate(SCREEN_JS, route.get("controls"))
+    if not route.get("controls"):
+        a = await page.evaluate("window.__pfAsking()")
+        r["n"], r["bottom"] = a["n"], a["bottom"]
+    return r
+
+
+async def zoom_becomes(page, want, ms=3000):
+    """The layer's zoom, once it is `want` or `ms` has passed."""
+    got = None
+    for _ in range(max(1, ms // 50)):
+        got = await page.evaluate("window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : null")
+        if near(got, want, 0.001):
+            break
+        await page.wait_for_timeout(50)
+    return got
+
+
+def aa_switch_page(root=BASE):
+    """The first MIGRATED page whose need_aa sets a lower zoom than its need at 1920x955, with both zooms; or None."""
+    data, size = load_data(root), ZOOM_SIZES[0]
+    for rel in MIGRATED:
+        facts, entry = page_facts(root, rel), data.get(rel) or {}
+        z = [expected_zoom(size[0], size[1], facts, entry.get(k), pointer_status(rel, facts))[0] for k in ("need", "need_aa")]
+        if z[1] < z[0] - 0.001:
+            return rel, z[0], z[1]
+    return None
+
+
+async def aa_switch(browser, base, root, layer_body=None):
+    """(failures, report): Aa switched during play. The zoom follows it, the page is told once, the controls stay above
+    the fold; nothing is told when the zoom stays."""
+    size, fails = ZOOM_SIZES[0], []
+    pick = aa_switch_page(root)
+    if pick is None:
+        return ["aa-switch: no MIGRATED page's need_aa sets a lower zoom than its need at %dx%d, so nothing proves the layer follows Aa" % size], []
+    rel, z_normal, z_aa = pick
+    tag = "aa-switch (%s, %dx%d)" % (rel.split("/")[-2], size[0], size[1])
+    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body)
+    try:
+        note = await play_to_question(page, root, rel)
+        if note:
+            return ["%s: the first question was not reached: %s" % (tag, note)], []
+        steps_ = [("Aa on", True, z_aa), ("Aa off again", False, z_normal)]
+        got = await page.evaluate("MaffsLargeScreen.zoom()")
+        if not near(got, z_normal, 0.001):
+            fails.append("%s: zoom %s in normal mode, this script's reading of the rule gives %s" % (tag, got, z_normal))
+        for name, on, want in steps_:
+            before = await page.evaluate("window.__lsResizes")
+            await press_aa(page, rel, on)
+            got = await zoom_becomes(page, want, 1000)
+            r = await controls_now(page, root, rel)
+            events = (await page.evaluate("window.__lsResizes")) - before
+            if not near(got, want, 0.001):
+                fails.append("%s, %s: zoom %s (%s), this script's reading of the rule gives %s" % (tag, name, got, r["by"], want))
+            if events != 1:
+                fails.append("%s, %s: the window got %d resize events for one change of zoom (the layer sends exactly one; the window "
+                             "was not resized)" % (tag, name, events))
+            if not r["n"] or r["bottom"] is None:
+                fails.append("%s, %s: no answer controls found" % (tag, name))
+            elif r["bottom"] > r["fold"] + 0.5:
+                fails.append("%s, %s: the answer controls end at %d px, %d px under the fold (%d) at zoom %s"
+                             % (tag, name, r["bottom"], r["bottom"] - r["fold"], r["fold"], got))
+            # a run that keeps the zoom tells the page nothing
+            before = await page.evaluate("window.__lsResizes")
+            await page.evaluate("MaffsLargeScreen.refresh()")
+            await page.wait_for_timeout(100)
+            extra = (await page.evaluate("window.__lsResizes")) - before
+            if extra:
+                fails.append("%s, %s: a run of the layer that kept the zoom sent %d resize events" % (tag, name, extra))
+    except RuntimeError as e:
+        fails.append("%s: %s" % (tag, e))
+    finally:
+        await ctx.close()
+    return fails, ["%s: zoom %s in normal mode, %s in Aa; one resize event for each change" % (tag, z_normal, z_aa)]
+
+
+CARDS_JS = r"""(sel) => [...document.querySelectorAll(sel)].map(el => { const r = el.getBoundingClientRect();
+  return [r.left + window.scrollX, r.top + window.scrollY, r.width, r.height]; })"""
+
+
+async def zoom_change(browser, base, root, layer_body=None):
+    """(failures, report): the window resized across a zoom step with Higher Power's Pairs grid up, down and back. Each
+    time, once the zoom has changed, the grid ends above the fold and is as a fresh layout leaves it."""
+    rel, variant = PAIRS
+    big, small = ZOOM_SIZES[1], ZOOM_SIZES[0]
+    fails, report = [], []
+    sel = route_for(root, rel, variant)["controls"]
+    want = {s: Judge(root, rel, "chromium", s, variant=variant).want for s in (big, small)}
+    tag = "zoom-change (%s~%s)" % (rel.split("/")[-2], variant)
+    if not want[small] > 1 or not want[big] > want[small]:
+        return ["%s: no zoom step between %dx%d (%s) and %dx%d (%s), so nothing proves the page is told"
+                % ((tag,) + small + (want[small],) + big + (want[big],))], []
+    ctx, page = await open_page(browser, base, rel, big, CHECK_SEED, layer_body=layer_body, variant=variant)
+    try:
+        note = await play_to_question(page, root, rel, n=2, variant=variant)
+        if note:
+            return ["%s: the grid was not reached: %s" % (tag, note)], []
+        for frm, to in ((big, small), (small, big)):
+            where = "%s, %dx%d to %dx%d" % ((tag,) + frm + to)
+            await page.set_viewport_size({"width": to[0], "height": to[1]})
+            got = await zoom_becomes(page, want[to])
+            if not near(got, want[to], 0.001):
+                fails.append("%s: zoom %s after the resize, this script's reading of the rule gives %s" % (where, got, want[to]))
+                continue
+            r = await controls_now(page, root, rel, variant)
+            if not r["n"] or r["bottom"] is None:
+                fails.append("%s: no grid found" % where)
+                continue
+            if r["bottom"] > r["fold"] + 0.5:
+                fails.append("%s: the grid ends at %d px, %d px under the fold (%d) at zoom %s, with no further resize"
+                             % (where, r["bottom"], r["bottom"] - r["fold"], r["fold"], got))
+            # as a fresh layout leaves it: one more resize event, sent here, moves no card
+            a = await page.evaluate(CARDS_JS, sel)
+            await page.evaluate("window.dispatchEvent(new Event('resize'))")
+            await controls_now(page, root, rel, variant)
+            b = await page.evaluate(CARDS_JS, sel)
+            moved = max([abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q)] or [0])
+            if len(a) != len(b) or moved > 0.5:
+                fails.append("%s: the grid was not laid out under the new zoom %s: a further resize event moves or resizes a card by "
+                             "%.1f px (the page was not told the zoom changed)" % (where, got, moved))
+            report.append("%s: zoom %s, the grid ends %d px above the fold" % (where, got, r["fold"] - r["bottom"]))
+    finally:
+        await ctx.close()
+    return fails, report
 
 
 def launch_options(engine):
@@ -1211,20 +1424,32 @@ async def run_units(units, shots=None):
                         missing.append("%s: %s" % (engine, " / ".join(x.strip() for x in str(e).split("\n") if x.strip())[:700]))
                 return browsers[engine]
             for uid, shard_unit in units:
+                if uid in AFTER_LOAD:
+                    with shard_unit:
+                        b = await browser_for("chromium")
+                        if b is not None:
+                            try:
+                                f, r = await (aa_switch if uid == "aa-switch" else zoom_change)(b, base, BASE)
+                            except Exception as e:  # noqa: BLE001
+                                f, r = ["%s: the check itself failed: %s" % (uid, str(e).split("\n")[0][:200])], []
+                            fails.extend(f)
+                            report.extend(r)
+                    continue
                 parts = uid.split(" ")
                 rel, variant = unit_page(parts[0])
                 with shard_unit:
                     if parts[1] == "session":
-                        w, h = (int(x) for x in parts[2].split("x"))
-                        jobs = [("chromium", (w, h), True)]
+                        aa = parts[2] == "aa"
+                        w, h = (int(x) for x in parts[-1].split("x"))
+                        jobs = [("chromium", (w, h), True, aa)]
                     else:
-                        jobs = [(parts[1], size, False) for size in ZOOM_SIZES + FLAT_SIZES if variant_fits(rel, variant, size)]
-                    for engine, size, whole in jobs:
+                        jobs = [(parts[1], size, False, False) for size in ZOOM_SIZES + FLAT_SIZES if variant_fits(rel, variant, size)]
+                    for engine, size, whole, aa in jobs:
                         b = await browser_for(engine)
                         if b is None:
                             continue
                         try:
-                            f, r = await check_page(b, base, BASE, rel, engine, size, whole, shots=shots, variant=variant)
+                            f, r = await check_page(b, base, BASE, rel, engine, size, whole, shots=shots, variant=variant, aa=aa)
                         except Exception as e:  # noqa: BLE001
                             f, r = ["%s: the check itself failed: %s" % (uid, str(e).split("\n")[0][:200])], []
                         fails.extend(f)
@@ -1256,9 +1481,10 @@ def static_plants():
     plants = [
         ("a MIGRATED page without the tag", edit(a, tag_of(a), "", "the tag removed")),
         ("a MIGRATED page carrying the tag twice", edit(b, tag_of(b), tag_of(b) + "\n" + tag_of(b), "the tag doubled")),
-        ("an unlisted page carrying the tag", edit("games/formula-forge/index.html", "</head>", tag_for(700, "none") + "\n</head>", "a hand-linked page")),
+        ("an unlisted page carrying the tag", edit("games/formula-forge/index.html", "</head>", tag_for(700, 700, "none") + "\n</head>", "a hand-linked page")),
         ("an unlisted opt-out", edit(b, r"<html\b", '<html data-large-screen="off"', "an unlisted opt-out", regex=True)),
         ("a tag whose need is not the data's", edit(c, r'data-need="(\d+)"', lambda m: 'data-need="%d"' % (int(m.group(1)) - 100), "the tag's need lowered", regex=True)),
+        ("a tag whose data-need-aa is not the data's", edit(c, r'data-need-aa="(\d+)"', lambda m: 'data-need-aa="%d"' % (int(m.group(1)) - 100), "the tag's need in Aa lowered", regex=True)),
         ("a stale entry (a breakpoint added to the page)", edit(c, "</style>", "@media (min-height: 901px) { body { margin: 0; } }\n</style>", "a new breakpoint")),
     ]
     if held:
@@ -1434,6 +1660,23 @@ async def run_plants(engine="chromium"):
                 print("  %-78s %s" % (name, "caught: " + hit[0][:110] if hit else "*** MISSED ***"))
                 if not hit:
                     bad.append("plant not caught: " + name)
+            # after load: the layer ignoring data-need-aa, and the layer not telling the page its zoom changed
+            src = read(BASE / LAYER)
+            for name, old, new, unit, want in [
+                ("the layer ignoring data-need-aa (aa-switch)", "n = aa ? needAa : need,", "n = need,", aa_switch, "this script's reading of the rule gives"),
+                ("the layer not dispatching resize after a zoom change (zoom-change)", "      window.dispatchEvent(ev);\n", "", zoom_change, "the page was not told the zoom changed"),
+            ]:
+                try:
+                    body = pc.apply_plant(src, old, new, name=name)
+                except pc.StalePlant as e:
+                    bad.append(str(e))
+                    print("  %-78s *** %s ***" % (name, e))
+                    continue
+                f, _ = await unit(browser, base, BASE, layer_body=body)
+                hit = [x for x in f if want in x]
+                print("  %-78s %s" % (name, "caught: " + hit[0][:110] if hit else "*** MISSED ***"))
+                if not hit:
+                    bad.append("plant not caught: " + name)
             # a MIGRATED page without the layer, in the browser: the tag removed from the served page
             rel = MIGRATED[1]
             html = pc.apply_plant(read(BASE / rel), TAG_RE.search(read(BASE / rel)).group(0), "", name="the tag removed from the served page")
@@ -1466,7 +1709,7 @@ def main():
     in_ci = bool(os.environ.get("CI"))
     engines = args.engines.split(",") if args.engines else ENGINES
     shard = bc.Shard(__file__, args)
-    all_units = ["static"] + unit_names(engines) + ["plants"]
+    all_units = ["static"] + unit_names(engines) + AFTER_LOAD + ["plants"]
     mine = shard.pick(all_units)
     if args.selftest:
         mine = ["plants"]

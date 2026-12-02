@@ -11,6 +11,13 @@ THE NEED is the height, in CSS px, a window must have for the page's answer cont
 after every answer, to end above the fold: the lowest bottom edge found, plus the pinned site footer where there is
 one. Rule d of the layer (schools/assets/large-screen.js) keeps window height / zoom at or above it.
 
+TWO NEEDS (contract LARGE-SCREEN-AA-REFRESH, 2 Dec 2026). Aa makes a page's text and spacing larger, so every page is
+measured twice over the same grid, seeds, levels, starts and variants: in the normal reading mode ("need"), and in Aa
+("need_aa"), entered the way a student enters it: once the page has loaded, its own Aa toggle (#a11yToggle; ROUTES'
+"aa" in check-large-screen.py for a page whose toggle has another id) is pressed once and <body> is confirmed to
+carry class "accessible" before anything is played. The layer uses need_aa while <body> has that class. A page whose
+toggle cannot be pressed, or does not set the class, is not measured (the run fails and nothing is written).
+
 HOW IT IS MEASURED. With the layer's script not served (so nothing is zoomed), in Chromium with the real fonts, each
 page is played to its results screen by scripts/check-large-screen.py's walk (the game's own lock-hint, wrong answers
 every time), once for each of SEEDS (each seed plays different questions), each level the roster lists (?level=)
@@ -48,7 +55,7 @@ SEEDS = [1, 2, 3]
 LEVELS = cl.mpf().bc.roster_levels()[0]         # {slug: [level key, ...]}: every level the roster lists is played (?level=)
 WIDTH, FLOOR, TOP, WIDE = cl.EFF_W, cl.EFF_H, 1400, 2560
 ABOUT = ("Written by scripts/measure-large-screen.py; never edit by hand. need: the height in CSS px each page's answer "
-         "controls and Next need (schools/assets/large-screen.js, rule d).")
+         "controls and Next need (schools/assets/large-screen.js, rule d); need_aa: the same, measured with Aa on.")
 
 
 def regime_floors(facts, dim, lo, hi):
@@ -66,8 +73,8 @@ def regime_floors(facts, dim, lo, hi):
 async def measure(browser, base, rel, sem):
     facts = cl.page_facts(BASE, rel)
     widths, heights = regime_floors(facts, "width", WIDTH, WIDE), regime_floors(facts, "height", FLOOR, TOP)
-    best = {"need": 0}
-    counts = {"question": 0, "answered": 0, "wrong": 0, "sessions": 0}
+    bests = {False: {"need": 0}, True: {"need": 0}}                      # by mode: normal, Aa
+    tallies = {aa: {"question": 0, "answered": 0, "wrong": 0, "sessions": 0} for aa in (False, True)}
     notes = []
     route = cl.route_for(BASE, rel)
     how = "ROUTES in check-large-screen.py" if cl.ROUTES.get(rel, {}).get("answer") else ("the page's lock-hint" if route.get("answer") else "the generic driver")
@@ -75,12 +82,17 @@ async def measure(browser, base, rel, sem):
     variants = [None] + list(cl.variants_of(rel))
     plays = [(v, start) for v in variants for start in (cl.route_for(BASE, rel, v).get("starts") or [None])]
     starts = [start for v, start in plays if v is None]
-    grid = [(w, h, seed, level, v, start) for w in widths for h in heights for seed in SEEDS for level in levels for v, start in plays
-            if cl.variant_fits(rel, v, (w, h))]
+    grid = [(w, h, seed, level, v, start, aa) for aa in (False, True) for w in widths for h in heights for seed in SEEDS
+            for level in levels for v, start in plays if cl.variant_fits(rel, v, (w, h))]
 
-    async def one(w, h, seed, level, variant, start):
+    async def one(w, h, seed, level, variant, start, aa):
+                best, counts = bests[aa], tallies[aa]
                 async with sem:
-                    ctx, page = await cl.open_page(browser, base, rel, (w, h), seed, layer=False, level=level, variant=variant)
+                    try:
+                        ctx, page = await cl.open_page(browser, base, rel, (w, h), seed, layer=False, level=level, variant=variant, aa=aa)
+                    except RuntimeError as e:                    # Aa could not be entered by the page's own toggle
+                        notes.append("%dx%d seed %d level %s variant %s start %s: %s" % (w, h, seed, level, variant, start, e))
+                        return
                     try:
                         async def on(kind, r, info):
                             if kind not in ("question", "answered") or r["bottom"] is None:
@@ -97,15 +109,22 @@ async def measure(browser, base, rel, sem):
                         await ctx.close()
                 counts["sessions"] += 1
                 if note:
-                    notes.append("%dx%d seed %d level %s variant %s start %s: %s" % (w, h, seed, level, variant, start, note))
+                    notes.append("%dx%d seed %d level %s variant %s start %s%s: %s" % (w, h, seed, level, variant, start, " (Aa)" if aa else "", note))
     await asyncio.gather(*(one(*g) for g in grid))
+
+    def block(aa):
+        best, counts = bests[aa], tallies[aa]
+        return {"sessions": counts["sessions"],
+                "questions": counts["question"], "answers": counts["answered"], "wrong_answers": counts["wrong"],
+                "tallest": {k: best[k] for k in ("what", "question", "seed", "window", "level", "variant", "start") if k in best}}
+    measured = {"how": how, "widths": widths, "heights": heights, "seeds": SEEDS, "levels": levels, "starts": starts, "variants": variants[1:]}
+    measured.update(block(False))
+    measured["aa"] = dict(block(True), how="the page's own Aa toggle (%s) pressed once after load" % cl.aa_toggle(rel))
     entry = {
-        "need": int(math.ceil(best["need"] - 1e-6)),
+        "need": int(math.ceil(bests[False]["need"] - 1e-6)),
+        "need_aa": int(math.ceil(bests[True]["need"] - 1e-6)),
         "thresholds": facts["thresholds"],
-        "measured": {"how": how, "widths": widths, "heights": heights, "seeds": SEEDS, "levels": levels, "starts": starts, "variants": variants[1:],
-                     "sessions": counts["sessions"],
-                     "questions": counts["question"], "answers": counts["answered"], "wrong_answers": counts["wrong"],
-                     "tallest": {k: best[k] for k in ("what", "question", "seed", "window", "level", "variant", "start") if k in best}},
+        "measured": measured,
     }
     return rel, entry, notes
 
@@ -145,7 +164,12 @@ def main():
         for n in notes:
             print("  NOT MEASURED TO THE END: " + n)
             bad = True
-        if entry["need"] <= 0:
+        a = m["aa"]
+        print("  in Aa: need_aa %d px (%s, question %s, seed %s, at %s, level %s, variant %s, start %s); %d sessions, %d questions, %d answers (%d wrong)"
+              % (entry["need_aa"], a["tallest"].get("what"), a["tallest"].get("question"), a["tallest"].get("seed"),
+                 "x".join(map(str, a["tallest"].get("window", []))), a["tallest"].get("level"), a["tallest"].get("variant"), a["tallest"].get("start"),
+                 a["sessions"], a["questions"], a["answers"], a["wrong_answers"]))
+        if entry["need"] <= 0 or entry["need_aa"] <= 0:
             print("  NOTHING MEASURED")
             bad = True
     if bad:

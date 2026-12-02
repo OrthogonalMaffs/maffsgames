@@ -5,10 +5,12 @@
  * loads and whenever the window changes size. A page gets it from one tag, written just before </head> by
  * scripts/apply-large-screen.py from the lists in scripts/check-large-screen.py and from data/large-screen.json:
  *
- *   <script src="/schools/assets/large-screen.js" data-need="742" data-pointer="none"></script>
+ *   <script src="/schools/assets/large-screen.js" data-need="742" data-need-aa="790" data-pointer="none"></script>
  *
  *   data-need     the page's measured height need in CSS px (scripts/measure-large-screen.py): the lowest edge of
  *                 the answer controls, and of Next after an answer, on every screen the measurement reached.
+ *   data-need-aa  the same need measured with Aa on (the page's own toggle, which puts class "accessible" on <body>
+ *                 and makes text and spacing larger).
  *   data-pointer  "none": the page reads no pointer position. "verified": it does, and a measured drag test under
  *                 zoom is on the check's POINTER_VERIFIED list. "held": it does, and is not verified.
  *
@@ -23,7 +25,9 @@
  *      on the same side of T as the window itself: every media query then answers as it would on an unzoomed
  *      window of the effective size. Cross-origin sheets (KaTeX, Google Fonts) cannot be read and are skipped; a
  *      same-origin sheet that cannot be read, or a size condition this cannot parse, means no zoom.
- *   d. Height budget: window height / z >= data-need, for a game whose answer controls and Next need more than 720.
+ *   d. Height budget: window height / z >= the page's height need, for a game whose answer controls and Next need more
+ *      than 720. The need is data-need-aa while <body> has class "accessible" (Aa is on), otherwise data-need. A tag
+ *      without the one in use means no zoom.
  *   e. Pointer safety: under zoom a pointer's clientX is in screen px while style.left is in zoomed px, so a page
  *      that positions things from the pointer is zoomed only when data-pointer is "verified". No tag value, or
  *      "held", means no zoom; so does a page marked "none" whose inline script turns out to read the pointer.
@@ -44,6 +48,13 @@
  * MaffsLargeScreen.zoom()), never by its own reading of the zoom (scripts/check-large-screen.py, rule 8). A page off
  * the layer has no MaffsLargeScreen, so a caller uses (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1).
  *
+ * After load. Two things the zoom is chosen from change after the page has loaded, and both are followed. Aa: once
+ * <body> exists a MutationObserver on its class attribute runs the choice again whenever "accessible" is added or
+ * removed. The zoom itself: a browser fires no resize event when CSS zoom changes, and after a window resize the new
+ * zoom is applied a frame later than the page's own resize handlers ran; so after every run that changes the applied
+ * zoom this dispatches a resize event on window, and a page that lays itself out on resize does so again under the new
+ * zoom. A run that keeps the zoom dispatches nothing, so the layer's own resize listener cannot loop.
+ *
  * Opt out: <html data-large-screen="off">, only with a reason in the check's OPT_OUT list.
  *
  * window.MaffsLargeScreen.state() reports the zoom, the rule that limited it and what was read (for the check).
@@ -54,6 +65,7 @@
   var doc = document, root = doc.documentElement;
   var tag = doc.currentScript;
   var need = tag ? parseFloat(tag.getAttribute('data-need')) : NaN;
+  var needAa = tag ? parseFloat(tag.getAttribute('data-need-aa')) : NaN;
   var pointer = tag ? tag.getAttribute('data-pointer') : null;
   var applied = 1, patched = [], state = { zoom: 1, by: 'not run' };
 
@@ -131,7 +143,10 @@
     return strict ? Math.ceil(limit * STEPS - EPS) - 1 : Math.floor(limit * STEPS + EPS);
   }
 
-  function choose(W, H, th) {
+  // Aa is on: the one signal every page's Aa toggle shares.
+  function aaOn() { return !!doc.body && doc.body.classList.contains('accessible'); }
+
+  function choose(W, H, th, need) {
     if (root.getAttribute('data-large-screen') === 'off') return { zoom: 1, by: 'opt-out' };
     if (W < MIN_W) return { zoom: 1, by: 'a: window under ' + MIN_W + ' px wide' };
     if (!(need > 0)) return { zoom: 1, by: 'd: no measured height need on the tag' };
@@ -214,7 +229,8 @@
     // The window's size and the sheets' conditions read the same zoomed or not (engineOk holds the engine to that),
     // so nothing is unzoomed to measure: a second run that chooses the same zoom changes nothing on screen.
     var W = window.innerWidth, H = window.innerHeight, th = readThresholds();
-    var c = choose(W, H, th);
+    var aa = aaOn(), n = aa ? needAa : need, before = applied;
+    var c = choose(W, H, th, n);
     if (c.zoom > 1 && pointer === 'none' && inlinePointerUse()) c = { zoom: 1, by: 'e: the page reads the pointer and its tag says it does not' };
     if (c.zoom !== applied) {
       set(c.zoom);
@@ -227,8 +243,24 @@
     unpatch();                                          // rules that arrived since the last run are divided too
     if (applied > 1 && unitsMode === 'vh zoomed') patchUnits(applied);
     state = { zoom: applied, by: c.by, held: c.held || null, wanted: c.wanted || null, units: unitsMode, window: [W, H],
-              need: need > 0 ? need : null, pointer: pointer, thresholds: th.list, problems: th.problems, patched: patched.length };
+              need: n > 0 ? n : null, aa: aa, pointer: pointer, thresholds: th.list, problems: th.problems, patched: patched.length };
+    // The zoom changed: tell the page, which no browser does for CSS zoom (the header's "After load").
+    if (applied !== before) {
+      var ev;
+      try { ev = new Event('resize'); } catch (e) { ev = doc.createEvent('Event'); ev.initEvent('resize', false, false); }
+      window.dispatchEvent(ev);
+    }
     return state;
+  }
+
+  // Aa switched: choose again.
+  function watchAa() {
+    if (!doc.body || !window.MutationObserver) return;
+    var was = aaOn();
+    new MutationObserver(function () {
+      var now = aaOn();
+      if (now !== was) { was = now; run(); }
+    }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
   }
 
   var queued = false;
@@ -241,7 +273,8 @@
   run();
   window.addEventListener('resize', later);
   // Sheets and scripts further down the page are not there yet when the tag runs: read again once they are.
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', run);
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { run(); watchAa(); });
+  else watchAa();
   window.addEventListener('load', run);
 
   window.MaffsLargeScreen = {
