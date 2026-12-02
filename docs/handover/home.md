@@ -29,8 +29,10 @@ Claude Code (home lane), worktree `~/mg-aycs`, branch `claude/as-you-can-see-fix
 - **Verifier:** a new unit, "fix list", and 4 new plants (15 in all), all caught; `verify-chart-drawings.py` reads a part symbol by the share of it that is painted.
 - **Decided for you:** quarter charts keep their context and change shape, not context; the key's part symbols go on a line of their own where there is no room beside the key; the roster row carries the contract's sentence and "Look signed off by Jon, 2026-12-02.", the form `check-look-signoff.py` reads; `check-resit-page.py`'s SUITE gained the game (the Essentials card needs it).
 - **Found, not fixed (SR-9):** in Aa on a phone a pictogram's row labels are wider than their column, so the last character ("Class 7A"'s A) sits under the first symbol; on main before this task. `check-site-nav.py`'s opt-out reason for this page still names the drawn logo, which is gone.
-- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **Merged (recorded by MERGE-RUNS-DIRECT's first commit; each run confirmed from GitHub Actions):** 2 Dec, 21:50 UTC, as cce42ea (squash, #974) by merge-pr.py with `--head 3c78cbc6`. Its merge line: "MERGED #974 (squash, cce42ea). main head cce42ea. Judged: run 46964186573 (https://github.com/OrthogonalMaffs/maffsgames/actions/runs/46964186573)." Its last line: "main cce42ea run 46978598282: GREEN". PR head 3c78cbc6: check-site 46973675980 and phone-fit-full 46973675981, both success. Main on cce42ea: check-site 46978598282, phone-fit-full 46978598134 and the pages build 46978594340, each success, first attempt. The PR conflicted with main when it was opened, so GitHub started no Gate for about 45 minutes; origin/main was merged into the branch twice (1b06333, 3c78cbc) before the Gate ran green. end-task removed the worktree and branch and printed no "kept" lines; its contract moved to `docs/history/contracts/2026-12-02-as-you-can-see-fix-list.md`.
 - **/updates/:** one line, 2 Dec, in December's New list (the contract's).
+
+Record: agent Claude Code; wall 3:20 to main green, including the wait for a Gate on the conflicted PR; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-02 (home): DOCS-RULINGS-1-2-DEC (Jon's rulings of 1-2 Dec recorded: SR-36, "Feedback teaches", in canon; the todo rows they change or add)
 
