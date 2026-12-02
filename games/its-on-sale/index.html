@@ -164,6 +164,9 @@ a.back-link:hover{color:var(--text)}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val,body.accessible .opt,body.accessible .ans-tag,body.accessible .signs{letter-spacing:0}
 body.accessible .opt{font-size:1.05rem}
+/* Stage 5's header badge is the longer "Scientific calculator required": in Aa its letters are not spaced out, so it stays on one line on a phone and the question keeps its place (ITS-ON-SALE-FIXES). */
+body.accessible .badge-row .calc-badge{letter-spacing:0;word-spacing:0}
+@media (max-width:340px){body.accessible .badge-row .calc-badge{font-size:.76rem}}
 body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;max-width:65ch}
 body.accessible .dealz{line-height:1.6}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}

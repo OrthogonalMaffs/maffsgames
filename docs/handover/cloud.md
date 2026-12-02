@@ -69,7 +69,10 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 ## 2026-12-02 (cloud): ITS-ON-SALE-FIXES (It's on Sale!: Stage 5 scientific, stages 1-4 non-calculator, the thousands comma, the stickers on the window, plain price tags, one new line; `docs/handover/contracts/2026-12-02-its-on-sale-fixes.md`)
 
 Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` from main 8155b62. Medium tier (merge on green). No close-out in this task (the contract).
-- **Next:** the page (steps 2, 3, 5, 6, 7), the verifier, large screens, phone fit, the Gate.
+- **Done on the branch (steps 2, 3, 5-10):** stages 1-4 "Non-calculator", no calculator mounted, friendly questions only (read from each question; 9 friendly slots in stages 1-3 and 7 in stage 4, so a run is made up to 10 with a second question from a slot on different numbers); Stage 5 "Scientific calculator required" with the power key; stickers at 57.2/23.6, 42.6/23.5, 47.5/55, 33/59.5 (% left/top); plain tags; the new line. Verifier: 34 plants caught. Large-screen need still 458.
+- **STOP IF hit, step 4 (the comma) parked with steps 8's comma units and 11:** `schools/assets/percentages-money-tex.js` (DO NOT TOUCH) splits "£1,250 − £125 = £1,125" at the comma, and its mirror in `verify-feedback-teaches-money-pies.py` would need the same change. Question for Jon: may both read grouped thousands?
+- **Decided for you:** in Aa the header badge is not letter-spaced (12.2 px at 340 px and under), so "Scientific calculator required" stays on one line on a phone.
+- **Next:** Jon's answer on the comma; the Gate; merge.
 
 ## 2026-12-01 (cloud): LARGE-SCREEN-RULE (every game page on the large-screen layer or on a NOT_YET list that only shrinks; canon §7.5.9; the first ten games joined; `docs/handover/contracts/2026-12-01-large-screen-rule.md`)
 
