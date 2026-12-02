@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Does every calculator game dock its calculator beside the question on a laptop? (canon 4.4, contract CALC-DOCK-COLUMN)
 
-    python scripts/check-calc-dock.py                     # CI: every calculator game at 1366x768 and 1440x900
+    python scripts/check-calc-dock.py                     # CI: every calculator game at 1366x768 and 1440x900, and every
+                                                          # one on the large-screen layer at 1920x955 and 2560x1310 too
     python scripts/check-calc-dock.py --only its-a-sine   # one game, or several separated by commas
-    python scripts/check-calc-dock.py --selftest          # two planted faults on a copy of the repo must each fail
+    python scripts/check-calc-dock.py --selftest          # three planted faults on a copy of the repo must each fail
 
 WHY. On a laptop the shared calculator (schools/assets/calculator.js, MaffsCalc) opens beside the question card, docked
 in the room to its right, so the question and the keys are on screen together. Until 24 Nov 2026 it docked only when a
@@ -22,6 +23,18 @@ THE TEST. In Chromium at 1366x768 and at 1440x900: load the page (check-site.py'
 then check-site.py's drive_to_start; all imported, not copied), wait for the visible Calculator toggle, read the
 card's box, click the toggle, and require: the calculator is docked (`.maffs-calc.docked`); its panel is inside the
 window, right of the card; and the card's box, so the game column, is the same as before opening.
+
+ZOOMED PAGES (contract CALC-DOCK-ZOOM, Jon, 2 Dec 2026: "the calculator on stage 5 is WAY over on the right and needs a
+scroll"). A page on the large-screen layer (canon 7.5.9) is zoomed on a big window, where a box and the window answer
+in screen px and MaffsCalc writes lengths in the page's own px; until this contract it wrote the one as the other, and
+the docked panel landed about zoom times too far right, off the window. Both laptop sizes are under the layer's 1500 px
+threshold, so no zoomed page was ever tested. Every calculator game whose page is on scripts/check-large-screen.py's
+MIGRATED (read from that script, never a typed list; a page on its OPT_OUT is never zoomed) is therefore also tested at
+1920x955 and 2560x1310, the layer served: MaffsLargeScreen.zoom() must be over 1 there (or the test would prove
+nothing), then the same requirements, and the page must not scroll sideways once the calculator is open.
+
+CI. A site-wide line of .github/workflows/check-site.yml, so it runs on every pull request whatever changed: a page
+that joins MIGRATED is tested zoomed in the PR that adds it, with no dependency to declare.
 """
 import argparse
 import asyncio
@@ -36,6 +49,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = pathlib.Path(HERE).parent
 SIZES = [(1366, 768), (1440, 900)]
+ZOOMED_SIZES = [(1920, 955), (2560, 1310)]     # the large-screen check's own windows: a MIGRATED page is zoomed at both
 CALC_GAME_VALUES = {"required", "optional", "scientific", "by stage"}
 
 
@@ -48,6 +62,13 @@ def _load(name, file):
 
 CC = _load("check_calculator", "check-calculator.py")
 SM = _load("check_start_mount", "check-start-mount.py")
+LS = _load("check_large_screen", "check-large-screen.py")
+
+
+def on_layer(slug):
+    """Is this game's page on the large-screen layer (the large-screen check's MIGRATED, less its OPT_OUT)?"""
+    rel = "games/%s/index.html" % slug
+    return rel in LS.MIGRATED and rel not in LS.OPT_OUT
 
 
 def calc_games(root, only=None):
@@ -85,7 +106,8 @@ PROBE = """(() => {
   const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
   return { toggle: !!t, hosts: document.querySelectorAll('.maffs-calc-host').length, card: R(host),
     docked: !!(calc && calc.classList.contains('docked')), open: !!(t && t.getAttribute('aria-expanded') === 'true'),
-    panel: R(calc && calc.querySelector('.maffs-calc-panel')), cw: document.documentElement.clientWidth, vh: innerHeight };
+    panel: R(calc && calc.querySelector('.maffs-calc-panel')), cw: document.documentElement.clientWidth, vh: innerHeight,
+    sw: document.documentElement.scrollWidth, zoom: window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : null };
 })()"""
 
 
@@ -118,7 +140,7 @@ async def _begin(cs, page, ev, rec, slug, stage, timeout_ms):
     return (await ev("window.__mfgStats()"))["started"] or await cs.drive_to_start(page, ev, rec, steps, err0)
 
 
-async def _game(cs, browser, base, slug, stage, w, h, timeout_ms):
+async def _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed=False):
     at = "%s %dx%d" % (slug, w, h)
     ctx = await browser.new_context(viewport={"width": w, "height": h})
     await ctx.add_init_script(cs.TIER3_INIT)
@@ -150,6 +172,8 @@ async def _game(cs, browser, base, slug, stage, w, h, timeout_ms):
             return ["%s: the calculator has no dock element (MaffsCalc.mount without {dock})" % at]
         await page.wait_for_timeout(700)             # past MaffsLock's fresh window and the column's first layout
         before = await ev(PROBE)
+        if zoomed and not (before["zoom"] or 0) > 1:
+            return ["%s: the large-screen layer has not zoomed the page (zoom %r), so the zoomed dock is untested" % (at, before["zoom"])]
         await page.locator(".maffs-calc-toggle >> visible=true").first.click(timeout=timeout_ms)
         await page.wait_for_timeout(300)
         after = await ev(PROBE)
@@ -163,6 +187,9 @@ async def _game(cs, browser, base, slug, stage, w, h, timeout_ms):
             P, C = after["panel"], after["card"]
             if P[0] < C[2] or P[2] > after["cw"] or P[1] < 0 or P[1] >= after["vh"]:
                 out.append("%s: the docked panel %r is not inside the window right of the card %r" % (at, P, C))
+        if zoomed and after["sw"] > after["cw"] + 1:
+            out.append("%s: the page scrolls sideways with the calculator open (%d px wide in a %d px window, zoom %s)"
+                       % (at, after["sw"], after["cw"], after["zoom"]))
         if any(abs(a - b) > 0.5 for a, b in zip(before["card"][::2], after["card"][::2])):
             out.append("%s: opening the calculator moved or resized the card: %r -> %r" % (at, before["card"], after["card"]))
         return out
@@ -185,10 +212,12 @@ def check(root, only=None, workers=4, timeout_ms=20000):
             browser = await pw.chromium.launch()
             sem = asyncio.Semaphore(workers)
 
-            async def one(slug, stage, w, h):
+            async def one(slug, stage, w, h, zoomed=False):
                 async with sem:
-                    return await _game(cs, browser, base, slug, stage, w, h, timeout_ms)
-            out = await asyncio.gather(*[one(g, s, w, h) for g, s in sorted(games.items()) for w, h in SIZES])
+                    return await _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed)
+            jobs = [one(g, s, w, h) for g, s in sorted(games.items()) for w, h in SIZES]
+            jobs += [one(g, s, w, h, True) for g, s in sorted(games.items()) if on_layer(g) for w, h in ZOOMED_SIZES]
+            out = await asyncio.gather(*jobs)
             await browser.close()
             return [f for fs in out for f in fs], len(games)
     try:
@@ -200,6 +229,12 @@ def check(root, only=None, workers=4, timeout_ms=20000):
 # ------------------------------------------------------------------------------------------------ self-test
 # Two games: one that docks only because its column makes room (its 1000px column), and one 720px game.
 WIDE, NARROW = "i-dropped-my-ice-cream", "scale-factor-scaling"
+TO_PAGE = "function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }"
+
+
+def layer_game():
+    """A calculator game on the large-screen layer, for the zoomed plant: the first by name, from the lists themselves."""
+    return next((g for g in sorted(calc_games(BASE)) if on_layer(g)), None)
 
 
 def selftest():
@@ -213,6 +248,8 @@ def selftest():
         for slug in (WIDE, NARROW):
             (d / "games" / slug).mkdir(parents=True)
             shutil.copy(BASE / "games" / slug / "index.html", d / "games" / slug / "index.html")
+        if ZOOMED:
+            shutil.copytree(BASE / "games" / ZOOMED, d / "games" / ZOOMED)
         return d
 
     def edit(path, old, new):
@@ -220,8 +257,16 @@ def selftest():
         assert s.count(old) == 1, "planted fault: %r is not in %s exactly once" % (old, path.name)
         path.write_bytes(s.replace(old, new).encode("utf-8"))
 
+    ZOOMED = layer_game()
+    if not ZOOMED:
+        print("selftest: FAILED: no calculator game is on the large-screen layer, so the zoomed dock has no plant")
+        return 1
     cases = [
         ("clean copy passes", None, None),
+        # contract CALC-DOCK-ZOOM: screen px written as page px again, so the zoomed panel lands off the window
+        ("MaffsCalc's screen-px conversion removed (%s)" % ZOOMED,
+         lambda d: edit(d / "schools" / "assets" / "calculator.js", TO_PAGE, "function toPage(px) { return px; }"),
+         ZOOMED + " "),
         ("a dock element removed (%s)" % NARROW,
          lambda d: edit(d / "games" / NARROW / "index.html", "{dock:document.getElementById('qcard')}", "{}"),
          NARROW + " "),
@@ -235,7 +280,7 @@ def selftest():
         try:
             if plant:
                 plant(d)
-            got, _ = check(d, only={WIDE, NARROW}, workers=2)
+            got, _ = check(d, only={WIDE, NARROW, ZOOMED}, workers=2)
         finally:
             shutil.rmtree(d, ignore_errors=True)
         ok = (not got) if want is None else bool(got) and all(f.startswith(want) for f in got)
@@ -259,10 +304,15 @@ def main():
     for f in fails:
         print("FAIL  " + f)
     if fails:
-        print("\n%d problem(s) in %d calculator games at %s." % (len(fails), n, ", ".join("%dx%d" % s for s in SIZES)))
+        print("\n%d problem(s) in %d calculator games at %s (and, on the large-screen layer, %s)."
+              % (len(fails), n, ", ".join("%dx%d" % s for s in SIZES), ", ".join("%dx%d" % s for s in ZOOMED_SIZES)))
         return 1
+    games = calc_games(BASE, only)
+    layer = sorted(g for g in games if on_layer(g))
     print("OK  %d calculator games dock beside their card at %s; opening never moves the card."
           % (n, ", ".join("%dx%d" % s for s in SIZES)))
+    print("OK  %d of them on the large-screen layer (%s) also dock zoomed at %s, with no sideways scroll; %d not yet on the layer."
+          % (len(layer), ", ".join(layer) or "none", ", ".join("%dx%d" % s for s in ZOOMED_SIZES), len(games) - len(layer)))
     return 0
 
 

@@ -239,7 +239,7 @@ async def dock_check(browser, css, w, h, want, fault=None):
 OUTSIDE_DOCK_PAGE = DOCK_PAGE.replace('.container{', '.container{position:relative;border:3px solid transparent;').replace(
     '<div id="calc"></div></div></div>', '</div><div id="calc"></div></div>')
 OUTSIDE_DOCK_FAULT = ('old percentage left',
-                      "rail.style.left = (host.getBoundingClientRect().right + D.gap - rail.getBoundingClientRect().left) + 'px';",
+                      "rail.style.left = (toPage(host.getBoundingClientRect().right - rail.getBoundingClientRect().left) + D.gap) + 'px';",
                       "rail.style.left = 'calc(100% + ' + D.gap + 'px)';")
 
 
