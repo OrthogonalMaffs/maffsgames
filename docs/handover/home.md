@@ -16,6 +16,19 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-02 (home): MERGE-RUNS-DIRECT (merge-pr.py finds runs through each commit's check runs, and refuses a PR that conflicts with main at once)
+
+Claude Code (home lane), worktree `~/mg-merge-runs-direct`, branch `claude/merge-runs-direct`. The contract is at `docs/handover/contracts/2026-12-02-merge-runs-direct.md` (verbatim). Medium tier: merge on green with merge-pr.py, which merges its own PR (the change under test). merge-pr.py is a cloud Gate file (AGENTS.md); this contract gives it to the home lane.
+
+- **Close-out of AS-YOU-CAN-SEE-FIX-LIST (#974):** its entry below now carries the merge line, main's run IDs (each confirmed with gh) and its Record line; its contract moved to `docs/history/contracts/`.
+- **Reads now:** every run lookup (phone-fit, the freshness judge, the Gate's run, main's runs and the watch) reads the commit's check runs (all pages, filter=all), each Actions check run's run id from its details_url, and each run's own record; the workflow-run listing only when a check run carries no run id, said on stderr.
+- **Refuses now:** a PR with no Gate check on its head whose record reads `mergeable` false, on the first pass, naming mergeable_state ("conflicts with main ... Merge origin/main into the branch"); null is waited on; --override never waives it.
+- **Checked before building:** check runs on cce42ea (192, 2 pages) each carry `/actions/runs/<id>/` in details_url (check-site 46978598282, phone-fit-full 46978598134, pages 46978594340); PR records carry `mergeable` and `mergeable_state` (#976: true, "unstable"). Read-only against live GitHub, the new route finds #972's heads 535925b and a52992f's runs (the ones the listing hid on 2 Dec).
+- **Self-test:** 21 new units and 2 plants (a run on another commit; the conflict check removed), all caught; the 129 existing units pass unchanged. `ci-groups.py --worst-case`: PASS (168 verifiers selected).
+- **Decided for you:** (1) (b) used to refuse while any check-site run on main among the last 50 was queued or running; it now reads the runs on main's newest merge only (the commit (b') judges), so a run still going on an older main commit no longer holds a merge. (2) Step 2's "or its check suite" is not used: a check suite names no run id except through the listing, so a check run with no id in its details_url takes the fallback. (3) Check runs from apps other than GitHub Actions are passed over (no workflow run is behind them), so they never trigger the fallback. (4) The GATE-FIX plant is re-expressed on the new route (`newest_run_commit()`), and the robust unit "a 502, then a red main" puts its 502 on main's check-runs read instead of the listing; both mean what they meant. (5) #974's merge line is recorded without saying which checkout ran it: the earlier session's record does not say.
+- **Next:** Gate green, then merge-pr.py on this PR from this worktree, main's runs, end-task.
+- **/updates/:** none (no change a visitor sees).
+
 ## 2026-12-02 (home): AS-YOU-CAN-SEE-FIX-LIST (As You Can See: part symbols that show the fraction they claim, clearer wording, Jon's start picture, the large-screen layer, and listed)
 
 Claude Code (home lane), worktree `~/mg-aycs`, branch `claude/as-you-can-see-fix-list`. The contract is at `docs/handover/contracts/2026-12-02-as-you-can-see-fix-list.md` (verbatim). Medium tier: merge on green with merge-pr.py.
@@ -29,8 +42,10 @@ Claude Code (home lane), worktree `~/mg-aycs`, branch `claude/as-you-can-see-fix
 - **Verifier:** a new unit, "fix list", and 4 new plants (15 in all), all caught; `verify-chart-drawings.py` reads a part symbol by the share of it that is painted.
 - **Decided for you:** quarter charts keep their context and change shape, not context; the key's part symbols go on a line of their own where there is no room beside the key; the roster row carries the contract's sentence and "Look signed off by Jon, 2026-12-02.", the form `check-look-signoff.py` reads; `check-resit-page.py`'s SUITE gained the game (the Essentials card needs it).
 - **Found, not fixed (SR-9):** in Aa on a phone a pictogram's row labels are wider than their column, so the last character ("Class 7A"'s A) sits under the first symbol; on main before this task. `check-site-nav.py`'s opt-out reason for this page still names the drawn logo, which is gone.
-- **Next:** Gate green, then merge-pr.py from the primary, main's runs, end-task.
+- **Merged (recorded by MERGE-RUNS-DIRECT's first commit; each run confirmed from GitHub Actions):** 2 Dec, 21:50 UTC, as cce42ea (squash, #974) by merge-pr.py with `--head 3c78cbc6`. Its merge line: "MERGED #974 (squash, cce42ea). main head cce42ea. Judged: run 46964186573 (https://github.com/OrthogonalMaffs/maffsgames/actions/runs/46964186573)." Its last line: "main cce42ea run 46978598282: GREEN". PR head 3c78cbc6: check-site 46973675980 and phone-fit-full 46973675981, both success. Main on cce42ea: check-site 46978598282, phone-fit-full 46978598134 and the pages build 46978594340, each success, first attempt. The PR conflicted with main when it was opened, so GitHub started no Gate for about 45 minutes; origin/main was merged into the branch twice (1b06333, 3c78cbc) before the Gate ran green. end-task removed the worktree and branch and printed no "kept" lines; its contract moved to `docs/history/contracts/2026-12-02-as-you-can-see-fix-list.md`.
 - **/updates/:** one line, 2 Dec, in December's New list (the contract's).
+
+Record: agent Claude Code; wall 3:20 to main green, including the wait for a Gate on the conflicted PR; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-02 (home): DOCS-RULINGS-1-2-DEC (Jon's rulings of 1-2 Dec recorded: SR-36, "Feedback teaches", in canon; the todo rows they change or add)
 
