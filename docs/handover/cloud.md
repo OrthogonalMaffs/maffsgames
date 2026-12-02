@@ -76,6 +76,7 @@ Claude Code (cloud), branch `claude/modest-mccarthy-y48cw5` from main 52397d6. L
 - **Verifier:** 51 units (bank, rules, play, 42 fit: 375x667, 1366x768 and 1280x720, normal and Aa), six plants caught. **Layer:** need 655, 692 in Aa; zoom 1.3 at 1920x955, 1.6 at 2560x1310 (Chromium here; CI runs the other engines).
 - **Not fitted, reported:** at 320x568 Stages 4 to 7 put the keypad or the feedback past the fold (the gate measures Stage 1, which fits).
 - **Local, not mine:** check-teacher-invite (factor-theorem, log-laws) and phone-fit's footer pre-check fail here with and without this change.
+- **Stop, 2 Dec (Jon's option 2, in the session):** [#972](https://github.com/OrthogonalMaffs/maffsgames/pull/972)'s Gate was green on 535925b (check-site 46928460202, phone-fit-full 46928460307) but GitHub's filtered run listing showed neither, so merge-pr.py waited; this note is pushed and merge-pr.py run on the new head.
 - **Next:** PR, Gate, merge-pr.py, main's runs.
 
 ## 2026-12-02 (cloud): GRAPH-SKETCHER-NOINDEX (Graph Sketcher carries a robots noindex while unlisted; check-meta.py's NOINDEX list holds which game pages do; `docs/handover/contracts/2026-12-02-graph-sketcher-noindex.md`)
