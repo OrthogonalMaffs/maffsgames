@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-02 (cloud): LARGE-SCREEN-AA-REFRESH (the large-screen layer follows Aa, a second height need measured in Aa, and tells the page when the zoom changes; `docs/handover/contracts/2026-12-02-large-screen-aa-refresh.md`)
+
+Claude Code (cloud), a fresh session, branch `claude/eloquent-pasteur-6esqxt` from main 720728d. Medium tier (merge on green).
+- **Close-out, LARGE-SCREEN-ZOOM-HELPER:** [#967](https://github.com/OrthogonalMaffs/maffsgames/pull/967) (head d04060d) squash-merged 2 Dec 10:30 UTC as 94024de by merge-pr.py; its last line (the contract's quote): "main 94024de run 46861845279: GREEN". Read by `gh api` this session, main on 94024de: check-site 46861845279, phone-fit-full 46861845443 and pages 46861841873, each success, first attempt. Its contract moved to `docs/history/contracts/`. (#968, the other cloud session's, is not closed out here: the contract names #967 only.)
+- **Next:** the layer, the measurement in Aa, the check's Aa units.
+
 ## 2026-12-02 (cloud): ITS-ON-SALE-FIXES (It's on Sale!: Stage 5 scientific, stages 1-4 non-calculator, the thousands comma, the stickers on the window, plain price tags, one new line; `docs/handover/contracts/2026-12-02-its-on-sale-fixes.md`)
 
 Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` from main 8155b62. Medium tier (merge on green). No close-out in this task (the contract).
