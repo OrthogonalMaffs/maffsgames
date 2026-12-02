@@ -39,6 +39,11 @@ The rules (Jon, 5 Oct 2026):
     case, trimmed, 2-40 characters, none twice. Every card on the portal (a.game-card) and /essentials/ (a.card)
     carries data-keywords="kw1 | kw2 | ..." from the record its link resolves to: the game's, or for a page that is not
     a game (The 6 P's) its "pages" record's keywords. For on-site search only (schools/assets/search.js), never SEO.
+  - Robots (contract GRAPH-SKETCHER-NOINDEX, Jon, 2 Dec 2026; canon SR-20's exception): NOINDEX below is the one list of
+    game pages that carry a robots noindex, each with its reason. Over every games/*/index.html, roster row or not: a
+    page on the list carries a robots meta containing noindex, and no other game page does. A listed game (a numbered
+    roster row outside the roster's Unlisted and Withdrawn sections) is never on the list. Until this check the tag was
+    decided by hand and held by nothing: the roster said Graph Sketcher's page carried it for 17 days while it had none.
 
 It fails when:
   - games.json's slugs differ from the roster's numbered rows (a withdrawn game, numbered "—", is
@@ -51,10 +56,13 @@ It fails when:
     a required tag is missing or doubled, or its canonical link is not its own URL exactly once;
   - a game's keywords break a rule above; a card's data-keywords are missing, doubled or differ from games.json; a
     card links to a slug with no games.json record (listed, never given invented keywords), or to a record with none;
+  - a NOINDEX page carries no robots noindex or does not exist, any other game page carries one, or a NOINDEX slug is a
+    listed roster row;
   - a PENDING game's page already matches (stale: remove it from PENDING in the PR that applies it),
     or a PENDING slug is not a roster game.
 
 To change a title, description or keywords: edit data/games.json, run scripts/apply-meta.py, then this.
+To take a game page out of search, or put it back: add or remove its NOINDEX entry and the page's tag in the same PR.
 Never hand-edit a game's title. Stdlib only; under a second, plus a self-test on every run.
 """
 import argparse, html, json, pathlib, re, shutil, sys, tempfile
@@ -81,6 +89,15 @@ RANK = ["KS3", "GCSE", "Core Maths", "A-Level", "Level 3", "Further Maths", "Lev
 # Games in games.json whose page is not yet written: slug -> reason. Reported, never fails; fails
 # once the page matches (remove the entry in the PR that runs apply-meta.py on it).
 PENDING = {}
+
+# The game pages that carry <meta name="robots" content="noindex">: slug -> reason. Every other games/*/index.html
+# carries none. Relisting a game removes its entry and the page's tag in the same PR (canon SR-20's exception).
+NOINDEX = {
+    "graph-sketcher": "unlisted for quality, canon SR-20 exception, Jon 2 Dec 2026",
+    "regression-rumble": "withdrawn holding page",
+}
+ROBOTS = re.compile(r"""<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>""", re.I)
+NOT_LISTED = ("## Unlisted", "## Withdrawn")
 
 BANNED = re.compile(r"\byear\s*6\b|\bstarter\b", re.I)
 
@@ -110,6 +127,44 @@ def roster(root):
             if m:
                 out.append((m.group(1), c[3]))
     return out
+
+
+def listed_slugs(root):
+    """The slug of every numbered row in a listed section: outside the roster's Unlisted and Withdrawn sections."""
+    out, listed = set(), True
+    for line in (root / ROSTER).read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            listed = not line.startswith(NOT_LISTED)
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if listed and len(c) >= 4 and c[0].isdigit():
+            m = re.match(r"^`([a-z0-9-]+)`$", c[2])
+            if m:
+                out.add(m.group(1))
+    return out
+
+
+def carries_noindex(text):
+    """A robots meta containing noindex, anywhere on the page and with its attributes in either order."""
+    return any("noindex" in tag.lower() for tag in ROBOTS.findall(text))
+
+
+def noindex_errors(root):
+    """Every game page's robots against NOINDEX, whether or not the game has a roster row."""
+    errors = []
+    pages = {p.parent.name: p for p in sorted((root / "games").glob("*/index.html"))}
+    for slug, p in pages.items():
+        has = carries_noindex(p.read_text(encoding="utf-8"))
+        if slug in NOINDEX and not has:
+            errors.append("games/%s/index.html: in NOINDEX (%s) but carries no robots noindex" % (slug, NOINDEX[slug]))
+        elif has and slug not in NOINDEX:
+            errors.append("games/%s/index.html: carries a robots noindex but is not in check-meta.py's NOINDEX" % slug)
+    listed = listed_slugs(root)
+    for slug in sorted(NOINDEX):
+        if slug not in pages:
+            errors.append("NOINDEX: %s has no page at games/%s/index.html" % (slug, slug))
+        if slug in listed:
+            errors.append("NOINDEX: %s is a listed roster row (a listed game is never noindex)" % slug)
+    return errors
 
 
 def level_words(cell):
@@ -536,6 +591,7 @@ def check(root):
             continue
         errors += card_errors(path, p.read_text(encoding="utf-8"), cls, kw, known)
     errors += title_assignments(root)
+    errors += noindex_errors(root)
     reports += ["FALLBACK title for %s: %s" % (v["slug"], v["title"]) for v in exp.values() if v.get("fallback")]
     return errors, reports
 
@@ -565,6 +621,12 @@ def selftest():
         for path in exp:
             (tmp / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(BASE / path, tmp / path)
+        # Every game page, for the robots rule: the roster's rows are in exp; these are the rest (the withdrawn holding page).
+        game_pages = [p.relative_to(BASE).as_posix() for p in sorted((BASE / "games").glob("*/index.html"))]
+        for rel in game_pages:
+            if rel not in exp:
+                (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(BASE / rel, tmp / rel)
         # The room scripts the check reads, the withdrawn room's too (it must stay out).
         rooms_read = [p.relative_to(BASE).as_posix() for p in sorted((BASE / ROOMS_DIR).glob("assets/*.js"))]
         for d in (BASE / ROOMS_DIR).iterdir():
@@ -575,7 +637,7 @@ def selftest():
             shutil.copy(BASE / rel, tmp / rel)
         pristine = {p: (tmp / p).read_text(encoding="utf-8") for p in list(exp) + [DATA]}
         apply_all(tmp)
-        applied = {p: (tmp / p).read_text(encoding="utf-8") for p in set(exp) | set(CARD_PAGES) | set(rooms_read)}
+        applied = {p: (tmp / p).read_text(encoding="utf-8") for p in set(exp) | set(CARD_PAGES) | set(rooms_read) | set(game_pages) | {ROSTER}}
         apply_all(tmp)
         if any((tmp / p).read_text(encoding="utf-8") != t for p, t in applied.items()):
             return ["apply is not idempotent: a second run changed a page"]
@@ -678,6 +740,19 @@ def selftest():
              "escape-rooms/assets/engine.js assigns document.title"),
             ("a room script assigns document.title", lambda: edit(kiln_js, lambda t: t + "\ndocument['title'] = 'x';\n"),
              "escape-rooms/kiln-disaster/room.js assigns document.title"),
+        ]
+        # robots (GRAPH-SKETCHER-NOINDEX): the NOINDEX list against every game page and the roster's listed sections
+        robots_tag = '<meta name="robots" content="noindex">\n</head>'
+        faults += [
+            ("a NOINDEX page without its robots meta", lambda: edit("games/graph-sketcher/index.html", lambda t: ROBOTS.sub("", t)),
+             "games/graph-sketcher/index.html: in NOINDEX"),
+            ("a listed game's page given noindex", lambda: edit(game, lambda t: t.replace("</head>", robots_tag, 1)),
+             "games/split-it/index.html: carries a robots noindex but is not in"),
+            ("a listed game's page given noindex, content first", lambda: edit(game, lambda t: t.replace(
+                "</head>", "<META content='NOINDEX, nofollow' name='robots'>\n</head>", 1)),
+             "games/split-it/index.html: carries a robots noindex but is not in"),
+            ("a NOINDEX slug in a listed section", lambda: edit(ROSTER, lambda t: t.replace("## Unlisted", "## Relisted", 1)),
+             "NOINDEX: graph-sketcher is a listed roster row"),
         ]
         if pend:
             faults.append(("stale PENDING entry", lambda: (tmp / ("games/%s/index.html" % pend)).write_text(
