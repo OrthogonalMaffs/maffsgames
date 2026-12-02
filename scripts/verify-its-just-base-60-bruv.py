@@ -883,7 +883,7 @@ CK_JS = r"""async ([id, val, force]) => {
   const fold = innerHeight - (f && getComputedStyle(f).position === 'fixed' ? f.getBoundingClientRect().height : 0);
   const low = (els) => { let m = null; for (const e of els) { if (!e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (b.height) m = Math.max(m === null ? -1e9 : m, b.bottom + scrollY); } return m; };
   // The clock's width in the page's own px: under the large-screen layer's zoom boxes are in screen px (z per page px).
-  const card = document.getElementById('qcard'), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const card = document.getElementById('qcard'), z = (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1);
   const box = () => { const r = ck.getBoundingClientRect(), a = document.getElementById('ask').getBoundingClientRect(), c = card.getBoundingClientRect();
     return { w: Math.round(r.width / z * 10) / 10, z: Math.round(z * 100) / 100, place: ck.parentElement.id === 'ckTop' ? 'top' : (ck.parentElement.classList.contains('stage-row') ? 'row' : String(ck.parentElement.className)),
              row: getComputedStyle(document.querySelector('.stage-row')).display !== 'none',
@@ -1015,7 +1015,7 @@ BIRD_JS = r"""(t) => {
   }
   return { state: ck.getAttribute('data-state'), n: anims.length, dur: a ? a.effect.getComputedTiming().duration : null, perch: pch,
            out: r.right < h.left, gap: h.left - r.right, op: Number(cs.opacity), tf: cs.transform,
-           w: ck.getBoundingClientRect().width / (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) };
+           w: ck.getBoundingClientRect().width / (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1) };
 }"""
 HOLD = [300, 600, 900, 1200, 1450]   # ms into the right answer's animation: the bird must be out, and showing, at each
 

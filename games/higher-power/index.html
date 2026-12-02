@@ -169,6 +169,7 @@ body.accessible{background-color:#12141f!important}
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Higher Power"></script>
+<script src="/schools/assets/large-screen.js" data-need="718" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -435,7 +436,10 @@ const MODE_DESC={
   hol:'Two cards -- one revealed, one hidden. Is the hidden value higher or lower? If the two are equal, either answer is right. Build your streak!',
   pairs:'A grid of face-down cards. Match each expression to its value. Fewest attempts wins!'};
 const PAIRS_TOO_SMALL='Pairs needs a bigger screen: try it on a laptop or tablet. Higher or Lower works on any screen.';
-function pairsOffered(){return window.innerWidth>=600&&window.innerHeight>=500;}
+/* The window in the page's own px: under the large-screen layer's zoom (schools/assets/large-screen.js) the window, a
+   box and the scroll position are in screen px, and one page px is z of them. */
+function pageZoom(){return window.MaffsLargeScreen?MaffsLargeScreen.zoom():1;}
+function pairsOffered(){const z=pageZoom();return window.innerWidth/z>=600&&window.innerHeight/z>=500;}
 function syncPairsOffer(){
   const ok=pairsOffered(), btn=document.querySelector('.mode-btn[data-mode="pairs"]');
   btn.disabled=!ok;
@@ -814,11 +818,13 @@ function sizePairsGrid(){
   const grid=document.getElementById('pairsGrid');
   const footer=document.querySelector('.site-footer');
   const fixed=footer&&getComputedStyle(footer).position==='fixed';
-  const fold=window.innerHeight-(fixed?footer.getBoundingClientRect().height:40);
-  const top=grid.getBoundingClientRect().top+window.scrollY;
+  // Every length below is in the page's own px: what the window and the boxes give is divided by the zoom (pageZoom()).
+  const z=pageZoom();
+  const fold=window.innerHeight/z-(fixed?footer.getBoundingClientRect().height/z:40);
+  const top=(grid.getBoundingClientRect().top+window.scrollY)/z;
   const box=grid.closest('.container'), cs=getComputedStyle(box);
   const pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
-  const room=Math.min(1400,document.documentElement.clientWidth)-pad;
+  const room=Math.min(1400,document.documentElement.clientWidth/z)-pad;
   const plan=cols=>{
     const rows=20/cols;
     const wide=Math.floor((room-(cols-1)*PAIR_GAP)/cols), tall=Math.floor((fold-top-2-(rows-1)*PAIR_GAP)/rows);
