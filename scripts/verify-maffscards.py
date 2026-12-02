@@ -1320,7 +1320,7 @@ ART_STATE_JS = r"""() => {
   const card = art.querySelector('.art-card.c');
   const was = art.style.getPropertyValue('--as');
   // In CSS px: under the large-screen layer's zoom a rect is in screen px, z times larger (LARGE-SCREEN-LAYER, Amendment 1).
-  const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const z = (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1);
   const scale = art.getBoundingClientRect().height / z / fullH, cardScale = card.offsetWidth / fullW;
   const o = { fold: fold, scale: scale, cardScale: cardScale, shown: art.getClientRects().length > 0 && getComputedStyle(art).visibility === 'visible' && +getComputedStyle(art).opacity > 0,
               cardsShown: [...art.querySelectorAll('.art-card')].every(c => c.offsetWidth > 0 && c.offsetHeight > 0 && c.getBoundingClientRect().top < art.getBoundingClientRect().bottom),

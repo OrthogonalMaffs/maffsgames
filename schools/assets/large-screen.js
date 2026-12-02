@@ -38,6 +38,12 @@
  * real window, getBoundingClientRect answers in screen px, and viewport units are zoomed. After setting a zoom this
  * measures a probe element; if the engine answers any other way the zoom is taken off again (reason "engine").
  *
+ * Screen px and page px. So under zoom one page px is z screen px, and a script that reads a size or a place from
+ * the window, a box or the pointer holds screen px, while every CSS length it writes is in the page's own px. A page
+ * or verifier that sizes or places anything from those converts with MaffsLargeScreen.toPage(px) (or divides by
+ * MaffsLargeScreen.zoom()), never by its own reading of the zoom (scripts/check-large-screen.py, rule 8). A page off
+ * the layer has no MaffsLargeScreen, so a caller uses (window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : 1).
+ *
  * Opt out: <html data-large-screen="off">, only with a reason in the check's OPT_OUT list.
  *
  * window.MaffsLargeScreen.state() reports the zoom, the rule that limited it and what was read (for the check).
@@ -240,6 +246,10 @@
 
   window.MaffsLargeScreen = {
     state: function () { return JSON.parse(JSON.stringify(state)); },
-    refresh: run
+    refresh: run,
+    // The zoom applied now: 1 when there is none (a small window, a phone, an engine whose zoom was taken off again).
+    zoom: function () { return applied; },
+    // A length or position in screen px (the window, a box, the pointer) in the page's own px.
+    toPage: function (px) { return px / applied; }
   };
 })();

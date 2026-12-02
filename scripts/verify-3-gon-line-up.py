@@ -45,6 +45,9 @@ from the page and works everything out again with its own code:
   Play     at 375x667 every stage played to the end: eight different items of that stage, Stage 1 opening with s1-01;
            right and wrong answers in turn; the score is the right answers, one game_completed, one submission on the
            run's board, and no events but game_started, question_answered (with the item's id) and game_completed.
+           Then the page's own test hook, G3.ui.answer (the lock-hint's answer, canon 7.6.0), on the first item of each
+           stage: a wrong answer and a right one each mark the item so, without throwing (contract
+           LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026: a wrong answer threw in Stage 3, whose items have no pair).
   Fit      at the four sizes, normal and Aa: for every item, the right answer and every wrong choice (every wrong pair, every
            wrong button, both witness steps): the feedback, Next included, ends above the fold (the viewport less the 40 px
            footer, in page coordinates) and the page does not scroll sideways. At 375x667 normal, each screen is also
@@ -947,6 +950,26 @@ def play(page, m, items, out):
     page.evaluate("document.getElementById('menuBtn').click()")
 
 
+HOOK_JS = r"""(right) => { try { G3.ui.answer(right); return null; } catch (e) { return String(e && e.message || e); } }"""
+
+
+def check_hook(page, items, out):
+    """The test hook's whole answer, wrong and right, on the first item of each stage."""
+    for st in (1, 2, 3, 4):
+        q = [x for x in items if x['stage'] == st][0]
+        for right in (False, True):
+            tag = 'the hook G3.ui.answer(%s) on %s' % ('true' if right else 'false', q['id'])
+            page.evaluate('(i) => G3.ui.preview(i)', q['id'])
+            threw = page.evaluate(HOOK_JS, right)
+            if threw:
+                out.append('%s threw: %s' % (tag, threw[:160]))
+                continue
+            a = page.evaluate(SCREEN_JS)
+            if a['why'] != ('right' if right else 'wrong'):
+                out.append('%s: marked %s, should be %s' % (tag, a['why'], 'right' if right else 'wrong'))
+    page.evaluate("document.getElementById('menuBtn').click()")
+
+
 def check(html, out, units, shard=None, sample=None):
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
     info = {}
@@ -987,6 +1010,7 @@ def check(html, out, units, shard=None, sample=None):
                             for m in MODES:
                                 play(page, m, items, out)
                             info['played'] = len(MODES)
+                            check_hook(page, every, out)
                         else:
                             check_fit(page, items, size, aa, out, info)
                     except Exception as e:  # noqa: BLE001
@@ -1017,6 +1041,11 @@ PLANTS = [
     ('a wrong LINES line shown for a decoy',
      [("var role = suspectN(Q, n).role;", "var role = suspectN(Q, n).role === 'one_differs' ? 'drawn_alike' : suspectN(Q, n).role;")],
      'fit 375x667 normal', r'shows the line\(s\) .*drawn_alike.*, not the LINES line\(s\) for \[\'one_differs\'\]'),
+    # Contract LARGE-SCREEN-ZOOM-HELPER: the hook looks for a wrong pair before Stage 3's branch, where there is no pair.
+    ('the hook\'s wrong pair read before its Stage 3 branch',
+     [("        if (Q.stage === 3) { G3.ui.rule(right ? Q.answer : (Q.answer === 'SSS' ? 'SAS' : 'SSS')); return; }\n",
+       "        wrongPair();\n        if (Q.stage === 3) { G3.ui.rule(right ? Q.answer : (Q.answer === 'SSS' ? 'SAS' : 'SSS')); return; }\n")],
+     'play 375x667', r'^the hook G3\.ui\.answer\(false\) on s3-01 threw: '),
     # Contract 3-GON-START-ART: the start picture's width changed on the img, so it no longer matches the file.
     ('the start picture\'s width changed',
      [('<img class="start-art" src="assets/start.webp" width="1672" height="941"', '<img class="start-art" src="assets/start.webp" width="1600" height="941"')],
