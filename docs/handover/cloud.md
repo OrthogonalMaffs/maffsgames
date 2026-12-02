@@ -71,7 +71,10 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 Claude Code (cloud, the session's branch `claude/admiring-wright-hbhznm` from main cc0b857). Small tier (merge on green).
 - **Close-out, CALC-DOCK-ZOOM:** [#969](https://github.com/OrthogonalMaffs/maffsgames/pull/969) (head c969437) squash-merged 2 Dec 12:47 UTC as bfa269a by merge-pr.py; its last line (the contract's quote): "main bfa269a run 46884697887: GREEN". Read by `gh api` this session, main on bfa269a: check-site 46884697887, phone-fit-full 46884697758 and pages 46884695662, each success, first attempt. Its contract moved to `docs/history/contracts/`. (#970's close-out is the other session's.)
 - **Amendment 1 (Jon, 2 Dec, in the session):** Graph Sketcher is a numbered roster row (#71, Unlisted table), so step 4's "not a numbered roster row" reads "not a numbered row in a listed section" (outside the roster's Unlisted and Withdrawn sections).
-- **Next:** the tag, the /updates/ link, check-meta.py's NOINDEX and plants, SR-20's exception, the roster note; PR, Gate, merge-pr.py, main's runs.
+- **The page:** `games/graph-sketcher/index.html` carries `<meta name="robots" content="noindex">` (no nofollow); /updates/ names Graph Sketcher in plain text, no link. No other page linked to it.
+- **check-meta.py:** `NOINDEX` (graph-sketcher, regression-rumble) held over every `games/*/index.html`, roster row or not: a listed page carries the tag, no other does, and no entry is in a listed section. No other game page carried noindex. Four plants (the contract's three, and the tag with its attributes reversed), 40 in all, caught.
+- **Canon SR-20's exception and the roster's note:** the contract's words.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
 
 ## 2026-12-02 (cloud): LARGE-SCREEN-AA-REFRESH (the large-screen layer follows Aa, a second height need measured in Aa, and tells the page when the zoom changes; `docs/handover/contracts/2026-12-02-large-screen-aa-refresh.md`)
 
