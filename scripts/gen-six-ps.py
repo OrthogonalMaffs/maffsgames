@@ -4242,7 +4242,7 @@ def pm_faults(q):
     if q["stage"] == 5:
         need += [P_["principal"], "%d%%" % P_["rate"], "%d years" % P_["years"]]
     for n in need:
-        t = n if isinstance(n, str) else "£%s" % (("%d" % (n // 100)) if n % 100 == 0 else "%.2f" % (n / 100))
+        t = n if isinstance(n, str) else "£%s" % (("{:,}".format(n // 100)) if n % 100 == 0 else "{:,.2f}".format(n / 100))   # the thousands comma (ITS-ON-SALE-FIXES)
         if t not in q["stem"]:
             f.append("the stem does not say %s" % t)
     return f

@@ -94,7 +94,12 @@
     if (e) out = out.replace(/0+$/, '').replace(/\.$/, '');
     return (neg ? '-' : '') + out;
   }
-  function money(p) { return '£' + (p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2)); }
+  // pounds of 1,000 or more carry their thousands comma (£20,000, £1,250.50; contract ITS-ON-SALE-FIXES, Jon, 1 Dec 2026). plain() and
+  // dec() are what is keyed into a calculator and never have one.
+  function money(p) {
+    var s = p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2), dot = s.indexOf('.'), whole = dot < 0 ? s : s.slice(0, dot);
+    return '£' + whole.replace(/\B(?=(\d{3})+$)/g, ',') + (dot < 0 ? '' : s.slice(dot));
+  }
   function plain(p) { return p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2); }
   // the item for a slot and one of its prices: a round one (a multiple of £20) or, when `round` is false, one that is not a multiple of £5
   function itemFor(stage, slot, rng, round) {

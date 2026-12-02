@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Feedback that teaches, It's on Sale! and Who Ate All the Pies? (every percentages-money and pie-chart question has a one-line why equal to the last two worked lines, recomputed here from the worked lines; the money bank's plain working (£400 − £40 = £360, 500 × 1.08^2 = 583.2) becomes KaTeX and nothing else is touched, against an independent converter on thousands of strings and on price, percent and word probes; the pie bank's strings carry no plain arithmetic or fraction outside their TeX; both pages played at four phone sizes with a wide font and real KaTeX: no plain arithmetic or fraction on screen, a right answer shows Yes then the why, a named slip shows the why marked in the working, Next above the fold; the planted faults, each caught) | | 4
+# ci-shards: Feedback that teaches, It's on Sale! and Who Ate All the Pies? (every percentages-money and pie-chart question has a one-line why equal to the last two worked lines, recomputed here from the worked lines; the money bank's plain working (£400 − £40 = £360, 500 × 1.08^2 = 583.2) becomes KaTeX and nothing else is touched, against an independent converter on thousands of strings and on price, percent, word and thousands-comma probes (£1,250 − £125 = £1,125 is one run); the pie bank's strings carry no plain arithmetic or fraction outside their TeX; both pages played at four phone sizes with a wide font and real KaTeX: no plain arithmetic or fraction on screen, a right answer shows Yes then the why, a named slip shows the why marked in the working, Next above the fold; the planted faults, each caught) | | 4
 # ci-deps: games/its-on-sale/ games/who-ate-all-the-pies/ schools/assets/percentages-money-generator.js schools/assets/percentages-money-tex.js schools/assets/pie-chart-generator.js schools/assets/pie-game.js
 """Independent verification for contract FEEDBACK-TEACHES (build lane, 28 Oct 2026), part 3: the percentages-money and pie-chart banks, the pie
 game layer, the new percentages-money-tex.js, and the pages of It's on Sale! and Who Ate All the Pies?. SR-30: checked from its first PR.
@@ -54,7 +54,8 @@ PAGE_SEED = 3
 
 # the money converter, independently: a term is a number (pound sign before, percent sign after, whole-number power), joined by x / - + =
 POUND, MINUS, TIMES, DIVIDE = '£', '−', '×', '÷'
-TERM = r'%s?\d+(?:\.\d+)?%%?(?:\^\d+)?' % POUND
+# (ITS-ON-SALE-FIXES, Amendment 1, 2 Dec 2026: a number's thousands may be grouped by commas, GBP 1,250; each comma is written {,})
+TERM = r'%s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%%?(?:\^\d+)?' % POUND
 RUN = re.compile(r'%s(?:\s*[%s%s%s+=]\s*%s)+' % (TERM, TIMES, DIVIDE, MINUS, TERM))
 LEFT = re.compile(r'\d\s*[%s%s%s+=]\s*[%s\d]' % (TIMES, DIVIDE, MINUS, POUND))     # plain arithmetic that must not survive outside KaTeX
 PLAINFRAC = re.compile(r'(?<![\w./\\{}])\d+/\d+(?![\w/])')
@@ -68,7 +69,7 @@ def read(name):
 
 def expect_money(s):
     def tex(m):
-        return '\\(' + (m.group(0).replace(POUND, '\\pounds ').replace('%', '\\%').replace(TIMES, '\\times ')
+        return '\\(' + (m.group(0).replace(',', '{,}').replace(POUND, '\\pounds ').replace('%', '\\%').replace(TIMES, '\\times ')
                         .replace(DIVIDE, '\\div ').replace(MINUS, '-')) + '\\)'
     return RUN.sub(tex, s)
 
@@ -88,8 +89,8 @@ QUESTIONS_JS = """([bank, seeds]) => {
   return out;
 }"""
 TEXIFY_JS = "(xs) => xs.map(x => MaffsPercentagesMoneyTex.texify(x))"
-PROBES_KEEP = ['£24', '10% of £240 is £24 (÷ 10).', '(÷ 10)', 'Year 2', 'the year 2026', '5% a year', '× 3', '= £4', '3 years', 'about 1.08', 'a 12% rise', '']
-PROBES_CONVERT = ['New price = £400 − £40 = £360.', '2 × £2 = £4', '500 × 1.08^2 = 583.2', '£60 ÷ 2 = £30 (50% is a half).', '12% + 3% = 15%', '15% is £4 + £2 = £6.']
+PROBES_KEEP = ['£24', '10% of £240 is £24 (÷ 10).', '(÷ 10)', 'Year 2', 'the year 2026', '5% a year', '× 3', '= £4', '3 years', 'about 1.08', 'a 12% rise', '£1,250', '10% of £1,200 is £120 (÷ 10).', 'which is £10,240 to the nearest penny', '£4, £20 or £1,000', '']
+PROBES_CONVERT = ['New price = £400 − £40 = £360.', '2 × £2 = £4', '500 × 1.08^2 = 583.2', '£60 ÷ 2 = £30 (50% is a half).', '12% + 3% = 15%', '15% is £4 + £2 = £6.', 'New price = £1,250 − £125 = £1,125.', 'Interest = £1,102.50 − £1,000 = £102.50.', '100% is £12 × 100 = £1,200.', '20000 × 0.8^3 = 10240']
 
 
 def strings_of(q):
@@ -276,6 +277,7 @@ PLANTS = [
     ('pie bank: why is only the last worked line', 'pie-chart-generator.js', 'worked.slice(-2).join', 'worked.slice(-1).join', 'pure'),
     ('money texify: leaves plain arithmetic', 'percentages-money-tex.js', ".replace(RUN, function (m) {", ".replace(/(?!)/g, function (m) {", 'pure'),
     ('money texify: turns a lone price into TeX', 'percentages-money-tex.js', "')+', 'g');", "')*', 'g');", 'pure'),
+    ('money texify: an amount split at its thousands comma', 'percentages-money-tex.js', "(?:\\\\d{1,3}(?:,\\\\d{3})+|\\\\d+)", "\\\\d+", 'pure'),
     ('money texify: leaves the pound sign as a plain character', 'percentages-money-tex.js', ".replace(/£/g,", ".replace(/£_never/g,", 'pure'),
     ('pie bank: working written without its TeX', 'pie-chart-generator.js', "function tex(s) { return '\\\\(' + s + '\\\\)'; }", 'function tex(s) { return s; }', 'pure'),
     ('sale page: right answer shows only the last worked line', 'sale-page', "renderLine(Q.why) + '</div>'", "renderLine(Q.worked[Q.worked.length - 1]) + '</div>'", 'sale'),
