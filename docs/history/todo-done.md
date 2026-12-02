@@ -4876,3 +4876,13 @@ Done by 28 Nov 2026: component-crusher, estimation-engine, graph-sketcher, growt
 ```
 
 Done on 2 Dec 2026: Higher Power joined (`sizePairsGrid()` and `pairsOffered()` work in the page's own px, through `MaffsLargeScreen.zoom()`), and Some Thingies' verifier reads its sizes in the page's own px the same way; the game itself is still on NOT_YET, for the reason now in the row. The layer's rule is in canon §7.5.9.
+
+## Part closed by LARGE-SCREEN-AA-REFRESH (2 Dec 2026)
+
+**LARGE-SCREEN-ROLLOUT: the row as it stood before the change, word for word:**
+
+```
+| LARGE-SCREEN-ROLLOUT | **The large-screen layer on the other 101 games: they join in batches** (canon §7.5.9). Done by contract LARGE-SCREEN-RULE (1 Dec 2026): the rule (`check-large-screen.py`: every game page on MIGRATED or NOT_YET, NOT_YET only shrinks) and eight games (its-on-sale, equatle, 3-gon-line-up, six-sevens-bruv, like-terms-collector, prime-or-composite, free-daily-pizza, sums-in-disguise). Done by contract LARGE-SCREEN-ZOOM-HELPER (2 Dec 2026): higher-power joined. 101 left on NOT_YET, among them venn-diagrams-again and y-so-steep (their redesigns), and some-thingies: in Aa at 1920x955 (zoom 1.3) Next ends 5 to 24 px below the fold on six Stage 3 items, the need being measured in normal mode only. Each page joins through MIGRATED, `measure-large-screen.py` (stages in ROUTES `starts`, modes and looks in `variants`) and `apply-large-screen.py`. Still to decide: what counts as a current measurement after a layout change; the need in Aa; and telling a page the zoom changed (a window resized during Pairs, 1366x650 to 1920x955, leaves Higher Power's grid 278 px below the fold until the next resize). | Project Claude (contract per batch) |
+```
+
+Done on 2 Dec 2026: the layer reads a need measured in Aa and uses it while Aa is on, and sends a resize event whenever it changes the zoom (a window resized during Higher Power's Pairs now leaves the grid above the fold); Some Thingies joined.
