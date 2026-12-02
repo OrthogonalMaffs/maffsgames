@@ -6,6 +6,31 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2026-12-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2026-12-02 (cloud): ITS-ON-SALE-FIXES (It's on Sale!: Stage 5 scientific, stages 1-4 non-calculator, the thousands comma, the stickers on the window, plain price tags, one new line; `docs/handover/contracts/2026-12-02-its-on-sale-fixes.md`)
+
+Claude Code (cloud, the second cloud session), branch `claude/busy-archimedes-44d9b2` from main 8155b62. Medium tier (merge on green). No close-out in this task (the contract).
+- **Done on the branch (steps 2, 3, 5-10):** stages 1-4 "Non-calculator", no calculator mounted, friendly questions only (read from each question; 9 friendly slots in stages 1-3 and 7 in stage 4, so a run is made up to 10 with a second question from a slot on different numbers); Stage 5 "Scientific calculator required" with the power key; stickers at 57.2/23.6, 42.6/23.5, 47.5/55, 33/59.5 (% left/top); plain tags; the new line. Verifier: 34 plants caught. Large-screen need still 458.
+- **STOP IF hit, step 4, then Amendment 1 (Jon, 2 Dec, in the session; in the contract file):** `percentages-money-tex.js` split "£1,250 − £125 = £1,125" at the comma; Jon allowed it and `verify-feedback-teaches-money-pies.py`'s mirror to read grouped thousands. The 6 P's bank: 8 of 60 items' text changed, commas only.
+- **Decided for you:** in Aa the header badge is not letter-spaced (12.2 px at 340 px and under), so "Scientific calculator required" stays on one line on a phone.
+- **Verifier:** 36 plants caught. Merged as 720728d (#968); close-out in CALC-DOCK-ZOOM's entry.
+
+## 2026-12-02 (cloud): LARGE-SCREEN-ZOOM-HELPER (one conversion from screen px to page px in the large-screen layer, `MaffsLargeScreen.zoom()` and `toPage()`; rule 8 forbids any other reading of the zoom; `docs/handover/contracts/2026-12-02-large-screen-zoom-helper.md`)
+
+Claude Code (cloud), a fresh session, branch `claude/zen-clarke-l65e6b` from main 8155b62. Medium tier (merge on green).
+- **Close-out, LARGE-SCREEN-RULE:** [#966](https://github.com/OrthogonalMaffs/maffsgames/pull/966) (head 2fb7c29) squash-merged 1 Dec 23:55 UTC as 9f4004c by merge-pr.py; its last line, as its watch printed it (the contract's quote): "main 9f4004c run 46774283684: GREEN". Read by `gh api` this session, main on 9f4004c: check-site 46774283684, phone-fit-full 46774283679 and pages 46774281973, each success, first attempt. The merged commit's title says "nine games join" where eight joined (the PR body is right; history is not rewritten). Its contract moved to `docs/history/contracts/`.
+- **The layer:** `MaffsLargeScreen.zoom()` (the zoom applied, 1 when none) and `toPage(px)`; nothing else in it changed. Under zoom documentElement.clientWidth and scrollY are in screen px too (measured; the PR has the table).
+- **Rule 8** (`check-large-screen.py`, static): a game page or `verify-*.py` that reads the zoom by itself fails (getComputedStyle(...).zoom, the root's style.zoom, currentCSSZoom, `--maffs-large-zoom`). It found the contract's four reads and no other; two plants.
+- **Callers moved:** base-60's page and verifier, maffscards' verifier (same value, 192 items the same at seven sizes); Higher Power's `sizePairsGrid()` and `pairsOffered()`; 3-gon's `fitBoard()` (cell 214 px before and after: the column caps it); Some Thingies' verifier (16 px read as 19.2, 96 as 125 before; sizes to the nearest 0.05 page px under zoom, a zoomed box being drawn to 1/64 px).
+- **Joined: higher-power** (need 718): Pairs' grid 226 px below the fold at 1920x955 and 367 px at 2560x1310 before; 3 px and 4 px above it after (zoom 1.3, 1.6); unchanged at zoom 1.
+- **Left on NOT_YET: some-thingies** (the contract's STOP IF). In Aa at 1920x955 (zoom 1.3, a 1477 x 735 page) its verifier's host units find Next 5 to 24 px below the fold on six Stage 3 items (arrays 10 across, the tallest feedback line); unzoomed there is over 200 px spare, and at 1280x720 in Aa the page already loses it by 9 to 15 px. The need is measured in normal mode only. Its verifier's conversion is kept; 101 on NOT_YET.
+- **Found, not fixed:** a page's resize handler runs before the layer applies its new zoom, and nothing tells the page the zoom changed: a window resized during Pairs (1366x650 to 1920x955) leaves the grid 278 px below the fold until the next resize.
+- **Amendment 1 (Jon, 2 Dec, in session):** `verify-higher-power.py`, outside the contract's list, is edited: two plants were anchored on the lines 4c converts (the 600 px cap is now 600 px of screen), and its border and tick lengths are multiplied by the zoom where laid against a box. A card's 150 px minimum at 1920x1080 stays a size on screen.
+- **3-gon's hook:** `wrongPair()` after the Stage 3 branch; its verifier plays the hook wrong and right on each stage's first item (a plant: the old order, caught).
+- **CI:** 121 units to 134, 20 parts both; the longest part 121 s to about 132 s of unit time (17 s setup, 270 s budget); no rebalance.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
+
+## Moved 2026-12-02 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2026-12-01 (cloud): LARGE-SCREEN-RULE (every game page on the large-screen layer or on a NOT_YET list that only shrinks; canon §7.5.9; the first ten games joined; `docs/handover/contracts/2026-12-01-large-screen-rule.md`)
 
 Claude Code (cloud), a fresh session, branch `claude/great-meitner-44vl9l` from main 503adb3. Medium tier (merge on green).
