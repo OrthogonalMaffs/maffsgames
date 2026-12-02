@@ -70,7 +70,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), branch `claude/modest-mccarthy-y48cw5` from main 52397d6. Large tier (merge on green; the game stays unlisted).
 - **Close-out, LARGE-SCREEN-AA-REFRESH:** [#970](https://github.com/OrthogonalMaffs/maffsgames/pull/970) (head c9c68ce) squash-merged 2 Dec 14:07 UTC as cc0b857 by merge-pr.py. Read by `gh api` this session, main on cc0b857: check-site 46899053781, phone-fit-full 46899054074 and pages 46899050467, each success, first attempt. merge-pr.py's last line is not quoted: this session's context no longer holds the watch's output and the contract does not quote it; by the script's format it reads "main cc0b857 run 46899053781: GREEN", which the run's result above agrees with. Its contract moved to `docs/history/contracts/`.
-- **Next:** the bank's seven stages, the page, the verifier, the large-screen layer, then PR, Gate, merge-pr.py, main's runs.
+- **Bank:** `venn(1..7)`, 48 each; pairs at different powers 32, 34, 16, 30, 16, 40 of 48 (stages 1 to 6; all 48 in stage 7); HCF 1: four in stage 3, none elsewhere. `bank()` output hashed before and after: identical; `gen-six-ps.py --check --only hcf-lcm` passes (the whole `--check` cannot run in this container, before or after).
+- **Page:** the diagram is one fixed shape scaled in CSS (six places a side, four in the middle), so the script measures nothing; HCF then LCM are typed one box at a time; the calculator is by stage.
+- **Decided for you:** no number has more than five prime factors (v5's cap: 64 and 96 are never picked), so a part never needs more than its places; a full part refuses a tile with a message; Stage 5's ladder also offers 11; stage 5 has no HCF-1 pair; a lone `shared_left_out` line for an HCF pick that misses a shared prime; the lines are placeholders for Jon; on a short phone, and a phone in Aa, Stages 6 and 7 put the picture below Next (canon 7.6.1).
+- **Verifier:** 51 units (bank, rules, play, 42 fit: 375x667, 1366x768 and 1280x720, normal and Aa), six plants caught. **Layer:** need 655, 692 in Aa; zoom 1.3 at 1920x955, 1.6 at 2560x1310 (Chromium here; CI runs the other engines).
+- **Not fitted, reported:** at 320x568 Stages 4 to 7 put the keypad or the feedback past the fold (the gate measures Stage 1, which fits).
+- **Local, not mine:** check-teacher-invite (factor-theorem, log-laws) and phone-fit's footer pre-check fail here with and without this change.
+- **Next:** PR, Gate, merge-pr.py, main's runs.
 
 ## 2026-12-02 (cloud): GRAPH-SKETCHER-NOINDEX (Graph Sketcher carries a robots noindex while unlisted; check-meta.py's NOINDEX list holds which game pages do; `docs/handover/contracts/2026-12-02-graph-sketcher-noindex.md`)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Venn Diagrams AGAIN? (the 336 items of MaffsHcfLcm.venn(1..7) read in Chromium and held to their SHA-256; every region, HCF, LCM, answer, power and slip worked out again with this script's own factorising, gcd and lcm, never the module's; the small and bigger ranges, the share at different powers and the coprime limit; Stage 7's values at most 999,999,999; the rules in play: any tile in any part, pairs made by the student, keys 1 to 3, the route's steps in order, Stage 6's filled Venn and no scratch pad, Stage 7's taps and value step, each stage's badge and only its calculator; every stage played to the end; for every item, right and wrong: the answer controls, the feedback and Next above the fold, each slip's own line, the working, every tile inside its part, at 375x667 and 1366x768, normal and Aa; fault-injection self-test) | | 8
+# ci-shards: Venn Diagrams AGAIN? (the 336 items of MaffsHcfLcm.venn(1..7) read in Chromium and held to their SHA-256; every region, HCF, LCM, answer, power and slip worked out again with this script's own factorising, gcd and lcm, never the module's; the small and bigger ranges, the share at different powers and the coprime limit; Stage 7's values at most 999,999,999; the rules in play: any tile in any part, pairs made by the student, keys 1 to 3, the route's steps in order, Stage 6's filled Venn and no scratch pad, Stage 7's taps and value step, each stage's badge and only its calculator; every stage played to the end; for every item, right and wrong: the answer controls, the feedback and Next above the fold, each slip's own line, the working, every tile inside its part, at 375x667, 1366x768 and 1280x720, normal and Aa; fault-injection self-test) | | 8
 # ci-deps: games/venn-diagrams-again/ schools/assets/hcf-lcm-gen.js
 r"""Independent verification for Venn Diagrams AGAIN? (games/venn-diagrams-again/), contract VENN-DIAGRAMS-AGAIN-REBUILD
 (2 Dec 2026; first built under VENN-DIAGRAMS-AGAIN-BUILD, 29 Nov 2026). SR-30: checked from its first PR.
@@ -36,7 +36,8 @@ code (trial division, math.gcd, math.lcm, whole-number powers):
   Play     at 375x667 every stage played to the end, ten different items of that stage, right and wrong in turn: the
            score is the right answers, one game_completed, one submission on the run's board, and no events but
            game_started, question_answered (the item's id, once an item) and game_completed.
-  Fit      at 375x667 and 1366x768, normal and Aa, every item's right answer and a wrong one (at 375x667 normal every
+  Fit      at 375x667, 1366x768 and 1280x720 (the smallest laptop the large-screen layer lays a zoomed page out
+           at), normal and Aa, every item's right answer and a wrong one (at 375x667 normal every
            slip, each showing exactly its line, and the working built here): at every step the answer controls end above
            the fold; once marked the feedback and Next end above it (viewport less the fixed footer, page coordinates),
            no sideways scroll, the answered controls locked, the question still a whole sentence; every tile in the
@@ -45,7 +46,7 @@ code (trial division, math.gcd, math.lcm, whole-number powers):
 A box size compared with a figure in the page's own px is divided by MaffsLargeScreen.zoom() (canon 7.5.9), so the same
 checks hold on a window the large-screen layer has zoomed.
 
-Work units: "bank" (Chromium, one page), "rules 375x667", "play 375x667", "fit <W>x<H> <normal|Aa> s<N>" (twenty-eight:
+Work units: "bank" (Chromium, one page), "rules 375x667", "play 375x667", "fit <W>x<H> <normal|Aa> s<N>" (forty-two:
 a stage at a size and mode) and "plant: <what>".
 
     python scripts/verify-venn-diagrams-again.py              # every unit, then the self-test
@@ -78,7 +79,9 @@ CALC = {'stage-1': 'not allowed', 'stage-2': 'not allowed', 'stage-3': 'required
 BADGE = {'not allowed': ('not-allowed', 'Non-calculator'), 'required': ('required', 'Calculator required'),
          'scientific': ('scientific', 'Scientific calculator required')}
 PER = 10
-SIZES = [(375, 667), (1366, 768)]
+# The contract's two sizes, and 1280x720: the smallest laptop the large-screen layer ever lays a zoomed page out at
+# (its rule b), so what fits there fits on every bigger screen.
+SIZES = [(375, 667), (1366, 768), (1280, 720)]
 EVENTS = {'game_started', 'question_answered', 'game_completed'}
 SMALL, BIGGER = (1, 2, 4, 6), (3, 5)
 SMALL_PRIMES, BIG_PRIMES = {2, 3, 5, 7}, {2, 3, 5, 7, 11}

@@ -1658,6 +1658,105 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/venn-diagrams-again/index.html": {
+   "need": 655,
+   "need_aa": 692,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     "VD.ui.start('stage-1')",
+     "VD.ui.start('stage-2')",
+     "VD.ui.start('stage-3')",
+     "VD.ui.start('stage-4')",
+     "VD.ui.start('stage-5')",
+     "VD.ui.start('stage-6')",
+     "VD.ui.start('stage-7')"
+    ],
+    "variants": [],
+    "sessions": 42,
+    "questions": 420,
+    "answers": 420,
+    "wrong_answers": 420,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 3,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": "VD.ui.start('stage-7')"
+    },
+    "aa": {
+     "sessions": 42,
+     "questions": 420,
+     "answers": 420,
+     "wrong_answers": 420,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "VD.ui.start('stage-7')"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }

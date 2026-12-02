@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -143,6 +143,8 @@ MIGRATED = [
     "games/higher-power/index.html",
     # Contract LARGE-SCREEN-AA-REFRESH (2 Dec 2026), joined from NOT_YET once the layer read a need measured in Aa.
     "games/some-thingies/index.html",
+    # Contract VENN-DIAGRAMS-AGAIN-REBUILD (2 Dec 2026): a rebuilt game joins in its own build (canon 7.5.9).
+    "games/venn-diagrams-again/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -166,7 +168,7 @@ prisoners-dilemma probability-paradox probability-pioneer proof-builder proporti
 scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver
 split-it spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
-truth-will-set-you-free unit-converter venn-diagrams-again who-ate-all-the-pies whose-side-are-you-on
+truth-will-set-you-free unit-converter who-ate-all-the-pies whose-side-are-you-on
 word-problem-decoder wrong-on-the-internet y-so-steep
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
@@ -659,6 +661,14 @@ ROUTES = {
         "cont": "nextQuestion();"
                 " if (document.getElementById('stageTransition').classList.contains('active')) continueToNextStage();"
                 " else if (document.getElementById('checkpointScreen').classList.contains('active')) continueStage3();",
+    },
+    # Seven stages, each its own mode: the lock-hint starts the first; the measurement plays all seven. The answer
+    # controls are the step in hand's: the tray's tiles and the three buttons under the diagram, the ladder's primes,
+    # the HCF and LCM buttons, Stage 7's cards and its Check, the answer box and its Check.
+    "games/venn-diagrams-again/index.html": {
+        "starts": ["VD.ui.start('stage-%d')" % n for n in range(1, 8)],
+        "controls": "#tray .tile, #regionBtns button, #vennCheck, #ladKeys button, #chooseStep button, #cards .card, #pickCheck,"
+                    " #boxStep input, #boxCheck",
     },
     # A session is the whole bank, 66 numbers (initQuestions()), more than MAX_QUESTIONS.
     "games/prime-or-composite/index.html": {"max_questions": 70},
