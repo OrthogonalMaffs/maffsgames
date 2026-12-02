@@ -1,8 +1,9 @@
 {
- "about": "Written by scripts/measure-large-screen.py; never edit by hand. need: the height in CSS px each page's answer controls and Next need (schools/assets/large-screen.js, rule d).",
+ "about": "Written by scripts/measure-large-screen.py; never edit by hand. need: the height in CSS px each page's answer controls and Next need (schools/assets/large-screen.js, rule d); need_aa: the same, measured with Aa on.",
  "pages": {
   "games/maffscards/index.html": {
    "need": 535,
+   "need_aa": 540,
    "thresholds": [
     [
      "height",
@@ -49,6 +50,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 3,
     "questions": 53,
     "answers": 53,
@@ -62,12 +64,33 @@
       720
      ],
      "level": "ks3",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 3,
+     "questions": 53,
+     "answers": 53,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 8,
+      "seed": 3,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/factor-race/index.html": {
    "need": 562,
+   "need_aa": 599,
    "thresholds": [
     [
      "height",
@@ -110,6 +133,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 6,
     "questions": 60,
     "answers": 60,
@@ -123,12 +147,33 @@
       720
      ],
      "level": "year6",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 6,
+     "questions": 60,
+     "answers": 60,
+     "wrong_answers": 60,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/surd-simplifier/index.html": {
    "need": 816,
+   "need_aa": 830,
    "thresholds": [
     [
      "height",
@@ -188,6 +233,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 18,
     "questions": 360,
     "answers": 360,
@@ -201,12 +247,33 @@
       860
      ],
      "level": "gcse",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 18,
+     "questions": 360,
+     "answers": 360,
+     "wrong_answers": 360,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 19,
+      "seed": 1,
+      "window": [
+       1280,
+       860
+      ],
+      "level": "alevel",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/negative-number-line/index.html": {
    "need": 609,
+   "need_aa": 639,
    "thresholds": [
     [
      "width",
@@ -238,6 +305,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 3,
     "questions": 30,
     "answers": 29,
@@ -251,12 +319,33 @@
       720
      ],
      "level": "year6",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 3,
+     "questions": 30,
+     "answers": 29,
+     "wrong_answers": 29,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 3,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/bearing-blitz/index.html": {
    "need": 715,
+   "need_aa": 767,
    "thresholds": [
     [
      "width",
@@ -283,6 +372,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 3,
     "questions": 9,
     "answers": 9,
@@ -296,12 +386,33 @@
       720
      ],
      "level": "gcse",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 3,
+     "questions": 9,
+     "answers": 9,
+     "wrong_answers": 9,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/core-maths-paper1/index.html": {
    "need": 1102,
+   "need_aa": 1177,
    "thresholds": [
     [
      "width",
@@ -343,6 +454,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 3,
     "questions": 108,
     "answers": 108,
@@ -356,12 +468,33 @@
       720
      ],
      "level": "core",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 3,
+     "questions": 108,
+     "answers": 108,
+     "wrong_answers": 108,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 9,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "core",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/its-just-base-60-bruv/index.html": {
    "need": 716,
+   "need_aa": 716,
    "thresholds": [
     [
      "height",
@@ -422,6 +555,7 @@
      "B60.ui.start('stage-3')",
      "B60.ui.start('stage-4')"
     ],
+    "variants": [],
     "sessions": 24,
     "questions": 240,
     "answers": 240,
@@ -435,12 +569,33 @@
       720
      ],
      "level": "ks3",
+     "variant": null,
      "start": "B60.ui.start('stage-3')"
+    },
+    "aa": {
+     "sessions": 24,
+     "questions": 240,
+     "answers": 240,
+     "wrong_answers": 240,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "B60.ui.start('stage-1')"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/d-by-dx-why/index.html": {
    "need": 617,
+   "need_aa": 682,
    "thresholds": [
     [
      "height",
@@ -526,6 +681,7 @@
      "DDX.ui.start('pro-stage-4')",
      "DDX.ui.start('pro-stage-5')"
     ],
+    "variants": [],
     "sessions": 30,
     "questions": 240,
     "answers": 240,
@@ -539,12 +695,33 @@
       720
      ],
      "level": "level3",
+     "variant": null,
      "start": "DDX.ui.start('pro-stage-2')"
+    },
+    "aa": {
+     "sessions": 30,
+     "questions": 240,
+     "answers": 240,
+     "wrong_answers": 240,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 3,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "level3",
+      "variant": null,
+      "start": "DDX.ui.start('stage-2')"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/its-on-sale/index.html": {
    "need": 458,
+   "need_aa": 716,
    "thresholds": [
     [
      "height",
@@ -621,11 +798,31 @@
      "level": "gcse",
      "variant": null,
      "start": "IOS.ui.start(5, true)"
+    },
+    "aa": {
+     "sessions": 15,
+     "questions": 150,
+     "answers": 150,
+     "wrong_answers": 150,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 9,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": "IOS.ui.start(5, true)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/equatle/index.html": {
    "need": 691,
+   "need_aa": 686,
    "thresholds": [
     [
      "height",
@@ -707,14 +904,34 @@
       1280,
       741
      ],
-     "level": "gcse",
+     "level": "ks3",
      "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 12,
+     "questions": 72,
+     "answers": 0,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       741
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yBtn) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/3-gon-line-up/index.html": {
    "need": 666,
+   "need_aa": 690,
    "thresholds": [
     [
      "height",
@@ -799,12 +1016,32 @@
      ],
      "level": "gcse",
      "variant": null,
-     "start": "G3.ui.start('stage-2')"
+     "start": "G3.ui.start('stage-1')"
+    },
+    "aa": {
+     "sessions": 12,
+     "questions": 96,
+     "answers": 96,
+     "wrong_answers": 96,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": "G3.ui.start('stage-1')"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/six-sevens-bruv/index.html": {
    "need": 707,
+   "need_aa": 848,
    "thresholds": [
     [
      "height",
@@ -862,6 +1099,7 @@
     "starts": [
      null
     ],
+    "variants": [],
     "sessions": 6,
     "questions": 120,
     "answers": 120,
@@ -875,12 +1113,33 @@
       720
      ],
      "level": "ks3",
+     "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 6,
+     "questions": 120,
+     "answers": 120,
+     "wrong_answers": 120,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/like-terms-collector/index.html": {
    "need": 607,
+   "need_aa": 612,
    "thresholds": [
     [
      "height",
@@ -933,11 +1192,31 @@
      "level": "year6",
      "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 3,
+     "questions": 135,
+     "answers": 135,
+     "wrong_answers": 107,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 16,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/prime-or-composite/index.html": {
    "need": 644,
+   "need_aa": 683,
    "thresholds": [
     [
      "width",
@@ -981,11 +1260,31 @@
      "level": "ks3",
      "variant": null,
      "start": null
+    },
+    "aa": {
+     "sessions": 6,
+     "questions": 396,
+     "answers": 396,
+     "wrong_answers": 396,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 2,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/free-daily-pizza/index.html": {
    "need": 659,
+   "need_aa": 757,
    "thresholds": [
     [
      "height",
@@ -1058,11 +1357,31 @@
      "level": "ks3",
      "variant": null,
      "start": "document.querySelector('.stage-btn[data-stage=\"1\"]').click(); document.getElementById('startBtn').click();"
+    },
+    "aa": {
+     "sessions": 30,
+     "questions": 540,
+     "answers": 540,
+     "wrong_answers": 540,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 2,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "document.querySelector('.stage-btn[data-stage=\"4\"]').click(); document.getElementById('startBtn').click();"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/sums-in-disguise/index.html": {
    "need": 534,
+   "need_aa": 574,
    "thresholds": [
     [
      "height",
@@ -1140,12 +1459,32 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "SID.ui.start('stage-3');"
+     "start": "SID.ui.start('stage-1'); SID.ui.unmask();"
+    },
+    "aa": {
+     "sessions": 30,
+     "questions": 300,
+     "answers": 300,
+     "wrong_answers": 300,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 4,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": "SID.ui.start('stage-1'); SID.ui.unmask();"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   },
   "games/higher-power/index.html": {
    "need": 718,
+   "need_aa": 716,
    "thresholds": [
     [
      "width",
@@ -1194,9 +1533,129 @@
       1280,
       720
      ],
-     "level": "gcse",
+     "level": "ks3",
      "variant": "pairs",
      "start": null
+    },
+    "aa": {
+     "sessions": 18,
+     "questions": 126,
+     "answers": 0,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": "pairs",
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/some-thingies/index.html": {
+   "need": 691,
+   "need_aa": 735,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "ge",
+     1024.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "year6"
+    ],
+    "starts": [
+     "ST.ui.start('main-1')",
+     "ST.ui.start('main-2')",
+     "ST.ui.start('main-3')",
+     "ST.ui.start('main-4')",
+     "ST.ui.start('pro-1')",
+     "ST.ui.start('pro-2')",
+     "ST.ui.start('pro-3')",
+     "ST.ui.start('pro-4')"
+    ],
+    "variants": [
+     "kids"
+    ],
+    "sessions": 48,
+    "questions": 528,
+    "answers": 528,
+    "wrong_answers": 528,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 4,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "year6",
+     "variant": "kids",
+     "start": "ST.ui.start('main-3')"
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 528,
+     "answers": 528,
+     "wrong_answers": 528,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 4,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
+      "variant": null,
+      "start": "ST.ui.start('main-3')"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
   }

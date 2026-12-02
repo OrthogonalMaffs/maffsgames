@@ -73,8 +73,8 @@ does not say), a wrong answer every time, on a seed the measurement never used. 
     (the body is no taller than the window unless it is on the unzoomed page too);
   - a POINTER_VERIFIED page passes its measured pointer test under zoom (POINTER_TESTS), in every engine.
 AFTER LOAD (contract LARGE-SCREEN-AA-REFRESH, 2 Dec 2026), two Chromium units:
-  "aa-switch"    the first MIGRATED page whose need_aa sets a lower zoom than its need at 1920x955, loaded in normal
-                 mode and played to its first question, then Aa pressed: the zoom becomes the Aa reading, the answer
+  "aa-switch"    the first MIGRATED page whose need_aa sets a lower zoom than its need at 1920x955 and which shows its
+                 Aa toggle during a question, loaded in normal mode and played to its first question, then Aa pressed: the zoom becomes the Aa reading, the answer
                  controls end above the fold, and the window got exactly one resize event (the layer's; the window
                  itself is never resized); a run of the layer that keeps the zoom fires none; Aa pressed off again
                  brings the normal zoom back the same way;
@@ -1312,31 +1312,44 @@ async def zoom_becomes(page, want, ms=3000):
     return got
 
 
-def aa_switch_page(root=BASE):
-    """The first MIGRATED page whose need_aa sets a lower zoom than its need at 1920x955, with both zooms; or None."""
-    data, size = load_data(root), ZOOM_SIZES[0]
+def aa_switch_pages(root=BASE):
+    """[(page, zoom in normal mode, zoom in Aa)]: the MIGRATED pages whose need_aa sets a lower zoom than their need at
+    1920x955, in MIGRATED's order."""
+    data, size, out = load_data(root), ZOOM_SIZES[0], []
     for rel in MIGRATED:
         facts, entry = page_facts(root, rel), data.get(rel) or {}
         z = [expected_zoom(size[0], size[1], facts, entry.get(k), pointer_status(rel, facts))[0] for k in ("need", "need_aa")]
         if z[1] < z[0] - 0.001:
-            return rel, z[0], z[1]
-    return None
+            out.append((rel, z[0], z[1]))
+    return out
 
 
 async def aa_switch(browser, base, root, layer_body=None):
     """(failures, report): Aa switched during play. The zoom follows it, the page is told once, the controls stay above
     the fold; nothing is told when the zoom stays."""
-    size, fails = ZOOM_SIZES[0], []
-    pick = aa_switch_page(root)
-    if pick is None:
+    size, fails, skipped = ZOOM_SIZES[0], [], []
+    picks = aa_switch_pages(root)
+    if not picks:
         return ["aa-switch: no MIGRATED page's need_aa sets a lower zoom than its need at %dx%d, so nothing proves the layer follows Aa" % size], []
-    rel, z_normal, z_aa = pick
-    tag = "aa-switch (%s, %dx%d)" % (rel.split("/")[-2], size[0], size[1])
-    ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body)
-    try:
+    # The first of them that shows its Aa toggle during a question (bearing-blitz, the first, shows it on its start
+    # screen only, so Aa cannot be switched there mid-question).
+    ctx = None
+    for rel, z_normal, z_aa in picks:
+        tag = "aa-switch (%s, %dx%d)" % (rel.split("/")[-2], size[0], size[1])
+        ctx, page = await open_page(browser, base, rel, size, CHECK_SEED, layer_body=layer_body)
         note = await play_to_question(page, root, rel)
         if note:
+            await ctx.close()
             return ["%s: the first question was not reached: %s" % (tag, note)], []
+        if await page.locator(aa_toggle(rel)).first.is_visible():
+            break
+        skipped.append(rel.split("/")[-2])
+        await ctx.close()
+        ctx = None
+    if ctx is None:
+        return ["aa-switch: none of %s shows its Aa toggle during a question, so nothing proves the layer follows Aa switched during "
+                "play" % ", ".join(skipped)], []
+    try:
         steps_ = [("Aa on", True, z_aa), ("Aa off again", False, z_normal)]
         got = await page.evaluate("MaffsLargeScreen.zoom()")
         if not near(got, z_normal, 0.001):
@@ -1368,7 +1381,8 @@ async def aa_switch(browser, base, root, layer_body=None):
         fails.append("%s: %s" % (tag, e))
     finally:
         await ctx.close()
-    return fails, ["%s: zoom %s in normal mode, %s in Aa; one resize event for each change" % (tag, z_normal, z_aa)]
+    return fails, ["%s: zoom %s in normal mode, %s in Aa; one resize event for each change%s"
+                   % (tag, z_normal, z_aa, " (not %s: no Aa toggle on screen during a question)" % ", ".join(skipped) if skipped else "")]
 
 
 CARDS_JS = r"""(sel) => [...document.querySelectorAll(sel)].map(el => { const r = el.getBoundingClientRect();
