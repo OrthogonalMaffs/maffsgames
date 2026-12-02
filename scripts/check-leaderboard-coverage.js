@@ -198,7 +198,8 @@ const LEVEL_OVERRIDES = {
   'maffscards':           [['main-easy', 'main-hard', 'all48-easy', 'all48-hard'], "board(): '<deck>-<marvin>', first-to-10 wins only, the rounds taken, fewest best (LOWER_IS_BETTER); the entire-deck game submits nothing (contract MAFFSCARDS-GAME, 20 Nov 2026)"],
   'sums-in-disguise':     [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board() = mode: one board a stage, stage-1..stage-5 (contract SUMS-IN-DISGUISE, 18 Nov 2026; listed by THREE-GAMES-LIST, 24 Nov 2026)"],
   'some-thingies':        [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'pro-stage-1', 'pro-stage-2', 'pro-stage-3', 'pro-stage-4'], "board(): 'stage-' + stage for Main, 'pro-stage-' + stage for Pro: one board per mode and stage (contract SOME-THINGIES, 21 Nov 2026; listed by THREE-GAMES-LIST, 24 Nov 2026)"],
-  'its-just-base-60-bruv': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board a stage, stage-1..stage-4 (contract BASE-60, 24 Nov 2026; listed by BASE-60-LIST, 26 Nov 2026)"]
+  'its-just-base-60-bruv': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board a stage, stage-1..stage-4 (contract BASE-60, 24 Nov 2026; listed by BASE-60-LIST, 26 Nov 2026)"],
+  'venn-diagrams-again':  [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7'], "submitScore(SLUG, mode, ...): one board a stage, stage-1..stage-7 (contract VENN-DIAGRAMS-AGAIN-REBUILD, 2 Dec 2026; listed by VENN-LIST, 2 Dec 2026)"]
 };
 
 // Games that may submit only under keys ending '-tournament' (SR-22): the level argument of every submitScore()

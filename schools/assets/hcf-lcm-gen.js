@@ -260,32 +260,51 @@
     return out;
   }
 
-  /* ---------- Venn Diagrams AGAIN? (contract VENN-DIAGRAMS-AGAIN-BUILD, Jon, 29 Nov 2026: one source, canon 8.2.1) ----------
-     The game's five stages, 48 items each, by prime-factor Venn diagrams. Separate from STAGES and bank(): The 6 P's reads
+  /* ---------- Venn Diagrams AGAIN? (contract VENN-DIAGRAMS-AGAIN-REBUILD, Jon, 2 Dec 2026: one source, canon 8.2.1) ----------
+     The game's seven stages, 48 items each, by prime-factor Venn diagrams. Separate from STAGES and bank(): The 6 P's reads
      only those, so its questions are unchanged. MaffsHcfLcm.venn(n) returns stage n's 48 items, fixed seed, the same every load.
-       1 Fill the Venn     two numbers 12-200 over 2, 3, 5, 7, 11, as prime tiles: 24 with the shared tiles linked, 24 without
-                           (at least 12 of those 24 share a prime at different powers, 2^3 v 2^2)
-       2 Read it off       a filled Venn: HCF then LCM (LCM at most 1000); 24 tiles listed, 24 as powers; 4 share nothing, 2 nest
-       3 From scratch      two numbers 12-150 over 2, 3, 5, 7 (the ladder's primes), LCM at most 1000; at least 24 repeat cases
-       4 Which one?        word problems, 24 HCF and 24 LCM (LCM at most 400), interleaved; the choice, then the number
-       5 Advanced          16 three numbers (8 with the centre given), 8 find the other number, 8 missing powers, 16 index form
+
+     Two kinds of pair. No pair of numbers comes twice in a stage, and no number has more than five prime factors (counted
+     with repeats), so a region of the diagram never needs more than its slots.
+       small    two numbers 12-100 over 2, 3, 5, 7, each with at least three prime factors (counted with repeats), sharing
+                at least one prime, neither dividing the other, LCM at most 360; at least 24 of a stage's 48 share a prime
+                at different powers (2^3 against 2^2). Done without a calculator.
+       bigger   two numbers 12-150 over 2, 3, 5, 7, 11, LCM at most 1000, neither dividing the other; at most 4 pairs a
+                stage share nothing (HCF 1). Done with a calculator.
+
+       1 Fill the Venn                    small: each number's primes (fact) and its index form (powers), and the regions
+       2 Read it off                      small: a filled Venn, HCF then LCM; 24 with the tiles listed, 24 as powers
+       3 Read it off, bigger numbers      bigger: as 2; exactly 4 share nothing
+       4 From scratch                     small: the ladder first, then the Venn, then HCF and LCM
+       5 From scratch, bigger numbers     bigger: as 4; every pair shares a prime
+       6 Which one?                       small: word problems, 24 HCF and 24 LCM interleaved, six of each context, each
+                                          pair inside its context's own range; the choice, then the value of the one asked
+       7 Higher: pick the powers          index form over 2, 3, 5, 7, 11, powers 1 to 4: 32 with two numbers (16 HCF, 16 LCM)
+                                          and 16 with three (8 HCF, 8 LCM); every pair or triple shares a prime at different
+                                          powers; every answer at most 999,999,999 (a calculator shows it exactly)
+
      An item's regions are prime lists; a region's product is its value. Slips map a named wrong answer to its value; a slip
-     equal to the answer or to an earlier slip is dropped, so a typed value never names two slips. Every HCF and LCM here is
-     also recomputed by scripts/verify-venn-diagrams-again.py with separate code. */
+     equal to the answer or to an earlier slip is dropped, so a value never names two slips. Stage 7's slips are the values
+     of the named wrong picks: for an HCF, the higher power of each shared prime (higher_power) and every prime in any of
+     the numbers at its lowest power there (unshared_prime); for an LCM, every prime at its lowest power (lower_power) and
+     only the primes in all of the numbers, at their highest power (prime_left_out). Every HCF, LCM and slip here is also
+     recomputed by scripts/verify-venn-diagrams-again.py with separate code. */
   var VENN_STAGES = [
     { n: 1, name: 'Fill the Venn', size: 48 },
     { n: 2, name: 'Read it off', size: 48 },
-    { n: 3, name: 'From scratch', size: 48 },
-    { n: 4, name: 'Which one?', size: 48 },
-    { n: 5, name: 'Advanced', size: 48 }
+    { n: 3, name: 'Read it off, bigger numbers', size: 48 },
+    { n: 4, name: 'From scratch', size: 48 },
+    { n: 5, name: 'From scratch, bigger numbers', size: 48 },
+    { n: 6, name: 'Which one?', size: 48 },
+    { n: 7, name: 'Higher: pick the powers', size: 48 }
   ];
-  var VENN_SEED = 20261129;
+  var VENN_SEED = 20261202;
   var V_PRIMES = [2, 3, 5, 7, 11];
+  var V_SMALL = { lo: 12, hi: 100, primes: [2, 3, 5, 7], minFactors: 3, lcmMax: 360 };
+  var V_BIGGER = { lo: 12, hi: 150, primes: V_PRIMES, minFactors: 2, lcmMax: 1000 };
+  var V_MAX_FACTORS = 5, V_VALUE_MAX = 999999999;
 
   function vRand(rng, n) { return Math.floor(rng() * n); }
-  function vChoice(rng, a) { return a[vRand(rng, a.length)]; }
-  function vSample(rng, a, k) { return shuffle(rng, a).slice(0, k); }
-  function vInt(rng, lo, hi) { return lo + vRand(rng, hi - lo + 1); }
   function vProd(xs) { var p = 1; for (var i = 0; i < xs.length; i++) p *= xs[i]; return p; }
   function vLcm(a, b) { return a / gcd(a, b) * b; }
   function vNum(a, b) { return a - b; }
@@ -307,22 +326,6 @@
     Object.keys(ca).forEach(function (p) { var r = ca[p] - (both[p] || 0); if (r) oa[p] = r; });
     Object.keys(cb).forEach(function (p) { var r = cb[p] - (both[p] || 0); if (r) ob[p] = r; });
     return { a: vElems(oa), both: vElems(both), b: vElems(ob) };
-  }
-  function vRegions3(fs) {
-    var cs = fs.map(vCount), reg = { a: {}, b: {}, c: {}, ab: {}, ac: {}, bc: {}, abc: {} }, primes = {};
-    cs.forEach(function (c) { Object.keys(c).forEach(function (p) { primes[p] = 1; }); });
-    Object.keys(primes).forEach(function (p) {
-      var n = cs.map(function (c) { return c[p] || 0; }), m = Math.min(n[0], n[1], n[2]), r = n.map(function (x) { return x - m; });
-      if (m) reg.abc[p] = m;
-      [[0, 1, 'ab'], [0, 2, 'ac'], [1, 2, 'bc']].forEach(function (t) {
-        var k = Math.min(r[t[0]], r[t[1]]);
-        if (k) { reg[t[2]][p] = k; r[t[0]] -= k; r[t[1]] -= k; }
-      });
-      ['a', 'b', 'c'].forEach(function (key, i) { if (r[i]) reg[key][p] = r[i]; });
-    });
-    var out = {};
-    ['a', 'b', 'c', 'ab', 'ac', 'bc', 'abc'].forEach(function (k) { out[k] = vElems(reg[k]); });
-    return out;
   }
   function vRepeatDiff(fa, fb) {
     var ca = vCount(fa), cb = vCount(fb);
@@ -350,41 +353,43 @@
     }
     return vSlips(l, [['swapped', h], ['product', a * b], ['larger_number', Math.max(a, b)]]);
   }
-  function vNumbers(lo, hi, primes) {
+  // Every number of a kind (V_SMALL, V_BIGGER) with its prime factors: { n: [primes] }.
+  function vNumbers(kind) {
     var out = {};
-    for (var n = lo; n <= hi; n++) {
+    for (var n = kind.lo; n <= kind.hi; n++) {
       var f = vFactor(n);
-      if (f.length >= 2 && f.length <= 5 && f.every(function (p) { return primes.indexOf(p) >= 0; })) out[n] = f;
+      if (f.length >= kind.minFactors && f.length <= V_MAX_FACTORS && f.every(function (p) { return kind.primes.indexOf(p) >= 0; })) out[n] = f;
     }
     return out;
   }
+  // count pairs from the pool, enumerated then shuffled: wantRepeat of them at least sharing a prime at different powers,
+  // no number more than cap times, none already in taken. o.coprime: only pairs that share nothing (else none do).
   function vPickPairs(rng, pool, count, wantRepeat, used, o) {
-    o = o || {};
-    var cap = o.cap || 2, nums = Object.keys(pool).map(Number).sort(vNum), cand = [];
+    var nums = Object.keys(pool).map(Number).sort(vNum), cand = [];
     for (var i = 0; i < nums.length; i++) for (var j = i + 1; j < nums.length; j++) {
       var a = nums[i], b = nums[j], g = gcd(a, b);
       if (!!o.coprime !== (g === 1)) continue;
-      if ((g === a || g === b) !== !!o.nest) continue;
-      if (o.lcmMax && vLcm(a, b) > o.lcmMax) continue;
+      if (g === a || g === b) continue;
+      if (vLcm(a, b) > o.lcmMax) continue;
       cand.push([a, b]);
     }
     cand = shuffle(rng, cand);
     var rep = cand.filter(function (p) { return vRepeatDiff(pool[p[0]], pool[p[1]]); });
     var oth = cand.filter(function (p) { return !vRepeatDiff(pool[p[0]], pool[p[1]]); });
-    var chosen = [], key = o.taken || {};     // o.taken: shared by one stage's calls, so no pair repeats in a stage
+    var chosen = [], key = o.taken;
     function take(src, k) {
       var n = 0;
       for (var s = 0; s < src.length; s++) {
         var p = src[s];
         if (n >= k || chosen.length >= count) break;
-        if (key[p] || (used[p[0]] || 0) >= cap || (used[p[1]] || 0) >= cap) continue;
+        if (key[p] || (used[p[0]] || 0) >= o.cap || (used[p[1]] || 0) >= o.cap) continue;
         chosen.push(p); key[p] = 1;
         used[p[0]] = (used[p[0]] || 0) + 1; used[p[1]] = (used[p[1]] || 0) + 1;
         n++;
       }
       return n;
     }
-    if (take(rep, wantRepeat) < wantRepeat) vFail('too few repeat pairs');
+    if (take(rep, wantRepeat) < wantRepeat) vFail('too few pairs at different powers');
     take(oth, count - chosen.length);
     take(rep, count - chosen.length);
     if (chosen.length < count) vFail('only ' + chosen.length + ' of ' + count + ' pairs');
@@ -396,51 +401,41 @@
              Math.max(p[0], p[1]) - Math.max(q[0], q[1]);
     };
   }
+  function vId(stage, n) { return 's' + stage + '-' + ('0' + (n + 1)).slice(-2); }
+  // One two-number item: the numbers, each one's primes and index form, the regions, HCF, LCM and both sets of slips.
+  function vTwoItem(id, stage, a, b, fa, fb) {
+    var reg = vRegions2(fa, fb), hl = vCheckTwo(id, a, b, reg);
+    return { id: id, stage: stage, nums: [a, b], fact: [fa, fb], powers: [vCount(fa), vCount(fb)], regions: reg,
+             repeat_diff: vRepeatDiff(fa, fb), hcf: hl[0], lcm: hl[1],
+             slips_hcf: vTwoSlips(a, b, hl[0], hl[1], reg.both, 'hcf'), slips_lcm: vTwoSlips(a, b, hl[0], hl[1], reg.both, 'lcm') };
+  }
+  function vTwoStage(stage, pool, pairs) {
+    return pairs.sort(vEasiest(pool)).map(function (p, n) { return vTwoItem(vId(stage, n), stage, p[0], p[1], pool[p[0]], pool[p[1]]); });
+  }
+  function vSmallStage(rng, stage) {
+    var pool = vNumbers(V_SMALL);
+    var items = vTwoStage(stage, pool, vPickPairs(rng, pool, 48, 24, {}, { cap: 5, lcmMax: V_SMALL.lcmMax, taken: {} }));
+    if (items.filter(function (i) { return i.repeat_diff; }).length < 24) vFail('s' + stage + ': fewer than 24 pairs at different powers');
+    return items;
+  }
+  function vBiggerStage(rng, stage, coprime) {
+    var pool = vNumbers(V_BIGGER), used = {}, taken = {};
+    // the pairs that share nothing first, so the cap on each number cannot starve them
+    var pairs = (coprime ? vPickPairs(rng, pool, coprime, 0, used, { coprime: true, cap: 3, lcmMax: V_BIGGER.lcmMax, taken: taken }) : [])
+      .concat(vPickPairs(rng, pool, 48 - coprime, 16, used, { cap: 3, lcmMax: V_BIGGER.lcmMax, taken: taken }));
+    var items = vTwoStage(stage, pool, pairs);
+    if (items.filter(function (i) { return i.hcf === 1; }).length !== coprime) vFail('s' + stage + ': want exactly ' + coprime + ' with HCF 1');
+    return items;
+  }
+  // Stages 2 and 3 show the filled diagram two ways in turn: every tile listed, or each prime once with its power.
+  function vShow(items) { items.forEach(function (it, n) { it.show = n % 2 === 0 ? 'list' : 'powers'; }); return items; }
+  function vStage1(rng) { return vSmallStage(rng, 1); }
+  function vStage2(rng) { return vShow(vSmallStage(rng, 2)); }
+  function vStage3(rng) { return vShow(vBiggerStage(rng, 3, 4)); }
+  function vStage4(rng) { return vSmallStage(rng, 4); }
+  function vStage5(rng) { return vBiggerStage(rng, 5, 0); }
 
-  function vStage1(rng) {
-    var pool = vNumbers(12, 200, V_PRIMES), used = {}, taken = {}, items = [];
-    var halves = [[true, vPickPairs(rng, pool, 24, 6, used, { taken: taken })],
-                  [false, vPickPairs(rng, pool, 24, 12, used, { taken: taken })]];
-    halves.forEach(function (h) {
-      h[1].sort(vEasiest(pool)).forEach(function (p) {
-        var a = p[0], b = p[1], reg = vRegions2(pool[a], pool[b]), id = 's1-' + ('0' + (items.length + 1)).slice(-2);
-        var hl = vCheckTwo(id, a, b, reg);
-        items.push({ id: id, stage: 1, nums: [a, b], fact: [pool[a], pool[b]], linked: h[0], regions: reg,
-                     repeat_diff: vRepeatDiff(pool[a], pool[b]), hcf: hl[0], lcm: hl[1] });
-      });
-    });
-    if (items.slice(24).filter(function (i) { return i.repeat_diff; }).length < 12) vFail('s1: fewer than 12 repeat cases unlinked');
-    return items;
-  }
-  function vTwoStage(rng, stage, pool, pairs, extra) {
-    return pairs.sort(vEasiest(pool)).map(function (p, n) {
-      var a = p[0], b = p[1], reg = vRegions2(pool[a], pool[b]), id = 's' + stage + '-' + ('0' + (n + 1)).slice(-2);
-      var hl = vCheckTwo(id, a, b, reg), it = { id: id, stage: stage, nums: [a, b] };
-      extra(it, n, pool[a], pool[b]);
-      it.regions = reg; it.hcf = hl[0]; it.lcm = hl[1];
-      it.slips_hcf = vTwoSlips(a, b, hl[0], hl[1], reg.both, 'hcf');
-      it.slips_lcm = vTwoSlips(a, b, hl[0], hl[1], reg.both, 'lcm');
-      return it;
-    });
-  }
-  function vStage2(rng) {
-    var pool = vNumbers(12, 200, V_PRIMES), used = {}, taken = {};
-    // the scarce kinds first (nothing shared, one divides the other), so the cap on each number cannot starve them
-    var pairs = vPickPairs(rng, pool, 4, 0, used, { coprime: true, lcmMax: 1000, taken: taken })
-      .concat(vPickPairs(rng, pool, 2, 0, used, { nest: true, lcmMax: 1000, taken: taken }))
-      .concat(vPickPairs(rng, pool, 42, 14, used, { lcmMax: 1000, taken: taken }));
-    var items = vTwoStage(rng, 2, pool, pairs, function (it, n) { it.show = n % 2 === 0 ? 'list' : 'powers'; });
-    if (items.filter(function (i) { return i.hcf === 1; }).length !== 4) vFail('s2: want exactly 4 with HCF 1');
-    return items;
-  }
-  function vStage3(rng) {
-    var pool = vNumbers(12, 150, [2, 3, 5, 7]), used = {};
-    var pairs = vPickPairs(rng, pool, 48, 24, used, { cap: 3, lcmMax: 1000 });
-    var items = vTwoStage(rng, 3, pool, pairs, function (it, n, fa, fb) { it.fact = [fa, fb]; it.repeat_diff = vRepeatDiff(fa, fb); });
-    if (items.filter(function (i) { return i.repeat_diff; }).length < 24) vFail('s3: fewer than 24 repeat cases');
-    return items;
-  }
-
+  // [key, the measure, the context's own range, the question, the answer's unit]
   var VENN_CONTEXTS = [
     ['packs', 'hcf', 12, 90, function (a, b) { return a + ' red and ' + b + ' blue pens are shared into identical packs, none left over. What is the greatest number of packs?'; }, 'packs'],
     ['ribbon', 'hcf', 24, 150, function (a, b) { return 'Ribbons of ' + a + ' cm and ' + b + ' cm are cut into equal pieces, none left over. What is the longest a piece can be?'; }, 'cm'],
@@ -451,149 +446,106 @@
     ['lights', 'lcm', 6, 40, function (a, b) { return 'Two lighthouses flash every ' + a + ' seconds and every ' + b + ' seconds, together now. How long until they next flash together?'; }, 'seconds'],
     ['laps', 'lcm', 40, 100, function (a, b) { return 'Two runners lap a track in ' + a + ' seconds and ' + b + ' seconds, starting together. When are they next on the line together?'; }, 'seconds']
   ];
-  function vStage4(rng) {
-    var items = [], seen = {};
-    VENN_CONTEXTS.forEach(function (c) {
-      var key = c[0], want = c[1], cand = [];
-      for (var a = c[2]; a <= c[3]; a++) for (var b = a + 1; b <= c[3]; b++) {
-        var g = gcd(a, b);
-        if (g < 2 || g === a || g === b) continue;
-        if (vFactor(a).concat(vFactor(b)).some(function (p) { return p > 7; })) continue;
-        if (want === 'lcm' && vLcm(a, b) > 400) continue;
+  function vStage6(rng) {
+    var pool = vNumbers(V_SMALL), nums = Object.keys(pool).map(Number).sort(vNum), items = [], seen = {};
+    // The contexts with the fewest pairs to choose from first, so an earlier context cannot take the pairs a later one needs.
+    var order = VENN_CONTEXTS.map(function (c) {
+      var cand = [];
+      for (var i = 0; i < nums.length; i++) for (var j = i + 1; j < nums.length; j++) {
+        var a = nums[i], b = nums[j], g = gcd(a, b);
+        if (a < c[2] || b > c[3] || g === 1 || g === a || g === b || vLcm(a, b) > V_SMALL.lcmMax) continue;
         cand.push([a, b]);
       }
-      var got = 0;
-      shuffle(rng, cand).forEach(function (p) {
-        if (got === 6 || seen[p]) return;
-        seen[p] = 1; got++;
-        var q = rng() < 0.5 ? [p[1], p[0]] : p, x = q[0], y = q[1], reg = vRegions2(vFactor(x), vFactor(y));
-        var hl = vCheckTwo('s4-' + key + '-' + x + '-' + y, x, y, reg), ans = want === 'hcf' ? hl[0] : hl[1];
-        items.push({ id: '', stage: 4, context: key, want: want, nums: [x, y], text: c[4](x, y), unit: c[5], regions: reg,
-                     hcf: hl[0], lcm: hl[1], answer: ans,
-                     slips: vSlips(ans, [['wrong_operation', want === 'hcf' ? hl[1] : hl[0]], ['product', x * y]]) });
+      return [c, cand];
+    }).sort(function (x, y) { return x[1].length - y[1].length; });
+    order.forEach(function (oc) {
+      var c = oc[0], cand = shuffle(rng, oc[1]), got = [];
+      function take(want, k) {
+        cand.forEach(function (p) {
+          if (got.length >= k || seen[p] || (want !== null && vRepeatDiff(pool[p[0]], pool[p[1]]) !== want)) return;
+          seen[p] = 1; got.push(p);
+        });
+      }
+      take(true, 3);                 // three of each context at different powers: 24 of the stage's 48 at least
+      take(null, 6);
+      if (got.length !== 6) vFail('s6 ' + c[0] + ': only ' + got.length);
+      got.forEach(function (p) {
+        var q = rng() < 0.5 ? [p[1], p[0]] : p, it = vTwoItem('', 6, q[0], q[1], pool[q[0]], pool[q[1]]);
+        it.context = c[0]; it.want = c[1]; it.text = c[4](q[0], q[1]); it.unit = c[5];
+        it.answer = c[1] === 'hcf' ? it.hcf : it.lcm;
+        it.slips = vSlips(it.answer, [['wrong_operation', c[1] === 'hcf' ? it.lcm : it.hcf], ['product', q[0] * q[1]]]);
+        delete it.slips_hcf; delete it.slips_lcm;
+        items.push(it);
       });
-      if (got !== 6) vFail('s4 ' + key + ': only ' + got);
     });
-    function bySize(i, j) { return Math.max(i.nums[0], i.nums[1]) - Math.max(j.nums[0], j.nums[1]); }
+    if (items.filter(function (i) { return i.repeat_diff; }).length < 24) vFail('s6: fewer than 24 pairs at different powers');
+    function bySize(i, j) { return Math.max(i.nums[0], i.nums[1]) - Math.max(j.nums[0], j.nums[1]) || Math.min(i.nums[0], i.nums[1]) - Math.min(j.nums[0], j.nums[1]); }
     var hc = items.filter(function (i) { return i.want === 'hcf'; }).sort(bySize);
     var lc = items.filter(function (i) { return i.want === 'lcm'; }).sort(bySize);
     var out = [];
     hc.forEach(function (x, k) { out = out.concat(rng() < 0.5 ? [x, lc[k]] : [lc[k], x]); });
-    out.forEach(function (it, n) { it.id = 's4-' + ('0' + (n + 1)).slice(-2); });
+    out.forEach(function (it, n) { it.id = vId(6, n); });
     return out;
   }
 
-  function vPowers(ps, e, keepZero) {
-    var o = {};
-    ps.forEach(function (p) { if (keepZero || e[p]) o[p] = e[p]; });
-    return o;
+  // Stage 7. A number is its powers, { prime: power }, powers 1 to 4; a prime it does not have is not in the object.
+  function vPowValue(pw) { var v = 1; Object.keys(pw).forEach(function (p) { v *= Math.pow(Number(p), pw[p]); }); return v; }
+  function vMeasures(list) {
+    var all = {}, any = {}, hcf = {}, lcm = {}, hiShared = {}, loAny = {};
+    list.forEach(function (pw) { Object.keys(pw).forEach(function (p) { any[p] = 1; }); });
+    Object.keys(any).forEach(function (p) {
+      var es = list.map(function (pw) { return pw[p] || 0; }), has = es.filter(Boolean);
+      lcm[p] = Math.max.apply(null, es);
+      loAny[p] = Math.min.apply(null, has);
+      if (has.length === list.length) { all[p] = 1; hcf[p] = Math.min.apply(null, es); hiShared[p] = lcm[p]; }
+    });
+    return { hcf: hcf, lcm: lcm, hiShared: hiShared, loAny: loAny };
   }
-  function vFromPowers(ps, e) { return vProd(ps.map(function (p) { return Math.pow(p, e[p]); })); }
-  function vStage5(rng) {
-    var items = [];
-    // 5a three numbers
-    var pool = vNumbers(12, 200, [2, 3, 5, 7]), nums = Object.keys(pool).map(Number).sort(vNum), trip = [];
-    for (var i = 0; i < nums.length; i++) for (var j = i + 1; j < nums.length; j++) for (var k = j + 1; k < nums.length; k++) {
-      var a = nums[i], b = nums[j], c = nums[k];
-      if (gcd(gcd(a, b), c) < 2 || vLcm(vLcm(a, b), c) > 2000) continue;
-      if (b % a === 0 || c % a === 0 || c % b === 0) continue;
-      var r3 = vRegions3([pool[a], pool[b], pool[c]]);
-      if (!r3.ab.length && !r3.ac.length && !r3.bc.length) continue;
-      trip.push([a, b, c]);
-    }
-    var used = {}, chosen = [];
-    shuffle(rng, trip).forEach(function (t) {
-      if (chosen.length === 16 || t.some(function (x) { return (used[x] || 0) >= 2; })) return;
-      chosen.push(t); t.forEach(function (x) { used[x] = (used[x] || 0) + 1; });
-    });
-    if (chosen.length !== 16) vFail('s5 three: only ' + chosen.length);
-    chosen.sort(function (p, q) { return Math.max.apply(null, p) - Math.max.apply(null, q); }).forEach(function (t, n) {
-      var fs = [pool[t[0]], pool[t[1]], pool[t[2]]], reg = vRegions3(fs);
-      ['a', 'b', 'c'].forEach(function (key, idx) {
-        var inside = Object.keys(reg).filter(function (r) { return r.indexOf(key) >= 0; });
-        if (vProd([].concat.apply([], inside.map(function (r) { return reg[r]; }))) !== t[idx]) vFail('s5 three ' + n + ': rebuild ' + key);
-      });
-      var h = vProd(reg.abc), l = vProd([].concat.apply([], Object.keys(reg).map(function (r) { return reg[r]; })));
-      if (h !== gcd(gcd(t[0], t[1]), t[2]) || l !== vLcm(vLcm(t[0], t[1]), t[2])) vFail('s5 three ' + n + ': Venn and gcd/lcm disagree');
-      items.push({ id: '', stage: 5, kind: 'three', nums: t, fact: fs, centre_given: n % 2 === 0, regions: reg, hcf: h, lcm: l,
-                   slips_hcf: vSlips(h, [['swapped', l], ['pair_hcf', gcd(t[0], t[1])], ['hcf_one', 1]]),
-                   slips_lcm: vSlips(l, [['swapped', h], ['product', t[0] * t[1] * t[2]], ['pair_lcm', vLcm(t[0], t[1])]]) });
-    });
-    // 5b find the other number
-    var cand = [];
-    for (i = 0; i < nums.length; i++) for (j = i + 1; j < nums.length; j++) {
-      var g = gcd(nums[i], nums[j]);
-      if (g >= 2 && g !== nums[i] && g !== nums[j]) cand.push([nums[i], nums[j]]);
-    }
-    var got = 0, seenN = {};
-    shuffle(rng, cand).forEach(function (p) {
-      if (got === 8 || seenN[p[0]] || seenN[p[1]]) return;
-      seenN[p[0]] = seenN[p[1]] = 1;
-      var a = p[0], b = p[1], h = gcd(a, b), l = vLcm(a, b);
-      if (h * l / a !== b) vFail('backwards ' + a + ' ' + b);
-      for (var x = 1; x <= l; x++) if (x !== b && l % x === 0 && gcd(a, x) === h && vLcm(a, x) === l) vFail('backwards ' + a + ' ' + b + ': not unique');
-      items.push({ id: '', stage: 5, kind: 'other_number', given: a, hcf: h, lcm: l, answer: b,
-                   slips: vSlips(b, [['h_times_l', h * l], ['l_over_h', l / h], ['l_over_a_only', l / a]]) });
-      got++;
-    });
-    if (got !== 8) vFail('s5 other number: only ' + got);
-    // 5b missing powers: a's power of one prime and b's power of another, from the HCF and LCM in index form
-    var seenP = {}, tries = 0;
-    got = 0;
-    while (got < 8 && tries++ < 5000) {
-      var ps = vSample(rng, [2, 3, 5, 7], 3), ea = {}, eb = {};
-      ps.forEach(function (q) { ea[q] = vInt(rng, 0, 3); });
-      ps.forEach(function (q) { eb[q] = vInt(rng, 0, 3); });
-      if (!ps.every(function (q) { return ea[q] || eb[q]; })) continue;
-      if (!ea[ps[0]] || !eb[ps[1]]) continue;
-      if (ps.every(function (q) { return ea[q] === eb[q]; })) continue;          // the two numbers must differ
-      var hp = {}, lp = {};
-      ps.forEach(function (q) { hp[q] = Math.min(ea[q], eb[q]); lp[q] = Math.max(ea[q], eb[q]); });
-      var sols = [];
-      for (var x = 0; x <= 6; x++) for (var y = 0; y <= 6; y++) {
-        var ta = Object.assign({}, ea), tb = Object.assign({}, eb);
-        ta[ps[0]] = x; tb[ps[1]] = y;
-        if (ps.every(function (q) { return Math.min(ta[q], tb[q]) === hp[q] && Math.max(ta[q], tb[q]) === lp[q]; })) sols.push([x, y]);
+  function vPickPowers(rng, howMany, count, want, seen, first) {
+    var out = [], tries = 0;
+    while (out.length < count && tries++ < 20000) {          // bounded: tries advances on every pass, whatever is drawn
+      var ps = shuffle(rng, V_PRIMES).slice(0, 3 + vRand(rng, 2)).sort(vNum);
+      var list = [];
+      for (var n = 0; n < howMany; n++) {
+        var pw = {};
+        ps.forEach(function (p) { var e = vRand(rng, 5); if (e) pw[p] = e; });
+        list.push(pw);
       }
-      if (sols.length !== 1) continue;
-      var av = vFromPowers(ps, ea), bv = vFromPowers(ps, eb);
-      if (av > 5000 || bv > 5000) continue;
-      var pk = JSON.stringify([vPowers(ps, ea, true), vPowers(ps, eb, true)]);
-      if (seenP[pk]) continue;
-      seenP[pk] = 1;
-      if (vFromPowers(ps, hp) !== gcd(av, bv) || vFromPowers(ps, lp) !== vLcm(av, bv)) vFail('missing powers: gcd/lcm disagree');
-      items.push({ id: '', stage: 5, kind: 'missing_powers', a_powers: vPowers(ps, ea, true), b_powers: vPowers(ps, eb, true),
-                   hidden: [['a', ps[0]], ['b', ps[1]]], hcf_powers: vPowers(ps, hp, true), lcm_powers: vPowers(ps, lp, true),
-                   answer: [ea[ps[0]], eb[ps[1]]] });
-      got++;
+      if (list.some(function (pw) { return Object.keys(pw).length < 2; })) continue;
+      if (!ps.every(function (p) { return list.some(function (pw) { return pw[p]; }); })) continue;
+      // a prime in every number, not at the same power in all of them
+      if (!ps.some(function (p) { var es = list.map(function (pw) { return pw[p] || 0; }); return es.every(Boolean) && Math.min.apply(null, es) !== Math.max.apply(null, es); })) continue;
+      var m = vMeasures(list), ans = want === 'hcf' ? m.hcf : m.lcm, value = vPowValue(ans);
+      if (vPowValue(m.lcm) > V_VALUE_MAX) continue;           // so every number, and each slip, is exact too
+      // no number is the answer itself (it would be read off, not worked out)
+      if (list.some(function (pw) { return vPowValue(pw) === value; })) continue;
+      var key = JSON.stringify(list.map(function (pw) { return JSON.stringify(pw); }).sort());
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var slips = want === 'hcf'
+        ? vSlips(value, [['higher_power', vPowValue(m.hiShared)], ['unshared_prime', vPowValue(m.loAny)]])
+        : vSlips(value, [['lower_power', vPowValue(m.loAny)], ['prime_left_out', vPowValue(m.hiShared)]]);
+      var it = { id: vId(7, first + out.length), stage: 7, kind: howMany === 2 ? 'two' : 'three', want: want, powers: list,
+                 nums: list.map(vPowValue), answer_powers: ans, answer: value, slips: slips };
+      if (howMany === 2) {
+        var fs = list.map(function (pw) { return vElems(pw); });
+        it.regions = vRegions2(fs[0], fs[1]);
+        if (vProd(it.regions.both) !== vPowValue(m.hcf) || vProd(it.regions.a.concat(it.regions.both, it.regions.b)) !== vPowValue(m.lcm)) vFail(it.id + ': Venn and powers disagree');
+      }
+      out.push(it);
     }
-    if (got !== 8) vFail('s5 missing powers: only ' + got);
-    // 5c index form only: always a shared prime at different powers
-    got = 0;
-    while (got < 16) {
-      ps = vSample(rng, V_PRIMES, vChoice(rng, [3, 3, 4])).sort(vNum);
-      ea = {}; eb = {};
-      ps.forEach(function (q) { ea[q] = vInt(rng, 0, 4); });
-      ps.forEach(function (q) { eb[q] = vInt(rng, 0, 4); });
-      if (!ps.every(function (q) { return ea[q] || eb[q]; })) continue;
-      if (!ps.some(function (q) { return ea[q] && eb[q] && ea[q] !== eb[q]; })) continue;
-      var sa = 0, sb = 0;
-      ps.forEach(function (q) { sa += ea[q]; sb += eb[q]; });
-      if (sa < 3 || sb < 3) continue;
-      pk = JSON.stringify([vPowers(ps, ea, true), vPowers(ps, eb, true)]);
-      if (seenP[pk]) continue;
-      seenP[pk] = 1;
-      hp = {}; lp = {};
-      ps.forEach(function (q) { hp[q] = Math.min(ea[q], eb[q]); lp[q] = Math.max(ea[q], eb[q]); });
-      items.push({ id: '', stage: 5, kind: 'index_form', a_powers: vPowers(ps, ea), b_powers: vPowers(ps, eb),
-                   hcf_powers: vPowers(ps, hp), lcm_powers: vPowers(ps, lp) });
-      got++;
-    }
-    items.forEach(function (it, n) { it.id = 's5-' + ('0' + (n + 1)).slice(-2); });
+    if (out.length < count) vFail('s7: only ' + out.length + ' of ' + count + ' (' + howMany + ' numbers, ' + want + ')');
+    return out;
+  }
+  function vStage7(rng) {
+    var seen = {}, items = [];
+    [[2, 16, 'hcf'], [2, 16, 'lcm'], [3, 8, 'hcf'], [3, 8, 'lcm']].forEach(function (g) {
+      items = items.concat(vPickPowers(rng, g[0], g[1], g[2], seen, items.length));
+    });
     return items;
   }
 
-  var VENN_BUILD = { 1: vStage1, 2: vStage2, 3: vStage3, 4: vStage4, 5: vStage5 }, vCache = {};
+  var VENN_BUILD = { 1: vStage1, 2: vStage2, 3: vStage3, 4: vStage4, 5: vStage5, 6: vStage6, 7: vStage7 }, vCache = {};
   function venn(stage) {
     if (!VENN_BUILD[stage]) throw new Error('MaffsHcfLcm.venn: no stage ' + stage);
     if (!vCache[stage]) vCache[stage] = VENN_BUILD[stage](makeRng(VENN_SEED + stage * 7919));
