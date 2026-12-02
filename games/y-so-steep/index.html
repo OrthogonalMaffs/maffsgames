@@ -23,9 +23,11 @@
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
 /* Theme: schools/assets/theme.css (canon §7.5), light row: the check derives the palette from the roster's levels and the
-   lowest tier served is GCSE. This game's own tokens: a teal accent and the hill and grid colours. */
-:root{--accent:#0b6b6b;--accent-dim:#e0f2f1;--on-accent:#ffffff;--hill:#2f7d4f;--hill-d:#1f5a37;--sky:#e3f1f8;
-  --gridline:#d4dde6;--axis:#44546a;--ink:#1a2744;--rise:#b45309;--pt:#0b6b6b}
+   lowest tier served is GCSE. This game's own tokens: a teal accent, the axis colour, the rise-and-run amber and the given
+   line's violet. The graphs are drawn by schools/assets/plot.js (MaffsPlot) in these: the line teal (tone 1), Stage 6's given
+   line violet, dashed and wider (tone 2), the intercept and the triangle amber (tone 3); each at 3:1 or better on white. */
+:root{--accent:#0b6b6b;--accent-dim:#e0f2f1;--on-accent:#ffffff;--axis:#44546a;--rise:#b45309;--given:#6d28d9;
+  --maffs-plot-1:var(--accent);--maffs-plot-2:var(--given);--maffs-plot-3:var(--rise);--maffs-plot-axis:var(--axis);--maffs-plot-grid:var(--axis);--maffs-plot-halo:var(--surface)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:720px;width:100%;padding:1rem}
@@ -47,10 +49,14 @@ a.back-link:hover{color:var(--text)}
 .res-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
 .lb-link{text-align:center;font-size:.88rem;margin:.6rem 0}.lb-link a{color:var(--accent)}
 
-.hill{display:block;width:100%;max-width:340px;height:auto;margin:.2rem auto .4rem}
-.hill .sky{fill:var(--sky)}.hill .h{fill:var(--hill)}.hill .hd{fill:var(--hill-d)}.hill .path{stroke:var(--rise);stroke-width:4;stroke-dasharray:2 7;stroke-linecap:round;fill:none}
+/* Jon's start picture (assets/start.webp, contract Y-SO-STEEP-REDESIGN): the card's width and corners, as games/its-on-sale/.
+   Short screens (600 px tall or less): capped at 120 px, cropped from the centre, as there. */
+.start-pic{max-width:600px;margin:.4rem auto .7rem;border-radius:14px;overflow:hidden}
+.start-art{display:block;width:100%;max-width:600px;height:auto}
+@media (max-height:600px){.start-pic{max-height:120px;display:flex;flex-direction:column;justify-content:center}}
 
-.mode-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.9rem 0 .3rem}
+/* The start panel's spacing, from games/its-on-sale/'s: .8rem from the paragraphs to the stages, .5rem between buttons. */
+.mode-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.8rem 0 .5rem}
 .stages{display:flex;flex-direction:column;gap:.5rem}
 .stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
 .stage-btn:hover:not(:disabled){border-color:var(--accent)}
@@ -67,16 +73,19 @@ a.back-link:hover{color:var(--text)}
 .qtext{font-size:1.05rem;line-height:1.5}
 .qtext .katex{font-size:1.1em}
 .glue{white-space:nowrap}
-.figure{display:flex;justify-content:center}
-.figure svg{display:block;max-width:100%;height:auto}
-.figure .gl{stroke:var(--gridline);stroke-width:1}
-.figure .ax{stroke:var(--axis);stroke-width:1.8}
-.figure .ln{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
-.figure .dot{fill:var(--pt)}
-.figure .tri{fill:none;stroke:var(--rise);stroke-width:2.5;stroke-dasharray:5 4}
-.figure .cdot{fill:var(--rise)}
-.figure text{font-family:var(--font-num);font-size:12.5px;font-weight:700;fill:var(--ink)}
-.figure text.note{fill:var(--rise)}
+/* The graph (MaffsPlot). data-state: "question" (Stage 2's grid, the line on it), "answer" (the line and its marks, once a
+   step is marked) or "empty" (a blank grid, the right-hand column on a large screen before the first answer). */
+.figure{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.figure[data-state="none"]{display:none}
+.fig-plot{width:100%;max-width:520px;margin:0 auto}
+.fig-key{font-size:.85rem;line-height:1.4;color:var(--muted);text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.1rem}
+.fig-key:empty{display:none}
+.key-row{display:inline-flex;align-items:center;gap:.4rem;color:var(--text);font-size:.95rem}
+.key-swatch{width:28px;height:10px;flex:none}
+.key-swatch line{stroke-linecap:round}
+.key-swatch line[data-tone="1"]{stroke:var(--maffs-plot-1);stroke-width:2.6}
+.key-swatch line[data-tone="2"]{stroke:var(--maffs-plot-2);stroke-width:4;stroke-dasharray:6 4;stroke-linecap:butt}
+#figure .maffs-plot-labels{font-size:clamp(12px,3.3cqw,15px)}
 .ask-line{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;min-height:1.4em}
 .ask-line h2{font-size:.92rem;font-weight:700}
 .msg{font-size:.85rem;font-weight:700;color:var(--muted);text-align:right}
@@ -108,6 +117,23 @@ a.back-link:hover{color:var(--text)}
 
 /* Phone rule (canon §7.6.1): once a step is marked, the boxes and keys go and the feedback takes their place. */
 .qcard.fb-open #answer,.qcard.fb-open .ask-line,.qcard.fb-open #kpHolder{display:none}
+/* One column (narrower than 1100 px): the question, Stage 2's grid, the boxes, the keys; once a step is marked, the feedback's
+   words (the line, Next, the working) and then the graph under them (SR-35: the picture steps below Next). The blank grid is
+   for the large screen's right-hand column only. .qmain's children are the card's own here. */
+.qmain{display:contents}
+.qtext{order:1}.figure{order:2}.ask-line{order:3}#answer{order:4}#kpHolder{order:5}#feedback{order:6}
+.qcard.fb-open .figure{order:7}
+@media (max-width:1099px){.figure[data-state="empty"]{display:none}}
+/* Two columns from 1100 px (in the page's own px: the large-screen layer never zooms across it): the question, the boxes,
+   the keys and the feedback's words on the left; the graph on the right, filling its column in the plotter's own shape,
+   24 wide to 17 high, as wide as the window's height lets it be between 440 and 620 px (as games/d-by-dx-why/). */
+@media (min-width:1100px){
+  body.playing .container{max-width:1240px}
+  .qcard{display:grid;grid-template-columns:minmax(0,1fr) min(620px,max(440px,calc((100vh - 220px)*24/17 + 30px)));column-gap:1.2rem;align-items:start}
+  .qmain{display:flex;flex-direction:column;gap:.5rem;grid-column:1;min-width:0}
+  .figure{grid-column:2;grid-row:1}
+  .fig-plot{max-width:none}
+}
 @media (max-width:420px){
   .container{padding:.5rem}
   .qcard{padding:.6rem .55rem;gap:.4rem}
@@ -147,21 +173,19 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <!-- The phone keypad for typed answers (MaffsKeypad, canon §4.4): a non-calculator game, so the keypad only. -->
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<!-- Every graph is drawn by the shared plotter (MaffsPlot, contract Y-SO-STEEP-REDESIGN): the line, its intercept, the rise and run, the points. -->
+<script src="../../schools/assets/plot.js"></script>
 <script src="../../schools/assets/y-so-steep-gen.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="312" data-need-aa="451" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
     <div class="header"><h1>Y So Steep?</h1><div class="sub">The equation of a straight line, one step at a time.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
-    <svg class="hill" viewBox="0 0 340 110" role="img" aria-label="A hill with a dotted path climbing it in a straight line">
-      <rect class="sky" x="0" y="0" width="340" height="110" rx="12"/>
-      <polygon class="hd" points="0,110 0,86 120,60 200,92 270,40 340,70 340,110"/>
-      <polygon class="h" points="0,110 0,100 90,84 190,100 280,64 340,88 340,110"/>
-      <line class="path" x1="28" y1="96" x2="312" y2="30"/>
-    </svg>
+    <div class="start-pic"><img class="start-art" src="assets/start.webp" width="1600" height="873" alt="A mountain road climbing a green valley in hairpin bends, steep in some places and gentle in others, with snowy peaks behind."></div>
     <div class="panel menu-info">
       <p>Every straight line is <strong>y = mx + c</strong>. <em>m</em> says how steep it is, and <em>c</em> says where it crosses the y-axis. Each round is six questions. Type m and c into the two boxes.</p>
       <p>The longer questions are split into steps: the gradient, then c, then the whole equation. Each step is its own mark.</p>
@@ -181,12 +205,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
     <div class="qcard" id="qcard">
-      <div class="qtext" id="qtext"></div>
-      <div class="figure" id="figure" hidden></div>
-      <div class="ask-line"><h2 id="instr">Type m and c</h2><div class="msg" id="msg" aria-live="polite"></div></div>
-      <div id="answer"></div>
-      <div class="kp-holder" id="kpHolder" hidden></div>
-      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="qmain">
+        <div class="qtext" id="qtext"></div>
+        <div class="ask-line"><h2 id="instr">Type m and c</h2><div class="msg" id="msg" aria-live="polite"></div></div>
+        <div id="answer"></div>
+        <div class="kp-holder" id="kpHolder" hidden></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+      <div class="figure" id="figure" data-state="none"><div class="fig-plot" id="figPlot"></div><p class="fig-key" id="figKey"></p></div>
     </div>
   </div>
 
@@ -209,7 +235,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script>
 (function () {
   'use strict';
-  var M = window.MaffsYSoSteep, A = window.MaffsAnswer, SLUG = 'y-so-steep', PER_ROUND = 6, FOOTER_PX = 40, LAST = 6, NS = 'http://www.w3.org/2000/svg';
+  var M = window.MaffsYSoSteep, A = window.MaffsAnswer, SLUG = 'y-so-steep', PER_ROUND = 6, FOOTER_PX = 40, LAST = 6;
   // Fraction entry: MaffsAnswer.fraction() reads a/b exactly, but MaffsKeypad has no "/" key yet (the fraction variant is on
   // its own unmerged branch, claude/keypad-fraction-key). Until it merges, only whole-number gradients and intercepts are
   // offered and Stage 3 (rearrange it, with fractions) is off. Set true when the key is on main.
@@ -256,53 +282,150 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('stageListF').innerHTML = f; $('stageListH').innerHTML = h;
   })();
 
-  /* ---------- the grid ---------- */
-  function el(name, attrs, text) {
-    var e = document.createElementNS(NS, name);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
-  // The line is drawn from its own data (m, c): the two ends at x = -range and x = range, clipped to the grid.
-  function gridSvg(fig, size, help) {
-    var R = fig.range, L = 26, T = 8, Rr = 8, B = 20, u = (size - L - Rr) / (2 * R), ub = (size - T - B) / (2 * R);
-    var U = Math.min(u, ub), W = L + 2 * R * U + Rr, H = T + 2 * R * U + B;
-    function X(x) { return L + (x + R) * U; }
-    function Y(y) { return T + (R - y) * U; }
-    var svg = el('svg', { viewBox: '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1), width: W.toFixed(1), height: H.toFixed(1), role: 'img',
-      'aria-label': 'A grid from -' + R + ' to ' + R + ' with a straight line drawn on it' });
-    var clip = el('clipPath', { id: 'gclip' }); clip.appendChild(el('rect', { x: X(-R), y: Y(R), width: 2 * R * U, height: 2 * R * U })); svg.appendChild(clip);
-    var i, step = U >= 17 ? 1 : 2;
-    for (i = -R; i <= R; i++) svg.appendChild(el('line', { class: i === 0 ? 'ax' : 'gl', x1: X(i), y1: Y(-R), x2: X(i), y2: Y(R) }));
-    for (i = -R; i <= R; i++) svg.appendChild(el('line', { class: i === 0 ? 'ax' : 'gl', x1: X(-R), y1: Y(i), x2: X(R), y2: Y(i) }));
-    for (i = -R; i <= R; i++) {
-      if (i === 0 || i % step) continue;
-      svg.appendChild(el('text', { x: X(i), y: Y(-R) + 14, 'text-anchor': 'middle', 'data-axis': 'x' }, String(i)));
-      svg.appendChild(el('text', { x: X(-R) - 4, y: Y(i) + 4, 'text-anchor': 'end', 'data-axis': 'y' }, String(i)));
+  /* ---------- the graphs (schools/assets/plot.js) ---------- */
+  // Every graph is the shared plotter's, in one box (#figPlot): Stage 2's question grid, a blank grid (a large screen's
+  // right-hand column before the first answer), and after a marked step the CORRECT line with its marks, whatever was typed.
+  // The plot box is 364 by 280 viewBox units (MaffsPlot.BOX), so a window 1.3 times as wide as it is tall has equal units:
+  // a gradient of 1 is drawn at 45 degrees.
+  var plot = null, RATIO = window.MaffsPlot ? MaffsPlot.BOX[2] / MaffsPlot.BOX[3] : 1.3, Q2 = 6.6;
+  var WIDE = window.matchMedia ? matchMedia('(min-width:1100px)') : null;
+  function wide() { return !!(WIDE && WIDE.matches); }
+  // Screen px to the page's own px (canon 7.5.9: the large-screen layer's one conversion).
+  function toPage(px) { return window.MaffsLargeScreen ? MaffsLargeScreen.toPage(px) : px; }
+  function val(f) { return f[0] / f[1]; }
+  function ftex(f) { return f[1] === 1 ? String(f[0]) : (f[0] < 0 ? '-' : '') + '\\frac{' + Math.abs(f[0]) + '}{' + f[1] + '}'; }
+  function ftext(f) { return f[1] === 1 ? String(f[0]) : f[0] + '/' + f[1]; }
+  function ptex(p) { return '(' + p[0] + ', ' + p[1] + ')'; }
+  function plain(t) { return t.replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').replace(/-/g, '−'); }
+  function lineFn(m, c) { var a = val(m), b = val(c); return function (x) { return a * x + b; }; }
+
+  /* The item's geometry, read from what the bank printed (y-so-steep-gen.js is not changed by this page): the line (item.line),
+     the points in its stem (every "(x, y)" between § marks: Stages 4, 5 and 6), Stage 2's two lattice points (item.figure.pts)
+     and Stage 6's given line, which the bank writes only into the stem and the key ("s6:<sub>:<m>,<c>,<x>,<y>", m and c as n/d). */
+  function geometry(q) {
+    var g = { m: q.line.m, c: q.line.c, pts: [], given: null };
+    if (q.figure) g.pts = q.figure.pts.map(function (p) { return [p[0], p[1]]; });
+    else if (q.stage >= 4) {
+      var re = /§\((-?\d+), (-?\d+)\)§/g, hit;
+      while ((hit = re.exec(q.stem))) g.pts.push([+hit[1], +hit[2]]);
     }
-    var g = el('g', { 'clip-path': 'url(#gclip)' });
-    g.appendChild(el('line', { class: 'ln', 'data-line': '1', x1: X(-R), y1: Y(fig.m * -R + fig.c), x2: X(R), y2: Y(fig.m * R + fig.c) }));
-    svg.appendChild(g);
-    fig.pts.forEach(function (p) { svg.appendChild(el('circle', { class: 'dot', 'data-pt': p[0] + ',' + p[1], cx: X(p[0]), cy: Y(p[1]), r: 4.2 })); });
-    if (help) {          // a wrong answer: the rise and run triangle between two lattice points, and the intercept marked
-      var a = fig.pts[0], b = fig.pts[1];
-      svg.appendChild(el('polygon', { class: 'tri', points: [X(a[0]), Y(a[1]), X(b[0]), Y(a[1]), X(b[0]), Y(b[1])].join(',') }));
-      svg.appendChild(el('text', { class: 'note', x: (X(a[0]) + X(b[0])) / 2, y: Y(a[1]) + (fig.m > 0 ? 15 : -6), 'text-anchor': 'middle' }, 'run ' + (b[0] - a[0])));
-      svg.appendChild(el('text', { class: 'note', x: X(b[0]) + 5, y: (Y(a[1]) + Y(b[1])) / 2 + 4 }, 'rise ' + (b[1] - a[1])));
-      svg.appendChild(el('circle', { class: 'cdot', 'data-c': '1', cx: X(0), cy: Y(fig.c), r: 5.5 }));
-      svg.appendChild(el('text', { class: 'note', x: X(0) + 8, y: Y(fig.c) - 6 }, 'c = ' + fig.c));
+    if (q.stage === 6) {
+      var k = q.key.split(':')[2].split(','), mo = k[0].split('/'), co = k[1].split('/');
+      g.given = { m: [+mo[0], +mo[1]], c: [+co[0], +co[1]] };
     }
-    return svg;
+    return g;
   }
-  function drawFigure(help) {
-    var f = $('figure');
-    f.hidden = !Q.figure;
-    f.innerHTML = '';
-    if (!Q.figure) return;
-    // On a phone the grid shrinks so that the question, the boxes and the keys fit one screen (never below 140 px).
-    var size = touch() ? Math.max(140, Math.min(270, window.innerHeight - 480)) : 270;
-    var cardW = $('qcard').clientWidth - 28;
-    f.appendChild(gridSvg(Q.figure, Math.max(140, Math.min(size, cardW)), help));
+  /* The rise-over-run triangle: run along x from A, then rise along y to B, both on the line. Stage 2 uses the bank's own two
+     lattice points (its worked line reads "From A to B: run 1, rise m"). Otherwise the run is m's denominator (1 for a whole
+     gradient), the rise m times the run, and A the first point right of the y-axis (x = 1, 2, ...; then left of it) whose y
+     is a whole number and whose triangle has none of the item's points within a unit of its run, so both legs end on grid
+     points and the triangle sits clear of the points, the intercept and the intercept's label (on the line's other side). */
+  function triangle(q, g) {
+    var a, run, rise;
+    if (q.figure) {
+      a = g.pts[0]; run = g.pts[1][0] - a[0]; rise = g.pts[1][1] - a[1];
+    } else {
+      run = g.m[1]; rise = g.m[0];
+      var tries = [], i, x, y;
+      for (i = 1; i <= 24; i++) tries.push(i);
+      for (i = 1; i <= 24; i++) tries.push(-run - i);
+      for (i = 0; i < tries.length; i++) {
+        x = tries[i]; y = val(g.m) * x + val(g.c);
+        var clear = g.pts.every(function (p) { return p[0] < x - 0.9 || p[0] > x + run + 0.9; });
+        if (Math.abs(y - Math.round(y)) < 1e-9 && clear) break;
+      }
+      if (i === tries.length) { x = 1; y = val(g.m) + val(g.c); }
+      a = [x, Math.round(y)];
+    }
+    return { a: a, k: [a[0] + run, a[1]], b: [a[0] + run, a[1] + rise], run: run, rise: rise };
+  }
+  // The window: every mark, the origin, a margin of at least 1.2 units (15% of the span), at least -3 to 3 both ways, then
+  // widened one way so the units are equal.
+  function windowFor(xy) {
+    var xs = [0], ys = [0];
+    xy.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var px = Math.max(1.2, 0.15 * (x1 - x0)), py = Math.max(1.2, 0.15 * (y1 - y0));
+    x0 = Math.min(x0 - px, -3); x1 = Math.max(x1 + px, 3); y0 = Math.min(y0 - py, -3); y1 = Math.max(y1 + py, 3);
+    var w = x1 - x0, h = y1 - y0, e;
+    if (w < RATIO * h) { e = (RATIO * h - w) / 2; x0 -= e; x1 += e; } else { e = (w / RATIO - h) / 2; y0 -= e; y1 += e; }
+    return { x: [x0, x1], y: [y0, y1] };
+  }
+  function plotWith(o) {
+    o.grid = 1; o.xLabel = 'x'; o.yLabel = 'y';
+    if (plot) plot.reset(o); else plot = MaffsPlot.create($('figPlot'), o);
+    return plot;
+  }
+  function setFigure(state, key, html) {
+    $('figure').setAttribute('data-state', state);
+    if (html) $('figKey').innerHTML = html; else $('figKey').textContent = key || '';
+  }
+  function keyRow(tone, eqTex, words) {
+    return '<span class="key-row"><svg class="key-swatch" viewBox="0 0 28 10" aria-hidden="true" focusable="false"><line x1="2" y1="5" x2="26" y2="5" data-tone="' + tone + '"/></svg>' +
+      '<span class="glue">' + tex(eqTex) + '</span>' + (words ? '<span>: ' + esc(words) + '</span>' : '') + '</span>';
+  }
+  // Stage 2 on a phone: the grid shrinks so that the question, the grid, the boxes and the keys fit one screen (the grid
+  // never under 134 px tall); elsewhere it is 270 px tall before an answer. In the plotter's shape, 24 wide to 17 high.
+  function sizeFigure(state) {
+    var host = $('figPlot');
+    if (state === 'question' && !wide()) {
+      // No taller than the grid this replaced drew (it asked for 140 to 270 px, the window less 480, and drew 6 px short).
+      var h = touch() ? Math.max(134, Math.min(264, toPage(window.innerHeight) - 487)) : 270;
+      host.style.maxWidth = Math.round(h * MaffsPlot.VIEW[0] / MaffsPlot.VIEW[1]) + 'px';
+    } else host.style.maxWidth = '';
+  }
+  // Before an answer: Stage 2's grid with its line and two lattice points (no answer marks); otherwise a blank grid, shown
+  // only in a large screen's right-hand column.
+  function drawQuestionFigure() {
+    if (!window.MaffsPlot) { setFigure('none'); return; }
+    if (Q.figure) {
+      var f = Q.figure;
+      sizeFigure('question');
+      plotWith({ x: [-Q2 * RATIO, Q2 * RATIO], y: [-Q2, Q2],
+        aria: 'A grid from −6 to 6 with a straight line drawn on it, through the points ' + plain(ptex(f.pts[0])) + ' and ' + plain(ptex(f.pts[1])) + '.' });
+      plot.add('line', lineFn([f.m, 1], [f.c, 1]), { tone: 1 });
+      f.pts.forEach(function (p, i) { plot.point('q' + i, p[0], p[1], { tone: 1 }); });
+      setFigure('question');
+    } else {
+      sizeFigure('empty');
+      plotWith({ x: [-Q2 * RATIO, Q2 * RATIO], y: [-Q2, Q2], aria: 'An empty grid. The line is drawn here once you answer.' });
+      setFigure('empty', 'The line is drawn here once you answer.');
+    }
+  }
+  /* After a marked step: the correct line y = mx + c, its intercept (0, c), the rise-over-run triangle, the item's points and,
+     in Stage 6, the given line dashed. The points' labels go on the side of the line away from the triangle (above it for a
+     rising line, below it for a falling one); each equation beside its line on the side away from the y-axis. */
+  function drawAnswerFigure() {
+    if (!window.MaffsPlot) { setFigure('none'); return; }
+    var g = geometry(Q), t = triangle(Q, g), m = g.m, c = g.c, mv = val(m), cv = val(c);
+    var side = mv < 0 ? 'sw' : 'nw';                 // a flat line: above it, left of the y-axis
+    var marks = [[0, cv], t.a, t.k, t.b].concat(g.pts);
+    if (g.given) marks.push([0, val(g.given.c)]);
+    var W = windowFor(marks);                          // every stage: fitted to the marks, Stage 2's points included
+    var eq = M.eqTex(m, c), aria = 'The line ' + plain(eq) + '. It crosses the y-axis at (0, ' + plain(ftext(c)) + '), so c = ' + plain(ftext(c)) + '. ' +
+      'From ' + plain(ptex(t.a)) + ', a run of ' + t.run + ' across and a rise of ' + plain(String(t.rise)) + ' ' + (t.rise < 0 ? 'down' : 'up') +
+      ' to ' + plain(ptex(t.b)) + ': the gradient is rise over run, ' + plain(String(t.rise)) + ' over ' + t.run + ', so m = ' + plain(ftext(m)) + '.';
+    if (g.pts.length) aria += ' It passes through ' + g.pts.map(function (p) { return plain(ptex(p)); }).join(' and ') + '.';
+    if (g.given) aria += ' The dashed line is the line you were given, ' + plain(M.eqTex(g.given.m, g.given.c)) + '.';
+    sizeFigure('answer');
+    plotWith({ x: W.x, y: W.y, aria: aria });
+    if (g.given) plot.add('given', lineFn(g.given.m, g.given.c), { tone: 2, dash: true });
+    plot.add('line', lineFn(m, c), { tone: 1 });
+    // The run's label starts level with A, where the line meets the triangle, and runs on over the corner: the line leaves A
+    // on the other side, so a label longer than the run never lies across it.
+    plot.segment('run', t.a, t.k, { tone: 3, dash: true, label: '\\text{run } ' + t.run, side: t.rise >= 0 ? -1 : 1, align: 'start' });
+    plot.segment('rise', t.k, t.b, { tone: 3, dash: true, label: '\\text{rise } {' + t.rise + '}' });
+    plot.point('c', 0, cv, { tone: 3, label: '(0, ' + ftex(c) + ')', pos: side });
+    g.pts.forEach(function (p, i) {
+      var onC = p[0] === 0 && p[1] === cv;            // a given point that is the intercept: one label, the intercept's
+      plot.point('p' + i, p[0], p[1], { tone: 1, hollow: true, label: onC ? null : ptex(p), pos: side });
+    });
+    // The key under the graph: each line's equation beside a sample of its own stroke (solid teal; Stage 6's given line
+    // violet, dashed and wider), so the lines are told apart by more than colour. (Written on the graph, a steep line's
+    // equation lay across the line or an axis.)
+    var key = keyRow(1, eq, g.given ? 'the answer' : '');
+    if (g.given) key += keyRow(2, M.eqTex(g.given.m, g.given.c), 'the line you were given');
+    setFigure('answer', '', key);
   }
 
   /* ---------- play ---------- */
@@ -326,7 +449,6 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('hudQ').textContent = qi + '/' + PER_ROUND;
     $('hudScore').textContent = marks;
     $('qtext').innerHTML = '<p>' + renderLine(Q.stem) + '</p>';
-    drawFigure(false);
     askStep();
   }
   function askStep() {
@@ -335,6 +457,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('qcard').classList.remove('fb-open');
     $('instr').textContent = step.instr;
     $('msg').textContent = Q.steps.length > 1 ? 'Step ' + (si + 1) + ' of ' + Q.steps.length : '';
+    drawQuestionFigure();
     buildBoxes();
     MaffsLock.fresh($('answer'));
     window.scrollTo(0, 0);
@@ -366,28 +489,33 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ev('question_answered', { game_slug: SLUG, level: level, mode: mode(stage), question_index: qi, correct: ok });
     var last = si + 1 >= Q.steps.length, fb = $('feedback');
     $('qcard').classList.add('fb-open');
+    // Feedback teaches (canon SR-36): the working every time, and the graph of the correct line once the item's last step is
+    // marked, or on any wrong step. A right step before the last shows the working up to that step only (the rest is still
+    // to be asked).
     if (ok) {
       state = 'done';
-      fb.innerHTML = '<div class="fb done"><div class="fb-line">Yes. ' + renderLine(doneLine()) + '</div>' +
-        '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last && qi >= PER_ROUND ? 'See results →' : 'Next →') + '</button></div></div>';
+      fb.innerHTML = '<div class="fb done"><div class="fb-line">Yes.</div>' +
+        '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last && qi >= PER_ROUND ? 'See results →' : 'Next →') + '</button></div>' +
+        workedHtml(last ? Q.worked : Q.worked.slice(0, doneIndex() + 1)) + '</div>';
+      if (last) drawAnswerFigure();
       MaffsLock.fresh(fb);
       $('nextBtn').focus();
     } else {
       state = 'wrong';
-      if (Q.figure) drawFigure(true);
+      drawAnswerFigure();
       var half = r.ok.length > 1 && r.ok[0] !== r.ok[1] ? (r.ok[0] ? ' Your m is right: check c.' : ' Your c is right: check m.') : '';
-      fb.innerHTML = '<div class="fb wrong"><div class="fb-line" data-help="reason">' + renderLine(r.why || step.generic) + esc(half) + '</div><div class="fb-next"></div>' + workedHtml() + '</div>';
+      fb.innerHTML = '<div class="fb wrong"><div class="fb-line" data-help="reason">' + renderLine(r.why || step.generic) + esc(half) + '</div><div class="fb-next"></div>' + workedHtml(Q.worked) + '</div>';
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
     }
   }
-  // The neatest working for a right step: the matching worked line (stage 5 has no gradient step, so its first step is the second line).
-  function doneLine() {
-    var w = Q.worked, n = Q.steps.length;
-    if (n === 1) return w[w.length - 1];
-    return w[Q.steps.length === 2 ? si + 1 : si];
+  // The worked line that goes with this step (stage 5 has no gradient step, so its first step is the second line).
+  function doneIndex() {
+    var n = Q.worked.length;
+    if (Q.steps.length === 1) return n - 1;
+    return Q.steps.length === 2 ? si + 1 : si;
   }
-  function workedHtml() {
-    return '<div class="worked-h">How it goes</div><ol class="worked">' + Q.worked.map(function (l) { return '<li>' + renderLine(l) + '</li>'; }).join('') + '</ol>';
+  function workedHtml(lines) {
+    return '<div class="worked-h">How it goes</div><ol class="worked">' + lines.map(function (l) { return '<li>' + renderLine(l) + '</li>'; }).join('') + '</ol>';
   }
   function advance() {
     if (state === 'moving') return;

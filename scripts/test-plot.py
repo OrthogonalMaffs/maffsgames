@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Shared plotter (schools/assets/plot.js, MaffsPlot, in Chromium: axes through 0 or along the edge nearer it, ticks and grid at nice steps or at multiples of pi/2, a curve broken at a value that is not finite, the reveal and the pens, hidden tab and off-screen pauses, reduced motion, every text through KaTeX, colours from the page's variables, each path read back to its function within 1 px; eleven planted faults) |
+# ci-line: Shared plotter (schools/assets/plot.js, MaffsPlot, in Chromium: axes through 0 or along the edge nearer it, ticks and grid at nice steps or at multiples of pi/2, a curve broken at a value that is not finite, the reveal and the pens, hidden tab and off-screen pauses, reduced motion, every text through KaTeX, colours from the page's variables, each path read back to its function within 1 px; points and segments placed where asked, each label clear and inside, a tick label it covers hidden, removed by remove and clear, in state(); the grid option; thirteen planted faults) |
 # ci-deps: schools/assets/plot.js
 """Browser test for the shared plotter, schools/assets/plot.js (contract D-BY-DX-GRAPH, 27 Nov 2026).
 
@@ -29,7 +29,16 @@ no network) and checks what its header promises:
   text         every tick label, axis letter and curve label goes through KaTeX; without KaTeX the bare text shows
   look         the two tones take the page's --maffs-plot-1 and --maffs-plot-2 and differ in width; dash is drawn
                dashed; the svg has the documented viewBox and no canvas is made; the file reads no pointer position
-  plants       eleven planted plotters, each of which must FAIL at least one of the cases above
+  point        (contract Y-SO-STEEP-REDESIGN, 2 Dec 2026) placed where asked (its centre read back through its own data
+               attributes, within 0.01 of a unit), at least 8 px across on a 360 px-wide plot, its KaTeX label clear of
+               the dot and inside the picture on the side asked, a ring when hollow, the page's --maffs-plot-3; in
+               state(); gone after remove(id) and after clear()
+  segment      both ends where asked, its label at the midpoint, offset above a level segment (below with side: -1) and
+               to the right of an upright one; dashed when asked, tone 2 wider than tone 3 and tone 3 than tone 1; in
+               state(); gone after remove(id) and after clear()
+  covered      a tick label a mark's label covers is hidden, and shows again once the mark is removed
+  grid         with grid: 1, a grid line at every whole number on both axes and ticks at one step on both
+  plants       thirteen planted plotters, each of which must FAIL at least one of the cases above
 
 Exits non-zero on any failure. --chromium names a browser binary when Playwright's own build is not installed.
 """
@@ -78,6 +87,15 @@ FIXTURE = """<!doctype html><html><head><meta charset="utf-8">
         stroke: cs.stroke, wide: parseFloat(cs.strokeWidth), dash: cs.strokeDasharray }; }),
       tips: [].map.call(svg.querySelectorAll('.maffs-plot-tip'), function (c) { return { id: c.dataset.curve, x: +c.dataset.x, cx: num(c, 'cx'), cy: num(c, 'cy'), shown: c.getAttribute('display') !== 'none' }; }),
       names: [].map.call(root.querySelectorAll('.maffs-plot-name'), function (n) { return { id: n.dataset.curve, tex: text(n), on: n.classList.contains('is-on'), katex: !!n.querySelector('.katex') }; }),
+      points: [].map.call(svg.querySelectorAll('circle.maffs-plot-point'), function (c) { var b = c.getBoundingClientRect(), cs = getComputedStyle(c); return { id: c.dataset.point, tone: c.dataset.tone, cx: num(c, 'cx'), cy: num(c, 'cy'),
+        x0: +c.dataset.x0, x1: +c.dataset.x1, y0: +c.dataset.y0, y1: +c.dataset.y1, box: c.dataset.box.split(' ').map(Number), across: b.width, rect: [b.left, b.top, b.right, b.bottom],
+        fill: cs.fill, stroke: cs.stroke, hollow: c.hasAttribute('data-hollow') }; }),
+      segs: [].map.call(svg.querySelectorAll('line.maffs-plot-seg'), function (l) { var cs = getComputedStyle(l); return { id: l.dataset.segment, tone: l.dataset.tone, x1: num(l, 'x1'), y1: num(l, 'y1'), x2: num(l, 'x2'), y2: num(l, 'y2'),
+        wx0: +l.dataset.x0, wx1: +l.dataset.x1, wy0: +l.dataset.y0, wy1: +l.dataset.y1, box: l.dataset.box.split(' ').map(Number), wide: parseFloat(cs.strokeWidth), dash: cs.strokeDasharray, stroke: cs.stroke }; }),
+      mlabels: [].map.call(root.querySelectorAll('.maffs-plot-mark-label'), function (n) { var b = n.getBoundingClientRect(); return { kind: n.dataset.point != null ? 'point' : 'segment',
+        id: n.dataset.point || n.dataset.segment, tex: text(n), katex: !!n.querySelector('.katex'), rect: [b.left, b.top, b.right, b.bottom] }; }),
+      hiddenTicks: [].filter.call(root.querySelectorAll('.maffs-plot-tick'), function (n) { return getComputedStyle(n).visibility === 'hidden'; }).map(function (n) { return +n.dataset.v; }),
+      svgRect: (function () { var b = svg.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })(),
       state: window.plot.state(), log: window.log.slice()
     };
   };
@@ -98,6 +116,8 @@ PLANTS = [
     ("a hidden tab or an off-screen plot keeps drawing", "function paused() { return held || !seen || document.hidden; }", "function paused() { return held; }"),
     ("reduced motion ignored", "var still = reducedMotion();", "var still = false;"),
     ("text not sent through KaTeX", "if (window.katex && typeof window.katex.render === 'function') {", "if (false) {"),
+    ("a point drawn 1 unit off", "cx: num(X(m.x)), cy: num(Y(m.y)), r: 6", "cx: num(X(m.x)), cy: num(Y(m.y + 1)), r: 6"),
+    ("a segment's label missing", "markLabel(m, 'segment', o.label, tone);", ""),
 ]
 
 
@@ -327,11 +347,139 @@ async def cases(browser, plot_js, check):
     check("no page error (reduced motion)", not errors, "; ".join(errors)[:160])
     await ctx.close()
 
+    await marks_cases(page_for, check)
+
     # ---- without KaTeX: the bare text
     ctx, page, errors = await page_for(katex=False)
     await page.evaluate("(o) => make(o)", {"x": [-2, 2], "y": [-200, 200], "xLabel": "t", "yLabel": "s"})
     r = await page.evaluate("read()")
     check("text: without KaTeX the bare text shows", sorted(x["tex"] for x in r["letters"]) == ["s", "t"] and len(r["labels"]) == 8 and not errors, str(r["letters"]))
+    await ctx.close()
+
+
+SEGMENTS_JS = r"""() => {
+  plot.segment('run', [1, 1], [3, 1], { tone: 3, dash: true, label: '\\text{run } 2' });
+  plot.segment('rise', [3, 1], [3, 5], { tone: 3, label: '\\text{rise } 4' });
+  plot.segment('under', [-5, -2], [-1, -2], { tone: 2, label: 'u', side: -1 });
+  plot.segment('plain', [-5, -4], [-1, -4], { tone: 1 });
+  plot.segment('short', [2, -4], [2.5, -4], { tone: 1, label: '\\text{a long label}', align: 'start' });
+}"""
+
+
+async def marks_cases(page_for, check):
+    """Points, segments and the grid option (contract Y-SO-STEEP-REDESIGN, 2 Dec 2026)."""
+    ctx, page, errors = await page_for(width=360)
+    await page.add_style_tag(content=":root{--maffs-plot-3:rgb(180, 83, 9)}")
+
+    def back(m, px, py):                                  # a viewBox point mapped back through a mark's own attributes
+        left, top, w, h = m["box"]
+        x0, x1, y0, y1 = (m["x0"], m["x1"], m["y0"], m["y1"]) if "wx0" not in m else (m["wx0"], m["wx1"], m["wy0"], m["wy1"])
+        return x0 + (px - left) / w * (x1 - x0), y1 - (py - top) / h * (y1 - y0)
+
+    def apart(a, b):
+        return a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+
+    def inside(a, outer):
+        return a[0] >= outer[0] - 0.5 and a[1] >= outer[1] - 0.5 and a[2] <= outer[2] + 0.5 and a[3] <= outer[3] + 0.5
+
+    # ---- points
+    await page.evaluate("(o) => make(o)", {"x": [-7.8, 7.8], "y": [-6, 6]})
+    await page.evaluate("plot.point('c', 0, 3, { tone: 3, label: '(0, 3)', pos: 'nw' }); plot.point('p', 2.5, -4, { tone: 1, label: '(2.5, -4)', pos: 'se', hollow: true });")
+    await page.wait_for_timeout(80)
+    r = await page.evaluate("read()")
+    pts = {p["id"]: p for p in r["points"]}
+    labs = {(lb["kind"], lb["id"]): lb for lb in r["mlabels"]}
+    where = {k: back(p, p["cx"], p["cy"]) for k, p in pts.items()}
+    ok = set(pts) == {"c", "p"} and all(abs(a - b) < 0.01 for k, want in (("c", (0, 3)), ("p", (2.5, -4))) for a, b in zip(where.get(k, (99, 99)), want))
+    check("point: placed where asked", ok, str({k: (round(v[0], 3), round(v[1], 3)) for k, v in where.items()}))
+    check("point: at least 8 px across on a 360 px-wide plot", bool(pts) and all(p["across"] >= 8 for p in pts.values()) and abs(r["width"] - 360) < 1,
+          ", ".join("%.1f px" % p["across"] for p in pts.values()))
+    lc, lp = labs.get(("point", "c")), labs.get(("point", "p"))
+    ok = bool(lc and lp) and lc["tex"] == "(0, 3)" and lp["tex"] == "(2.5, -4)" and lc["katex"] and lp["katex"]
+    check("point: its label present, through KaTeX", ok, str([lb["tex"] for lb in r["mlabels"]]))
+    ok = bool(lc and lp) and set(pts) == {"c", "p"} and apart(lc["rect"], pts["c"]["rect"]) and apart(lp["rect"], pts["p"]["rect"]) \
+        and inside(lc["rect"], r["svgRect"]) and inside(lp["rect"], r["svgRect"])
+    check("point: the label clear of the dot and inside the picture", ok, "")
+    ok = bool(lc and lp) and set(pts) == {"c", "p"} and lc["rect"][2] <= pts["c"]["rect"][0] and lc["rect"][3] <= pts["c"]["rect"][1] \
+        and lp["rect"][0] >= pts["p"]["rect"][2] and lp["rect"][1] >= pts["p"]["rect"][3]
+    check("point: the label on the side asked (nw, se)", ok, "")
+    ok = set(pts) == {"c", "p"} and pts["c"]["fill"] == "rgb(180, 83, 9)" and pts["p"]["hollow"] and pts["p"]["fill"] == "none" and pts["p"]["stroke"] == "rgb(196, 181, 253)"
+    check("point: tone 3 the page's colour; hollow a ring", ok, "%s / %s %s" % (pts.get("c", {}).get("fill"), pts.get("p", {}).get("fill"), pts.get("p", {}).get("stroke")))
+    st = [(m["id"], m["kind"], m["x"], m["y"], m["label"]) for m in r["state"]["marks"]]
+    check("point: in state()", st == [("c", "point", 0, 3, True), ("p", "point", 2.5, -4, True)], str(st))
+    await page.evaluate("plot.remove('c')")
+    r = await page.evaluate("read()")
+    check("point: remove(id) takes the dot and its label", [p["id"] for p in r["points"]] == ["p"] and [lb["id"] for lb in r["mlabels"]] == ["p"] and len(r["state"]["marks"]) == 1, "")
+
+    # ---- segments
+    await page.evaluate("(o) => make(o)", {"x": [-7.8, 7.8], "y": [-6, 6]})
+    await page.evaluate(SEGMENTS_JS)
+    await page.wait_for_timeout(80)
+    r = await page.evaluate("read()")
+    sg = {x["id"]: x for x in r["segs"]}
+    labs = {lb["id"]: lb for lb in r["mlabels"] if lb["kind"] == "segment"}
+    want = {"run": ((1, 1), (3, 1)), "rise": ((3, 1), (3, 5)), "under": ((-5, -2), (-1, -2)), "plain": ((-5, -4), (-1, -4)), "short": ((2, -4), (2.5, -4))}
+    ends_ok = set(sg) == set(want) and all(
+        all(abs(a - b) < 0.01 for a, b in zip(back(sg[k], sg[k]["x1"], sg[k]["y1"]) + back(sg[k], sg[k]["x2"], sg[k]["y2"]), want[k][0] + want[k][1])) for k in want)
+    check("segment: both ends where asked", ends_ok, "")
+    ok = set(labs) == {"run", "rise", "under", "short"} and labs["run"]["tex"] == "\\text{run } 2" and all(lb["katex"] for lb in labs.values())
+    check("segment: its label present, through KaTeX", ok, str(sorted(labs)))
+    sx = r["svgRect"]
+    k = (sx[2] - sx[0]) / VW
+
+    def scr(seg, end):                                   # a segment's end in screen px
+        return sx[0] + seg["x%d" % end] * k, sx[1] + seg["y%d" % end] * k
+    ok = False
+    if set(labs) >= {"run", "rise", "under"} and set(sg) == set(want):
+        (ax, ay), (bx, by) = scr(sg["run"], 1), scr(sg["run"], 2)
+        L = labs["run"]["rect"]
+        ok_run = L[3] <= ay and abs((L[0] + L[2]) / 2 - (ax + bx) / 2) < 2 and ay - L[3] < 14
+        (ux, uy), (vx, vy) = scr(sg["under"], 1), scr(sg["under"], 2)
+        U = labs["under"]["rect"]
+        ok_under = U[1] >= uy and abs((U[0] + U[2]) / 2 - (ux + vx) / 2) < 2
+        (rx, ry), (sx2, sy2) = scr(sg["rise"], 1), scr(sg["rise"], 2)
+        R = labs["rise"]["rect"]
+        ok_rise = R[0] >= rx and abs((R[1] + R[3]) / 2 - (ry + sy2) / 2) < 2
+        (hx, hy), (jx, jy) = scr(sg["short"], 1), scr(sg["short"], 2)
+        T = labs["short"]["rect"]
+        ok_start = abs(T[0] - hx) < 1.5 and T[2] > jx and T[3] <= hy           # starts level with the first end, runs on past the second
+        ok = ok_run and ok_under and ok_rise and ok_start
+    check("segment: label at the midpoint, above (side -1 below), right of an upright one; align start", ok, "")
+    ok = len(sg) == 5 and sg["run"]["dash"] not in ("none", "") and sg["rise"]["dash"] == "none" and sg["under"]["wide"] > sg["rise"]["wide"] > sg["plain"]["wide"] \
+        and sg["rise"]["stroke"] == "rgb(180, 83, 9)"
+    check("segment: dashed when asked; tone 2 widest, then 3, then 1", ok, str({k2: (v["wide"], v["dash"]) for k2, v in sg.items()}))
+    st = [(m["id"], m["kind"], m.get("x2"), m.get("y2"), m["label"]) for m in r["state"]["marks"]]
+    check("segment: in state()", st == [("run", "segment", 3, 1, True), ("rise", "segment", 3, 5, True), ("under", "segment", -1, -2, True), ("plain", "segment", -1, -4, False),
+                                        ("short", "segment", 2.5, -4, True)], str(st))
+    await page.evaluate("plot.remove('rise')")
+    r = await page.evaluate("read()")
+    ok = sorted(x["id"] for x in r["segs"]) == ["plain", "run", "short", "under"] and sorted(lb["id"] for lb in r["mlabels"]) == ["run", "short", "under"]
+    check("segment: remove(id) takes the line and its label", ok, "")
+    await page.evaluate("plot.point('q', 1, 1, { label: 'q' }); plot.add('f', function (x) { return x; }, { tone: 1 }); plot.clear();")
+    r = await page.evaluate("read()")
+    check("marks: clear() takes every point and segment", not r["points"] and not r["segs"] and not r["mlabels"] and not r["paths"] and not r["state"]["marks"], "")
+
+    # ---- a tick label a mark's label covers is hidden while it is there
+    await page.evaluate("(o) => make(o)", {"x": [-2, 2], "y": [-200, 200]})
+    await page.evaluate("plot.point('k', 0, 100, { tone: 1, label: 'y = 2x + 3', pos: 'w' })")
+    await page.wait_for_timeout(80)
+    r = await page.evaluate("read()")
+    lb = [x for x in r["mlabels"] if x["id"] == "k"]
+    ok = len(lb) == 1 and lb[0]["tex"] == "y = 2x + 3" and 100 in r["hiddenTicks"] and len(r["hiddenTicks"]) <= 2
+    check("covered: the tick label a mark's label covers is hidden", ok, "hidden %s" % r["hiddenTicks"])
+    await page.evaluate("plot.remove('k')")
+    r = await page.evaluate("read()")
+    check("covered: the tick label shows again once the mark is removed", not r["hiddenTicks"] and not r["mlabels"], "hidden %s" % r["hiddenTicks"])
+
+    # ---- the grid option
+    await page.evaluate("(o) => make(o)", {"x": [-7.8, 7.8], "y": [-6, 6], "grid": 1})
+    r = await page.evaluate("read()")
+    gx, gy = r["grid"].count("x"), r["grid"].count("y")
+    tx = sorted(t["v"] for t in r["ticks"] if t["axis"] == "x")
+    ty = sorted(t["v"] for t in r["ticks"] if t["axis"] == "y")
+    ok = gx == 15 and gy == 13 and tx == [-6, -4, -2, 0, 2, 4, 6] and ty == [-6, -4, -2, 0, 2, 4, 6]
+    check("grid: a line at every whole number, ticks at one step on both axes", ok, "%d x lines, %d y lines, ticks x %s y %s" % (gx, gy, tx, ty))
+    check("no page error (marks)", not errors, "; ".join(errors)[:160])
     await ctx.close()
 
 
