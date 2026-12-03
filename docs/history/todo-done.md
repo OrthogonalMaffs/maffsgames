@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by PLAN-MAP-ONCE, 3 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 9d7b7fc, word for word. Done by #979: `ci-deps.py` builds the dependency map once per Plan job, used by both `--selftest` and `--changed-from` (one step, "Selection rules (self-test) and Select"). Plan before: median 346 s over 23 successful runs of 1-2 Dec (each map ~155-163 s); after, projected from the same runs: median 188 s. Not done: the timeout back to 5 (a gate PR still builds a second map in `ci-groups.py --worst-case`), so the row stays in `docs/todo.md`, rewritten to that.
+
+### PLAN-MAP-ONCE
+
+45. **PLAN-MAP-ONCE** (cloud lane, after 2 Nov). `ci-deps.py` builds the dependency map once per Plan job, used by both `--selftest` and `--changed-from`; then the Plan timeout in `.github/workflows/check-site.yml` goes back to 5 in the same PR (it is 10 under Jon's freeze exception of 29 Oct 2026, a stopgap; still 10 at `:70` on 11 Nov 2026). Evidence: #614 cancelled 5x, run 40820873132. Owner: cloud lane (gate files).
+
 ## Moved by DOCS-RULINGS-1-2-DEC, 2 Dec 2026
 
 The two rows as they stood in `docs/todo.md` on main 52397d6, word for word. HIGHER-POWER-PHONE is done: `games/higher-power` is in no list of `scripts/phone-fit-state.json`, in normal or Aa (HIGHER-POWER-PHONE, HIGHER-POWER-PAIRS and HIGHER-POWER-PAIRS-BIG merged on 1 Dec 2026). PRIME-SPRINT-LOOK-REDS is not fixed: it was folded into START-SCREEN-RULE, inside the row START-SIDEWAYS-GATE, as one case of the start-screen fold class (Project Claude, 1 Dec 2026: 79 of 87 games' Start buttons below the fold in Aa).
