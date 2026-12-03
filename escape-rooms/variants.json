@@ -3558,7 +3558,14 @@
    "fromU": "NORTH-EAST",
    "toU": "NORTH-WEST",
    "whole": 360,
-   "eighth": 45
+   "eighth": 45,
+   "misses": [
+    {
+     "value": 315,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    }
+   ]
   },
   {
    "from": "east",
@@ -3580,7 +3587,19 @@
    "fromU": "SOUTH-EAST",
    "toU": "NORTH",
    "whole": 360,
-   "eighth": 45
+   "eighth": 45,
+   "misses": [
+    {
+     "value": 0,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    },
+    {
+     "value": 360,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    }
+   ]
   },
   {
    "from": "south-west",
@@ -3591,7 +3610,14 @@
    "fromU": "SOUTH-WEST",
    "toU": "WEST",
    "whole": 360,
-   "eighth": 45
+   "eighth": 45,
+   "misses": [
+    {
+     "value": 270,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    }
+   ]
   },
   {
    "from": "west",
@@ -3602,7 +3628,19 @@
    "fromU": "WEST",
    "toU": "NORTH",
    "whole": 360,
-   "eighth": 45
+   "eighth": 45,
+   "misses": [
+    {
+     "value": 0,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    },
+    {
+     "value": 360,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    }
+   ]
   },
   {
    "from": "north-west",
@@ -3613,7 +3651,14 @@
    "fromU": "NORTH-WEST",
    "toU": "SOUTH-WEST",
    "whole": 360,
-   "eighth": 45
+   "eighth": 45,
+   "misses": [
+    {
+     "value": 225,
+     "title": "Daisy points at the card, then at the rose.",
+     "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+    }
+   ]
   }
  ],
  "taster-lesson-end-time": [

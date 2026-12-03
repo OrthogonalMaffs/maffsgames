@@ -1,5 +1,5 @@
 # ci-line: Escape rooms (every set of every live room re-checked by escape_set_checks.py: one solution, answer and misconception settable and different, answer not in its clue, off the end of the travel, broken sets planted; every lock against the audited bank and variants.json; tokens; VALID draws; maxDigits answers settable; difficulty stars from lock grades matched on every hub and front-page card and the star key, three faults planted) |
-# ci-deps: escape-rooms/ index.html scripts/escape-minus-warn.json
+# ci-deps: escape-rooms/ index.html scripts/escape-minus-warn.json scripts/check-teacher-invite.py
 """Check the built escape rooms against the audited lock bank.
 
 Run after any edit to escape-rooms/*/room.js. It catches:
@@ -85,7 +85,7 @@ not by this exit code.
 """
 import itertools, json, re, pathlib, sys
 
-from escape_set_checks import NO_CHECK, check, covered, format_token, printed_figures
+from escape_set_checks import COMPASS, NO_CHECK, check, covered, format_token, printed_figures
 import plant_common as pc
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # the stars, on a cp1252 Windows console
@@ -167,7 +167,7 @@ def draw_is_valid(draw, clues, herrings=()):
                 all_clues[i] |= shown
                 clue[i] |= {f for f in shown if f > EXEMPT}
     ans = [flat(v["answer"]) for _, v in draw]
-    miss = [flat(v.get("miss")) for _, v in draw]
+    miss = [flat(v.get("miss")).union(*(flat(m["value"]) for m in v.get("misses") or [])) for _, v in draw]
     values = {key + "." + token: value for key, var in draw for token, value in var.items()}
     herring_figs = set().union(*(printed_figures(text, values) for text in herrings)) if herrings else set()
     if herring_figs & set().union(*ans, *miss, *all_clues):
@@ -935,6 +935,203 @@ for case in broken_cases:
         if got:
             problems.append(f"planted fault's good original fails: {lid} ({got})")
 
+# ---- the compass lock's misconceptions (COMPASS-ROSE, 3 Dec 2026) -----------------------------------------------
+# Big School Begins' compass lock has two named mistakes: the anticlockwise turn (`miss`, 360 - answer) and the bearing
+# of the next stop (`misses`, engine.js: north 0 or 360, then 45 a point clockwise), the bearing listed only where it
+# is neither the answer nor the anticlockwise miss, each with Daisy's line (Jon, 3 Dec 2026 17:51). Static: every set.
+# In Chromium (run as a script, not when build_pack.py imports this file): a bearing setting shows Daisy's bearing
+# line in every set that lists one, the anticlockwise one its own line and another wrong setting the plain wrong
+# line, each costing the room's penalty and sending question_answered exactly as before; and a single-miss room's
+# dial or slider lock marks, shows and sends as it always has. Planted: the bearing miss off by 45; the line
+# missing; the engine reading `misses` before `miss` and giving every lock one (a single-miss room changed).
+COMPASS_ROOM, COMPASS_LOCK = "big-school-begins", "library-compass-turn"
+BEARING_TITLE = "Daisy points at the card, then at the rose."
+BEARING_SAYS = ("&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where "
+                "you&rsquo;re facing.&rdquo;")
+
+
+def compass_faults(library):
+    """Every compass set's answer, anticlockwise miss and bearing misses, and the bearing line on each."""
+    out = []
+    for i, v in enumerate(library):
+        where = f"set {i} ({v.get('from')} to {v.get('to')})"
+        steps = (COMPASS.index(v["to"]) - COMPASS.index(v["from"])) % 8
+        if v.get("answer") != 45 * steps:
+            out.append(f"{where}: answer {v.get('answer')}, but the clockwise turn is {45 * steps}")
+        if v.get("miss") != 360 - 45 * steps:
+            out.append(f"{where}: anticlockwise miss {v.get('miss')}, want {360 - 45 * steps}")
+        b = 45 * COMPASS.index(v["to"])
+        want = [x for x in ([0, 360] if b == 0 else [b]) if x not in (45 * steps, 360 - 45 * steps)]
+        got = [m.get("value") for m in v.get("misses") or []]
+        if got != want:
+            out.append(f"{where}: bearing misses {got}, want {want}")
+        for m in v.get("misses") or []:
+            if m.get("title") != BEARING_TITLE or m.get("says") != BEARING_SAYS:
+                out.append(f"{where}: misconception {m.get('value')} does not carry Daisy's bearing line")
+    return out
+
+
+compass_lib = verified.get(COMPASS_LOCK, [])
+if len(compass_lib) != 8:
+    problems.append(f"{COMPASS_ROOM}/{COMPASS_LOCK}: {len(compass_lib)} sets, want the eight")
+problems += [f"{COMPASS_ROOM}/{COMPASS_LOCK}: {f}" for f in compass_faults(compass_lib)]
+compass_with = [v for v in compass_lib if v.get("misses")]
+compass_plants = {}
+if compass_with:
+    first = compass_lib.index(compass_with[0])
+    off = json.loads(json.dumps(compass_lib))
+    off[first]["misses"][0]["value"] += 45
+    compass_plants["the bearing miss off by 45"] = compass_faults(off)
+    lineless = json.loads(json.dumps(compass_lib))
+    del lineless[first]["misses"][0]["says"]
+    compass_plants["the line missing"] = compass_faults(lineless)
+for name, got in compass_plants.items():
+    if not got:
+        problems.append(f"planted fault NOT caught: compass lock, {name}")
+compass_line = (f"compass lock: {len(compass_lib)} sets, {len(compass_with)} with the bearing misconception "
+                f"({', '.join(v['from'] + ' to ' + v['to'] + ' ' + '/'.join(str(m['value']) for m in v['misses']) for v in compass_with)}); "
+                f"faults caught: {', '.join(n for n, g in compass_plants.items() if g)}")
+
+# In Chromium: what a student sees and what is sent.
+PIN = """(([lock, keep]) => {
+  let r;
+  Object.defineProperty(window, 'ROOM', { configurable: true, get: () => r, set: (v) => {
+    const l = v.locks.find(x => x.id === lock);
+    l.variants = [l.variants[keep]];
+    r = v;
+  }});
+})(%s)"""
+ATTEMPT = """async (val) => {
+  const n = document.getElementById('num');
+  n.value = String(val); n.dispatchEvent(new Event('input'));
+  window.__sent = [];
+  document.getElementById('setBtn').click();
+  const fb = document.getElementById('fb'), b = fb ? fb.querySelector('b') : null;
+  return { kind: fb ? fb.className : '', head: b ? b.textContent : '', text: fb ? fb.textContent : '',
+           flash: (document.getElementById('penaltyFlash') || {}).textContent || '', sent: window.__sent };
+}"""
+TEXT = "(html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; }"
+
+
+def single_miss_lock():
+    """(room, lock id, set index, answer, miss, another wrong setting) for the first live room other than this one
+    with a dial or slider lock whose first set has a miss and a missTitle with no tokens, and no `misses`."""
+    for slug in sorted(live):
+        if slug == COMPASS_ROOM:
+            continue
+        js = room_js[slug]
+        for lid in re.findall(r"\n      id: '([^']+)'", js):
+            block = js.split("id: '" + lid + "'", 1)[1]
+            ins = re.search(r"instrument:\s*\{([^\n]*)\}", block)
+            title = re.search(r"missTitle:\s*'((?:[^'\\]|\\.)*)'", block)
+            lib = verified.get(lid) or []
+            if not ins or not title or "{{" in title.group(1) or not lib or "misses" in block.split("hints:", 1)[0]:
+                continue
+            kind = re.search(r"kind:\s*'(\w+)'", ins.group(1))
+            if not kind or kind.group(1) not in ("dial", "slider"):
+                continue
+            try:
+                lo, hi, step = (float(re.search(k + r":\s*([\d.]+)", ins.group(1)).group(1)) for k in ("min", "max", "step"))
+            except AttributeError:
+                continue
+            v = lib[0]
+            if not isinstance(v.get("miss"), (int, float)) or v.get("misses"):
+                continue
+            grid = [round(lo + k * step, 6) for k in range(int(round((hi - lo) / step)) + 1)]
+            other = next((g for g in grid if abs(g - v["answer"]) > 1e-9 and abs(g - v["miss"]) > 1e-9), None)
+            return slug, lid, 0, v["answer"], v["miss"], other
+    return None
+
+
+def compass_browser(engine_js=None):
+    """(faults, what was played): the bearing line in every set that has one, and a single-miss room unchanged."""
+    import importlib.util
+    from playwright.sync_api import sync_playwright
+    spec = importlib.util.spec_from_file_location("teacher_invite", BASE / "scripts" / "check-teacher-invite.py")
+    ti = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ti)
+    faults, played = [], 0
+    plays = [(COMPASS_ROOM, COMPASS_LOCK, i, v) for i, v in enumerate(compass_lib) if v.get("misses")]
+    single = single_miss_lock()
+    if single is None:
+        return ["no single-miss dial or slider lock found to hold unchanged"], 0
+    proc, base = ti._serve(BASE)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for slug, lid, keep, v in plays + [(single[0], single[1], single[2], None)]:
+                ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+                ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+                if engine_js is not None:
+                    ctx.route(re.compile(r"/escape-rooms/assets/engine\.js(\?.*)?$"), lambda r: r.fulfill(
+                        status=200, content_type="application/javascript; charset=utf-8", body=engine_js))
+                ctx.add_init_script(PIN % json.dumps([lid, keep]))
+                page = ctx.new_page()
+                page.goto(base + "/escape-rooms/%s/" % slug, wait_until="load", timeout=20000)
+                page.evaluate("() => { window.__sent = []; window.mfg = (n, p) => window.__sent.push([n, JSON.parse(JSON.stringify(p))]); }")
+                page.click("#startBtn")
+                room = page.evaluate("() => ({ slug: ROOM.slug, level: ROOM.level, penalty: ROOM.penalty || 45 })")
+                idx = page.evaluate("(id) => ROOM.locks.findIndex(l => l.id === id)", lid)
+                lock = page.evaluate("(i) => ({ t: ROOM.locks[i].missTitle || '', s: ROOM.locks[i].missSays || '' })", idx)
+                page.click('[data-lock="%d"]' % idx)
+                page.wait_for_timeout(100)
+                miss_head = page.evaluate(TEXT, lock["t"])
+                if v is not None:
+                    tries = [(m["value"], "bearing") for m in v["misses"]] + [(v["miss"], "anticlockwise")]
+                    other = next(g for g in range(0, 361, 45) if g not in [v["answer"], v["miss"]] + [m["value"] for m in v["misses"]])
+                    tries.append((other, "wrong"))
+                    bearing = (page.evaluate(TEXT, BEARING_TITLE), page.evaluate(TEXT, BEARING_SAYS))
+                else:
+                    tries = [(single[4], "miss"), (single[5], "wrong")]
+                where = "%s/%s set %d" % (slug, lid, keep)
+                for val, what in tries:
+                    got = page.evaluate(ATTEMPT, val)
+                    played += 1
+                    tag = "%s: %s %s" % (where, what, val)
+                    if what == "bearing" and not ("near" in got["kind"] and got["head"] == bearing[0] and bearing[1] in got["text"]):
+                        faults.append("%s did not show Daisy's bearing line (%s: %s)" % (tag, got["kind"], got["text"][:70]))
+                    if what in ("anticlockwise", "miss") and not ("near" in got["kind"] and got["head"] == miss_head):
+                        faults.append("%s did not show the lock's own misconception line (%s: %s)" % (tag, got["kind"], got["text"][:70]))
+                    if what == "wrong" and "bad" not in got["kind"]:
+                        faults.append("%s was not marked plainly wrong (%s)" % (tag, got["kind"]))
+                    if got["flash"] != "−%d seconds" % room["penalty"]:
+                        faults.append("%s cost %r, not the room's penalty" % (tag, got["flash"]))
+                    sent = {"game_slug": room["slug"], "level": room["level"], "correct": False,
+                            "question_index": idx + 1, "detail": lid}
+                    want = [["question_answered", {k: x for k, x in sent.items() if x is not None}]]
+                    if got["sent"] != want:
+                        faults.append("%s sent %s, want %s" % (tag, json.dumps(got["sent"]), json.dumps(want)))
+                ctx.close()
+            browser.close()
+    finally:
+        proc.terminate()
+    return faults, played
+
+
+def plant_misses_first(src):
+    """The engine change applied to every lock: `misses` read before `miss`, and a lock without the list given one
+    built from its `miss` with no line of its own, so a single-miss room shows the generic line."""
+    old = "    var list = v.misses !== undefined ? v.misses : l.misses;\n"
+    assert src.count(old) == 1, "plant: the misses line was not found"
+    src = src.replace(old, old + "    if (!Array.isArray(list)) list = [{ value: v.miss !== undefined ? v.miss : l.miss }];\n", 1)
+    old = "    if (isMisconception(l, value)) {\n"
+    assert src.count(old) == 1, "plant: the marking line was not found"
+    return src.replace(old, "    if ((other = otherMiss(l, value))) {\n      feedback('near', fill(other.title || "
+                       "'That is the mistake the room is waiting for.'), fill(other.says), !!l.missArt);\n    } else "
+                       "if (isMisconception(l, value)) {\n", 1)
+
+
+if __name__ == "__main__":
+    got, n = compass_browser()
+    problems += ["compass lock in Chromium: " + f for f in got]
+    planted, _ = compass_browser(plant_misses_first((ROOMS / "assets" / "engine.js").read_text(encoding="utf-8")))
+    if not any(COMPASS_ROOM not in f for f in planted):
+        problems.append("planted fault NOT caught: the engine change altering a single-miss room (found: %s)"
+                        % ("; ".join(planted[:2]) or "nothing"))
+    else:
+        compass_line += ", a single-miss room changed by the engine"
+    compass_line += f"; in Chromium {n} settings played, each as it should be" if not got else ""
+
 print(f"locks checked: {locks_seen}")
 print(f"variants checked: {sum(len(v) for v in verified.values())}")
 print("difficulty (hardest lock's grade):")
@@ -944,6 +1141,7 @@ print(plant_line)
 print(order_line)
 print(credit_line)
 print(minus_line)
+print(compass_line)
 print("verified sets per live room (every set re-checked by scripts/escape_set_checks.py):")
 for slug, n in set_counts.items():
     print(f"  {slug:<20} {n:>4}")
