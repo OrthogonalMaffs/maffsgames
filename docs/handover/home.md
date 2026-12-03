@@ -16,6 +16,18 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-03 (home): YES-OPENER-WIDEN (Mr Dealz's third right line drops "Correct."; check-right-opener.py fails right-answer feedback opening with "Yes" in any form)
+
+Claude Code (home lane), worktree `~/mg-yes-opener-widen`, branch `claude/yes-opener-widen`. The contract is at `docs/handover/contracts/2026-12-03-yes-opener-widen.md` (verbatim). Small tier: merge on green with merge-pr.py.
+
+- **Close-out of EQUATLE-PLANT-FLAKE (#978):** its entry below now carries the merge line, main's run IDs (each confirmed with gh; check-site's latest attempt is its first) and its Record line; its contract moved to `docs/history/contracts/`.
+- **It's on Sale!:** RIGHT's third line now reads "Don't tell the wife, she thinks I'm good at this." (Jon, 3 Dec 2026 10:04), with an attribution comment in the form OFFER's uses. `verify-its-on-sale.py` pins the RIGHT lines, so its one string changed to match; it passes.
+- **check-right-opener.py:** an opener is "Yes" as a whole word, any case, at the start of an element's text or of a string, whatever follows it ("Yes.", "Yes!", "Yes,", "yes ", "Yes" alone); "Yesterday" and a "yes" later in the line are not. Within NEAR of the feedback classes (`fb-line`, `fb done`) every form fails as right-answer feedback, and the fault names the form. Further away, "Yes." fails as before (or takes an ALLOW entry); the other forms are left alone there. ALLOW unchanged (prime-or-composite's hint). The ci-line is as #980 left it.
+- **Self-test:** four new caught units ("Yes!", "Yes,", "yes " in a string of its own, "Yes" alone), each with its mend; two left-alone units ("Yesterday", a mid-line "yes"), each with a plant caught; seven plants of the new forms (four into a clean snippet, three into It's on Sale!'s own right-answer line), all caught. Every earlier unit and plant unchanged. Passes; the check passes on main (120 game pages).
+- **Decided for you:** (1) Matched page-wide, "Yes" in the new forms opens 143 strings on 24 pages of main 9ba8d8c, none within reach of the feedback classes: answer options and table headings ("Yes — all on y = x + 1", "Yes, exactly 1", "Yes (n = 7)"), which #980 left alone on purpose, and Some Thingies' praise line `right: ["Yes!", ...]` (Project Claude's placeholder of 26 Nov for Jon to rewrite). Failing them all would have hit the STOP IF, so the new forms are judged only as right-answer feedback, where the feedback classes show it; "Yes." keeps its page-wide rule. (2) Some Thingies' "Yes!" is right-answer praise the check does not read (its feedback is a speech line, not an `fb-line`). It contradicts nothing (a counting game: every answer is a number), and Some Thingies is another game (DO NOT TOUCH), so it is left for Jon: rewrite it, or leave it.
+- **Next:** Gate green, then merge-pr.py on this PR, main's runs, end-task.
+- **/updates/:** none (the contract's).
+
 ## 2026-12-03 (home): EQUATLE-PLANT-FLAKE (verify-equatle.py reads where the focus is after Next puzzle, so its plant is caught every time)
 
 Claude Code (home lane), worktree `~/mg-equatle-plant-flake`, branch `claude/equatle-plant-flake`. The contract is at `docs/handover/contracts/2026-12-03-equatle-plant-flake.md` (verbatim). Small tier: merge on green with merge-pr.py.
