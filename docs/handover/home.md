@@ -16,6 +16,19 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-03 (home): YES-OPENER-WIDEN (Mr Dealz's third right line drops "Correct."; check-right-opener.py fails right-answer feedback opening with "Yes" in any form)
+
+Claude Code (home lane), worktree `~/mg-yes-opener-widen`, branch `claude/yes-opener-widen`. The contract is at `docs/handover/contracts/2026-12-03-yes-opener-widen.md` (verbatim). Small tier: merge on green with merge-pr.py.
+
+- **Close-out of EQUATLE-PLANT-FLAKE (#978):** its entry below now carries the merge line, main's run IDs (each confirmed with gh; check-site's latest attempt is its first) and its Record line; its contract moved to `docs/history/contracts/`.
+- **It's on Sale!:** RIGHT's third line now reads "Don't tell the wife, she thinks I'm good at this." (Jon, 3 Dec 2026 10:04), with an attribution comment in the form OFFER's uses. `verify-its-on-sale.py` pins the RIGHT lines, so its one string changed to match; it passes.
+- **check-right-opener.py:** an opener is "Yes" as a whole word, any case, at the start of an element's text or of a string, whatever follows it ("Yes.", "Yes!", "Yes,", "yes ", "Yes" alone); "Yesterday" and a "yes" later in the line are not. Within NEAR of the feedback classes (`fb-line`, `fb done`) every form fails as right-answer feedback, and the fault names the form. Further away, "Yes." fails as before (or takes an ALLOW entry); the other forms are left alone there. ALLOW unchanged (prime-or-composite's hint). The ci-line is as #980 left it.
+- **Self-test:** four new caught units ("Yes!", "Yes,", "yes " in a string of its own, "Yes" alone), each with its mend; two left-alone units ("Yesterday", a mid-line "yes"), each with a plant caught; seven plants of the new forms (four into a clean snippet, three into It's on Sale!'s own right-answer line), all caught. Every earlier unit and plant unchanged. Passes; the check passes on main (120 game pages).
+- **Decided for you:** (1) Matched page-wide, "Yes" in the new forms opens 143 strings on 24 pages of main 9ba8d8c, none within reach of the feedback classes: answer options and table headings ("Yes — all on y = x + 1", "Yes, exactly 1", "Yes (n = 7)"), which #980 left alone on purpose, and Some Thingies' praise line `right: ["Yes!", ...]` (Project Claude's placeholder of 26 Nov for Jon to rewrite). Failing them all would have hit the STOP IF, so the new forms are judged only as right-answer feedback, where the feedback classes show it; "Yes." keeps its page-wide rule. (2) Some Thingies' "Yes!" is right-answer praise the check does not read (its feedback is a speech line, not an `fb-line`). It contradicts nothing (a counting game: every answer is a number), and Some Thingies is another game (DO NOT TOUCH), so it is left for Jon: rewrite it, or leave it.
+- **Personal-details scan:** 7 hits on one listed word, every one Mr Dealz's line itself (already live on main), in the page, the verifier, the contract, this entry and the commit messages. Jon, 3 Dec 2026: push as it is.
+- **Next:** Gate green, then merge-pr.py on this PR, main's runs, end-task.
+- **/updates/:** none (the contract's).
+
 ## 2026-12-03 (home): EQUATLE-PLANT-FLAKE (verify-equatle.py reads where the focus is after Next puzzle, so its plant is caught every time)
 
 Claude Code (home lane), worktree `~/mg-equatle-plant-flake`, branch `claude/equatle-plant-flake`. The contract is at `docs/handover/contracts/2026-12-03-equatle-plant-flake.md` (verbatim). Small tier: merge on green with merge-pr.py.
@@ -27,8 +40,10 @@ Claude Code (home lane), worktree `~/mg-equatle-plant-flake`, branch `claude/equ
 - **The change:** `NEXT_FOCUS_JS` / `next_focus_faults()` focus `#nextfree`, press it through its own handler and read `document.activeElement` in one synchronous step; the focus must not be on `#nextfree`, on an element with no box, or inside a closed pop-up. It replaces the `page.click('#nextfree')` in the modes unit; the Enter check after it is kept. The docstring says so. No unit added or removed, so the ci-shards line is unchanged. The page and every other plant and check unchanged.
 - **Proof:** after the change, the plant caught 30 of 30 (each by the new read: "pressing it leaves the focus on #nextfree"), the unplanted page passed 30 of 30. The full `verify-equatle.py` passes with every plant caught.
 - **Decided for you:** (1) After the change, the Enter that follows found the focus on `<body>` in all 30 planted runs, because the fixup now runs before it; so the kept Enter check now shows what the student sees rather than catching this plant, and the new read is what catches it. (2) The measuring harness was not committed (scratch, outside the repo).
-- **Next:** Gate green, then merge-pr.py on this PR, main's runs, end-task.
+- **Merged (recorded by YES-OPENER-WIDEN's first commit; each run confirmed from GitHub Actions):** 3 Dec, 07:09 UTC, as c17d802 (squash, #978) by merge-pr.py. Its merge line: "MERGED #978 (squash, c17d802). main head c17d802. Judged: run 46988799292 (https://github.com/OrthogonalMaffs/maffsgames/actions/runs/46988799292)." Its last line: "main c17d802 run 47055616118: GREEN". PR head c9980f1. Main on c17d802: check-site 47055616118 (latest attempt, the first), phone-fit-full 47055616079 and the pages build 47055614217, each success. end-task removed the worktree and branch and printed no "kept" lines; its contract moved to `docs/history/contracts/2026-12-03-equatle-plant-flake.md`.
 - **/updates/:** none (no change a visitor sees).
+
+Record: agent Claude Code; wall 0:56 from Jon's 06:32 message to main green (07:28); review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-02 (home): MERGE-RUNS-DIRECT (merge-pr.py finds runs through each commit's check runs, and refuses a PR that conflicts with main at once)
 
@@ -62,32 +77,4 @@ Claude Code (home lane), worktree `~/mg-aycs`, branch `claude/as-you-can-see-fix
 - **/updates/:** one line, 2 Dec, in December's New list (the contract's).
 
 Record: agent Claude Code; wall 3:20 to main green, including the wait for a Gate on the conflicted PR; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-02 (home): DOCS-RULINGS-1-2-DEC (Jon's rulings of 1-2 Dec recorded: SR-36, "Feedback teaches", in canon; the todo rows they change or add)
-
-Claude Code (home lane), worktree `~/mg-docs-rulings`, branch `claude/docs-rulings`. The contract is at `docs/handover/contracts/2026-12-02-docs-rulings.md` (verbatim). Small tier: merge on green with merge-pr.py. Docs only.
-
-- **Close-out of EQUATLE-ENTER-NEXT (#965):** its entry below now carries the merge line, main's run IDs (each confirmed from GitHub Actions; check-site green on its re-run) and its Record line; its contract moved to `docs/history/contracts/2026-12-01-equatle-enter-next.md`.
-- **Canon:** SR-36, "Feedback teaches", after SR-35 in §0.3's table, the ruling's text verbatim. Canon holds no other list or count of the rulings by number.
-- **Todo:** HIGHER-POWER-PHONE moved to history (Higher Power is in no list of `scripts/phone-fit-state.json`); PRIME-SPRINT-LOOK-REDS moved to history and named as a case in START-SIDEWAYS-GATE's START-SCREEN-RULE sentence; GRAPH-SKETCHER-REDESIGN carries Jon's "not before September 2027"; new rows MAFFS-IT-PLOT-IT, INEQUALITIES-GAME and FEEDBACK-TEACHES-SURVEY, after START-SIDEWAYS-GATE. check-todo-trim.py passes.
-- **Decided for you:** (1) the contract's SR-36 row has three cells and canon's table has four (#, Ruling, Date, Source): the row carries "1 Dec 2026" in Date, as SR-35 carries its date, and the contract's source cell in Source. (2) 3-GON-HOOK is not added: the fault is already fixed on main by LARGE-SCREEN-ZOOM-HELPER (#967, 2 Dec): `games/3-gon-line-up/index.html` :778 takes the Stage 3 branch before :779 calls wrongPair(), and `scripts/verify-3-gon-line-up.py` calls the hook, right and wrong, on the first item of each stage, with a plant. A row for it would record a fault that is gone.
-- **Merged (recorded by AS-YOU-CAN-SEE-FIX-LIST's first commit; each run confirmed from GitHub Actions):** 2 Dec, 18:46 UTC, as 267b40f (squash, #973) by merge-pr.py from the primary checkout with `--head e7ae499e`, which ended "main 267b40f run 46947103671: GREEN". PR head e7ae499e: check-site 46937572149 and phone-fit-full 46937572163, both success. Main on 267b40f: check-site 46947103671, phone-fit-full 46947103558 and the pages build 46943815685, each success, first attempt. Main's two push runs did not start until 19:04 UTC, 18 minutes after the merge: GitHub's status page showed an Actions outage ("Incident with Webhooks and Actions"), and merge-pr.py waited it out ("no check-site run on main for this commit yet", then "queued"); nothing was dispatched by hand. end-task removed the worktree and branch and printed no "kept" lines.
-- **/updates/:** none (no change a visitor sees).
-
-Record: agent Claude Code; wall 1:00 to the merge, 1:45 to main green (the outage); review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-01 (home): EQUATLE-ENTER-NEXT (Equatle: Enter after clicking an on-screen key enters the guess only; Free Play's results carry their own "Next puzzle")
-
-Claude Code (home lane), worktree `~/mg-equatle-enter-next`, branch `claude/equatle-enter-next`. The contract is at `docs/handover/contracts/2026-12-01-equatle-enter-next.md` (verbatim). Small tier: merge on green with merge-pr.py.
-
-- **Close-out of EQUATLE-LOOK-MODES (#963):** its entry below now carries the merge line, main's run IDs (each confirmed from GitHub Actions) and its Record line; its contract moved to `docs/history/contracts/2026-12-01-equatle-look-modes.md`.
-- **Enter:** the document keydown handler prevents Enter's default on `.mode,#kbd button`, so Enter after a clicked key enters the guess only. Reproduced first: with the fix planted out, '8' clicked, the rest typed and Enter pressed leaves '8' in the next row. Space still presses the key in focus; Enter on other buttons is unchanged.
-- **Next puzzle:** `#nextfree` in `#m-end`, in a row of its own where "Play free" sits after a daily result (one of the two shows, never both); the line reads "Free Play: tap Next puzzle for another."; the page's `#nxtbtn` is unchanged.
-- **Decided for you:** its own row, not the "See Board" row (three buttons side by side would be about 76 px each on a 320 px phone). `nextFree()` lets go of the focus first: a hidden button can keep it, and the next guess's Enter then pressed Next puzzle again and threw the new puzzle away (found by the verifier; planted, caught).
-- **Verifier:** 24 units: "enter after an on-screen key" is new; the modes units check Next puzzle at the three sizes, normal and Aa; 3 new plants (19 in all), all caught in WSL, three runs.
-- **Local:** phone fit for equatle passes in normal and Aa before and after, no known-failure entry; check-answer-lock, check-contrast, check-theme, check-updates-months pass.
-- **Merged (recorded by DOCS-RULINGS-1-2-DEC's first commit; each run confirmed from GitHub Actions):** 1 Dec as 0d0fb9f (squash, #965) by merge-pr.py from the primary checkout with `--head 7ca55566`, which ended "main 0d0fb9f run 46754803519: RED: Content verifiers 54, Gate (every job passed)". PR head 7ca55566: check-site 46751532328 and phone-fit-full 46751532224, both success. The red was a runner flake: in Content verifiers 54 (job 143030776648) the runner received a shutdown signal while pulling the Playwright image, and no test ran. The home lane's token cannot re-run jobs (HTTP 403), so Jon re-ran the failed jobs once: attempt 2 of 46754803519 succeeded (1 Dec, 23:02 to 23:06 UTC). Main on 0d0fb9f: check-site 46754803519 success on attempt 2; phone-fit-full 46754803415 and the pages build 46754801335 success, first attempt. end-task removed the worktree and branch and printed no "kept" lines.
-- **/updates/:** one line, 1 Dec, in a new Fixed list in December.
-
-Record: agent Claude Code; wall 1:05; review cycles 0; amendments 0; usage n/a.
 

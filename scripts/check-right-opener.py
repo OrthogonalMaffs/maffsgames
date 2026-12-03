@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does any game page open right-answer feedback with "Yes."?
+"""Does any game page open right-answer feedback with "Yes", in any form?
 
     python scripts/check-right-opener.py               # CI: every games/*/index.html
     python scripts/check-right-opener.py --selftest    # CI: the snippets and plants below, each judged
@@ -10,21 +10,27 @@ answer to "Is this reliable?" read "Yes. No, it is not reliable". The word was c
 check reads every game page, not a list of them.
 
 What it reads. A page's feedback is built in its own script, so the check cannot play it; it reads the source for text
-that OPENS with "Yes.":
-  (a) the start of an element's text: `>Yes.`, white space allowed between (so `<div class="fb-line">Yes. ` inside a
+that OPENS with "Yes" as a whole word, in any case ("Yes.", "Yes!", "Yes,", "yes " and "Yes" alone; not "Yesterday"):
+  (a) the start of an element's text: `>Yes`, white space allowed between (so `<div class="fb-line">Yes! ` inside a
       script string, and the same in plain markup);
-  (b) the start of a string: 'Yes. ', "Yes. " or `Yes. ` (the opener kept in a string of its own and joined on).
-Where either is within NEAR characters of `fb-line` or `fb done` (the classes the feedback is built with) the fault
-says so. Anywhere else the check cannot tell a right answer's line from other text, so it fails that too and asks for
-one of two things: "Correct." if it is right-answer feedback, or an entry in ALLOW with its reason if it is not.
+  (b) the start of a string: 'Yes. ', "Yes, " or `Yes` (the opener kept in a string of its own and joined on).
+Where either is within NEAR characters of `fb-line` or `fb done` (the classes the feedback is built with) it is a
+right-answer opener and fails, whatever follows the word (contract YES-OPENER-WIDEN, Jon 3 Dec 2026: "Yes!", "Yes," or
+"Yes " contradicts a "No" answer as "Yes." does). Further away the check cannot tell a right answer's line from other
+text. There "Yes." fails too and asks for one of two things: "Correct." if it is right-answer feedback, or an entry in
+ALLOW with its reason if it is not. Every other form is left alone there: on main 9ba8d8c (3 Dec) it opens 143 strings
+on 24 pages, answer options and table headings ("Yes — all on y = x + 1", "Yes, exactly 1", "Yes (n = 7)") and Some
+Thingies' praise "Yes!" (a counting game: its answers are numbers, never yes or no).
 
-Left alone: a "Yes" that does not open the text ("Correct. Yes, both are even."), "Yes" with no full stop after it
-(an option "Yes", "Yes, exactly 1", "Yes (n = 7)"), and a line that is only a // comment (never shown).
+Left alone: a "Yes" that does not open the text ("Correct. Yes, both are even."), a word that only starts with it
+("Yesterday"), a "Yes" in any form but "Yes." away from the feedback classes, and a line that is only a // comment
+(never shown).
 
 ALLOW is short and shrink-only in spirit: an entry whose text is no longer on its page fails as stale.
 
 Stdlib only; under a second. The self-test judges each snippet (caught, allowed, left alone), then plants "Yes." back
-in every clean snippet and in each of the six pages' own lines, through scripts/plant_common.py.
+in every clean snippet and in each of the six pages' own lines, and each wider form ("Yes!", "Yes,", "yes ", "Yes"
+alone) into a clean snippet and into It's on Sale!'s right-answer line, through scripts/plant_common.py.
 """
 import argparse
 import glob
@@ -43,9 +49,10 @@ ALLOW = [
      'a hint shown with the number 67 before it is answered, not feedback on an answer'),
 ]
 
-# Text that opens with "Yes.": after a tag's ">" (white space allowed), or at the start of a string. A quote with a
-# backslash before it is inside another string (\"Yes.\"), so it does not open one.
-OPENER = re.compile(r'''(?:>\s*|(?<!\\)['"`])(Yes\.)''')
+# Text that opens with "Yes" as a whole word, any case: after a tag's ">" (white space allowed), or at the start of a
+# string. A quote with a backslash before it is inside another string (\"Yes.\"), so it does not open one. Group 2 is
+# the full stop, when there is one ("Yes." is judged anywhere; the other forms only near the feedback classes).
+OPENER = re.compile(r'''(?:>\s*|(?<!\\)['"`])(yes\b(\.)?)''', re.I)
 FEEDBACK = re.compile(r'fb-line|fb done')
 NEAR = 240
 
@@ -68,8 +75,12 @@ def check(src, slug, allow=ALLOW):
             continue
         shown = ' '.join(line.split())
         shown = shown[:110] + ('...' if len(shown) > 110 else '')
+        nxt = src[m.end(1):m.end(1) + 1]
+        form = m.group(1) + (nxt if nxt in '!,?' and nxt else '')
         if FEEDBACK.search(src[max(0, at - NEAR):at + NEAR]):
-            out.append((n, 'right-answer feedback opens with "Yes."; it opens with "Correct.": %s' % shown))
+            out.append((n, 'right-answer feedback opens with "%s"; it opens with "Correct.": %s' % (form, shown)))
+        elif not m.group(2):
+            continue                                      # "Yes" without a full stop, away from feedback: an option
         else:
             out.append((n, 'text opens with "Yes."; if it is feedback on a right answer it opens with "Correct.", if it '
                            'is not, add it to ALLOW in scripts/check-right-opener.py with the reason: %s' % shown))
@@ -102,6 +113,21 @@ SNIPPETS = [
      '<div class="fb-line">\n  Yes. That is right.\n</div>\n', 1),
     ('caught: a string far from any feedback class (not on ALLOW)', 'a',
      "var OPENERS = { right: 'Yes. ', wrong: 'Not quite. ' };\n" + '// filler\n' * 40, 1),
+    # the wider forms (contract YES-OPENER-WIDEN): each opener caught in feedback; the 5th item mends it
+    ('caught: "Yes!" opens the feedback', 'a',
+     "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Yes! ' + renderLine(Q.why) + '</div>';\n", 1, ('Yes! ', 'Correct. ')),
+    ('caught: "Yes," opens the feedback', 'a',
+     "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Yes, ' + renderLine(Q.why) + '</div>';\n", 1, ('Yes, ', 'Correct. ')),
+    ('caught: "yes " in lower case, in a string of its own', 'a',
+     "var line = 'yes ' + renderLine(Q.why);\nfb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">' + line + '</div></div>';\n", 1,
+     ("'yes '", "'Correct. '")),
+    ('caught: "Yes" alone in its element', 'a',
+     "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Yes</div>' + workedHtml(Q.worked) + '</div>';\n", 1, ('>Yes<', '>Correct.<')),
+    ('left alone: "Yesterday" opening the feedback', 'a',
+     "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Yesterday it cost more. ' + renderLine(Q.why) + '</div>';\n", 0,
+     ('>Yesterday', '>Yes! Yesterday')),
+    ('left alone: a "yes" later in the feedback line', 'a',
+     "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Correct. The answer is yes, both are even.</div>';\n", 0),
     ('allowed: the hint on ALLOW', 'prime-or-composite',
      '    <div class="number-hint" id="number-hint">Yes. That 6 7. But here\'s the thing —</div>\n', 0),
     ('left alone: Correct., then the why', 'a',
@@ -156,7 +182,8 @@ def selftest():
                 say(name + ': its text gone', pc.is_caught([g for g in got if 'stale ALLOW' in g[1]]),
                     'caught as stale' if got else 'MISSED')
             elif want:                                            # a caught snippet: mended, it must pass
-                got = check(pc.apply_plant(src, 'Yes.', 'Correct.', name=name), slug)
+                old, new = snippet[4] if len(snippet) > 4 else ('Yes.', 'Correct.')
+                got = check(pc.apply_plant(src, old, new, name=name), slug)
                 say(name + ': mended', not got, 'passes' if not got else 'STILL FAILS: %s' % got[0][1][:60])
             elif 'Correct.' in src:
                 planted = pc.apply_re_plant(src, r'(?<=[>\'"])Correct\.', 'Yes.', name=name)
@@ -165,6 +192,23 @@ def selftest():
             else:                                                 # no opener to change: its own plant puts a Yes. at a start
                 got = check(pc.apply_plant(src, snippet[4][0], snippet[4][1], name=name), slug)
                 say(name + ': a Yes. at the start', pc.is_caught(got), 'caught' if got else 'MISSED')
+        except pc.StalePlant as e:
+            ok = False
+            print('  %s' % e)
+    # the wider forms planted (contract YES-OPENER-WIDEN): into a clean snippet, and into It's on Sale!'s own line
+    clean = [s[2] for s in SNIPPETS if s[0] == 'left alone: Correct., then the why'][0]
+    alone = [s[2] for s in SNIPPETS if s[0] == 'left alone: Correct. alone in its element'][0]
+    sale = open(os.path.join(ROOT, 'games', 'its-on-sale', 'index.html'), encoding='utf-8').read()
+    for form, src, old, new in [('Yes!', clean, '>Correct. ', '>Yes! '), ('Yes,', clean, '>Correct. ', '>Yes, '),
+                                ('yes ', clean, '>Correct. ', '>yes '), ('Yes alone', alone, '>Correct.<', '>Yes<'),
+                                ('Yes! on games/its-on-sale', sale, '<div class="fb-line">Correct. ', '<div class="fb-line">Yes! '),
+                                ('Yes, on games/its-on-sale', sale, '<div class="fb-line">Correct. ', '<div class="fb-line">Yes, '),
+                                ('yes on games/its-on-sale', sale, '<div class="fb-line">Correct. ', '<div class="fb-line">yes ')]:
+        name = 'plant: "%s" opens the feedback' % form
+        try:
+            got = check(pc.apply_plant(src, old, new, name=name), 'its-on-sale' if 'its-on-sale' in form else 'a')
+            hit = [g for g in got if 'right-answer feedback opens with' in g[1]]
+            say(name, pc.is_caught(hit), ('caught: ' + hit[0][1][:60]) if hit else 'MISSED')
         except pc.StalePlant as e:
             ok = False
             print('  %s' % e)
