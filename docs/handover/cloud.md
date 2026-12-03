@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-03 (cloud): KEYPAD-FRACTION (the shared keypad's opt-in "/" key, {keys: {fraction: true}}, with its check and plants; `docs/handover/contracts/2026-12-03-keypad-fraction.md`)
+
+Claude Code (cloud), branch `claude/serene-maxwell-3to49d` from main 3210370. Small tier (merge on green).
+- **Close-out, Y-SO-STEEP-STEPS:** [#981](https://github.com/OrthogonalMaffs/maffsgames/pull/981) squash-merged as 4cc6e37 by merge-pr.py: "MERGED #981 (squash, 4cc6e37). main head 4cc6e37. Judged: run 47083139757", its last line "main 4cc6e37 run 47107686149: GREEN" (both the contract's quotations). Read by `gh api` this session, main on 4cc6e37: check-site 47107686149, phone-fit-full 47107686148 and pages 47107683985, each completed, success, on its first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the key in `schools/assets/keypad.js`, its check in `scripts/check-keypad.py`, the phone figures, the todo row, then the Gate and merge-pr.py.
+
 ## 2026-12-03 (cloud): Y-SO-STEEP-STEPS (Y So Steep?'s multi-step questions never show a step not yet asked: the working stops at the step just marked and the graph builds step by step; `docs/handover/contracts/2026-12-03-y-so-steep-steps.md`)
 
 Claude Code (cloud), branch `claude/trusting-bohr-8efxl4` from main 9aa57f4. Medium tier (merge on green); the game stays unlisted.
