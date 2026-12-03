@@ -90,6 +90,9 @@ a.back-link:hover{color:var(--text)}
 .ask-line{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;min-height:1.4em}
 .ask-line h2{font-size:.92rem;font-weight:700}
 .msg{font-size:.85rem;font-weight:700;color:var(--muted);text-align:right}
+/* While a later step is asked: the correct values of the steps already marked, right or wrong, to carry forward. */
+.so-far{font-size:.92rem;line-height:1.35;color:var(--text)}
+.so-far[hidden]{display:none}
 
 .ans-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .9rem;font-family:var(--font-num);font-size:1.15rem;font-weight:700;padding:.2rem 0}
 .nb{display:inline-flex;align-items:center;gap:.35rem;position:relative}
@@ -117,12 +120,12 @@ a.back-link:hover{color:var(--text)}
 .stats b{color:var(--text)}
 
 /* Phone rule (canon §7.6.1): once a step is marked, the boxes and keys go and the feedback takes their place. */
-.qcard.fb-open #answer,.qcard.fb-open .ask-line,.qcard.fb-open #kpHolder{display:none}
+.qcard.fb-open #answer,.qcard.fb-open .ask-line,.qcard.fb-open .so-far,.qcard.fb-open #kpHolder{display:none}
 /* One column (narrower than 1100 px): the question, Stage 2's grid, the boxes, the keys; once a step is marked, the feedback's
    words (the line, Next, the working) and then the graph under them (SR-35: the picture steps below Next). The blank grid is
    for the large screen's right-hand column only. .qmain's children are the card's own here. */
 .qmain{display:contents}
-.qtext{order:1}.figure{order:2}.ask-line{order:3}#answer{order:4}#kpHolder{order:5}#feedback{order:6}
+.qtext{order:1}.figure{order:2}.ask-line,.so-far{order:3}#answer{order:4}#kpHolder{order:5}#feedback{order:6}
 .qcard.fb-open .figure{order:7}
 @media (max-width:1099px){.figure[data-state="empty"],.figure[data-state="given"],.qcard:not(.fb-open) .figure[data-state="step"]{display:none}}
 /* Two columns from 1100 px (in the page's own px: the large-screen layer never zooms across it): the question, the boxes,
@@ -209,6 +212,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="qmain">
         <div class="qtext" id="qtext"></div>
         <div class="ask-line"><h2 id="instr">Type m and c</h2><div class="msg" id="msg" aria-live="polite"></div></div>
+        <p class="so-far" id="soFar" hidden></p>
         <div id="answer"></div>
         <div class="kp-holder" id="kpHolder" hidden></div>
         <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -237,13 +241,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 (function () {
   'use strict';
   var M = window.MaffsYSoSteep, A = window.MaffsAnswer, SLUG = 'y-so-steep', PER_ROUND = 6, FOOTER_PX = 40, LAST = 6;
-  // Fraction entry: MaffsAnswer.fraction() reads a/b exactly, but MaffsKeypad has no "/" key yet (the fraction variant is on
-  // its own unmerged branch, claude/keypad-fraction-key). Until it merges, only whole-number gradients and intercepts are
-  // offered and Stage 3 (rearrange it, with fractions) is off. Set true when the key is on main.
-  var FRACTIONS = false;
-  // One level of content, GCSE; the stages are boards, not levels. Stage 6 has no board (its key needs a label in a shared file).
+  // Fraction entry: the keypad's "/" key is on main (KEYPAD-FRACTION, PR 982); MaffsAnswer.fraction() reads a/b exactly.
+  var FRACTIONS = true;
+  // One level of content, GCSE; the stages are boards, not levels: one board a stage, stage-1..stage-6.
   var level = MaffsLevel.resolve({ slug: 'y-so-steep', levels: ['gcse'], fallback: 'gcse',
-    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'] });
+    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'] });
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -259,7 +261,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return line.split('§').map(function (part, i) { return i % 2 ? '<span class="glue">' + tex(part) + '</span>' : esc(part); }).join('');
   }
   function mode(n) { return M.STAGES[n].mode + '-s' + n; }
-  function boardOf(n) { return n <= 5 ? 'stage-' + n : null; }
+  function boardOf(n) { return n >= 1 && n <= LAST ? 'stage-' + n : null; }
   function touch() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
 
   var stage = 1, session = [], qi = 0, si = 0, Q = null, step = null, state = 'menu', kp = null, inputs = [];
@@ -565,10 +567,25 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('qcard').classList.remove('fb-open');
     $('instr').textContent = step.instr;
     $('msg').textContent = Q.steps.length > 1 ? 'Step ' + (si + 1) + ' of ' + Q.steps.length : '';
+    soFar();
     if (si === 0) drawFigure(0);                      // a later step keeps the picture its earlier steps built
     buildBoxes();
     MaffsLock.fresh($('answer'));
     window.scrollTo(0, 0);
+  }
+  // "So far: m = 5, c = 1.": the correct value of every step already marked (each step's own key, never the student's
+  // answer and never a later step's), so a wrong earlier step's right value carries forward. Empty on a first step.
+  function soFar() {
+    var el = $('soFar'), seen = {}, parts = [];
+    for (var k = 0; k < si; k++) {
+      Q.steps[k].labels.forEach(function (l, j) {
+        if (seen[l]) return;
+        seen[l] = true;
+        parts.push(tex(l + ' = ' + ftex(Q.steps[k].keys[j])));
+      });
+    }
+    el.innerHTML = parts.length ? 'So far: ' + parts.join(', ') + '.' : '';
+    el.hidden = !parts.length;
   }
   function buildBoxes() {
     var h = '<div class="ans-row" role="group" aria-label="Your answer">';
