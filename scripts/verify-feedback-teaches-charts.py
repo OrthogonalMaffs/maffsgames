@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Feedback that teaches, As You Can See (every reading-charts question has a one-line why equal to the last two worked lines, recomputed here from the worked lines; every run of plain arithmetic in a feedback or question string becomes KaTeX and nothing else is touched, against an independent converter on thousands of strings and on time, week, decimal and bare-number probes; the page played at four phone sizes with a wide font and real KaTeX: no plain arithmetic anywhere on screen, a right answer shows Yes then the why, a named slip shows the why marked in the working, Next above the fold; the planted faults, each caught) | | 3
+# ci-shards: Feedback that teaches, As You Can See (every reading-charts question has a one-line why equal to the last two worked lines, recomputed here from the worked lines; every run of plain arithmetic in a feedback or question string becomes KaTeX and nothing else is touched, against an independent converter on thousands of strings and on time, week, decimal and bare-number probes; the page played at four phone sizes with a wide font and real KaTeX: no plain arithmetic anywhere on screen, a right answer shows Correct then the why, a named slip shows the why marked in the working, Next above the fold; the planted faults, each caught) | | 3
 # ci-deps: games/as-you-can-see/ schools/assets/reading-charts-game.js schools/assets/reading-charts-generator.js
 """Independent verification for contract FEEDBACK-TEACHES (build lane, 28 Oct 2026), part 2: the reading-charts bank, its game layer and the
 As You Can See page. SR-30: checked from its first PR.
@@ -17,7 +17,7 @@ What is asserted, each from a code path of its own (no import of the game's or b
            negative answer, a quotient, a sum of three). After conversion no plain arithmetic remains outside the \\( \\) pairs.
   Page     the page at 375x667, 360x640, 320x568 and 390x844 (Verdana injected on the phones, KaTeX served from the pinned copy): every stage and
            slot is put on screen by itself (ACS.ui.preview) and answered right and wrong. No plain arithmetic outside KaTeX in the question, buttons
-           or feedback; a right answer shows "Yes." then the why, with a KaTeX expression for each run of arithmetic in it; a wrong answer shows its
+           or feedback; a right answer shows "Correct." then the why, with a KaTeX expression for each run of arithmetic in it; a wrong answer shows its
            slip or generic line and the last two worked lines marked (li.why) in the working; Next on the screen; no sideways scroll.
   Plants   faults put into copies of the sources, each of which must be caught.
 """
@@ -205,8 +205,8 @@ def page_check(pw, base, size, srcs, out, slots=range(1, 12), stages=(1, 2, 3, 4
                     out.append('%s: sideways scroll %d px' % (tag, fb['wide']))
                 runs = len(RUN.findall(q['why']))
                 if right:
-                    if not fb['done'] or not fb['text'].startswith('Yes.'):
-                        out.append('%s: a right answer does not say Yes: %r' % (tag, fb['text'][:60])); continue
+                    if not fb['done'] or not fb['text'].startswith('Correct.'):
+                        out.append('%s: a right answer does not say Correct: %r' % (tag, fb['text'][:60])); continue
                     if fb['katex'] != runs:
                         out.append('%s: %d KaTeX expressions in the feedback, expected %d (why %r)' % (tag, fb['katex'], runs, q['why'][:60]))
                     for frag in why_fragments(q['why']):
@@ -240,6 +240,7 @@ PLANTS = [
     ('page: right answer shows only the last worked line', 'page', "renderLine(Q.why) + '</div>' +", "renderLine(Q.worked[Q.worked.length - 1]) + '</div>' +", 'page'),
     ('page: wrong answer does not mark the why', 'page', ' class="why"', '', 'page'),
     ('page: arithmetic drawn as plain text', 'page', 'G.texify(line).split', 'String(line).split', 'page'),
+    ('page: right answer opens with Yes', 'page', '<div class="fb-line">Correct. \' + renderLine(Q.why)', '<div class="fb-line">Yes. \' + renderLine(Q.why)', 'page'),
 ]
 
 

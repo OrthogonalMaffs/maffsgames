@@ -694,8 +694,8 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     $('qcard').classList.add('keyfig');
     if (ok) {
       state = 'done';
-      // "Yes." then the bank's one-line working (the why), so a right answer teaches too.
-      fb.innerHTML = '<div class="fb done"><div class="fb-line">Yes. ' + renderLine(Q.why) + '</div>' +
+      // "Correct." then the bank's one-line working (the why), so a right answer teaches too.
+      fb.innerHTML = '<div class="fb done"><div class="fb-line">Correct. ' + renderLine(Q.why) + '</div>' +
         '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last ? 'See results →' : 'Next →') + '</button></div></div>';
       MaffsLock.fresh(fb);
       $('nextBtn').focus();
