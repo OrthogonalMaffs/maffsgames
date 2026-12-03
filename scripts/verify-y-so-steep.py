@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c and a positive-only bank) | | 3
+# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; every item of every shipped bank played through at 375 x 667 in Aa and held to the same picture checks; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c and a positive-only bank) | | 3
 # ci-deps: games/y-so-steep/ schools/assets/y-so-steep-gen.js
 """Independent verification for Y So Steep? (games/y-so-steep/), built 27 Oct 2026 (contract Y-SO-STEEP, Jon).
 SR-30: checked from its first PR.
@@ -46,12 +46,15 @@ with a reader of its own and exact Fractions, never from the module's parameters
             worked lines up to that step and no later one; all of them after the last. A right answer opens "Correct.". Two
             columns at 1366 px and above (the graph beside the words), one below 1100 px with the feedback's words before the
             graph, and below 1100 px no picture while a step is asked.
+            The rounds above are a random six of each bank, so one more unit plays EVERY item of every shipped stage through
+            (each step answered right) at 375 x 667 in Aa, where the labels have least room, and holds each step's worked
+            lines and picture to the same checks.
   Static    games/y-so-steep/assets/start.webp is the committed 1600 x 873 WebP (its sha256 here), the tag img.start-art
             with Jon's alt text verbatim; the page loads plot.js and draws no SVG of its own (no gridSvg, no createElementNS).
 
 Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "static" (the picture and
 the page's source), "engine" (the banks and the marking, on one 1280x800 page), "play WxH" and "play WxH Aa" (one size of
-FULL_PLAN) and "plant: <what>" (one per planted fault). It was
+FULL_PLAN), "every item 375x667 Aa" (the whole banks' pictures) and "plant: <what>" (one per planted fault). It was
 merged on 27 Oct 2026 with three hand-made parts (--part 1, 2, 3), which ci-groups.py refuses since SHARD.
 """
 import argparse
@@ -66,6 +69,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import plant_common as pc  # noqa: E402
 
 SLUG = 'y-so-steep'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
@@ -929,6 +933,46 @@ def play_stage(page, st, size, out, full, aa=False):
             break
 
 
+SWEEP = ((375, 667), True)                       # every item's pictures, where the labels have least room: a phone in Aa
+SWEEP_UNIT = 'every item %dx%d Aa' % SWEEP[0]
+
+
+def sweep_figures(base, html, module, out):
+    """Every item of every shipped stage's whole-number bank, not a round's random six: each step answered right in turn,
+    and after each the worked lines and the picture held to that step (check_figure: its marks, nothing of a later step, no
+    label over another). The rounds dealt are the bank in order, six at a time (the page asks the bank's module for a
+    session; here that is the next six)."""
+    from playwright.sync_api import sync_playwright
+    size, aa = SWEEP
+    with sync_playwright() as pw:
+        br, page, errs = open_page(pw, base, html, module, size, aa)
+        try:
+            for st in SHIPPED:
+                total = page.evaluate('MaffsYSoSteep.bank(%d, false).length' % st)
+                for i in range(0, total, 6):
+                    page.evaluate("""([st, i]) => { const M = MaffsYSoSteep; M.session = () => M.bank(st, false).slice(i, i + 6); }""", [st, i])
+                    page.evaluate('YS.ui.start(%d)' % st)
+                    for _qn in range(min(6, total - i)):
+                        page.wait_for_function("YS.ui.state() === 'asking' && YS.ui.stepIndex() === 0", timeout=8000)
+                        q = page.evaluate('YS.ui.question()')
+                        for si in range(len(q['steps'])):
+                            page.evaluate('YS.ui.answer(true)')
+                            page.wait_for_timeout(40)
+                            where = 'every item, %s step %d' % (q['key'], si)
+                            lay = page.evaluate(LAYOUT_JS)
+                            upto = worked_upto(st, si)
+                            if [clean(t) for t in lay['lines']] != [clean(t) for t in q['worked'][:upto]]:
+                                out.append('%s: the feedback shows %d worked lines, not the first %d of %d' % (where, lay['worked'], upto, len(q['worked'])))
+                            check_figure(page.evaluate(GRAPH_JS), q, st, si + 1, where, out, lay['fb'])
+                            page.evaluate("document.getElementById('nextBtn').click()")
+                            page.wait_for_timeout(20)
+                    page.evaluate("document.getElementById('menuBtn').click()")
+        except Exception as e:  # noqa: BLE001
+            out.append('%s threw: %s' % (SWEEP_UNIT, str(e).splitlines()[0][:220]))
+        out.extend('page error at %s: %s' % (SWEEP_UNIT, e) for e in errs)
+        br.close()
+
+
 def unit_name(size, aa):
     return 'play %dx%d%s' % (size[0], size[1], ' Aa' if aa else '')
 
@@ -988,14 +1032,14 @@ def check_static(html, out):
         out.append('static: the page does not load schools/assets/plot.js')
 
 
-def check(html, module, out, engine=True, plan=(), shard=None, static=False):
+def check(html, module, out, engine=True, plan=(), shard=None, static=False, sweep=False):
     """shard: time each piece as its work unit ("static", "engine", "play WxH"); the self-test passes none."""
     from playwright.sync_api import sync_playwright
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
     if static:
         with unit('static'):
             check_static(html, out)
-    if not engine and not plan:
+    if not engine and not plan and not sweep:
         return {}
     proc, base = bc.start_stub_server()
     info = {}
@@ -1011,6 +1055,9 @@ def check(html, module, out, engine=True, plan=(), shard=None, static=False):
                 br.close()
         if plan:
             check_pages(base, html, module, plan, out, unit)
+        if sweep:
+            with unit(SWEEP_UNIT):
+                sweep_figures(base, html, module, out)
     finally:
         proc.terminate()
     return info
@@ -1102,12 +1149,15 @@ def selftest(html, module, plants=None, shard=None):
 
 
 def plant_one(html, module, what, which, edits, kind, want):
+    # Planted through scripts/plant_common.py (canon 7.9): a target that is absent, repeated or unchanged is a stale plant,
+    # which fails the run; it is never skipped and never counted as caught.
     src = module if which == 'module' else html
-    for old, new in edits:
-        if src.count(old) != 1:
-            print('  self-test %-72s *** CANNOT PLANT ***' % what)
-            return False
-        src = src.replace(old, new)
+    try:
+        for old, new in edits:
+            src = pc.apply_plant(src, old, new, name=what)
+    except pc.StalePlant as e:
+        print('  self-test %-72s *** %s ***' % (what, e))
+        return False
     got = []
     h2, m2 = (html, src) if which == 'module' else (src, module)
     plan = {'play': PLANT_PLAN, 'wide': PLANT_PLAN_WIDE, 'steps': PLANT_PLAN_STEPS}.get(kind, [])
@@ -1122,7 +1172,7 @@ def main():
     bc.shard_args(ap)
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + ['plant: ' + p[0] for p in PLANTS])
+    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + [SWEEP_UNIT] + ['plant: ' + p[0] for p in PLANTS])
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (AttributeError, ValueError):
@@ -1132,13 +1182,15 @@ def main():
     out = []
     plan = [p for p in FULL_PLAN if unit_name(p[0], p[3]) in mine]
     info = {}
-    if 'static' in mine or 'engine' in mine or plan:
-        info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine)
+    if 'static' in mine or 'engine' in mine or plan or SWEEP_UNIT in mine:
+        info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine, sweep=SWEEP_UNIT in mine)
     if info:
         print('%s: distinct items (i whole numbers, f with fractions): %s' % (SLUG, {k: v for k, v in info.items() if not k.startswith('probes')}))
         print('%s: probe answers marked both ways: %s' % (SLUG, sum(v for k, v in info.items() if k.startswith('probes'))))
     if plan:
         print('%s: stages %s played at %s' % (SLUG, SHIPPED, ', '.join(unit_name(s[0], s[3])[5:] for s in plan)))
+    if SWEEP_UNIT in mine:
+        print('%s: every item of stages %s played through at %dx%d in Aa' % (SLUG, SHIPPED, SWEEP[0][0], SWEEP[0][1]))
     ok = selftest(html, module, [p for p in PLANTS if 'plant: ' + p[0] in mine], shard)
     for f in out[:60]:
         print('FAIL  ' + f)
