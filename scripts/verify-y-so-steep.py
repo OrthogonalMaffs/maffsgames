@@ -1504,7 +1504,7 @@ PLANTS = [
      r'step 1 \(asked, .*the "So far" line says .*c ='),
     # The contract's four (Y-SO-STEEP-BOXES, 3 Dec 2026).
     ('the help line missing on one stage (Stage 5)', 'page',
-     [("'<p class=\"box-help\" id=\"boxHelp\">' + esc(HELP) + '</p>'", "'<p class=\"box-help\" id=\"boxHelp\">' + (stage === 5 ? '' : esc(HELP)) + '</p>'")], 'play',
+     [("id=\"boxHelp\">' + esc(HELP) + '</p>", "id=\"boxHelp\">' + (stage === 5 ? '' : esc(HELP)) + '</p>")], 'play',
      r'stage 5 .*the help line is'),
     ('bottomOptional off (a whole number with the bottom box empty not read)', 'page',
      [("signed: true, bottomOptional: true", "signed: true, bottomOptional: false")], 'boxes',
