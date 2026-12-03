@@ -66,7 +66,8 @@ with a reader of its own and exact Fractions, never from the module's parameters
 
 Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "static" (the picture and
 the page's source), "engine" (the banks and the marking, on one 1280x800 page), "play WxH" and "play WxH Aa" (one size of
-FULL_PLAN), "every item 375x667 Aa" (the whole banks' pictures), "fractions 390x844" (every fraction item on the keypad) and
+FULL_PLAN), "every item 375x667 Aa" (the whole banks' pictures), "fractions stage N 390x844" (every fraction item of
+Stage N on the keypad, N = 3-6) and
 "plant: <what>" (one per planted fault). It was
 merged on 27 Oct 2026 with three hand-made parts (--part 1, 2, 3), which ci-groups.py refuses since SHARD.
 """
@@ -852,7 +853,11 @@ def check_so_far(page, q, si, where, out):
         out.append('%s: the "So far" line says %r, not the earlier steps\' correct values %s' % (where, got['text'], want))
 
 
-FRAC_UNIT = 'fractions 390x844'
+FRAC_STAGES = (3, 4, 5, 6)
+
+
+def frac_unit(st):
+    return 'fractions stage %d 390x844' % st
 
 
 def frac_items(base, html, module, out, stages=(3, 4, 5, 6)):
@@ -921,10 +926,10 @@ def frac_items(base, html, module, out, stages=(3, 4, 5, 6)):
                             page.wait_for_timeout(30)
                     page.evaluate("document.getElementById('menuBtn').click()")
             if n_items == 0:
-                out.append('%s: no fraction items played' % FRAC_UNIT)
+                out.append('fractions %s: no fraction items played' % list(stages))
         except Exception as e:  # noqa: BLE001
-            out.append('%s threw: %s' % (FRAC_UNIT, str(e).splitlines()[0][:220]))
-        out.extend('page error at %s: %s' % (FRAC_UNIT, e) for e in errs)
+            out.append('fractions %s threw: %s' % (list(stages), str(e).splitlines()[0][:220]))
+        out.extend('page error at fractions %s: %s' % (list(stages), e) for e in errs)
         br.close()
     return n_items
 
@@ -1165,7 +1170,7 @@ def check_static(html, out):
         out.append('static: the page does not load schools/assets/plot.js')
 
 
-def check(html, module, out, engine=True, plan=(), shard=None, static=False, sweep=False, fracs=False):
+def check(html, module, out, engine=True, plan=(), shard=None, static=False, sweep=False, fracs=()):
     """shard: time each piece as its work unit ("static", "engine", "play WxH"); the self-test passes none."""
     from playwright.sync_api import sync_playwright
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
@@ -1191,9 +1196,9 @@ def check(html, module, out, engine=True, plan=(), shard=None, static=False, swe
         if sweep:
             with unit(SWEEP_UNIT):
                 sweep_figures(base, html, module, out)
-        if fracs:
-            with unit(FRAC_UNIT):
-                info['fraction items'] = frac_items(base, html, module, out)
+        for st in fracs:
+            with unit(frac_unit(st)):
+                info['fraction items'] = info.get('fraction items', 0) + frac_items(base, html, module, out, (st,))
     finally:
         proc.terminate()
     return info
@@ -1316,7 +1321,7 @@ def plant_one(html, module, what, which, edits, kind, want):
     got = []
     h2, m2 = (html, src) if which == 'module' else (src, module)
     plan = {'play': PLANT_PLAN, 'wide': PLANT_PLAN_WIDE, 'steps': PLANT_PLAN_STEPS, 's6': PLANT_PLAN_S6}.get(kind, [])
-    check(h2, m2, got, engine=kind == 'engine', plan=plan, static=kind == 'static', fracs=kind == 'fractions')
+    check(h2, m2, got, engine=kind == 'engine', plan=plan, static=kind == 'static', fracs=(3,) if kind == 'fractions' else ())
     hit = [g for g in got if re.search(want, g)]
     print('  self-test %-72s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***' + (' (other: %s)' % got[0][:90] if got else '')))
     return bool(hit)
@@ -1327,7 +1332,7 @@ def main():
     bc.shard_args(ap)
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + [SWEEP_UNIT, FRAC_UNIT] + ['plant: ' + p[0] for p in PLANTS])
+    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + [SWEEP_UNIT] + [frac_unit(st) for st in FRAC_STAGES] + ['plant: ' + p[0] for p in PLANTS])
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (AttributeError, ValueError):
@@ -1337,11 +1342,12 @@ def main():
     out = []
     plan = [p for p in FULL_PLAN if unit_name(p[0], p[3]) in mine]
     info = {}
-    if 'static' in mine or 'engine' in mine or plan or SWEEP_UNIT in mine or FRAC_UNIT in mine:
+    fracs = tuple(st for st in FRAC_STAGES if frac_unit(st) in mine)
+    if 'static' in mine or 'engine' in mine or plan or SWEEP_UNIT in mine or fracs:
         info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine, sweep=SWEEP_UNIT in mine,
-                     fracs=FRAC_UNIT in mine)
+                     fracs=fracs)
     if 'fraction items' in info:
-        print('%s: every fraction item of stages 3-6 played on the keypad at 390x844: %d items' % (SLUG, info.pop('fraction items')))
+        print('%s: every fraction item of stages %s played on the keypad at 390x844: %d items' % (SLUG, list(fracs), info.pop('fraction items')))
     if info:
         print('%s: distinct items (i whole numbers, f with fractions): %s' % (SLUG, {k: v for k, v in info.items() if not k.startswith('probes')}))
         print('%s: probe answers marked both ways: %s' % (SLUG, sum(v for k, v in info.items() if k.startswith('probes'))))
