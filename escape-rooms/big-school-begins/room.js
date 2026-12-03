@@ -271,7 +271,7 @@ window.ROOM = {
       key: 'dir',
       grade: 1,
       name: 'Bibby’s directions',
-      brief: bsbRose('float:right;width:160px;height:160px;margin:-8px -10px -6px 2px;shape-outside:circle(46%)', true) +
+      brief: bsbRose('float:right;width:160px;height:160px;margin:0 0 0 2px;shape-outside:circle(46%)', true) +
              'The library is silent, and Mrs Barb Phile, the librarian, whom every student calls Bibby, intends ' +
              'to keep it that way. She does not give directions out loud. She writes them on a card, slides it ' +
              'across the desk and goes back to her shelves. You find William in the reading corner with a book: ' +
