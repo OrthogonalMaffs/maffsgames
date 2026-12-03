@@ -1212,6 +1212,17 @@ for v in V["fireball-circle-area"]:
 for v in V["library-compass-turn"]:
     v["fromU"], v["toU"] = v["from"].upper(), v["to"].upper()
     v["whole"], v["eighth"] = 360, 45
+# A second misconception (contract COMPASS-ROSE, 3 Dec 2026): the dial set to the bearing of the next stop instead of
+# the turn (north 0 or 360, then 45 a point clockwise). Listed only where it is neither the answer nor the
+# anticlockwise miss; north is both 0 and 360, the two ends of the dial. Daisy's line is Jon's (3 Dec 2026 17:51).
+BEARING_TITLE = "Daisy points at the card, then at the rose."
+BEARING_SAYS = ("&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where "
+                "you&rsquo;re facing.&rdquo;")
+for v in V["library-compass-turn"]:
+    b = 45 * COMPASS.index(v["to"])
+    bearings = [x for x in ([0, 360] if b == 0 else [b]) if x not in (v["answer"], v["miss"])]
+    if bearings:
+        v["misses"] = [{"value": x, "title": BEARING_TITLE, "says": BEARING_SAYS} for x in bearings]
 for v in V["taster-lesson-end-time"]:
     end = v["hh"] * 60 + v["mm"] + v["m"]
     v["start"] = f"{v['hh']}:{v['mm']:02d}"

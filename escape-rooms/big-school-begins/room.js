@@ -61,6 +61,35 @@
 
    ART: filed (contract BSB-ART, 17 Oct 2026): docs/art/big-school-begins-{scene,fail,win}.webp, with alts written
    from the filed pictures (no people, no figures, nothing that reads as a clue to a lock). */
+/* THE COMPASS ROSE, drawn (contract COMPASS-ROSE, 3 Dec 2026; Jon 3 Dec: "is it worth having a compass on the
+   question to help them ?"). Eight points named, north at the top: no degrees, no arrow, no mark for the way you
+   face, and no numeral a student reads (the figure rules in engine.js: the markup's coordinates are not text). Drawn
+   in the dial's own colours and line weights. Shown floated beside the start of the compass lock's brief (the brief
+   is the only place in a lock's panel the engine offers; beside it, the dial and Turn stay where they were on a
+   390x844 phone) and below the rose item's words, which are its text alternative. */
+function bsbRose(style, labelled) {
+  return '<svg class="bsb-rose" viewBox="0 0 200 200" ' +
+    (labelled ? 'role="img" aria-label="Set into the carpet in front of the desk: north at the top and then, going round clockwise, north-east, east, south-east, south, south-west, west and north-west."' : 'aria-hidden="true"') +
+    ' style="' + style + '">' +
+    '<circle cx="100" cy="100" r="64" style="fill:var(--surface);stroke:var(--border);stroke-width:2"/>' +
+    '<polygon points="132.5,67.5 110,100 100,100 100,90" style="fill:var(--surface-alt);stroke:var(--border);stroke-width:1.5;stroke-linejoin:round"/>' +
+    '<polygon points="132.5,132.5 100,110 100,100 110,100" style="fill:var(--surface-alt);stroke:var(--border);stroke-width:1.5;stroke-linejoin:round"/>' +
+    '<polygon points="67.5,132.5 90,100 100,100 100,110" style="fill:var(--surface-alt);stroke:var(--border);stroke-width:1.5;stroke-linejoin:round"/>' +
+    '<polygon points="67.5,67.5 100,90 100,100 90,100" style="fill:var(--surface-alt);stroke:var(--border);stroke-width:1.5;stroke-linejoin:round"/>' +
+    '<polygon points="100,38 108.5,91.5 100,100 91.5,91.5" style="fill:var(--surface-alt);stroke:var(--muted);stroke-width:2;stroke-linejoin:round"/>' +
+    '<polygon points="162,100 108.5,108.5 100,100 108.5,91.5" style="fill:var(--surface-alt);stroke:var(--muted);stroke-width:2;stroke-linejoin:round"/>' +
+    '<polygon points="100,162 91.5,108.5 100,100 108.5,108.5" style="fill:var(--surface-alt);stroke:var(--muted);stroke-width:2;stroke-linejoin:round"/>' +
+    '<polygon points="38,100 91.5,91.5 100,100 91.5,108.5" style="fill:var(--surface-alt);stroke:var(--muted);stroke-width:2;stroke-linejoin:round"/>' +
+    '<text x="100" y="16" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">N</text>' +
+    '<text x="158" y="42" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">NE</text>' +
+    '<text x="184" y="100" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">E</text>' +
+    '<text x="158" y="158" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">SE</text>' +
+    '<text x="100" y="184" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">S</text>' +
+    '<text x="42" y="158" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">SW</text>' +
+    '<text x="16" y="100" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">W</text>' +
+    '<text x="42" y="42" text-anchor="middle" dominant-baseline="central" style="fill:var(--text);font-family:inherit;font-size:17px;font-weight:700">NW</text>' +
+    '</svg>';
+}
 window.ROOM = {
   slug: 'escape-big-school-begins',
   title: 'Big School Begins',
@@ -130,7 +159,8 @@ window.ROOM = {
             'book, drawn where two grid lines cross: <b>{{map.y}} up</b> and <b>{{map.x}} along</b>.' },
     { id: 'rose', name: 'The compass rose', where: 'set into the library carpet',
       clue: 'Set into the carpet in front of the desk: north at the top and then, going round clockwise, ' +
-            'north-east, east, south-east, south, south-west, west and north-west.' },
+            'north-east, east, south-east, south, south-west, west and north-west.' +
+            bsbRose('display:block;width:160px;height:160px;margin:10px auto 0', false) },
     { id: 'bibby-card', name: 'Bibby’s directions', where: 'on a card she slides across the library desk',
       clue: 'In very neat capitals: <b>FACE {{dir.fromU}}. YOUR NEXT STOP IS {{dir.toU}}. TURN CLOCKWISE.</b> ' +
             'Signed B. PHILE, and underlined once, exactly.' },
@@ -241,7 +271,8 @@ window.ROOM = {
       key: 'dir',
       grade: 1,
       name: 'Bibby’s directions',
-      brief: 'The library is silent, and Mrs Barb Phile, the librarian, whom every student calls Bibby, intends ' +
+      brief: bsbRose('float:right;width:160px;height:160px;margin:0 0 0 2px;shape-outside:circle(46%)', true) +
+             'The library is silent, and Mrs Barb Phile, the librarian, whom every student calls Bibby, intends ' +
              'to keep it that way. She does not give directions out loud. She writes them on a card, slides it ' +
              'across the desk and goes back to her shelves. You find William in the reading corner with a book: ' +
              'he slipped away from the group looking for somewhere quiet, and Bibby, who will make an exception ' +
@@ -281,7 +312,14 @@ window.ROOM = {
           "fromU": "NORTH-EAST",
           "toU": "NORTH-WEST",
           "whole": 360,
-          "eighth": 45
+          "eighth": 45,
+          "misses": [
+            {
+              "value": 315,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            }
+          ]
         },
         {
           "from": "east",
@@ -303,7 +341,19 @@ window.ROOM = {
           "fromU": "SOUTH-EAST",
           "toU": "NORTH",
           "whole": 360,
-          "eighth": 45
+          "eighth": 45,
+          "misses": [
+            {
+              "value": 0,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            },
+            {
+              "value": 360,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            }
+          ]
         },
         {
           "from": "south-west",
@@ -314,7 +364,14 @@ window.ROOM = {
           "fromU": "SOUTH-WEST",
           "toU": "WEST",
           "whole": 360,
-          "eighth": 45
+          "eighth": 45,
+          "misses": [
+            {
+              "value": 270,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            }
+          ]
         },
         {
           "from": "west",
@@ -325,7 +382,19 @@ window.ROOM = {
           "fromU": "WEST",
           "toU": "NORTH",
           "whole": 360,
-          "eighth": 45
+          "eighth": 45,
+          "misses": [
+            {
+              "value": 0,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            },
+            {
+              "value": 360,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            }
+          ]
         },
         {
           "from": "north-west",
@@ -336,7 +405,14 @@ window.ROOM = {
           "fromU": "NORTH-WEST",
           "toU": "SOUTH-WEST",
           "whole": 360,
-          "eighth": 45
+          "eighth": 45,
+          "misses": [
+            {
+              "value": 225,
+              "title": "Daisy points at the card, then at the rose.",
+              "says": "&ldquo;That&rsquo;s where we&rsquo;re going, not how far we turn. Count the points from where you&rsquo;re facing.&rdquo;"
+            }
+          ]
         }
       ],
       missTitle: 'Daisy looks at the dial, then at the compass rose.',

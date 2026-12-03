@@ -141,7 +141,10 @@
           return out;
         }),
         ans: lib.map(function (v) { return numbersIn(v.answer !== undefined ? v.answer : l.answer); }),
-        miss: lib.map(function (v) { return numbersIn(v.miss !== undefined ? v.miss : l.miss); })
+        miss: lib.map(function (v) {
+          return numbersIn(v.miss !== undefined ? v.miss : l.miss)
+            .concat(numbersIn(missesOf(l, v).map(function (m) { return m.value; })));
+        })
       };
     });
 
@@ -209,6 +212,15 @@
   }
   function answerOf(l) { var v = variantOf(l); return v.answer !== undefined ? v.answer : l.answer; }
   function missOf(l) { var v = variantOf(l); return v.miss !== undefined ? v.miss : l.miss; }
+  // A lock, or one of its variants, may name further misconceptions beside `miss` (contract COMPASS-ROSE,
+  // 3 Dec 2026): `misses`, a list of { value, title, says }. A variant's list replaces the lock's. `miss`,
+  // `missTitle` and `missSays` are read first and unchanged, so a lock without `misses` marks, shows and sends
+  // exactly as before. The draw rules above count these values as misconceptions too.
+  function missesOf(l, v) {
+    v = v || variantOf(l);
+    var list = v.misses !== undefined ? v.misses : l.misses;
+    return Array.isArray(list) ? list : [];
+  }
 
   // {{lock.key}} in any authored string is replaced by that lock's drawn value.
   function tokens() {
@@ -804,8 +816,11 @@
     paintClock();
     save();
 
+    var other = null;
     if (isMisconception(l, value)) {
       feedback('near', fill(l.missTitle || 'That is the mistake the room is waiting for.'), fill(l.missSays), !!l.missArt);
+    } else if ((other = otherMiss(l, value))) {
+      feedback('near', fill(other.title || 'That is the mistake the room is waiting for.'), fill(other.says), !!l.missArt);
     } else {
       var wl = wrongLine();
       feedback('bad', fill(wl.head), fill(wl.body));
@@ -841,8 +856,14 @@
     return typeof e === 'string' ? { head: 'Nothing moves.', body: e } : e;
   }
 
-  function isMisconception(l, value) {
-    var m = missOf(l);
+  function isMisconception(l, value) { return isSetting(l, value, missOf(l)); }
+  // The first entry of the lock's `misses` whose value is the setting made, or null.
+  function otherMiss(l, value) {
+    var list = missesOf(l);
+    for (var i = 0; i < list.length; i++) if (list[i] && isSetting(l, value, list[i].value)) return list[i];
+    return null;
+  }
+  function isSetting(l, value, m) {
     if (m === undefined || m === null) return false;
     if (l.instrument.kind === 'keypad') return String(Number(value)) === String(Number(m));
     if (l.instrument.kind === 'pair') {

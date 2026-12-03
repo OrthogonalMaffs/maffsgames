@@ -100,8 +100,29 @@
     v = v || variantOf(l);
     var m = v.miss !== undefined ? v.miss : l.miss;
     if (m === undefined || m === null) return '&mdash;';
-    if (l.instrument.format === 'coordinates') return coords(m, l.instrument);
-    return Array.isArray(m) ? m.join(' and ') : String(m);
+    return [m].concat(missesOf(l, v).map(function (x) { return x.value; })).map(function (x) {
+      if (l.instrument.format === 'coordinates') return coords(x, l.instrument);
+      return Array.isArray(x) ? x.join(' and ') : String(x);
+    }).join(' or ');
+  }
+  // A lock's further misconceptions (engine.js `misses`, contract COMPASS-ROSE): a variant's list replaces the lock's.
+  function missesOf(l, v) {
+    var list = v.misses !== undefined ? v.misses : l.misses;
+    return Array.isArray(list) ? list : [];
+  }
+  // Each further misconception's line once, in the order first listed, with the sets it belongs to.
+  function otherMisses(l) {
+    var seen = [], lib = l.variants && l.variants.length ? l.variants : [{}];
+    lib.forEach(function (v, i) {
+      missesOf(l, v).forEach(function (x) {
+        var key = (x.title || '') + '|' + (x.says || '');
+        var e = seen.filter(function (s) { return s.key === key; })[0];
+        if (!e) seen.push(e = { key: key, says: x.says || '', sets: [], vals: [] });
+        if (e.sets.indexOf(i) < 0) e.sets.push(i);
+        if (i === indexOf(l)) e.vals.push(x.value);
+      });
+    });
+    return seen;
   }
 
   function whenText() {
@@ -184,6 +205,13 @@
             (m.curriculum ? '<p class="print-note">Curriculum: ' + m.curriculum + '</p>' : '') +
             '<p style="margin-top:10px"><b>The misconception it is built around</b> &mdash; ' +
               '<span class="wrongans">' + (undecided(l) ? 'for your set, see the table below' : missOf(l)) + '</span>. ' + fill(l.missSays || '') + '</p>' +
+            otherMisses(l).map(function (e) {
+              var here = undecided(l) ? 'for your set, see the table below'
+                : e.vals.length ? e.vals.join(' or ') : 'not in this set';
+              return '<p style="margin-top:10px"><b>A second misconception</b>' +
+                (multi(l) ? ' (sets ' + e.sets.map(codeOf).join(', ') + ')' : '') + ' &mdash; ' +
+                '<span class="wrongans">' + here + '</span>. ' + fill(e.says) + '</p>';
+            }).join('') +
             '<p style="margin-top:10px"><b>Hint ladder</b>' + (undecided(l) ? ' (worked for Set A, as an example)' : '') + ' (students see these one at a time):</p>' +
             '<ol class="ladder">' + l.hints.map(function (h, k) {
               return '<li><b>' + ['Nudge', 'Method', 'Answer'][k] + ':</b> ' + fill(h) + '</li>';
