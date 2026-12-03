@@ -353,7 +353,7 @@
    "tier": "content"
   },
   "check-large-screen.py": {
-   "how": "kept from the pack (36 needed)",
+   "how": "kept from the pack (35 needed)",
    "label": "Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught)",
    "parts": 36,
    "tier": "content"
@@ -521,7 +521,7 @@
    "tier": "content"
   },
   "verify-some-thingies.py": {
-   "how": "kept from the pack (19 needed)",
+   "how": "kept from the pack (18 needed)",
    "label": "Some Thingies (the thingies' accessories by colour, a medal in pro, on the body and clear of every eye, mouth and accessory, nothing moving under reduced motion; the start screen's crowd, the conga line and Sarge never pushing Start or Next below the fold; the winner crowd growing and never scoring, every thingy drawn (CROWD-FILL: 16 px until the screen is full, then shrinking to fit, never under 6 px, nothing above it moving, the cheer by its size, the count on the results screen; at 1280x720, 1904x864 and 375x667 in both looks); Stage 4's thingy in glasses reacting beside every question and each fact drawn as plates only after marking, a plates of b, shrunk or dropped so Next stays above the fold and the crowd keeps its size (SOME-THINGIES-FACTS: all 192 items at 320x568, 375x667 and 1280x720, both looks, normal and Aa); the character beside the question, Sarge and the thingy in glasses, one measured size from 48 to 96 px beside the question where the room allows, else the top row at 22 px, the same before and after marking, never costing the fold, the fact picture or the crowd, the largest that fits (SOME-THINGIES-HOST: every Stage 3 and 4 item at 320x568, 375x667, 1366x768 and 1920x955, both looks, normal and Aa); Stage 3 drawn as thingies coloured by column with gaps after the 5th, fitting 360 px; the scaffold fading 3, 2, 1 steps, never scoring; winner stays on: at least 10, then to the first wrong or End; the bank's SHA-256 and counts against the contract's and the generator's; all 369 items recomputed: groups x each, the sum's terms, rows x cols, a x b, product / b; every decoy distinct and never the answer, no decoy sum with the answer's total, no groups decoy equal to the groups; the fragment never sent or stored; in both looks every item on screen with its picture counted, every option marked by dataset.val alone, right and wrong, one LINES string then the worked maths; the array turned round after marking; the greeting for each fragment; read aloud on local voices only against a mocked speechSynthesis; every item of every mode and stage above the fold at 360x640 in both looks, speaker showing, as question 1 and 11 (arrays also 5 and 8): every control at every step, then Next after every right-answer line and every decoy (fit_common's sweep, nothing sampled); every mode and stage played in both looks at 360x640, the largest picture, array and sum fitting 360 px; one board submission on stage-N or pro-stage-N, no payload naming the look; fault-injection self-test)",
    "parts": 19,
    "tier": "content"
@@ -575,7 +575,7 @@
    "tier": "content"
   },
   "verify-y-so-steep.py": {
-   "how": "chosen from 23 timed unit(s)",
+   "how": "kept from the pack (3 needed)",
    "label": "Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375 and 320; after every right and every wrong answer the graph read back from plot.js's marks: the correct line, the intercept at (0, c), a rise-over-run triangle whose ratio is m on grid points, the given points and Stage 6's dashed given line, every mark inside the window and labelled, a screen reader told the line; the right answer's every worked line; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, a wrong c and a positive-only bank)",
    "parts": 3,
    "tier": "content"
