@@ -18,6 +18,8 @@
  * An item: { key, stage, sub, stem, figure?, steps, worked, marks, line: {m, c}, needsFractions, neat? }
  * A step: { id, labels: ['m'] | ['c'] | ['m','c'], keys: [[n,d]...], slips: [{vals: [f|null...], why}], instr, generic }
  * Text with a pair of § marks holds TeX between them.
+ * Stages 4-6 end at the c step (contract Y-SO-STEEP-BOXES, 3 Dec 2026): the equation y = mx + c is the last worked line, never
+ * a marked step of its own (it only copied the values the steps before it had found).
  */
 (function (root) {
   'use strict';
@@ -121,9 +123,9 @@
     1: { n: 1, name: 'Read it', mode: 'foundation', blurb: 'Read m and c straight off y = mx + c.', marks: 1, needsFractions: false },
     2: { n: 2, name: 'Spot it', mode: 'foundation', blurb: 'Read m and c from a line on a grid.', marks: 1, needsFractions: false },
     3: { n: 3, name: 'Rearrange it', mode: 'higher', blurb: 'Rearrange to y = mx + c, then read m and c.', marks: 1, needsFractions: true },
-    4: { n: 4, name: 'Two points', mode: 'higher', blurb: 'The gradient, then c, then the equation.', marks: 3, needsFractions: false },
-    5: { n: 5, name: 'Point and gradient', mode: 'higher', blurb: 'Use the point to find c, then write the equation.', marks: 2, needsFractions: false },
-    6: { n: 6, name: 'Parallel and perpendicular', mode: 'higher', blurb: 'Find the gradient from the line you are given, then c.', marks: 3, needsFractions: false }
+    4: { n: 4, name: 'Two points', mode: 'higher', blurb: 'The gradient, then c.', marks: 2, needsFractions: false },
+    5: { n: 5, name: 'Point and gradient', mode: 'higher', blurb: 'Use the point to find c.', marks: 1, needsFractions: false },
+    6: { n: 6, name: 'Parallel and perpendicular', mode: 'higher', blurb: 'Find the gradient from the line you are given, then c.', marks: 2, needsFractions: false }
   };
   var SUBS = { 1: ['std', 'rev', 'unit', 'zeroc', 'std', 'rev', 'zerom'], 2: ['grid'], 3: ['divide', 'move', 'both'], 4: ['pts'], 5: ['pg'], 6: ['par', 'perp'] };
 
@@ -135,14 +137,6 @@
     return { id: id, labels: [label], keys: [key], slips: slips([key], extra), instr: instr, generic: generic };
   }
 
-  // the slips of an equation step, from the line and the point(s) it came through
-  function eqSlips(m, c, points) {
-    var l = [];
-    if (m[0] !== 0) l.push({ vals: [neg(m), null], why: WHY.sign(m) });
-    if (m[0] !== 0) l.push({ vals: [div(F(1), m), null], why: WHY.run });
-    points.forEach(function (p) { l.push({ vals: [null, add(F(p[1]), mul(m, F(p[0])))], why: WHY.sub }); });
-    return l;
-  }
   function neatPoint(points) {
     var best = points[0];
     points.forEach(function (p) { if (Math.abs(p[0]) < Math.abs(best[0])) best = p; });
@@ -249,7 +243,6 @@
       var np = neatPoint(P);
       it.steps.push(oneStep('m', 'm', m, [{ vals: [neg(m)], why: WHY.sign(m) }, { vals: [div(F(1), m)], why: WHY.run }], 'Step 1: the gradient m', 'The gradient is rise over run: the change in y divided by the change in x.'));
       it.steps.push(oneStep('c', 'c', c, P.map(function (p) { return { vals: [add(F(p[1]), mul(m, F(p[0])))], why: WHY.sub }; }), 'Step 2: the intercept c', 'Put one of the points into y = mx + c and solve for c. Either point gives the same c.'));
-      it.steps.push(mcStep(m, c, eqSlips(m, c, P), 'Step 3: the equation, y = mx + c'));
       it.worked = ['Gradient = rise over run = ' + T('\\frac{' + (y2 - y1) + '}{' + dx + '} = ' + ftex(m)) + '.', subLine(m, np, c) + ' (Either point gives the same c.)', 'So ' + T(eqTex(m, c)) + '.'];
     } else if (stage === 5) {
       m = gradient(rng, negative, fractions, 6, 0.45);
@@ -262,8 +255,7 @@
       it.stem = 'A line has gradient ' + T(ftex(m)) + ' and passes through ' + T(pt(x1, y1)) + '. Find its equation.';
       it.line = { m: m, c: c };
       it.needsFractions = !isInt(m);
-      it.steps.push(oneStep('c', 'c', c, [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'Step 1: the intercept c', 'Put the point into y = mx + c, with the gradient you were given, and solve for c.'));
-      it.steps.push(mcStep(m, c, eqSlips(m, c, [[x1, y1]]), 'Step 2: the equation, y = mx + c'));
+      it.steps.push(oneStep('c', 'c', c, [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'The intercept c', 'Put the point into y = mx + c, with the gradient you were given, and solve for c.'));
       it.worked = ['The gradient is given: ' + T('m = ' + ftex(m)) + '.', subLine(m, [x1, y1], c), 'So ' + T(eqTex(m, c)) + '.'];
     } else {
       var perp = sub === 'perp', mo, mAns;
@@ -290,7 +282,6 @@
       }
       it.steps.push(oneStep('m', 'm', m, g6, 'Step 1: the gradient m', perp ? 'Perpendicular lines have gradients that multiply to -1: the negative reciprocal.' : 'Parallel lines have the same gradient.'));
       it.steps.push(oneStep('c', 'c', c, [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'Step 2: the intercept c', 'Put the point into y = mx + c, with your new gradient, and solve for c.'));
-      it.steps.push(mcStep(m, c, eqSlips(m, c, [[x1, y1]]), 'Step 3: the equation, y = mx + c'));
       it.worked = [perp ? 'The given gradient is ' + T(ftex(mo)) + '. Perpendicular: flip it and change the sign, ' + T('m = ' + ftex(m)) + '.' : 'Parallel lines have the same gradient: ' + T('m = ' + ftex(m)) + '.',
         subLine(m, [x1, y1], c), 'So ' + T(eqTex(m, c)) + '.'];
     }

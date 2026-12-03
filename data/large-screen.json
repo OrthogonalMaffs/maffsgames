@@ -1866,8 +1866,8 @@
    }
   },
   "games/y-so-steep/index.html": {
-   "need": 312,
-   "need_aa": 451,
+   "need": 406,
+   "need_aa": 521,
    "thresholds": [
     [
      "height",
@@ -1878,6 +1878,11 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
     ],
     [
      "width",
@@ -1935,12 +1940,12 @@
     ],
     "variants": [],
     "sessions": 15,
-    "questions": 180,
-    "answers": 180,
-    "wrong_answers": 180,
+    "questions": 126,
+    "answers": 126,
+    "wrong_answers": 126,
     "tallest": {
-     "what": "Next after an answer",
-     "question": 1,
+     "what": "the answer controls",
+     "question": 2,
      "seed": 1,
      "window": [
       1280,
@@ -1952,12 +1957,12 @@
     },
     "aa": {
      "sessions": 15,
-     "questions": 180,
-     "answers": 180,
-     "wrong_answers": 180,
+     "questions": 126,
+     "answers": 126,
+     "wrong_answers": 126,
      "tallest": {
-      "what": "Next after an answer",
-      "question": 3,
+      "what": "the answer controls",
+      "question": 2,
       "seed": 1,
       "window": [
        1280,

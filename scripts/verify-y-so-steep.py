@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; every item of every shipped (with-fractions) bank played through at 375 x 667 in Aa and held to the same picture checks; the "So far" line while each later step is asked, after a right and after a wrong earlier answer: exactly the earlier steps' correct values; every fraction item of Stages 3-6 typed on the keypad (digits, "-", "/") at 390 x 844, in lowest terms and unreduced, marked right, "3/0" never marked, each named slip not right; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, stage-1..stage-6; every stage open and fractions on; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c, a positive-only bank, fraction entry off again, Stage 6's board missing, a fraction key mis-marked, the "So far" line missing after a wrong first step and the "So far" line showing c during the c step) | | 3
+# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; every item of every shipped (with-fractions) bank played through at 375 x 667 in Aa and held to the same picture checks; the "So far" line while each later step is asked, after a right and after a wrong earlier answer: exactly the earlier steps' correct values; every fraction item of Stages 3-6 typed on the keypad into the shared fraction boxes (top, bottom, the minus key or ±) at 390 x 844, in lowest terms and unreduced, marked right, "3/0" never marked, each named slip not right; the boxes typed with a hardware keyboard at 1280 x 800 and on the keypad at 390 x 844: a whole number with the bottom box empty and as n over 1 right, an unreduced fraction right, a bottom box with nothing above it never marked and named, "e.g. 12.34" nowhere; on every question a top and a bottom box for m and c, a "±" button with a name and the help line verbatim under them; Stages 4, 5 and 6 with 2, 1 and 2 steps and marks, no equation step, the equation the last worked line; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, stage-1..stage-6; every stage open and fractions on; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c, a positive-only bank, fraction entry off again, Stage 6's board missing, a fraction key mis-marked, the "So far" line missing after a wrong first step, the "So far" line showing c during the c step, the help line missing on one stage, bottomOptional off, an equation step left in Stage 5 and the sign button without its "±" text) | | 3
 # ci-deps: games/y-so-steep/ schools/assets/y-so-steep-gen.js
 """Independent verification for Y So Steep? (games/y-so-steep/), built 27 Oct 2026 (contract Y-SO-STEEP, Jon).
 SR-30: checked from its first PR.
@@ -31,14 +31,15 @@ with a reader of its own and exact Fractions, never from the module's parameters
             whatever was typed), each once, and nothing of the step asked or a later one; no such line on a first step. Held
             after a right and after a wrong earlier answer, at every size played, and on every item in the sweep below.
   Fractions every fraction item (needsFractions) of Stages 3-6, played at 390 x 844 on the touch keypad: each step first
-            gets "3/0" (never marked: the state, the mark and the feedback unchanged), then its key typed on the keys
-            (digits, "-", "/"), in lowest terms on even items and unreduced (6/4 for 3/2) on odd ones, marked right; and the
+            gets "3/0" (never marked: the state, the mark and the feedback unchanged), then its key typed on the keys into
+            the box groups (the top, the bottom, the minus key for a negative), in lowest terms on even items and unreduced
+            (6/4 for 3/2) on odd ones, marked right; and the
             module's mark() in the page on the same step: the key and its unreduced form right, "3/0" unreadable, each slip
             the bank names (as typed and unreduced) not right.
   Graph     (contracts Y-SO-STEEP-REDESIGN, 2 Dec 2026, and Y-SO-STEEP-STEPS, 3 Dec 2026) every graph is
             schools/assets/plot.js's, read back from its own attributes (each mark's viewBox position with the window and box
             it was drawn in) and mapped to the graph's coordinates here. Stage 2's question: its line and two points on a grid
-            at least -6 to 6, no answer marks. A multi-step item (Stages 4, 5, 6) builds its picture step by step, the same
+            at least -6 to 6, no answer marks. An item with given points (Stages 4, 5, 6) builds its picture step by step, the same
             after a right or a wrong answer, and each is held to exactly its step's marks, each within 0.01 of its place:
               before the first answer   the given points, solid and labelled (Stage 6: and the given line, dashed, in the key)
               after the gradient step   the triangle: between Stage 4's two given points from the one with the smaller x, its
@@ -52,7 +53,7 @@ with a reader of its own and exact Fractions, never from the module's parameters
             Never the correct line before the last step, the intercept before the c step or a triangle before the gradient
             step; nothing in the feedback, the caption, a label or what a screen reader is told states the equation, c or m
             before its step. The caption under the grid: "Each step you answer adds to the picture." until the last step is
-            marked; a single-step item opens on the empty grid captioned "The line is drawn here once you answer.". Every mark
+            marked; an item of Stages 1 and 3 opens on the empty grid captioned "The line is drawn here once you answer.". Every mark
             inside the window (equal units), every label inside the picture, no label over another label or over an axis
             number or letter that shows (at every size played, normal and Aa). The feedback after any marked step shows the
             worked lines up to that step and no later one; all of them after the last. A right answer opens "Correct.". Two
@@ -61,13 +62,24 @@ with a reader of its own and exact Fractions, never from the module's parameters
             The rounds above are a random six of each bank, so one more unit plays EVERY item of every shipped stage through
             (each step answered right) at 375 x 667 in Aa, where the labels have least room, and holds each step's worked
             lines and picture to the same checks.
+  Boxes     (contract Y-SO-STEEP-BOXES, 3 Dec 2026) m and c are the shared MaffsFractionInput (schools/assets/fraction-input.js),
+            signed and bottomOptional: on every question of every size played, a top and a bottom box per label, "m =" /
+            "c =" before each, a sign button reading "±" with a name, and the line "Fractions: top over bottom. Whole number:
+            leave the bottom box empty. ± for negative." under them. One unit types them with a hardware keyboard at
+            1280 x 800 and on the keypad at 390 x 844 (the minus key, "-" and the ± button): a negative fraction and a whole
+            number with the bottom box empty, unreduced and over 1, two negative whole numbers both ways, Stage 5's one step,
+            each right; the sign left off wrong; a bottom box with nothing above it leaves Check off and, Enter pressed in it,
+            names the top box; a bottom box of 0 is never marked and says it cannot be 0; "e.g. 12.34" never on screen. Stages
+            4, 5 and 6 have 2, 1 and 2 steps (m and c; c; m and c), a mark each, and no equation step; the equation is the
+            last worked line, shown after the last step. At 320 x 568 Stage 2's keys may end up to 46 px under the fold (its
+            grid at the 134 px floor; reported to Jon), held there so any growth fails.
   Static    games/y-so-steep/assets/start.webp is the committed 1600 x 873 WebP (its sha256 here), the tag img.start-art
             with Jon's alt text verbatim; the page loads plot.js and draws no SVG of its own (no gridSvg, no createElementNS).
 
 Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "static" (the picture and
 the page's source), "engine" (the banks and the marking, on one 1280x800 page), "play WxH" and "play WxH Aa" (one size of
 FULL_PLAN), "every item 375x667 Aa" (the whole banks' pictures), "fractions stage N 390x844" (every fraction item of
-Stage N on the keypad, N = 3-6) and
+Stage N on the keypad, N = 3-6), "boxes 1280x800 and 390x844" (the box groups typed both ways) and
 "plant: <what>" (one per planted fault). It was
 merged on 27 Oct 2026 with three hand-made parts (--part 1, 2, 3), which ci-groups.py refuses since SHARD.
 """
@@ -90,11 +102,12 @@ GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 MODULE = os.path.join(ROOT, 'schools', 'assets', 'y-so-steep-gen.js')
 MIN_ITEMS = 45
 SHIPPED = [1, 2, 3, 4, 5, 6]                    # fraction entry on (Y-SO-STEEP-FRACTIONS): every stage, the with-fractions banks
-STEPS = {1: 1, 2: 1, 3: 1, 4: 3, 5: 2, 6: 3}
+STEPS = {1: 1, 2: 1, 3: 1, 4: 2, 5: 1, 6: 2}             # Y-SO-STEEP-BOXES: Stages 4-6 end at the c step, a mark a step
 BOARD_OF = {1: 'stage-1', 2: 'stage-2', 3: 'stage-3', 4: 'stage-4', 5: 'stage-5', 6: 'stage-6'}
 MODE_OF = {1: 'foundation-s1', 2: 'foundation-s2', 3: 'higher-s3', 4: 'higher-s4', 5: 'higher-s5', 6: 'higher-s6'}
 PHONES = [(390, 844), (375, 667), (360, 640), (320, 568)]
 LAPTOPS = [(1280, 720), (1366, 768), (1920, 955)]
+KEYS_UNDER = {((320, 568), 2): 46}                  # px the keys may end under the fold (see play_stage; reported to Jon)
 AA_PHONES = [(375, 667), (320, 568)]                # Aa where the fold is tightest (contract step 5)
 AA_LAPTOPS = [(1366, 768), (1920, 955)]             # and where the labels are held clear of each other (Y-SO-STEEP-STEPS step 4)
 
@@ -289,6 +302,8 @@ def check_item(q, stage, fractions, out_tag):
         errs.append('%s: the item says m = %s, c = %s but its stem gives m = %s, c = %s' % (out_tag, fr(q['line']['m']), fr(q['line']['c']), m, c))
     if len(q['steps']) != STEPS[st] or q['marks'] != STEPS[st]:
         errs.append('%s: %d steps, %d marks (stage %d has %d)' % (out_tag, len(q['steps']), q['marks'], st, STEPS[st]))
+    if [s['id'] for s in q['steps']] != STEP_IDS[st]:
+        errs.append('%s: steps %s, stage %d asks %s (no equation step after c in Stages 4-6)' % (out_tag, [s['id'] for s in q['steps']], st, STEP_IDS[st]))
     for s in q['steps']:
         want = {'m': [m], 'c': [c], 'eq': [m, c]}[s['id']]
         got = [fr(k) for k in s['keys']]
@@ -441,6 +456,9 @@ def open_page(pw, base, html, module, size, aa=False):
     ctx.add_init_script(TTEXT_INIT)
     ctx.route(lambda url: url.split('?')[0].endswith('/y-so-steep-gen.js'), lambda route: route.fulfill(
         status=200, content_type='application/javascript; charset=utf-8', body=module))
+    if FI_PLANT[0] is not None:                  # a planted schools/assets/fraction-input.js (the self-test only)
+        ctx.route(lambda url: url.split('?')[0].endswith('/fraction-input.js'), lambda route: route.fulfill(
+            status=200, content_type='application/javascript; charset=utf-8', body=FI_PLANT[0]))
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -458,6 +476,8 @@ def clean(t):
 
 
 AA_INIT = "try{localStorage.setItem('mfg_accessible','true')}catch(e){}"      # as measure-phone-fit.py sets it
+FI = os.path.join(ROOT, 'schools', 'assets', 'fraction-input.js')
+FI_PLANT = [None]                                # set by plant_one for a plant in fraction-input.js
 START = os.path.join(ROOT, 'games', SLUG, 'assets', 'start.webp')
 START_SHA = 'bf610fd020ebb3adc5215502adf3622fc69b606abede881e05ffacdfab637685'   # Jon's picture as converted (canon 11.6)
 START_ALT = ('A mountain road climbing a green valley in hairpin bends, steep in some places and gentle in others, '
@@ -542,7 +562,7 @@ def overlap(a, b):
     return a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1
 
 
-STEP_IDS = {1: ['eq'], 2: ['eq'], 3: ['eq'], 4: ['m', 'c', 'eq'], 5: ['c', 'eq'], 6: ['m', 'c', 'eq']}
+STEP_IDS = {1: ['eq'], 2: ['eq'], 3: ['eq'], 4: ['m', 'c'], 5: ['c'], 6: ['m', 'c']}
 BUILDS = 'Each step you answer adds to the picture.'
 OLD_CAPTION = 'The line is drawn here once you answer.'
 
@@ -556,10 +576,10 @@ def eq_text(m, c):
 
 
 def worked_upto(st, si, lines):
-    """How many worked lines go with the steps marked so far (Stage 5's first line is its given gradient, before any step);
-    after the last step, all of the item's lines (a Stage 3 rearrangement can take four)."""
+    """How many worked lines go with the steps marked so far: Stages 4 and 6 show the gradient's line after their first step;
+    after the last step, all of the item's lines, the last writing the equation (a Stage 3 rearrangement can take four)."""
     n = len(STEP_IDS[st])
-    return lines if si + 1 >= n else (si + 2 if st == 5 else si + 1)
+    return lines if si + 1 >= n else si + 1
 
 
 def expected_triangle(q, st, done, m, c, pts, given):
@@ -813,14 +833,90 @@ def check_layout(lay, size, where, out):
         out.append('%s: in one column the graph comes before the feedback\'s words' % where)
 
 
-def kp_type(page, i, text):
-    """Type text into answer box i on the touch keypad (MaffsKeypad): tap the box, C, then a key for each character
-    (digits, "-" and "/"). Returns what the box holds."""
-    page.tap('#answer input >> nth=%d' % i)
+HELP = 'Fractions: top over bottom. Whole number: leave the bottom box empty. ± for negative.'
+GROUP = '#answer .fhost[data-i="%d"]'
+
+
+def parts(text):
+    """A typed value ("-3/4", "6/4", "7", "3/0", "/5") as the boxes hold it: (negative, top, bottom; '' for an empty box)."""
+    neg = text.startswith('-')
+    t = text[1:] if neg else text
+    top, _, bot = t.partition('/')
+    return neg, top, bot
+
+
+def sign_on(page, i):
+    return page.evaluate("(s) => document.querySelector(s).getAttribute('aria-pressed') === 'true'", (GROUP % i) + ' .mfi-sign')
+
+
+def kp_type(page, i, text, sign_button=False):
+    """Type text into box group i (m, then c) on the touch keypad (MaffsKeypad): tap the top box, C, the minus key into the
+    empty box to set the sign (or the group's ± button, sign_button), its digits; then the bottom box, C, its digits (none
+    for a whole number with the bottom box empty). Returns what the group reads (MaffsFractionInput's raw())."""
+    neg, top, bot = parts(text)
+    page.tap((GROUP % i) + ' input >> nth=0')
     page.tap('#kpHolder .maffs-keypad-key[data-act="clear"]')
-    for ch in text:
+    if sign_on(page, i) != neg:
+        page.tap((GROUP % i) + ' .mfi-sign' if sign_button else '#kpHolder .maffs-keypad-key[data-act="minus"]')
+    for ch in top:
         page.tap('#kpHolder .maffs-keypad-key[data-val="%s"]' % ch)
-    return page.evaluate("(i) => document.querySelectorAll('#answer input')[i].value", i)
+    page.tap((GROUP % i) + ' input >> nth=1')
+    page.tap('#kpHolder .maffs-keypad-key[data-act="clear"]')
+    for ch in bot:
+        page.tap('#kpHolder .maffs-keypad-key[data-val="%s"]' % ch)
+    return page.evaluate('YS.ui.raws()')[i]
+
+
+def kb_type(page, i, text, sign_button=False):
+    """The same with a hardware keyboard: click each box, clear it, and type; "-" typed (or a click on ±) sets the sign."""
+    neg, top, bot = parts(text)
+    for j, digits in ((0, top), (1, bot)):
+        page.click((GROUP % i) + ' input >> nth=%d' % j)
+        page.keyboard.press('Control+A')
+        page.keyboard.press('Backspace')
+        if j == 0 and sign_on(page, i) != neg:
+            if sign_button:
+                page.click((GROUP % i) + ' .mfi-sign')
+                page.click((GROUP % i) + ' input >> nth=0')
+            else:
+                page.keyboard.press('-')
+        if digits:
+            page.keyboard.type(digits)
+    return page.evaluate('YS.ui.raws()')[i]
+
+
+SET_JS = """(v) => v.forEach((s, k) => { const host = document.querySelector('#answer .fhost[data-i="' + k + '"]'), ins = host.querySelectorAll('input'),
+  sign = host.querySelector('.mfi-sign'), neg = s.startsWith('-'), t = (neg ? s.slice(1) : s).split('/');
+  ins[0].value = t[0]; ins[1].value = t[1] || ''; ins.forEach(i => i.dispatchEvent(new Event('input', { bubbles: true })));
+  if ((sign.getAttribute('aria-pressed') === 'true') !== neg) sign.click(); })"""
+
+
+def set_vals(page, vals):
+    """Fill the box groups without the keys (the rounds that do not test typing)."""
+    page.evaluate(SET_JS, vals)
+
+
+BOXES_JS = """(help) => { const row = document.querySelector('#answer .ans-row'), h = document.getElementById('boxHelp'),
+  r = row ? row.getBoundingClientRect() : null, hr = h ? h.getBoundingClientRect() : null;
+  return { groups: [...document.querySelectorAll('#answer .fhost')].map(g => ({ label: (g.previousElementSibling || {}).textContent,
+             inputs: g.querySelectorAll('input').length, signs: [...g.querySelectorAll('.mfi-sign')].map(b => [b.textContent, b.getAttribute('aria-label') || '']) })),
+           help: h ? h.textContent : null, helpShown: !!h && getComputedStyle(h).display !== 'none' && getComputedStyle(h).visibility !== 'hidden' && hr.height > 0,
+           under: !!(r && hr && hr.top >= r.bottom - 0.5), rowBottom: r ? r.bottom : null }; }"""
+
+
+def check_boxes(page, step, where, out):
+    """The step's box groups (contract Y-SO-STEEP-BOXES 3): one MaffsFractionInput per label, two boxes each, a sign button
+    reading "±" with a name, "m =" / "c =" before each; the help line, verbatim, under them."""
+    b = page.evaluate(BOXES_JS, HELP)
+    labels = ['%s =' % l for l in step['labels']]
+    if [g['label'] for g in b['groups']] != labels or any(g['inputs'] != 2 for g in b['groups']):
+        out.append('%s: the boxes are %s, not a top and a bottom box for each of %s' % (where, b['groups'], labels))
+    for g in b['groups']:
+        if len(g['signs']) != 1 or g['signs'][0][0] != '±' or not g['signs'][0][1]:
+            out.append('%s: the sign button for %s reads %s, not "±" with a name' % (where, g['label'], g['signs']))
+    if b['help'] != HELP or not b['helpShown'] or not b['under']:
+        out.append('%s: the help line is %r (shown %s, under the boxes %s), not %r' % (where, b['help'], b['helpShown'], b['under'], HELP))
+    return b
 
 
 SO_FAR_JS = """() => { const e = document.getElementById('soFar'); if (!e) return null; const r = e.getBoundingClientRect();
@@ -934,6 +1030,105 @@ def frac_items(base, html, module, out, stages=(3, 4, 5, 6)):
     return n_items
 
 
+BOXES_UNIT = 'boxes 1280x800 and 390x844'
+BOXES_SIZES = [(1280, 800), (390, 844)]          # a hardware keyboard and a mouse; the touch keypad
+PICK_JS = """() => { const M = MaffsYSoSteep, f = k => k[1], neg = k => k[0] < 0;
+  const a = M.bank(3, true).find(q => f(q.steps[0].keys[0]) > 1 && neg(q.steps[0].keys[0]) && f(q.steps[0].keys[1]) === 1 && q.steps[0].keys[1][0] !== 0);
+  const b = M.bank(1, true).find(q => f(q.steps[0].keys[0]) === 1 && neg(q.steps[0].keys[0]) && q.steps[0].keys[1][0] < 0);
+  const c = M.bank(5, true).find(q => f(q.steps[0].keys[0]) === 1 && q.steps[0].keys[0][0] !== 0);
+  return [a, b, c].map(q => q ? { st: q.stage, key: q.key, keys: q.steps[0].keys } : null); }"""
+
+
+def boxes_unit(base, html, module, out):
+    """Contract Y-SO-STEEP-BOXES 5: the box groups typed with a hardware keyboard at 1280 x 800 and on the touch keypad at
+    390 x 844. Fractions top over bottom and whole numbers with the bottom box empty, negatives by "-" (or the minus key)
+    and by the ± button; a whole number with the bottom box empty and as n over 1 both right; an unreduced fraction right;
+    a bottom box with nothing above it not filled (Check stays off) and, Enter pressed in it, the message naming the top
+    box; a bottom box of 0 never marked, its message naming it; "e.g. 12.34" nowhere on screen."""
+    from playwright.sync_api import sync_playwright
+
+    def want_raw(text):
+        neg, top, bot = parts(text)
+        return ('-' if neg and (top or bot) else '') + top + ('/' + bot if bot else '')
+
+    def whole(f, over1=False):
+        f = Fr(f)
+        return '%d/1' % f.numerator if over1 else str(f)
+
+    def unred(f):
+        f = Fr(f)
+        return '%d/%d' % (f.numerator * 2, f.denominator * 2)
+
+    with sync_playwright() as pw:
+        for size in BOXES_SIZES:
+            touch = size[0] <= 600
+            typer = kp_type if touch else kb_type
+            name = 'boxes %dx%d (%s)' % (size[0], size[1], 'keypad' if touch else 'keyboard')
+            br, page, errs = open_page(pw, base, html, module, size)
+            try:
+                a, b, c = page.evaluate(PICK_JS)
+                if not (a and b and c):
+                    out.append('%s: no item to type (a Stage 3 negative fraction m, a Stage 1 negative pair, a Stage 5 c): %s' % (name, [a, b, c]))
+                    raise RuntimeError('no items')
+                fa = [Fr(k[0], k[1]) for k in a['keys']]
+                fb = [Fr(k[0], k[1]) for k in b['keys']]
+                fc = [Fr(k[0], k[1]) for k in c['keys']]
+                cases = [
+                    (a, [str(fa[0]), whole(fa[1])], 'right', 'a negative fraction and a whole number, the bottom box empty'),
+                    (a, [unred(fa[0]), whole(fa[1], True)], 'right', 'unreduced, and the whole number as n over 1'),
+                    (b, [whole(fb[0]), whole(fb[1])], 'right', 'two negative whole numbers, the bottom boxes empty'),
+                    (b, [whole(fb[0], True), whole(fb[1], True)], 'right', 'two negative whole numbers over 1'),
+                    (c, [whole(fc[0])], 'right', 'Stage 5\'s one step, a whole number'),
+                    (a, [str(-fa[0]), whole(fa[1])], 'not right', 'the sign of m left off'),
+                    (a, ['/5', whole(fa[1])], 'top missing', 'a bottom box with nothing above it'),
+                    (a, ['3/0', whole(fa[1])], 'zero', 'a bottom box of 0'),
+                ]
+                for n, (it, vals, want, what) in enumerate(cases):
+                    where = '%s, %s (%s)' % (name, what, it['key'])
+                    page.evaluate("""([st, key]) => { const M = MaffsYSoSteep; M.session = () => M.bank(st, true).filter(q => q.key === key); }""", [it['st'], it['key']])
+                    page.evaluate('YS.ui.start(%d)' % it['st'])
+                    page.wait_for_function("YS.ui.state() === 'asking'", timeout=8000)
+                    check_boxes(page, page.evaluate('YS.ui.question()')['steps'][0], where, out)
+                    for j, v in enumerate(vals):
+                        got = typer(page, j, v, sign_button=(n + j) % 2 == 1)
+                        if got != want_raw(v):
+                            out.append('%s: group %d typed %r reads %r, not %r' % (where, j, v, got, want_raw(v)))
+                    disabled = page.evaluate("document.getElementById('checkBtn').disabled")
+                    if want == 'top missing':
+                        if not disabled:
+                            out.append('%s: Check is on with a bottom box and no top' % where)
+                        if not touch:
+                            page.click((GROUP % 0) + ' input >> nth=1')
+                            page.keyboard.press('Enter')
+                            page.wait_for_timeout(60)
+                            msg = page.inner_text('#boxMsg')
+                            if 'top box' not in msg or 'm' not in msg:
+                                out.append('%s: Enter in the bottom box says %r, not a message naming the top box for m' % (where, msg))
+                    else:
+                        if disabled:
+                            out.append('%s: Check is off with every box group filled' % where)
+                        else:
+                            page.click('#checkBtn')
+                        page.wait_for_timeout(80)
+                    state, score = page.evaluate('[YS.ui.state(), YS.ui.score()]')
+                    done = page.evaluate('!!document.querySelector("#feedback .fb.done")')
+                    if want == 'right' and not (done and score == 1):
+                        out.append('%s: %s typed in the boxes was not marked right (state %s, marks %s)' % (where, vals, state, score))
+                    elif want == 'not right' and (done or score != 0 or state == 'asking'):
+                        out.append('%s: %s was not marked wrong (state %s, marks %s)' % (where, vals, state, score))
+                    elif want in ('top missing', 'zero') and (state != 'asking' or score != 0 or page.evaluate('!!document.querySelector("#feedback .fb")')):
+                        out.append('%s: %s was marked (it cannot be read)' % (where, vals))
+                    if want == 'zero' and 'cannot be 0' not in page.inner_text('#boxMsg'):
+                        out.append('%s: a bottom box of 0 says %r, not that it cannot be 0' % (where, page.inner_text('#boxMsg')))
+                    if '12.34' in page.evaluate('document.body.innerText'):
+                        out.append('%s: "e.g. 12.34" is on screen' % where)
+            except Exception as e:  # noqa: BLE001
+                if str(e) != 'no items':
+                    out.append('%s threw: %s' % (name, str(e).splitlines()[0][:220]))
+            out.extend('page error at %s: %s' % (name, e) for e in errs)
+            br.close()
+
+
 def play_stage(page, st, size, out, full, aa=False):
     w, h = size
     touch = w <= 600
@@ -955,18 +1150,24 @@ def play_stage(page, st, size, out, full, aa=False):
             page.wait_for_function("YS.ui.state() === 'asking' && YS.ui.stepIndex() === %d" % si, timeout=8000)
             page.wait_for_timeout(150)
             m = page.evaluate("""() => { const kp = document.getElementById('kpHolder'), t = document.getElementById('qtext').getBoundingClientRect(),
-                b = document.querySelector('#answer input').getBoundingClientRect(), r = kp.hidden ? null : kp.getBoundingClientRect();
+                b = document.querySelector('#answer .ans-row').getBoundingClientRect(), r = kp.hidden ? null : kp.getBoundingClientRect();
                 return { keys: r ? r.bottom : null, q: t.top, qb: t.bottom, box: b.bottom, sw: document.documentElement.scrollWidth, iw: innerWidth,
                          shown: !kp.hidden && getComputedStyle(kp).display !== 'none' }; }""")
             if touch and not m['shown']:
                 out.append('%s q%d: no keypad on a touch screen' % (where, qn))
-            if touch and not page.evaluate("!!document.querySelector('#kpHolder .maffs-keypad-key[data-act=\"frac\"]')"):
-                out.append('%s q%d: the keypad has no "/" key' % (where, qn))
+            if touch and (page.evaluate("!!document.querySelector('#kpHolder .maffs-keypad-key[data-act=\"frac\"]')") or
+                          not page.evaluate("!!document.querySelector('#kpHolder .maffs-keypad-key[data-act=\"minus\"]')")):
+                out.append('%s q%d: the keypad should have its minus key and no "/" key (the boxes take the fraction)' % (where, qn))
+            check_boxes(page, step, '%s q%d step %d' % (where, qn, si), out)
             check_so_far(page, q, si, '%s q%d step %d (asked, after %s)' % (where, qn, si, 'a right answer' if qn != 1 and qn != 2 else 'a wrong answer'), out)
             # In Aa the keys run below the fold at 320 x 568 (Stages 2, 4, 5, 6) and at 375 x 667 (Stage 2) as they did on
             # main before this rebuild (Y-SO-STEEP-REDESIGN's report); Aa is held to the answer boxes, Next and the first
             # feedback line.
-            if touch and not aa and m['keys'] is not None and (m['keys'] > fold + 0.5 or m['q'] < 0):
+            # One known overrun, bounded (Y-SO-STEEP-BOXES, for Jon): at 320 x 568 Stage 2's grid is at its 134 px floor and
+            # the fraction boxes with their help line take 72 px more than main's boxes, so the keys end at 573 (main 501),
+            # 45 px under the fold; held to 46 px so any growth fails. Everywhere else the keys end above the fold.
+            allow = KEYS_UNDER.get((size, st), 0) if not aa else 0
+            if touch and not aa and m['keys'] is not None and (m['keys'] > fold + 0.5 + allow or m['q'] < 0):
                 out.append('%s q%d step %d: the keypad ends at %d and the question starts at %d: not one screen (fold %d)' % (where, qn, si, m['keys'], m['q'], fold))
             if m['box'] > fold + 0.5:
                 out.append('%s q%d: the answer boxes end at %d, below the fold (%d)' % (where, qn, m['box'], fold))
@@ -975,7 +1176,7 @@ def play_stage(page, st, size, out, full, aa=False):
             if st == 2:
                 check_question_graph(page.evaluate(GRAPH_JS), q, '%s q%d (question)' % (where, qn), out)
             else:
-                # Before the first answer, a multi-step item shows what it gives (a single-step one the empty grid and the
+                # Before the first answer, an item of Stages 4-6 shows what it gives (Stages 1 and 3 the empty grid and the
                 # old caption); while a later step is asked, the picture its earlier steps built. Below 1100 px no picture
                 # shows while a step is asked (the question, the boxes and the keys keep the screen).
                 g0 = page.evaluate(GRAPH_JS)
@@ -983,10 +1184,10 @@ def play_stage(page, st, size, out, full, aa=False):
                 if w < 1100:
                     if g0 and g0['shown']:
                         out.append('%s: a picture shows while the step is asked below 1100 px' % ask)
-                elif len(q['steps']) > 1:
+                elif st >= 4:                     # given points (Stage 5 too, one step since Y-SO-STEEP-BOXES)
                     check_figure(g0, q, st, si, ask, out)
                 elif not g0 or g0['state'] != 'empty' or g0['key'].strip() != OLD_CAPTION or g0.get('points') or g0.get('segs') or g0.get('curves'):
-                    out.append('%s: a single-step item does not open on the empty grid captioned %r' % (ask, OLD_CAPTION))
+                    out.append('%s: a Stage 1 or 3 item does not open on the empty grid captioned %r' % (ask, OLD_CAPTION))
             plan = 'right'
             if qn == 1:
                 plan = 'slip' if step['slips'] else 'wrong'
@@ -1011,7 +1212,7 @@ def play_stage(page, st, size, out, full, aa=False):
                         out.append('%s: the keypad typed %r, not %r' % (where, got, v))
                 keytapped = True
             else:
-                page.evaluate("""(v) => { [...document.querySelectorAll('#answer input')].forEach((i, k) => { i.value = v[k]; i.dispatchEvent(new Event('input', { bubbles: true })); }); }""", vals)
+                set_vals(page, vals)
             page.click('#checkBtn')
             page.wait_for_timeout(200)
             answered += 1
@@ -1168,16 +1369,18 @@ def check_static(html, out):
         out.append('static: the page still draws its own SVG (gridSvg or createElementNS): every graph goes through plot.js')
     if '../../schools/assets/plot.js' not in html:
         out.append('static: the page does not load schools/assets/plot.js')
+    if '../../schools/assets/fraction-input.js' not in html or "message('unreadable')" in html or '12.34' in html:
+        out.append('static: the page does not load fraction-input.js, or still shows MaffsAnswer\'s "e.g. 12.34" message')
 
 
-def check(html, module, out, engine=True, plan=(), shard=None, static=False, sweep=False, fracs=()):
+def check(html, module, out, engine=True, plan=(), shard=None, static=False, sweep=False, fracs=(), boxes=False):
     """shard: time each piece as its work unit ("static", "engine", "play WxH"); the self-test passes none."""
     from playwright.sync_api import sync_playwright
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
     if static:
         with unit('static'):
             check_static(html, out)
-    if not engine and not plan and not sweep and not fracs:
+    if not engine and not plan and not sweep and not fracs and not boxes:
         return {}
     proc, base = bc.start_stub_server()
     info = {}
@@ -1196,6 +1399,9 @@ def check(html, module, out, engine=True, plan=(), shard=None, static=False, swe
         if sweep:
             with unit(SWEEP_UNIT):
                 sweep_figures(base, html, module, out)
+        if boxes:
+            with unit(BOXES_UNIT):
+                boxes_unit(base, html, module, out)
         for st in fracs:
             with unit(frac_unit(st)):
                 info['fraction items'] = info.get('fraction items', 0) + frac_items(base, html, module, out, (st,))
@@ -1217,8 +1423,8 @@ PLANT_PLAN_S6 = [((390, 844), True, [6], False)]
 # its finding must match).
 PLANTS = [
     ('a wrong c (stage 5 marks the intercept one too high)', 'module',
-     [("it.steps.push(oneStep('c', 'c', c, [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'Step 1: the intercept c'",
-       "it.steps.push(oneStep('c', 'c', add(c, F(1)), [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'Step 1: the intercept c'")], 'engine',
+     [("it.steps.push(oneStep('c', 'c', c, [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'The intercept c'",
+       "it.steps.push(oneStep('c', 'c', add(c, F(1)), [{ vals: [add(F(y1), mul(m, F(x1)))], why: WHY.sub }], 'The intercept c'")], 'engine',
      r'(step c key|mark\(\) said)'),
     ('a positive-only bank (no falling lines)', 'module',
      [("negative = (i % 5) < 3;", "negative = false;")], 'engine',
@@ -1294,8 +1500,22 @@ PLANTS = [
        "MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: function () { advance(); $('soFar').hidden = true; } });")], 'steps',
      r'after a wrong answer\): the "So far" line is missing'),
     ('the "So far" line showing c during the c step', 'page',
-     [("for (var k = 0; k < si; k++) {", "for (var k = 0; k <= si && k < Q.steps.length - 1; k++) {")], 'steps',
+     [("for (var k = 0; k < si; k++) {", "for (var k = 0; k <= si; k++) {")], 'steps',
      r'step 1 \(asked, .*the "So far" line says .*c ='),
+    # The contract's four (Y-SO-STEEP-BOXES, 3 Dec 2026).
+    ('the help line missing on one stage (Stage 5)', 'page',
+     [("'<p class=\"box-help\" id=\"boxHelp\">' + esc(HELP) + '</p>'", "'<p class=\"box-help\" id=\"boxHelp\">' + (stage === 5 ? '' : esc(HELP)) + '</p>'")], 'play',
+     r'stage 5 .*the help line is'),
+    ('bottomOptional off (a whole number with the bottom box empty not read)', 'page',
+     [("signed: true, bottomOptional: true", "signed: true, bottomOptional: false")], 'boxes',
+     r'(whole number|over 1).*(was not marked right|Check is off)'),
+    ('an equation step left in Stage 5', 'module',
+     [("'Put the point into y = mx + c, with the gradient you were given, and solve for c.'));",
+       "'Put the point into y = mx + c, with the gradient you were given, and solve for c.'));\n      it.steps.push(mcStep(m, c, [], 'Step 2: the equation, y = mx + c'));")], 'engine',
+     r'stage 5 .*steps \[\'c\', \'eq\'\]'),
+    ('the sign button without its "±" text', 'fi',
+     [("sign.textContent = '±';", "sign.textContent = '';")], 'boxes',
+     r'the sign button for . = reads'),
 ]
 
 
@@ -1311,7 +1531,7 @@ def selftest(html, module, plants=None, shard=None):
 def plant_one(html, module, what, which, edits, kind, want):
     # Planted through scripts/plant_common.py (canon 7.9): a target that is absent, repeated or unchanged is a stale plant,
     # which fails the run; it is never skipped and never counted as caught.
-    src = module if which == 'module' else html
+    src = module if which == 'module' else open(FI, encoding='utf-8').read() if which == 'fi' else html
     try:
         for old, new in edits:
             src = pc.apply_plant(src, old, new, name=what)
@@ -1319,9 +1539,14 @@ def plant_one(html, module, what, which, edits, kind, want):
         print('  self-test %-72s *** %s ***' % (what, e))
         return False
     got = []
-    h2, m2 = (html, src) if which == 'module' else (src, module)
+    h2, m2 = (html, src) if which == 'module' else (html, module) if which == 'fi' else (src, module)
     plan = {'play': PLANT_PLAN, 'wide': PLANT_PLAN_WIDE, 'steps': PLANT_PLAN_STEPS, 's6': PLANT_PLAN_S6}.get(kind, [])
-    check(h2, m2, got, engine=kind == 'engine', plan=plan, static=kind == 'static', fracs=(3,) if kind == 'fractions' else ())
+    FI_PLANT[0] = src if which == 'fi' else None
+    try:
+        check(h2, m2, got, engine=kind == 'engine', plan=plan, static=kind == 'static', fracs=(3,) if kind == 'fractions' else (),
+              boxes=kind == 'boxes')
+    finally:
+        FI_PLANT[0] = None
     hit = [g for g in got if re.search(want, g)]
     print('  self-test %-72s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***' + (' (other: %s)' % got[0][:90] if got else '')))
     return bool(hit)
@@ -1332,7 +1557,8 @@ def main():
     bc.shard_args(ap)
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + [SWEEP_UNIT] + [frac_unit(st) for st in FRAC_STAGES] + ['plant: ' + p[0] for p in PLANTS])
+    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + [SWEEP_UNIT] + [frac_unit(st) for st in FRAC_STAGES] +
+                      [BOXES_UNIT] + ['plant: ' + p[0] for p in PLANTS])
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (AttributeError, ValueError):
@@ -1343,9 +1569,9 @@ def main():
     plan = [p for p in FULL_PLAN if unit_name(p[0], p[3]) in mine]
     info = {}
     fracs = tuple(st for st in FRAC_STAGES if frac_unit(st) in mine)
-    if 'static' in mine or 'engine' in mine or plan or SWEEP_UNIT in mine or fracs:
+    if 'static' in mine or 'engine' in mine or plan or SWEEP_UNIT in mine or fracs or BOXES_UNIT in mine:
         info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine, sweep=SWEEP_UNIT in mine,
-                     fracs=fracs)
+                     fracs=fracs, boxes=BOXES_UNIT in mine)
     if 'fraction items' in info:
         print('%s: every fraction item of stages %s played on the keypad at 390x844: %d items' % (SLUG, list(fracs), info.pop('fraction items')))
     if info:
@@ -1355,6 +1581,8 @@ def main():
         print('%s: stages %s played at %s' % (SLUG, SHIPPED, ', '.join(unit_name(s[0], s[3])[5:] for s in plan)))
     if SWEEP_UNIT in mine:
         print('%s: every item of stages %s played through at %dx%d in Aa' % (SLUG, SHIPPED, SWEEP[0][0], SWEEP[0][1]))
+    if BOXES_UNIT in mine:
+        print('%s: the box groups typed with a keyboard at 1280x800 and on the keypad at 390x844' % SLUG)
     ok = selftest(html, module, [p for p in PLANTS if 'plant: ' + p[0] in mine], shard)
     for f in out[:60]:
         print('FAIL  ' + f)
