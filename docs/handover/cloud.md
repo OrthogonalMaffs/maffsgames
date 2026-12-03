@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-03 (cloud): Y-SO-STEEP-STEPS (Y So Steep?'s multi-step questions never show a step not yet asked: the working stops at the step just marked and the graph builds step by step; `docs/handover/contracts/2026-12-03-y-so-steep-steps.md`)
+
+Claude Code (cloud), branch `claude/trusting-bohr-8efxl4` from main 9aa57f4. Medium tier (merge on green); the game stays unlisted.
+- **Close-out, CORRECT-OPENER:** [#980](https://github.com/OrthogonalMaffs/maffsgames/pull/980) squash-merged as d03c42c by merge-pr.py: "MERGED #980 (squash, d03c42c). main head d03c42c. Judged: run 47060741519", its last line "main d03c42c run 47083139757: GREEN" (both the contract's quotations). Read by `gh api` this session, main on d03c42c: check-site 47083139757, phone-fit-full 47083139735 and pages 47083137149, each completed, success, on its first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the page and its verifier, the Gate, then merge-pr.py; the merge is recorded by the lane's next task (close-out rule).
+
 ## 2026-12-03 (cloud): CORRECT-OPENER (every game's right-answer feedback opens with "Correct.", never "Yes."; a site check, `scripts/check-right-opener.py`, keeps it so; `docs/handover/contracts/2026-12-03-correct-opener.md`)
 
 Claude Code (cloud), branch `claude/affectionate-lamport-sx0o0t` from main 35c87ef. Small tier (merge on green).
