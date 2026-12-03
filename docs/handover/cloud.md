@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-03 (cloud): Y-SO-STEEP-FRACTIONS (fractions on in Y So Steep?, Stage 3 open, Stage 6's board, the "So far" line; `docs/handover/contracts/2026-12-03-y-so-steep-fractions.md`)
+
+Claude Code (cloud), branch `claude/modest-shannon-v3fh02` from main 9ba8d8c. Small tier (merge on green).
+- **Close-out, KEYPAD-FRACTION:** [#982](https://github.com/OrthogonalMaffs/maffsgames/pull/982) squash-merged as 472ebe5 by merge-pr.py: "MERGED #982 (squash, 472ebe5). main head 472ebe5. Judged: run 47107686149", its last line "main 472ebe5 run 47134185915: GREEN" (both the contract's quotations). Read by `gh api` this session, main on 472ebe5: check-site 47134185915, phone-fit-full 47134185842 and pages 47134177276, each completed, success, on its first attempt. PR-head flake: check-site 47127867133 on 84206d9, attempt 1 red only in "PR budget (measured times)", cancelled at its limit (14:44:56 to 14:50:10, the lane reported 3 min 22 s of set-up) and so the Gate; attempt 2 GREEN. Its contract moved to `docs/history/contracts/`.
+- **Next:** the page change, the verifier, phone fit, the Gate.
+
 ## 2026-12-03 (cloud): KEYPAD-FRACTION (the shared keypad's opt-in "/" key, {keys: {fraction: true}}, with its check and plants; `docs/handover/contracts/2026-12-03-keypad-fraction.md`)
 
 Claude Code (cloud), branch `claude/serene-maxwell-3to49d` from main 3210370. Small tier (merge on green).
