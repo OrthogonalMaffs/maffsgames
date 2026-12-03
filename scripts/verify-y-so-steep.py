@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375 and 320; after every right and every wrong answer the graph read back from plot.js's marks: the correct line, the intercept at (0, c), a rise-over-run triangle whose ratio is m on grid points, the given points and Stage 6's dashed given line, every mark inside the window and labelled, a screen reader told the line; the right answer's every worked line; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, a wrong c and a positive-only bank) | | 3
+# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; every item of every shipped bank played through at 375 x 667 in Aa and held to the same picture checks; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, none for stage 6; stage 3 and fractions off; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c and a positive-only bank) | | 3
 # ci-deps: games/y-so-steep/ schools/assets/y-so-steep-gen.js
 """Independent verification for Y So Steep? (games/y-so-steep/), built 27 Oct 2026 (contract Y-SO-STEEP, Jon).
 SR-30: checked from its first PR.
@@ -23,23 +23,38 @@ with a reader of its own and exact Fractions, never from the module's parameters
             answer, then a wrong one) at the other sizes, and in Aa at 375 x 667 and 320 x 568; keypad, question, Next and the
             first feedback line above the fold; no sideways scroll; a mark only for a right step; one submission a round (none
             for stage 6); stage 3 and fraction entry off; the start picture loaded at 1600 x 873 with its alt text.
-  Graph     (contract Y-SO-STEEP-REDESIGN, 2 Dec 2026) every graph is schools/assets/plot.js's, read back from its own
-            attributes (each mark's viewBox position with the window and box it was drawn in) and mapped to the graph's
-            coordinates here. Stage 2's question: its line and two points on a grid at least -6 to 6, no answer marks. After
-            every right item and every wrong step: the correct line (every sample in view within 0.01 of y = mx + c), the
-            intercept point at (0, c) labelled so, a run along x and a rise up from its end on grid points whose ratio is m,
-            on the line and labelled with their lengths, clear of the intercept's label; the given points (Stages 2, 4, 5,
-            and Stage 6's point) drawn and labelled; Stage 6's given line dashed in the second tone and both lines in the key;
-            every mark inside the window, every label inside the picture; a screen reader told the line, c, m, the rise and
-            the run. A right step before an item's last shows no answer graph (the later steps are still to be asked).
-            The right answer shows "Correct." and every worked line, a wrong one every worked line. Two columns at 1366 px
-            and above (the graph beside the words), one below 1100 px with the feedback's words before the graph.
+  Graph     (contracts Y-SO-STEEP-REDESIGN, 2 Dec 2026, and Y-SO-STEEP-STEPS, 3 Dec 2026) every graph is
+            schools/assets/plot.js's, read back from its own attributes (each mark's viewBox position with the window and box
+            it was drawn in) and mapped to the graph's coordinates here. Stage 2's question: its line and two points on a grid
+            at least -6 to 6, no answer marks. A multi-step item (Stages 4, 5, 6) builds its picture step by step, the same
+            after a right or a wrong answer, and each is held to exactly its step's marks, each within 0.01 of its place:
+              before the first answer   the given points, solid and labelled (Stage 6: and the given line, dashed, in the key)
+              after the gradient step   the triangle: between Stage 4's two given points from the one with the smaller x, its
+                                        run and rise the points' differences and the numbers in the worked line; on Stage 6's
+                                        GIVEN line from its lattice point nearest the given point
+              after the c step          the intercept at (0, c), labelled so
+              after the last step       the correct line (every sample in view within 0.01 of y = mx + c), its intercept, its
+                                        triangle (Stage 5 and 6 from the given point, Stages 1 and 3 from the intercept, or up
+                                        to three lattice points on along the line: the contract's allowance where a leg would
+                                        lie on an axis), both lines in Stage 6's key
+            Never the correct line before the last step, the intercept before the c step or a triangle before the gradient
+            step; nothing in the feedback, the caption, a label or what a screen reader is told states the equation, c or m
+            before its step. The caption under the grid: "Each step you answer adds to the picture." until the last step is
+            marked; a single-step item opens on the empty grid captioned "The line is drawn here once you answer.". Every mark
+            inside the window (equal units), every label inside the picture, no label over another label or over an axis
+            number or letter that shows (at every size played, normal and Aa). The feedback after any marked step shows the
+            worked lines up to that step and no later one; all of them after the last. A right answer opens "Correct.". Two
+            columns at 1366 px and above (the graph beside the words), one below 1100 px with the feedback's words before the
+            graph, and below 1100 px no picture while a step is asked.
+            The rounds above are a random six of each bank, so one more unit plays EVERY item of every shipped stage through
+            (each step answered right) at 375 x 667 in Aa, where the labels have least room, and holds each step's worked
+            lines and picture to the same checks.
   Static    games/y-so-steep/assets/start.webp is the committed 1600 x 873 WebP (its sha256 here), the tag img.start-art
             with Jon's alt text verbatim; the page loads plot.js and draws no SVG of its own (no gridSvg, no createElementNS).
 
 Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "static" (the picture and
 the page's source), "engine" (the banks and the marking, on one 1280x800 page), "play WxH" and "play WxH Aa" (one size of
-FULL_PLAN) and "plant: <what>" (one per planted fault). It was
+FULL_PLAN), "every item 375x667 Aa" (the whole banks' pictures) and "plant: <what>" (one per planted fault). It was
 merged on 27 Oct 2026 with three hand-made parts (--part 1, 2, 3), which ci-groups.py refuses since SHARD.
 """
 import argparse
@@ -54,6 +69,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import plant_common as pc  # noqa: E402
 
 SLUG = 'y-so-steep'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
@@ -66,6 +82,7 @@ MODE_OF = {1: 'foundation-s1', 2: 'foundation-s2', 3: 'higher-s3', 4: 'higher-s4
 PHONES = [(390, 844), (375, 667), (360, 640), (320, 568)]
 LAPTOPS = [(1280, 720), (1366, 768), (1920, 955)]
 AA_PHONES = [(375, 667), (320, 568)]                # Aa where the fold is tightest (contract step 5)
+AA_LAPTOPS = [(1366, 768), (1920, 955)]             # and where the labels are held clear of each other (Y-SO-STEEP-STEPS step 4)
 
 
 # ---------------------------------------------------------------- our own reader of the printed maths
@@ -457,6 +474,8 @@ GRAPH_JS = """() => {
   out.labels = [...fig.querySelectorAll('.maffs-plot-mark-label')].map(s => { const r = s.getBoundingClientRect();
     return { point: s.dataset.point || null, segment: s.dataset.segment || null, text: window.__ttext(s), r: [r.left, r.top, r.right, r.bottom],
              vis: getComputedStyle(s).visibility }; });
+  out.ticks = [...fig.querySelectorAll('.maffs-plot-tick, .maffs-plot-letter')].map(s => { const r = s.getBoundingClientRect();
+    return { text: window.__ttext(s), r: [r.left, r.top, r.right, r.bottom], vis: getComputedStyle(s).visibility }; });
   return out;
 }"""
 
@@ -509,11 +528,65 @@ def overlap(a, b):
     return a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1
 
 
-def check_graph(g, q, st, where, out):
-    """The answer graph: the correct line, the intercept at (0, c), a rise-over-run triangle whose ratio is m, the given
-    points and (Stage 6) the given line, every mark inside the window, labelled, and told to a screen reader."""
-    if not g or not g['shown'] or g['state'] != 'answer' or not g['svg']:
-        out.append('%s: no graph of the line after the answer (figure %s)' % (where, g and g['state']))
+STEP_IDS = {1: ['eq'], 2: ['eq'], 3: ['eq'], 4: ['m', 'c', 'eq'], 5: ['c', 'eq'], 6: ['m', 'c', 'eq']}
+BUILDS = 'Each step you answer adds to the picture.'
+OLD_CAPTION = 'The line is drawn here once you answer.'
+
+
+def eq_text(m, c):
+    """y = mx + c as the page prints it, in tnorm's form: y=5x+1, y=-x-3, y=\\frac12x."""
+    m, c = Fr(m), Fr(c)
+    mx = '' if m == 0 else ('x' if m == 1 else '-x' if m == -1 else ftexv(m) + 'x')
+    k = '' if (c == 0 and mx) else (ftexv(c) if not mx else ('+' if c > 0 else '-') + ftexv(abs(c)))
+    return 'y=' + mx + k
+
+
+def worked_upto(st, si):
+    """How many worked lines go with the steps marked so far (Stage 5's first line is its given gradient, before any step)."""
+    n = len(STEP_IDS[st])
+    return 3 if si + 1 >= n else (si + 2 if st == 5 else si + 1)
+
+
+def expected_triangle(q, st, done, m, c, pts, given):
+    """(the allowed start points, run, rise) of the triangle the picture must hold once `done` steps are marked, or None.
+    Contract Y-SO-STEEP-STEPS 3(b), 3(d): Stage 4 between the given points from the one with the smaller x; Stage 6 after its
+    gradient step on the GIVEN line from its lattice point nearest the given point; after the last step from the given point
+    (Stages 5, 6) or the intercept (Stages 1, 3), or a later lattice point along the line (the contract's allowance, here up to
+    three on); Stage 2 from the bank's two lattice points."""
+    ids = STEP_IDS[st]
+    full = done >= len(ids)
+    if st in (2, 4):
+        if not full and 'm' not in ids[:done]:
+            return None
+        (x1, y1), (x2, y2) = sorted(pts)[:2]
+        return [(x1, y1)], x2 - x1, y2 - y1
+    if full:
+        run, rise = m.denominator, m.numerator
+        p = pts[0] if st >= 5 else (0, c)
+        return [(p[0] + k * run, p[1] + k * rise) for k in range(4)], run, rise
+    if st == 6 and 'm' in ids[:done]:
+        gm, gc = given
+        run, rise = gm.denominator, gm.numerator
+        px, py = pts[0]
+        best = min(((k * run - px) ** 2 + (gm * k * run + gc - py) ** 2, k) for k in range(-60, 61))
+        return [(best[1] * run, gm * best[1] * run + gc)], run, rise
+    return None
+
+
+def check_figure(g, q, st, done, where, out, fb=None):
+    """The picture once `done` of the item's steps are marked (contract Y-SO-STEEP-STEPS 3): exactly that step's marks, each
+    at its coordinates: the given points (solid) and Stage 6's given line from the start; the triangle from the gradient
+    step; the intercept from the c step; the correct line only after the last step. Nothing on it, in its caption, in what a
+    screen reader is told or in the feedback (fb, its text) states a value of a step not yet asked. No label over another
+    label or an axis number."""
+    ids = STEP_IDS[st]
+    full = done >= len(ids)
+    has_m = full or 'm' in ids[:done]
+    has_c = full or 'c' in ids[:done]
+    want = 'answer' if full else ('step' if done else 'given')
+    if not g or not g['shown'] or not g['svg'] or g['state'] != want:
+        out.append('%s: %s (figure %s, wanted %s)' % (where, 'no graph of the line after the answer' if full else 'no picture of the steps so far',
+                                                     g and g['state'], want))
         return
     if g['handmade']:
         out.append('%s: a graph drawn outside plot.js (%d other svg)' % (where, g['handmade']))
@@ -525,17 +598,28 @@ def check_graph(g, q, st, where, out):
     x0, x1, y0, y1 = win
     if abs((x1 - x0) / (y1 - y0) - 1.3) > 0.01:
         out.append('%s: the window is not equal units (%.3f wide to 1 tall)' % (where, (x1 - x0) / (y1 - y0)))
+    # the correct line: after the last step, and only then
     lines = [k for k in g['curves'] if k['tone'] == 1 and not k['dash']]
-    if len(lines) != 1:
+    if not full:
+        if lines:
+            out.append('%s: the answer line is drawn before the item\'s last step (it gives the later steps away)' % where)
+    elif len(lines) != 1:
         out.append('%s: %d solid lines drawn, not one' % (where, len(lines)))
     else:
         off, n = on_line(path_xy(lines[0]), m, c, win)
         if n < 2 or off > TOL:
             out.append('%s: the line drawn is not y = (%s)x + (%s): %s' % (where, m, c, 'off by %.3f' % off if n >= 2 else 'not in view'))
+    if len(g['curves']) != (1 if full else 0) + (1 if given else 0):
+        out.append('%s: %d curves drawn, not this step\'s %d' % (where, len(g['curves']), (1 if full else 0) + (1 if given else 0)))
     pt = {p['id']: (to_xy(p['at'], p['win'], p['box']), p) for p in g['points']}
     lab = {('p', k['point']) if k['point'] else ('s', k['segment']): k for k in g['labels']}
-    # the intercept
-    if 'c' not in pt:
+    shown = [k for k in g['labels'] if k['vis'] != 'hidden']
+    # the intercept: from the c step
+    given_c = any((px, py) == (0, c) for px, py in pts)
+    if not has_c:
+        if 'c' in pt or (not given_c and any(tnorm(k['text']) == tnorm('(0,%s)' % ftexv(c)) for k in shown)):
+            out.append('%s: the intercept is drawn before the c step (it gives c away)' % where)
+    elif 'c' not in pt:
         out.append('%s: no intercept point' % where)
     else:
         (ix, iy), _p = pt['c']
@@ -544,50 +628,74 @@ def check_graph(g, q, st, where, out):
         lc = lab.get(('p', 'c'))
         if not lc or lc['vis'] == 'hidden' or tnorm(lc['text']) != tnorm('(0,%s)' % ftexv(c)):
             out.append('%s: the intercept is not labelled (0, %s): %r' % (where, c, lc and lc['text']))
-    # the triangle
+    # the triangle: from the gradient step
     seg = {s['id']: s for s in g['segs']}
-    if 'run' not in seg or 'rise' not in seg:
+    tri = expected_triangle(q, st, done, m, c, pts, given)
+    if tri is None:
+        if seg:
+            out.append('%s: a triangle is drawn before the gradient step or the last step (segments %s)' % (where, sorted(seg)))
+    elif 'run' not in seg or 'rise' not in seg or len(seg) != 2:
         out.append('%s: no rise-over-run triangle (segments %s)' % (where, sorted(seg)))
     else:
-        ra, rb = to_xy(seg['run']['a'], win, seg['run']['box']), to_xy(seg['run']['b'], win, seg['run']['box'])
-        sa, sb = to_xy(seg['rise']['a'], win, seg['rise']['box']), to_xy(seg['rise']['b'], win, seg['rise']['box'])
+        starts, want_run, want_rise = tri
+        tm, tc = (given if (st == 6 and not full) else (m, c))          # the line the triangle sits on
+        # a leg may be drawn from either end (its label starts level with the end it is drawn from): the run is read left to
+        # right, the rise from the end it shares with the run
+        ra, rb = sorted([to_xy(seg['run']['a'], win, seg['run']['box']), to_xy(seg['run']['b'], win, seg['run']['box'])])
+        sa, sb = sorted([to_xy(seg['rise']['a'], win, seg['rise']['box']), to_xy(seg['rise']['b'], win, seg['rise']['box'])],
+                        key=lambda e: abs(e[0] - rb[0]) + abs(e[1] - rb[1]))
         run, rise = rb[0] - ra[0], sb[1] - sa[1]
         if abs(ra[1] - rb[1]) > TOL or abs(sa[0] - sb[0]) > TOL or abs(rb[0] - sa[0]) > TOL or abs(rb[1] - sa[1]) > TOL:
             out.append('%s: the run is not along x and the rise up from its end' % where)
         elif run < 1 - TOL:
             out.append('%s: the run is %.2f (a whole number of units, left to right)' % (where, run))
-        elif abs(rise / run - float(m)) > TOL:
-            out.append('%s: the triangle\'s rise over run is %.2f / %.2f = %.3f, not m = %s' % (where, rise, run, rise / run, m))
+        elif abs(rise / run - float(tm)) > TOL:
+            out.append('%s: the triangle\'s rise over run is %.2f / %.2f = %.3f, not %s' % (where, rise, run, rise / run, tm))
         else:
             for (x, y), what in ((ra, 'its run\'s start'), (sb, 'its rise\'s end')):
-                if abs(y - (float(m) * x + float(c))) > TOL:
+                if abs(y - (float(tm) * x + float(tc))) > TOL:
                     out.append('%s: the triangle is not on the line (%s at (%.2f, %.2f))' % (where, what, x, y))
             if any(abs(v - round(v)) > TOL for v in ra + rb + sb):
                 out.append('%s: the triangle\'s corners are not on grid points' % where)
+            if abs(run - want_run) > TOL or abs(rise - want_rise) > TOL or \
+                    not any(abs(ra[0] - sx) < TOL and abs(ra[1] - float(sy)) < TOL for sx, sy in starts):
+                out.append('%s: the triangle is not %s: run %.2f, rise %.2f from (%.2f, %.2f); wanted run %s, rise %s from %s' % (
+                    where, 'between the given points' if st == 4 else 'from the point the student used', run, rise, ra[0], ra[1],
+                    want_run, want_rise, ' or '.join('(%s, %s)' % p for p in starts)))
+            if st == 4:
+                # the numbers in the gradient step's own worked line: "rise over run = \frac{10}{2}"
+                wl = re.search(r'\\frac\{(-?\d+)\}\{(\d+)\}', q['worked'][0])
+                if not wl or (int(wl.group(1)), int(wl.group(2))) != (round(rise), round(run)):
+                    out.append('%s: the triangle (rise %d, run %d) is not the worked line\'s %s' % (where, round(rise), round(run), wl and wl.group(0)))
             for sid, n in (('run', run), ('rise', rise)):
                 lt = lab.get(('s', sid))
                 if not lt or lt['vis'] == 'hidden' or tnorm(lt['text']) != str(int(round(n))):
                     out.append('%s: the %s is not labelled with its length %d: %r' % (where, sid, round(n), lt and lt['text']))
-            lc = lab.get(('p', 'c'))
-            for sid in ('run', 'rise'):
-                lt = lab.get(('s', sid))
-                if lc and lt and overlap(lc['r'], lt['r']):
-                    out.append('%s: the %s\'s label lies over the intercept\'s' % (where, sid))
-    # the given points and line
-    hollow = [xy for xy, p in pt.values() if p['hollow']]
-    plabels = [tnorm(k['text']) for k in g['labels'] if k['point'] and k['point'] != 'c' and k['vis'] != 'hidden']
+    # the given points (solid dots, labelled) and line
+    plabels = [tnorm(k['text']) for k in shown if k['point'] and k['point'] != 'c']
     for (px, py) in pts:
-        if not any(abs(x - px) < TOL and abs(y - py) < TOL for x, y in hollow):
+        at = [p for xy, p in pt.values() if p['id'] != 'c' and abs(xy[0] - px) < TOL and abs(xy[1] - py) < TOL]
+        if not at:
             out.append('%s: the given point (%d, %d) is not drawn' % (where, px, py))
-        elif (px, py) != (0, c) and tnorm('(%d,%d)' % (px, py)) not in plabels:
+        elif any(p['hollow'] for p in at):
+            out.append('%s: the given point (%d, %d) is drawn hollow (a solid dot: hollow means "not included")' % (where, px, py))
+        elif not (has_c and (px, py) == (0, c)) and tnorm('(%d,%d)' % (px, py)) not in plabels:
             out.append('%s: the given point (%d, %d) is not labelled' % (where, px, py))
+    if len(pt) != len(pts) + (1 if has_c else 0):
+        out.append('%s: %d points drawn, not this step\'s %d' % (where, len(pt), len(pts) + (1 if has_c else 0)))
+    key = tnorm(g['key'])
     if given:
         dashed = [k for k in g['curves'] if k['dash'] and k['tone'] == 2]
         off, n = on_line(path_xy(dashed[0]), given[0], given[1], win) if dashed else (None, 0)
         if not dashed or n < 2 or off > TOL:
             out.append('%s: the given line y = (%s)x + (%s) is not drawn dashed' % (where, given[0], given[1]))
-        if tnorm('y=') not in tnorm(g['key']) or len(re.findall('y', g['key'])) < 2:
-            out.append('%s: the key does not name both lines: %r' % (where, g['key']))
+        if key.count('y=') != (2 if full else 1):
+            out.append('%s: the key does not name %s: %r' % (where, 'both lines' if full else 'the given line alone', g['key']))
+    elif key.count('y=') != (1 if full else 0):
+        out.append('%s: the key names %d lines: %r' % (where, key.count('y='), g['key']))
+    # the caption under the grid tells the truth
+    if OLD_CAPTION in g['key'] or (not full and BUILDS not in g['key']) or (full and BUILDS in g['key']):
+        out.append('%s: the caption under the grid is wrong for this step: %r' % (where, g['key']))
     # inside the window, and the labels inside the picture
     for xy, p in pt.values():
         if not (x0 + 0.3 <= xy[0] <= x1 - 0.3 and y0 + 0.3 <= xy[1] <= y1 - 0.3):
@@ -599,14 +707,45 @@ def check_graph(g, q, st, where, out):
                 out.append('%s: the %s runs outside the window' % (where, s['id']))
                 break
     sr = g['svgRect']
-    for k in g['labels']:
+    for k in shown:
         r = k['r']
-        if k['vis'] != 'hidden' and (r[0] < sr[0] - 1 or r[2] > sr[2] + 1 or r[1] < sr[1] - 1 or r[3] > sr[3] + 1):
+        if r[0] < sr[0] - 1 or r[2] > sr[2] + 1 or r[1] < sr[1] - 1 or r[3] > sr[3] + 1:
             out.append('%s: a label (%r) runs outside the graph' % (where, k['text']))
-    # a screen reader: the equation, the intercept, the rise and the run
+    # no label over another label, or over an axis number or letter that shows (contract step 4)
+    for i, a in enumerate(shown):
+        for b in shown[i + 1:]:
+            if overlap(a['r'], b['r']):
+                out.append('%s: the label %r lies over the label %r' % (where, a['text'], b['text']))
+        for t in g['ticks']:
+            if t['vis'] != 'hidden' and overlap(a['r'], t['r']):
+                out.append('%s: the label %r lies over the axis\'s %r' % (where, a['text'], t['text']))
+    # a screen reader: what the picture shows, never a value not yet asked
     aria = g['aria'].replace('−', '-')
-    if ('c = %s' % c) not in aria or ('m = %s' % m) not in aria or 'rise' not in aria or 'run' not in aria:
-        out.append('%s: a screen reader is not told the line, its intercept and its rise and run: %r' % (where, g['aria'][:120]))
+    said = []
+    if full:
+        if ('c = %s' % c) not in aria or ('m = %s' % m) not in aria or 'rise' not in aria or 'run' not in aria:
+            out.append('%s: a screen reader is not told the line, its intercept and its rise and run: %r' % (where, g['aria'][:120]))
+    else:
+        if any(('(%d, %d)' % p) not in aria for p in pts):
+            out.append('%s: a screen reader is not told the given points: %r' % (where, g['aria'][:120]))
+        if tri and ('a run of %d' % tri[1] not in aria or 'a rise of %d' % tri[2] not in aria):
+            out.append('%s: a screen reader is not told the triangle\'s run and rise: %r' % (where, g['aria'][:160]))
+        if has_c and ('c = %s' % c) not in aria:
+            out.append('%s: a screen reader is not told the intercept: %r' % (where, g['aria'][:160]))
+        said = [('what a screen reader is told', tnorm(aria))]
+    # nothing states a value of a step not yet asked: the equation before the last step, c before the c step, m before the
+    # gradient step (an item whose stem prints that value itself is not held to it)
+    if not full:
+        stem = tnorm(clean(q['stem']))
+        said += [('the caption', key), ('a label', ' '.join(tnorm(k['text']) for k in shown))] + ([('the feedback', tnorm(clean(fb)))] if fb else [])
+        eq = eq_text(m, c)
+        for what, text in said:
+            if eq not in stem and eq in text:
+                out.append('%s: %s states the equation %s before the last step' % (where, what, eq))
+            if not has_c and re.search(r'c=-?[\d\\]', text):
+                out.append('%s: %s states c before the c step: %r' % (where, what, text[:120]))
+            if not has_m and 'm' in ids and re.search(r'm=-?[\d\\]', text):
+                out.append('%s: %s states m before the gradient step: %r' % (where, what, text[:120]))
 
 
 def check_question_graph(g, q, where, out):
@@ -638,7 +777,9 @@ LAYOUT_JS = """() => { const f = document.getElementById('figure').getBoundingCl
   const lr = l ? l.getBoundingClientRect() : null;
   return { fig: [f.left, f.top, f.right, f.bottom], q: [q.left, q.top, q.right, q.bottom],
            line: lr ? [lr.left, lr.top, lr.right, lr.bottom] : null, next: n ? n.getBoundingClientRect().bottom : null,
-           worked: document.querySelectorAll('#feedback .worked li').length, yes: l ? window.__ttext(l).trim() : '' }; }"""
+           worked: document.querySelectorAll('#feedback .worked li').length, yes: l ? window.__ttext(l).trim() : '',
+           lines: [...document.querySelectorAll('#feedback .worked li')].map(e => window.__ttext(e)),
+           fb: window.__ttext(document.getElementById('feedback')) }; }"""
 
 
 def check_layout(lay, size, where, out):
@@ -694,6 +835,19 @@ def play_stage(page, st, size, out, full, aa=False):
                 out.append('%s q%d: sideways scroll (%d > %d)' % (where, qn, m['sw'], m['iw']))
             if st == 2:
                 check_question_graph(page.evaluate(GRAPH_JS), q, '%s q%d (question)' % (where, qn), out)
+            else:
+                # Before the first answer, a multi-step item shows what it gives (a single-step one the empty grid and the
+                # old caption); while a later step is asked, the picture its earlier steps built. Below 1100 px no picture
+                # shows while a step is asked (the question, the boxes and the keys keep the screen).
+                g0 = page.evaluate(GRAPH_JS)
+                ask = '%s q%d step %d (asked)' % (where, qn, si)
+                if w < 1100:
+                    if g0 and g0['shown']:
+                        out.append('%s: a picture shows while the step is asked below 1100 px' % ask)
+                elif len(q['steps']) > 1:
+                    check_figure(g0, q, st, si, ask, out)
+                elif not g0 or g0['state'] != 'empty' or g0['key'].strip() != OLD_CAPTION or g0.get('points') or g0.get('segs') or g0.get('curves'):
+                    out.append('%s: a single-step item does not open on the empty grid captioned %r' % (ask, OLD_CAPTION))
             plan = 'right'
             if qn == 1:
                 plan = 'slip' if step['slips'] else 'wrong'
@@ -745,15 +899,14 @@ def play_stage(page, st, size, out, full, aa=False):
             lay = page.evaluate(LAYOUT_JS)
             if ok and lay['yes'] != 'Correct.':
                 out.append('%s: a right answer does not open with "Correct." (%r)' % (tag, lay['yes']))
-            if (ok and last) or not ok:
-                if lay['worked'] != len(q['worked']):
-                    out.append('%s: the feedback shows %d of the %d worked lines' % (tag, lay['worked'], len(q['worked'])))
-                check_graph(page.evaluate(GRAPH_JS), q, st, tag, out)
-                check_layout(lay, size, tag, out)
-            else:
-                g = page.evaluate(GRAPH_JS)
-                if g and g['state'] == 'answer':
-                    out.append('%s: the answer graph shows before the item\'s last step (it gives the later steps away)' % tag)
+            # After any marked step, right or wrong: the worked lines up to that step and no later one (all of them after
+            # the last), and the picture of what the steps so far have established.
+            upto = worked_upto(st, si)
+            if [clean(t) for t in lay['lines']] != [clean(t) for t in q['worked'][:upto]]:
+                out.append('%s: the feedback shows %d worked lines, not the first %d of %d (the working up to this step, never a later line)' % (
+                    tag, lay['worked'], upto, len(q['worked'])))
+            check_figure(page.evaluate(GRAPH_JS), q, st, si + 1, tag, out, lay['fb'])
+            check_layout(lay, size, tag, out)
             if ok:
                 page.evaluate("document.getElementById('nextBtn').click()")
             else:
@@ -778,6 +931,46 @@ def play_stage(page, st, size, out, full, aa=False):
         if n == 'question_answered' and (set(p) - allowed or p.get('mode') != MODE_OF[st]):
             out.append('question_answered carries a field outside the existing events or the wrong mode: %s' % p)
             break
+
+
+SWEEP = ((375, 667), True)                       # every item's pictures, where the labels have least room: a phone in Aa
+SWEEP_UNIT = 'every item %dx%d Aa' % SWEEP[0]
+
+
+def sweep_figures(base, html, module, out):
+    """Every item of every shipped stage's whole-number bank, not a round's random six: each step answered right in turn,
+    and after each the worked lines and the picture held to that step (check_figure: its marks, nothing of a later step, no
+    label over another). The rounds dealt are the bank in order, six at a time (the page asks the bank's module for a
+    session; here that is the next six)."""
+    from playwright.sync_api import sync_playwright
+    size, aa = SWEEP
+    with sync_playwright() as pw:
+        br, page, errs = open_page(pw, base, html, module, size, aa)
+        try:
+            for st in SHIPPED:
+                total = page.evaluate('MaffsYSoSteep.bank(%d, false).length' % st)
+                for i in range(0, total, 6):
+                    page.evaluate("""([st, i]) => { const M = MaffsYSoSteep; M.session = () => M.bank(st, false).slice(i, i + 6); }""", [st, i])
+                    page.evaluate('YS.ui.start(%d)' % st)
+                    for _qn in range(min(6, total - i)):
+                        page.wait_for_function("YS.ui.state() === 'asking' && YS.ui.stepIndex() === 0", timeout=8000)
+                        q = page.evaluate('YS.ui.question()')
+                        for si in range(len(q['steps'])):
+                            page.evaluate('YS.ui.answer(true)')
+                            page.wait_for_timeout(40)
+                            where = 'every item, %s step %d' % (q['key'], si)
+                            lay = page.evaluate(LAYOUT_JS)
+                            upto = worked_upto(st, si)
+                            if [clean(t) for t in lay['lines']] != [clean(t) for t in q['worked'][:upto]]:
+                                out.append('%s: the feedback shows %d worked lines, not the first %d of %d' % (where, lay['worked'], upto, len(q['worked'])))
+                            check_figure(page.evaluate(GRAPH_JS), q, st, si + 1, where, out, lay['fb'])
+                            page.evaluate("document.getElementById('nextBtn').click()")
+                            page.wait_for_timeout(20)
+                    page.evaluate("document.getElementById('menuBtn').click()")
+        except Exception as e:  # noqa: BLE001
+            out.append('%s threw: %s' % (SWEEP_UNIT, str(e).splitlines()[0][:220]))
+        out.extend('page error at %s: %s' % (SWEEP_UNIT, e) for e in errs)
+        br.close()
 
 
 def unit_name(size, aa):
@@ -839,14 +1032,14 @@ def check_static(html, out):
         out.append('static: the page does not load schools/assets/plot.js')
 
 
-def check(html, module, out, engine=True, plan=(), shard=None, static=False):
+def check(html, module, out, engine=True, plan=(), shard=None, static=False, sweep=False):
     """shard: time each piece as its work unit ("static", "engine", "play WxH"); the self-test passes none."""
     from playwright.sync_api import sync_playwright
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
     if static:
         with unit('static'):
             check_static(html, out)
-    if not engine and not plan:
+    if not engine and not plan and not sweep:
         return {}
     proc, base = bc.start_stub_server()
     info = {}
@@ -862,6 +1055,9 @@ def check(html, module, out, engine=True, plan=(), shard=None, static=False):
                 br.close()
         if plan:
             check_pages(base, html, module, plan, out, unit)
+        if sweep:
+            with unit(SWEEP_UNIT):
+                sweep_figures(base, html, module, out)
     finally:
         proc.terminate()
     return info
@@ -870,11 +1066,12 @@ def check(html, module, out, engine=True, plan=(), shard=None, static=False):
 # (size, a full round of every stage or two questions of each, the stages, Aa on)
 FULL_PLAN = ([((390, 844), True, SHIPPED, False)] +
              [(s, False, SHIPPED, False) for s in PHONES[1:] + LAPTOPS] +
-             [(s, False, SHIPPED, True) for s in AA_PHONES])
+             [(s, False, SHIPPED, True) for s in AA_PHONES + AA_LAPTOPS])
 PLANT_PLAN = [((390, 844), True, [2, 4, 5], False)]
+PLANT_PLAN_STEPS = [((1366, 768), False, [4, 6], False)]
 PLANT_PLAN_WIDE = [((1366, 768), False, [6], False)]
 
-# Each plant: (what, file ('module', 'page' or 'static'), [(old, new)], kind ('engine', 'play', 'wide' or 'static'), pattern
+# Each plant: (what, file ('module', 'page' or 'static'), [(old, new)], kind ('engine', 'play', 'wide', 'steps' or 'static'), pattern
 # its finding must match).
 PLANTS = [
     ('a wrong c (stage 5 marks the intercept one too high)', 'module',
@@ -895,10 +1092,10 @@ PLANTS = [
      r'(marks show|the leaderboard got|game_completed says)'),
     # The contract's four (Y-SO-STEEP-REDESIGN, 2 Dec 2026).
     ('the graph missing after a right answer', 'page',
-     [("      if (last) drawAnswerFigure();\n", "")], 'play',
+     [("    drawFigure(si + 1);\n    if (ok) {", "    if (!ok) drawFigure(si + 1);\n    if (ok) {")], 'play',
      r'no graph of the line after the answer'),
     ('the intercept point off by 1', 'page',
-     [("plot.point('c', 0, cv, {", "plot.point('c', 0, cv + 1, {")], 'play',
+     [("addPoint('c', 0, cv, 3,", "addPoint('c', 0, cv + 1, 3,")], 'play',
      r'the intercept point is at'),
     ('a triangle whose rise over run is not m', 'page',
      [("b: [a[0] + run, a[1] + rise], run: run, rise: rise };", "b: [a[0] + run, a[1] + rise + 1], run: run, rise: rise };")], 'play',
@@ -907,7 +1104,7 @@ PLANTS = [
      [("g.pts.forEach(function (p, i) {", "g.pts.filter(function (p, i) { return !(Q.stage === 4 && i === 1); }).forEach(function (p, i) {")], 'play',
      r'the given point \(-?\d+, -?\d+\) is not drawn'),
     ('a line drawn off its data (the page plots c + 1)', 'page',
-     [("plot.add('line', lineFn(m, c), { tone: 1 });", "plot.add('line', lineFn(m, [c[0] + c[1], c[1]]), { tone: 1 });")], 'play',
+     [("if (full) plot.add('line', lineFn(m, c), { tone: 1 });", "if (full) plot.add('line', lineFn(m, [c[0] + c[1], c[1]]), { tone: 1 });")], 'play',
      r'the line drawn is not'),
     ('one column on a large screen', 'page',
      [("@media (min-width:1100px){", "@media (min-width:9100px){")], 'wide',
@@ -920,6 +1117,25 @@ PLANTS = [
     ('a right answer that opens with "Yes."', 'page',
      [('<div class="fb-line">Correct.</div>', '<div class="fb-line">Yes.</div>')], 'play',
      r'a right answer does not open with "Correct\."'),
+    # The contract's six (Y-SO-STEEP-STEPS, 3 Dec 2026): each shows a step not yet asked, or draws what the contract ended.
+    ('every worked line shown after a wrong first step', 'page',
+     [("var lines = workedHtml(last ? Q.worked :", "var lines = workedHtml(last || !ok ? Q.worked :")], 'steps',
+     r'\(slip\): the feedback shows 3 worked lines, not the first 1 of 3'),
+    ('the answer line drawn after a step that is not the last', 'page',
+     [("if (full) plot.add('line', lineFn(m, c), { tone: 1 });", "if (done) plot.add('line', lineFn(m, c), { tone: 1 });")], 'steps',
+     r'the answer line is drawn before the item\'s last step'),
+    ('the intercept drawn after the gradient step', 'page',
+     [("hasC = full || ids.indexOf('c') !== -1;", "hasC = done > 0;")], 'steps',
+     r'the intercept is drawn before the c step'),
+    ('Stage 4\'s triangle away from the given points', 'page',
+     [("if (q.figure || q.stage === 4) {", "if (q.figure) {"), ("a = q.stage >= 5 ? g.pts[0] : [0, val(g.c)];", "a = q.stage >= 5 ? g.pts[0] : [g.pts[1][0] + 2 * run, g.pts[1][1] + 2 * rise];")], 'steps',
+     r'stage 4 .*the triangle is not between the given points'),
+    ('a given point drawn hollow', 'page',
+     [("if (!k.seg) plot.point(k.id, k.x, k.y, { tone: k.tone, label: k.label, pos: o });", "if (!k.seg) plot.point(k.id, k.x, k.y, { tone: k.tone, label: k.label, pos: o, hollow: k.id !== 'c' });")], 'steps',
+     r'is drawn hollow'),
+    ('the old caption after an answered step', 'page',
+     [("'<span class=\"fig-note\">' + BUILDS + '</span>'", "'<span class=\"fig-note\">' + (done ? 'The line is drawn here once you answer.' : BUILDS) + '</span>'")], 'steps',
+     r'\((right|slip|wrong)\): the caption under the grid is wrong'),
 ]
 
 
@@ -933,15 +1149,18 @@ def selftest(html, module, plants=None, shard=None):
 
 
 def plant_one(html, module, what, which, edits, kind, want):
+    # Planted through scripts/plant_common.py (canon 7.9): a target that is absent, repeated or unchanged is a stale plant,
+    # which fails the run; it is never skipped and never counted as caught.
     src = module if which == 'module' else html
-    for old, new in edits:
-        if src.count(old) != 1:
-            print('  self-test %-72s *** CANNOT PLANT ***' % what)
-            return False
-        src = src.replace(old, new)
+    try:
+        for old, new in edits:
+            src = pc.apply_plant(src, old, new, name=what)
+    except pc.StalePlant as e:
+        print('  self-test %-72s *** %s ***' % (what, e))
+        return False
     got = []
     h2, m2 = (html, src) if which == 'module' else (src, module)
-    plan = {'play': PLANT_PLAN, 'wide': PLANT_PLAN_WIDE}.get(kind, [])
+    plan = {'play': PLANT_PLAN, 'wide': PLANT_PLAN_WIDE, 'steps': PLANT_PLAN_STEPS}.get(kind, [])
     check(h2, m2, got, engine=kind == 'engine', plan=plan, static=kind == 'static')
     hit = [g for g in got if re.search(want, g)]
     print('  self-test %-72s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***' + (' (other: %s)' % got[0][:90] if got else '')))
@@ -953,7 +1172,7 @@ def main():
     bc.shard_args(ap)
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + ['plant: ' + p[0] for p in PLANTS])
+    mine = shard.pick(['static', 'engine'] + [unit_name(p[0], p[3]) for p in FULL_PLAN] + [SWEEP_UNIT] + ['plant: ' + p[0] for p in PLANTS])
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except (AttributeError, ValueError):
@@ -963,13 +1182,15 @@ def main():
     out = []
     plan = [p for p in FULL_PLAN if unit_name(p[0], p[3]) in mine]
     info = {}
-    if 'static' in mine or 'engine' in mine or plan:
-        info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine)
+    if 'static' in mine or 'engine' in mine or plan or SWEEP_UNIT in mine:
+        info = check(html, module, out, engine='engine' in mine, plan=plan, shard=shard, static='static' in mine, sweep=SWEEP_UNIT in mine)
     if info:
         print('%s: distinct items (i whole numbers, f with fractions): %s' % (SLUG, {k: v for k, v in info.items() if not k.startswith('probes')}))
         print('%s: probe answers marked both ways: %s' % (SLUG, sum(v for k, v in info.items() if k.startswith('probes'))))
     if plan:
         print('%s: stages %s played at %s' % (SLUG, SHIPPED, ', '.join(unit_name(s[0], s[3])[5:] for s in plan)))
+    if SWEEP_UNIT in mine:
+        print('%s: every item of stages %s played through at %dx%d in Aa' % (SLUG, SHIPPED, SWEEP[0][0], SWEEP[0][1]))
     ok = selftest(html, module, [p for p in PLANTS if 'plant: ' + p[0] in mine], shard)
     for f in out[:60]:
         print('FAIL  ' + f)
