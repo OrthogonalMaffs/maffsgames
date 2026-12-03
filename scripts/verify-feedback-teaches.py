@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Feedback that teaches, Possibly Maybe (every probability question has a one-line why equal to the last two worked lines, recomputed here from the worked lines; every plain n/d in a feedback or question string becomes KaTeX and nothing else is touched, against an independent converter on thousands of strings and dated, decimal and TeX probes; the fraction echo against exact fractions on a grid of typed answers; the page played at four phone sizes with a wide font and real KaTeX: no plain-text fraction anywhere on screen, a right answer shows Yes, the echo where the form differs, then the why, a named slip shows the why marked in the working, compare questions carry their values on the buttons and keep only the ask, Next above the fold; the planted faults, each caught) | | 3
+# ci-shards: Feedback that teaches, Possibly Maybe (every probability question has a one-line why equal to the last two worked lines, recomputed here from the worked lines; every plain n/d in a feedback or question string becomes KaTeX and nothing else is touched, against an independent converter on thousands of strings and dated, decimal and TeX probes; the fraction echo against exact fractions on a grid of typed answers; the page played at four phone sizes with a wide font and real KaTeX: no plain-text fraction anywhere on screen, a right answer shows Correct, the echo where the form differs, then the why, a named slip shows the why marked in the working, compare questions carry their values on the buttons and keep only the ask, Next above the fold; the planted faults, each caught) | | 3
 # ci-deps: games/possibly-maybe/ schools/assets/probability-game.js schools/assets/probability-generator.js schools/assets/fraction-feedback.js
 """Independent verification for contract FEEDBACK-TEACHES (build lane, 28 Oct 2026), part 1: the probability bank, the game layer and the
 Possibly, Maybe page. SR-30: checked from its first PR.
@@ -20,7 +20,7 @@ What is asserted, each from a code path of its own (no import of the game's or b
   Page     the page at 375x667, 360x640, 320x568 and 390x844 (Verdana injected on the phones, KaTeX served from the pinned copy): every
            stage and slot is put on screen by itself (PM.ui.preview) and answered right (a fraction typed in a different form from the
            bank's where it may be) and wrong. No plain n/d outside KaTeX in the question, buttons or feedback; a right answer shows
-           "Yes.", the echo where the forms differ (one KaTeX equation, data-echo), then the why, with a KaTeX fraction for each n/d in
+           "Correct.", the echo where the forms differ (one KaTeX equation, data-echo), then the why, with a KaTeX fraction for each n/d in
            it; a wrong answer shows its slip or generic line and the last two worked lines marked (li.why) in the working; the compare
            question (the bank's 'order') has "Event X: value" on every button and only its ask in the text, and its right answer shows
            the decimals; Next on the screen; no sideways scroll.
@@ -270,8 +270,8 @@ def page_check(pw, base, size, srcs, out, slots=range(1, 12), stages=(1, 2, 3, 4
                     out.append('%s: sideways scroll %d px' % (tag, fb['wide']))
                 nfrac = len(PLAIN.findall(q['why']))
                 if right:
-                    if not fb['done'] or not fb['text'].startswith('Yes.'):
-                        out.append('%s: a right answer does not say Yes: %r' % (tag, fb['text'][:60])); continue
+                    if not fb['done'] or not fb['text'].startswith('Correct.'):
+                        out.append('%s: a right answer does not say Correct: %r' % (tag, fb['text'][:60])); continue
                     want_echo = typed is not None and typed != '%d/%d' % (q['key']['num'], q['key']['den'])
                     if want_echo != fb['hasEcho']:
                         out.append('%s: typed %s for key %s: echo %s, expected %s' % (tag, typed, q['key'], fb['hasEcho'], want_echo))
@@ -318,6 +318,7 @@ PLANTS = [
     ('page: wrong answer does not mark the why', 'page', ' class="why"', '', 'page'),
     ('page: right answer shows only the last worked line', 'page', "renderLine(Q.why) + '</div>' +", "renderLine(Q.worked[Q.worked.length - 1]) + '</div>' +", 'page'),
     ('page: fractions drawn as plain text', 'page', 'G.texify(line).split', 'String(line).split', 'page'),
+    ('page: right answer opens with Yes', 'page', '<div class="fb-line">Correct. \' + (eo.tex', '<div class="fb-line">Yes. \' + (eo.tex', 'page'),
 ]
 
 

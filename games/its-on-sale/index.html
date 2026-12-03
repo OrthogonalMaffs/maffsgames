@@ -514,7 +514,7 @@ body.accessible .dealz{line-height:1.6}
     if (ok) {
       state = 'done';
       fb.innerHTML = '<div class="fb done" data-why="right"><div class="dealz">' + said(line('right', RIGHT)) + '</div>' +
-        '<div class="fb-line">Yes. ' + renderLine(Q.why) + '</div>' +
+        '<div class="fb-line">Correct. ' + renderLine(Q.why) + '</div>' +
         '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (qi >= PER ? 'See results →' : 'Next →') + '</button></div>' +
         workedHtml() + '</div>';
       MaffsLock.fresh(fb);

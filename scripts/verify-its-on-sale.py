@@ -30,7 +30,7 @@ Python, from each question's own `params` and with exact fractions, never from t
             recomputed slip set, each labelled with its value; never 100% or more off a sale; over many draws every slip of a
             question is offered and the answer stands in each of the four places.
   Marking   every wrong option of every slot picked in the page: the feedback names that option's slip (recomputed from its value)
-            with the bank's line, then the answer and the worked lines; the right option: a RIGHT line, "Yes." and the why. The
+            with the bank's line, then the answer and the worked lines; the right option: a RIGHT line, "Correct." and the why. The
             right option is pressed with its shown text swapped for a wrong one's: it is still marked right (data-val, never text).
   Lines     Mr Dealz's pools verbatim from the contracts (Jon, 1 Dec 2026): OFFER (stage 3's first line its own wording; stage 5
             adds the betting slip; "Quick, before the queue builds up. (There is no queue.)" from ITS-ON-SALE-FIXES), RIGHT and WRONG; every line shown is from its pool; no offer line twice in a row.
@@ -587,8 +587,8 @@ def check_engine(page, out):
                     said = p['dealz'].replace('Mr Dealz:', '').strip()
                     if said not in RIGHT:
                         errs.append('%s: a right answer says %r, not a RIGHT line' % (where, said[:60]))
-                    if not p['lineRaw'].startswith('Yes.') or norm(p['line']) != 'Yes.' + norm(q['why']):
-                        errs.append('%s: a right answer does not show "Yes." and the why: %r' % (where, p['lineRaw'][:80]))
+                    if not p['lineRaw'].startswith('Correct.') or norm(p['line']) != 'Correct.' + norm(q['why']):
+                        errs.append('%s: a right answer does not show "Correct." and the why: %r' % (where, p['lineRaw'][:80]))
                     if p['score'] != 1:
                         errs.append('%s: the right answer scored %s' % (where, p['score']))
                 else:
@@ -947,6 +947,10 @@ PLANTS = [
      [("'Quick, before the queue builds up. (There is no queue.)'", "'Quick, before the queue builds up.'")], 'engine', r"not the contract's, word for word"),
     ('the four prices pushed below the fold (a tall offer line)', 'page',
      [(".dealz{font-size:.9rem;", ".dealz{min-height:900px;font-size:.9rem;")], 'play', r'below the fold'),
+    # contract CORRECT-OPENER (3 Dec 2026)
+    ('a right answer that opens with "Yes."', 'page',
+     [("'<div class=\"fb-line\">Correct. ' + renderLine(Q.why)", "'<div class=\"fb-line\">Yes. ' + renderLine(Q.why)")], 'engine',
+     r'a right answer does not show "Correct\." and the why'),
 ]
 
 

@@ -497,9 +497,9 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     $('qcard').classList.add('keyfig');
     if (ok) {
       state = 'done';
-      // "Yes." then, for a fraction typed in another form than the bank's, the equation joining them ("1/3 = 5/15"), then the working.
+      // "Correct." then, for a fraction typed in another form than the bank's, the equation joining them ("1/3 = 5/15"), then the working.
       var eo = fi && window.MaffsFractionFeedback ? MaffsFractionFeedback.echo(rawsIn[0], Q.key) : { tex: '' };
-      fb.innerHTML = '<div class="fb done"><div class="fb-line">Yes. ' + (eo.tex ? '<span class="glue" data-echo="1">' + tex(eo.tex) + '</span>. ' : '') + renderLine(Q.why) + '</div>' +
+      fb.innerHTML = '<div class="fb done"><div class="fb-line">Correct. ' + (eo.tex ? '<span class="glue" data-echo="1">' + tex(eo.tex) + '</span>. ' : '') + renderLine(Q.why) + '</div>' +
         '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last ? 'See results →' : 'Next →') + '</button></div></div>';
       MaffsLock.fresh(fb);
       $('nextBtn').focus();

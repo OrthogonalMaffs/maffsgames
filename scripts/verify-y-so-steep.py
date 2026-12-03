@@ -32,7 +32,7 @@ with a reader of its own and exact Fractions, never from the module's parameters
             and Stage 6's point) drawn and labelled; Stage 6's given line dashed in the second tone and both lines in the key;
             every mark inside the window, every label inside the picture; a screen reader told the line, c, m, the rise and
             the run. A right step before an item's last shows no answer graph (the later steps are still to be asked).
-            The right answer shows "Yes." and every worked line, a wrong one every worked line. Two columns at 1366 px
+            The right answer shows "Correct." and every worked line, a wrong one every worked line. Two columns at 1366 px
             and above (the graph beside the words), one below 1100 px with the feedback's words before the graph.
   Static    games/y-so-steep/assets/start.webp is the committed 1600 x 873 WebP (its sha256 here), the tag img.start-art
             with Jon's alt text verbatim; the page loads plot.js and draws no SVG of its own (no gridSvg, no createElementNS).
@@ -743,8 +743,8 @@ def play_stage(page, st, size, out, full, aa=False):
             if note and clean(note)[:16] not in clean(fb['line']):
                 out.append('%s: the feedback does not say %r' % (tag, clean(note)[:16]))
             lay = page.evaluate(LAYOUT_JS)
-            if ok and lay['yes'] != 'Yes.':
-                out.append('%s: a right answer does not open with "Yes." (%r)' % (tag, lay['yes']))
+            if ok and lay['yes'] != 'Correct.':
+                out.append('%s: a right answer does not open with "Correct." (%r)' % (tag, lay['yes']))
             if (ok and last) or not ok:
                 if lay['worked'] != len(q['worked']):
                     out.append('%s: the feedback shows %d of the %d worked lines' % (tag, lay['worked'], len(q['worked'])))
@@ -916,6 +916,10 @@ PLANTS = [
      [("  /* ---------- the graphs (schools/assets/plot.js) ---------- */",
        "  /* ---------- the graphs (schools/assets/plot.js) ---------- */\n  function gridSvg() { return document.createElementNS('http://www.w3.org/2000/svg', 'svg'); }")], 'static',
      r'still draws its own SVG'),
+    # contract CORRECT-OPENER (3 Dec 2026)
+    ('a right answer that opens with "Yes."', 'page',
+     [('<div class="fb-line">Correct.</div>', '<div class="fb-line">Yes.</div>')], 'play',
+     r'a right answer does not open with "Correct\."'),
 ]
 
 
