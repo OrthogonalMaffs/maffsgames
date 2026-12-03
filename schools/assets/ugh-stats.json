@@ -1,21 +1,21 @@
 {
- "as_of": "2026-12-02T09:24:32Z",
+ "as_of": "2026-12-03T13:49:55Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 1925
-  },
-  {
-   "country": "Singapore",
-   "sessions": 226
+   "sessions": 1950
   },
   {
    "country": "United States",
-   "sessions": 192
+   "sessions": 240
+  },
+  {
+   "country": "Singapore",
+   "sessions": 224
   },
   {
    "country": "New Zealand",
-   "sessions": 71
+   "sessions": 76
   },
   {
    "country": "Canada",
@@ -23,58 +23,58 @@
   },
   {
    "country": "Ireland",
-   "sessions": 58
+   "sessions": 62
   },
   {
    "country": "Unknown",
-   "sessions": 47
+   "sessions": 55
   },
   {
    "country": "Australia",
-   "sessions": 44
+   "sessions": 45
   },
   {
    "country": "China",
    "sessions": 31
   },
   {
-   "country": "Hong Kong",
-   "sessions": 20
+   "country": "Netherlands",
+   "sessions": 24
   },
   {
-   "country": "Slovakia",
-   "sessions": 18
+   "country": "Hong Kong",
+   "sessions": 20
   },
   {
    "country": "India",
    "sessions": 17
   },
   {
-   "country": "Netherlands",
+   "country": "Slovakia",
+   "sessions": 17
+  },
+  {
+   "country": "Argentina",
    "sessions": 16
   },
   {
    "country": "Spain",
-   "sessions": 15
-  },
-  {
-   "country": "Argentina",
-   "sessions": 12
+   "sessions": 14
   },
   {
    "country": "Germany",
    "sessions": 12
   },
   {
+   "country": "United Arab Emirates",
+   "sessions": 10
+  },
+  {
    "country": "Other countries",
-   "sessions": 169
+   "sessions": 164
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-02",
-   "starts": 28
-  },
   {
    "date": "2026-11-03",
    "starts": 375
@@ -190,34 +190,38 @@
   {
    "date": "2026-12-01",
    "starts": 134
+  },
+  {
+   "date": "2026-12-02",
+   "starts": 175
   }
  ],
  "hours": {
   "weekday": [
-   57,
-   101,
+   60,
+   103,
    "<10",
    "<10",
    "<10",
-   "<10",
-   21,
-   46,
-   113,
-   149,
-   170,
-   247,
-   178,
-   167,
-   169,
-   99,
+   11,
+   34,
+   47,
+   111,
+   152,
+   176,
+   253,
+   197,
+   163,
+   173,
+   103,
+   107,
+   100,
    105,
-   78,
-   99,
-   125,
-   71,
-   75,
-   37,
-   16
+   144,
+   76,
+   79,
+   36,
+   18
   ],
   "weekend": [
    "<10",
@@ -249,47 +253,39 @@
  "levels": [
   {
    "level": "gcse",
-   "starts": 186
+   "starts": 208
   },
   {
    "level": "ks3",
-   "starts": 125
+   "starts": 164
   },
   {
    "level": "year6",
-   "starts": 103
-  },
-  {
-   "level": "core",
-   "starts": 58
+   "starts": 97
   },
   {
    "level": "all",
-   "starts": 52
+   "starts": 73
   },
   {
-   "level": "level3",
-   "starts": 31
+   "level": "core",
+   "starts": 63
   },
   {
    "level": "alevel",
-   "starts": 26
+   "starts": 30
+  },
+  {
+   "level": "level3",
+   "starts": 28
   },
   {
    "level": "main-hard",
-   "starts": 20
+   "starts": 19
   },
   {
    "level": "level4",
-   "starts": 16
-  },
-  {
-   "level": "main-easy",
-   "starts": 11
-  },
-  {
-   "level": "all48-easy",
-   "starts": "<10"
+   "starts": 13
   },
   {
    "level": "all48-hard",
@@ -301,6 +297,10 @@
   },
   {
    "level": "higher",
+   "starts": "<10"
+  },
+  {
+   "level": "main-easy",
    "starts": "<10"
   }
  ]
