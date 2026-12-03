@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by KEYPAD-FRACTION, 3 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 3210370, word for word. Done by #982: the shared keypad (`schools/assets/keypad.js`) has its opt-in "/" key, `{keys: {fraction: true}}`, ported by hand onto today's keypad (the branch `claude/keypad-fraction` was not merged and is left as it is), with `scripts/check-keypad.py`'s fraction check and four plants. No page asks for the key yet, so nothing a visitor sees has changed. Not done here: Y So Steep? turns fractions on (`FRACTIONS = true`, Stage 3) in its own contract, Y-SO-STEEP-FRACTIONS (cloud lane, next).
+
+### KEYPAD-FRACTION
+
+| KEYPAD-FRACTION | **The / key on the shared keypad:** branch `claude/keypad-fraction` (fbf6c36: 799dbfd9 cherry-picked, 4 plants; phone-fit on the 19 keypad games identical to main in all three modes) needs main merged in. After it merges, the build lane sets `FRACTIONS = true` in `games/y-so-steep/` (Stage 3). | cloud lane |
+
 ## Moved by PLAN-MAP-ONCE, 3 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 9d7b7fc, word for word. Done by #979: `ci-deps.py` builds the dependency map once per Plan job, used by both `--selftest` and `--changed-from` (one step, "Selection rules (self-test) and Select"). Plan before: median 346 s over 23 successful runs of 1-2 Dec (each map ~155-163 s); after, projected from the same runs: median 188 s. Not done: the timeout back to 5 (a gate PR still builds a second map in `ci-groups.py --worst-case`), so the row stays in `docs/todo.md`, rewritten to that.

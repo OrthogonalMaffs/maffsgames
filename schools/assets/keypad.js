@@ -12,7 +12,12 @@
  *   MaffsKeypad.mount(el, {targets, keys, maxLength, keepInView, foldInset})
  *       el          where the keys are drawn (shown on touch screens only)
  *       targets     one or more <input> elements, in order; the first is active to begin with
- *       keys        {minus: true} adds a minus key (off by default): it types "-" into an empty target
+ *       keys        {minus: true} adds a minus key (off by default): it types "-" into an empty target.
+ *                   {fraction: true} adds a "/" key (off by default, the fraction variant): it types "/" once, into
+ *                   a target that already holds a digit, no "/" and no point, never first; no point is typed after
+ *                   it; the zero is then one key wide (the slash takes the fifth place of the bottom row). Read the
+ *                   answer with MaffsAnswer.fraction(); a game never parses a slash itself. Without it nothing
+ *                   changes: no key, and neither rule applies.
  *       maxLength   the most characters a target takes (default 12)
  *       keepInView  an element (say the answer row) to keep in the window with the keys when a target
  *                   is tapped. foldInset is no longer used: MaffsScroll measures the site footer itself (pinned: its height; in the flow: 0)
@@ -36,20 +41,23 @@
   // the device can correct mid-game (MONOTONIC-CLOCK). Date only where performance is missing.
   var clock = (typeof performance !== 'undefined' && performance && typeof performance.now === 'function') ? performance : Date;
   // Five columns, the calculator's, so a key is the same size as MaffsCalc's on a phone. The point
-  // spans two columns when there is no minus key.
+  // spans two columns when there is no minus key. The slash is drawn only for {keys: {fraction: true}}.
   var KEYS = [
     ['7', 'in', '7'], ['8', 'in', '8'], ['9', 'in', '9'], ['DEL', 'del', '', 'Delete', 'op'], ['C', 'clear', '', 'Clear', 'op'],
     ['4', 'in', '4'], ['5', 'in', '5'], ['6', 'in', '6'], ['.', 'in', '.', 'Decimal point'], ['−', 'minus', '-', 'Minus', 'op'],
-    ['1', 'in', '1'], ['2', 'in', '2'], ['3', 'in', '3'], ['0', 'in', '0', null, 'wide']
+    ['1', 'in', '1'], ['2', 'in', '2'], ['3', 'in', '3'], ['0', 'in', '0', null, 'wide'], ['/', 'frac', '/', 'Fraction slash', 'op']
   ];
 
   // Type one key into an input: digits and the point up to the length limit, DEL, C, and a minus into
-  // an empty box. Returns whether anything changed.
-  function typeInto(t, act, val, max) {
+  // an empty box. With frac (the fraction variant): a slash once, after a digit, into a box with no slash
+  // and no point; and no point after a slash. Returns whether anything changed.
+  function typeInto(t, act, val, max, frac) {
     var v = t.value;
     if (act === 'clear') v = '';
     else if (act === 'del') v = v.slice(0, -1);
     else if (act === 'minus') { if (v !== '') return false; v = '-'; }
+    else if (act === 'frac') { if (!frac || !/\d/.test(v) || v.indexOf('/') !== -1 || v.indexOf('.') !== -1 || v.length >= max) return false; v += '/'; }
+    else if (frac && act === 'in' && val === '.' && v.indexOf('/') !== -1) return false;
     else if (act === 'in' && /^[0-9.]$/.test(val) && v.length < max) v += val;
     else return false;
     t.value = v;
@@ -72,6 +80,7 @@
     };
     var prefix = opts.prefix || 'maffs-keypad';
     var max = opts.maxLength || MAX;
+    var frac = !!(opts.keys && opts.keys.fraction);
     var plain = 'plain' in opts ? opts.plain : 'decimal';
     var initial = 'initial' in opts ? opts.initial : (el ? 0 : -1);
     var active = -1;
@@ -92,7 +101,9 @@
       var h = '<div class="maffs-keypad-panel" role="group" aria-label="Keypad"><div class="maffs-keypad-keys">';
       KEYS.forEach(function (k) {
         if (k[1] === 'minus' && !minus) return;
+        if (k[1] === 'frac' && !frac) return;
         var cls = (k[4] ? ' ' + k[4] : '') + (k[0] === '.' && !minus ? ' wide' : '');
+        if (k[0] === '0' && frac) cls = '';          // the slash takes the fifth place, so the zero is one key wide
         h += '<button type="button" class="maffs-keypad-key' + cls + '" data-act="' + k[1] + '" data-val="' + k[2] + '"' +
           (k[3] ? ' aria-label="' + k[3] + '"' : '') + '>' + k[0] + '</button>';
       });
@@ -106,7 +117,7 @@
     }
 
     function type(act, val) {
-      return active >= 0 ? typeInto(targets[active], act, val, max) : false;
+      return active >= 0 ? typeInto(targets[active], act, val, max, frac) : false;
     }
     // The targets' attributes, and whether the keys show: keypad mode on a touch screen, plain inputs otherwise.
     function attrs() {
@@ -189,7 +200,7 @@
       attrs: attrs,
       apply: apply,
       together: keepTogether,
-      // For tests: press a key by its label ('7', '.', 'DEL', 'C', '−').
+      // For tests: press a key by its label ('7', '.', 'DEL', 'C', '−', '/').
       press: function (label) {
         var k = KEYS.filter(function (x) { return x[0] === label; })[0];
         return k ? type(k[1], k[2]) : false;

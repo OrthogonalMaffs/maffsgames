@@ -14,6 +14,14 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             box below the fold brings the box and the keys into the window together.
   Minus     a mount with {keys: {minus: true}}: the minus key types "-" into an empty box only; a
             mount without it has no minus key.
+  Fraction  a mount with {keys: {fraction: true}}: "3/4", "-3/4" and "12/5" can be typed; a "/" first (or
+            straight after a minus), a second "/", a "/" after a point and a point after a "/" are refused;
+            DEL and C as on any box; MaffsAnswer.fraction() (answer.js) reads each typed string to its value
+            and "3/0" as null; the slash sits in the fifth place of the bottom row beside a one-key zero,
+            with and without the minus key; at 320x568 and 375x667, normal and Aa (OpenDyslexic), every key
+            is at least the minus key's size and inside the window, the page not scrolling sideways. A mount
+            without it has no slash key, its handle types no slash, and a point still follows a "/" already
+            in a box (neither rule applies).
   Mouse     at 1280x720 and 390x844 with no touch: no keys are drawn; the boxes are ordinary text
             inputs (not read-only, inputmode="decimal") that take focus and typing.
   Privacy   nothing leaves the page: no request, no analytics call, no storage.
@@ -24,10 +32,12 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
   Faults    six planted faults must each fail: a key leaking to the wrong box, a tap focusing a box,
             no mark on the active box, the length limit ignored, keys drawn with a mouse, phone keys
             under 48px. Two more must fail the Clock check: the window timed on the wall clock, and
-            the last pointerup starting at 0.
+            the last pointerup starting at 0. Four more, in the minus and fraction keys, must each fail
+            Minus or Fraction: a minus after a digit, a slash first, a point after the slash, a slash key
+            drawn without {fraction: true}.
 
     python scripts/check-keypad.py               # the checks and the planted faults
-    python scripts/check-keypad.py --shots DIR   # also save screenshots (4 boxes, each width)
+    python scripts/check-keypad.py --shots DIR   # also save screenshots (4 boxes, each width; the fraction keypad)
 """
 import argparse
 import asyncio
@@ -37,6 +47,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYPAD_JS = os.path.join(ROOT, 'schools', 'assets', 'keypad.js')
 SCROLL_JS = os.path.join(ROOT, 'schools', 'assets', 'scroll.js')   # keypad.js scrolls through MaffsScroll.reveal
+ANSWER_JS = os.path.join(ROOT, 'schools', 'assets', 'answer.js')   # MaffsAnswer.fraction() reads what the slash key types
+OD_FONTS = os.path.join(ROOT, 'schools', 'assets', 'fonts', 'opendyslexic')
 THEME_CSS = os.path.join(ROOT, 'schools', 'assets', 'theme.css')
 # theme.css imports calculator.css (the calculator and keypad styles, SCI-CALC); the tests drop @import
 # lines (no network), so they add it themselves.
@@ -75,7 +87,7 @@ STATE_JS = """() => { const ts = [...document.querySelectorAll('.row input')], v
     vh: innerHeight, vw: innerWidth }; }"""
 
 FAULTS = [
-    ("a key leaks to the wrong box", 'src', 'typeInto(targets[active], act, val, max)', 'typeInto(targets[0], act, val, max)'),
+    ("a key leaks to the wrong box", 'src', 'typeInto(targets[active], act, val, max, frac)', 'typeInto(targets[0], act, val, max, frac)'),
     ("a tap focuses a box", 'js', 'MaffsKeypad.CONFIG.blur = false;'),
     ("the active box is not marked", 'js', 'MaffsKeypad.CONFIG.cue = false;'),
     ("the length limit ignored", 'src', 'v.length < max', 'true'),
@@ -87,6 +99,14 @@ FAULTS = [
 CLOCK_FAULTS = [
     ("the ghost-click window on the wall clock", 'src', 'clock.now()', 'Date.now()'),   # both readings
     ("the last pointerup starting at 0", 'src', 'var lastUp = -Infinity;', 'var lastUp = 0;'),
+]
+
+# Planted in the minus and fraction variants; each must fail minus_check or fraction_check.
+KEY_FAULTS = [
+    ("a minus typed after a digit", 'src', "if (v !== '') return false; v = '-';", "v += '-';"),
+    ("a slash typed first", 'src', "if (!frac || !/\\d/.test(v) || ", "if (!frac || "),
+    ("a point typed after the slash", 'src', "else if (frac && act === 'in' && val === '.' && v.indexOf('/') !== -1) return false;", ""),
+    ("a slash key without {fraction: true}", 'src', "if (k[1] === 'frac' && !frac) return;", ""),
 ]
 
 # The 600 ms ghost-click window on box 1 (a 2-box touch page): pointerup on it, box 0 made active by the
@@ -138,7 +158,18 @@ def keypad_src(fault):
     return src
 
 
-async def open_page(browser, w, h, touch, n, fault=None, minus=False, spacer=0, keep=False):
+def aa_css():
+    # Aa mode as a page has it: body.accessible (theme.css) with OpenDyslexic's own faces, read from the repo.
+    import base64
+    out = ''
+    for weight, name in ((400, 'OpenDyslexic-Regular.woff2'), (700, 'OpenDyslexic-Bold.woff2')):
+        b64 = base64.b64encode(open(os.path.join(OD_FONTS, name), 'rb').read()).decode('ascii')
+        out += ("@font-face{font-family:'OpenDyslexic';src:url(data:font/woff2;base64,%s) format('woff2');"
+                "font-weight:%d;font-style:normal}" % (b64, weight))
+    return out
+
+
+async def open_page(browser, w, h, touch, n, fault=None, minus=False, spacer=0, keep=False, frac=False, aa=False):
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
     reqs = []
 
@@ -152,19 +183,24 @@ async def open_page(browser, w, h, touch, n, fault=None, minus=False, spacer=0, 
     await page.add_style_tag(content=theme_css())
     if fault and fault[1] == 'css':
         await page.add_style_tag(content=fault[2])
+    if aa:
+        await page.add_style_tag(content=aa_css())
+        await page.evaluate("document.body.classList.add('accessible'); document.fonts.load('700 18px OpenDyslexic').then(() => document.fonts.ready)")
     await page.add_script_tag(content=open(SCROLL_JS, encoding='utf-8').read())
+    await page.add_script_tag(content=open(ANSWER_JS, encoding='utf-8').read())
     await page.add_script_tag(content=keypad_src(fault))
     if fault and fault[1] == 'js':
         await page.evaluate(fault[2])
-    await page.evaluate("""([minus, keep]) => { window.__mfg = []; window.mfg = function () { window.__mfg.push([...arguments]); };
+    await page.evaluate("""([minus, keep, frac]) => { window.__mfg = []; window.mfg = function () { window.__mfg.push([...arguments]); };
       window.gtag = function () { window.__mfg.push(['gtag', ...arguments]); };
       window.__store = 0; Storage.prototype.setItem = function () { window.__store++; };
       const ts = [...document.querySelectorAll('.row input')];
       window.__inp = ts.map(() => 0);
       ts.forEach((t, i) => t.addEventListener('input', () => window.__inp[i]++));
       window.__kp = MaffsKeypad.mount(document.getElementById('keypad'), { targets: ts,
-        keys: minus ? { minus: true } : undefined, keepInView: keep ? document.getElementById('row') : undefined }); }""",
-                        [minus, keep])
+        keys: frac ? { minus: minus, fraction: true } : minus ? { minus: true } : undefined,
+        keepInView: keep ? document.getElementById('row') : undefined }); }""",
+                        [minus, keep, frac])
     reqs.clear()
     return ctx, page, reqs
 
@@ -176,6 +212,8 @@ def key_sel(k):
         return '.maffs-keypad-key[data-act="clear"]'
     if k == '-':
         return '.maffs-keypad-key[data-act="minus"]'
+    if k == '/':
+        return '.maffs-keypad-key[data-act="frac"]'
     return '.maffs-keypad-key[data-val="%s"]' % k
 
 
@@ -288,8 +326,8 @@ async def fold_check(browser, w, h):
     return out
 
 
-async def minus_check(browser):
-    ctx, page, _ = await open_page(browser, 390, 844, True, 2, minus=True)
+async def minus_check(browser, fault=None):
+    ctx, page, _ = await open_page(browser, 390, 844, True, 2, fault, minus=True)
     out = []
     await page.tap('#t0')
     await page.tap(key_sel('-'))
@@ -305,6 +343,142 @@ async def minus_check(browser):
     if n != 14:
         out.append('minus key: %d keys drawn, expected 14' % n)
     await ctx.close()
+    return out
+
+
+# The fraction variant, typed on box 0 from empty each time (C first): the keys, what the box must hold, how
+# many keys were taken (one "input" event each), and what MaffsAnswer.fraction() must read ([num, den] or None).
+FRACTION_CASES = [
+    (('/', '3', '/', '/', '.', '4'), '3/4', 3, [3, 4]),          # never first, once, no point after it
+    (('-', '/', '3', '/', '4', '-'), '-3/4', 4, [-3, 4]),        # not straight after a minus; the minus first only
+    (('1', '2', '/', '5'), '12/5', 4, [12, 5]),
+    (('1', '.', '5', '/'), '1.5', 3, None),                      # no slash after a point (a decimal is no fraction)
+    (('3', '/', '4', 'DEL', 'DEL', '/', '0'), '3/0', 7, None),   # DEL takes the slash, which can be typed again; 3/0 unreadable
+]
+FRACTION_SIZES = [(375, 667), (320, 568)]
+
+KEYS_JS = """() => { const vis = e => e.offsetParent !== null;
+  const ks = [...document.querySelectorAll('.maffs-keypad-key')].filter(vis).map(k => { const r = k.getBoundingClientRect();
+    return { act: k.dataset.act, val: k.dataset.val, l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; });
+  return { keys: ks, vw: innerWidth, vh: innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+    font: getComputedStyle(document.querySelector('.maffs-keypad-key')).fontFamily }; }"""
+
+
+def fraction_layout(m, at, minus):
+    """The drawn fraction keypad: its keys, the slash's place, every key's size and whether it is in the window."""
+    out = []
+    ks = m['keys']
+    by = {(k['act'], k['val']): k for k in ks}
+    want = 15 if minus else 14
+    if len(ks) != want:
+        out.append('%s: %d keys drawn, expected %d' % (at, len(ks), want))
+    sl, zero, clear, three = by.get(('frac', '/')), by.get(('in', '0')), by.get(('clear', '')), by.get(('in', '3'))
+    if not (sl and zero and clear and three):
+        return out + ['%s: the slash, 0, 3 or C key is not drawn' % at]
+    if abs(sl['t'] - zero['t']) > 1 or abs(sl['l'] - clear['l']) > 1 or abs(sl['r'] - clear['r']) > 1 or sl['l'] < zero['r']:
+        out.append('%s: the slash is not in the fifth place of the bottom row, right of the zero' % at)
+    if abs(zero['w'] - three['w']) > 1:
+        out.append('%s: the zero is %.1f px wide beside the slash, a digit %.1f (want one key wide)' % (at, zero['w'], three['w']))
+    ref = by.get(('minus', '-')) or three          # the minus key's size (a digit's, without one)
+    small = [k for k in ks if k['w'] < ref['w'] - .5 or k['h'] < ref['h'] - .5 or k['w'] < 44 or k['h'] < 47.5]
+    if small:
+        k = min(small, key=lambda k: k['w'] * k['h'])
+        out.append('%s: the %r key is %.1f x %.1f px, smaller than the minus key (%.1f x %.1f) or than 44 x 48'
+                   % (at, k['val'] or k['act'], k['w'], k['h'], ref['w'], ref['h']))
+    off = [k for k in ks if k['l'] < 0 or k['t'] < 0 or k['r'] > m['vw'] or k['b'] > m['vh']]
+    if off:
+        out.append('%s: %d key(s) outside the %dx%d window' % (at, len(off), m['vw'], m['vh']))
+    if m['sw'] > m['cw']:
+        out.append('%s: the page is %dpx wide in a %dpx window' % (at, m['sw'], m['cw']))
+    return out
+
+
+async def fraction_fit(browser, shots=None, report=None):
+    """The fraction keypad (with its minus key) at 375x667 and 320x568, normal and Aa: sizes and place."""
+    out = []
+    for w, h in FRACTION_SIZES:
+        for aa in (False, True):
+            at = 'fraction keypad %dx%d %s' % (w, h, 'Aa' if aa else 'normal')
+            ctx, page, _ = await open_page(browser, w, h, True, 2, minus=True, frac=True, aa=aa)
+            m = await page.evaluate(KEYS_JS)
+            if aa and 'OpenDyslexic' not in m['font']:
+                out.append('%s: the keys are not in OpenDyslexic (%s)' % (at, m['font']))
+            out.extend(fraction_layout(m, at, True))
+            if report is not None and m['keys']:
+                ks = m['keys']
+                mn = [k for k in ks if k['act'] == 'minus']
+                report.append('%s: %d keys, smallest %.1f x %.1f px, minus key %s, keys end at x=%.0f of %d and y=%.0f of %d'
+                              % (at, len(ks), min(k['w'] for k in ks), min(k['h'] for k in ks),
+                                 '%.1f x %.1f' % (mn[0]['w'], mn[0]['h']) if mn else 'none',
+                                 max(k['r'] for k in ks), m['vw'], max(k['b'] for k in ks), m['vh']))
+            if shots:
+                await page.tap('#t0')
+                for k in ('-', '3', '/', '4'):
+                    await page.tap(key_sel(k))
+                await page.screenshot(path=os.path.join(shots, 'keypad-fraction-%dx%d-%s.png' % (w, h, 'aa' if aa else 'normal')))
+            await ctx.close()
+    return out
+
+
+async def fraction_check(browser, fault=None):
+    try:
+        return await _fraction_check(browser, fault)
+    except Exception as exc:              # a step that cannot happen (a key never shown) is a failure too
+        return ['fraction key: broke: %s' % str(exc).splitlines()[0]]
+
+
+async def _fraction_check(browser, fault):
+    out = []
+    ctx, page, reqs = await open_page(browser, 390, 844, True, 2, fault, minus=True, frac=True)
+    await page.tap('#t1')
+    for k in ('7', '/', '8'):
+        await page.tap(key_sel(k))
+    for keys, want, taken, value in FRACTION_CASES:
+        await page.tap('#t0')
+        await page.tap(key_sel('C'))
+        before = await page.evaluate("window.__inp[0]")
+        for k in keys:
+            await page.tap(key_sel(k))
+        got = await page.evaluate("""() => { const v = document.getElementById('t0').value, f = MaffsAnswer.fraction(v);
+            return [v, window.__inp[0], f ? [f.num, f.den] : null, document.getElementById('t1').value]; }""")
+        typed = ' '.join(keys)
+        if got[0] != want:
+            out.append('fraction key: the keys %s leave %r in the box, expected %r' % (typed, got[0], want))
+        elif got[2] != value:
+            out.append('fraction key: MaffsAnswer.fraction(%r) reads %r, expected %r' % (want, got[2], value))
+        if got[1] - before != taken:
+            out.append('fraction key: the keys %s fired %d input events, expected %d (a refused key fires none)'
+                       % (typed, got[1] - before, taken))
+        if got[3] != '7/8':
+            out.append('fraction key: typing in box 0 changed box 1 to %r (expected "7/8")' % got[3])
+    hook = await page.evaluate("() => { __kp.select(0); __kp.press('C'); return [__kp.press('/'), __kp.press('5'), __kp.press('/'), __kp.target().value]; }")
+    if hook != [False, True, True, '5/']:
+        out.append('fraction key: the test hook press("/") gave %r, expected [false, true, true, "5/"]' % hook)
+    out.extend(fraction_layout(await page.evaluate(KEYS_JS), 'fraction key, with the minus key', True))
+    if reqs or await page.evaluate("window.__mfg.length + window.__store"):
+        out.append('fraction key: the keypad sent a request, called analytics or wrote to storage')
+    await ctx.close()
+    ctx, page, _ = await open_page(browser, 390, 844, True, 1, fault, frac=True)
+    m = await page.evaluate(KEYS_JS)
+    out.extend(fraction_layout(m, 'fraction key, no minus key', False))
+    pt = [k for k in m['keys'] if k['val'] == '.']
+    three = [k for k in m['keys'] if k['val'] == '3']
+    if pt and three and pt[0]['w'] < 2 * three[0]['w']:
+        out.append('fraction key, no minus key: the point is not two keys wide (%.1f px, a digit %.1f)' % (pt[0]['w'], three[0]['w']))
+    await ctx.close()
+    # Without {fraction: true}: no slash key, none through the handle, and no rule about a "/" already there.
+    for minus in (False, True):
+        ctx, page, _ = await open_page(browser, 390, 844, True, 1, fault, minus=minus)
+        got = await page.evaluate("""() => { const t = document.getElementById('t0'); __kp.press('5');
+            const r = [document.querySelectorAll('.maffs-keypad-key[data-act="frac"]').length, __kp.press('/'), __kp.type('frac', '/'), t.value];
+            t.value = '3/'; r.push(__kp.press('.'), t.value); return r; }""")
+        if got[0]:
+            out.append('a mount without {keys: {fraction: true}} has a slash key')
+        if got[1:4] != [False, False, '5']:
+            out.append('a mount without {keys: {fraction: true}} typed a slash through its handle: %r' % got[1:4])
+        if got[4:] != [True, '3/.']:
+            out.append('a mount without {keys: {fraction: true}} refused a point after a "/" already in the box: %r' % got[4:])
+        await ctx.close()
     return out
 
 
@@ -336,6 +510,11 @@ async def run(shots):
                 fails.extend(await touch_check(browser, w, h, n, shots=shots))
             fails.extend(await fold_check(browser, w, h))
         fails.extend(await minus_check(browser))
+        fails.extend(await fraction_check(browser))
+        report = []
+        fails.extend(await fraction_fit(browser, shots, report))
+        for line in report:
+            print('  ' + line)
         for w, h in MOUSE:
             fails.extend(await mouse_check(browser, w, h))
         fails.extend(await clock_check(browser))
@@ -349,6 +528,11 @@ async def run(shots):
             for n in (1, 2):
                 caught.extend(await touch_check(browser, 320, 568, n, fault))
             caught.extend(await mouse_check(browser, 1280, 720, fault))
+            print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:80]) if caught else '*** MISSED ***'))
+            if not caught:
+                fails.append('planted fault not caught: ' + fault[0])
+        for fault in KEY_FAULTS:
+            caught = (await minus_check(browser, fault)) + (await fraction_check(browser, fault))
             print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:80]) if caught else '*** MISSED ***'))
             if not caught:
                 fails.append('planted fault not caught: ' + fault[0])
@@ -374,9 +558,10 @@ def main():
         return 1
     print('PASS: MaffsKeypad on touch phones at %s with %s boxes (read-only, inputmode none, never focused, '
           'one box marked, keys to the active box only, DEL and C on it alone, 12-character limit, keys 48px, '
-          'no sideways scroll, box and keys in view together); the minus key; ordinary inputs with a mouse; '
+          'no sideways scroll, box and keys in view together); the minus key; the fraction key (typing rules, read by '
+          'MaffsAnswer.fraction(), its place and sizes at 375x667 and 320x568, normal and Aa); ordinary inputs with a mouse; '
           'nothing sent; the ghost-click window with the wall clock stepped; %d planted faults caught'
-          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS)))
+          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS)))
     return 0
 
 
