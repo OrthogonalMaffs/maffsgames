@@ -96,7 +96,7 @@ OFFER_S3 = "Here, it's definitely one of these, you figure it out, I have other 
 OFFER_S5 = "I did these sums on the back of a betting slip. One of them's right."
 RIGHT = ["Should have charged more, I'll never get to visit Vegas at this rate.",
          "Blast. Right again. You're worse for business than the internet.",
-         "Correct. Don't tell the wife, she thinks I'm good at this."]
+         "Don't tell the wife, she thinks I'm good at this."]
 WRONG = ["Lovely, I'll take that. Vegas, here I come.",
          "Splendid. That's the price I charge my own mother."]
 # The posters' words (contract step 4), each of which must be in the aria-hidden layer.
