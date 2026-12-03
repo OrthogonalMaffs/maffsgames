@@ -80,6 +80,7 @@ a.back-link:hover{color:var(--text)}
 .fig-plot{width:100%;max-width:520px;margin:0 auto}
 .fig-key{font-size:.85rem;line-height:1.4;color:var(--muted);text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.1rem}
 .fig-key:empty{display:none}
+.fig-note{flex-basis:100%}
 .key-row{display:inline-flex;align-items:center;gap:.4rem;color:var(--text);font-size:.95rem}
 .key-swatch{width:28px;height:10px;flex:none}
 .key-swatch line{stroke-linecap:round}
@@ -123,7 +124,7 @@ a.back-link:hover{color:var(--text)}
 .qmain{display:contents}
 .qtext{order:1}.figure{order:2}.ask-line{order:3}#answer{order:4}#kpHolder{order:5}#feedback{order:6}
 .qcard.fb-open .figure{order:7}
-@media (max-width:1099px){.figure[data-state="empty"]{display:none}}
+@media (max-width:1099px){.figure[data-state="empty"],.figure[data-state="given"],.qcard:not(.fb-open) .figure[data-state="step"]{display:none}}
 /* Two columns from 1100 px (in the page's own px: the large-screen layer never zooms across it): the question, the boxes,
    the keys and the feedback's words on the left; the graph on the right, filling its column in the plotter's own shape,
    24 wide to 17 high, as wide as the window's height lets it be between 440 and 620 px (as games/d-by-dx-why/). */
@@ -283,8 +284,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   })();
 
   /* ---------- the graphs (schools/assets/plot.js) ---------- */
-  // Every graph is the shared plotter's, in one box (#figPlot): Stage 2's question grid, a blank grid (a large screen's
-  // right-hand column before the first answer), and after a marked step the CORRECT line with its marks, whatever was typed.
+  // Every graph is the shared plotter's, in one box (#figPlot): Stage 2's question grid, a blank grid or the item's given
+  // points (a large screen's right-hand column before the first answer), and after each marked step what that step has
+  // established, whatever was typed: the picture builds step by step to the CORRECT line after the item's last step, and
+  // never shows a value of a step not yet asked (contract Y-SO-STEEP-STEPS).
   // The plot box is 364 by 280 viewBox units (MaffsPlot.BOX), so a window 1.3 times as wide as it is tall has equal units:
   // a gradient of 1 is drawn at 45 degrees.
   var plot = null, RATIO = window.MaffsPlot ? MaffsPlot.BOX[2] / MaffsPlot.BOX[3] : 1.3, Q2 = 6.6;
@@ -315,27 +318,30 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     return g;
   }
-  /* The rise-over-run triangle: run along x from A, then rise along y to B, both on the line. Stage 2 uses the bank's own two
-     lattice points (its worked line reads "From A to B: run 1, rise m"). Otherwise the run is m's denominator (1 for a whole
-     gradient), the rise m times the run, and A the first point right of the y-axis (x = 1, 2, ...; then left of it) whose y
-     is a whole number and whose triangle has none of the item's points within a unit of its run, so both legs end on grid
-     points and the triangle sits clear of the points, the intercept and the intercept's label (on the line's other side). */
-  function triangle(q, g) {
-    var a, run, rise;
-    if (q.figure) {
-      a = g.pts[0]; run = g.pts[1][0] - a[0]; rise = g.pts[1][1] - a[1];
+  /* The rise-over-run triangle: run along x from A, then rise along y to B, both on the line, from points the student has
+     used. Stage 2: the bank's own two lattice points (its worked line reads "From A to B: run 1, rise m"). Stage 4: the two
+     given points, from the one with the smaller x, so the run and the rise are the numbers in the worked line ("rise over
+     run = 10/2"). Otherwise the run is the gradient's denominator (1 for a whole gradient), the rise the gradient times the
+     run, and A is the given point (Stages 5 and 6) or the intercept (0, c) (Stages 1 and 3). There, a triangle with a leg
+     lying along an axis (the run on the x-axis, or the rise on the y-axis, where it would cover the axis and its numbers)
+     starts at the next lattice point along the line instead.
+     onGiven (Stage 6, after its gradient step): on the GIVEN line, from its lattice point nearest the given point. */
+  function triangle(q, g, onGiven) {
+    var a, run, rise, i;
+    if (q.figure || q.stage === 4) {
+      var two = g.pts.slice(0, 2).sort(function (p, r) { return p[0] - r[0]; });
+      a = two[0]; run = two[1][0] - a[0]; rise = two[1][1] - a[1];
+    } else if (onGiven) {
+      var L = g.given, p = g.pts[0], best = Infinity;
+      run = L.m[1]; rise = L.m[0];
+      for (i = -40; i <= 40; i++) {
+        var x = i * run, y = val(L.m) * x + val(L.c), d = (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]);
+        if (d < best - 1e-9) { best = d; a = [x, Math.round(y)]; }
+      }
     } else {
       run = g.m[1]; rise = g.m[0];
-      var tries = [], i, x, y;
-      for (i = 1; i <= 24; i++) tries.push(i);
-      for (i = 1; i <= 24; i++) tries.push(-run - i);
-      for (i = 0; i < tries.length; i++) {
-        x = tries[i]; y = val(g.m) * x + val(g.c);
-        var clear = g.pts.every(function (p) { return p[0] < x - 0.9 || p[0] > x + run + 0.9; });
-        if (Math.abs(y - Math.round(y)) < 1e-9 && clear) break;
-      }
-      if (i === tries.length) { x = 1; y = val(g.m) + val(g.c); }
-      a = [x, Math.round(y)];
+      a = q.stage >= 5 ? g.pts[0] : [0, val(g.c)];
+      for (i = 0; i < 3 && (a[1] === 0 || a[0] + run === 0); i++) a = [a[0] + run, a[1] + rise];
     }
     return { a: a, k: [a[0] + run, a[1]], b: [a[0] + run, a[1] + rise], run: run, rise: rise };
   }
@@ -374,10 +380,82 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       host.style.maxWidth = Math.round(h * MaffsPlot.VIEW[0] / MaffsPlot.VIEW[1]) + 'px';
     } else host.style.maxWidth = '';
   }
-  // Before an answer: Stage 2's grid with its line and two lattice points (no answer marks); otherwise a blank grid, shown
-  // only in a large screen's right-hand column.
+  /* The labels on the graph. The plotter puts a label where it is told (a point's on one of eight sides; a triangle leg's on
+     one side of it or the other, beside its middle or starting level with either end); this page chooses where, from how the
+     labels come out on screen: every choice for every label is measured, and the set that costs least is used. A label
+     lying over another label costs most, then over a dot, a triangle leg, a line, an axis number (the plotter hides one a
+     label covers) and an axis; an earlier choice in a label's list beats a later one. Chosen again whenever the graph
+     changes size or a font arrives. */
+  var figMarks = [], figLines = [], figWin = null;
+  // Every point is a solid dot (a hollow one is the GCSE mark for "not included"). A leg's label starting level with its
+  // far end is the plotter's 'start' on the same leg given end first.
+  function put(k, i) {
+    var o = k.order[i];
+    if (!k.seg) plot.point(k.id, k.x, k.y, { tone: k.tone, label: k.label, pos: o });
+    else plot.segment(k.id, o[1] === 'end' ? k.b : k.a, o[1] === 'end' ? k.a : k.b, { tone: 3, dash: true, label: k.label, side: o[0], align: o[1] === 'middle' ? 'middle' : 'start' });
+  }
+  function addPoint(id, x, y, tone, label, order) {
+    var k = { id: id, x: x, y: y, tone: tone, label: label, order: order };
+    figMarks.push(k); put(k, 0);
+  }
+  function addLeg(id, a, b, label, order) {
+    var k = { seg: true, id: id, a: a, b: b, label: label, order: order };
+    figMarks.push(k); put(k, 0);
+  }
+  function hits(a, b) { return a.left < b.right + 1 && b.left < a.right + 1 && a.top < b.bottom + 1 && b.top < a.bottom + 1; }
+  function fitLabels() {
+    var host = $('figPlot'), svg = host.querySelector('svg.maffs-plot-svg');
+    if (!plot || !svg || !figWin || !figMarks.length) return;
+    var sr = svg.getBoundingClientRect(), B = MaffsPlot.BOX, V = MaffsPlot.VIEW;
+    if (!sr.height) return;
+    function rects(sel, not) {
+      var out = [];
+      Array.prototype.forEach.call(host.querySelectorAll(sel), function (e) { if (!not || !e.matches(not)) out.push(e.getBoundingClientRect()); });
+      return out;
+    }
+    function count(r, set) { return set.filter(function (o) { return hits(r, o); }).length; }
+    function gx(px) { return figWin.x[0] + ((px - sr.left) * V[0] / sr.width - B[0]) / B[2] * (figWin.x[1] - figWin.x[0]); }
+    function gy(py) { return figWin.y[1] - ((py - sr.top) * V[1] / sr.height - B[1]) / B[3] * (figWin.y[1] - figWin.y[0]); }
+    var letters = rects('.maffs-plot-letter'), ticks = rects('.maffs-plot-tick');
+    var items = figMarks.filter(function (k) { return k.label != null; }).map(function (k) {
+      var own = k.seg ? '[data-segment="' + k.id + '"]' : '[data-point="' + k.id + '"]';
+      var dots = rects('circle.maffs-plot-point', own), legs = rects('line.maffs-plot-seg', own);
+      return { k: k, c: k.order.map(function (o, i) {
+        put(k, i);
+        var r = host.querySelector('.maffs-plot-mark-label' + own).getBoundingClientRect();
+        var x0 = gx(r.left + 1), x1 = gx(r.right - 1), lo = gy(r.bottom - 1), hi = gy(r.top + 1);   // a line through the label, not past its corner
+        var crossed = figLines.filter(function (f) { var a = f(x0), b = f(x1); return Math.max(a, b) >= lo && Math.min(a, b) <= hi; }).length;
+        return { r: r, cost: i + 1000 * count(r, letters) + 300 * count(r, dots) + 100 * count(r, legs) + 60 * crossed + 20 * count(r, ticks) +
+          8 * ((x0 < 0 && x1 > 0 ? 1 : 0) + (lo < 0 && hi > 0 ? 1 : 0)) };
+      }) };
+    });
+    var pick = [], best = null, least = Infinity;
+    (function choose(n, cost) {
+      if (cost >= least) return;
+      if (n === items.length) { least = cost; best = pick.slice(); return; }
+      items[n].c.forEach(function (c, i) {
+        var clash = 0;
+        for (var j = 0; j < n; j++) if (hits(c.r, items[j].c[pick[j]].r)) clash++;
+        pick[n] = i;
+        choose(n + 1, cost + c.cost + 1000 * clash);
+      });
+    })(0, 0);
+    items.forEach(function (it, n) { put(it.k, best[n]); });
+  }
+  (function () {
+    var due = 0;
+    function again() { if (!due) due = requestAnimationFrame(function () { due = 0; fitLabels(); }); }
+    window.addEventListener('resize', again);
+    if (WIDE && WIDE.addEventListener) WIDE.addEventListener('change', again);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(again).observe($('figPlot'));
+  })();
+
+  var BUILDS = 'Each step you answer adds to the picture.';
+  // Before an answer: Stage 2's grid with its line and two lattice points (no answer marks); Stages 1 and 3 a blank grid,
+  // shown only in a large screen's right-hand column.
   function drawQuestionFigure() {
-    if (!window.MaffsPlot) { setFigure('none'); return; }
+    figMarks = []; figLines = []; figWin = null;
     if (Q.figure) {
       var f = Q.figure;
       sizeFigure('question');
@@ -392,40 +470,70 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       setFigure('empty', 'The line is drawn here once you answer.');
     }
   }
-  /* After a marked step: the correct line y = mx + c, its intercept (0, c), the rise-over-run triangle, the item's points and,
-     in Stage 6, the given line dashed. The points' labels go on the side of the line away from the triangle (above it for a
-     rising line, below it for a falling one); each equation beside its line on the side away from the y-axis. */
-  function drawAnswerFigure() {
+  /* The picture once `done` of the item's steps are marked, the same after a right or a wrong answer: only what those steps
+     have established, never a value of a step still to be asked.
+       before the first answer (a multi-step item)   what the question gives: its points, and in Stage 6 the given line dashed
+       after the gradient step                       the rise-over-run triangle: between Stage 4's two points; on Stage 6's
+                                                     GIVEN line (its gradient is the one the step used)
+       after the c step                              the intercept (0, c)
+       after the last step                           the correct line y = mx + c, its intercept, its triangle, the key
+     The window is fitted to the marks on screen at that step. Each point's label goes on the side of the line away from the
+     triangle (above it for a rising line, below it for a falling one) unless something is in its way (fitLabels). */
+  function drawFigure(done) {
     if (!window.MaffsPlot) { setFigure('none'); return; }
-    var g = geometry(Q), t = triangle(Q, g), m = g.m, c = g.c, mv = val(m), cv = val(c);
-    var side = mv < 0 ? 'sw' : 'nw';                 // a flat line: above it, left of the y-axis
-    var marks = [[0, cv], t.a, t.k, t.b].concat(g.pts);
+    var n = Q.steps.length, full = done >= n;
+    if (!done && n === 1) { drawQuestionFigure(); return; }
+    var ids = Q.steps.slice(0, done).map(function (s) { return s.id; });
+    var hasM = full || ids.indexOf('m') !== -1, hasC = full || ids.indexOf('c') !== -1;
+    var g = geometry(Q), m = g.m, c = g.c, cv = val(c);
+    var t = full ? triangle(Q, g) : !hasM ? null : Q.stage === 6 ? triangle(Q, g, true) : triangle(Q, g);
+    var tm = t ? [t.rise, t.run] : m;                  // the gradient the triangle shows (Stage 6's given line's, mid-item)
+    var order = val(m) < 0 ? ['sw', 'w', 's', 'ne', 'e', 'n', 'se', 'nw'] : ['nw', 'w', 'n', 'se', 'e', 's', 'ne', 'sw'];
+    var marks = g.pts.slice();
+    if (t) marks.push(t.a, t.k, t.b);
+    if (hasC) marks.push([0, cv]);
     if (g.given) marks.push([0, val(g.given.c)]);
-    var W = windowFor(marks);                          // every stage: fitted to the marks, Stage 2's points included
-    var eq = M.eqTex(m, c), aria = 'The line ' + plain(eq) + '. It crosses the y-axis at (0, ' + plain(ftext(c)) + '), so c = ' + plain(ftext(c)) + '. ' +
-      'From ' + plain(ptex(t.a)) + ', a run of ' + t.run + ' across and a rise of ' + plain(String(t.rise)) + ' ' + (t.rise < 0 ? 'down' : 'up') +
-      ' to ' + plain(ptex(t.b)) + ': the gradient is rise over run, ' + plain(String(t.rise)) + ' over ' + t.run + ', so m = ' + plain(ftext(m)) + '.';
-    if (g.pts.length) aria += ' It passes through ' + g.pts.map(function (p) { return plain(ptex(p)); }).join(' and ') + '.';
-    if (g.given) aria += ' The dashed line is the line you were given, ' + plain(M.eqTex(g.given.m, g.given.c)) + '.';
+    var W = windowFor(marks);                          // every stage and step: fitted to the marks on screen
+    var eq = M.eqTex(m, c), aria = '', through = g.pts.map(function (p) { return plain(ptex(p)); }).join(' and ');
+    var tri = t ? 'From ' + plain(ptex(t.a)) + ', a run of ' + t.run + ' across and a rise of ' + plain(String(t.rise)) + ' ' + (t.rise < 0 ? 'down' : 'up') +
+      ' to ' + plain(ptex(t.b)) + ': the gradient is rise over run, ' + plain(String(t.rise)) + ' over ' + t.run : '';
+    if (full) {
+      aria = 'The line ' + plain(eq) + '. It crosses the y-axis at (0, ' + plain(ftext(c)) + '), so c = ' + plain(ftext(c)) + '. ' + tri + ', so m = ' + plain(ftext(m)) + '.';
+      if (g.pts.length) aria += ' It passes through ' + through + '.';
+      if (g.given) aria += ' The dashed line is the line you were given, ' + plain(M.eqTex(g.given.m, g.given.c)) + '.';
+    } else {
+      aria = 'A grid with the point' + (g.pts.length > 1 ? 's ' : ' ') + through + ' marked.';
+      if (g.given) aria += ' The dashed line is the line you were given, ' + plain(M.eqTex(g.given.m, g.given.c)) + '.';
+      if (t) aria += ' ' + (g.given ? 'On the given line, from ' + tri.slice(5) + ', which is ' + plain(ftext(g.given.m)) + '.' : tri + ', so m = ' + plain(ftext(m)) + '.');
+      if (hasC) aria += ' The line you are finding crosses the y-axis at (0, ' + plain(ftext(c)) + '), so c = ' + plain(ftext(c)) + '.';
+      aria += ' ' + BUILDS;
+    }
     sizeFigure('answer');
     plotWith({ x: W.x, y: W.y, aria: aria });
-    if (g.given) plot.add('given', lineFn(g.given.m, g.given.c), { tone: 2, dash: true });
-    plot.add('line', lineFn(m, c), { tone: 1 });
-    // The run's label starts level with A, where the line meets the triangle, and runs on over the corner: the line leaves A
-    // on the other side, so a label longer than the run never lies across it.
-    plot.segment('run', t.a, t.k, { tone: 3, dash: true, label: '\\text{run } ' + t.run, side: t.rise >= 0 ? -1 : 1, align: 'start' });
-    plot.segment('rise', t.k, t.b, { tone: 3, dash: true, label: '\\text{rise } {' + t.rise + '}' });
-    plot.point('c', 0, cv, { tone: 3, label: '(0, ' + ftex(c) + ')', pos: side });
+    // The labels keep clear of the correct line from the first step, drawn or not, so none moves when it is drawn.
+    figMarks = []; figLines = [lineFn(m, c)]; figWin = W;
+    if (g.given) { plot.add('given', lineFn(g.given.m, g.given.c), { tone: 2, dash: true }); figLines.push(lineFn(g.given.m, g.given.c)); }
+    if (full) plot.add('line', lineFn(m, c), { tone: 1 });
+    if (t) {
+      // The run's label starts level with A, where the line meets the triangle, and runs on over the corner: the line leaves A
+      // on the other side, so a label longer than the run never lies across it. First choice: outside the triangle, the
+      // rise's label beside the middle of its leg; the other choices are for a triangle too small for both (fitLabels).
+      var out = t.rise >= 0 ? -1 : 1;
+      addLeg('run', t.a, t.k, '\\text{run } ' + t.run, [[out, 'start'], [out, 'end'], [out, 'middle'], [-out, 'start'], [-out, 'end'], [-out, 'middle']]);
+      addLeg('rise', t.k, t.b, '\\text{rise } {' + t.rise + '}', [[1, 'middle'], [1, 'start'], [1, 'end'], [-1, 'middle'], [-1, 'start'], [-1, 'end']]);
+    }
+    if (hasC) addPoint('c', 0, cv, 3, '(0, ' + ftex(c) + ')', order);
     g.pts.forEach(function (p, i) {
-      var onC = p[0] === 0 && p[1] === cv;            // a given point that is the intercept: one label, the intercept's
-      plot.point('p' + i, p[0], p[1], { tone: 1, hollow: true, label: onC ? null : ptex(p), pos: side });
+      var onC = hasC && p[0] === 0 && p[1] === cv;     // a given point that is the intercept: one label, the intercept's
+      addPoint('p' + i, p[0], p[1], 1, onC ? null : ptex(p), order);
     });
+    fitLabels();
     // The key under the graph: each line's equation beside a sample of its own stroke (solid teal; Stage 6's given line
     // violet, dashed and wider), so the lines are told apart by more than colour. (Written on the graph, a steep line's
-    // equation lay across the line or an axis.)
-    var key = keyRow(1, eq, g.given ? 'the answer' : '');
+    // equation lay across the line or an axis.) Until the last step is marked, it says the picture is still being built.
+    var key = full ? keyRow(1, eq, g.given ? 'the answer' : '') : '<span class="fig-note">' + BUILDS + '</span>';
     if (g.given) key += keyRow(2, M.eqTex(g.given.m, g.given.c), 'the line you were given');
-    setFigure('answer', '', key);
+    setFigure(full ? 'answer' : done ? 'step' : 'given', '', key);
   }
 
   /* ---------- play ---------- */
@@ -457,7 +565,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('qcard').classList.remove('fb-open');
     $('instr').textContent = step.instr;
     $('msg').textContent = Q.steps.length > 1 ? 'Step ' + (si + 1) + ' of ' + Q.steps.length : '';
-    drawQuestionFigure();
+    if (si === 0) drawFigure(0);                      // a later step keeps the picture its earlier steps built
     buildBoxes();
     MaffsLock.fresh($('answer'));
     window.scrollTo(0, 0);
@@ -489,22 +597,23 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ev('question_answered', { game_slug: SLUG, level: level, mode: mode(stage), question_index: qi, correct: ok });
     var last = si + 1 >= Q.steps.length, fb = $('feedback');
     $('qcard').classList.add('fb-open');
-    // Feedback teaches (canon SR-36): the working every time, and the graph of the correct line once the item's last step is
-    // marked, or on any wrong step. A right step before the last shows the working up to that step only (the rest is still
-    // to be asked).
+    // Feedback teaches (canon SR-36), and never gives a later step away (contract Y-SO-STEEP-STEPS): after any marked
+    // step, right or wrong, the working up to that step only and the picture of what that step has established; every
+    // worked line and the graph of the correct line once the item's last step is marked. After a wrong step, Next asks the
+    // next step, worked out from the correct values in this step's worked line.
+    var lines = workedHtml(last ? Q.worked : Q.worked.slice(0, doneIndex() + 1));
+    drawFigure(si + 1);
     if (ok) {
       state = 'done';
       fb.innerHTML = '<div class="fb done"><div class="fb-line">Correct.</div>' +
         '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last && qi >= PER_ROUND ? 'See results →' : 'Next →') + '</button></div>' +
-        workedHtml(last ? Q.worked : Q.worked.slice(0, doneIndex() + 1)) + '</div>';
-      if (last) drawAnswerFigure();
+        lines + '</div>';
       MaffsLock.fresh(fb);
       $('nextBtn').focus();
     } else {
       state = 'wrong';
-      drawAnswerFigure();
       var half = r.ok.length > 1 && r.ok[0] !== r.ok[1] ? (r.ok[0] ? ' Your m is right: check c.' : ' Your c is right: check m.') : '';
-      fb.innerHTML = '<div class="fb wrong"><div class="fb-line" data-help="reason">' + renderLine(r.why || step.generic) + esc(half) + '</div><div class="fb-next"></div>' + workedHtml(Q.worked) + '</div>';
+      fb.innerHTML = '<div class="fb wrong"><div class="fb-line" data-help="reason">' + renderLine(r.why || step.generic) + esc(half) + '</div><div class="fb-next"></div>' + lines + '</div>';
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
     }
   }
