@@ -27,8 +27,10 @@ Claude Code (home lane), worktree `~/mg-equatle-plant-flake`, branch `claude/equ
 - **The change:** `NEXT_FOCUS_JS` / `next_focus_faults()` focus `#nextfree`, press it through its own handler and read `document.activeElement` in one synchronous step; the focus must not be on `#nextfree`, on an element with no box, or inside a closed pop-up. It replaces the `page.click('#nextfree')` in the modes unit; the Enter check after it is kept. The docstring says so. No unit added or removed, so the ci-shards line is unchanged. The page and every other plant and check unchanged.
 - **Proof:** after the change, the plant caught 30 of 30 (each by the new read: "pressing it leaves the focus on #nextfree"), the unplanted page passed 30 of 30. The full `verify-equatle.py` passes with every plant caught.
 - **Decided for you:** (1) After the change, the Enter that follows found the focus on `<body>` in all 30 planted runs, because the fixup now runs before it; so the kept Enter check now shows what the student sees rather than catching this plant, and the new read is what catches it. (2) The measuring harness was not committed (scratch, outside the repo).
-- **Next:** Gate green, then merge-pr.py on this PR, main's runs, end-task.
+- **Merged (recorded by YES-OPENER-WIDEN's first commit; each run confirmed from GitHub Actions):** 3 Dec, 07:09 UTC, as c17d802 (squash, #978) by merge-pr.py. Its merge line: "MERGED #978 (squash, c17d802). main head c17d802. Judged: run 46988799292 (https://github.com/OrthogonalMaffs/maffsgames/actions/runs/46988799292)." Its last line: "main c17d802 run 47055616118: GREEN". PR head c9980f1. Main on c17d802: check-site 47055616118 (latest attempt, the first), phone-fit-full 47055616079 and the pages build 47055614217, each success. end-task removed the worktree and branch and printed no "kept" lines; its contract moved to `docs/history/contracts/2026-12-03-equatle-plant-flake.md`.
 - **/updates/:** none (no change a visitor sees).
+
+Record: agent Claude Code; wall 0:56 from Jon's 06:32 message to main green (07:28); review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-02 (home): MERGE-RUNS-DIRECT (merge-pr.py finds runs through each commit's check runs, and refuses a PR that conflicts with main at once)
 
