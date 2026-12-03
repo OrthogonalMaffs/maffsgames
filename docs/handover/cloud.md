@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-03 (cloud): Y-SO-STEEP-BOXES (m and c in the shared fraction boxes with ±, the equation steps of Stages 4-6 removed; `docs/handover/contracts/2026-12-03-y-so-steep-boxes.md`)
+
+Claude Code (cloud), branch `claude/gifted-thompson-eydq9z` from main 8706c7f. Medium tier (merge on green).
+- **Close-out, Y-SO-STEEP-FRACTIONS:** [#984](https://github.com/OrthogonalMaffs/maffsgames/pull/984) squash-merged as 843c62f by merge-pr.py: "MERGED #984 (squash, 843c62f). main head 843c62f. Judged: run 47167397648", its last line "main 843c62f run 47180205645: GREEN" (both the contract's quotations). Read by `gh api` this session, main on 843c62f: check-site 47180205645, phone-fit-full 47180205551 and pages 47180200039, each completed, success, on its first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** fraction-input.js's bottomOptional, the page's boxes, the generator's steps, the verifiers.
+
 ## 2026-12-03 (cloud): Y-SO-STEEP-FRACTIONS (fractions on in Y So Steep?, Stage 3 open, Stage 6's board, the "So far" line; `docs/handover/contracts/2026-12-03-y-so-steep-fractions.md`)
 
 Claude Code (cloud), branch `claude/modest-shannon-v3fh02` from main 9ba8d8c. Small tier (merge on green).
