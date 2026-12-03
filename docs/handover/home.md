@@ -16,6 +16,20 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-03 (home): EQUATLE-PLANT-FLAKE (verify-equatle.py reads where the focus is after Next puzzle, so its plant is caught every time)
+
+Claude Code (home lane), worktree `~/mg-equatle-plant-flake`, branch `claude/equatle-plant-flake`. The contract is at `docs/handover/contracts/2026-12-03-equatle-plant-flake.md` (verbatim). Small tier: merge on green with merge-pr.py.
+
+- **Close-out of MERGE-RUNS-DIRECT (#977):** its entry below now carries the merge line, main's run IDs (each confirmed with gh) and its Record line; its contract moved to `docs/history/contracts/`.
+- **Measured before changing anything** (the modes unit at 320x568, normal, as the self-test runs it; the focus logged by a capture-phase keydown listener, so nothing extra ran between the press and the Enter): on main, the plant was caught 29 of 30 and the unplanted page passed 30 of 30. In the one miss the focus was on `<body>` when Enter arrived; in every catch it was still on the hidden `#nextfree`; on the unplanted page it was on `<body>` every time. Before LARGE-SCREEN-AA-REFRESH (cc0b857^) the plant was caught 30 of 30. A further 100 runs each: main 90 caught, 10 missed; cc0b857^ 97 caught, 3 missed (the machine's load was not the same for the two, so that difference is not proof). So the race was there before cc0b857.
+- **Why it missed:** with the blur planted out, the hidden button keeps the focus only until Chromium's focus fixup moves it to `<body>`, a later rendering step. The check pressed Enter after typing eight keys and judged only what that Enter did, so it caught the plant only when the Enter arrived before the fixup.
+- **The pattern elsewhere:** none. Every verify-*.py and bank_common.py was searched for focus checks (activeElement, blur, "keeps the focus", Enter judged after something was hidden): the other verifiers' focus checks (card-filter, estimation-engine, just-pythag-it-bruv, like-terms-collector, maffscards, simultaneous-solver, the-6-ps, whose-side-are-you-on) read `document.activeElement` directly; bank_common.py has none. The fix is local to verify-equatle.py.
+- **The change:** `NEXT_FOCUS_JS` / `next_focus_faults()` focus `#nextfree`, press it through its own handler and read `document.activeElement` in one synchronous step; the focus must not be on `#nextfree`, on an element with no box, or inside a closed pop-up. It replaces the `page.click('#nextfree')` in the modes unit; the Enter check after it is kept. The docstring says so. No unit added or removed, so the ci-shards line is unchanged. The page and every other plant and check unchanged.
+- **Proof:** after the change, the plant caught 30 of 30 (each by the new read: "pressing it leaves the focus on #nextfree"), the unplanted page passed 30 of 30. The full `verify-equatle.py` passes with every plant caught.
+- **Decided for you:** (1) After the change, the Enter that follows found the focus on `<body>` in all 30 planted runs, because the fixup now runs before it; so the kept Enter check now shows what the student sees rather than catching this plant, and the new read is what catches it. (2) The measuring harness was not committed (scratch, outside the repo).
+- **Next:** Gate green, then merge-pr.py on this PR, main's runs, end-task.
+- **/updates/:** none (no change a visitor sees).
+
 ## 2026-12-02 (home): MERGE-RUNS-DIRECT (merge-pr.py finds runs through each commit's check runs, and refuses a PR that conflicts with main at once)
 
 Claude Code (home lane), worktree `~/mg-merge-runs-direct`, branch `claude/merge-runs-direct`. The contract is at `docs/handover/contracts/2026-12-02-merge-runs-direct.md` (verbatim). Medium tier: merge on green with merge-pr.py, which merges its own PR (the change under test). merge-pr.py is a cloud Gate file (AGENTS.md); this contract gives it to the home lane.

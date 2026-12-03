@@ -48,6 +48,12 @@ Checks, independent of the game's code (every sum is `fractions.Fraction`; no fl
     puzzle for another."; pressing it closes the pop-up on a fresh board, and a guess typed and entered straight
     after is that board's (the hidden button does not keep the focus and take the Enter); the daily results do not show
     it; the page's own Next Puzzle button, under the keyboard, still works after "See Board".
+    Where the focus is after Next puzzle (contract EQUATLE-PLANT-FLAKE, 3 Dec 2026): the button is focused and pressed
+    through its own handler, and document.activeElement read, in one synchronous step (NEXT_FOCUS_JS); it must not be
+    #nextfree, an element with no box (hidden) or one inside a closed pop-up. The Enter check above only shows that
+    effect when the Enter arrives before Chromium's focus fixup has moved the focus off the hidden button, a later
+    rendering step: measured on main, the plant was missed 1 run in 30 (the focus already on <body>). The read does
+    not depend on that timing; the Enter check is kept for what the student sees.
 No analytics or leaderboard request leaves the stub server (every other request is aborted).
 
 Not asserted (open findings, left open): a result of 0 is refused without saying so (equatle-t2-001, a ruling for Jon) and
@@ -582,7 +588,7 @@ def modes_one(fails, browser, base, html, size, aa, lost):
     if any('the pop-up\'s button reads' in f for f in found):
         page.evaluate('() => nextFree()')
     else:
-        page.click('#nextfree')
+        fails.extend(next_focus_faults(page, where))
     s3 = state()
     if s3['status'] != 'playing' or s3['guesses'] or s3['target'] == s['target'] or s3['next'] or s3['end'] or any(tiles(page, 0)):
         fails.append('next puzzle: %s: pressing it gives %r, first row %r; expected a fresh board with the pop-up closed' % (
@@ -681,6 +687,30 @@ POPUP_JS = """() => {
           others: [...document.querySelectorAll('#m-end button')].filter(b => b !== n && b.getClientRects().length).map(b => [b.textContent.trim(), hit(b)]),
           line: document.getElementById('cdtxt').textContent};
 }"""
+
+
+# Focus #nextfree and press it as a user would (its own onclick, nextFree()), then read where the focus is, all in one
+# synchronous step: Chromium's focus fixup for a hidden element runs later, so it cannot have moved the focus yet. The
+# element is taken first and its box read after, so the read itself cannot move the focus before it is seen.
+NEXT_FOCUS_JS = """() => {
+  const b = document.getElementById('nextfree');
+  b.focus(); b.click();
+  const a = document.activeElement;
+  const name = !a ? 'nothing' : (a.id ? '#' + a.id : '<' + a.tagName.toLowerCase() + '>');
+  const onBody = !a || a === document.body || a === document.documentElement;
+  return {name: name, onBody: onBody, next: a === b, hidden: !onBody && a.getClientRects().length === 0,
+          closed: !onBody && !!a.closest('.ov.hidden')};
+}"""
+
+
+def next_focus_faults(page, where):
+    """Press Next puzzle; the focus must not stay on it, on anything hidden or inside a closed pop-up."""
+    f = page.evaluate(NEXT_FOCUS_JS)
+    if f['next'] or f['hidden'] or f['closed']:
+        return ['next puzzle: %s: pressing it leaves the focus on %s (%s); the next Enter would press it' % (
+            where, f['name'], ', '.join(w for w, on in (('the Next puzzle button', f['next']), ('hidden', f['hidden']),
+                                                         ('inside a closed pop-up', f['closed'])) if on))]
+    return []
 
 
 def next_faults(page, where):
