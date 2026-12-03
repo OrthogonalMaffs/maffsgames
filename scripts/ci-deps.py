@@ -6,6 +6,8 @@
     python scripts/ci-deps.py --changed-from origin/main   # the files changed since a commit (git diff)
     python scripts/ci-deps.py --all                        # select everything (push to main, schedule)
     python scripts/ci-deps.py --selftest                   # the selection proofs (CI runs this first)
+    python scripts/ci-deps.py --selftest --changed-from BASE --github-output F   # CI's Plan job: the proofs, then the
+                                                           # selection, on one dependency map (PLAN-MAP-ONCE)
 
 CI (canon §7.8, 4 Oct 2026). The site-wide checks are listed in .github/workflows/check-site.yml; the
 "Content verifiers" groups are built from each script's own "# ci-line:" header by scripts/ci-groups.py
@@ -592,7 +594,36 @@ def select(changed, dmap=None):
     return False, reasons, picked
 
 
-def changed_since(base):
+def head_parents():
+    """HEAD's parents, first parent first."""
+    out = subprocess.run(["git", "rev-list", "--parents", "-n", "1", "HEAD"], cwd=ROOT, capture_output=True, text=True,
+                         check=True)
+    return out.stdout.split()[1:]
+
+
+def diff_base(base, env=None, parents=None):
+    """(commit, how): where a pull request's own changes start (PLAN-MAP-ONCE, 3 Dec 2026). On a pull_request run HEAD is
+    GitHub's trial merge of the PR into main as main stood when the run began, and its first parent is that main; the
+    event's base sha can be older (main moved after the PR's last push: a timings commit, measured in 3 of 29 Plan runs
+    on 1-2 Dec 2026), so diffing from it counts main's own commits as the PR's (scripts/ci-*.json: everything selected,
+    and the worst-case test's extra map). Off a pull_request run, or if HEAD is not a merge: `base`, as given; `how`
+    says which, or is None off a pull_request run."""
+    env = os.environ if env is None else env
+    if env.get("GITHUB_EVENT_NAME") != "pull_request":
+        return base, None
+    ps = head_parents() if parents is None else list(parents)
+    if len(ps) == 2:
+        return ps[0], "diff from HEAD^1 %s (main as merged into this pull request), not the event's base %s" % (
+            ps[0][:10], (base or "")[:10])
+    return base, "HEAD has %d parent(s), not a pull request's trial merge: falling back to the event's base %s" % (
+        len(ps), (base or "")[:10])
+
+
+def changed_since(base, env=None, parents=None):
+    """The files changed since `base`; on a pull_request run, the pull request's own files (diff_base())."""
+    base, how = diff_base(base, env, parents)
+    if how:
+        print(how, file=sys.stderr)
     out = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True)
     return [l for l in out.stdout.splitlines() if l.strip()]
 
@@ -601,8 +632,10 @@ def changed_since(base):
 ALWAYS_BUDGET = 12          # selective verifiers that may run on every change; past it, selection has stopped working
 
 
-def selftest():
-    dmap = dependency_map()
+def selftest(dmap=None):
+    """The selection proofs, on `dmap` when given (main() builds the map once for the proofs and the selection,
+    PLAN-MAP-ONCE, 3 Dec 2026), else on a map built here."""
+    dmap = dependency_map() if dmap is None else dmap
     sel = {s: i for s, i in dmap.items() if i["selective"]}
     fails = []
 
@@ -723,9 +756,74 @@ def selftest():
     check("class/index.html is not shared", not is_shared("class/index.html"), "")
     state_proofs(check)
     literals_proofs(check)
+    map_once_proofs(check, dmap)
+    diff_base_proofs(check)
     check("schools/assets/theme.css is shared (measured_pages leaves it to is_shared)", is_shared("schools/assets/theme.css"), "")
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
+
+
+_MAP_ONCE_NESTED = False      # set while map_once_proofs() runs main(), so the nested self-test does not run it again
+
+
+def builds_in_main(dmap, argv, test=None):
+    """(rc, builds, output) for main(argv) with dependency_map() counted (it returns `dmap`, so nothing is rebuilt)
+    and, when given, `test` standing in for selftest(); output is what --github-output received."""
+    import contextlib, io, tempfile
+    global dependency_map, selftest, _MAP_ONCE_NESTED
+    real_map, real_test, calls = dependency_map, selftest, []
+
+    def counted():
+        calls.append(1)
+        return dmap
+    fd, out = tempfile.mkstemp(suffix=".out")
+    os.close(fd)
+    dependency_map, _MAP_ONCE_NESTED = counted, True
+    if test is not None:
+        selftest = test
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = main(list(argv) + ["--github-output", out])
+        with open(out, encoding="utf-8") as f:
+            text = f.read()
+    finally:
+        dependency_map, selftest, _MAP_ONCE_NESTED = real_map, real_test, False
+        os.remove(out)
+    return rc, len(calls), text
+
+
+def map_once_proofs(check, dmap):
+    """PLAN-MAP-ONCE (3 Dec 2026): CI's Plan job runs the self-test and the selection in one call, on one map."""
+    if _MAP_ONCE_NESTED:
+        return
+    real_test = selftest
+    for argv in (["--selftest", "--changed-from", "HEAD"], ["--selftest", "--all"]):
+        rc, n, text = builds_in_main(dmap, argv)
+        check("main(%s) builds the map once" % " ".join(argv), rc == 0 and n == 1 and "selected=" in text,
+              "exit %s, %d build(s)" % (rc, n))
+    # Planted: a self-test that ignores the map it is given (the map built twice, as Plan did before 3 Dec 2026).
+    rc, n, _ = builds_in_main(dmap, ["--selftest", "--changed-from", "HEAD"], lambda d=None: real_test(None))
+    check("plant: a self-test that rebuilds the map is caught", n == 2, "%d build(s)" % n)
+    # A failed self-test exits non-zero before any selection is written.
+    rc, n, text = builds_in_main(dmap, ["--selftest", "--changed-from", "HEAD"], lambda d=None: 1)
+    check("a failed self-test writes no selection", rc == 1 and text == "", "exit %s, output %r" % (rc, text[:40]))
+
+
+def diff_base_proofs(check):
+    """PLAN-MAP-ONCE (3 Dec 2026): a pull request's diff starts at its trial merge's first parent."""
+    pr, b, m, h = {"GITHUB_EVENT_NAME": "pull_request"}, "b" * 40, "m" * 40, "h" * 40
+    got, how = diff_base(b, pr, [m, h])
+    check("a pull request's trial merge diffs from its first parent", got == m and "HEAD^1" in how, how)
+    got, how = diff_base(b, pr, [h])
+    check("HEAD with one parent falls back to the event's base, and says so", got == b and "falling back" in how, how)
+    got, how = diff_base(b, {"GITHUB_EVENT_NAME": "push"}, [m, h])
+    check("off a pull request the base is used as given", got == b and how is None, str(how))
+    got, how = diff_base("origin/main", {}, [m, h])
+    check("locally (no event) the base is used as given", got == "origin/main" and how is None, str(how))
+    # Planted: the event's base used on a trial merge (the diff before 3 Dec 2026), caught by the first unit's test.
+    planted = lambda base, env=None, parents=None: (base, "diff from the event's base")
+    got, how = planted(b, pr, [m, h])
+    check("plant: the event's base used on a trial merge is caught", not (got == m and "HEAD^1" in how), how)
 
 
 def literals_proofs(check, no_literals=declares_no_literals):
@@ -859,7 +957,7 @@ def check_header_kinds(check, dmap, sel, always, anyp):
     check("check-download-labels.py is any-page, not always", dl in anyp and dl not in always, "")
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--files", nargs="*")
     ap.add_argument("--changed-from")
@@ -867,10 +965,13 @@ def main():
     ap.add_argument("--explain", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--github-output", help="write run_all and selected (JSON list of scripts) here")
-    a = ap.parse_args()
-    if a.selftest:
-        return selftest()
+    a = ap.parse_args(argv)
+    # One map for the self-test and the selection (PLAN-MAP-ONCE, 3 Dec 2026): the Plan job runs both in this one call.
     dmap = dependency_map()
+    if a.selftest:
+        rc = selftest(dmap)
+        if rc or not (a.all or a.explain or a.files is not None or a.changed_from):
+            return rc
     if a.explain:
         for s, i in dmap.items():
             if not i["selective"]:
