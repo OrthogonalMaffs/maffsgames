@@ -94,10 +94,15 @@ a.back-link:hover{color:var(--text)}
 .so-far{font-size:.92rem;line-height:1.35;color:var(--text)}
 .so-far[hidden]{display:none}
 
-.ans-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .9rem;font-family:var(--font-num);font-size:1.15rem;font-weight:700;padding:.2rem 0}
+.ans-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 2.2rem;font-family:var(--font-num);font-size:1.15rem;font-weight:700;padding:.2rem 0}
 .nb{display:inline-flex;align-items:center;gap:.35rem;position:relative}
-.nb input{width:92px;height:46px;text-align:center;font:inherit;font-size:1.1rem;border:2px solid var(--border);border-radius:9px;background:var(--surface-alt);color:var(--text)}
-.nb input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+/* The boxes are the shared MaffsFractionInput (schools/assets/fraction-input.js; contract Y-SO-STEEP-BOXES): ± then the top
+   over the bottom; a whole number leaves the bottom box empty. The help line under them is on every question. */
+.box-help{font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center}
+.box-msg{font-size:.85rem;line-height:1.35;font-weight:700;color:var(--text);text-align:center}
+/* Phones: m and c side by side down to 320 px: the boxes 44 px wide (three digits), the ± 40 px, closer together. */
+@media (max-width:480px){#answer .ans-row{column-gap:.5rem;padding:0;justify-content:space-evenly}#answer .nb{gap:.2rem}#answer .mfi.mfi-parts{gap:.15rem}
+  #answer .mfi-in{width:2.75rem}#answer .mfi-sign{width:2.5rem}}
 .actions{display:flex;justify-content:center}
 .actions .btn{min-width:10rem}
 .kp-holder{margin-top:.1rem}
@@ -145,7 +150,9 @@ a.back-link:hover{color:var(--text)}
   .hud{padding:.2rem .5rem}
 }
 @media (max-height:620px){.qtext{font-size:.92rem}.fb{padding:.5rem .6rem;gap:.35rem}.worked{font-size:.84rem}.hud-label{display:none}.hud{padding:.1rem .5rem;margin-bottom:.3rem}.qcard{gap:.3rem}.ans-row{padding:0}}
-@media (max-height:620px){.qcard.solo .ask-line{display:none}}
+/* A one-step question's instruction row goes on short screens (620 px on main; 700 px since the fraction boxes, Y-SO-STEEP-BOXES):
+   the boxes are labelled, and what to fill is said under them (#boxMsg). */
+@media (max-height:700px){.qcard.solo .ask-line{display:none}}
 @media (max-height:620px){.fb-next{order:1}.fb>.worked-h,.fb>.worked{order:2}}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val,body.accessible .ans-row{letter-spacing:0}
@@ -174,6 +181,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 }
 -->
 <script src="../../schools/assets/answer.js"></script>
+<!-- m and c are typed in the shared two-box fraction input (MaffsFractionInput): signed, the bottom box optional. -->
+<script src="../../schools/assets/fraction-input.js"></script>
 <!-- The phone keypad for typed answers (MaffsKeypad, canon §4.4): a non-calculator game, so the keypad only. -->
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
@@ -182,7 +191,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/y-so-steep-gen.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="312" data-need-aa="451" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="406" data-need-aa="521" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -191,8 +200,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     <div class="header"><h1>Y So Steep?</h1><div class="sub">The equation of a straight line, one step at a time.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <div class="start-pic"><img class="start-art" src="assets/start.webp" width="1600" height="873" alt="A mountain road climbing a green valley in hairpin bends, steep in some places and gentle in others, with snowy peaks behind."></div>
     <div class="panel menu-info">
-      <p>Every straight line is <strong>y = mx + c</strong>. <em>m</em> says how steep it is, and <em>c</em> says where it crosses the y-axis. Each round is six questions. Type m and c into the two boxes.</p>
-      <p>The longer questions are split into steps: the gradient, then c, then the whole equation. Each step is its own mark.</p>
+      <p>Every straight line is <strong>y = mx + c</strong>. <em>m</em> says how steep it is, and <em>c</em> says where it crosses the y-axis. Each round is six questions. Type m and c into the boxes.</p>
+      <p>The longer questions are split into steps: the gradient, then c. Each step is its own mark.</p>
       <div class="mode-h">Foundation</div>
       <div class="stages" id="stageListF"></div>
       <div class="mode-h">Higher</div>
@@ -241,8 +250,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 (function () {
   'use strict';
   var M = window.MaffsYSoSteep, A = window.MaffsAnswer, SLUG = 'y-so-steep', PER_ROUND = 6, FOOTER_PX = 40, LAST = 6;
-  // Fraction entry: the keypad's "/" key is on main (KEYPAD-FRACTION, PR 982); MaffsAnswer.fraction() reads a/b exactly.
+  // Fractions on: m and c are typed top over bottom in the shared fraction boxes (Y-SO-STEEP-BOXES); MaffsAnswer.fraction()
+  // reads each box group's raw() exactly, as before.
   var FRACTIONS = true;
+  var HELP = 'Fractions: top over bottom. Whole number: leave the bottom box empty. ± for negative.';
   // One level of content, GCSE; the stages are boards, not levels: one board a stage, stage-1..stage-6.
   var level = MaffsLevel.resolve({ slug: 'y-so-steep', levels: ['gcse'], fallback: 'gcse',
     boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'] });
@@ -264,7 +275,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function boardOf(n) { return n >= 1 && n <= LAST ? 'stage-' + n : null; }
   function touch() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
 
-  var stage = 1, session = [], qi = 0, si = 0, Q = null, step = null, state = 'menu', kp = null, inputs = [];
+  var stage = 1, session = [], qi = 0, si = 0, Q = null, step = null, state = 'menu', kp = null, inputs = [], groups = [];
   var marks = 0, answered = 0, rightCount = 0;
 
   function show(id) {
@@ -378,7 +389,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var host = $('figPlot');
     if (state === 'question' && !wide()) {
       // No taller than the grid this replaced drew (it asked for 140 to 270 px, the window less 480, and drew 6 px short).
-      var h = touch() ? Math.max(134, Math.min(264, toPage(window.innerHeight) - 487)) : 270;
+      // The window less 503 since the fraction boxes and their help line (Y-SO-STEEP-BOXES; 487 before): the keys still end
+      // above the fold at 375 x 667 and 360 x 640. At 320 x 568 the grid is at its floor and the keys run 45 px under it.
+      var h = touch() ? Math.max(134, Math.min(264, toPage(window.innerHeight) - 503)) : 270;
       host.style.maxWidth = Math.round(h * MaffsPlot.VIEW[0] / MaffsPlot.VIEW[1]) + 'px';
     } else host.style.maxWidth = '';
   }
@@ -474,7 +487,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   /* The picture once `done` of the item's steps are marked, the same after a right or a wrong answer: only what those steps
      have established, never a value of a step still to be asked.
-       before the first answer (a multi-step item)   what the question gives: its points, and in Stage 6 the given line dashed
+       before the first answer (Stages 4-6)          what the question gives: its points, and in Stage 6 the given line dashed
        after the gradient step                       the rise-over-run triangle: between Stage 4's two points; on Stage 6's
                                                      GIVEN line (its gradient is the one the step used)
        after the c step                              the intercept (0, c)
@@ -484,7 +497,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function drawFigure(done) {
     if (!window.MaffsPlot) { setFigure('none'); return; }
     var n = Q.steps.length, full = done >= n;
-    if (!done && n === 1) { drawQuestionFigure(); return; }
+    // Stages 1-3 give no points: a blank grid (or Stage 2's) before an answer. Stage 5 has one step since Y-SO-STEEP-BOXES,
+    // but its question gives a point, so it is drawn as before (the rule is by stage, not by the number of steps).
+    if (!done && Q.stage <= 3) { drawQuestionFigure(); return; }
     var ids = Q.steps.slice(0, done).map(function (s) { return s.id; });
     var hasM = full || ids.indexOf('m') !== -1, hasC = full || ids.indexOf('c') !== -1;
     var g = geometry(Q), m = g.m, c = g.c, cv = val(c);
@@ -587,26 +602,46 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     el.innerHTML = parts.length ? 'So far: ' + parts.join(', ') + '.' : '';
     el.hidden = !parts.length;
   }
+  // One MaffsFractionInput per label (m, and c where the step asks it): signed (the ± button) and bottomOptional (a whole
+  // number with the bottom box empty). The keypad types into every box; its minus key toggles the sign.
   function buildBoxes() {
     var h = '<div class="ans-row" role="group" aria-label="Your answer">';
     step.labels.forEach(function (l, i) {
-      h += '<label class="nb">' + esc(l) + ' = <input type="text" inputmode="decimal" autocomplete="off" maxlength="7" aria-label="' + esc(l) + '" data-i="' + i + '"></label>';
+      h += '<span class="nb"><span aria-hidden="true">' + esc(l) + ' =</span><span class="fhost" data-i="' + i + '"></span></span>';
     });
-    h += '</div><div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
+    h += '</div><p class="box-help" id="boxHelp">' + esc(HELP) + '</p><p class="box-msg" id="boxMsg" aria-live="polite" hidden></p><div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
     $('answer').innerHTML = h;
-    inputs = Array.prototype.slice.call($('answer').querySelectorAll('input'));
+    groups = step.labels.map(function (l, i) {
+      var host = $('answer').querySelector('.fhost[data-i="' + i + '"]');
+      return { label: l, host: host, fi: MaffsFractionInput.mount(host, { label: l + ' as a fraction or whole number', signed: true, bottomOptional: true }) };
+    });
+    inputs = [];
+    groups.forEach(function (g) { inputs = inputs.concat(g.fi.inputs); });
     var holder = $('kpHolder'), k = document.createElement('div');
     holder.innerHTML = ''; holder.hidden = false; holder.appendChild(k);
-    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: { minus: true, fraction: FRACTIONS }, maxLength: 7, keepInView: $('answer'), foldInset: FOOTER_PX }) : null;
+    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: { minus: true }, maxLength: 3, keepInView: $('answer'), foldInset: FOOTER_PX }) : null;
     if (!(kp && kp.enabled && kp.enabled())) { holder.hidden = true; try { inputs[0].focus({ preventScroll: true }); } catch (e) {} }
   }
-  function raws() { return inputs.map(function (i) { return i.value.trim(); }); }
-  function readable() { return raws().every(function (r) { return r !== '' && A.fraction(r); }); }
-  function refreshCheck() { var b = $('checkBtn'); if (b) b.disabled = !raws().every(function (r) { return r !== ''; }); }
+  function raws() { return groups.map(function (g) { return g.fi.raw(); }); }
+  function filled() { return groups.length > 0 && groups.every(function (g) { return g.fi.filled(); }); }
+  // What to fill, named, for the first box group that cannot be read; '' when every one can.
+  function need() {
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i], top = g.fi.inputs[0].value.trim(), bot = g.fi.inputs[1].value.trim();
+      if (top === '' && bot !== '') return 'Put a number in the top box for ' + g.label + ': the bottom box needs one above it.';
+      if (top === '') return 'Type ' + g.label + ' in the top box. Leave the bottom box empty for a whole number.';
+      if (/^0+$/.test(bot)) return 'The bottom box for ' + g.label + ' cannot be 0. Leave it empty for a whole number.';
+      if (!A.fraction(g.fi.raw())) return 'Type ' + g.label + ' as a whole number, or top over bottom.';
+    }
+    return '';
+  }
+  function say(t) { var el = $('boxMsg'); if (el) { el.textContent = t; el.hidden = !t; } }
+  function refreshCheck() { var b = $('checkBtn'); if (b) b.disabled = !filled(); say(''); }
 
   function mark() {
     if (state !== 'asking') return;
-    if (!readable()) { $('msg').textContent = A.message('unreadable'); return; }
+    var missing = need();
+    if (missing) { say(missing); return; }
     if (!MaffsLock.lock($('answer'))) return;
     var r = M.mark(Q, si, raws()), ok = r.kind === 'right';
     answered++; if (ok) { rightCount++; marks++; }
@@ -634,11 +669,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
     }
   }
-  // The worked line that goes with this step (stage 5 has no gradient step, so its first step is the second line).
+  // The worked line that goes with this step, before the last: Stages 4 and 6 ask the gradient (line 1), then c (line 2,
+  // with every line once it is marked: the last writes the equation). A one-step item shows every line.
   function doneIndex() {
-    var n = Q.worked.length;
-    if (Q.steps.length === 1) return n - 1;
-    return Q.steps.length === 2 ? si + 1 : si;
+    if (Q.steps.length === 1) return Q.worked.length - 1;
+    return si;
   }
   function workedHtml(lines) {
     return '<div class="worked-h">How it goes</div><ol class="worked">' + lines.map(function (l) { return '<li>' + renderLine(l) + '</li>'; }).join('') + '</ol>';
@@ -680,11 +715,19 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   $('menuBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
   $('answer').addEventListener('click', function (e) { if (e.target.closest('#checkBtn')) mark(); });
   $('answer').addEventListener('input', refreshCheck);
+  // Enter in a top box goes to its bottom box (MaffsFractionInput); Enter in a bottom box checks the answer when every group
+  // is filled, or names what is missing and goes to it.
   $('answer').addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    var gi = -1;
+    groups.forEach(function (g, i) { if (g.fi.inputs[1] === e.target) gi = i; });
+    if (gi < 0) return;
     e.preventDefault();
-    var empty = inputs.filter(function (i) { return i.value === ''; })[0];
-    if (empty) empty.focus(); else mark();
+    if (filled()) { mark(); return; }
+    var missing = need();
+    if (missing) say(missing);
+    var open = groups.filter(function (g) { return !g.fi.filled(); })[0];
+    if (open) try { open.fi.inputs[0].focus(); } catch (x) {}
   });
   $('feedback').addEventListener('click', function (e) { if (e.target.closest('#nextBtn') && state === 'done') advance(); });
   (function () {
@@ -705,13 +748,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       stepIndex: function () { return si; },
       score: function () { return marks; },
       fractions: function () { return FRACTIONS; },
+      raws: function () { return raws(); },
       start: function (n) { startStage(n); },
-      // Type the step on screen: the right answer, or a wrong one (the last box a long way off).
+      // Type the step on screen: the right answer, or a wrong one (the last group a long way off), top over bottom, a whole
+      // number with the bottom box empty, a negative by the ± button.
       answer: function (right) {
-        for (var i = 0; i < inputs.length; i++) {
-          var key = M.fstr(step.keys[i]);
-          inputs[i].value = right || i < inputs.length - 1 ? key : String(Math.round(step.keys[i][0] / step.keys[i][1]) + 7);
-        }
+        groups.forEach(function (g, i) {
+          var k = step.keys[i], f = right || i < groups.length - 1 ? k : [Math.round(k[0] / k[1]) + 7, 1];
+          g.fi.clear();
+          g.fi.inputs[0].value = String(Math.abs(f[0]));
+          g.fi.inputs[1].value = f[1] === 1 ? '' : String(f[1]);
+          if (f[0] < 0) g.host.querySelector('.mfi-sign').click();
+        });
         refreshCheck();
         $('checkBtn').click();
       }

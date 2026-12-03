@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# ci-line: Fraction input modes (default unchanged, whole and signed modes, keyboard/keypad, layout and planted faults) |
+# ci-line: Fraction input modes (default unchanged, whole, signed and bottomOptional modes, keyboard/keypad, layout and planted faults) |
 # ci-deps: scripts/fixtures/fraction-input.html schools/assets/fraction-input.js schools/assets/keypad.js schools/assets/answer.js
 """FRACTION-WHOLE: exercise the real component, including combinations and sign-dropping plants.
+Y-SO-STEEP-BOXES (3 Dec 2026): the sign button always reads "±", a "−" before the fraction shows a negative; bottomOptional
+(a whole number typed with the bottom box empty) is read only where it was asked for, never in the default mode.
 
 The expected raw strings and values below are fixed independently of the component. MaffsAnswer only
 checks that its existing parser reads those strings; it does not supply the test's expected values.
@@ -22,6 +24,9 @@ PLANTS = [
     ('sign dropped from raw', "return raw && negative ? '-' + raw : raw;", "return raw;"),
     ('sign typing ignored', "if (sign && el.value.indexOf('-') !== -1) toggleSign();", "if (false) toggleSign();"),
     ('compact whole width broken', "'.mfi-sign{cursor:pointer}',", "'.mfi-sign{cursor:pointer}', '.mfi-parts>.mfi-in{width:12rem}',"),
+    ('bottomOptional leaks into the default', "bottomOptional = !!opts.bottomOptional && !opts.whole;", "bottomOptional = !opts.whole;"),
+    ('bottomOptional ignored', "bottomOptional = !!opts.bottomOptional && !opts.whole;", "bottomOptional = false;"),
+    ('negative shown on the button only', "minus.classList.toggle('off', !negative);", "sign.textContent = negative ? '−' : '±';"),
 ]
 
 
@@ -49,7 +54,13 @@ def check(page, script):
           const sign=host.querySelector('button');
           eq(sign.getAttribute('aria-label'),'Make negative','positive label');
           eq(sign.getBoundingClientRect().left < f.inputs[0].getBoundingClientRect().left,true,'sign before whole or fraction');
-          sign.click(); eq(sign.textContent,'−','negative button'); eq(sign.getAttribute('aria-label'),'Make positive','negative label');
+          const neg=host.querySelector('.mfi-neg');
+          eq(sign.textContent,'±','positive button'); eq(!!neg && getComputedStyle(neg).visibility,'hidden','no minus shown while positive');
+          const before=f.inputs[0].getBoundingClientRect().left;
+          sign.click(); eq(sign.textContent,'±','negative button'); eq(sign.getAttribute('aria-label'),'Make positive','negative label');
+          eq(!!neg && getComputedStyle(neg).visibility,'visible','minus shown while negative'); eq(!!neg && neg.textContent,'−','minus text');
+          if(neg) { const nr2=neg.getBoundingClientRect(); eq(sign.getBoundingClientRect().right<=nr2.left && nr2.right<=f.inputs[0].getBoundingClientRect().left,true,'minus between sign and boxes'); }
+          eq(f.inputs[0].getBoundingClientRect().left,before,'nothing moves when the sign changes');
           eq(sign.getAttribute('aria-pressed'),'true','negative pressed');
           eq(f.raw(),'-'+positive,tag+' negative raw');
           eq(f.value(),whole?{num:3,den:4,whole:-2}:{num:-3,den:4},'negative value');
@@ -89,6 +100,27 @@ def check(page, script):
         if(signed) { const sr=host.querySelector('button').getBoundingClientRect(); eq(sr.height,nr.height,'sign height'); eq(sr.width,nr.width,'sign width'); }
         eq(nr.height,innerHeight<=700?40:44,'compact height');
         eq(document.documentElement.scrollWidth<=innerWidth,true,'no horizontal scroll');
+      }
+      // bottomOptional: a whole number with the bottom box empty, only where it was asked for.
+      for (const signed of [false,true]) {
+        const tag='bottomOptional '+JSON.stringify({signed});
+        const f=MaffsFractionInput.mount(host,{signed,bottomOptional:true}), n=f.inputs[0], d=f.inputs[1];
+        eq(f.filled(),false,tag+' empty not filled'); eq(f.raw(),'',tag+' empty raw');
+        type(n,'3'); eq(f.filled(),true,tag+' top only filled'); eq(f.raw(),'3',tag+' top only raw'); eq(f.value(),{num:3,den:1},tag+' top only value');
+        eq(MaffsAnswer.fraction(f.raw()),{num:3,den:1},tag+' top only read');
+        type(d,'1'); eq(f.raw(),'3/1',tag+' over 1 raw'); eq(f.value(),{num:3,den:1},tag+' over 1 value');
+        eq(MaffsAnswer.fraction(f.raw()),{num:3,den:1},tag+' over 1 read as the same');
+        type(d,'4'); eq(f.raw(),'3/4',tag+' fraction raw'); eq(f.value(),{num:3,den:4},tag+' fraction value');
+        type(d,'0'); eq(f.value(),null,tag+' zero denominator still rejected');
+        type(n,''); type(d,'5'); eq(f.filled(),false,tag+' bottom only not filled'); eq(f.value(),null,tag+' bottom only value'); eq(MaffsAnswer.fraction(f.raw()),null,tag+' bottom only unreadable');
+        if(signed) {
+          type(d,''); type(n,'7'); host.querySelector('button').click();
+          eq(f.raw(),'-7',tag+' negative whole raw'); eq(f.value(),{num:-7,den:1},tag+' negative whole value'); eq(MaffsAnswer.fraction(f.raw()),{num:-7,den:1},tag+' negative whole read');
+        }
+      }
+      for (const opts of [{},{signed:true},{whole:true,bottomOptional:true}]) {
+        const f=MaffsFractionInput.mount(host,opts), n=f.inputs[opts.whole?1:0], tag='default '+JSON.stringify(opts);
+        type(n,'3'); eq(f.filled(),false,tag+' top only not filled'); eq(f.value(),null,tag+' top only no value'); eq(f.raw(),'3/',tag+' top only raw unchanged');
       }
       // Actual touch keypad minus -> state, then digits -> raw, on every target.
       const f=MaffsFractionInput.mount(host,{whole:true,signed:true});
@@ -131,7 +163,7 @@ def main():
     finally:
         proc.terminate(); proc.wait(timeout=10)
     for error in errors: print('FAIL: '+error)
-    print('PASS: default, whole, signed, combined; five layout sizes; %d plants caught'%len(PLANTS) if not errors else 'FAILED')
+    print('PASS: default, whole, signed, combined, bottomOptional; five layout sizes; %d plants caught'%len(PLANTS) if not errors else 'FAILED')
     return bool(errors)
 
 
