@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-03 (cloud): CORRECT-OPENER (every game's right-answer feedback opens with "Correct.", never "Yes."; a site check, `scripts/check-right-opener.py`, keeps it so; `docs/handover/contracts/2026-12-03-correct-opener.md`)
+
+Claude Code (cloud), branch `claude/affectionate-lamport-sx0o0t` from main 35c87ef. Small tier (merge on green).
+- **Close-out, PLAN-MAP-ONCE:** [#979](https://github.com/OrthogonalMaffs/maffsgames/pull/979) squash-merged as c229dea by merge-pr.py: "MERGED #979 (squash, c229dea). main head c229dea. Judged: run 47055616118", its last line "main c229dea run 47060741519: GREEN" (both read from that session's merge log). Read by `gh api` this session, main on c229dea: check-site 47060741519, phone-fit-full 47060741694 and pages 47060739435, each success on its first attempt. Its contract moved to `docs/history/contracts/`.
+- **Next:** the six pages, the five verifiers that pin the word, the site check; the Gate, then merge-pr.py.
+
 ## 2026-12-03 (cloud): PLAN-MAP-ONCE (the Gate's Plan job builds ci-deps.py's dependency map once; measure whether a branch behind main slows Plan or widens its selection; `docs/handover/contracts/2026-12-03-plan-map-once.md`)
 
 Claude Code (cloud), branch `claude/modest-turing-lptf8a` from main 9d7b7fc. Medium tier (merge on green).
