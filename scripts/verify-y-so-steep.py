@@ -1195,6 +1195,8 @@ def decimal_case(page, it, typer, touch, name, out):
         page.keyboard.press('Enter')
         page.wait_for_timeout(60)
         step('Enter pressed in the held box', '0', DECIMAL_LINE, False)
+        page.click(box + ' >> nth=0')
+        page.keyboard.press('End')
         page.keyboard.press('Backspace')
         step('Backspace', '', '', False)
     for what, d, top, line, check in steps:
