@@ -163,7 +163,10 @@
           c.style.fontSize = Math.max(8, parseFloat(getComputedStyle(c).fontSize) * (tw + spill) / w) + 'px';
           w = c.offsetWidth;
         }
-        c.style.left = (w && w > tw - 12 ? t.offsetLeft + (tw - w) / 2 : t.offsetLeft + 6) + 'px';
+        // A mixed number's whole-number box has the fraction on its right: a tag still wider than it (the 8px floor, a wide
+        // font) ends at the box's right edge, so it spills left, over the sign's place, never over the top box.
+        if (t.maffsFraction && t.maffsFraction.part === 'whole' && w > tw) c.style.left = (t.offsetLeft + tw - w) + 'px';
+        else c.style.left = (w && w > tw - 12 ? t.offsetLeft + (tw - w) / 2 : t.offsetLeft + 6) + 'px';
         // A fraction's bottom box has the fraction line above it: its tag goes on the bottom edge instead.
         var under = !!t.maffsFraction && t.maffsFraction.part === 'bottom';
         c.style.top = (under ? t.offsetTop + t.offsetHeight - c.offsetHeight + 7 : t.offsetTop - 7) + 'px';

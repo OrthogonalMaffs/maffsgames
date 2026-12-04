@@ -29,7 +29,7 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             fraction box the minus key toggles the sign whatever the box holds, as the ± button does, and changes no
             box; on an unsigned one and on an ordinary box it is as ever. The "typing here" tag of each fraction box
             lies over no fraction line and no other box, inside the window; an ordinary box's tag is 7px above its
-            top edge, as ever. At 320x568 and 390x844.
+            top edge, as ever. At 320x568 and 390x844, and at 320x568 with the tag in a wide font.
   Mouse     at 1280x720 and 390x844 with no touch: no keys are drawn; the boxes are ordinary text
             inputs (not read-only, inputmode="decimal") that take focus and typing.
   Privacy   nothing leaves the page: no request, no analytics call, no storage.
@@ -42,9 +42,9 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             under 48px. Two more must fail the Clock check: the window timed on the wall clock, and
             the last pointerup starting at 0. Four more, in the minus and fraction keys, must each fail
             Minus or Fraction: a minus after a digit, a slash first, a point after the slash, a slash key
-            drawn without {fraction: true}. Six more must each fail Boxes (and the checks above still catch the
+            drawn without {fraction: true}. Seven more must each fail Boxes (and the checks above still catch the
             last two): a point drawn over fraction boxes, the point's place left as a hole, the minus refusing a
-            filled signed box, the tag over the fraction line, no point over ordinary boxes, the minus toggling in
+            filled signed box, the tag over the fraction line, a wide tag centred on the whole-number box, no point over ordinary boxes, the minus toggling in
             ordinary boxes.
 
     python scripts/check-keypad.py               # the checks and the planted faults
@@ -127,6 +127,7 @@ BOX_FAULTS = [
     ("the point's place left as a hole", 'src', "place = frac ? '2/4/4/5' : '2/4/4/6';", "place = '';"),
     ("the minus refusing a filled signed box", 'src', "else if (act === 'minus' && t.maffsFraction && t.maffsFraction.toggleSign) t.maffsFraction.toggleSign();", ""),
     ("the tag over the fraction line", 'src', "var under = !!t.maffsFraction && t.maffsFraction.part === 'bottom';", "var under = false;"),
+    ("a wide tag centred on the whole-number box", 'src', "if (t.maffsFraction && t.maffsFraction.part === 'whole' && w > tw) c.style.left", "if (false) c.style.left"),
     ("no point over ordinary boxes", 'src', "var noPoint = targets.length > 0 && targets.every(function (t) { return !!t.maffsFraction; });", "var noPoint = true;"),
     ("the minus toggling in ordinary boxes", 'src', "if (v !== '') return false; v = '-';", "v = v.charAt(0) === '-' ? v.slice(1) : '-' + v;"),
 ]
@@ -182,14 +183,17 @@ async def boxes_check(browser, fault=None):
 
 async def _boxes_check(browser, fault):
     out = []
-    for w, h in ((320, 568), (390, 844)):
+    # Each size in the page's font and again with the tag in a wide face (a runner's fallback font is wider than a phone's).
+    for w, h, wide in ((320, 568, False), (390, 844, False), (320, 568, True)):
         for name, groups, plain, keys in BOX_SHAPES:
-            at = 'fraction boxes %dx%d, %s' % (w, h, name)
+            at = 'fraction boxes %dx%d%s, %s' % (w, h, ' (wide font)' if wide else '', name)
             ctx = await browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
             page = await ctx.new_page()
             page.set_default_timeout(5000)
             await page.set_content(BOXES_HTML)
             await page.add_style_tag(content=theme_css())
+            if wide:
+                await page.add_style_tag(content='.maffs-keypad-cue{font-family:monospace!important;letter-spacing:.12em!important}')
             for src in (open(SCROLL_JS, encoding='utf-8').read(), open(FRACTION_JS, encoding='utf-8').read(), keypad_src(fault)):
                 await page.add_script_tag(content=src)
             n = await page.evaluate(BOXES_MOUNT_JS, [groups, plain, keys])
