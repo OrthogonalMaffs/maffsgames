@@ -70,7 +70,11 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud, lane A), branch `claude/funny-babbage-4n8mgj` from main 0789b03. Medium tier: merge on green; then Jon re-pastes the script and runs testDashboard.
 - **Close-out, DASHBOARD-TREND (#995):** in this branch's first commit (its entry below; its contract moved).
-- **Next:** the trend builder and its test; the PR.
+- **`docs/apps-script-endpoint.js`:** `rptDailyTrend(allRows, col, kinds, windows)` builds both tables from one pass over the rows (117 days, 90 + 28 - 1); rebuildDashboard calls it once. A row is compared by milliseconds before any date work; its London day comes from `rptHourDay`, one `formatDate` per UTC hour (exact: London's offsets are whole hours). Both tabs come from one helper, `rptSheetNamed`: a failed insertSheet looks the tab up again (an overlapping run made it); tabs are cleared in place, never deleted. The Dashboard tab had the same lookup-then-insert shape, so it uses the helper too (the amended CLASS CHECK). `SCRIPT_VERSION` `2026-12-04-b`.
+- **Output identical to #995's:** the test's Python recomputation, and a scratchpad differential (#995's builder against this one, 1,800 random inputs, now at both 2026 clock changes; 0 differing).
+- **`scripts/test-apps-script-report.py`:** the fake counts formatDate calls, keeps tab order, and can make insertSheet meet a tab after a missed lookup (opt-in, `opts.race`). Section k: 50,544 rows over 117 days, at most one call an hour plus 10; tab order kept; an overlapping run completes. Five plants, each caught by its own check.
+- **Measured (Node, not Apps Script):** on 120,000 rows (56,308 starts and answers in 117 days), #995 made 74,338 formatDate calls; this makes 2,835.
+- **Next:** the PR; merge on green with merge-pr.py; Jon's steps in the PR body.
 
 ## 2026-12-04 (cloud): DASHBOARD-TREND (the Dashboard's level pie retired; the daily chart replaced by four single-axis trend charts, 30 days with a 7-day average and 90 days with a 28-day average; `docs/handover/contracts/2026-12-04-dashboard-trend.md`)
 
