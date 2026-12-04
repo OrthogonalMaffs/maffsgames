@@ -232,6 +232,12 @@ function rptKindsLine(rep) {
 function rptShotsLine(rep) {
   return rep.shots.length ? 'Left out of accuracy (a correct answer there is a hit, not a right answer): ' + rep.shots.join(', ') + '.' : '';
 }
+// The empty-state lines and the decode line (CHARTS-TAB Amendment 1, 4 Dec 2026): each is its text when it applies and
+// '' otherwise, written by the email (indented) and by the Dashboard (rptLine, where the table's rows would be).
+function rptGamesEmptyLine(rep) { return rep.games.length ? '' : 'None reached ' + RPT_MIN_GAME_ANSWERS + ' answers.'; }
+function rptHardestEmptyLine(rep) { return rep.hardest.length ? '' : 'None reached ' + RPT_MIN_QUESTION_ATTEMPTS + ' attempts.'; }
+function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'None played.'; }
+function rptDecodeLine(rep) { return rep.hardest.length ? 'Decode an id: python scripts/decode-question-ids.py <game> --id <id>' : ''; }
 function rptHardestHeading(rep, window) {
   return 'Hardest Questions — ' + window + ' (question games, by question_id, min ' + RPT_MIN_QUESTION_ATTEMPTS +
     ' attempts; ' + rep.idGames + (rep.idGames === 1 ? ' game sends' : ' games send') + ' question_id so far)';
@@ -242,19 +248,19 @@ function rptEmailText(rep) {
   var t = '';
   if (rptKindsLine(rep)) t += rptKindsLine(rep) + '\n\n';
   t += 'ACCURACY BY GAME (question games, min ' + RPT_MIN_GAME_ANSWERS + ' marked answers, lowest first)\n';
-  if (!rep.games.length) t += '  None reached ' + RPT_MIN_GAME_ANSWERS + ' answers.\n';
+  if (rptGamesEmptyLine(rep)) t += '  ' + rptGamesEmptyLine(rep) + '\n';
   rep.games.forEach(function(g, i) {
     t += '  ' + (i + 1) + '. ' + g.slug + ' — ' + rptPct(g.correct, g.total) + ' correct (' + g.total + ' answers)\n';
   });
   t += '\n' + rptHardestHeading(rep, 'yesterday').toUpperCase() + '\n';
-  if (!rep.hardest.length) t += '  None reached ' + RPT_MIN_QUESTION_ATTEMPTS + ' attempts.\n';
+  if (rptHardestEmptyLine(rep)) t += '  ' + rptHardestEmptyLine(rep) + '\n';
   rep.hardest.forEach(function(q, i) {
     t += '  ' + (i + 1) + '. ' + q.slug + ' · ' + q.level + ' · ' + q.qid + ' — ' + rptPct(q.correct, q.total) +
       ' correct (' + q.total + ' attempts)\n';
   });
-  if (rep.hardest.length) t += '  Decode an id: python scripts/decode-question-ids.py <game> --id <id>\n';
+  if (rptDecodeLine(rep)) t += '  ' + rptDecodeLine(rep) + '\n';
   t += '\nESCAPE ROOMS (lowest escape rate first)\n';
-  if (!rep.rooms.length) t += '  None played.\n';
+  if (rptRoomsEmptyLine(rep)) t += '  ' + rptRoomsEmptyLine(rep) + '\n';
   rep.rooms.forEach(function(r, i) {
     t += '  ' + (i + 1) + '. ' + r.slug + ' — ' + r.starts + ' started, ' + r.escaped + ' escaped (' + rptPct(r.escaped, r.starts) +
       '), ' + r.timedOut + ' timed out, ' + (r.perLock === null ? 'no lock opened' : r.perLock.toFixed(1) + ' attempts per lock opened') + '\n';
@@ -956,6 +962,7 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
       rm.perLock === null ? '' : Math.round(rm.perLock * 10) / 10].map(cellValue)]);
     r++;
   });
+  if (rptRoomsEmptyLine(rep)) r = rptLine(dash, r, rptRoomsEmptyLine(rep));
   formatPercentColumn(dash, t4bStart+2, rep.rooms.length);
   r += 2;
 
@@ -1009,6 +1016,7 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
     dash.getRange(r, 1, 1, 4).setValues([[g.slug, g.total, g.correct, g.correct/g.total].map(cellValue)]);
     r++;
   });
+  if (rptGamesEmptyLine(rep)) r = rptLine(dash, r, rptGamesEmptyLine(rep));
   formatPercentColumn(dash, t3Start+2, rep.games.length);
   r++;
 
@@ -1034,9 +1042,10 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
     dash.getRange(r, 1, 1, 6).setValues([[q.slug, q.level, q.qid, q.total, q.correct, q.correct/q.total].map(cellValue)]);
     r++;
   });
+  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));
   if (rep.hardest.length > 0) dash.getRange(t4Start+2, 6, rep.hardest.length, 1).setNumberFormat('0%');
-  dash.getRange(r, 1).setValue('Decode an id: python scripts/decode-question-ids.py <game> --id <id>').setFontStyle('italic');
-  r += 2;
+  if (rptDecodeLine(rep)) r = rptLine(dash, r, rptDecodeLine(rep));
+  r++;
 
   // ══════════════════════════════════════
   //  TABLE 2: Level Breakdown (7 days)

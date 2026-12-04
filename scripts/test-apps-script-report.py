@@ -80,7 +80,11 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
     apart (no padding for charts). The fake records the tab each chart is drawn on and the index a tab is made at: a
     missing Charts tab is made directly after the Dashboard, an existing one is never moved, and an overlapping run still
     completes. Plants: a chart drawn on the Dashboard again, the Charts tab made at the end, the Charts tab deleted and
-    recreated.
+    recreated. Amendment 1: the email's empty-state lines and decode line come from one function each (rptGamesEmptyLine,
+    rptHardestEmptyLine, rptRoomsEmptyLine, rptDecodeLine), which the Dashboard writes too: a week with no question
+    ids, question games or rooms shows each line and no decode line, and the email bodies of the main fixture and of
+    that week are byte-identical to the code before the change (their SHA-256 digests, EMAIL_SHA). Plants: the decode
+    line written with no rows, Hardest Questions' empty line left out, the rooms line reworded.
 
     python scripts/test-apps-script-report.py [--sample]
 """
@@ -896,6 +900,30 @@ HARNESS = r"""
          env.sheets['Trend data'].cells['1,1'] === 'Daily Activity — Last 90 Days' && headRow(env.sheets['Dashboard'], 'Daily Activity — Last 30 Days') > 0,
          err || JSON.stringify([env.raceHit, env.order]));
     }
+
+    // ---- CHARTS-TAB Amendment 1 (4 Dec 2026): a week with no question ids, no question games and no rooms (a shot
+    // game only). The Dashboard says so in each 7-day answer table, in the email's words, and writes no decode line;
+    // the email's body is handed to Python, which holds it to the code before the change (email_checks).
+    {
+      const er = [];
+      for (let i = 0; i < 5; i++) er.push(row(Y, 'question_answered', 'trig-wars', 'gcse', i < 2, ''));
+      er.push(row(Y, 'game_started', 'trig-wars', 'gcse'));
+      ({ api, env } = load('ok', null, er));
+      let err = '';
+      try { api.sendDailyReport(); } catch (e) { err = e.stack || String(e); }
+      out.push(['__email_empty', true, (env.mails[0] || { body: '' }).body]);
+      const dl = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).split('\n') : [];
+      const after = head => { const i = dl.indexOf(head); return i < 0 ? null : dl.slice(i + 1, i + 3); };
+      const hh = dl.findIndex(l => /^Hardest Questions/.test(l)), ah = dl.findIndex(l => l.indexOf('Accuracy by Game — Last 7 Days') === 0);
+      const eh = dl.findIndex(l => l.indexOf('Escape Rooms — Last 7 Days') === 0);
+      ok('CHARTS-TAB: an empty week: each 7-day answer table says so in the email\'s words, and no decode line',
+         !err && ah > 0 && hh > 0 && eh > 0 &&
+         JSON.stringify(dl.slice(ah + 1, ah + 4)) === JSON.stringify(['Game | Answers | Correct | Accuracy %', 'None reached 30 answers.', '']) &&
+         JSON.stringify(dl.slice(hh + 1, hh + 4)) === JSON.stringify(['Game | Level | Question id | Attempts | Correct | Accuracy %', 'None reached 10 attempts.', '']) &&
+         JSON.stringify(dl.slice(eh + 1, eh + 3)) === JSON.stringify(['Room | Started | Escaped | Escape % | Timed out | Attempts per lock', 'None played.']) &&
+         !dl.some(l => l.indexOf('Decode an id') === 0),
+         err || JSON.stringify([dl.slice(ah, ah + 4), dl.slice(hh, hh + 4), dl.slice(eh, eh + 3)]));
+    }
   } catch (e) {
     ok('the harness ran', false, e.stack || e);
   }
@@ -982,6 +1010,13 @@ PLANTS = [
      "  var tab = rptSheetNamed(ss, CHARTS_TAB);\n"),
     ("CHARTS-TAB: the Charts tab deleted and recreated (its position lost)", "  var tab = rptSheetNamed(ss, CHARTS_TAB, dash.getIndex());\n",
      "  var gone = ss.getSheetByName(CHARTS_TAB);\n  if (gone) ss.deleteSheet(gone);\n  var tab = rptSheetNamed(ss, CHARTS_TAB, dash.getIndex());\n"),
+    ("CHARTS-TAB: the Dashboard's decode line written with no rows again",
+     "  if (rptDecodeLine(rep)) r = rptLine(dash, r, rptDecodeLine(rep));\n",
+     "  r = rptLine(dash, r, 'Decode an id: python scripts/decode-question-ids.py <game> --id <id>');\n"),
+    ("CHARTS-TAB: the Dashboard's empty Hardest Questions table left without its line",
+     "  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));\n", ""),
+    ("CHARTS-TAB: the email's empty rooms line reworded", "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'None played.'; }",
+     "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'No rooms played.'; }"),
     # Kept last. The tally maps given a prototype again: a "__proto__" slug is then lost from every tally (section g).
     ("the report's tally maps have a prototype", "function rptMap() { return Object.create(null); }",
      "function rptMap() { return {}; }"),
@@ -1055,9 +1090,22 @@ def daily_checks(results):
     return checks
 
 
+# CHARTS-TAB Amendment 1 (4 Dec 2026): the email's text must not change. These are the SHA-256 digests of the email
+# bodies the code before the change (main 1eb3dc7) sent for the main fixture and for the empty week.
+EMAIL_SHA = {"__sample_email": "c136100e9f5af1403555963af5aaf01d3e4eb8cae9da63d906423096e327f6f0",
+             "__email_empty": "fee49608ff68e30481d5d0c6ba20dd4d3ee9796285dae8cb97428ae21ddd36c2"}
+
+
+def email_checks(results):
+    import hashlib
+    got = {name: hashlib.sha256(detail.encode("utf-8")).hexdigest() for name, _, detail in results if name in EMAIL_SHA}
+    return [("CHARTS-TAB: the email is byte-identical to before the change (%s)" % ("main fixture" if n == "__sample_email" else "empty week"),
+             got.get(n) == want, "sha256 %s, want %s" % (got.get(n), want)) for n, want in EMAIL_SHA.items()]
+
+
 def run(page, src):
     results = page.evaluate(HARNESS, [src, FIXTURE_GAMES])
-    return results + daily_checks(results)
+    return results + daily_checks(results) + email_checks(results)
 
 
 def real_games_json():
