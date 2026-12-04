@@ -1,0 +1,4 @@
+{
+  "note": "scripts/check-webkit.py (contract WEBKIT-SMOKE, 4 Dec 2026): the games that failed in WebKit when the check began, each with its first failure. Reported, never failed. Only shrinks: take a game off in the PR that fixes it; never add one (NOT_YET_AT_START in the check is frozen).",
+  "not-yet": {}
+}

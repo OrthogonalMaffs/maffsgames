@@ -6,6 +6,45 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2026-12-04 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2026-12-04 (cloud): UNLIST-CURLING-FRICTION (Curling Friction off every list, its page live and indexed with a correction notice; lane B; `docs/history/contracts/2026-12-04-unlist-curling-friction.md`)
+
+Claude Code (cloud lane B), branch `claude/youthful-dirac-ghqkib` from main 7e6299b. Medium tier: merge on green.
+- **Close-out, QUESTION-ID-SURVEY (#992):** in this branch's first commit (its entry below; its contract moved).
+- **Taken off:** the portal card (`index.html`); `sitemap.xml`; its link in spec-map's R1–R5 row (Force Resolver's stays); the leaderboard hub row (`leaderboards/index.html`; NOT_ON_HUB is built from the roster, so the roster move puts it there). No weekly-fact, /resit/, /essentials/ or parent-guide link existed. `data/games.json` keeps its record unmarked, as graph-sketcher's and glorious-gantt's are (the repo marks unlisted games in the roster only).
+- **Roster:** row 77 under Unlisted with its note and a dated bullet; A-Level 17 → 16, Unlisted 9 → 10.
+- **Page:** the correction notice, verbatim, after Start in Graph Sketcher's pattern (its rule, same variable names). Start unmoved: 375x667 419–462 px, 1280x720 398–441 px, main and branch alike; the notice 469–601 and 448–537; no sideways scroll.
+- **Check retargeted:** `scripts/verify-search.py` pinned 'coefficient of friction' to curling-friction's card; it now expects force-resolver, whose card carries that keyword. Same query, same strictness.
+- **todo:** row CURLING-FRICTION-REBUILD (§3, after GRAPH-SKETCHER-REDESIGN). **/updates/:** the line under December's New, verbatim.
+- **Deviation:** the contract's "6 rounded-answer prompts" is Level 4 alone; 18 items ask for 3 s.f. (A-Level 12, Level 4 6), and the row says 18.
+- **Done (close-out by WEBKIT-SMOKE, 4 Dec):** [#996](https://github.com/OrthogonalMaffs/maffsgames/pull/996) squash-merged as f58bd5c by merge-pr.py (16:38 UTC). Main's runs on f58bd5c, each confirmed with gh api, attempt 1: check-site 47378262808, phone-fit-full 47378262905, pages 47378261375, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
+
+## 2026-12-04 (cloud): DASHBOARD-TREND (the Dashboard's level pie retired; the daily chart replaced by four single-axis trend charts, 30 days with a 7-day average and 90 days with a 28-day average; `docs/handover/contracts/2026-12-04-dashboard-trend.md`)
+
+Claude Code (cloud, lane A), branch `claude/sweet-knuth-zumx30` from main 7e6299b. Medium tier: merge on green; then Jon redeploys the Apps Script.
+- **Close-out, GRAVITY-TIDY (#993):** in this branch's first commit (its entry below; its contract moved).
+- **`docs/apps-script-endpoint.js`:** the level pie removed, its table unchanged. One builder, `rptDailyTrend(allRows, col, kinds, days, avgDays)`, makes both daily tables: every London day, oldest first, today included, 0 on an empty day, a trailing mean to 1 d.p., blank where its window starts before the Sheet's first row. The 30-day table (7-day averages) stays last on the Dashboard; the 90-day one (28-day averages) is on a new "Trend data" tab, cleared and rebuilt each run. Four LINE charts through `dashChart` (unchanged), one axis each, count light and lineWidth 1, average lineWidth 3, 480 x 280, two by two beside the 30-day table. `allRows` is passed to `rebuildDashboard` as a new last argument, read only by the trend tables; every other section's rows are unchanged. `SCRIPT_VERSION` `2026-12-04-a`.
+- **`scripts/test-apps-script-report.py`:** section i rewritten: two fixtures through sendDailyReport (117 days with empty days and the clock change; one starting 20 Oct), every date, count and average recomputed in Python; the four charts' titles, axes, series, ranges (the 90-day ones from the Trend data tab) and grid; no pie, the level table unchanged. The fake range now records its sheet's name (an added property; no other check reads it). Plants: a gap, a 6-day and a 27-day window, an average over missing days, a dual axis, the pie put back (all caught), and the earlier daily plants moved to the new code.
+- **Not provable here:** that Sheets honours per-series `lineWidth` and draws a Dashboard chart from another tab's range. Both are documented chart behaviour, but only Jon's `testDashboard` run proves them. If the widths are ignored, the light and dark colours still tell the lines apart, which is the contract's fallback.
+- **Done (close-out by TREND-SPEED, 4 Dec):** [#995](https://github.com/OrthogonalMaffs/maffsgames/pull/995) squash-merged as 9d5a016 by merge-pr.py on the second attempt (the first refused: main moved). Main's runs on 9d5a016, each confirmed with gh api, attempt 1: check-site 47372503904, phone-fit-full 47372503679, pages 47372502065, scheduled-watch 47375875259, all success. Contract moved to `docs/history/contracts/`.
+- **Live run too slow (Jon, 4 Dec, 16:32):** testDashboard on the pasted code had not finished after 5 minutes, then 2 more; the log showed 1 min 55 s to build the tables, then "A sheet with the name 'Trend data' already exists" from rptTrendTab (two runs overlapping); both fixed by TREND-SPEED (entry above). The email and event logging were unaffected.
+
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
+
+## 2026-12-04 (cloud): GRAVITY-TIDY (SUVAT Selector's unused g constant removed; check-gravity.py classifies Integration Duel's `∫ 9.81 dt` as Level 4 gravity; `docs/history/contracts/2026-12-04-gravity-tidy.md`)
+
+Claude Code (cloud, lane A), branch `claude/gravity-tidy-179639362430874` from main badb0b0. Small tier: merge on green.
+- **Stop, then Amendment 1:** the first contract (14:12) took the Integration Duel item as A-Level; the lane stopped before any edit (it is in the Level 4 bank). Amendment 1 replaced the contract.
+- **Close-out, GRAVITY-RULE (#991):** in this branch's first commit (its entry below; its contract moved).
+- **SUVAT Selector:** `const g = 9.8` deleted (nothing read it).
+- **`scripts/check-gravity.py`:** the Integration Duel entry is `gravity:level4` with a corrected reason; the SUVAT constant's entry removed; a plant added (the item at 9.8, caught as LEVEL).
+- **Done (close-out by DASHBOARD-TREND, 4 Dec):** [#993](https://github.com/OrthogonalMaffs/maffsgames/pull/993) squash-merged as a73cbb3 by merge-pr.py, first attempt, exit 0. Main's runs on a73cbb3, each confirmed with gh api, attempt 1: check-site 47356483683, phone-fit-full 47356484120, pages 47356481427, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 1 (Amendment 1, 14:19: the Integration Duel item was Level 4, not A-Level); usage n/a.
+
+## Moved 2026-12-04 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2026-12-04 (cloud): QUESTION-ID-SURVEY (how far per-question analytics reaches, and the shared design to extend it; lane B; `docs/handover/contracts/2026-12-04-question-id-survey.md`)
 
 Claude Code (cloud lane B), branch `claude/dreamy-allen-e3e2g1` from main 541bab9. Small tier: merge on green. Report only.

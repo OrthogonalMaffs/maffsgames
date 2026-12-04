@@ -724,8 +724,35 @@ class Driver:
         return None
 
 
-async def play(browser, base, slug, level, page_html):
-    """[fault] for one game, played in Chromium."""
+async def open_page(browser, base, slug, url, page_html=None, before_goto=None, **kw):
+    """(context, page, [page error]): one game's page in a new context of `browser` (any engine), loaded at `url` with
+    this check's init scripts (tier 3's probes, then INIT) and its network (NETWORK); page_html, when given, is served
+    in place of the game's page. before_goto(page), when given, runs before the page loads (a listener that must see
+    the load). The one page setup: play() and scripts/check-webkit.py (contract WEBKIT-SMOKE) both open games here."""
+    ctx = await browser.new_context(**kw)
+    await ctx.add_init_script(CHECK_SITE.TIER3_INIT)
+    await ctx.add_init_script(INIT % {'scale': TIME_SCALE, 'seed': SEED})   # after: its mfg recorder wins
+    await NETWORK(ctx, base)
+    if page_html is not None:
+        pat = re.compile(r'/games/%s/(\?[^/]*)?$' % re.escape(slug))
+        await ctx.route(lambda u: bool(pat.search(u)), lambda r: r.fulfill(
+            status=200, content_type='text/html; charset=utf-8', body=page_html))
+    page = await ctx.new_page()
+    errs = []
+    # Reading el.onclick (the tier 3 probe) compiles an inline handler; a malformed one throws here and is the
+    # page's markup fault, not a marking fault (equatle :337 had one until F1 batch 2 restored it).
+    page.on('pageerror', lambda e: errs.append(str(e)[:120])
+            if "Failed to read the 'onclick' property" not in str(e) else None)
+    if before_goto:
+        before_goto(page)
+    await page.goto(url, wait_until='load', timeout=LOAD_MS)
+    await page.wait_for_timeout(300)
+    return ctx, page, errs
+
+
+async def play(browser, base, slug, level, page_html, engine='chromium'):
+    """[fault] for one game, played in `browser`, whose engine is `engine` (Chromium unless a caller says otherwise:
+    contract WEBKIT-SMOKE; nothing in the play depends on it today, and this check passes 'chromium')."""
     faults = []
     hint = read_hint(page_html if page_html is not None else
                      open(os.path.join(ROOT, 'games', slug, 'index.html'), encoding='utf-8').read())[0]
@@ -733,23 +760,7 @@ async def play(browser, base, slug, level, page_html):
     url = base + '/games/%s/%s' % (slug, ('?level=%s' % level) if level else '')
 
     async def new_page(**kw):
-        ctx = await browser.new_context(**kw)
-        await ctx.add_init_script(CHECK_SITE.TIER3_INIT)
-        await ctx.add_init_script(INIT % {'scale': TIME_SCALE, 'seed': SEED})   # after: its mfg recorder wins
-        await NETWORK(ctx, base)
-        if page_html is not None:
-            pat = re.compile(r'/games/%s/(\?[^/]*)?$' % re.escape(slug))
-            await ctx.route(lambda u: bool(pat.search(u)), lambda r: r.fulfill(
-                status=200, content_type='text/html; charset=utf-8', body=page_html))
-        page = await ctx.new_page()
-        errs = []
-        # Reading el.onclick (the tier 3 probe) compiles an inline handler; a malformed one throws here and is the
-        # page's markup fault, not a marking fault (equatle :337 had one until F1 batch 2 restored it).
-        page.on('pageerror', lambda e: errs.append(str(e)[:120])
-                if "Failed to read the 'onclick' property" not in str(e) else None)
-        await page.goto(url, wait_until='load', timeout=LOAD_MS)
-        await page.wait_for_timeout(300)
-        return ctx, page, errs
+        return await open_page(browser, base, slug, url, page_html, **kw)
 
     async def touch():
         """3: at 390px by touch, a wrong answer's pause (WRONG-PAUSE-NEXT), then a double tap on Next. [fault]"""
@@ -951,16 +962,17 @@ def unit_id(slug):
     return 'game: %s' % slug
 
 
-async def play_all(games, against, unit=None):
-    """{slug: [fault]} for the games, WORKERS at once in one Chromium. unit(slug), when given, is the context the game's
-    own play runs in (its work unit's timer: started once the game has a worker, so the wait for one is not counted)."""
+async def play_all(games, against, unit=None, engine='chromium'):
+    """{slug: [fault]} for the games, WORKERS at once in one browser of `engine` (Chromium by default; contract
+    WEBKIT-SMOKE). unit(slug), when given, is the context the game's own play runs in (its work unit's timer: started
+    once the game has a worker, so the wait for one is not counted)."""
     from playwright.async_api import async_playwright
     unit = unit or (lambda slug: contextlib.nullcontext())
     proc, base = bc.start_stub_server()
     results = {}
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch()
+            browser = await getattr(p, engine).launch()
             sem = asyncio.Semaphore(WORKERS)
 
             async def one(slug, level):
@@ -968,7 +980,7 @@ async def play_all(games, against, unit=None):
                     with unit(slug):
                         html = open(against, encoding='utf-8').read() if against else None
                         try:
-                            results[slug] = await asyncio.wait_for(play(browser, base, slug, level, html), 300)
+                            results[slug] = await asyncio.wait_for(play(browser, base, slug, level, html, engine), 300)
                         except Exception as e:      # a crash is a failure, never a pass
                             results[slug] = ['driver error: %s' % str(e)[:160]]
             await asyncio.gather(*(one(s, l) for s, l in games))

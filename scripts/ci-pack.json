@@ -339,7 +339,9 @@
   "Answer lock in play (canon 7.6.0: migrated games and the self-test's plants played in Chromium), part 8 of 8": "L6",
   "Answer lock, static rules and self-test checks (canon 7.6.0: the static rules, NOT_YET and the cloud list once; nothing played)": "L14",
   "Level resolver in play (every migrated game loads at its default for constructor, __proto__ and nonsense, and at each declared level, with no page error), part 1 of 2": "L14",
-  "Level resolver in play (every migrated game loads at its default for constructor, __proto__ and nonsense, and at each declared level, with no page error), part 2 of 2": "L14"
+  "Level resolver in play (every migrated game loads at its default for constructor, __proto__ and nonsense, and at each declared level, with no page error), part 2 of 2": "L14",
+  "WebKit smoke (every game with a maffs-lock-hint to its first answer in WebKit, 1280x720 and 820x1180), part 1 of 1": "L9",
+  "WebKit smoke, the state file and the self-test plants (contract WEBKIT-SMOKE: a WebKit-only page error, a game that never starts, raw TeX, a new state entry)": "L9"
  },
  "over-budget": [],
  "shards": {
@@ -360,6 +362,12 @@
    "label": "Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught)",
    "parts": 36,
    "tier": "content"
+  },
+  "check-webkit.py": {
+   "how": "chosen from 115 timed unit(s)",
+   "label": "WebKit smoke (every game with a maffs-lock-hint to its first answer in WebKit, 1280x720 and 820x1180)",
+   "parts": 1,
+   "tier": "lock"
   },
   "test-level.py": {
    "how": "kept from the pack (1 needed)",
@@ -530,7 +538,7 @@
    "tier": "content"
   },
   "verify-squared-squirrel.py": {
-   "how": "kept from the pack (4 needed)",
+   "how": "kept from the pack (3 needed)",
    "label": "Football Pitches per Squared Squirrel (Stage 1 the fixed ramp in order; every pool question's key recomputed from its data by units and dimensions, its unit the quantity asked, its named slips recomputed and none equal to the key, Stages 2-3 friendly whole numbers, at least 40 a stage, sessions easiest first; no nonsense unit or squirrel in any question, option, hint or worked line; no formula-triangle wording or drawing; every stage played to its results screen at 1280 and 320 px: the worked example logs nothing, Stage 1's retry keeps the mark, the no-unit \"squirrels\" message loud, spaced from the unit buttons, marking nothing and cleared by picking a unit, the wrong unit marks nothing, named slips, the calculator in Stages 4-5 only, no sideways scroll; fault-injection self-test: twelve planted faults, each caught)",
    "parts": 4,
    "tier": "content"
