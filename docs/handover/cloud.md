@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-04 (cloud): UNLIST-CURLING-FRICTION (Curling Friction off every list, its page live and indexed with a correction notice; lane B; `docs/handover/contracts/2026-12-04-unlist-curling-friction.md`)
+
+Claude Code (cloud lane B), branch `claude/youthful-dirac-ghqkib` from main 7e6299b. Medium tier: merge on green.
+- **Close-out, QUESTION-ID-SURVEY (#992):** in this branch's first commit (its entry below; its contract moved).
+- **Next:** unlist by SR-21's list in reverse; the notice; the todo row; /updates/.
+
 ## 2026-12-04 (cloud): GRAVITY-TIDY (SUVAT Selector's unused g constant removed; check-gravity.py classifies Integration Duel's `∫ 9.81 dt` as Level 4 gravity; `docs/handover/contracts/2026-12-04-gravity-tidy.md`)
 
 Claude Code (cloud, lane A), branch `claude/gravity-tidy-179639362430874` from main badb0b0. Small tier: merge on green.
@@ -82,7 +88,9 @@ Claude Code (cloud lane B), branch `claude/dreamy-allen-e3e2g1` from main 541bab
 - **Written:** `docs/audits/question-id-survey-2026-12-04.md`: 182 `question_answered` calls in 118 files, all classified; 16 pages name their question (3,788 of 37,827 answers, 10.0%); of the 97 question games that send neither, 85 have the stem on screen as text (42 different selectors) and 11 do not; 41 already hold an item id; only 11 static-bank games average 10 answers an item in three months. Design: `question_id` where an id exists, a marked stem elsewhere, decode on demand. Aa share: yes, from column `aa`, an Apps Script change.
 - **Decided for you:** no line in `docs/audits/REGISTER.md` (generated; "No PR edits REGISTER.md", `scripts/audit-register.py:25`); unlisted games are in the table.
 - **Method note:** stems were sampled in Chromium with check-answer-lock.py's Driver from a scratchpad harness (not in the repo); `extract-banks.py` run for the bank column (`data/banks/` is ignored).
-- **Next:** [#992](https://github.com/OrthogonalMaffs/maffsgames/pull/992); merge on green with merge-pr.py.
+- **Done (close-out by UNLIST-CURLING-FRICTION, 4 Dec):** [#992](https://github.com/OrthogonalMaffs/maffsgames/pull/992) squash-merged as 6f650c7 (14:16:46 UTC). Route: a squash merge through the API against the PR head with no override comment on the PR, the shape merge-pr.py makes; this session did not run it, so that is read from GitHub, not from the lane's report. Main's runs on 6f650c7, each confirmed with gh api, attempt 1: check-site 47352246580, phone-fit-full 47352246438, pages 47352244646, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a (#992's body carries no Record line; the PR opened 13:51 UTC and merged 14:16 UTC); review cycles n/a (not reported); amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): GRAVITY-RULE (SR-37: g = 9.8 at A-Level, 9.81 at every other level, never 10; the four mechanics banks and a site check; `docs/handover/contracts/2026-12-04-gravity-rule.md`)
 
