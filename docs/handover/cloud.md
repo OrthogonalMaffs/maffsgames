@@ -70,7 +70,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud lane B), branch `claude/youthful-dirac-ghqkib` from main 7e6299b. Medium tier: merge on green.
 - **Close-out, QUESTION-ID-SURVEY (#992):** in this branch's first commit (its entry below; its contract moved).
-- **Next:** unlist by SR-21's list in reverse; the notice; the todo row; /updates/.
+- **Taken off:** the portal card (`index.html`); `sitemap.xml`; its link in spec-map's R1–R5 row (Force Resolver's stays); the leaderboard hub row (`leaderboards/index.html`; NOT_ON_HUB is built from the roster, so the roster move puts it there). No weekly-fact, /resit/, /essentials/ or parent-guide link existed. `data/games.json` keeps its record unmarked, as graph-sketcher's and glorious-gantt's are (the repo marks unlisted games in the roster only).
+- **Roster:** row 77 under Unlisted with its note and a dated bullet; A-Level 17 → 16, Unlisted 9 → 10.
+- **Page:** the correction notice, verbatim, after Start in Graph Sketcher's pattern (its rule, same variable names). Start unmoved: 375x667 419–462 px, 1280x720 398–441 px, main and branch alike; the notice 469–601 and 448–537; no sideways scroll.
+- **Check retargeted:** `scripts/verify-search.py` pinned 'coefficient of friction' to curling-friction's card; it now expects force-resolver, whose card carries that keyword. Same query, same strictness.
+- **todo:** row CURLING-FRICTION-REBUILD (§3, after GRAPH-SKETCHER-REDESIGN). **/updates/:** the line under December's New, verbatim.
+- **Deviation:** the contract's "6 rounded-answer prompts" is Level 4 alone; 18 items ask for 3 s.f. (A-Level 12, Level 4 6), and the row says 18.
+- **Next:** the PR; merge on green with merge-pr.py.
 
 ## 2026-12-04 (cloud): GRAVITY-TIDY (SUVAT Selector's unused g constant removed; check-gravity.py classifies Integration Duel's `∫ 9.81 dt` as Level 4 gravity; `docs/handover/contracts/2026-12-04-gravity-tidy.md`)
 
