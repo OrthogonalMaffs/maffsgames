@@ -34,3 +34,34 @@ DO NOT TOUCH: any game's marking, banks, generators or answer keys (games/*/inde
 SUCCESS CONDITION: On a fraction box, from keyboard, paste or keypad, a decimal point can never change the number read, and the student sees and hears the line; the keypad over fraction boxes has no "." key and its minus key does what ± does; the "typing here" cue no longer covers the fraction line; every page that does not use fraction boxes draws and behaves exactly as on main; all checks named above pass with their plants caught; Gate green; PR open with "Ready for architect review"; Y-SO-STEEP-BOXES closed out in the first commit; cloud.md entry written. No merge until Jon says "merge".
 
 STOP IF: a fourth page or an escape room mounts the keypad over fraction boxes and is not listed above (report it before changing anything); any existing check or verifier needs its expected output changed for input made only of digits; the-6-ps or any page relies on "." being stripped silently; refusing "." cannot be done without changing raw()/value() for digit-only input; a phone-fit measurement gets worse anywhere; the change needs a new Gate check or a shared file not named here.
+
+## Amendment 1: KEYPAD-BOXES-HOLD (verbatim; received 4 Dec 2026)
+
+KEYPAD-BOXES-HOLD (review finding on #987). Cloud lane, the same session and branch as KEYPAD-BOXES, pushed to PR #987. Tier: Shared (as KEYPAD-BOXES): stop at Gate green with "Ready for architect review" again; merge only on Jon's "merge". Send: now (#987 at d8f79a3, Gate green, held for review).
+From Project Claude's review of #987, 4 Dec 2026 09:06, on the lane's own report ("Typed one key at a time on a keyboard, 0 . 5 leaves "05", which reads as 5"); Jon, 07:49, fractions-only boxes. The fault is in KEYPAD-BOXES' clause 1b as Project Claude wrote it, not in the implementation.
+Recommended: Claude Code, Opus, high effort. A state rule in one shared component, with plants.
+
+TASK: Close the remaining wrong-mark path on #987: after a refused decimal point, the digits typed either side must not join into a number the student did not mean (0 . 5 must never read as 5).
+
+ROOT CAUSE: Shown. schools/assets/fraction-input.js at d8f79a3, the input listener (:129-135): a refused point restores good ("0") and shows the line; the next digit makes "05", which is accepted, becomes good, and clears the line (:135); value() then reads parseInt("05") = 5 and filled() is true, so Check marks 5. Refusing the point alone cannot stop the digits on either side joining. KEYPAD-BOXES clause 1b told you to clear the line on the next accepted keystroke, which is what lets it through.
+
+CLASS CHECK: The same shared component (fraction-input.js), mounted by y-so-steep, possibly-maybe, who-ate-all-the-pies and the-6-ps. The fix stays in the component; no page changes. The 6 P's (the-6-ps/index.html:1081, the fourth keypad page you reported) is accepted as covered: no different treatment.
+
+EXACT CHANGE:
+1. schools/assets/fraction-input.js: after a refused "." or ",", the box that refused it is held:
+   a. it keeps its value; further digits into that box are refused (the box does not change);
+   b. the line ("Decimal points don't go in these boxes: type a fraction, top over bottom.") stays shown while any box in the group is held, and is announced once per refusal, not on every refused digit;
+   c. while any box in the group is held, filled() returns false in every mode (so Check stays off and nothing can be marked), whatever the other boxes hold;
+   d. a held box is released only when it is emptied: DEL down to empty, the keypad's C, select-all and delete, cut, or the API's clear(). Deletions are always accepted in a held box. On release, the line clears if no other box in the group is held;
+   e. the sign button / "-" toggle still works while held; other boxes in the group still take digits while one is held.
+   This replaces KEYPAD-BOXES clause 1b's "clears on the next accepted keystroke". Everything else in KEYPAD-BOXES stands.
+2. scripts/test-fraction-input-js.py: in every mode, by hardware keyboard and by keypad (point sent by script where the keypad has no "." key): 0 . 5 leaves "0" held, the line shown, filled() false; a further digit refused; DEL to empty releases and clears the line; then 1 over 2 typed reads 1/2 and filled() true. A held top box with the bottom box filled: filled() false. Plants, each caught: a digit accepted into a held box; the line cleared while still held; filled() true while held; release without emptying.
+3. scripts/verify-y-so-steep.py: the existing "0.5" cases (390 x 844 keypad, 1280 x 800 keyboard) extended to type 0 . 5 one key at a time: Check stays off, nothing is marked, the line is shown; after DEL and typing 1 over 2, marked right.
+4. docs/handover/cloud.md: replace the stale "Next: the Gate" with the current state, and record this amendment in the KEYPAD-BOXES entry (Amendments: 1, this contract).
+5. PR body: add this amendment; at Gate green, "Ready for architect review".
+
+DO NOT TOUCH: keypad.js (its KEYPAD-BOXES changes stand); any page (games/*, the-6-ps); the line's wording; the zero/minus key layout; marking, banks and verifiers other than the two named; Gate registration lines and timings files; docs/todo.md; merging.
+
+SUCCESS CONDITION: On every fraction-box page, typing 0 . 5 by keyboard or keypad can never be marked; the student sees the line until they delete back to an empty box; digit-only input behaves exactly as at d8f79a3; the named tests pass with every plant caught; Gate green on the new head; PR #987 says "Ready for architect review"; cloud.md current. No merge.
+
+STOP IF: any page's Check or Enter logic needs a page change to respect filled() being false while held; any existing verifier's expected output changes for digit-only input; holding cannot be done without changing raw() or value() for digit-only input; main has moved under #987 in a way that needs a merge you cannot do cleanly.

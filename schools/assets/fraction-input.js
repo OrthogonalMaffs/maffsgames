@@ -22,7 +22,10 @@
  *
  * A decimal point is never read (KEYPAD-BOXES, 4 Dec 2026): a "." or "," arriving in a box, typed, pasted or sent by the
  * keypad, is refused whole: the box keeps the value it had before, the sign is left alone, and DECIMAL_LINE shows under the
- * boxes (and is announced once, politely) until the next keystroke that is taken, or clear(). So "0.5" can never become 5.
+ * boxes (and is announced once, politely). The box is then HELD (KEYPAD-BOXES-HOLD): it takes no more digits, only
+ * deletions, so the digits either side of the point never join (0 . 5 is never 05); while any box is held the line stays
+ * and filled() is false. A held box is released when it is emptied (deleted down to nothing, the keypad's C, a script
+ * writing '', clear(); one already empty by Backspace or Delete). The sign and the other boxes work as ever meanwhile.
  * Every box carries el.maffsFraction = { part, toggleSign }: part is 'whole', 'top' or 'bottom'; toggleSign is the sign
  * button's own action in signed mode, null otherwise. MaffsKeypad reads it (no "." key over fraction boxes, its minus
  * key calls toggleSign, its "typing here" tag kept off the fraction line); nothing else about the two files is shared.
@@ -84,7 +87,6 @@
     wrap.appendChild(top); wrap.appendChild(bar); wrap.appendChild(bot);
     var whole = opts.whole ? box('Whole number') : null, sign = null, minus = null, negative = false, bottomOptional = !!opts.bottomOptional && !opts.whole;
     function toggleSign() {
-      said('');
       negative = !negative;
       minus.classList.toggle('off', !negative);
       sign.setAttribute('aria-label', negative ? 'Make positive' : 'Make negative');
@@ -113,27 +115,34 @@
     live.className = 'mfi-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
     host.appendChild(msg); host.appendChild(live);
     function said(t) { if (msg.textContent !== t) { msg.textContent = t; msg.hidden = !t; live.textContent = t; } }
-    var inputs = [top, bot];
+    var inputs = [top, bot], holds = 0;   // holds: how many boxes are held after a refused point
     if (whole) inputs.unshift(whole);
+    // Is a what is left of b after only deleting from it?
+    function cutFrom(a, b) { for (var i = 0, j = 0; i < a.length; i++, j++) { j = b.indexOf(a.charAt(i), j); if (j < 0) return false; } return a.length < b.length; }
     inputs.forEach(function (el) {
       // good: the box's last value with no decimal point in it. A script's write (the keypad's, a page's) goes through this
       // setter and typing through the input event, so it is always the value the box held before a point arrived.
-      var good = '';
+      // held: this box refused a point and takes only deletions until it is empty; kept is what it holds meanwhile.
+      var good = '', held = false, kept = '';
+      function put(v) { VALUE.set.call(el, v); good = v; }
+      function release() { if (held) { held = false; holds--; if (!holds) said(''); } }
       Object.defineProperty(el, 'value', {
         configurable: true,
         get: function () { return VALUE.get.call(el); },
-        set: function (v) { VALUE.set.call(el, v); v = VALUE.get.call(el); if (!POINT.test(v)) good = v; }
+        set: function (v) { VALUE.set.call(el, v); v = VALUE.get.call(el); if (!POINT.test(v)) good = v; if (v === '') release(); }
       });
       el.maffsFraction = { part: el === top ? 'top' : el === bot ? 'bottom' : 'whole', toggleSign: opts.signed ? toggleSign : null };
       el.addEventListener('input', function () {
-        if (POINT.test(el.value)) { el.value = good; said(DECIMAL_LINE); return; }
-        // A keystroke that was taken (a digit, a deletion) clears the line; one stripped to nothing new (a letter) does not.
-        var before = good, typed = el.value;
+        if (POINT.test(el.value)) { put(good); kept = good; if (!held) { held = true; holds++; } said(DECIMAL_LINE); return; }
         if (sign && el.value.indexOf('-') !== -1) toggleSign();
-        var c = digits(typed); if (c !== typed) el.value = c;
-        good = c;
-        if (c === typed || c !== before) said('');
+        var typed = el.value, c = digits(typed);
+        if (held && c !== '' && !cutFrom(c, kept)) c = kept;   // held: a deletion is taken, anything else is refused
+        if (c !== typed) put(c);
+        good = kept = c;
+        if (typed === '') release();
       });
+      // An empty held box has nothing to delete, and Backspace in it sends no input event: the key itself releases it.
+      el.addEventListener('keydown', function (e) { if (held && el.value === '' && (e.key === 'Backspace' || e.key === 'Delete')) release(); });
       if (sign) el.addEventListener('keydown', function (e) { if (e.key === '-') { e.preventDefault(); toggleSign(); } });
     });
     if (whole) whole.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); try { top.focus({ preventScroll: true }); } catch (x) {} } });
@@ -149,7 +158,7 @@
         n = parseInt(n, 10); d = parseInt(d, 10);
         return d === 0 ? null : { num: n, den: d };
       },
-      clear: function () { top.value = ''; bot.value = ''; said(''); },
+      clear: function () { top.value = ''; bot.value = ''; },
       mark: function (state) { wrap.classList.toggle('right', state === 'right'); wrap.classList.toggle('wrong', state === 'wrong'); }
     };
     // bottomOptional: the top box's digits alone are a whole number (the bottom box read as 1).
@@ -185,6 +194,8 @@
       };
       api.clear = function () { clear(); if (whole) whole.value = ''; if (negative) toggleSign(); };
     }
+    var filled = api.filled;
+    api.filled = function () { return !holds && filled(); };   // nothing is filled while a box is held
     return api;
   }
 

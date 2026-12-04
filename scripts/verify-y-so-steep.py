@@ -1040,13 +1040,17 @@ PICK_JS = """() => { const M = MaffsYSoSteep, f = k => k[1], neg = k => k[0] < 0
   return [a, b, c].map(q => q ? { st: q.stage, key: q.key, keys: q.steps[0].keys } : null); }"""
 
 
+HALF_JS = """() => { const q = MaffsYSoSteep.bank(3, true).find(q => q.steps[0].keys.length === 2 && q.steps[0].keys[0][0] === 1 && q.steps[0].keys[0][1] === 2);
+  return q ? { st: q.stage, key: q.key, keys: q.steps[0].keys } : null; }"""
+
+
 def boxes_unit(base, html, module, out):
     """Contract Y-SO-STEEP-BOXES 5: the box groups typed with a hardware keyboard at 1280 x 800 and on the touch keypad at
     390 x 844. Fractions top over bottom and whole numbers with the bottom box empty, negatives by "-" (or the minus key)
     and by the ± button; a whole number with the bottom box empty and as n over 1 both right; an unreduced fraction right;
     a bottom box with nothing above it not filled (Check stays off) and, Enter pressed in it, the message naming the top
     box; a bottom box of 0 never marked, its message naming it; "e.g. 12.34" nowhere on screen. KEYPAD-BOXES (4 Dec
-    2026): "0.5" attempted for m at both sizes (decimal_case)."""
+    2026) and KEYPAD-BOXES-HOLD: 0 . 5 attempted for an m of 1/2 at both sizes (decimal_case)."""
     from playwright.sync_api import sync_playwright
 
     def want_raw(text):
@@ -1124,7 +1128,11 @@ def boxes_unit(base, html, module, out):
                         out.append('%s: a bottom box of 0 says %r, not that it cannot be 0' % (where, page.inner_text('#boxMsg')))
                     if '12.34' in page.evaluate('document.body.innerText'):
                         out.append('%s: "e.g. 12.34" is on screen' % where)
-                decimal_case(page, a, fa, typer, touch, name, out)
+                d = page.evaluate(HALF_JS)
+                if not d:
+                    out.append('%s: no item whose m is 1/2 for the 0 . 5 case' % name)
+                else:
+                    decimal_case(page, d, typer, touch, name, out)
             except Exception as e:  # noqa: BLE001
                 if str(e) != 'no items':
                     out.append('%s threw: %s' % (name, str(e).splitlines()[0][:220]))
@@ -1141,37 +1149,58 @@ DECIMAL_JS = """() => { const g = document.querySelector('#answer .fhost[data-i=
     sw: document.documentElement.scrollWidth, iw: innerWidth }; }"""
 
 
-def decimal_case(page, it, keys, typer, touch, name, out):
-    """Contract KEYPAD-BOXES 3: "0.5" attempted for m (c already typed right, so only m holds Check back). With a hardware
-    keyboard: 0.5 put in at once (as a paste arrives) leaves the box empty and Check off; then 0 and a point typed leave 0.
-    On the touch keypad: no point key is drawn; 0 typed, then a point sent the way the keypad sends any key (its write,
-    then an input event) leaves 0. Either way the line shows and is in the live region, m never reads 5 or 05, nothing is
-    marked and the page does not scroll sideways."""
-    where = '%s, 0.5 attempted for m (%s)' % (name, it['key'])
+def decimal_case(page, it, typer, touch, name, out):
+    """Contracts KEYPAD-BOXES 3 and KEYPAD-BOXES-HOLD 3: 0 . 5 attempted, one key at a time, for an m of 1/2 (c already typed
+    right, so only m holds Check back). The point is refused and its box held: the 5 after it is refused too, so m reads 0
+    and never 05 or 5; the line shows and is in the live region; Check is off, Enter marks nothing. DEL empties the box,
+    which releases it and clears the line; 1 over 2 is then marked right. With a hardware keyboard, 0.5 put in at once (as
+    a paste arrives) first: the box stays empty and held, and Backspace releases it. On the touch keypad no point key is
+    drawn, so the point is sent the way the keypad sends any key (its write, then an input event)."""
+    where = '%s, 0 . 5 attempted for m (%s)' % (name, it['key'])
+    box = (GROUP % 0) + ' input'
+    key = '#kpHolder .maffs-keypad-key[data-val="%s"]'
     page.evaluate("""([st, key]) => { const M = MaffsYSoSteep; M.session = () => M.bank(st, true).filter(q => q.key === key); }""", [it['st'], it['key']])
     page.evaluate('YS.ui.start(%d)' % it['st'])
     page.wait_for_function("YS.ui.state() === 'asking'", timeout=8000)
-    typer(page, 1, str(keys[1]))
+    typer(page, 1, str(Fr(*it['keys'][1])))
     steps = []
+
+    def step(what, top, line, check):
+        steps.append((what, page.evaluate(DECIMAL_JS), top, line, check))
+
     if touch:
-        page.tap((GROUP % 0) + ' input >> nth=0')
-        page.tap('#kpHolder .maffs-keypad-key[data-val="0"]')
-        steps.append(('0 on the keys', page.evaluate(DECIMAL_JS), '0', ''))
-        page.evaluate("""(sel) => { const t = document.querySelector(sel); t.value = t.value + '.5'; t.dispatchEvent(new Event('input', { bubbles: true })); }""",
-                      (GROUP % 0) + ' input')
-        steps.append(('a point sent as the keypad sends a key', page.evaluate(DECIMAL_JS), '0', DECIMAL_LINE))
+        page.tap(box + ' >> nth=0')
+        page.tap(key % '0')
+        step('0 on the keys', '0', '', True)
+        page.evaluate("""(sel) => { const t = document.querySelector(sel); t.value = t.value + '.'; t.dispatchEvent(new Event('input', { bubbles: true })); }""", box)
+        step('a point sent as the keypad sends a key', '0', DECIMAL_LINE, False)
+        page.tap(key % '5')
+        step('5 on the keys after the point', '0', DECIMAL_LINE, False)
+        page.tap('#kpHolder .maffs-keypad-key[data-act="del"]')
+        step('DEL', '', '', False)
     else:
-        page.click((GROUP % 0) + ' input >> nth=0')
+        page.click(box + ' >> nth=0')
         page.keyboard.insert_text('0.5')
-        steps.append(('0.5 put in at once', page.evaluate(DECIMAL_JS), '', DECIMAL_LINE))
+        step('0.5 put in at once', '', DECIMAL_LINE, False)
+        page.keyboard.type('7')
+        step('a digit typed into the held empty box', '', DECIMAL_LINE, False)
+        page.keyboard.press('Backspace')
+        step('Backspace in the held empty box', '', '', False)
         page.keyboard.type('0')
-        steps.append(('0 typed', page.evaluate(DECIMAL_JS), '0', ''))
+        step('0 typed', '0', '', True)
         page.keyboard.type('.')
-        steps.append(('a point typed', page.evaluate(DECIMAL_JS), '0', DECIMAL_LINE))
-    for what, d, top, line in steps:
+        step('a point typed', '0', DECIMAL_LINE, False)
+        page.keyboard.type('5')
+        step('5 typed after the point', '0', DECIMAL_LINE, False)
+        page.keyboard.press('Enter')
+        page.wait_for_timeout(60)
+        step('Enter pressed in the held box', '0', DECIMAL_LINE, False)
+        page.keyboard.press('Backspace')
+        step('Backspace', '', '', False)
+    for what, d, top, line, check in steps:
         if [d['top'], d['bottom'], d['raw']] != [top, '', top]:
             out.append('%s: after %s m reads %r (top %r, bottom %r), expected %r' % (where, what, d['raw'], d['top'], d['bottom'], top))
-        if d['check'] != (top != ''):
+        if d['check'] != check:
             out.append('%s: after %s Check is %s' % (where, what, 'on' if d['check'] else 'off'))
         if [d['line'], d['said']] != [line, line]:
             out.append('%s: after %s the line reads %r (live region %r), expected %r' % (where, what, d['line'], d['said'], line))
@@ -1181,6 +1210,15 @@ def decimal_case(page, it, keys, typer, touch, name, out):
             out.append('%s: after %s the page is %d px wide in a %d px window' % (where, what, d['sw'], d['iw']))
         if touch and d['point']:
             out.append('%s: the keypad has a "." key over the fraction boxes' % where)
+    got = typer(page, 0, '1/2')
+    d = page.evaluate(DECIMAL_JS)
+    if got != '1/2' or not d['check'] or d['line'] or d['said']:
+        out.append('%s: after the box was emptied, 1 over 2 reads %r, Check %s, the line %r' % (where, got, 'on' if d['check'] else 'off', d['line'] or d['said']))
+    else:
+        page.click('#checkBtn')
+        page.wait_for_timeout(80)
+        if not (page.evaluate('!!document.querySelector("#feedback .fb.done")') and page.evaluate('YS.ui.score()') == 1):
+            out.append('%s: after the box was emptied, 1 over 2 was not marked right' % where)
 
 
 def play_stage(page, st, size, out, full, aa=False):
@@ -1579,8 +1617,14 @@ PLANTS = [
      [("sign.textContent = '±';", "sign.textContent = '';")], 'boxes',
      r'the sign button for . = reads'),
     ('a decimal point stripped in the boxes again (0.5 read as 05, which is 5)', 'fi',
-     [("if (POINT.test(el.value)) { el.value = good; said(DECIMAL_LINE); return; }", "")], 'boxes',
-     r'0\.5 attempted for m .*m reads \'0?5\''),
+     [("if (POINT.test(el.value)) { put(good); kept = good; if (!held) { held = true; holds++; } said(DECIMAL_LINE); return; }", "")], 'boxes',
+     r'0 \. 5 attempted for m .*m reads \'0?5\''),
+    ('a digit let into a held box (0 . 5 read as 05, which is 5)', 'fi',
+     [("if (held && c !== '' && !cutFrom(c, kept)) c = kept;", "")], 'boxes',
+     r'0 \. 5 attempted for m .*5 .* after the point m reads \'05\''),
+    ('Check on while a box is held', 'fi',
+     [("return !holds && filled();", "return filled();")], 'boxes',
+     r'0 \. 5 attempted for m .*after a point .* Check is on'),
 ]
 
 
