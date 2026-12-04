@@ -41,7 +41,7 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .level-btn:hover,.topic-btn:hover{border-color:var(--primary)}
 .level-btn.active,.topic-btn.active{border-color:var(--primary);background:var(--primary);color:var(--bg)}
 .topic-select{margin-top:0}
-.topic-btn.active::before{content:'\2713\00a0'}
+.level-btn.active::before,.topic-btn.active::before{content:'\2713\00a0'}
 .level-btn[data-level="gcse"].active{background:#3b82f6;border-color:#3b82f6}
 .level-btn[data-level="alevel"].active{background:#f97316;border-color:#f97316}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:0.8rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:1rem}
@@ -116,8 +116,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     </div>
     <div class="calc-row" style="text-align:center;margin:.6rem 0"><span class="calc-badge" data-calc="optional">Calculator optional</span></div>
     <div class="level-select">
-      <button class="level-btn active" data-level="gcse">GCSE</button>
-      <button class="level-btn" data-level="alevel">A-Level</button>
+      <button class="level-btn active" data-level="gcse" aria-pressed="true">GCSE</button>
+      <button class="level-btn" data-level="alevel" aria-pressed="false">A-Level</button>
     </div>
     <div class="topic-select" role="group" aria-label="Topic">
       <button class="topic-btn" data-topic="proportion" aria-pressed="false">Proportion</button>
@@ -289,8 +289,10 @@ const BASE=100,T_K=0.15;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function rk(el,tex){katex.render(tex,el,{throwOnError:false,displayMode:false})}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
-document.querySelectorAll('.level-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.level-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');level=b.dataset.level})});
-{const lv=MaffsLevel.resolve({slug:'proportion-blaster',levels:['gcse','alevel'],fallback:'gcse',boards:['gcse-proportion','alevel-proportion']});if(lv!==level){level=lv;document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',b.dataset.level===level))}}
+// The selected level is shown by a tick and aria-pressed as well as its colour (PB-LEVEL-TICK, 4 Dec 2026).
+function setLevel(l){level=l;document.querySelectorAll('.level-btn').forEach(b=>{const sel=b.dataset.level===level;b.classList.toggle('active',sel);b.setAttribute('aria-pressed',String(sel))})}
+document.querySelectorAll('.level-btn').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
+{const lv=MaffsLevel.resolve({slug:'proportion-blaster',levels:['gcse','alevel'],fallback:'gcse',boards:['gcse-proportion','alevel-proportion']});setLevel(lv)}
 // The topic (PROPORTION-TOPIC, 4 Dec 2026): Mix is the whole level bank, as the game always was; Proportion is that
 // level's items tagged 'proportion'. ?topic=proportion or ?topic=mix chooses it; any other value, or none, is Mix.
 function setTopic(t){topic=t==='proportion'?'proportion':'mix';document.querySelectorAll('.topic-btn').forEach(b=>{const on=b.dataset.topic===topic;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
