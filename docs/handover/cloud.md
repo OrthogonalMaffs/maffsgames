@@ -75,6 +75,15 @@ Claude Code (cloud, lane A), branch `claude/gravity-tidy-179639362430874` from m
 - **`scripts/check-gravity.py`:** the Integration Duel entry is `gravity:level4` with a corrected reason; the SUVAT constant's entry removed; a plant added (the item at 9.8, caught as LEVEL).
 - **Next:** the PR; merge on green with merge-pr.py.
 
+## 2026-12-04 (cloud): QUESTION-ID-SURVEY (how far per-question analytics reaches, and the shared design to extend it; lane B; `docs/handover/contracts/2026-12-04-question-id-survey.md`)
+
+Claude Code (cloud lane B), branch `claude/dreamy-allen-e3e2g1` from main 541bab9. Small tier: merge on green. Report only.
+- **Close-out, PB-LEVEL-TICK (#990):** in this branch's first commit (its entry below; its contract moved).
+- **Written:** `docs/audits/question-id-survey-2026-12-04.md`: 182 `question_answered` calls in 118 files, all classified; 16 pages name their question (3,788 of 37,827 answers, 10.0%); of the 97 question games that send neither, 85 have the stem on screen as text (42 different selectors) and 11 do not; 41 already hold an item id; only 11 static-bank games average 10 answers an item in three months. Design: `question_id` where an id exists, a marked stem elsewhere, decode on demand. Aa share: yes, from column `aa`, an Apps Script change.
+- **Decided for you:** no line in `docs/audits/REGISTER.md` (generated; "No PR edits REGISTER.md", `scripts/audit-register.py:25`); unlisted games are in the table.
+- **Method note:** stems were sampled in Chromium with check-answer-lock.py's Driver from a scratchpad harness (not in the repo); `extract-banks.py` run for the bank column (`data/banks/` is ignored).
+- **Next:** [#992](https://github.com/OrthogonalMaffs/maffsgames/pull/992); merge on green with merge-pr.py.
+
 ## 2026-12-04 (cloud): GRAVITY-RULE (SR-37: g = 9.8 at A-Level, 9.81 at every other level, never 10; the four mechanics banks and a site check; `docs/handover/contracts/2026-12-04-gravity-rule.md`)
 
 Claude Code (cloud, lane A), branch `claude/friendly-franklin-fmt59x` from main 541bab9. Medium tier: merge on green.
@@ -89,14 +98,16 @@ Claude Code (cloud, lane A), branch `claude/friendly-franklin-fmt59x` from main 
 
 Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
 
-## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/handover/contracts/2026-12-04-pb-level-tick.md`)
+## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/history/contracts/2026-12-04-pb-level-tick.md`)
 
 Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205afe (#989's merge). Small tier: merge on green.
 - **Close-out, PROPORTION-TOPIC (#988):** in this branch's first commit (its entry below; its contract moved).
 - **Changed:** `games/proportion-blaster/index.html`: the tick rule covers `.level-btn.active`; both level buttons carry `aria-pressed`; one `setLevel()` sets the level, the class and `aria-pressed` for a click and for `?level=` alike (it replaces the two inline copies). `scripts/verify-proportion-blaster.py`: on each of the 7 URL cases and after each level click, the selected level alone is pressed, active and ticked (the tick read from `::before`); two plants (no level tick; `aria-pressed` not updated), both caught. `docs/todo.md`: row SELECTED-NOT-COLOUR. No /updates/ line (contract).
 - **Untouched:** the bank, tags, draw, `?topic=`, `?level=` resolution, boards, labels, spacing rules and description. The ticked level button is one tick wider, as the ticked topic button is.
 - **Local:** the verifier passes, all 12 plants caught.
-- **Next:** [#990](https://github.com/OrthogonalMaffs/maffsgames/pull/990); merge on green with merge-pr.py.
+- **Done (close-out by QUESTION-ID-SURVEY, 4 Dec):** [#990](https://github.com/OrthogonalMaffs/maffsgames/pull/990) squash-merged as a31e35b by merge-pr.py (12:00 UTC). Main's runs on a31e35b, each confirmed with gh api, attempt 1: check-site 47330278739, phone-fit-full 47330278566, pages 47330276186, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall about 0:50 at most (the contract's latest time, Jon's 10:53, to the PR opening, 11:43 UTC as GitHub shows it; #990's body and comments carry no Record line, so this is read from those two times, not the lane's own report); review cycles n/a (not reported); amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): KEYPAD-BOXES-PAGES (Who Ate All the Pies? and The 6 P's ask the fraction input's filled() before Check or Enter can mark; `docs/handover/contracts/2026-12-04-keypad-boxes-pages.md`)
 
