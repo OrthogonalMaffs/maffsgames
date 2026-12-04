@@ -633,6 +633,7 @@ function slb(a){localStorage.setItem(LBK(),JSON.stringify(a))}
 function dailyTarget(){
   const d=new Date(), seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
   const rng=srng(seed), sp=lzSplit();
+  rng(); // the first draw rises almost linearly with the date, so it would pick the pool a month at a time (Amendment 1)
   const pool=rng()<LZ_RATE?sp.lz:sp.plain;
   return pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];
 }

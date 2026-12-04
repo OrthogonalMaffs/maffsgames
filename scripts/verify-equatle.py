@@ -24,9 +24,13 @@ Checks, independent of the game's code (every sum is `fractions.Fraction`; no fl
     number in it (a run of digits) is two or more digits long and starts with 0. The bank is split here, in bank order,
     into the equations with one and the rest; the two must partition the bank, and the page's own split (lzSplit())
     must equal this one.
-  Daily pick: for 34 dates (month ends, a leap day, a year end) the generator seeded yyyymmdd is drawn twice: the first
-    draw r1 picks the pool (the leading-zero one when r1 < 0.1), the second r2 the entry at min(size - 1, floor(r2 *
-    size)) of that pool; recomputed here. The share of 2027's 365 dailies with a leading zero is printed, not asserted.
+  Daily pick: for 34 dates (month ends, a leap day, a year end) the generator seeded yyyymmdd is drawn three times: the
+    first draw is discarded (from consecutive dates it rises almost linearly, so it would choose the pool a month at a
+    time: Amendment 1), the second r2 picks the pool (the leading-zero one when r2 < 0.1), the third r3 the entry at
+    min(size - 1, floor(r3 * size)) of that pool; recomputed here. The share of 2027's 365 dailies with a leading zero
+    is printed, not asserted.
+  Daily spread (Amendment 1): over every date of 2026 to 2029, in the page, each year has 25 to 50 leading-zero dailies
+    and no more than 4 in a row; the counts are printed.
   Free Play: 5,000 calls of freeTarget() with its history cleared before each, Math.random seeded (repeatable): the
     share of targets with a leading zero is 8% to 12% (expected 10%, standard error 0.42 points).
   Play, in Chromium (390x844), on the page's own keyboard (key presses and the on-screen keys), with the page's timers stepped
@@ -160,6 +164,9 @@ def hard_ref(guesses, target, cand):
 LZ_RATE = 0.1          # Jon, 4 Dec 2026: 1 target in 10 has a leading zero (contract EQUATLE-LZ-RATE)
 FREE_CALLS = 5000
 FREE_BAND = (0.08, 0.12)
+SPREAD_YEARS = (2026, 2027, 2028, 2029)   # Amendment 1: every date of these years
+SPREAD_COUNT = (25, 50)                   # leading-zero dailies a year
+SPREAD_RUN = 4                            # the most in a row
 
 
 def has_lz(eq):
@@ -174,14 +181,14 @@ def split_lz(bank):
 
 def daily_ref(y, m, d, bank):
     """The daily target: the page's generator (n = n * 1664525 + 1013904223 mod 2^32, r = n / (2^32 - 1)) seeded
-    yyyymmdd, drawn twice: the pool, then the entry."""
+    yyyymmdd, drawn three times: the first discarded (Amendment 1), then the pool, then the entry."""
     n, r = y * 10000 + m * 100 + d, []
-    for _ in range(2):
+    for _ in range(3):
         n = (n * 1664525 + 1013904223) % 2 ** 32
         r.append(n / 0xffffffff)
     lz, plain = split_lz(bank)
-    pool = lz if r[0] < LZ_RATE else plain
-    return pool[min(len(pool) - 1, int(r[1] * len(pool)))]
+    pool = lz if r[1] < LZ_RATE else plain
+    return pool[min(len(pool) - 1, int(r[2] * len(pool)))]
 
 
 def strip_zeros(lhs):
@@ -936,6 +943,20 @@ def play(fails, html):
             days = [date(2027, 1, 1) + timedelta(k) for k in range(365)]
             year = page.evaluate(DAILY_JS, [[x.year, x.month, x.day] for x in days])
             stats['daily_2027'] = sum(map(has_lz, year))
+            # the daily spread, 2026 to 2029 (Amendment 1): 25 to 50 a year, never more than 4 in a row
+            spread = []
+            for y in SPREAD_YEARS:
+                days = [date(y, 1, 1) + timedelta(k) for k in range((date(y + 1, 1, 1) - date(y, 1, 1)).days)]
+                flags = [has_lz(e) for e in page.evaluate(DAILY_JS, [[x.year, x.month, x.day] for x in days])]
+                run = longest = 0
+                for f in flags:
+                    run = run + 1 if f else 0
+                    longest = max(longest, run)
+                spread.append((y, sum(flags), longest))
+                if not SPREAD_COUNT[0] <= sum(flags) <= SPREAD_COUNT[1] or longest > SPREAD_RUN:
+                    fails.append('daily spread: %d has %d leading-zero dailies, at most %d in a row; it must be %d to %d, '
+                                 'at most %d in a row' % (y, sum(flags), longest, SPREAD_COUNT[0], SPREAD_COUNT[1], SPREAD_RUN))
+            stats['spread'] = spread
             # Free Play's leading-zero share, Math.random seeded so the run repeats
             free = page.evaluate(FREE_JS, FREE_CALLS)
             share = sum(map(has_lz, free)) / len(free)
@@ -991,6 +1012,8 @@ PLANTS = [
     ('the daily pick uniform over the whole bank again', 'daily:',
      [("  const pool=rng()<LZ_RATE?sp.lz:sp.plain;\n  return pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];",
        "  const bank=getBank();\n  return bank[Math.floor(rng()*bank.length)];")]),
+    ('the daily pool from the first draw again', 'daily spread:',
+     [("  rng(); // the first draw rises almost linearly with the date, so it would pick the pool a month at a time (Amendment 1)\n", "")]),
     ('LZ_RATE set to 0.4', 'free play:',
      [("const LZ_RATE=0.1;", "const LZ_RATE=0.4;")]),
     ('a guess with the target\'s right side counts as a win', 'play: row',
@@ -1049,6 +1072,8 @@ def main():
                 print('  leading zero: %d of %d bank equations; Free Play %.2f%% of %d targets (asserted 8-12%%); 2027\'s dailies '
                       '%d of 365 (reported, not asserted)' % (st['lz'], st['bank'], 100 * st['free_share'], FREE_CALLS,
                                                                st['daily_2027']))
+                print('  daily spread (asserted 25-50 a year, at most 4 in a row): %s' % ', '.join(
+                    '%d: %d, longest run %d' % t for t in st['spread']))
             print('  not asserted (open): a result of 0 refused (equatle-t2-001, for Jon) and the puzzle number off-by-one (equatle-t2-002)')
     for uid, size in size_units:
         if uid not in mine:
