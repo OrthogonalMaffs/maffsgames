@@ -23,6 +23,9 @@ Sweep checks (SWEEP-1, 13 Oct 2026). SR-1/SR-17: a key that is its data's value 
   options that are true (a balanced rod's centre of mass "At the pivot"; "Fd" through the pivot); and a distance
   keyed "from <reference>" has every distance distractor name the same reference ("1.2 m" is right from the
   right-hand end).
+Gravity (SR-37; contract GRAVITY-RULE, 4 Dec 2026). A key that uses g is a function of the g its own item states,
+  never a constant here or in the page; an item that uses g states it, and the value is its level's (9.8 at A-Level,
+  9.81 at Level 4, never 10). The bank's one gravity item is the seesaw (alevel[17]), where g cancels.
 Rendering. A string drawn by KaTeX keeps no prose outside \\text{} (B7: KaTeX drops the spaces).
 Chromium (390x844 and 320x568). Every option of every item is clicked through the game's own handler: the key is
   marked right; any other option is marked wrong, shows the answer and waits for the shared Next control (MaffsNext,
@@ -45,6 +48,7 @@ import sympy as sp
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import plant_common as pc  # noqa: E402
 
 SLUG = 'moments-master'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
@@ -55,6 +59,11 @@ D = sp.pi / 180
 def deg(a):
     return a * D
 
+
+# SR-37 (canon 0.3; contract GRAVITY-RULE, 4 Dec 2026): A-Level takes g = 9.8, every other level 9.81, never 10. A key
+# that uses g is a function of the g THE ITEM STATES (stated_g(); never a constant here or in the page); resolve()
+# calls it, and fails an item that uses g without stating it, or states a value that is not its level's.
+SR37 = {'alevel': R(98, 10), 'level4': R(981, 100)}
 
 # Every numeric key from the item's own data: (value, unit). The comment is the physics read from the item.
 KEYS = {
@@ -72,7 +81,8 @@ KEYS = {
     ('alevel', 14): (130 - R(80 * 2 + 50 * 1, 4), 'N'),
     ('alevel', 15): (R(200 * 4 + 100 * 6, 8), 'N'),
     ('alevel', 16): (R(60 * 3, 2) / 1, 'N'),                     # G 1.5 m right of the support, W 1 m left of it
-    ('alevel', 17): (R(30 * 2) / R(3, 2), 'kg'),
+    # the seesaw: 30 g x 2 = m g x 1.5, with the g the item states (SR-37); g cancels, so the key is 40 kg at any g
+    ('alevel', 17): (lambda g: (30 * g * 2) / (R(3, 2) * g), 'kg'),
     ('alevel', 18): (R(150 * 2, 4), 'N'),                        # G 2 m from the left support, right support 4 m
     ('alevel', 20): (R(60 * 3, 100), 'm from the left end'),      # 40x = 60(3 - x)
     ('alevel', 21): ((2 * R(2, 5) - 1 * R(1, 10)) / 3, 'm right of pivot'),
@@ -235,7 +245,38 @@ def stated_precision(text):
 
 
 # ------------------------------------------------------------------ the static checks
+def stated_g(it):
+    """Every value of g the item's context states, as written ('g = 9.8' -> '9.8')."""
+    return re.findall(r'\bg\s*=\s*(\d+(?:\.\d+)?)', it.get('ctx') or '')
+
+
+def resolve(fails, bank):
+    """KEYS with every function of g called with the g its own item states (SR-37)."""
+    keys = {}
+    for lvl in ('alevel', 'level4'):
+        for i, it in enumerate(bank[lvl]):
+            k, w, st = (lvl, i), where(lvl, i), stated_g(it)
+            uses = k in KEYS and callable(KEYS[k][0])
+            g = SR37[lvl]
+            if len(set(st)) > 1:
+                fails.append('%s: states two values of g (%s)' % (w, ', '.join(st)))
+            if st:
+                g = R(st[0])
+                if g != SR37[lvl]:
+                    fails.append('%s: states g = %s; SR-37 gives g = %s at this level (A-Level 9.8, every other level '
+                                 '9.81, never 10)' % (w, st[0], sp.N(SR37[lvl], 3)))
+                if not uses:
+                    fails.append('%s: states g = %s, but its key is not computed from it: give it as a function of g'
+                                 % (w, st[0]))
+            elif uses:
+                fails.append('%s: uses g but does not state its value (SR-37)' % w)
+            if k in KEYS:
+                keys[k] = (KEYS[k][0](g) if uses else KEYS[k][0], KEYS[k][1])
+    return keys
+
+
 def check_bank(fails, bank, print_pins=False):
+    KEYS = resolve(fails, bank)   # each key with the g its item states (SR-37)
     for lvl in ('alevel', 'level4'):
         for i, it in enumerate(bank[lvl]):
             w = where(lvl, i)
@@ -442,6 +483,11 @@ PLANTS = [
     ('level4[18]', 's1-003: 19/3 = 6.33', "\\\\approx 6.33 \\\\text{ kN}'", "= 6.33 \\\\text{ kN}'"),
     ('alevel[1]', 's1-004: the distance not said to be perpendicular',
      "ctx:'A force of 25 N acts at a perpendicular distance of 2 m from a pivot.'", "ctx:'A force of 25 N acts 2 m from a pivot.'"),
+    # SR-37 (GRAVITY-RULE). The bank's one gravity item is the seesaw, where g cancels: no key here can be worked with
+    # the other level's g, so the plants are the statement itself: the other level's g, g = 10, and no g at all.
+    ('alevel[17]', "SR-37: the A-Level seesaw states 9.81", 'on the other side. g = 9.8.', 'on the other side. g = 9.81.'),
+    ('alevel[17]', 'SR-37: g = 10 put back', 'on the other side. g = 9.8.', 'on the other side. g = 10.'),
+    ('alevel[17]', 'SR-37: g not stated', 'on the other side. g = 9.8.', 'on the other side.'),
 ]
 
 
@@ -467,16 +513,18 @@ def main():
     ok = True
     if not args.no_selftest and not args.against:
         for prefix, what, old, new in PLANTS:
-            if html.count(old) != 1:
-                print('  self-test %-34s *** CANNOT PLANT (%d) ***' % (what, html.count(old)))
+            try:   # canon 7.9: a plant that is missing, repeated or unchanged fails as STALE PLANT
+                src = pc.apply_plant(html, old, new, name=what)
+            except pc.StalePlant as e:
+                print('  %s' % e)
                 ok = False
                 continue
             rep = []
-            planted = play(rep, html.replace(old, new))
+            planted = play(rep, src)
             if planted:
                 check_bank(rep, planted)
             hit = [f for f in rep if f.startswith(prefix)]
-            ok = ok and bool(hit)
+            ok = ok and pc.is_caught(hit)
             print('  self-test %-34s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
     for f in fails:
         print('FAIL  ' + f)

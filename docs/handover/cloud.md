@@ -66,6 +66,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-04 (cloud): GRAVITY-RULE (SR-37: g = 9.8 at A-Level, 9.81 at every other level, never 10; the four mechanics banks and a site check; `docs/handover/contracts/2026-12-04-gravity-rule.md`)
+
+Claude Code (cloud, lane A), branch `claude/friendly-franklin-fmt59x` from main 541bab9. Medium tier: merge on green.
+- **Close-out, KEYPAD-BOXES-PAGES (#989):** in this branch's first commit (its entry below; its contract moved).
+- **Canon:** SR-37 in §0.3, verbatim.
+- **Banks (items changed):** Force Resolver A-Level 21 (20 from g = 10, and the string item that quotes one's answer); Curling Friction A-Level 16, Level 4 4; Moments Master A-Level 1 (g cancels: 40 kg still); SUVAT Selector Level 4 2 (11.47 m and 44.15 m, to 2 d.p.), A-Level 4 that used 9.8 without saying so now say it (no number changed). Every key, g-dependent wrong option, quoted figure and working line recomputed; a precision stated where the answer is no longer exact.
+- **Verifiers (the four):** every figure that depends on g is a function of the g the item states; an item that uses g must state it, at its level's value. Plants: a key worked with the other level's g, an item stating it, g = 10 put back (Moments Master: the statement only, g cancels). Plants now go through plant_common.
+- **`scripts/check-gravity.py`** (Site-wide checks, one workflow line): a g of 10 anywhere; a stated g that is not its level's in the four banks; every other 9.8 or 9.81 classified (CLASSIFIED, with reasons); stale entries.
+- **For Jon (left as they are, in the PR):** Integration Duel's A-Level `∫ 9.81 dt` (never says it is g); Higher Power's constants card "g ≈ 9.81" (a pair every level can meet); SUVAT's unused `const g = 9.8`; three Curling Friction wrong options with no model to recompute.
+- **Next:** the PR; merge on green with merge-pr.py.
+
 ## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/handover/contracts/2026-12-04-pb-level-tick.md`)
 
 Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205afe (#989's merge). Small tier: merge on green.
@@ -83,7 +94,9 @@ Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 085
 - **Checks:** `verify-who-ate-all-the-pies.py` (its engine unit, 1280 px, a real keyboard) and `verify-the-6-ps.py` (its "chosen" unit, fixture fx-2): 0 then "." in the top box, 5 in the bottom: Check off (Pies) or marks nothing (6 P's), Enter marks nothing, the line shows; Backspace, the right answer, marked right. A plant each (the readiness test taken out), caught. Y So Steep? and Possibly, Maybe already ask filled() (#987's cases).
 - **For Jon (a consequence, The 6 P's):** filled() is also false for a number in the top box alone, so that is now asked for again ("Type a fraction or a whole number, e.g. 3/7") where main marked it wrong as a whole number. No bank answer is a whole number (134 fraction questions read), so no right answer is lost; but that message's "or a whole number" no longer matches the boxes. Not changed (the message is MaffsAnswer's).
 - **Local:** both new cases and both plants pass; the 6 P's marking, fraction phones, resume and both play units and Pies' quick play at 390 x 844 and 320 x 568: see the PR's report.
-- **Next:** [#989](https://github.com/OrthogonalMaffs/maffsgames/pull/989); main (e1b963e, #988) merged in, both cloud.md entries kept; merge on green with merge-pr.py.
+- **Done (close-out by GRAVITY-RULE, 4 Dec):** [#989](https://github.com/OrthogonalMaffs/maffsgames/pull/989) squash-merged as d205afe by merge-pr.py on attempt 3 (attempt 1 refused: main moved; attempt 2 refused: Gate red in The 6 P's verifier, run 47319145210, a test fault fixed once). Main's runs on d205afe, each confirmed with gh api, attempt 1: check-site 47325431465, phone-fit-full 47325431406, pages 47325430592, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): PROPORTION-TOPIC (Proportion Blaster: a topic choice, Proportion or Mix, at both levels; lane B; `docs/handover/contracts/2026-12-04-proportion-topic.md`)
 

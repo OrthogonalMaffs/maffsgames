@@ -20,6 +20,13 @@ Chromium (390x844, both levels). Every step of every item is played through the 
   an unrounded answer (where a precision is stated) is not marked at all ('format'), and nor is "abc"; the prompt
   states the precision. Every phase 0 too.
 
+Gravity (SR-37; contract GRAVITY-RULE, 4 Dec 2026). GRAVITY lists the items that use the acceleration due to gravity.
+  Each states one value in its scenario ("g = 9.81 m/s²", "a = −9.8"), and that value is its level's: 9.8 at A-Level,
+  9.81 at Level 4, never 10. Its steps are solved with THAT value (the sign from its known a; item 23's h = ½gt²), never
+  a constant here or in the page; the a on its chip, and every 9.8.. written in its prompts and working, is the same
+  value. An item outside GRAVITY neither states g nor has a known a of 9.8 or 9.81. Three plants: a key worked with
+  the other level's g, an item stating it, g = 10 put back.
+
 A self-test plants two of the audit's own faults back (t5-002: v_y keyed +0.32; t5-007: the range keyed 103.5 to
 1 d.p.); each must FAIL naming its item.
 
@@ -36,6 +43,7 @@ import sympy as sp
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import plant_common as pc  # noqa: E402
 
 SLUG = 'suvat'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
@@ -46,6 +54,51 @@ EQ = {'v = u + at': sp.Eq(v_, u_ + a_ * t_), 's = ut + ½at²': sp.Eq(s_, u_ * t
 V = {'s': s_, 'u': u_, 'v': v_, 'a': a_, 't': t_}
 TAGS = {('l4', 7): 't5-001', ('al', 34): 't5-002', ('al', 39): 't5-003', ('al', 18): 't5-007', ('al', 41): 't5-007',
         ('al', 48): 't5-007', ('al', 22): 't5-008'}
+# SR-37 (canon 0.3): A-Level takes g = 9.8, every other level 9.81, never 10
+SR37 = {'al': sp.Rational(98, 10), 'l4': sp.Rational(981, 100)}
+# The items that use g (ALEVEL[23] in its second step only: its first step is the horizontal motion)
+GRAVITY = {'l4': {1, 5},
+           'al': {15, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+                  44, 45, 46, 47, 48, 49}}
+G_LIT = r'(?<![\d.])9\.8\d*'
+
+
+def stated_g(q):
+    """Every value of g the scenario states, as written: 'g = 9.81', or a non-zero 'a = −9.8'."""
+    sc = q['scenario']
+    vals = re.findall(r'\bg\s*=\s*(\d+(?:\.\d+)?)', sc)
+    vals += [x for x in re.findall(r'\ba\s*=\s*[\u2212-]?\s*(\d+(?:\.\d+)?)', sc) if float(x) != 0]
+    return sorted(set(vals))
+
+
+def check_gravity(fails, lvl, i, q):
+    """SR-37 for one item; returns the g its steps are solved with (None for an item that does not use g)."""
+    w = where(lvl, i)
+    ka = q['known'].get('a')
+    if i not in GRAVITY[lvl]:
+        if re.search(r'\bg\s*=', q['scenario']):
+            fails.append('%s: states g but is not in GRAVITY: list it, so that it is solved with the g it states' % w)
+        if ka is not None and abs(ka) in (9.8, 9.81):
+            fails.append('%s: a known a of %s but not in GRAVITY: list it (SR-37)' % (w, ka))
+        return None
+    st = stated_g(q)
+    if len(st) != 1:
+        fails.append('%s: uses g and must state one value of it in its scenario; it states %s (SR-37)'
+                     % (w, ', '.join(st) or 'none'))
+        return SR37[lvl]
+    g = sp.Rational(st[0])
+    if g != SR37[lvl]:
+        fails.append('%s: states g = %s; SR-37 gives g = %s at this level (A-Level 9.8, every other level 9.81, '
+                     'never 10)' % (w, st[0], sp.N(SR37[lvl], 3)))
+    if ka is not None and ka != 0 and sp.nsimplify(abs(ka)) != g:
+        fails.append('%s: its chip shows a = %s, but its scenario states %s' % (w, ka, st[0]))
+    texts = [q.get('working', '')] + [st_.get('prompt', '') for st_ in q.get('steps', [])]
+    for lit in sorted(set(re.findall(G_LIT, ' '.join(texts)))):
+        if lit != st[0]:
+            fails.append('%s: its working or a prompt writes %s, but its scenario states %s' % (w, lit, st[0]))
+    return g
+
+
 # Items asking for a magnitude (the prompt says |...| or "Give magnitude"): the key is the size of the solution
 SIGNED = {('al', 34, 0)}        # v_y asked with its sign
 
@@ -68,7 +121,7 @@ def ux(q, exact):
 # A second step, as its prompt states it: (first step's value, item, exact route?) -> value
 SECOND = {
     18: lambda r, q, x: 30 / r,                                       # u_x = 30 / t
-    23: lambda r, q, x: sp.Rational(1, 2) * sp.Rational(98, 10) * r ** 2,   # h = 1/2 (9.8) t^2
+    23: lambda r, q, x: sp.Rational(1, 2) * q['_g'] * r ** 2,          # h = 1/2 g t^2, the g the item states
     24: lambda r, q, x: sp.sqrt(10 ** 2 + r ** 2),                    # speed from v_x = 10
     25: lambda r, q, x: sp.sqrt(18 ** 2 + r ** 2),
     27: lambda r, q, x: 40 / r,
@@ -85,6 +138,8 @@ SECOND = {
 
 def first(q, exact):
     kn = dict(q['known'])
+    if q.get('_g') is not None and kn.get('a'):          # a gravity item: the g it states, with its known a's sign
+        kn['a'] = q['_g'] if kn['a'] > 0 else -q['_g']
     if exact and 'phase0' in q:
         p = q['phase0']
         uy = p['speed'] * sp.sin(sp.rad(p['angle']))
@@ -115,6 +170,7 @@ def check_step(fails, w, key, dp, e, r):
 def check_bank(fails, bank):
     for lvl in ('l4', 'al'):
         for i, q in enumerate(bank[lvl]):
+            q['_g'] = check_gravity(fails, lvl, i, q)
             try:
                 sols = first(q, True)
                 sols_r = first(q, False)
@@ -321,6 +377,13 @@ PLANTS = [
     ('ALEVEL[48] step 2', 't5-007: the range keyed 103.5 to 1 d.p.', 'answer:103,dp:0', 'answer:103.5,dp:1'),
     ('LEVEL4[6]', 's1-004: decelerates at \u221220 m/s\u00b2', 'decelerates from 500 m/s at 20 m/s\u00b2',
      'decelerates from 500 m/s at \u221220 m/s\u00b2'),
+    # SR-37 (GRAVITY-RULE): a key worked with the other level's g (1/2 x 9.8 x 9 = 44.1); an A-Level item stating
+    # 9.81; g = 10 put back
+    ('LEVEL4[5]', 'SR-37: a Level 4 key worked with 9.8', 'answer:44.15,dp:2', 'answer:44.10,dp:2'),
+    ('ALEVEL[15]', 'SR-37: an A-Level item states 9.81', '(u_y = 0, a = \u22129.8, s = \u221245)',
+     '(u_y = 0, a = \u22129.81, s = \u221245)'),
+    ('LEVEL4[5]', 'SR-37: g = 10 put back', 'Take g = 9.81 m/s\u00b2. Find the distance fallen',
+     'Take g = 10 m/s\u00b2. Find the distance fallen'),
 ]
 
 
@@ -342,16 +405,18 @@ def main():
     ok = True
     if not args.no_selftest and not args.against:
         for prefix, what, old, new in PLANTS:
-            if html.count(old) != 1:
-                print('  self-test %-44s *** CANNOT PLANT (%d) ***' % (what, html.count(old)))
+            try:   # canon 7.9: a plant that is missing, repeated or unchanged fails as STALE PLANT
+                src = pc.apply_plant(html, old, new, name=what)
+            except pc.StalePlant as e:
+                print('  %s' % e)
                 ok = False
                 continue
             rep = []
-            planted = play(rep, html.replace(old, new))
+            planted = play(rep, src)
             if planted:
                 check_bank(rep, planted)
             hit = [f for f in rep if f.startswith(prefix)]
-            ok = ok and bool(hit)
+            ok = ok and pc.is_caught(hit)
             print('  self-test %-44s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
     for f in fails:
         print('FAIL  ' + f)

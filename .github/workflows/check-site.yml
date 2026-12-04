@@ -532,6 +532,7 @@ jobs:
               Shared script styles (a page that loads a shared script links its stylesheet, directly or through theme.css)|python scripts/check-asset-styles.py && python scripts/check-asset-styles.py --selftest
               Student labels (canon 7.5.3: no game, escape-room or portal page names the student's status)|python scripts/check-student-labels.py && python scripts/check-student-labels.py --selftest
               Right-answer opener (no game page opens right-answer feedback with "Yes."; it opens with "Correct.")|python scripts/check-right-opener.py && python scripts/check-right-opener.py --selftest
+              Gravity (canon SR-37: g = 9.8 at A-Level, 9.81 at every other level, never 10; every other 9.8 or 9.81 classified)|python scripts/check-gravity.py --selftest && python scripts/check-gravity.py
               Content safety (canon SR-14 tiers: no new banned wording, no illness or injury in humour)|python scripts/check-content-safety.py
               Money to the penny (canon SR-33 R4: every £/€ amount whole or two decimals, in source and in split-it generated output)|python scripts/check-money.py && python scripts/check-money.py --selftest
               Teacher feedback line (on every results screen, played in Chromium; own slug; exact wording)|python scripts/check-teacher-invite.py && python scripts/check-teacher-invite.py --selftest
