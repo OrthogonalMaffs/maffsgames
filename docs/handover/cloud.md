@@ -83,7 +83,9 @@ Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 085
 - **Checks:** `verify-who-ate-all-the-pies.py` (its engine unit, 1280 px, a real keyboard) and `verify-the-6-ps.py` (its "chosen" unit, fixture fx-2): 0 then "." in the top box, 5 in the bottom: Check off (Pies) or marks nothing (6 P's), Enter marks nothing, the line shows; Backspace, the right answer, marked right. A plant each (the readiness test taken out), caught. Y So Steep? and Possibly, Maybe already ask filled() (#987's cases).
 - **For Jon (a consequence, The 6 P's):** filled() is also false for a number in the top box alone, so that is now asked for again ("Type a fraction or a whole number, e.g. 3/7") where main marked it wrong as a whole number. No bank answer is a whole number (134 fraction questions read), so no right answer is lost; but that message's "or a whole number" no longer matches the boxes. Not changed (the message is MaffsAnswer's).
 - **Local:** both new cases and both plants pass; the 6 P's marking, fraction phones, resume and both play units and Pies' quick play at 390 x 844 and 320 x 568: see the PR's report.
-- **Next:** [#989](https://github.com/OrthogonalMaffs/maffsgames/pull/989); main (e1b963e, #988) merged in, both cloud.md entries kept; merge on green with merge-pr.py.
+- **Done (close-out by GRAVITY-RULE, 4 Dec):** [#989](https://github.com/OrthogonalMaffs/maffsgames/pull/989) squash-merged as d205afe by merge-pr.py on attempt 3 (attempt 1 refused: main moved; attempt 2 refused: Gate red in The 6 P's verifier, run 47319145210, a test fault fixed once). Main's runs on d205afe, each confirmed with gh api, attempt 1: check-site 47325431465, phone-fit-full 47325431406, pages 47325430592, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): PROPORTION-TOPIC (Proportion Blaster: a topic choice, Proportion or Mix, at both levels; lane B; `docs/handover/contracts/2026-12-04-proportion-topic.md`)
 
