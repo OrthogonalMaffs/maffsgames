@@ -23,7 +23,8 @@ arithmetic, and compares:
   Page     one worked example then ten questions a stage; boxes, keys and Next above the fold at the sizes; no sideways scroll;
            a mark only for a right answer; one board submission a stage; a fraction is typed in the shared stacked input
            (MaffsFractionInput: its two boxes the only inputs, numerator over the bar over denominator, no "/" of the page's own;
-           contract FRACTION-STACK, 3 Nov 2026).
+           contract FRACTION-STACK, 3 Nov 2026). A box held after a refused decimal point keeps Check off and Enter from marking
+           (the page asks the input's filled(); contract KEYPAD-BOXES-PAGES, 4 Dec 2026), typed on a keyboard at 1280 px.
   Look     (contract PIES-LOOK, 2 Nov 2026) at 390x844 and every SMALL size: the start screen shows assets/stall.webp, loaded at
            1600x873, and no SVG stall; --accent is #742a3d; the picture and the first stage button end above the fold.
 
@@ -401,6 +402,59 @@ SVG_JS = """() => [...document.querySelectorAll('#figure svg, #exFigure svg')].f
   gap: !!svg.querySelector('.gap'), over: !!svg.querySelector('.over') }))"""
 
 
+# A box held after a refused decimal point (contract KEYPAD-BOXES-PAGES, canon 7.6.1): the page asks the shared input's filled().
+HELD_JS = """() => { const i = [...document.querySelectorAll('#answer .mfi-in')], m = document.querySelector('#answer .mfi-msg');
+  return { top: i[0].value, bot: i[1].value, off: document.getElementById('checkBtn').disabled, line: m && !m.hidden ? m.textContent : '',
+           state: PIE.ui.state(), marks: document.getElementById('hudScore').textContent, fb: !!document.querySelector('.fb.done'),
+           answered: window.__ev.filter(e => e[0] === 'question_answered').length }; }"""
+DECIMAL_LINE = "Decimal points don't go in these boxes: type a fraction, top over bottom."
+
+
+def check_held(page, out):
+    """Typed on a keyboard at 1280 px: 0 then "." in the top box, a digit in the bottom box. Check stays off, Enter marks nothing and
+    the line shows; the top box emptied with Backspace, then the right answer typed, is marked right."""
+    page.evaluate('window.__ev = []; PIE.ui.start(1)')
+    page.wait_for_function("PIE.ui.state() === 'asking'", timeout=8000)
+    q = page.evaluate('PIE.ui.question()')
+    if q['type'] != 'fraction':
+        out.append('held box: stage 1 opened on a %s question, not a fraction' % q['type'])
+        return
+    top, bot = page.locator('#answer .mfi-in').nth(0), page.locator('#answer .mfi-in').nth(1)
+    top.click()
+    page.keyboard.type('0.')
+    bot.click()
+    page.keyboard.type('5')
+    s = page.evaluate(HELD_JS)
+    if (s['top'], s['bot']) != ('0', '5') or s['line'] != DECIMAL_LINE:
+        out.append('held box: after 0 . over 5 the boxes read %r over %r and the line reads %r' % (s['top'], s['bot'], s['line']))
+    if not s['off']:
+        out.append('held box: Check is on while the top box is held after a refused decimal point (0 over 5 could be marked)')
+        return
+    page.keyboard.press('Enter')                       # in the bottom box: the shared input's submit
+    page.wait_for_timeout(150)
+    s = page.evaluate(HELD_JS)
+    if s['state'] != 'asking' or s['answered'] or s['marks'] != '0' or s['line'] != DECIMAL_LINE:
+        out.append('held box: Enter marked a held fraction, or the line went: %s' % s)
+        return
+    top.click()
+    page.keyboard.press('Backspace')
+    s = page.evaluate(HELD_JS)
+    if s['top'] != '' or s['line'] or not s['off']:
+        out.append('held box: after Backspace to empty the top box reads %r, the line %r, Check off is %s' % (s['top'], s['line'], s['off']))
+    page.keyboard.type(str(q['key']['n']))
+    bot.click()
+    page.keyboard.press('Backspace')
+    page.keyboard.type(str(q['key']['d']))
+    if page.evaluate(HELD_JS)['off']:
+        out.append('held box: Check stays off after the held box was emptied and %d over %d typed' % (q['key']['n'], q['key']['d']))
+        return
+    page.click('#checkBtn')
+    page.wait_for_function("PIE.ui.state() !== 'asking'", timeout=8000)
+    s = page.evaluate(HELD_JS)
+    if s['marks'] != '1' or not s['fb'] or s['answered'] != 1:
+        out.append('held box: the right answer typed after the release was not marked right: %s' % s)
+
+
 def read_path(d):
     """The angle (degrees clockwise from twelve o'clock) of the start and end of a slice, read from its SVG path."""
     m = re.match(r'M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) A[\d.]+ [\d.]+ 0 [01] 1 ([\d.]+) ([\d.]+) Z', d)
@@ -665,6 +719,7 @@ def check(html, module, out, engine=True, big=False, small=(), quick=False, shar
                 br, page, errs = open_page(pw, base, html, module, (1280, 800))
                 try:
                     info.update(check_engine(page, out))
+                    check_held(page, out)
                 except Exception as e:  # noqa: BLE001
                     out.append('the engine checks threw: %s' % str(e).splitlines()[0][:200])
                 out.extend('page error: ' + e for e in errs)
@@ -727,6 +782,8 @@ PLANTS = [
      [('--accent:#742a3d;', '--accent:#b91c1c;')], 'look', r'--accent is'),
     ('the side-by-side fraction boxes restored (two boxes with a "/" between, not the shared stacked input)', 'page',
      [(SHARED_FRACTION, SIDE_BY_SIDE), (MOUNT_FRACTION, '')], 'play', r'not the shared stacked input'),
+    ('Check turned on from raw() again (a box held after a refused decimal point can be checked)', 'page',
+     [("b.disabled = fi ? !fi.filled() : !raws().every(", "b.disabled = !raws().every(")], 'engine', r'held box: Check is on'),
     ('chart text under 12 px', 'page',
      [(".charts text{font-family:var(--font-num);font-size:12.5px;", ".charts text{font-family:var(--font-num);font-size:10px;")], 'play',
      r'chart text .* px'),

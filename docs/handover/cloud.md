@@ -70,7 +70,11 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 08501ca. Medium tier (merge on green). Lane B (PROPORTION-TOPIC, #988) runs alongside.
 - **Close-out, KEYPAD-BOXES (+ HOLD):** in this branch's first commit (the entry below; its contract moved).
-- **Next:** the two page changes, the canon line, a case and a plant in each verifier; PR; merge on green.
+- **Changed:** `games/who-ate-all-the-pies/index.html` refresh(): a fraction question's Check is on only when `fi.filled()`. `the-6-ps/index.html` readInput(): a fraction not `filled()` is read as empty boxes, which judge() never marks ("Type a fraction..."), for Check and Enter alike. Canon §7.6.1: the standing line. No shared asset, bank or marking rule changed.
+- **Checks:** `verify-who-ate-all-the-pies.py` (its engine unit, 1280 px, a real keyboard) and `verify-the-6-ps.py` (its "chosen" unit, fixture fx-2): 0 then "." in the top box, 5 in the bottom: Check off (Pies) or marks nothing (6 P's), Enter marks nothing, the line shows; Backspace, the right answer, marked right. A plant each (the readiness test taken out), caught. Y So Steep? and Possibly, Maybe already ask filled() (#987's cases).
+- **For Jon (a consequence, The 6 P's):** filled() is also false for a number in the top box alone, so that is now asked for again ("Type a fraction or a whole number, e.g. 3/7") where main marked it wrong as a whole number. No bank answer is a whole number (134 fraction questions read), so no right answer is lost; but that message's "or a whole number" no longer matches the boxes. Not changed (the message is MaffsAnswer's).
+- **Local:** both new cases and both plants pass; the 6 P's marking, fraction phones, resume and both play units and Pies' quick play at 390 x 844 and 320 x 568: see the PR's report.
+- **Next:** PR; merge on green with merge-pr.py.
 
 ## 2026-12-04 (cloud): KEYPAD-BOXES (the shared fraction boxes refuse a decimal point; over them the keypad has no "." key, its minus is ±, its tag is off the fraction line; `docs/handover/contracts/2026-12-04-keypad-boxes.md`)
 

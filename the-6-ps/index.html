@@ -1012,6 +1012,9 @@
     var get = function (p) { var el = $('in-' + p); return el ? el.value : ''; };
     switch (q.format) {
       case 'fraction': {
+        // Ready only when the shared input says so (filled(): false while a box is held after a refused decimal point):
+        // until then Check and Enter read empty boxes, which judge() never marks.
+        if (!fractionInput.filled()) return { whole: '', num: '', den: '' };
         var raw = fractionInput.raw(), split = raw.split(' '), frac = split.pop();
         var pair = frac.split('/');
         if (pair.length === 1) return { whole: frac, num: '', den: '' };

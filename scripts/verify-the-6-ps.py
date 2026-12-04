@@ -945,6 +945,64 @@ def check_chosen(pw, base, html, out):
         b.close()
 
 
+DECIMAL_LINE = "Decimal points don't go in these boxes: type a fraction, top over bottom."
+
+
+def check_held_fraction(pw, base, html, out):
+    """A box held after a refused decimal point (contract KEYPAD-BOXES-PAGES, canon 7.6.1), typed on a keyboard at 1280 px:
+    0 then "." in the top box, a digit in the bottom box. Check and Enter mark nothing and the line shows; the top box
+    emptied with Backspace, then the right answer typed, is marked right."""
+    b = Browser(pw, base, html, queue=['fx-2'] * K)
+    try:
+        b.open()
+        p = b.page
+        p.click('#startBtn')
+        p.wait_for_selector('#play:not([hidden])')
+        q = p.evaluate('() => SixPs.question()')
+        if q['format'] != 'fraction':
+            out.append('held fraction: the fixture opened on a %s question' % q['format'])
+            return
+
+        def state():
+            return p.evaluate("""() => { const m = document.querySelector('#qInputs .mfi-msg'); return {
+                num: document.getElementById('in-num').value, den: document.getElementById('in-den').value,
+                line: m && !m.hidden ? m.textContent : '', fb: !document.getElementById('qFb').hidden,
+                msg: document.getElementById('qMsg').textContent.trim() }; }""")
+        p.click('#in-num')
+        p.keyboard.type('0.')
+        p.click('#in-den')
+        p.keyboard.type('5')
+        s = state()
+        if (s['num'], s['den']) != ('0', '5') or s['line'] != DECIMAL_LINE:
+            out.append('held fraction: after 0 . over 5 the boxes read %r over %r and the line reads %r' % (s['num'], s['den'], s['line']))
+        for how in ('Check', 'Enter'):
+            before = len(b.events)
+            if how == 'Check':
+                p.click('#checkBtn')
+            else:
+                p.click('#in-den')
+                p.keyboard.press('Enter')
+            p.wait_for_timeout(150)
+            s = state()
+            if s['fb'] or len(b.events) != before:
+                out.append('held fraction: %s marked 0 over 5 while the top box was held after a refused decimal point' % how)
+                return
+            if not re.search(r'^Type ', s['msg']) or s['line'] != DECIMAL_LINE:
+                out.append('held fraction: after %s the message reads %r and the line %r' % (how, s['msg'], s['line']))
+        p.click('#in-num')
+        p.keyboard.press('Backspace')
+        s = state()
+        if s['num'] != '' or s['line']:
+            out.append('held fraction: after Backspace to empty the top box reads %r and the line %r' % (s['num'], s['line']))
+        answer(b, q, real_value(q))
+        p.wait_for_selector('#qFb:not([hidden])', timeout=3000)
+        if p.get_attribute('#qFb', 'data-verdict') != 'right':
+            out.append('held fraction: the right answer typed after the release was marked %s' % p.get_attribute('#qFb', 'data-verdict'))
+        out.extend('held fraction: page error: %s' % e for e in b.errors)
+    finally:
+        b.close()
+
+
 def check_resume_finish(pw, base, html, data, out):
     """Jon's phone, 27 Oct: a refresh and Carry on in the middle of a session, then a topic of choice questions to its fifth answer. Each answer,
     the fifth included, must show its verdict and Next, with no page error; the topic card then lists six and Next topic moves on by one."""
@@ -1444,6 +1502,7 @@ def run_unit(pw, base, html, data, out, unit):
         guarded(out, 'the saved-session expiry', lambda: check_expiry(pw, base, html, data, out))
     elif unit == 'chosen':
         guarded(out, 'the chosen-unit colour', lambda: check_chosen(pw, base, html, out))
+        guarded(out, 'a fraction box held after a refused decimal point', lambda: check_held_fraction(pw, base, html, out))
     elif unit == 'resume':
         guarded(out, 'a refresh and Carry on, then a finished topic of choice questions',
                 lambda: check_resume_finish(pw, base, html, data, out))
@@ -1579,6 +1638,9 @@ PLANTS = [
     ('a right value in the wrong form marked wrong (SR-3)',
      [("if (res.result !== 'correct' && res.result !== 'wrong') {", "if (res.result === 'unreadable' || res.result === 'nounit') {")],
      ['topic:fx-2'], r"\(format\) was marked"),
+    ('a fraction read from raw() again (a box held after a refused decimal point can be checked)',
+     [("        if (!fractionInput.filled()) return { whole: '', num: '', den: '' };\n", "")],
+     ['chosen'], r'held fraction: Check marked 0 over 5'),
     ('money at 1 d.p. accepted (SR-2)',
      [("r = MaffsAnswer.money(inp.value, ans.pence / 100);", "r = MaffsAnswer.exact(String(inp.value).replace(/^£/, ''), ans.pence / 100);")],
      ['marking'], r"fx-1\[3\] typed '3\.5' gave 'correct', expected 'format'"),
