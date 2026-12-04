@@ -47,7 +47,11 @@ const EXPECTED_HEADERS = [
   // Appended 2026-11-22 (contract AA-USAGE) — also at the end. Rows written before the redeploy have it blank.
   //   aa — on game_started only: true when the dyslexia-friendly (Aa) font was on, false when the page has an Aa
   //        toggle and it was off; blank on a page with no toggle (analytics.js mfg()).
-  'aa'
+  'aa',
+  // Appended 2026-12-04 (contract FIRST-ANSWER) — also at the end. Rows written before the redeploy have it blank.
+  //   first_answer — on question_answered only: true on the first answer of each run (analytics.js mfg(): a run
+  //                  begins at a real game_started), blank on every other row. A run with it is "tried".
+  'first_answer'
 ];
 
 // ============================================================
@@ -69,7 +73,8 @@ function doPost(e) {
       cellValue(data.client_ts), cellValue(data.seq),
       cellValue(data.question_id), cellValue(data.detail),
       cellValue(data.elapsed_s),
-      cellValue(data.aa)
+      cellValue(data.aa),
+      cellValue(data.first_answer)
     ]);
 
     var rowCount = sheet.getLastRow();
@@ -86,7 +91,7 @@ function doPost(e) {
 // Bump SCRIPT_VERSION whenever this file is redeployed. Hitting the /exec URL
 // in a browser then tells you which code is actually live — without it there is
 // no way to confirm a deploy landed, or which of several projects serves the URL.
-const SCRIPT_VERSION = '2026-12-04-c';
+const SCRIPT_VERSION = '2026-12-04-d';
 
 function doGet(e) {
   return jsonResponse({
@@ -168,17 +173,51 @@ function rptEscaped(x, col) {
   return typeof a === 'number' && typeof c === 'number' && a > 0 && c === a;
 }
 
+// FIRST-ANSWER (Jon, 4 Dec 2026): a run is "tried" when a question in it is answered. A question_answered row with
+// first_answer TRUE (or "true") is one tried run; blank is not, and every row written before the redeploy is blank.
+function rptFirst(x, col) {
+  if (col['first_answer'] === undefined || x[col['event']] !== 'question_answered') return false;
+  var v = x[col['first_answer']];
+  return v === true || v === 'true' || v === 'TRUE';
+}
+
+// The first row in the Sheet that carries first_answer true: {ms, day ('yyyy-MM-dd', UK)}, or null if none does.
+function rptTriedSince(rows, col) {
+  var best = null;
+  rows.forEach(function(x) {
+    if (!rptFirst(x, col)) return;
+    var ms = new Date(x[col['timestamp']]).getTime();
+    if (!isNaN(ms) && (best === null || ms < best)) best = ms;
+  });
+  return best === null ? null : {ms: best, day: rptDay(new Date(best))};   // the UK day, as the report writes days
+}
+
+// '' when a window starting at `fromMs` holds Tried data throughout; otherwise what a Tried figure or rate shows in
+// its place: "not yet" (no row has the flag) or "from <date>" (the window begins before the first flagged row, so
+// part of it predates the flag). A Tried count that is partly missing is never shown or divided by.
+function rptTriedGap(since, fromMs) {
+  if (since === null) return 'not yet';
+  return fromMs >= since.ms ? '' : 'from ' + since.day;
+}
+
+// Midnight (script time zone) n days before today: the start of the email's (1) and the week's (7) windows.
+function rptDaysAgo(n) {
+  var now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+}
+
 // Everything the email and the Dashboard say about answers, from one set of rows.
 function rptBuild(rows, col, kinds) {
   var games = rptMap(), qs = rptMap(), rooms = rptMap(), shots = rptMap(), idGames = rptMap(), overall = {total: 0, correct: 0};
   rows.forEach(function(x) {
     var ev = x[col['event']], slug = String(x[col['game_slug']]), kind = rptKind(slug, kinds);
     if (kind === 'room') {
-      if (!rptHas(rooms, slug)) rooms[slug] = {slug: slug, starts: 0, escaped: 0, timedOut: 0, marked: 0, correct: 0};
+      if (!rptHas(rooms, slug)) rooms[slug] = {slug: slug, starts: 0, tried: 0, escaped: 0, timedOut: 0, marked: 0, correct: 0};
       var rm = rooms[slug];
       if (ev === 'game_started') rm.starts++;
       else if (ev === 'game_completed') { if (rptEscaped(x, col)) rm.escaped++; else rm.timedOut++; }
       else if (ev === 'question_answered') {
+        if (rptFirst(x, col)) rm.tried++;
         var rk = rptMarked(x, col);
         if (rk !== null) { rm.marked++; if (rk) rm.correct++; }
       }
@@ -205,6 +244,7 @@ function rptBuild(rows, col, kinds) {
   var roomList = Object.keys(rooms).map(function(k) { return rooms[k]; });
   roomList.forEach(function(r) {
     r.rate = r.starts > 0 ? r.escaped / r.starts : null;
+    r.triedRate = r.tried > 0 ? r.escaped / r.tried : null;   // FIRST-ANSWER: shown only where the window has the flag
     r.perLock = r.correct > 0 ? r.marked / r.correct : null;
   });
   roomList.sort(function(a, b) {
@@ -243,8 +283,9 @@ function rptHardestHeading(rep, window) {
     ' attempts; ' + rep.idGames + (rep.idGames === 1 ? ' game sends' : ' games send') + ' question_id so far)';
 }
 
-// The email's answer sections.
-function rptEmailText(rep) {
+// The email's answer sections. gap: rptTriedGap for the email's window ('' when Tried can be shown).
+function rptEmailText(rep, gap) {
+  if (gap === undefined) gap = 'not yet';
   var t = '';
   if (rptKindsLine(rep)) t += rptKindsLine(rep) + '\n\n';
   t += 'ACCURACY BY GAME (question games, min ' + RPT_MIN_GAME_ANSWERS + ' marked answers, lowest first)\n';
@@ -263,7 +304,8 @@ function rptEmailText(rep) {
   if (rptRoomsEmptyLine(rep)) t += '  ' + rptRoomsEmptyLine(rep) + '\n';
   rep.rooms.forEach(function(r, i) {
     t += '  ' + (i + 1) + '. ' + r.slug + ' — ' + r.starts + ' started, ' + r.escaped + ' escaped (' + rptPct(r.escaped, r.starts) +
-      '), ' + r.timedOut + ' timed out, ' + (r.perLock === null ? 'no lock opened' : r.perLock.toFixed(1) + ' attempts per lock opened') + '\n';
+      '), ' + r.timedOut + ' timed out, ' + (r.perLock === null ? 'no lock opened' : r.perLock.toFixed(1) + ' attempts per lock opened') +
+      '; escape rate of tried: ' + (gap || rptPct(r.escaped, r.tried) + ' of ' + r.tried) + '\n';
   });
   if (rptShotsLine(rep)) t += '\n' + rptShotsLine(rep) + '\n';
   return t;
@@ -307,10 +349,14 @@ function sendDailyReport() {
   var answers = yesterdayRows.filter(function(r) { return r[col['event']] === 'question_answered'; });
   var pbs = yesterdayRows.filter(function(r) { return r[col['event']] === 'personal_best_set'; });
   var rep = rptBuild(yesterdayRows, col, kinds);
+  // FIRST-ANSWER: runs tried yesterday, shown only when the whole day has the flag (rptTriedGap)
+  var gap = rptTriedGap(rptTriedSince(allRows, col), yesterday.getTime());
+  var tried = answers.filter(function(r) { return rptFirst(r, col); });
 
-  var gameCounts = rptMap(); var compCounts = rptMap();
+  var gameCounts = rptMap(); var compCounts = rptMap(); var triedCounts = rptMap();
   starts.forEach(function(r) { rptAdd(gameCounts, r[col['game_slug']]); });
   completions.forEach(function(r) { rptAdd(compCounts, r[col['game_slug']]); });
+  tried.forEach(function(r) { rptAdd(triedCounts, r[col['game_slug']]); });
   var topGames = Object.keys(gameCounts).sort(function(a,b){return gameCounts[b]-gameCounts[a];}).slice(0,10);
 
   var levelCounts = rptMap();
@@ -326,21 +372,25 @@ function sendDailyReport() {
   body += 'OVERVIEW\n';
   body += '  Events logged:      ' + yesterdayRows.length + '\n';
   body += '  Games started:      ' + starts.length + '\n';
+  body += '  Games tried:        ' + (gap || tried.length) + '\n';
   body += '  Games completed:    ' + completions.length + '\n';
   body += '  Games abandoned:    ' + abandons.length + '\n';
   body += '  Completion rate:    ' + (starts.length>0?Math.round(100*completions.length/starts.length):0) + '%\n';
+  body += '  Completion rate (of tried): ' + (gap || rptPct(completions.length, tried.length)) + '\n';
   body += '  Questions answered: ' + answers.length + '\n';
   body += '  Overall accuracy:   ' + rptPct(rep.overall.correct, rep.overall.total) + ' (question games, ' + rep.overall.total + ' marked answers)\n';
   body += '  Personal bests:     ' + pbs.length + '\n\n';
   body += 'TOP GAMES (by starts)\n';
   topGames.forEach(function(slug, i) {
     var comp = rptGet(compCounts, slug, 0);
+    var tr = rptGet(triedCounts, slug, 0);
     body += '  '+(i+1)+'. '+slug+' — '+gameCounts[slug]+' starts, '+comp+' completed ('+
-      (gameCounts[slug]>0?Math.round(100*comp/gameCounts[slug]):0)+'%)\n';
+      (gameCounts[slug]>0?Math.round(100*comp/gameCounts[slug]):0)+'%)'+
+      (gap ? ', tried: ' + gap : ', ' + tr + ' tried (' + rptPct(comp, tr) + ' completed)') + '\n';
   });
   body += '\nLEVEL BREAKDOWN\n';
   Object.keys(levelCounts).sort().forEach(function(lv) { body += '  '+lv+': '+levelCounts[lv]+' starts\n'; });
-  body += '\n' + rptEmailText(rep);
+  body += '\n' + rptEmailText(rep, gap);
   body += '\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
   body += 'Dashboard: open "MaffsGames Events" in Drive → Dashboard tab\n';
 
@@ -533,7 +583,7 @@ function rptGrowing(dash, r, weekRows, prevWeekRows, col, kinds, ga4Daily, win) 
 }
 
 // B. IS ANYTHING BROKEN?
-function rptBroken(dash, r, weekRows, monthRows, col, kinds) {
+function rptBroken(dash, r, weekRows, monthRows, col, kinds, allRows) {
   r = rptTitle(dash, r, 'Is anything broken?');
   // B1: a question almost nobody gets right may have a wrong answer key.
   r = rptTitle(dash, r, 'Check these questions — possible wrong answer key (last 30 days)');
@@ -574,7 +624,10 @@ function rptBroken(dash, r, weekRows, monthRows, col, kinds) {
   // QUIT-TIME (21 Nov 2026): an escape room's returning visit sends game_started with detail "resumed", so starts
   // are split; elapsed_s tells a bounce from a stuck student. A quit with no elapsed_s (every row before the
   // redeploy, or a Sheet without the column) is left out of both time columns, never read as 0.
-  var quit = rptMap(), qFresh = rptMap(), qResumed = rptMap();
+  var quit = rptMap(), qFresh = rptMap(), qResumed = rptMap(), qTried = rptMap();
+  // FIRST-ANSWER: % abandoned (of tried) is the quits that came after an answer (position above 0) over the runs tried,
+  // so it never counts a quit before any answer against tried runs; shown only when the week has the flag throughout.
+  var qGap = rptTriedGap(rptTriedSince(allRows || weekRows, col), rptDaysAgo(7).getTime());
   var secs = function(v) {
     if (v === '' || v === null || v === undefined) return null;
     var n = Number(v);
@@ -583,9 +636,11 @@ function rptBroken(dash, r, weekRows, monthRows, col, kinds) {
   weekRows.forEach(function(x) {
     var ev = x[col['event']], slug = String(x[col['game_slug']]);
     if (ev === 'game_started') rptAdd(String(x[col['detail']]) === 'resumed' ? qResumed : qFresh, slug);
+    else if (rptFirst(x, col)) rptAdd(qTried, slug);
     else if (ev === 'game_abandoned') {
-      if (!rptHas(quit, slug)) quit[slug] = {slug: slug, n: 0, at: rptMap(), times: []};
+      if (!rptHas(quit, slug)) quit[slug] = {slug: slug, n: 0, nTried: 0, at: rptMap(), times: []};
       quit[slug].n++;
+      if (Number(x[col['question_index']]) > 0) quit[slug].nTried++;   // FIRST-ANSWER: quit after answering
       rptAdd(quit[slug].at, String(x[col['question_index']]));
       var t = col['elapsed_s'] === undefined ? null : secs(x[col['elapsed_s']]);
       if (t !== null) quit[slug].times.push(t);
@@ -597,6 +652,7 @@ function rptBroken(dash, r, weekRows, monthRows, col, kinds) {
       q.fresh = rptGet(qFresh, q.slug, 0);
       q.resumed = rptGet(qResumed, q.slug, 0);
       q.starts = q.fresh + q.resumed;
+      q.tried = rptGet(qTried, q.slug, 0);
       var ts = q.times.slice().sort(function(a, b) { return a - b; }), mid = Math.floor(ts.length / 2);
       q.median = !ts.length ? '' : ts.length % 2 ? ts[mid] : (ts[mid - 1] + ts[mid]) / 2;
       q.fast = !ts.length ? '' : ts.filter(function(t) { return t <= 30; }).length;
@@ -614,11 +670,12 @@ function rptBroken(dash, r, weekRows, monthRows, col, kinds) {
   if (!quits.length) {
     r = rptLine(dash, r, 'None: no game was quit ' + RPT_QUIT_MIN + ' or more times this week.');
   } else {
-    r = rptHead(dash, r, ['Game', 'Starts (fresh)', 'Starts (resumed)', 'Abandoned', '% abandoned', 'Most quit at position',
-      'Quit there', 'Median time to quit (s)', 'Quit within 30 s']);
+    r = rptHead(dash, r, ['Game', 'Starts (fresh)', 'Starts (resumed)', 'Tried', 'Abandoned', '% abandoned',
+      '% abandoned (of tried)', 'Most quit at position', 'Quit there', 'Median time to quit (s)', 'Quit within 30 s']);
     quits.forEach(function(q) {
-      rptRow(dash, r, [q.slug, q.fresh, q.resumed, q.n, q.rate === null ? '' : q.rate, q.pos, q.posN, q.median, q.fast]);
-      dash.getRange(r, 5).setNumberFormat('0%');
+      rptRow(dash, r, [q.slug, q.fresh, q.resumed, qGap || q.tried, q.n, q.rate === null ? '' : q.rate,
+        qGap || (q.tried > 0 ? q.nTried / q.tried : ''), q.pos, q.posN, q.median, q.fast]);
+      dash.getRange(r, 6, 1, 2).setNumberFormat('0%');
       r++;
     });
     r = rptLine(dash, r, "Position is the last question answered (0 = none). Times count from this visit's Start; " +
@@ -798,7 +855,7 @@ function rptWho(dash, r, daily, src, win) {
 }
 
 // F. IS MY NEWEST GAME LANDING? Everything since its launch date (all within monthRows: launches are 14 days back).
-function rptNewGames(dash, r, monthRows, col, kinds, win) {
+function rptNewGames(dash, r, monthRows, col, kinds, win, allRows) {
   r = rptTitle(dash, r, 'Is my newest game landing?');
   r = rptTitle(dash, r, 'New games (launched in the last ' + RPT_NEW_GAME_DAYS + ' days), since launch');
   var L = rptLoadLaunches();
@@ -807,12 +864,14 @@ function rptNewGames(dash, r, monthRows, col, kinds, win) {
     .sort(function(a, b) { return L.dates[a] < L.dates[b] ? 1 : L.dates[a] > L.dates[b] ? -1 : (a < b ? -1 : 1); });
   if (!fresh.length) { r = rptLine(dash, r, 'None launched in the last ' + RPT_NEW_GAME_DAYS + ' days.'); return r + 1; }
   var stats = rptMap();
-  fresh.forEach(function(k) { stats[k] = {starts: 0, answers: 0, marked: 0, right: 0, done: 0, escaped: 0, room: false}; });
+  fresh.forEach(function(k) { stats[k] = {starts: 0, tried: 0, answers: 0, marked: 0, right: 0, done: 0, escaped: 0, room: false}; });
+  var since = rptTriedSince(allRows || monthRows, col);   // FIRST-ANSWER: a game's window begins at its launch day
   monthRows.forEach(function(x) {
     var slug = String(x[col['game_slug']]), key = slug.indexOf('escape-') === 0 ? slug.slice(7) : slug;
     if (!rptHas(stats, key) || rptDay(new Date(x[col['timestamp']])) < L.dates[key]) return;
     var st = stats[key], kind = rptKind(slug, kinds), ev = x[col['event']];
     if (kind === 'room') st.room = true;
+    if (rptFirst(x, col)) st.tried++;   // FIRST-ANSWER: before the chain below, which it must not join
     if (ev === 'game_started') st.starts++;
     else if (ev === 'game_completed') { st.done++; if (kind === 'room' && rptEscaped(x, col)) st.escaped++; }
     else if (ev === 'question_answered' && kind === 'question') {
@@ -821,13 +880,18 @@ function rptNewGames(dash, r, monthRows, col, kinds, win) {
       if (m !== null) { st.marked++; if (m) st.right++; }
     }
   });
-  r = rptHead(dash, r, ['Game', 'Launched', 'Starts', 'Questions answered', '% correct', 'Completed']);
+  r = rptHead(dash, r, ['Game', 'Launched', 'Starts', 'Tried', 'Questions answered', '% correct', 'Completed',
+    'Completed (of tried)']);
   fresh.forEach(function(k) {
     var st = stats[k], kind = st.room ? 'room' : rptKind(k, kinds);
     var pct = kind === 'room' ? st.escaped + ' escaped (' + rptPct(st.escaped, st.starts) + ')' :
       kind === 'shot' ? '–' : st.marked ? st.right / st.marked : 'n/a';
-    rptRow(dash, r, [k, L.dates[k], st.starts, kind === 'question' ? st.answers : '–', pct, st.done]);
-    if (typeof pct === 'number') dash.getRange(r, 5).setNumberFormat('0%');
+    // The window is the launch day onwards: Tried needs the flag from that day's start (a later launch day; rptTriedGap)
+    var gap = since === null ? 'not yet' : L.dates[k] > since.day ? '' : 'from ' + since.day;
+    rptRow(dash, r, [k, L.dates[k], st.starts, gap || st.tried, kind === 'question' ? st.answers : '–', pct, st.done,
+      gap || (st.tried > 0 ? st.done / st.tried : 'n/a')]);
+    if (typeof pct === 'number') dash.getRange(r, 6).setNumberFormat('0%');
+    if (!gap && st.tried > 0) dash.getRange(r, 8).setNumberFormat('0%');
     r++;
   });
   return r + 1;
@@ -942,11 +1006,11 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   var win = rptWindows();
   var ga4Daily = rptGa4Tab(ss, RPT_GA4_DAILY), ga4Sources = rptGa4Tab(ss, RPT_GA4_SOURCES);
   r = rptGrowing(dash, r, weekRows, prevWeekRows, col, kinds, ga4Daily, win);   // A
-  r = rptBroken(dash, r, weekRows, monthRows, col, kinds);                      // B
+  r = rptBroken(dash, r, weekRows, monthRows, col, kinds, allRows);             // B
   r = rptTeachers(dash, r, weekRows, monthRows, col, kinds);                    // C
   r = rptVisitors(dash, r, ga4Sources, win);                                    // D
   r = rptWho(dash, r, ga4Daily, ga4Sources, win);                               // E
-  r = rptNewGames(dash, r, monthRows, col, kinds, win);                         // F
+  r = rptNewGames(dash, r, monthRows, col, kinds, win, allRows);                // F
 
   // G: escape rooms (Table 4b), then hints and time by lock
   // ══════════════════════════════════════
@@ -955,15 +1019,18 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   var t4bStart = r;
   dash.getRange(r, 1).setValue('Escape Rooms — Last 7 Days (lowest escape rate first)').setFontWeight('bold').setFontSize(11);
   r++;
-  dash.getRange(r, 1, 1, 6).setValues([['Room', 'Started', 'Escaped', 'Escape %', 'Timed out', 'Attempts per lock']]).setFontWeight('bold').setBackground('#f0f0f0');
+  dash.getRange(r, 1, 1, 8).setValues([['Room', 'Started', 'Tried', 'Escaped', 'Escape %', 'Escape % (of tried)', 'Timed out',
+    'Attempts per lock']]).setFontWeight('bold').setBackground('#f0f0f0');
   r++;
+  var roomGap = rptTriedGap(rptTriedSince(allRows, col), rptDaysAgo(7).getTime());   // FIRST-ANSWER
   rep.rooms.forEach(function(rm) {
-    dash.getRange(r, 1, 1, 6).setValues([[rm.slug, rm.starts, rm.escaped, rm.rate === null ? '' : rm.rate, rm.timedOut,
+    dash.getRange(r, 1, 1, 8).setValues([[rm.slug, rm.starts, roomGap || rm.tried, rm.escaped, rm.rate === null ? '' : rm.rate,
+      roomGap || (rm.triedRate === null ? '' : rm.triedRate), rm.timedOut,
       rm.perLock === null ? '' : Math.round(rm.perLock * 10) / 10].map(cellValue)]);
     r++;
   });
   if (rptRoomsEmptyLine(rep)) r = rptLine(dash, r, rptRoomsEmptyLine(rep));
-  formatPercentColumn(dash, t4bStart+2, rep.rooms.length);
+  if (rep.rooms.length > 0) dash.getRange(t4bStart+2, 5, rep.rooms.length, 2).setNumberFormat('0%');
   r += 2;
 
   r = rptRoomExtras(dash, r, monthRows, col, kinds);

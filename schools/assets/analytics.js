@@ -155,6 +155,18 @@
       if (aa !== undefined) params = Object.assign({}, params, { aa: aa });
     }
 
+    // First answer (FIRST-ANSWER, Jon, 4 Dec 2026): a run is "tried" once a question is answered, not when the page
+    // shows a board or Start is pressed. The first question_answered of each run carries first_answer: true, set here
+    // before both sends so GA4 and the Sheet agree, and on no other event or later answer. A run is what the abandon
+    // rules already track: it begins at a real game_started (eventName is final here, so a start renamed above to
+    // level_selected or game_restarted is not one and keeps the record) and the record is cleared where that start
+    // resets the run, below. An escape room's resumed visit is a real start, so each visit's first answer is flagged.
+    // An answer with no active run (none started, or after game_completed or an abandon) is not flagged.
+    if (eventName === 'question_answered' && window._mfgActive && !window._mfgFirstAnswered) {
+      params = Object.assign({}, params, { first_answer: true });
+      window._mfgFirstAnswered = true;
+    }
+
     // Which question: before both sends, so GA4 and the Sheet get the same question_id and neither gets the text.
     if (params.question_id != null || params.question_text != null) params = withQuestionId(params);
 
@@ -202,6 +214,7 @@
       window._mfgActive = true;
       window._mfgAbandonSent = false;
       window._mfgQuestionIndex = 0;
+      window._mfgFirstAnswered = false;   // FIRST-ANSWER: this run's first answer is still to come
     }
 
     // Track level on a switch too, so a later abandon reports the right tier
