@@ -147,7 +147,9 @@
     'main-easy':'Main deck · Easy','main-hard':'Main deck · Hard','all48-easy':'All 48 · Easy','all48-hard':'All 48 · Hard',
     // Prisoner's Dilemma: one board per level, tournament totals only (SR-22).
     'ks3-tournament':'KS3 · Tournament','gcse-tournament':'GCSE · Tournament',
-    'alevel-tournament':'A-Level · Tournament','core-tournament':'Core Maths · Tournament'
+    'alevel-tournament':'A-Level · Tournament','core-tournament':'Core Maths · Tournament',
+    // Proportion Blaster's Proportion topic, one board per level (contract PROPORTION-TOPIC; Jon's lane exception, 4 Dec 2026, 10:15).
+    'gcse-proportion':'GCSE · Proportion','alevel-proportion':'A-Level · Proportion'
   };
 
   // Keys that are not a fixed list. A pattern cannot be inverted, which is one

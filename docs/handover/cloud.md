@@ -74,7 +74,16 @@ Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 085
 - **Checks:** `verify-who-ate-all-the-pies.py` (its engine unit, 1280 px, a real keyboard) and `verify-the-6-ps.py` (its "chosen" unit, fixture fx-2): 0 then "." in the top box, 5 in the bottom: Check off (Pies) or marks nothing (6 P's), Enter marks nothing, the line shows; Backspace, the right answer, marked right. A plant each (the readiness test taken out), caught. Y So Steep? and Possibly, Maybe already ask filled() (#987's cases).
 - **For Jon (a consequence, The 6 P's):** filled() is also false for a number in the top box alone, so that is now asked for again ("Type a fraction or a whole number, e.g. 3/7") where main marked it wrong as a whole number. No bank answer is a whole number (134 fraction questions read), so no right answer is lost; but that message's "or a whole number" no longer matches the boxes. Not changed (the message is MaffsAnswer's).
 - **Local:** both new cases and both plants pass; the 6 P's marking, fraction phones, resume and both play units and Pies' quick play at 390 x 844 and 320 x 568: see the PR's report.
-- **Next:** PR; merge on green with merge-pr.py.
+- **Next:** [#989](https://github.com/OrthogonalMaffs/maffsgames/pull/989); main (e1b963e, #988) merged in, both cloud.md entries kept; merge on green with merge-pr.py.
+
+## 2026-12-04 (cloud): PROPORTION-TOPIC (Proportion Blaster: a topic choice, Proportion or Mix, at both levels; lane B; `docs/handover/contracts/2026-12-04-proportion-topic.md`)
+
+Claude Code (cloud lane B, Jon 09:11), branch `claude/sweet-shannon-mcqqza` from main 4f90393 (#987's merge). Medium tier: merge on green. No close-out here (lane A carries #987's).
+- **STOP IF met, ruled by Jon (4 Dec, 10:15, in session):** the hub and ticker name a board key only through `LEVEL_NAMES` in `schools/assets/firebase-leaderboard.js`; Jon gave the lane exception for two labels there ('GCSE · Proportion', 'A-Level · Proportion'). Nothing else in that file changed.
+- **Changed:** the page: every item tagged (gcse 42 proportion, 12 ratio, 4 other; alevel 43, 4, 8), the 13 new items (gcse[34..41], alevel[50..54]), a Proportion/Mix row (Mix the default, `aria-pressed` and a tick), `?topic=`, the draw, boards `gcse-proportion` and `alevel-proportion` (declared in its `MaffsLevel.resolve` boards; Mix on `gcse` and `alevel` as before); the hub row; the verifier (topic rule, rounds, URL, boards, five new plants, on plant_common); roster row 42; /updates/; todo row URL-OPTION-READER.
+- **Decided for you:** (1) alevel[40] and [41] ("If y = kxⁿ, and doubling x...") are tagged 'proportion': y = kxⁿ is the proportional law written out, and Project Claude's count of 38 includes them; (2) score history and the personal-best key follow the board, so a Proportion best never overwrites a Mix best; (3) inserting eight GCSE items moved gcse[34..49] to [42..57] in the verifier's tables.
+- **For Jon:** at 320x568 the Start button's bottom edge is now at 593 px, below the fold (the new row is 53 px; the start-screen fold is report-only).
+- **State:** see the PR's report.
 
 ## 2026-12-04 (cloud): KEYPAD-BOXES (the shared fraction boxes refuse a decimal point; over them the keypad has no "." key, its minus is ±, its tag is off the fraction line; `docs/handover/contracts/2026-12-04-keypad-boxes.md`)
 
