@@ -437,12 +437,14 @@ def check_held(page, out):
         out.append('held box: Enter marked a held fraction, or the line went: %s' % s)
         return
     top.click()
+    page.keyboard.press('End')                         # a click puts the caret where it lands, either side of the 0
     page.keyboard.press('Backspace')
     s = page.evaluate(HELD_JS)
     if s['top'] != '' or s['line'] or not s['off']:
         out.append('held box: after Backspace to empty the top box reads %r, the line %r, Check off is %s' % (s['top'], s['line'], s['off']))
     page.keyboard.type(str(q['key']['n']))
     bot.click()
+    page.keyboard.press('End')
     page.keyboard.press('Backspace')
     page.keyboard.type(str(q['key']['d']))
     if page.evaluate(HELD_JS)['off']:

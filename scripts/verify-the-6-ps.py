@@ -990,6 +990,7 @@ def check_held_fraction(pw, base, html, out):
             if not re.search(r'^Type ', s['msg']) or s['line'] != DECIMAL_LINE:
                 out.append('held fraction: after %s the message reads %r and the line %r' % (how, s['msg'], s['line']))
         p.click('#in-num')
+        p.keyboard.press('End')                         # a click puts the caret where it lands, either side of the 0
         p.keyboard.press('Backspace')
         s = state()
         if s['num'] != '' or s['line']:
