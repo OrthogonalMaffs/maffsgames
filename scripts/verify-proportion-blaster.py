@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# ci-line: Proportion Blaster (every key recomputed from its stem, options distinct in value, every option marked in Chromium) |
+# ci-line: Proportion Blaster (every key recomputed from its stem, options distinct in value, every option marked in Chromium; each item's topic tag, the Proportion and Mix draws, ?topic= and each topic's board) |
 """Proportion Blaster: every key recomputed from the question's own numbers; every option clicked in Chromium.
 
-The game (100 multiple-choice items: gcse 50, alevel 50) covers direct and inverse proportion, sharing in a
+The game (113 multiple-choice items: gcse 58, alevel 55) covers direct and inverse proportion, sharing in a
 ratio, combining ratios, reverse percentages and compound growth. Its bank was keyed by hand with no verifier;
 the resit audit of 4 Oct 2026 found alevel[47] (:242, a : b : c from a : b = 1 : 4 and b : c = 2 : 3) keyed
 450/11, which is c's unscaled 3 over the scaled 11 parts: c is 900/11 and no option was correct
@@ -19,6 +19,20 @@ money, percentages, TeX fractions and roots, the symbols a and b, ratios reduced
 A self-test plants the audit's fault back into a copy of the page (r-001: c keyed 450/11) and one value-equal
 pair (F2: sqrt(100) beside 10); each must FAIL naming its item.
 
+Topics (contract PROPORTION-TOPIC, 4 Dec 2026). The start screen offers Proportion or Mix. Every item carries a
+topic tag, and topic_of() recomputes it from the item's own context by the contract's rule: 'proportion' when the
+context states a proportional or "varies as" relationship (the words proportional or varies, the sign ∝, or the
+law written out as y = kx^n: alevel[40] and alevel[41]); 'ratio' when it states a ratio (the word, or p : q);
+'other' for the rest (percentages, compound growth and depreciation, y = ax + b, y = ax^2 + b). A context that
+fits two of these fails. Each level's proportion set holds at least 40 items (the platform minimum for a set a
+teacher can select). In Chromium: ?topic=proportion and ?topic=mix select their topic, any other value or none
+gives Mix, and ?topic= combines with ?level=; a Proportion round at each level draws 20 items all tagged
+'proportion'; a Mix round draws from the whole level bank (ratio and other items among them); Mix submits to the
+level's own board ('gcse', 'alevel') and Proportion to 'gcse-proportion' and 'alevel-proportion', each a key the
+page's MaffsLevel declaration allows. The 13 items the contract added (gcse[34..41], alevel[50..54]) have their
+TARGETS and pinned words like every other item. Plants: a new item mis-keyed, a ratio item tagged 'proportion',
+Proportion drawing ratio items, Proportion submitting to the Mix board.
+
     python scripts/verify-proportion-blaster.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
 import argparse
@@ -33,10 +47,14 @@ import sympy as sp
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import plant_common as pc  # noqa: E402
 
 SLUG = 'proportion-blaster'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
-COUNTS = {'gcse': 50, 'alevel': 50}
+COUNTS = {'gcse': 58, 'alevel': 55}
+MIN_SET = 40                      # the platform minimum for a selectable set
+BOARDS = {('gcse', 'mix'): 'gcse', ('alevel', 'mix'): 'alevel',
+          ('gcse', 'proportion'): 'gcse-proportion', ('alevel', 'proportion'): 'alevel-proportion'}
 A, B = sp.symbols('a b', positive=True)
 
 
@@ -140,6 +158,15 @@ G = [
     ('x = 2, y = 5.', [N(5 * 4)]),
     ('x = 2, y = 5.', [N(F(20, 16))]),
     ('x = 1, y = 12.', [N(F(12, 9))]),
+    # gcse[34..41]: added by PROPORTION-TOPIC (4 Dec 2026)
+    ('x = 7, y = 21.', [N(F(21, 7) * 12)]),
+    ('20 litres cost \u00a330.', [N(F(30, 20) * 45)]),
+    ('x = 4, y = 6.', [N(F(6, 4))]),
+    ('x = 3, y = 18.', [N(F(18, 9) * 36)]),
+    ('x = 4, y = 32.', [N(sp.sqrt(98 / sp.Rational(32, 16))), N(-sp.sqrt(98 / sp.Rational(32, 16)))]),   # x^2 = 98/2
+    ('x = 4, y = 9.', [N(F(4 * 9, 6))]),
+    ('6 workers 10 days', [N(F(6 * 10, 4))]),
+    ('x = 3, y = 4.', [N(F(4 * 9, 36))]),
     ('Share \u00a360 in the ratio 2 : 3.', [N(60 * F(3, 5))]),
     ('Share \u00a3150 in the ratio 3 : 2.', [N(150 * F(2, 5))]),
     ('Share 48 sweets in the ratio 5 : 3.', [N(48 * F(5, 8))]),
@@ -208,9 +235,15 @@ L = [
     ('a : b = 1 : 4. b : c = 2 : 3. a + b + c = 150.', [N(150 * F(6, 11))]),   # 1:4 and 4:6, so 1 : 4 : 6
     ('x is proportional to z\u00b3.', [N(2 ** 6)]),
     ('When Q = 2, P = 12. When Q = 4, P = 48.', [N(2)]),
+    # alevel[50..54]: added by PROPORTION-TOPIC (4 Dec 2026)
+    ('x = 3, y = 54.', [N(F(54, 27) * 64)]),
+    ('x = 4, y = 6.', [N(6 * sp.sqrt(4) / sp.sqrt(36))]),
+    ('At 2 m, I = 45.', [N(F(45 * 4, 9))]),
+    ('y \u221d x\u00b2. If x decreases by 20%', [N((F(8, 10) ** 2 - 1) * 100)]),
+    ('q = 6, r = 9, p = 4.', [N(F(4 * 3, 6) * F(10, 5))]),              # k = p sqrt(r) / q = 2; p = 2 x 10 / 5
 ]
 TARGETS = {'gcse': G, 'alevel': L}
-# The words in the ask each target reads (the stem's numbers are pinned above). gcse[16] and gcse[21] find x from x²:
+# The words in the ask each target reads (the stem's numbers are pinned above). gcse[16], gcse[21] and gcse[38] find x from x²:
 # the ask states x > 0, the root the key takes (SR-17; proportion-blaster-s1-001).
 ASKS = {('gcse', 0): 'Find k', ('gcse', 1): 'x = 8', ('gcse', 2): 'y = 25', ('gcse', 5): '7 kg', ('gcse', 6): 'x = 5',
         ('gcse', 7): 't = 7', ('gcse', 9): 'y = 6', ('gcse', 10): 'Q = 12', ('gcse', 11): 'x = 0.5',
@@ -218,17 +251,20 @@ ASKS = {('gcse', 0): 'Find k', ('gcse', 1): 'x = 8', ('gcse', 2): 'y = 25', ('gc
         ('gcse', 19): 'x = 4', ('gcse', 20): 'r = 10', ('gcse', 21): 'y = 50 (x > 0)', ('gcse', 23): 'x = 10',
         ('gcse', 25): 'x = 9', ('gcse', 26): 'y = 4', ('gcse', 27): 't = 6', ('gcse', 28): 'x = 8',
         ('gcse', 29): 'y = 6', ('gcse', 30): 'V = 10', ('gcse', 32): 'x = 4', ('gcse', 33): 'x = 3',
-        ('gcse', 34): 'larger', ('gcse', 35): 'smaller', ('gcse', 36): 'larger', ('gcse', 37): 'girls',
-        ('gcse', 38): 'A get', ('gcse', 39): 'Find x', ('gcse', 40): 'largest', ('gcse', 41): 'smallest',
-        ('gcse', 42): 'sand', ('gcse', 43): 'sugar', ('gcse', 48): '2 years', ('gcse', 49): '3 years',
+        ('gcse', 34): 'x = 12', ('gcse', 35): '45 litres', ('gcse', 36): 'Find k', ('gcse', 37): 'x = 6',
+        ('gcse', 38): 'y = 98 (x > 0)', ('gcse', 39): 'x = 6', ('gcse', 40): '4 workers', ('gcse', 41): 'x = 6',
+        ('gcse', 42): 'larger', ('gcse', 43): 'smaller', ('gcse', 44): 'larger', ('gcse', 45): 'girls',
+        ('gcse', 46): 'A get', ('gcse', 47): 'Find x', ('gcse', 48): 'largest', ('gcse', 49): 'smallest',
+        ('gcse', 50): 'sand', ('gcse', 51): 'sugar', ('gcse', 56): '2 years', ('gcse', 57): '3 years',
         ('alevel', 1): 'x = 3', ('alevel', 3): 'x = 25', ('alevel', 4): 'y = 25', ('alevel', 5): 'l = 16',
         ('alevel', 7): 'd = 5', ('alevel', 9): 'x = 4', ('alevel', 10): 'r = 5', ('alevel', 11): 'x = 3a',
         ('alevel', 12): 'x = 2a', ('alevel', 13): 'P = 30', ('alevel', 16): 'x = 4', ('alevel', 18): 'x = 6',
         ('alevel', 19): 'A = 0.25', ('alevel', 21): 'x = 4, z = 8', ('alevel', 25): 'Find a',
         ('alevel', 26): 'Find b', ('alevel', 27): 'Find a', ('alevel', 31): 'Find x', ('alevel', 34): '4 years (2 d.p.)',
-        ('alevel', 42): '3 years', ('alevel', 43): '1 hour', ('alevel', 47): 'Find c'}
-AUDIT = {('alevel', 47): 'proportion-blaster-r-001', ('gcse', 16): 'audit F2, B11', ('gcse', 44): 'audit F3, B11',
-         ('gcse', 45): 'audit F4, B11', ('alevel', 30): 'audit F5, B11'}
+        ('alevel', 42): '3 years', ('alevel', 43): '1 hour', ('alevel', 47): 'Find c',
+        ('alevel', 50): 'x = 4', ('alevel', 51): 'x = 36', ('alevel', 52): '3 m', ('alevel', 54): 'q = 10, r = 25'}
+AUDIT = {('alevel', 47): 'proportion-blaster-r-001', ('gcse', 16): 'audit F2, B11', ('gcse', 52): 'audit F3, B11',
+         ('gcse', 53): 'audit F4, B11', ('alevel', 30): 'audit F5, B11'}
 
 
 def eq(p, q):
@@ -239,13 +275,38 @@ def eq(p, q):
     return sp.simplify(p[1] - q[1]) == 0
 
 
+PROPORTION = re.compile(r'proportional|varies|\u221d|y = \\\(kx\^n\\\)')
+RATIO = re.compile(r'\bratio\b|\d : \d')
+
+
+def topic_of(ctx):
+    """The contract's rule, read from the item's own context: its topic, or None when it fits two."""
+    p, r = bool(PROPORTION.search(ctx)), bool(RATIO.search(ctx))
+    if p and r:
+        return None
+    return 'proportion' if p else 'ratio' if r else 'other'
+
+
+def topic_counts(bank):
+    return {lv: {t: sum(1 for q in bank[lv] if q.get('topic') == t) for t in ('proportion', 'ratio', 'other')}
+            for lv in COUNTS}
+
+
 def check_bank(fails, bank):
     counts = {lv: len(bank.get(lv, [])) for lv in COUNTS}
     if counts != COUNTS:
         fails.append('bank: %s items by level, expected %s (a change needs TARGETS reviewed)' % (counts, COUNTS))
         return
     for lv in COUNTS:
+        n = topic_counts(bank)[lv]['proportion']
+        if n < MIN_SET:
+            fails.append('%s: the Proportion set holds %d items, under the minimum of %d' % (lv, n, MIN_SET))
         for i, q in enumerate(bank[lv]):
+            want = topic_of(q['ctx'])
+            if want is None:
+                fails.append('%s[%d] (%s): the context fits two topics; the rule cannot tag it' % (lv, i, q['ctx']))
+            elif q.get('topic') != want:
+                fails.append('%s[%d] (%s): tagged %r, its context makes it %r' % (lv, i, q['ctx'], q.get('topic'), want))
             w = '%s[%d] (%s | %s)%s' % (lv, i, q['ctx'], q['ask'],
                                        ' (%s)' % AUDIT[(lv, i)] if (lv, i) in AUDIT else '')
             words, targets = TARGETS[lv][i]
@@ -296,6 +357,93 @@ SWEEP_JS = r"""() => {
   });
   return out;
 }"""
+# One round at a level and topic, chosen with the start screen's own buttons. shuffle() is replaced for the round (the
+# bank in order, or reversed) so the draw is the same every run: reversed, a level's last 20 items include its ratio and
+# other items, so a Mix round shows them and a Proportion round must not. The round is then ended (the last question
+# advanced) and the board key read from the submitScore call; nothing is read from mfg (canon 7.9).
+ROUND_JS = r"""([lv, tp, rev]) => {
+  const out = {};
+  document.querySelector('.level-btn[data-level="' + lv + '"]').click();
+  document.querySelector('.topic-btn[data-topic="' + tp + '"]').click();
+  out.pressed = [...document.querySelectorAll('.topic-btn')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.topic);
+  out.active = [...document.querySelectorAll('.topic-btn.active')].map(b => b.dataset.topic);
+  const keepShuffle = shuffle, keepSubmit = MaffsLeaderboard.submitScore, boards = [];
+  shuffle = rev ? (a => a.reverse()) : (a => a);
+  MaffsLeaderboard.submitScore = (slug, key) => { boards.push([slug, key, MaffsLevel.allows(slug, key)]); return Promise.resolve(); };
+  try {
+    startGame();
+    out.drawn = questions.map(q => [QUESTIONS[lv].indexOf(q), q.topic]);
+    out.totalQ = totalQ;
+    qIdx = totalQ - 1; adv();
+    out.results = document.getElementById('results').classList.contains('active');
+  } finally { shuffle = keepShuffle; MaffsLeaderboard.submitScore = keepSubmit; }
+  out.boards = boards;
+  showMenu();
+  return out;
+}"""
+STATE_JS = r"""() => ({
+  topic, level,
+  buttons: [...document.querySelectorAll('#menu .topic-btn')].map(b => [b.tagName, b.dataset.topic, b.textContent.trim(),
+    b.getAttribute('aria-pressed'), b.classList.contains('active'), b.disabled, b.tabIndex]),
+})"""
+# (query string, the topic it must select, the level it must select)
+URLS = [('', 'mix', 'gcse'), ('topic=proportion', 'proportion', 'gcse'), ('topic=mix', 'mix', 'gcse'),
+        ('topic=ratio', 'mix', 'gcse'), ('topic=Proportion%20', 'mix', 'gcse'),
+        ('topic=proportion&level=alevel', 'proportion', 'alevel'), ('level=alevel&topic=mix', 'mix', 'alevel')]
+
+
+def check_topics(fails, page, base, bank):
+    def load(query):
+        page.goto(base + '/games/%s/?%scb=verify' % (SLUG, query + '&' if query else ''), wait_until='load', timeout=20000)
+        page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined" && typeof setTopic === "function"', timeout=15000)
+        return page.evaluate(STATE_JS)
+
+    for query, topic, level in URLS:
+        st = load(query)
+        w = 'topic: ?%s' % query
+        if st['topic'] != topic:
+            fails.append('%s selects %r, expected %r' % (w, st['topic'], topic))
+        if st['level'] != level:
+            fails.append('%s plays level %r, expected %r' % (w, st['level'], level))
+        shown = [(b[1], b[2]) for b in st['buttons']]
+        if shown != [('proportion', 'Proportion'), ('mix', 'Mix')]:
+            fails.append('%s: the start screen shows topic buttons %s, expected Proportion and Mix' % (w, shown))
+        for tag, key, _, pressed, active, disabled, tab in st['buttons']:
+            on = key == st['topic']
+            if tag != 'BUTTON' or disabled or tab < 0:
+                fails.append('%s: the %s control is not a button the keyboard reaches' % (w, key))
+            if (pressed == 'true') != on or active != on:
+                fails.append('%s: the %s button shows pressed=%s active=%s while the topic is %r'
+                             % (w, key, pressed, active, st['topic']))
+    load('')
+    for lv in COUNTS:
+        allowed = {'proportion': {i for i, q in enumerate(bank[lv]) if topic_of(q['ctx']) == 'proportion'},
+                   'mix': set(range(len(bank[lv])))}
+        for tp in ('proportion', 'mix'):
+            seen_other = False
+            for rev in (True, False):
+                r = page.evaluate(ROUND_JS, [lv, tp, rev])
+                w = 'topic: a %s round at %s' % (tp.capitalize(), lv)
+                if r['pressed'] != [tp] or r['active'] != [tp]:
+                    fails.append('%s: the buttons show %s pressed, %s active' % (w, r['pressed'], r['active']))
+                idx = [i for i, _ in r['drawn']]
+                if len(idx) != 20 or r['totalQ'] != 20 or len(set(idx)) != 20 or -1 in idx:
+                    fails.append('%s draws %d items (%d distinct) of %d, expected 20 of the level bank'
+                                 % (w, len(idx), len(set(idx)), r['totalQ']))
+                stray = sorted(set(idx) - allowed[tp])
+                if stray:
+                    fails.append('%s draws %s, not proportion items: %s'
+                                 % (w, ', '.join('%s[%d]' % (lv, i) for i in stray), bank[lv][stray[0]]['ctx']))
+                seen_other = seen_other or any(i not in allowed['proportion'] for i in idx)
+                if not r['results']:
+                    fails.append('%s: the results screen did not show at the end' % w)
+                want = [[SLUG, BOARDS[(lv, tp)], True]]
+                if r['boards'] != want:
+                    fails.append('%s submits %s (slug, board, declared), expected %s' % (w, r['boards'], want))
+            if tp == 'mix' and not seen_other:
+                fails.append('topic: a Mix round at %s drew proportion items only, in order and reversed' % lv)
+
+
 KATEX_DIR = None
 
 
@@ -322,6 +470,10 @@ def play(fails, html):
             page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
             page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
             bank = page.evaluate('() => QUESTIONS')
+            if {lv: len(bank.get(lv, [])) for lv in COUNTS} == COUNTS:
+                check_topics(fails, page, base, bank)
+                page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
+                page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
             for lv, i, pick, what in page.evaluate(SWEEP_JS):
                 fails.append('%s[%d] in Chromium: option %s %s' % (lv, i, pick, what))
             browser.close()
@@ -339,12 +491,23 @@ PLANTS = [
      "correct:'\\\\dfrac{450}{11}',d:['50','60','\\\\dfrac{150}{3}']"),
     ('gcse[16]', 'F2: sqrt(100) beside 10',
      "d:['10','\\\\dfrac{100}{36}','25']", "d:['10','\\\\dfrac{100}{36}','\\\\sqrt{100}']"),
-    ('gcse[45]', 'F4: 10 : 8 : 6 beside 5 : 4 : 3',
+    ('gcse[53]', 'F4: 10 : 8 : 6 beside 5 : 4 : 3',
      "d:['5 : 4 : 3','5 : 8 : 3','5 : 12 : 3']", "d:['5 : 4 : 3','5 : 8 : 3','10 : 8 : 6']"),
     ('alevel[6]', 's1-002: the context written as plain text (raw x^{3/2})',
      "y \\u221d \\\\(x^{3/2}\\\\). When x = 4, y = 16.", "y \\u221d x^{3/2}. When x = 4, y = 16."),
     ('gcse[21]', 's1-001: x from x² with x > 0 unstated',
      "ask:'Find x when y = 50 (x > 0)'", "ask:'Find x when y = 50'"),
+    ('gcse[40]', 'a new item mis-keyed (6 workers 10 days: 4 workers keyed 20/3)',
+     "correct:'15',d:['\\\\dfrac{20}{3}','8','60']", "correct:'\\\\dfrac{20}{3}',d:['15','8','60']"),
+    ('gcse[42]', "a ratio item tagged 'proportion'",
+     "correct:'\\u00a336',d:['\\u00a324','\\u00a330','\\u00a340'],topic:'ratio'",
+     "correct:'\\u00a336',d:['\\u00a324','\\u00a330','\\u00a340'],topic:'proportion'"),
+    ('topic: a Proportion round', 'Proportion drawing ratio items',
+     "QUESTIONS[level].filter(q=>q.topic==='proportion')", "QUESTIONS[level].filter(q=>q.topic!=='other')"),
+    ('topic: a Proportion round', 'Proportion submitting to the Mix board',
+     "(level==='alevel'?'alevel-proportion':'gcse-proportion')", "(level==='alevel'?'alevel':'gcse')"),
+    ('topic: ?topic=ratio', 'a bad ?topic= value read as Proportion',
+     "topic=t==='proportion'?'proportion':'mix'", "topic=t==='mix'||!t?'mix':'proportion'"),
 ]
 
 
@@ -364,20 +527,31 @@ def main():
         check_bank(fails, bank)
     print('%s: %d items, every key recomputed, every option read and clicked in Chromium'
           % (SLUG, sum(len(bank[k]) for k in COUNTS) if bank else 0))
+    if bank and all(lv in bank for lv in COUNTS):
+        for lv in COUNTS:
+            print('  %s by topic tag: %s' % (lv, ', '.join('%s %d' % kv for kv in topic_counts(bank)[lv].items())))
+        print('  topics: %d ?topic= cases, a Proportion and a Mix round at each level, each board key' % len(URLS))
     ok = True
     if not args.no_selftest and not args.against:
         for tag, what, old, new in PLANTS:
-            if html.count(old) != 1:
-                print('  self-test %-42s *** CANNOT PLANT (%d) ***' % (what, html.count(old)))
+            try:
+                planted_html = pc.apply_plant(html, old, new, name=what)
+            except pc.StalePlant as e:
+                print('  self-test %-42s *** %s ***' % (what, e))
                 ok = False
                 continue
-            rep = []
-            planted = play(rep, html.replace(old, new))
-            if planted is not None:
-                check_bank(rep, planted)
+            rep, err = [], None
+            try:
+                planted = play(rep, planted_html)
+                if planted is not None:
+                    check_bank(rep, planted)
+            except Exception as e:   # an error is never a catch (plant_common)
+                err = e
             hit = [f for f in rep if f.startswith(tag)]
-            ok = ok and bool(hit)
-            print('  self-test %-42s %s' % (what, ('caught: ' + hit[0][:110]) if hit else '*** MISSED ***'))
+            caught = pc.is_caught(hit, err)
+            ok = ok and caught
+            print('  self-test %-42s %s' % (what, ('caught: ' + hit[0][:110]) if caught else
+                                            '*** MISSED%s ***' % (' (error: %s)' % str(err).splitlines()[0][:80] if err else '')))
     for f in fails:
         print('FAIL  ' + f)
     if not ok:
