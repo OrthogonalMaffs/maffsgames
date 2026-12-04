@@ -6,6 +6,31 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2026-12-04 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2026-12-04 (cloud): KEYPAD-BOXES-PAGES (Who Ate All the Pies? and The 6 P's ask the fraction input's filled() before Check or Enter can mark; `docs/handover/contracts/2026-12-04-keypad-boxes-pages.md`)
+
+Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 08501ca. Medium tier (merge on green). Lane B (PROPORTION-TOPIC, #988) runs alongside.
+- **Close-out, KEYPAD-BOXES (+ HOLD):** in this branch's first commit (the entry below; its contract moved).
+- **Changed:** `games/who-ate-all-the-pies/index.html` refresh(): a fraction question's Check is on only when `fi.filled()`. `the-6-ps/index.html` readInput(): a fraction not `filled()` is read as empty boxes, which judge() never marks ("Type a fraction..."), for Check and Enter alike. Canon §7.6.1: the standing line. No shared asset, bank or marking rule changed.
+- **Checks:** `verify-who-ate-all-the-pies.py` (its engine unit, 1280 px, a real keyboard) and `verify-the-6-ps.py` (its "chosen" unit, fixture fx-2): 0 then "." in the top box, 5 in the bottom: Check off (Pies) or marks nothing (6 P's), Enter marks nothing, the line shows; Backspace, the right answer, marked right. A plant each (the readiness test taken out), caught. Y So Steep? and Possibly, Maybe already ask filled() (#987's cases).
+- **For Jon (a consequence, The 6 P's):** filled() is also false for a number in the top box alone, so that is now asked for again ("Type a fraction or a whole number, e.g. 3/7") where main marked it wrong as a whole number. No bank answer is a whole number (134 fraction questions read), so no right answer is lost; but that message's "or a whole number" no longer matches the boxes. Not changed (the message is MaffsAnswer's).
+- **Local:** both new cases and both plants pass; the 6 P's marking, fraction phones, resume and both play units and Pies' quick play at 390 x 844 and 320 x 568: see the PR's report.
+- **Done (close-out by GRAVITY-RULE, 4 Dec):** [#989](https://github.com/OrthogonalMaffs/maffsgames/pull/989) squash-merged as d205afe by merge-pr.py on attempt 3 (attempt 1 refused: main moved; attempt 2 refused: Gate red in The 6 P's verifier, run 47319145210, a test fault fixed once). Main's runs on d205afe, each confirmed with gh api, attempt 1: check-site 47325431465, phone-fit-full 47325431406, pages 47325430592, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-04 (cloud): PROPORTION-TOPIC (Proportion Blaster: a topic choice, Proportion or Mix, at both levels; lane B; `docs/handover/contracts/2026-12-04-proportion-topic.md`)
+
+Claude Code (cloud lane B, Jon 09:11), branch `claude/sweet-shannon-mcqqza` from main 4f90393 (#987's merge). Medium tier: merge on green. No close-out here (lane A carries #987's).
+- **STOP IF met, ruled by Jon (4 Dec, 10:15, in session):** the hub and ticker name a board key only through `LEVEL_NAMES` in `schools/assets/firebase-leaderboard.js`; Jon gave the lane exception for two labels there ('GCSE · Proportion', 'A-Level · Proportion'). Nothing else in that file changed.
+- **Changed:** the page: every item tagged (gcse 42 proportion, 12 ratio, 4 other; alevel 43, 4, 8), the 13 new items (gcse[34..41], alevel[50..54]), a Proportion/Mix row (Mix the default, `aria-pressed` and a tick), `?topic=`, the draw, boards `gcse-proportion` and `alevel-proportion` (declared in its `MaffsLevel.resolve` boards; Mix on `gcse` and `alevel` as before); the hub row; the verifier (topic rule, rounds, URL, boards, five new plants, on plant_common); roster row 42; /updates/; todo row URL-OPTION-READER.
+- **Decided for you:** (1) alevel[40] and [41] ("If y = kxⁿ, and doubling x...") are tagged 'proportion': y = kxⁿ is the proportional law written out, and Project Claude's count of 38 includes them; (2) score history and the personal-best key follow the board, so a Proportion best never overwrites a Mix best; (3) inserting eight GCSE items moved gcse[34..49] to [42..57] in the verifier's tables.
+- **For Jon:** at 320x568 the Start button's bottom edge is now at 593 px, below the fold (the new row is 53 px; the start-screen fold is report-only).
+- **Done (close-out by PB-LEVEL-TICK, 4 Dec):** [#988](https://github.com/OrthogonalMaffs/maffsgames/pull/988) squash-merged as e1b963e by merge-pr.py, exit 0 (its last line: "main e1b963e run 47319026736: GREEN"). Main's runs on e1b963e, each confirmed with gh api, attempt 1: check-site 47319026736, phone-fit-full 47319026648, pages 47319025952, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall 1:15 (Jon's 09:11 start to the PR opening, 10:26 UTC as GitHub shows it; #988's body and comments carry no Record line, so this is read from those two times, not the lane's own report); review cycles 1; amendments 0; usage n/a.
+
+## Moved 2026-12-04 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2026-12-04 (cloud): KEYPAD-BOXES (the shared fraction boxes refuse a decimal point; over them the keypad has no "." key, its minus is ±, its tag is off the fraction line; `docs/handover/contracts/2026-12-04-keypad-boxes.md`)
 
 Claude Code (cloud), branch `claude/cool-carson-osni6m` from main b39982b. Shared tier: stops at Gate green for architect review; no merge until Jon's "merge".
