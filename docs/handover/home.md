@@ -16,6 +16,15 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-04 (home): DOCS-CATCHUP (COMPASS-ROSE closed out; the backlog rows owed since 3 Dec)
+
+Claude Code (home lane), worktree `~/mg-docs-catchup`, branch `claude/docs-catchup`. The contract is at `docs/handover/contracts/2026-12-04-docs-catchup.md` (verbatim). Small tier: merge on green with merge-pr.py. Docs only.
+
+- **Close-out of COMPASS-ROSE (#985):** its entry was still here (the archive commit had not moved it). It now carries the merge line, main's three runs on 3258687 (each confirmed with gh api: success, attempt 1) and its Record line; its contract moved to `docs/history/contracts/`.
+- **docs/todo.md, eight new rows, none an existing row under another name:** SUVAT-REFRESH, A-LEVEL-L4-AUDIT, BIG-SCHOOL-FOLD, ANSWER-WHOLE-WORDING, LEVEL-VALUES, QUESTION-ID-BUILD and AA-SHARE-REPORT at the end of §3's table; GATE-PR-BUDGET in §4's table after CI-SHARD-FALLBACK, beside the other Gate rows. Each row is at most 749 characters (the warning is past 1,200); the file is 93,965 bytes (cap 105 KB). `check-context-size.py --check` passes.
+- **Decided for you:** (1) Two rows touch existing ones without contradicting them, so each points to the other instead of extending it: SUVAT-REFRESH names §4 item 3's note that `suvat`'s 58 plain-text `working:` strings were kept out of its KaTeX pass (the refresh is where they are done); A-LEVEL-L4-AUDIT points to the post-freeze section (the calculator tag decides whether a game loads the calculator). (2) The evidence was spot-checked on main: `answer.js:228`'s line, `QUESTIONS_LEVEL4` in `games/suvat/index.html`, the four pages sending the extra level values, and the survey's §4.3, §5.2 and §6.
+- **Next:** Gate green, then merge-pr.py on this PR, main's runs, end-task.
+
 ## 2026-12-03 (home): COMPASS-ROSE (Big School Begins' compass lock shows a drawn rose; a lock may name more than one misconception)
 
 Claude Code (home lane), worktree `~/mg-compass-rose`, branch `claude/compass-rose`. The contract is at `docs/handover/contracts/2026-12-03-compass-rose.md` (verbatim). Small tier: merge on green with merge-pr.py.
