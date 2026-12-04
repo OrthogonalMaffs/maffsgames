@@ -66,14 +66,25 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-04 (cloud): GRAVITY-TIDY (SUVAT Selector's unused g constant removed; check-gravity.py classifies Integration Duel's `∫ 9.81 dt` as Level 4 gravity; `docs/handover/contracts/2026-12-04-gravity-tidy.md`)
+## 2026-12-04 (cloud): DASHBOARD-TREND (the Dashboard's level pie retired; the daily chart replaced by four single-axis trend charts, 30 days with a 7-day average and 90 days with a 28-day average; `docs/handover/contracts/2026-12-04-dashboard-trend.md`)
+
+Claude Code (cloud, lane A), branch `claude/sweet-knuth-zumx30` from main 7e6299b. Medium tier: merge on green; then Jon redeploys the Apps Script.
+- **Close-out, GRAVITY-TIDY (#993):** in this branch's first commit (its entry below; its contract moved).
+- **`docs/apps-script-endpoint.js`:** the level pie removed, its table unchanged. One builder, `rptDailyTrend(allRows, col, kinds, days, avgDays)`, makes both daily tables: every London day, oldest first, today included, 0 on an empty day, a trailing mean to 1 d.p., blank where its window starts before the Sheet's first row. The 30-day table (7-day averages) stays last on the Dashboard; the 90-day one (28-day averages) is on a new "Trend data" tab, cleared and rebuilt each run. Four LINE charts through `dashChart` (unchanged), one axis each, count light and lineWidth 1, average lineWidth 3, 480 x 280, two by two beside the 30-day table. `allRows` is passed to `rebuildDashboard` as a new last argument, read only by the trend tables; every other section's rows are unchanged. `SCRIPT_VERSION` `2026-12-04-a`.
+- **`scripts/test-apps-script-report.py`:** section i rewritten: two fixtures through sendDailyReport (117 days with empty days and the clock change; one starting 20 Oct), every date, count and average recomputed in Python; the four charts' titles, axes, series, ranges (the 90-day ones from the Trend data tab) and grid; no pie, the level table unchanged. The fake range now records its sheet's name (an added property; no other check reads it). Plants: a gap, a 6-day and a 27-day window, an average over missing days, a dual axis, the pie put back (all caught), and the earlier daily plants moved to the new code.
+- **Not provable here:** that Sheets honours per-series `lineWidth` and draws a Dashboard chart from another tab's range. Both are documented chart behaviour, but only Jon's `testDashboard` run proves them. If the widths are ignored, the light and dark colours still tell the lines apart, which is the contract's fallback.
+- **Next:** the PR; merge on green with merge-pr.py; Jon's redeploy steps are in the PR body.
+
+## 2026-12-04 (cloud): GRAVITY-TIDY (SUVAT Selector's unused g constant removed; check-gravity.py classifies Integration Duel's `∫ 9.81 dt` as Level 4 gravity; `docs/history/contracts/2026-12-04-gravity-tidy.md`)
 
 Claude Code (cloud, lane A), branch `claude/gravity-tidy-179639362430874` from main badb0b0. Small tier: merge on green.
 - **Stop, then Amendment 1:** the first contract (14:12) took the Integration Duel item as A-Level; the lane stopped before any edit (it is in the Level 4 bank). Amendment 1 replaced the contract.
 - **Close-out, GRAVITY-RULE (#991):** in this branch's first commit (its entry below; its contract moved).
 - **SUVAT Selector:** `const g = 9.8` deleted (nothing read it).
 - **`scripts/check-gravity.py`:** the Integration Duel entry is `gravity:level4` with a corrected reason; the SUVAT constant's entry removed; a plant added (the item at 9.8, caught as LEVEL).
-- **Next:** the PR; merge on green with merge-pr.py.
+- **Done (close-out by DASHBOARD-TREND, 4 Dec):** [#993](https://github.com/OrthogonalMaffs/maffsgames/pull/993) squash-merged as a73cbb3 by merge-pr.py, first attempt, exit 0. Main's runs on a73cbb3, each confirmed with gh api, attempt 1: check-site 47356483683, phone-fit-full 47356484120, pages 47356481427, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 1 (Amendment 1, 14:19: the Integration Duel item was Level 4, not A-Level); usage n/a.
 
 ## 2026-12-04 (cloud): QUESTION-ID-SURVEY (how far per-question analytics reaches, and the shared design to extend it; lane B; `docs/handover/contracts/2026-12-04-question-id-survey.md`)
 
