@@ -50,7 +50,7 @@ QUERIES = [
     ('tree diagram', 'probability-paradox'),                # probability
     ('box plot', 'chart-interrogator'),                     # statistics
     ('best buy', 'better-value'),                           # financial maths
-    ('coefficient of friction', 'curling-friction'),        # mechanics
+    ('coefficient of friction', 'force-resolver'),          # mechanics (curling-friction unlisted 4 Dec 2026)
     ('chain rule', 'differentiation-duel'),                 # calculus
     ('argand diagram', 'complex-converter'),                # further maths
 ]
