@@ -66,6 +66,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-04 (cloud): QUESTION-ID-SURVEY (how far per-question analytics reaches, and the shared design to extend it; lane B; `docs/handover/contracts/2026-12-04-question-id-survey.md`)
+
+Claude Code (cloud lane B), branch `claude/dreamy-allen-e3e2g1` from main 541bab9. Small tier: merge on green. Report only.
+- **Close-out, PB-LEVEL-TICK (#990):** in this branch's first commit (its entry below; its contract moved).
+- **Written:** `docs/audits/question-id-survey-2026-12-04.md`: 182 `question_answered` calls in 118 files, all classified; 16 pages name their question (3,788 of 37,827 answers, 10.0%); of the 97 question games that send neither, 85 have the stem on screen as text (42 different selectors) and 11 do not; 41 already hold an item id; only 11 static-bank games average 10 answers an item in three months. Design: `question_id` where an id exists, a marked stem elsewhere, decode on demand. Aa share: yes, from column `aa`, an Apps Script change.
+- **Decided for you:** no line in `docs/audits/REGISTER.md` (generated; "No PR edits REGISTER.md", `scripts/audit-register.py:25`); unlisted games are in the table.
+- **Method note:** stems were sampled in Chromium with check-answer-lock.py's Driver from a scratchpad harness (not in the repo); `extract-banks.py` run for the bank column (`data/banks/` is ignored).
+- **Next:** the PR; merge on green with merge-pr.py.
+
 ## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/history/contracts/2026-12-04-pb-level-tick.md`)
 
 Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205afe (#989's merge). Small tier: merge on green.
@@ -75,7 +84,7 @@ Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205
 - **Local:** the verifier passes, all 12 plants caught.
 - **Done (close-out by QUESTION-ID-SURVEY, 4 Dec):** [#990](https://github.com/OrthogonalMaffs/maffsgames/pull/990) squash-merged as a31e35b by merge-pr.py (12:00 UTC). Main's runs on a31e35b, each confirmed with gh api, attempt 1: check-site 47330278739, phone-fit-full 47330278566, pages 47330276186, all success. Contract moved to `docs/history/contracts/`.
 
-Record: agent Claude Code; wall about 0:50 at most (the contract's latest time, Jon's 10:53, to the PR opening, 11:43 UTC as GitHub shows it; #990's body and comments carry no Record line, so this is read from those two times, not the lane's own report); review cycles 0; amendments 0; usage n/a.
+Record: agent Claude Code; wall about 0:50 at most (the contract's latest time, Jon's 10:53, to the PR opening, 11:43 UTC as GitHub shows it; #990's body and comments carry no Record line, so this is read from those two times, not the lane's own report); review cycles n/a (not reported); amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): KEYPAD-BOXES-PAGES (Who Ate All the Pies? and The 6 P's ask the fraction input's filled() before Check or Enter can mark; `docs/handover/contracts/2026-12-04-keypad-boxes-pages.md`)
 
