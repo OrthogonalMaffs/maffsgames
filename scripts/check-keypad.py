@@ -22,6 +22,14 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             is at least the minus key's size and inside the window, the page not scrolling sideways. A mount
             without it has no slash key, its handle types no slash, and a point still follows a "/" already
             in a box (neither rule applies).
+  Boxes     over fraction boxes (MaffsFractionInput's, fraction-input.js; KEYPAD-BOXES): when every target is one, no
+            "." key is drawn, the 5 x 3 grid has no hole, and every key is where and as big as over ordinary boxes
+            except the one in the point's place (the minus, two keys wide; with no minus key, the zero, two keys
+            tall); a mount with one ordinary box among them is drawn exactly as over ordinary boxes. On a signed
+            fraction box the minus key toggles the sign whatever the box holds, as the ± button does, and changes no
+            box; on an unsigned one and on an ordinary box it is as ever. The "typing here" tag of each fraction box
+            lies over no fraction line and no other box, inside the window; an ordinary box's tag is 7px above its
+            top edge, as ever. At 320x568 and 390x844.
   Mouse     at 1280x720 and 390x844 with no touch: no keys are drawn; the boxes are ordinary text
             inputs (not read-only, inputmode="decimal") that take focus and typing.
   Privacy   nothing leaves the page: no request, no analytics call, no storage.
@@ -34,7 +42,10 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             under 48px. Two more must fail the Clock check: the window timed on the wall clock, and
             the last pointerup starting at 0. Four more, in the minus and fraction keys, must each fail
             Minus or Fraction: a minus after a digit, a slash first, a point after the slash, a slash key
-            drawn without {fraction: true}.
+            drawn without {fraction: true}. Six more must each fail Boxes (and the checks above still catch the
+            last two): a point drawn over fraction boxes, the point's place left as a hole, the minus refusing a
+            filled signed box, the tag over the fraction line, no point over ordinary boxes, the minus toggling in
+            ordinary boxes.
 
     python scripts/check-keypad.py               # the checks and the planted faults
     python scripts/check-keypad.py --shots DIR   # also save screenshots (4 boxes, each width; the fraction keypad)
@@ -47,6 +58,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYPAD_JS = os.path.join(ROOT, 'schools', 'assets', 'keypad.js')
 SCROLL_JS = os.path.join(ROOT, 'schools', 'assets', 'scroll.js')   # keypad.js scrolls through MaffsScroll.reveal
+FRACTION_JS = os.path.join(ROOT, 'schools', 'assets', 'fraction-input.js')   # the fraction boxes the keypad types into
 ANSWER_JS = os.path.join(ROOT, 'schools', 'assets', 'answer.js')   # MaffsAnswer.fraction() reads what the slash key types
 OD_FONTS = os.path.join(ROOT, 'schools', 'assets', 'fonts', 'opendyslexic')
 THEME_CSS = os.path.join(ROOT, 'schools', 'assets', 'theme.css')
@@ -108,6 +120,173 @@ KEY_FAULTS = [
     ("a point typed after the slash", 'src', "else if (frac && act === 'in' && val === '.' && v.indexOf('/') !== -1) return false;", ""),
     ("a slash key without {fraction: true}", 'src', "if (k[1] === 'frac' && !frac) return;", ""),
 ]
+
+# KEYPAD-BOXES: planted in the keypad's handling of fraction boxes; each must fail boxes_check, minus_check or touch_check.
+BOX_FAULTS = [
+    ("a point drawn over fraction boxes", 'src', "if (k[0] === '.' && noPoint) return;", ""),
+    ("the point's place left as a hole", 'src', "place = frac ? '2/4/4/5' : '2/4/4/6';", "place = '';"),
+    ("the minus refusing a filled signed box", 'src', "else if (act === 'minus' && t.maffsFraction && t.maffsFraction.toggleSign) t.maffsFraction.toggleSign();", ""),
+    ("the tag over the fraction line", 'src', "var under = !!t.maffsFraction && t.maffsFraction.part === 'bottom';", "var under = false;"),
+    ("no point over ordinary boxes", 'src', "var noPoint = targets.length > 0 && targets.every(function (t) { return !!t.maffsFraction; });", "var noPoint = true;"),
+    ("the minus toggling in ordinary boxes", 'src', "if (v !== '') return false; v = '-';", "v = v.charAt(0) === '-' ? v.slice(1) : '-' + v;"),
+]
+
+# The pages boxes_check draws: the fraction component's options for each group, whether an ordinary box joins them, and
+# the keypad's keys. The same keys over three ordinary boxes are drawn beside each, to compare with.
+BOX_SHAPES = [
+    ('two signed groups, a minus key (the Y So Steep? shape)', [{'signed': True, 'bottomOptional': True}] * 2, False, {'minus': True}),
+    ('one plain group, no minus key (the Possibly, Maybe shape)', [{}], False, {}),
+    ('a signed mixed number, a minus key (the 6 P\'s shape)', [{'whole': True, 'signed': True}], False, {'minus': True}),
+    ('a signed group and an ordinary box, a minus key', [{'signed': True}], True, {'minus': True}),
+    ('a plain group and an ordinary box, no minus key', [{}], True, {}),
+]
+
+BOXES_HTML = """<!doctype html><html data-theme="light"><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}.container{max-width:720px;width:100%;padding:.6rem}
+.qcard{border:1px solid #ccc;border-radius:14px;padding:.75rem .7rem;display:flex;flex-direction:column;gap:.6rem;align-items:center}
+.row{display:flex;gap:1rem;align-items:center;justify-content:center;width:100%}.row input.plain{width:5rem;font:inherit;font-size:1.1rem;padding:.5rem;border:2px solid #999;border-radius:8px}</style></head>
+<body><div class="container"><div class="qcard"><p>Type the gradient and the intercept.</p><div class="row" id="row"></div><div id="keypad"></div>
+<div class="row" id="row2"><input class="plain" type="text"><input class="plain" type="text"><input class="plain" type="text"></div><div id="keypad2"></div></div></div></body></html>"""
+
+BOXES_MOUNT_JS = """([groups, plain, keys]) => { const row = document.getElementById('row'); window.__fi = [];
+  let ts = [];
+  groups.forEach(o => { const h = document.createElement('span'); row.appendChild(h); const f = MaffsFractionInput.mount(h, o); __fi.push(f); ts = ts.concat(f.inputs); });
+  if (plain) { const i = document.createElement('input'); i.type = 'text'; i.className = 'plain'; i.id = 'plain'; row.appendChild(i); ts.push(i); }
+  window.__ts = ts;
+  window.__kp = MaffsKeypad.mount(document.getElementById('keypad'), { targets: ts, keys: keys, maxLength: 3 });
+  window.__kp2 = MaffsKeypad.mount(document.getElementById('keypad2'), { targets: [...document.querySelectorAll('#row2 input')], keys: keys, maxLength: 3 });
+  return ts.length; }"""
+
+# Each keypad's keys, placed against its own panel, so the two can be compared key for key.
+BOXES_KEYS_JS = """() => ['keypad', 'keypad2'].map(id => { const p = document.querySelector('#' + id + ' .maffs-keypad-keys').getBoundingClientRect();
+  return [...document.querySelectorAll('#' + id + ' .maffs-keypad-key')].map(k => { const r = k.getBoundingClientRect();
+    return { act: k.dataset.act, val: k.dataset.val, cls: k.className, l: Math.round((r.left - p.left) * 10) / 10, t: Math.round((r.top - p.top) * 10) / 10,
+      w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; }); })"""
+
+BOXES_CUE_JS = """(i) => { __kp.select(i); const t = __ts[i], R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+  const cues = [...document.querySelectorAll('#row .maffs-keypad-cue-answer')].filter(c => c.offsetParent !== null);
+  return { cues: cues.map(R), top: cues.length ? cues[0].style.top : null, want: (t.offsetTop - 7) + 'px', fraction: !!t.maffsFraction,
+    marked: __ts.map(x => x.classList.contains('maffs-keypad-selected')), bars: [...document.querySelectorAll('#row .mfi-bar')].map(R),
+    others: __ts.filter(x => x !== t).map(R), vw: innerWidth, vh: innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; }"""
+
+BOXES_SIGN_JS = """() => __fi.map(f => { const b = f.inputs[0].closest('.mfi-parts, .mfi'), btn = (b.parentElement || b).querySelector('button');
+  return [f.raw(), btn ? btn.getAttribute('aria-pressed') : null, btn ? btn.getAttribute('aria-label') : null]; })"""
+
+
+async def boxes_check(browser, fault=None):
+    try:
+        return await _boxes_check(browser, fault)
+    except Exception as exc:              # a step that cannot happen (a key never shown) is a failure too
+        return ['fraction boxes: broke: %s' % str(exc).splitlines()[0]]
+
+
+async def _boxes_check(browser, fault):
+    out = []
+    for w, h in ((320, 568), (390, 844)):
+        for name, groups, plain, keys in BOX_SHAPES:
+            at = 'fraction boxes %dx%d, %s' % (w, h, name)
+            ctx = await browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
+            page = await ctx.new_page()
+            page.set_default_timeout(5000)
+            await page.set_content(BOXES_HTML)
+            await page.add_style_tag(content=theme_css())
+            for src in (open(SCROLL_JS, encoding='utf-8').read(), open(FRACTION_JS, encoding='utf-8').read(), keypad_src(fault)):
+                await page.add_script_tag(content=src)
+            n = await page.evaluate(BOXES_MOUNT_JS, [groups, plain, keys])
+            minus = bool(keys.get('minus'))
+            mine, ordinary = await page.evaluate(BOXES_KEYS_JS)
+            by = lambda ks: {(k['act'], k['val']): k for k in ks}
+            if len(ordinary) != (14 if minus else 13) or ('in', '.') not in by(ordinary):
+                out.append('%s: over ordinary boxes %d keys are drawn%s (expected %d with a point)'
+                           % (at, len(ordinary), '' if ('in', '.') in by(ordinary) else ', no point', 14 if minus else 13))
+            if plain:
+                # One ordinary box among the targets: drawn exactly as over ordinary boxes.
+                if mine != ordinary:
+                    out.append('%s: the keys differ from the keys over ordinary boxes' % at)
+            else:
+                m, o = by(mine), by(ordinary)
+                if ('in', '.') in m:
+                    out.append('%s: a "." key is drawn' % at)
+                if len(mine) != len(ordinary) - 1:
+                    out.append('%s: %d keys drawn, expected %d' % (at, len(mine), len(ordinary) - 1))
+                filler = ('minus', '-') if minus else ('in', '0')
+                moved = [k for k in o if k != ('in', '.') and k != filler and m.get(k) != o[k]]
+                if moved:
+                    out.append('%s: the %r key is not where or as it is over ordinary boxes' % (at, moved[0][1] or moved[0][0]))
+                # No hole: the centre of each of the 15 cells (the ordinary keypad's columns and rows) is in exactly one key.
+                if o:
+                    xs = sorted({k['l'] for k in ordinary if k['w'] < 1.5 * o[('in', '7')]['w']})
+                    ys = sorted({k['t'] for k in ordinary})
+                    cw, ch = o[('in', '7')]['w'], o[('in', '7')]['h']
+                    for x in xs:
+                        for y in ys:
+                            cx, cy = x + cw / 2, y + ch / 2
+                            hit = [k for k in mine if k['l'] <= cx <= k['l'] + k['w'] and k['t'] <= cy <= k['t'] + k['h']]
+                            if len(hit) != 1:
+                                out.append('%s: the cell at column %d, row %d is under %d keys (a hole, or keys overlapping)'
+                                           % (at, xs.index(x) + 1, ys.index(y) + 1, len(hit)))
+                    pt, f = o.get(('in', '.')), m.get(filler)
+                    if pt and f and not (f['l'] <= pt['l'] + .5 and f['t'] <= pt['t'] + .5 and f['l'] + f['w'] >= pt['l'] + pt['w'] - .5
+                                         and f['t'] + f['h'] >= pt['t'] + pt['h'] - .5):
+                        out.append("%s: the %r key does not cover the point's place" % (at, filler[1]))
+                    small = [k for k in mine if k['w'] < 44 or k['h'] < 47.5]
+                    if small:
+                        out.append('%s: a key is %.1f x %.1f px (want 44 wide, 48 tall)' % (at, small[0]['w'], small[0]['h']))
+            # The tag: on each target in turn.
+            for i in range(n):
+                c = await page.evaluate(BOXES_CUE_JS, i)
+                if len(c['cues']) != 1 or c['marked'] != [k == i for k in range(n)]:
+                    out.append('%s: box %d active, %d tags shown and marked boxes %r' % (at, i, len(c['cues']), c['marked']))
+                    continue
+                cue = c['cues'][0]
+                if not c['fraction']:
+                    if c['top'] != c['want']:
+                        out.append('%s: the ordinary box\'s tag is at top %s, as ever it is %s' % (at, c['top'], c['want']))
+                    continue
+                if any(overlaps(cue, b) for b in c['bars']):
+                    out.append('%s: the "typing here" tag of box %d lies over a fraction line' % (at, i))
+                if any(overlaps(cue, b) for b in c['others']):
+                    out.append('%s: the "typing here" tag of box %d lies over another box' % (at, i))
+                if cue[0] < 0 or cue[1] < 0 or cue[2] > c['vw'] or cue[3] > c['vh'] or c['sw'] > c['cw']:
+                    out.append('%s: the tag of box %d is outside the window, or the page scrolls sideways: %r' % (at, i, cue))
+            # The minus key.
+            signed = [bool(g.get('signed')) for g in groups]
+            if minus:
+                first = 1 if groups[0].get('whole') else 0
+                steps = []
+                await page.tap('.mfi-in:not(button) >> nth=%d' % first)
+                for k in ('3', '-', '-', '-'):
+                    await page.tap('#keypad ' + key_sel(k))
+                    steps.append((await page.evaluate(BOXES_SIGN_JS))[0])
+                await page.tap('.mfi-in:not(button) >> nth=%d' % (first + 1))        # the bottom box, with 4 in it
+                for k in ('4', '-'):
+                    await page.tap('#keypad ' + key_sel(k))
+                    steps.append((await page.evaluate(BOXES_SIGN_JS))[0])
+                await page.tap('#row button.mfi-sign >> nth=0')                    # the ± button itself: the same state
+                steps.append((await page.evaluate(BOXES_SIGN_JS))[0])
+                bo = bool(groups[0].get('bottomOptional'))
+                r3 = '3' if bo else '3/'
+                want = [[r3, 'false', 'Make negative'], ['-' + r3, 'true', 'Make positive'], [r3, 'false', 'Make negative'], ['-' + r3, 'true', 'Make positive'],
+                        ['-3/4', 'true', 'Make positive'], ['3/4', 'false', 'Make negative'], ['-3/4', 'true', 'Make positive']]
+                if signed[0] and steps != want:
+                    out.append('%s: the minus key on a signed fraction box gave %r, expected %r' % (at, steps, want))
+                if len(groups) > 1 and (await page.evaluate(BOXES_SIGN_JS))[1] != ['', 'false', 'Make negative']:
+                    out.append('%s: the minus key in the first group changed the second' % at)
+                if plain:
+                    await page.tap('#plain')
+                    for k in ('-', '5', '-'):
+                        await page.tap('#keypad ' + key_sel(k))
+                    v = await page.evaluate("document.getElementById('plain').value")
+                    if v != '-5':
+                        out.append('%s: the ordinary box holds %r after − 5 −, expected "-5" (minus into an empty box only)' % (at, v))
+            else:
+                # No minus key, an unsigned group: the handle's minus is as ever (typed into an empty box only, and stripped there).
+                got = await page.evaluate("() => { __kp.select(0); const r = [__kp.type('minus', '-'), __ts[0].value, __kp.type('in', '3'), __kp.type('minus', '-'), __ts[0].value]; return r; }")
+                if got != [True, '', True, False, '3']:
+                    out.append('%s: the handle\'s minus on an unsigned fraction box gave %r, expected [true, "", true, false, "3"]' % (at, got))
+            await ctx.close()
+    return out
+
 
 # The 600 ms ghost-click window on box 1 (a 2-box touch page): pointerup on it, box 0 made active by the
 # handle, then box 1's own click at `wait` ms, the wall clock stepped by `step` ms just after the pointerup.
@@ -511,6 +690,7 @@ async def run(shots):
             fails.extend(await fold_check(browser, w, h))
         fails.extend(await minus_check(browser))
         fails.extend(await fraction_check(browser))
+        fails.extend(await boxes_check(browser))
         report = []
         fails.extend(await fraction_fit(browser, shots, report))
         for line in report:
@@ -536,6 +716,11 @@ async def run(shots):
             print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:80]) if caught else '*** MISSED ***'))
             if not caught:
                 fails.append('planted fault not caught: ' + fault[0])
+        for fault in BOX_FAULTS:
+            caught = (await boxes_check(browser, fault)) + (await minus_check(browser, fault)) + (await touch_check(browser, 320, 568, 1, fault))
+            print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:110]) if caught else '*** MISSED ***'))
+            if not caught:
+                fails.append('planted fault not caught: ' + fault[0])
         await browser.close()
     return fails
 
@@ -559,9 +744,10 @@ def main():
     print('PASS: MaffsKeypad on touch phones at %s with %s boxes (read-only, inputmode none, never focused, '
           'one box marked, keys to the active box only, DEL and C on it alone, 12-character limit, keys 48px, '
           'no sideways scroll, box and keys in view together); the minus key; the fraction key (typing rules, read by '
-          'MaffsAnswer.fraction(), its place and sizes at 375x667 and 320x568, normal and Aa); ordinary inputs with a mouse; '
+          'MaffsAnswer.fraction(), its place and sizes at 375x667 and 320x568, normal and Aa); over fraction boxes no point key, '
+          'no hole, the minus as the ± button, the tag off the fraction line; ordinary inputs with a mouse; '
           'nothing sent; the ghost-click window with the wall clock stepped; %d planted faults caught'
-          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS)))
+          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS) + len(BOX_FAULTS)))
     return 0
 
 

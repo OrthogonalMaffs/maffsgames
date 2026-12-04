@@ -20,6 +20,13 @@
  *     same as n over 1. A bottom box filled under an empty top is not filled. Without it, both boxes are needed, as before.
  *     It is for a fraction without a whole-number box: with whole: true it is ignored.
  *
+ * A decimal point is never read (KEYPAD-BOXES, 4 Dec 2026): a "." or "," arriving in a box, typed, pasted or sent by the
+ * keypad, is refused whole: the box keeps the value it had before, the sign is left alone, and DECIMAL_LINE shows under the
+ * boxes (and is announced once, politely) until the next keystroke that is taken, or clear(). So "0.5" can never become 5.
+ * Every box carries el.maffsFraction = { part, toggleSign }: part is 'whole', 'top' or 'bottom'; toggleSign is the sign
+ * button's own action in signed mode, null otherwise. MaffsKeypad reads it (no "." key over fraction boxes, its minus
+ * key calls toggleSign, its "typing here" tag kept off the fraction line); nothing else about the two files is shared.
+ *
  * The boxes take digits only (a probability is never negative) and at most three of them. Enter in the numerator moves to the
  * denominator; Enter in the denominator fires the 'fraction-submit' event on host, which the game listens for.
  * Marking is not here: the game marks with MaffsAnswer (fraction() for the value, fractionForm() when lowest terms are asked).
@@ -41,7 +48,10 @@
     '.mfi-sign{cursor:pointer}',
     '.mfi-neg{width:.7rem;text-align:center;font-weight:700;font-size:1.2rem;color:var(--text)}',
     '.mfi-neg.off{visibility:hidden}',
-    '@media (max-height:700px){.mfi.mfi-parts{gap:.2rem}}'
+    '@media (max-height:700px){.mfi.mfi-parts{gap:.2rem}}',
+    '.mfi-msg{display:block;max-width:min(20rem,calc(100vw - 2rem));margin:.3rem auto 0;font-size:.85rem;line-height:1.35;font-weight:700;color:var(--text);text-align:center}',
+    '.mfi-msg[hidden]{display:none}',
+    '.mfi-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
   ].join('\n');
 
   function ensureCss() {
@@ -52,10 +62,13 @@
   }
 
   function digits(v) { return String(v).replace(/[^0-9]/g, '').slice(0, 3); }
+  var DECIMAL_LINE = 'Decimal points don\'t go in these boxes: type a fraction, top over bottom.';
+  var POINT = /[.,]/;
 
   function mount(host, opts) {
     opts = opts || {};
     ensureCss();
+    var VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
     host.textContent = '';
     var wrap = document.createElement('span');
     wrap.className = 'mfi'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', opts.label || 'Your answer as a fraction');
@@ -71,6 +84,7 @@
     wrap.appendChild(top); wrap.appendChild(bar); wrap.appendChild(bot);
     var whole = opts.whole ? box('Whole number') : null, sign = null, minus = null, negative = false, bottomOptional = !!opts.bottomOptional && !opts.whole;
     function toggleSign() {
+      said('');
       negative = !negative;
       minus.classList.toggle('off', !negative);
       sign.setAttribute('aria-label', negative ? 'Make positive' : 'Make negative');
@@ -92,12 +106,33 @@
       wrap.appendChild(stack);
     }
     host.appendChild(wrap);
+    // The line for a refused decimal point: seen under the boxes, and said once by the live region (always in the page, so
+    // a screen reader hears the text arrive; the seen line is not live, so it is not said twice).
+    var msg = document.createElement('span'), live = document.createElement('span');
+    msg.className = 'mfi-msg'; msg.hidden = true;
+    live.className = 'mfi-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
+    host.appendChild(msg); host.appendChild(live);
+    function said(t) { if (msg.textContent !== t) { msg.textContent = t; msg.hidden = !t; live.textContent = t; } }
     var inputs = [top, bot];
     if (whole) inputs.unshift(whole);
     inputs.forEach(function (el) {
+      // good: the box's last value with no decimal point in it. A script's write (the keypad's, a page's) goes through this
+      // setter and typing through the input event, so it is always the value the box held before a point arrived.
+      var good = '';
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        get: function () { return VALUE.get.call(el); },
+        set: function (v) { VALUE.set.call(el, v); v = VALUE.get.call(el); if (!POINT.test(v)) good = v; }
+      });
+      el.maffsFraction = { part: el === top ? 'top' : el === bot ? 'bottom' : 'whole', toggleSign: opts.signed ? toggleSign : null };
       el.addEventListener('input', function () {
+        if (POINT.test(el.value)) { el.value = good; said(DECIMAL_LINE); return; }
+        // A keystroke that was taken (a digit, a deletion) clears the line; one stripped to nothing new (a letter) does not.
+        var before = good, typed = el.value;
         if (sign && el.value.indexOf('-') !== -1) toggleSign();
-        var c = digits(el.value); if (c !== el.value) el.value = c;
+        var c = digits(typed); if (c !== typed) el.value = c;
+        good = c;
+        if (c === typed || c !== before) said('');
       });
       if (sign) el.addEventListener('keydown', function (e) { if (e.key === '-') { e.preventDefault(); toggleSign(); } });
     });
@@ -114,7 +149,7 @@
         n = parseInt(n, 10); d = parseInt(d, 10);
         return d === 0 ? null : { num: n, den: d };
       },
-      clear: function () { top.value = ''; bot.value = ''; },
+      clear: function () { top.value = ''; bot.value = ''; said(''); },
       mark: function (state) { wrap.classList.toggle('right', state === 'right'); wrap.classList.toggle('wrong', state === 'wrong'); }
     };
     // bottomOptional: the top box's digits alone are a whole number (the bottom box read as 1).
@@ -153,5 +188,5 @@
     return api;
   }
 
-  root.MaffsFractionInput = { mount: mount };
+  root.MaffsFractionInput = { mount: mount, DECIMAL_LINE: DECIMAL_LINE };
 })(typeof window !== 'undefined' ? window : globalThis);

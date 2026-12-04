@@ -1045,7 +1045,8 @@ def boxes_unit(base, html, module, out):
     390 x 844. Fractions top over bottom and whole numbers with the bottom box empty, negatives by "-" (or the minus key)
     and by the ± button; a whole number with the bottom box empty and as n over 1 both right; an unreduced fraction right;
     a bottom box with nothing above it not filled (Check stays off) and, Enter pressed in it, the message naming the top
-    box; a bottom box of 0 never marked, its message naming it; "e.g. 12.34" nowhere on screen."""
+    box; a bottom box of 0 never marked, its message naming it; "e.g. 12.34" nowhere on screen. KEYPAD-BOXES (4 Dec
+    2026): "0.5" attempted for m at both sizes (decimal_case)."""
     from playwright.sync_api import sync_playwright
 
     def want_raw(text):
@@ -1123,11 +1124,63 @@ def boxes_unit(base, html, module, out):
                         out.append('%s: a bottom box of 0 says %r, not that it cannot be 0' % (where, page.inner_text('#boxMsg')))
                     if '12.34' in page.evaluate('document.body.innerText'):
                         out.append('%s: "e.g. 12.34" is on screen' % where)
+                decimal_case(page, a, fa, typer, touch, name, out)
             except Exception as e:  # noqa: BLE001
                 if str(e) != 'no items':
                     out.append('%s threw: %s' % (name, str(e).splitlines()[0][:220]))
             out.extend('page error at %s: %s' % (name, e) for e in errs)
             br.close()
+
+
+DECIMAL_LINE = "Decimal points don't go in these boxes: type a fraction, top over bottom."
+DECIMAL_JS = """() => { const g = document.querySelector('#answer .fhost[data-i="0"]'), m = g.querySelector('.mfi-msg'), ins = g.querySelectorAll('input');
+  return { top: ins[0].value, bottom: ins[1].value, raw: YS.ui.raws()[0], check: !document.getElementById('checkBtn').disabled,
+    line: m && getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().height > 0 ? m.textContent : '',
+    said: (g.querySelector('[aria-live="polite"]') || {}).textContent || '', state: YS.ui.state(), score: YS.ui.score(),
+    fb: !!document.querySelector('#feedback .fb'), point: document.querySelectorAll('#kpHolder .maffs-keypad-key[data-val="."]').length,
+    sw: document.documentElement.scrollWidth, iw: innerWidth }; }"""
+
+
+def decimal_case(page, it, keys, typer, touch, name, out):
+    """Contract KEYPAD-BOXES 3: "0.5" attempted for m (c already typed right, so only m holds Check back). With a hardware
+    keyboard: 0.5 put in at once (as a paste arrives) leaves the box empty and Check off; then 0 and a point typed leave 0.
+    On the touch keypad: no point key is drawn; 0 typed, then a point sent the way the keypad sends any key (its write,
+    then an input event) leaves 0. Either way the line shows and is in the live region, m never reads 5 or 05, nothing is
+    marked and the page does not scroll sideways."""
+    where = '%s, 0.5 attempted for m (%s)' % (name, it['key'])
+    page.evaluate("""([st, key]) => { const M = MaffsYSoSteep; M.session = () => M.bank(st, true).filter(q => q.key === key); }""", [it['st'], it['key']])
+    page.evaluate('YS.ui.start(%d)' % it['st'])
+    page.wait_for_function("YS.ui.state() === 'asking'", timeout=8000)
+    typer(page, 1, str(keys[1]))
+    steps = []
+    if touch:
+        page.tap((GROUP % 0) + ' input >> nth=0')
+        page.tap('#kpHolder .maffs-keypad-key[data-val="0"]')
+        steps.append(('0 on the keys', page.evaluate(DECIMAL_JS), '0', ''))
+        page.evaluate("""(sel) => { const t = document.querySelector(sel); t.value = t.value + '.5'; t.dispatchEvent(new Event('input', { bubbles: true })); }""",
+                      (GROUP % 0) + ' input')
+        steps.append(('a point sent as the keypad sends a key', page.evaluate(DECIMAL_JS), '0', DECIMAL_LINE))
+    else:
+        page.click((GROUP % 0) + ' input >> nth=0')
+        page.keyboard.insert_text('0.5')
+        steps.append(('0.5 put in at once', page.evaluate(DECIMAL_JS), '', DECIMAL_LINE))
+        page.keyboard.type('0')
+        steps.append(('0 typed', page.evaluate(DECIMAL_JS), '0', ''))
+        page.keyboard.type('.')
+        steps.append(('a point typed', page.evaluate(DECIMAL_JS), '0', DECIMAL_LINE))
+    for what, d, top, line in steps:
+        if [d['top'], d['bottom'], d['raw']] != [top, '', top]:
+            out.append('%s: after %s m reads %r (top %r, bottom %r), expected %r' % (where, what, d['raw'], d['top'], d['bottom'], top))
+        if d['check'] != (top != ''):
+            out.append('%s: after %s Check is %s' % (where, what, 'on' if d['check'] else 'off'))
+        if [d['line'], d['said']] != [line, line]:
+            out.append('%s: after %s the line reads %r (live region %r), expected %r' % (where, what, d['line'], d['said'], line))
+        if d['state'] != 'asking' or d['score'] != 0 or d['fb']:
+            out.append('%s: after %s something was marked (state %s, marks %s)' % (where, what, d['state'], d['score']))
+        if d['sw'] > d['iw']:
+            out.append('%s: after %s the page is %d px wide in a %d px window' % (where, what, d['sw'], d['iw']))
+        if touch and d['point']:
+            out.append('%s: the keypad has a "." key over the fraction boxes' % where)
 
 
 def play_stage(page, st, size, out, full, aa=False):
@@ -1525,6 +1578,9 @@ PLANTS = [
     ('the sign button without its "±" text', 'fi',
      [("sign.textContent = '±';", "sign.textContent = '';")], 'boxes',
      r'the sign button for . = reads'),
+    ('a decimal point stripped in the boxes again (0.5 read as 05, which is 5)', 'fi',
+     [("if (POINT.test(el.value)) { el.value = good; said(DECIMAL_LINE); return; }", "")], 'boxes',
+     r'0\.5 attempted for m .*m reads \'0?5\''),
 ]
 
 
