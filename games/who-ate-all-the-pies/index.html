@@ -538,7 +538,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function typedAngles() { return raws().map(function (r) { var v = A.parse(r); return v == null ? NaN : v; }); }
   function refresh() {
-    var b = $('checkBtn'); if (b) b.disabled = !raws().every(function (r) { return r !== ''; });
+    // A fraction is ready when the shared input says so (filled(): false while a box is held after a refused decimal point), never from raw().
+    var b = $('checkBtn'); if (b) b.disabled = fi ? !fi.filled() : !raws().every(function (r) { return r !== ''; });
     if (Q && Q.type === 'angles') {
       var t = typedAngles(), sum = t.reduce(function (a, v) { return a + (isFinite(v) ? v : 0); }, 0), s = $('sumLine');
       if (s) { s.textContent = 'Angles so far: ' + sum + '° of 360°'; s.classList.toggle('bad', sum > 360); }

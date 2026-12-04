@@ -1323,6 +1323,7 @@ built to this rule and measured on all 518 items at all three sizes by `scripts/
 (30 Sep 2026). There the stage label hides during the feedback and pictures shrink, but a fraction is
 never shrunk: Jon's ruling, every fraction on screen stacked and big enough to read, never 1/3.
 Typed fractions use MaffsFractionInput (schools/assets/fraction-input.js); check-fraction-input.py enforces it.
+A page using MaffsFractionInput turns Check on, and lets Enter mark, only when the input's filled() is true; never from raw(). (KEYPAD-BOXES-PAGES, 4 Dec 2026.)
 
 **Known gap (30 Sep 2026): the Aa (OpenDyslexic) mode.** Its wider spacing and double line height
 make the hint much taller, so in Six Sevens Next still lands below the fold at 320 × 568 and
