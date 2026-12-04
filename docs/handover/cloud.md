@@ -73,7 +73,7 @@ Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205
 - **Changed:** `games/proportion-blaster/index.html`: the tick rule covers `.level-btn.active`; both level buttons carry `aria-pressed`; one `setLevel()` sets the level, the class and `aria-pressed` for a click and for `?level=` alike (it replaces the two inline copies). `scripts/verify-proportion-blaster.py`: on each of the 7 URL cases and after each level click, the selected level alone is pressed, active and ticked (the tick read from `::before`); two plants (no level tick; `aria-pressed` not updated), both caught. `docs/todo.md`: row SELECTED-NOT-COLOUR. No /updates/ line (contract).
 - **Untouched:** the bank, tags, draw, `?topic=`, `?level=` resolution, boards, labels, spacing rules and description. The ticked level button is one tick wider, as the ticked topic button is.
 - **Local:** the verifier passes, all 12 plants caught.
-- **Next:** the PR; merge on green with merge-pr.py.
+- **Next:** [#990](https://github.com/OrthogonalMaffs/maffsgames/pull/990); merge on green with merge-pr.py.
 
 ## 2026-12-04 (cloud): KEYPAD-BOXES-PAGES (Who Ate All the Pies? and The 6 P's ask the fraction input's filled() before Check or Enter can mark; `docs/handover/contracts/2026-12-04-keypad-boxes-pages.md`)
 
