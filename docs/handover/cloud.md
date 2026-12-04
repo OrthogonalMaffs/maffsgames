@@ -98,39 +98,3 @@ Claude Code (cloud, lane A), branch `claude/gravity-tidy-179639362430874` from m
 
 Record: agent Claude Code; wall n/a; review cycles 1; amendments 1 (Amendment 1, 14:19: the Integration Duel item was Level 4, not A-Level); usage n/a.
 
-## 2026-12-04 (cloud): QUESTION-ID-SURVEY (how far per-question analytics reaches, and the shared design to extend it; lane B; `docs/handover/contracts/2026-12-04-question-id-survey.md`)
-
-Claude Code (cloud lane B), branch `claude/dreamy-allen-e3e2g1` from main 541bab9. Small tier: merge on green. Report only.
-- **Close-out, PB-LEVEL-TICK (#990):** in this branch's first commit (its entry below; its contract moved).
-- **Written:** `docs/audits/question-id-survey-2026-12-04.md`: 182 `question_answered` calls in 118 files, all classified; 16 pages name their question (3,788 of 37,827 answers, 10.0%); of the 97 question games that send neither, 85 have the stem on screen as text (42 different selectors) and 11 do not; 41 already hold an item id; only 11 static-bank games average 10 answers an item in three months. Design: `question_id` where an id exists, a marked stem elsewhere, decode on demand. Aa share: yes, from column `aa`, an Apps Script change.
-- **Decided for you:** no line in `docs/audits/REGISTER.md` (generated; "No PR edits REGISTER.md", `scripts/audit-register.py:25`); unlisted games are in the table.
-- **Method note:** stems were sampled in Chromium with check-answer-lock.py's Driver from a scratchpad harness (not in the repo); `extract-banks.py` run for the bank column (`data/banks/` is ignored).
-- **Done (close-out by UNLIST-CURLING-FRICTION, 4 Dec):** [#992](https://github.com/OrthogonalMaffs/maffsgames/pull/992) squash-merged as 6f650c7 (14:16:46 UTC). Route: a squash merge through the API against the PR head with no override comment on the PR, the shape merge-pr.py makes; this session did not run it, so that is read from GitHub, not from the lane's report. Main's runs on 6f650c7, each confirmed with gh api, attempt 1: check-site 47352246580, phone-fit-full 47352246438, pages 47352244646, all success. Contract moved to `docs/history/contracts/`.
-
-Record: agent Claude Code; wall n/a (#992's body carries no Record line; the PR opened 13:51 UTC and merged 14:16 UTC); review cycles n/a (not reported); amendments 0; usage n/a.
-
-## 2026-12-04 (cloud): GRAVITY-RULE (SR-37: g = 9.8 at A-Level, 9.81 at every other level, never 10; the four mechanics banks and a site check; `docs/handover/contracts/2026-12-04-gravity-rule.md`)
-
-Claude Code (cloud, lane A), branch `claude/friendly-franklin-fmt59x` from main 541bab9. Medium tier: merge on green.
-- **Close-out, KEYPAD-BOXES-PAGES (#989):** in this branch's first commit (its entry below; its contract moved).
-- **Canon:** SR-37 in §0.3, verbatim.
-- **Banks (items changed):** Force Resolver A-Level 21 (20 from g = 10, and the string item that quotes one's answer); Curling Friction A-Level 16, Level 4 4; Moments Master A-Level 1 (g cancels: 40 kg still); SUVAT Selector Level 4 2 (11.47 m and 44.15 m, to 2 d.p.), A-Level 4 that used 9.8 without saying so now say it (no number changed). Every key, g-dependent wrong option, quoted figure and working line recomputed; a precision stated where the answer is no longer exact.
-- **Verifiers (the four):** every figure that depends on g is a function of the g the item states; an item that uses g must state it, at its level's value. Plants: a key worked with the other level's g, an item stating it, g = 10 put back (Moments Master: the statement only, g cancels). Plants now go through plant_common.
-- **`scripts/check-gravity.py`** (Site-wide checks, one workflow line): a g of 10 anywhere; a stated g that is not its level's in the four banks; every other 9.8 or 9.81 classified (CLASSIFIED, with reasons); stale entries.
-- **For Jon (left as they are, in the PR):** Integration Duel's A-Level `∫ 9.81 dt` (never says it is g); Higher Power's constants card "g ≈ 9.81" (a pair every level can meet); SUVAT's unused `const g = 9.8`; three Curling Friction wrong options with no model to recompute.
-- **Done:** #991 squash-merged as 734dedf by merge-pr.py, first attempt, exit 0; main runs on 734dedf: check-site 47347978281, phone-fit-full 47347978170, pages 47347975084, each success on attempt 1. Contract moved to `docs/history/contracts/`.
-- **Correction:** #991 called Integration Duel's `∫ 9.81 dt` an A-Level item. It is in the Level 4 bank and conforms at 9.81; corrected in GRAVITY-TIDY (above).
-
-Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
-
-## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/history/contracts/2026-12-04-pb-level-tick.md`)
-
-Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205afe (#989's merge). Small tier: merge on green.
-- **Close-out, PROPORTION-TOPIC (#988):** in this branch's first commit (its entry below; its contract moved).
-- **Changed:** `games/proportion-blaster/index.html`: the tick rule covers `.level-btn.active`; both level buttons carry `aria-pressed`; one `setLevel()` sets the level, the class and `aria-pressed` for a click and for `?level=` alike (it replaces the two inline copies). `scripts/verify-proportion-blaster.py`: on each of the 7 URL cases and after each level click, the selected level alone is pressed, active and ticked (the tick read from `::before`); two plants (no level tick; `aria-pressed` not updated), both caught. `docs/todo.md`: row SELECTED-NOT-COLOUR. No /updates/ line (contract).
-- **Untouched:** the bank, tags, draw, `?topic=`, `?level=` resolution, boards, labels, spacing rules and description. The ticked level button is one tick wider, as the ticked topic button is.
-- **Local:** the verifier passes, all 12 plants caught.
-- **Done (close-out by QUESTION-ID-SURVEY, 4 Dec):** [#990](https://github.com/OrthogonalMaffs/maffsgames/pull/990) squash-merged as a31e35b by merge-pr.py (12:00 UTC). Main's runs on a31e35b, each confirmed with gh api, attempt 1: check-site 47330278739, phone-fit-full 47330278566, pages 47330276186, all success. Contract moved to `docs/history/contracts/`.
-
-Record: agent Claude Code; wall about 0:50 at most (the contract's latest time, Jon's 10:53, to the PR opening, 11:43 UTC as GitHub shows it; #990's body and comments carry no Record line, so this is read from those two times, not the lane's own report); review cycles n/a (not reported); amendments 0; usage n/a.
-
