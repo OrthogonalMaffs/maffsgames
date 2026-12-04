@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/handover/contracts/2026-12-04-pb-level-tick.md`)
+
+Claude Code (cloud lane B), branch `claude/sleepy-feynman-exiiwy` from main d205afe (#989's merge). Small tier: merge on green.
+- **Close-out, PROPORTION-TOPIC (#988):** in this branch's first commit (its entry below; its contract moved).
+- **Next:** the page, the verifier, the todo row, the PR.
+
 ## 2026-12-04 (cloud): KEYPAD-BOXES-PAGES (Who Ate All the Pies? and The 6 P's ask the fraction input's filled() before Check or Enter can mark; `docs/handover/contracts/2026-12-04-keypad-boxes-pages.md`)
 
 Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 08501ca. Medium tier (merge on green). Lane B (PROPORTION-TOPIC, #988) runs alongside.
@@ -83,7 +89,9 @@ Claude Code (cloud lane B, Jon 09:11), branch `claude/sweet-shannon-mcqqza` from
 - **Changed:** the page: every item tagged (gcse 42 proportion, 12 ratio, 4 other; alevel 43, 4, 8), the 13 new items (gcse[34..41], alevel[50..54]), a Proportion/Mix row (Mix the default, `aria-pressed` and a tick), `?topic=`, the draw, boards `gcse-proportion` and `alevel-proportion` (declared in its `MaffsLevel.resolve` boards; Mix on `gcse` and `alevel` as before); the hub row; the verifier (topic rule, rounds, URL, boards, five new plants, on plant_common); roster row 42; /updates/; todo row URL-OPTION-READER.
 - **Decided for you:** (1) alevel[40] and [41] ("If y = kxⁿ, and doubling x...") are tagged 'proportion': y = kxⁿ is the proportional law written out, and Project Claude's count of 38 includes them; (2) score history and the personal-best key follow the board, so a Proportion best never overwrites a Mix best; (3) inserting eight GCSE items moved gcse[34..49] to [42..57] in the verifier's tables.
 - **For Jon:** at 320x568 the Start button's bottom edge is now at 593 px, below the fold (the new row is 53 px; the start-screen fold is report-only).
-- **State:** see the PR's report.
+- **Done (close-out by PB-LEVEL-TICK, 4 Dec):** [#988](https://github.com/OrthogonalMaffs/maffsgames/pull/988) squash-merged as e1b963e by merge-pr.py, exit 0 (its last line: "main e1b963e run 47319026736: GREEN"). Main's runs on e1b963e, each confirmed with gh api, attempt 1: check-site 47319026736, phone-fit-full 47319026648, pages 47319025952, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall 1:15 (Jon's 09:11 start to the PR opening, 10:26 UTC as GitHub shows it; #988's body and comments carry no Record line, so this is read from those two times, not the lane's own report); review cycles 1; amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): KEYPAD-BOXES (the shared fraction boxes refuse a decimal point; over them the keypad has no "." key, its minus is ±, its tag is off the fraction line; `docs/handover/contracts/2026-12-04-keypad-boxes.md`)
 
