@@ -86,7 +86,7 @@ function doPost(e) {
 // Bump SCRIPT_VERSION whenever this file is redeployed. Hitting the /exec URL
 // in a browser then tells you which code is actually live — without it there is
 // no way to confirm a deploy landed, or which of several projects serves the URL.
-const SCRIPT_VERSION = '2026-11-22-a';
+const SCRIPT_VERSION = '2026-12-04-a';
 
 function doGet(e) {
   return jsonResponse({
@@ -293,7 +293,7 @@ function sendDailyReport() {
   // before MailApp was ever reached — the report is the point, the charts are
   // decoration. See safeRebuildDashboard.
   var kinds = rptLoadKinds();
-  if (yesterdayRows.length === 0) { safeRebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows); return; }
+  if (yesterdayRows.length === 0) { safeRebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows); return; }
 
   var starts = yesterdayRows.filter(function(r) { return r[col['event']] === 'game_started'; });
   var completions = yesterdayRows.filter(function(r) { return r[col['event']] === 'game_completed'; });
@@ -340,7 +340,7 @@ function sendDailyReport() {
 
   MailApp.sendEmail(REPORT_EMAIL, subject, body);
 
-  safeRebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows);
+  safeRebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows);
 }
 
 // Chart operations (removeChart / newChart / insertChart) sporadically fail with
@@ -352,9 +352,9 @@ function sendDailyReport() {
 // and rebuilt from scratch on every run, so a failed or half-built dashboard
 // repairs itself within 24 hours. The daily email does not — it happens once and
 // is gone. Never let the decoration take down the report.
-function safeRebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows) {
+function safeRebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows) {
   try {
-    rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows);
+    rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows);
   } catch (err) {
     console.error('rebuildDashboard failed (dashboard will rebuild on the next run): ' + err);
   }
@@ -903,7 +903,10 @@ function rptFacts(dash, r, weekRows, col) {
 // ============================================================
 //  DASHBOARD — auto-rebuilds with charts
 // ============================================================
-function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows) {
+// allRows: every data row of the Sheet, read only by the daily trend tables (DASHBOARD-TREND); every other section
+// reads weekRows, monthRows or prevWeekRows as before. Without it (an older caller) the trend reads monthRows, and its
+// averages are blank wherever they would reach before monthRows' first row.
+function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows) {
   var ss = SpreadsheetApp.open(DriveApp.getFilesByName(SHEET_NAME).next());
   var dash = ss.getSheetByName(DASH_NAME);
   if (dash) {
@@ -919,6 +922,7 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows) {
   var r = 1; // current row pointer
   kinds = kinds || rptLoadKinds();
   prevWeekRows = prevWeekRows || [];
+  allRows = allRows || monthRows;
 
   // ── TITLE ──
   dash.getRange(r, 1).setValue('MaffsGames Dashboard').setFontSize(16).setFontWeight('bold');
@@ -1053,55 +1057,52 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows) {
     r++;
   });
   r++;
+  // No chart: the level pie was retired (DASHBOARD-TREND, Jon 4 Dec 2026: it repeated this table in a dozen slices).
 
-  // Chart 2: Level pie chart
-  if (levels.length > 0) {
-    dashChart(dash, {type: Charts.ChartType.PIE, ranges: [dash.getRange(t2Start+1, 1, levels.length+1, 2)],
-      row: t2Start, col: 6, options: {title: 'Level Split — Last 7 Days', width: 400, height: 280,
-      colors: ['#22c55e','#3b82f6','#f97316','#8b5cf6','#ef4444','#0ea5e9']}});
-    r = rowBelowChart(r, t2Start, 280);
-  }
-
-  // J: Daily Activity, last
+  // J: Daily Activity, last (DASHBOARD-TREND, Jon 4 Dec 2026)
   // ══════════════════════════════════════
-  //  TABLE 5: Daily Activity (30 days)
+  //  TABLE 5: Daily Activity (30 days, 7-day average) and the Trend data tab (90 days, 28-day average)
   // ══════════════════════════════════════
-  // Games started (every game) and questions answered (question games only, marked or not: a count of answers, not
-  // accuracy; rooms and shot games left out by rptKind, as in rptBuild). Contract DAILY-ANSWERS, Jon 17 Nov 2026.
+  // Both tables come from one builder, rptDailyTrend. Four single-axis LINE charts sit beside the 30-day table in a
+  // two-by-two grid: games started on top, questions answered below; 30 days on the left, 90 on the right. Each shows
+  // the daily count thin and light and its rolling average bold in the same hue, straight lines (DASHBOARD-GLANCE).
   var dayKinds = kinds || rptLoadKinds();
-  var dailyStarts = rptMap(), dailyAnswers = rptMap();
-  monthRows.forEach(function(x) {
-    var ev = x[col['event']];
-    if (ev !== 'game_started' && ev !== 'question_answered') return;
-    var day = Utilities.formatDate(new Date(x[col['timestamp']]), TIMEZONE, 'yyyy-MM-dd');
-    if (ev === 'game_started') rptAdd(dailyStarts, day);
-    else if (rptKind(String(x[col['game_slug']]), dayKinds) === 'question') rptAdd(dailyAnswers, day);
-  });
-  var days = Object.keys(dailyStarts).concat(Object.keys(dailyAnswers).filter(function(d) {
-    return !rptHas(dailyStarts, d);
-  })).sort();
+  var trendHead = function(n) {
+    return ['Date', 'Games Started', 'Started (' + n + '-day avg)', 'Questions Answered', 'Answered (' + n + '-day avg)'];
+  };
+  var month = rptDailyTrend(allRows, col, dayKinds, 30, 7);
+  var quarter = rptDailyTrend(allRows, col, dayKinds, 90, 28);
 
   var t5Start = r;
   dash.getRange(r, 1).setValue('Daily Activity — Last 30 Days').setFontWeight('bold').setFontSize(11);
   r++;
-  dash.getRange(r, 1, 1, 3).setValues([['Date', 'Games Started', 'Questions Answered']]).setFontWeight('bold').setBackground('#f0f0f0');
+  dash.getRange(r, 1, 1, 5).setValues([trendHead(7)]).setFontWeight('bold').setBackground('#f0f0f0');
   r++;
-  days.forEach(function(d) {
-    dash.getRange(r, 1, 1, 3).setValues([[d, rptGet(dailyStarts, d, 0), rptGet(dailyAnswers, d, 0)].map(cellValue)]);
-    r++;
-  });
+  dash.getRange(r, 1, month.length, 5).setValues(month.map(function(x) { return x.map(cellValue); }));
+  dash.getRange(r, 3, month.length, 1).setNumberFormat('0.0');
+  dash.getRange(r, 5, month.length, 1).setNumberFormat('0.0');
+  r += month.length;
 
-  // Chart 5: Daily activity line chart, games started on the left axis, questions answered on the right. The
-  // series are named from the header row (dashChart), and the lines are straight: a smoothed curve
-  // overshot the real points and dipped below zero near a trough (DASHBOARD-GLANCE).
-  if (days.length > 1) {
-    dashChart(dash, {type: Charts.ChartType.LINE, ranges: [dash.getRange(t5Start+1, 1, days.length+1, 3)],
-      row: t5Start, col: 6, options: {title: 'Daily Games Started and Questions Answered — Last 30 Days',
-      legend: {position: 'bottom'}, width: 500, height: 280, colors: ['#0ea5e9', '#0d9488'],
-      series: {0: {targetAxisIndex: 0}, 1: {targetAxisIndex: 1}},
-      vAxes: {0: {title: 'Games started'}, 1: {title: 'Questions answered'}}}});
-    r = rowBelowChart(r, t5Start, 280);
-  }
+  var trend = rptTrendTab(ss, quarter, trendHead(28));
+
+  // The 30-day ranges start at the table's header row (t5Start+1), the 90-day ones at the Trend data tab's (row 2).
+  var mRows = month.length + 1, qRows = quarter.length + 1;
+  var below = t5Start + Math.ceil(TREND_CHART_H / DEFAULT_ROW_PX) + 1;   // the bottom pair, directly below the top
+  [
+    {title: 'Games Started — Last 30 Days (bold: 7-day average)', colour: '#0ea5e9', light: '#7dd3fc',
+      ranges: [dash.getRange(t5Start+1, 1, mRows, 3)], row: t5Start, col: 6},
+    {title: 'Games Started — Last 90 Days (bold: 28-day average)', colour: '#0ea5e9', light: '#7dd3fc',
+      ranges: [trend.getRange(2, 1, qRows, 3)], row: t5Start, col: 6 + TREND_CHART_COLS},
+    {title: 'Questions Answered — Last 30 Days (bold: 7-day average)', colour: '#0d9488', light: '#5eead4',
+      ranges: [dash.getRange(t5Start+1, 1, mRows, 1), dash.getRange(t5Start+1, 4, mRows, 2)], row: below, col: 6},
+    {title: 'Questions Answered — Last 90 Days (bold: 28-day average)', colour: '#0d9488', light: '#5eead4',
+      ranges: [trend.getRange(2, 1, qRows, 1), trend.getRange(2, 4, qRows, 2)], row: below, col: 6 + TREND_CHART_COLS}
+  ].forEach(function(c) {
+    dashChart(dash, {type: Charts.ChartType.LINE, ranges: c.ranges, row: c.row, col: c.col, options: {title: c.title,
+      legend: {position: 'bottom'}, width: TREND_CHART_W, height: TREND_CHART_H, colors: [c.light, c.colour],
+      series: {0: {lineWidth: 1}, 1: {lineWidth: 3}}}});
+  });
+  r = rowBelowChart(r, below, TREND_CHART_H);
 
   // ── Formatting ──
   dash.setColumnWidth(1, 220);
@@ -1139,6 +1140,78 @@ function rowBelowChart(r, tStart, chartPx) {
   return Math.max(r, tStart + Math.ceil(chartPx / DEFAULT_ROW_PX) + 1);
 }
 
+// The four trend charts (DASHBOARD-TREND): one size, two to a row. A chart starts in column 6 or 6 + TREND_CHART_COLS;
+// those five columns keep Sheets' default 100 px, so a 480 px chart leaves a 20 px gap before its neighbour.
+const TREND_CHART_W = 480, TREND_CHART_H = 280, TREND_CHART_COLS = 5;
+const TREND_TAB = 'Trend data';
+
+// One row per calendar day (TIMEZONE) for the last `days` days, oldest first, today included, no gaps (DASHBOARD-TREND,
+// Jon 4 Dec 2026): [date, games started, its avgDays-day mean, questions answered, its mean]. Games started counts every
+// game; questions answered counts question games only, marked or not (rptKind, as rptBuild; DAILY-ANSWERS, Jon 17 Nov
+// 2026). A mean is trailing (that day and the avgDays - 1 before it), to 1 decimal place, so it reads rows from
+// avgDays - 1 days before the first date shown. A day whose window reaches before the Sheet's first data row has no
+// mean (''), never a mean over days the Sheet does not hold. Rows are compared by time before any is given a day, so
+// only the last few months are formatted.
+function rptDailyTrend(allRows, col, kinds, days, avgDays) {
+  var now = new Date();
+  var today = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd');
+  var span = days + avgDays - 1, keys = [];
+  for (var i = span - 1; i >= 0; i--) keys.push(rptDayShift(today, -i));
+  var cut = new Date(now.getTime() - (span + 1) * 86400000);   // a day's margin for the clock change
+  var starts = rptMap(), answers = rptMap(), earliest = null;
+  allRows.forEach(function(x) {
+    var t = new Date(x[col['timestamp']]);
+    if (isNaN(t.getTime())) return;
+    if (earliest === null || t < earliest) earliest = t;
+    if (t < cut) return;
+    var ev = x[col['event']];
+    if (ev !== 'game_started' && ev !== 'question_answered') return;
+    var day = Utilities.formatDate(t, TIMEZONE, 'yyyy-MM-dd');
+    if (day < keys[0] || day > today) return;
+    if (ev === 'game_started') rptAdd(starts, day);
+    else if (rptKind(String(x[col['game_slug']]), kinds) === 'question') rptAdd(answers, day);
+  });
+  var firstDay = earliest === null ? null : Utilities.formatDate(earliest, TIMEZONE, 'yyyy-MM-dd');
+  var s = keys.map(function(k) { return rptGet(starts, k, 0); });
+  var a = keys.map(function(k) { return rptGet(answers, k, 0); });
+  var mean = function(v, j) {
+    var sum = 0;
+    for (var k = j - avgDays + 1; k <= j; k++) sum += v[k];
+    return Math.round(sum * 10 / avgDays) / 10;
+  };
+  var out = [];
+  for (var j = avgDays - 1; j < keys.length; j++) {
+    var whole = firstDay !== null && keys[j - avgDays + 1] >= firstDay;
+    out.push([keys[j], s[j], whole ? mean(s, j) : '', a[j], whole ? mean(a, j) : '']);
+  }
+  return out;
+}
+
+// A 'yyyy-MM-dd' day key moved n calendar days (calendar arithmetic, so a clock change never skips or repeats a day).
+function rptDayShift(key, n) {
+  var p = key.split('-');
+  return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n)).toISOString().slice(0, 10);
+}
+
+// The Trend data tab: the 90-day table, created if missing, cleared and rebuilt each run (DASHBOARD-TREND), as the
+// Dashboard is (its number formats reset too: Sheet.clear() keeps them). Returns the tab, for the charts' ranges.
+function rptTrendTab(ss, rows, head) {
+  var tab = ss.getSheetByName(TREND_TAB);
+  if (tab) {
+    tab.clear();
+    tab.getRange(1, 1, tab.getMaxRows(), tab.getMaxColumns()).setNumberFormat('General');
+  } else {
+    tab = ss.insertSheet(TREND_TAB);
+  }
+  tab.getRange(1, 1).setValue('Daily Activity — Last 90 Days').setFontWeight('bold').setFontSize(11);
+  tab.getRange(2, 1, 1, 5).setValues([head]).setFontWeight('bold').setBackground('#f0f0f0');
+  tab.getRange(3, 1, rows.length, 5).setValues(rows.map(function(x) { return x.map(cellValue); }));
+  tab.getRange(3, 3, rows.length, 1).setNumberFormat('0.0');
+  tab.getRange(3, 5, rows.length, 1).setNumberFormat('0.0');
+  tab.setColumnWidth(1, 100);
+  return tab;
+}
+
 // ============================================================
 //  AUTO-SETUP — creates daily trigger on first run
 // ============================================================
@@ -1168,7 +1241,7 @@ function testDashboard() {
   var monthRows = allRows.filter(function(r) { return new Date(r[col['timestamp']]) >= monthAgo; });
   var prevWeekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 14);
   var prevWeekRows = allRows.filter(function(r) { var t = new Date(r[col['timestamp']]); return t >= prevWeekAgo && t < weekAgo; });
-  rebuildDashboard(weekRows, monthRows, col, rptLoadKinds(), prevWeekRows);
+  rebuildDashboard(weekRows, monthRows, col, rptLoadKinds(), prevWeekRows, allRows);
 }
 
 // ============================================================

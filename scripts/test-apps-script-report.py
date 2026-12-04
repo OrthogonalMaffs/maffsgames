@@ -47,11 +47,15 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
     levels and question ids read back from the Sheet, does the same and writes no cell that could be a formula.
     What Sheets does with the apostrophe is modelled here (it is not part of the value read back), not run.
     Two planted faults: cellValue passing the string through, and a Dashboard row written without it.
-  - i. daily activity (DAILY-ANSWERS, Jon 17 Nov 2026): the Dashboard's last table is Date | Games Started | Questions
-    Answered, one row for every day with either count (a missing count is 0). Questions answered counts question games
-    only (rptKind 'question'), marked or not; rooms and shot games are left out. Its chart is one LINE chart over the 3
-    columns, starts on the left axis and answers on the right, with a legend. Figures written by hand. Three planted
-    faults: room answers counted, shot answers counted, a day with no starts dropped.
+  - i. daily activity (DAILY-ANSWERS, Jon 17 Nov 2026; DASHBOARD-TREND, Jon 4 Dec 2026): the Dashboard's last table is
+    Date | Games Started | Started (7-day avg) | Questions Answered | Answered (7-day avg) for the last 30 days, and the
+    "Trend data" tab holds the same for 90 days with 28-day averages. Two fixtures through sendDailyReport (one spanning
+    the 117 days the 90-day averages read, one starting on 20 Oct); Python (daily_checks) recomputes every date, count
+    and average from the fixture rows: London days, no gaps, 0 on an empty day, questions answered from question games
+    only, averages blank where their window reaches before the first row. Four single-axis LINE charts (two series each,
+    count thin and light, average bold) in a two-by-two grid beside the 30-day table; no level pie; the level table as
+    it was. Plants: room or shot answers counted, a gap in the dates, a 6-day or 27-day window, an average over missing
+    days, a dual axis, the pie put back, curveType back.
   - j. the Dashboard at a glance (DASHBOARD-GLANCE, Jon 18 Nov 2026), sections A to H on hand-written Sheet rows and
     hand-written GA4 tab rows, through sendDailyReport (so its weekRows, monthRows and prevWeekRows): A the week
     against the previous 7 ("new" from 0, % correct in points and always grey); B1 questions under 10% right on 10+
@@ -67,15 +71,19 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
   - DASHBOARD-PERCENT-CELLS (19 Nov 2026): the stub keeps number formats through clear(), as real Sheets does; a
     stale "0%" planted on a count cell is gone after a rebuild, and every number in a percent-formatted cell is 0 to 1
     (text, which Sheets shows unchanged, is left out). Plant: the rebuild's format reset removed.
-  - DASHBOARD-FIXES (18 Nov 2026): all four charts (Top Games, Accuracy, the level pie, Daily Activity) are built by
-    one helper, each with setNumHeaders(1), so a header row is never drawn as data; newChart() appears once. Plant:
-    the pie built without it.
+  - DASHBOARD-FIXES (18 Nov 2026): every chart (Top Games, Accuracy and, from DASHBOARD-TREND, the four trend charts) is
+    built by one helper, each with setNumHeaders(1), so a header row is never drawn as data; newChart() appears once.
+    Plant: the line charts built without it.
 
     python scripts/test-apps-script-report.py [--sample]
 """
+import datetime
+import fractions
 import json
+import math
 import pathlib
 import sys
+import zoneinfo
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -84,6 +92,7 @@ import plant_common as pc  # noqa: E402
 BASE = HERE.parent
 SRC = BASE / "docs" / "apps-script-endpoint.js"
 GAMES = BASE / "data" / "games.json"
+LONDON = zoneinfo.ZoneInfo("Europe/London")
 
 HARNESS = r"""
 ([src, fixtureGames]) => {
@@ -153,7 +162,7 @@ HARNESS = r"""
         getLastRow: () => data.length,
         appendRow(r) { data.push(r); },
         getRange(r, c, nr, nc) {
-          const rg = { dims: [r, c, nr || 1, nc || 1], setValue(v) { sh.cells[r + ',' + c] = v; return rg; },
+          const rg = { dims: [r, c, nr || 1, nc || 1], sheet: name, setValue(v) { sh.cells[r + ',' + c] = v; return rg; },
             setValues(vs) { vs.forEach((line, i) => line.forEach((v, j) => sh.cells[(r + i) + ',' + (c + j)] = v)); return rg; },
             getValues: () => [data[r - 1].slice(c - 1, c - 1 + (nc || 1))] };
           ['setFontSize', 'setFontWeight', 'setFontStyle'].forEach(m => rg[m] = () => rg);
@@ -253,9 +262,19 @@ HARNESS = r"""
     ok('the Dashboard: question-game accuracy, hardest by question_id, rooms, the shot line',
       dt.indexOf('Accuracy by Game — Last 7 Days (question games, min 30') >= 0 && dt.indexOf('alpha-q | gcse | h00000001 | 12 | 3') >= 0 &&
       dt.indexOf('Room | Started | Escaped | Escape % | Timed out | Attempts per lock') >= 0 && dt.indexOf('escape-alpha | 4 | 1 | 25% | 2 | 4') >= 0 && dt.indexOf('Left out of accuracy') >= 0 && dt.indexOf('1 game sends question_id so far') >= 0, dt);
+    {
+      // DASHBOARD-TREND: the level table as it was (the week's starts: escape-alpha 4 and escape-beta 2, level "all"),
+      // its pie gone, and the next section starting one blank row below the table
+      const dl = dt.split('\n'), lb = dl.indexOf('Level Breakdown — Last 7 Days');
+      ok('the Dashboard: the level table unchanged, no level pie, Daily Activity one blank row below it',
+         lb > 0 && JSON.stringify(dl.slice(lb + 1, lb + 4)) === JSON.stringify(['Level | Starts', 'all | 6', '']) &&
+         dl[lb + 4] === 'Daily Activity — Last 30 Days' &&
+         !env.charts.some(c => c.some(([k, a]) => (k === 'setChartType' && a[0] === 'PIE') || (k === 'setOption' && a[0] === 'title' && /Level/.test(a[1])))),
+         JSON.stringify(dl.slice(lb, lb + 5)));
+    }
     out.push(['__sample_email', true, mail.body]); out.push(['__sample_dash', true, dt]);
     out.push(['__charts', true, JSON.stringify(env.charts)]);
-    allCharts.push(...env.charts);   // Top Games, Accuracy and the pie; section i adds Daily Activity
+    allCharts.push(...env.charts);   // Top Games and Accuracy; section i adds the four trend charts
 
     // ---- doPost: the column-order rule (ROOM-TIMES). The 18 columns before 7 Nov 2026 keep their order and
     // detail is appended last; each posted field lands under its own header; a Sheet whose row 1 has only the old
@@ -451,72 +470,102 @@ HARNESS = r"""
       ok('g. no tally was written onto a built-in object', stray.length === 0, stray.join(', '));
     }
 
-    // ---- i. daily activity: games started and questions answered (DAILY-ANSWERS, Jon 17 Nov 2026). Rows of their
-    // own over five days; the expected table is written by hand below.
+    // ---- i. daily activity and the trend charts (DAILY-ANSWERS, Jon 17 Nov 2026; DASHBOARD-TREND, Jon 4 Dec 2026).
+    // Two fixtures through sendDailyReport (so its real allRows): fx spans 117 days, 11 Jul to 4 Nov 2026, the most
+    // the 90-day table's 28-day averages read, with empty days, a run of empty days, rows near London's midnight on
+    // both sides of the clock change (25 Oct), and room and shot answers that never count; short starts on 20 Oct, so
+    // every average reaching before it must be blank. The tables are read from the cells and handed to Python
+    // (daily_checks), which recomputes every count and average from the fixture rows itself.
     {
-      const day = (d, h) => d + 'T' + (h || '10') + ':00:00.000Z';
-      const dr = [];
-      const n = (k, f) => { for (let i = 0; i < k; i++) dr.push(f(i)); };
-      // 30 Oct: 3 starts (two question, one room); 4 question answers, one of them correct: null (not marked, still
-      // an answer); 5 room answers and 3 shot answers, left out
-      n(2, () => row(day('2026-10-30'), 'game_started', 'alpha-q', 'gcse'));
-      dr.push(row(day('2026-10-30'), 'game_started', 'escape-alpha', 'all'));
-      n(3, i => row(day('2026-10-30', '11'), 'question_answered', 'alpha-q', 'gcse', i < 2, 'h00000001'));
-      { const r = row(day('2026-10-30', '11'), 'question_answered', 'alpha-q', 'gcse', '', 'h00000001'); r[6] = null; dr.push(r); }
-      n(5, i => row(day('2026-10-30', '12'), 'question_answered', 'escape-alpha', 'all', i < 1, 'h0000000a'));
-      n(3, i => row(day('2026-10-30', '12'), 'question_answered', 'trig-wars', 'gcse', i < 1));
-      // 31 Oct: answers but no starts (a game begun before midnight): 0 starts, 6 answers
-      n(6, i => row(day('2026-10-31', '00'), 'question_answered', 'beta-q', 'gcse', i < 3));
-      // 1 Nov: 2 starts (a question game and a shot game), only shot answers: 2 starts, 0 answers
-      dr.push(row(day('2026-11-01'), 'game_started', 'beta-q', 'gcse'), row(day('2026-11-01'), 'game_started', 'trig-wars', 'gcse'));
-      n(2, () => row(day('2026-11-01', '11'), 'question_answered', 'trig-wars', 'gcse', true));
-      // 2 Nov: room answers only: neither count, so no row
-      n(4, i => row(day('2026-11-02'), 'question_answered', 'escape-beta', 'all', i < 2));
-      // 3 Nov: 1 start, 3 question answers and 2 room answers
-      dr.push(row(day('2026-11-03'), 'game_started', 'alpha-q', 'gcse'));
-      n(3, i => row(day('2026-11-03', '11'), 'question_answered', 'alpha-q', 'gcse', i < 1, 'h00000002'));
-      n(2, () => row(day('2026-11-03', '11'), 'question_answered', 'escape-beta', 'all', false));
-      ({ api, env } = load('ok', null, dr));
-      api.rebuildDashboard(dr, dr, col, api.rptLoadKinds());
-      const di = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).split('\n') : [];
-      const at5 = di.indexOf('Daily Activity — Last 30 Days');
-      const t5 = at5 < 0 ? [] : di.slice(at5 + 1);
-      while (t5.length && t5[t5.length - 1] === '') t5.pop();
-      ok('i. the table: Date, Games Started, Questions Answered; a row for every day with either count, 0 where missing',
-         JSON.stringify(t5) === JSON.stringify(['Date | Games Started | Questions Answered', '2026-10-30 | 3 | 4', '2026-10-31 | 0 | 6',
-           '2026-11-01 | 2 | 0', '2026-11-03 | 1 | 3']), JSON.stringify(t5));
-      const c5 = env.charts.find(c => c.some(([k, a]) => k === 'setOption' && a[0] === 'title' && /^Daily/.test(a[1]))) || [];
-      const opt = {}; c5.forEach(([k, a]) => { if (k === 'setOption') opt[a[0]] = a[1]; });
-      const call = name => (c5.find(([k]) => k === name) || [null, []])[1];
-      const rng = (call('addRange')[0] || {}).dims || [];
-      ok('i. the chart: a LINE over Date and two series, one row per day plus the header, where it was',
-         call('setChartType')[0] === 'LINE' && rng[1] === 1 && rng[2] === 5 && rng[3] === 3 && rng[0] === at5 + 2 &&
-         JSON.stringify(call('setPosition')) === JSON.stringify([at5 + 1, 6, 0, 0]), JSON.stringify(c5.filter(([k]) => k !== 'setOption')));
-      ok('i. the chart: starts on axis 0, answers on axis 1, both axes titled, a legend at the bottom, size and colours',
-         opt.title === 'Daily Games Started and Questions Answered — Last 30 Days' && JSON.stringify(opt.legend) === '{"position":"bottom"}' &&
-         opt.series && opt.series[1] && opt.series[1].targetAxisIndex === 1 && (!opt.series[0] || (opt.series[0].targetAxisIndex || 0) === 0) &&
-         opt.vAxes && opt.vAxes[0].title === 'Games started' && opt.vAxes[1].title === 'Questions answered' &&
-         opt.width === 500 && opt.height === 280 && JSON.stringify(opt.colors) === '["#0ea5e9","#0d9488"]',
-         JSON.stringify(opt));
-      ok('i. the chart: series named from the header row (setNumHeaders 1) and straight lines (no curveType)',
-         JSON.stringify(call('setNumHeaders')) === '[1]' && !('curveType' in opt), JSON.stringify([call('setNumHeaders'), opt]));
-      out.push(['__charts_i', true, JSON.stringify(env.charts)]);
-      allCharts.push(...env.charts);
+      const fixture = (first, last, seed) => {
+        const out = []; let x = seed;
+        const rnd = k => { x = (x * 1103515245 + 12345) % 2147483648; return x % k; };
+        for (let t = Date.parse(first + 'T00:00:00Z'); t <= Date.parse(last + 'T00:00:00Z'); t += 86400000) {
+          const d = new Date(t).toISOString().slice(0, 10), n = Math.round((t - Date.parse(first + 'T00:00:00Z')) / 86400000);
+          if (d === first) { out.push(row(d + 'T09:00:00.000Z', 'game_started', 'alpha-q', 'gcse')); continue; }
+          if (n % 6 === 3 || (d >= '2026-09-01' && d <= '2026-09-04')) continue;   // empty days, and a run of four
+          // 23:30Z is the next day in London in summer (BST) and the same day after 25 Oct (GMT); 06:50Z on the last
+          // day is before NOW (07:00Z), so today is included
+          const hours = d === last ? ['06:50'] : ['09:00', '13:15', '23:30'];
+          hours.forEach(h => {
+            const ts = d + 'T' + h + ':00.000Z';
+            for (let i = rnd(4); i > 0; i--) out.push(row(ts, 'game_started', ['alpha-q', 'escape-alpha', 'trig-wars'][rnd(3)], 'gcse'));
+            for (let i = rnd(9); i > 0; i--) out.push(row(ts, 'question_answered', 'alpha-q', 'gcse', rnd(2) === 0, ''));
+            for (let i = rnd(3); i > 0; i--) out.push(row(ts, 'question_answered', 'escape-alpha', 'all', true, ''));
+            for (let i = rnd(3); i > 0; i--) out.push(row(ts, 'question_answered', 'trig-wars', 'gcse', false, ''));
+          });
+          if (rnd(5) === 0) out.push(row(ts0(d), 'game_abandoned', 'alpha-q', 'gcse'));   // other events never count
+        }
+        return out;
+      };
+      const ts0 = d => d + 'T12:00:00.000Z';
+      const fx = fixture('2026-07-11', '2026-11-04', 7), short = fixture('2026-10-20', '2026-11-04', 11);
+      const cellsAt = (sh, r0, n) => { const t = []; for (let r = r0; r < r0 + n; r++) t.push([1, 2, 3, 4, 5].map(c => sh.cells[r + ',' + c])); return t; };
+      const headRow = (sh, text) => { const k = Object.keys(sh.cells).find(k => sh.cells[k] === text && k.split(',')[1] === '1'); return k ? Number(k.split(',')[0]) : -1; };
+      const daily = {};
+      [['fx', fx], ['short', short]].forEach(([name, rs]) => {
+        ({ api, env } = load('ok', null, rs));
+        api.sendDailyReport();
+        const sh = env.sheets['Dashboard'], tab = env.sheets['Trend data'];
+        const h30 = sh ? headRow(sh, 'Daily Activity — Last 30 Days') : -1, h90 = tab ? headRow(tab, 'Daily Activity — Last 90 Days') : -1;
+        daily[name] = {
+          rows: rs.map(r => [r[0], r[1], r[2]]),
+          head30: h30 > 0 ? cellsAt(sh, h30 + 1, 1)[0] : null, t30: h30 > 0 ? cellsAt(sh, h30 + 2, 30) : null,
+          head90: h90 > 0 ? cellsAt(tab, h90 + 1, 1)[0] : null, t90: h90 > 0 ? cellsAt(tab, h90 + 2, 90) : null, h90,
+          fmt30: h30 > 0 ? [3, 5].map(c => sh.numFmt[(h30 + 2) + ',' + c]) : null };
+        if (name !== 'fx') return;
+        // ---- the four trend charts
+        const di = dashText(sh).split('\n');
+        const titleOf = c => (c.find(([k, a]) => k === 'setOption' && a[0] === 'title') || [null, [0, '?']])[1][1];
+        const T = ['Games Started — Last 30 Days (bold: 7-day average)', 'Games Started — Last 90 Days (bold: 28-day average)',
+          'Questions Answered — Last 30 Days (bold: 7-day average)', 'Questions Answered — Last 90 Days (bold: 28-day average)'];
+        const lines = env.charts.filter(c => (c.find(([k]) => k === 'setChartType') || [0, []])[1][0] === 'LINE');
+        ok('i. exactly four trend charts, titled as the contract says, and no other LINE chart',
+           lines.length === 4 && JSON.stringify(lines.map(titleOf)) === JSON.stringify(T), JSON.stringify(lines.map(titleOf)));
+        const spec = c => {
+          const opt = {}; c.forEach(([k, a]) => { if (k === 'setOption') opt[a[0]] = a[1]; });
+          const rg = c.filter(([k]) => k === 'addRange').map(([, a]) => ({ sheet: a[0].sheet, dims: a[0].dims }));
+          return { opt, rg, pos: (c.find(([k]) => k === 'setPosition') || [0, []])[1], heads: c.filter(([k]) => k === 'setNumHeaders').map(([, a]) => a[0]) };
+        };
+        const S = T.map(t => spec(lines.find(c => titleOf(c) === t) || []));
+        const single = o => !o.vAxes && !Object.keys(o.series || {}).some(k => (o.series[k].targetAxisIndex || 0) !== 0);
+        ok('i. each trend chart has one vertical axis (no vAxes, no series on axis 1)', S.every(x => single(x.opt)), JSON.stringify(S.map(x => x.opt)));
+        // two series: the ranges' columns, less the date column, at the header row's height plus one row a day
+        const cols = x => x.rg.reduce((n, g) => n + g.dims[3], 0) - 1;
+        const want = [['Dashboard', h30 + 1, 31, [[1, 3]]], ['Trend data', 2, 91, [[1, 3]]], ['Dashboard', h30 + 1, 31, [[1, 1], [4, 2]]], ['Trend data', 2, 91, [[1, 1], [4, 2]]]];
+        ok('i. each trend chart: two series, from the date, count and average columns of its own table, header row first',
+           S.every((x, i) => cols(x) === 2 && JSON.stringify(x.rg.map(g => [g.dims[1], g.dims[3]])) === JSON.stringify(want[i][3]) &&
+             x.rg.every(g => g.sheet === want[i][0] && g.dims[0] === want[i][1] && g.dims[2] === want[i][2]) && JSON.stringify(x.heads) === '[1]'),
+           JSON.stringify(S.map(x => x.rg)));
+        ok('i. each trend chart: daily count thin and light, average bold in the same hue, legend at the bottom, straight lines',
+           S.every((x, i) => x.opt.series && x.opt.series[0].lineWidth === 1 && x.opt.series[1].lineWidth === 3 &&
+             JSON.stringify(x.opt.colors) === JSON.stringify(i < 2 ? ['#7dd3fc', '#0ea5e9'] : ['#5eead4', '#0d9488']) &&
+             JSON.stringify(x.opt.legend) === '{"position":"bottom"}' && !('curveType' in x.opt)), JSON.stringify(S.map(x => x.opt)));
+        const below = S[0].pos[0] + Math.ceil(280 / 21) + 1;
+        ok('i. a two-by-two grid beside the 30-day table: one size, the bottom pair directly below the top pair',
+           S.every(x => x.opt.width === 480 && x.opt.height === 280) && S[0].pos[0] === h30 && S[1].pos[0] === h30 &&
+           S[2].pos[0] === below && S[3].pos[0] === below && S[0].pos[1] === 6 && S[2].pos[1] === 6 && S[1].pos[1] === 11 && S[3].pos[1] === 11 &&
+           S.every(x => x.pos[2] === 0 && x.pos[3] === 0), JSON.stringify(S.map(x => x.pos)));
+        ok('i. the 30-day table is the Dashboard\'s last section and reaches below both rows of charts',
+           di.length - 1 >= below + Math.ceil(280 / 21) && h30 + 31 === di.length, di.length + ' rows, table at ' + h30);
+        out.push(['__charts_i', true, JSON.stringify(env.charts)]);
+        allCharts.push(...env.charts);
+      });
+      out.push(['__daily', true, JSON.stringify(daily)]);
       // DASHBOARD-FIXES: every chart takes its names from its header row; without setNumHeaders(1) Sheets may draw
-      // the header as data (a "Game" bar). All four are built by one helper, so none can be built another way.
+      // the header as data (a "Game" bar). All are built by one helper, so none can be built another way.
       const titleOf = c => (c.find(([k, a]) => k === 'setOption' && a[0] === 'title') || [null, [0, '?']])[1][1];
       const heads = c => c.filter(([k]) => k === 'setNumHeaders').map(([, a]) => JSON.stringify(a)).join();
       const built = [...new Set(allCharts.map(titleOf))].sort();
-      ok('i. all four Dashboard charts are built, each with setNumHeaders(1)',
+      ok('i. the Dashboard charts are Top Games, Accuracy and the four trend charts (no level pie), each with setNumHeaders(1)',
          JSON.stringify(built) === JSON.stringify(['Accuracy by Game (sorted lowest first)',
-           'Daily Games Started and Questions Answered — Last 30 Days', 'Level Split — Last 7 Days', 'Top Games — Last 7 Days']) &&
-         allCharts.every(c => heads(c) === '[1]'),
+           'Games Started — Last 30 Days (bold: 7-day average)', 'Games Started — Last 90 Days (bold: 28-day average)',
+           'Questions Answered — Last 30 Days (bold: 7-day average)', 'Questions Answered — Last 90 Days (bold: 28-day average)',
+           'Top Games — Last 7 Days']) &&
+         !allCharts.some(c => c.some(([k, a]) => k === 'setChartType' && a[0] === 'PIE')) && allCharts.every(c => heads(c) === '[1]'),
          JSON.stringify(allCharts.map(c => [titleOf(c), heads(c)])));
       ok('i. one chart builder: newChart() appears once in the endpoint', (src.match(/newChart\(/g) || []).length === 1,
          (src.match(/newChart\(/g) || []).length + ' newChart( calls');
-      const cells = env.sheets['Dashboard'] ? env.sheets['Dashboard'].cells : {};
-      ok('i. no cell in the table is undefined, NaN or text where a count belongs',
-         t5.slice(1).every(l => /^\d{4}-\d\d-\d\d \| \d+ \| \d+$/.test(l)) && Object.keys(cells).every(k => cells[k] !== undefined), t5.join(' / '));
     }
 
     // ---- j. DASHBOARD-GLANCE (Jon, 18 Nov 2026): sections A to H on rows of their own, every figure worked out by
@@ -785,12 +834,24 @@ PLANTS = [
     ("cellValue writes a posted formula as it came", "))) return \"'\" + v;\n", "))) return v;\n"),
     ("the Dashboard writes a posted slug without cellValue", "setValues([[slug, gc[slug], comp, frac].map(cellValue)]);",
      "setValues([[slug, gc[slug], comp, frac]]);"),
-    ("Daily Activity counts room answers", "dayKinds) === 'question') rptAdd(dailyAnswers, day);",
-     "dayKinds) !== 'shot') rptAdd(dailyAnswers, day);"),
-    ("Daily Activity counts shot answers", "dayKinds) === 'question') rptAdd(dailyAnswers, day);",
-     "dayKinds) !== 'room') rptAdd(dailyAnswers, day);"),
-    ("Daily Activity drops a day with no starts", "  var days = Object.keys(dailyStarts).concat(",
-     "  var days = Object.keys(dailyStarts).sort(); var unused = [].concat("),
+    ("Daily Activity counts room answers", "kinds) === 'question') rptAdd(answers, day);",
+     "kinds) !== 'shot') rptAdd(answers, day);"),
+    ("Daily Activity counts shot answers", "kinds) === 'question') rptAdd(answers, day);",
+     "kinds) !== 'room') rptAdd(answers, day);"),
+    ("DASHBOARD-TREND: a gap left in the dates (a day with no events dropped)",
+     "  for (var j = avgDays - 1; j < keys.length; j++) {\n",
+     "  for (var j = avgDays - 1; j < keys.length; j++) {\n    if (s[j] + a[j] === 0) continue;\n"),
+    ("DASHBOARD-TREND: a 6-day window", "rptDailyTrend(allRows, col, dayKinds, 30, 7)", "rptDailyTrend(allRows, col, dayKinds, 30, 6)"),
+    ("DASHBOARD-TREND: a 27-day window", "rptDailyTrend(allRows, col, dayKinds, 90, 28)", "rptDailyTrend(allRows, col, dayKinds, 90, 27)"),
+    ("DASHBOARD-TREND: an average over missing days instead of blank",
+     "var whole = firstDay !== null && keys[j - avgDays + 1] >= firstDay;", "var whole = true;"),
+    ("DASHBOARD-TREND: a dual axis put back", "series: {0: {lineWidth: 1}, 1: {lineWidth: 3}}}});",
+     "series: {0: {lineWidth: 1}, 1: {lineWidth: 3, targetAxisIndex: 1}}, vAxes: {0: {}, 1: {}}}});"),
+    ("DASHBOARD-TREND: the level pie put back",
+     "  // No chart: the level pie was retired (DASHBOARD-TREND, Jon 4 Dec 2026: it repeated this table in a dozen slices).\n",
+     "  if (levels.length > 0) {\n    dashChart(dash, {type: Charts.ChartType.PIE, ranges: [dash.getRange(t2Start+1, 1, levels.length+1, 2)],\n"
+     "      row: t2Start, col: 6, options: {title: 'Level Split — Last 7 Days', width: 400, height: 280}});\n"
+     "    r = rowBelowChart(r, t2Start, 280);\n  }\n"),
     ("check-these: the 10% threshold made <=", "q.correct / q.total < RPT_CHECK_PCT;", "q.correct / q.total <= RPT_CHECK_PCT;"),
     ("a class: the gap made 60 minutes", "const RPT_CLASS_GAP_MIN = 30;", "const RPT_CLASS_GAP_MIN = 60;"),
     ("the headline's % correct coloured green or red", "RPT_GREY /* % correct: neutral whichever way it moves */",
@@ -799,9 +860,9 @@ PLANTS = [
     ("a missing GA4 tab throwing", "  if (!tab) return null;\n  var v = tab.getDataRange", "  if (!tab) throw new Error('no GA4 tab ' + name);\n  var v = tab.getDataRange"),
     ("a room counted in check-these", "    if (rptKind(slug, kinds) !== 'question') return;   // B1: question games only, never a room's lock\n",
      "    if (rptKind(slug, kinds) === 'shot') return;   // B1\n"),
-    ("Daily Activity's curveType back", "colors: ['#0ea5e9', '#0d9488'],", "colors: ['#0ea5e9', '#0d9488'], curveType: 'function',"),
-    ("the pie chart built without setNumHeaders(1)", "  b = b.setNumHeaders(1);\n",
-     "  if (spec.type !== Charts.ChartType.PIE) b = b.setNumHeaders(1);\n"),
+    ("Daily Activity's curveType back", "colors: [c.light, c.colour],", "colors: [c.light, c.colour], curveType: 'function',"),
+    ("the line charts built without setNumHeaders(1)", "  b = b.setNumHeaders(1);\n",
+     "  if (spec.type !== Charts.ChartType.LINE) b = b.setNumHeaders(1);\n"),
     ("the Dashboard rebuilt without resetting number formats",
      "    dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');\n", ""),
     # Kept last. The tally maps given a prototype again: a "__proto__" slug is then lost from every tally (section g).
@@ -810,8 +871,73 @@ PLANTS = [
 ]
 
 
+def london_day(ts):
+    return datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(LONDON).date()
+
+
+def daily_checks(results):
+    """DASHBOARD-TREND: every date, count and average in the 30-day table and the Trend data tab, recomputed here from
+    the fixture rows the harness used, independently of the script: London days, today (4 Nov 2026) last, no gaps;
+    games started for every game, questions answered for question games only (not escape- rooms, not trig-wars); a
+    trailing mean over that day and the N - 1 before it, half up to 1 d.p., blank when that window starts before the
+    first fixture row's day."""
+    got = {n: d for n, _, d in results if n == "__daily"}
+    if "__daily" not in got:
+        return [("i. (Python) the harness handed over the daily tables", False, "no __daily output")]
+    daily = json.loads(got["__daily"])
+    checks = []
+    today = datetime.date(2026, 11, 4)
+    for name, d in sorted(daily.items()):
+        starts, answers = {}, {}
+        first = min(london_day(r[0]) for r in d["rows"])
+        for ts, event, slug in d["rows"]:
+            day = london_day(ts)
+            if event == "game_started":
+                starts[day] = starts.get(day, 0) + 1
+            elif event == "question_answered" and not slug.startswith("escape-") and slug != "trig-wars":
+                answers[day] = answers.get(day, 0) + 1
+
+        def mean(counts, day, n):
+            from_day = day - datetime.timedelta(days=n - 1)
+            if from_day < first:
+                return ""
+            total = sum(counts.get(from_day + datetime.timedelta(days=k), 0) for k in range(n))
+            return float(math.floor(fractions.Fraction(total * 10, n) + fractions.Fraction(1, 2))) / 10
+
+        for days, n, table, head in ((30, 7, d["t30"], d["head30"]), (90, 28, d["t90"], d["head90"])):
+            label = "i. (Python) %s: the %d-day table" % (name, days)
+            want_head = ["Date", "Games Started", "Started (%d-day avg)" % n, "Questions Answered", "Answered (%d-day avg)" % n]
+            if table is None or head != want_head:
+                checks.append((label + " is there, headed " + " | ".join(want_head), False, json.dumps(head)))
+                continue
+            want = []
+            for k in range(days - 1, -1, -1):
+                day = today - datetime.timedelta(days=k)
+                want.append([day.isoformat(), starts.get(day, 0), mean(starts, day, n), answers.get(day, 0), mean(answers, day, n)])
+            bad = [(w, g) for w, g in zip(want, table) if w != g]
+            checks.append((label + ": %d consecutive dates to today, every count and %d-day average as recomputed" % (days, n),
+                           not bad and len(table) == len(want), json.dumps(bad[:3])))
+            empty = [w for w in want if w[1] == 0 and w[3] == 0]
+            checks.append((label + ": an empty day is a row of 0s, not left out", bool(empty) and all(w in table for w in empty),
+                           json.dumps(empty[:2])))
+        if name == "fx":
+            checks.append(("i. (Python) fx: the fixture spans 117 days, so the 90-day table has a whole 28-day average on every day",
+                           (today - first).days == 116 and all(r[2] != "" and r[4] != "" for r in (d["t90"] or [[""] * 5])),
+                           str(first)))
+            checks.append(("i. (Python) fx: the averages are shown to 1 d.p.", d["fmt30"] == ["0.0", "0.0"], json.dumps(d["fmt30"])))
+        else:
+            blank30 = [r for r in (d["t30"] or []) if r[2] == ""]
+            checks.append(("i. (Python) short: averages reaching before the first row (20 Oct) are blank, the rest shown",
+                           d["t90"] is not None and all(r[2] == "" and r[4] == "" for r in d["t90"]) and len(blank30) == 20 and
+                           (d["t30"] or [[""] * 5])[-1][2] != "", json.dumps([r[0] for r in blank30][-2:])))
+        if d["h90"] != 1:
+            checks.append(("i. (Python) %s: the Trend data tab is headed \"Daily Activity — Last 90 Days\" in A1" % name, False, d["h90"]))
+    return checks
+
+
 def run(page, src):
-    return page.evaluate(HARNESS, [src, FIXTURE_GAMES])
+    results = page.evaluate(HARNESS, [src, FIXTURE_GAMES])
+    return results + daily_checks(results)
 
 
 def real_games_json():
