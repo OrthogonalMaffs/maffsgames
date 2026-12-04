@@ -21,6 +21,11 @@
  *       maxLength   the most characters a target takes (default 12)
  *       keepInView  an element (say the answer row) to keep in the window with the keys when a target
  *                   is tapped. foldInset is no longer used: MaffsScroll measures the site footer itself (pinned: its height; in the flow: 0)
+ *     Fraction boxes (MaffsFractionInput's, known by the maffsFraction property it puts on each of its inputs; KEYPAD-BOXES,
+ *     4 Dec 2026): when every target is one, no "." key is drawn (the boxes refuse a decimal point): with a minus key, the
+ *     minus is two keys wide in its place; without one, the zero is two keys tall, over its own place and the point's.
+ *     On a signed fraction box the minus key toggles that group's sign whatever the box holds, as its ± button does. The
+ *     "typing here" tag of a bottom box sits on the box's bottom edge, clear of the fraction line. Any other target: as ever.
  *     Returns a handle: active(), target(), select(i), type(act, val), press(label), apply(), together().
  *     Each typed key fires an "input" event on its target, as typing would.
  *
@@ -55,6 +60,7 @@
     var v = t.value;
     if (act === 'clear') v = '';
     else if (act === 'del') v = v.slice(0, -1);
+    else if (act === 'minus' && t.maffsFraction && t.maffsFraction.toggleSign) t.maffsFraction.toggleSign();
     else if (act === 'minus') { if (v !== '') return false; v = '-'; }
     else if (act === 'frac') { if (!frac || !/\d/.test(v) || v.indexOf('/') !== -1 || v.indexOf('.') !== -1 || v.length >= max) return false; v += '/'; }
     else if (frac && act === 'in' && val === '.' && v.indexOf('/') !== -1) return false;
@@ -81,6 +87,7 @@
     var prefix = opts.prefix || 'maffs-keypad';
     var max = opts.maxLength || MAX;
     var frac = !!(opts.keys && opts.keys.fraction);
+    var noPoint = targets.length > 0 && targets.every(function (t) { return !!t.maffsFraction; });
     var plain = 'plain' in opts ? opts.plain : 'decimal';
     var initial = 'initial' in opts ? opts.initial : (el ? 0 : -1);
     var active = -1;
@@ -102,9 +109,14 @@
       KEYS.forEach(function (k) {
         if (k[1] === 'minus' && !minus) return;
         if (k[1] === 'frac' && !frac) return;
-        var cls = (k[4] ? ' ' + k[4] : '') + (k[0] === '.' && !minus ? ' wide' : '');
+        if (k[0] === '.' && noPoint) return;
+        var cls = (k[4] ? ' ' + k[4] : '') + (k[0] === '.' && !minus ? ' wide' : ''), place = '';
         if (k[0] === '0' && frac) cls = '';          // the slash takes the fifth place, so the zero is one key wide
-        h += '<button type="button" class="maffs-keypad-key' + cls + '" data-act="' + k[1] + '" data-val="' + k[2] + '"' +
+        // No point key: the minus takes its place too; without a minus, the zero (and the slash) reach up into it.
+        if (noPoint && minus && k[1] === 'minus') cls += ' wide';
+        if (noPoint && !minus && k[0] === '0') place = frac ? '2/4/4/5' : '2/4/4/6';
+        if (noPoint && !minus && k[1] === 'frac') place = '2/5/4/6';
+        h += '<button type="button" class="maffs-keypad-key' + cls + '"' + (place ? ' style="grid-area:' + place + '"' : '') + ' data-act="' + k[1] + '" data-val="' + k[2] + '"' +
           (k[3] ? ' aria-label="' + k[3] + '"' : '') + '>' + k[0] + '</button>';
       });
       el.classList.add('maffs-keypad');
@@ -146,12 +158,18 @@
         var c = cues[k], tw = t.offsetWidth;
         if (c.style.fontSize) c.style.fontSize = '';
         var w = c.offsetWidth;
-        if (w > tw + 12) {
-          c.style.fontSize = Math.max(8, parseFloat(getComputedStyle(c).fontSize) * (tw + 12) / w) + 'px';
+        var spill = t.maffsFraction ? 0 : 12;   // a fraction box has its other boxes close by: its tag is no wider than it
+        if (w > tw + spill) {
+          c.style.fontSize = Math.max(8, parseFloat(getComputedStyle(c).fontSize) * (tw + spill) / w) + 'px';
           w = c.offsetWidth;
         }
-        c.style.left = (w && w > tw - 12 ? t.offsetLeft + (tw - w) / 2 : t.offsetLeft + 6) + 'px';
-        c.style.top = (t.offsetTop - 7) + 'px';
+        // A mixed number's whole-number box has the fraction on its right: a tag still wider than it (the 8px floor, a wide
+        // font) ends at the box's right edge, so it spills left, over the sign's place, never over the top box.
+        if (t.maffsFraction && t.maffsFraction.part === 'whole' && w > tw) c.style.left = (t.offsetLeft + tw - w) + 'px';
+        else c.style.left = (w && w > tw - 12 ? t.offsetLeft + (tw - w) / 2 : t.offsetLeft + 6) + 'px';
+        // A fraction's bottom box has the fraction line above it: its tag goes on the bottom edge instead.
+        var under = !!t.maffsFraction && t.maffsFraction.part === 'bottom';
+        c.style.top = (under ? t.offsetTop + t.offsetHeight - c.offsetHeight + 7 : t.offsetTop - 7) + 'px';
       });
     }
     function apply() {

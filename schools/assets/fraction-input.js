@@ -20,6 +20,16 @@
  *     same as n over 1. A bottom box filled under an empty top is not filled. Without it, both boxes are needed, as before.
  *     It is for a fraction without a whole-number box: with whole: true it is ignored.
  *
+ * A decimal point is never read (KEYPAD-BOXES, 4 Dec 2026): a "." or "," arriving in a box, typed, pasted or sent by the
+ * keypad, is refused whole: the box keeps the value it had before, the sign is left alone, and DECIMAL_LINE shows under the
+ * boxes (and is announced once, politely). The box is then HELD (KEYPAD-BOXES-HOLD): it takes no more digits, only
+ * deletions, so the digits either side of the point never join (0 . 5 is never 05); while any box is held the line stays
+ * and filled() is false. A held box is released when it is emptied (deleted down to nothing, the keypad's C, a script
+ * writing '', clear(); one already empty by Backspace or Delete). The sign and the other boxes work as ever meanwhile.
+ * Every box carries el.maffsFraction = { part, toggleSign }: part is 'whole', 'top' or 'bottom'; toggleSign is the sign
+ * button's own action in signed mode, null otherwise. MaffsKeypad reads it (no "." key over fraction boxes, its minus
+ * key calls toggleSign, its "typing here" tag kept off the fraction line); nothing else about the two files is shared.
+ *
  * The boxes take digits only (a probability is never negative) and at most three of them. Enter in the numerator moves to the
  * denominator; Enter in the denominator fires the 'fraction-submit' event on host, which the game listens for.
  * Marking is not here: the game marks with MaffsAnswer (fraction() for the value, fractionForm() when lowest terms are asked).
@@ -41,7 +51,10 @@
     '.mfi-sign{cursor:pointer}',
     '.mfi-neg{width:.7rem;text-align:center;font-weight:700;font-size:1.2rem;color:var(--text)}',
     '.mfi-neg.off{visibility:hidden}',
-    '@media (max-height:700px){.mfi.mfi-parts{gap:.2rem}}'
+    '@media (max-height:700px){.mfi.mfi-parts{gap:.2rem}}',
+    '.mfi-msg{display:block;max-width:min(20rem,calc(100vw - 2rem));margin:.3rem auto 0;font-size:.85rem;line-height:1.35;font-weight:700;color:var(--text);text-align:center}',
+    '.mfi-msg[hidden]{display:none}',
+    '.mfi-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
   ].join('\n');
 
   function ensureCss() {
@@ -52,10 +65,13 @@
   }
 
   function digits(v) { return String(v).replace(/[^0-9]/g, '').slice(0, 3); }
+  var DECIMAL_LINE = 'Decimal points don\'t go in these boxes: type a fraction, top over bottom.';
+  var POINT = /[.,]/;
 
   function mount(host, opts) {
     opts = opts || {};
     ensureCss();
+    var VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
     host.textContent = '';
     var wrap = document.createElement('span');
     wrap.className = 'mfi'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', opts.label || 'Your answer as a fraction');
@@ -92,13 +108,41 @@
       wrap.appendChild(stack);
     }
     host.appendChild(wrap);
-    var inputs = [top, bot];
+    // The line for a refused decimal point: seen under the boxes, and said once by the live region (always in the page, so
+    // a screen reader hears the text arrive; the seen line is not live, so it is not said twice).
+    var msg = document.createElement('span'), live = document.createElement('span');
+    msg.className = 'mfi-msg'; msg.hidden = true;
+    live.className = 'mfi-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
+    host.appendChild(msg); host.appendChild(live);
+    function said(t) { if (msg.textContent !== t) { msg.textContent = t; msg.hidden = !t; live.textContent = t; } }
+    var inputs = [top, bot], holds = 0;   // holds: how many boxes are held after a refused point
     if (whole) inputs.unshift(whole);
+    // Is a what is left of b after only deleting from it?
+    function cutFrom(a, b) { for (var i = 0, j = 0; i < a.length; i++, j++) { j = b.indexOf(a.charAt(i), j); if (j < 0) return false; } return a.length < b.length; }
     inputs.forEach(function (el) {
-      el.addEventListener('input', function () {
-        if (sign && el.value.indexOf('-') !== -1) toggleSign();
-        var c = digits(el.value); if (c !== el.value) el.value = c;
+      // good: the box's last value with no decimal point in it. A script's write (the keypad's, a page's) goes through this
+      // setter and typing through the input event, so it is always the value the box held before a point arrived.
+      // held: this box refused a point and takes only deletions until it is empty; kept is what it holds meanwhile.
+      var good = '', held = false, kept = '';
+      function put(v) { VALUE.set.call(el, v); good = v; }
+      function release() { if (held) { held = false; holds--; if (!holds) said(''); } }
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        get: function () { return VALUE.get.call(el); },
+        set: function (v) { VALUE.set.call(el, v); v = VALUE.get.call(el); if (!POINT.test(v)) good = v; if (v === '') release(); }
       });
+      el.maffsFraction = { part: el === top ? 'top' : el === bot ? 'bottom' : 'whole', toggleSign: opts.signed ? toggleSign : null };
+      el.addEventListener('input', function () {
+        if (POINT.test(el.value)) { put(good); kept = good; if (!held) { held = true; holds++; } said(DECIMAL_LINE); return; }
+        if (sign && el.value.indexOf('-') !== -1) toggleSign();
+        var typed = el.value, c = digits(typed);
+        if (held && c !== '' && !cutFrom(c, kept)) c = kept;   // held: a deletion is taken, anything else is refused
+        if (c !== typed) put(c);
+        good = kept = c;
+        if (typed === '') release();
+      });
+      // An empty held box has nothing to delete, and Backspace in it sends no input event: the key itself releases it.
+      el.addEventListener('keydown', function (e) { if (held && el.value === '' && (e.key === 'Backspace' || e.key === 'Delete')) release(); });
       if (sign) el.addEventListener('keydown', function (e) { if (e.key === '-') { e.preventDefault(); toggleSign(); } });
     });
     if (whole) whole.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); try { top.focus({ preventScroll: true }); } catch (x) {} } });
@@ -150,8 +194,10 @@
       };
       api.clear = function () { clear(); if (whole) whole.value = ''; if (negative) toggleSign(); };
     }
+    var filled = api.filled;
+    api.filled = function () { return !holds && filled(); };   // nothing is filled while a box is held
     return api;
   }
 
-  root.MaffsFractionInput = { mount: mount };
+  root.MaffsFractionInput = { mount: mount, DECIMAL_LINE: DECIMAL_LINE };
 })(typeof window !== 'undefined' ? window : globalThis);
