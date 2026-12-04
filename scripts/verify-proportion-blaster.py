@@ -33,6 +33,11 @@ page's MaffsLevel declaration allows. The 13 items the contract added (gcse[34..
 TARGETS and pinned words like every other item. Plants: a new item mis-keyed, a ratio item tagged 'proportion',
 Proportion drawing ratio items, Proportion submitting to the Mix board.
 
+Levels (contract PB-LEVEL-TICK, 4 Dec 2026). The selected level is shown by more than colour: on every ?level= case
+above and after each click on a level button, the selected level's button, and only it, has aria-pressed="true",
+the .active class and the tick before its label (read from its ::before); the other has aria-pressed="false" and no
+tick. Two plants: the tick rule taken off the level buttons, and aria-pressed not updated when the level changes.
+
     python scripts/verify-proportion-blaster.py [--no-selftest] [--against FILE] [--katex-dir DIR]
 """
 import argparse
@@ -361,9 +366,16 @@ SWEEP_JS = r"""() => {
 # bank in order, or reversed) so the draw is the same every run: reversed, a level's last 20 items include its ratio and
 # other items, so a Mix round shows them and a Proportion round must not. The round is then ended (the last question
 # advanced) and the board key read from the submitScore call; nothing is read from mfg (canon 7.9).
+# Each level button as the start screen shows it: aria-pressed, the .active class and the ::before text (the tick).
+LEVEL_BUTTONS_JS = r"""const LEVEL_BUTTONS = () => [...document.querySelectorAll('#menu .level-btn')].map(b =>
+    [b.dataset.level, b.getAttribute('aria-pressed'), b.classList.contains('active'), getComputedStyle(b, '::before').content]);
+"""
+TICK = '"\u2713\u00a0"'
 ROUND_JS = r"""([lv, tp, rev]) => {
+  %LB%
   const out = {};
   document.querySelector('.level-btn[data-level="' + lv + '"]').click();
+  out.levels = LEVEL_BUTTONS();
   document.querySelector('.topic-btn[data-topic="' + tp + '"]').click();
   out.pressed = [...document.querySelectorAll('.topic-btn')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.topic);
   out.active = [...document.querySelectorAll('.topic-btn.active')].map(b => b.dataset.topic);
@@ -381,11 +393,26 @@ ROUND_JS = r"""([lv, tp, rev]) => {
   showMenu();
   return out;
 }"""
-STATE_JS = r"""() => ({
-  topic, level,
+STATE_JS = r"""() => { %LB%
+  return {
+  topic, level, levels: LEVEL_BUTTONS(),
   buttons: [...document.querySelectorAll('#menu .topic-btn')].map(b => [b.tagName, b.dataset.topic, b.textContent.trim(),
     b.getAttribute('aria-pressed'), b.classList.contains('active'), b.disabled, b.tabIndex]),
-})"""
+}; }""".replace('%LB%', LEVEL_BUTTONS_JS)
+ROUND_JS = ROUND_JS.replace('%LB%', LEVEL_BUTTONS_JS)
+
+
+def check_level_buttons(fails, w, buttons, level):
+    """The selected level, and only it, is pressed, active and ticked (PB-LEVEL-TICK): never by colour alone."""
+    if [b[0] for b in buttons] != list(COUNTS):
+        fails.append('%s: the start screen shows level buttons %s, expected %s' % (w, [b[0] for b in buttons], list(COUNTS)))
+    for key, pressed, active, before in buttons:
+        on = key == level
+        if pressed != ('true' if on else 'false') or active != on:
+            fails.append('%s: the %s button shows aria-pressed=%s active=%s while the level is %r' % (w, key, pressed, active, level))
+        if (before == TICK) != on or (not on and before != 'none'):
+            fails.append('%s: the %s button shows %s before its label while the level is %r (the tick marks the selected level only)'
+                         % (w, key, before, level))
 # (query string, the topic it must select, the level it must select)
 URLS = [('', 'mix', 'gcse'), ('topic=proportion', 'proportion', 'gcse'), ('topic=mix', 'mix', 'gcse'),
         ('topic=ratio', 'mix', 'gcse'), ('topic=Proportion%20', 'mix', 'gcse'),
@@ -405,6 +432,7 @@ def check_topics(fails, page, base, bank):
             fails.append('%s selects %r, expected %r' % (w, st['topic'], topic))
         if st['level'] != level:
             fails.append('%s plays level %r, expected %r' % (w, st['level'], level))
+        check_level_buttons(fails, 'level: ?%s' % query, st['levels'], level)
         shown = [(b[1], b[2]) for b in st['buttons']]
         if shown != [('proportion', 'Proportion'), ('mix', 'Mix')]:
             fails.append('%s: the start screen shows topic buttons %s, expected Proportion and Mix' % (w, shown))
@@ -424,6 +452,7 @@ def check_topics(fails, page, base, bank):
             for rev in (True, False):
                 r = page.evaluate(ROUND_JS, [lv, tp, rev])
                 w = 'topic: a %s round at %s' % (tp.capitalize(), lv)
+                check_level_buttons(fails, 'level: a click on %s' % lv, r['levels'], lv)
                 if r['pressed'] != [tp] or r['active'] != [tp]:
                     fails.append('%s: the buttons show %s pressed, %s active' % (w, r['pressed'], r['active']))
                 idx = [i for i, _ in r['drawn']]
@@ -508,6 +537,10 @@ PLANTS = [
      "(level==='alevel'?'alevel-proportion':'gcse-proportion')", "(level==='alevel'?'alevel':'gcse')"),
     ('topic: ?topic=ratio', 'a bad ?topic= value read as Proportion',
      "topic=t==='proportion'?'proportion':'mix'", "topic=t==='mix'||!t?'mix':'proportion'"),
+    ('level:', 'the selected level shown by colour alone (no tick)',
+     ".level-btn.active::before,.topic-btn.active::before{", ".topic-btn.active::before{"),
+    ('level:', 'aria-pressed not kept in step with the level',
+     "b.classList.toggle('active',sel);b.setAttribute('aria-pressed',String(sel))", "b.classList.toggle('active',sel)"),
 ]
 
 
@@ -531,6 +564,7 @@ def main():
         for lv in COUNTS:
             print('  %s by topic tag: %s' % (lv, ', '.join('%s %d' % kv for kv in topic_counts(bank)[lv].items())))
         print('  topics: %d ?topic= cases, a Proportion and a Mix round at each level, each board key' % len(URLS))
+        print('  levels: the selected level pressed and ticked on each ?level= case and after each click')
     ok = True
     if not args.no_selftest and not args.against:
         for tag, what, old, new in PLANTS:
