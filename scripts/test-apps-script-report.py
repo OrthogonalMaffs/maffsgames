@@ -74,6 +74,13 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
   - DASHBOARD-FIXES (18 Nov 2026): every chart (Top Games, Accuracy and, from DASHBOARD-TREND, the four trend charts) is
     built by one helper, each with setNumHeaders(1), so a header row is never drawn as data; newChart() appears once.
     Plant: the line charts built without it.
+  - FIRST-ANSWER (Jon, 4 Dec 2026): first_answer is the last Sheet column; Tried (question_answered rows with
+    first_answer TRUE or "true", never blank) beside Starts in the email's OVERVIEW and TOP GAMES, the rooms (email and
+    Dashboard), the quit table (quits after an answer over runs tried) and the new-games table, each "from <date>" when
+    its window begins before the first flagged row and "not yet" when no row has it; a Sheet with no first_answer
+    column gives the same Dashboard as blank cells, and the email less the lines FIRST-ANSWER adds is the old text byte
+    for byte (EMAIL_SHA). Plants: Tried from question_index 1, from blank cells, a rate across a window that begins
+    before the first flagged row, first_answer left out of doPost's row.
   - CHARTS-TAB (4 Dec 2026): every chart is drawn on the "Charts" tab and none on the Dashboard: the trend grid at rows 3
     and 18, columns 1 and 6, Top Games and Accuracy by Game side by side below it (row 33, columns 1 and 7), A1 saying
     what the tab is; the chart data stays on the Dashboard and Trend data tabs. The Dashboard's sections sit one blank row
@@ -93,6 +100,7 @@ import fractions
 import json
 import math
 import pathlib
+import re
 import sys
 import zoneinfo
 
@@ -115,7 +123,7 @@ HARNESS = r"""
 
   const HEAD = ['timestamp', 'event', 'game_slug', 'level', 'mode', 'question_index', 'correct', 'attempts', 'score',
     'questions_answered', 'questions_correct', 'previous_score', 'difficulty', 'filter_type', 'filter_value',
-    'client_ts', 'seq', 'question_id', 'detail', 'elapsed_s', 'aa'];
+    'client_ts', 'seq', 'question_id', 'detail', 'elapsed_s', 'aa', 'first_answer'];
   const col = {}; HEAD.forEach((h, i) => col[h] = i);
   const row = (ts, event, slug, level, correct, qid) => {
     const r = HEAD.map(() => ''); r[0] = ts; r[1] = event; r[2] = slug; r[3] = level;
@@ -191,7 +199,7 @@ HARNESS = r"""
         } };
       return sh;
     }
-    const events = sheetFake('events', [eventsHead || HEAD].concat(eventsHead ? [] : (dataRows || rows)));
+    const events = sheetFake('events', [opts.head || eventsHead || HEAD].concat(eventsHead ? [] : (dataRows || rows)));
     env.order.push('events');
     Object.keys(opts.ga4 || {}).forEach(n => { env.sheets[n] = sheetFake(n, opts.ga4[n]); env.order.push(n); });
     // opts.tabs: tabs already there, in this order (TREND-SPEED). opts.race: tabs another run is making at the same
@@ -287,7 +295,7 @@ HARNESS = r"""
     const dt = dash ? dashText(dash) : '';
     ok('the Dashboard: question-game accuracy, hardest by question_id, rooms, the shot line',
       dt.indexOf('Accuracy by Game — Last 7 Days (question games, min 30') >= 0 && dt.indexOf('alpha-q | gcse | h00000001 | 12 | 3') >= 0 &&
-      dt.indexOf('Room | Started | Escaped | Escape % | Timed out | Attempts per lock') >= 0 && dt.indexOf('escape-alpha | 4 | 1 | 25% | 2 | 4') >= 0 && dt.indexOf('Left out of accuracy') >= 0 && dt.indexOf('1 game sends question_id so far') >= 0, dt);
+      dt.indexOf('Room | Started | Tried | Escaped | Escape % | Escape % (of tried) | Timed out | Attempts per lock') >= 0 && dt.indexOf('escape-alpha | 4 | not yet | 1 | 25% | not yet | 2 | 4') >= 0 && dt.indexOf('Left out of accuracy') >= 0 && dt.indexOf('1 game sends question_id so far') >= 0, dt);
     {
       // DASHBOARD-TREND: the level table as it was (the week's starts: escape-alpha 4 and escape-beta 2, level "all"),
       // its pie gone, and the next section starting one blank row below the table
@@ -320,24 +328,25 @@ HARNESS = r"""
     {
       const OLD = HEAD.slice(0, 18);
       ({ api, env } = load('ok', OLD.slice()));
-      ok('doPost: EXPECTED_HEADERS is the 18 earlier columns in order, then detail, elapsed_s (QUIT-TIME), aa (AA-USAGE)',
-         JSON.stringify(api.EXPECTED_HEADERS) === JSON.stringify(OLD.concat(['detail', 'elapsed_s', 'aa'])), JSON.stringify(api.EXPECTED_HEADERS));
-      const D = HEAD.indexOf('detail'), T = HEAD.indexOf('elapsed_s'), A = HEAD.indexOf('aa');
+      ok('doPost: EXPECTED_HEADERS is the 18 earlier columns in order, then detail, elapsed_s (QUIT-TIME), aa (AA-USAGE), first_answer (FIRST-ANSWER)',
+         JSON.stringify(api.EXPECTED_HEADERS) === JSON.stringify(OLD.concat(['detail', 'elapsed_s', 'aa', 'first_answer'])), JSON.stringify(api.EXPECTED_HEADERS));
+      const D = HEAD.indexOf('detail'), T = HEAD.indexOf('elapsed_s'), A = HEAD.indexOf('aa'), F = HEAD.indexOf('first_answer');
       const sent = {};
       api.EXPECTED_HEADERS.forEach(h => { if (h !== 'timestamp') sent[h] = 'v_' + h; });
       sent.detail = 'escaped wrongs:1 hints:2 used:612 played:567 locks:182,431,567';
       sent.elapsed_s = 247;
       sent.aa = true;
+      sent.first_answer = true;
       const res = api.doPost({ postData: { contents: JSON.stringify(sent) } });
       const got = env.events.getDataRange().getValues().slice(-1)[0];
       const misplaced = api.EXPECTED_HEADERS.filter((h, i) => h !== 'timestamp' && got[i] !== sent[h]);
-      ok('doPost: every field is written under its own header, detail, elapsed_s then aa in the last three columns',
-         res && res.ok && got.length === api.EXPECTED_HEADERS.length && !misplaced.length && A === got.length - 1 && T === A - 1 &&
-         D === T - 1 && got[D] === sent.detail && got[T] === 247 && got[A] === true,
+      ok('doPost: every field is written under its own header, detail, elapsed_s, aa then first_answer in the last four columns',
+         res && res.ok && got.length === api.EXPECTED_HEADERS.length && !misplaced.length && F === got.length - 1 && A === F - 1 &&
+         T === A - 1 && D === T - 1 && got[D] === sent.detail && got[T] === 247 && got[A] === true && got[F] === true,
          JSON.stringify({ res, misplaced, got }));
-      ok('doPost: an old row 1 gains "detail" in S1, "elapsed_s" in T1 and "aa" in U1 on the first post',
+      ok('doPost: an old row 1 gains "detail" in S1, "elapsed_s" in T1, "aa" in U1 and "first_answer" in V1 on the first post',
          env.events.cells['1,19'] === 'detail' && env.events.cells['1,18'] === 'question_id' && env.events.cells['1,20'] === 'elapsed_s' &&
-         env.events.cells['1,21'] === 'aa',
+         env.events.cells['1,21'] === 'aa' && env.events.cells['1,22'] === 'first_answer',
          JSON.stringify(env.events.cells));
       const bare = Object.assign({}, sent); delete bare.detail;
       api.doPost({ postData: { contents: JSON.stringify(bare) } });
@@ -358,8 +367,13 @@ HARNESS = r"""
       const g5 = env.events.getDataRange().getValues().slice(-1)[0];
       api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, sent, { aa: false })) } });
       const g6 = env.events.getDataRange().getValues().slice(-1)[0];
-      ok('doPost (AA-USAGE): no aa leaves the last column blank; aa false is written as false, not blank',
+      ok('doPost (AA-USAGE): no aa leaves its column blank; aa false is written as false, not blank',
          g5.length === api.EXPECTED_HEADERS.length && g5[A] === '' && g5[T] === 247 && g6[A] === false, JSON.stringify([g5, g6]));
+      const noFirst = Object.assign({}, sent); delete noFirst.first_answer;
+      api.doPost({ postData: { contents: JSON.stringify(noFirst) } });
+      const g7 = env.events.getDataRange().getValues().slice(-1)[0];
+      ok('doPost (FIRST-ANSWER): no first_answer leaves the last column blank; true is written as true',
+         g7.length === api.EXPECTED_HEADERS.length && g7[F] === '' && g7[A] === true && got[F] === true, JSON.stringify(g7));
     }
     // ---- doPost (QUIT-TIME): the live Sheet's 19-header row 1 gains "elapsed_s" in T1; every other header stays put.
     {
@@ -431,7 +445,7 @@ HARNESS = r"""
         correct: true, attempts: 2, score: 1480, questions_answered: 20, questions_correct: 17, previous_score: 1210,
         difficulty: 'mixed', filter_type: 'search', filter_value: 'v1|level=gcse;topic=all;fresh=0;su=1;sl=5;q=ratio;n=12',
         client_ts: '2026-11-14T11:00:00.000Z', seq: 41, question_id: 'h1a2b3c4d',
-        detail: 'escaped wrongs:1 hints:2 used:612 played:567 locks:182,431,567', elapsed_s: 247, aa: true };
+        detail: 'escaped wrongs:1 hints:2 used:612 played:567 locks:182,431,567', elapsed_s: 247, aa: true, first_answer: true };
       const realRow = post(real);
       ok('h. doPost: an ordinary event is written exactly as it was sent, field for field',
          HEAD.every((h, i) => h === 'timestamp' || realRow[i] === real[h]), JSON.stringify(realRow));
@@ -734,9 +748,10 @@ HARNESS = r"""
       const b2 = block(d.ls, 'Where students quit');
       ok('j. B2: 10+ quits, highest % first, the position most quit at; 9 quits left out; fresh and resumed starts apart; ' +
          'median time to quit and quits within 30 s over timed quits only (blank rows left out, never 0)',
-         same(b2, ['Game | Starts (fresh) | Starts (resumed) | Abandoned | % abandoned | Most quit at position | Quit there | ' +
-           'Median time to quit (s) | Quit within 30 s', 'quiz-f | 10 | 0 | 10 | 1 | 2 | 5 |  | ',
-           'quiz-d | 12 | 0 | 10 | 83% | 3 | 6 |  | ', 'quiz-g | 10 | 5 | 10 | 67% | 0 | 10 | 30 | 4',
+         same(b2, ['Game | Starts (fresh) | Starts (resumed) | Tried | Abandoned | % abandoned | % abandoned (of tried) | ' +
+           'Most quit at position | Quit there | Median time to quit (s) | Quit within 30 s',
+           'quiz-f | 10 | 0 | not yet | 10 | 1 | not yet | 2 | 5 |  | ',
+           'quiz-d | 12 | 0 | not yet | 10 | 83% | not yet | 3 | 6 |  | ', 'quiz-g | 10 | 5 | not yet | 10 | 67% | not yet | 0 | 10 | 30 | 4',
            "Position is the last question answered (0 = none). Times count from this visit's Start; older quits carry no time and are left out of the two time columns."]),
          JSON.stringify(b2));
       const c1 = block(d.ls, 'Probably a class');
@@ -824,8 +839,9 @@ HARNESS = r"""
       d = runDash(rf, { launch });
       const f = block(d.ls, 'New games');
       ok('j. F: launched 13 and 14 days ago in, 15 days ago out; rooms by escapes, shot games "–", newest first',
-         same(f, ['Game | Launched | Starts | Questions answered | % correct | Completed', 'trig-wars | 2026-11-01 | 2 | – | – | 1',
-           'gamma | 2026-10-25 | 4 | – | 1 escaped (25%) | 2', 'quiz-new | 2026-10-22 | 3 | 5 | 75% | 2', 'edge-game | 2026-10-21 | 0 | 0 | n/a | 0']),
+         same(f, ['Game | Launched | Starts | Tried | Questions answered | % correct | Completed | Completed (of tried)',
+           'trig-wars | 2026-11-01 | 2 | not yet | – | – | 1 | not yet', 'gamma | 2026-10-25 | 4 | not yet | – | 1 escaped (25%) | 2 | not yet',
+           'quiz-new | 2026-10-22 | 3 | not yet | 5 | 75% | 2 | not yet', 'edge-game | 2026-10-21 | 0 | not yet | 0 | n/a | 0 | not yet']),
          JSON.stringify(f));
       const gh = block(d.ls, 'Hints by lock');
       ok('j. G: hints by room and lock (the lock id before ":"), most first',
@@ -920,9 +936,89 @@ HARNESS = r"""
          !err && ah > 0 && hh > 0 && eh > 0 &&
          JSON.stringify(dl.slice(ah + 1, ah + 4)) === JSON.stringify(['Game | Answers | Correct | Accuracy %', 'None reached 30 answers.', '']) &&
          JSON.stringify(dl.slice(hh + 1, hh + 4)) === JSON.stringify(['Game | Level | Question id | Attempts | Correct | Accuracy %', 'None reached 10 attempts.', '']) &&
-         JSON.stringify(dl.slice(eh + 1, eh + 3)) === JSON.stringify(['Room | Started | Escaped | Escape % | Timed out | Attempts per lock', 'None played.']) &&
+         JSON.stringify(dl.slice(eh + 1, eh + 3)) === JSON.stringify(['Room | Started | Tried | Escaped | Escape % | Escape % (of tried) | Timed out | Attempts per lock', 'None played.']) &&
          !dl.some(l => l.indexOf('Decode an id') === 0),
          err || JSON.stringify([dl.slice(ah, ah + 4), dl.slice(hh, hh + 4), dl.slice(eh, eh + 3)]));
+    }
+
+    // ---- FIRST-ANSWER (Jon, 4 Dec 2026). Tried = question_answered rows with first_answer TRUE or "true", never blank.
+    // The fixture: the first flagged row on 22 Oct (before the week, 28 Oct, and yesterday, 3 Nov). Yesterday: tq 3
+    // starts, 2 runs tried (one flag the boolean, one the string "true"), 4 answers, 1 completed; escape-tr 2 starts,
+    // each run's first lock attempt flagged, 4 attempts all numbered 1 (rooms number attempts per lock), 3 right, 1
+    // escape. 30 Oct: qq 12 starts, 8 tried, 10 quits, 6 after an answer (position 2), 4 before any (0). Launch dates:
+    // tq 25 Oct (after the first flag: shown), fq 22 Oct (the first flag's day: "from 2026-10-22").
+    {
+      const FA = HEAD.indexOf('first_answer'), QIX = HEAD.indexOf('question_index');
+      const ans = (ts, slug, level, qi, correct, flag) => { const r = row(ts, 'question_answered', slug, level, correct, ''); r[QIX] = qi; r[FA] = flag === undefined ? '' : flag; return r; };
+      const base = () => {
+        const tr = [];
+        ['game_started', 'game_started', 'game_started'].forEach(e => tr.push(row(Y, e, 'tq', 'gcse')));
+        tr.push(ans(Y, 'tq', 'gcse', 1, true, true), ans(Y, 'tq', 'gcse', 2, false), ans(Y, 'tq', 'gcse', 3, true), ans(Y, 'tq', 'gcse', 1, true, 'true'));
+        tr.push(completed('tq', 3, 2));
+        ['game_started', 'game_started'].forEach(e => tr.push(row(Y, e, 'escape-tr', 'all')));
+        tr.push(ans(Y, 'escape-tr', 'all', 1, false, true), ans(Y, 'escape-tr', 'all', 1, true), ans(Y, 'escape-tr', 'all', 1, true, true), ans(Y, 'escape-tr', 'all', 1, true));
+        tr.push(completed('escape-tr', 3, 3));
+        const Q = '2026-10-30T10:00:00.000Z';
+        for (let i = 0; i < 12; i++) tr.push(row(Q, 'game_started', 'qq', 'gcse'));
+        for (let i = 0; i < 8; i++) tr.push(ans(Q, 'qq', 'gcse', 1, true, true));
+        for (let i = 0; i < 10; i++) { const r = row(Q, 'game_abandoned', 'qq', 'gcse'); r[QIX] = i < 6 ? 2 : 0; tr.push(r); }
+        tr.push(row('2026-10-23T10:00:00.000Z', 'game_started', 'fq', 'gcse'), ans('2026-10-23T10:00:00.000Z', 'fq', 'gcse', 1, true, true));
+        return tr;
+      };
+      const launch = { tq: '2026-10-25', fq: '2026-10-22' };
+      const blockOf = (ls, title) => { const i = ls.findIndex(l => l.indexOf(title) === 0); if (i < 0) return null; const o = []; for (let k = i + 1; k < ls.length && ls[k] !== ''; k++) o.push(ls[k]); return o; };
+      const runT = rowsIn => {
+        ({ api, env } = load('ok', null, rowsIn, { launch }));
+        let err = '';
+        try { api.sendDailyReport(); } catch (e) { err = e.stack || String(e); }
+        const ls = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).split('\n') : [];
+        return { err, mail: (env.mails[0] || { body: '' }).body, ls };
+      };
+      // flagged from 22 Oct: every window has the flag
+      const first = ans('2026-10-22T09:00:00.000Z', 'old-q', 'gcse', 1, true, true);
+      let d = runT([first].concat(base()));
+      const mail = d.mail.split('\n');
+      ok('FIRST-ANSWER: the email: Games tried under Games started, and the completion rate of tried under the existing one',
+         !d.err && mail.indexOf('  Games started:      5') >= 0 && mail[mail.indexOf('  Games started:      5') + 1] === '  Games tried:        4' &&
+         mail[mail.findIndex(l => l.indexOf('  Completion rate:    ') === 0) + 1] === '  Completion rate (of tried): 50%',
+         d.err || JSON.stringify(mail.slice(0, 16)));
+      ok('FIRST-ANSWER: the email\'s top games: each line adds its tried runs and the completed % of tried',
+         mail.indexOf('  1. tq — 3 starts, 1 completed (33%), 2 tried (50% completed)') >= 0 &&
+         mail.indexOf('  2. escape-tr — 2 starts, 1 completed (50%), 2 tried (50% completed)') >= 0, JSON.stringify(mail.slice(10, 16)));
+      ok('FIRST-ANSWER: the email\'s rooms: the escape rate of tried after the existing line',
+         mail.indexOf('  1. escape-tr — 2 started, 1 escaped (50%), 0 timed out, 1.3 attempts per lock opened; escape rate of tried: 50% of 2') >= 0,
+         JSON.stringify(mail.filter(l => l.indexOf('escape-tr') >= 0)));
+      ok('FIRST-ANSWER: the Dashboard\'s rooms: Tried after Started, the escape rate of tried after Escape %',
+         (blockOf(d.ls, 'Escape Rooms — Last 7 Days') || []).indexOf('escape-tr | 2 | 2 | 1 | 50% | 50% | 0 | 1.3') >= 0,
+         JSON.stringify(blockOf(d.ls, 'Escape Rooms — Last 7 Days')));
+      ok('FIRST-ANSWER: the quit table: Tried after the starts, % abandoned (of tried) = quits after an answer over runs tried',
+         (blockOf(d.ls, 'Where students quit') || []).indexOf('qq | 12 | 0 | 8 | 10 | 83% | 75% | 2 | 6 |  | ') >= 0,
+         JSON.stringify(blockOf(d.ls, 'Where students quit')));
+      ok('FIRST-ANSWER: new games: Tried after Starts and Completed (of tried) after Completed; a game launched on the first flag\'s day reads "from"',
+         JSON.stringify(blockOf(d.ls, 'New games')) === JSON.stringify(['Game | Launched | Starts | Tried | Questions answered | % correct | Completed | Completed (of tried)',
+           'tq | 2026-10-25 | 3 | 2 | 4 | 75% | 1 | 50%', 'fq | 2026-10-22 | 1 | from 2026-10-22 | 1 | 1 | 0 | from 2026-10-22']),
+         JSON.stringify(blockOf(d.ls, 'New games')));
+      // flagged only from yesterday 10:00: every window here began before it
+      d = runT(base().filter(r => r[2] !== 'qq' && r[2] !== 'fq'));
+      const m2 = d.mail.split('\n');
+      ok('FIRST-ANSWER: a window that begins before the first flagged row reads "from <date>", never a partial count',
+         !d.err && m2.indexOf('  Games tried:        from 2026-11-03') >= 0 && m2.indexOf('  Completion rate (of tried): from 2026-11-03') >= 0 &&
+         m2.indexOf('  1. tq — 3 starts, 1 completed (33%), tried: from 2026-11-03') >= 0 &&
+         m2.some(l => /escape-tr .*; escape rate of tried: from 2026-11-03$/.test(l)) &&
+         (blockOf(d.ls, 'Escape Rooms — Last 7 Days') || []).indexOf('escape-tr | 2 | from 2026-11-03 | 1 | 50% | from 2026-11-03 | 0 | 1.3') >= 0,
+         d.err || JSON.stringify([m2.slice(0, 16), blockOf(d.ls, 'Escape Rooms — Last 7 Days')]));
+      // no first_answer column at all (a Sheet before the redeploy): "not yet", and every other figure as with blank cells
+      const noCol = rows.map(r => r.slice(0, FA));
+      ({ api, env } = load('ok', null, noCol, { head: HEAD.slice(0, FA) }));
+      let err = '';
+      try { api.sendDailyReport(); } catch (e) { err = e.stack || String(e); }
+      out.push(['__email_nocol', true, (env.mails[0] || { body: '' }).body]);
+      const dNo = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).replace(/Last updated: [^|\n]*/, '') : '';
+      ({ api, env } = load('ok', null, rows));
+      api.sendDailyReport();
+      const dBlank = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).replace(/Last updated: [^|\n]*/, '') : '';
+      ok('FIRST-ANSWER: a Sheet with no first_answer column reads "not yet" and gives the same Dashboard as blank cells',
+         !err && dNo === dBlank && dNo.indexOf('not yet') >= 0, err || 'the Dashboards differ');
     }
   } catch (e) {
     ok('the harness ran', false, e.stack || e);
@@ -951,10 +1047,12 @@ PLANTS = [
      "cellValue(data.detail),\n"),
     ("doPost writes elapsed_s before detail", "cellValue(data.detail),\n      cellValue(data.elapsed_s),\n",
      "cellValue(data.elapsed_s),\n      cellValue(data.detail),\n"),
-    ("doPost leaves aa out of the row (AA-USAGE)", "      cellValue(data.elapsed_s),\n      cellValue(data.aa)\n",
-     "      cellValue(data.elapsed_s)\n"),
-    ("doPost writes aa before elapsed_s", "      cellValue(data.elapsed_s),\n      cellValue(data.aa)\n",
-     "      cellValue(data.aa),\n      cellValue(data.elapsed_s)\n"),
+    ("doPost leaves aa out of the row (AA-USAGE)", "      cellValue(data.elapsed_s),\n      cellValue(data.aa),\n",
+     "      cellValue(data.elapsed_s),\n"),
+    ("doPost writes aa before elapsed_s", "      cellValue(data.elapsed_s),\n      cellValue(data.aa),\n",
+     "      cellValue(data.aa),\n      cellValue(data.elapsed_s),\n"),
+    ("FIRST-ANSWER: doPost leaves first_answer out of the row", "      cellValue(data.aa),\n      cellValue(data.first_answer)\n",
+     "      cellValue(data.aa)\n"),
     ("B2: a quit with no elapsed_s read as 0", "    if (v === '' || v === null || v === undefined) return null;\n",
      "    if (v === null || v === undefined) return null;\n"),
     ("B2: resumed starts counted as fresh", "String(x[col['detail']]) === 'resumed' ? qResumed : qFresh", "qFresh"),
@@ -1017,6 +1115,13 @@ PLANTS = [
      "  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));\n", ""),
     ("CHARTS-TAB: the email's empty rooms line reworded", "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'None played.'; }",
      "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'No rooms played.'; }"),
+    ("FIRST-ANSWER: Tried counted from question_index 1",
+     "  var v = x[col['first_answer']];\n  return v === true || v === 'true' || v === 'TRUE';\n",
+     "  return String(x[col['question_index']]) === '1';\n"),
+    ("FIRST-ANSWER: Tried counted from blank cells too",
+     "  return v === true || v === 'true' || v === 'TRUE';\n", "  return v === true || v === 'true' || v === 'TRUE' || v === '';\n"),
+    ("FIRST-ANSWER: a rate divided by Tried across a window that begins before the first flagged row",
+     "  return fromMs >= since.ms ? '' : 'from ' + since.day;\n", "  return '';\n"),
     # Kept last. The tally maps given a prototype again: a "__proto__" slug is then lost from every tally (section g).
     ("the report's tally maps have a prototype", "function rptMap() { return Object.create(null); }",
      "function rptMap() { return {}; }"),
@@ -1093,13 +1198,32 @@ def daily_checks(results):
 # CHARTS-TAB Amendment 1 (4 Dec 2026): the email's text must not change. These are the SHA-256 digests of the email
 # bodies the code before the change (main 1eb3dc7) sent for the main fixture and for the empty week.
 EMAIL_SHA = {"__sample_email": "c136100e9f5af1403555963af5aaf01d3e4eb8cae9da63d906423096e327f6f0",
-             "__email_empty": "fee49608ff68e30481d5d0c6ba20dd4d3ee9796285dae8cb97428ae21ddd36c2"}
+             "__email_empty": "fee49608ff68e30481d5d0c6ba20dd4d3ee9796285dae8cb97428ae21ddd36c2",
+             "__email_nocol": "c136100e9f5af1403555963af5aaf01d3e4eb8cae9da63d906423096e327f6f0"}
+# FIRST-ANSWER (4 Dec 2026) adds, and only adds: two OVERVIEW lines, a Tried part at the end of each top-games line and
+# a Tried part at the end of each room line. These patterns take out exactly that text (whole lines, or the end of a
+# line), so what is left is held to the digests above: every existing line, byte for byte.
+_TRIED = r"(?:not yet|from \d{4}-\d\d-\d\d)"
+FIRST_ANSWER_ADDED = [
+    re.compile(r"^  Games tried:        (?:\d+|" + _TRIED + r")\n", re.M),
+    re.compile(r"^  Completion rate \(of tried\): (?:\d+%|n/a|" + _TRIED + r")\n", re.M),
+    re.compile(r", (?:tried: " + _TRIED + r"|\d+ tried \((?:\d+%|n/a) completed\))$", re.M),
+    re.compile(r"; escape rate of tried: (?:" + _TRIED + r"|(?:\d+%|n/a) of \d+)$", re.M),
+]
+
+
+def without_first_answer(body):
+    for pat in FIRST_ANSWER_ADDED:
+        body = pat.sub("", body)
+    return body
 
 
 def email_checks(results):
     import hashlib
-    got = {name: hashlib.sha256(detail.encode("utf-8")).hexdigest() for name, _, detail in results if name in EMAIL_SHA}
-    return [("CHARTS-TAB: the email is byte-identical to before the change (%s)" % ("main fixture" if n == "__sample_email" else "empty week"),
+    got = {name: hashlib.sha256(without_first_answer(detail).encode("utf-8")).hexdigest()
+           for name, _, detail in results if name in EMAIL_SHA}
+    label = {"__sample_email": "main fixture", "__email_empty": "empty week", "__email_nocol": "no first_answer column"}
+    return [("CHARTS-TAB: the email is byte-identical to before the change, less FIRST-ANSWER's additions (%s)" % label[n],
              got.get(n) == want, "sha256 %s, want %s" % (got.get(n), want)) for n, want in EMAIL_SHA.items()]
 
 
