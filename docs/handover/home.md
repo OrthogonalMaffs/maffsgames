@@ -16,6 +16,17 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-04 (home): FEEDBACK-TEACHES-SURVEY (every listed game measured against SR-36)
+
+Claude Code (home lane), worktree `~/mg-fts`, branch `claude/feedback-teaches-survey`. The contract is at `docs/handover/contracts/2026-12-04-feedback-teaches-survey.md` (verbatim). Small tier. Read-only: no page, asset, check or Gate file changed.
+
+- **Close-out of DOCS-CATCHUP (#994):** its entry below carries the merge line, main's three runs on 7baf84d (each confirmed with gh api: success, attempt 1) and its Record line; its contract moved to `docs/history/contracts/`.
+- **The survey:** `docs/audits/feedback-teaches-survey-2026-12-04.md`. `check-answer-lock.py`'s `Driver` (imported, not copied) played each of the 108 listed games in Chromium at 1280 x 720: a right answer on question 1 (each option, or each number the feedback gave, on fresh loads of the same seeded question), then a wrong one later. 106 played; constructions-lab and maffscards send no `question_answered`. Right answer not reached in 19 (multi-step games mark only at the end); wrong not reached in 2 (prime-factorisation, chart-interrogator). The script labelled each capture; Claude read every one and set the judgement (where they differ, Claude's stands; looks are marked).
+- **Result:** 57 games fail (a) or (b): 46 give no reason after a right answer (21 with no words at all, the option just turns green), 28 show no working after a wrong one. Ranked by answers: six-sevens-bruv, like-terms-collector and factor-race lead. No game builds feedback through a shared asset (`answer.js` says nothing after the mark), so fixes are per page; 16 of the 57 are copies of one timed multiple-choice template, so one fix shape covers them.
+- **STOP IF met: judging needs a rule SR-36 does not give.** (1) Escape rooms: working after a wrong setting would give the lock away; the hint ladder holds the working. (2) Prisoner's Dilemma: a strategy round has no right answer. (3) A reason one tap away (Percentage Flip's "Tap the card to see why"; a "Working" or "Why" control on five others). Recorded, not judged; for Jon. The PR is open and **not merged** until Jon rules or says merge.
+- **docs/todo.md:** only the FEEDBACK-TEACHES-SURVEY row: survey done, pointing at the audit.
+- **Next:** Jon's rulings on the three cases (or a word to merge as it stands), then merge-pr.py, main's runs, end-task.
+
 ## 2026-12-04 (home): DOCS-CATCHUP (COMPASS-ROSE closed out; the backlog rows owed since 3 Dec)
 
 Claude Code (home lane), worktree `~/mg-docs-catchup`, branch `claude/docs-catchup`. The contract is at `docs/handover/contracts/2026-12-04-docs-catchup.md` (verbatim). Small tier: merge on green with merge-pr.py. Docs only.
