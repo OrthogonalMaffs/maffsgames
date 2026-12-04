@@ -25,13 +25,17 @@ Conventions (SR-17). Each item in STATED names the convention its key relies on 
   "smooth table" ...; force-resolver-s1-002..007).
 Precision (SR-1, SR-17). Where a key is not the exact value of its own data at the precision it is shown to, the
   ask or context states a precision ("to 3 s.f.", "to 1 d.p.") that the shown figure has (force-resolver-s1-008).
+Gravity (SR-37; contract GRAVITY-RULE, 4 Dec 2026). Every key, quoted figure, g-dependent distractor and working
+  line of an item that uses g is a function of the g the item's own context states (stated_g), never a constant here
+  or in the page; an item that uses g must state it, and the stated value must be its level's: 9.8 at A-Level, 9.81 at
+  Level 4, never 10. Three plants: a key worked with the other level's g, an item stating it, g = 10 put back.
 Verdicts (SR-31). No wrong option gives the key's verdict (VERDICT items: no distractor starts with it).
 Chromium (390x844 and 320x568). Every option of every item is clicked through the game's own handler: the key is
   marked right; any other option is marked wrong, shows the answer and waits for the shared Next control (MaffsNext,
   canon 7.6). No raw TeX on screen; the page never scrolls sideways.
 
 A self-test plants faults back, each of which must FAIL naming its item: two of the audit's own (t5-002: the rope item
-keyed 1.79; t5-005: '50 cos 30 N' beside the key 25 root 3 N), and SWEEP-1's old text (s1-001 the "Same system"
+keyed 1.79; t5-005: '49 cos 30 N' beside the key 24.5 root 3 N, as '50 cos 30 N' was beside 25 root 3 N before SR-37), and SWEEP-1's old text (s1-001 the "Same system"
 context; s1-002 the beam without "light"; s1-005 the table without "smooth"; s1-008 the angle ask without its
 precision; a "Yes" distractor beside a "Yes" key; a wrong working line).
 
@@ -69,7 +73,11 @@ def cd(a):
     return COS(deg(a))
 
 
-G10, G98, G981 = 10, R(98, 10), R(981, 100)
+# SR-37 (canon 0.3; contract GRAVITY-RULE, 4 Dec 2026): A-Level takes g = 9.8, every other level 9.81, never 10. Every
+# figure below that depends on g is a function of the g THE ITEM STATES (read from its context by stated_g(), never a
+# constant here or in the page); resolve() calls each with it, and fails an item that uses g without stating it, or
+# states a value that is not its level's.
+SR37 = {'alevel': R(98, 10), 'level4': R(981, 100)}
 MS2 = 'm/s^2'
 
 # Every numeric key from the item's own data: (value, unit).
@@ -80,49 +88,78 @@ KEYS = {
     ('alevel', 8): (ATAN(R(6, 8)) / D, '°'), ('alevel', 9): (SQRT(5 ** 2 + 12 ** 2), 'N'),
     ('alevel', 10): (100 * R(8, 10), 'N'), ('alevel', 11): (100 * R(6, 10), 'N'),           # the given 0.8 and 0.6
     ('alevel', 12): (R(20, 5), MS2), ('alevel', 13): (3 * 2, 'N'), ('alevel', 14): (R(24, 8), 'kg'),
-    ('alevel', 15): (R(30, 10), MS2), ('alevel', 16): ((30 - R(2, 10) * 10 * G10) / 10, MS2),
-    ('alevel', 18): (800 * (G10 + 2), 'N'), ('alevel', 19): (800 * (G10 - R(3, 2)), 'N'),
-    ('alevel', 20): ((756 - 70 * G98) / 70, MS2 + ' upward'), ('alevel', 21): (60 * G10, 'N'),
-    ('alevel', 22): (5 * G10 * sd(30), 'N'), ('alevel', 23): (5 * G10 * cd(30), 'N'),
-    ('alevel', 24): (G10 * sd(30), MS2), ('alevel', 25): (G10 * sd(45), MS2),
-    ('alevel', 26): (10 * G10 * (sd(30) - R(3, 10) * cd(30)), 'N'), ('alevel', 27): (TAN(deg(30)), ''),
-    ('alevel', 28): (2 * G10 * sd(20), 'N'), ('alevel', 29): (8 * G10 * sd(30) + 8 * 2, 'N'),
-    ('alevel', 30): (G98 * (R('0.643') - R(2, 10) * R('0.766')), MS2),                    # the given 0.643, 0.766
-    ('alevel', 35): (R((3 - 2) * G10, 5), MS2), ('alevel', 36): (2 * (G10 + 2), 'N'),
-    ('alevel', 37): (R((5 - 3) * G10, 8), MS2), ('alevel', 38): (R(6 * G10, 10), MS2), ('alevel', 39): (4 * 6, 'N'),
-    ('alevel', 40): ((6 * G10 - R(1, 4) * 4 * G10) / 10, MS2),
-    ('alevel', 42): ((3 * G10 - 2 * G10 * sd(30)) / 5, MS2), ('alevel', 44): (R(4800 - 300, 1600), MS2),
+    ('alevel', 15): (R(30, 10), MS2), ('alevel', 16): (lambda g: (30 - R(2, 10) * 10 * g) / 10, MS2),
+    ('alevel', 18): (lambda g: 800 * (g + 2), 'N'), ('alevel', 19): (lambda g: 800 * (g - R(3, 2)), 'N'),
+    ('alevel', 20): (lambda g: (756 - 70 * g) / 70, MS2 + ' upward'), ('alevel', 21): (lambda g: 60 * g, 'N'),
+    ('alevel', 22): (lambda g: 5 * g * sd(30), 'N'), ('alevel', 23): (lambda g: 5 * g * cd(30), 'N'),
+    ('alevel', 24): (lambda g: g * sd(30), MS2), ('alevel', 25): (lambda g: g * sd(45), MS2),
+    ('alevel', 26): (lambda g: 10 * g * (sd(30) - R(3, 10) * cd(30)), 'N'), ('alevel', 27): (TAN(deg(30)), ''),
+    ('alevel', 28): (lambda g: 2 * g * sd(20), 'N'), ('alevel', 29): (lambda g: 8 * g * sd(30) + 8 * 2, 'N'),
+    ('alevel', 30): (lambda g: g * (R('0.643') - R(2, 10) * R('0.766')), MS2),            # the given 0.643, 0.766
+    ('alevel', 35): (lambda g: (3 - 2) * g / 5, MS2),
+    ('alevel', 36): (lambda g: 2 * (g + R('1.96')), 'N'),                                 # the a it quotes (CHAIN)
+    ('alevel', 37): (lambda g: (5 - 3) * g / 8, MS2), ('alevel', 38): (lambda g: 6 * g / 10, MS2),
+    ('alevel', 39): (4 * R('5.88'), 'N'),                                                 # T = m_A a, the a it quotes
+    ('alevel', 40): (lambda g: (6 * g - R(1, 4) * 4 * g) / 10, MS2),
+    ('alevel', 42): (lambda g: (3 * g - 2 * g * sd(30)) / 5, MS2), ('alevel', 44): (R(4800 - 300, 1600), MS2),
     ('alevel', 45): (SQRT(3 ** 2 + 4 ** 2), 'N'), ('alevel', 46): (SQRT(5 ** 2 + 12 ** 2), 'N'),
     # 10 N hangs from strings at 30 and 60 degrees: T30 cos 30 = T60 cos 60; T30 sin 30 + T60 sin 60 = 10
     ('alevel', 47): (10 * cd(60) / (sd(30) * cd(60) + sd(60) * cd(30)), 'N'),
-    ('alevel', 50): (5 * G10, 'N'), ('alevel', 51): (40, 'N'),
+    ('alevel', 50): (lambda g: 5 * g, 'N'), ('alevel', 51): (40, 'N'),
     ('level4', 0): (500 * R('0.906'), 'N'), ('level4', 1): (500 * R('0.423'), 'N'),
     ('level4', 2): (2 / cd(40), 'kN'), ('level4', 3): (10 / TAN(deg(50)), 'kN'),
     ('level4', 4): (SQRT(300 ** 2 + 400 ** 2), 'N'), ('level4', 5): (ATAN(R(400, 300)) / D, '°'),
-    ('level4', 6): (80 * G981 * sd(15), 'N'), ('level4', 7): (200 * G981 * (sd(20) + R(3, 10) * cd(20)), 'N'),
-    ('level4', 8): ((200 * cd(35) - R(1, 4) * (50 * G981 - 200 * sd(35))) / 50, MS2),
+    ('level4', 6): (lambda g: 80 * g * sd(15), 'N'),
+    ('level4', 7): (lambda g: 200 * g * (sd(20) + R(3, 10) * cd(20)), 'N'),
+    ('level4', 8): (lambda g: (200 * cd(35) - R(1, 4) * (50 * g - 200 * sd(35))) / 50, MS2),
     ('level4', 9): (5 / sd(30), 'kN'), ('level4', 10): (R(6000 - 1000, 2000), MS2),
     ('level4', 11): (500 * R(5, 2) + 200, 'N'), ('level4', 12): (8 / sd(60), 'kN'),
     ('level4', 13): (250 * cd(20), 'N'), ('level4', 14): (3 / (2 * cd(45)), 'kN'),
-    ('level4', 17): (60 * G981 / 2, 'N'), ('level4', 18): (SQRT(10 ** 2 + 8 ** 2), 'kN'),
+    ('level4', 17): (lambda g: 60 * g / 2, 'N'), ('level4', 18): (SQRT(10 ** 2 + 8 ** 2), 'kN'),
 }
 
 # Figures quoted inside a text key: each (value, decimals) must appear in it
 FIGS = {
-    ('alevel', 32): [(5 * G10 * sd(30), 0), (R(4, 10) * 5 * G10 * cd(30), 1)],
-    ('level4', 15): [(12 * G981 * sd(25), 1), (R(35, 100) * 12 * G981 * cd(25), 1)],
+    ('alevel', 32): [(lambda g: 5 * g * sd(30), 1), (lambda g: R(4, 10) * 5 * g * cd(30), 1)],
+    ('level4', 15): [(lambda g: 12 * g * sd(25), 1), (lambda g: R(35, 100) * 12 * g * cd(25), 1)],
     ('alevel', 17): [(10 - 4, 0), (R(10 - 4, 2), 0)],
 }
 
-# The distractors this fix wrote, each from its named error
+# The distractors written by a fix, each from its named error. GRAVITY-RULE (4 Dec 2026) recomputed every distractor
+# that depends on g from the same error it modelled under g = 10; each is here, a function of the stated g.
 REASONS = {
     ('alevel', 4): [(50 * SQRT(3), 'sin 60 taken as root 3')],
     ('alevel', 5): [(1, 'cos 0 = 1, the 12 left out')],
-    ('alevel', 22): [(5 * sd(30), 'g left out')],
-    ('alevel', 23): [(5 * cd(30), 'g left out')],
+    ('alevel', 16): [(3, 'no friction'), (lambda g: R(2, 10) * g, 'mu g, the friction deceleration alone'),
+                     (lambda g: (30 - R(2, 10) * 10 * g) / 100, 'divided by the mass twice')],
+    ('alevel', 18): [(lambda g: 800 * g, 'mg'), (800 * 2, 'ma'), (lambda g: 800 * (g - 2), 'm(g - a)')],
+    ('alevel', 19): [(lambda g: 800 * g, 'mg'), (lambda g: 800 * (g + R(3, 2)), 'm(g + a)'), (800 * R(3, 2), 'ma')],
+    ('alevel', 21): [(0, 'weightless'), (lambda g: 60 * g - 100, 'mg less 100'), (lambda g: 60 * g + 100, 'mg plus 100')],
+    ('alevel', 22): [(lambda g: 5 * sd(30), 'g left out'), (lambda g: 5 * g * cd(30), 'mg cos 30'), (lambda g: 5 * g, 'mg')],
+    ('alevel', 23): [(lambda g: 5 * cd(30), 'g left out'), (lambda g: 5 * g * sd(30), 'mg sin 30'), (lambda g: 5 * g, 'mg')],
+    ('alevel', 24): [(lambda g: g, 'g'), (5 * sd(30), 'the mass for g'), (lambda g: g * cd(30), 'g cos 30')],
+    ('alevel', 25): [(lambda g: g, 'g'), (lambda g: g / 2, 'g sin 30'), (lambda g: 4 * g, 'mg')],
+    ('alevel', 26): [(lambda g: 10 * g * sd(30), 'no friction'), (lambda g: 10 * g * (sd(30) + R(3, 10) * cd(30)), 'friction added'),
+                     (lambda g: R(3, 10) * 10 * g * cd(30), 'friction only')],
+    ('alevel', 28): [(lambda g: 2 * g, 'mg'), (0, 'no friction')],
+    ('alevel', 29): [(lambda g: 8 * g * sd(30), 'mg sin 30 only'), (8 * 2, 'ma only'), (lambda g: 8 * g + 8 * 2, 'mg + ma')],
+    ('alevel', 35): [(lambda g: g / 2, 'g / 2'), (lambda g: g, 'g'), (R(1, 5), 'g left out')],
+    ('alevel', 36): [(lambda g: 2 * g, 'm_B g'), (lambda g: 3 * g, 'm_A g'), (lambda g: 3 * 2 * g / 5, 'm_A m_B g / (m_A + m_B), the 2 left out')],
+    ('alevel', 37): [(lambda g: g / 2, 'g / 2'), (lambda g: (5 - 3) * g / 16, 'half the answer'), (lambda g: g, 'g')],
+    ('alevel', 38): [(lambda g: g, 'g'), (lambda g: 6 * g / 4, 'm_B g / m_A'), (R(4 * 6, 10), 'g left out')],
+    # alevel 39 states no g (T = m_A a from the a it quotes); two of its wrong options are weights at the A-Level g
+    ('alevel', 39): [(6 * SR37['alevel'], 'm_B g'), (4 * SR37['alevel'], 'm_A g'), (6 * R('5.88'), 'm_B a')],
+    ('alevel', 40): [(lambda g: 6 * g / 10, 'no friction'), (lambda g: 4 * g / 10, 'the wrong mass hangs, no friction'),
+                     (lambda g: (4 * g - R(1, 4) * 4 * g) / 10, 'the wrong mass hangs')],
+    ('alevel', 42): [(lambda g: g / 2, 'g sin 30'), (lambda g: (3 - 2) * g / 5, 'the slope ignored'),
+                     (lambda g: (3 * g + 2 * g * sd(30)) / 5, 'the weight component added')],
     ('alevel', 47): [(10 * cd(30) / (sd(30) * cd(60) + sd(60) * cd(30)), "the 60 degree string's tension")],
-    ('level4', 7): [(200 * G981 * sd(20), 'no friction'), (200 * G981, 'mg'), (R(3, 10) * 200 * G981 * cd(20), 'friction only')],
-    ('level4', 8): [(R(200, 50), 'no friction, the whole 200 N'), ((200 * cd(35) - R(1, 4) * 50 * G981) / 50, 'the rope does not lift: R = mg'),
+    ('alevel', 50): [(5, 'g left out'), (lambda g: 2 * 5 * g, '2mg'), (0, 'no tension')],
+    ('alevel', 51): [(lambda g: 20 * g, 'mg'), (0, 'no friction'), (lambda g: 20 * g - 40, 'mg less the push')],
+    ('level4', 7): [(lambda g: 200 * g * sd(20), 'no friction'), (lambda g: 200 * g, 'mg'),
+                    (lambda g: R(3, 10) * 200 * g * cd(20), 'friction only')],
+    ('level4', 8): [(R(200, 50), 'no friction, the whole 200 N'),
+                    (lambda g: (200 * cd(35) - R(1, 4) * 50 * g) / 50, 'the rope does not lift: R = mg'),
                     (200 * cd(35) / 50, 'no friction')],
     ('level4', 13): [(250 / cd(20), 'divided by cos 20')],
     ('level4', 18): [(18, 'the forces added'), (2, 'subtracted'), (SQRT(10 ** 2 - 8 ** 2), 'root (10^2 - 8^2)')],
@@ -149,18 +186,22 @@ WORKING = {
     ('alevel', 8): {'\\theta': ATAN(R(6, 8)), 'F_x': 8, 'F_y': 6},
     ('alevel', 12): {'F': 20, 'm': 5, 'a': 4}, ('alevel', 13): {'F': 6, 'm': 3, 'a': 2},
     ('alevel', 14): {'F': 24, 'm': 3, 'a': 8},
-    ('alevel', 16): {'F_{net}': 10 * 1, 'F': 30, '\\mu': R(2, 10), 'm': 10, 'g': G10},
-    ('alevel', 18): {'T': 9600, 'm': 800, 'g': G10, 'a': 2}, ('alevel', 19): {'T': 6800, 'm': 800, 'g': G10, 'a': R(3, 2)},
-    ('alevel', 20): {'R': 756, 'm': 70, 'g': G98, 'a': 1},
-    ('alevel', 22): {'m': 5, 'g': G10, '\\theta': deg(30), '=': 25},
-    ('alevel', 23): {'m': 5, 'g': G10, '\\theta': deg(30), '=': 25 * SQRT(3)},
-    ('alevel', 24): {'a': 5, 'g': G10, '\\theta': deg(30)},
-    ('alevel', 26): {'F_{net}': KEYS[('alevel', 26)][0], 'm': 10, 'g': G10, '\\theta': deg(30), '\\mu': R(3, 10)},
-    ('alevel', 29): {'P': 56, 'm': 8, 'g': G10, 'a': 2},
-    ('alevel', 35): {'m_A': 3, 'm_B': 2, 'g': G10, 'a': 2}, ('alevel', 36): {'T': 24, 'm_B': 2, 'g': G10, 'a': 2},
-    ('alevel', 38): {'m_A': 4, 'm_B': 6, 'g': G10, 'a': 6}, ('alevel', 39): {'T': 24, 'm_A': 4, 'a': 6},
-    ('alevel', 40): {'m_A': 4, 'm_B': 6, 'g': G10, '\\mu': R(1, 4), 'a': 5},
-    ('alevel', 42): {'m_A': 2, 'm_B': 3, 'g': G10, 'a': 4},
+    ('alevel', 16): lambda g: {'F_{net}': 30 - R(2, 10) * 10 * g, 'F': 30, '\\mu': R(2, 10), 'm': 10, 'g': g},
+    ('alevel', 18): lambda g: {'T': 800 * (g + 2), 'm': 800, 'g': g, 'a': 2},
+    ('alevel', 19): lambda g: {'T': 800 * (g - R(3, 2)), 'm': 800, 'g': g, 'a': R(3, 2)},
+    ('alevel', 20): lambda g: {'R': 756, 'm': 70, 'g': g, 'a': (756 - 70 * g) / 70},
+    ('alevel', 22): lambda g: {'m': 5, 'g': g, '\\theta': deg(30), '=': 5 * g * sd(30)},
+    ('alevel', 23): lambda g: {'m': 5, 'g': g, '\\theta': deg(30), '=': 5 * g * cd(30)},
+    ('alevel', 24): lambda g: {'a': g * sd(30), 'g': g, '\\theta': deg(30)},
+    ('alevel', 26): lambda g: {'F_{net}': 10 * g * (sd(30) - R(3, 10) * cd(30)), 'm': 10, 'g': g, '\\theta': deg(30),
+                               '\\mu': R(3, 10)},
+    ('alevel', 29): lambda g: {'P': 8 * g * sd(30) + 8 * 2, 'm': 8, 'g': g, 'a': 2},
+    ('alevel', 35): lambda g: {'m_A': 3, 'm_B': 2, 'g': g, 'a': (3 - 2) * g / 5},
+    ('alevel', 36): lambda g: {'T': 2 * (g + R('1.96')), 'm_B': 2, 'g': g, 'a': R('1.96')},
+    ('alevel', 38): lambda g: {'m_A': 4, 'm_B': 6, 'g': g, 'a': 6 * g / 10},
+    ('alevel', 39): {'T': 4 * R('5.88'), 'm_A': 4, 'a': R('5.88')},
+    ('alevel', 40): lambda g: {'m_A': 4, 'm_B': 6, 'g': g, '\\mu': R(1, 4), 'a': (6 * g - R(1, 4) * 4 * g) / 10},
+    ('alevel', 42): lambda g: {'m_A': 2, 'm_B': 3, 'g': g, 'a': (3 * g - 2 * g * sd(30)) / 5},
     ('level4', 11): {'T': 1450},
 }
 
@@ -287,8 +328,48 @@ def sig_figs(num):
     return len(d)
 
 
+# ------------------------------------------------------------------ SR-37: the g each item states
+def stated_g(it):
+    """Every value of g the item's context states, as written ('g = 9.8' -> '9.8')."""
+    return re.findall(r'\bg\s*=\s*(\d+(?:\.\d+)?)', it.get('ctx') or '')
+
+
+def resolve(fails, bank):
+    """KEYS, FIGS, REASONS and WORKING with every function of g called with the g its own item states. Fails an item
+    that uses g without stating it, states two values, states one that is not its level's (SR-37: A-Level 9.8, every
+    other level 9.81, never 10), or states one that nothing here is computed from."""
+    def needs(k):
+        vals = [KEYS[k][0]] if k in KEYS else []
+        vals += [v for v, _ in FIGS.get(k, [])] + [v for v, _ in REASONS.get(k, [])] + [WORKING.get(k)]
+        return any(callable(v) for v in vals)
+    gs = {}
+    for lvl in ('alevel', 'level4'):
+        for i, it in enumerate(bank[lvl]):
+            k, w, st = (lvl, i), where(lvl, i), stated_g(it)
+            if len(set(st)) > 1:
+                fails.append('%s: states two values of g (%s)' % (w, ', '.join(st)))
+            if st:
+                gs[k] = R(st[0])
+                if gs[k] != SR37[lvl]:
+                    fails.append('%s: states g = %s; SR-37 gives g = %s at this level (A-Level 9.8, every other level '
+                                 '9.81, never 10)' % (w, st[0], sp.N(SR37[lvl], 3)))
+                if not needs(k):
+                    fails.append('%s: states g = %s, but no figure here is computed from it: give its key and options '
+                                 'as functions of g' % (w, st[0]))
+            elif needs(k):
+                fails.append('%s: uses g but does not state its value (SR-37)' % w)
+
+    def f(x, k):
+        return x(gs.get(k, SR37[k[0]])) if callable(x) else x
+    return ({k: (f(v, k), u) for k, (v, u) in KEYS.items()},
+            {k: [(f(v, k), d) for v, d in rows] for k, rows in FIGS.items()},
+            {k: [(f(v, k), why) for v, why in rows] for k, rows in REASONS.items()},
+            {k: f(v, k) for k, v in WORKING.items()})
+
+
 # ------------------------------------------------------------------ the static checks
 def check_bank(fails, bank, print_pins=False):
+    KEYS, FIGS, REASONS, WORKING = resolve(fails, bank)   # each with the g its item states (SR-37)
     for lvl in ('alevel', 'level4'):
         for i, it in enumerate(bank[lvl]):
             w = where(lvl, i)
@@ -526,8 +607,8 @@ def play(fails, html):
 PLANTS = [
     ('level4[8]', 't5-002: the rope item keyed 1.79',
      "correct:'1.40 \\\\text{ m/s}^2'", "correct:'1.79 \\\\text{ m/s}^2'"),
-    ('alevel[23]', "t5-005: '50 cos 30 N' beside 25 root 3",
-     "d:['25 \\\\text{ N}','50 \\\\text{ N}','4.33 \\\\text{ N}']},", "d:['25 \\\\text{ N}','50 \\\\text{ N}','50\\\\cos(30°) \\\\text{ N}']},"),
+    ('alevel[23]', "t5-005: '49 cos 30 N' beside 24.5 root 3",
+     "d:['24.5 \\\\text{ N}','49 \\\\text{ N}','4.33 \\\\text{ N}']},", "d:['24.5 \\\\text{ N}','49 \\\\text{ N}','49\\\\cos(30°) \\\\text{ N}']},"),
     ('level4[11]', 's1-001: the old "Same system" ctx',
      "{ctx:'A 1500 kg car tows a 500 kg trailer. a = 2.5 m/s². Trailer", "{ctx:'Same system. a = 2.5 m/s². Trailer"),
     ('level4[17]', 's1-002: the beam without "light"', 'of a light 4 m beam', 'of a 4 m beam'),
@@ -538,6 +619,11 @@ PLANTS = [
     ('alevel[32]', 'SR-31: a "Yes" distractor', "d:['No','Cannot tell','Only if pushed']",
      "d:['Yes: friction is less than weight','Cannot tell','Only if pushed']"),
     ('alevel[36]', 's1-009: a wrong working line', "q:'T = m_B(g + a)'", "q:'T = m_B(g - a)'"),
+    # SR-37 (GRAVITY-RULE): a key worked with the other level's g (800 x (9.81 + 2)); an item stating the other
+    # level's g; g = 10 put back
+    ('alevel[18]', 'SR-37: A-Level key worked with 9.81', "correct:'9440 \\\\text{ N}'", "correct:'9448 \\\\text{ N}'"),
+    ('level4[17]', 'SR-37: a Level 4 item states 9.8', 'supported at both ends. g = 9.81.', 'supported at both ends. g = 9.8.'),
+    ('alevel[50]', 'SR-37: g = 10 put back', 'by a single cable. g = 9.8.', 'by a single cable. g = 10.'),
 ]
 
 

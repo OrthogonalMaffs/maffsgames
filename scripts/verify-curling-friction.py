@@ -29,6 +29,11 @@ for a worded answer, the reviewed key with its reason. Then:
   in Chromium (390x844) every item is shown through the game's own showQ() and every option clicked through
     handle(): the key marked right, the others wrong; a wrong answer shows the worked solution and the shared
     Next control (MaffsNext, canon 7.6), not a hand-rolled button.
+Gravity (SR-37; contract GRAVITY-RULE, 4 Dec 2026): every target that depends on g, and every wrong option that
+models a mistake depending on it, is a function of the g the item's own context states, never a constant here or in
+the page; an item that uses g states it, and the value is its level's (9.8 at A-Level, 9.81 at Level 4, never 10); an
+acceleration given beside mu and g is mu g. Three plants: a key worked with the other level's g, an item stating
+it, g = 10 put back.
 A self-test plants three of the audit's own faults back into a copy of the page (t5-001: sqrt(4.96) as the key;
 t5-002: the hammer's "speed" keyed -4; t5-006: "sits on ice") and six of SWEEP-1's (s1-001: "Equal — 160 J each";
 s1-002: a friction force given with no sliding; s1-003: "travels 22.5 m" with no "before stopping"; s1-004: "for any
@@ -54,40 +59,75 @@ SLUG = 'curling-friction'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
 
 
-def N(v, unit, prec=None):
-    """A numerical target: v exact (Fraction or SymPy), its unit, and the precision the item states."""
-    return ('num', sp.nsimplify(v) if not isinstance(v, F) else sp.Rational(v.numerator, v.denominator), unit, prec)
+def N(v, unit, prec=None, wrong=()):
+    """A numerical target: v exact (Fraction or SymPy), its unit, and the precision the item states. v, and each
+    entry of `wrong` (a wrong option's value, from the mistake it models), may be a function of g: resolve() calls it
+    with the g the item's own context states (SR-37)."""
+    return ('num', v, unit, prec, tuple(wrong))
 
 
 def T(key, why):
+    """A worded target; `key` may be a function of the stated g returning the key's text."""
     return ('text', key, why)
 
 
-g98, g10, g981 = F(98, 10), F(10), F(981, 100)
+def exact(v):
+    return sp.Rational(v.numerator, v.denominator) if isinstance(v, F) else sp.nsimplify(v)
+
+
+# SR-37 (canon 0.3; contract GRAVITY-RULE, 4 Dec 2026): A-Level takes g = 9.8, every other level 9.81, never 10.
+SR37 = {'alevel': F(98, 10), 'level4': F(981, 100)}
+SF3 = ('sf', 3)
+
+
+def sf(v, n=3):
+    """v rounded half up to n significant figures, as text ('23.0', '0.0573')."""
+    return str(rounded(exact(v), ('sf', n)))
+
+
+def stop(u, mu, g):
+    """Stopping distance from speed u under friction mu: u^2 / (2 mu g)."""
+    return F(u) ** 2 / (2 * mu * g)
+
+
 TARGETS = {
     'alevel': [
-        N(F(4, 100) * 20 * g98, 'N'),                              # 0 F = mu m g
-        N(F(3, 100) * 19 * g98, 'N'),                              # 1
-        N(F(588, 100) / (20 * g98), ''),                           # 2 mu = F / (m g)
+        N(lambda g: F(4, 100) * 20 * g, 'N'),                      # 0 F = mu m g
+        N(lambda g: F(3, 100) * 19 * g, 'N'),                      # 1
+        N(lambda g: F(588, 100) / (20 * g), ''),                   # 2 mu = F / (m g)
         N(F(5, 100) * 196, 'N'),                                   # 3 F = mu R
-        N(F(4, 100) * g98, 'm/s^2'),                               # 4 a = mu g
-        N(F(294, 1000) / g98, ''),                                 # 5
-        N((F(4, 100) - F(2, 100)) * 20 * g98, 'N'),                # 6
-        N(F(3, 100) * F(196, 10) * g10, 'N'),                      # 7
+        N(lambda g: F(4, 100) * g, 'm/s^2'),                       # 4 a = mu g
+        N(lambda g: F(294, 1000) / g, ''),                         # 5
+        N(lambda g: (F(4, 100) - F(2, 100)) * 20 * g, 'N'),        # 6
+        N(lambda g: F(3, 100) * F(196, 10) * g, 'N', SF3,          # 7
+          [lambda g: F(5, 100) * F(196, 10) * g, lambda g: F(2, 100) * F(196, 10) * g,    # the old mu; the decrease
+           lambda g: F(3, 1000) * F(196, 10) * g]),                                       # a factor of 10
         T('\\mu g', 'F = mu m g and F = m a, so a = mu g'),        # 8
         T('Friction', 'the only horizontal force on a stone sliding without air resistance'),   # 9
-        N(20 * g98, 'N'),                                          # 10
+        N(lambda g: 20 * g, 'N'),                                  # 10
         T('mg', 'on a flat surface with no other vertical force, R = mg'),                    # 11
-        N(F(4) ** 2 / (2 * F(4, 10)), 'm'),                        # 12 s = u^2 / 2a
-        N(F(3) ** 2 / (2 * F(3, 10)), 'm'),                        # 13
-        N(F(5) ** 2 / (2 * F(5, 10)), 'm'),                        # 14
-        N(sp.sqrt(sp.Rational(2) * sp.Rational(3, 10) * 30), 'm/s'),   # 15 u = sqrt(2 a s)
+        N(lambda g: stop(4, F(4, 100), g), 'm', SF3,               # 12 s = u^2 / 2a, a = mu g
+          [lambda g: stop(4, F(4, 100), g) / 2, lambda g: 2 * stop(4, F(4, 100), g), 16]),      # u^2/4a, u^2/a, u^2
+        N(lambda g: stop(3, F(3, 100), g), 'm', SF3,               # 13
+          [lambda g: 3 / (F(3, 100) * g), lambda g: 2 * stop(3, F(3, 100), g), 9]),              # u/a, u^2/a, u^2
+        N(lambda g: stop(5, F(5, 100), g), 'm', SF3,               # 14
+          [lambda g: 2 * stop(5, F(5, 100), g), lambda g: 5 / (F(5, 100) * g), lambda g: stop(5, F(5, 100), g) / 2]),
+        N(lambda g: sp.sqrt(exact(2 * F(3, 100) * g * 30)), 'm/s', None,   # 15 u = sqrt(2 a s)
+          [lambda g: sp.sqrt(exact(F(3, 100) * g * 30)), lambda g: sp.sqrt(exact(4 * F(3, 100) * g * 30)),
+           lambda g: F(3, 100) * g * 30]),                                                # root(as), root(4as), as
         N(F(4) / F(4, 10), 's'),                                   # 16 t = u / a
-        N(F(6) ** 2 / (2 * F(4, 100) * g10), 'm'),                 # 17
-        N(F(4) ** 2 / (2 * F(2, 100) * g10) - F(4) ** 2 / (2 * F(4, 100) * g10), 'm'),   # 18
-        N(sp.sqrt(2 * sp.Rational(1, 2) * 25), 'm/s'),             # 19
-        N(F(3) ** 2 / (2 * F(45, 2)) / g10, ''),                   # 20 mu = u^2 / (2 s g)
-        N(sp.sqrt(4 + 2 * sp.Rational(4, 100) * 10 * 12), 'm/s'),  # 21 u^2 = v^2 + 2 a s (t5-001)
+        N(lambda g: stop(6, F(4, 100), g), 'm', SF3,               # 17
+          [36, lambda g: 2 * stop(6, F(4, 100), g), lambda g: stop(6, F(4, 100), g) / 2]),
+        N(lambda g: stop(4, F(2, 100), g) - stop(4, F(4, 100), g), 'm', SF3,     # 18
+          [lambda g: (stop(4, F(2, 100), g) - stop(4, F(4, 100), g)) / 2, lambda g: stop(4, F(2, 100), g),
+           lambda g: (stop(4, F(2, 100), g) - stop(4, F(4, 100), g)) / 4]),               # half; the swept distance; a quarter
+        N(lambda g: sp.sqrt(exact(2 * F(5, 100) * g * 25)), 'm/s', None,   # 19
+          [25, sp.sqrt(50), lambda g: 2 * sp.sqrt(exact(2 * F(5, 100) * g * 25))]),          # s; root(2s); double
+        N(lambda g: F(3) ** 2 / (2 * F(45, 2)) / g, '', SF3,       # 20 mu = u^2 / (2 s g)
+          [lambda g: F(3) ** 2 / F(45, 2) / g, lambda g: F(3) ** 2 / (4 * F(45, 2)) / g]),      # the 2 left out; halved
+        N(lambda g: sp.sqrt(exact(4 + 2 * F(4, 100) * g * 12)), 'm/s', None,   # 21 u^2 = v^2 + 2 a s (t5-001)
+          [sp.sqrt(sp.Rational(496, 100)), lambda g: sp.sqrt(exact(4 + F(4, 100) * g * 12)),
+           lambda g: sp.sqrt(exact(2 * F(4, 100) * g * 12))]),                            # g dropped; the 2; v^2
         N(2 * F(40) / 10, 'm/s'),                                  # 22 s = (u + 0) t / 2
         N(5 - F(1, 2) * 6, 'm/s'),                                 # 23
         N(20 * 3, 'kg m/s'),                                       # 24
@@ -112,24 +152,30 @@ TARGETS = {
         N(F(1, 2) * 20 * 16, 'J'),                                 # 43
         N(0, 'm/s'),                                               # 44
         N(F(20 * 3 + 20 * 1, 40), 'm/s'),                          # 45
-        N(F(5) ** 2 / (2 * F(5, 100) * g10), 'm'),                 # 46
-        N(sp.sqrt(25 - 2 * sp.Rational(4, 10) * 20), 'm/s'),       # 47
+        N(lambda g: stop(5, F(5, 100), g), 'm', SF3,               # 46
+          [lambda g: 2 * stop(5, F(5, 100), g), lambda g: 5 / (F(5, 100) * g), lambda g: stop(5, F(5, 100), g) / 2]),
+        N(lambda g: sp.sqrt(exact(25 - 2 * F(4, 100) * g * 20)), 'm/s', SF3,   # 47
+          [lambda g: sp.sqrt(exact(2 * F(4, 100) * g * 20)), lambda g: 5 - sp.sqrt(exact(2 * F(4, 100) * g * 20)),
+           lambda g: 25 - 2 * F(4, 100) * g * 20]),                 # root(2as); u less it; v^2 not rooted
         N(3, 'm/s'),                                               # 48
-        N(F(3) ** 2 / (2 * F(4, 100) * g10), 'm'),                 # 49
-        N(sp.sqrt(2 * sp.Rational(4, 10) * 30), 'm/s'),            # 50
-        T('22.5 m with, 11.25 m without', '9 / (2 x 0.2) = 22.5; 9 / (2 x 0.4) = 11.25'),         # 51
-        N(F(200) / (F(4, 100) * 20 * g10), 'm'),                   # 52 KE = mu m g d
+        N(lambda g: stop(3, F(4, 100), g), 'm', SF3,               # 49
+          [lambda g: 2 * stop(3, F(4, 100), g), 9, lambda g: 2 * 3 / (F(4, 100) * g)]),          # u^2/a; u^2; 2u/a
+        N(lambda g: sp.sqrt(exact(2 * F(4, 100) * g * 30)), 'm/s'),    # 50
+        T(lambda g: '%s m with, %s m without' % (sf(stop(3, F(2, 100), g)), sf(stop(3, F(4, 100), g))),
+          'u^2 / (2 mu g) with mu = 0.02 and with mu = 0.04, each to 3 s.f.'),                   # 51
+        N(lambda g: F(200) / (F(4, 100) * 20 * g), 'm', SF3,       # 52 KE = mu m g d
+          [lambda g: 2 * F(200) / (F(4, 100) * 20 * g), 10, 200]),                               # doubled; KE / m; KE
         T('Loss in kinetic energy', 'the work-energy principle'),                                 # 53
         N(F(4) ** 2 / (2 * F(3, 10)), 'm'),                        # 54
         T('Equal in magnitude, opposite in direction', "Newton's third law"),                     # 55
     ],
     'level4': [
-        N(F(4, 100) * 20 * g981, 'N', ('sf', 3)),                  # 0
-        N(F(35, 1000) * g981, 'm/s^2', ('sf', 3)),                 # 1
-        N(F(36) / (2 * F(4, 100) * g981), 'm', ('sf', 3)),         # 2
-        N(F(1, 10) * 50 * g981, 'N'),                              # 3
-        N(F(4) / (2 * F(4905, 100) / 50), 'm', ('sf', 3)),         # 4
-        N(F(20 * 5, 40), 'm/s', ('sf', 3)),                        # 5
+        N(lambda g: F(4, 100) * 20 * g, 'N', SF3),                 # 0
+        N(lambda g: F(35, 1000) * g, 'm/s^2', SF3),                # 1
+        N(lambda g: F(36) / (2 * F(4, 100) * g), 'm', SF3),        # 2
+        N(lambda g: F(1, 10) * 50 * g, 'N'),                       # 3
+        N(F(4) / (2 * F(4905, 100) / 50), 'm', SF3),               # 4
+        N(F(20 * 5, 40), 'm/s', SF3),                              # 5
         N(F(1500 * 20 + 1000 * 10, 2500), 'm/s'),                  # 6
         N(F(2 - 6, 8) * 8, 'm/s'),                                 # 7 velocity, original direction positive (t5-002)
         N(F(1, 2) * (-8 - 10), 'Ns'),                              # 8
@@ -138,12 +184,16 @@ TARGETS = {
         N(F(4 - 1, 5), ''),                                        # 11
         T('Perfectly elastic', 'e = 1'),                                                          # 12
         T('Perfectly inelastic', 'e = 0'),                                                        # 13
-        N(F(125, 10) / (25 * 10), ''),                             # 14
+        N(lambda g: F(125, 10) / (25 * g), '', SF3,                # 14
+          [F(125, 10) / 25, F(25) / F(125, 10), lambda g: F(125, 100) / (25 * g)]),              # F / m; m / F; a factor of 10
         N(20 * F(4, 8), 'N'),                                      # 15
-        N(F(4, 100) * 20 * 10 * 30, 'J'),                          # 16
+        N(lambda g: F(4, 100) * 20 * g * 30, 'J', None,            # 16
+          [lambda g: F(4, 1000) * 20 * g * 30, lambda g: F(4, 10) * 20 * g * 30, lambda g: F(2, 100) * 20 * g * 30]),
         N(F(1, 2) * 20 * 25, 'J'),                                 # 17
-        N((60 - F(15, 100) * 30 * 10) / 30, 'm/s^2'),              # 18
-        T('0.0563 \\leq \\mu \\leq 0.0643', 'mu = u^2 / (2 g s) = 1.8 / s for s from 28 to 32: 0.05625 to 0.06429'),  # 19
+        N(lambda g: (60 - F(15, 100) * 30 * g) / 30, 'm/s^2', None,    # 18
+          [F(60, 30), lambda g: F(15, 100) * g, F(15, 100)]),                                    # no friction; mu g; mu
+        T(lambda g: '%s \\leq \\mu \\leq %s' % (sf(F(36) / (2 * g * 32)), sf(F(36) / (2 * g * 28))),
+          'mu = u^2 / (2 g s) for s from 32 down to 28, each to 3 s.f.'),                        # 19
     ],
 }
 STATED = {
@@ -209,7 +259,8 @@ def opt_value(o):
     m = re.match(r'\s*(-?\d+(?:\.\d+)?)\s*(.*)$', s)
     if not m:
         return None, approx, ''
-    return sp.nsimplify(m.group(1)), approx, norm_unit(m.group(2))
+    # a decimal literal is that rational exactly (nsimplify('0.0510') guesses a product of surds)
+    return sp.Rational(m.group(1)), approx, norm_unit(m.group(2))
 
 
 def norm_unit(u):
@@ -231,6 +282,43 @@ def dp_of(text):
     return len(m.group(1)) if m else 0
 
 
+def stated_g(q):
+    """Every value of g the item's context states, as written ('g = 9.8 m/s²' -> '9.8')."""
+    return re.findall(r'\bg\s*=\s*(\d+(?:\.\d+)?)', q.get('ctx') or '')
+
+
+def resolve(fails, w, lv, q, tg):
+    """The target with every function of g called with the g the item's own context states (SR-37): never a constant
+    here or in the page. Fails an item that uses g without stating it, states two values, states one that is not its
+    level's (A-Level 9.8, every other level 9.81, never 10), or states one that its target is not computed from. Also:
+    an acceleration the item gives beside mu and g ("(a = 0.392 m/s²)", "a = 0.392" in its working line) is mu g."""
+    fns = [x for x in ([tg[1]] + list(tg[4] if tg[0] == 'num' else ())) if callable(x)]
+    st = stated_g(q)
+    g = SR37[lv]
+    if len(set(st)) > 1:
+        fails.append('%s: states two values of g (%s)' % (w, ', '.join(st)))
+    if st:
+        g = F(st[0])
+        if g != SR37[lv]:
+            fails.append('%s: states g = %s; SR-37 gives g = %s at this level (A-Level 9.8, every other level 9.81, '
+                         'never 10)' % (w, st[0], float(SR37[lv])))
+        if not fns:
+            fails.append('%s: states g = %s, but its target is not computed from it: give it as a function of g'
+                         % (w, st[0]))
+        mu = re.findall(r'μ = (\d+(?:\.\d+)?)', q['ctx'])
+        for a in re.findall(r'\ba = (\d+(?:\.\d+)?)', q['ctx'] + ' ' + q['q']):
+            if len(mu) == 1 and F(a) != F(mu[0]) * g:
+                fails.append('%s: gives a = %s, but mu g = %s x %s = %s' % (w, a, mu[0], st[0], float(F(mu[0]) * g)))
+    elif fns:
+        fails.append('%s: uses g but does not state its value (SR-37)' % w)
+
+    def f(x):
+        return x(g) if callable(x) else x
+    if tg[0] == 'text':
+        return ('text', f(tg[1]), tg[2]), ()
+    return ('num', exact(f(tg[1])), tg[2], tg[3]), [exact(f(x)) for x in tg[4]]
+
+
 def check_bank(fails, bank):
     for lv in TARGETS:
         items = bank.get(lv, [])
@@ -250,6 +338,7 @@ def check_bank(fails, bank):
                 fails.append('%s: relates a friction force to mu R but never says the stone slides (at rest with no'
                              ' applied force there is no friction; mu = F / R only for limiting friction)' % w)
             check_conventions(fails, w, lv, i, q, opts)
+            tg, wrong = resolve(fails, w, lv, q, tg)
             if tg[0] == 'text':
                 if q['correct'] != tg[1]:
                     fails.append('%s: keyed %s, reviewed %s (%s)' % (w, q['correct'], tg[1], tg[2]))
@@ -292,6 +381,21 @@ def check_bank(fails, bank):
                     continue
                 if sp.simplify(ev - target) == 0 or (stated and Decimal(str(sp.N(ev, 40))) == rounded(target, stated)):
                     fails.append('%s: the wrong option %s equals the answer (SR-16)' % (w, o))
+            # each wrong option recomputed from the mistake it models, with the stated g: some option shows it, exactly,
+            # or rounded half up at the precision the item states (else at the places that option shows) (SR-37;
+            # contract GRAVITY-RULE)
+            for x in wrong:
+                def shows(o, ev, av):
+                    if ev is None:
+                        return False
+                    if sp.simplify(ev - x) == 0:
+                        return True
+                    lit = av if av is not None else re.match(r'\s*(-?\d+(?:\.\d+)?)', o.replace('\\text{', ''))
+                    lit = lit if isinstance(lit, str) or lit is None else lit.group(1)
+                    return lit is not None and Decimal(lit) == rounded(x, prec or ('dp', dp_of(lit)))
+                if not any(shows(o, ev, av) for o, (ev, av, ou) in zip(opts[1:], vals[1:])):
+                    fails.append('%s: no wrong option is %s, the mistake its options model, worked with the stated g'
+                                 % (w, sp.N(x, 6)))
             for a in range(len(vals)):
                 for b in range(a + 1, len(vals)):
                     if vals[a][0] is not None and vals[b][0] is not None and sp.simplify(vals[a][0] - vals[b][0]) == 0 \
@@ -363,8 +467,8 @@ def play(fails, html):
 
 PLANTS = [
     ('alevel[21]', 't5-001: sqrt(4.96) keyed for the initial speed',
-     "correct:'\\\\sqrt{13.6} \\\\approx 3.69 \\\\text{ m/s}',d:['\\\\sqrt{4.96} \\\\approx 2.23 \\\\text{ m/s}'",
-     "correct:'\\\\sqrt{4.96} \\\\approx 2.23 \\\\text{ m/s}',d:['\\\\sqrt{13.6} \\\\approx 3.69 \\\\text{ m/s}'"),
+     "correct:'\\\\sqrt{13.408} \\\\approx 3.66 \\\\text{ m/s}',d:['\\\\sqrt{4.96} \\\\approx 2.23 \\\\text{ m/s}'",
+     "correct:'\\\\sqrt{4.96} \\\\approx 2.23 \\\\text{ m/s}',d:['\\\\sqrt{13.408} \\\\approx 3.66 \\\\text{ m/s}'"),
     ('level4[7]', 't5-002: the hammer\'s "speed" keyed -4', "ask:'Velocity of the hammer after the collision (take its original direction as positive)'",
      "ask:'Speed of hammer after (equal mass formula not valid here)'"),
     ('alevel[0]', 't5-006: the stone "sits on ice"', 'A 20 kg curling stone slides across the ice.',
@@ -380,6 +484,11 @@ PLANTS = [
      'collides with a stationary stone'),
     ('level4[18]', 's1-006: the crate\'s push not said horizontal', 'pushed horizontally with 60 N on a horizontal surface',
      'pushed with 60 N on a surface'),
+    # SR-37 (GRAVITY-RULE): a key worked with the other level's g (0.04 x 20 x 9.81 x 30 = 235.44; with 9.8, 235.2);
+    # an A-Level item stating 9.81; g = 10 put back
+    ('level4[16]', 'SR-37: a Level 4 key worked with 9.8', "correct:'235.44 \\\\text{ J}'", "correct:'235.2 \\\\text{ J}'"),
+    ('alevel[10]', 'SR-37: an A-Level item states 9.81', 'on a 20 kg stone on flat ice. g = 9.8.', 'on a 20 kg stone on flat ice. g = 9.81.'),
+    ('alevel[17]', 'SR-37: g = 10 put back', 'A stone at 6 m/s. μ = 0.04. g = 9.8.', 'A stone at 6 m/s. μ = 0.04. g = 10.'),
 ]
 
 
