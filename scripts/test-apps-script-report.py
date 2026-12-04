@@ -53,8 +53,8 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
     the 117 days the 90-day averages read, one starting on 20 Oct); Python (daily_checks) recomputes every date, count
     and average from the fixture rows: London days, no gaps, 0 on an empty day, questions answered from question games
     only, averages blank where their window reaches before the first row. Four single-axis LINE charts (two series each,
-    count thin and light, average bold) in a two-by-two grid beside the 30-day table; no level pie; the level table as
-    it was. Plants: room or shot answers counted, a gap in the dates, a 6-day or 27-day window, an average over missing
+    count thin and light, average bold) in a two-by-two grid at the top of the Charts tab; no level pie; the level table
+    as it was. Plants: room or shot answers counted, a gap in the dates, a 6-day or 27-day window, an average over missing
     days, a dual axis, the pie put back, curveType back.
   - j. the Dashboard at a glance (DASHBOARD-GLANCE, Jon 18 Nov 2026), sections A to H on hand-written Sheet rows and
     hand-written GA4 tab rows, through sendDailyReport (so its weekRows, monthRows and prevWeekRows): A the week
@@ -74,6 +74,17 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
   - DASHBOARD-FIXES (18 Nov 2026): every chart (Top Games, Accuracy and, from DASHBOARD-TREND, the four trend charts) is
     built by one helper, each with setNumHeaders(1), so a header row is never drawn as data; newChart() appears once.
     Plant: the line charts built without it.
+  - CHARTS-TAB (4 Dec 2026): every chart is drawn on the "Charts" tab and none on the Dashboard: the trend grid at rows 3
+    and 18, columns 1 and 6, Top Games and Accuracy by Game side by side below it (row 33, columns 1 and 7), A1 saying
+    what the tab is; the chart data stays on the Dashboard and Trend data tabs. The Dashboard's sections sit one blank row
+    apart (no padding for charts). The fake records the tab each chart is drawn on and the index a tab is made at: a
+    missing Charts tab is made directly after the Dashboard, an existing one is never moved, and an overlapping run still
+    completes. Plants: a chart drawn on the Dashboard again, the Charts tab made at the end, the Charts tab deleted and
+    recreated. Amendment 1: the email's empty-state lines and decode line come from one function each (rptGamesEmptyLine,
+    rptHardestEmptyLine, rptRoomsEmptyLine, rptDecodeLine), which the Dashboard writes too: a week with no question
+    ids, question games or rooms shows each line and no decode line, and the email bodies of the main fixture and of
+    that week are byte-identical to the code before the change (their SHA-256 digests, EMAIL_SHA). Plants: the decode
+    line written with no rows, Hardest Questions' empty line left out, the rooms line reworded.
 
     python scripts/test-apps-script-report.py [--sample]
 """
@@ -142,7 +153,8 @@ HARNESS = r"""
   function load(fetchMode, eventsHead, dataRows, opts) {
     opts = opts || {};
     // fmt counts Utilities.formatDate calls; order is the tabs' order, left to right (TREND-SPEED)
-    const env = { fetches: 0, mails: [], cells: {}, sheets: {}, charts: [], fmt: 0, order: [], raceHit: [] };
+    // insertIdx: the index each tab was made at (CHARTS-TAB), undefined when insertSheet was given none
+    const env = { fetches: 0, mails: [], cells: {}, sheets: {}, charts: [], fmt: 0, order: [], raceHit: [], insertIdx: {} };
     const UrlFetchApp = { fetch(url) {
       env.fetches++; env.url = url;
       if (fetchMode === 'throw') throw new Error('DNS error');
@@ -158,7 +170,8 @@ HARNESS = r"""
       const sh = { name, cells: {}, fmt: {}, numFmt: {},
         clear() { sh.cells = {}; sh.fmt = {}; },
         getMaxRows: () => 1000, getMaxColumns: () => 26, getCharts: () => [], removeChart() {}, insertChart() {}, setColumnWidth() {},
-        setTabColor() {}, setFrozenRows() {}, newChart: () => { env.charts.push([]); return chain; },
+        setTabColor() {}, setFrozenRows() {}, newChart: () => { env.charts.push([['onSheet', [name]]]); return chain; },
+        getIndex: () => env.order.indexOf(name) + 1,
         getDataRange: () => ({ getValues: () => data }),
         getLastRow: () => data.length,
         appendRow(r) { data.push(r); },
@@ -188,9 +201,11 @@ HARNESS = r"""
     env.events = events;
     const ss = { getActiveSheet: () => events,
       getSheetByName: n => { if (racing.has(n)) { racing.delete(n); return null; } return env.sheets[n] || null; },
-      insertSheet: n => {
+      insertSheet: (n, idx) => {
         if (env.sheets[n]) { env.raceHit.push(n); throw new Error("A sheet with the name '" + n + "' already exists. Please enter another name."); }
-        env.order.push(n); return (env.sheets[n] = sheetFake(n, [])); },
+        env.insertIdx[n] = idx;
+        if (typeof idx === 'number') env.order.splice(idx, 0, n); else env.order.push(n);   // 0-based, as Sheets
+        return (env.sheets[n] = sheetFake(n, [])); },
       deleteSheet: sh => { delete env.sheets[sh.name]; env.order = env.order.filter(n => n !== sh.name); } };
     const DriveApp = { getFilesByName: () => ({ hasNext: () => true, next: () => ({}) }) };
     const SpreadsheetApp = { open: () => ss, create: () => ss };
@@ -282,6 +297,18 @@ HARNESS = r"""
          dl[lb + 4] === 'Daily Activity — Last 30 Days' &&
          !env.charts.some(c => c.some(([k, a]) => (k === 'setChartType' && a[0] === 'PIE') || (k === 'setOption' && a[0] === 'title' && /Level/.test(a[1])))),
          JSON.stringify(dl.slice(lb, lb + 5)));
+    }
+    {
+      // CHARTS-TAB: no padding for charts: Accuracy by Game and Hardest Questions each start one blank row below the
+      // table before them
+      const dl = dt.split('\n'), ia = dl.findIndex(l => l.indexOf('Accuracy by Game — Last 7 Days') === 0),
+        ih = dl.findIndex(l => /^Hardest Questions/.test(l));
+      ok('CHARTS-TAB: the Dashboard\'s sections sit one blank row apart (Top Games, Accuracy, Hardest)',
+         ia > 2 && ih > ia && dl[ia - 1] === '' && dl[ia - 2] !== '' && dl[ih - 1] === '' && dl[ih - 2] !== '',
+         JSON.stringify([dl.slice(Math.max(0, ia - 3), ia + 1), dl.slice(Math.max(0, ih - 3), ih + 1)]));
+      const ct = env.sheets['Charts'];
+      ok('CHARTS-TAB: A1 of the Charts tab says what it is', ct && ct.cells['1,1'] ===
+         'Charts — rebuilt daily from the Dashboard and Trend data tabs. Tables and exact figures are on those tabs.', ct && ct.cells['1,1']);
     }
     out.push(['__sample_email', true, mail.body]); out.push(['__sample_dash', true, dt]);
     out.push(['__charts', true, JSON.stringify(env.charts)]);
@@ -552,13 +579,19 @@ HARNESS = r"""
            S.every((x, i) => x.opt.series && x.opt.series[0].lineWidth === 1 && x.opt.series[1].lineWidth === 3 &&
              JSON.stringify(x.opt.colors) === JSON.stringify(i < 2 ? ['#7dd3fc', '#0ea5e9'] : ['#5eead4', '#0d9488']) &&
              JSON.stringify(x.opt.legend) === '{"position":"bottom"}' && !('curveType' in x.opt)), JSON.stringify(S.map(x => x.opt)));
-        const below = S[0].pos[0] + Math.ceil(280 / 21) + 1;
-        ok('i. a two-by-two grid beside the 30-day table: one size, the bottom pair directly below the top pair',
-           S.every(x => x.opt.width === 480 && x.opt.height === 280) && S[0].pos[0] === h30 && S[1].pos[0] === h30 &&
-           S[2].pos[0] === below && S[3].pos[0] === below && S[0].pos[1] === 6 && S[2].pos[1] === 6 && S[1].pos[1] === 11 && S[3].pos[1] === 11 &&
+        const below = 3 + Math.ceil(280 / 21) + 1;
+        ok('i. a two-by-two grid at the top of the Charts tab (CHARTS-TAB): one size, the bottom pair directly below the top pair',
+           S.every(x => x.opt.width === 480 && x.opt.height === 280) && S[0].pos[0] === 3 && S[1].pos[0] === 3 &&
+           S[2].pos[0] === below && S[3].pos[0] === below && S[0].pos[1] === 1 && S[2].pos[1] === 1 && S[1].pos[1] === 6 && S[3].pos[1] === 6 &&
            S.every(x => x.pos[2] === 0 && x.pos[3] === 0), JSON.stringify(S.map(x => x.pos)));
-        ok('i. the 30-day table is the Dashboard\'s last section and reaches below both rows of charts',
-           di.length - 1 >= below + Math.ceil(280 / 21) && h30 + 31 === di.length, di.length + ' rows, table at ' + h30);
+        ok('i. the 30-day table is the Dashboard\'s last section', h30 + 31 === di.length, di.length + ' rows, table at ' + h30);
+        // CHARTS-TAB: Top Games and Accuracy by Game side by side directly below the grid, as they were sized
+        const bar = t => spec(allCharts.concat(env.charts).find(c => titleOf(c) === t) || []);   // the main run's bar charts
+        const tg = bar('Top Games — Last 7 Days'), ac = bar('Accuracy by Game (sorted lowest first)'), low = below + Math.ceil(280 / 21) + 1;
+        ok('CHARTS-TAB: Top Games and Accuracy by Game below the grid, side by side, 500 x 300, data from the Dashboard',
+           JSON.stringify(tg.pos) === JSON.stringify([low, 1, 0, 0]) && JSON.stringify(ac.pos) === JSON.stringify([low, 7, 0, 0]) &&
+           [tg, ac].every(x => x.opt.width === 500 && x.opt.height === 300 && x.rg.length > 0 && x.rg.every(g => g.sheet === 'Dashboard')),
+           JSON.stringify([tg.pos, ac.pos, tg.rg, ac.rg]));
         out.push(['__charts_i', true, JSON.stringify(env.charts)]);
         allCharts.push(...env.charts);
       });
@@ -575,6 +608,9 @@ HARNESS = r"""
            'Top Games — Last 7 Days']) &&
          !allCharts.some(c => c.some(([k, a]) => k === 'setChartType' && a[0] === 'PIE')) && allCharts.every(c => heads(c) === '[1]'),
          JSON.stringify(allCharts.map(c => [titleOf(c), heads(c)])));
+      const onSheet = c => (c.find(([k]) => k === 'onSheet') || [0, ['?']])[1][0];
+      ok('CHARTS-TAB: all six charts are drawn on the Charts tab and none on the Dashboard',
+         allCharts.length >= 6 && allCharts.every(c => onSheet(c) === 'Charts'), JSON.stringify(allCharts.map(c => [titleOf(c), onSheet(c)])));
       ok('i. one chart builder: newChart() appears once in the endpoint', (src.match(/newChart\(/g) || []).length === 1,
          (src.match(/newChart\(/g) || []).length + ' newChart( calls');
     }
@@ -833,8 +869,9 @@ HARNESS = r"""
          big.length + ' rows, ' + hours + ' hours');
       ok('k. the trend build formats a date at most once per UTC hour holding a row, plus a few (one pass, one hour cache)',
          !err && calls > 0 && calls <= hours + 10, err || calls + ' formatDate calls for ' + hours + ' hours');
-      ok('k. existing tabs are cleared in place, never deleted or recreated: the tab order is unchanged',
-         JSON.stringify(env.order) === JSON.stringify(['events', 'Trend data', 'Dashboard', 'Notes']), JSON.stringify(env.order));
+      ok('k. existing tabs are cleared in place, never deleted or recreated: their order is unchanged, and the missing Charts tab is made directly after the Dashboard (CHARTS-TAB)',
+         JSON.stringify(env.order) === JSON.stringify(['events', 'Trend data', 'Dashboard', 'Charts', 'Notes']) && env.insertIdx['Charts'] === 3,
+         JSON.stringify([env.order, env.insertIdx]));
       const sh = env.sheets['Dashboard'], tab = env.sheets['Trend data'];
       const cellsAt = (sh, r0, n) => { const t = []; for (let r = r0; r < r0 + n; r++) t.push([1, 2, 3, 4, 5].map(c => sh.cells[r + ',' + c])); return t; };
       const headRow = (sh, text) => { const k = sh && Object.keys(sh.cells).find(k => sh.cells[k] === text && k.split(',')[1] === '1'); return k ? Number(k.split(',')[0]) : -1; };
@@ -845,15 +882,47 @@ HARNESS = r"""
         head90: h90 > 0 ? cellsAt(tab, h90 + 1, 1)[0] : null, t90: h90 > 0 ? cellsAt(tab, h90 + 2, 90) : null, h90,
         fmt30: h30 > 0 ? [3, 5].map(c => sh.numFmt[(h30 + 2) + ',' + c]) : null } })]);
 
-      // an overlapping run: both tabs exist, but this run's first look misses them (the other run was making them)
-      ({ api, env } = load('ok', null, rows, { tabs: ['Trend data', 'Dashboard'], race: ['Trend data', 'Dashboard'] }));
+      // CHARTS-TAB: a Charts tab that already exists, anywhere, is used where it is (Jon's order stands)
+      ({ api, env } = load('ok', null, rows, { tabs: ['Charts', 'Trend data', 'Dashboard'] }));
+      err = '';
+      try { api.rebuildDashboard([], [], col, api.rptLoadKinds(), [], rows); } catch (e) { err = e.stack || String(e); }
+      ok('CHARTS-TAB: an existing Charts tab is not moved, and the charts are drawn on it',
+         !err && JSON.stringify(env.order) === '["events","Charts","Trend data","Dashboard"]' && !('Charts' in env.insertIdx) &&
+         env.charts.length > 0 && env.charts.every(c => c[0][1][0] === 'Charts'), err || JSON.stringify([env.order, env.insertIdx]));
+
+      // an overlapping run: the tabs exist, but this run's first look misses them (the other run was making them)
+      ({ api, env } = load('ok', null, rows, { tabs: ['Trend data', 'Dashboard', 'Charts'], race: ['Trend data', 'Dashboard', 'Charts'] }));
       err = '';
       try { api.rebuildDashboard([], [], col, api.rptLoadKinds(), [], rows); } catch (e) { err = e.stack || String(e); }
       ok('k. an overlapping run: insertSheet says "already exists" after a miss, and the run completes on the existing tabs, in place',
-         !err && JSON.stringify(env.raceHit.slice().sort()) === '["Dashboard","Trend data"]' &&
-         JSON.stringify(env.order) === '["events","Trend data","Dashboard"]' &&
+         !err && JSON.stringify(env.raceHit.slice().sort()) === '["Charts","Dashboard","Trend data"]' &&
+         JSON.stringify(env.order) === '["events","Trend data","Dashboard","Charts"]' &&
          env.sheets['Trend data'].cells['1,1'] === 'Daily Activity — Last 90 Days' && headRow(env.sheets['Dashboard'], 'Daily Activity — Last 30 Days') > 0,
          err || JSON.stringify([env.raceHit, env.order]));
+    }
+
+    // ---- CHARTS-TAB Amendment 1 (4 Dec 2026): a week with no question ids, no question games and no rooms (a shot
+    // game only). The Dashboard says so in each 7-day answer table, in the email's words, and writes no decode line;
+    // the email's body is handed to Python, which holds it to the code before the change (email_checks).
+    {
+      const er = [];
+      for (let i = 0; i < 5; i++) er.push(row(Y, 'question_answered', 'trig-wars', 'gcse', i < 2, ''));
+      er.push(row(Y, 'game_started', 'trig-wars', 'gcse'));
+      ({ api, env } = load('ok', null, er));
+      let err = '';
+      try { api.sendDailyReport(); } catch (e) { err = e.stack || String(e); }
+      out.push(['__email_empty', true, (env.mails[0] || { body: '' }).body]);
+      const dl = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).split('\n') : [];
+      const after = head => { const i = dl.indexOf(head); return i < 0 ? null : dl.slice(i + 1, i + 3); };
+      const hh = dl.findIndex(l => /^Hardest Questions/.test(l)), ah = dl.findIndex(l => l.indexOf('Accuracy by Game — Last 7 Days') === 0);
+      const eh = dl.findIndex(l => l.indexOf('Escape Rooms — Last 7 Days') === 0);
+      ok('CHARTS-TAB: an empty week: each 7-day answer table says so in the email\'s words, and no decode line',
+         !err && ah > 0 && hh > 0 && eh > 0 &&
+         JSON.stringify(dl.slice(ah + 1, ah + 4)) === JSON.stringify(['Game | Answers | Correct | Accuracy %', 'None reached 30 answers.', '']) &&
+         JSON.stringify(dl.slice(hh + 1, hh + 4)) === JSON.stringify(['Game | Level | Question id | Attempts | Correct | Accuracy %', 'None reached 10 attempts.', '']) &&
+         JSON.stringify(dl.slice(eh + 1, eh + 3)) === JSON.stringify(['Room | Started | Escaped | Escape % | Timed out | Attempts per lock', 'None played.']) &&
+         !dl.some(l => l.indexOf('Decode an id') === 0),
+         err || JSON.stringify([dl.slice(ah, ah + 4), dl.slice(hh, hh + 4), dl.slice(eh, eh + 3)]));
     }
   } catch (e) {
     ok('the harness ran', false, e.stack || e);
@@ -908,9 +977,8 @@ PLANTS = [
      "series: {0: {lineWidth: 1}, 1: {lineWidth: 3, targetAxisIndex: 1}}, vAxes: {0: {}, 1: {}}}});"),
     ("DASHBOARD-TREND: the level pie put back",
      "  // No chart: the level pie was retired (DASHBOARD-TREND, Jon 4 Dec 2026: it repeated this table in a dozen slices).\n",
-     "  if (levels.length > 0) {\n    dashChart(dash, {type: Charts.ChartType.PIE, ranges: [dash.getRange(t2Start+1, 1, levels.length+1, 2)],\n"
-     "      row: t2Start, col: 6, options: {title: 'Level Split — Last 7 Days', width: 400, height: 280}});\n"
-     "    r = rowBelowChart(r, t2Start, 280);\n  }\n"),
+     "  if (levels.length > 0) {\n    dashChart(chartsTab, {type: Charts.ChartType.PIE, ranges: [dash.getRange(t2Start+1, 1, levels.length+1, 2)],\n"
+     "      row: CHARTS_BAR_ROW + CHARTS_GRID_ROWS, col: 1, options: {title: 'Level Split — Last 7 Days', width: 400, height: 280}});\n  }\n"),
     ("check-these: the 10% threshold made <=", "q.correct / q.total < RPT_CHECK_PCT;", "q.correct / q.total <= RPT_CHECK_PCT;"),
     ("a class: the gap made 60 minutes", "const RPT_CLASS_GAP_MIN = 30;", "const RPT_CLASS_GAP_MIN = 60;"),
     ("the headline's % correct coloured green or red", "RPT_GREY /* % correct: neutral whichever way it moves */",
@@ -936,6 +1004,19 @@ PLANTS = [
      "  var tab = ss.getSheetByName(TREND_TAB) || ss.insertSheet(TREND_TAB);\n"),
     ("TREND-SPEED: the Trend data tab deleted and recreated (its position lost)", "  var tab = rptSheetNamed(ss, TREND_TAB);\n",
      "  var gone = ss.getSheetByName(TREND_TAB);\n  if (gone) ss.deleteSheet(gone);\n  var tab = rptSheetNamed(ss, TREND_TAB);\n"),
+    ("CHARTS-TAB: a chart drawn on the Dashboard again", "    dashChart(chartsTab, {type: Charts.ChartType.BAR, ranges: [dash.getRange(t1Start+1",
+     "    dashChart(dash, {type: Charts.ChartType.BAR, ranges: [dash.getRange(t1Start+1"),
+    ("CHARTS-TAB: the Charts tab made at the end, not after the Dashboard", "  var tab = rptSheetNamed(ss, CHARTS_TAB, dash.getIndex());\n",
+     "  var tab = rptSheetNamed(ss, CHARTS_TAB);\n"),
+    ("CHARTS-TAB: the Charts tab deleted and recreated (its position lost)", "  var tab = rptSheetNamed(ss, CHARTS_TAB, dash.getIndex());\n",
+     "  var gone = ss.getSheetByName(CHARTS_TAB);\n  if (gone) ss.deleteSheet(gone);\n  var tab = rptSheetNamed(ss, CHARTS_TAB, dash.getIndex());\n"),
+    ("CHARTS-TAB: the Dashboard's decode line written with no rows again",
+     "  if (rptDecodeLine(rep)) r = rptLine(dash, r, rptDecodeLine(rep));\n",
+     "  r = rptLine(dash, r, 'Decode an id: python scripts/decode-question-ids.py <game> --id <id>');\n"),
+    ("CHARTS-TAB: the Dashboard's empty Hardest Questions table left without its line",
+     "  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));\n", ""),
+    ("CHARTS-TAB: the email's empty rooms line reworded", "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'None played.'; }",
+     "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'No rooms played.'; }"),
     # Kept last. The tally maps given a prototype again: a "__proto__" slug is then lost from every tally (section g).
     ("the report's tally maps have a prototype", "function rptMap() { return Object.create(null); }",
      "function rptMap() { return {}; }"),
@@ -1009,9 +1090,22 @@ def daily_checks(results):
     return checks
 
 
+# CHARTS-TAB Amendment 1 (4 Dec 2026): the email's text must not change. These are the SHA-256 digests of the email
+# bodies the code before the change (main 1eb3dc7) sent for the main fixture and for the empty week.
+EMAIL_SHA = {"__sample_email": "c136100e9f5af1403555963af5aaf01d3e4eb8cae9da63d906423096e327f6f0",
+             "__email_empty": "fee49608ff68e30481d5d0c6ba20dd4d3ee9796285dae8cb97428ae21ddd36c2"}
+
+
+def email_checks(results):
+    import hashlib
+    got = {name: hashlib.sha256(detail.encode("utf-8")).hexdigest() for name, _, detail in results if name in EMAIL_SHA}
+    return [("CHARTS-TAB: the email is byte-identical to before the change (%s)" % ("main fixture" if n == "__sample_email" else "empty week"),
+             got.get(n) == want, "sha256 %s, want %s" % (got.get(n), want)) for n, want in EMAIL_SHA.items()]
+
+
 def run(page, src):
     results = page.evaluate(HARNESS, [src, FIXTURE_GAMES])
-    return results + daily_checks(results)
+    return results + daily_checks(results) + email_checks(results)
 
 
 def real_games_json():

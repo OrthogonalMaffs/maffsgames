@@ -86,7 +86,7 @@ function doPost(e) {
 // Bump SCRIPT_VERSION whenever this file is redeployed. Hitting the /exec URL
 // in a browser then tells you which code is actually live — without it there is
 // no way to confirm a deploy landed, or which of several projects serves the URL.
-const SCRIPT_VERSION = '2026-12-04-b';
+const SCRIPT_VERSION = '2026-12-04-c';
 
 function doGet(e) {
   return jsonResponse({
@@ -232,6 +232,12 @@ function rptKindsLine(rep) {
 function rptShotsLine(rep) {
   return rep.shots.length ? 'Left out of accuracy (a correct answer there is a hit, not a right answer): ' + rep.shots.join(', ') + '.' : '';
 }
+// The empty-state lines and the decode line (CHARTS-TAB Amendment 1, 4 Dec 2026): each is its text when it applies and
+// '' otherwise, written by the email (indented) and by the Dashboard (rptLine, where the table's rows would be).
+function rptGamesEmptyLine(rep) { return rep.games.length ? '' : 'None reached ' + RPT_MIN_GAME_ANSWERS + ' answers.'; }
+function rptHardestEmptyLine(rep) { return rep.hardest.length ? '' : 'None reached ' + RPT_MIN_QUESTION_ATTEMPTS + ' attempts.'; }
+function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'None played.'; }
+function rptDecodeLine(rep) { return rep.hardest.length ? 'Decode an id: python scripts/decode-question-ids.py <game> --id <id>' : ''; }
 function rptHardestHeading(rep, window) {
   return 'Hardest Questions — ' + window + ' (question games, by question_id, min ' + RPT_MIN_QUESTION_ATTEMPTS +
     ' attempts; ' + rep.idGames + (rep.idGames === 1 ? ' game sends' : ' games send') + ' question_id so far)';
@@ -242,19 +248,19 @@ function rptEmailText(rep) {
   var t = '';
   if (rptKindsLine(rep)) t += rptKindsLine(rep) + '\n\n';
   t += 'ACCURACY BY GAME (question games, min ' + RPT_MIN_GAME_ANSWERS + ' marked answers, lowest first)\n';
-  if (!rep.games.length) t += '  None reached ' + RPT_MIN_GAME_ANSWERS + ' answers.\n';
+  if (rptGamesEmptyLine(rep)) t += '  ' + rptGamesEmptyLine(rep) + '\n';
   rep.games.forEach(function(g, i) {
     t += '  ' + (i + 1) + '. ' + g.slug + ' — ' + rptPct(g.correct, g.total) + ' correct (' + g.total + ' answers)\n';
   });
   t += '\n' + rptHardestHeading(rep, 'yesterday').toUpperCase() + '\n';
-  if (!rep.hardest.length) t += '  None reached ' + RPT_MIN_QUESTION_ATTEMPTS + ' attempts.\n';
+  if (rptHardestEmptyLine(rep)) t += '  ' + rptHardestEmptyLine(rep) + '\n';
   rep.hardest.forEach(function(q, i) {
     t += '  ' + (i + 1) + '. ' + q.slug + ' · ' + q.level + ' · ' + q.qid + ' — ' + rptPct(q.correct, q.total) +
       ' correct (' + q.total + ' attempts)\n';
   });
-  if (rep.hardest.length) t += '  Decode an id: python scripts/decode-question-ids.py <game> --id <id>\n';
+  if (rptDecodeLine(rep)) t += '  ' + rptDecodeLine(rep) + '\n';
   t += '\nESCAPE ROOMS (lowest escape rate first)\n';
-  if (!rep.rooms.length) t += '  None played.\n';
+  if (rptRoomsEmptyLine(rep)) t += '  ' + rptRoomsEmptyLine(rep) + '\n';
   rep.rooms.forEach(function(r, i) {
     t += '  ' + (i + 1) + '. ' + r.slug + ' — ' + r.starts + ' started, ' + r.escaped + ' escaped (' + rptPct(r.escaped, r.starts) +
       '), ' + r.timedOut + ' timed out, ' + (r.perLock === null ? 'no lock opened' : r.perLock.toFixed(1) + ' attempts per lock opened') + '\n';
@@ -914,8 +920,9 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   dash.clear();
   // Sheet.clear() leaves number formats in place (proven in real Sheets, 19 Nov 2026), so a stale "0%" would show the next count written to that cell as a percentage.
   dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');
-  // Remove existing charts
+  // Remove existing charts: every chart is now on the Charts tab (CHARTS-TAB), so the Dashboard keeps none.
   dash.getCharts().forEach(function(c) { dash.removeChart(c); });
+  var chartsTab = rptChartsTab(ss, dash);
 
   var r = 1; // current row pointer
   kinds = kinds || rptLoadKinds();
@@ -955,6 +962,7 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
       rm.perLock === null ? '' : Math.round(rm.perLock * 10) / 10].map(cellValue)]);
     r++;
   });
+  if (rptRoomsEmptyLine(rep)) r = rptLine(dash, r, rptRoomsEmptyLine(rep));
   formatPercentColumn(dash, t4bStart+2, rep.rooms.length);
   r += 2;
 
@@ -988,12 +996,11 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   formatPercentColumn(dash, t1Start+2, topSlugs.length);
   r++;
 
-  // Chart 1: Top Games bar chart
+  // Chart 1: Top Games bar chart, on the Charts tab below the trend grid (CHARTS-TAB)
   if (topSlugs.length > 0) {
-    dashChart(dash, {type: Charts.ChartType.BAR, ranges: [dash.getRange(t1Start+1, 1, topSlugs.length+1, 2)],
-      row: t1Start, col: 6, options: {title: 'Top Games — Last 7 Days', legend: {position: 'none'}, width: 500, height: 300,
+    dashChart(chartsTab, {type: Charts.ChartType.BAR, ranges: [dash.getRange(t1Start+1, 1, topSlugs.length+1, 2)],
+      row: CHARTS_BAR_ROW, col: 1, options: {title: 'Top Games — Last 7 Days', legend: {position: 'none'}, width: 500, height: 300,
       colors: ['#0ea5e9']}});
-    r = rowBelowChart(r, t1Start, 300);
   }
 
   // ══════════════════════════════════════
@@ -1009,6 +1016,7 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
     dash.getRange(r, 1, 1, 4).setValues([[g.slug, g.total, g.correct, g.correct/g.total].map(cellValue)]);
     r++;
   });
+  if (rptGamesEmptyLine(rep)) r = rptLine(dash, r, rptGamesEmptyLine(rep));
   formatPercentColumn(dash, t3Start+2, rep.games.length);
   r++;
 
@@ -1016,11 +1024,10 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   if (rep.games.length > 0) {
     // Built from the table data (cols 1 and 4); col 4 holds fractions, so the axis runs 0 to 1
 
-    dashChart(dash, {type: Charts.ChartType.BAR,
+    dashChart(chartsTab, {type: Charts.ChartType.BAR,
       ranges: [dash.getRange(t3Start+1, 1, rep.games.length+1, 1), dash.getRange(t3Start+1, 4, rep.games.length+1, 1)],
-      row: t3Start, col: 6, options: {title: 'Accuracy by Game (sorted lowest first)', legend: {position: 'none'},
+      row: CHARTS_BAR_ROW, col: 1 + CHARTS_BAR_COLS, options: {title: 'Accuracy by Game (sorted lowest first)', legend: {position: 'none'},
       width: 500, height: 300, colors: ['#f97316'], hAxis: {minValue: 0, maxValue: 1, format: 'percent'}}});
-    r = rowBelowChart(r, t3Start, 300);
   }
 
   // ══════════════════════════════════════
@@ -1035,9 +1042,10 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
     dash.getRange(r, 1, 1, 6).setValues([[q.slug, q.level, q.qid, q.total, q.correct, q.correct/q.total].map(cellValue)]);
     r++;
   });
+  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));
   if (rep.hardest.length > 0) dash.getRange(t4Start+2, 6, rep.hardest.length, 1).setNumberFormat('0%');
-  dash.getRange(r, 1).setValue('Decode an id: python scripts/decode-question-ids.py <game> --id <id>').setFontStyle('italic');
-  r += 2;
+  if (rptDecodeLine(rep)) r = rptLine(dash, r, rptDecodeLine(rep));
+  r++;
 
   // ══════════════════════════════════════
   //  TABLE 2: Level Breakdown (7 days)
@@ -1061,7 +1069,7 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   // ══════════════════════════════════════
   //  TABLE 5: Daily Activity (30 days, 7-day average) and the Trend data tab (90 days, 28-day average)
   // ══════════════════════════════════════
-  // Both tables come from one builder, rptDailyTrend. Four single-axis LINE charts sit beside the 30-day table in a
+  // Both tables come from one builder, rptDailyTrend. Four single-axis LINE charts sit at the top of the Charts tab in a
   // two-by-two grid: games started on top, questions answered below; 30 days on the left, 90 on the right. Each shows
   // the daily count thin and light and its rolling average bold in the same hue, straight lines (DASHBOARD-GLANCE).
   var dayKinds = kinds || rptLoadKinds();
@@ -1085,22 +1093,20 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
 
   // The 30-day ranges start at the table's header row (t5Start+1), the 90-day ones at the Trend data tab's (row 2).
   var mRows = month.length + 1, qRows = quarter.length + 1;
-  var below = t5Start + Math.ceil(TREND_CHART_H / DEFAULT_ROW_PX) + 1;   // the bottom pair, directly below the top
   [
     {title: 'Games Started — Last 30 Days (bold: 7-day average)', colour: '#0ea5e9', light: '#7dd3fc',
-      ranges: [dash.getRange(t5Start+1, 1, mRows, 3)], row: t5Start, col: 6},
+      ranges: [dash.getRange(t5Start+1, 1, mRows, 3)], row: CHARTS_TOP_ROW, col: 1},
     {title: 'Games Started — Last 90 Days (bold: 28-day average)', colour: '#0ea5e9', light: '#7dd3fc',
-      ranges: [trend.getRange(2, 1, qRows, 3)], row: t5Start, col: 6 + TREND_CHART_COLS},
+      ranges: [trend.getRange(2, 1, qRows, 3)], row: CHARTS_TOP_ROW, col: 1 + TREND_CHART_COLS},
     {title: 'Questions Answered — Last 30 Days (bold: 7-day average)', colour: '#0d9488', light: '#5eead4',
-      ranges: [dash.getRange(t5Start+1, 1, mRows, 1), dash.getRange(t5Start+1, 4, mRows, 2)], row: below, col: 6},
+      ranges: [dash.getRange(t5Start+1, 1, mRows, 1), dash.getRange(t5Start+1, 4, mRows, 2)], row: CHARTS_TOP_ROW + CHARTS_GRID_ROWS, col: 1},
     {title: 'Questions Answered — Last 90 Days (bold: 28-day average)', colour: '#0d9488', light: '#5eead4',
-      ranges: [trend.getRange(2, 1, qRows, 1), trend.getRange(2, 4, qRows, 2)], row: below, col: 6 + TREND_CHART_COLS}
+      ranges: [trend.getRange(2, 1, qRows, 1), trend.getRange(2, 4, qRows, 2)], row: CHARTS_TOP_ROW + CHARTS_GRID_ROWS, col: 1 + TREND_CHART_COLS}
   ].forEach(function(c) {
-    dashChart(dash, {type: Charts.ChartType.LINE, ranges: c.ranges, row: c.row, col: c.col, options: {title: c.title,
+    dashChart(chartsTab, {type: Charts.ChartType.LINE, ranges: c.ranges, row: c.row, col: c.col, options: {title: c.title,
       legend: {position: 'bottom'}, width: TREND_CHART_W, height: TREND_CHART_H, colors: [c.light, c.colour],
       series: {0: {lineWidth: 1}, 1: {lineWidth: 3}}}});
   });
-  r = rowBelowChart(r, below, TREND_CHART_H);
 
   // ── Formatting ──
   dash.setColumnWidth(1, 220);
@@ -1113,14 +1119,15 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
 // Every Dashboard chart is built here (DASHBOARD-FIXES, 18 Nov 2026), so every one takes its series and category
 // names from its first row: each range starts at its table's header row, and without setNumHeaders(1) Sheets may
 // draw that row as data (a "Game" bar). spec: type (Charts.ChartType), ranges (Ranges, header row first), row and
-// col (the chart's top-left cell), options (setOption's names and values).
-function dashChart(dash, spec) {
-  var b = dash.newChart().setChartType(spec.type);
+// col (the chart's top-left cell), options (setOption's names and values). sheet is the tab the chart is drawn on (the
+// Charts tab, CHARTS-TAB); its ranges may be on other tabs.
+function dashChart(sheet, spec) {
+  var b = sheet.newChart().setChartType(spec.type);
   spec.ranges.forEach(function(rg) { b = b.addRange(rg); });
   b = b.setNumHeaders(1);
   b = b.setPosition(spec.row, spec.col, 0, 0);
   Object.keys(spec.options).forEach(function(k) { b = b.setOption(k, spec.options[k]); });
-  dash.insertChart(b.build());
+  sheet.insertChart(b.build());
 }
 
 // Percentages are written as fractions (0.17) and shown as 17% by the cell
@@ -1129,19 +1136,20 @@ function formatPercentColumn(dash, firstRow, n) {
   if (n > 0) dash.getRange(firstRow, 4, n, 1).setNumberFormat('0%');
 }
 
-// Charts are anchored at their table's first row but have a fixed pixel height,
-// while a table's height varies by day. Return the first free row below both
-// the table (r) and its chart, plus one blank row, so the next section never
-// starts underneath the chart.
-const DEFAULT_ROW_PX = 21; // a Sheets row at the default height
-function rowBelowChart(r, tStart, chartPx) {
-  return Math.max(r, tStart + Math.ceil(chartPx / DEFAULT_ROW_PX) + 1);
-}
-
-// The four trend charts (DASHBOARD-TREND): one size, two to a row. A chart starts in column 6 or 6 + TREND_CHART_COLS;
-// those five columns keep Sheets' default 100 px, so a 480 px chart leaves a 20 px gap before its neighbour.
+// The four trend charts (DASHBOARD-TREND): one size, two to a row. A chart starts in column 1 or 1 + TREND_CHART_COLS
+// of the Charts tab; those five columns keep Sheets' default 100 px, so a 480 px chart leaves a 20 px gap before its
+// neighbour.
 const TREND_CHART_W = 480, TREND_CHART_H = 280, TREND_CHART_COLS = 5;
 const TREND_TAB = 'Trend data';
+
+// The Charts tab (CHARTS-TAB, 4 Dec 2026): every Dashboard chart, at fixed places that never depend on a table's length.
+// Row 1 says what the tab is; the trend grid starts at CHARTS_TOP_ROW, its bottom pair CHARTS_GRID_ROWS lower (a
+// 280 px chart over 21 px rows, plus one row); Top Games and Accuracy by Game sit side by side below the grid, Accuracy
+// CHARTS_BAR_COLS columns to the right (500 px in six 100 px columns). The data stays on the Dashboard and Trend data.
+const CHARTS_TAB = 'Charts';
+const DEFAULT_ROW_PX = 21; // a Sheets row at the default height
+const CHARTS_TOP_ROW = 3, CHARTS_GRID_ROWS = Math.ceil(TREND_CHART_H / DEFAULT_ROW_PX) + 1;
+const CHARTS_BAR_ROW = CHARTS_TOP_ROW + 2 * CHARTS_GRID_ROWS, CHARTS_BAR_COLS = 6;
 
 // The daily tables (DASHBOARD-TREND, Jon 4 Dec 2026), one per [days, avgDays] in `windows`, all from ONE pass over the
 // rows (TREND-SPEED, 4 Dec 2026). Each table has one row per calendar day (TIMEZONE) for the last `days` days, oldest
@@ -1213,16 +1221,31 @@ function rptHourDay() {
 // the name ... already exists" (Jon's log, 4 Dec 16:33). So a failed insertSheet looks the tab up again and uses it;
 // only when it is still missing is the error real, and thrown. The caller clears the tab: it may hold the other run's
 // table and charts.
-function rptSheetNamed(ss, name) {
+// index (optional, CHARTS-TAB): where a new tab goes, as insertSheet takes it; a tab that already exists stays put.
+function rptSheetNamed(ss, name, index) {
   var sh = ss.getSheetByName(name);
   if (sh) return sh;
   try {
-    return ss.insertSheet(name);
+    return index === undefined ? ss.insertSheet(name) : ss.insertSheet(name, index);
   } catch (err) {
     sh = ss.getSheetByName(name);
     if (sh) return sh;
     throw err;
   }
+}
+
+// The Charts tab (CHARTS-TAB, 4 Dec 2026), found or made by rptSheetNamed. Only a new tab is placed: directly after the
+// Dashboard (insertSheet's index is 0-based, getIndex 1-based, so dash.getIndex() is the place after it). A tab that
+// already exists, or that an overlapping run made, is used where it is, so Jon's tab order stands. Each run removes its
+// charts and clears it, as the Dashboard is, then writes the one line in A1.
+function rptChartsTab(ss, dash) {
+  var tab = rptSheetNamed(ss, CHARTS_TAB, dash.getIndex());
+  tab.getCharts().forEach(function(c) { tab.removeChart(c); });
+  tab.clear();
+  tab.getRange(1, 1).setValue('Charts — rebuilt daily from the Dashboard and Trend data tabs. Tables and exact figures are on those tabs.')
+    .setFontStyle('italic');
+  tab.setTabColor('#0ea5e9');
+  return tab;
 }
 
 // A 'yyyy-MM-dd' day key moved n calendar days (calendar arithmetic, so a clock change never skips or repeats a day).
