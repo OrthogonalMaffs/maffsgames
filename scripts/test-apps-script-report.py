@@ -141,7 +141,8 @@ HARNESS = r"""
 
   function load(fetchMode, eventsHead, dataRows, opts) {
     opts = opts || {};
-    const env = { fetches: 0, mails: [], cells: {}, sheets: {}, charts: [] };
+    // fmt counts Utilities.formatDate calls; order is the tabs' order, left to right (TREND-SPEED)
+    const env = { fetches: 0, mails: [], cells: {}, sheets: {}, charts: [], fmt: 0, order: [], raceHit: [] };
     const UrlFetchApp = { fetch(url) {
       env.fetches++; env.url = url;
       if (fetchMode === 'throw') throw new Error('DNS error');
@@ -178,10 +179,19 @@ HARNESS = r"""
       return sh;
     }
     const events = sheetFake('events', [eventsHead || HEAD].concat(eventsHead ? [] : (dataRows || rows)));
-    Object.keys(opts.ga4 || {}).forEach(n => { env.sheets[n] = sheetFake(n, opts.ga4[n]); });
+    env.order.push('events');
+    Object.keys(opts.ga4 || {}).forEach(n => { env.sheets[n] = sheetFake(n, opts.ga4[n]); env.order.push(n); });
+    // opts.tabs: tabs already there, in this order (TREND-SPEED). opts.race: tabs another run is making at the same
+    // moment: the first lookup of each misses, so the code's insertSheet meets the tab and throws, as Sheets does.
+    (opts.tabs || []).forEach(n => { env.sheets[n] = sheetFake(n, []); env.order.push(n); });
+    const racing = new Set(opts.race || []);
     env.events = events;
-    const ss = { getActiveSheet: () => events, getSheetByName: n => env.sheets[n] || null,
-      insertSheet: n => (env.sheets[n] = sheetFake(n, [])) };
+    const ss = { getActiveSheet: () => events,
+      getSheetByName: n => { if (racing.has(n)) { racing.delete(n); return null; } return env.sheets[n] || null; },
+      insertSheet: n => {
+        if (env.sheets[n]) { env.raceHit.push(n); throw new Error("A sheet with the name '" + n + "' already exists. Please enter another name."); }
+        env.order.push(n); return (env.sheets[n] = sheetFake(n, [])); },
+      deleteSheet: sh => { delete env.sheets[sh.name]; env.order = env.order.filter(n => n !== sh.name); } };
     const DriveApp = { getFilesByName: () => ({ hasNext: () => true, next: () => ({}) }) };
     const SpreadsheetApp = { open: () => ss, create: () => ss };
     const MailApp = { sendEmail: (to, subject, body) => env.mails.push({ to, subject, body }) };
@@ -190,6 +200,7 @@ HARNESS = r"""
     const zoned = (d, tz, o) => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: tz }, o)).formatToParts(d)
       .reduce((a, p) => (a[p.type] = p.value, a), {});
     const Utilities = { formatDate: (d, tz, f) => {
+      env.fmt++;
       if (f === 'yyyy-MM-dd') { const z = zoned(d, tz, { year: 'numeric', month: '2-digit', day: '2-digit' }); return z.year + '-' + z.month + '-' + z.day; }
       if (f === 'HH:mm') { const z = zoned(d, tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); return z.hour + ':' + z.minute; }
       if (f === 'u') return String(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(zoned(d, tz, { weekday: 'short' }).weekday) + 1);
@@ -796,6 +807,54 @@ HARNESS = r"""
          same(block(d.ls, 'New games'), ['Launch dates could not be read today.']) && d.ls.indexOf('Daily Activity — Last 30 Days') > 0,
          JSON.stringify(block(d.ls, 'New games')));
     }
+
+    // ---- k. TREND-SPEED (4 Dec 2026). The trend tables from one pass, each row's London day formatted once per UTC
+    // hour: big is 117 days of rows (11 Jul to NOW, 4 Nov 07:00Z), 18 in every hour, so every hour of the day on both
+    // sides of the 25 Oct clock change, 22:xx UTC in summer (23:xx London, the same day) among them. Through
+    // rebuildDashboard with no week or month rows, so no other section formats a row; its tables go to Python
+    // (daily_checks, as "big"). Then the tabs: kept in place, never deleted or recreated, and an overlapping run's
+    // "already exists" survived.
+    {
+      const big = [], ev = ['game_started', 'question_answered', 'question_answered'], sl = ['alpha-q', 'escape-alpha', 'trig-wars', 'alpha-q'];
+      for (let h = Date.parse('2026-07-11T00:00:00Z'); h < NOW; h += 3600000) {
+        for (let i = 0; i < 18; i++) {
+          const ts = new RealDate(h + (i * 3 + (h / 3600000) % 3) * 60000).toISOString();
+          big.push(row(ts, ev[i % 3], sl[(i + h / 3600000) % 4], 'gcse', i % 2 === 0, ''));
+        }
+      }
+      const hours = new Set(big.map(r => Math.floor(Date.parse(r[0]) / 3600000))).size;
+      ({ api, env } = load('ok', null, big, { tabs: ['Trend data', 'Dashboard', 'Notes'] }));
+      const kb = api.rptLoadKinds();
+      env.fmt = 0;
+      let err = '';
+      try { api.rebuildDashboard([], [], col, kb, [], big); } catch (e) { err = e.stack || String(e); }
+      const calls = env.fmt;
+      ok('k. the big fixture: at least 50,000 rows, more than one an hour, 117 days', big.length >= 50000 && big.length > 2 * hours && hours >= 116 * 24,
+         big.length + ' rows, ' + hours + ' hours');
+      ok('k. the trend build formats a date at most once per UTC hour holding a row, plus a few (one pass, one hour cache)',
+         !err && calls > 0 && calls <= hours + 10, err || calls + ' formatDate calls for ' + hours + ' hours');
+      ok('k. existing tabs are cleared in place, never deleted or recreated: the tab order is unchanged',
+         JSON.stringify(env.order) === JSON.stringify(['events', 'Trend data', 'Dashboard', 'Notes']), JSON.stringify(env.order));
+      const sh = env.sheets['Dashboard'], tab = env.sheets['Trend data'];
+      const cellsAt = (sh, r0, n) => { const t = []; for (let r = r0; r < r0 + n; r++) t.push([1, 2, 3, 4, 5].map(c => sh.cells[r + ',' + c])); return t; };
+      const headRow = (sh, text) => { const k = sh && Object.keys(sh.cells).find(k => sh.cells[k] === text && k.split(',')[1] === '1'); return k ? Number(k.split(',')[0]) : -1; };
+      const h30 = headRow(sh, 'Daily Activity — Last 30 Days'), h90 = headRow(tab, 'Daily Activity — Last 90 Days');
+      out.push(['__daily_big', true, JSON.stringify({ big: {
+        rows: big.map(r => [r[0], r[1], r[2]]),
+        head30: h30 > 0 ? cellsAt(sh, h30 + 1, 1)[0] : null, t30: h30 > 0 ? cellsAt(sh, h30 + 2, 30) : null,
+        head90: h90 > 0 ? cellsAt(tab, h90 + 1, 1)[0] : null, t90: h90 > 0 ? cellsAt(tab, h90 + 2, 90) : null, h90,
+        fmt30: h30 > 0 ? [3, 5].map(c => sh.numFmt[(h30 + 2) + ',' + c]) : null } })]);
+
+      // an overlapping run: both tabs exist, but this run's first look misses them (the other run was making them)
+      ({ api, env } = load('ok', null, rows, { tabs: ['Trend data', 'Dashboard'], race: ['Trend data', 'Dashboard'] }));
+      err = '';
+      try { api.rebuildDashboard([], [], col, api.rptLoadKinds(), [], rows); } catch (e) { err = e.stack || String(e); }
+      ok('k. an overlapping run: insertSheet says "already exists" after a miss, and the run completes on the existing tabs, in place',
+         !err && JSON.stringify(env.raceHit.slice().sort()) === '["Dashboard","Trend data"]' &&
+         JSON.stringify(env.order) === '["events","Trend data","Dashboard"]' &&
+         env.sheets['Trend data'].cells['1,1'] === 'Daily Activity — Last 90 Days' && headRow(env.sheets['Dashboard'], 'Daily Activity — Last 30 Days') > 0,
+         err || JSON.stringify([env.raceHit, env.order]));
+    }
   } catch (e) {
     ok('the harness ran', false, e.stack || e);
   }
@@ -839,10 +898,10 @@ PLANTS = [
     ("Daily Activity counts shot answers", "kinds) === 'question') rptAdd(answers, day);",
      "kinds) !== 'room') rptAdd(answers, day);"),
     ("DASHBOARD-TREND: a gap left in the dates (a day with no events dropped)",
-     "  for (var j = avgDays - 1; j < keys.length; j++) {\n",
-     "  for (var j = avgDays - 1; j < keys.length; j++) {\n    if (s[j] + a[j] === 0) continue;\n"),
-    ("DASHBOARD-TREND: a 6-day window", "rptDailyTrend(allRows, col, dayKinds, 30, 7)", "rptDailyTrend(allRows, col, dayKinds, 30, 6)"),
-    ("DASHBOARD-TREND: a 27-day window", "rptDailyTrend(allRows, col, dayKinds, 90, 28)", "rptDailyTrend(allRows, col, dayKinds, 90, 27)"),
+     "    for (var j = keys.length - days; j < keys.length; j++) {\n",
+     "    for (var j = keys.length - days; j < keys.length; j++) {\n      if (s[j] + a[j] === 0) continue;\n"),
+    ("DASHBOARD-TREND: a 6-day window", "rptDailyTrend(allRows, col, dayKinds, [[30, 7], [90, 28]])", "rptDailyTrend(allRows, col, dayKinds, [[30, 6], [90, 28]])"),
+    ("DASHBOARD-TREND: a 27-day window", "rptDailyTrend(allRows, col, dayKinds, [[30, 7], [90, 28]])", "rptDailyTrend(allRows, col, dayKinds, [[30, 7], [90, 27]])"),
     ("DASHBOARD-TREND: an average over missing days instead of blank",
      "var whole = firstDay !== null && keys[j - avgDays + 1] >= firstDay;", "var whole = true;"),
     ("DASHBOARD-TREND: a dual axis put back", "series: {0: {lineWidth: 1}, 1: {lineWidth: 3}}}});",
@@ -864,7 +923,19 @@ PLANTS = [
     ("the line charts built without setNumHeaders(1)", "  b = b.setNumHeaders(1);\n",
      "  if (spec.type !== Charts.ChartType.LINE) b = b.setNumHeaders(1);\n"),
     ("the Dashboard rebuilt without resetting number formats",
-     "    dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');\n", ""),
+     "  dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');\n", ""),
+    ("TREND-SPEED: per-row formatDate restored", "    var day = dayOf(ms);\n",
+     "    var day = Utilities.formatDate(new Date(ms), TIMEZONE, 'yyyy-MM-dd');\n"),
+    ("TREND-SPEED: the two windows built by two passes",
+     "  var tables = rptDailyTrend(allRows, col, dayKinds, [[30, 7], [90, 28]]);",
+     "  var tables = [rptDailyTrend(allRows, col, dayKinds, [[30, 7]])[0], rptDailyTrend(allRows, col, dayKinds, [[90, 28]])[0]];"),
+    ("TREND-SPEED: the hour cache keyed by London hours, not UTC hours (wrong in summer, right after 25 Oct)",
+     "    var h = Math.floor(ms / 3600000);\n",
+     "    var h = Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 3600000);\n"),
+    ("TREND-SPEED: rptTrendTab without the overlapping-run recovery", "  var tab = rptSheetNamed(ss, TREND_TAB);\n",
+     "  var tab = ss.getSheetByName(TREND_TAB) || ss.insertSheet(TREND_TAB);\n"),
+    ("TREND-SPEED: the Trend data tab deleted and recreated (its position lost)", "  var tab = rptSheetNamed(ss, TREND_TAB);\n",
+     "  var gone = ss.getSheetByName(TREND_TAB);\n  if (gone) ss.deleteSheet(gone);\n  var tab = rptSheetNamed(ss, TREND_TAB);\n"),
     # Kept last. The tally maps given a prototype again: a "__proto__" slug is then lost from every tally (section g).
     ("the report's tally maps have a prototype", "function rptMap() { return Object.create(null); }",
      "function rptMap() { return {}; }"),
@@ -881,10 +952,11 @@ def daily_checks(results):
     games started for every game, questions answered for question games only (not escape- rooms, not trig-wars); a
     trailing mean over that day and the N - 1 before it, half up to 1 d.p., blank when that window starts before the
     first fixture row's day."""
-    got = {n: d for n, _, d in results if n == "__daily"}
-    if "__daily" not in got:
-        return [("i. (Python) the harness handed over the daily tables", False, "no __daily output")]
+    got = {n: d for n, _, d in results if n in ("__daily", "__daily_big")}
+    if set(got) != {"__daily", "__daily_big"}:
+        return [("i. (Python) the harness handed over the daily tables", False, "only " + ", ".join(sorted(got)))]
     daily = json.loads(got["__daily"])
+    daily.update(json.loads(got["__daily_big"]))   # k. TREND-SPEED's big fixture, checked the same way
     checks = []
     today = datetime.date(2026, 11, 4)
     for name, d in sorted(daily.items()):
@@ -917,6 +989,8 @@ def daily_checks(results):
             bad = [(w, g) for w, g in zip(want, table) if w != g]
             checks.append((label + ": %d consecutive dates to today, every count and %d-day average as recomputed" % (days, n),
                            not bad and len(table) == len(want), json.dumps(bad[:3])))
+            if name == "big":
+                continue   # every hour holds rows: no empty day to check
             empty = [w for w in want if w[1] == 0 and w[3] == 0]
             checks.append((label + ": an empty day is a row of 0s, not left out", bool(empty) and all(w in table for w in empty),
                            json.dumps(empty[:2])))
@@ -925,7 +999,7 @@ def daily_checks(results):
                            (today - first).days == 116 and all(r[2] != "" and r[4] != "" for r in (d["t90"] or [[""] * 5])),
                            str(first)))
             checks.append(("i. (Python) fx: the averages are shown to 1 d.p.", d["fmt30"] == ["0.0", "0.0"], json.dumps(d["fmt30"])))
-        else:
+        elif name == "short":
             blank30 = [r for r in (d["t30"] or []) if r[2] == ""]
             checks.append(("i. (Python) short: averages reaching before the first row (20 Oct) are blank, the rest shown",
                            d["t90"] is not None and all(r[2] == "" and r[4] == "" for r in d["t90"]) and len(blank30) == 20 and

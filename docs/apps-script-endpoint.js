@@ -86,7 +86,7 @@ function doPost(e) {
 // Bump SCRIPT_VERSION whenever this file is redeployed. Hitting the /exec URL
 // in a browser then tells you which code is actually live — without it there is
 // no way to confirm a deploy landed, or which of several projects serves the URL.
-const SCRIPT_VERSION = '2026-12-04-a';
+const SCRIPT_VERSION = '2026-12-04-b';
 
 function doGet(e) {
   return jsonResponse({
@@ -908,16 +908,14 @@ function rptFacts(dash, r, weekRows, col) {
 // averages are blank wherever they would reach before monthRows' first row.
 function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows) {
   var ss = SpreadsheetApp.open(DriveApp.getFilesByName(SHEET_NAME).next());
-  var dash = ss.getSheetByName(DASH_NAME);
-  if (dash) {
-    dash.clear();
-    // Sheet.clear() leaves number formats in place (proven in real Sheets, 19 Nov 2026), so a stale "0%" would show the next count written to that cell as a percentage.
-    dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');
-    // Remove existing charts
-    dash.getCharts().forEach(function(c) { dash.removeChart(c); });
-  } else {
-    dash = ss.insertSheet(DASH_NAME);
-  }
+  // Found or made by rptSheetNamed (TREND-SPEED: safe when two runs overlap), then always cleared in place: a tab is
+  // never deleted or recreated, so it keeps the position Jon gave it among the tabs.
+  var dash = rptSheetNamed(ss, DASH_NAME);
+  dash.clear();
+  // Sheet.clear() leaves number formats in place (proven in real Sheets, 19 Nov 2026), so a stale "0%" would show the next count written to that cell as a percentage.
+  dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');
+  // Remove existing charts
+  dash.getCharts().forEach(function(c) { dash.removeChart(c); });
 
   var r = 1; // current row pointer
   kinds = kinds || rptLoadKinds();
@@ -1070,8 +1068,8 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   var trendHead = function(n) {
     return ['Date', 'Games Started', 'Started (' + n + '-day avg)', 'Questions Answered', 'Answered (' + n + '-day avg)'];
   };
-  var month = rptDailyTrend(allRows, col, dayKinds, 30, 7);
-  var quarter = rptDailyTrend(allRows, col, dayKinds, 90, 28);
+  var tables = rptDailyTrend(allRows, col, dayKinds, [[30, 7], [90, 28]]);   // one pass over the rows for both (TREND-SPEED)
+  var month = tables[0], quarter = tables[1];
 
   var t5Start = r;
   dash.getRange(r, 1).setValue('Daily Activity — Last 30 Days').setFontWeight('bold').setFontSize(11);
@@ -1145,46 +1143,86 @@ function rowBelowChart(r, tStart, chartPx) {
 const TREND_CHART_W = 480, TREND_CHART_H = 280, TREND_CHART_COLS = 5;
 const TREND_TAB = 'Trend data';
 
-// One row per calendar day (TIMEZONE) for the last `days` days, oldest first, today included, no gaps (DASHBOARD-TREND,
-// Jon 4 Dec 2026): [date, games started, its avgDays-day mean, questions answered, its mean]. Games started counts every
-// game; questions answered counts question games only, marked or not (rptKind, as rptBuild; DAILY-ANSWERS, Jon 17 Nov
-// 2026). A mean is trailing (that day and the avgDays - 1 before it), to 1 decimal place, so it reads rows from
-// avgDays - 1 days before the first date shown. A day whose window reaches before the Sheet's first data row has no
-// mean (''), never a mean over days the Sheet does not hold. Rows are compared by time before any is given a day, so
-// only the last few months are formatted.
-function rptDailyTrend(allRows, col, kinds, days, avgDays) {
+// The daily tables (DASHBOARD-TREND, Jon 4 Dec 2026), one per [days, avgDays] in `windows`, all from ONE pass over the
+// rows (TREND-SPEED, 4 Dec 2026). Each table has one row per calendar day (TIMEZONE) for the last `days` days, oldest
+// first, today included, no gaps: [date, games started, its avgDays-day mean, questions answered, its mean]. Games
+// started counts every game; questions answered counts question games only, marked or not (rptKind, as rptBuild;
+// DAILY-ANSWERS, Jon 17 Nov 2026). A mean is trailing (that day and the avgDays - 1 before it), to 1 decimal place, so
+// it reads rows from avgDays - 1 days before the first date shown. A day whose window reaches before the Sheet's first
+// data row has no mean (''), never a mean over days the Sheet does not hold.
+// Speed (TREND-SPEED): Utilities.formatDate is a slow service call, and the 117 days the 90-day table reads hold tens
+// of thousands of rows. A row is compared by its milliseconds before any date work, and its London day is looked up
+// per UTC hour (rptHourDay): every Europe/London offset is a whole number of hours, so all of a UTC hour falls on one
+// London day, and formatDate is called once per hour that holds a row, not once per row.
+function rptDailyTrend(allRows, col, kinds, windows) {
   var now = new Date();
   var today = Utilities.formatDate(now, TIMEZONE, 'yyyy-MM-dd');
-  var span = days + avgDays - 1, keys = [];
+  var span = 0, keys = [];
+  windows.forEach(function(w) { span = Math.max(span, w[0] + w[1] - 1); });
   for (var i = span - 1; i >= 0; i--) keys.push(rptDayShift(today, -i));
-  var cut = new Date(now.getTime() - (span + 1) * 86400000);   // a day's margin for the clock change
+  var cut = now.getTime() - (span + 1) * 86400000;   // a day's margin for the clock change
+  var dayOf = rptHourDay();
   var starts = rptMap(), answers = rptMap(), earliest = null;
   allRows.forEach(function(x) {
-    var t = new Date(x[col['timestamp']]);
-    if (isNaN(t.getTime())) return;
-    if (earliest === null || t < earliest) earliest = t;
-    if (t < cut) return;
+    var ms = new Date(x[col['timestamp']]).getTime();
+    if (isNaN(ms)) return;
+    if (earliest === null || ms < earliest) earliest = ms;
+    if (ms < cut) return;
     var ev = x[col['event']];
     if (ev !== 'game_started' && ev !== 'question_answered') return;
-    var day = Utilities.formatDate(t, TIMEZONE, 'yyyy-MM-dd');
+    var day = dayOf(ms);
     if (day < keys[0] || day > today) return;
     if (ev === 'game_started') rptAdd(starts, day);
     else if (rptKind(String(x[col['game_slug']]), kinds) === 'question') rptAdd(answers, day);
   });
-  var firstDay = earliest === null ? null : Utilities.formatDate(earliest, TIMEZONE, 'yyyy-MM-dd');
+  var firstDay = earliest === null ? null : dayOf(earliest);
   var s = keys.map(function(k) { return rptGet(starts, k, 0); });
   var a = keys.map(function(k) { return rptGet(answers, k, 0); });
-  var mean = function(v, j) {
-    var sum = 0;
-    for (var k = j - avgDays + 1; k <= j; k++) sum += v[k];
-    return Math.round(sum * 10 / avgDays) / 10;
+  return windows.map(function(w) {
+    var days = w[0], avgDays = w[1];
+    var mean = function(v, j) {
+      var sum = 0;
+      for (var k = j - avgDays + 1; k <= j; k++) sum += v[k];
+      return Math.round(sum * 10 / avgDays) / 10;
+    };
+    var out = [];
+    for (var j = keys.length - days; j < keys.length; j++) {
+      var whole = firstDay !== null && keys[j - avgDays + 1] >= firstDay;
+      out.push([keys[j], s[j], whole ? mean(s, j) : '', a[j], whole ? mean(a, j) : '']);
+    }
+    return out;
+  });
+}
+
+// A lookup from a time in milliseconds to its 'yyyy-MM-dd' day in TIMEZONE, with one Utilities.formatDate call per UTC
+// hour (TREND-SPEED). Exact for Europe/London: its offsets (GMT, BST) are whole hours and its clocks change on the
+// hour, so a UTC hour never spans two London days. The key must be the UTC hour: the day is formatted from the hour's
+// start, which is the right instant only when the key counts UTC hours.
+function rptHourDay() {
+  var cache = rptMap();
+  return function(ms) {
+    var h = Math.floor(ms / 3600000);
+    var d = cache[h];
+    if (d === undefined) d = cache[h] = Utilities.formatDate(new Date(h * 3600000), TIMEZONE, 'yyyy-MM-dd');
+    return d;
   };
-  var out = [];
-  for (var j = avgDays - 1; j < keys.length; j++) {
-    var whole = firstDay !== null && keys[j - avgDays + 1] >= firstDay;
-    out.push([keys[j], s[j], whole ? mean(s, j) : '', a[j], whole ? mean(a, j) : '']);
+}
+
+// The tab called `name`, made if missing (TREND-SPEED, 4 Dec 2026). Two runs can overlap (a run Jon stops in the editor
+// may still be running): both can miss the tab, one makes it, and the other's insertSheet then throws "A sheet with
+// the name ... already exists" (Jon's log, 4 Dec 16:33). So a failed insertSheet looks the tab up again and uses it;
+// only when it is still missing is the error real, and thrown. The caller clears the tab: it may hold the other run's
+// table and charts.
+function rptSheetNamed(ss, name) {
+  var sh = ss.getSheetByName(name);
+  if (sh) return sh;
+  try {
+    return ss.insertSheet(name);
+  } catch (err) {
+    sh = ss.getSheetByName(name);
+    if (sh) return sh;
+    throw err;
   }
-  return out;
 }
 
 // A 'yyyy-MM-dd' day key moved n calendar days (calendar arithmetic, so a clock change never skips or repeats a day).
@@ -1193,16 +1231,13 @@ function rptDayShift(key, n) {
   return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n)).toISOString().slice(0, 10);
 }
 
-// The Trend data tab: the 90-day table, created if missing, cleared and rebuilt each run (DASHBOARD-TREND), as the
-// Dashboard is (its number formats reset too: Sheet.clear() keeps them). Returns the tab, for the charts' ranges.
+// The Trend data tab: the 90-day table, found or made by rptSheetNamed, cleared and rebuilt in place each run
+// (DASHBOARD-TREND; TREND-SPEED), as the Dashboard is (its number formats reset too: Sheet.clear() keeps them). Never
+// deleted or recreated, so it stays where Jon put it among the tabs. Returns the tab, for the charts' ranges.
 function rptTrendTab(ss, rows, head) {
-  var tab = ss.getSheetByName(TREND_TAB);
-  if (tab) {
-    tab.clear();
-    tab.getRange(1, 1, tab.getMaxRows(), tab.getMaxColumns()).setNumberFormat('General');
-  } else {
-    tab = ss.insertSheet(TREND_TAB);
-  }
+  var tab = rptSheetNamed(ss, TREND_TAB);
+  tab.clear();
+  tab.getRange(1, 1, tab.getMaxRows(), tab.getMaxColumns()).setNumberFormat('General');
   tab.getRange(1, 1).setValue('Daily Activity — Last 90 Days').setFontWeight('bold').setFontSize(11);
   tab.getRange(2, 1, 1, 5).setValues([head]).setFontWeight('bold').setBackground('#f0f0f0');
   tab.getRange(3, 1, rows.length, 5).setValues(rows.map(function(x) { return x.map(cellValue); }));
