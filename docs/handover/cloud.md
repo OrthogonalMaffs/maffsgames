@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-04 (cloud): KEYPAD-BOXES-PAGES (Who Ate All the Pies? and The 6 P's ask the fraction input's filled() before Check or Enter can mark; `docs/handover/contracts/2026-12-04-keypad-boxes-pages.md`)
+
+Claude Code (cloud, lane A), branch `claude/lucid-goldberg-hr46i0` from main 08501ca. Medium tier (merge on green). Lane B (PROPORTION-TOPIC, #988) runs alongside.
+- **Close-out, KEYPAD-BOXES (+ HOLD):** in this branch's first commit (the entry below; its contract moved).
+- **Next:** the two page changes, the canon line, a case and a plant in each verifier; PR; merge on green.
+
 ## 2026-12-04 (cloud): KEYPAD-BOXES (the shared fraction boxes refuse a decimal point; over them the keypad has no "." key, its minus is ±, its tag is off the fraction line; `docs/handover/contracts/2026-12-04-keypad-boxes.md`)
 
 Claude Code (cloud), branch `claude/cool-carson-osni6m` from main b39982b. Shared tier: stops at Gate green for architect review; no merge until Jon's "merge".
@@ -77,7 +83,10 @@ Claude Code (cloud), branch `claude/cool-carson-osni6m` from main b39982b. Share
 - **STOP IF met (HOLD), for Jon:** two pages do not ask filled() before marking, so clause 1c cannot bind there without a page change, and none was made: Who Ate All the Pies?' Check goes on from `raws()` (`:541`; its Enter does ask filled(), `:616`), and The 6 P's `submit()` (`:1015`) reads raw(). There the digits still never join (1a), but a held "0" over a typed bottom box can be checked as 0 over that number, with the line on screen. Y So Steep? and Possibly, Maybe ask filled() and are closed. Options: a page change on those two (a new contract), or raw() reading '' while held (component only).
 - **Gate, first run (47296807191):** red in the keypad check only: on the runner's wider fallback font the whole-number box's tag (at its 8px floor) lay over the top box. Fixed in keypad.js (that tag ends at its box's right edge) with a wide-font pass and a plant in check-keypad.py.
 - **Local:** the PR's report. Phone fit in Aa (measure-phone-fit.py, y-so-steep, possibly-maybe, who-ate-all-the-pies): identical to main, byte for byte; normal mode is the PR's job.
-- **State:** d8f79a3 Gate green (check-site 47298524936, phone-fit-full 47298524894), reviewed, amended. The HOLD commit is pushed to #987; at its Gate green, "Ready for architect review" again. No merge until Jon's "merge".
+- **State:** d8f79a3 Gate green (check-site 47298524936, phone-fit-full 47298524894), reviewed, amended; the HOLD commit 2a9092e Gate green, reviewed 4 Dec 10:11 (the STOP IF: option A, contract KEYPAD-BOXES-PAGES).
+- **Merged (recorded by KEYPAD-BOXES-PAGES' close-out, 4 Dec 2026):** [#987](https://github.com/OrthogonalMaffs/maffsgames/pull/987) squash-merged as 4f90393 by merge-pr.py, exit 0, its last line "main 4f90393 run 47313966366: GREEN" (the contract's quotation). Main on 4f90393, read by `gh api` this session: check-site 47313966366, phone-fit-full 47313966563 and pages 47313965195, each completed, success, on attempt 1. Its contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 2; amendments 1; usage n/a. (#987's lane reported no Record line; written by the close-out from the PR and the two review times.)
 
 ## 2026-12-03 (cloud): Y-SO-STEEP-BOXES (m and c in the shared fraction boxes with ±, the equation steps of Stages 4-6 removed; `docs/history/contracts/2026-12-03-y-so-steep-boxes.md`)
 
