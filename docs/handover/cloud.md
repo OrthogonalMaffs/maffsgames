@@ -66,7 +66,18 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-04 (cloud): TREND-SPEED (the Dashboard's trend tables built in one pass, each row's London day from a per-UTC-hour cache; the tabs' create-or-reuse safe when two runs overlap; Amendment 1; `docs/handover/contracts/2026-12-04-trend-speed.md`)
+## 2026-12-04 (cloud): WEBKIT-SMOKE (every game with a maffs-lock-hint played to its first answer in WebKit at 1280x720 and 820x1180, in the Gate; `docs/handover/contracts/2026-12-04-webkit-smoke.md`)
+
+Claude Code (cloud, lane A), branch `claude/ecstatic-tesla-6owp8h` from main c7b09e5. Medium tier: merge on green.
+- **Close-out, TREND-SPEED (#998) and UNLIST-CURLING-FRICTION (#996):** in this branch's first commit (their entries below; contracts moved).
+- **`scripts/check-answer-lock.py`:** its page setup is one function, `open_page()` (was a closure in `play()`); `play()` and `play_all()` take the engine, Chromium by default. Chromium results unchanged: main's file and this one on six games, seed 1, `-v`, identical output, both exit 0; `--selftest --static` passes.
+- **`scripts/check-webkit.py` (new, lock tier, 2 parts until timed, plus a `--selftest` line):** every hinted game (115), at both sizes: start, raw TeX at the first question on a KaTeX page, the first answer marks, no page error, no console error from the stub server. On a PR it plays only the games whose folder or loaded files the PR changes (`ci-deps.py` `page_deps`); CI, this check or what it loads changed: every game. `scripts/webkit-state.json`: shrink-only, against the frozen `NOT_YET_AT_START`.
+- **WebKit is not installable in this container** (the network policy blocks Playwright's CDN; not changed, AGENTS.md). Run here in Chromium (`--engine chromium`): 115 played, 0 failed, 79 s; the self-test: 3 plants caught, the WebKit-only one rightly not caught in Chromium. WebKit's own results come from the PR's Gate.
+- **WebKit, #1000's Gate on 5a32600 (every game, since the check itself changed):** 115 played, 0 failed (parts of 58 and 57 games, 74 s and 75 s); the self-test 81 s, all four plants caught, the WebKit-only one as "undefined is not an object (evaluating 'navigator.userAgentData.brands')" at both sizes. `scripts/webkit-state.json` stays empty; `NOT_YET_AT_START` is empty, so a game that fails in WebKit from now fails the Gate.
+- **Not played (todo WEBKIT-NOT-YET, §4):** constructions-lab and maffscards (listed, no maffs-lock-hint), glorious-gantt, regression-rumble, the-perfect-prank (no hint), and every escape room (none declares one).
+- **Next:** merge on green with merge-pr.py; the close-out rides on the lane's next task.
+
+## 2026-12-04 (cloud): TREND-SPEED (the Dashboard's trend tables built in one pass, each row's London day from a per-UTC-hour cache; the tabs' create-or-reuse safe when two runs overlap; Amendment 1; `docs/history/contracts/2026-12-04-trend-speed.md`)
 
 Claude Code (cloud, lane A), branch `claude/funny-babbage-4n8mgj` from main 0789b03. Medium tier: merge on green; then Jon re-pastes the script and runs testDashboard.
 - **Close-out, DASHBOARD-TREND (#995):** in this branch's first commit (its entry below; its contract moved).
@@ -74,9 +85,12 @@ Claude Code (cloud, lane A), branch `claude/funny-babbage-4n8mgj` from main 0789
 - **Output identical to #995's:** the test's Python recomputation, and a scratchpad differential (#995's builder against this one, 1,800 random inputs, now at both 2026 clock changes; 0 differing).
 - **`scripts/test-apps-script-report.py`:** the fake counts formatDate calls, keeps tab order, and can make insertSheet meet a tab after a missed lookup (opt-in, `opts.race`). Section k: 50,544 rows over 117 days, at most one call an hour plus 10; tab order kept; an overlapping run completes. Five plants, each caught by its own check.
 - **Measured (Node, not Apps Script):** on 120,000 rows (56,308 starts and answers in 117 days), #995 made 74,338 formatDate calls; this makes 2,835.
-- **Next:** the PR; merge on green with merge-pr.py; Jon's steps in the PR body.
+- **Done (close-out by WEBKIT-SMOKE, 4 Dec):** [#998](https://github.com/OrthogonalMaffs/maffsgames/pull/998) squash-merged as fc97810 by merge-pr.py (17:05 UTC). Main's runs on fc97810, each confirmed with gh api, attempt 1: check-site 47383237502, phone-fit-full 47383237491, pages 47383235023, all success. Contract moved to `docs/history/contracts/`.
+- **Live:** Jon pasted it into Apps Script as `2026-12-04-b` (17:36); testDashboard finished in 30 s.
 
-## 2026-12-04 (cloud): UNLIST-CURLING-FRICTION (Curling Friction off every list, its page live and indexed with a correction notice; lane B; `docs/handover/contracts/2026-12-04-unlist-curling-friction.md`)
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 1; usage n/a.
+
+## 2026-12-04 (cloud): UNLIST-CURLING-FRICTION (Curling Friction off every list, its page live and indexed with a correction notice; lane B; `docs/history/contracts/2026-12-04-unlist-curling-friction.md`)
 
 Claude Code (cloud lane B), branch `claude/youthful-dirac-ghqkib` from main 7e6299b. Medium tier: merge on green.
 - **Close-out, QUESTION-ID-SURVEY (#992):** in this branch's first commit (its entry below; its contract moved).
@@ -86,7 +100,9 @@ Claude Code (cloud lane B), branch `claude/youthful-dirac-ghqkib` from main 7e62
 - **Check retargeted:** `scripts/verify-search.py` pinned 'coefficient of friction' to curling-friction's card; it now expects force-resolver, whose card carries that keyword. Same query, same strictness.
 - **todo:** row CURLING-FRICTION-REBUILD (§3, after GRAPH-SKETCHER-REDESIGN). **/updates/:** the line under December's New, verbatim.
 - **Deviation:** the contract's "6 rounded-answer prompts" is Level 4 alone; 18 items ask for 3 s.f. (A-Level 12, Level 4 6), and the row says 18.
-- **Next:** the PR; merge on green with merge-pr.py.
+- **Done (close-out by WEBKIT-SMOKE, 4 Dec):** [#996](https://github.com/OrthogonalMaffs/maffsgames/pull/996) squash-merged as f58bd5c by merge-pr.py (16:38 UTC). Main's runs on f58bd5c, each confirmed with gh api, attempt 1: check-site 47378262808, phone-fit-full 47378262905, pages 47378261375, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): DASHBOARD-TREND (the Dashboard's level pie retired; the daily chart replaced by four single-axis trend charts, 30 days with a 7-day average and 90 days with a 28-day average; `docs/handover/contracts/2026-12-04-dashboard-trend.md`)
 

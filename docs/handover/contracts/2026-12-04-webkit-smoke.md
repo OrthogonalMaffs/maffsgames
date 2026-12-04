@@ -1,0 +1,23 @@
+WEBKIT-SMOKE — cloud lane A. Medium tier: merge on green with merge-pr.py (no hold).
+From Project Claude; Jon, 4 Dec 2026 13:30 ("all of them please"), after the measurement review: GA4 real play (question_answered, 20 Sep - 3 Dec 2026, 32,157 answers): Safari/WebKit at least 4,632 answers (14.4%), of which "Safari, Macintosh Intel 10.15" (iPads in desktop mode) 111 users / 3,618 answers, iOS Safari about 1,000; no check plays any game in WebKit (only scripts/test-calculator-js.py:739 launches it).
+Home lane is running CHARTS-TAB alongside (docs/apps-script-endpoint.js, scripts/test-apps-script-report.py); it registers no Gate check.
+
+TASK: Play every live game and escape room to its first question and one answer in WebKit (Safari's engine) in CI, failing on page errors, a game that cannot start, an answer that does not mark, or maths that does not render, so the 14% of answers given on iPads and iPhones are tested.
+
+ROOT CAUSE: Every browser check launches Chromium. scripts/check-answer-lock.py play() (:727) already reaches and answers each game's first question from its maffs-lock-hint, but only in Chromium. A WebKit-only fault (an API Safari lacks, a layout difference, a touch or focus difference) reaches students unseen.
+
+CLASS CHECK: A class (one engine missing from every play check), fixed at the shared layer: the existing driver gains an engine parameter and one check runs it in WebKit for every game. No per-game test, no per-game fix in this task.
+
+EXACT CHANGE:
+0. Close-out, first commit (AGENTS.md cloud close-out rule): move docs/handover/contracts/2026-12-04-trend-speed.md and docs/handover/contracts/2026-12-04-unlist-curling-friction.md to docs/history/contracts/, and record in docs/handover/cloud.md: #998 TREND-SPEED, fc97810, merge-pr.py, main runs check-site 47383237502, phone-fit-full 47383237491, pages 47383235023, all green first attempt; #996 UNLIST-CURLING-FRICTION, f58bd5c, merge-pr.py, with main's run IDs for f58bd5c taken from gh run list. Also record: TREND-SPEED live in Apps Script as 2026-12-04-b (Jon, 17:36), testDashboard 30 s.
+1. scripts/check-answer-lock.py: play() and play_all() (:954) accept the browser engine (Chromium default, unchanged results); nothing else changes in that check.
+2. scripts/check-webkit.py (new; Gate; ci-line/ci-shards/ci-deps headers like check-answer-lock.py, selected for a game when its page or a shared asset it loads changes; every game in the full run): for every game and room with a maffs-lock-hint, in WebKit at 1280 x 720 and 820 x 1180 (iPad portrait; the two commonest WebKit-affected screens in real play): load with the repo's offline() routing (scripts/bank_common.py), start, reach the first question, answer it once (the hint's right answer), and assert: no pageerror and no console error from the site's own files; the answer marks; KaTeX rendered where the page uses it (no raw TeX left in the question or options).
+3. scripts/webkit-state.json: games that fail today, each with its failure, reported not failed; may only shrink (as answer-lock-state.json's NOT_YET); every other game fails the Gate on a fault. Plants, each caught: a page throwing only in WebKit (a planted call to an API WebKit lacks); a game that never starts; raw TeX left unrendered; a new entry added to the state file.
+4. Report (PR body): the games failing in WebKit with their first error, and the check's CI cost per run and per changed game. docs/todo.md: a row WEBKIT-NOT-YET pointing at the state file (fix in batches, highest-answer games first, per schools/assets/answer-counts.json). /updates/: no line.
+5. cloud.md entry; merge on green.
+
+DO NOT TOUCH: any game page or shared asset (fixes come later, from the report); check-answer-lock.py's own results and state; Chromium checks; Firefox (0.6% of answers: not justified); other Gate registrations beyond this check's own headers; docs/apps-script-endpoint.js and scripts/test-apps-script-report.py (home lane has them).
+
+SUCCESS CONDITION: Every live game and room is played in WebKit at both sizes, or listed on the state file with its failure; the check in the Gate with every plant caught; the report and todo row written; merged on green; cloud.md entry written; work committed and handover documented.
+
+STOP IF: CI's browser install lacks WebKit and adding it needs a workflow change beyond one line (report the cost); the check would add more than about 10 minutes to a typical PR's Gate (report; Jon decides scope); more than 20 games fail (report the list before deciding what is enforced); play() cannot take an engine without changing Chromium results.
