@@ -54,6 +54,7 @@ import sympy as sp
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import plant_common as pc  # noqa: E402
 
 SLUG = 'curling-friction'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
@@ -510,16 +511,18 @@ def main():
     ok = True
     if not args.no_selftest and not args.against:
         for tag, what, old, new in PLANTS:
-            if html.count(old) != 1:
-                print('  self-test %-48s *** CANNOT PLANT (%d) ***' % (what, html.count(old)))
+            try:   # canon 7.9: a plant that is missing, repeated or unchanged fails as STALE PLANT
+                src = pc.apply_plant(html, old, new, name=what)
+            except pc.StalePlant as e:
+                print('  %s' % e)
                 ok = False
                 continue
             rep = []
-            planted = play(rep, html.replace(old, new))
+            planted = play(rep, src)
             if planted:
                 check_bank(rep, planted)
             hit = [f for f in rep if f.startswith(tag)]
-            ok = ok and bool(hit)
+            ok = ok and pc.is_caught(hit)
             print('  self-test %-48s %s' % (what, ('caught: ' + hit[0][:110]) if hit else '*** MISSED ***'))
     for f in fails:
         print('FAIL  ' + f)
