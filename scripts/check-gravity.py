@@ -82,15 +82,13 @@ CLASSIFIED = [
     ('games/higher-power/index.html', 'razor_02', 'other',
      'a constants card (g, about 9.81) compared with pi squared in a pair every level can meet: a constant\'s value, '
      'not a question that takes g; the comparison is the same at 9.8. Reported to Jon in GRAVITY-RULE\'s PR'),
-    ('games/integration-duel/index.html', "q:'\\\\int 9.81\\\\,dt'", 'other',
-     'an A-Level integrand under the rule "Kinematics" that never says it is g; left as it is and reported to Jon in '
-     'GRAVITY-RULE\'s PR (if it is g, SR-37 makes it 9.8)'),
+    ('games/integration-duel/index.html', "{rule:'Kinematics', q:'\\\\int 9.", 'gravity:level4',
+     'the Level 4 bank\'s constant acceleration under the rule "Kinematics": g, integrated to a velocity (the item, '
+     'its answer, its three wrong options and its explanation)'),
     ('games/core-maths-paper2a/index.html', 'Margin = 1.96', 'other', 'a margin of error, 1.96 x 5'),
     ('games/estimation-engine/index.html', '"nums": ["287", "9.8"]', 'other', '9.8 gallons of fuel, twice in one item'),
     ('games/some-thingies/index.html', 'path class="', 'other', 'SVG path coordinates'),
     ('games/who-ate-all-the-pies/index.html', 'contract PIES-LOOK', 'other', 'a colour contrast ratio, 9.81:1'),
-    ('games/suvat/index.html', 'const g = 9.8;', 'other',
-     'a page constant nothing reads (no item, prompt or marking code); every item states its own value'),
 ]
 
 # Code that reads like "g = 10" and is not a statement of gravity: (file, phrase within WINDOW characters, reason)
@@ -279,6 +277,8 @@ def selftest():
          'A stone at 6 m/s. μ = 0.04. g = 9.8.', 'A stone at 6 m/s. μ = 0.04. g = 10.', 'TEN'),
         ('Estimation Golf: the Level 4 item at 9.8', 'games/estimation-golf/index.html',
          'after 3 seconds (g = 9.81 m/s²)', 'after 3 seconds (g = 9.8 m/s²)', 'LEVEL'),
+        ('Integration Duel: the Level 4 item at 9.8', 'games/integration-duel/index.html',
+         "q:'\\\\int 9.81\\\\,dt', correct:'9.81t + c'", "q:'\\\\int 9.8\\\\,dt', correct:'9.8t + c'", 'LEVEL'),
         ('a shared asset stating g = 10', 'schools/assets/level.js', None, "\n// a stone falls: take g = 10\n", 'TEN'),
     ]
     for what, name, old, new, want in plants:

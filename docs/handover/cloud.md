@@ -66,6 +66,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-04 (cloud): GRAVITY-TIDY (SUVAT Selector's unused g constant removed; check-gravity.py classifies Integration Duel's `∫ 9.81 dt` as Level 4 gravity; `docs/handover/contracts/2026-12-04-gravity-tidy.md`)
+
+Claude Code (cloud, lane A), branch `claude/gravity-tidy-179639362430874` from main badb0b0. Small tier: merge on green.
+- **Stop, then Amendment 1:** the first contract (14:12) took the Integration Duel item as A-Level; the lane stopped before any edit (it is in the Level 4 bank). Amendment 1 replaced the contract.
+- **Close-out, GRAVITY-RULE (#991):** in this branch's first commit (its entry below; its contract moved).
+- **SUVAT Selector:** `const g = 9.8` deleted (nothing read it).
+- **`scripts/check-gravity.py`:** the Integration Duel entry is `gravity:level4` with a corrected reason; the SUVAT constant's entry removed; a plant added (the item at 9.8, caught as LEVEL).
+- **Next:** the PR; merge on green with merge-pr.py.
+
 ## 2026-12-04 (cloud): QUESTION-ID-SURVEY (how far per-question analytics reaches, and the shared design to extend it; lane B; `docs/handover/contracts/2026-12-04-question-id-survey.md`)
 
 Claude Code (cloud lane B), branch `claude/dreamy-allen-e3e2g1` from main 541bab9. Small tier: merge on green. Report only.
@@ -84,7 +93,10 @@ Claude Code (cloud, lane A), branch `claude/friendly-franklin-fmt59x` from main 
 - **Verifiers (the four):** every figure that depends on g is a function of the g the item states; an item that uses g must state it, at its level's value. Plants: a key worked with the other level's g, an item stating it, g = 10 put back (Moments Master: the statement only, g cancels). Plants now go through plant_common.
 - **`scripts/check-gravity.py`** (Site-wide checks, one workflow line): a g of 10 anywhere; a stated g that is not its level's in the four banks; every other 9.8 or 9.81 classified (CLASSIFIED, with reasons); stale entries.
 - **For Jon (left as they are, in the PR):** Integration Duel's A-Level `∫ 9.81 dt` (never says it is g); Higher Power's constants card "g ≈ 9.81" (a pair every level can meet); SUVAT's unused `const g = 9.8`; three Curling Friction wrong options with no model to recompute.
-- **Next:** the PR; merge on green with merge-pr.py.
+- **Done:** #991 squash-merged as 734dedf by merge-pr.py, first attempt, exit 0; main runs on 734dedf: check-site 47347978281, phone-fit-full 47347978170, pages 47347975084, each success on attempt 1. Contract moved to `docs/history/contracts/`.
+- **Correction:** #991 called Integration Duel's `∫ 9.81 dt` an A-Level item. It is in the Level 4 bank and conforms at 9.81; corrected in GRAVITY-TIDY (above).
+
+Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): PB-LEVEL-TICK (Proportion Blaster: the selected level shown by a tick and aria-pressed; lane B; `docs/history/contracts/2026-12-04-pb-level-tick.md`)
 
