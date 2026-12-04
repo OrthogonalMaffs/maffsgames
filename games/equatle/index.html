@@ -415,6 +415,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 //  Leading-zero coverage (legal game character, valid in expressions and results):
 //    0D+DD, DD+0D, 0D+0D, DD-0D, 0D*DD, 0D+D*D,
 //    0D*D±D, DDD/0D, results like 09, 037, 007
+//  A target with a leading zero is picked 1 time in 10 (LZ_RATE, under CONFIG), daily and Free Play alike.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 let _bank = null;
@@ -597,6 +598,18 @@ function showEq(s) { return s.replace(/\*/g, '×').replace(/\//g, '÷'); }
 //  CONFIG
 // ═══════════════════════════════════════════════════════════════════════════════
 const EQ_LEN=8, MAX_G=6;
+const LZ_RATE=0.1; // share of targets with a leading zero (Jon, 4 Dec 2026: 1 in 10)
+
+// The bank split once, in bank order: equations with a number written with a leading zero (a run of two or more
+// digits starting 0), and the rest. Cached as the bank is.
+let _lzSplit=null;
+function hasLZ(e){return(e.match(/\d+/g)||[]).some(t=>t.length>=2&&t[0]==='0');}
+function lzSplit(){
+  if(_lzSplit)return _lzSplit;
+  const lz=[],plain=[];
+  for(const e of getBank())(hasLZ(e)?lz:plain).push(e);
+  return _lzSplit={lz,plain};
+}
 
 function dstr(){const d=new Date();return`${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`}
 function pnum(){return Math.floor((new Date()-new Date('2025-01-01'))/86400000)+1}
@@ -618,13 +631,14 @@ function llb(){try{return JSON.parse(localStorage.getItem(LBK()))||[];}catch{ret
 function slb(a){localStorage.setItem(LBK(),JSON.stringify(a))}
 
 function dailyTarget(){
-  const bank=getBank();
   const d=new Date(), seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-  const rng=srng(seed);
-  return bank[Math.floor(rng()*bank.length)];
+  const rng=srng(seed), sp=lzSplit();
+  rng(); // the first draw rises almost linearly with the date, so it would pick the pool a month at a time (Amendment 1)
+  const pool=rng()<LZ_RATE?sp.lz:sp.plain;
+  return pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];
 }
 function freeTarget(){
-  const bank=getBank();
+  const sp=lzSplit(), bank=Math.random()<LZ_RATE?sp.lz:sp.plain;
   let hist=[]; try{hist=JSON.parse(localStorage.getItem('eq_hist'))||[];}catch{}
   const pool=bank.filter(e=>!hist.includes(e));
   const eq=(pool.length>10?pool:bank)[Math.floor(Math.random()*(pool.length>10?pool:bank).length)];

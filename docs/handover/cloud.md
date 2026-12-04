@@ -66,7 +66,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-04 (cloud): WEBKIT-SMOKE (every game with a maffs-lock-hint played to its first answer in WebKit at 1280x720 and 820x1180, in the Gate; `docs/handover/contracts/2026-12-04-webkit-smoke.md`)
+## 2026-12-04 (cloud): EQUATLE-LZ-RATE (a leading-zero target 1 time in 10, daily and Free Play, no equation removed; Amendment 1; `docs/handover/contracts/2026-12-04-equatle-lz-rate.md`)
+
+Claude Code (cloud, lane A), branch `claude/ecstatic-tesla-6owp8h` from main 165483e. Small tier: merge on green.
+- **Close-out, WEBKIT-SMOKE (#1000):** in this branch's first commit (its entry below; its contract moved).
+- **`games/equatle/index.html`:** `LZ_RATE = 0.1` under CONFIG; `hasLZ()` (a run of two or more digits starting 0) and `lzSplit()`, the bank split once in bank order and cached: 9,630 of 23,399 have a leading zero. `freeTarget()` chooses the pool with Math.random, then its history rule within that pool. `dailyTarget()`: same seed and srng; the first draw discarded, the second picks the pool, the third the entry (clamped to the pool).
+- **Stop, then Amendment 1:** step 1c as written (pool from the first draw) gave leading-zero dailies a whole month at a time: all of January 2026, all of February to April 2027 (89 of 365), because the first draw from consecutive yyyymmdd seeds rises by about 0.0004 a day. Jon chose draw 2 for the pool, draw 3 for the entry, and a spread check.
+- **`scripts/verify-equatle.py`:** the pools partition the bank and equal the page's split; the daily reference recomputed (three draws) over the 34 dates; Free Play 5,000 picks on a seeded Math.random, 8-12%; the daily spread over 2026-2029, 25-50 a year and at most 4 in a row. Three plants (the daily pick uniform again, LZ_RATE 0.4, the pool from the first draw), each caught. Every earlier check unchanged and passing.
+- **Measured (local run, Chromium):** Free Play 9.82% of 5,000; 2027's dailies 37 of 365; 2026-2029: 36, 37, 36, 36, longest run 2. Every bank equation is still a possible target (both pools are drawn from).
+- **Next:** the PR; merge on green with merge-pr.py.
+
+## 2026-12-04 (cloud): WEBKIT-SMOKE (every game with a maffs-lock-hint played to its first answer in WebKit at 1280x720 and 820x1180, in the Gate; `docs/history/contracts/2026-12-04-webkit-smoke.md`)
 
 Claude Code (cloud, lane A), branch `claude/ecstatic-tesla-6owp8h` from main c7b09e5. Medium tier: merge on green.
 - **Close-out, TREND-SPEED (#998) and UNLIST-CURLING-FRICTION (#996):** in this branch's first commit (their entries below; contracts moved).
@@ -75,7 +85,9 @@ Claude Code (cloud, lane A), branch `claude/ecstatic-tesla-6owp8h` from main c7b
 - **WebKit is not installable in this container** (the network policy blocks Playwright's CDN; not changed, AGENTS.md). Run here in Chromium (`--engine chromium`): 115 played, 0 failed, 79 s; the self-test: 3 plants caught, the WebKit-only one rightly not caught in Chromium. WebKit's own results come from the PR's Gate.
 - **WebKit, #1000's Gate on 5a32600 (every game, since the check itself changed):** 115 played, 0 failed (parts of 58 and 57 games, 74 s and 75 s); the self-test 81 s, all four plants caught, the WebKit-only one as "undefined is not an object (evaluating 'navigator.userAgentData.brands')" at both sizes. `scripts/webkit-state.json` stays empty; `NOT_YET_AT_START` is empty, so a game that fails in WebKit from now fails the Gate.
 - **Not played (todo WEBKIT-NOT-YET, §4):** constructions-lab and maffscards (listed, no maffs-lock-hint), glorious-gantt, regression-rumble, the-perfect-prank (no hint), and every escape room (none declares one).
-- **Next:** merge on green with merge-pr.py; the close-out rides on the lane's next task.
+- **Done (close-out by EQUATLE-LZ-RATE, 4 Dec):** [#1000](https://github.com/OrthogonalMaffs/maffsgames/pull/1000) squash-merged as ad391d1 by merge-pr.py, exit 0 ("main ad391d1 run 47402242555: GREEN"). Main's runs on ad391d1, each confirmed with gh api, attempt 1: check-site 47402242555, phone-fit-full 47402242580, pages 47402239989, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-04 (cloud): TREND-SPEED (the Dashboard's trend tables built in one pass, each row's London day from a per-UTC-hour cache; the tabs' create-or-reuse safe when two runs overlap; Amendment 1; `docs/history/contracts/2026-12-04-trend-speed.md`)
 
