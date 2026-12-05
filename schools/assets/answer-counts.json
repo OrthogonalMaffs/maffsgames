@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-05T14:41:05Z",
+ "as_of": "2026-12-05T23:27:29Z",
  "games": {
   "3-gon-line-up": 32,
   "52dle": 41,
@@ -15,7 +15,7 @@
   "complex-converter": 24,
   "component-crusher": 1,
   "coordinate-geometry-dash": 15,
-  "core-maths-paper1": 210,
+  "core-maths-paper1": 216,
   "core-maths-paper2a": 67,
   "core-maths-paper2b": 150,
   "core-maths-paper2c": 4,
@@ -33,7 +33,7 @@
   "escape-big-school-begins": 1000,
   "escape-canteen-hack": 196,
   "escape-car-trap": 165,
-  "escape-christmas-tree-fiasco": 25,
+  "escape-christmas-tree-fiasco": 32,
   "escape-comic-caper": 685,
   "escape-hamster-heist": 720,
   "escape-heatwave-mutiny": 213,
@@ -80,7 +80,7 @@
   "maths-court": 146,
   "matrix-crunch": 22,
   "modular-battle": 51,
-  "negative-number-line": 789,
+  "negative-number-line": 799,
   "new-shapes": 35,
   "normal-navigator": 17,
   "percentage-flip": 466,
@@ -99,9 +99,9 @@
   "seven-bridges": 424,
   "shape-shifter": 98,
   "simultaneous-solver": 59,
-  "six-sevens-bruv": 4434,
+  "six-sevens-bruv": 4503,
   "some-thingies": 1240,
-  "split-it": 1166,
+  "split-it": 1177,
   "spot-the-error": 81,
   "spot-the-muppet": 99,
   "squared-squirrel": 63,
@@ -130,5 +130,5 @@
   "y-so-steep": 37
  },
  "since": "2026-09-01",
- "total": 38040
+ "total": 38143
 }
