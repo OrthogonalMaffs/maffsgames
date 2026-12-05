@@ -133,6 +133,7 @@
    "slug": "equatle",
    "search_phrase": "Equation Wordle",
    "description": "Deduce a hidden equation from colour-coded clues, Wordle style. Number sense and reasoning.",
+   "answer_kind": "puzzle",
    "keywords": [
     "order of operations",
     "bodmas",
