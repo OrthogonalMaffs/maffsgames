@@ -70,7 +70,10 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Claude Code (cloud), branch `claude/lucid-fermat-sez9l9` from main 99a4343. Small tier: merge on green.
 - **Close-out, IPAD-LINE (#1003):** in this branch's first commit (its entry below; its contract moved).
-- **Next:** stm_gcse_040 and stm_gcse_014 wording, the /updates/ line, the PR; merge on green with merge-pr.py.
+- **`games/spot-the-muppet/index.html`:** stm_gcse_040's advice and explanation and stm_gcse_014's advice, the contract's wording verbatim in the file's own escaping (decoded and checked); options, keys, topics and characters unchanged.
+- **`updates/index.html`:** a 5 Dec 2026 line at the top of December's Fixed, the contract's wording verbatim.
+- **Checks by hand:** verify-spot-the-muppet.py PASS, unchanged (it held neither old advice string); check-updates-months.py PASS.
+- **Next:** the PR; merge on green with merge-pr.py.
 
 ## 2026-12-05 (cloud): IPAD-LINE (the /updates/ line on WebKit testing; Think of a Number's "Sort by difficulty" comment corrected; `docs/history/contracts/2026-12-05-ipad-line.md`)
 
