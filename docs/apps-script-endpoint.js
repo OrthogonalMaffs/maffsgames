@@ -91,7 +91,7 @@ function doPost(e) {
 // Bump SCRIPT_VERSION whenever this file is redeployed. Hitting the /exec URL
 // in a browser then tells you which code is actually live — without it there is
 // no way to confirm a deploy landed, or which of several projects serves the URL.
-const SCRIPT_VERSION = '2026-12-04-d';
+const SCRIPT_VERSION = '2026-12-05-a';
 
 function doGet(e) {
   return jsonResponse({
@@ -108,7 +108,11 @@ function doGet(e) {
 // Each kind of game is measured by what its question_answered means:
 //   question — correct says whether an answer was right: accuracy, and hardest questions by question_id;
 //   shot     — correct says whether an attempt hit (Trig Wars): left out of accuracy, named on one line;
-//   room     — an escape room logs correct once per lock opened and every wrong try: escapes, and attempts per lock.
+//   room     — an escape room logs correct once per lock opened and every wrong try: escapes, and attempts per lock;
+//   puzzle   — guess until solved (Equatle; contract PUZZLE-KIND, Jon, 5 Dec 2026): every guess is a question_answered
+//              and counts as an answer; correct marks only the solving guess, so a puzzle is out of % correct and
+//              accuracy; it is measured by tried, solved of tried and guesses per solve. A puzzle's game_completed
+//              carries questions_answered = guesses, and score > 0 if and only if it was solved.
 // A game's kind lives in its one metadata record, data/games.json ("answer_kind", "question" when absent), read from
 // GitHub at report time (Jon, Amendment 2: data/ is not published on the site). A room is any slug starting
 // "escape-". Never a list of slugs in this file.
@@ -140,7 +144,7 @@ function rptLoadKinds() {
     var res = UrlFetchApp.fetch(GAMES_JSON_URL, {muteHttpExceptions: true});
     if (res.getResponseCode() === 200) {
       JSON.parse(res.getContentText()).games.forEach(function(g) {
-        kinds[g.slug] = g.answer_kind === 'shot' ? 'shot' : 'question';
+        kinds[g.slug] = g.answer_kind === 'shot' ? 'shot' : g.answer_kind === 'puzzle' ? 'puzzle' : 'question';
       });
       ok = true;
     }
@@ -153,8 +157,12 @@ function rptLoadKinds() {
 
 function rptKind(slug, kinds) {
   if (String(slug).indexOf('escape-') === 0) return 'room';
-  return rptGet(kinds.kinds, slug, '') === 'shot' ? 'shot' : 'question';
+  var k = rptGet(kinds.kinds, slug, '');
+  return k === 'shot' || k === 'puzzle' ? k : 'question';
 }
+
+// PUZZLE-KIND: answer counts include puzzles, accuracy never does. Every place that counts answers asks this.
+function rptCountsAnswers(kind) { return kind === 'question' || kind === 'puzzle'; }
 
 // true, false, or null when the row cannot be marked (see RPT_BLANK_WAS_WRONG_UNTIL).
 function rptMarked(x, col) {
@@ -209,8 +217,20 @@ function rptDaysAgo(n) {
 // Everything the email and the Dashboard say about answers, from one set of rows.
 function rptBuild(rows, col, kinds) {
   var games = rptMap(), qs = rptMap(), rooms = rptMap(), shots = rptMap(), idGames = rptMap(), overall = {total: 0, correct: 0};
+  var puzzles = rptMap();
   rows.forEach(function(x) {
     var ev = x[col['event']], slug = String(x[col['game_slug']]), kind = rptKind(slug, kinds);
+    if (kind === 'puzzle') {
+      // PUZZLE-KIND: solved and guesses come from game_completed (score > 0 iff solved), never from correct
+      if (!rptHas(puzzles, slug)) puzzles[slug] = {slug: slug, tried: 0, solved: 0, notSolved: 0, guesses: 0};
+      var pz = puzzles[slug];
+      if (ev === 'question_answered') { if (rptFirst(x, col)) pz.tried++; }
+      else if (ev === 'game_completed') {
+        if (Number(x[col['score']]) > 0) { pz.solved++; pz.guesses += Number(x[col['questions_answered']]) || 0; }
+        else pz.notSolved++;
+      }
+      return;
+    }
     if (kind === 'room') {
       if (!rptHas(rooms, slug)) rooms[slug] = {slug: slug, starts: 0, tried: 0, escaped: 0, timedOut: 0, marked: 0, correct: 0};
       var rm = rooms[slug];
@@ -259,7 +279,12 @@ function rptBuild(rows, col, kinds) {
       .filter(function(q) { return q.total >= RPT_MIN_QUESTION_ATTEMPTS; }).sort(lowest).slice(0, 15),
     idGames: Object.keys(idGames).length,
     rooms: roomList,
-    shots: Object.keys(shots).sort()
+    shots: Object.keys(shots).sort(),
+    puzzles: Object.keys(puzzles).sort().map(function(k) {
+      var p = puzzles[k];
+      p.perSolve = p.solved > 0 ? Math.round(10 * p.guesses / p.solved) / 10 : null;   // one decimal; null: none solved
+      return p;
+    })
   };
 }
 
@@ -272,6 +297,13 @@ function rptKindsLine(rep) {
 function rptShotsLine(rep) {
   return rep.shots.length ? 'Left out of accuracy (a correct answer there is a hit, not a right answer): ' + rep.shots.join(', ') + '.' : '';
 }
+// PUZZLE-KIND (5 Dec 2026): written beside the shots line, only when a puzzle was played in the window.
+function rptPuzzleLine(rep) {
+  return rep.puzzles.length ? 'Left out of accuracy (a puzzle: every guess counts as an answer, only the solving guess is correct; see Puzzles): ' +
+    rep.puzzles.map(function(p) { return p.slug; }).join(', ') + '.' : '';
+}
+function rptPuzzlesEmptyLine(rep) { return rep.puzzles.length ? '' : 'None played.'; }
+function rptPerSolve(p) { return p.perSolve === null ? 'n/a' : p.perSolve.toFixed(1); }
 // The empty-state lines and the decode line (CHARTS-TAB Amendment 1, 4 Dec 2026): each is its text when it applies and
 // '' otherwise, written by the email (indented) and by the Dashboard (rptLine, where the table's rows would be).
 function rptGamesEmptyLine(rep) { return rep.games.length ? '' : 'None reached ' + RPT_MIN_GAME_ANSWERS + ' answers.'; }
@@ -307,7 +339,16 @@ function rptEmailText(rep, gap) {
       '), ' + r.timedOut + ' timed out, ' + (r.perLock === null ? 'no lock opened' : r.perLock.toFixed(1) + ' attempts per lock opened') +
       '; escape rate of tried: ' + (gap || rptPct(r.escaped, r.tried) + ' of ' + r.tried) + '\n';
   });
-  if (rptShotsLine(rep)) t += '\n' + rptShotsLine(rep) + '\n';
+  // PUZZLE-KIND: after the rooms; Tried and solved of tried follow the rooms' gap rule
+  t += '\nPUZZLES (guess until solved: tried, solved of tried, guesses per solve)\n';
+  if (rptPuzzlesEmptyLine(rep)) t += '  ' + rptPuzzlesEmptyLine(rep) + '\n';
+  rep.puzzles.forEach(function(p, i) {
+    t += '  ' + (i + 1) + '. ' + p.slug + ' — ' + (gap ? 'tried: ' + gap : p.tried + ' tried') + ', ' + p.solved + ' solved, ' +
+      p.notSolved + ' not solved; solved of tried: ' + (gap || rptPct(p.solved, p.tried)) + '; average guesses per solve: ' +
+      rptPerSolve(p) + '\n';
+  });
+  var notes = [rptShotsLine(rep), rptPuzzleLine(rep)].filter(function(l) { return l; });
+  if (notes.length) t += '\n' + notes.join('\n') + '\n';
   return t;
 }
 
@@ -534,14 +575,16 @@ function rptLoadLaunches() {
   return rptLaunchCache;
 }
 
-// A: one week's headline figures. Questions answered and % correct are question games only (rptKind).
+// A: one week's headline figures. Questions answered counts question and puzzle games (rptCountsAnswers, PUZZLE-KIND);
+// % correct is question games only (rptKind).
 function rptWeekFigures(rows, col, kinds) {
   var f = {starts: 0, answers: 0, marked: 0, right: 0}, games = rptMap();
   rows.forEach(function(x) {
-    var ev = x[col['event']], slug = String(x[col['game_slug']]);
+    var ev = x[col['event']], slug = String(x[col['game_slug']]), kind = rptKind(slug, kinds);
     if (ev === 'game_started') { f.starts++; games[slug] = true; return; }
-    if (ev !== 'question_answered' || rptKind(slug, kinds) !== 'question') return;
+    if (ev !== 'question_answered' || !rptCountsAnswers(kind)) return;
     f.answers++;
+    if (kind !== 'question') return;   // a puzzle's guesses are answers, never marked
     var m = rptMarked(x, col);
     if (m !== null) { f.marked++; if (m) f.right++; }
   });
@@ -696,7 +739,7 @@ function rptTeachers(dash, r, weekRows, monthRows, col, kinds) {
     if (ev === 'game_started') {
       if (!rptHas(starts, slug)) starts[slug] = [];
       starts[slug].push(t);
-    } else if (ev === 'question_answered' && rptKind(slug, kinds) === 'question') {
+    } else if (ev === 'question_answered' && rptCountsAnswers(rptKind(slug, kinds))) {
       if (!rptHas(ans, slug)) ans[slug] = [];
       ans[slug].push(t);
     }
@@ -707,7 +750,7 @@ function rptTeachers(dash, r, weekRows, monthRows, col, kinds) {
     var close = function() {
       if (run.length < RPT_CLASS_STARTS) return;
       var first = run[0], last = run[run.length - 1];
-      var n = rptKind(slug, kinds) !== 'question' ? '–' :
+      var n = !rptCountsAnswers(rptKind(slug, kinds)) ? '–' :
         rptGet(ans, slug, []).filter(function(t) { return t >= first && t <= last + gap; }).length;
       classes.push({slug: slug, first: first, last: last, starts: run.length, answers: n});
     };
@@ -874,8 +917,9 @@ function rptNewGames(dash, r, monthRows, col, kinds, win, allRows) {
     if (rptFirst(x, col)) st.tried++;   // FIRST-ANSWER: before the chain below, which it must not join
     if (ev === 'game_started') st.starts++;
     else if (ev === 'game_completed') { st.done++; if (kind === 'room' && rptEscaped(x, col)) st.escaped++; }
-    else if (ev === 'question_answered' && kind === 'question') {
+    else if (ev === 'question_answered' && rptCountsAnswers(kind)) {
       st.answers++;
+      if (kind !== 'question') return;   // PUZZLE-KIND: a puzzle's guesses are answers, never marked
       var m = rptMarked(x, col);
       if (m !== null) { st.marked++; if (m) st.right++; }
     }
@@ -885,10 +929,10 @@ function rptNewGames(dash, r, monthRows, col, kinds, win, allRows) {
   fresh.forEach(function(k) {
     var st = stats[k], kind = st.room ? 'room' : rptKind(k, kinds);
     var pct = kind === 'room' ? st.escaped + ' escaped (' + rptPct(st.escaped, st.starts) + ')' :
-      kind === 'shot' ? '–' : st.marked ? st.right / st.marked : 'n/a';
+      kind === 'shot' || kind === 'puzzle' ? '–' : st.marked ? st.right / st.marked : 'n/a';
     // The window is the launch day onwards: Tried needs the flag from that day's start (a later launch day; rptTriedGap)
     var gap = since === null ? 'not yet' : L.dates[k] > since.day ? '' : 'from ' + since.day;
-    rptRow(dash, r, [k, L.dates[k], st.starts, gap || st.tried, kind === 'question' ? st.answers : '–', pct, st.done,
+    rptRow(dash, r, [k, L.dates[k], st.starts, gap || st.tried, rptCountsAnswers(kind) ? st.answers : '–', pct, st.done,
       gap || (st.tried > 0 ? st.done / st.tried : 'n/a')]);
     if (typeof pct === 'number') dash.getRange(r, 6).setNumberFormat('0%');
     if (!gap && st.tried > 0) dash.getRange(r, 8).setNumberFormat('0%');
@@ -998,10 +1042,10 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   dash.getRange(r, 3).setValue('Last updated: ' + Utilities.formatDate(new Date(), TIMEZONE, 'dd MMM yyyy HH:mm'));
   r += 2;
   var rep = rptBuild(weekRows, col, kinds || rptLoadKinds());
-  [rptKindsLine(rep), rptShotsLine(rep)].forEach(function(line) {
+  [rptKindsLine(rep), rptShotsLine(rep), rptPuzzleLine(rep)].forEach(function(line) {
     if (line) { dash.getRange(r, 1).setValue(line).setFontStyle('italic'); r++; }
   });
-  if (rptKindsLine(rep) || rptShotsLine(rep)) r++;
+  if (rptKindsLine(rep) || rptShotsLine(rep) || rptPuzzleLine(rep)) r++;
 
   var win = rptWindows();
   var ga4Daily = rptGa4Tab(ss, RPT_GA4_DAILY), ga4Sources = rptGa4Tab(ss, RPT_GA4_SOURCES);
@@ -1031,6 +1075,20 @@ function rebuildDashboard(weekRows, monthRows, col, kinds, prevWeekRows, allRows
   });
   if (rptRoomsEmptyLine(rep)) r = rptLine(dash, r, rptRoomsEmptyLine(rep));
   if (rep.rooms.length > 0) dash.getRange(t4bStart+2, 5, rep.rooms.length, 2).setNumberFormat('0%');
+  r += 2;
+
+  // PUZZLE-KIND (5 Dec 2026): guess-until-solved games, by tried, solved of tried and guesses per solve. No chart.
+  dash.getRange(r, 1).setValue('Puzzles — Last 7 Days (guess until solved; left out of accuracy)').setFontWeight('bold').setFontSize(11);
+  r++;
+  r = rptHead(dash, r, ['Puzzle', 'Tried', 'Solved', 'Solved % (of tried)', 'Not solved', 'Average guesses per solve']);
+  rep.puzzles.forEach(function(p) {
+    rptRow(dash, r, [p.slug, roomGap || p.tried, p.solved, roomGap || (p.tried > 0 ? p.solved / p.tried : 'n/a'), p.notSolved,
+      p.perSolve === null ? 'n/a' : p.perSolve]);
+    if (!roomGap && p.tried > 0) dash.getRange(r, 4).setNumberFormat('0%');
+    if (p.perSolve !== null) dash.getRange(r, 6).setNumberFormat('0.0');
+    r++;
+  });
+  if (rptPuzzlesEmptyLine(rep)) r = rptLine(dash, r, rptPuzzlesEmptyLine(rep));
   r += 2;
 
   r = rptRoomExtras(dash, r, monthRows, col, kinds);
@@ -1221,8 +1279,8 @@ const CHARTS_BAR_ROW = CHARTS_TOP_ROW + 2 * CHARTS_GRID_ROWS, CHARTS_BAR_COLS = 
 // The daily tables (DASHBOARD-TREND, Jon 4 Dec 2026), one per [days, avgDays] in `windows`, all from ONE pass over the
 // rows (TREND-SPEED, 4 Dec 2026). Each table has one row per calendar day (TIMEZONE) for the last `days` days, oldest
 // first, today included, no gaps: [date, games started, its avgDays-day mean, questions answered, its mean]. Games
-// started counts every game; questions answered counts question games only, marked or not (rptKind, as rptBuild;
-// DAILY-ANSWERS, Jon 17 Nov 2026). A mean is trailing (that day and the avgDays - 1 before it), to 1 decimal place, so
+// started counts every game; questions answered counts question and puzzle games, marked or not (rptCountsAnswers;
+// DAILY-ANSWERS, Jon 17 Nov 2026; PUZZLE-KIND, 5 Dec 2026). A mean is trailing (that day and the avgDays - 1 before it), to 1 decimal place, so
 // it reads rows from avgDays - 1 days before the first date shown. A day whose window reaches before the Sheet's first
 // data row has no mean (''), never a mean over days the Sheet does not hold.
 // Speed (TREND-SPEED): Utilities.formatDate is a slow service call, and the 117 days the 90-day table reads hold tens
@@ -1248,7 +1306,7 @@ function rptDailyTrend(allRows, col, kinds, windows) {
     var day = dayOf(ms);
     if (day < keys[0] || day > today) return;
     if (ev === 'game_started') rptAdd(starts, day);
-    else if (rptKind(String(x[col['game_slug']]), kinds) === 'question') rptAdd(answers, day);
+    else if (rptCountsAnswers(rptKind(String(x[col['game_slug']]), kinds))) rptAdd(answers, day);
   });
   var firstDay = earliest === null ? null : dayOf(earliest);
   var s = keys.map(function(k) { return rptGet(starts, k, 0); });

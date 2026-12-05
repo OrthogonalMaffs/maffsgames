@@ -92,6 +92,15 @@ room game_completed counted as escaped, doPost leaving detail out of the row, do
     ids, question games or rooms shows each line and no decode line, and the email bodies of the main fixture and of
     that week are byte-identical to the code before the change (their SHA-256 digests, EMAIL_SHA). Plants: the decode
     line written with no rows, Hardest Questions' empty line left out, the rooms line reworded.
+  - PUZZLE-KIND (Jon, 5 Dec 2026): a fourth kind, "puzzle" (guess until solved: Equatle). Its guesses count in every
+    Questions answered figure (the week headline, the class table, the new-games table, the daily trend) and never in
+    % correct, accuracy by game or hardest questions; one line names it, only when one was played; a Puzzles section
+    (email: yesterday, after the rooms; Dashboard: the week, directly after Escape Rooms) gives tried (the rooms' gap
+    rule: "not yet", "from <date>"), solved and not solved (game_completed's score), solved of tried and average
+    guesses per solve (solved completions only, one decimal, "n/a" if none), each against hand-computed fixtures. With no
+    puzzle played the email less its "None played." section is the old text byte for byte (EMAIL_SHA), and the real
+    games.json's one puzzle is equatle. Plants: a puzzle counted in accuracy, its answers dropped from the headline,
+    solved taken from correct, average guesses over every completion.
 
     python scripts/test-apps-script-report.py [--sample]
 """
@@ -1020,6 +1029,130 @@ HARNESS = r"""
       ok('FIRST-ANSWER: a Sheet with no first_answer column reads "not yet" and gives the same Dashboard as blank cells',
          !err && dNo === dBlank && dNo.indexOf('not yet') >= 0, err || 'the Dashboards differ');
     }
+
+    // ---- PUZZLE-KIND (Jon, 5 Dec 2026). guess-p is a puzzle (FIXTURE_GAMES): every guess a question_answered, correct only
+    // on the solving guess, the first of each run flagged, every guess carrying one question_id (so hardest questions
+    // would show it if a puzzle reached them). Yesterday (3 Nov), 5 runs and 13 guesses: solved in 3 and in 2 (game_completed
+    // score 3 and 2), lost after 6 (score 0), quit after 1, and a solving guess whose game_completed never came (the tab
+    // closed): tried 5, solved 2, not solved 1, 2.5 guesses per solve, 40% solved of tried; 3 guesses are correct, so
+    // solved read from correct would be 3, and guesses over every completion 11 (5.5 a solve). 30 Oct: 10 runs started at
+    // 10:00, each solved on its 4th guess at 10:05 (a probable class). The week: starts 15, tried 15, solved 12, not
+    // solved 1, 53 guesses, 45 of them in solves: 3.75, so 3.8; 80%. quiz-p, a question game, yesterday: 2 starts, 30
+    // answers, 12 right. old-q's flagged answer on 22 Oct is the first flag, so every window has Tried. guess-p launched
+    // on 29 Oct.
+    {
+      const FA = HEAD.indexOf('first_answer'), SC = HEAD.indexOf('score'), QA = HEAD.indexOf('questions_answered');
+      const P = 'guess-p', D30 = '2026-10-30T10:00:00.000Z', D30b = '2026-10-30T10:05:00.000Z';
+      const guess = (ts, correct, flag) => { const r = row(ts, 'question_answered', P, 'all', correct, 'hpuzzle01'); r[FA] = flag ? true : ''; return r; };
+      const done = (ts, score, n) => { const r = row(ts, 'game_completed', P, 'all'); r[SC] = score; r[QA] = n; return r; };
+      const run = (ts, results, end) => {
+        const o = [row(ts, 'game_started', P, 'all')];
+        results.forEach((c, i) => o.push(guess(ts, c, i === 0)));
+        if (end) o.push(end);
+        return o;
+      };
+      const pz = [];
+      pz.push(...run(Y, [false, false, true], done(Y, 3, 3)));
+      pz.push(...run(Y, [false, true], done(Y, 2, 2)));
+      pz.push(...run(Y, [false, false, false, false, false, false], done(Y, 0, 6)));
+      pz.push(...run(Y, [false], row(Y, 'game_abandoned', P, 'all')));
+      pz.push(...run(Y, [true]));
+      for (let i = 0; i < 10; i++) {
+        pz.push(row(D30, 'game_started', P, 'all'));
+        [false, false, false, true].forEach((c, k) => pz.push(guess(D30b, c, k === 0)));
+        pz.push(done(D30b, 4, 4));
+      }
+      const qp = [row(Y, 'game_started', 'quiz-p', 'gcse'), row(Y, 'game_started', 'quiz-p', 'gcse')];
+      for (let i = 0; i < 30; i++) qp.push(row(Y, 'question_answered', 'quiz-p', 'gcse', i < 12, ''));
+      const firstFlag = row('2026-10-22T09:00:00.000Z', 'question_answered', 'old-q', 'gcse', true, ''); firstFlag[FA] = true;
+      const all = [firstFlag].concat(pz, qp);
+      const launch = { 'guess-p': '2026-10-29' };
+      const blockOf = (ls, title) => { const i = ls.findIndex(l => l.indexOf(title) === 0); if (i < 0) return null; const o = []; for (let k = i + 1; k < ls.length && ls[k] !== ''; k++) o.push(ls[k]); return o; };
+      const same = (got, want) => JSON.stringify(got) === JSON.stringify(want);
+      const runP = rowsIn => {
+        ({ api, env } = load('ok', null, rowsIn, { launch }));
+        let err = '';
+        try { api.sendDailyReport(); } catch (e) { err = e.stack || String(e); }
+        const ls = env.sheets['Dashboard'] ? dashText(env.sheets['Dashboard']).split('\n') : [];
+        return { err, mail: (env.mails[0] || { body: '' }).body, ml: (env.mails[0] || { body: '' }).body.split('\n'), ls };
+      };
+      const LINE = 'Left out of accuracy (a puzzle: every guess counts as an answer, only the solving guess is correct; see Puzzles): guess-p.';
+      const PHEAD = 'Puzzle | Tried | Solved | Solved % (of tried) | Not solved | Average guesses per solve';
+
+      ({ api, env } = load('ok', null, all, { launch }));
+      const kp = api.rptLoadKinds();
+      ok('PUZZLE-KIND: rptKind: answer_kind "puzzle" is a puzzle; a room, a shot, a question game and an unknown game unchanged',
+         api.rptKind(P, kp) === 'puzzle' && api.rptKind('escape-alpha', kp) === 'room' && api.rptKind('trig-wars', kp) === 'shot' &&
+         api.rptKind('alpha-q', kp) === 'question' && api.rptKind('unknown-game', kp) === 'question', api.rptKind(P, kp));
+      const rp = api.rptBuild(all.filter(r => r[0].indexOf('2026-11-03') === 0), col, kp);
+      ok('PUZZLE-KIND: the model: a puzzle is never in accuracy, overall or hardest, and sends no question_id count',
+         same(rp.games.map(g => g.slug), ['quiz-p']) && rp.overall.total === 30 && rp.overall.correct === 12 && rp.hardest.length === 0 &&
+         rp.idGames === 0 && rp.shots.length === 0, JSON.stringify([rp.games, rp.overall, rp.hardest, rp.idGames]));
+      ok('PUZZLE-KIND: the model: tried 5, solved 2 (from game_completed score), not solved 1, 2.5 guesses per solve',
+         same(rp.puzzles.map(p => [p.slug, p.tried, p.solved, p.notSolved, p.perSolve]), [[P, 5, 2, 1, 2.5]]), JSON.stringify(rp.puzzles));
+
+      let d = runP(all);
+      ok('PUZZLE-KIND: the email: Questions answered counts every guess; overall accuracy and accuracy by game leave the puzzle out',
+         !d.err && d.ml.indexOf('  Questions answered: 43') >= 0 && d.ml.indexOf('  Overall accuracy:   40% (question games, 30 marked answers)') >= 0 &&
+         d.ml.indexOf('  1. quiz-p — 40% correct (30 answers)') >= 0 && !d.ml.some(l => /guess-p — \d+% correct/.test(l)) &&
+         !d.ml.some(l => l.indexOf('guess-p · ') >= 0), d.err || d.mail);
+      const pi = d.ml.findIndex(l => l.indexOf('PUZZLES (') === 0), ri = d.ml.findIndex(l => l.indexOf('ESCAPE ROOMS') === 0);
+      ok('PUZZLE-KIND: the email: a PUZZLES section after the rooms, one line per puzzle, yesterday\'s figures',
+         ri > 0 && pi > ri && d.ml[pi] === 'PUZZLES (guess until solved: tried, solved of tried, guesses per solve)' &&
+         d.ml[pi + 1] === '  1. guess-p — 5 tried, 2 solved, 1 not solved; solved of tried: 40%; average guesses per solve: 2.5' &&
+         d.ml[pi + 2] === '', JSON.stringify(d.ml.slice(ri, pi + 4)));
+      ok('PUZZLE-KIND: the puzzle line in the email and on the Dashboard, once each', d.ml.filter(l => l === LINE).length === 1 &&
+         d.ls.filter(l => l === LINE).length === 1, JSON.stringify([d.ml.filter(l => /^Left out/.test(l)), d.ls.filter(l => /^Left out/.test(l))]));
+      ok('PUZZLE-KIND: the Dashboard: a Puzzles table directly after Escape Rooms, the week\'s figures',
+         same(blockOf(d.ls, 'Puzzles — Last 7 Days'), [PHEAD, 'guess-p | 15 | 12 | 80% | 1 | 3.8']) &&
+         (() => { const e = d.ls.findIndex(l => l.indexOf('Escape Rooms — Last 7 Days') === 0), p = d.ls.findIndex(l => l.indexOf('Puzzles — Last 7 Days') === 0),
+           h = d.ls.findIndex(l => l.indexOf('Hints by lock') === 0); const eEnd = e + 1 + (blockOf(d.ls, 'Escape Rooms — Last 7 Days') || []).length;
+           return e > 0 && p > eEnd && h > p && d.ls.slice(eEnd, p).every(l => l === ''); })(),
+         JSON.stringify(d.ls.slice(Math.max(0, d.ls.findIndex(l => l.indexOf('Escape Rooms') === 0)), d.ls.findIndex(l => l.indexOf('Hints by lock') === 0) + 1)));
+      ok('PUZZLE-KIND: the week headline counts every guess (83 answers), % correct from question games only (40%)',
+         (blockOf(d.ls, 'Is it growing?') || [])[1] === '17 | 83 | 40% | 2 | –', JSON.stringify(blockOf(d.ls, 'Is it growing?')));
+      ok('PUZZLE-KIND: the Dashboard\'s accuracy by game and hardest questions leave the puzzle out',
+         same(blockOf(d.ls, 'Accuracy by Game — Last 7 Days'), ['Game | Answers | Correct | Accuracy %', 'quiz-p | 30 | 12 | 40%']) &&
+         d.ls.some(l => l.indexOf('Accuracy by Game — Last 7 Days') === 0 && l.indexOf('overall 40% of 30') >= 0) &&
+         same(blockOf(d.ls, 'Hardest Questions'), ['Game | Level | Question id | Attempts | Correct | Accuracy %', 'None reached 10 attempts.']),
+         JSON.stringify([blockOf(d.ls, 'Accuracy by Game'), blockOf(d.ls, 'Hardest Questions')]));
+      ok('PUZZLE-KIND: the class table counts a puzzle\'s guesses (10 starts at 10:00, 40 guesses at 10:05)',
+         same(blockOf(d.ls, 'Probably a class'), ['Game | Date | First start | Last start | Starts | Questions answered', 'guess-p | 2026-10-30 | 10:00 | 10:00 | 10 | 40']),
+         JSON.stringify(blockOf(d.ls, 'Probably a class')));
+      ok('PUZZLE-KIND: the new-games table counts a puzzle\'s guesses; its % correct is "–"',
+         same(blockOf(d.ls, 'New games'), ['Game | Launched | Starts | Tried | Questions answered | % correct | Completed | Completed (of tried)',
+           'guess-p | 2026-10-29 | 15 | 15 | 53 | – | 13 | 87%']), JSON.stringify(blockOf(d.ls, 'New games')));
+      const day = k => (d.ls.find(l => l.indexOf(k + ' | ') === 0) || '').split(' | ');
+      ok('PUZZLE-KIND: the daily trend counts a puzzle\'s guesses (3 Nov: 7 starts, 43 answers; 30 Oct: 10 and 40)',
+         day('2026-11-03')[1] === '7' && day('2026-11-03')[3] === '43' && day('2026-10-30')[1] === '10' && day('2026-10-30')[3] === '40',
+         JSON.stringify([day('2026-11-03'), day('2026-10-30')]));
+
+      // the Tried gap rule, as rooms: no flag anywhere reads "not yet"; a first flag on 30 Oct is inside the week (from)
+      // but before yesterday (so the email has Tried)
+      d = runP(all.map(r => { const c = r.slice(); c[FA] = ''; return c; }));
+      ok('PUZZLE-KIND: no flagged row: Tried and solved of tried read "not yet" in the email and on the Dashboard; the rest shown',
+         !d.err && d.ml.indexOf('  1. guess-p — tried: not yet, 2 solved, 1 not solved; solved of tried: not yet; average guesses per solve: 2.5') >= 0 &&
+         same(blockOf(d.ls, 'Puzzles — Last 7 Days'), [PHEAD, 'guess-p | not yet | 12 | not yet | 1 | 3.8']),
+         d.err || JSON.stringify([d.ml.filter(l => l.indexOf('guess-p') >= 0), blockOf(d.ls, 'Puzzles — Last 7 Days')]));
+      d = runP(pz.concat(qp));
+      ok('PUZZLE-KIND: the first flag inside the week: the Dashboard reads "from 2026-10-30"; yesterday\'s email has Tried',
+         !d.err && d.ml.indexOf('  1. guess-p — 5 tried, 2 solved, 1 not solved; solved of tried: 40%; average guesses per solve: 2.5') >= 0 &&
+         same(blockOf(d.ls, 'Puzzles — Last 7 Days'), [PHEAD, 'guess-p | from 2026-10-30 | 12 | from 2026-10-30 | 1 | 3.8']),
+         d.err || JSON.stringify([d.ml.filter(l => l.indexOf('guess-p') >= 0), blockOf(d.ls, 'Puzzles — Last 7 Days')]));
+      // none solved: n/a guesses per solve
+      d = runP([firstFlag].concat(run(Y, [false, false], done(Y, 0, 2))));
+      ok('PUZZLE-KIND: a puzzle never solved: 0 solved, average guesses per solve "n/a"',
+         !d.err && d.ml.indexOf('  1. guess-p — 1 tried, 0 solved, 1 not solved; solved of tried: 0%; average guesses per solve: n/a') >= 0 &&
+         same(blockOf(d.ls, 'Puzzles — Last 7 Days'), [PHEAD, 'guess-p | 1 | 0 | 0 | 1 | n/a']),
+         d.err || JSON.stringify([d.ml.filter(l => l.indexOf('guess-p') >= 0), blockOf(d.ls, 'Puzzles — Last 7 Days')]));
+      // no puzzle played (the main fixture): the section says so, and no puzzle line
+      d = runP(rows);
+      const pn = d.ml.findIndex(l => l.indexOf('PUZZLES (') === 0);
+      ok('PUZZLE-KIND: no puzzle played: "None played." in the email and on the Dashboard, and no puzzle line',
+         !d.err && pn > 0 && d.ml[pn + 1] === '  None played.' && same(blockOf(d.ls, 'Puzzles — Last 7 Days'), [PHEAD, 'None played.']) &&
+         !d.mail.includes('a puzzle:') && !d.ls.some(l => l.indexOf('a puzzle:') >= 0),
+         d.err || JSON.stringify([d.ml.slice(pn, pn + 2), blockOf(d.ls, 'Puzzles — Last 7 Days')]));
+    }
   } catch (e) {
     ok('the harness ran', false, e.stack || e);
   }
@@ -1029,7 +1162,7 @@ HARNESS = r"""
 
 FIXTURE_GAMES = {"games": [{"slug": "alpha-q"}, {"slug": "beta-q", "answer_kind": "question"}, {"slug": "thirty-q"},
                            {"slug": "twentynine-q"}, {"slug": "delta-q"}, {"slug": "prisoners-dilemma"},
-                           {"slug": "trig-wars", "answer_kind": "shot"}]}
+                           {"slug": "trig-wars", "answer_kind": "shot"}, {"slug": "guess-p", "answer_kind": "puzzle"}]}
 
 PLANTS = [
     ("a room counted in accuracy", "  if (String(slug).indexOf('escape-') === 0) return 'room';\n", ""),
@@ -1060,10 +1193,10 @@ PLANTS = [
     ("cellValue writes a posted formula as it came", "))) return \"'\" + v;\n", "))) return v;\n"),
     ("the Dashboard writes a posted slug without cellValue", "setValues([[slug, gc[slug], comp, frac].map(cellValue)]);",
      "setValues([[slug, gc[slug], comp, frac]]);"),
-    ("Daily Activity counts room answers", "kinds) === 'question') rptAdd(answers, day);",
-     "kinds) !== 'shot') rptAdd(answers, day);"),
-    ("Daily Activity counts shot answers", "kinds) === 'question') rptAdd(answers, day);",
-     "kinds) !== 'room') rptAdd(answers, day);"),
+    ("Daily Activity counts room answers", "rptCountsAnswers(rptKind(String(x[col['game_slug']]), kinds))) rptAdd(answers, day);",
+     "rptKind(String(x[col['game_slug']]), kinds) !== 'shot') rptAdd(answers, day);"),
+    ("Daily Activity counts shot answers", "rptCountsAnswers(rptKind(String(x[col['game_slug']]), kinds))) rptAdd(answers, day);",
+     "rptKind(String(x[col['game_slug']]), kinds) !== 'room') rptAdd(answers, day);"),
     ("DASHBOARD-TREND: a gap left in the dates (a day with no events dropped)",
      "    for (var j = keys.length - days; j < keys.length; j++) {\n",
      "    for (var j = keys.length - days; j < keys.length; j++) {\n      if (s[j] + a[j] === 0) continue;\n"),
@@ -1122,6 +1255,22 @@ PLANTS = [
      "  return v === true || v === 'true' || v === 'TRUE';\n", "  return v === true || v === 'true' || v === 'TRUE' || v === '';\n"),
     ("FIRST-ANSWER: a rate divided by Tried across a window that begins before the first flagged row",
      "  return fromMs >= since.ms ? '' : 'from ' + since.day;\n", "  return '';\n"),
+    ("PUZZLE-KIND: a puzzle counted in accuracy",
+     "    if (kind === 'puzzle') {\n      // PUZZLE-KIND: solved",
+     "    if (kind === 'puzzle' && ev !== 'question_answered') {\n      // PUZZLE-KIND: solved"),
+    ("PUZZLE-KIND: a puzzle's answers dropped from the headline count",
+     "    if (ev !== 'question_answered' || !rptCountsAnswers(kind)) return;\n    f.answers++;\n",
+     "    if (ev !== 'question_answered' || kind !== 'question') return;\n    f.answers++;\n"),
+    ("PUZZLE-KIND: solved taken from correct on question_answered instead of game_completed's score",
+     "      if (ev === 'question_answered') { if (rptFirst(x, col)) pz.tried++; }\n"
+     "      else if (ev === 'game_completed') {\n"
+     "        if (Number(x[col['score']]) > 0) { pz.solved++; pz.guesses += Number(x[col['questions_answered']]) || 0; }\n",
+     "      if (ev === 'question_answered') { if (rptFirst(x, col)) pz.tried++; if (String(x[col['correct']]) === 'true') pz.solved++; }\n"
+     "      else if (ev === 'game_completed') {\n"
+     "        if (Number(x[col['score']]) > 0) { pz.guesses += Number(x[col['questions_answered']]) || 0; }\n"),
+    ("PUZZLE-KIND: average guesses taken over all completions (a lost puzzle's guesses counted) instead of solved ones",
+     "        if (Number(x[col['score']]) > 0) { pz.solved++; pz.guesses += Number(x[col['questions_answered']]) || 0; }\n",
+     "        pz.guesses += Number(x[col['questions_answered']]) || 0;\n        if (Number(x[col['score']]) > 0) { pz.solved++; }\n"),
     # Kept last. The tally maps given a prototype again: a "__proto__" slug is then lost from every tally (section g).
     ("the report's tally maps have a prototype", "function rptMap() { return Object.create(null); }",
      "function rptMap() { return {}; }"),
@@ -1210,10 +1359,15 @@ FIRST_ANSWER_ADDED = [
     re.compile(r", (?:tried: " + _TRIED + r"|\d+ tried \((?:\d+%|n/a) completed\))$", re.M),
     re.compile(r"; escape rate of tried: (?:" + _TRIED + r"|(?:\d+%|n/a) of \d+)$", re.M),
 ]
+# PUZZLE-KIND (5 Dec 2026) adds, and only adds, the PUZZLES section after the rooms; with no puzzle played (every fixture
+# held to the digests) it is exactly this text, and no puzzle line.
+PUZZLE_KIND_ADDED = [
+    re.compile(re.escape("\nPUZZLES (guess until solved: tried, solved of tried, guesses per solve)\n  None played.\n")),
+]
 
 
 def without_first_answer(body):
-    for pat in FIRST_ANSWER_ADDED:
+    for pat in FIRST_ANSWER_ADDED + PUZZLE_KIND_ADDED:
         body = pat.sub("", body)
     return body
 
@@ -1223,7 +1377,7 @@ def email_checks(results):
     got = {name: hashlib.sha256(without_first_answer(detail).encode("utf-8")).hexdigest()
            for name, _, detail in results if name in EMAIL_SHA}
     label = {"__sample_email": "main fixture", "__email_empty": "empty week", "__email_nocol": "no first_answer column"}
-    return [("CHARTS-TAB: the email is byte-identical to before the change, less FIRST-ANSWER's additions (%s)" % label[n],
+    return [("CHARTS-TAB: the email is byte-identical to before the change, less FIRST-ANSWER's and PUZZLE-KIND's additions (%s)" % label[n],
              got.get(n) == want, "sha256 %s, want %s" % (got.get(n), want)) for n, want in EMAIL_SHA.items()]
 
 
@@ -1233,9 +1387,13 @@ def run(page, src):
 
 
 def real_games_json():
-    """The real data/games.json: every answer_kind is "question" or "shot"."""
+    """The real data/games.json: every answer_kind is "question", "shot" or "puzzle", and the one puzzle is Equatle
+    (PUZZLE-KIND, 5 Dec 2026: no other game changes kind)."""
     games = json.loads(GAMES.read_text(encoding="utf-8"))["games"]
-    bad = [(g["slug"], g["answer_kind"]) for g in games if "answer_kind" in g and g["answer_kind"] not in ("question", "shot")]
+    bad = [(g["slug"], g["answer_kind"]) for g in games if "answer_kind" in g and g["answer_kind"] not in ("question", "shot", "puzzle")]
+    puzzles = [g["slug"] for g in games if g.get("answer_kind") == "puzzle"]
+    if puzzles != ["equatle"]:
+        bad.append(("puzzle games", puzzles))
     shots = [g["slug"] for g in games if g.get("answer_kind") == "shot"]
     return bad, shots
 
@@ -1257,7 +1415,7 @@ def main():
             print("  %s  %s%s" % ("PASS" if good else "FAIL", name, "" if good else "  <- " + detail[:600]))
         bad, shots = real_games_json()
         failed += bool(bad)
-        print("  %s  data/games.json: answer_kind is only \"question\" or \"shot\"%s (shot: %s)"
+        print("  %s  data/games.json: answer_kind is only \"question\", \"shot\" or \"puzzle\" (puzzle: equatle only)%s (shot: %s)"
               % ("FAIL" if bad else "PASS", "  <- %s" % bad if bad else "", ", ".join(shots) or "none"))
         for what, old, new in PLANTS:
             try:
