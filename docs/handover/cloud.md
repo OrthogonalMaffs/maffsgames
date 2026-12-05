@@ -66,7 +66,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-04 (cloud): EQUATLE-LZ-RATE (a leading-zero target 1 time in 10, daily and Free Play, no equation removed; Amendment 1; `docs/handover/contracts/2026-12-04-equatle-lz-rate.md`)
+## 2026-12-05 (cloud): IPAD-LINE (the /updates/ line on WebKit testing; Think of a Number's "Sort by difficulty" comment corrected; `docs/handover/contracts/2026-12-05-ipad-line.md`)
+
+Claude Code (cloud, lane A), branch `claude/charming-goodall-tnh3j0` from main ed25308. Small tier: merge on green.
+- **Close-out, EQUATLE-LZ-RATE (#1002):** in this branch's first commit (its entry below; its contract moved).
+- **`updates/index.html`:** a 5 Dec 2026 line at the top of December's New, Jon's wording verbatim.
+- **`games/think-of-a-number/index.html`:** the comment in `buildQuestionSet` now says the picks are already easiest first (no sort); no code changed.
+- **Next:** the PR; merge on green with merge-pr.py.
+
+## 2026-12-04 (cloud): EQUATLE-LZ-RATE (a leading-zero target 1 time in 10, daily and Free Play, no equation removed; Amendment 1; `docs/history/contracts/2026-12-04-equatle-lz-rate.md`)
 
 Claude Code (cloud, lane A), branch `claude/ecstatic-tesla-6owp8h` from main 165483e. Small tier: merge on green.
 - **Close-out, WEBKIT-SMOKE (#1000):** in this branch's first commit (its entry below; its contract moved).
@@ -74,7 +82,9 @@ Claude Code (cloud, lane A), branch `claude/ecstatic-tesla-6owp8h` from main 165
 - **Stop, then Amendment 1:** step 1c as written (pool from the first draw) gave leading-zero dailies a whole month at a time: all of January 2026, all of February to April 2027 (89 of 365), because the first draw from consecutive yyyymmdd seeds rises by about 0.0004 a day. Jon chose draw 2 for the pool, draw 3 for the entry, and a spread check.
 - **`scripts/verify-equatle.py`:** the pools partition the bank and equal the page's split; the daily reference recomputed (three draws) over the 34 dates; Free Play 5,000 picks on a seeded Math.random, 8-12%; the daily spread over 2026-2029, 25-50 a year and at most 4 in a row. Three plants (the daily pick uniform again, LZ_RATE 0.4, the pool from the first draw), each caught. Every earlier check unchanged and passing.
 - **Measured (local run, Chromium):** Free Play 9.82% of 5,000; 2027's dailies 37 of 365; 2026-2029: 36, 37, 36, 36, longest run 2. Every bank equation is still a possible target (both pools are drawn from).
-- **Next:** the PR; merge on green with merge-pr.py.
+- **Done (close-out by IPAD-LINE, 5 Dec):** [#1002](https://github.com/OrthogonalMaffs/maffsgames/pull/1002) squash-merged as 927ff66 by merge-pr.py, exit 0. Main's runs on 927ff66, each confirmed with gh api, attempt 1: check-site 47428477545, phone-fit-full 47428477618, pages 47428475635, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 1; usage n/a.
 
 ## 2026-12-04 (cloud): WEBKIT-SMOKE (every game with a maffs-lock-hint played to its first answer in WebKit at 1280x720 and 820x1180, in the Gate; `docs/history/contracts/2026-12-04-webkit-smoke.md`)
 
