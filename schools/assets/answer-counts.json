@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-04T19:53:25Z",
+ "as_of": "2026-12-05T14:41:05Z",
  "games": {
   "3-gon-line-up": 32,
   "52dle": 41,
@@ -35,7 +35,7 @@
   "escape-car-trap": 165,
   "escape-christmas-tree-fiasco": 25,
   "escape-comic-caper": 685,
-  "escape-hamster-heist": 718,
+  "escape-hamster-heist": 720,
   "escape-heatwave-mutiny": 213,
   "escape-it-vengeance": 23,
   "escape-kiln-disaster": 869,
@@ -68,7 +68,7 @@
   "how-many-parts": 92,
   "i-dropped-my-ice-cream": 125,
   "i-found-a-mark": 201,
-  "index-laws": 543,
+  "index-laws": 550,
   "integration-duel": 110,
   "its-a-sine": 75,
   "its-just-base-60-bruv": 111,
@@ -95,7 +95,7 @@
   "quadratic-factoriser": 122,
   "scale-factor-scaling": 21,
   "screening-room": 9,
-  "sequence-solver": 652,
+  "sequence-solver": 660,
   "seven-bridges": 424,
   "shape-shifter": 98,
   "simultaneous-solver": 59,
@@ -103,11 +103,11 @@
   "some-thingies": 1240,
   "split-it": 1166,
   "spot-the-error": 81,
-  "spot-the-muppet": 92,
+  "spot-the-muppet": 99,
   "squared-squirrel": 63,
   "standard-form-blitz": 317,
   "sums-in-disguise": 339,
-  "surd-simplifier": 322,
+  "surd-simplifier": 331,
   "suvat": 23,
   "take-a-walk": 29,
   "tax-theft": 472,
@@ -130,5 +130,5 @@
   "y-so-steep": 37
  },
  "since": "2026-09-01",
- "total": 38007
+ "total": 38040
 }
