@@ -253,7 +253,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // Fractions on: m and c are typed top over bottom in the shared fraction boxes (Y-SO-STEEP-BOXES); MaffsAnswer.fraction()
   // reads each box group's raw() exactly, as before.
   var FRACTIONS = true;
-  var HELP = 'Fractions: top over bottom. Whole number: leave the bottom box empty. ± for negative.';
+  var HELP = 'Type a whole number, or press / for a fraction. Type − for a negative.';
   // One level of content, GCSE; the stages are boards, not levels: one board a stage, stage-1..stage-6.
   var level = MaffsLevel.resolve({ slug: 'y-so-steep', levels: ['gcse'], fallback: 'gcse',
     boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'] });
@@ -619,7 +619,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     groups.forEach(function (g) { inputs = inputs.concat(g.fi.inputs); });
     var holder = $('kpHolder'), k = document.createElement('div');
     holder.innerHTML = ''; holder.hidden = false; holder.appendChild(k);
-    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: { minus: true }, maxLength: 3, keepInView: $('answer'), foldInset: FOOTER_PX }) : null;
+    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: { minus: true, fraction: true }, maxLength: 3, keepInView: $('answer'), foldInset: FOOTER_PX }) : null;
     if (!(kp && kp.enabled && kp.enabled())) { holder.hidden = true; try { inputs[0].focus({ preventScroll: true }); } catch (e) {} }
   }
   function raws() { return groups.map(function (g) { return g.fi.raw(); }); }
@@ -758,7 +758,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
           g.fi.clear();
           g.fi.inputs[0].value = String(Math.abs(f[0]));
           g.fi.inputs[1].value = f[1] === 1 ? '' : String(f[1]);
-          if (f[0] < 0) g.host.querySelector('.mfi-sign').click();
+          if (f[0] < 0) g.fi.inputs[0].maffsFraction.toggleSign();
         });
         refreshCheck();
         $('checkBtn').click();

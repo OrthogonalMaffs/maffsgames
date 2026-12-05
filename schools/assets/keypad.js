@@ -17,15 +17,20 @@
  *                   a target that already holds a digit, no "/" and no point, never first; no point is typed after
  *                   it; the zero is then one key wide (the slash takes the fifth place of the bottom row). Read the
  *                   answer with MaffsAnswer.fraction(); a game never parses a slash itself. Without it nothing
- *                   changes: no key, and neither rule applies.
+ *                   changes: no key, and neither rule applies. Over a bottomOptional group of fraction boxes the
+ *                   "/" key splits the group instead (below); over other fraction boxes it is not drawn.
  *       maxLength   the most characters a target takes (default 12)
  *       keepInView  an element (say the answer row) to keep in the window with the keys when a target
  *                   is tapped. foldInset is no longer used: MaffsScroll measures the site footer itself (pinned: its height; in the flow: 0)
  *     Fraction boxes (MaffsFractionInput's, known by the maffsFraction property it puts on each of its inputs; KEYPAD-BOXES,
  *     4 Dec 2026): when every target is one, no "." key is drawn (the boxes refuse a decimal point): with a minus key, the
  *     minus is two keys wide in its place; without one, the zero is two keys tall, over its own place and the point's.
- *     On a signed fraction box the minus key toggles that group's sign whatever the box holds, as its ± button does. The
- *     "typing here" tag of a bottom box sits on the box's bottom edge, clear of the fraction line. Any other target: as ever.
+ *     On a signed fraction box the minus key toggles that group's sign whatever the box holds, as "-" typed in it does (the
+ *     boxes have no sign button: FRACTION-SPLIT, 5 Dec 2026). Over a box whose maffsFraction.split is set (a bottomOptional
+ *     group, which starts as one box) the "/" key calls split instead of typing a slash: the group becomes a stacked
+ *     fraction and the keys move to its bottom box; DEL in an empty bottom box joins the group back, and the keys move to
+ *     the box before it. When every target is a fraction box and none can split, no "/" key is drawn, whatever keys says.
+ *     The "typing here" tag of a bottom box sits on the box's bottom edge, clear of the fraction line. Any other target: as ever.
  *     Returns a handle: active(), target(), select(i), type(act, val), press(label), apply(), together().
  *     Each typed key fires an "input" event on its target, as typing would.
  *
@@ -88,6 +93,8 @@
     var max = opts.maxLength || MAX;
     var frac = !!(opts.keys && opts.keys.fraction);
     var noPoint = targets.length > 0 && targets.every(function (t) { return !!t.maffsFraction; });
+    // The "/" key is drawn for {fraction: true}, but never over fraction boxes alone when none of them can split.
+    var slash = frac && !(noPoint && !targets.some(function (t) { return !!t.maffsFraction.split; }));
     var plain = 'plain' in opts ? opts.plain : 'decimal';
     var initial = 'initial' in opts ? opts.initial : (el ? 0 : -1);
     var active = -1;
@@ -108,13 +115,13 @@
       var h = '<div class="maffs-keypad-panel" role="group" aria-label="Keypad"><div class="maffs-keypad-keys">';
       KEYS.forEach(function (k) {
         if (k[1] === 'minus' && !minus) return;
-        if (k[1] === 'frac' && !frac) return;
+        if (k[1] === 'frac' && !slash) return;          // slash: {fraction: true}, and not over boxes that cannot split
         if (k[0] === '.' && noPoint) return;
         var cls = (k[4] ? ' ' + k[4] : '') + (k[0] === '.' && !minus ? ' wide' : ''), place = '';
-        if (k[0] === '0' && frac) cls = '';          // the slash takes the fifth place, so the zero is one key wide
+        if (k[0] === '0' && slash) cls = '';          // the slash takes the fifth place, so the zero is one key wide
         // No point key: the minus takes its place too; without a minus, the zero (and the slash) reach up into it.
         if (noPoint && minus && k[1] === 'minus') cls += ' wide';
-        if (noPoint && !minus && k[0] === '0') place = frac ? '2/4/4/5' : '2/4/4/6';
+        if (noPoint && !minus && k[0] === '0') place = slash ? '2/4/4/5' : '2/4/4/6';
         if (noPoint && !minus && k[1] === 'frac') place = '2/5/4/6';
         h += '<button type="button" class="maffs-keypad-key' + cls + '"' + (place ? ' style="grid-area:' + place + '"' : '') + ' data-act="' + k[1] + '" data-val="' + k[2] + '"' +
           (k[3] ? ' aria-label="' + k[3] + '"' : '') + '>' + k[0] + '</button>';
@@ -129,7 +136,18 @@
     }
 
     function type(act, val) {
-      return active >= 0 ? typeInto(targets[active], act, val, max, frac) : false;
+      if (active < 0) return false;
+      var t = targets[active], mf = t.maffsFraction;
+      // A box that can split (a bottomOptional group's): "/" makes it a stacked fraction, and the keys go to the bottom box.
+      if (act === 'frac' && mf && mf.split) {
+        var to = mf.split();
+        if (to && targets.indexOf(to) >= 0) select(targets.indexOf(to));
+        return !!to;
+      }
+      var done = typeInto(t, act, val, max, frac);
+      // DEL (or C) in an empty bottom box joined its group back into one box: the keys go to the box before it.
+      if (mf && t.hidden && active > 0) select(active - 1);
+      return done;
     }
     // The targets' attributes, and whether the keys show: keypad mode on a touch screen, plain inputs otherwise.
     function attrs() {
