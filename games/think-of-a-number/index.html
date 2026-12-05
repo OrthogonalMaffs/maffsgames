@@ -493,7 +493,7 @@ function buildQuestionSet(count) {
     ...pick(QUESTIONS.twoStep, n2),
     ...pick(QUESTIONS.threeStep, n3)
   ];
-  // Sort by difficulty (1-step first, then 2, then 3) — progressive difficulty
+  // Easiest first: one-step, then two-step, then three-step picks, in that order (no sort needed)
   return set;
 }
 
