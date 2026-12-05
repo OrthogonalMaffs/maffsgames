@@ -23,7 +23,8 @@ Claude Code (home lane), worktree `~/mg-sr36`, branch `claude/sr36-rulings`, fro
 - **Close-out of PUZZLE-KIND (#1004):** its entry below carries the merge line, main's three runs on 304be33 (each confirmed with gh api: success, attempt 1), the deploy (live 5 Dec 20:46) and its Record line; its contract moved to `docs/history/contracts/`.
 - **canon.md:98 (SR-36):** the rule cell gains Jon's three rulings of 4 Dec 2026 verbatim from the contract (escape rooms through named misconceptions and the hint ladder; no right answer, no SR-36; a reason one tap away does not meet it) and the audit's path; the date and source cells gain "; rulings 4 Dec 2026". No other canon line changes.
 - **todo.md A-LEVEL-L4-AUDIT:** Curling Friction now 18 (12 A-Level, 6 L4; unlisted 4 Dec, todo CURLING-FRICTION-REBUILD), and the row ends with "Counts are first-pass signals from a code read; each game is confirmed before its fix." No other row changes.
-- **Next:** Gate green, merge-pr.py, main's runs, end-task; Project Claude's review.
+- **Merged (recorded by FRACTION-SPLIT's first commit; each run confirmed with gh api):** 5 Dec, 21:07 UTC, as d106480 (squash, #1005) by merge-pr.py on its first run. Its merge line: "MERGED #1005 (squash, d106480). main head d106480. Judged: run 47509166138 (https://github.com/OrthogonalMaffs/maffsgames/actions/runs/47509166138)." Its last line: "main d106480 run 47569396239: GREEN". Main on d106480: check-site 47569396239 (done 21:26 UTC), phone-fit-full 47569396359 and the pages build 47569395277, each success on attempt 1. end-task removed the worktree and branch; its contract moved to `docs/history/contracts/2026-12-05-sr36-rulings.md`.
+Record: agent Claude Code; wall from the contract's send to main green (21:26); review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-05 (home): PUZZLE-KIND (a fourth kind, "puzzle": Equatle's guesses are answers, never accuracy)
 
