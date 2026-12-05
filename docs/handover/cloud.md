@@ -66,13 +66,22 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-05 (cloud): IPAD-LINE (the /updates/ line on WebKit testing; Think of a Number's "Sort by difficulty" comment corrected; `docs/handover/contracts/2026-12-05-ipad-line.md`)
+## 2026-12-05 (cloud): STM-WORDING (two Spot the Muppet items say exactly which angle or side they mean; `docs/handover/contracts/2026-12-05-stm-wording.md`)
+
+Claude Code (cloud), branch `claude/lucid-fermat-sez9l9` from main 99a4343. Small tier: merge on green.
+- **Close-out, IPAD-LINE (#1003):** in this branch's first commit (its entry below; its contract moved).
+- **`games/spot-the-muppet/index.html`:** stm_gcse_040's advice and explanation and stm_gcse_014's advice, the contract's wording verbatim in the file's own escaping (decoded and checked); options, keys, topics and characters unchanged.
+- **`updates/index.html`:** a 5 Dec 2026 line at the top of December's Fixed, the contract's wording verbatim.
+- **Checks by hand:** verify-spot-the-muppet.py PASS, unchanged (it held neither old advice string); check-updates-months.py PASS.
+- **Next:** the PR; merge on green with merge-pr.py.
+
+## 2026-12-05 (cloud): IPAD-LINE (the /updates/ line on WebKit testing; Think of a Number's "Sort by difficulty" comment corrected; `docs/history/contracts/2026-12-05-ipad-line.md`)
 
 Claude Code (cloud, lane A), branch `claude/charming-goodall-tnh3j0` from main ed25308. Small tier: merge on green.
 - **Close-out, EQUATLE-LZ-RATE (#1002):** in this branch's first commit (its entry below; its contract moved).
 - **`updates/index.html`:** a 5 Dec 2026 line at the top of December's New, Jon's wording verbatim.
 - **`games/think-of-a-number/index.html`:** the comment in `buildQuestionSet` now says the picks are already easiest first (no sort); no code changed.
-- **Next:** the PR; merge on green with merge-pr.py.
+- **Done (close-out by STM-WORDING, 5 Dec):** [#1003](https://github.com/OrthogonalMaffs/maffsgames/pull/1003) squash-merged as 9c4009e by merge-pr.py, exit 0. Main's runs on 9c4009e, each confirmed with gh api, attempt 1: check-site 47507173927, phone-fit-full 47507173920, pages 47507172378, all success. Contract moved to `docs/history/contracts/`.
 
 ## 2026-12-04 (cloud): EQUATLE-LZ-RATE (a leading-zero target 1 time in 10, daily and Free Play, no equation removed; Amendment 1; `docs/history/contracts/2026-12-04-equatle-lz-rate.md`)
 
