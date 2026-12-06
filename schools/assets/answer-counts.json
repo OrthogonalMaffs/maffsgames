@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-06T14:40:44Z",
+ "as_of": "2026-12-06T23:38:14Z",
  "games": {
   "3-gon-line-up": 32,
   "52dle": 41,
@@ -9,7 +9,7 @@
   "better-value": 40,
   "binomial-blaster": 7,
   "boolean-blitz": 26,
-  "cast-away": 143,
+  "cast-away": 147,
   "chart-interrogator": 35,
   "circle-theorem-spotter": 632,
   "complex-converter": 24,
@@ -30,7 +30,7 @@
   "eigenvector-engine": 62,
   "equation-builder": 11,
   "equatle": 100,
-  "escape-big-school-begins": 1000,
+  "escape-big-school-begins": 1003,
   "escape-canteen-hack": 196,
   "escape-car-trap": 165,
   "escape-christmas-tree-fiasco": 32,
@@ -113,7 +113,7 @@
   "tax-theft": 472,
   "terrible-advice": 169,
   "test-the-claim": 3,
-  "the-6-ps": 378,
+  "the-6-ps": 382,
   "the-perfect-prank": 7,
   "think-of-a-number": 1026,
   "trig-identity-duel": 11,
@@ -127,8 +127,8 @@
   "whose-side-are-you-on": 534,
   "word-problem-decoder": 81,
   "wrong-on-the-internet": 126,
-  "y-so-steep": 37
+  "y-so-steep": 46
  },
  "since": "2026-09-01",
- "total": 38150
+ "total": 38170
 }
