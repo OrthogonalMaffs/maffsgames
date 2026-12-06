@@ -4459,6 +4459,148 @@ async def topic_hcf_lcm(h):
 
 # ───────────────────────────── the registry ─────────────────────────────
 # topic id -> (builder, rule notes). Topics not here have no bank yet (coming soon).
+# --- straight-line graphs: Y So Steep?'s Stages 1-3, whole numbers (contract STRAIGHT-LINE-BANK, Jon, 6 Dec 2026) ---
+# Read from MaffsYSoSteep.bank(stage, false) in the game's own page (schools/assets/y-so-steep-gen.js, as the page loads it), every
+# item kept (48 a stage). Each item is one step asking m and c together, so each is one `pair` question labelled m and c
+# (PAIR-LABELS). Stage 2's line on a grid is drawn here as a static SVG from the item's figure: the grid from -6 to 6 the game
+# draws, the line across all of it, its two marked lattice points as dots, the axes named x and y, never the equation.
+SL_STEMS = {
+    1: "The equation of a line is \\(%s\\). Write down the gradient \\(m\\) and the \\(y\\)-intercept \\(c\\).",
+    2: "The line is drawn on the grid. Find its gradient \\(m\\) and its \\(y\\)-intercept \\(c\\).",
+    3: "A line has the equation \\(%s\\). Write it in the form \\(y = mx + c\\), then give \\(m\\) and \\(c\\).",
+}
+SL_BAND = {1: 3, 2: 4, 3: 5}
+SL_S, SL_O = 20, 150                     # the grid's scale (px a unit) and its centre in a 300 x 300 viewBox
+SL_DROPPED = []                          # (question id, slip) a pair box cannot hold (a fraction): reported, never stored
+
+
+def sl_svg(fig):
+    """Stage 2's grid: -N to N both ways (N the figure's range), the axes named x and y, the numbers on the grid's border, the line
+    y = mx + c from edge to edge of the grid and its two marked points as dots. No equation, no letters on the points."""
+    S, O, N = SL_S, SL_O, fig["range"]
+    px = lambda v: O + v * S
+    py = lambda v: O - v * S
+    f = lambda v: "%g" % round(float(v), 2)
+    m, c = Fraction(fig["m"]), Fraction(fig["c"])
+    ends = []                                                    # where the line meets the grid's edge, in order of x
+    for x in (-N, N):
+        if -N <= m * x + c <= N:
+            ends.append((Fraction(x), m * x + c))
+    if m:
+        for y in (-N, N):
+            x = (y - c) / m
+            if -N <= x <= N:
+                ends.append((x, Fraction(y)))
+    ends = sorted(set(ends))
+    assert len(ends) >= 2, ("straight-line-graphs: the line misses the grid", fig)
+    (ax, ay), (bx, by) = ends[0], ends[-1]
+    parts = ['<g stroke-width="0.6" opacity="0.3">%s</g>' % "".join(
+        '<line x1="%s" y1="%s" x2="%s" y2="%s"/><line x1="%s" y1="%s" x2="%s" y2="%s"/>' %
+        (f(px(i)), f(py(-N)), f(px(i)), f(py(N)), f(px(-N)), f(py(i)), f(px(N)), f(py(i))) for i in range(-N, N + 1))]
+    parts.append('<path d="M%s %s L%s %s M%s %s L%s %s" stroke-width="1.5"/>' % (f(px(-N)), f(O), f(px(N)), f(O), f(O), f(py(N)), f(O), f(py(-N))))
+    parts.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke-width="2.5"/>' % (f(px(ax)), f(py(ay)), f(px(bx)), f(py(by))))
+    parts.append("".join('<circle cx="%s" cy="%s" r="4" fill="currentColor" stroke="none"/>' % (f(px(x)), f(py(y))) for x, y in fig["pts"]))
+    texts = []
+    for v in range(-N, N + 1):
+        if v:
+            texts.append((str(v), px(v), py(-N) + 14, "middle"))
+            texts.append((str(v), px(-N) - 5, py(v) + 4, "end"))
+    texts.append(("x", px(N) + 12, O + 4, "middle"))
+    texts.append(("y", O, py(N) - 8, "middle"))
+    body = "".join('<text x="%s" y="%s" text-anchor="%s">%s</text>' % (f(x), f(y), a, t) for t, x, y, a in texts)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" fill="none" stroke="currentColor" stroke-width="2">%s'
+            '<g fill="currentColor" stroke="none" font-family="sans-serif" font-size="11">%s</g></svg>' % ("".join(parts), body))
+
+
+def sl_line_of(equation):
+    """m and c of a straight line from its equation (TeX, any arrangement), solved for y by sympy: never the game's numbers."""
+    import sympy
+    left, right = equation.split("=")
+    y, x = sympy.Symbol("y"), sympy.Symbol("x")
+    sol = sympy.solve(tex_to_sympy(left) - tex_to_sympy(right), y)
+    assert len(sol) == 1, ("straight-line-graphs: not one y", equation)
+    poly = sympy.Poly(sympy.expand(sol[0]), x)
+    assert poly.degree() <= 1, ("straight-line-graphs: not a straight line", equation)
+    fr = lambda v: Fraction(int(sympy.fraction(v)[0]), int(sympy.fraction(v)[1]))
+    return fr(poly.coeff_monomial(x)), fr(poly.coeff_monomial(1))
+
+
+def sl_svg_marks(svg):
+    """What the stage 2 picture shows, read back from the SVG: its dots and its drawn line's two ends, in grid units."""
+    unit = lambda cx, cy: ((Fraction(cx) - SL_O) / SL_S, (SL_O - Fraction(cy)) / SL_S)
+    dots = [unit(a, b) for a, b in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)"', svg)]
+    line = [unit(a, b) for a, b in re.findall(r'<line x1="([-\d.]+)" y1="([-\d.]+)" x2="[-\d.]+" y2="[-\d.]+" stroke-width="2.5"/>', svg)]
+    line += [unit(a, b) for a, b in re.findall(r'<line x1="[-\d.]+" y1="[-\d.]+" x2="([-\d.]+)" y2="([-\d.]+)" stroke-width="2.5"/>', svg)]
+    return dots, line
+
+
+def check_straight_line(q):
+    """m and c recomputed from the question as stored, independently of the game, with exact fractions: Stage 1 (band 3) from
+    the stem's equation, Stage 3 (band 5) by rearranging the stem's equation, Stage 2 (band 4) from the two dots on the grid
+    (the gradient rise over run between them, c from each of them) and the drawn line through both. [] or the faults."""
+    a, f = q["answer"], []
+    key = (Fraction(a["x"]), Fraction(a["y"]))
+    if not q["source"]["ref"].startswith("bank(2,"):
+        eqs = re.findall(r"\\\((.*?)\\\)", q["stem"])
+        got = sl_line_of(eqs[0])
+    else:
+        dots, line = sl_svg_marks(q["diagram"] or "")
+        if len(dots) != 2 or len(line) != 2:
+            return ["the grid shows %d dots and %d line ends, not 2 and 2" % (len(dots), len(line))]
+        (x1, y1), (x2, y2) = dots
+        m = (y2 - y1) / (x2 - x1)
+        c1, c2 = y1 - m * x1, y2 - m * x2
+        if c1 != c2:
+            f.append("c from the two dots differs: %s and %s" % (c1, c2))
+        for lx, ly in line:     # an end is written to 0.01 px, so it is on the line to within 1/100 of a unit (0.2 px)
+            if abs(ly - (m * lx + c1)) > Fraction(1, 100):
+                f.append("the drawn line's end (%s, %s) is not on the line through the dots" % (float(lx), float(ly)))
+        got = (m, c1)
+    if got != key:
+        f.append("the key is m = %s, c = %s but the stem gives m = %s, c = %s" % (key[0], key[1], got[0], got[1]))
+    if a.get("labels") != ["m", "c"]:
+        f.append("the boxes are not labelled m and c")
+    return f
+
+
+async def topic_straight_line(h):
+    """Y So Steep?'s Stages 1-3 (whole numbers), 144 items, each asked as m and c in labelled pair boxes. The stem is the exam form
+    from the item's own equation (Stages 1 and 3) or its own line on a grid (Stage 2); worked is the item's own working; slip is
+    its own named slips, a null value keeping the key's value for that box, those a pair box cannot hold (a fraction: the run
+    over rise slip) left out and listed. Every key recomputed from the stored question by check_straight_line."""
+    pg = await h.page("y-so-steep", "level=gcse")
+    stages = await pg.evaluate("() => [1, 2, 3].map(s => MaffsYSoSteep.bank(s, false))")
+    out = []
+    for st, items in zip((1, 2, 3), stages):
+        for i, it in enumerate(items):
+            assert it["stage"] == st and len(it["steps"]) == 1, ("straight-line-graphs: not one step", st, i)
+            step = it["steps"][0]
+            assert step["labels"] == ["m", "c"], ("straight-line-graphs: not m and c", st, i, step["labels"])
+            m, c = (Fraction(k[0], k[1]) for k in step["keys"])
+            assert m.denominator == 1 and c.denominator == 1, ("straight-line-graphs: not whole numbers", st, i, m, c)
+            assert [Fraction(*it["line"]["m"]), Fraction(*it["line"]["c"])] == [m, c], ("straight-line-graphs: the item's line", st, i)
+            stem = SL_STEMS[st] % it["stem"].split("§")[1] if st != 2 else SL_STEMS[2]
+            ref = "bank(%d,false)[%d]" % (st, i)
+            slips = []
+            for sl in step["slips"]:
+                vx, vy = [Fraction(v[0], v[1]) if v else k for v, k in zip(sl["vals"], (m, c))]
+                if vx.denominator != 1 or vy.denominator != 1:
+                    SL_DROPPED.append((ref, "m = %s, c = %s" % (vx, vy)))
+                    continue
+                slips.append({"answer": {"x": int(vx), "y": int(vy)}, "line": maths(sl["why"])})
+            q = mk("straight-line-graphs", "y-so-steep", ref, SL_BAND[st], False, stem, "pair",
+                   {"x": int(m), "y": int(c), "labels": ["m", "c"]}, worked=[maths(w) for w in it["worked"]], slip=slips)
+            if st == 2:
+                fig = it["figure"]
+                assert fig["range"] == 6 and Fraction(fig["m"]) == m and Fraction(fig["c"]) == c, ("straight-line-graphs: the figure", i, fig)
+                assert all(p[1] == fig["m"] * p[0] + fig["c"] and abs(p[0]) <= 6 and abs(p[1]) <= 6 for p in fig["pts"]), ("the points", i, fig)
+                q["diagram"] = sl_svg(fig)
+            bad = check_straight_line(q)
+            assert not bad, ("straight-line-graphs %s: %s" % (ref, "; ".join(bad)))
+            out.append(q)
+    return out
+
+
 BUILDERS = {
     "ratio": topic_ratio,
     "direct-proportion": topic_direct,
@@ -4495,6 +4637,7 @@ BUILDERS = {
     "pie-charts": topic_pie_charts,
     "percentages-money": topic_percentages_money,
     "hcf-lcm": topic_hcf_lcm,
+    "straight-line-graphs": topic_straight_line,
 }
 
 
@@ -4797,6 +4940,9 @@ def main():
         print("typed answers   %-20s %3d multiple choice questions now typed: %s" % (t, c["from"], c["to"]))
     for n in CONVERSION_NOTES:
         print("typed answers   left or changed: " + n)
+    if SL_DROPPED:
+        print("straight-line   %d slips left out, a pair box holds no fraction (the run over rise slip, Stage 2): %s"
+              % (len(SL_DROPPED), ", ".join(sorted({w.split(",")[0] for _, w in SL_DROPPED}))))
     for (t, name), n in sorted(REVIEW_FIXED.items()):
         print("review fixes    %-20s %-30s %3d questions" % (t, name, n))
     for t, st in DIAGRAM_STATS.items():                # the diagram label check, over every diagram the run built

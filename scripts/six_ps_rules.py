@@ -202,6 +202,8 @@ def answer_line(q):
         txt = "£%.2f" % (a["pence"] / 100.0)
     elif f == "fraction":
         txt = "\\(\\dfrac{%d}{%d}\\)" % (a["n"], a["d"])
+    elif f == "pair" and a.get("labels"):          # a labelled pair (PAIR-LABELS) names its two values: m = 3, c = -2
+        txt = "\\(%s = %s\\), \\(%s = %s\\)" % (a["labels"][0], num(a["x"]), a["labels"][1], num(a["y"]))
     elif f in ("coordinates", "pair"):
         txt = "\\((%s, %s)\\)" % (num(a["x"]), num(a["y"]))
     elif f == "standard_form":
