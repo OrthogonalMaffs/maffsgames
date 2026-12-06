@@ -66,7 +66,7 @@ MIGRATED = [
     "squared-squirrel",  # built to the theme, 23 Oct 2026 (unlisted until Jon approves it)
     "i-found-a-mark",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
     "hc-factor",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
-    "y-so-steep",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
+    "y-so-steep",  # built to the theme, 27 Oct 2026 (contract Y-SO-STEEP); listed 6 Dec 2026 (Jon approved after playing it, 6 Dec 2026, 16:41)
     "whose-side-are-you-on",  # built to the theme, 5 Nov 2026 (unlisted until Jon approves it)
     "who-ate-all-the-pies",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
     "its-on-sale",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
