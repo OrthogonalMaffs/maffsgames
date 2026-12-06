@@ -207,6 +207,13 @@ def validate(q):
     for k in need:
         if k not in a:
             f.append("answer lacks " + k)
+    if "labels" in a:   # PAIR-LABELS (docs/six-ps-schema.md): a pair's own two names; the values stay under x and y
+        lb = a["labels"]
+        if fm != "pair":
+            f.append("labels are only for a pair answer")
+        elif not (isinstance(lb, list) and len(lb) == 2 and lb[0] != lb[1]
+                  and all(isinstance(x, str) and re.fullmatch(r"[A-Za-z]{1,12}", x) for x in lb)):
+            f.append("pair labels are two distinct non-empty strings of letters, at most 12 characters each: %r" % (lb,))
     if fm == "choice":
         o = q.get("options") or []
         if len(o) != 4 or [x["val"] for x in o] != ["a", "b", "c", "d"] or len({x["label"] for x in o}) != 4:
@@ -4729,7 +4736,7 @@ function ansText(q){
   if(q.format==='fraction')return (a.w?a.w+' ':'')+a.n+'/'+a.d;
   if(q.format==='ratio')return a.parts.join(' : ');
   if(q.format==='coordinates')return '('+a.x+', '+a.y+')';
-  if(q.format==='pair')return 'x = '+a.x+', y = '+a.y;
+  if(q.format==='pair'){var l=a.labels||['x','y'];return l[0]+' = '+a.x+', '+l[1]+' = '+a.y;}
   if(q.format==='standard_form')return a.m+' \u00d7 10^'+a.e;
   if(q.format==='number_unit')return a.value+' '+esc(a.unit);
   return a.value+(q.unit?' '+esc(q.unit):'');

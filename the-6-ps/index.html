@@ -441,6 +441,13 @@
   function isStr(x) { return typeof x === 'string'; }
   function hasDp(a) { return a.dp === undefined || (isInt(a.dp) && a.dp >= 0); }
 
+  // A pair's own two names (PAIR-LABELS, docs/six-ps-schema.md): two distinct strings of 1-12 letters; without them, x and y.
+  // The values stay under x and y (the first and second box) whatever the names.
+  function goodLabels(l) {
+    return Array.isArray(l) && l.length === 2 && l[0] !== l[1] && l.every(function (s) { return isStr(s) && /^[A-Za-z]{1,12}$/.test(s); });
+  }
+  function pairLabels(q) { return q.answer.labels || ['x', 'y']; }
+
   function validAnswer(format, a) {
     if (!a || typeof a !== 'object') return false;
     switch (format) {
@@ -451,7 +458,7 @@
       case 'ratio': return Array.isArray(a.parts) && (a.parts.length === 2 || a.parts.length === 3) &&
         a.parts.every(function (p) { return isNum(p) && p > 0; });
       case 'coordinates': return isNum(a.x) && isNum(a.y);
-      case 'pair': return isNum(a.x) && isNum(a.y);
+      case 'pair': return isNum(a.x) && isNum(a.y) && (a.labels === undefined || goodLabels(a.labels));
       case 'standard_form': return isNum(a.m) && isInt(a.e) && Math.abs(a.m) >= 1 && Math.abs(a.m) < 10;   // the key is itself in standard form
       case 'choice': return isStr(a.val);
     }
@@ -637,7 +644,10 @@
           '\\frac{' + Math.abs(a.n) + '}{' + a.d + '}\\)';
       case 'ratio': return tx(a.parts.join(' : '));
       case 'coordinates': return tx('(' + a.x + ', ' + a.y + ')');
-      case 'pair': return tx('x = ' + a.x + ',\\ y = ' + a.y);
+      case 'pair': {   // one letter as maths (x, m), a longer name as a word
+        var pl = pairLabels(q).map(function (s) { return s.length === 1 ? s : '\\text{' + s + '}'; });
+        return tx(pl[0] + ' = ' + a.x + ',\\ ' + pl[1] + ' = ' + a.y);
+      }
       case 'standard_form': return tx(num(a.m) + ' \\times 10^{' + a.e + '}');
       case 'choice':
         for (var i = 0; i < q.options.length; i++) if (q.options[i].val === a.val) return q.options[i].label;
@@ -964,12 +974,14 @@
         add(box('y', 'y-coordinate', 'short'));
         wrap.appendChild(sym(')'));
         break;
-      case 'pair':        // x = [ ]   y = [ ]
-        wrap.appendChild(sym('x ='));
-        add(box('x', 'The value of x', 'short'));
-        wrap.appendChild(sym('y ='));
-        add(box('y', 'The value of y', 'short'));
+      case 'pair': {      // x = [ ]   y = [ ], or the question's own labels (m = [ ]   c = [ ])
+        var pl = pairLabels(q);
+        wrap.appendChild(sym(pl[0] + ' ='));
+        add(box('x', 'The value of ' + pl[0], 'short'));
+        wrap.appendChild(sym(pl[1] + ' ='));
+        add(box('y', 'The value of ' + pl[1], 'short'));
         break;
+      }
       case 'standard_form': {   // [ ] × 10 ^ [ ]
         add(box('m', 'The number from 1 up to 10', 'short'));
         var t = document.createElement('span'); t.className = 'times'; t.textContent = '× 10';
