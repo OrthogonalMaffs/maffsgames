@@ -177,7 +177,7 @@ def as_input(q, v):
         return {'whole': v.get('whole', ''), 'num': v.get('num', ''), 'den': v.get('den', '')}
     if f == 'ratio':
         return {'parts': v}
-    if f in ('coordinates', 'pair', 'standard_form'):
+    if f in ('coordinates', 'pair', 'standard_form'):   # a pair's values are x and y whatever its labels (PAIR-LABELS)
         return v
     if f == 'choice':
         return {'val': v}
@@ -213,8 +213,9 @@ def shown_answer(q):
         return ' : '.join(js_num(p) for p in a['parts'])
     if f == 'coordinates':
         return '(%s, %s)' % (sgn(a['x']), sgn(a['y']))
-    if f == 'pair':
-        return 'x = %s, y = %s' % (sgn(a['x']), sgn(a['y']))
+    if f == 'pair':   # PAIR-LABELS: the answer's own two names, else x and y
+        l = a.get('labels', ['x', 'y'])
+        return '%s = %s, %s = %s' % (l[0], sgn(a['x']), l[1], sgn(a['y']))
     if f == 'standard_form':
         return '%s × 10%s' % (js_num(a['m']), sgn(a['e']))
     return None
@@ -577,7 +578,7 @@ def answer(b, q, v):
     elif f == 'ratio':
         for i, x in enumerate(v):
             fill(b, 'p%d' % i, x)
-    elif f in ('coordinates', 'pair'):
+    elif f in ('coordinates', 'pair'):   # a pair's boxes are #in-x and #in-y whatever its labels (PAIR-LABELS)
         fill(b, 'x', v['x'])
         fill(b, 'y', v['y'])
     elif f == 'standard_form':
@@ -1356,7 +1357,7 @@ def real_value(q, wrong=False):
             {'whole': str(a['w']) if 'w' in a else '', 'num': str(a['n']), 'den': str(a['d'])}
     if f == 'ratio':
         return ['7', '9'] if wrong else [js_num(p) for p in a['parts']]
-    if f in ('coordinates', 'pair'):
+    if f in ('coordinates', 'pair'):   # x and y are the first and second box, labelled or not (PAIR-LABELS)
         return {'x': '8', 'y': '9'} if wrong else {'x': js_num(a['x']), 'y': js_num(a['y'])}
     if f == 'standard_form':
         return {'m': '9', 'e': '9'} if wrong else {'m': js_num(a['m']), 'e': js_num(a['e'])}
@@ -1532,9 +1533,95 @@ def check_negative_mixed(pw, base, html, out):
     print('Negative mixed number typed with "-": keyboard 1280x800 and keypad 375x667')
 
 
+# fx-4's pair item (x = 3, y = -2) as main 22a163b draws it at 1280 x 800, before PAIR-LABELS; the keypad cue's inline
+# position (style="...") is left out, as it is measured from the fonts. An unlabelled pair must render exactly this.
+PAIR_MAIN_HTML = ('<span class="boxes maffs-keypad-answer-host"><span>x =</span><input type="text" class="ans-in short" id="in-x" '
+                  'data-part="x" aria-label="The value of x" autocomplete="off" spellcheck="false" inputmode="decimal"><span '
+                  'class="maffs-keypad-cue maffs-keypad-cue-answer" aria-hidden="true" hidden="">typing here</span><span>y =</span>'
+                  '<input type="text" class="ans-in short" id="in-y" data-part="y" aria-label="The value of y" autocomplete="off" '
+                  'spellcheck="false" inputmode="decimal"><span class="maffs-keypad-cue maffs-keypad-cue-answer" aria-hidden="true" '
+                  'hidden="">typing here</span></span>')
+
+
+def check_pair_labels(pw, base, html, out):
+    """PAIR-LABELS: fx-4's pair item served labelled m and c (in memory), then in its place the first real pair item of
+    simultaneous.json as it is (x and y), at 1280 x 800. The boxes are named by the labels on screen ("m =", "c =") and to
+    a screen reader (aria-label "The value of m"); judge() marks right only both boxes right; the answer text and the
+    answer line after a wrong answer read "m = ..., c = ...". The unlabelled item renders exactly as on main
+    (PAIR_MAIN_HTML) and its answer text is main's. The other items are answered wrong to move on."""
+    real = next(q for q in json.load(open(os.path.join(ROOT, 'schools', 'assets', 'six-ps', 'simultaneous.json'),
+                                         encoding='utf-8'))['questions'] if q['format'] == 'pair')
+    for labels in (['m', 'c'], None):
+        tag = 'pair labelled %s' % ', '.join(labels) if labels else 'pair unlabelled (%s)' % real['id']
+        b = Browser(pw, base, html, size=(1280, 800), queue=['fx-4'] * K)
+
+        def serve(bank, labels=labels):
+            qs = bank['questions']
+            for i, q in enumerate(qs):
+                if q.get('format') == 'pair':
+                    if labels:
+                        q['answer']['labels'] = list(labels)
+                    else:   # the real item, under the fixture's topic (the page keeps only its own topic's questions)
+                        qs[i] = dict(json.loads(json.dumps(real)), topic=q['topic'])
+        b.tweak = serve
+        try:
+            b.open('?cb=pair-labels')
+            p, seen = b.page, 0
+            p.click('#startBtn')
+            for _ in range(PER_TOPIC):
+                p.wait_for_selector('#play:not([hidden])')
+                bc.wait_settled(p)
+                q = p.evaluate('SixPs.question()')
+                if q['format'] != 'pair':
+                    answer(b, q, real_value(q, wrong=True))
+                else:
+                    seen += 1
+                    a, l = q['answer'], labels or ['x', 'y']
+                    if a.get('labels') != labels or (not labels and q['id'] != real['id']):
+                        out.append('%s: the served item is %s with labels %r' % (tag, q['id'], a.get('labels')))
+                    names = p.evaluate("() => Array.from(document.querySelectorAll('#qInputs .boxes > span:not([class])')).map(s => s.textContent)")
+                    if names != [l[0] + ' =', l[1] + ' =']:
+                        out.append('%s: the boxes are named %r on screen, expected %r' % (tag, names, [l[0] + ' =', l[1] + ' =']))
+                    spoken = p.evaluate("() => ['in-x', 'in-y'].map(i => { const e = document.getElementById(i); return e && e.getAttribute('aria-label'); })")
+                    if spoken != ['The value of ' + l[0], 'The value of ' + l[1]]:
+                        out.append('%s: the boxes are named %r to a screen reader, expected %r' % (tag, spoken, ['The value of ' + l[0], 'The value of ' + l[1]]))
+                    if not labels:
+                        drawn = re.sub(r' style="[^"]*"', '', p.evaluate("document.getElementById('qInputs').innerHTML"))
+                        if drawn != PAIR_MAIN_HTML:
+                            out.append('%s: renders differently from main: %r' % (tag, drawn[:200]))
+                    rx, ry, wx, wy = js_num(a['x']), js_num(a['y']), js_num(a['x'] + 1), js_num(a['y'] + 1)
+                    got = p.evaluate("([q, cs]) => cs.map(c => SixPs.judge(q, q.answer, c).result)",
+                                     [q, [{'x': rx, 'y': ry}, {'x': rx, 'y': wy}, {'x': wx, 'y': ry}, {'x': wx, 'y': wy}]])
+                    if got != ['correct', 'wrong', 'wrong', 'wrong']:
+                        out.append('%s: judge gave %r for both right, the first only, the second only and neither; '
+                                   'expected correct only for both' % (tag, got))
+                    want = '\\(%s = %s,\\ %s = %s\\)' % (l[0], js_num(a['x']), l[1], js_num(a['y']))
+                    said = p.evaluate('(q) => SixPs.answerText(q)', q)
+                    if said != want:
+                        out.append('%s: the answer text is %r, expected %r' % (tag, said, want))
+                    before = p.evaluate('SixPs.session().cur.right')
+                    answer(b, q, {'x': rx, 'y': wy})
+                    p.wait_for_selector('#qFb:not([hidden])')
+                    bc.wait_settled(p)
+                    if p.evaluate('SixPs.session().cur.right') != before:
+                        out.append('%s: marked right with only the first box right' % tag)
+                    line = p.evaluate(ANSWER_LINE_JS) if p.is_visible('#qAnswerLine') else ''
+                    if squash(line) != squash('The answer: ' + shown_answer(q)):
+                        out.append('%s: answer line %r, expected %r' % (tag, line, 'The answer: ' + shown_answer(q)))
+                p.wait_for_selector('#qFb:not([hidden])')
+                bc.wait_settled(p)
+                p.click('#qNext button')
+            if seen != 1:
+                out.append('%s: %d pair items asked, expected 1' % (tag, seen))
+            out.extend('%s page error: %s' % (tag, e) for e in b.errors)
+        finally:
+            b.close()
+    print('Pair labels: m and c named on screen and to a screen reader, marked on both boxes, shown; x and y exactly as on main')
+
+
 def page_units(data):
     """The page's units (contract SHARD), in the order of the full run; check() runs those it is given, in this order."""
-    return (['static', 'engine', 'marking', 'start', 'expiry', 'chosen', 'resume', 'results', 'second', 'fraction phones']
+    return (['static', 'engine', 'marking', 'start', 'expiry', 'chosen', 'resume', 'results', 'second', 'fraction phones', 'pair labels']
             + [PHONE + t['id'] for t in data['covered']] + ['tall', 'play 1280', 'play bank-first', 'play 320', 'no bank'])
 
 
@@ -1554,6 +1641,8 @@ def run_unit(pw, base, html, data, out, unit):
     elif unit == 'fraction phones':
         guarded(out, 'fraction phones', lambda: check_fraction_phones(pw, base, html, data, out))
         guarded(out, 'a negative mixed number typed with "-"', lambda: check_negative_mixed(pw, base, html, out))
+    elif unit == 'pair labels':
+        guarded(out, 'the pair labels', lambda: check_pair_labels(pw, base, html, out))
     elif unit == 'start':
         guarded(out, 'the start screen at 320 x 568', lambda: check_start_screen(pw, base, html, out))
         guarded(out, 'the calculator on every calculator question', lambda: check_calculator(pw, base, html, data, out))
@@ -1700,6 +1789,16 @@ PLANTS = [
     ('a fraction read from raw() again (a box held after a refused decimal point can be checked)',
      [("        if (!fractionInput.filled()) return { whole: '', num: '', den: '' };\n", "")],
      ['chosen'], r'held fraction: Check marked 0 over 5'),
+    ('pair labels ignored (x and y drawn for an m and c question)',
+     [("        var pl = pairLabels(q);\n", "        var pl = ['x', 'y'];\n")],
+     ['pair labels'], r'pair labelled m, c: the boxes are named'),
+    ('pair labels swapped (c drawn on the first box)',
+     [("        var pl = pairLabels(q);\n", "        var pl = pairLabels(q).slice().reverse();\n")],
+     ['pair labels'], r'pair labelled m, c: the boxes are named'),
+    ('a labelled pair marked on its first box only',
+     [("return { result: rx === 'correct' && ry === 'correct' ? 'correct' : 'wrong', msg: '' };",
+       "return { result: rx === 'correct' && (ans.labels || ry === 'correct') ? 'correct' : 'wrong', msg: '' };")],
+     ['pair labels'], r'pair labelled m, c: (judge gave|marked right with only)'),
     ('money at 1 d.p. accepted (SR-2)',
      [("r = MaffsAnswer.money(inp.value, ans.pence / 100);", "r = MaffsAnswer.exact(String(inp.value).replace(/^£/, ''), ans.pence / 100);")],
      ['marking'], r"fx-1\[3\] typed '3\.5' gave 'correct', expected 'format'"),
