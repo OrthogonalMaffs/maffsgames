@@ -369,6 +369,7 @@ class Browser:
         self.assigned = {}
         self.real = {}           # topic id -> a real bank served in place of a fixture
         self.served = served     # the topic data file served in place of the real one (a test of a topic the real file lacks)
+        self.tweak = None        # a function given each fixture bank before it is served (a check's own variant, in memory)
         self.unmarked = 0        # never-marked answers typed (format, unreadable, no unit)
         self.formats = set()     # (format, right or wrong) marked
         self.ctx.expose_function('__mfgRecord', lambda n, p: self.events.append((n, json.loads(p))))
@@ -419,6 +420,8 @@ class Browser:
         for q in bank['questions']:
             q['topic'] = topic
             q['id'] = q['id'].replace('fixture-', topic + '-', 1)
+        if self.tweak:
+            self.tweak(bank)
         route.fulfill(status=200, content_type='application/json', body=json.dumps(bank))
 
     def open(self, query=''):
@@ -537,20 +540,24 @@ def sideways(p, where, out):
 def fill(b, part, text):
     """Type into one box: fill() with a mouse; on a touch screen, the phone keypad's own keys."""
     p, sel = b.page, '#in-' + part
-    # The shared input holds the sign on its button, not in a digit box. Drive that real control,
-    # retaining the same scripted values and independent marking expectations.
+    # The shared input holds the sign for the group, not in a digit box, and has no sign button (FRACTION-SPLIT): "-" typed
+    # in the box (a hardware key), or the keypad's minus key, toggles it; the "−" before the boxes shows it.
+    toggle = False
     if p.locator(sel + '.mfi-in').count():
         sign_part = 'whole' if p.locator('#in-whole').count() else 'num'
         if part == sign_part:
-            button = p.locator('#qInputs .mfi-sign')
-            if (button.get_attribute('aria-pressed') == 'true') != text.startswith('-'):
-                button.click()
+            toggle = p.evaluate("() => !document.querySelector('#qInputs .mfi-neg').classList.contains('off')") != text.startswith('-')
         text = text.lstrip('-')
     if not b.touch:
+        if toggle:
+            p.click(sel)
+            p.keyboard.press('-')
         p.fill(sel, text)
         return
     p.tap(sel)
     p.tap('#qKeys [data-act="clear"]')
+    if toggle:
+        p.tap('#qKeys [data-act="minus"]')
     for ch in text:
         p.tap('#qKeys [data-act="minus"]' if ch == '-' else '#qKeys [data-act="in"][data-val="%s"]' % ch)
     if p.input_value(sel) != text:
@@ -1455,9 +1462,10 @@ def check_fraction_phones(pw, base, html, data, out):
                   return {bottom:Math.max(...controls.map(e=>e.getBoundingClientRect().bottom)),
                     top:Math.min(...controls.map(e=>e.getBoundingClientRect().top)),
                     scroll:document.documentElement.scrollWidth-innerWidth,
-                    signs:document.querySelectorAll('#qInputs .mfi-sign').length}; }""")
-                if m['signs'] != 1 or m['scroll'] > 0 or m['top'] < 0 or m['bottom'] > size[1] - 40:
-                    out.append('%s: asking controls do not fit or sign missing: %s' % (tag, m))
+                    signs:document.querySelectorAll('#qInputs .mfi-sign, #qInputs .mfi button').length,
+                    minus:document.querySelectorAll('#qInputs .mfi-neg').length}; }""")
+                if m['signs'] != 0 or m['minus'] != 1 or m['scroll'] > 0 or m['top'] < 0 or m['bottom'] > size[1] - 40:
+                    out.append('%s: asking controls do not fit, or a sign button drawn (FRACTION-SPLIT: none), or no "−" place: %s' % (tag, m))
                 answer(b, q, {'whole': '', 'num': '9', 'den': '13'})
                 p.wait_for_selector('#qFb:not([hidden])')
                 bc.wait_settled(p)
@@ -1473,6 +1481,55 @@ def check_fraction_phones(pw, base, html, data, out):
         topic = next(t for t in data['covered'] if t['id'] == 'linear-equations')
         for qid in ('linear-equations-375c850e', 'linear-equations-98ad8c09'):
             phone_feedback_topic(pw, base, html, data, topic, out, only=qid, size=size)
+
+
+def check_negative_mixed(pw, base, html, out):
+    """FRACTION-SPLIT: a negative mixed number typed with "-" (the boxes have no sign button) and marked right, on a
+    keyboard at 1280 x 800 ("-" typed in the whole-number box) and on the keypad at 375 x 667 (the minus key). fx-2's
+    mixed-number item is served with its whole part negated (-1 3/4), in memory: the page's schema allows a negative
+    whole; its other fraction items are answered wrong to move on."""
+    for size in ((1280, 800), (375, 667)):
+        tag = 'negative mixed number %dx%d' % size
+        b = Browser(pw, base, html, size=size, queue=['fx-2'] * K)
+
+        def negate(bank):
+            for q in bank['questions']:
+                if q.get('format') == 'fraction' and 'w' in q['answer']:
+                    q['answer']['w'] = -q['answer']['w']
+        b.tweak = negate
+        try:
+            b.open('?cb=negative-mixed')
+            tap = b.page.tap if b.touch else b.page.click
+            tap('#startBtn')
+            p, seen = b.page, 0
+            for _ in range(PER_TOPIC):
+                p.wait_for_selector('#play:not([hidden])')
+                bc.wait_settled(p)
+                q = p.evaluate('SixPs.question()')
+                if q['format'] == 'fraction' and 'w' in q['answer']:
+                    seen += 1
+                    a = q['answer']
+                    if a['w'] >= 0:
+                        out.append('%s: the served item is not negative: %s' % (tag, a))
+                    if p.evaluate("document.querySelectorAll('#qInputs button').length"):
+                        out.append('%s: a button is drawn in the fraction boxes (no sign button: FRACTION-SPLIT)' % tag)
+                    before = p.evaluate('SixPs.session().cur.right')
+                    answer(b, q, {'whole': str(a['w']), 'num': str(a['n']), 'den': str(a['d'])})
+                    p.wait_for_selector('#qFb:not([hidden])')
+                    shown = p.evaluate("!document.querySelector('#qInputs .mfi-neg').classList.contains('off')")
+                    if p.evaluate('SixPs.session().cur.right') != before + 1 or not shown:
+                        out.append('%s: %d %d/%d typed with "-" was not marked right (the "−" shown: %s)' % (tag, a['w'], a['n'], a['d'], shown))
+                else:
+                    answer(b, q, {'whole': '', 'num': '9', 'den': '13'} if q['format'] == 'fraction' else real_value(q, wrong=True))
+                    p.wait_for_selector('#qFb:not([hidden])')
+                bc.wait_settled(p)
+                tap('#qNext button')
+            if seen != 1:
+                out.append('%s: %d negative mixed-number items asked, expected 1' % (tag, seen))
+            out.extend('%s page error: %s' % (tag, e) for e in b.errors)
+        finally:
+            b.close()
+    print('Negative mixed number typed with "-": keyboard 1280x800 and keypad 375x667')
 
 
 def page_units(data):
@@ -1496,6 +1553,7 @@ def run_unit(pw, base, html, data, out, unit):
             b.close()
     elif unit == 'fraction phones':
         guarded(out, 'fraction phones', lambda: check_fraction_phones(pw, base, html, data, out))
+        guarded(out, 'a negative mixed number typed with "-"', lambda: check_negative_mixed(pw, base, html, out))
     elif unit == 'start':
         guarded(out, 'the start screen at 320 x 568', lambda: check_start_screen(pw, base, html, out))
         guarded(out, 'the calculator on every calculator question', lambda: check_calculator(pw, base, html, data, out))

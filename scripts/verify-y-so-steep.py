@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; every item of every shipped (with-fractions) bank played through at 375 x 667 in Aa and held to the same picture checks; the "So far" line while each later step is asked, after a right and after a wrong earlier answer: exactly the earlier steps' correct values; every fraction item of Stages 3-6 typed on the keypad into the shared fraction boxes (top, bottom, the minus key or ±) at 390 x 844, in lowest terms and unreduced, marked right, "3/0" never marked, each named slip not right; the boxes typed with a hardware keyboard at 1280 x 800 and on the keypad at 390 x 844: a whole number with the bottom box empty and as n over 1 right, an unreduced fraction right, a bottom box with nothing above it never marked and named, "e.g. 12.34" nowhere; on every question a top and a bottom box for m and c, a "±" button with a name and the help line verbatim under them; Stages 4, 5 and 6 with 2, 1 and 2 steps and marks, no equation step, the equation the last worked line; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, stage-1..stage-6; every stage open and fractions on; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c, a positive-only bank, fraction entry off again, Stage 6's board missing, a fraction key mis-marked, the "So far" line missing after a wrong first step, the "So far" line showing c during the c step, the help line missing on one stage, bottomOptional off, an equation step left in Stage 5 and the sign button without its "±" text) | | 3
+# ci-shards: Y So Steep (every item of the six stages, whole-number and with-fractions banks, recomputed from its own printed stem with exact fractions: every m, c and step key; the contract's bank rules: 45 or more distinct items a stage, 40% or more falling lines, grid lines through two lattice points, 75% or more of Stage 5's points off the y-axis, fractions only when switched on; the module's marking against an independent marker on thousands of probe answers; every stage played in the page: one full round at 390 px on the touch keypad, then two questions at 375, 360, 320, 1280, 1366 and 1920 px and in Aa at 375, 320, 1366 and 1920; the picture read back from plot.js's marks before the first answer and after every step, answered right and answered wrong: exactly that step's marks (the given points solid and Stage 6's dashed given line, the triangle from the gradient step, between Stage 4's given points with its worked line's numbers, the intercept from the c step, the correct line only after the last step), every mark inside the window and labelled, no label over another or over an axis number, the caption true; the worked lines up to the step just marked and no later one; nothing on screen or told to a screen reader states a value of a step not yet asked; every item of every shipped (with-fractions) bank played through at 375 x 667 in Aa and held to the same picture checks; the "So far" line while each later step is asked, after a right and after a wrong earlier answer: exactly the earlier steps' correct values; every fraction item of Stages 3-6 typed on the keypad into the shared fraction boxes (the "/" key to split, top, bottom, the minus key) at 390 x 844, in lowest terms and unreduced, marked right, "3/0" never marked, each named slip not right; the boxes typed with a hardware keyboard at 1280 x 800 and on the keypad at 390 x 844: a whole number with the bottom box empty and as n over 1 right, an unreduced fraction right, a bottom box with nothing above it never marked and named, "e.g. 12.34" nowhere; on every question one box for m and for c to begin with, no sign button, one "−" place, the "/" key on every touch question and the help line verbatim under them; an m of −1/2 typed − 1 / 2 right; Stages 4, 5 and 6 with 2, 1 and 2 steps and marks, no equation step, the equation the last worked line; two columns at 1366 px and above, one below with the words before the graph; keypad, question, Next and the first feedback line above the fold; no sideways scroll; Jon's start picture at 1600 x 873 with its sha256; no hand-drawn SVG; named slips named; one board entry a round, stage-1..stage-6; every stage open and fractions on; fault-injection self-test: planted faults, each caught, including the graph missing after a right answer, the intercept off by 1, a triangle whose rise over run is not m, a Stage 4 given point missing, every worked line after a wrong first step, the answer line or the intercept drawn a step early, Stage 4's triangle away from its points, a hollow given point, the old caption after an answered step, a wrong c, a positive-only bank, fraction entry off again, Stage 6's board missing, a fraction key mis-marked, the "So far" line missing after a wrong first step, the "So far" line showing c during the c step, the help line missing on one stage, bottomOptional off, an equation step left in Stage 5, the sign button drawn again, "/" not splitting the box, two boxes from the start, the keypad without its "/" key and the old help line) | | 3
 # ci-deps: games/y-so-steep/ schools/assets/y-so-steep-gen.js
 """Independent verification for Y So Steep? (games/y-so-steep/), built 27 Oct 2026 (contract Y-SO-STEEP, Jon).
 SR-30: checked from its first PR.
@@ -63,12 +63,14 @@ with a reader of its own and exact Fractions, never from the module's parameters
             (each step answered right) at 375 x 667 in Aa, where the labels have least room, and holds each step's worked
             lines and picture to the same checks.
   Boxes     (contract Y-SO-STEEP-BOXES, 3 Dec 2026) m and c are the shared MaffsFractionInput (schools/assets/fraction-input.js),
-            signed and bottomOptional: on every question of every size played, a top and a bottom box per label, "m =" /
-            "c =" before each, a sign button reading "±" with a name, and the line "Fractions: top over bottom. Whole number:
-            leave the bottom box empty. ± for negative." under them. One unit types them with a hardware keyboard at
-            1280 x 800 and on the keypad at 390 x 844 (the minus key, "-" and the ± button): a negative fraction and a whole
-            number with the bottom box empty, unreduced and over 1, two negative whole numbers both ways, Stage 5's one step,
-            each right; the sign left off wrong; a bottom box with nothing above it leaves Check off and, Enter pressed in it,
+            signed and bottomOptional: on every question of every size played, each label's group starts as one box (the
+            top box shown, the bottom box and bar hidden; FRACTION-SPLIT, 5 Dec 2026), "m =" / "c =" before each, no sign
+            button, and the line "Type a whole number, or press / for a fraction. Type − for a negative." under them; on a
+            touch screen the keypad has its minus key and its "/" key. One unit types them with a hardware keyboard at
+            1280 x 800 and on the keypad at 390 x 844 ("-" or the minus key, before the digits or after them in the bottom
+            box; "/" typed or the "/" key to split): a negative fraction and a whole number in one box, unreduced and over
+            1, two negative whole numbers both ways (the whole numbers left as one box), Stage 5's one step, −1/2 typed as
+            − 1 / 2, each right; the sign left off wrong; a bottom box with nothing above it leaves Check off and, Enter pressed in it,
             names the top box; a bottom box of 0 is never marked and says it cannot be 0; "e.g. 12.34" never on screen. Stages
             4, 5 and 6 have 2, 1 and 2 steps (m and c; c; m and c), a mark each, and no equation step; the equation is the
             last worked line, shown after the last step. At 320 x 568 Stage 2's keys may end under the fold (its grid at the
@@ -834,7 +836,7 @@ def check_layout(lay, size, where, out):
         out.append('%s: in one column the graph comes before the feedback\'s words' % where)
 
 
-HELP = 'Fractions: top over bottom. Whole number: leave the bottom box empty. ± for negative.'
+HELP = 'Type a whole number, or press / for a fraction. Type − for a negative.'
 GROUP = '#answer .fhost[data-i="%d"]'
 
 
@@ -847,49 +849,70 @@ def parts(text):
 
 
 def sign_on(page, i):
-    return page.evaluate("(s) => document.querySelector(s).getAttribute('aria-pressed') === 'true'", (GROUP % i) + ' .mfi-sign')
+    """Whether group i is negative: the "−" before its boxes shows (the boxes have no sign button: FRACTION-SPLIT)."""
+    return page.evaluate("(s) => !document.querySelector(s).classList.contains('off')", (GROUP % i) + ' .mfi-neg')
 
 
-def kp_type(page, i, text, sign_button=False):
-    """Type text into box group i (m, then c) on the touch keypad (MaffsKeypad): tap the top box, C, the minus key into the
-    empty box to set the sign (or the group's ± button, sign_button), its digits; then the bottom box, C, its digits (none
-    for a whole number with the bottom box empty). Returns what the group reads (MaffsFractionInput's raw())."""
+def split_on(page, i):
+    """Whether group i shows its bottom box (split by "/"), or is one box."""
+    return page.evaluate("(s) => document.querySelector(s).getClientRects().length > 0", (GROUP % i) + ' input:nth-of-type(2)')
+
+
+def kp_type(page, i, text, late=False):
+    """Type text into box group i (m, then c) on the touch keypad (MaffsKeypad), as a player does: a split group is first
+    joined back (its bottom box tapped, C, DEL: the keys go back to the top box); then the top box tapped, C, the minus key
+    to set the sign (after the digits instead, in the bottom box for a fraction, when late), the top digits; for a fraction
+    the "/" key (the group splits and the keys move to the bottom box) and the bottom digits. A whole number stays one box.
+    Returns what the group reads (MaffsFractionInput's raw())."""
     neg, top, bot = parts(text)
+    key = '#kpHolder .maffs-keypad-key[data-val="%s"]'
+    if split_on(page, i):
+        page.tap((GROUP % i) + ' input >> nth=1')
+        page.tap('#kpHolder .maffs-keypad-key[data-act="clear"]')
+        page.tap('#kpHolder .maffs-keypad-key[data-act="del"]')
     page.tap((GROUP % i) + ' input >> nth=0')
     page.tap('#kpHolder .maffs-keypad-key[data-act="clear"]')
-    if sign_on(page, i) != neg:
-        page.tap((GROUP % i) + ' .mfi-sign' if sign_button else '#kpHolder .maffs-keypad-key[data-act="minus"]')
+    if not late and sign_on(page, i) != neg:
+        page.tap('#kpHolder .maffs-keypad-key[data-act="minus"]')
     for ch in top:
-        page.tap('#kpHolder .maffs-keypad-key[data-val="%s"]' % ch)
-    page.tap((GROUP % i) + ' input >> nth=1')
-    page.tap('#kpHolder .maffs-keypad-key[data-act="clear"]')
-    for ch in bot:
-        page.tap('#kpHolder .maffs-keypad-key[data-val="%s"]' % ch)
+        page.tap(key % ch)
+    if '/' in text:
+        page.tap('#kpHolder .maffs-keypad-key[data-act="frac"]')
+        for ch in bot:
+            page.tap(key % ch)
+    if late and sign_on(page, i) != neg:
+        page.tap('#kpHolder .maffs-keypad-key[data-act="minus"]')
     return page.evaluate('YS.ui.raws()')[i]
 
 
-def kb_type(page, i, text, sign_button=False):
-    """The same with a hardware keyboard: click each box, clear it, and type; "-" typed (or a click on ±) sets the sign."""
+def kb_type(page, i, text, late=False):
+    """The same with a hardware keyboard: a split group's bottom box emptied and joined (Backspace in it once empty), the
+    top box cleared, "-" typed (after the digits, in the bottom box for a fraction, when late), the digits, and for a
+    fraction "/" then the bottom digits."""
     neg, top, bot = parts(text)
-    for j, digits in ((0, top), (1, bot)):
-        page.click((GROUP % i) + ' input >> nth=%d' % j)
+    if split_on(page, i):
+        page.click((GROUP % i) + ' input >> nth=1')
         page.keyboard.press('Control+A')
         page.keyboard.press('Backspace')
-        if j == 0 and sign_on(page, i) != neg:
-            if sign_button:
-                page.click((GROUP % i) + ' .mfi-sign')
-                page.click((GROUP % i) + ' input >> nth=0')
-            else:
-                page.keyboard.press('-')
-        if digits:
-            page.keyboard.type(digits)
+        page.keyboard.press('Backspace')
+    page.click((GROUP % i) + ' input >> nth=0')
+    page.keyboard.press('Control+A')
+    page.keyboard.press('Backspace')
+    if not late and sign_on(page, i) != neg:
+        page.keyboard.press('-')
+    if top:
+        page.keyboard.type(top)
+    if '/' in text:
+        page.keyboard.type('/' + bot)
+    if late and sign_on(page, i) != neg:
+        page.keyboard.press('-')
     return page.evaluate('YS.ui.raws()')[i]
 
 
 SET_JS = """(v) => v.forEach((s, k) => { const host = document.querySelector('#answer .fhost[data-i="' + k + '"]'), ins = host.querySelectorAll('input'),
-  sign = host.querySelector('.mfi-sign'), neg = s.startsWith('-'), t = (neg ? s.slice(1) : s).split('/');
+  minus = host.querySelector('.mfi-neg'), neg = s.startsWith('-'), t = (neg ? s.slice(1) : s).split('/');
   ins[0].value = t[0]; ins[1].value = t[1] || ''; ins.forEach(i => i.dispatchEvent(new Event('input', { bubbles: true })));
-  if ((sign.getAttribute('aria-pressed') === 'true') !== neg) sign.click(); })"""
+  if (!minus.classList.contains('off') !== neg) ins[0].maffsFraction.toggleSign(); })"""
 
 
 def set_vals(page, vals):
@@ -900,21 +923,25 @@ def set_vals(page, vals):
 BOXES_JS = """(help) => { const row = document.querySelector('#answer .ans-row'), h = document.getElementById('boxHelp'),
   r = row ? row.getBoundingClientRect() : null, hr = h ? h.getBoundingClientRect() : null;
   return { groups: [...document.querySelectorAll('#answer .fhost')].map(g => ({ label: (g.previousElementSibling || {}).textContent,
-             inputs: g.querySelectorAll('input').length, signs: [...g.querySelectorAll('.mfi-sign')].map(b => [b.textContent, b.getAttribute('aria-label') || '']) })),
+             inputs: g.querySelectorAll('input').length, shown: [...g.querySelectorAll('input')].filter(i => i.getClientRects().length > 0).length,
+             buttons: g.querySelectorAll('button').length, minus: g.querySelectorAll('.mfi-neg').length })),
            help: h ? h.textContent : null, helpShown: !!h && getComputedStyle(h).display !== 'none' && getComputedStyle(h).visibility !== 'hidden' && hr.height > 0,
            under: !!(r && hr && hr.top >= r.bottom - 0.5), rowBottom: r ? r.bottom : null }; }"""
 
 
 def check_boxes(page, step, where, out):
-    """The step's box groups (contract Y-SO-STEEP-BOXES 3): one MaffsFractionInput per label, two boxes each, a sign button
-    reading "±" with a name, "m =" / "c =" before each; the help line, verbatim, under them."""
+    """The step's box groups (contract Y-SO-STEEP-BOXES 3, FRACTION-SPLIT): one MaffsFractionInput per label, a top and a
+    bottom box each, the group one box to begin with (the bottom box hidden until "/"), no sign button (a "−" place
+    instead), "m =" / "c =" before each; the help line, verbatim, under them."""
     b = page.evaluate(BOXES_JS, HELP)
     labels = ['%s =' % l for l in step['labels']]
     if [g['label'] for g in b['groups']] != labels or any(g['inputs'] != 2 for g in b['groups']):
         out.append('%s: the boxes are %s, not a top and a bottom box for each of %s' % (where, b['groups'], labels))
     for g in b['groups']:
-        if len(g['signs']) != 1 or g['signs'][0][0] != '±' or not g['signs'][0][1]:
-            out.append('%s: the sign button for %s reads %s, not "±" with a name' % (where, g['label'], g['signs']))
+        if g['shown'] != 1:
+            out.append('%s: %s shows %d boxes to begin with, not one box' % (where, g['label'], g['shown']))
+        if g['buttons'] or g['minus'] != 1:
+            out.append('%s: %s has a sign button (%d buttons, %d minus places), not "-" typed' % (where, g['label'], g['buttons'], g['minus']))
     if b['help'] != HELP or not b['helpShown'] or not b['under']:
         out.append('%s: the help line is %r (shown %s, under the boxes %s), not %r' % (where, b['help'], b['helpShown'], b['under'], HELP))
     return b
@@ -1037,7 +1064,8 @@ PICK_JS = """() => { const M = MaffsYSoSteep, f = k => k[1], neg = k => k[0] < 0
   const a = M.bank(3, true).find(q => f(q.steps[0].keys[0]) > 1 && neg(q.steps[0].keys[0]) && f(q.steps[0].keys[1]) === 1 && q.steps[0].keys[1][0] !== 0);
   const b = M.bank(1, true).find(q => f(q.steps[0].keys[0]) === 1 && neg(q.steps[0].keys[0]) && q.steps[0].keys[1][0] < 0);
   const c = M.bank(5, true).find(q => f(q.steps[0].keys[0]) === 1 && q.steps[0].keys[0][0] !== 0);
-  return [a, b, c].map(q => q ? { st: q.stage, key: q.key, keys: q.steps[0].keys } : null); }"""
+  const h = [3, 4, 6].map(st => M.bank(st, true).find(q => q.steps[0].labels[0] === 'm' && q.steps[0].keys[0][0] === -1 && q.steps[0].keys[0][1] === 2)).filter(Boolean)[0];
+  return [a, b, c, h].map(q => q ? { st: q.stage, key: q.key, keys: q.steps[0].keys } : null); }"""
 
 
 HALF_JS = """() => { const q = MaffsYSoSteep.bank(3, true).find(q => q.steps[0].keys.length === 2 && q.steps[0].keys[0][0] === 1 && q.steps[0].keys[0][1] === 2);
@@ -1046,8 +1074,9 @@ HALF_JS = """() => { const q = MaffsYSoSteep.bank(3, true).find(q => q.steps[0].
 
 def boxes_unit(base, html, module, out):
     """Contract Y-SO-STEEP-BOXES 5: the box groups typed with a hardware keyboard at 1280 x 800 and on the touch keypad at
-    390 x 844. Fractions top over bottom and whole numbers with the bottom box empty, negatives by "-" (or the minus key)
-    and by the ± button; a whole number with the bottom box empty and as n over 1 both right; an unreduced fraction right;
+    390 x 844. Fractions top over bottom (the "/" splits the one box) and whole numbers left as one box, negatives by "-"
+    (or the minus key), before the digits or after them; a whole number with the bottom box empty and as n over 1 both right; an unreduced fraction right;
+    −1/2 typed as − 1 / 2 right; a whole number left as one box;
     a bottom box with nothing above it not filled (Check stays off) and, Enter pressed in it, the message naming the top
     box; a bottom box of 0 never marked, its message naming it; "e.g. 12.34" nowhere on screen. KEYPAD-BOXES (4 Dec
     2026) and KEYPAD-BOXES-HOLD: 0 . 5 attempted for an m of 1/2 at both sizes (decimal_case)."""
@@ -1072,19 +1101,21 @@ def boxes_unit(base, html, module, out):
             name = 'boxes %dx%d (%s)' % (size[0], size[1], 'keypad' if touch else 'keyboard')
             br, page, errs = open_page(pw, base, html, module, size)
             try:
-                a, b, c = page.evaluate(PICK_JS)
-                if not (a and b and c):
-                    out.append('%s: no item to type (a Stage 3 negative fraction m, a Stage 1 negative pair, a Stage 5 c): %s' % (name, [a, b, c]))
+                a, b, c, h = page.evaluate(PICK_JS)
+                if not (a and b and c and h):
+                    out.append('%s: no item to type (a Stage 3 negative fraction m, a Stage 1 negative pair, a Stage 5 c, an m of -1/2): %s' % (name, [a, b, c, h]))
                     raise RuntimeError('no items')
                 fa = [Fr(k[0], k[1]) for k in a['keys']]
                 fb = [Fr(k[0], k[1]) for k in b['keys']]
                 fc = [Fr(k[0], k[1]) for k in c['keys']]
+                fh = [Fr(k[0], k[1]) for k in h['keys']]
                 cases = [
                     (a, [str(fa[0]), whole(fa[1])], 'right', 'a negative fraction and a whole number, the bottom box empty'),
                     (a, [unred(fa[0]), whole(fa[1], True)], 'right', 'unreduced, and the whole number as n over 1'),
                     (b, [whole(fb[0]), whole(fb[1])], 'right', 'two negative whole numbers, the bottom boxes empty'),
                     (b, [whole(fb[0], True), whole(fb[1], True)], 'right', 'two negative whole numbers over 1'),
                     (c, [whole(fc[0])], 'right', 'Stage 5\'s one step, a whole number'),
+                    (h, ['-1/2'] + [str(x) for x in fh[1:]], 'right', 'an m of -1/2 typed as - 1 / 2'),
                     (a, [str(-fa[0]), whole(fa[1])], 'not right', 'the sign of m left off'),
                     (a, ['/5', whole(fa[1])], 'top missing', 'a bottom box with nothing above it'),
                     (a, ['3/0', whole(fa[1])], 'zero', 'a bottom box of 0'),
@@ -1096,9 +1127,11 @@ def boxes_unit(base, html, module, out):
                     page.wait_for_function("YS.ui.state() === 'asking'", timeout=8000)
                     check_boxes(page, page.evaluate('YS.ui.question()')['steps'][0], where, out)
                     for j, v in enumerate(vals):
-                        got = typer(page, j, v, sign_button=(n + j) % 2 == 1)
+                        got = typer(page, j, v, late=(n + j) % 2 == 1 and 'as - 1 / 2' not in what)
                         if got != want_raw(v):
                             out.append('%s: group %d typed %r reads %r, not %r' % (where, j, v, got, want_raw(v)))
+                        if split_on(page, j) != ('/' in v):
+                            out.append('%s: group %d typed %r is %s' % (where, j, v, 'split' if '/' not in v else 'one box (the "/" did not split it)'))
                     disabled = page.evaluate("document.getElementById('checkBtn').disabled")
                     if want == 'top missing':
                         if not disabled:
@@ -1253,9 +1286,9 @@ def play_stage(page, st, size, out, full, aa=False):
                          shown: !kp.hidden && getComputedStyle(kp).display !== 'none' }; }""")
             if touch and not m['shown']:
                 out.append('%s q%d: no keypad on a touch screen' % (where, qn))
-            if touch and (page.evaluate("!!document.querySelector('#kpHolder .maffs-keypad-key[data-act=\"frac\"]')") or
+            if touch and (not page.evaluate("!!document.querySelector('#kpHolder .maffs-keypad-key[data-act=\"frac\"]')") or
                           not page.evaluate("!!document.querySelector('#kpHolder .maffs-keypad-key[data-act=\"minus\"]')")):
-                out.append('%s q%d: the keypad should have its minus key and no "/" key (the boxes take the fraction)' % (where, qn))
+                out.append('%s q%d: the keypad should have its minus key and its "/" key (FRACTION-SPLIT: "/" splits the box)' % (where, qn))
             check_boxes(page, step, '%s q%d step %d' % (where, qn, si), out)
             check_so_far(page, q, si, '%s q%d step %d (asked, after %s)' % (where, qn, si, 'a right answer' if qn != 1 and qn != 2 else 'a wrong answer'), out)
             # In Aa the keys run below the fold at 320 x 568 (Stages 2, 4, 5, 6) and at 375 x 667 (Stage 2) as they did on
@@ -1615,9 +1648,24 @@ PLANTS = [
      [("'Put the point into y = mx + c, with the gradient you were given, and solve for c.'));",
        "'Put the point into y = mx + c, with the gradient you were given, and solve for c.'));\n      it.steps.push(mcStep(m, c, [], 'Step 2: the equation, y = mx + c'));")], 'engine',
      r'stage 5 .*steps \[\'c\', \'eq\'\]'),
-    ('the sign button without its "±" text', 'fi',
-     [("sign.textContent = '±';", "sign.textContent = '';")], 'boxes',
-     r'the sign button for . = reads'),
+    # The contract's (FRACTION-SPLIT, 5 Dec 2026)
+    ('the sign button drawn again', 'fi',
+     [("minus.textContent = '−'; wrap.appendChild(minus);",
+       "var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'mfi-in mfi-sign'; sb.textContent = '±'; sb.addEventListener('click', toggleSign); wrap.appendChild(sb); minus.textContent = '−'; wrap.appendChild(minus);")], 'boxes',
+     r'has a sign button'),
+    ('"/" not splitting the box', 'fi',
+     [("if (!bottomOptional || split || heldTop()) return null;", "return null;")], 'boxes',
+     r'typed \'-?\d+/\d+\' (reads|is one box)'),
+    ('two boxes from the start', 'fi',
+     [("if (bottomOptional) shape(false);", "")], 'boxes',
+     r'shows 2 boxes to begin with'),
+    ('the keypad without its "/" key', 'page',
+     [("keys: { minus: true, fraction: true }", "keys: { minus: true }")], 'boxes',
+     r'boxes 390x844 .*threw'),
+    ('the old help line', 'page',
+     [("var HELP = 'Type a whole number, or press / for a fraction. Type − for a negative.';",
+       "var HELP = 'Fractions: top over bottom. Whole number: leave the bottom box empty. ± for negative.';")], 'boxes',
+     r'the help line is'),
     ('a decimal point stripped in the boxes again (0.5 read as 05, which is 5)', 'fi',
      [("if (POINT.test(el.value)) { put(good); kept = good; if (!held) { held = true; holds++; } said(DECIMAL_LINE); return; }", "")], 'boxes',
      r'0 \. 5 attempted for m .*m reads \'0?5\''),
