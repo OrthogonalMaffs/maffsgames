@@ -1619,9 +1619,89 @@ def check_pair_labels(pw, base, html, out):
     print('Pair labels: m and c named on screen and to a screen reader, marked on both boxes, shown; x and y exactly as on main')
 
 
+SLG = 'straight-line-graphs'
+
+
+def check_straight_line_topic(pw, base, html, data, out):
+    """STRAIGHT-LINE-BANK: the real bank in a session at 1280 x 800, the sixth topic (the first five skipped), served as five of
+    its own questions: a Stage 1, a Stage 2 and a Stage 3 question answered right, a Stage 1 question answered with m and c
+    swapped (marked wrong, its swap slip's line shown) and a Stage 2 question answered with m's sign changed (marked wrong, its
+    sign slip's line shown). Every question asks in boxes named "m =" and "c ="; Stage 2's shows its grid. Then the results:
+    the row's "Want more practice?" link opens Y So Steep? at the route's level, and the route holds its stages 1-3."""
+    tag = 'straight-line graphs'
+    t = next((x for x in data['covered'] if x['id'] == SLG), None)
+    if t is None:
+        out.append('%s: the topic is not covered' % tag)
+        return
+    r = t['route'] or {}
+    if r.get('slug') != 'y-so-steep' or r.get('modes') != ['stage-1', 'stage-2', 'stage-3'] or t['band'] != [3, 5]:
+        out.append('%s: the route is %s, band %s; expected y-so-steep, stages 1-3, band 3-5' % (tag, r, t['band']))
+    bank = json.load(open(os.path.join(ROOT, 'schools', 'assets', 'six-ps', SLG + '.json'), encoding='utf-8'))
+    qs = bank['questions']
+    by_stage = {st: [q for q in qs if q['source']['ref'].startswith('bank(%d,' % st)] for st in (1, 2, 3)}
+    if [len(by_stage[st]) for st in (1, 2, 3)] != [48, 48, 48]:
+        out.append('%s: the bank holds %s questions a stage, not 48 each' % (tag, [len(by_stage[st]) for st in (1, 2, 3)]))
+    swap = lambda q: next((sl for sl in q['slip'] if sl['answer'] == {'x': q['answer']['y'], 'y': q['answer']['x']}), None)
+    sign = lambda q: next((sl for sl in q['slip'] if sl['answer'] == {'x': -q['answer']['x'], 'y': q['answer']['y']}), None)
+    s1 = [q for q in by_stage[1] if swap(q)]
+    s2 = [q for q in by_stage[2] if sign(q)]
+    plan = {s1[0]['id']: 'right', s1[1]['id']: 'swap', s2[0]['id']: 'right', s2[1]['id']: 'sign', by_stage[3][0]['id']: 'right'}
+    bank = dict(bank, questions=[q for q in qs if q['id'] in plan])
+    b = Browser(pw, base, html, size=(1280, 800))
+    b.page.set_default_timeout(20000)
+    b.real[SLG] = bank
+    others = [x['id'] for x in data['covered'] if x['id'] != SLG][:K - 1]
+    sess = {'v': 2, 'plan': [{'id': x} for x in others + [SLG]], 'i': K - 1, 'results': {x: {'skipped': True} for x in others},
+            'cur': None, 'qn': 0, 'finishedSent': False, 'feedbackSent': False}
+    b.ctx.add_init_script("try { var s = %s; s.at = Date.now(); localStorage.setItem('six-ps-session-v2', JSON.stringify(s)); } catch (e) {}" % json.dumps(sess))
+    p, seen = b.page, []
+    try:
+        b.open()
+        p.click('#resumeBtn')
+        for _ in range(PER_TOPIC):
+            p.wait_for_selector('#play:not([hidden])')
+            bc.wait_settled(p)
+            q = p.evaluate('() => SixPs.question()')
+            how = plan.get(q['id'])
+            seen.append(how)
+            names = p.evaluate("() => Array.from(document.querySelectorAll('#qInputs .boxes > span:not([class])')).map(s => s.textContent)")
+            if names != ['m =', 'c =']:
+                out.append('%s: %s asks in boxes named %r, not m = and c =' % (tag, q['id'], names))
+            grid = p.evaluate("() => !document.getElementById('qDiagram').hidden && !!document.querySelector('#qDiagram svg circle')")
+            if grid != q['source']['ref'].startswith('bank(2,'):
+                out.append('%s: %s (%s): its grid %s' % (tag, q['id'], q['source']['ref'], 'is shown' if grid else 'is missing'))
+            a = q['answer']
+            v = {'right': (a['x'], a['y']), 'swap': (a['y'], a['x']), 'sign': (-a['x'], a['y'])}[how]
+            before = p.evaluate('SixPs.session().cur.right')
+            answer(b, q, {'x': js_num(v[0]), 'y': js_num(v[1])})
+            p.wait_for_selector('#qFb:not([hidden])')
+            bc.wait_settled(p)
+            right = p.evaluate('SixPs.session().cur.right') == before + 1
+            if right != (how == 'right'):
+                out.append('%s: %s (%s) typed m = %s, c = %s was %s' % (tag, q['id'], how, v[0], v[1], 'marked right' if right else 'not marked right'))
+            if how != 'right':
+                want = (swap if how == 'swap' else sign)(q)['line']
+                shown = p.inner_text('#qSlip').strip() if p.is_visible('#qSlip') else ''
+                if shown != want:
+                    out.append('%s: %s (%s): the slip line is %r, expected %r' % (tag, q['id'], how, shown, want))
+            p.click('#qNext button')
+        if sorted(seen, key=str) != sorted(plan.values(), key=str):
+            out.append('%s: asked %s, expected each of %s once' % (tag, seen, sorted(plan.values())))
+        p.click('#nextTopicBtn')
+        p.wait_for_selector('#results:not([hidden])')
+        links = p.evaluate("() => Array.from(document.querySelectorAll('#resultList li .more a')).map(a => [a.getAttribute('href'), a.textContent])")
+        want = ['/games/y-so-steep/?level=gcse', 'Y So Steep?']
+        if not links or links[-1] != want:
+            out.append('%s: the results row\'s practice link is %s, expected %s' % (tag, links[-1] if links else None, want))
+        out.extend('%s page error: %s' % (tag, e) for e in b.errors)
+    finally:
+        b.close()
+    print('Straight-line graphs: stages 1-3 right in m and c boxes, swapped and sign slips named, Stage 2 grids, the practice link')
+
+
 def page_units(data):
     """The page's units (contract SHARD), in the order of the full run; check() runs those it is given, in this order."""
-    return (['static', 'engine', 'marking', 'start', 'expiry', 'chosen', 'resume', 'results', 'second', 'fraction phones', 'pair labels']
+    return (['static', 'engine', 'marking', 'start', 'expiry', 'chosen', 'resume', 'results', 'second', 'fraction phones', 'pair labels', 'straight-line graphs']
             + [PHONE + t['id'] for t in data['covered']] + ['tall', 'play 1280', 'play bank-first', 'play 320', 'no bank'])
 
 
@@ -1641,6 +1721,8 @@ def run_unit(pw, base, html, data, out, unit):
     elif unit == 'fraction phones':
         guarded(out, 'fraction phones', lambda: check_fraction_phones(pw, base, html, data, out))
         guarded(out, 'a negative mixed number typed with "-"', lambda: check_negative_mixed(pw, base, html, out))
+    elif unit == 'straight-line graphs':
+        guarded(out, 'the straight-line graphs bank in a session', lambda: check_straight_line_topic(pw, base, html, data, out))
     elif unit == 'pair labels':
         guarded(out, 'the pair labels', lambda: check_pair_labels(pw, base, html, out))
     elif unit == 'start':

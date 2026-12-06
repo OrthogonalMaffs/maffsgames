@@ -66,6 +66,8 @@ COVERED = [
     ("area", "Area", 6.0, 6, (1, 5), "take-a-walk", "ks3", ["stage-1", "stage-2", "stage-3"], []),
     ("inverse-operations", "Inverse operations", 5.3, 6, (1, 3), "think-of-a-number", "year6", [], []),
     ("trigonometry", "Trigonometry", 5.0, 6, (4, 5), "trig-worms", "gcse", [], []),
+    # STRAIGHT-LINE-BANK (Jon, 5 Dec 2026 21:53 and 6 Dec 2026 17:01): Y So Steep?'s Stages 1-3, band 3-5, asked as m and c.
+    ("straight-line-graphs", "Straight-line graphs", 4.7, 6, (3, 5), "y-so-steep", "gcse", ["stage-1", "stage-2", "stage-3"], []),
     ("simultaneous", "Simultaneous equations", 4.2, 4, (4, 5), "simultaneous-solver", "gcse", [], ["stage4"]),
     ("transformations", "Transformations", 4.0, 5, (1, 4), "shape-shifter", "year6", ["random-mix"], []),
     ("simplify-expressions", "Simplifying expressions", 3.7, 5, (1, 3), "like-terms-collector", "year6", [], []),
@@ -107,7 +109,6 @@ COMING_SOON = [
     # Moved from COVERED (Jon, 25 Oct 2026): Given That's second question is always P(A|B), Higher content, so no
     # Foundation burst serves them.
     ("venn", "Venn diagrams", 4.2, 6, None),
-    ("straight-line-graphs", "Straight-line graphs", 4.7, 6, "Y So Steep?"),
     ("similarity-congruence", "Similarity and congruence", 4.7, 6, None),
     ("listing-outcomes", "Listing outcomes", 4.5, 6, None),
     ("scale-bearings", "Scale drawings and bearings", 4.5, 5, None),
