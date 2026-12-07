@@ -447,8 +447,15 @@
     return Array.isArray(l) && l.length === 2 && l[0] !== l[1] && l.every(function (s) { return isStr(s) && /^[A-Za-z]{1,12}$/.test(s); });
   }
   function pairLabels(q) { return q.answer.labels || ['x', 'y']; }
+  // PAIR-FRACTIONS (docs/six-ps-schema.md): a pair answer with "fractions": true takes a whole number or {n, d} for each value
+  // (d > 1, lowest terms, sign on n), the key's and each slip's; its boxes are fraction boxes, marked by value.
+  function fracValue(v) {
+    if (isInt(v)) return true;
+    return !!v && typeof v === 'object' && Object.keys(v).sort().join() === 'd,n' && isInt(v.n) && isInt(v.d) && v.d > 1 && gcd(v.n, v.d) === 1;
+  }
 
-  function validAnswer(format, a) {
+  // frac: the values are a fraction pair's (a slip's answer takes it from its question's key, which carries "fractions").
+  function validAnswer(format, a, frac) {
     if (!a || typeof a !== 'object') return false;
     switch (format) {
       case 'number': return isNum(a.value) && hasDp(a);
@@ -458,7 +465,10 @@
       case 'ratio': return Array.isArray(a.parts) && (a.parts.length === 2 || a.parts.length === 3) &&
         a.parts.every(function (p) { return isNum(p) && p > 0; });
       case 'coordinates': return isNum(a.x) && isNum(a.y);
-      case 'pair': return isNum(a.x) && isNum(a.y) && (a.labels === undefined || goodLabels(a.labels));
+      case 'pair':
+        if (a.fractions !== undefined && a.fractions !== true) return false;
+        if (frac || a.fractions === true) return fracValue(a.x) && fracValue(a.y) && (a.labels === undefined || goodLabels(a.labels));
+        return isNum(a.x) && isNum(a.y) && (a.labels === undefined || goodLabels(a.labels));
       case 'standard_form': return isNum(a.m) && isInt(a.e) && Math.abs(a.m) >= 1 && Math.abs(a.m) < 10;   // the key is itself in standard form
       case 'choice': return isStr(a.val);
     }
@@ -491,7 +501,7 @@
     if (RULES[q.format].indexOf(acc.rule) < 0) return 'accept rule ' + acc.rule + ' is not one for ' + q.format;
     if (q.worked !== undefined && !(Array.isArray(q.worked) && q.worked.length <= 5 && q.worked.every(isStr))) return 'worked is not 0 to 5 lines';
     if (q.slip !== undefined && !(Array.isArray(q.slip) && q.slip.every(function (s) {
-      return s && isStr(s.line) && validAnswer(q.format, s.answer);
+      return s && isStr(s.line) && validAnswer(q.format, s.answer, q.format === 'pair' && q.answer.fractions === true);
     }))) return 'a slip is not {answer, line}';
     if (q.format === 'choice') {
       var o = q.options;
@@ -549,6 +559,16 @@
     return w && frac ? w + ' ' + frac : w || frac;
   }
 
+  // PAIR-FRACTIONS: each box read by MaffsAnswer.fraction ("n", "n/d", signed) and right when it equals its value (a whole
+  // number or {n, d}) by value: 2/4 equals 1/2, 4/2 equals 2. Unreadable when a box is empty or not a number or fraction.
+  function fracOf(v) { return typeof v === 'number' ? { num: v, den: 1 } : { num: v.n, den: v.d }; }
+  function fractionPair(inp, ans) {
+    var fx = MaffsAnswer.fraction(inp.x || ''), fy = MaffsAnswer.fraction(inp.y || '');
+    if (!fx || !fy) return { result: 'unreadable', msg: MaffsAnswer.message('unreadable', '', {}) };
+    var same = function (f, v) { var k = fracOf(v); return f.num * k.den === k.num * f.den; };
+    return { result: same(fx, ans.x) && same(fy, ans.y) ? 'correct' : 'wrong', msg: '' };
+  }
+
   // Mark input against ans (the key, or a slip's answer) by question q's rule. Returns {result, msg}: result is
   // 'correct', 'wrong', or one that is never marked: 'format' (a right value in the wrong form, SR-3), 'unreadable',
   // 'nounit' (number_unit with no unit picked).
@@ -593,8 +613,10 @@
         }
         return { result: 'correct', msg: '' };
       }
-      case 'coordinates':
-      case 'pair': {
+      case 'pair':
+        if (q.answer.fractions === true) return fractionPair(inp, ans);   // a slip's answer is read as its question's key is
+        /* falls through: a pair without fractions is marked as coordinates are */
+      case 'coordinates': {
         var rx = MaffsAnswer.exact(inp.x, ans.x), ry = MaffsAnswer.exact(inp.y, ans.y);
         if (rx === 'unreadable' || ry === 'unreadable') return { result: 'unreadable', msg: MaffsAnswer.message('unreadable', '', {}) };
         return { result: rx === 'correct' && ry === 'correct' ? 'correct' : 'wrong', msg: '' };
@@ -631,6 +653,9 @@
   function tx(s) { return '\\(' + s + '\\)'; }
   function num(x, dp) { return dp !== undefined ? x.toFixed(dp) : String(x); }   // for KaTeX: a leading "-" is its own minus
 
+  // A pair's value as maths: a number as it is, a fraction (PAIR-FRACTIONS) as \frac with its sign before it.
+  function pairTex(v) { return typeof v === 'object' ? (v.n < 0 ? '-' : '') + '\\frac{' + Math.abs(v.n) + '}{' + v.d + '}' : v; }
+
   // The answer as it is shown after marking: every number through KaTeX, as the working is, so the page has one maths font.
   function answerText(q) {
     var a = q.answer;
@@ -646,7 +671,7 @@
       case 'coordinates': return tx('(' + a.x + ', ' + a.y + ')');
       case 'pair': {   // one letter as maths (x, m), a longer name as a word
         var pl = pairLabels(q).map(function (s) { return s.length === 1 ? s : '\\text{' + s + '}'; });
-        return tx(pl[0] + ' = ' + a.x + ',\\ ' + pl[1] + ' = ' + a.y);
+        return tx(pl[0] + ' = ' + pairTex(a.x) + ',\\ ' + pl[1] + ' = ' + pairTex(a.y));
       }
       case 'standard_form': return tx(num(a.m) + ' \\times 10^{' + a.e + '}');
       case 'choice':
@@ -741,7 +766,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var data = null, byId = {}, store = makeStore(), session = null;
   var banks = {};          // topic id -> valid questions, as loaded this visit
-  var q = null, inputs = null, keypad = null, fractionInput = null;
+  var q = null, inputs = null, keypad = null, fractionInput = null, pairFracs = null;
 
   window.SixPs = {
     K: K, PER_TOPIC: PER_TOPIC, DATA_URL: DATA_URL, BANK_DIR: BANK_DIR, FORMATS: FORMATS,
@@ -935,10 +960,33 @@
   }
   function sym(t) { var s = document.createElement('span'); s.textContent = t; return s; }
 
+  // PAIR-FRACTIONS: each of a pair's two boxes is the shared fraction input (MaffsFractionInput), signed and bottomOptional as in
+  // Y So Steep?: one box until "/" splits it into top over bottom; "−" makes it negative. Named by the labels as ever. The top box
+  // is #in-x (#in-y), the bottom #in-x-den (#in-y-den). Enter in the first goes on to the second while that is empty.
+  function fractionBoxes(wrap, pl, boxes) {
+    var fis = [];
+    ['x', 'y'].forEach(function (part, i) {
+      wrap.appendChild(sym(pl[i] + ' ='));
+      var f = document.createElement('span');
+      f.className = 'pair-frac';
+      wrap.appendChild(f);
+      var fi = MaffsFractionInput.mount(f, { label: 'The value of ' + pl[i], signed: true, bottomOptional: true });
+      fi.inputs[0].id = 'in-' + part; fi.inputs[0].dataset.part = part;
+      fi.inputs[1].id = 'in-' + part + '-den'; fi.inputs[1].dataset.part = part + '-den';
+      fi.inputs.forEach(function (el) { boxes.push(el); });
+      f.addEventListener('fraction-submit', function () {
+        if (i === 0 && !fis[1].filled()) { try { fis[1].inputs[0].focus({ preventScroll: true }); } catch (e) { /* ignore */ } return; }
+        submit();
+      });
+      fis.push(fi);
+    });
+    return fis;
+  }
+
   // One input per format; returns the boxes in order.
   function buildInputs() {
     var host = $('qInputs'), wrap = document.createElement('span'), boxes = [];
-    fractionInput = null;
+    fractionInput = null; pairFracs = null;
     host.textContent = '';
     wrap.className = 'boxes';
     $('qUnits').textContent = ''; $('qUnits').hidden = true;
@@ -976,6 +1024,7 @@
         break;
       case 'pair': {      // x = [ ]   y = [ ], or the question's own labels (m = [ ]   c = [ ])
         var pl = pairLabels(q);
+        if (q.answer.fractions === true) { pairFracs = fractionBoxes(wrap, pl, boxes); break; }
         wrap.appendChild(sym(pl[0] + ' ='));
         add(box('x', 'The value of ' + pl[0], 'short'));
         wrap.appendChild(sym(pl[1] + ' ='));
@@ -1034,7 +1083,9 @@
       }
       case 'ratio': return { parts: q.answer.parts.map(function (_, i) { return get('p' + i); }) };
       case 'coordinates': return { x: get('x'), y: get('y') };
-      case 'pair': return { x: get('x'), y: get('y') };
+      case 'pair':
+        if (pairFracs) return { x: pairFracs[0].filled() ? pairFracs[0].raw() : '', y: pairFracs[1].filled() ? pairFracs[1].raw() : '' };
+        return { x: get('x'), y: get('y') };
       case 'standard_form': return { m: get('m'), e: get('e') };
       case 'choice': return { val: val };
       case 'number_unit': {
@@ -1093,7 +1144,8 @@
       var el = document.createElement('div');
       $('qKeys').appendChild(el);
       var minus = ['number', 'number_unit', 'fraction', 'coordinates', 'pair', 'standard_form'].indexOf(q.format) >= 0;
-      keypad = MaffsKeypad.mount(el, { targets: inputs, keys: { minus: minus }, keepInView: $('qArea'), foldInset: 40 });
+      var keys = pairFracs ? { minus: true, fraction: true } : { minus: minus };   // "/" splits a fraction pair's box (PAIR-FRACTIONS)
+      keypad = MaffsKeypad.mount(el, { targets: inputs, keys: keys, keepInView: $('qArea'), foldInset: 40 });
     }
     if (window.MaffsLock) MaffsLock.fresh($('qArea'));
     show('play');

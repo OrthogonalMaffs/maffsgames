@@ -214,6 +214,18 @@ def validate(q):
         elif not (isinstance(lb, list) and len(lb) == 2 and lb[0] != lb[1]
                   and all(isinstance(x, str) and re.fullmatch(r"[A-Za-z]{1,12}", x) for x in lb)):
             f.append("pair labels are two distinct non-empty strings of letters, at most 12 characters each: %r" % (lb,))
+    if "fractions" in a and (fm != "pair" or a["fractions"] is not True):   # PAIR-FRACTIONS (docs/six-ps-schema.md)
+        f.append("fractions is only true, and only on a pair answer")
+    if fm == "pair":   # a value is a number, or {n, d} (d > 1, lowest terms, sign on n) only under fractions: true
+        frac = a.get("fractions") is True
+        for v in [a.get("x"), a.get("y")] + [sl["answer"].get(k) for sl in q["slip"] for k in ("x", "y")]:
+            if not isinstance(v, dict):
+                continue
+            if not frac:
+                f.append("a pair value {n, d} needs fractions: true: %r" % (v,))
+            elif not (set(v) == {"n", "d"} and all(isinstance(v[k], int) and not isinstance(v[k], bool) for k in "nd")
+                      and v["d"] > 1 and math.gcd(v["n"], v["d"]) == 1):
+                f.append("a pair fraction is {n, d}, d > 1, in lowest terms, sign on n: %r" % (v,))
     if fm == "choice":
         o = q.get("options") or []
         if len(o) != 4 or [x["val"] for x in o] != ["a", "b", "c", "d"] or len({x["label"] for x in o}) != 4:
@@ -4471,7 +4483,7 @@ SL_STEMS = {
 }
 SL_BAND = {1: 3, 2: 4, 3: 5}
 SL_S, SL_O = 20, 150                     # the grid's scale (px a unit) and its centre in a 300 x 300 viewBox
-SL_DROPPED = []                          # (question id, slip) a pair box cannot hold (a fraction): reported, never stored
+SL_RESTORED = []                         # (ref, slip m) each run-over-rise slip (m a fraction), kept since PAIR-FRACTIONS
 
 
 def sl_svg(fig):
@@ -4534,12 +4546,23 @@ def sl_svg_marks(svg):
     return dots, line
 
 
+def sl_value(v):
+    """A pair value as an exact Fraction: a whole number, or {n, d} (PAIR-FRACTIONS)."""
+    return Fraction(v["n"], v["d"]) if isinstance(v, dict) else Fraction(v)
+
+
+def sl_store(v):
+    """A Fraction as a pair value: a whole number as an int, else {n, d} (lowest terms, sign on n: Fraction keeps both)."""
+    return int(v) if v.denominator == 1 else {"n": v.numerator, "d": v.denominator}
+
+
 def check_straight_line(q):
     """m and c recomputed from the question as stored, independently of the game, with exact fractions: Stage 1 (band 3) from
     the stem's equation, Stage 3 (band 5) by rearranging the stem's equation, Stage 2 (band 4) from the two dots on the grid
-    (the gradient rise over run between them, c from each of them) and the drawn line through both. [] or the faults."""
+    (the gradient rise over run between them, c from each of them) and the drawn line through both. A slip with a fraction value
+    is the run-over-rise slip (PAIR-FRACTIONS): its m is the reciprocal of the recomputed m and its c the recomputed c. [] or the faults."""
     a, f = q["answer"], []
-    key = (Fraction(a["x"]), Fraction(a["y"]))
+    key = (sl_value(a["x"]), sl_value(a["y"]))
     if not q["source"]["ref"].startswith("bank(2,"):
         eqs = re.findall(r"\\\((.*?)\\\)", q["stem"])
         got = sl_line_of(eqs[0])
@@ -4560,14 +4583,25 @@ def check_straight_line(q):
         f.append("the key is m = %s, c = %s but the stem gives m = %s, c = %s" % (key[0], key[1], got[0], got[1]))
     if a.get("labels") != ["m", "c"]:
         f.append("the boxes are not labelled m and c")
+    if a.get("fractions") is not True:
+        f.append("the boxes do not take fractions")
+    for sl in q["slip"]:
+        sm, sc = sl_value(sl["answer"]["x"]), sl_value(sl["answer"]["y"])
+        if sm.denominator == 1 and sc.denominator == 1:
+            continue
+        if not (got[0] != 0 and sm == 1 / got[0] and sc == got[1]):
+            f.append("the fraction slip m = %s, c = %s is not run over rise (m = %s, c = %s)"
+                     % (sm, sc, 1 / got[0] if got[0] else "none", got[1]))
+        elif not sl["line"].startswith("You divided run by rise."):
+            f.append("the run-over-rise slip m = %s has the line %r" % (sm, sl["line"][:40]))
     return f
 
 
 async def topic_straight_line(h):
     """Y So Steep?'s Stages 1-3 (whole numbers), 144 items, each asked as m and c in labelled pair boxes. The stem is the exam form
     from the item's own equation (Stages 1 and 3) or its own line on a grid (Stage 2); worked is the item's own working; slip is
-    its own named slips, a null value keeping the key's value for that box, those a pair box cannot hold (a fraction: the run
-    over rise slip) left out and listed. Every key recomputed from the stored question by check_straight_line."""
+    its own named slips, a null value keeping the key's value for that box; a fraction value (the run-over-rise slip) is kept as
+    {n, d}, the boxes taking fractions (PAIR-FRACTIONS). Every key and fraction slip recomputed by check_straight_line."""
     pg = await h.page("y-so-steep", "level=gcse")
     stages = await pg.evaluate("() => [1, 2, 3].map(s => MaffsYSoSteep.bank(s, false))")
     out = []
@@ -4585,11 +4619,10 @@ async def topic_straight_line(h):
             for sl in step["slips"]:
                 vx, vy = [Fraction(v[0], v[1]) if v else k for v, k in zip(sl["vals"], (m, c))]
                 if vx.denominator != 1 or vy.denominator != 1:
-                    SL_DROPPED.append((ref, "m = %s, c = %s" % (vx, vy)))
-                    continue
-                slips.append({"answer": {"x": int(vx), "y": int(vy)}, "line": maths(sl["why"])})
+                    SL_RESTORED.append((ref, vx))
+                slips.append({"answer": {"x": sl_store(vx), "y": sl_store(vy)}, "line": maths(sl["why"])})
             q = mk("straight-line-graphs", "y-so-steep", ref, SL_BAND[st], False, stem, "pair",
-                   {"x": int(m), "y": int(c), "labels": ["m", "c"]}, worked=[maths(w) for w in it["worked"]], slip=slips)
+                   {"x": int(m), "y": int(c), "labels": ["m", "c"], "fractions": True}, worked=[maths(w) for w in it["worked"]], slip=slips)
             if st == 2:
                 fig = it["figure"]
                 assert fig["range"] == 6 and Fraction(fig["m"]) == m and Fraction(fig["c"]) == c, ("straight-line-graphs: the figure", i, fig)
@@ -4940,9 +4973,9 @@ def main():
         print("typed answers   %-20s %3d multiple choice questions now typed: %s" % (t, c["from"], c["to"]))
     for n in CONVERSION_NOTES:
         print("typed answers   left or changed: " + n)
-    if SL_DROPPED:
-        print("straight-line   %d slips left out, a pair box holds no fraction (the run over rise slip, Stage 2): %s"
-              % (len(SL_DROPPED), ", ".join(sorted({w.split(",")[0] for _, w in SL_DROPPED}))))
+    if SL_RESTORED:
+        print("straight-line   %d run-over-rise slips with a fraction m, each m = 1 / the key's m and c the key's, recomputed: m in %s"
+              % (len(SL_RESTORED), ", ".join(str(v) for v in sorted({v for _, v in SL_RESTORED}))))
     for (t, name), n in sorted(REVIEW_FIXED.items()):
         print("review fixes    %-20s %-30s %3d questions" % (t, name, n))
     for t, st in DIAGRAM_STATS.items():                # the diagram label check, over every diagram the run built
