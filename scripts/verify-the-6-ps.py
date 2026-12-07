@@ -45,6 +45,7 @@ import argparse
 import contextlib
 import importlib.util
 import json
+from fractions import Fraction
 import math
 import os
 import re
@@ -214,6 +215,8 @@ def shown_answer(q):
     if f == 'coordinates':
         return '(%s, %s)' % (sgn(a['x']), sgn(a['y']))
     if f == 'pair':   # PAIR-LABELS: the answer's own two names, else x and y
+        if isinstance(a['x'], dict) or isinstance(a['y'], dict):
+            return None   # PAIR-FRACTIONS: a fraction value is drawn by KaTeX as \frac
         l = a.get('labels', ['x', 'y'])
         return '%s = %s, %s = %s' % (l[0], sgn(a['x']), l[1], sgn(a['y']))
     if f == 'standard_form':
@@ -545,9 +548,11 @@ def fill(b, part, text):
     # in the box (a hardware key), or the keypad's minus key, toggles it; the "−" before the boxes shows it.
     toggle = False
     if p.locator(sel + '.mfi-in').count():
-        sign_part = 'whole' if p.locator('#in-whole').count() else 'num'
+        # A fraction pair's boxes (#in-x, #in-y; PAIR-FRACTIONS) are each their own group, holding its own sign.
+        sign_part = part if part in ('x', 'y') else 'whole' if p.locator('#in-whole').count() else 'num'
         if part == sign_part:
-            toggle = p.evaluate("() => !document.querySelector('#qInputs .mfi-neg').classList.contains('off')") != text.startswith('-')
+            toggle = p.evaluate("(s) => !document.querySelector(s).closest('.mfi-parts').querySelector('.mfi-neg').classList.contains('off')",
+                                sel) != text.startswith('-')
         text = text.lstrip('-')
     if not b.touch:
         if toggle:
@@ -559,10 +564,11 @@ def fill(b, part, text):
     p.tap('#qKeys [data-act="clear"]')
     if toggle:
         p.tap('#qKeys [data-act="minus"]')
-    for ch in text:
-        p.tap('#qKeys [data-act="minus"]' if ch == '-' else '#qKeys [data-act="in"][data-val="%s"]' % ch)
-    if p.input_value(sel) != text:
-        raise AssertionError('the keypad typed %r into %s, not %r' % (p.input_value(sel), sel, text))
+    for ch in text:   # "/" is the keypad's fraction key: over a fraction pair's box it splits the box (PAIR-FRACTIONS)
+        p.tap('#qKeys [data-act="minus"]' if ch == '-' else '#qKeys [data-act="frac"]' if ch == '/' else '#qKeys [data-act="in"][data-val="%s"]' % ch)
+    got = p.input_value(sel) + ('/' + p.input_value(sel + '-den') if '/' in text else '')
+    if got != text:
+        raise AssertionError('the keypad typed %r into %s, not %r' % (got, sel, text))
 
 
 def answer(b, q, v):
@@ -1699,9 +1705,163 @@ def check_straight_line_topic(pw, base, html, data, out):
     print('Straight-line graphs: stages 1-3 right in m and c boxes, swapped and sign slips named, Stage 2 grids, the practice link')
 
 
+def pf_value(v):
+    """A pair value (a whole number or {n, d}) as an exact Fraction."""
+    return Fraction(v['n'], v['d']) if isinstance(v, dict) else Fraction(v)
+
+
+def pf_typed(v, k=1):
+    """A Fraction as a student types it in a fraction pair's box: "n" for a whole number when k is 1, else "kn/kd" (k = 2 types
+    1/2 as 2/4 and 2 as 4/2): a value equal to v but not its stored form."""
+    if k == 1 and v.denominator == 1:
+        return str(v.numerator)
+    return '%d/%d' % (v.numerator * k, v.denominator * k)
+
+
+def pf_session(pw, base, html, data, qs, size):
+    """The straight-line bank cut down to `qs`, the sixth topic of a session resumed with the first five skipped."""
+    bank = json.load(open(os.path.join(ROOT, 'schools', 'assets', 'six-ps', SLG + '.json'), encoding='utf-8'))
+    bank = dict(bank, questions=qs)
+    b = Browser(pw, base, html, size=size)
+    b.page.set_default_timeout(20000)
+    b.real[SLG] = bank
+    others = [x['id'] for x in data['covered'] if x['id'] != SLG][:K - 1]
+    sess = {'v': 2, 'plan': [{'id': x} for x in others + [SLG]], 'i': K - 1, 'results': {x: {'skipped': True} for x in others},
+            'cur': None, 'qn': 0, 'finishedSent': False, 'feedbackSent': False}
+    b.ctx.add_init_script("try { var s = %s; s.at = Date.now(); localStorage.setItem('six-ps-session-v2', JSON.stringify(s)); } catch (e) {}" % json.dumps(sess))
+    b.open()
+    (b.page.tap if b.touch else b.page.click)('#resumeBtn')
+    return b
+
+
+PF_BOXES_JS = """() => ['x', 'y'].map(p => { const t = document.getElementById('in-' + p), d = document.getElementById('in-' + p + '-den');
+    return { mfi: !!t && t.classList.contains('mfi-in'), plain: !!t && t.classList.contains('ans-in'), top: t ? t.value : null,
+             den: d ? d.value : null, split: !!d && !d.hidden && getComputedStyle(d).display !== 'none' }; })"""
+
+
+def check_pair_fractions(pw, base, html, data, out):
+    """PAIR-FRACTIONS. The straight-line bank's boxes take fractions: at 1280 x 800, five Stage 2 questions with a run-over-rise
+    slip, served as the sixth topic. Each asks in two fraction boxes (#in-x, #in-y: MaffsFractionInput, one box until "/"),
+    never decimal boxes. Typed on the keyboard: "3/" splits the m box (the bottom box shows and takes the focus) and Backspace
+    in the empty bottom box joins it again. Then: the run-over-rise m as stored ("1/2" for m = 2) is marked wrong with its line
+    shown; the same m typed in other terms ("2/4") is marked wrong with its line shown (a slip matched by value, not string);
+    the right m as an equal fraction ("4/2" for 2) is marked right; the right m and c as whole numbers are marked right. The
+    page's judge() reads a fraction pair by value and an empty, "1/0" or "abc" box as unreadable, and an unfractioned
+    simultaneous question exactly as before (its key right, "1/2" unreadable, its answer text main's). Then at 375 x 667 on a
+    touch screen: the keypad has a "/" key, which splits the m box, and the run-over-rise m typed on it shows its line."""
+    tag = 'pair fractions'
+    qs = json.load(open(os.path.join(ROOT, 'schools', 'assets', 'six-ps', SLG + '.json'), encoding='utf-8'))['questions']
+    run = lambda q: next((sl for sl in q['slip'] if isinstance(sl['answer']['x'], dict)), None)
+    st2 = [q for q in qs if q['source']['ref'].startswith('bank(2,') and run(q)]
+    if len(st2) < 6:
+        out.append('%s: %d Stage 2 questions have a run-over-rise slip, expected 32' % (tag, len(st2)))
+        return
+    plan = {st2[0]['id']: 'split', st2[1]['id']: 'run', st2[2]['id']: 'run x2', st2[3]['id']: 'equal', st2[4]['id']: 'right'}
+    sim = next(q for q in json.load(open(os.path.join(ROOT, 'schools', 'assets', 'six-ps', 'simultaneous.json'),
+                                         encoding='utf-8'))['questions'] if q['format'] == 'pair')
+    b = pf_session(pw, base, html, data, [q for q in st2 if q['id'] in plan], (1280, 800))
+    p, seen = b.page, []
+    try:
+        for n in range(PER_TOPIC):
+            p.wait_for_selector('#play:not([hidden])')
+            bc.wait_settled(p)
+            q = p.evaluate('() => SixPs.question()')
+            how = plan.get(q['id'])
+            seen.append(how)
+            boxes = p.evaluate(PF_BOXES_JS)
+            if not all(x['mfi'] and not x['plain'] and not x['split'] for x in boxes):
+                out.append('%s: %s does not ask in two one-box fraction inputs: %s' % (tag, q['id'], boxes))
+                p.click('#qNext button') if p.is_visible('#qNext button') else None
+                continue
+            a, sl = q['answer'], run(q)
+            m, c, rm = pf_value(a['x']), pf_value(a['y']), pf_value(sl['answer']['x'])
+            if n == 0:   # in-page marking, once
+                cases = [({'x': pf_typed(m, 2), 'y': pf_typed(c)}, 'correct'), ({'x': pf_typed(m), 'y': pf_typed(c, 3)}, 'correct'),
+                         ({'x': pf_typed(rm), 'y': pf_typed(c)}, 'wrong'), ({'x': '', 'y': pf_typed(c)}, 'unreadable'),
+                         ({'x': '1/0', 'y': pf_typed(c)}, 'unreadable'), ({'x': 'abc', 'y': pf_typed(c)}, 'unreadable'),
+                         ({'x': pf_typed(m), 'y': pf_typed(c + 1)}, 'wrong')]
+                got = p.evaluate("([q, cs]) => cs.map(c => SixPs.judge(q, q.answer, c).result)", [q, [x for x, _ in cases]])
+                if got != [w for _, w in cases]:
+                    out.append('%s: judge gave %r for %r, expected %r' % (tag, got, [x for x, _ in cases], [w for _, w in cases]))
+                slip = p.evaluate("([q, c]) => { const s = SixPs.slipFor(q, c); return s && s.line; }", [q, {'x': pf_typed(rm, 2), 'y': pf_typed(c)}])
+                if slip != sl['line']:
+                    out.append('%s: slipFor gave %r for m = %s (the run-over-rise m in other terms), expected its line' % (tag, slip, pf_typed(rm, 2)))
+                simq = dict(sim, topic=q['topic'])
+                sx, sy = js_num(sim['answer']['x']), js_num(sim['answer']['y'])
+                sgot = p.evaluate("([q, cs]) => [SixPs.problem(q, q.topic)].concat(cs.map(c => SixPs.judge(q, q.answer, c).result)).concat([SixPs.answerText(q)])",
+                                  [simq, [{'x': sx, 'y': sy}, {'x': '1/2', 'y': sy}, {'x': '', 'y': sy}, {'x': sx, 'y': js_num(sim['answer']['y'] + 1)}]])
+                swant = ['', 'correct', 'unreadable', 'unreadable', 'wrong', '\\(x = %s,\\ y = %s\\)' % (sx, sy)]
+                if sgot != swant:
+                    out.append('%s: the unfractioned simultaneous question %s: %r, expected %r as on main' % (tag, sim['id'], sgot, swant))
+            if how == 'split':   # the keyboard: "/" splits, Backspace in the empty bottom box joins
+                p.click('#in-x')
+                p.keyboard.type('3/')
+                x = p.evaluate(PF_BOXES_JS)[0]
+                focus = p.evaluate("() => document.activeElement && document.activeElement.id")
+                if not (x['split'] and x['top'] == '3' and x['den'] == '' and focus == 'in-x-den'):
+                    out.append('%s: "3/" typed in the m box: %s, focus on %s; expected it split, 3 on top, the bottom box focused' % (tag, x, focus))
+                p.keyboard.press('Backspace')
+                x = p.evaluate(PF_BOXES_JS)[0]
+                if x['split'] or x['top'] != '3':
+                    out.append('%s: Backspace in the empty bottom box did not join the m box: %s' % (tag, x))
+                p.keyboard.press('Backspace')
+                how = 'right'
+            v = {'right': (pf_typed(m), pf_typed(c)), 'equal': (pf_typed(m, 2), pf_typed(c)),
+                 'run': (pf_typed(rm), pf_typed(c)), 'run x2': (pf_typed(rm, 2), pf_typed(c))}[how]
+            before = p.evaluate('SixPs.session().cur.right')
+            answer(b, q, {'x': v[0], 'y': v[1]})
+            p.wait_for_selector('#qFb:not([hidden])')
+            bc.wait_settled(p)
+            right = p.evaluate('SixPs.session().cur.right') == before + 1
+            if right != (how in ('right', 'equal')):
+                out.append('%s: %s (%s) typed m = %s, c = %s was %s' % (tag, q['id'], how, v[0], v[1], 'marked right' if right else 'not marked right'))
+            if how.startswith('run'):
+                shown = p.inner_text('#qSlip').strip() if p.is_visible('#qSlip') else ''
+                if shown != sl['line']:
+                    out.append('%s: %s typed m = %s: the slip line is %r, expected the run-over-rise line %r' % (tag, q['id'], v[0], shown, sl['line']))
+            p.click('#qNext button')
+        if sorted(seen, key=str) != sorted(plan.values(), key=str):
+            out.append('%s: asked %s, expected each of %s once' % (tag, seen, sorted(plan.values())))
+        out.extend('%s page error: %s' % (tag, e) for e in b.errors)
+    finally:
+        b.close()
+    # The phone keypad: its "/" key splits the box, and the run-over-rise m typed on it is named.
+    q = st2[5]
+    b = pf_session(pw, base, html, data, [dict(q, id='%s-k%d' % (q['id'], i)) for i in range(PER_TOPIC)], (375, 667))
+    p = b.page
+    try:
+        p.wait_for_selector('#play:not([hidden])')
+        bc.wait_settled(p)
+        if not p.locator('#qKeys [data-act="frac"]').count():
+            out.append('%s: 375 x 667: the keypad has no "/" key over the m and c boxes' % tag)
+        else:
+            p.tap('#in-x')
+            p.tap('#qKeys [data-act="in"][data-val="5"]')
+            p.tap('#qKeys [data-act="frac"]')
+            x = p.evaluate(PF_BOXES_JS)[0]
+            if not (x['split'] and x['top'] == '5'):
+                out.append('%s: 375 x 667: the keypad\'s "/" did not split the m box: %s' % (tag, x))
+            p.tap('#qKeys [data-act="del"]')     # DEL in the empty bottom box joins it again
+            x = p.evaluate(PF_BOXES_JS)[0]
+            if x['split']:
+                out.append('%s: 375 x 667: DEL in the empty bottom box did not join the m box: %s' % (tag, x))
+            sl, c = run(q), pf_value(q['answer']['y'])
+            answer(b, q, {'x': pf_typed(pf_value(sl['answer']['x'])), 'y': pf_typed(c)})
+            p.wait_for_selector('#qFb:not([hidden])')
+            bc.wait_settled(p)
+            shown = p.inner_text('#qSlip').strip() if p.is_visible('#qSlip') else ''
+            if shown != sl['line']:
+                out.append('%s: 375 x 667: the run-over-rise m typed on the keypad: the slip line is %r, expected %r' % (tag, shown, sl['line']))
+        out.extend('%s 375 x 667 page error: %s' % (tag, e) for e in b.errors)
+    finally:
+        b.close()
+    print('Pair fractions: one box that "/" splits (keyboard and keypad), marked by value, the run-over-rise slip named; '
+          'simultaneous equations as before')
+
+
 def page_units(data):
     """The page's units (contract SHARD), in the order of the full run; check() runs those it is given, in this order."""
-    return (['static', 'engine', 'marking', 'start', 'expiry', 'chosen', 'resume', 'results', 'second', 'fraction phones', 'pair labels', 'straight-line graphs']
+    return (['static', 'engine', 'marking', 'start', 'expiry', 'chosen', 'resume', 'results', 'second', 'fraction phones', 'pair labels', 'straight-line graphs', 'pair fractions']
             + [PHONE + t['id'] for t in data['covered']] + ['tall', 'play 1280', 'play bank-first', 'play 320', 'no bank'])
 
 
@@ -1723,6 +1883,8 @@ def run_unit(pw, base, html, data, out, unit):
         guarded(out, 'a negative mixed number typed with "-"', lambda: check_negative_mixed(pw, base, html, out))
     elif unit == 'straight-line graphs':
         guarded(out, 'the straight-line graphs bank in a session', lambda: check_straight_line_topic(pw, base, html, data, out))
+    elif unit == 'pair fractions':
+        guarded(out, 'the fraction pair boxes', lambda: check_pair_fractions(pw, base, html, data, out))
     elif unit == 'pair labels':
         guarded(out, 'the pair labels', lambda: check_pair_labels(pw, base, html, out))
     elif unit == 'start':
@@ -1881,6 +2043,19 @@ PLANTS = [
      [("return { result: rx === 'correct' && ry === 'correct' ? 'correct' : 'wrong', msg: '' };",
        "return { result: rx === 'correct' && (ans.labels || ry === 'correct') ? 'correct' : 'wrong', msg: '' };")],
      ['pair labels'], r'pair labelled m, c: (judge gave|marked right with only)'),
+    ('a fraction pair\'s box read as unreadable when it holds a fraction',
+     [("var fx = MaffsAnswer.fraction(inp.x || ''), fy = MaffsAnswer.fraction(inp.y || '');",
+       "var fx = /\\//.test(inp.x) ? null : MaffsAnswer.fraction(inp.x || ''), fy = MaffsAnswer.fraction(inp.y || '');")],
+     ['pair fractions'], r'pair fractions: (judge gave|.* typed m = |slipFor gave)'),
+    ('a fraction pair\'s slip matched by string, not value',
+     [("var same = function (f, v) { var k = fracOf(v); return f.num * k.den === k.num * f.den; };",
+       "var same = function (f, v, raw) { var k = fracOf(v); return raw.replace(/^-/, '') === (k.den === 1 ? String(Math.abs(k.num)) : Math.abs(k.num) + '/' + k.den) && (raw.charAt(0) === '-') === (k.num < 0); };"),
+      ("return { result: same(fx, ans.x) && same(fy, ans.y) ? 'correct' : 'wrong', msg: '' };",
+       "return { result: same(fx, ans.x, String(inp.x)) && same(fy, ans.y, String(inp.y)) ? 'correct' : 'wrong', msg: '' };")],
+     ['pair fractions'], r'pair fractions: (judge gave|.* \((run x2|equal)\) typed|slipFor gave)'),
+    ('fractions: true ignored (decimal boxes drawn for m and c)',
+     [("if (q.answer.fractions === true) { pairFracs = fractionBoxes(wrap, pl, boxes); break; }", "")],
+     ['pair fractions'], r'pair fractions: .* does not ask in two one-box fraction inputs'),
     ('money at 1 d.p. accepted (SR-2)',
      [("r = MaffsAnswer.money(inp.value, ans.pence / 100);", "r = MaffsAnswer.exact(String(inp.value).replace(/^£/, ''), ans.pence / 100);")],
      ['marking'], r"fx-1\[3\] typed '3\.5' gave 'correct', expected 'format'"),
