@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by Y-SO-STEEP-TIDY, 7 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 068825e, word for word. Done by STRAIGHT-LINE-BANK (#1010, 0a78502, 6 Dec 2026): `straight-line-graphs`, built from Y So Steep? (`schools/assets/six-ps/straight-line-graphs.json`). Not done: `venn-two-way` and `constructions-loci`, so the row stays in `docs/todo.md`, rewritten to those two banks.
+
+### SIX-PS-THREE-BANKS
+
+| SIX-PS-THREE-BANKS | **Three 6 P's banks from live games, stopped at step 1** (#561: source counts short, nothing banked). `venn-two-way`, `straight-line-graphs` and `constructions-loci` do not exist yet. Contract and stop report: `docs/handover/contracts/2026-10-26-six-ps-three-banks.md` and `...-report.md`. | home lane; Project Claude writes the questions the sources lack |
+
 ## Moved by KEYPAD-FRACTION, 3 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 3210370, word for word. Done by #982: the shared keypad (`schools/assets/keypad.js`) has its opt-in "/" key, `{keys: {fraction: true}}`, ported by hand onto today's keypad (the branch `claude/keypad-fraction` was not merged and is left as it is), with `scripts/check-keypad.py`'s fraction check and four plants. No page asks for the key yet, so nothing a visitor sees has changed. Not done here: Y So Steep? turns fractions on (`FRACTIONS = true`, Stage 3) in its own contract, Y-SO-STEEP-FRACTIONS (cloud lane, next).
