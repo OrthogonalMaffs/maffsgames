@@ -66,6 +66,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-07 (cloud): Y-SO-STEEP-TIDY (close-out of Y-SO-STEEP-LIST; two stale docs lines on Y So Steep? and the straight-line bank; `docs/handover/contracts/2026-12-07-y-so-steep-tidy.md`)
+
+Claude Code (cloud), branch `claude/fervent-knuth-j7wv39` from main 068825e. Small tier: merge on green. Docs only; no code, no /updates/ line.
+- **Close-out, Y-SO-STEEP-LIST (#1008):** in this branch's first commit (its entry below; its contract moved). Main's runs on c7bf1a9 and on 0a78502 (#1010) all passed on attempt 1: no distinctly-average flake to record.
+- **Roster row 104:** "one board per stage 1-5 (stage 6 has none yet)" (found exactly once) is now "one board per stage, stage-1..stage-6"; nothing else in the file changed.
+- **`docs/todo.md` SIX-PS-THREE-BANKS (TODO-TRIM):** the row names the two banks still owed, `venn-two-way` and `constructions-loci`; the row as it stood, with straight-line-graphs done by STRAIGHT-LINE-BANK (#1010, 0a78502), is in `docs/history/todo-done.md` under "Moved by Y-SO-STEEP-TIDY, 7 Dec 2026".
+- **For the home lane, STRAIGHT-LINE-BANK's follow-up (4) needs no change:** `python scripts/ci-deps.py --files schools/assets/y-so-steep-gen.js` and `python scripts/ci-deps.py --files games/y-so-steep/index.html` (run on 068825e, each exit 0, 24 verifiers) both select `scripts/gen-six-ps.py`: its literal "y-so-steep" at `scripts/gen-six-ps.py:4571` names the game, and ci-deps.py follows the files the game's page loads. Do not add the game to its `# ci-deps:` header.
+- **Decided for you:** (1) the row's ID stays SIX-PS-THREE-BANKS (its contract files and other documents cite it); only the bold title says two. (2) Y-SO-STEEP-LIST's entry gains its Record line with its Done line, as AGENTS.md's task-record rule asks of a finished entry.
+- **Checks by hand:** personal-details scan of the added lines and commits, skip-CI word check, check-context-size.py; no script touched, so no selftest and no worst-case test.
+- **Next:** the PR ([#1011](https://github.com/OrthogonalMaffs/maffsgames/pull/1011)); merge on green with merge-pr.py.
+
 ## 2026-12-06 (cloud): Y-SO-STEEP-LIST (Y So Steep? listed; `docs/handover/contracts/2026-12-06-y-so-steep-list.md`)
 
 Claude Code (cloud), branch `claude/upbeat-hamilton-ru4j7n` from main 22a163b. Small tier: merge on green.
@@ -75,7 +86,9 @@ Claude Code (cloud), branch `claude/upbeat-hamilton-ru4j7n` from main 22a163b. S
 - **Not changed, for Project Claude:** row 104 still says "one board per stage 1-5 (stage 6 has none yet)", but check-leaderboard-coverage.js declares stage-6 (Y-SO-STEEP-FRACTIONS, 3 Dec); outside the contract's wording for the row.
 - **Checks by hand:** check-resit-page --static, check-leaderboard-coverage.js, check-look-signoff, check-meta, check-updates-months, check-context-size, gen-exam-topics --check (unchanged), check-uses --static, check-levels, audit-register --check, check-site-nav, check-theme, check-answer-logging: all pass. The game's page unchanged.
 - **Gate fix (first fix):** #1008's Gate on 835a0eb failed only Content verifiers 69, the Essentials filter: "y-so-steep: the roster Calculator field is untagged" (an /essentials/ card's data-calc must be the roster's Calculator value). Row 104's Calculator becomes `not allowed`, as the contract's own non-calc card and the page (:186, keypad only) say; no page change (check-calculator.py asks a `not allowed` game only not to load calculator.js; six-sevens-bruv carries no badge either). verify-card-filter.py OK and check-calculator.py PASS locally.
-- **Next:** the PR ([#1008](https://github.com/OrthogonalMaffs/maffsgames/pull/1008)); merge on green with merge-pr.py.
+- **Done (close-out by Y-SO-STEEP-TIDY, 7 Dec):** [#1008](https://github.com/OrthogonalMaffs/maffsgames/pull/1008) squash-merged as c7bf1a9 by merge-pr.py. Main's runs on c7bf1a9, each confirmed with gh api, attempt 1: check-site 47684123600, phone-fit-full 47684123647, pages 47684122650, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-05 (cloud): STM-WORDING (two Spot the Muppet items say exactly which angle or side they mean; `docs/history/contracts/2026-12-05-stm-wording.md`)
 
