@@ -75,7 +75,9 @@ Claude Code (cloud), branch `claude/upbeat-hamilton-ru4j7n` from main 22a163b. S
 - **Not changed, for Project Claude:** row 104 still says "one board per stage 1-5 (stage 6 has none yet)", but check-leaderboard-coverage.js declares stage-6 (Y-SO-STEEP-FRACTIONS, 3 Dec); outside the contract's wording for the row.
 - **Checks by hand:** check-resit-page --static, check-leaderboard-coverage.js, check-look-signoff, check-meta, check-updates-months, check-context-size, gen-exam-topics --check (unchanged), check-uses --static, check-levels, audit-register --check, check-site-nav, check-theme, check-answer-logging: all pass. The game's page unchanged.
 - **Gate fix (first fix):** #1008's Gate on 835a0eb failed only Content verifiers 69, the Essentials filter: "y-so-steep: the roster Calculator field is untagged" (an /essentials/ card's data-calc must be the roster's Calculator value). Row 104's Calculator becomes `not allowed`, as the contract's own non-calc card and the page (:186, keypad only) say; no page change (check-calculator.py asks a `not allowed` game only not to load calculator.js; six-sevens-bruv carries no badge either). verify-card-filter.py OK and check-calculator.py PASS locally.
-- **Next:** the PR ([#1008](https://github.com/OrthogonalMaffs/maffsgames/pull/1008)); merge on green with merge-pr.py.
+- **Done (close-out by Y-SO-STEEP-TIDY, 7 Dec):** [#1008](https://github.com/OrthogonalMaffs/maffsgames/pull/1008) squash-merged as c7bf1a9 by merge-pr.py. Main's runs on c7bf1a9, each confirmed with gh api, attempt 1: check-site 47684123600, phone-fit-full 47684123647, pages 47684122650, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-05 (cloud): STM-WORDING (two Spot the Muppet items say exactly which angle or side they mean; `docs/history/contracts/2026-12-05-stm-wording.md`)
 
