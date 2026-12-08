@@ -594,9 +594,10 @@ ROUTES = {
     "games/its-just-base-60-bruv/index.html": {
         "starts": ["B60.ui.start('stage-1')", "B60.ui.start('stage-2')", "B60.ui.start('stage-3')", "B60.ui.start('stage-4')"],
     },
-    # Five stages, each with the table and in Pro (no table): the lock-hint starts the first; the measurement plays all ten.
+    # Nine stages, each with the table and in Pro (no table): the lock-hint starts the first; the measurement plays all
+    # eighteen (stages 6-9 added by contract D-BY-DX-CHECK-FIX, 8 Dec 2026).
     "games/d-by-dx-why/index.html": {
-        "starts": ["DDX.ui.start('%sstage-%d')" % (p, n) for p in ("", "pro-") for n in range(1, 6)],
+        "starts": ["DDX.ui.start('%sstage-%d')" % (p, n) for p in ("", "pro-") for n in range(1, 10)],
     },
     # The first batch of contract LARGE-SCREEN-RULE (1 Dec 2026): each staged game's stages, by its own ui.start.
     # Five stages, the worked example skipped (true), as the lock-hint starts the first.
