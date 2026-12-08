@@ -137,6 +137,9 @@
     'stage-6':'Stage 6','stage-7':'Stage 7',
     // d by dx? Why? Pro mode, Stage 5 (contract D-BY-DX-BUILD; Jon's lane exception, 26 Nov 2026, 20:48).
     'pro-stage-5':'Pro · Stage 5',
+    // d by dx? Why? integration, stages 8-9 and Pro 6-9 (contract D-BY-DX-INTEGRATE; Jon's lane exception, 8 Dec 2026, 11:57).
+    'stage-8':'Stage 8','stage-9':'Stage 9',
+    'pro-stage-6':'Pro · Stage 6','pro-stage-7':'Pro · Stage 7','pro-stage-8':'Pro · Stage 8','pro-stage-9':'Pro · Stage 9',
     // It's a SINE!!: one board per level and stage (contract ITS-A-SINE; Jon's lane exception, 17 Nov 2026).
     'gcse-stage-1':'GCSE · Stage 1','gcse-stage-2':'GCSE · Stage 2','gcse-stage-3':'GCSE · Stage 3','gcse-all-three':'GCSE · All three',
     'level3-stage-1':'Level 3 · Stage 1','level3-stage-2':'Level 3 · Stage 2','level3-stage-3':'Level 3 · Stage 3','level3-all-three':'Level 3 · All three',

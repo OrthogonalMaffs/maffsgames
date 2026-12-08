@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 # ci-shards: d by dx? Why? (the 60-item bank held to the contract's SHA-256 and counts; every question differentiated in sympy from its own terms; every decoy recomputed from its error key, allowed for its stage (ERR_STAGES) and no two options equal in value; every TeX string, prompt and board line of working re-rendered from its terms, every TeX string read back to its value and every working line equal in sympy to the function or its derivative; every item's two curves finite, inside its window and within 4 times each other's height; the start screen's three pairs each a function and its derivative, none a question in the game; one LINES line per error key; every stage played to the end with the table and in Pro; a right answer and a wrong one each draw the gradient function and wait for Next; the drawn curves read back from the page to f and f' within 1 px, never a decoy; the start screen's two pens at the same x, paused in a hidden tab, still with reduced motion; every item's asking, right and wrong screens above the fold at 375x667, 390x844, 1280x720, 1366x768, 1920x1080 and 2560x1440, normal and Aa, and at 320x568 normal, with the table and in Pro; from 1280 px two columns, the graph's box at least 1.6 times its old area and the table under it; the table's body never able to scroll; every sum in descending powers and no label naming the table's letter; the working's lines at least half an em apart; the start screen at four sizes; fault-injection self-test) | | 4
 # ci-deps: games/d-by-dx-why/ tools/d-by-dx-why/ schools/assets/plot.js
-r"""Independent verification for d by dx? Why? (games/d-by-dx-why/), contracts D-BY-DX-BUILD (26 Nov 2026) and
-D-BY-DX-GRAPH and D-BY-DX-POLISH (27 Nov 2026). SR-30: checked from its first PR.
+r"""Independent verification for d by dx? Why? (games/d-by-dx-why/), contracts D-BY-DX-BUILD (26 Nov 2026),
+D-BY-DX-GRAPH and D-BY-DX-POLISH (27 Nov 2026) and D-BY-DX-INTEGRATE (8 Dec 2026: stages 6 to 9, integration, each
+question with its unscored check step). SR-30: checked from its first PR.
 
 WHAT THIS DOES NOT TRUST
 -------------------------------------------------------------------------------
-The page holds a fixed bank of 60 items and the start screen's three pairs, the output of tools/d-by-dx-why/bank.py
+The page holds a fixed bank of 108 items (60 to differentiate, 48 to integrate) and the start screen's three pairs, the output of tools/d-by-dx-why/bank.py
 embedded one a line. This script never runs or imports that generator: it reads ERR_STAGES and START_SHOW from its
 source as data (ast: literals, and the two helper calls T(...) and F(...) worked out here), reads the bank from the
 page, and works everything out again:
 
-  Bank     the item lines hash to the contract's SHA-256; 60 items, 12 in each of five stages, ids and prompts unique,
-           20 items in each of the three wordings. Each question is rebuilt in sympy from its "q" terms and
+  Bank     the item lines hash to the contract's SHA-256; 108 items, 12 in each of nine stages, ids and prompts unique,
+           20 items in each of the three wordings in stages 1 to 5 and 16 in each of the three in stages 6 to 9. Each question is rebuilt in sympy from its "q" terms and
            differentiated by sympy; the answer's terms must be that derivative. Every decoy is recomputed from its err
            key and the question's terms (the expression that named error gives, written here, with sympy doing the
            calculus where the error is one). No two of an item's four options are equal in value (sympy). Every TeX
@@ -90,9 +91,24 @@ page, and works everything out again:
            at least 1.6 times the 324 x 230 px it had at 1280 x 720 (area in the page's own px, so the zoom is not
            counted); with the table, the table under the graph in the same column; in Pro, no table.
   Start   "start <W>x<H> <normal|Aa>" at 320 x 568, 375 x 667, 1280 x 720 and 1920 x 1080: the picture is on the page,
-           between 40% and the whole of its column wide; no start control (the Pro switch, the five stage buttons) that
+           between 40% and the whole of its column wide; no start control (the Pro switch, the nine stage buttons) that
            ends above the fold without the picture ends below it with the picture; at the two wide sizes every one of
            them ends above the fold; no sideways scroll.
+
+  Integration (stages 6 to 9)
+           each question is integrated by sympy; the answer must be that integral plus C, end in "+C", and
+           differentiate back to the question. Every decoy is recomputed here from its err key (c_missing is the right
+           integral without its + C, and the only decoy without one); no decoy with + C is a true integral (its
+           derivative is not the question). The check step's three options are the question, the question with + C
+           kept, and the stage's one slip in differentiating the answer (the power left as it was; in Stage 8 the
+           power's number not brought down), each recomputed, rendered and read back; only one is right. The TeX
+           reader knows C and the integral sign (an unevaluated sympy Integral). Every working line is rebuilt, read
+           back and differentiated to the question, with + C on the last line and only there. In the browser: the
+           Integrals table in the derivative table's place; the answer drawn with C = 0 over the question and
+           labelled so; after the answer, the check card (open after a right answer, a closed button after a wrong
+           one) with Next absent until its right option is picked, a wrong pick showing its own LINES line and
+           leaving the card open; the score and the events never changed by the check; and every one of those
+           screens measured against the fold at every size.
 
 Work units: "bank" (no browser), "katex 1280x720", "play <W>x<H>" (2), "waits 375x667", "graph <W>x<H>" (2),
 "pens 1280x720", "still 1280x720", "fit <W>x<H> <normal|Aa> <table|pro>" (26), "start <W>x<H> <normal|Aa>" (8) and
@@ -123,9 +139,12 @@ import plant_common as pc  # noqa: E402
 SLUG = 'd-by-dx-why'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 GENERATOR = os.path.join(ROOT, 'tools', SLUG, 'bank.py')
-SHA256 = 'f9ddc279ecce5c136c0dc5311b170aab6bcd3bf7274f43937bcbc20b7a8ec927'   # contract D-BY-DX-POLISH
-STAGE_NAMES = ['Power terms', 'Rewrite first', 'Sin and cos', 'e and ln', 'Sums of terms']
-MODES = ['stage-%d' % n for n in range(1, 6)] + ['pro-stage-%d' % n for n in range(1, 6)]
+SHA256 = '3c698f52c3b7ee74db0d5d29a4b123870bfa64a15becd7006c36c6f76305eb54'   # contract D-BY-DX-INTEGRATE
+STAGE_NAMES = ['Power terms', 'Rewrite first', 'Sin and cos', 'e and ln', 'Sums of terms',
+               'Power terms, backwards', 'Rewrite first, backwards', 'e to a power, backwards', 'Sums of terms, backwards']
+LAST = len(STAGE_NAMES)
+FIRST_INT = 6        # stages 6 to 9 integrate (contract D-BY-DX-INTEGRATE, 8 Dec 2026)
+MODES = ['stage-%d' % n for n in range(1, LAST + 1)] + ['pro-stage-%d' % n for n in range(1, LAST + 1)]
 PER = 8
 PER_STAGE = 12
 FOOTER = 40
@@ -136,7 +155,8 @@ START_SIZES = [(320, 568), (375, 667), (1280, 720), (1920, 1080)]
 WIDE = 1024          # the page's own breakpoint: the graph and the table beside the question from here
 EVENTS = {'game_started', 'question_answered', 'game_completed'}
 VARS = {'x', 'r', 't', 'z'}
-FORMS = {'wrt', 'leib', 'fn'}
+FORMS = {'wrt', 'leib', 'fn'}       # stages 1-5: 20 items in each
+IFORMS = {'int', 'wrt', 'leib'}     # stages 6-9: 16 items in each
 READABLE = 4         # the contract: neither curve more than 4 times the other's height over the item's window
 SAMPLES = 400
 DRAW_S, HOLD_S = 4.0, 3.0   # the start screen: about 4 s drawing a pair, about 3 s left to settle
@@ -144,6 +164,13 @@ DRAW_S, HOLD_S = 4.0, 3.0   # the start screen: about 4 s drawing a pair, about 
 TABLE_HEAD = [r"\(y\) or \(f(x)\)", r"\(\dfrac{dy}{dx}\) or \(f'(x)\)"]
 TABLE = [['x', r'\(x\)', r'\(1\)'], ['axn', r'\(ax^{n}\)', r'\(anx^{n-1}\)'], ['sin', r'\(\sin(ax)\)', r'\(a\cos(ax)\)'],
          ['cos', r'\(\cos(ax)\)', r'\(-a\sin(ax)\)'], ['exp', r'\(e^{ax}\)', r'\(ae^{ax}\)'], ['ln', r'\(\ln(ax)\)', r'\(\frac{1}{x}\)']]
+# The Integrals table (stages 6-9), as the contract gives it: [key, f(x), its integral], and the two headings.
+ITABLE_HEAD = [r"\(f(x)\)", r"\(\displaystyle\int f(x)\,dx\)"]
+ITABLE = [['int_axn', r'\(ax^{n}\)', r'\(\dfrac{ax^{n+1}}{n+1}+C\;\;(n\neq -1)\)'], ['int_exp', r'\(e^{ax}\)', r'\(\dfrac{1}{a}e^{ax}+C\)'],
+          ['int_k', r'\(k\)', r'\(kx+C\)']]
+CHECK_HEAD = 'Check: differentiate the answer.'
+CHECK_DONE = "That's the question: it checks."
+C_LABEL = r'\;\scriptstyle(C = 0)'   # the small label by the integral's curve: it is drawn with C = 0
 # D-BY-DX-POLISH. The graph's box at 1280 x 720 before it, three columns: 324 x 230 px, measured on main 9e05404.
 # From 1280 px the box is at least GRAPH_GROWTH times that area, in the page's own px (the screen's, less the zoom).
 GRAPH_BEFORE = 324 * 230
@@ -276,9 +303,20 @@ def body(t, v, back=False):
     return c < 0, s
 
 
+def has_c(terms):
+    return any(t[0] == 'C' for t in terms)
+
+
+def no_c(terms):
+    return [t for t in terms if t[0] != 'C']
+
+
 def render(terms, v, back=False):
     out = ''
     for i, t in enumerate(terms):
+        if t[0] == 'C':                                  # the constant of integration: "+C", wherever it stands
+            out += '+C'
+            continue
         neg, s = body(t, v, back)
         out += ('-' if neg else ('+' if i else '')) + s
     return out
@@ -288,6 +326,8 @@ def written(q):
     """The question as it is written. Stages 1 and 3-5: its terms as they stand. Stage 2: a negative whole power as a
     stacked fraction over the letter's power, a fractional power as a root."""
     v, terms = q['var'], q['q']
+    if q['stage'] >= FIRST_INT:
+        return render(terms, v, q['stage'] == 7)         # Stage 7: a fraction or a root, as Stage 2's options are written back
     if q['stage'] != 2:
         return render(terms, v)
     c, p = Fraction(terms[0][1]), Fraction(terms[0][2])
@@ -315,8 +355,23 @@ def d_name(q):
     return "f'(%s)" % q['var'] if q['form'] == 'fn' else '\\dfrac{d%s}{d%s}' % (q['dep'], q['var'])
 
 
+def integrand(q, qtex):
+    """The question inside an integral sign: a sum in brackets."""
+    return '\\left(%s\\right)' % qtex if len(q['q']) > 1 else qtex
+
+
+def integral_of(q, qtex):
+    return '\\int %s\\,d%s' % (integrand(q, qtex), q['var'])
+
+
 def prompt_of(q, qtex):
     v, y = q['var'], q['dep']
+    if q['stage'] >= FIRST_INT:
+        if q['form'] == 'int':
+            return 'Find \\(\\displaystyle%s\\)' % integral_of(q, qtex)
+        if q['form'] == 'wrt':
+            return 'Integrate \\(%s\\) with respect to \\(%s\\)' % (qtex, v)
+        return '\\(\\dfrac{d%s}{d%s} = %s\\). Find \\(%s\\)' % (y, v, qtex, y)
     if q['form'] == 'wrt':
         return 'Differentiate \\(%s = %s\\) with respect to \\(%s\\)' % (y, qtex, v)
     if q['form'] == 'leib':
@@ -380,6 +435,45 @@ def working_of(q, ans_tex):
     return w
 
 
+def power_up(c, n, v, lead=True):
+    """c v^n integrated, before any tidying: one added to the power, the whole over the new power."""
+    m = n + 1
+    top = ('' if abs(c) == 1 else ftex(abs(c))) + '%s^{%s}' % (v, ftex(m))
+    return ('-' if c < 0 else ('' if lead else '+')) + '\\dfrac{%s}{%s}' % (top, ftex(m))
+
+
+def int_working_of(q, kind, ans_tex):
+    """An integration item's board lines, rebuilt from its own terms: [(label, right side)]. The first line's left side
+    is the integral, or the dependent letter in the dy/dx wording; the rest carry on. No line repeats the one before."""
+    v, terms = q['var'], q['q']
+    body_terms = no_c(q['answer']['terms'])
+    tidy = ('tidy up', render(body_terms, v))
+    add_one = 'add one to the power, divide by the new power'
+    if kind == 'ipower':
+        c, n = [Fraction(s) for s in terms[0][1:]]
+        w = [(add_one, power_up(c, n, v)), tidy]
+    elif kind in ('ifraction', 'iroot'):
+        c, n = [Fraction(s) for s in terms[0][1:]]
+        first = 'rewrite as a power' if kind == 'ifraction' else 'root to a power: its number on the bottom'
+        w = [(first, '\\int %s\\,d%s' % (render(terms, v), v)), (add_one, power_up(c, n, v)), tidy,
+             ('write it back', render(body_terms, v, True))]
+    elif kind == 'iexp':
+        c, a = [Fraction(s) for s in terms[0][1:]]
+        why = 'divide by the %s; the power stays' % fs(a) if a.denominator == 1 else 'dividing by %s is multiplying by %s; the power stays' % (fs(a), fs(1 / a))
+        e = 'e^{%s}' % (v if a == 1 else ftex(a) + v)
+        w = [(why, ('-' if c < 0 else '') + '\\dfrac{%s}{%s}%s' % (ftex(abs(c)), ftex(a), e)), tidy]
+    else:
+        c, n = [Fraction(s) for s in terms[0][1:]]
+        p = Fraction(terms[1][1])
+        const = len(terms) == 3
+        first = power_up(c, n, v) + power_up(p, Fraction(1), v, lead=False)
+        if const:
+            first += render([['const', '0'], ['pow', terms[2][1], '1']], v)[1:]   # "+5x" or "-3x": a term that is not first
+        w = [('each term on its own' + ('; a number on its own gets the letter' if const else ''), first), tidy]
+    w.append(('+ C: any number differentiates to 0', ans_tex))
+    return [x for i, x in enumerate(w) if i == 0 or x[1] != w[i - 1][1]]
+
+
 # A label that names the table's letter where the question's number belongs (the four labels of D-BY-DX-GRAPH).
 LETTER_LABEL = re.compile(r'^a out front|^a comes down|^ln: the a cancels')
 
@@ -388,7 +482,7 @@ def powers(terms):
     """The power of the letter in each term of a sum of powers and numbers, in the order written (a number is power 0);
     None if a term is neither."""
     out = []
-    for t in terms:
+    for t in no_c(terms):                                # + C is not a power: it comes last, after them all
         if t[0] == 'pow':
             out.append(Fraction(t[2]))
         elif t[0] == 'const':
@@ -410,10 +504,14 @@ def lhs_of(q, side):
 
 # ---------------------------------------------------------------- the calculus, in sympy
 def expr(terms, v):
-    """An item's terms as one sympy expression in the positive symbol v."""
+    """An item's terms as one sympy expression in the positive symbol v. The constant of integration is the symbol C:
+    constant() takes it out again (C as 0)."""
     import sympy as sp
     total = sp.Integer(0)
     for t in terms:
+        if t[0] == 'C':
+            total += sp.Symbol('C')
+            continue
         kind, a = t[0], [sp.Rational(s) for s in t[1:]]
         c = a[0]
         if kind == 'const':
@@ -446,11 +544,19 @@ def same(a, b):
     return sp.simplify(a - b) == 0
 
 
+def c_zero(e):
+    """An expression with the constant of integration taken as 0."""
+    import sympy as sp
+    return sp.sympify(e).subs(sp.Symbol('C'), 0)
+
+
 def fvalue(terms, x):
     """An item's terms at the number x, in floating point (for the curves); a ValueError or an overflow is not finite."""
     try:
         s = 0.0
         for t in terms:
+            if t[0] == 'C':                              # the constant of integration is drawn as 0
+                continue
             k, a = t[0], [float(Fraction(y)) for y in t[1:]]
             c = a[0]
             if k == 'const':
@@ -483,14 +589,19 @@ def fvalue(terms, x):
 class TexReader:
     """This script's own reader of the bank's TeX, into sympy: enough of TeX for a line of this game and no more.
     Numbers, the item's letter, e, + and -, juxtaposition and \\times, ^ with a group or one character, brackets,
-    \\frac and \\dfrac, \\sqrt with or without an index, and \\sin, \\cos, \\ln of a bracketed argument."""
+    \\frac and \\dfrac, \\sqrt with or without an index, and \\sin, \\cos, \\ln of a bracketed argument.
+    For integration: C is the constant of integration (the symbol C), and \\int ... d<letter> is read as sympy's
+    unevaluated Integral of what stands between, in the item's letter; \\left and \\right size a bracket and
+    \\displaystyle a sign, and mean nothing more."""
     TOKEN = re.compile(r'\\[a-zA-Z]+|\\,|\d+|[a-zA-Z]|[{}()\[\]^+\-]|\s+|.')
+    SILENT = ('\\,', '\\left', '\\right', '\\displaystyle')
 
     def __init__(self, tex, v):
         import sympy as sp
         self.sp, self.v, self.tex = sp, v, tex
-        self.toks = [t for t in self.TOKEN.findall(tex) if not t.isspace() and t != '\\,']
+        self.toks = [t for t in self.TOKEN.findall(tex) if not t.isspace() and t not in self.SILENT]
         self.i = 0
+        self.inside = 0      # how many integral signs deep: there, a d ends the integrand
 
     def peek(self):
         return self.toks[self.i] if self.i < len(self.toks) else None
@@ -522,7 +633,7 @@ class TexReader:
         val, n = self.sp.Integer(1), 0
         while True:
             t = self.peek()
-            if t is None or t in ('+', '-', '}', ')', ']'):
+            if t is None or t in ('+', '-', '}', ')', ']') or (t == 'd' and self.inside):
                 break
             if t == '\\times':
                 self.take()
@@ -555,6 +666,15 @@ class TexReader:
             return self.v
         if t == 'e':
             return sp.E
+        if t == 'C':
+            return sp.Symbol('C')
+        if t == '\\int':
+            self.inside += 1
+            inner = self.sum()
+            self.inside -= 1
+            self.take('d')
+            self.take(self.v.name)
+            return sp.Integral(inner, self.v)
         if t in ('\\frac', '\\dfrac'):
             top = self.group()
             return top / self.group()
@@ -599,12 +719,26 @@ def shape(q):
         return kinds[0]
     if st == 5 and kinds in (['pow', 'pow'], ['pow', 'pow', 'const']) and n[1][1] == 1 and n[0][1].denominator == 1 and n[0][1] >= 2:
         return 'sum'                                         # in descending powers: the power term, the linear term, the number
+    # Stages 6 to 9, integration. No power is -1 (its integral is a log, which the table does not have).
+    if st == 6 and kinds == ['pow'] and n[0][1].denominator == 1 and n[0][1] >= 1:
+        return 'ipower'
+    if st == 7 and kinds == ['pow'] and n[0][1].denominator == 1 and n[0][1] <= -2:
+        return 'ifraction'
+    if st == 7 and kinds == ['pow'] and n[0][1].denominator in (2, 3) and n[0][1] > 0:
+        return 'iroot'
+    if st == 8 and kinds == ['exp'] and n[0][1] != 0:
+        return 'iexp'
+    if st == 9 and kinds in (['pow', 'pow'], ['pow', 'pow', 'const']) and n[1][1] == 1 and n[0][1].denominator == 1 and n[0][1] >= 2:
+        return 'isum'
     return None
 
 
 def rows_of(q, kind):
+    if kind == 'isum':
+        return ['int_axn', 'int_k'] if len(q['q']) == 3 else ['int_axn']
     return {'linear': ['x'], 'power': ['axn'], 'fraction': ['axn'], 'root': ['axn'], 'sin': ['sin'], 'cos': ['cos'],
-            'exp': ['exp'], 'ln': ['ln'], 'sum': ['x', 'axn']}[kind]
+            'exp': ['exp'], 'ln': ['ln'], 'sum': ['x', 'axn'], 'ipower': ['int_axn'], 'ifraction': ['int_axn'],
+            'iroot': ['int_axn'], 'iexp': ['int_exp']}[kind]
 
 
 def slip(q, kind, err, v):
@@ -655,7 +789,167 @@ def slip(q, kind, err, v):
     return None
 
 
-def check_curves(tag, f_terms, d_terms, graph, out):
+def int_slip(q, kind, err, v):
+    """The integral the named error gives on this integration question, from the question's own terms, without its
+    + C (the caller adds it, or for c_missing does not); None if the error has no meaning for this kind."""
+    import sympy as sp
+    t = q['q']
+    R = sp.Rational
+    func = expr(t, v)
+    right = sp.integrate(func, v)
+    if err == 'c_missing':
+        return right                                             # the right integral, the + C left off
+    if err == 'differentiated_instead' and kind in ('ipower', 'iexp', 'isum'):
+        return sp.diff(func, v)
+    c, k = R(t[0][1]), R(t[0][2])
+    if kind in ('ipower', 'isum') and err == 'divided_by_old_power':
+        # one added to each power, and the old power on the bottom; a number on its own gets its letter, as it should
+        return sum((R(x[1]) / R(x[2]) * v ** (R(x[2]) + 1) if x[0] == 'pow' else R(x[1]) * v) for x in t)
+    if kind == 'isum' and err == 'constant_lost' and len(t) == 3:
+        return sp.integrate(expr(t[:2], v), v)                   # the number on its own left out
+    if kind == 'ifraction':
+        return {'int_sign_lost': c / abs(k + 1) * v ** (k + 1),  # the new power's minus lost from the bottom
+                'power_taken_off': c / (k - 1) * v ** (k - 1),   # one taken off the power, as in differentiating
+                }.get(err)
+    if kind == 'iroot':
+        return {'root_upside_down': sp.integrate(c * v ** (1 / k), v),   # the root's number on top of the power
+                'power_taken_off': c / (k - 1) * v ** (k - 1)}.get(err)
+    if kind == 'iexp' and err == 'a_not_divided':
+        return func                                              # the power's number not divided by
+    return None
+
+
+def check_slip(q, kind, key, v):
+    """The check step: what the named error gives when the answer is differentiated."""
+    import sympy as sp
+    ans = no_c(q['answer']['terms'])
+    if key == 'c_kept':
+        return expr(q['q'], v) + sp.Symbol('C')                  # the + C carried through the differentiation
+    if key == 'power_kept' and kind != 'iexp':
+        return sum(sp.Rational(x[1]) * sp.Rational(x[2]) * v ** sp.Rational(x[2]) for x in ans)   # the power left as it was
+    if key == 'a_forgotten' and kind == 'iexp':
+        return expr(ans, v)                                      # the power's number not brought down
+    return None
+
+
+def check_int_item(q, kind, v, out, used, allowed):
+    """One integration item (stages 6 to 9), from its own terms."""
+    import sympy as sp
+    iid, st, var = q['id'], q['stage'], q['var']
+    back = st == 7
+    if q['back'] is not back:
+        out.append('%s: "back" is %r; only Stage 7\'s options are written back in the question\'s form' % (iid, q['back']))
+    qtex = written(q)
+    func = expr(q['q'], v)
+    if q['qtex'] != qtex:
+        out.append('%s: question tex %r, rendered from its terms %r' % (iid, q['qtex'], qtex))
+    if not same(read_tex(q['qtex'], v), func):
+        out.append('%s: question tex %r does not read back to its terms' % (iid, q['qtex']))
+    if q['prompt'] != prompt_of(q, qtex):
+        out.append('%s: prompt %r, rebuilt %r' % (iid, q['prompt'], prompt_of(q, qtex)))
+    m = re.search(r'\\\((?:\\displaystyle)?(\\int.*?)\\\)', q['prompt'])
+    if m and not same(read_tex(m.group(1), v).doit(), sp.integrate(func, v)):
+        out.append('%s: the integral in the prompt, %r, is not the integral of its terms' % (iid, m.group(1)))
+    ans = q['answer']
+    integral = sp.integrate(func, v)
+    C = sp.Symbol('C')
+    if not has_c(ans['terms']) or ans['terms'][-1] != ['C'] or not ans['tex'].endswith('+C'):
+        out.append('%s: answer %r does not end in + C' % (iid, ans['tex']))
+    elif not same(expr(ans['terms'], v), integral + C):
+        out.append('%s: answer %r is not the integral, which sympy gives as %s + C' % (iid, ans['tex'], sp.simplify(integral)))
+    if not same(sp.diff(expr(ans['terms'], v), v), func):
+        out.append('%s: answer %r does not differentiate back to the question' % (iid, ans['tex']))
+    ans_tex = render(ans['terms'], var, back)
+    if ans['tex'] != ans_tex:
+        out.append('%s: answer tex %r, rendered from its terms %r' % (iid, ans['tex'], ans_tex))
+    if len(q['decoys']) != 3:
+        out.append('%s: %d decoys, not 3' % (iid, len(q['decoys'])))
+    lacking = [d['err'] for d in q['decoys'] if not has_c(d['terms'])]
+    if lacking != ['c_missing']:
+        out.append('%s: the decoys without + C are %s; there is one, c_missing' % (iid, lacking))
+    for d in q['decoys']:
+        used.add(d['err'])
+        if d['err'] not in allowed:
+            out.append('%s: %s is not a key of ERR_STAGES' % (iid, d['err']))
+        elif st not in allowed[d['err']]:
+            out.append('%s: %s is not allowed in stage %d' % (iid, d['err'], st))
+        if d['tex'] != render(d['terms'], var, back):
+            out.append('%s: decoy %s tex %r, rendered from its terms %r' % (iid, d['err'], d['tex'], render(d['terms'], var, back)))
+        if has_c(d['terms']) and d['terms'][-1] != ['C']:
+            out.append('%s: decoy %s has its + C before the end' % (iid, d['err']))
+        # A decoy with + C must be wrong whatever C is: its derivative is not the question.
+        if has_c(d['terms']) and same(sp.diff(expr(d['terms'], v), v), func):
+            out.append('%s: decoy %s, %r, is a true integral of the question' % (iid, d['err'], d['tex']))
+        want = int_slip(q, kind, d['err'], v)
+        if want is None:
+            out.append('%s: this script has no %s error for a %s question' % (iid, d['err'], kind))
+        elif not same(expr(d['terms'], v), want + (0 if d['err'] == 'c_missing' else C)):
+            out.append('%s: decoy %s is %r, recomputed %s%s' % (iid, d['err'], d['tex'], sp.simplify(want), '' if d['err'] == 'c_missing' else ' + C'))
+    if len({d['err'] for d in q['decoys']}) != len(q['decoys']):
+        out.append('%s: an error key is used twice' % iid)
+    opts = [ans] + q['decoys']
+    for o in opts:
+        if not same(read_tex(o['tex'], v), expr(o['terms'], v)):
+            out.append('%s: option tex %r does not read back to its terms' % (iid, o['tex']))
+    for i in range(len(opts)):
+        for j in range(i + 1, len(opts)):
+            if opts[i]['tex'] == opts[j]['tex'] or same(expr(opts[i]['terms'], v), expr(opts[j]['terms'], v)):
+                out.append('%s: options %r and %r are equal in value' % (iid, opts[i]['tex'], opts[j]['tex']))
+    if q['rows'] != rows_of(q, kind):
+        out.append('%s: rows %s, a %s question needs %s' % (iid, q['rows'], kind, rows_of(q, kind)))
+    # The check step: the question, the question with + C kept, and one named slip in differentiating the answer.
+    ck = q.get('check') or []
+    third = 'a_forgotten' if kind == 'iexp' else 'power_kept'
+    if [o.get('key') for o in ck] != ['right', 'c_kept', third]:
+        out.append('%s: check options %s, not right, c_kept and %s' % (iid, [o.get('key') for o in ck], third))
+    else:
+        if ck[0]['tex'] != q['qtex'] or ck[0]['terms'] != q['q']:
+            out.append('%s: the check\'s right option %r is not the question %r' % (iid, ck[0]['tex'], q['qtex']))
+        if not same(sp.diff(expr(ans['terms'], v), v), expr(ck[0]['terms'], v)):
+            out.append('%s: the check\'s right option %r is not the answer differentiated' % (iid, ck[0]['tex']))
+        if ck[1]['terms'] != q['q'] + [['C']]:
+            out.append('%s: the check\'s c_kept option is not the question with + C' % iid)
+        for o in ck:
+            if o['key'] != 'right':
+                used.add(o['key'])
+                if st not in allowed.get(o['key'], ()):
+                    out.append('%s: check option %s is not allowed in stage %d' % (iid, o['key'], st))
+                want = check_slip(q, kind, o['key'], v)
+                if want is None or not same(expr(o['terms'], v), want):
+                    out.append('%s: check option %s is %r, recomputed %s' % (iid, o['key'], o['tex'], want if want is None else sp.simplify(want)))
+                if same(expr(o['terms'], v), func):
+                    out.append('%s: check option %s, %r, is equal to the question: two right options' % (iid, o['key'], o['tex']))
+            if o['tex'] != render(o['terms'], var, back):
+                out.append('%s: check option %s tex %r, rendered from its terms %r' % (iid, o['key'], o['tex'], render(o['terms'], var, back)))
+            if not same(read_tex(o['tex'], v), expr(o['terms'], v)):
+                out.append('%s: check option tex %r does not read back to its terms' % (iid, o['tex']))
+        if len({o['tex'] for o in ck}) != 3:
+            out.append('%s: two check options are written alike' % iid)
+    # The working: rebuilt line for line; every right side read back and differentiated to the question.
+    first = q['dep'] if q['form'] == 'leib' else integral_of(q, qtex)
+    work = [{'why': w, 'lhs': first if n == 0 else '', 'rhs': rhs} for n, (w, rhs) in enumerate(int_working_of(q, kind, ans_tex))]
+    if q['working'] != work:
+        out.append('%s: working %r, rebuilt %r' % (iid, q['working'], work))
+    for n, w in enumerate(q['working'], 1):
+        if n == 1 and q['form'] != 'leib' and not same(read_tex(w['lhs'], v).doit(), integral):
+            out.append('%s: working line 1 has %r on the left, which is not the integral of the question' % (iid, w['lhs']))
+        got = read_tex(w['rhs'], v)
+        if not same(sp.diff(got.doit(), v), func):
+            out.append('%s: working line %d (... = %s) is not an integral of the question' % (iid, n, w['rhs']))
+        if has_c(read_c(got)) != (n == len(q['working'])):
+            out.append('%s: working line %d (... = %s): + C belongs on the last line, and only there' % (iid, n, w['rhs']))
+    if not q['working'] or q['working'][-1]['rhs'] != ans['tex']:
+        out.append('%s: the working does not end on the answer %r' % (iid, ans['tex']))
+    check_curves(iid, q['q'], ans['terms'], q['graph'], out, ('the question', 'the integral (C = 0)'))
+
+
+def read_c(e):
+    """[['C']] if the expression has the constant of integration in it, [] if not (for has_c)."""
+    import sympy as sp
+    return [['C']] if sp.Symbol('C') in sp.sympify(e).free_symbols else []
+
+
+def check_curves(tag, f_terms, d_terms, graph, out, names=('the function', 'the gradient function')):
     """A pair of curves on a window: finite and inside the y-range at every sample, and neither more than READABLE times
     the other's height."""
     try:
@@ -667,7 +961,7 @@ def check_curves(tag, f_terms, d_terms, graph, out):
         out.append('%s: its graph window %r is not a window with ticks "num" or "pi"' % (tag, graph))
         return
     top = {}
-    for name, terms in (('the function', f_terms), ('the gradient function', d_terms)):
+    for name, terms in zip(names, (f_terms, d_terms)):
         ys = [fvalue(terms, lo + (hi - lo) * i / SAMPLES) for i in range(SAMPLES + 1)]
         bad = [i for i, y in enumerate(ys) if not math.isfinite(y)]
         if bad:
@@ -676,7 +970,7 @@ def check_curves(tag, f_terms, d_terms, graph, out):
         if min(ys) < ylo - 1e-9 or max(ys) > yhi + 1e-9:
             out.append('%s: %s runs from %g to %g, outside its y-range %g to %g' % (tag, name, min(ys), max(ys), ylo, yhi))
         top[name] = max(abs(y) for y in ys)
-    a, b = top['the function'], top['the gradient function']
+    a, b = top[names[0]], top[names[1]]
     if not a or not b or max(a / b, b / a) > READABLE + 1e-9:
         out.append('%s: one curve is more than %d times the other\'s height (%g and %g) over its window' % (tag, READABLE, a, b))
 
@@ -689,14 +983,17 @@ def check_bank(html, out, info):
     if digest != SHA256:
         out.append('bank: the item lines hash to %s, the contract says %s' % (digest, SHA256))
     items = [json.loads(ln) for ln in raw]
-    if len(items) != 60:
-        out.append('bank: %d items, not 60' % len(items))
+    if len(items) != LAST * PER_STAGE:
+        out.append('bank: %d items, not %d' % (len(items), LAST * PER_STAGE))
     count = Counter(q.get('stage') for q in items)
-    if count != {n: PER_STAGE for n in range(1, 6)}:
-        out.append('bank: items a stage %s, not 12 in each of stages 1 to 5' % dict(count))
-    forms = Counter(q.get('form') for q in items)
+    if count != {n: PER_STAGE for n in range(1, LAST + 1)}:
+        out.append('bank: items a stage %s, not 12 in each of stages 1 to %d' % (dict(count), LAST))
+    forms = Counter(q.get('form') for q in items if isinstance(q.get('stage'), int) and q['stage'] < FIRST_INT)
     if set(forms) != FORMS or set(forms.values()) != {20}:
-        out.append('bank: wordings %s, not 20 items in each of wrt, leib and fn' % dict(forms))
+        out.append('bank: wordings in stages 1 to 5 %s, not 20 items in each of wrt, leib and fn' % dict(forms))
+    iforms = Counter(q.get('form') for q in items if isinstance(q.get('stage'), int) and q['stage'] >= FIRST_INT)
+    if set(iforms) != IFORMS or set(iforms.values()) != {16}:
+        out.append('bank: wordings in stages 6 to 9 %s, not 16 items in each of int, wrt and leib' % dict(iforms))
     for what in ('id', 'prompt'):
         for val, n in Counter(q.get(what) for q in items).items():
             if n > 1:
@@ -712,12 +1009,15 @@ def check_bank(html, out, info):
             seq[st] += 1
             if iid != 's%d-%02d' % (st, seq[st]):
                 out.append('%s: id should be s%d-%02d (its stage, then its place in it)' % (iid, st, seq[st]))
-            if q['var'] not in VARS or q['form'] not in FORMS:
+            integ = st >= FIRST_INT
+            if q['var'] not in VARS or q['form'] not in (IFORMS if integ else FORMS):
                 out.append('%s: letter %r or wording %r is not one the game uses' % (iid, q.get('var'), q.get('form')))
                 continue
             if q['dep'] != dep_of(q, seq[st]):
                 out.append('%s: dependent letter %r, should be %r' % (iid, q.get('dep'), dep_of(q, seq[st])))
-            if st == 5:
+            if integ != ('check' in q):
+                out.append('%s: a check step belongs to every integration item, and to no other' % iid)
+            if st in (5, 9):
                 # Every sum in descending powers (Jon, 27 Nov 2026): the question, the answer and each decoy.
                 for what, terms in [('question', q['q']), ('answer', q['answer']['terms'])] + [('decoy ' + d['err'], d['terms']) for d in q['decoys']]:
                     if not descending(terms):
@@ -726,6 +1026,11 @@ def check_bank(html, out, info):
             if kind is None:
                 out.append('%s: its terms %s are not a stage %d question' % (iid, q['q'], st))
                 continue
+            if integ:
+                check_int_item(q, kind, sp.Symbol(q['var'], positive=True), out, used, allowed)
+                continue
+            if has_c(q['answer']['terms']) or any(has_c(d['terms']) for d in q['decoys']):
+                out.append('%s: + C in a differentiation item' % iid)
             back = st == 2
             if q['back'] is not back:
                 out.append('%s: "back" is %r; only Stage 2\'s options are written back in the question\'s form' % (iid, q['back']))
@@ -893,10 +1198,14 @@ KATEX_JS = r"""() => {
     mixed(q.id + ' prompt', q.prompt); one(q.id + ' question', q.qtex); one(q.id + ' answer', q.answer.tex);
     q.decoys.forEach(d => one(q.id + ' decoy ' + d.err, d.tex));
     q.working.forEach(w => { if (w.lhs) one(q.id + ' working', w.lhs); one(q.id + ' working', '{}= ' + w.rhs); });
+    if (q.check) { q.check.forEach(o => one(q.id + ' check ' + o.key, o.tex));
+      one(q.id + ' check question', '\\dfrac{d}{d' + q.var + '}\\left(' + q.answer.tex + '\\right) ='); }
   }
   DDX.startShow().forEach((p, i) => { one('start pair ' + (i + 1), 'y = ' + p.qtex); one('start pair ' + (i + 1), '\\dfrac{dy}{dx} = ' + p.dtex); });
   DDX.TABLE_HEAD.forEach(h => mixed('table heading', h));
   DDX.TABLE.forEach(r => { mixed('table row ' + r[0], r[1]); mixed('table row ' + r[0], r[2]); });
+  DDX.ITABLE_HEAD.forEach(h => mixed('integrals heading', h));
+  DDX.ITABLE.forEach(r => { mixed('integrals row ' + r[0], r[1]); mixed('integrals row ' + r[0], r[2]); });
   return { n: seen.size, bad };
 }"""
 
@@ -910,7 +1219,13 @@ SCREEN_JS = r"""() => {
   const t = document.getElementById('dtable');
   const cell = (el) => { const a = el && el.querySelector('annotation'); return a ? a.textContent : null; };
   const g = DDX.ui.graph(), next = document.querySelector('#feedback .maffs-next');
-  return { state: DDX.ui.state(), mode: DDX.ui.mode(), q: DDX.ui.question(), score: DDX.ui.score(), opts,
+  const ck = document.getElementById('ck'), wk = document.getElementById('wk'), msg = document.getElementById('ckMsg');
+  const up = (el) => !!el && el.getBoundingClientRect().height > 0;
+  const check = ck ? { at: ck.dataset.check, go: up(document.getElementById('ckGo')), body: up(document.getElementById('ckBody')),
+    head: ck.querySelector('.ck-h') ? ck.querySelector('.ck-h').textContent : null, q: cell(ck.querySelector('.ck-q')),
+    opts: [...ck.querySelectorAll('.ck-opt')].map(b => ({ val: b.dataset.val, cls: b.className, off: b.disabled, katex: b.querySelectorAll('.katex').length })),
+    msg: msg ? msg.textContent : null, key: msg ? msg.dataset.key || null : null } : null;
+  return { check, working: wk ? { open: wk.open } : null, state: DDX.ui.state(), mode: DDX.ui.mode(), q: DDX.ui.question(), score: DDX.ui.score(), opts,
            why: fb ? fb.dataset.why : null, err: fb ? fb.dataset.err || null : null, errText: err ? err.textContent : null,
            head: head ? head.textContent : null, headTex: head ? cell(head) : null,
            fbText: fb ? fb.textContent : '', oldAnswer: fb ? fb.querySelectorAll('.fb-ans').length : 0,
@@ -924,7 +1239,7 @@ SCREEN_JS = r"""() => {
            tables: document.querySelectorAll('#game table.dt').length,
            graph: { there: g.there, open: g.open, label: g.label, curves: g.plot ? g.plot.curves.map(c => c.id) : null,
                     paths: [...document.querySelectorAll('#dgraph path.maffs-plot-curve')].map(p => p.dataset.curve) },
-           table: t ? { open: t.open, shown: t.querySelector('summary').getBoundingClientRect().height > 0,
+           table: t ? { kind: t.dataset.table, open: t.open, shown: t.querySelector('summary').getBoundingClientRect().height > 0,
                         label: [...t.querySelectorAll('summary span')].find(s => s.getBoundingClientRect().height > 0)?.textContent || null,
                         head: [...t.querySelectorAll('thead th')].map(th => [...th.querySelectorAll('annotation')].map(a => a.textContent)),
                         rows: [...t.querySelectorAll('tbody tr')].map(r => [r.dataset.row].concat([...r.querySelectorAll('td')].map(cell))),
@@ -952,9 +1267,11 @@ def check_table(tag, s, size, out, lit):
         return
     if t['open'] != (size[0] >= WIDE):
         out.append('%s: the table is %s at %dx%d (open from 1024 px wide, a closed panel on anything narrower)' % ((tag, 'open' if t['open'] else 'closed') + size))
-    if t['label'] != 'Derivative table':
-        out.append('%s: the table\'s panel is labelled %r' % (tag, t['label']))
-    if t['head'] != [tex_in(h) for h in TABLE_HEAD] or t['rows'] != [[r[0]] + tex_in(r[1]) + tex_in(r[2]) for r in TABLE]:
+    integ = int(s['mode'][-1]) >= FIRST_INT              # stages 6-9: the Integrals table, in the derivative table's place
+    head, rows = (ITABLE_HEAD, ITABLE) if integ else (TABLE_HEAD, TABLE)
+    if t['label'] != ('Integrals' if integ else 'Derivative table') or t['kind'] != ('integrals' if integ else 'derivatives'):
+        out.append('%s: the table\'s panel is labelled %r (%s)' % (tag, t['label'], t['kind']))
+    if t['head'] != [tex_in(h) for h in head] or t['rows'] != [[r[0]] + tex_in(r[1]) + tex_in(r[2]) for r in rows]:
         out.append('%s: the table is not the contract\'s (headings %s, rows %s)' % (tag, t['head'], t['rows']))
     if t['open'] and not t['cellsShown']:
         out.append('%s: the open table has a row that is not showing' % tag)
@@ -966,13 +1283,15 @@ def check_graph_panel(tag, s, size, out, answered, opened=False):
     """The graph's panel on a question: there (Pro or not), open from 1024 px, the function alone until the answer and
     the function and the gradient function after it; its closed button says which."""
     g = s['graph']
-    want = ['f', 'd'] if answered else ['f']
+    integ = int(s['mode'][-1]) >= FIRST_INT              # stages 6-9: the integral (C = 0) drawn over the question
+    want = ['f', 'F' if integ else 'd'] if answered else ['f']
+    see = 'See the integral' if integ else 'See the gradient function'
     if not g['there']:
         out.append('%s: no graph in the page' % tag)
         return
     if g['open'] != (size[0] >= WIDE or opened):
         out.append('%s: the graph\'s panel is %s at %dx%d (open from 1024 px wide, closed until the student opens it on anything narrower)' % ((tag, 'open' if g['open'] else 'closed') + size))
-    if g['label'] != ('See the gradient function' if answered else 'Graph'):
+    if g['label'] != (see if answered else 'Graph'):
         out.append('%s: the graph\'s button reads %r %s' % (tag, g['label'], 'after an answer' if answered else 'while the question stands'))
     if g['curves'] != want or g['paths'] != want:
         out.append('%s: the graph holds %s (the page draws %s), should be %s' % (tag, g['curves'], g['paths'], want))
@@ -981,6 +1300,8 @@ def check_graph_panel(tag, s, size, out, answered, opened=False):
 def play(page, m, lines, size, out):
     st = int(m[-1])
     pro = m.startswith('pro-')
+    integ = st >= FIRST_INT
+    table = ITABLE if integ else TABLE
     page.evaluate('() => { window.__ev = []; window.__sub = []; }')
     # Through the start screen itself: the Pro switch set as the run needs, then the stage's own button.
     if page.evaluate("document.getElementById('proBtn').getAttribute('aria-pressed') === 'true'") != pro:
@@ -1013,15 +1334,20 @@ def play(page, m, lines, size, out):
             right += 1
             if a['why'] != 'right' or not (a['head'] or '').startswith('Right: ') or a['headTex'] != q['answer']['tex']:
                 out.append('%s: the right answer shows %r (%s), not "Right: " and the answer' % (tag, a['head'], a['why']))
-            if a['state'] != 'done' or not a['next']:
+            if integ:
+                # The check card opens at once, under "Right:"; Next waits for its right option.
+                if a['state'] != 'checking' or not a['check'] or a['check']['at'] != 'open' or not a['check']['body']:
+                    out.append('%s: a right answer does not open the check card (state %s, card %s)' % (tag, a['state'], a['check'] and a['check']['at']))
+                    return
+            elif a['state'] != 'done' or not a['next']:
                 out.append('%s: a right answer does not wait on Next (state %s)' % (tag, a['state']))
                 return
         else:
             d = q['decoys'][(k // 2) % 3]
             page.evaluate(PRESS_JS, d['tex'])
             a = page.evaluate(SCREEN_JS)
-            check_wrong(tag, q, d, a, lines, out)
-            check_table(tag, a, size, out, [r[0] for r in TABLE if r[0] in q['rows']])
+            check_wrong(tag, q, d, a, lines, out, integ)
+            check_table(tag, a, size, out, [r[0] for r in table if r[0] in q['rows']])
             if a['score'] != right:
                 out.append('%s: a wrong answer changed the score to %d' % (tag, a['score']))
             if size[0] < WIDE and k == 1:
@@ -1030,6 +1356,8 @@ def play(page, m, lines, size, out):
                 a = page.evaluate(SCREEN_JS)
                 opened = True
         check_graph_panel(tag, a, size, out, answered=True, opened=opened)
+        if integ and not play_check(page, tag, q, a, k, right, lines, out):
+            return
         page.evaluate('DDX.ui.next()')
         if page.evaluate('DDX.ui.state()') not in ('asking', 'over'):
             out.append('%s: Next did not move on' % tag)
@@ -1064,8 +1392,80 @@ def play(page, m, lines, size, out):
     page.evaluate("document.getElementById('menuBtn').click()")
 
 
-def check_wrong(tag, q, d, a, lines, out):
-    """A wrong answer's screen: the chosen option's own line, the working, the table rows, Next, the marks."""
+def play_check(page, tag, q, a, k, score, lines, out):
+    """An integration question's check step, after the answer is marked (a is the screen then). The card is the
+    contract's: its heading, d/dx of the answer, three options by dataset.val. After a wrong answer it comes closed, a
+    button that opens it. Every other question a wrong option is picked first: its own line, the card stays, no Next.
+    Then the right one: Next. The score and the events never change. False if the run cannot go on."""
+    c = a['check']
+    if a['next']:
+        out.append('%s: Next is there before the check\'s right option is picked' % tag)
+        return False
+    if a['state'] != 'checking' or not c:
+        out.append('%s: no check card after the answer (state %s)' % (tag, a['state']))
+        return False
+    events = page.evaluate('window.__ev.length')
+    if c['at'] == 'closed':
+        if not c['go'] or c['body']:
+            out.append('%s: the closed check card is not one button (button %s, body showing %s)' % (tag, c['go'], c['body']))
+        if not page.evaluate('DDX.ui.openCheck()'):
+            out.append('%s: the check card does not open' % tag)
+            return False
+        a = page.evaluate(SCREEN_JS)
+        c = a['check']
+        if c['go'] or not c['body'] or a['next'] or (a['working'] or {}).get('open'):
+            out.append('%s: the opened check card: button %s, body %s, Next %s, the working %s' % (tag, c['go'], c['body'], a['next'], a['working']))
+    want_q = '\\dfrac{d}{d%s}\\left(%s\\right) =' % (q['var'], q['answer']['tex'])
+    if c['head'] != CHECK_HEAD or c['q'] != want_q:
+        out.append('%s: the check card reads %r and %r, not %r and %r' % (tag, c['head'], c['q'], CHECK_HEAD, want_q))
+    want = sorted(o['tex'] for o in q['check'])
+    if sorted(o['val'] for o in c['opts']) != want or len(c['opts']) != 3 or any(o['katex'] < 1 or o['off'] for o in c['opts']):
+        out.append('%s: check options %s, should be the three %s, each by dataset.val, in KaTeX and ready to press' % (tag, [(o['val'], o['katex'], o['off']) for o in c['opts']], want))
+        return False
+    if c['msg']:
+        out.append('%s: the check card says %r before anything is picked' % (tag, c['msg']))
+    if k % 4 < 2:
+        bad = q['check'][1 + (k // 4) % 2]                # c_kept, then the stage's own slip, turn about
+        if not page.evaluate('(key) => DDX.ui.check(key)', bad['key']):
+            out.append('%s: the check option %s cannot be pressed' % (tag, bad['key']))
+            return False
+        b = page.evaluate(SCREEN_JS)
+        if b['next'] or b['state'] != 'checking':
+            out.append('%s: Next is there before the check\'s right option is picked (after %s; state %s)' % (tag, bad['key'], b['state']))
+            return False
+        if b['check']['key'] != bad['key'] or b['check']['msg'] != lines.get(bad['key']):
+            out.append('%s: picking %r (%s) in the check shows %r, not the LINES line for %s' % (tag, bad['tex'], bad['key'], b['check']['msg'], bad['key']))
+        marks = {o['val']: (o['cls'], o['off']) for o in b['check']['opts']}
+        if 'is-wrong' not in marks[bad['tex']][0] or not marks[bad['tex']][1] or any(off for val, (cls, off) in marks.items() if val != bad['tex']):
+            out.append('%s: after a wrong check pick, that option is not marked and locked with the others left to press (%s)' % (tag, marks))
+        if b['score'] != score:
+            out.append('%s: the check changed the score to %d' % (tag, b['score']))
+    if not page.evaluate("DDX.ui.check('right')"):
+        out.append('%s: the check\'s right option cannot be pressed' % tag)
+        return False
+    b = page.evaluate(SCREEN_JS)
+    want_state = 'done' if a['why'] == 'right' else 'wrong'
+    if b['state'] != want_state or not b['next']:
+        out.append('%s: the check\'s right option does not bring Next (state %s)' % (tag, b['state']))
+        return False
+    if b['check']['at'] != 'done' or b['check']['key'] != 'right' or b['check']['msg'] != CHECK_DONE or not all(o['off'] for o in b['check']['opts']):
+        out.append('%s: the finished check card reads %r (%s), not %r with its options locked' % (tag, b['check']['msg'], b['check']['at'], CHECK_DONE))
+    right_cls = [o['cls'] for o in b['check']['opts'] if o['val'] == q['check'][0]['tex']]
+    if not right_cls or 'is-right' not in right_cls[0]:
+        out.append('%s: the check\'s right option is not marked right' % tag)
+    if b['score'] != score:
+        out.append('%s: the check changed the score to %d' % (tag, b['score']))
+    if page.evaluate('window.__ev.length') != events:
+        out.append('%s: the check step sent an event' % tag)
+    if b['katexErrors']:
+        out.append('%s: KaTeX shows %d error(s) in the check' % (tag, b['katexErrors']))
+    return True
+
+
+def check_wrong(tag, q, d, a, lines, out, integ=False):
+    """A wrong answer's screen: the chosen option's own line, the working, the table rows, Next, the marks. An
+    integration item's Next waits for its check (play_check); its working sits open in its fold-out."""
+    table = ITABLE if integ else TABLE
     if a['why'] != 'wrong':
         out.append('%s: %r is marked %s, not wrong' % (tag, d['tex'], a['why']))
         return
@@ -1076,13 +1476,18 @@ def check_wrong(tag, q, d, a, lines, out):
     want = [{'why': w['why'], 'lhs': w['lhs'] or None, 'rhs': '{}= ' + w['rhs']} for w in q['working']]
     if a['worked'] != want:
         out.append('%s: the working shown is %s, the item\'s is %s' % (tag, a['worked'], want))
-    want = [r[0] for r in TABLE if r[0] in q['rows']]
-    if a['rowsHead'] != 'From the table:' or a['rows'] != want or a['rowsTex'] != [tex_in(r[1]) + tex_in(r[2]) for r in TABLE if r[0] in q['rows']]:
+    want = [r[0] for r in table if r[0] in q['rows']]
+    if a['rowsHead'] != 'From the table:' or a['rows'] != want or a['rowsTex'] != [tex_in(r[1]) + tex_in(r[2]) for r in table if r[0] in q['rows']]:
         out.append('%s: the table rows shown are %s under %r, should be %s under "From the table:"' % (tag, a['rows'], a['rowsHead'], want))
     if a['katexErrors']:
         out.append('%s: KaTeX shows %d error(s)' % (tag, a['katexErrors']))
-    if not a['next']:
+    if integ:
+        if not a['working'] or not a['working']['open']:
+            out.append('%s: the working is not open in its fold-out after a wrong answer (%s)' % (tag, a['working']))
+    elif not a['next']:
         out.append('%s: no Next after a wrong answer' % tag)
+    elif a['check'] or a['working']:
+        out.append('%s: a check card or a working fold-out on a differentiation question' % tag)
     marks = {o['val']: o['cls'] for o in a['opts']}
     if 'is-wrong' not in marks.get(d['tex'], '') or 'is-right' not in marks.get(q['answer']['tex'], '') or not all(o['off'] for o in a['opts']):
         out.append('%s: the chosen option is not marked wrong, the answer right and every option locked (%s)' % (tag, marks))
@@ -1153,7 +1558,7 @@ READ_GRAPH = r"""
       letters: Object.fromEntries([...host.querySelectorAll('.maffs-plot-letter')].map(n => [n.dataset.axis, tex(n)])) };
   };
 """
-GRAPH_JS = r"""async ([id, val, pro, wait]) => {""" + READ_GRAPH + r"""
+GRAPH_JS = r"""async ([id, val, pro, wait, sec]) => {""" + READ_GRAPH + r"""
   DDX.ui.preview(id, pro);
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
   await frame(); await frame();
@@ -1173,9 +1578,9 @@ GRAPH_JS = r"""async ([id, val, pro, wait]) => {""" + READ_GRAPH + r"""
   let drew = null;
   if (wait) {                                               // the gradient function draws in, and finishes
     const t0 = performance.now();
-    const p = () => { const d = host.querySelector('path[data-curve="d"]'); return d ? +d.dataset.progress : -1; };
+    const p = () => { const d = host.querySelector('path[data-curve="' + sec + '"]'); return d ? +d.dataset.progress : -1; };
     while (p() < 1 && performance.now() - t0 < 3000) await frame();
-    drew = { start: (first.paths.find(x => x.id === 'd') || {}).progress, end: p(), ms: performance.now() - t0 };
+    drew = { start: (first.paths.find(x => x.id === sec) || {}).progress, end: p(), ms: performance.now() - t0 };
   }
   return { asking, answered: { panel: at, graph: readGraph(host), drew, state: DDX.ui.state() } };
 }"""
@@ -1226,12 +1631,18 @@ def check_curve(tag, what, p, terms, window, width, out):
 
 
 def check_graphs(page, items, size, lines, out, info):
-    """Every item's graph: the function with the question, the function and the gradient function after a wrong answer."""
+    """Every item's graph: the function with the question, the function and the gradient function after a wrong answer.
+    An integration item's is the same picture backwards: the question is the gradient function, labelled as one, and
+    the answer with C = 0 is drawn over it, labelled with the dependent letter and "C = 0"."""
     worst, n = 0.0, 0
     for k, q in enumerate(items):
         d = q['decoys'][k % 3]
         tag = '%s at %dx%d, graph' % ((q['id'],) + size)
-        r = page.evaluate(GRAPH_JS, [q['id'], d['tex'], k % 2 == 1, k % PER_STAGE == 0])
+        integ = q['stage'] >= FIRST_INT
+        sec = 'F' if integ else 'd'
+        first_name, sec_name = (d_name(q), q['dep'] + C_LABEL) if integ else (f_name(q), d_name(q))
+        what1, what2 = ('the question', 'the integral') if integ else ('the function', 'the gradient function')
+        r = page.evaluate(GRAPH_JS, [q['id'], d['tex'], k % 2 == 1, k % PER_STAGE == 0, sec])
         n += 1
         if r is None or r['asking']['graph'] is None:
             out.append('%s: no graph in the page with the question' % tag)
@@ -1243,22 +1654,22 @@ def check_graphs(page, items, size, lines, out, info):
         g = a['graph']
         if [p['id'] for p in g['paths']] != ['f']:
             out.append('%s: with the question it draws %s, not the function alone' % (tag, [p['id'] for p in g['paths']]))
-        if [(x['id'], x['tex']) for x in g['names']] != [('f', f_name(q))] or g['letters'] != {'x': q['var'], 'y': q['dep']}:
-            out.append('%s: the curve is labelled %s and the axes %s; the prompt names %r, the letters are %r and %r' % (tag, [(x['id'], x['tex']) for x in g['names']], g['letters'], f_name(q), q['var'], q['dep']))
+        if [(x['id'], x['tex']) for x in g['names']] != [('f', first_name)] or g['letters'] != {'x': q['var'], 'y': q['dep']}:
+            out.append('%s: the curve is labelled %s and the axes %s; the prompt names %r, the letters are %r and %r' % (tag, [(x['id'], x['tex']) for x in g['names']], g['letters'], first_name, q['var'], q['dep']))
         b = r['answered']
         if b is None:
             out.append('%s: the option %r is not on screen' % (tag, d['tex']))
             continue
-        if b['state'] != 'wrong' or b['panel']['label'] != 'See the gradient function':
+        if b['state'] != ('checking' if integ else 'wrong') or b['panel']['label'] != ('See the integral' if integ else 'See the gradient function'):
             out.append('%s: after a wrong answer (state %s) its button reads %r' % (tag, b['state'], b['panel']['label']))
         g = b['graph']
-        if g is None or [p['id'] for p in g['paths']] != ['f', 'd'] or g['tips']:
-            out.append('%s: after an answer it draws %s, not the function and the gradient function and nothing else' % (tag, g and [p['id'] for p in g['paths']]))
+        if g is None or [p['id'] for p in g['paths']] != ['f', sec] or g['tips']:
+            out.append('%s: after an answer it draws %s, not %s and %s and nothing else' % (tag, g and [p['id'] for p in g['paths']], what1, what2))
             continue
-        if [(x['id'], x['tex']) for x in g['names']] != [('f', f_name(q)), ('d', d_name(q))]:
-            out.append('%s: after an answer the curves are labelled %s, should be %r and %r' % (tag, [(x['id'], x['tex']) for x in g['names']], f_name(q), d_name(q)))
+        if [(x['id'], x['tex']) for x in g['names']] != [('f', first_name), (sec, sec_name)]:
+            out.append('%s: after an answer the curves are labelled %s, should be %r and %r' % (tag, [(x['id'], x['tex']) for x in g['names']], first_name, sec_name))
         f, dv = g['paths']
-        for what, p, terms, miss in (('the function\'s curve', f, q['q'], 'is not the function'), ('the gradient function\'s curve', dv, q['answer']['terms'], 'is not the answer\'s')):
+        for what, p, terms, miss in ((what1 + '\'s curve', f, q['q'], 'is not ' + what1), (what2 + '\'s curve', dv, q['answer']['terms'], 'is not the answer\'s')):
             off = check_curve(tag, what, p, terms, q['graph'], g['width'], out)
             if off is not None and off > 1.0:
                 out.append('%s: %s %s: it is up to %.1f px from it' % (tag, what, miss, off))
@@ -1266,13 +1677,13 @@ def check_graphs(page, items, size, lines, out, info):
                 worst = max(worst, off)
         if not (dv['wide'] > f['wide']) and not (dv['wide'] < f['wide']):
             out.append('%s: the two curves are the same width (%s px): they differ by colour alone' % (tag, f['wide']))
-        for what, p in (('the function', f), ('the gradient function', dv)):
+        for what, p in ((what1, f), (what2, dv)):
             if contrast(p['stroke'], g['bg']) < 3.0:
                 out.append('%s: %s is drawn in %s on %s, a contrast of %.2f:1 (3:1 or better)' % (tag, what, p['stroke'], g['bg'], contrast(p['stroke'], g['bg'])))
         if b['drew'] is not None:
             w = b['drew']
             if not (w['start'] is not None and w['start'] < 1) or w['end'] != 1:
-                out.append('%s: the gradient function did not draw in (progress %s at first, %s after %d ms)' % (tag, w['start'], w['end'], w['ms']))
+                out.append('%s: %s did not draw in (progress %s at first, %s after %d ms)' % (tag, what2, w['start'], w['end'], w['ms']))
     info.setdefault('graphs', []).append((size, n, worst))
 
 
@@ -1393,11 +1804,12 @@ def check_still(page, pairs, items, size, out, info):
     s = page.evaluate(PENS_JS)
     if s['pair'] != 0 or s['graph']['tips'] or [p['progress'] for p in s['graph']['paths']] != [1, 1]:
         out.append('%s: the picture moved on (pair %s)' % (tag, s['pair']))
-    q = items[0]
-    r = page.evaluate(GRAPH_JS, [q['id'], q['answer']['tex'], False, True])
-    d = r and r['answered'] and r['answered']['drew']
-    if not d or d['start'] != 1 or d['end'] != 1:
-        out.append('%s: after an answer the gradient function should be there at once (%s)' % (tag, d))
+    for q in [items[0]] + [x for x in items if x['stage'] >= FIRST_INT][:1]:      # one to differentiate, one to integrate
+        integ = q['stage'] >= FIRST_INT
+        r = page.evaluate(GRAPH_JS, [q['id'], q['answer']['tex'], False, True, 'F' if integ else 'd'])
+        d = r and r['answered'] and r['answered']['drew']
+        if not d or d['start'] != 1 or d['end'] != 1:
+            out.append('%s: after an answer %s should be there at once (%s)' % (tag, 'the integral' if integ else 'the gradient function', d))
     info['still'] = True
 
 
@@ -1464,7 +1876,25 @@ FIT_JS = r"""async ([id, val, pro, ask]) => {
                     'the working': box(fb && fb.querySelector('.worked')),
                     'the table rows': box(fb && fb.querySelector('.fb-rows')),
                     'Next': box(document.querySelector('#feedback .maffs-next')) },
-           marked, nextOpen: null };
+           marked, nextOpen: null, check: null };
+  // An integration item: the check card's screens, one after another, each measured as it stands. After a wrong
+  // answer the card comes closed (a button); it is opened, a wrong option picked, then the right one: Next.
+  const ck = document.getElementById('ck');
+  if (ck) {
+    // A closed fold-out's contents keep their boxes (content-visibility): checkVisibility says whether they are shown.
+    const seen = (el) => (el && el.checkVisibility() ? box(el) : null);
+    const step = (name) => ({ name, at: ck.dataset.check, card: box(ck), button: box(document.getElementById('ckGo')), msg: box(document.getElementById('ckMsg')),
+      opts: [...ck.querySelectorAll('.ck-opt')].map(box), next: box(document.querySelector('#feedback .maffs-next')),
+      working: seen(fb.querySelector('.worked')), line: seen(fb.querySelector('.fb-err')), wide: document.documentElement.scrollWidth,
+      clipped: [...ck.querySelectorAll('.ck-opt, .ck-q')].filter(o => { const m = o.querySelector('.katex'); return m && m.getBoundingClientRect().right > o.getBoundingClientRect().right + 0.5; }).length });
+    const steps = [step('after the answer')];
+    if (ck.dataset.check === 'closed') { DDX.ui.openCheck(); await frame(); steps.push(step('opened')); }
+    DDX.ui.check('c_kept'); await frame(); steps.push(step('after a wrong pick'));
+    DDX.ui.check('right'); await frame(); await frame(); steps.push(step('checked'));
+    out.check = steps;
+    out.parts['Next'] = steps[steps.length - 1].next;
+    out.state = DDX.ui.state();
+  }
   if (host && !host.open) {                                 // the student opens the graph's fold-out: Next must not move
     host.open = true;
     await frame();
@@ -1500,6 +1930,43 @@ def check_columns(tag, a, zoom, pro, out):
     return grew
 
 
+def check_fit_check(tag, r, right, fold, out):
+    """An integration item's check card, screen by screen (canon §7.6.1: in the page's own coordinates, above the
+    fold, nothing to scroll for). After a wrong answer: a closed button under the working; opened, the working folds
+    away and the card stands in its place. A wrong pick's line, then the right pick's line and Next, all above the fold."""
+    steps = r['check']
+    names = [x['name'] for x in steps]
+    if names != (['after the answer', 'after a wrong pick', 'checked'] if right else ['after the answer', 'opened', 'after a wrong pick', 'checked']):
+        out.append('%s: the check card\'s screens are %s (the card comes %s after a %s answer)' % (tag, names, 'open' if right else 'closed', 'right' if right else 'wrong'))
+        return
+    over = lambda b: b is None or b[0] < 0 or b[1] > fold      # noqa: E731
+    for x in steps:
+        what = 'the check card, %s,' % x['name']
+        if x['at'] == 'closed':
+            if over(x['button']):
+                out.append('%s: the "Check the answer" button is at %s, not on screen above the fold at %d px' % (tag, x['button'], fold))
+            if x['next']:
+                out.append('%s: Next is on screen before the check' % tag)
+            continue
+        if over(x['card']) or len(x['opts']) != 3 or any(over(o) for o in x['opts']):
+            out.append('%s: %s is at %s with its options at %s, not all above the fold at %d px' % (tag, what, x['card'], x['opts'], fold))
+        if x['name'] != 'after the answer' and x['name'] != 'opened' and over(x['msg']):
+            out.append('%s: %s shows its line at %s, not above the fold at %d px' % (tag, what, x['msg'], fold))
+        if x['name'] == 'checked':
+            if over(x['next']):
+                out.append('%s: Next ends at %s after the check, below the fold at %d px' % (tag, x['next'] and x['next'][1], fold))
+        elif x['next']:
+            out.append('%s: Next is on screen before the check\'s right option is picked' % tag)
+        if not right and x['working']:
+            out.append('%s: %s stands with the working still open above it' % (tag, what))
+        if x['wide'] > r['view']:
+            out.append('%s: %s makes the page scroll sideways (%d px wide in %d)' % (tag, what, x['wide'], r['view']))
+        if x['clipped']:
+            out.append('%s: %s has maths wider than its box' % (tag, what))
+    if r.get('state') != ('done' if right else 'wrong'):
+        out.append('%s: after the check the state is %s' % (tag, r.get('state')))
+
+
 def check_fit(page, items, size, aa, pro, lines, out, info):
     worst, n = None, 0
     tight, grew = None, None
@@ -1515,6 +1982,12 @@ def check_fit(page, items, size, aa, pro, lines, out, info):
                 out.append('%s: that option is not on screen' % tag)
                 continue
             fold = r['fold']
+            integ = q['stage'] >= FIRST_INT
+            if integ != (r['check'] is not None):
+                out.append('%s: %s' % (tag, 'no check card on an integration item' if integ else 'a check card on a differentiation item'))
+                continue
+            if integ:
+                check_fit_check(tag, r, right, fold, out)
             if r['table'] == pro:
                 out.append('%s: the table is %s' % (tag, 'in the page during a Pro question' if pro else 'not in the page'))
             if r['wide'] > r['view']:
@@ -1547,12 +2020,18 @@ def check_fit(page, items, size, aa, pro, lines, out, info):
                     continue                                 # a right answer shows the prompt, "Right" and Next; a wrong one the rest
                 if b is None:
                     out.append('%s: %s is not on screen' % (tag, name))
-                elif name == 'the table rows' and size[1] <= 600:
-                    pass   # canon §7.6.1's fixed rule: on a screen 600 px tall or less the rows sit below Next (there, not gated)
+                elif name == 'the table rows' and (size[1] <= 600 or (integ and (aa or not wide))):
+                    # canon §7.6.1's fixed rule: on a screen 600 px tall or less the rows sit below Next (there, not
+                    # gated); so they do under an integration item's check button on a narrow screen and in Aa.
+                    pass
                 elif b[0] < 0 or b[1] > fold:
                     out.append('%s: %s ends at %d px, below the fold at %d px' % (tag, name, b[1], fold))
             want = 1 if right else 2
-            if len(r['marked']) != want or any(b is None or b[0] < 0 or b[1] > fold for b in r['marked']):
+            if integ and not right and (aa or not wide):
+                # The fixed rule again: the check card needs the options' room, so a narrow or Aa screen hides them.
+                if any(b is not None for b in r['marked']):
+                    out.append('%s: the marked options are still on screen (%s); the check card needs their room here' % (tag, r['marked']))
+            elif len(r['marked']) != want or any(b is None or b[0] < 0 or b[1] > fold for b in r['marked']):
                 out.append('%s: %s on screen above the fold (%s)' % (tag, 'the marked answer is not' if right else 'the chosen option and the answer are not both', r['marked']))
             if not right:
                 eqs = [ln['eq'] for ln in r['lines']]
@@ -1598,7 +2077,7 @@ START_JS = r"""async () => {
   const art = document.getElementById('startShow'), side = document.querySelector('.menu-side'), menu = document.getElementById('menu');
   const ctl = [document.getElementById('proBtn'), ...document.querySelectorAll('#stageList .stage-btn')];
   const ends = () => ctl.map(e => Math.round(e.getBoundingClientRect().bottom + window.scrollY));
-  if (!art || ctl.length !== 6) return null;
+  if (!art || ctl.length !== 10) return null;
   const withArt = ends(), r = art.getBoundingClientRect(), svg = art.querySelector('svg.maffs-plot-svg');
   const col = (getComputedStyle(side).display === 'contents' ? menu : side).getBoundingClientRect().width;
   const out = { fold: window.innerHeight - 40, withArt, art: [Math.round(r.top + window.scrollY), Math.round(r.bottom + window.scrollY), r.width], col,
@@ -1615,9 +2094,9 @@ def check_start_fit(page, size, aa, out, info):
     tag = 'start screen at %dx%d %s' % (size + ('Aa' if aa else 'normal',))
     r = page.evaluate(START_JS)
     if r is None:
-        out.append('%s: the picture, the Pro switch or the five stage buttons are not there' % tag)
+        out.append('%s: the picture, the Pro switch or the nine stage buttons are not there' % tag)
         return
-    names = ['the Pro switch'] + ['the Stage %d button' % n for n in range(1, 6)]
+    names = ['the Pro switch'] + ['the Stage %d button' % n for n in range(1, LAST + 1)]
     if not r['svg'] or r['art'][2] < 0.4 * r['col'] - 0.5 or r['art'][2] > r['col'] + 0.5:
         out.append('%s: the picture is %.0f px wide in a column of %.0f px (between 40%% and the whole of it)' % (tag, r['art'][2], r['col']))
     if r['wide'] > r['view']:
@@ -1699,7 +2178,7 @@ def check(html, out, units, shard=None, sample=None):
 PLANT_SAMPLE = 8
 
 # Each plant: (what, [(old, new)], the unit it needs, the pattern its finding must match). The eight of D-BY-DX-BUILD,
-# the five of D-BY-DX-GRAPH, then the five of D-BY-DX-POLISH.
+# the five of D-BY-DX-GRAPH, the five of D-BY-DX-POLISH, then the four of D-BY-DX-INTEGRATE.
 DRAW = "plot.add('d', curve(Q.answer.terms), {"
 PLANTS = [
     ('a wrong answer', [('"answer":{"tex":"20x^{3}","terms":[["pow","20","3"]]}', '"answer":{"tex":"21x^{3}","terms":[["pow","21","3"]]}')],
@@ -1746,6 +2225,18 @@ PLANTS = [
      'bank', r"s5-01: the question's terms .* are not in descending powers"),
     ('the room round a stacked fraction taken away', [('.w-line:has(.mfrac)>span{padding-block:.18em}', '.w-line:has(.mfrac)>span{padding-block:0}')],
      'fit 1280x720 normal table', r'working lines 1 and 2 are 0\.\d\d em apart \(at least 0\.5 em'),
+    # D-BY-DX-INTEGRATE's four: the check step and the constant of integration.
+    ('Next given before the check\'s right option is picked', [("if (key !== 'right') {", 'if (false) {')],
+     'play 375x667', r"Next is there before the check's right option is picked"),
+    ('an integration answer with its + C dropped',
+     [('"answer":{"tex":"2x^{3}+C","terms":[["pow","2","3"],["C"]]}', '"answer":{"tex":"2x^{3}","terms":[["pow","2","3"]]}')],
+     'bank', r"s6-01: answer '2x\^\{3\}' does not end in \+ C"),
+    ('a decoy that is a true integral',
+     [('{"err":"divided_by_old_power","tex":"3x^{3}+C","terms":[["pow","3","3"],["C"]]}',
+       '{"err":"divided_by_old_power","tex":"2x^{3}+7+C","terms":[["pow","2","3"],["const","7"],["C"]]}')],
+     'bank', r"s6-01: decoy divided_by_old_power, '2x\^\{3\}\+7\+C', is a true integral of the question"),
+    ('a check pick that changes the score', [('state = after; after = null;', 'state = after; after = null; score++;')],
+     'play 375x667', r'the check changed the score to \d+'),
 ]
 
 
@@ -1793,15 +2284,15 @@ def main():
     run = [u for u in units if u in mine]
     info = check(html, out, run, shard) if run else {}
     if 'bank' in info:
-        print('%s: %d items, the contract\'s hash and counts; every question differentiated in sympy; every decoy, TeX string and working line recomputed from the item\'s own terms, read back and held equal to its side; every pair of curves readable on its window; %d start-screen pairs; ERR_STAGES, LINES and equal-value options checked' % (SLUG, info['bank'], info.get('show', 0)))
+        print('%s: %d items, the contract\'s hash and counts; every question differentiated or integrated in sympy; every check option, decoy, TeX string and working line recomputed from the item\'s own terms, read back and held equal to its side; every pair of curves readable on its window; %d start-screen pairs; ERR_STAGES, LINES and equal-value options checked' % (SLUG, info['bank'], info.get('show', 0)))
     if 'katex' in info:
         print('%s: %d different TeX strings rendered by KaTeX without an error' % (SLUG, info['katex']))
     for size in info.get('played', []):
-        print('%s: %d runs played to the end at %dx%d (five stages, with the table and in Pro; right and wrong marked and waiting on Next, each wrong option\'s own line, working and table rows, the graph before and after)' % (SLUG, len(MODES), size[0], size[1]))
+        print('%s: %d runs played to the end at %dx%d (nine stages, with the table and in Pro; right and wrong marked and waiting on Next, each wrong option\'s own line, working and table rows, the graph before and after; in stages 6 to 9 the check step before Next, never scored)' % (SLUG, len(MODES), size[0], size[1]))
     if 'waits' in info:
         print('%s: a right answer and a wrong one each waited 30 s of the page\'s time at %dx%d, then moved on at Enter or Space' % ((SLUG,) + info['waits']))
     for size, n, worst in info.get('graphs', []):
-        print('%s: %d graphs read back at %dx%d (the function, then the function and the gradient function); the farthest point from its curve: %.2f px' % (SLUG, n, size[0], size[1], worst))
+        print('%s: %d graphs read back at %dx%d (the function, then the function and the gradient function; in stages 6 to 9 the question, then the integral with C = 0); the farthest point from its curve: %.2f px' % (SLUG, n, size[0], size[1], worst))
     if 'pens' in info:
         print('%s: the start screen\'s pens read %d times while drawing, at the same x each time; drawn in %.1f s, left %.1f s; hidden tab, third pair and the loop checked' % ((SLUG,) + info['pens']))
     if 'still' in info:
@@ -1812,7 +2303,7 @@ def main():
             ('%.2f em (%s)' % tight) if tight else 'none measured',
             ('; the graph\'s box at least %.2f times the area it had' % grew) if grew is not None else ''))
     for size, mode, art, last, fold in info.get('start', []):
-        print('%s: the start screen at %dx%d (%s): the picture %.0f px wide from %d to %d px; Stage 5\'s button ends at %d px, the fold is at %d px' % (SLUG, size[0], size[1], mode, art[2], art[0], art[1], last, fold))
+        print('%s: the start screen at %dx%d (%s): the picture %.0f px wide from %d to %d px; the last stage button ends at %d px, the fold is at %d px' % (SLUG, size[0], size[1], mode, art[2], art[0], art[1], last, fold))
     ok = selftest(html, [p for p in PLANTS if 'plant: ' + p[0] in mine], shard)
     for f in out[:80]:
         print('FAIL  ' + f)

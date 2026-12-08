@@ -55,10 +55,19 @@ a.back-link:hover{color:var(--text)}
 .start-eq[data-tone="2"]{color:var(--maffs-plot-2)}
 @media (min-width:1024px){
   .container{max-width:1060px}
-  #menu.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,620px);column-gap:1.5rem;align-items:start}
+  #menu.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,700px);column-gap:1.5rem;align-items:start}
   .menu-side{display:block}
   .start-show{max-width:none;margin-top:.8rem}
-  .menu-main .panel{margin-top:.3rem}
+  .menu-main .panel{margin-top:.3rem;max-width:700px}
+  /* The two halves side by side, so all nine stages stay above the fold. */
+  #stageList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:.7rem;align-items:start}
+  /* Room for them: the calculator badge, the Pro switch and its line share one row above the stages. */
+  .menu-main .panel{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.9rem;align-items:center}
+  .menu-main .panel>*{grid-column:1/-1}
+  .menu-main .panel>.calc-row{grid-column:1;margin:0 0 .6rem}
+  .menu-main .panel>.pro-row{grid-column:2;flex-direction:row;justify-content:flex-start;gap:.7rem;margin:0 0 .6rem}
+  .menu-main .pro-switch{flex:none}
+  .menu-main .pro-state{text-align:left}
   #results{max-width:720px;margin-left:auto;margin-right:auto}
 }
 [hidden]{display:none!important}
@@ -76,6 +85,9 @@ a.back-link:hover{color:var(--text)}
 .stage-btn .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700}
 .stage-btn .t{font-weight:700;font-size:.95rem;line-height:1.2}
 .stage-btn .d{display:block;font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.3}
+/* The two halves of the start screen: Differentiate (stages 1-5) and Integrate (stages 6-9), each under its heading. */
+.half{display:flex;flex-direction:column;gap:.5rem}
+.half-h{font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.04em;margin:.15rem 0 -.1rem}
 .calc-row{text-align:center;margin:.2rem 0 .5rem}
 .note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:.7rem}
 /* The Pro switch: a toggle button (aria-pressed). Off on every load, never stored. */
@@ -135,6 +147,40 @@ a.back-link:hover{color:var(--text)}
 .fb-rows{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;font-size:.94rem}
 .fb-rows-h{font-weight:700;color:var(--muted);font-size:.84rem}
 .fb-next{display:flex;justify-content:center}
+/* The check step's card (integration items): a line, d/dx(answer) =, three options in a row (wrapping where they must),
+   then the line for a wrong pick or "it checks". */
+.ck{display:flex;flex-direction:column;align-items:stretch}
+.ck[data-check="closed"]{align-items:center}
+.ck-go{min-height:48px;padding:.5rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:inherit;font-size:.98rem;font-weight:700;cursor:pointer;margin-top:.2rem}
+.ck-body{display:flex;flex-direction:column;gap:.3rem}
+.fb.right .ck-body{border-top:1px solid var(--border);padding-top:.35rem}
+/* A wrong answer's line, working and rows (integration items): open, with no button, until the check opens; then a
+   closed "Show the working" button the student can open again. */
+.wk>summary{display:none;list-style:none;cursor:pointer;min-height:44px;align-items:center;justify-content:center;padding:.2rem .9rem;border:1px solid var(--border);border-radius:10px;font-size:.88rem;font-weight:600;color:var(--muted);width:max-content;margin:0 auto}
+.wk>summary::-webkit-details-marker{display:none}
+.fb.ck-on .wk>summary{display:flex}
+.fb.ck-on .wk[open]>summary{margin-bottom:.3rem}
+.wk-body{display:flex;flex-direction:column;gap:.3rem}
+.fb.ck-on .wk:not([open])~.fb-rows{display:none}
+@media (max-width:1023px){
+  .qcard.fb-open.int-wrong .opts{display:none}
+  .fb.int .fb-rows{order:1}
+}
+body.accessible .qcard.fb-open.int-wrong .opts{display:none}
+body.accessible .fb.int .fb-rows{order:1}
+.ck-h{font-weight:700;font-size:.92rem;color:var(--accent)}
+.ck-q{font-size:1rem;text-align:center}
+.ck-opts{display:flex;flex-wrap:wrap;gap:.4rem}
+.ck-opt{flex:1 1 auto;min-height:44px;padding:.2rem .6rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1.05rem;cursor:pointer;font-family:inherit}
+.ck-opt .katex{white-space:nowrap}
+.ck-opt:hover:not(:disabled){border-color:var(--accent)}
+.ck-opt:disabled{cursor:default;opacity:1}
+.ck-opt.is-right{border-color:var(--correct);background:var(--right-bg);color:var(--correct)}
+.ck-opt.is-wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.ck-msg{font-size:.95rem;font-weight:700;line-height:1.3}
+.ck-msg:empty{display:none}
+.ck-msg.is-right{color:var(--correct);text-align:center}
+.ck-msg.is-wrong{color:var(--wrong)}
 .feedback:empty{display:none}
 
 /* The derivative table, as printed on the paper: two columns, six rows, written in x (tableHtml). */
@@ -272,7 +318,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
     <div class="menu-side">
-    <div class="header"><h1>d by dx? Why?</h1><div class="sub">Differentiation for Level 3 engineers: the power rule, roots and fractions, sin and cos, e and ln. The table is there; Pro takes it away.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="header"><h1>d by dx? Why?</h1><div class="sub">Differentiation and integration for Level 3 engineers: the power rule, roots and fractions, sin and cos, e and ln, and back again. The table is there; Pro takes it away.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <div class="start-show" id="startShow">
       <div class="start-plot" id="startPlot"></div>
       <div class="start-eqs" id="startEqs"><span class="start-eq" id="startEqF" data-tone="1"></span><span class="start-eq" id="startEqD" data-tone="2"></span></div>
@@ -287,11 +333,19 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       </div>
       <div class="mode-h">Pick a stage</div>
       <div class="stages" id="stageList">
-        <button class="stage-btn" type="button" data-stage="1"><span class="n">1</span><span><span class="t">Power terms</span><span class="d">One term: a number times a power.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="2"><span class="n">2</span><span><span class="t">Rewrite first</span><span class="d">Fractions and roots, written as powers first.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="3"><span class="n">3</span><span><span class="t">Sin and cos</span><span class="d">Sine and cosine of a multiple of the letter.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="4"><span class="n">4</span><span><span class="t">e and ln</span><span class="d">Exponentials and natural logs.</span></span></button>
-        <button class="stage-btn" type="button" data-stage="5"><span class="n">5</span><span><span class="t">Sums of terms</span><span class="d">Two or three terms, one at a time.</span></span></button>
+        <div class="half"><div class="half-h">Differentiate</div>
+          <button class="stage-btn" type="button" data-stage="1"><span class="n">1</span><span><span class="t">Power terms</span><span class="d">One term: a number times a power.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="2"><span class="n">2</span><span><span class="t">Rewrite first</span><span class="d">Fractions and roots, written as powers first.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="3"><span class="n">3</span><span><span class="t">Sin and cos</span><span class="d">Sine and cosine of a multiple of the letter.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="4"><span class="n">4</span><span><span class="t">e and ln</span><span class="d">Exponentials and natural logs.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="5"><span class="n">5</span><span><span class="t">Sums of terms</span><span class="d">Two or three terms, one at a time.</span></span></button>
+        </div>
+        <div class="half"><div class="half-h">Integrate</div>
+          <button class="stage-btn" type="button" data-stage="6"><span class="n">6</span><span><span class="t">Power terms, backwards</span><span class="d">One term: add one to the power, divide by it.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="7"><span class="n">7</span><span><span class="t">Rewrite first, backwards</span><span class="d">Fractions and roots: rewrite as a power first.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="8"><span class="n">8</span><span><span class="t">e to a power, backwards</span><span class="d">e to a power: divide by the number.</span></span></button>
+          <button class="stage-btn" type="button" data-stage="9"><span class="n">9</span><span><span class="t">Sums of terms, backwards</span><span class="d">Two or three terms, one at a time.</span></span></button>
+        </div>
       </div>
       <p class="note">8 questions a run, from 12 in each stage. A point for each one right.</p>
     </div>
@@ -335,14 +389,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 (function () {
   'use strict';
   var SLUG = 'd-by-dx-why', PER = 8;
-  // Ten boards: one a stage with the table, one a stage in Pro (no table). The board key is the run's analytics mode.
-  var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5',
-    'pro-stage-1', 'pro-stage-2', 'pro-stage-3', 'pro-stage-4', 'pro-stage-5'];
+  // Eighteen boards: one a stage with the table, one a stage in Pro (no table). The board key is the run's analytics mode.
+  // Stages 1-5 differentiate; stages 6-9 integrate (contract D-BY-DX-INTEGRATE, 8 Dec 2026).
+  var LAST = 9, FIRST_INT = 6;
+  var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7', 'stage-8', 'stage-9',
+    'pro-stage-1', 'pro-stage-2', 'pro-stage-3', 'pro-stage-4', 'pro-stage-5', 'pro-stage-6', 'pro-stage-7', 'pro-stage-8', 'pro-stage-9'];
   // One level of content, no picker: the stages and Pro are boards, not levels.
   var level = MaffsLevel.resolve({ slug: 'd-by-dx-why', levels: ['level3'], fallback: 'level3',
-    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5',
-      'pro-stage-1', 'pro-stage-2', 'pro-stage-3', 'pro-stage-4', 'pro-stage-5'] });
-  var STAGES = { 1: 'Power terms', 2: 'Rewrite first', 3: 'Sin and cos', 4: 'e and ln', 5: 'Sums of terms' };
+    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7', 'stage-8', 'stage-9',
+      'pro-stage-1', 'pro-stage-2', 'pro-stage-3', 'pro-stage-4', 'pro-stage-5', 'pro-stage-6', 'pro-stage-7', 'pro-stage-8', 'pro-stage-9'] });
+  var STAGES = { 1: 'Power terms', 2: 'Rewrite first', 3: 'Sin and cos', 4: 'e and ln', 5: 'Sums of terms',
+    6: 'Power terms, backwards', 7: 'Rewrite first, backwards', 8: 'e to a power, backwards', 9: 'Sums of terms, backwards' };
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -350,13 +407,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* =====================================================================================================
-     THE BANK: the output of tools/d-by-dx-why/bank.py (contracts D-BY-DX-BUILD, 26 Nov 2026, and D-BY-DX-GRAPH and
-     D-BY-DX-POLISH, 27 Nov 2026), one item a line, exactly as the generator writes it. Never edited by hand: change the generator and embed its
+     THE BANK: the output of tools/d-by-dx-why/bank.py (contracts D-BY-DX-BUILD, 26 Nov 2026, D-BY-DX-GRAPH and
+     D-BY-DX-POLISH, 27 Nov 2026, and D-BY-DX-INTEGRATE, 8 Dec 2026), one item a line, exactly as the generator writes it. Never edited by hand: change the generator and embed its
      output again. scripts/verify-d-by-dx-why.py holds these lines to the contract's SHA-256, differentiates every
      question in sympy and recomputes every decoy, every TeX string and every line of working from the item's own terms.
      Each item: "prompt" is final text with its maths between \( and \); "graph" is the window its curves are drawn on;
      "back" says the options are written back in the question's form (Stage 2); "working" is a list of board lines, each
      a label ("why"), a left side ("lhs", empty on a line that carries on) and a right side ("rhs"), in bare TeX.
+     Stages 6-9 integrate: a term ["C"] is the constant of integration (always last, worth 0 on a graph), and "check"
+     is the item's check step: three options, the question itself ("right") and two named slips.
      ===================================================================================================== */
   var BANK = [
 {"id":"s1-01","stage":1,"var":"x","form":"wrt","dep":"y","q":[["pow","5","4"]],"qtex":"5x^{4}","prompt":"Differentiate \\(y = 5x^{4}\\) with respect to \\(x\\)","graph":{"x":[-2.0,2.0],"y":[-200.0,200.0],"ticks":"num"},"answer":{"tex":"20x^{3}","terms":[["pow","20","3"]]},"decoys":[{"err":"power_kept","tex":"20x^{4}","terms":[["pow","20","4"]]},{"err":"coeff_lost","tex":"4x^{3}","terms":[["pow","4","3"]]},{"err":"new_power_used","tex":"15x^{3}","terms":[["pow","15","3"]]}],"back":false,"rows":["axn"],"working":[{"why":"power down, take one off","lhs":"\\dfrac{dy}{dx}","rhs":"5 \\times 4\\,x^{4-1}"},{"why":"tidy up","lhs":"","rhs":"20x^{3}"}]},
@@ -418,7 +477,55 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 {"id":"s5-09","stage":5,"var":"t","form":"fn","dep":"f","q":[["pow","6","2"],["pow","5","1"],["const","-3"]],"qtex":"6t^{2}+5t-3","prompt":"If \\(f(t) = 6t^{2}+5t-3\\), find \\(f'(t)\\)","graph":{"x":[-2.0,2.0],"y":[-25.0,35.0],"ticks":"num"},"answer":{"tex":"12t+5","terms":[["pow","12","1"],["const","5"]]},"decoys":[{"err":"kept_variable","tex":"12t+5t","terms":[["pow","12","1"],["pow","5","1"]]},{"err":"power_kept","tex":"12t^{2}+5","terms":[["pow","12","2"],["const","5"]]},{"err":"constant_kept","tex":"12t+5-3","terms":[["pow","12","1"],["const","5"],["const","-3"]]}],"back":false,"rows":["x","axn"],"working":[{"why":"each term on its own; a number alone goes to 0","lhs":"f'(t)","rhs":"6 \\times 2\\,t^{2-1} + 5 + 0"},{"why":"tidy up","lhs":"","rhs":"12t+5"}]},
 {"id":"s5-10","stage":5,"var":"t","form":"wrt","dep":"s","q":[["pow","1","4"],["pow","9","1"],["const","7"]],"qtex":"t^{4}+9t+7","prompt":"Differentiate \\(s = t^{4}+9t+7\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-30.0,50.0],"ticks":"num"},"answer":{"tex":"4t^{3}+9","terms":[["pow","4","3"],["const","9"]]},"decoys":[{"err":"kept_variable","tex":"4t^{3}+9t","terms":[["pow","4","3"],["pow","9","1"]]},{"err":"power_kept","tex":"4t^{4}+9","terms":[["pow","4","4"],["const","9"]]},{"err":"constant_kept","tex":"4t^{3}+9+7","terms":[["pow","4","3"],["const","9"],["const","7"]]}],"back":false,"rows":["x","axn"],"working":[{"why":"each term on its own; a number alone goes to 0","lhs":"\\dfrac{ds}{dt}","rhs":"4t^{4-1} + 9 + 0"},{"why":"tidy up","lhs":"","rhs":"4t^{3}+9"}]},
 {"id":"s5-11","stage":5,"var":"z","form":"leib","dep":"y","q":[["pow","5","3"],["pow","4","1"]],"qtex":"5z^{3}+4z","prompt":"\\(y = 5z^{3}+4z\\). Find \\(\\dfrac{dy}{dz}\\)","graph":{"x":[-2.0,2.0],"y":[-100.0,100.0],"ticks":"num"},"answer":{"tex":"15z^{2}+4","terms":[["pow","15","2"],["const","4"]]},"decoys":[{"err":"kept_variable","tex":"15z^{2}+4z","terms":[["pow","15","2"],["pow","4","1"]]},{"err":"power_kept","tex":"15z^{3}+4","terms":[["pow","15","3"],["const","4"]]},{"err":"coeff_lost","tex":"3z^{2}+4","terms":[["pow","3","2"],["const","4"]]}],"back":false,"rows":["x","axn"],"working":[{"why":"each term on its own","lhs":"\\dfrac{dy}{dz}","rhs":"5 \\times 3\\,z^{3-1} + 4"},{"why":"tidy up","lhs":"","rhs":"15z^{2}+4"}]},
-{"id":"s5-12","stage":5,"var":"t","form":"fn","dep":"f","q":[["pow","7","2"],["pow","3","1"],["const","-8"]],"qtex":"7t^{2}+3t-8","prompt":"If \\(f(t) = 7t^{2}+3t-8\\), find \\(f'(t)\\)","graph":{"x":[-2.0,2.0],"y":[-30.0,40.0],"ticks":"num"},"answer":{"tex":"14t+3","terms":[["pow","14","1"],["const","3"]]},"decoys":[{"err":"kept_variable","tex":"14t+3t","terms":[["pow","14","1"],["pow","3","1"]]},{"err":"power_kept","tex":"14t^{2}+3","terms":[["pow","14","2"],["const","3"]]},{"err":"constant_kept","tex":"14t+3-8","terms":[["pow","14","1"],["const","3"],["const","-8"]]}],"back":false,"rows":["x","axn"],"working":[{"why":"each term on its own; a number alone goes to 0","lhs":"f'(t)","rhs":"7 \\times 2\\,t^{2-1} + 3 + 0"},{"why":"tidy up","lhs":"","rhs":"14t+3"}]}
+{"id":"s5-12","stage":5,"var":"t","form":"fn","dep":"f","q":[["pow","7","2"],["pow","3","1"],["const","-8"]],"qtex":"7t^{2}+3t-8","prompt":"If \\(f(t) = 7t^{2}+3t-8\\), find \\(f'(t)\\)","graph":{"x":[-2.0,2.0],"y":[-30.0,40.0],"ticks":"num"},"answer":{"tex":"14t+3","terms":[["pow","14","1"],["const","3"]]},"decoys":[{"err":"kept_variable","tex":"14t+3t","terms":[["pow","14","1"],["pow","3","1"]]},{"err":"power_kept","tex":"14t^{2}+3","terms":[["pow","14","2"],["const","3"]]},{"err":"constant_kept","tex":"14t+3-8","terms":[["pow","14","1"],["const","3"],["const","-8"]]}],"back":false,"rows":["x","axn"],"working":[{"why":"each term on its own; a number alone goes to 0","lhs":"f'(t)","rhs":"7 \\times 2\\,t^{2-1} + 3 + 0"},{"why":"tidy up","lhs":"","rhs":"14t+3"}]},
+{"id":"s6-01","stage":6,"var":"x","form":"int","dep":"y","q":[["pow","6","2"]],"qtex":"6x^{2}","prompt":"Find \\(\\displaystyle\\int 6x^{2}\\,dx\\)","graph":{"x":[-2.0,2.0],"y":[-20.0,30.0],"ticks":"num"},"answer":{"tex":"2x^{3}+C","terms":[["pow","2","3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"12x+C","terms":[["pow","12","1"],["C"]]},{"err":"divided_by_old_power","tex":"3x^{3}+C","terms":[["pow","3","3"],["C"]]},{"err":"c_missing","tex":"2x^{3}","terms":[["pow","2","3"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 6x^{2}\\,dx","rhs":"\\dfrac{6x^{3}}{3}"},{"why":"tidy up","lhs":"","rhs":"2x^{3}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2x^{3}+C"}],"check":[{"key":"right","tex":"6x^{2}","terms":[["pow","6","2"]]},{"key":"c_kept","tex":"6x^{2}+C","terms":[["pow","6","2"],["C"]]},{"key":"power_kept","tex":"6x^{3}","terms":[["pow","6","3"]]}]},
+{"id":"s6-02","stage":6,"var":"t","form":"wrt","dep":"s","q":[["pow","4","3"]],"qtex":"4t^{3}","prompt":"Integrate \\(4t^{3}\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-40.0,40.0],"ticks":"num"},"answer":{"tex":"t^{4}+C","terms":[["pow","1","4"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"12t^{2}+C","terms":[["pow","12","2"],["C"]]},{"err":"divided_by_old_power","tex":"\\dfrac{4}{3}t^{4}+C","terms":[["pow","4/3","4"],["C"]]},{"err":"c_missing","tex":"t^{4}","terms":[["pow","1","4"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 4t^{3}\\,dt","rhs":"\\dfrac{4t^{4}}{4}"},{"why":"tidy up","lhs":"","rhs":"t^{4}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"t^{4}+C"}],"check":[{"key":"right","tex":"4t^{3}","terms":[["pow","4","3"]]},{"key":"c_kept","tex":"4t^{3}+C","terms":[["pow","4","3"],["C"]]},{"key":"power_kept","tex":"4t^{4}","terms":[["pow","4","4"]]}]},
+{"id":"s6-03","stage":6,"var":"r","form":"leib","dep":"A","q":[["pow","5","4"]],"qtex":"5r^{4}","prompt":"\\(\\dfrac{dA}{dr} = 5r^{4}\\). Find \\(A\\)","graph":{"x":[-2.0,2.0],"y":[-50.0,100.0],"ticks":"num"},"answer":{"tex":"r^{5}+C","terms":[["pow","1","5"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"20r^{3}+C","terms":[["pow","20","3"],["C"]]},{"err":"divided_by_old_power","tex":"\\dfrac{5}{4}r^{5}+C","terms":[["pow","5/4","5"],["C"]]},{"err":"c_missing","tex":"r^{5}","terms":[["pow","1","5"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"A","rhs":"\\dfrac{5r^{5}}{5}"},{"why":"tidy up","lhs":"","rhs":"r^{5}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"r^{5}+C"}],"check":[{"key":"right","tex":"5r^{4}","terms":[["pow","5","4"]]},{"key":"c_kept","tex":"5r^{4}+C","terms":[["pow","5","4"],["C"]]},{"key":"power_kept","tex":"5r^{5}","terms":[["pow","5","5"]]}]},
+{"id":"s6-04","stage":6,"var":"x","form":"int","dep":"y","q":[["pow","3","1"]],"qtex":"3x","prompt":"Find \\(\\displaystyle\\int 3x\\,dx\\)","graph":{"x":[-2.0,2.0],"y":[-10.0,10.0],"ticks":"num"},"answer":{"tex":"\\dfrac{3}{2}x^{2}+C","terms":[["pow","3/2","2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"3+C","terms":[["pow","3","0"],["C"]]},{"err":"divided_by_old_power","tex":"3x^{2}+C","terms":[["pow","3","2"],["C"]]},{"err":"c_missing","tex":"\\dfrac{3}{2}x^{2}","terms":[["pow","3/2","2"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 3x\\,dx","rhs":"\\dfrac{3x^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{3}{2}x^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{3}{2}x^{2}+C"}],"check":[{"key":"right","tex":"3x","terms":[["pow","3","1"]]},{"key":"c_kept","tex":"3x+C","terms":[["pow","3","1"],["C"]]},{"key":"power_kept","tex":"3x^{2}","terms":[["pow","3","2"]]}]},
+{"id":"s6-05","stage":6,"var":"t","form":"wrt","dep":"y","q":[["pow","2","4"]],"qtex":"2t^{4}","prompt":"Integrate \\(2t^{4}\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-20.0,40.0],"ticks":"num"},"answer":{"tex":"\\dfrac{2}{5}t^{5}+C","terms":[["pow","2/5","5"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"8t^{3}+C","terms":[["pow","8","3"],["C"]]},{"err":"divided_by_old_power","tex":"\\dfrac{1}{2}t^{5}+C","terms":[["pow","1/2","5"],["C"]]},{"err":"c_missing","tex":"\\dfrac{2}{5}t^{5}","terms":[["pow","2/5","5"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 2t^{4}\\,dt","rhs":"\\dfrac{2t^{5}}{5}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{2}{5}t^{5}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{2}{5}t^{5}+C"}],"check":[{"key":"right","tex":"2t^{4}","terms":[["pow","2","4"]]},{"key":"c_kept","tex":"2t^{4}+C","terms":[["pow","2","4"],["C"]]},{"key":"power_kept","tex":"2t^{5}","terms":[["pow","2","5"]]}]},
+{"id":"s6-06","stage":6,"var":"z","form":"leib","dep":"y","q":[["pow","12","3"]],"qtex":"12z^{3}","prompt":"\\(\\dfrac{dy}{dz} = 12z^{3}\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-150.0,150.0],"ticks":"num"},"answer":{"tex":"3z^{4}+C","terms":[["pow","3","4"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"36z^{2}+C","terms":[["pow","36","2"],["C"]]},{"err":"divided_by_old_power","tex":"4z^{4}+C","terms":[["pow","4","4"],["C"]]},{"err":"c_missing","tex":"3z^{4}","terms":[["pow","3","4"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"y","rhs":"\\dfrac{12z^{4}}{4}"},{"why":"tidy up","lhs":"","rhs":"3z^{4}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3z^{4}+C"}],"check":[{"key":"right","tex":"12z^{3}","terms":[["pow","12","3"]]},{"key":"c_kept","tex":"12z^{3}+C","terms":[["pow","12","3"],["C"]]},{"key":"power_kept","tex":"12z^{4}","terms":[["pow","12","4"]]}]},
+{"id":"s6-07","stage":6,"var":"x","form":"int","dep":"y","q":[["pow","8","1"]],"qtex":"8x","prompt":"Find \\(\\displaystyle\\int 8x\\,dx\\)","graph":{"x":[-2.0,2.0],"y":[-20.0,20.0],"ticks":"num"},"answer":{"tex":"4x^{2}+C","terms":[["pow","4","2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"8+C","terms":[["pow","8","0"],["C"]]},{"err":"divided_by_old_power","tex":"8x^{2}+C","terms":[["pow","8","2"],["C"]]},{"err":"c_missing","tex":"4x^{2}","terms":[["pow","4","2"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 8x\\,dx","rhs":"\\dfrac{8x^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"4x^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"4x^{2}+C"}],"check":[{"key":"right","tex":"8x","terms":[["pow","8","1"]]},{"key":"c_kept","tex":"8x+C","terms":[["pow","8","1"],["C"]]},{"key":"power_kept","tex":"8x^{2}","terms":[["pow","8","2"]]}]},
+{"id":"s6-08","stage":6,"var":"r","form":"wrt","dep":"A","q":[["pow","9","2"]],"qtex":"9r^{2}","prompt":"Integrate \\(9r^{2}\\) with respect to \\(r\\)","graph":{"x":[-2.0,2.0],"y":[-30.0,45.0],"ticks":"num"},"answer":{"tex":"3r^{3}+C","terms":[["pow","3","3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"18r+C","terms":[["pow","18","1"],["C"]]},{"err":"divided_by_old_power","tex":"\\dfrac{9}{2}r^{3}+C","terms":[["pow","9/2","3"],["C"]]},{"err":"c_missing","tex":"3r^{3}","terms":[["pow","3","3"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 9r^{2}\\,dr","rhs":"\\dfrac{9r^{3}}{3}"},{"why":"tidy up","lhs":"","rhs":"3r^{3}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3r^{3}+C"}],"check":[{"key":"right","tex":"9r^{2}","terms":[["pow","9","2"]]},{"key":"c_kept","tex":"9r^{2}+C","terms":[["pow","9","2"],["C"]]},{"key":"power_kept","tex":"9r^{3}","terms":[["pow","9","3"]]}]},
+{"id":"s6-09","stage":6,"var":"t","form":"leib","dep":"y","q":[["pow","5","2"]],"qtex":"5t^{2}","prompt":"\\(\\dfrac{dy}{dt} = 5t^{2}\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-20.0,25.0],"ticks":"num"},"answer":{"tex":"\\dfrac{5}{3}t^{3}+C","terms":[["pow","5/3","3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"10t+C","terms":[["pow","10","1"],["C"]]},{"err":"divided_by_old_power","tex":"\\dfrac{5}{2}t^{3}+C","terms":[["pow","5/2","3"],["C"]]},{"err":"c_missing","tex":"\\dfrac{5}{3}t^{3}","terms":[["pow","5/3","3"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"y","rhs":"\\dfrac{5t^{3}}{3}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{5}{3}t^{3}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{5}{3}t^{3}+C"}],"check":[{"key":"right","tex":"5t^{2}","terms":[["pow","5","2"]]},{"key":"c_kept","tex":"5t^{2}+C","terms":[["pow","5","2"],["C"]]},{"key":"power_kept","tex":"5t^{3}","terms":[["pow","5","3"]]}]},
+{"id":"s6-10","stage":6,"var":"x","form":"int","dep":"y","q":[["pow","-6","5"]],"qtex":"-6x^{5}","prompt":"Find \\(\\displaystyle\\int -6x^{5}\\,dx\\)","graph":{"x":[-2.0,2.0],"y":[-250.0,250.0],"ticks":"num"},"answer":{"tex":"-x^{6}+C","terms":[["pow","-1","6"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"-30x^{4}+C","terms":[["pow","-30","4"],["C"]]},{"err":"divided_by_old_power","tex":"-\\dfrac{6}{5}x^{6}+C","terms":[["pow","-6/5","6"],["C"]]},{"err":"c_missing","tex":"-x^{6}","terms":[["pow","-1","6"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int -6x^{5}\\,dx","rhs":"-\\dfrac{6x^{6}}{6}"},{"why":"tidy up","lhs":"","rhs":"-x^{6}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-x^{6}+C"}],"check":[{"key":"right","tex":"-6x^{5}","terms":[["pow","-6","5"]]},{"key":"c_kept","tex":"-6x^{5}+C","terms":[["pow","-6","5"],["C"]]},{"key":"power_kept","tex":"-6x^{6}","terms":[["pow","-6","6"]]}]},
+{"id":"s6-11","stage":6,"var":"t","form":"wrt","dep":"y","q":[["pow","7","1"]],"qtex":"7t","prompt":"Integrate \\(7t\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-20.0,20.0],"ticks":"num"},"answer":{"tex":"\\dfrac{7}{2}t^{2}+C","terms":[["pow","7/2","2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"7+C","terms":[["pow","7","0"],["C"]]},{"err":"divided_by_old_power","tex":"7t^{2}+C","terms":[["pow","7","2"],["C"]]},{"err":"c_missing","tex":"\\dfrac{7}{2}t^{2}","terms":[["pow","7/2","2"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"\\int 7t\\,dt","rhs":"\\dfrac{7t^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{7}{2}t^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{7}{2}t^{2}+C"}],"check":[{"key":"right","tex":"7t","terms":[["pow","7","1"]]},{"key":"c_kept","tex":"7t+C","terms":[["pow","7","1"],["C"]]},{"key":"power_kept","tex":"7t^{2}","terms":[["pow","7","2"]]}]},
+{"id":"s6-12","stage":6,"var":"z","form":"leib","dep":"y","q":[["pow","10","4"]],"qtex":"10z^{4}","prompt":"\\(\\dfrac{dy}{dz} = 10z^{4}\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-100.0,200.0],"ticks":"num"},"answer":{"tex":"2z^{5}+C","terms":[["pow","2","5"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"40z^{3}+C","terms":[["pow","40","3"],["C"]]},{"err":"divided_by_old_power","tex":"\\dfrac{5}{2}z^{5}+C","terms":[["pow","5/2","5"],["C"]]},{"err":"c_missing","tex":"2z^{5}","terms":[["pow","2","5"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"add one to the power, divide by the new power","lhs":"y","rhs":"\\dfrac{10z^{5}}{5}"},{"why":"tidy up","lhs":"","rhs":"2z^{5}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2z^{5}+C"}],"check":[{"key":"right","tex":"10z^{4}","terms":[["pow","10","4"]]},{"key":"c_kept","tex":"10z^{4}+C","terms":[["pow","10","4"],["C"]]},{"key":"power_kept","tex":"10z^{5}","terms":[["pow","10","5"]]}]},
+{"id":"s7-01","stage":7,"var":"x","form":"int","dep":"y","q":[["pow","5","-2"]],"qtex":"\\dfrac{5}{x^{2}}","prompt":"Find \\(\\displaystyle\\int \\dfrac{5}{x^{2}}\\,dx\\)","graph":{"x":[0.5,3.0],"y":[-15.0,25.0],"ticks":"num"},"answer":{"tex":"-\\dfrac{5}{x}+C","terms":[["pow","-5","-1"],["C"]]},"decoys":[{"err":"int_sign_lost","tex":"\\dfrac{5}{x}+C","terms":[["pow","5","-1"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{5}{3x^{3}}+C","terms":[["pow","-5/3","-3"],["C"]]},{"err":"c_missing","tex":"-\\dfrac{5}{x}","terms":[["pow","-5","-1"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"rewrite as a power","lhs":"\\int \\dfrac{5}{x^{2}}\\,dx","rhs":"\\int 5x^{-2}\\,dx"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{5x^{-1}}{-1}"},{"why":"tidy up","lhs":"","rhs":"-5x^{-1}"},{"why":"write it back","lhs":"","rhs":"-\\dfrac{5}{x}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-\\dfrac{5}{x}+C"}],"check":[{"key":"right","tex":"\\dfrac{5}{x^{2}}","terms":[["pow","5","-2"]]},{"key":"c_kept","tex":"\\dfrac{5}{x^{2}}+C","terms":[["pow","5","-2"],["C"]]},{"key":"power_kept","tex":"\\dfrac{5}{x}","terms":[["pow","5","-1"]]}]},
+{"id":"s7-02","stage":7,"var":"r","form":"wrt","dep":"A","q":[["pow","8","-3"]],"qtex":"\\dfrac{8}{r^{3}}","prompt":"Integrate \\(\\dfrac{8}{r^{3}}\\) with respect to \\(r\\)","graph":{"x":[0.75,3.0],"y":[-10.0,25.0],"ticks":"num"},"answer":{"tex":"-\\dfrac{4}{r^{2}}+C","terms":[["pow","-4","-2"],["C"]]},"decoys":[{"err":"int_sign_lost","tex":"\\dfrac{4}{r^{2}}+C","terms":[["pow","4","-2"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{2}{r^{4}}+C","terms":[["pow","-2","-4"],["C"]]},{"err":"c_missing","tex":"-\\dfrac{4}{r^{2}}","terms":[["pow","-4","-2"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"rewrite as a power","lhs":"\\int \\dfrac{8}{r^{3}}\\,dr","rhs":"\\int 8r^{-3}\\,dr"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{8r^{-2}}{-2}"},{"why":"tidy up","lhs":"","rhs":"-4r^{-2}"},{"why":"write it back","lhs":"","rhs":"-\\dfrac{4}{r^{2}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-\\dfrac{4}{r^{2}}+C"}],"check":[{"key":"right","tex":"\\dfrac{8}{r^{3}}","terms":[["pow","8","-3"]]},{"key":"c_kept","tex":"\\dfrac{8}{r^{3}}+C","terms":[["pow","8","-3"],["C"]]},{"key":"power_kept","tex":"\\dfrac{8}{r^{2}}","terms":[["pow","8","-2"]]}]},
+{"id":"s7-03","stage":7,"var":"t","form":"leib","dep":"y","q":[["pow","9","-4"]],"qtex":"\\dfrac{9}{t^{4}}","prompt":"\\(\\dfrac{dy}{dt} = \\dfrac{9}{t^{4}}\\). Find \\(y\\)","graph":{"x":[1.0,3.0],"y":[-5.0,10.0],"ticks":"num"},"answer":{"tex":"-\\dfrac{3}{t^{3}}+C","terms":[["pow","-3","-3"],["C"]]},"decoys":[{"err":"int_sign_lost","tex":"\\dfrac{3}{t^{3}}+C","terms":[["pow","3","-3"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{9}{5t^{5}}+C","terms":[["pow","-9/5","-5"],["C"]]},{"err":"c_missing","tex":"-\\dfrac{3}{t^{3}}","terms":[["pow","-3","-3"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"rewrite as a power","lhs":"y","rhs":"\\int 9t^{-4}\\,dt"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{9t^{-3}}{-3}"},{"why":"tidy up","lhs":"","rhs":"-3t^{-3}"},{"why":"write it back","lhs":"","rhs":"-\\dfrac{3}{t^{3}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-\\dfrac{3}{t^{3}}+C"}],"check":[{"key":"right","tex":"\\dfrac{9}{t^{4}}","terms":[["pow","9","-4"]]},{"key":"c_kept","tex":"\\dfrac{9}{t^{4}}+C","terms":[["pow","9","-4"],["C"]]},{"key":"power_kept","tex":"\\dfrac{9}{t^{3}}","terms":[["pow","9","-3"]]}]},
+{"id":"s7-04","stage":7,"var":"x","form":"int","dep":"y","q":[["pow","2","-3"]],"qtex":"\\dfrac{2}{x^{3}}","prompt":"Find \\(\\displaystyle\\int \\dfrac{2}{x^{3}}\\,dx\\)","graph":{"x":[0.75,3.0],"y":[-2.5,5.5],"ticks":"num"},"answer":{"tex":"-\\dfrac{1}{x^{2}}+C","terms":[["pow","-1","-2"],["C"]]},"decoys":[{"err":"int_sign_lost","tex":"\\dfrac{1}{x^{2}}+C","terms":[["pow","1","-2"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{1}{2x^{4}}+C","terms":[["pow","-1/2","-4"],["C"]]},{"err":"c_missing","tex":"-\\dfrac{1}{x^{2}}","terms":[["pow","-1","-2"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"rewrite as a power","lhs":"\\int \\dfrac{2}{x^{3}}\\,dx","rhs":"\\int 2x^{-3}\\,dx"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{2x^{-2}}{-2}"},{"why":"tidy up","lhs":"","rhs":"-x^{-2}"},{"why":"write it back","lhs":"","rhs":"-\\dfrac{1}{x^{2}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-\\dfrac{1}{x^{2}}+C"}],"check":[{"key":"right","tex":"\\dfrac{2}{x^{3}}","terms":[["pow","2","-3"]]},{"key":"c_kept","tex":"\\dfrac{2}{x^{3}}+C","terms":[["pow","2","-3"],["C"]]},{"key":"power_kept","tex":"\\dfrac{2}{x^{2}}","terms":[["pow","2","-2"]]}]},
+{"id":"s7-05","stage":7,"var":"z","form":"wrt","dep":"y","q":[["pow","3","-4"]],"qtex":"\\dfrac{3}{z^{4}}","prompt":"Integrate \\(\\dfrac{3}{z^{4}}\\) with respect to \\(z\\)","graph":{"x":[1.0,3.0],"y":[-1.5,3.5],"ticks":"num"},"answer":{"tex":"-\\dfrac{1}{z^{3}}+C","terms":[["pow","-1","-3"],["C"]]},"decoys":[{"err":"int_sign_lost","tex":"\\dfrac{1}{z^{3}}+C","terms":[["pow","1","-3"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{3}{5z^{5}}+C","terms":[["pow","-3/5","-5"],["C"]]},{"err":"c_missing","tex":"-\\dfrac{1}{z^{3}}","terms":[["pow","-1","-3"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"rewrite as a power","lhs":"\\int \\dfrac{3}{z^{4}}\\,dz","rhs":"\\int 3z^{-4}\\,dz"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{3z^{-3}}{-3}"},{"why":"tidy up","lhs":"","rhs":"-z^{-3}"},{"why":"write it back","lhs":"","rhs":"-\\dfrac{1}{z^{3}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-\\dfrac{1}{z^{3}}+C"}],"check":[{"key":"right","tex":"\\dfrac{3}{z^{4}}","terms":[["pow","3","-4"]]},{"key":"c_kept","tex":"\\dfrac{3}{z^{4}}+C","terms":[["pow","3","-4"],["C"]]},{"key":"power_kept","tex":"\\dfrac{3}{z^{3}}","terms":[["pow","3","-3"]]}]},
+{"id":"s7-06","stage":7,"var":"t","form":"leib","dep":"s","q":[["pow","-4","-2"]],"qtex":"-\\dfrac{4}{t^{2}}","prompt":"\\(\\dfrac{ds}{dt} = -\\dfrac{4}{t^{2}}\\). Find \\(s\\)","graph":{"x":[0.5,3.0],"y":[-20.0,10.0],"ticks":"num"},"answer":{"tex":"\\dfrac{4}{t}+C","terms":[["pow","4","-1"],["C"]]},"decoys":[{"err":"int_sign_lost","tex":"-\\dfrac{4}{t}+C","terms":[["pow","-4","-1"],["C"]]},{"err":"power_taken_off","tex":"\\dfrac{4}{3t^{3}}+C","terms":[["pow","4/3","-3"],["C"]]},{"err":"c_missing","tex":"\\dfrac{4}{t}","terms":[["pow","4","-1"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"rewrite as a power","lhs":"s","rhs":"\\int -4t^{-2}\\,dt"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"-\\dfrac{4t^{-1}}{-1}"},{"why":"tidy up","lhs":"","rhs":"4t^{-1}"},{"why":"write it back","lhs":"","rhs":"\\dfrac{4}{t}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{4}{t}+C"}],"check":[{"key":"right","tex":"-\\dfrac{4}{t^{2}}","terms":[["pow","-4","-2"]]},{"key":"c_kept","tex":"-\\dfrac{4}{t^{2}}+C","terms":[["pow","-4","-2"],["C"]]},{"key":"power_kept","tex":"-\\dfrac{4}{t}","terms":[["pow","-4","-1"]]}]},
+{"id":"s7-07","stage":7,"var":"r","form":"wrt","dep":"A","q":[["pow","1","3/2"]],"qtex":"\\sqrt{r^{3}}","prompt":"Integrate \\(\\sqrt{r^{3}}\\) with respect to \\(r\\)","graph":{"x":[0.25,4.0],"y":[-5.0,15.0],"ticks":"num"},"answer":{"tex":"\\dfrac{2}{5}\\sqrt{r^{5}}+C","terms":[["pow","2/5","5/2"],["C"]]},"decoys":[{"err":"root_upside_down","tex":"\\dfrac{3}{5}\\sqrt[3]{r^{5}}+C","terms":[["pow","3/5","5/3"],["C"]]},{"err":"power_taken_off","tex":"2\\sqrt{r}+C","terms":[["pow","2","1/2"],["C"]]},{"err":"c_missing","tex":"\\dfrac{2}{5}\\sqrt{r^{5}}","terms":[["pow","2/5","5/2"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"root to a power: its number on the bottom","lhs":"\\int \\sqrt{r^{3}}\\,dr","rhs":"\\int r^{\\frac{3}{2}}\\,dr"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{r^{\\frac{5}{2}}}{\\frac{5}{2}}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{2}{5}r^{\\frac{5}{2}}"},{"why":"write it back","lhs":"","rhs":"\\dfrac{2}{5}\\sqrt{r^{5}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{2}{5}\\sqrt{r^{5}}+C"}],"check":[{"key":"right","tex":"\\sqrt{r^{3}}","terms":[["pow","1","3/2"]]},{"key":"c_kept","tex":"\\sqrt{r^{3}}+C","terms":[["pow","1","3/2"],["C"]]},{"key":"power_kept","tex":"\\sqrt{r^{5}}","terms":[["pow","1","5/2"]]}]},
+{"id":"s7-08","stage":7,"var":"x","form":"leib","dep":"y","q":[["pow","1","1/2"]],"qtex":"\\sqrt{x}","prompt":"\\(\\dfrac{dy}{dx} = \\sqrt{x}\\). Find \\(y\\)","graph":{"x":[0.25,4.0],"y":[-0.5,6.0],"ticks":"num"},"answer":{"tex":"\\dfrac{2}{3}\\sqrt{x^{3}}+C","terms":[["pow","2/3","3/2"],["C"]]},"decoys":[{"err":"root_upside_down","tex":"\\dfrac{1}{3}x^{3}+C","terms":[["pow","1/3","3"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{2}{\\sqrt{x}}+C","terms":[["pow","-2","-1/2"],["C"]]},{"err":"c_missing","tex":"\\dfrac{2}{3}\\sqrt{x^{3}}","terms":[["pow","2/3","3/2"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"root to a power: its number on the bottom","lhs":"y","rhs":"\\int x^{\\frac{1}{2}}\\,dx"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{x^{\\frac{3}{2}}}{\\frac{3}{2}}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{2}{3}x^{\\frac{3}{2}}"},{"why":"write it back","lhs":"","rhs":"\\dfrac{2}{3}\\sqrt{x^{3}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{2}{3}\\sqrt{x^{3}}+C"}],"check":[{"key":"right","tex":"\\sqrt{x}","terms":[["pow","1","1/2"]]},{"key":"c_kept","tex":"\\sqrt{x}+C","terms":[["pow","1","1/2"],["C"]]},{"key":"power_kept","tex":"\\sqrt{x^{3}}","terms":[["pow","1","3/2"]]}]},
+{"id":"s7-09","stage":7,"var":"t","form":"int","dep":"y","q":[["pow","3","1/2"]],"qtex":"3\\sqrt{t}","prompt":"Find \\(\\displaystyle\\int 3\\sqrt{t}\\,dt\\)","graph":{"x":[0.25,4.0],"y":[-5.0,20.0],"ticks":"num"},"answer":{"tex":"2\\sqrt{t^{3}}+C","terms":[["pow","2","3/2"],["C"]]},"decoys":[{"err":"root_upside_down","tex":"t^{3}+C","terms":[["pow","1","3"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{6}{\\sqrt{t}}+C","terms":[["pow","-6","-1/2"],["C"]]},{"err":"c_missing","tex":"2\\sqrt{t^{3}}","terms":[["pow","2","3/2"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"root to a power: its number on the bottom","lhs":"\\int 3\\sqrt{t}\\,dt","rhs":"\\int 3t^{\\frac{1}{2}}\\,dt"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{3t^{\\frac{3}{2}}}{\\frac{3}{2}}"},{"why":"tidy up","lhs":"","rhs":"2t^{\\frac{3}{2}}"},{"why":"write it back","lhs":"","rhs":"2\\sqrt{t^{3}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2\\sqrt{t^{3}}+C"}],"check":[{"key":"right","tex":"3\\sqrt{t}","terms":[["pow","3","1/2"]]},{"key":"c_kept","tex":"3\\sqrt{t}+C","terms":[["pow","3","1/2"],["C"]]},{"key":"power_kept","tex":"3\\sqrt{t^{3}}","terms":[["pow","3","3/2"]]}]},
+{"id":"s7-10","stage":7,"var":"x","form":"wrt","dep":"y","q":[["pow","5","3/2"]],"qtex":"5\\sqrt{x^{3}}","prompt":"Integrate \\(5\\sqrt{x^{3}}\\) with respect to \\(x\\)","graph":{"x":[0.25,4.0],"y":[-10.0,70.0],"ticks":"num"},"answer":{"tex":"2\\sqrt{x^{5}}+C","terms":[["pow","2","5/2"],["C"]]},"decoys":[{"err":"root_upside_down","tex":"3\\sqrt[3]{x^{5}}+C","terms":[["pow","3","5/3"],["C"]]},{"err":"power_taken_off","tex":"10\\sqrt{x}+C","terms":[["pow","10","1/2"],["C"]]},{"err":"c_missing","tex":"2\\sqrt{x^{5}}","terms":[["pow","2","5/2"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"root to a power: its number on the bottom","lhs":"\\int 5\\sqrt{x^{3}}\\,dx","rhs":"\\int 5x^{\\frac{3}{2}}\\,dx"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{5x^{\\frac{5}{2}}}{\\frac{5}{2}}"},{"why":"tidy up","lhs":"","rhs":"2x^{\\frac{5}{2}}"},{"why":"write it back","lhs":"","rhs":"2\\sqrt{x^{5}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2\\sqrt{x^{5}}+C"}],"check":[{"key":"right","tex":"5\\sqrt{x^{3}}","terms":[["pow","5","3/2"]]},{"key":"c_kept","tex":"5\\sqrt{x^{3}}+C","terms":[["pow","5","3/2"],["C"]]},{"key":"power_kept","tex":"5\\sqrt{x^{5}}","terms":[["pow","5","5/2"]]}]},
+{"id":"s7-11","stage":7,"var":"z","form":"leib","dep":"y","q":[["pow","1","1/3"]],"qtex":"\\sqrt[3]{z}","prompt":"\\(\\dfrac{dy}{dz} = \\sqrt[3]{z}\\). Find \\(y\\)","graph":{"x":[0.25,4.0],"y":[-0.5,5.5],"ticks":"num"},"answer":{"tex":"\\dfrac{3}{4}\\sqrt[3]{z^{4}}+C","terms":[["pow","3/4","4/3"],["C"]]},"decoys":[{"err":"root_upside_down","tex":"\\dfrac{1}{4}z^{4}+C","terms":[["pow","1/4","4"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{3}{2\\sqrt[3]{z^{2}}}+C","terms":[["pow","-3/2","-2/3"],["C"]]},{"err":"c_missing","tex":"\\dfrac{3}{4}\\sqrt[3]{z^{4}}","terms":[["pow","3/4","4/3"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"root to a power: its number on the bottom","lhs":"y","rhs":"\\int z^{\\frac{1}{3}}\\,dz"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{z^{\\frac{4}{3}}}{\\frac{4}{3}}"},{"why":"tidy up","lhs":"","rhs":"\\dfrac{3}{4}z^{\\frac{4}{3}}"},{"why":"write it back","lhs":"","rhs":"\\dfrac{3}{4}\\sqrt[3]{z^{4}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{3}{4}\\sqrt[3]{z^{4}}+C"}],"check":[{"key":"right","tex":"\\sqrt[3]{z}","terms":[["pow","1","1/3"]]},{"key":"c_kept","tex":"\\sqrt[3]{z}+C","terms":[["pow","1","1/3"],["C"]]},{"key":"power_kept","tex":"\\sqrt[3]{z^{4}}","terms":[["pow","1","4/3"]]}]},
+{"id":"s7-12","stage":7,"var":"r","form":"int","dep":"A","q":[["pow","4","1/3"]],"qtex":"4\\sqrt[3]{r}","prompt":"Find \\(\\displaystyle\\int 4\\sqrt[3]{r}\\,dr\\)","graph":{"x":[0.25,4.0],"y":[-5.0,25.0],"ticks":"num"},"answer":{"tex":"3\\sqrt[3]{r^{4}}+C","terms":[["pow","3","4/3"],["C"]]},"decoys":[{"err":"root_upside_down","tex":"r^{4}+C","terms":[["pow","1","4"],["C"]]},{"err":"power_taken_off","tex":"-\\dfrac{6}{\\sqrt[3]{r^{2}}}+C","terms":[["pow","-6","-2/3"],["C"]]},{"err":"c_missing","tex":"3\\sqrt[3]{r^{4}}","terms":[["pow","3","4/3"]]}],"back":true,"rows":["int_axn"],"working":[{"why":"root to a power: its number on the bottom","lhs":"\\int 4\\sqrt[3]{r}\\,dr","rhs":"\\int 4r^{\\frac{1}{3}}\\,dr"},{"why":"add one to the power, divide by the new power","lhs":"","rhs":"\\dfrac{4r^{\\frac{4}{3}}}{\\frac{4}{3}}"},{"why":"tidy up","lhs":"","rhs":"3r^{\\frac{4}{3}}"},{"why":"write it back","lhs":"","rhs":"3\\sqrt[3]{r^{4}}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3\\sqrt[3]{r^{4}}+C"}],"check":[{"key":"right","tex":"4\\sqrt[3]{r}","terms":[["pow","4","1/3"]]},{"key":"c_kept","tex":"4\\sqrt[3]{r}+C","terms":[["pow","4","1/3"],["C"]]},{"key":"power_kept","tex":"4\\sqrt[3]{r^{4}}","terms":[["pow","4","4/3"]]}]},
+{"id":"s8-01","stage":8,"var":"x","form":"int","dep":"y","q":[["exp","1","3"]],"qtex":"e^{3x}","prompt":"Find \\(\\displaystyle\\int e^{3x}\\,dx\\)","graph":{"x":[-0.666667,0.333333],"y":[-0.5,3.0],"ticks":"num"},"answer":{"tex":"\\dfrac{1}{3}e^{3x}+C","terms":[["exp","1/3","3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"3e^{3x}+C","terms":[["exp","3","3"],["C"]]},{"err":"a_not_divided","tex":"e^{3x}+C","terms":[["exp","1","3"],["C"]]},{"err":"c_missing","tex":"\\dfrac{1}{3}e^{3x}","terms":[["exp","1/3","3"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 3; the power stays","lhs":"\\int e^{3x}\\,dx","rhs":"\\dfrac{1}{3}e^{3x}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{1}{3}e^{3x}+C"}],"check":[{"key":"right","tex":"e^{3x}","terms":[["exp","1","3"]]},{"key":"c_kept","tex":"e^{3x}+C","terms":[["exp","1","3"],["C"]]},{"key":"a_forgotten","tex":"\\dfrac{1}{3}e^{3x}","terms":[["exp","1/3","3"]]}]},
+{"id":"s8-02","stage":8,"var":"t","form":"wrt","dep":"s","q":[["exp","6","3"]],"qtex":"6e^{3t}","prompt":"Integrate \\(6e^{3t}\\) with respect to \\(t\\)","graph":{"x":[-0.666667,0.333333],"y":[-5.0,20.0],"ticks":"num"},"answer":{"tex":"2e^{3t}+C","terms":[["exp","2","3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"18e^{3t}+C","terms":[["exp","18","3"],["C"]]},{"err":"a_not_divided","tex":"6e^{3t}+C","terms":[["exp","6","3"],["C"]]},{"err":"c_missing","tex":"2e^{3t}","terms":[["exp","2","3"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 3; the power stays","lhs":"\\int 6e^{3t}\\,dt","rhs":"\\dfrac{6}{3}e^{3t}"},{"why":"tidy up","lhs":"","rhs":"2e^{3t}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2e^{3t}+C"}],"check":[{"key":"right","tex":"6e^{3t}","terms":[["exp","6","3"]]},{"key":"c_kept","tex":"6e^{3t}+C","terms":[["exp","6","3"],["C"]]},{"key":"a_forgotten","tex":"2e^{3t}","terms":[["exp","2","3"]]}]},
+{"id":"s8-03","stage":8,"var":"z","form":"leib","dep":"y","q":[["exp","4","2"]],"qtex":"4e^{2z}","prompt":"\\(\\dfrac{dy}{dz} = 4e^{2z}\\). Find \\(y\\)","graph":{"x":[-1.0,0.5],"y":[-5.0,15.0],"ticks":"num"},"answer":{"tex":"2e^{2z}+C","terms":[["exp","2","2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"8e^{2z}+C","terms":[["exp","8","2"],["C"]]},{"err":"a_not_divided","tex":"4e^{2z}+C","terms":[["exp","4","2"],["C"]]},{"err":"c_missing","tex":"2e^{2z}","terms":[["exp","2","2"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 2; the power stays","lhs":"y","rhs":"\\dfrac{4}{2}e^{2z}"},{"why":"tidy up","lhs":"","rhs":"2e^{2z}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2e^{2z}+C"}],"check":[{"key":"right","tex":"4e^{2z}","terms":[["exp","4","2"]]},{"key":"c_kept","tex":"4e^{2z}+C","terms":[["exp","4","2"],["C"]]},{"key":"a_forgotten","tex":"2e^{2z}","terms":[["exp","2","2"]]}]},
+{"id":"s8-04","stage":8,"var":"x","form":"int","dep":"y","q":[["exp","3","2"]],"qtex":"3e^{2x}","prompt":"Find \\(\\displaystyle\\int 3e^{2x}\\,dx\\)","graph":{"x":[-1.0,0.5],"y":[-1.0,9.0],"ticks":"num"},"answer":{"tex":"\\dfrac{3}{2}e^{2x}+C","terms":[["exp","3/2","2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"6e^{2x}+C","terms":[["exp","6","2"],["C"]]},{"err":"a_not_divided","tex":"3e^{2x}+C","terms":[["exp","3","2"],["C"]]},{"err":"c_missing","tex":"\\dfrac{3}{2}e^{2x}","terms":[["exp","3/2","2"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 2; the power stays","lhs":"\\int 3e^{2x}\\,dx","rhs":"\\dfrac{3}{2}e^{2x}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{3}{2}e^{2x}+C"}],"check":[{"key":"right","tex":"3e^{2x}","terms":[["exp","3","2"]]},{"key":"c_kept","tex":"3e^{2x}+C","terms":[["exp","3","2"],["C"]]},{"key":"a_forgotten","tex":"\\dfrac{3}{2}e^{2x}","terms":[["exp","3/2","2"]]}]},
+{"id":"s8-05","stage":8,"var":"t","form":"wrt","dep":"y","q":[["exp","1","4"]],"qtex":"e^{4t}","prompt":"Integrate \\(e^{4t}\\) with respect to \\(t\\)","graph":{"x":[-0.5,0.25],"y":[-0.5,3.0],"ticks":"num"},"answer":{"tex":"\\dfrac{1}{4}e^{4t}+C","terms":[["exp","1/4","4"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"4e^{4t}+C","terms":[["exp","4","4"],["C"]]},{"err":"a_not_divided","tex":"e^{4t}+C","terms":[["exp","1","4"],["C"]]},{"err":"c_missing","tex":"\\dfrac{1}{4}e^{4t}","terms":[["exp","1/4","4"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 4; the power stays","lhs":"\\int e^{4t}\\,dt","rhs":"\\dfrac{1}{4}e^{4t}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"\\dfrac{1}{4}e^{4t}+C"}],"check":[{"key":"right","tex":"e^{4t}","terms":[["exp","1","4"]]},{"key":"c_kept","tex":"e^{4t}+C","terms":[["exp","1","4"],["C"]]},{"key":"a_forgotten","tex":"\\dfrac{1}{4}e^{4t}","terms":[["exp","1/4","4"]]}]},
+{"id":"s8-06","stage":8,"var":"r","form":"leib","dep":"A","q":[["exp","8","4"]],"qtex":"8e^{4r}","prompt":"\\(\\dfrac{dA}{dr} = 8e^{4r}\\). Find \\(A\\)","graph":{"x":[-0.5,0.25],"y":[-5.0,25.0],"ticks":"num"},"answer":{"tex":"2e^{4r}+C","terms":[["exp","2","4"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"32e^{4r}+C","terms":[["exp","32","4"],["C"]]},{"err":"a_not_divided","tex":"8e^{4r}+C","terms":[["exp","8","4"],["C"]]},{"err":"c_missing","tex":"2e^{4r}","terms":[["exp","2","4"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 4; the power stays","lhs":"A","rhs":"\\dfrac{8}{4}e^{4r}"},{"why":"tidy up","lhs":"","rhs":"2e^{4r}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2e^{4r}+C"}],"check":[{"key":"right","tex":"8e^{4r}","terms":[["exp","8","4"]]},{"key":"c_kept","tex":"8e^{4r}+C","terms":[["exp","8","4"],["C"]]},{"key":"a_forgotten","tex":"2e^{4r}","terms":[["exp","2","4"]]}]},
+{"id":"s8-07","stage":8,"var":"t","form":"int","dep":"y","q":[["exp","12","4"]],"qtex":"12e^{4t}","prompt":"Find \\(\\displaystyle\\int 12e^{4t}\\,dt\\)","graph":{"x":[-0.5,0.25],"y":[-5.0,40.0],"ticks":"num"},"answer":{"tex":"3e^{4t}+C","terms":[["exp","3","4"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"48e^{4t}+C","terms":[["exp","48","4"],["C"]]},{"err":"a_not_divided","tex":"12e^{4t}+C","terms":[["exp","12","4"],["C"]]},{"err":"c_missing","tex":"3e^{4t}","terms":[["exp","3","4"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 4; the power stays","lhs":"\\int 12e^{4t}\\,dt","rhs":"\\dfrac{12}{4}e^{4t}"},{"why":"tidy up","lhs":"","rhs":"3e^{4t}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3e^{4t}+C"}],"check":[{"key":"right","tex":"12e^{4t}","terms":[["exp","12","4"]]},{"key":"c_kept","tex":"12e^{4t}+C","terms":[["exp","12","4"],["C"]]},{"key":"a_forgotten","tex":"3e^{4t}","terms":[["exp","3","4"]]}]},
+{"id":"s8-08","stage":8,"var":"x","form":"wrt","dep":"y","q":[["exp","9","3"]],"qtex":"9e^{3x}","prompt":"Integrate \\(9e^{3x}\\) with respect to \\(x\\)","graph":{"x":[-0.666667,0.333333],"y":[-5.0,30.0],"ticks":"num"},"answer":{"tex":"3e^{3x}+C","terms":[["exp","3","3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"27e^{3x}+C","terms":[["exp","27","3"],["C"]]},{"err":"a_not_divided","tex":"9e^{3x}+C","terms":[["exp","9","3"],["C"]]},{"err":"c_missing","tex":"3e^{3x}","terms":[["exp","3","3"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 3; the power stays","lhs":"\\int 9e^{3x}\\,dx","rhs":"\\dfrac{9}{3}e^{3x}"},{"why":"tidy up","lhs":"","rhs":"3e^{3x}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3e^{3x}+C"}],"check":[{"key":"right","tex":"9e^{3x}","terms":[["exp","9","3"]]},{"key":"c_kept","tex":"9e^{3x}+C","terms":[["exp","9","3"],["C"]]},{"key":"a_forgotten","tex":"3e^{3x}","terms":[["exp","3","3"]]}]},
+{"id":"s8-09","stage":8,"var":"t","form":"leib","dep":"y","q":[["exp","-6","2"]],"qtex":"-6e^{2t}","prompt":"\\(\\dfrac{dy}{dt} = -6e^{2t}\\). Find \\(y\\)","graph":{"x":[-1.0,0.5],"y":[-20.0,5.0],"ticks":"num"},"answer":{"tex":"-3e^{2t}+C","terms":[["exp","-3","2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"-12e^{2t}+C","terms":[["exp","-12","2"],["C"]]},{"err":"a_not_divided","tex":"-6e^{2t}+C","terms":[["exp","-6","2"],["C"]]},{"err":"c_missing","tex":"-3e^{2t}","terms":[["exp","-3","2"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"divide by the 2; the power stays","lhs":"y","rhs":"-\\dfrac{6}{2}e^{2t}"},{"why":"tidy up","lhs":"","rhs":"-3e^{2t}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"-3e^{2t}+C"}],"check":[{"key":"right","tex":"-6e^{2t}","terms":[["exp","-6","2"]]},{"key":"c_kept","tex":"-6e^{2t}+C","terms":[["exp","-6","2"],["C"]]},{"key":"a_forgotten","tex":"-3e^{2t}","terms":[["exp","-3","2"]]}]},
+{"id":"s8-10","stage":8,"var":"x","form":"int","dep":"y","q":[["exp","1","1/2"]],"qtex":"e^{\\frac{1}{2}x}","prompt":"Find \\(\\displaystyle\\int e^{\\frac{1}{2}x}\\,dx\\)","graph":{"x":[-4.0,2.0],"y":[-0.5,6.0],"ticks":"num"},"answer":{"tex":"2e^{\\frac{1}{2}x}+C","terms":[["exp","2","1/2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"\\dfrac{1}{2}e^{\\frac{1}{2}x}+C","terms":[["exp","1/2","1/2"],["C"]]},{"err":"a_not_divided","tex":"e^{\\frac{1}{2}x}+C","terms":[["exp","1","1/2"],["C"]]},{"err":"c_missing","tex":"2e^{\\frac{1}{2}x}","terms":[["exp","2","1/2"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"dividing by 1/2 is multiplying by 2; the power stays","lhs":"\\int e^{\\frac{1}{2}x}\\,dx","rhs":"\\dfrac{1}{\\frac{1}{2}}e^{\\frac{1}{2}x}"},{"why":"tidy up","lhs":"","rhs":"2e^{\\frac{1}{2}x}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2e^{\\frac{1}{2}x}+C"}],"check":[{"key":"right","tex":"e^{\\frac{1}{2}x}","terms":[["exp","1","1/2"]]},{"key":"c_kept","tex":"e^{\\frac{1}{2}x}+C","terms":[["exp","1","1/2"],["C"]]},{"key":"a_forgotten","tex":"2e^{\\frac{1}{2}x}","terms":[["exp","2","1/2"]]}]},
+{"id":"s8-11","stage":8,"var":"z","form":"wrt","dep":"y","q":[["exp","3","3/2"]],"qtex":"3e^{\\frac{3}{2}z}","prompt":"Integrate \\(3e^{\\frac{3}{2}z}\\) with respect to \\(z\\)","graph":{"x":[-1.333333,0.666667],"y":[-1.0,9.0],"ticks":"num"},"answer":{"tex":"2e^{\\frac{3}{2}z}+C","terms":[["exp","2","3/2"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"\\dfrac{9}{2}e^{\\frac{3}{2}z}+C","terms":[["exp","9/2","3/2"],["C"]]},{"err":"a_not_divided","tex":"3e^{\\frac{3}{2}z}+C","terms":[["exp","3","3/2"],["C"]]},{"err":"c_missing","tex":"2e^{\\frac{3}{2}z}","terms":[["exp","2","3/2"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"dividing by 3/2 is multiplying by 2/3; the power stays","lhs":"\\int 3e^{\\frac{3}{2}z}\\,dz","rhs":"\\dfrac{3}{\\frac{3}{2}}e^{\\frac{3}{2}z}"},{"why":"tidy up","lhs":"","rhs":"2e^{\\frac{3}{2}z}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2e^{\\frac{3}{2}z}+C"}],"check":[{"key":"right","tex":"3e^{\\frac{3}{2}z}","terms":[["exp","3","3/2"]]},{"key":"c_kept","tex":"3e^{\\frac{3}{2}z}+C","terms":[["exp","3","3/2"],["C"]]},{"key":"a_forgotten","tex":"2e^{\\frac{3}{2}z}","terms":[["exp","2","3/2"]]}]},
+{"id":"s8-12","stage":8,"var":"r","form":"leib","dep":"A","q":[["exp","2","1/3"]],"qtex":"2e^{\\frac{1}{3}r}","prompt":"\\(\\dfrac{dA}{dr} = 2e^{\\frac{1}{3}r}\\). Find \\(A\\)","graph":{"x":[-6.0,3.0],"y":[-5.0,20.0],"ticks":"num"},"answer":{"tex":"6e^{\\frac{1}{3}r}+C","terms":[["exp","6","1/3"],["C"]]},"decoys":[{"err":"differentiated_instead","tex":"\\dfrac{2}{3}e^{\\frac{1}{3}r}+C","terms":[["exp","2/3","1/3"],["C"]]},{"err":"a_not_divided","tex":"2e^{\\frac{1}{3}r}+C","terms":[["exp","2","1/3"],["C"]]},{"err":"c_missing","tex":"6e^{\\frac{1}{3}r}","terms":[["exp","6","1/3"]]}],"back":false,"rows":["int_exp"],"working":[{"why":"dividing by 1/3 is multiplying by 3; the power stays","lhs":"A","rhs":"\\dfrac{2}{\\frac{1}{3}}e^{\\frac{1}{3}r}"},{"why":"tidy up","lhs":"","rhs":"6e^{\\frac{1}{3}r}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"6e^{\\frac{1}{3}r}+C"}],"check":[{"key":"right","tex":"2e^{\\frac{1}{3}r}","terms":[["exp","2","1/3"]]},{"key":"c_kept","tex":"2e^{\\frac{1}{3}r}+C","terms":[["exp","2","1/3"],["C"]]},{"key":"a_forgotten","tex":"6e^{\\frac{1}{3}r}","terms":[["exp","6","1/3"]]}]},
+{"id":"s9-01","stage":9,"var":"x","form":"int","dep":"y","q":[["pow","3","2"],["pow","4","1"]],"qtex":"3x^{2}+4x","prompt":"Find \\(\\displaystyle\\int \\left(3x^{2}+4x\\right)\\,dx\\)","graph":{"x":[-2.0,2.0],"y":[-5.0,25.0],"ticks":"num"},"answer":{"tex":"x^{3}+2x^{2}+C","terms":[["pow","1","3"],["pow","2","2"],["C"]]},"decoys":[{"err":"c_missing","tex":"x^{3}+2x^{2}","terms":[["pow","1","3"],["pow","2","2"]]},{"err":"divided_by_old_power","tex":"\\dfrac{3}{2}x^{3}+4x^{2}+C","terms":[["pow","3/2","3"],["pow","4","2"],["C"]]},{"err":"differentiated_instead","tex":"6x+4+C","terms":[["pow","6","1"],["const","4"],["C"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"each term on its own","lhs":"\\int \\left(3x^{2}+4x\\right)\\,dx","rhs":"\\dfrac{3x^{3}}{3}+\\dfrac{4x^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"x^{3}+2x^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"x^{3}+2x^{2}+C"}],"check":[{"key":"right","tex":"3x^{2}+4x","terms":[["pow","3","2"],["pow","4","1"]]},{"key":"c_kept","tex":"3x^{2}+4x+C","terms":[["pow","3","2"],["pow","4","1"],["C"]]},{"key":"power_kept","tex":"3x^{3}+4x^{2}","terms":[["pow","3","3"],["pow","4","2"]]}]},
+{"id":"s9-02","stage":9,"var":"t","form":"wrt","dep":"s","q":[["pow","4","3"],["pow","6","1"]],"qtex":"4t^{3}+6t","prompt":"Integrate \\(4t^{3}+6t\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-100.0,100.0],"ticks":"num"},"answer":{"tex":"t^{4}+3t^{2}+C","terms":[["pow","1","4"],["pow","3","2"],["C"]]},"decoys":[{"err":"c_missing","tex":"t^{4}+3t^{2}","terms":[["pow","1","4"],["pow","3","2"]]},{"err":"divided_by_old_power","tex":"\\dfrac{4}{3}t^{4}+6t^{2}+C","terms":[["pow","4/3","4"],["pow","6","2"],["C"]]},{"err":"differentiated_instead","tex":"12t^{2}+6+C","terms":[["pow","12","2"],["const","6"],["C"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"each term on its own","lhs":"\\int \\left(4t^{3}+6t\\right)\\,dt","rhs":"\\dfrac{4t^{4}}{4}+\\dfrac{6t^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"t^{4}+3t^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"t^{4}+3t^{2}+C"}],"check":[{"key":"right","tex":"4t^{3}+6t","terms":[["pow","4","3"],["pow","6","1"]]},{"key":"c_kept","tex":"4t^{3}+6t+C","terms":[["pow","4","3"],["pow","6","1"],["C"]]},{"key":"power_kept","tex":"4t^{4}+6t^{2}","terms":[["pow","4","4"],["pow","6","2"]]}]},
+{"id":"s9-03","stage":9,"var":"x","form":"leib","dep":"y","q":[["pow","6","2"],["pow","2","1"],["const","5"]],"qtex":"6x^{2}+2x+5","prompt":"\\(\\dfrac{dy}{dx} = 6x^{2}+2x+5\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-30.0,40.0],"ticks":"num"},"answer":{"tex":"2x^{3}+x^{2}+5x+C","terms":[["pow","2","3"],["pow","1","2"],["pow","5","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"2x^{3}+x^{2}+5x","terms":[["pow","2","3"],["pow","1","2"],["pow","5","1"]]},{"err":"divided_by_old_power","tex":"3x^{3}+2x^{2}+5x+C","terms":[["pow","3","3"],["pow","2","2"],["pow","5","1"],["C"]]},{"err":"constant_lost","tex":"2x^{3}+x^{2}+C","terms":[["pow","2","3"],["pow","1","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"y","rhs":"\\dfrac{6x^{3}}{3}+\\dfrac{2x^{2}}{2}+5x"},{"why":"tidy up","lhs":"","rhs":"2x^{3}+x^{2}+5x"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2x^{3}+x^{2}+5x+C"}],"check":[{"key":"right","tex":"6x^{2}+2x+5","terms":[["pow","6","2"],["pow","2","1"],["const","5"]]},{"key":"c_kept","tex":"6x^{2}+2x+5+C","terms":[["pow","6","2"],["pow","2","1"],["const","5"],["C"]]},{"key":"power_kept","tex":"6x^{3}+2x^{2}+5x","terms":[["pow","6","3"],["pow","2","2"],["pow","5","1"]]}]},
+{"id":"s9-04","stage":9,"var":"r","form":"int","dep":"A","q":[["pow","8","3"],["pow","10","1"]],"qtex":"8r^{3}+10r","prompt":"Find \\(\\displaystyle\\int \\left(8r^{3}+10r\\right)\\,dr\\)","graph":{"x":[-2.0,2.0],"y":[-100.0,100.0],"ticks":"num"},"answer":{"tex":"2r^{4}+5r^{2}+C","terms":[["pow","2","4"],["pow","5","2"],["C"]]},"decoys":[{"err":"c_missing","tex":"2r^{4}+5r^{2}","terms":[["pow","2","4"],["pow","5","2"]]},{"err":"divided_by_old_power","tex":"\\dfrac{8}{3}r^{4}+10r^{2}+C","terms":[["pow","8/3","4"],["pow","10","2"],["C"]]},{"err":"differentiated_instead","tex":"24r^{2}+10+C","terms":[["pow","24","2"],["const","10"],["C"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"each term on its own","lhs":"\\int \\left(8r^{3}+10r\\right)\\,dr","rhs":"\\dfrac{8r^{4}}{4}+\\dfrac{10r^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"2r^{4}+5r^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2r^{4}+5r^{2}+C"}],"check":[{"key":"right","tex":"8r^{3}+10r","terms":[["pow","8","3"],["pow","10","1"]]},{"key":"c_kept","tex":"8r^{3}+10r+C","terms":[["pow","8","3"],["pow","10","1"],["C"]]},{"key":"power_kept","tex":"8r^{4}+10r^{2}","terms":[["pow","8","4"],["pow","10","2"]]}]},
+{"id":"s9-05","stage":9,"var":"t","form":"wrt","dep":"y","q":[["pow","9","2"],["pow","4","1"],["const","-3"]],"qtex":"9t^{2}+4t-3","prompt":"Integrate \\(9t^{2}+4t-3\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-15.0,50.0],"ticks":"num"},"answer":{"tex":"3t^{3}+2t^{2}-3t+C","terms":[["pow","3","3"],["pow","2","2"],["pow","-3","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"3t^{3}+2t^{2}-3t","terms":[["pow","3","3"],["pow","2","2"],["pow","-3","1"]]},{"err":"divided_by_old_power","tex":"\\dfrac{9}{2}t^{3}+4t^{2}-3t+C","terms":[["pow","9/2","3"],["pow","4","2"],["pow","-3","1"],["C"]]},{"err":"constant_lost","tex":"3t^{3}+2t^{2}+C","terms":[["pow","3","3"],["pow","2","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"\\int \\left(9t^{2}+4t-3\\right)\\,dt","rhs":"\\dfrac{9t^{3}}{3}+\\dfrac{4t^{2}}{2}-3t"},{"why":"tidy up","lhs":"","rhs":"3t^{3}+2t^{2}-3t"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3t^{3}+2t^{2}-3t+C"}],"check":[{"key":"right","tex":"9t^{2}+4t-3","terms":[["pow","9","2"],["pow","4","1"],["const","-3"]]},{"key":"c_kept","tex":"9t^{2}+4t-3+C","terms":[["pow","9","2"],["pow","4","1"],["const","-3"],["C"]]},{"key":"power_kept","tex":"9t^{3}+4t^{2}-3t","terms":[["pow","9","3"],["pow","4","2"],["pow","-3","1"]]}]},
+{"id":"s9-06","stage":9,"var":"x","form":"leib","dep":"y","q":[["pow","5","4"],["pow","6","1"],["const","2"]],"qtex":"5x^{4}+6x+2","prompt":"\\(\\dfrac{dy}{dx} = 5x^{4}+6x+2\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-50.0,150.0],"ticks":"num"},"answer":{"tex":"x^{5}+3x^{2}+2x+C","terms":[["pow","1","5"],["pow","3","2"],["pow","2","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"x^{5}+3x^{2}+2x","terms":[["pow","1","5"],["pow","3","2"],["pow","2","1"]]},{"err":"divided_by_old_power","tex":"\\dfrac{5}{4}x^{5}+6x^{2}+2x+C","terms":[["pow","5/4","5"],["pow","6","2"],["pow","2","1"],["C"]]},{"err":"constant_lost","tex":"x^{5}+3x^{2}+C","terms":[["pow","1","5"],["pow","3","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"y","rhs":"\\dfrac{5x^{5}}{5}+\\dfrac{6x^{2}}{2}+2x"},{"why":"tidy up","lhs":"","rhs":"x^{5}+3x^{2}+2x"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"x^{5}+3x^{2}+2x+C"}],"check":[{"key":"right","tex":"5x^{4}+6x+2","terms":[["pow","5","4"],["pow","6","1"],["const","2"]]},{"key":"c_kept","tex":"5x^{4}+6x+2+C","terms":[["pow","5","4"],["pow","6","1"],["const","2"],["C"]]},{"key":"power_kept","tex":"5x^{5}+6x^{2}+2x","terms":[["pow","5","5"],["pow","6","2"],["pow","2","1"]]}]},
+{"id":"s9-07","stage":9,"var":"z","form":"int","dep":"y","q":[["pow","12","3"],["pow","8","1"]],"qtex":"12z^{3}+8z","prompt":"Find \\(\\displaystyle\\int \\left(12z^{3}+8z\\right)\\,dz\\)","graph":{"x":[-2.0,2.0],"y":[-150.0,150.0],"ticks":"num"},"answer":{"tex":"3z^{4}+4z^{2}+C","terms":[["pow","3","4"],["pow","4","2"],["C"]]},"decoys":[{"err":"c_missing","tex":"3z^{4}+4z^{2}","terms":[["pow","3","4"],["pow","4","2"]]},{"err":"divided_by_old_power","tex":"4z^{4}+8z^{2}+C","terms":[["pow","4","4"],["pow","8","2"],["C"]]},{"err":"differentiated_instead","tex":"36z^{2}+8+C","terms":[["pow","36","2"],["const","8"],["C"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"each term on its own","lhs":"\\int \\left(12z^{3}+8z\\right)\\,dz","rhs":"\\dfrac{12z^{4}}{4}+\\dfrac{8z^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"3z^{4}+4z^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3z^{4}+4z^{2}+C"}],"check":[{"key":"right","tex":"12z^{3}+8z","terms":[["pow","12","3"],["pow","8","1"]]},{"key":"c_kept","tex":"12z^{3}+8z+C","terms":[["pow","12","3"],["pow","8","1"],["C"]]},{"key":"power_kept","tex":"12z^{4}+8z^{2}","terms":[["pow","12","4"],["pow","8","2"]]}]},
+{"id":"s9-08","stage":9,"var":"t","form":"wrt","dep":"s","q":[["pow","3","2"],["pow","-2","1"],["const","7"]],"qtex":"3t^{2}-2t+7","prompt":"Integrate \\(3t^{2}-2t+7\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-30.0,30.0],"ticks":"num"},"answer":{"tex":"t^{3}-t^{2}+7t+C","terms":[["pow","1","3"],["pow","-1","2"],["pow","7","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"t^{3}-t^{2}+7t","terms":[["pow","1","3"],["pow","-1","2"],["pow","7","1"]]},{"err":"divided_by_old_power","tex":"\\dfrac{3}{2}t^{3}-2t^{2}+7t+C","terms":[["pow","3/2","3"],["pow","-2","2"],["pow","7","1"],["C"]]},{"err":"constant_lost","tex":"t^{3}-t^{2}+C","terms":[["pow","1","3"],["pow","-1","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"\\int \\left(3t^{2}-2t+7\\right)\\,dt","rhs":"\\dfrac{3t^{3}}{3}-\\dfrac{2t^{2}}{2}+7t"},{"why":"tidy up","lhs":"","rhs":"t^{3}-t^{2}+7t"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"t^{3}-t^{2}+7t+C"}],"check":[{"key":"right","tex":"3t^{2}-2t+7","terms":[["pow","3","2"],["pow","-2","1"],["const","7"]]},{"key":"c_kept","tex":"3t^{2}-2t+7+C","terms":[["pow","3","2"],["pow","-2","1"],["const","7"],["C"]]},{"key":"power_kept","tex":"3t^{3}-2t^{2}+7t","terms":[["pow","3","3"],["pow","-2","2"],["pow","7","1"]]}]},
+{"id":"s9-09","stage":9,"var":"x","form":"leib","dep":"y","q":[["pow","10","4"],["pow","4","1"]],"qtex":"10x^{4}+4x","prompt":"\\(\\dfrac{dy}{dx} = 10x^{4}+4x\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-100.0,200.0],"ticks":"num"},"answer":{"tex":"2x^{5}+2x^{2}+C","terms":[["pow","2","5"],["pow","2","2"],["C"]]},"decoys":[{"err":"c_missing","tex":"2x^{5}+2x^{2}","terms":[["pow","2","5"],["pow","2","2"]]},{"err":"divided_by_old_power","tex":"\\dfrac{5}{2}x^{5}+4x^{2}+C","terms":[["pow","5/2","5"],["pow","4","2"],["C"]]},{"err":"differentiated_instead","tex":"40x^{3}+4+C","terms":[["pow","40","3"],["const","4"],["C"]]}],"back":false,"rows":["int_axn"],"working":[{"why":"each term on its own","lhs":"y","rhs":"\\dfrac{10x^{5}}{5}+\\dfrac{4x^{2}}{2}"},{"why":"tidy up","lhs":"","rhs":"2x^{5}+2x^{2}"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2x^{5}+2x^{2}+C"}],"check":[{"key":"right","tex":"10x^{4}+4x","terms":[["pow","10","4"],["pow","4","1"]]},{"key":"c_kept","tex":"10x^{4}+4x+C","terms":[["pow","10","4"],["pow","4","1"],["C"]]},{"key":"power_kept","tex":"10x^{5}+4x^{2}","terms":[["pow","10","5"],["pow","4","2"]]}]},
+{"id":"s9-10","stage":9,"var":"r","form":"int","dep":"A","q":[["pow","6","2"],["pow","8","1"],["const","-1"]],"qtex":"6r^{2}+8r-1","prompt":"Find \\(\\displaystyle\\int \\left(6r^{2}+8r-1\\right)\\,dr\\)","graph":{"x":[-2.0,2.0],"y":[-10.0,45.0],"ticks":"num"},"answer":{"tex":"2r^{3}+4r^{2}-r+C","terms":[["pow","2","3"],["pow","4","2"],["pow","-1","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"2r^{3}+4r^{2}-r","terms":[["pow","2","3"],["pow","4","2"],["pow","-1","1"]]},{"err":"divided_by_old_power","tex":"3r^{3}+8r^{2}-r+C","terms":[["pow","3","3"],["pow","8","2"],["pow","-1","1"],["C"]]},{"err":"constant_lost","tex":"2r^{3}+4r^{2}+C","terms":[["pow","2","3"],["pow","4","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"\\int \\left(6r^{2}+8r-1\\right)\\,dr","rhs":"\\dfrac{6r^{3}}{3}+\\dfrac{8r^{2}}{2}-r"},{"why":"tidy up","lhs":"","rhs":"2r^{3}+4r^{2}-r"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"2r^{3}+4r^{2}-r+C"}],"check":[{"key":"right","tex":"6r^{2}+8r-1","terms":[["pow","6","2"],["pow","8","1"],["const","-1"]]},{"key":"c_kept","tex":"6r^{2}+8r-1+C","terms":[["pow","6","2"],["pow","8","1"],["const","-1"],["C"]]},{"key":"power_kept","tex":"6r^{3}+8r^{2}-r","terms":[["pow","6","3"],["pow","8","2"],["pow","-1","1"]]}]},
+{"id":"s9-11","stage":9,"var":"t","form":"wrt","dep":"y","q":[["pow","4","3"],["pow","2","1"],["const","6"]],"qtex":"4t^{3}+2t+6","prompt":"Integrate \\(4t^{3}+2t+6\\) with respect to \\(t\\)","graph":{"x":[-2.0,2.0],"y":[-40.0,50.0],"ticks":"num"},"answer":{"tex":"t^{4}+t^{2}+6t+C","terms":[["pow","1","4"],["pow","1","2"],["pow","6","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"t^{4}+t^{2}+6t","terms":[["pow","1","4"],["pow","1","2"],["pow","6","1"]]},{"err":"divided_by_old_power","tex":"\\dfrac{4}{3}t^{4}+2t^{2}+6t+C","terms":[["pow","4/3","4"],["pow","2","2"],["pow","6","1"],["C"]]},{"err":"constant_lost","tex":"t^{4}+t^{2}+C","terms":[["pow","1","4"],["pow","1","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"\\int \\left(4t^{3}+2t+6\\right)\\,dt","rhs":"\\dfrac{4t^{4}}{4}+\\dfrac{2t^{2}}{2}+6t"},{"why":"tidy up","lhs":"","rhs":"t^{4}+t^{2}+6t"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"t^{4}+t^{2}+6t+C"}],"check":[{"key":"right","tex":"4t^{3}+2t+6","terms":[["pow","4","3"],["pow","2","1"],["const","6"]]},{"key":"c_kept","tex":"4t^{3}+2t+6+C","terms":[["pow","4","3"],["pow","2","1"],["const","6"],["C"]]},{"key":"power_kept","tex":"4t^{4}+2t^{2}+6t","terms":[["pow","4","4"],["pow","2","2"],["pow","6","1"]]}]},
+{"id":"s9-12","stage":9,"var":"x","form":"leib","dep":"y","q":[["pow","9","2"],["pow","-6","1"],["const","4"]],"qtex":"9x^{2}-6x+4","prompt":"\\(\\dfrac{dy}{dx} = 9x^{2}-6x+4\\). Find \\(y\\)","graph":{"x":[-2.0,2.0],"y":[-100.0,100.0],"ticks":"num"},"answer":{"tex":"3x^{3}-3x^{2}+4x+C","terms":[["pow","3","3"],["pow","-3","2"],["pow","4","1"],["C"]]},"decoys":[{"err":"c_missing","tex":"3x^{3}-3x^{2}+4x","terms":[["pow","3","3"],["pow","-3","2"],["pow","4","1"]]},{"err":"divided_by_old_power","tex":"\\dfrac{9}{2}x^{3}-6x^{2}+4x+C","terms":[["pow","9/2","3"],["pow","-6","2"],["pow","4","1"],["C"]]},{"err":"constant_lost","tex":"3x^{3}-3x^{2}+C","terms":[["pow","3","3"],["pow","-3","2"],["C"]]}],"back":false,"rows":["int_axn","int_k"],"working":[{"why":"each term on its own; a number on its own gets the letter","lhs":"y","rhs":"\\dfrac{9x^{3}}{3}-\\dfrac{6x^{2}}{2}+4x"},{"why":"tidy up","lhs":"","rhs":"3x^{3}-3x^{2}+4x"},{"why":"+ C: any number differentiates to 0","lhs":"","rhs":"3x^{3}-3x^{2}+4x+C"}],"check":[{"key":"right","tex":"9x^{2}-6x+4","terms":[["pow","9","2"],["pow","-6","1"],["const","4"]]},{"key":"c_kept","tex":"9x^{2}-6x+4+C","terms":[["pow","9","2"],["pow","-6","1"],["const","4"],["C"]]},{"key":"power_kept","tex":"9x^{3}-6x^{2}+4x","terms":[["pow","9","3"],["pow","-6","2"],["pow","4","1"]]}]}
   ];
 
   // The start screen's three pairs, the generator's start_show(), one a line: a function and its gradient function,
@@ -429,7 +536,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 {"q":[["pow","1/5","5"],["pow","-4/3","3"],["pow","3","1"]],"d":[["pow","1","4"],["pow","-4","2"],["const","3"]],"qtex":"\\dfrac{1}{5}x^{5}-\\dfrac{4}{3}x^{3}+3x","dtex":"x^{4}-4x^{2}+3","graph":{"x":[-2.2,2.2],"y":[-5.0,10.0],"ticks":"num"}}
   ];
 
-  // Placeholders by Project Claude, 26 Nov 2026; Jon writes the real lines after playing.
+  // Placeholders by Project Claude, 26 Nov 2026 (the last eight, integration's, 8 Dec 2026); Jon writes the real lines
+  // after playing.
   var LINES = {
     power_kept: "You multiplied by the power, then forgot to take one off it.",
     coeff_lost: "The number in front got lost. Multiply it by the power too.",
@@ -448,7 +556,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     a_kept: "ln of ax goes to 1/x. The number cancels out.",
     a_divided: "ln of ax goes to 1/x, not 1/(ax). The number cancels out.",
     ln_flipped: "ln of ax differentiates to 1/x, not 1 over the ln.",
-    constant_kept: "A number on its own doesn't change, so it differentiates to 0."
+    constant_kept: "A number on its own doesn't change, so it differentiates to 0.",
+    c_missing: "Every integral needs + C: any number differentiates to 0, so you can't tell it was ever there.",
+    c_kept: "A number on its own differentiates to 0, so the + C disappears.",
+    differentiated_instead: "That's differentiating. Integrating is the reverse: whatever differentiating multiplies by, integrating divides by.",
+    divided_by_old_power: "Add one to the power first, then divide by the new power, not the old one.",
+    int_sign_lost: "The new power is negative, so dividing by it flips the sign.",
+    power_taken_off: "Integrating adds one to the power, even when it's negative or a fraction: -2 goes to -1, and 3/2 to 5/2.",
+    a_not_divided: "Divide by the number in the power. The power stays the same; the number in front changes.",
+    constant_lost: "A number on its own integrates too: it gets the letter, so 5 becomes 5x."
   };
 
   // The derivative table, as printed on the paper: written in x only, whatever the item's letter. [key, y, dy/dx].
@@ -462,20 +578,28 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ['exp', "\\(e^{ax}\\)", "\\(ae^{ax}\\)"],
     ['ln', "\\(\\ln(ax)\\)", "\\(\\frac{1}{x}\\)"]
   ];
+  // The Integrals table (stages 6-9), written in x in the same way. [key, f(x), its integral].
+  var ITABLE_HEAD = ["\\(f(x)\\)", "\\(\\displaystyle\\int f(x)\\,dx\\)"];
+  var ITABLE = [
+    ['int_axn', "\\(ax^{n}\\)", "\\(\\dfrac{ax^{n+1}}{n+1}+C\\;\\;(n\\neq -1)\\)"],
+    ['int_exp', "\\(e^{ax}\\)", "\\(\\dfrac{1}{a}e^{ax}+C\\)"],
+    ['int_k', "\\(k\\)", "\\(kx+C\\)"]
+  ];
 
   // A line with its maths between \( and \): MaffsText renders each piece in KaTeX and keeps the prose as text.
   function line(s) { return window.MaffsText ? MaffsText.html(s) : esc(s); }
   // One TeX string from the bank (an option, an answer), rendered by KaTeX.
   function maths(tex) { return line('\\(' + tex + '\\)'); }
-  // The table's markup: the two headings and all six rows.
-  function tableHtml() {
-    var h = '<table class="dt"><thead><tr><th scope="col">' + line(TABLE_HEAD[0]) + '</th><th scope="col">' + line(TABLE_HEAD[1]) + '</th></tr></thead><tbody>';
-    TABLE.forEach(function (r) { h += '<tr data-row="' + r[0] + '"><td>' + line(r[1]) + '</td><td>' + line(r[2]) + '</td></tr>'; });
+  // A table's markup: the two headings and every row. The derivative table, or (int) the Integrals table.
+  function tableHtml(int) {
+    var head = int ? ITABLE_HEAD : TABLE_HEAD;
+    var h = '<table class="dt"><thead><tr><th scope="col">' + line(head[0]) + '</th><th scope="col">' + line(head[1]) + '</th></tr></thead><tbody>';
+    (int ? ITABLE : TABLE).forEach(function (r) { h += '<tr data-row="' + r[0] + '"><td>' + line(r[1]) + '</td><td>' + line(r[2]) + '</td></tr>'; });
     return h + '</tbody></table>';
   }
   // The rows a wrong answer shows ("From the table:"): the rows named, in the table's order, each a pair of cells.
   function rowsHtml(rows) {
-    return TABLE.filter(function (r) { return rows.indexOf(r[0]) !== -1; }).map(function (r) {
+    return TABLE.concat(ITABLE).filter(function (r) { return rows.indexOf(r[0]) !== -1; }).map(function (r) {
       return '<span class="fb-row" data-row="' + r[0] + '"><span class="c">' + line(r[1]) + '</span><span class="c">' + line(r[2]) + '</span></span>';
     }).join('');
   }
@@ -484,6 +608,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
      THE GRAPH (schools/assets/plot.js). With the question: f on the item's own window. Once it is answered, right or
      wrong: the gradient function itself, the bank's answer, drawn in over f in the second colour (Jon, 27 Nov 2026:
      "really hammer home that we are finding the gradient function"). Never the option the student chose.
+     An integration item (stages 6-9) is the same picture backwards: the question is the gradient function, drawn with
+     the question; once answered, the answer with C = 0 is drawn over it in the second colour, labelled "C = 0".
      ===================================================================================================== */
   // A term list's value at x, term by term as the bank's own value() works it out: the page draws what the terms say.
   function frac(s) { var p = String(s).split('/'); return p.length === 2 ? p[0] / p[1] : Number(p[0]); }
@@ -501,6 +627,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       else if (k === 'recipln') s += c / Math.log(a[1] * x);
       else if (k === 'overpow') s += c / (a[1] * Math.pow(x, a[2]));
       else if (k === 'xexp') s += c * x * Math.exp(a[1] * x - 1);
+      else if (k === 'C') s += 0;                      // the constant of integration: drawn and checked as 0
       else return NaN;
     }
     return s;
@@ -509,12 +636,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // How the prompt names the function and its gradient function: f(t) and f'(t), or y (s, A) and a stacked dy/dt.
   function fName(q) { return q.form === 'fn' ? 'f(' + q.var + ')' : q.dep; }
   function dName(q) { return q.form === 'fn' ? "f'(" + q.var + ')' : '\\dfrac{d' + q.dep + '}{d' + q.var + '}'; }
+  // An integration item (stages 6-9): the question is the gradient function, the answer the function it came from.
+  function isInt(q) { return q.stage >= FIRST_INT; }
   var REVEAL_MS = window.MaffsPlot ? MaffsPlot.REVEAL_MS : 600;   // how long the gradient function takes to draw in
 
   /* =====================================================================================================
      THE GAME
      ===================================================================================================== */
   var mode = 'stage-1', Q = null, qs = [], qi = 0, state = 'menu', score = 0, pro = false, plot = null;
+  var after = null, markedAt = 0;   // the check step: the state it gives way to ('done' or 'wrong'), and when the answer was marked
   var WIDE = window.matchMedia ? window.matchMedia('(min-width:1024px)') : null;
 
   function stageOf(m) { return Number(m.slice(-1)); }
@@ -535,10 +665,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('play').classList.toggle('has-table', on);
     document.body.classList.toggle('with-table', on);
     if (!on) return;
+    // A run is one stage: the Integrals table for stages 6-9, where the derivative table is for stages 1-5.
+    var int = stageOf(mode) >= FIRST_INT, name = int ? 'Integrals' : 'Derivative table';
     var d = document.createElement('details');
-    d.className = 'maffs-ref dtable'; d.id = 'dtable';
-    d.innerHTML = '<summary><span class="maffs-ref-show">Derivative table</span><span class="maffs-ref-title">Derivative table</span></summary>' +
-      '<div class="maffs-ref-body">' + tableHtml() + '</div>';
+    d.className = 'maffs-ref dtable'; d.id = 'dtable'; d.setAttribute('data-table', int ? 'integrals' : 'derivatives');
+    d.innerHTML = '<summary><span class="maffs-ref-show">' + name + '</span><span class="maffs-ref-title">' + name + '</span></summary>' +
+      '<div class="maffs-ref-body">' + tableHtml(int) + '</div>';
     d.open = !!(WIDE && WIDE.matches);   // open from 1024 px wide; a closed button on anything narrower
     $('play').appendChild(d);
   }
@@ -565,11 +697,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('graphShow').textContent = 'Graph';
     var o = { x: Q.graph.x, y: Q.graph.y, ticks: Q.graph.ticks, xLabel: Q.var, yLabel: Q.dep, aria: 'The graph of the function in the question.' };
     if (plot) plot.reset(o); else plot = MaffsPlot.create($('graphBox'), o);
-    plot.add('f', curve(Q.q), { tone: 1, label: fName(Q) });
+    plot.add('f', curve(Q.q), { tone: 1, label: isInt(Q) ? dName(Q) : fName(Q) });
   }
   // Answered: the gradient function draws in, left to right. It is the bank's answer whatever was chosen.
   function drawGradient() {
     if (!plot) return;
+    if (isInt(Q)) {
+      // Integration: the answer itself with C = 0, never a decoy, drawn in over the question's curve and labelled so.
+      $('graphShow').textContent = 'See the integral';
+      plot.describe('The graph of the function in the question, with its integral, taking C as 0, drawn over it.');
+      plot.add('F', curve(Q.answer.terms), { tone: 2, label: Q.dep + '\\;\\scriptstyle(C = 0)', reveal: true, duration: REVEAL_MS });
+      return;
+    }
     $('graphShow').textContent = 'See the gradient function';
     plot.describe('The graph of the function, with its gradient function drawn over it.');
     plot.add('d', curve(Q.answer.terms), { tone: 2, label: dName(Q), reveal: true, duration: REVEAL_MS });
@@ -580,7 +719,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function begin(m, list) {
     MaffsLock.newSession();
-    mode = m; qs = list; qi = 0; score = 0;
+    mode = m; qs = list; qi = 0; score = 0; after = null;
     setGraph(true);
     setTable(!isPro(m));
     show('game');
@@ -594,7 +733,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var fb = $('feedback'), opts = $('opts');
     if (window.MaffsNext) MaffsNext.clear(fb);
     fb.innerHTML = '';
-    $('qcard').classList.remove('fb-open');
+    $('qcard').classList.remove('fb-open', 'ck-open', 'int-wrong');
+    after = null;
     highlight(null);
     if (qi >= qs.length) { finish(); return; }
     Q = qs[qi++];
@@ -624,7 +764,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var opts = $('opts');
     if (!MaffsLock.lock(opts)) return;
     var val = btn.dataset.val, right = val === Q.answer.tex, fb = $('feedback');
-    state = right ? 'done' : 'wrong';
+    // An integration item is not finished by its answer: the check step comes first (state 'checking'), then this.
+    var int = isInt(Q), then = right ? 'done' : 'wrong';
+    state = int ? 'checking' : then;
+    after = int ? then : null; markedAt = Date.now();
     if (right) score++;
     $('hudScore').textContent = score;
     var bs = opts.querySelectorAll('.opt');
@@ -639,7 +782,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       // "Right" and the answer, the gradient function drawing in, then Next: a right answer that shows something new
       // waits for the student (canon §7.6). Its floor is the draw-in's own time, not the wrong answer's three seconds.
       fb.innerHTML = '<div class="fb right" data-why="right"><div class="fb-head">Right: <span class="fb-val">' + maths(Q.answer.tex) + '</span></div>' +
-        '<div class="fb-next"></div></div>';
+        (int ? checkHtml(true) : '') + '<div class="fb-next"></div></div>';
+      if (int) { openCheck(label); return; }
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'), label: label, floorMs: REVEAL_MS });
       return;
     }
@@ -648,16 +792,83 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     // table on screen, the same rows are lit in it until Next.
     var err = errOf(val);
     $('qcard').classList.add('fb-open');
-    fb.innerHTML = '<div class="fb wrong" data-why="wrong" data-err="' + esc(err) + '">' +
+    if (int) $('qcard').classList.add('int-wrong');
+    // An integration item: the line and the working inside a fold-out that is open (its "Show the working" button
+    // hidden) until the check step opens and takes its room; the student can open it again. The rows follow them.
+    fb.innerHTML = '<div class="fb wrong' + (int ? ' int' : '') + '" data-why="wrong" data-err="' + esc(err) + '">' +
+      (int ? '<details class="wk" id="wk" open><summary>Show the working</summary><div class="wk-body">' : '') +
       '<div class="fb-err">' + esc(LINES[err]) + '</div>' +
       '<div class="worked">' + Q.working.map(function (w) {
         return '<div class="w-line"><span class="w-why">' + esc(w.why) + '</span><span class="w-lhs">' + (w.lhs ? maths(w.lhs) : '') + '</span>' +
           '<span class="w-rhs">' + maths('{}= ' + w.rhs) + '</span></div>';
-      }).join('') + '</div>' +
+      }).join('') + '</div>' + (int ? '</div></details>' : '') +
       '<div class="fb-rows" data-rows="' + esc(Q.rows.join(' ')) + '"><span class="fb-rows-h">From the table:</span><span class="fb-row-set">' + rowsHtml(Q.rows) + '</span></div>' +
-      '<div class="fb-next"></div></div>';
+      (int ? checkHtml(false) : '') + '<div class="fb-next"></div></div>';
     highlight(Q.rows);
+    if (int) { openCheck(label); return; }
     MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'), label: label });
+  }
+  /* ---------- the check step (integration items only; Jon, 26 Nov and 8 Dec 2026) ----------
+     Once the answer is marked, differentiate the answer back: d/dv(answer) = ?, three options, the question itself and
+     two named slips. Mandatory: there is no Next until the right one is picked. A wrong pick shows its line and the
+     card stays open. Never scored: no score, no event, nothing on the results or the leaderboard.
+     After a right answer the card is open at once, under "Right". After a wrong answer the line, the working and the
+     table rows are there to read first, so the card comes closed, as its own button under them, where Next would be;
+     pressing it opens the card and folds those three away behind "Show the working" (canon §7.6.1: the working and
+     the open card do not fit one screen together, on a phone or a laptop). Stage 7's working is five lines, so on a
+     screen narrower than 1024 px, and in Aa, the two marked options go while this feedback shows and the table rows
+     sit under the button (a fixed rule, the same on every question). */
+  function checkHtml(open) {
+    var opts = MaffsOptions.shuffle(Q.check.slice());
+    return '<div class="ck" id="ck" data-check="' + (open ? 'open' : 'closed') + '">' +
+      (open ? '' : '<button type="button" class="ck-go" id="ckGo">Check the answer →</button>') +
+      '<div class="ck-body" id="ckBody"' + (open ? '' : ' hidden') + '>' +
+      '<div class="ck-h">Check: differentiate the answer.</div>' +
+      '<div class="ck-q">' + maths('\\dfrac{d}{d' + Q.var + '}\\left(' + Q.answer.tex + '\\right) =') + '</div>' +
+      '<div class="ck-opts" id="ckOpts">' + opts.map(function (o) {
+        return '<button type="button" class="ck-opt" data-val="' + esc(o.tex) + '">' + maths(o.tex) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="ck-msg" id="ckMsg" aria-live="polite"></div></div></div>';
+  }
+  function checkKey(val) {
+    for (var i = 0; i < Q.check.length; i++) if (Q.check[i].tex === val) return Q.check[i].key;
+    return null;
+  }
+  function openCheck(label) {
+    // The card needs the room the unused options take: with it open, only the marked options stay (canon §7.6.1).
+    $('qcard').classList.add('fb-open', 'ck-open');
+    var box = $('ckOpts'), go = $('ckGo');
+    if (go) go.addEventListener('click', function () {
+      if (state !== 'checking' || $('ck').getAttribute('data-check') !== 'closed') return;
+      go.parentNode.removeChild(go);
+      $('ckBody').hidden = false;
+      $('ck').setAttribute('data-check', 'open');
+      $('wk').open = false;
+      document.querySelector('#feedback .fb').classList.add('ck-on');
+    });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.ck-opt');
+      if (b && !b.disabled) pickCheck(b, label);
+    });
+  }
+  function pickCheck(btn, label) {
+    if (state !== 'checking') return;
+    var key = checkKey(btn.dataset.val), msg = $('ckMsg'), fb = $('feedback');
+    if (key !== 'right') {
+      // A wrong pick: marked, its line shown, and the card stays open for another go.
+      btn.classList.add('is-wrong'); btn.disabled = true;
+      msg.className = 'ck-msg is-wrong'; msg.setAttribute('data-key', key); msg.textContent = LINES[key];
+      return;
+    }
+    var bs = $('ckOpts').querySelectorAll('.ck-opt');
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+    btn.classList.add('is-right');
+    msg.className = 'ck-msg is-right'; msg.setAttribute('data-key', 'right'); msg.textContent = "That's the question: it checks.";
+    $('ck').setAttribute('data-check', 'done');
+    state = after; after = null;
+    // Next, at last. Its floor runs from when the answer was marked, not from now: the check has taken its time.
+    var floor = (state === 'done' ? REVEAL_MS : MaffsNext.FLOOR_MS) - (Date.now() - markedAt);
+    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ck'), label: label, floorMs: Math.max(0, floor) });
   }
   function advance() {
     if (state !== 'done' && state !== 'wrong') return;
@@ -676,7 +887,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('resTitle').textContent = (isPro(mode) ? 'Pro · ' : '') + 'Stage ' + n + ' done: ' + STAGES[n];
     $('resScore').textContent = score;
     $('resOf').textContent = 'out of ' + qs.length;
-    $('nextStageBtn').hidden = n >= 5;
+    $('nextStageBtn').hidden = n >= LAST;
     $('nextStageBtn').textContent = 'Next: Stage ' + (n + 1);
     show('results');
   });
@@ -685,7 +896,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   /* ---------- wiring ---------- */
   $('stageList').addEventListener('click', function (e) { var b = e.target.closest('.stage-btn[data-stage]'); if (b) startMode(board(b.dataset.stage, pro)); });
-  $('nextStageBtn').addEventListener('click', function () { startMode(board(Math.min(stageOf(mode) + 1, 5), isPro(mode))); });
+  $('nextStageBtn').addEventListener('click', function () { startMode(board(Math.min(stageOf(mode) + 1, LAST), isPro(mode))); });
   $('againBtn').addEventListener('click', function () { startMode(mode); });
   $('menuBtn').addEventListener('click', function () { state = 'menu'; setTable(false); setGraph(false); show('menu'); });
   // The Pro switch: off on every load, kept only in this page's memory, and read when a stage is chosen.
@@ -737,6 +948,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function item(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
   window.DDX = {
     SLUG: SLUG, MODES: MODES, PER: PER, STAGES: copy(STAGES), LINES: copy(LINES), TABLE: copy(TABLE), TABLE_HEAD: copy(TABLE_HEAD),
+    ITABLE: copy(ITABLE), ITABLE_HEAD: copy(ITABLE_HEAD),
     REVEAL_MS: REVEAL_MS, SHOW_DRAW_MS: SHOW_DRAW_MS, SHOW_HOLD_MS: SHOW_HOLD_MS,
     bank: function () { return copy(BANK); },
     startShow: function () { return copy(START_SHOW); },
@@ -755,6 +967,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         if (state !== 'asking') return;
         var bs = $('opts').querySelectorAll('.opt');
         for (var i = 0; i < bs.length; i++) if ((bs[i].dataset.val === Q.answer.tex) === !!right) { bs[i].click(); return; }
+      },
+      // Open the check card where it comes closed (after a wrong answer); true if it is open afterwards.
+      openCheck: function () { var g = $('ckGo'); if (g) g.click(); var c = $('ck'); return !!c && c.getAttribute('data-check') !== 'closed'; },
+      // Press a check option by its key ('right', 'c_kept', 'power_kept', 'a_forgotten'); false if it is not there to press.
+      check: function (key) {
+        if (state !== 'checking') return false;
+        var bs = document.querySelectorAll('#ckOpts .ck-opt');
+        for (var i = 0; i < bs.length; i++) if (checkKey(bs[i].dataset.val) === key && !bs[i].disabled) { bs[i].click(); return true; }
+        return false;
       },
       next: function () { var b = document.querySelector('#feedback .maffs-next'); if (b && !b.disabled) b.click(); },
       // The question's graph: its panel, and the plotter's own account of what is drawn (null before a run).
