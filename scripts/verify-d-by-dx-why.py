@@ -1804,11 +1804,12 @@ def check_still(page, pairs, items, size, out, info):
     s = page.evaluate(PENS_JS)
     if s['pair'] != 0 or s['graph']['tips'] or [p['progress'] for p in s['graph']['paths']] != [1, 1]:
         out.append('%s: the picture moved on (pair %s)' % (tag, s['pair']))
-    q = items[0]
-    r = page.evaluate(GRAPH_JS, [q['id'], q['answer']['tex'], False, True])
-    d = r and r['answered'] and r['answered']['drew']
-    if not d or d['start'] != 1 or d['end'] != 1:
-        out.append('%s: after an answer the gradient function should be there at once (%s)' % (tag, d))
+    for q in [items[0]] + [x for x in items if x['stage'] >= FIRST_INT][:1]:      # one to differentiate, one to integrate
+        integ = q['stage'] >= FIRST_INT
+        r = page.evaluate(GRAPH_JS, [q['id'], q['answer']['tex'], False, True, 'F' if integ else 'd'])
+        d = r and r['answered'] and r['answered']['drew']
+        if not d or d['start'] != 1 or d['end'] != 1:
+            out.append('%s: after an answer %s should be there at once (%s)' % (tag, 'the integral' if integ else 'the gradient function', d))
     info['still'] = True
 
 
