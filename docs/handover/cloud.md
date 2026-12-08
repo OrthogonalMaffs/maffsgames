@@ -75,7 +75,9 @@ Claude Code (cloud), branch `claude/fervent-knuth-j7wv39` from main 068825e. Sma
 - **For the home lane, STRAIGHT-LINE-BANK's follow-up (4) needs no change:** `python scripts/ci-deps.py --files schools/assets/y-so-steep-gen.js` and `python scripts/ci-deps.py --files games/y-so-steep/index.html` (run on 068825e, each exit 0, 24 verifiers) both select `scripts/gen-six-ps.py`: its literal "y-so-steep" at `scripts/gen-six-ps.py:4571` names the game, and ci-deps.py follows the files the game's page loads. Do not add the game to its `# ci-deps:` header.
 - **Decided for you:** (1) the row's ID stays SIX-PS-THREE-BANKS (its contract files and other documents cite it); only the bold title says two. (2) Y-SO-STEEP-LIST's entry gains its Record line with its Done line, as AGENTS.md's task-record rule asks of a finished entry.
 - **Checks by hand:** personal-details scan of the added lines and commits, skip-CI word check, check-context-size.py; no script touched, so no selftest and no worst-case test.
-- **Next:** the PR ([#1011](https://github.com/OrthogonalMaffs/maffsgames/pull/1011)); merge on green with merge-pr.py.
+- **Done (close-out by MERGE-PR-JSON, 8 Dec):** [#1011](https://github.com/OrthogonalMaffs/maffsgames/pull/1011) squash-merged as 88af5fc by merge-pr.py. Main's runs on 88af5fc, each confirmed with gh api, attempt 1: check-site 47782301388, phone-fit-full 47782301275, pages 47782299814, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-06 (cloud): Y-SO-STEEP-LIST (Y So Steep? listed; `docs/handover/contracts/2026-12-06-y-so-steep-list.md`)
 
