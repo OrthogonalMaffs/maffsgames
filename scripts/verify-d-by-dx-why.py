@@ -109,6 +109,16 @@ page, and works everything out again:
            one) with Next absent until its right option is picked, a wrong pick showing its own LINES line and
            leaving the card open; the score and the events never changed by the check; and every one of those
            screens measured against the fold at every size.
+  The veil (contract D-BY-DX-CHECK-FIX, 8 Dec 2026): a real check. Once an integration item is answered, right or
+           wrong, the graph holds the integral (C = 0) alone. In every play run, for every integration item, while
+           the check card is open (at once after a right answer; once "Check the answer" is pressed after a wrong
+           one) and again after a wrong check pick: the question (#ask) is not shown; no KaTeX on screen outside the
+           check's own three options reads the question's TeX (its integrand, the prompt's maths and the working's
+           integral); the plot holds exactly the integral, its paths and labels too, and its aria text is
+           VEIL_ARIA; the working's fold is shut, a real mouse click on its summary does not open it, and it cannot
+           take the keyboard's focus. After the right pick: the question shown, the plot the integral then the
+           question's curve, the fold opened by a click, Next there. "graph <W>x<H>" reads the question's curve
+           back after the check, and "fit" measures the question and Next above the fold once the check is done.
 
 Work units: "bank" (no browser), "katex 1280x720", "play <W>x<H>" (2), "waits 375x667", "graph <W>x<H>" (2),
 "pens 1280x720", "still 1280x720", "fit <W>x<H> <normal|Aa> <table|pro>" (26), "start <W>x<H> <normal|Aa>" (8) and
@@ -170,6 +180,7 @@ ITABLE = [['int_axn', r'\(ax^{n}\)', r'\(\dfrac{ax^{n+1}}{n+1}+C\;\;(n\neq -1)\)
           ['int_k', r'\(k\)', r'\(kx+C\)']]
 CHECK_HEAD = 'Check: differentiate the answer.'
 CHECK_DONE = "That's the question: it checks."
+VEIL_ARIA = 'The graph of the integral, taking C as 0.'   # the graph's aria text while the check is open
 C_LABEL = r'\;\scriptstyle(C = 0)'   # the small label by the integral's curve: it is drawn with C = 0
 # D-BY-DX-POLISH. The graph's box at 1280 x 720 before it, three columns: 324 x 230 px, measured on main 9e05404.
 # From 1280 px the box is at least GRAPH_GROWTH times that area, in the page's own px (the screen's, less the zoom).
@@ -1284,7 +1295,9 @@ def check_graph_panel(tag, s, size, out, answered, opened=False):
     the function and the gradient function after it; its closed button says which."""
     g = s['graph']
     integ = int(s['mode'][-1]) >= FIRST_INT              # stages 6-9: the integral (C = 0) drawn over the question
-    want = ['f', 'F' if integ else 'd'] if answered else ['f']
+    # Integration: once answered the graph starts again with the integral alone (D-BY-DX-CHECK-FIX); the question's
+    # curve comes back over it only when the check is answered right (play_check reads that).
+    want = (['F'] if integ else ['f', 'd']) if answered else ['f']
     see = 'See the integral' if integ else 'See the gradient function'
     if not g['there']:
         out.append('%s: no graph in the page' % tag)
@@ -1392,6 +1405,80 @@ def play(page, m, lines, size, out):
     page.evaluate("document.getElementById('menuBtn').click()")
 
 
+VEIL_JS = r"""(bad) => {
+  const ask = document.getElementById('ask'), wk = document.getElementById('wk');
+  const shown = (el) => !!el && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
+  const leaks = [];
+  document.querySelectorAll('.katex').forEach(k => {
+    if (k.closest('#ckOpts') || !shown(k)) return;
+    const a = k.querySelector('annotation');
+    if (a && bad.includes(a.textContent)) leaks.push(a.textContent);
+  });
+  const g = DDX.ui.graph(), root = document.querySelector('#graphBox [aria-label]');
+  let fold = null;
+  if (wk) {
+    const s = wk.querySelector('summary');
+    s.scrollIntoView({ block: 'center' });
+    const r = s.getBoundingClientRect();
+    s.focus();
+    fold = { open: wk.open, inert: wk.inert, focus: document.activeElement === s, at: r.width && r.height ? [r.left + r.width / 2, r.top + r.height / 2] : null };
+    s.blur();
+  }
+  return { ask: shown(ask), leaks, curves: g.plot ? g.plot.curves.map(c => c.id) : null,
+           paths: [...document.querySelectorAll('#dgraph path.maffs-plot-curve')].map(p => p.dataset.curve),
+           names: [...document.querySelectorAll('#dgraph .maffs-plot-name')].map(n => n.dataset.curve),
+           aria: root ? root.getAttribute('aria-label') : null, fold, next: !!document.querySelector('#feedback .maffs-next') };
+}"""
+
+
+def question_tex(q):
+    """The question's own TeX, as the screen could show it: its integrand, the prompt's maths that holds it, and the
+    working's left side that holds it (the integral). A check option is the integrand by design, so #ckOpts is skipped."""
+    return sorted({q['qtex']} | {p for p in tex_in(q['prompt']) if q['qtex'] in p}
+                  | {w['lhs'] for w in q['working'] if w['lhs'] and q['qtex'] in w['lhs']})
+
+
+def fold_click(page, v):
+    """A real mouse click on the working's summary (where it stands): does the fold open? Left shut again either way."""
+    if not v['fold'] or not v['fold']['at']:
+        return None
+    page.mouse.click(*v['fold']['at'])
+    page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))')
+    return page.evaluate("() => { const w = document.getElementById('wk'); const o = w.open; w.open = false; return o; }")
+
+
+def check_veil(page, tag, q, when, out, veiled=True):
+    """The check step's veil (D-BY-DX-CHECK-FIX): while the card is open, neither the question, its curve nor the
+    working can be seen or opened; once the check is answered right, all three are back."""
+    v = page.evaluate(VEIL_JS, question_tex(q))
+    tag = '%s, %s' % (tag, when)
+    if veiled:
+        if v['ask']:
+            out.append('%s: the question is on screen while the check is open' % tag)
+        if v['leaks']:
+            out.append('%s: the question\'s TeX is on screen while the check is open: %s' % (tag, v['leaks']))
+        if v['curves'] != ['F'] or v['paths'] != ['F'] or v['names'] != ['F']:
+            out.append('%s: the graph holds %s (paths %s, labels %s) while the check is open; the integral alone' % (tag, v['curves'], v['paths'], v['names']))
+        if v['aria'] != VEIL_ARIA:
+            out.append('%s: the graph\'s aria text is %r while the check is open, not %r' % (tag, v['aria'], VEIL_ARIA))
+        if v['fold']:
+            opened = fold_click(page, v)
+            if v['fold']['open'] or opened or v['fold']['focus']:
+                out.append('%s: the working can be opened while the check is open (open %s, a click opens it %s, it takes the focus %s)' % (
+                    tag, v['fold']['open'], opened, v['fold']['focus']))
+        return
+    if not v['ask']:
+        out.append('%s: the question is not back on screen after the check' % tag)
+    if v['curves'] != ['F', 'f'] or v['paths'] != ['F', 'f']:
+        out.append('%s: after the check the graph holds %s (paths %s), should be the integral then the question\'s curve' % (tag, v['curves'], v['paths']))
+    if not v['next']:
+        out.append('%s: no Next after the check' % tag)
+    if v['fold']:
+        opened = fold_click(page, v)
+        if not opened or v['fold']['inert']:
+            out.append('%s: the working cannot be opened after the check (a click opens it %s, inert %s)' % (tag, opened, v['fold']['inert']))
+
+
 def play_check(page, tag, q, a, k, score, lines, out):
     """An integration question's check step, after the answer is marked (a is the screen then). The card is the
     contract's: its heading, d/dx of the answer, three options by dataset.val. After a wrong answer it comes closed, a
@@ -1408,6 +1495,8 @@ def play_check(page, tag, q, a, k, score, lines, out):
     if c['at'] == 'closed':
         if not c['go'] or c['body']:
             out.append('%s: the closed check card is not one button (button %s, body showing %s)' % (tag, c['go'], c['body']))
+        if not page.evaluate("(() => { const e = document.getElementById('ask'); return e.checkVisibility() && e.getBoundingClientRect().height > 0; })()"):
+            out.append('%s: the question is hidden before the check is opened (a wrong answer keeps it until then)' % tag)
         if not page.evaluate('DDX.ui.openCheck()'):
             out.append('%s: the check card does not open' % tag)
             return False
@@ -1415,6 +1504,7 @@ def play_check(page, tag, q, a, k, score, lines, out):
         c = a['check']
         if c['go'] or not c['body'] or a['next'] or (a['working'] or {}).get('open'):
             out.append('%s: the opened check card: button %s, body %s, Next %s, the working %s' % (tag, c['go'], c['body'], a['next'], a['working']))
+    check_veil(page, tag, q, 'the check open', out)
     want_q = '\\dfrac{d}{d%s}\\left(%s\\right) =' % (q['var'], q['answer']['tex'])
     if c['head'] != CHECK_HEAD or c['q'] != want_q:
         out.append('%s: the check card reads %r and %r, not %r and %r' % (tag, c['head'], c['q'], CHECK_HEAD, want_q))
@@ -1440,6 +1530,7 @@ def play_check(page, tag, q, a, k, score, lines, out):
             out.append('%s: after a wrong check pick, that option is not marked and locked with the others left to press (%s)' % (tag, marks))
         if b['score'] != score:
             out.append('%s: the check changed the score to %d' % (tag, b['score']))
+        check_veil(page, tag, q, 'after a wrong check pick', out)
     if not page.evaluate("DDX.ui.check('right')"):
         out.append('%s: the check\'s right option cannot be pressed' % tag)
         return False
@@ -1459,6 +1550,7 @@ def play_check(page, tag, q, a, k, score, lines, out):
         out.append('%s: the check step sent an event' % tag)
     if b['katexErrors']:
         out.append('%s: KaTeX shows %d error(s) in the check' % (tag, b['katexErrors']))
+    check_veil(page, tag, q, 'after the check', out, veiled=False)
     return True
 
 
@@ -1582,7 +1674,18 @@ GRAPH_JS = r"""async ([id, val, pro, wait, sec]) => {""" + READ_GRAPH + r"""
     while (p() < 1 && performance.now() - t0 < 3000) await frame();
     drew = { start: (first.paths.find(x => x.id === sec) || {}).progress, end: p(), ms: performance.now() - t0 };
   }
-  return { asking, answered: { panel: at, graph: readGraph(host), drew, state: DDX.ui.state() } };
+  const answered = { panel: at, graph: readGraph(host), drew, state: DDX.ui.state() };
+  let checked = null;
+  if (sec === 'F') {                                        // integration: the check answered right brings the question's curve back
+    DDX.ui.openCheck();
+    DDX.ui.check('right');
+    const t0 = performance.now();
+    const p = () => { const d = host.querySelector('path[data-curve="f"]'); return d ? +d.dataset.progress : -1; };
+    const start = p();
+    while (p() < 1 && performance.now() - t0 < 3000) await frame();
+    checked = { graph: readGraph(host), drew: { start, end: p(), ms: performance.now() - t0 } };
+  }
+  return { asking, answered, checked };
 }"""
 
 
@@ -1663,12 +1766,36 @@ def check_graphs(page, items, size, lines, out, info):
         if b['state'] != ('checking' if integ else 'wrong') or b['panel']['label'] != ('See the integral' if integ else 'See the gradient function'):
             out.append('%s: after a wrong answer (state %s) its button reads %r' % (tag, b['state'], b['panel']['label']))
         g = b['graph']
-        if g is None or [p['id'] for p in g['paths']] != ['f', sec] or g['tips']:
+        if integ:
+            # D-BY-DX-CHECK-FIX: once answered, the integral alone (the question's curve would give the check away);
+            # the check answered right draws the question's curve back in over it, labelled as it was.
+            if g is None or [p['id'] for p in g['paths']] != ['F'] or [(x['id'], x['tex']) for x in g['names']] != [('F', sec_name)]:
+                out.append('%s: after an answer it draws %s labelled %s, not %s alone labelled %r' % (
+                    tag, g and [p['id'] for p in g['paths']], g and [(x['id'], x['tex']) for x in g['names']], what2, sec_name))
+                continue
+            off = check_curve(tag, what2 + '\'s curve', g['paths'][0], q['answer']['terms'], q['graph'], g['width'], out)
+            if off is not None and off > 1.0:
+                out.append('%s: %s\'s curve is not the answer\'s: it is up to %.1f px from it' % (tag, what2, off))
+            elif off is not None:
+                worst = max(worst, off)
+            c = r['checked']
+            g = c and c['graph']
+            if g is None or [p['id'] for p in g['paths']] != ['F', 'f'] or g['tips']:
+                out.append('%s: after the check it draws %s, not %s then %s and nothing else' % (tag, g and [p['id'] for p in g['paths']], what2, what1))
+                continue
+            if [(x['id'], x['tex']) for x in g['names']] != [('F', sec_name), ('f', first_name)]:
+                out.append('%s: after the check the curves are labelled %s, should be %r and %r' % (tag, [(x['id'], x['tex']) for x in g['names']], sec_name, first_name))
+            if not (c['drew']['start'] is not None and c['drew']['start'] < 1) or c['drew']['end'] != 1:
+                out.append('%s: %s did not draw in after the check (progress %s at first, %s after %d ms)' % (tag, what1, c['drew']['start'], c['drew']['end'], c['drew']['ms']))
+            dv, f = g['paths']
+        elif g is None or [p['id'] for p in g['paths']] != ['f', sec] or g['tips']:
             out.append('%s: after an answer it draws %s, not %s and %s and nothing else' % (tag, g and [p['id'] for p in g['paths']], what1, what2))
             continue
-        if [(x['id'], x['tex']) for x in g['names']] != [('f', first_name), (sec, sec_name)]:
+        elif [(x['id'], x['tex']) for x in g['names']] != [('f', first_name), (sec, sec_name)]:
             out.append('%s: after an answer the curves are labelled %s, should be %r and %r' % (tag, [(x['id'], x['tex']) for x in g['names']], first_name, sec_name))
-        f, dv = g['paths']
+            f, dv = g['paths']
+        else:
+            f, dv = g['paths']
         for what, p, terms, miss in ((what1 + '\'s curve', f, q['q'], 'is not ' + what1), (what2 + '\'s curve', dv, q['answer']['terms'], 'is not the answer\'s')):
             off = check_curve(tag, what, p, terms, q['graph'], g['width'], out)
             if off is not None and off > 1.0:
@@ -1885,7 +2012,7 @@ FIT_JS = r"""async ([id, val, pro, ask]) => {
     const seen = (el) => (el && el.checkVisibility() ? box(el) : null);
     const step = (name) => ({ name, at: ck.dataset.check, card: box(ck), button: box(document.getElementById('ckGo')), msg: box(document.getElementById('ckMsg')),
       opts: [...ck.querySelectorAll('.ck-opt')].map(box), next: box(document.querySelector('#feedback .maffs-next')),
-      working: seen(fb.querySelector('.worked')), line: seen(fb.querySelector('.fb-err')), wide: document.documentElement.scrollWidth,
+      working: seen(fb.querySelector('.worked')), line: seen(fb.querySelector('.fb-err')), ask: seen(document.getElementById('ask')), wide: document.documentElement.scrollWidth,
       clipped: [...ck.querySelectorAll('.ck-opt, .ck-q')].filter(o => { const m = o.querySelector('.katex'); return m && m.getBoundingClientRect().right > o.getBoundingClientRect().right + 0.5; }).length });
     const steps = [step('after the answer')];
     if (ck.dataset.check === 'closed') { DDX.ui.openCheck(); await frame(); steps.push(step('opened')); }
@@ -1893,6 +2020,7 @@ FIT_JS = r"""async ([id, val, pro, ask]) => {
     DDX.ui.check('right'); await frame(); await frame(); steps.push(step('checked'));
     out.check = steps;
     out.parts['Next'] = steps[steps.length - 1].next;
+    out.parts['the prompt'] = steps[steps.length - 1].ask;   // hidden while the check is open, back once it is right
     out.state = DDX.ui.state();
   }
   if (host && !host.open) {                                 // the student opens the graph's fold-out: Next must not move
@@ -1942,6 +2070,13 @@ def check_fit_check(tag, r, right, fold, out):
     over = lambda b: b is None or b[0] < 0 or b[1] > fold      # noqa: E731
     for x in steps:
         what = 'the check card, %s,' % x['name']
+        # D-BY-DX-CHECK-FIX: the question is hidden while the card is open, there before (after a wrong answer, the
+        # card closed) and after (the check right).
+        veiled = x['at'] not in ('closed', 'done')
+        if veiled and x['ask']:
+            out.append('%s: %s shows the question (at %s) while the check is open' % (tag, what, x['ask']))
+        elif not veiled and over(x['ask']):
+            out.append('%s: %s: the question is at %s, not on screen above the fold at %d px' % (tag, what, x['ask'], fold))
         if x['at'] == 'closed':
             if over(x['button']):
                 out.append('%s: the "Check the answer" button is at %s, not on screen above the fold at %d px' % (tag, x['button'], fold))
@@ -2178,7 +2313,8 @@ def check(html, out, units, shard=None, sample=None):
 PLANT_SAMPLE = 8
 
 # Each plant: (what, [(old, new)], the unit it needs, the pattern its finding must match). The eight of D-BY-DX-BUILD,
-# the five of D-BY-DX-GRAPH, the five of D-BY-DX-POLISH, then the four of D-BY-DX-INTEGRATE.
+# the five of D-BY-DX-GRAPH, the five of D-BY-DX-POLISH, the four of D-BY-DX-INTEGRATE, then the three of
+# D-BY-DX-CHECK-FIX.
 DRAW = "plot.add('d', curve(Q.answer.terms), {"
 PLANTS = [
     ('a wrong answer', [('"answer":{"tex":"20x^{3}","terms":[["pow","20","3"]]}', '"answer":{"tex":"21x^{3}","terms":[["pow","21","3"]]}')],
@@ -2237,6 +2373,13 @@ PLANTS = [
      'bank', r"s6-01: decoy divided_by_old_power, '2x\^\{3\}\+7\+C', is a true integral of the question"),
     ('a check pick that changes the score', [('state = after; after = null;', 'state = after; after = null; score++;')],
      'play 375x667', r'the check changed the score to \d+'),
+    # D-BY-DX-CHECK-FIX's three: the check step's veil.
+    ('the question left on screen during the check', [("    $('ask').hidden = on;\n", "    $('ask').hidden = false;\n")],
+     'play 375x667', r'the question is on screen while the check is open'),
+    ("the question's curve left on the graph during the check", [("      plot.reset(graphWin('The graph of the integral, taking C as 0.'));\n", '')],
+     'play 375x667', r"the graph holds \['f', 'F'\] \(paths .*while the check is open"),
+    ('the working openable during the check', [('    wk.inert = on;\n', '    wk.inert = false;\n')],
+     'play 375x667', r'the working can be opened while the check is open'),
 ]
 
 

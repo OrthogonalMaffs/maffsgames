@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- UNLISTED (contract D-BY-DX-BUILD, 26 Nov 2026): merged for Jon to play; not on the portal, the sitemap or the
      leaderboard hub until he lists it (todo D-BY-DX). -->
-<meta name="description" content="The power rule, roots and fractions as powers, sin and cos, e and ln. Every wrong answer names the mistake. For Level 3. Free, no sign-up.">
+<meta name="description" content="The power rule, roots and fractions, sin and cos, e and ln, then integrate them back. Every wrong answer names the mistake. For Level 3. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/d-by-dx-why/">
-<meta property="og:title" content="Differentiation Game – Level 3 Maths | MaffsGames">
-<meta property="og:description" content="The power rule, roots and fractions as powers, sin and cos, e and ln. Every wrong answer names the mistake. For Level 3. Free, no sign-up.">
+<meta property="og:title" content="Differentiation and Integration Maths Game | MaffsGames">
+<meta property="og:description" content="The power rule, roots and fractions, sin and cos, e and ln, then integrate them back. Every wrong answer names the mistake. For Level 3. Free, no sign-up.">
 <meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <meta property="og:url" content="https://maffsgames.co.uk/games/d-by-dx-why/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
-<title>Differentiation Game – Level 3 Maths | MaffsGames</title>
+<title>Differentiation and Integration Maths Game | MaffsGames</title>
 <link rel="stylesheet" href="/schools/assets/theme.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -159,6 +159,7 @@ a.back-link:hover{color:var(--text)}
 .wk>summary{display:none;list-style:none;cursor:pointer;min-height:44px;align-items:center;justify-content:center;padding:.2rem .9rem;border:1px solid var(--border);border-radius:10px;font-size:.88rem;font-weight:600;color:var(--muted);width:max-content;margin:0 auto}
 .wk>summary::-webkit-details-marker{display:none}
 .fb.ck-on .wk>summary{display:flex}
+.wk[inert]>summary{opacity:.45;cursor:default}
 .fb.ck-on .wk[open]>summary{margin-bottom:.3rem}
 .wk-body{display:flex;flex-direction:column;gap:.3rem}
 .fb.ck-on .wk:not([open])~.fb-rows{display:none}
@@ -609,7 +610,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
      wrong: the gradient function itself, the bank's answer, drawn in over f in the second colour (Jon, 27 Nov 2026:
      "really hammer home that we are finding the gradient function"). Never the option the student chose.
      An integration item (stages 6-9) is the same picture backwards: the question is the gradient function, drawn with
-     the question; once answered, the answer with C = 0 is drawn over it in the second colour, labelled "C = 0".
+     the question. Once answered, the graph starts again on the same window with the answer alone, C = 0, in the second
+     colour, labelled "C = 0": the question's curve would give the check step away (its shape tells the options apart).
+     When the check is answered right, the question's curve draws in over the answer (contract D-BY-DX-CHECK-FIX).
      ===================================================================================================== */
   // A term list's value at x, term by term as the bank's own value() works it out: the page draws what the terms say.
   function frac(s) { var p = String(s).split('/'); return p.length === 2 ? p[0] / p[1] : Number(p[0]); }
@@ -690,12 +693,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   // A new question: its function, alone, on the item's window, named as the prompt names it. On a narrow screen the
   // panel is closed again.
+  function graphWin(aria) { return { x: Q.graph.x, y: Q.graph.y, ticks: Q.graph.ticks, xLabel: Q.var, yLabel: Q.dep, aria: aria }; }
   function drawQuestion() {
     var d = $('dgraph');
     if (!d || !window.MaffsPlot) return;
     d.open = !!(WIDE && WIDE.matches);
     $('graphShow').textContent = 'Graph';
-    var o = { x: Q.graph.x, y: Q.graph.y, ticks: Q.graph.ticks, xLabel: Q.var, yLabel: Q.dep, aria: 'The graph of the function in the question.' };
+    var o = graphWin('The graph of the function in the question.');
     if (plot) plot.reset(o); else plot = MaffsPlot.create($('graphBox'), o);
     plot.add('f', curve(Q.q), { tone: 1, label: isInt(Q) ? dName(Q) : fName(Q) });
   }
@@ -703,15 +707,22 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function drawGradient() {
     if (!plot) return;
     if (isInt(Q)) {
-      // Integration: the answer itself with C = 0, never a decoy, drawn in over the question's curve and labelled so.
+      // Integration: the answer itself with C = 0, never a decoy, labelled so, on the question's window with the
+      // question's curve gone (it comes back over it once the check is answered right: checkedGraph).
       $('graphShow').textContent = 'See the integral';
-      plot.describe('The graph of the function in the question, with its integral, taking C as 0, drawn over it.');
+      plot.reset(graphWin('The graph of the integral, taking C as 0.'));
       plot.add('F', curve(Q.answer.terms), { tone: 2, label: Q.dep + '\\;\\scriptstyle(C = 0)', reveal: true, duration: REVEAL_MS });
       return;
     }
     $('graphShow').textContent = 'See the gradient function';
     plot.describe('The graph of the function, with its gradient function drawn over it.');
     plot.add('d', curve(Q.answer.terms), { tone: 2, label: dName(Q), reveal: true, duration: REVEAL_MS });
+  }
+  // The check answered right: the question's curve draws in over the answer, labelled as it was with the question.
+  function checkedGraph() {
+    if (!plot) return;
+    plot.describe('The graph of the integral, taking C as 0, with the function in the question drawn over it.');
+    plot.add('f', curve(Q.q), { tone: 1, label: dName(Q), reveal: true, duration: REVEAL_MS });
   }
   function highlight(rows) {
     var trs = document.querySelectorAll('#dtable tr[data-row]');
@@ -734,6 +745,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (window.MaffsNext) MaffsNext.clear(fb);
     fb.innerHTML = '';
     $('qcard').classList.remove('fb-open', 'ck-open', 'int-wrong');
+    $('ask').hidden = false;
     after = null;
     highlight(null);
     if (qi >= qs.length) { finish(); return; }
@@ -794,7 +806,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('qcard').classList.add('fb-open');
     if (int) $('qcard').classList.add('int-wrong');
     // An integration item: the line and the working inside a fold-out that is open (its "Show the working" button
-    // hidden) until the check step opens and takes its room; the student can open it again. The rows follow them.
+    // hidden) until the check step opens and takes its room; shut and inert while the check is open, the student can
+    // open it again once the check is answered right. The rows follow them.
     fb.innerHTML = '<div class="fb wrong' + (int ? ' int' : '') + '" data-why="wrong" data-err="' + esc(err) + '">' +
       (int ? '<details class="wk" id="wk" open><summary>Show the working</summary><div class="wk-body">' : '') +
       '<div class="fb-err">' + esc(LINES[err]) + '</div>' +
@@ -817,7 +830,20 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
      pressing it opens the card and folds those three away behind "Show the working" (canon §7.6.1: the working and
      the open card do not fit one screen together, on a phone or a laptop). Stage 7's working is five lines, so on a
      screen narrower than 1024 px, and in Aa, the two marked options go while this feedback shows and the table rows
-     sit under the button (a fixed rule, the same on every question). */
+     sit under the button (a fixed rule, the same on every question).
+     A real check (contract D-BY-DX-CHECK-FIX, 8 Dec 2026; Jon: "they actually should have to think about it"): from the
+     moment the card opens until its right option is picked, the question is hidden, the graph has the answer alone
+     (drawGradient) and the working's fold is shut and inert, so the check is answered by differentiating, not by
+     matching it to the question on screen. The right pick brings all three back. */
+  // On: hide the question, shut the working's fold and make it inert (no click, no keyboard). Off: undo both.
+  function veil(on) {
+    $('ask').hidden = on;
+    var wk = $('wk');
+    if (!wk) return;
+    if (on) wk.open = false;
+    wk.inert = on;
+    if (on) wk.setAttribute('aria-disabled', 'true'); else wk.removeAttribute('aria-disabled');
+  }
   function checkHtml(open) {
     var opts = MaffsOptions.shuffle(Q.check.slice());
     return '<div class="ck" id="ck" data-check="' + (open ? 'open' : 'closed') + '">' +
@@ -837,13 +863,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function openCheck(label) {
     // The card needs the room the unused options take: with it open, only the marked options stay (canon §7.6.1).
     $('qcard').classList.add('fb-open', 'ck-open');
-    var box = $('ckOpts'), go = $('ckGo');
+    var box = $('ckOpts'), go = $('ckGo'), wk = $('wk');
+    // The fold stays shut while the check is open, whatever reaches it.
+    if (wk) wk.addEventListener('toggle', function () { if (wk.inert && wk.open) wk.open = false; });
+    if (!go) veil(true);                 // after a right answer the card is open at once
     if (go) go.addEventListener('click', function () {
       if (state !== 'checking' || $('ck').getAttribute('data-check') !== 'closed') return;
       go.parentNode.removeChild(go);
       $('ckBody').hidden = false;
       $('ck').setAttribute('data-check', 'open');
-      $('wk').open = false;
+      veil(true);
       document.querySelector('#feedback .fb').classList.add('ck-on');
     });
     box.addEventListener('click', function (e) {
@@ -865,6 +894,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     btn.classList.add('is-right');
     msg.className = 'ck-msg is-right'; msg.setAttribute('data-key', 'right'); msg.textContent = "That's the question: it checks.";
     $('ck').setAttribute('data-check', 'done');
+    veil(false);
+    checkedGraph();
     state = after; after = null;
     // Next, at last. Its floor runs from when the answer was marked, not from now: the check has taken its time.
     var floor = (state === 'done' ? REVEAL_MS : MaffsNext.FLOOR_MS) - (Date.now() - markedAt);

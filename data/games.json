@@ -1980,8 +1980,8 @@
   },
   {
    "slug": "d-by-dx-why",
-   "search_phrase": "Differentiation",
-   "description": "The power rule, roots and fractions as powers, sin and cos, e and ln. Every wrong answer names the mistake.",
+   "search_phrase": "Differentiation and Integration",
+   "description": "The power rule, roots and fractions, sin and cos, e and ln, then integrate them back. Every wrong answer names the mistake.",
    "keywords": [
     "differentiation",
     "differentiate",
@@ -1990,7 +1990,10 @@
     "power rule",
     "calculus",
     "level 3",
-    "engineering maths"
+    "engineering maths",
+    "integration",
+    "integrate",
+    "integral"
    ]
   },
   {
