@@ -144,7 +144,8 @@ class Refused(Exception):
 
 class Transient(Refused):
     """GitHub failed in a way that says nothing about the PR or main: an HTTP 5xx, gh's "Server Error", a connection
-    reset. A Refused, so every caller that stops on Refused still stops; the guard alone treats it as "not finished"."""
+    reset, a malformed (cut-off) reply. A Refused, so every caller that stops on Refused still stops; the guard alone
+    treats it as "not finished"."""
     def __init__(self, msg, status="", what=""):
         Refused.__init__(self, msg)
         self.status, self.what = status, what
@@ -152,6 +153,7 @@ class Transient(Refused):
 
 # MERGE-PR-ROBUST (17 Nov 2026): a read (GET) that fails transiently is tried 4 times in all, these seconds apart.
 # PUT and POST are never re-sent: a 502 on the merge PUT can come back after GitHub has merged.
+# MERGE-PR-JSON (8 Dec 2026): a reply that is not JSON (gh exits 0 with a cut-off body) is transient too (parse_reply()).
 RETRY_BACKOFF_S = (5, 15, 45)
 _HTTP4 = re.compile(r"HTTP 4\d\d")
 _HTTP5 = re.compile(r"HTTP (5\d\d)")
@@ -171,15 +173,28 @@ def classify(method, path, text):
     return Transient(msg, ("HTTP " + m5.group(1)) if m5 else mt.group(0).lower(), "%s %s" % (method, path))
 
 
+def parse_reply(method, path, text):
+    """-> the parsed JSON of a successful gh call's stdout; {} for an empty reply. A reply that does not parse is
+    Transient, status "malformed reply": it says nothing about the PR or main."""
+    if not (text or "").strip():
+        return {}
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise Transient("gh api %s %s gave a malformed reply: %s" % (method, path, text.strip()[:300]),
+                        "malformed reply", "%s %s" % (method, path))
+
+
 def gh_raw(method, path, **fields):
-    """One `gh api` call, no retry. Raises Transient or Refused (classify())."""
+    """One `gh api` call, no retry. Raises Transient or Refused (classify()), or Transient for a malformed reply
+    (parse_reply())."""
     cmd = ["gh", "api", "-X", method, path]
     for k, v in fields.items():
         cmd += ["-f", "%s=%s" % (k, v)]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
     if p.returncode != 0:
         raise classify(method, path, p.stderr or p.stdout)
-    return json.loads(p.stdout) if p.stdout.strip() else {}
+    return parse_reply(method, path, p.stdout)
 
 
 def with_retry(call, sleep=time.sleep, log=None):
@@ -1293,7 +1308,12 @@ def naive_retry(call, sleep=time.sleep, log=None):
     return api
 
 
-def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGISTER_GRACE_S):
+def plain_parse(method, path, text):
+    """The planted fault: gh_raw's reply handling before MERGE-PR-JSON. A malformed reply raises ValueError."""
+    return json.loads(text) if text.strip() else {}
+
+
+def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGISTER_GRACE_S, parse=parse_reply):
     """-> list of (name, ok, detail, plants): `plants` names the planted faults the case must catch (selftest())."""
     out = []
 
@@ -1434,6 +1454,54 @@ def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGIST
     case("[robust] main's head unreadable after the merge: the merge is still reported, then the watch's line",
          code == 0 and lines[0].startswith("MERGED #473") and "unread" in lines[0]
          and lines[-1] == "main mmmmmmm run 41615387944: GREEN", "%s %s" % (code, lines))
+
+    # MERGE-PR-JSON: a malformed reply. Each fake call feeds scripted stdout through `parse`, as gh_raw does; the
+    # behaviour before raises ValueError, caught here so the plant fails the case and never the selftest.
+    cut, jpath = '{"sha": "abc", "state', R + "/pulls/473"
+
+    def scripted(*replies):
+        left = list(replies)
+
+        def call(method, path, **fields):
+            call.n += 1
+            return parse(method, path, left.pop(0))
+        call.n = 0
+        return call
+
+    try:
+        parse("GET", jpath, cut)
+        ok, detail = False, "no exception"
+    except Transient as e:
+        ok, detail = e.status == "malformed reply", "status %r" % e.status
+    except Exception as e:
+        ok, detail = False, "%s: %s" % (type(e).__name__, e)
+    case("[json] a cut-off reply is Transient, status \"malformed reply\"", ok, detail, "json")
+
+    f, c = scripted(cut, '{"sha": "abc"}'), Clock()
+    try:
+        got = with_retry(f, sleep=c.sleep)("GET", jpath)
+        ok, detail = got == {"sha": "abc"} and f.n == 2 and c.slept == 1 and c.t == 5, "%r, calls %d, t %s" % (got, f.n, c.t)
+    except Exception as e:
+        ok, detail = False, "%s: %s" % (type(e).__name__, e)
+    case("[json] a GET whose first reply is cut off, then a whole one: read again after 5 s, 2 calls", ok, detail, "json")
+
+    f, c = scripted(cut), Clock()
+    try:
+        with_retry(f, sleep=c.sleep)("PUT", jpath + "/merge")
+        ok, detail = False, "no exception"
+    except Exception as e:
+        ok = (isinstance(e, Refused) and not isinstance(e, Transient) and "never re-sent" in str(e) and f.n == 1
+              and c.slept == 0)
+        detail = "%s: %s, calls %d, sleeps %d" % (type(e).__name__, e, f.n, c.slept)
+    case("[json] a PUT whose reply is cut off: sent once, never re-sent, a Refused that is not Transient", ok, detail,
+         "json")
+
+    try:
+        got = [parse("GET", jpath, t) for t in ("", "  \n", '{"sha": "abc", "n": [1, 2]}')]
+        ok, detail = got == [{}, {}, {"sha": "abc", "n": [1, 2]}], repr(got)
+    except Exception as e:
+        ok, detail = False, "%s: %s" % (type(e).__name__, e)
+    case("[json] an empty or blank reply is {}; a whole reply is returned unchanged", ok, detail)
 
     for text, want in ((E502, "HTTP 502"), ("gh: HTTP 503: Service Unavailable", "HTTP 503"),
                        ("Post https://api.github.com/x: read tcp: connection reset by peer", "connection reset"),
@@ -1859,7 +1927,8 @@ def selftest():
               ("sizes", "run_jobs before (50 a page only)", dict(sizes=(JOBS_PER_PAGE,))),
               ("naive", "a naive retry (re-sends PUT and POST, retries a 4xx)", dict(retry=naive_retry)),
               ("head", "the guard before (no expected head: GitHub's stale head judged)", dict(use_head=False)),
-              ("grace", "the watch before (no registration grace)", dict(grace=0)))
+              ("grace", "the watch before (no registration grace)", dict(grace=0)),
+              ("json", "gh_raw before (a malformed reply crashes, never Transient)", dict(parse=plain_parse)))
     want = robust_cases()
     for key, label, kw in plants:
         must = [n for n, _, _, ps in want if key in ps]

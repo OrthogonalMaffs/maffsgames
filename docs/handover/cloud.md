@@ -66,6 +66,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-08 (cloud): MERGE-PR-JSON (merge-pr.py: a malformed `gh api` reply is transient; `docs/handover/contracts/2026-12-08-merge-pr-json.md`)
+
+Claude Code (cloud), branch `claude/clever-bardeen-epzx24` from main 1f95327. Shared tier: stops at Gate green for Project Claude's review; merge only on Jon's "merge".
+- **Close-out, Y-SO-STEEP-TIDY (#1011):** in this branch's first commit (its entry below; its contract moved). Main's runs since 88af5fc all passed on attempt 1: no flake to record.
+- **Change:** `parse_reply(method, path, text)` beside `classify()`: a blank reply is {}, JSON is parsed, anything else raises Transient with status "malformed reply"; `gh_raw` returns through it. `with_retry()` unchanged: a GET is read again, a PUT or POST is refused, never re-sent.
+- **Selftest:** before the change 152 PASS, exit 0; after it 157 PASS, exit 0: four `[json]` cases and the plant `plain_parse` (gh_raw before), caught by 3 of 3.
+- **Not changed, for Project Claude:** AGENTS.md:61 says "GitHub's 5xx reads are retried"; a malformed reply is now retried as well. Canon does not describe the retries.
+- **Decided for you:** (1) the four cases are named `[json]`, inside `robust_cases()` before the `classify()` loop. (2) Cases (b) and (c) call `with_retry` itself, not the `retry` parameter, so only the "json" plant moves them. (3) The message reads "gh api GET <path> gave a malformed reply: <first 300 characters>".
+- **Checks by hand:** selftest, personal-details scan, skip-CI word check, check-context-size.py; no page changed.
+- **Next:** the PR; at Gate green "Ready for architect review"; merge after Jon's "merge".
+
 ## 2026-12-07 (cloud): Y-SO-STEEP-TIDY (close-out of Y-SO-STEEP-LIST; two stale docs lines on Y So Steep? and the straight-line bank; `docs/handover/contracts/2026-12-07-y-so-steep-tidy.md`)
 
 Claude Code (cloud), branch `claude/fervent-knuth-j7wv39` from main 068825e. Small tier: merge on green. Docs only; no code, no /updates/ line.
