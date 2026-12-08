@@ -75,7 +75,9 @@ Claude Code (cloud), branch `claude/clever-bardeen-epzx24` from main 1f95327. Sh
 - **Not changed, for Project Claude:** AGENTS.md:61 says "GitHub's 5xx reads are retried"; a malformed reply is now retried as well. Canon does not describe the retries.
 - **Decided for you:** (1) the four cases are named `[json]`, inside `robust_cases()` before the `classify()` loop. (2) Cases (b) and (c) call `with_retry` itself, not the `retry` parameter, so only the "json" plant moves them. (3) The message reads "gh api GET <path> gave a malformed reply: <first 300 characters>".
 - **Checks by hand:** selftest, personal-details scan, skip-CI word check, check-context-size.py; no page changed.
-- **Next:** the PR; at Gate green "Ready for architect review"; merge after Jon's "merge".
+- **Done (close-out by D-BY-DX-INTEGRATE, 8 Dec):** [#1013](https://github.com/OrthogonalMaffs/maffsgames/pull/1013) squash-merged as ab6c7d3 by merge-pr.py on Jon's "merge", exit 0, its last line "main ab6c7d3 run 48051984031: GREEN". Main's runs on ab6c7d3, each confirmed with gh api, attempt 1: check-site 48051984031, phone-fit-full 48051984054, pages 48051982439, all success. Contract moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-07 (cloud): Y-SO-STEEP-TIDY (close-out of Y-SO-STEEP-LIST; two stale docs lines on Y So Steep? and the straight-line bank; `docs/handover/contracts/2026-12-07-y-so-steep-tidy.md`)
 
