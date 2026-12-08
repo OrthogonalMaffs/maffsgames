@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07T17:31:12Z",
+ "as_of": "2026-12-08T05:47:16Z",
  "countries": [
   {
    "country": "United Kingdom",
@@ -71,10 +71,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-07",
-   "starts": 48
-  },
   {
    "date": "2026-11-08",
    "starts": 34
@@ -190,34 +186,38 @@
   {
    "date": "2026-12-06",
    "starts": 25
+  },
+  {
+   "date": "2026-12-07",
+   "starts": 75
   }
  ],
  "hours": {
   "weekday": [
-   75,
+   72,
    93,
    "<10",
    "<10",
    "<10",
    "<10",
-   40,
-   40,
-   107,
-   165,
-   230,
-   250,
-   200,
-   157,
-   164,
-   99,
-   119,
+   39,
+   41,
+   108,
+   162,
+   235,
+   249,
+   197,
+   154,
+   166,
+   106,
+   122,
    108,
    127,
-   165,
-   72,
-   72,
-   36,
-   20
+   164,
+   69,
+   75,
+   35,
+   21
   ],
   "weekend": [
    "<10",
@@ -249,15 +249,15 @@
  "levels": [
   {
    "level": "gcse",
-   "starts": 245
+   "starts": 225
   },
   {
    "level": "ks3",
-   "starts": 181
+   "starts": 172
   },
   {
    "level": "year6",
-   "starts": 123
+   "starts": 125
   },
   {
    "level": "all",
@@ -265,18 +265,22 @@
   },
   {
    "level": "core",
-   "starts": 40
+   "starts": 34
   },
   {
    "level": "alevel",
-   "starts": 24
+   "starts": 20
   },
   {
    "level": "main-hard",
-   "starts": 11
+   "starts": 10
   },
   {
    "level": "further",
+   "starts": "<10"
+  },
+  {
+   "level": "higher",
    "starts": "<10"
   },
   {
