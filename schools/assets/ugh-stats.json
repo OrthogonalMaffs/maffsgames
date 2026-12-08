@@ -1,33 +1,33 @@
 {
- "as_of": "2026-12-08T05:47:16Z",
+ "as_of": "2026-12-08T22:37:28Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 1968
+   "sessions": 1998
   },
   {
    "country": "United States",
-   "sessions": 239
+   "sessions": 244
   },
   {
    "country": "Singapore",
-   "sessions": 226
+   "sessions": 225
   },
   {
    "country": "New Zealand",
-   "sessions": 75
+   "sessions": 76
   },
   {
    "country": "Canada",
    "sessions": 67
   },
   {
-   "country": "Australia",
-   "sessions": 62
+   "country": "Unknown",
+   "sessions": 61
   },
   {
-   "country": "Unknown",
-   "sessions": 60
+   "country": "Australia",
+   "sessions": 59
   },
   {
    "country": "Ireland",
@@ -35,7 +35,7 @@
   },
   {
    "country": "China",
-   "sessions": 33
+   "sessions": 34
   },
   {
    "country": "Argentina",
@@ -43,7 +43,7 @@
   },
   {
    "country": "Netherlands",
-   "sessions": 23
+   "sessions": 22
   },
   {
    "country": "Hong Kong",
@@ -55,11 +55,11 @@
   },
   {
    "country": "Spain",
-   "sessions": 15
+   "sessions": 14
   },
   {
-   "country": "Germany",
-   "sessions": 12
+   "country": "Brazil",
+   "sessions": 11
   },
   {
    "country": "United Arab Emirates",
@@ -67,7 +67,7 @@
   },
   {
    "country": "Other countries",
-   "sessions": 182
+   "sessions": 183
   }
  ],
  "daily": [
