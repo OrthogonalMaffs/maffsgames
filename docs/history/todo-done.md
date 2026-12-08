@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by D-BY-DX-INTEGRATE, 8 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 0a84209, word for word. Done by #1014: Phase 2, integration, is built (stages 6-9, 48 questions, each with its mandatory, unscored check step; a missing + C is a wrong answer). Not done: Jon's play of it, the LINES lines, the tagline, the look and the listing ruling, so the row stays in `docs/todo.md`, rewritten to those.
+
+### D-BY-DX
+
+| D-BY-DX | **"d by dx? Why?" (`d-by-dx-why`), Jon's Level 3 calculus game: Phase 1, differentiation, merged unlisted; its graph is built** (contracts D-BY-DX-BUILD, 26 Nov 2026, and D-BY-DX-GRAPH, 27 Nov: f with the question, f' drawn over it once answered; EAL AME3-004, assessment 004C, probably the 3rd week of January 2027). **Jon:** plays all five stages in both modes, Pro off and on (`/games/d-by-dx-why/`); rules on the start picture's place on a phone (under the stages); writes the LINES lines, the tagline and the look; rules on listing. **Phase 2, integration, needs Project Claude's spec:** integration of power terms, ∫5/x² (not an ln question) and e^(5x) (Jon, 17 Nov 2026). Rulings (Jon, 26 Nov 2026): one game, differentiation then integration; integration as reverse differentiation ("what do I need to differentiate to get this answer?"); every integration item has a check step differentiating the answer back, mandatory and not scored; a missing + C is a wrong answer. Built and played before the Christmas break (no building over Christmas). | Jon; Project Claude (Phase 2 spec), then a lane |
+
 ## Moved by Y-SO-STEEP-TIDY, 7 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 068825e, word for word. Done by STRAIGHT-LINE-BANK (#1010, 0a78502, 6 Dec 2026): `straight-line-graphs`, built from Y So Steep? (`schools/assets/six-ps/straight-line-graphs.json`). Not done: `venn-two-way` and `constructions-loci`, so the row stays in `docs/todo.md`, rewritten to those two banks.
