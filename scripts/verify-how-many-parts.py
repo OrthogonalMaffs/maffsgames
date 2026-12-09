@@ -87,7 +87,8 @@ WHAT IT ASSERTS
              normal and Aa: the line and Next above the fold (the viewport less the 40px footer); no sideways scroll;
              no "(" at the end of a line or ")" at the start of one in the line or the steps (k-punctuation scan, 22
              Oct 2026). Every worked example stepped through at each size: after each tap its button inside the
-             window. At 320x568 every typed question: the answer boxes, Check and the keypad in the window together.
+             window. At 320x568 every typed question: the answer boxes, Check and the keypad in the window together,
+             and a one-fraction answer beside the sum ("= [box]", Check under the sum).
   Self-test  twenty faults planted into a copy of the page; each must FAIL (eleven in the engine, seven in play and
              on the phone, two in the boxes), each its own unit.
 
@@ -1448,7 +1449,7 @@ STATE_JS = r"""() => {
     own: [...document.querySelectorAll('#typedForm input')].filter(i => !i.classList.contains('mfi-in')).length,
     inputH: [...document.querySelectorAll('#typedForm input')].filter(i => i.offsetParent !== null).map(i => i.getBoundingClientRect().height),
     checkH: vis(document.getElementById('checkBtn')) ? document.getElementById('checkBtn').getBoundingClientRect().height : 0,
-    help: vis(document.getElementById('boxHelp')) ? document.getElementById('boxHelp').textContent : null,
+    boxHelp: vis(document.getElementById('boxHelp')) ? document.getElementById('boxHelp').textContent : null,
     tall: window.innerHeight,
     msg: document.getElementById('msg').textContent
   };
@@ -1576,8 +1577,8 @@ def play_session(page, tag, out, mode, wrong_at=(1, 2, 4, 7, 8)):
             if s['own']:
                 out.append('%s: %d input(s) in the typed answer that are not the shared input\'s (class mfi-in)' % (where, s['own']))
             want_help = None if form == 'mixed' else HELP
-            if s['help'] != want_help:
-                out.append('%s: the help line under the boxes reads %r, expected %r' % (where, s['help'], want_help))
+            if s['boxHelp'] != want_help:
+                out.append('%s: the help line under the boxes reads %r, expected %r' % (where, s['boxHelp'], want_help))
             if not page.evaluate("() => document.getElementById('checkBtn').disabled"):
                 out.append('%s: Check is on with the boxes empty' % where)
             if form == 'mixed' and k.denominator != 1:
@@ -1939,7 +1940,9 @@ EXFIT_JS = r"""([fold, stages]) => {
 }"""
 
 # A typed question at 320px (Jon's ruling (3), 21 Oct 2026, now with no bar before answering): the answer boxes,
-# Check and the keypad inside the window together, and no chocolate bar.
+# Check and the keypad inside the window together, and no chocolate bar; the answer beside the sum, Check under the sum
+# (with the shared one box the 20 Oct layout fits too, so its plant is caught by the layout, contract
+# HOW-MANY-PARTS-FRACTION).
 FIT_JS = r"""([fold, stages]) => {
   const bad = [], r = el => el.getBoundingClientRect();
   let n = 0;
@@ -1956,6 +1959,11 @@ FIT_JS = r"""([fold, stages]) => {
       if (r(el).top < 0 || r(el).bottom > fold + 0.5) bad.push(where + ': the ' + k + ' spans ' + Math.round(r(el).top) + '-' + Math.round(r(el).bottom) + 'px, outside the window (0-' + fold + 'px)');
     }
     if (document.documentElement.scrollWidth > window.innerWidth) bad.push(where + ': scrolls sideways');
+    // A one-fraction answer is typed beside the sum, "= [box]", with Check under the sum (Jon's ruling (3), 21 Oct 2026).
+    const pr = document.getElementById('prompt'), eq = document.getElementById('eqSign');
+    if (document.getElementById('qrow').classList.contains('stacked') || !eq.getClientRects().length ||
+        r(parts.boxes).left < r(pr).right - 0.5 || !document.getElementById('checkSlot').contains(parts.check))
+      bad.push(where + ': the answer is not typed beside the sum ("= [box]", Check under the sum)');
     if (bad.length > 200) break;
   }
   return { n, bad };
