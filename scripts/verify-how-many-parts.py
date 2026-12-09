@@ -74,12 +74,14 @@ WHAT IT ASSERTS
              played and with its stage's own mode; one score, to the stage's own board (foundation-s1..s5; Advanced
              gcse). The results offer the next stage (none after 5, none for Advanced). No sideways scroll. A typed
              question's answer is the shared MaffsFractionInput's boxes only (class mfi-in): one box in stages 1, 4 and 5
-             with the help line under it, the whole-number box and the fraction in stage 6; Check off until they are
+             with the help line at the card's full width after the question row (none on a touch screen 600px tall or
+             less, where the keypad's "/" key is the cue), the whole-number box and the fraction in stage 6; Check off until they are
              filled; each answer written into them as the keypad writes (a fraction's bottom shows the hidden box).
   Boxes      (contract HOW-MANY-PARTS-FRACTION) with a hardware keyboard at 1280x800 and on the touch keypad at
              390x844, one question of each kind: a whole-number key typed in the one box, a fraction key typed top,
              "/", bottom (a real "/" keypress, or the keypad's "/" key) in stages 1 and 4, a mixed number in stage 6's
-             three boxes (and a stage 6 whole number in its whole-number box); every input the shared input's; Check off
+             three boxes (and a stage 6 whole number in its whole-number box); the help line shown, full width, after the
+             question row, in one-box stages only; every input the shared input's; Check off
              with the boxes empty and on once filled; a "." refused, the box keeping its value, the decimal line shown and
              Check off (no "." key on the keypad); each pressed Check marked right.
   Phone fit  (canon 7.6.1) every pool entry, with every error it can carry and both help forms (and, typed, a wrong
@@ -1450,6 +1452,11 @@ STATE_JS = r"""() => {
     inputH: [...document.querySelectorAll('#typedForm input')].filter(i => i.offsetParent !== null).map(i => i.getBoundingClientRect().height),
     checkH: vis(document.getElementById('checkBtn')) ? document.getElementById('checkBtn').getBoundingClientRect().height : 0,
     boxHelp: vis(document.getElementById('boxHelp')) ? document.getElementById('boxHelp').textContent : null,
+    helpPlace: (() => { const h = document.getElementById('boxHelp'), c = document.getElementById('qcard');
+      if (!vis(h)) return null; const cs = getComputedStyle(c);
+      const inner = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { inRow: document.getElementById('qrow').contains(h), width: h.getBoundingClientRect().width, inner }; })(),
+    shortTouch: matchMedia('(pointer: coarse)').matches && window.innerHeight <= 600,
     tall: window.innerHeight,
     msg: document.getElementById('msg').textContent
   };
@@ -1576,9 +1583,15 @@ def play_session(page, tag, out, mode, wrong_at=(1, 2, 4, 7, 8)):
                            % (where, s['inputs'], want_inputs, s['inputH'], box_min, s['checkH']))
             if s['own']:
                 out.append('%s: %d input(s) in the typed answer that are not the shared input\'s (class mfi-in)' % (where, s['own']))
-            want_help = None if form == 'mixed' else HELP
+            # The help line (Amendment 1): the card's full width, after the question row; not for a mixed number, and not
+            # on a touch screen 600px tall or less (the keypad's "/" key is the cue there).
+            want_help = None if form == 'mixed' or s['shortTouch'] else HELP
             if s['boxHelp'] != want_help:
-                out.append('%s: the help line under the boxes reads %r, expected %r' % (where, s['boxHelp'], want_help))
+                out.append('%s: the help line reads %r, expected %r' % (where, s['boxHelp'], want_help))
+            hp = s['helpPlace']
+            if hp and (hp['inRow'] or hp['width'] < hp['inner'] - 1):
+                out.append('%s: the help line is %s, %.0fpx wide of the card\'s %.0fpx (the full width, after the question row)'
+                           % (where, 'inside the question row' if hp['inRow'] else 'outside the question row', hp['width'], hp['inner']))
             if not page.evaluate("() => document.getElementById('checkBtn').disabled"):
                 out.append('%s: Check is on with the boxes empty' % where)
             if form == 'mixed' and k.denominator != 1:
@@ -1717,7 +1730,10 @@ BOX_STATE_JS = r"""() => {
   const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
   const shown = id => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; };
   const m = document.querySelector('#typedForm .mfi-msg');
-  return { n: ins.length, own: ins.filter(i => !i.classList.contains('mfi-in')).length, check: !document.getElementById('checkBtn').disabled,
+  const h = document.getElementById('boxHelp'), c = document.getElementById('qcard'), cs = getComputedStyle(c);
+  const help = h.getClientRects().length ? { text: h.textContent, inRow: document.getElementById('qrow').contains(h),
+    full: h.getBoundingClientRect().width >= c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1 } : null;
+  return { help, n: ins.length, own: ins.filter(i => !i.classList.contains('mfi-in')).length, check: !document.getElementById('checkBtn').disabled,
            w: v('tWhole'), num: v('tNum'), den: v('tDen'), denShown: shown('tDen'), state: HMP.ui.state(),
            line: m && !m.hidden ? m.textContent : '', point: document.querySelectorAll('#kpHolder .maffs-keypad-key[data-val="."]').length,
            right: !!document.querySelector('#feedback .fb-quick'), wrong: !!document.querySelector('#feedback .fb.wrong') };
@@ -1792,6 +1808,11 @@ def check_boxes(page, size, out):
             out.append('%s: two boxes before anything is typed (one box until "/")' % where)
         if b['check']:
             out.append('%s: Check is on with the boxes empty' % where)
+        hp = b['help']
+        if mixed and hp:
+            out.append('%s: a help line on a mixed number (%r)' % (where, hp['text']))
+        if not mixed and (not hp or hp['text'] != HELP or hp['inRow'] or not hp['full']):
+            out.append('%s: the help line %s (want %r at the card\'s full width, after the question row)' % (where, hp, HELP))
         if touch and b['point']:
             out.append('%s: the keypad draws a "." key over the boxes' % where)
         first = '#tWhole' if mixed else '#tNum'

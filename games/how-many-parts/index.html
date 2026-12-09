@@ -122,13 +122,16 @@ a.back-link:hover{color:var(--text)}
 .msg{min-height:1.2em;text-align:center;font-size:.9rem;color:var(--hint)}
 /* The typed answer (stages 1 and 4-6): the shared MaffsFractionInput (schools/assets/fraction-input.js; contract
    HOW-MANY-PARTS-FRACTION, 9 Dec 2026). Stages 1, 4 and 5: one box, which "/" splits into a top over a bottom, a whole
-   number staying as one box, with the help line under it; stage 6: a whole-number box, then the fraction. */
+   number staying as one box, with the help line under the question row; stage 6: a whole-number box, then the fraction. */
 .typed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem}
 .typed[hidden]{display:none}
-.box-help{margin:0;max-width:11rem;font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center}
-/* Aa's rule for paragraphs (max-width 65ch) would widen the line and squeeze the sum's column beside it. */
-body.accessible .typed .box-help{max-width:11rem}
+/* The help line: the card's full width, its own block after the question row, never in the answer column beside the
+   sum (Amendment 1, Jon, 9 Dec 2026), as Y So Steep?'s .box-help. */
+.box-help{margin:0;font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center}
 .box-help[hidden]{display:none}
+/* Fallback (Amendment 1): on a short touch screen the line pushed the keypad below the fold in Aa (320x568), so it goes
+   there, where the keypad's own "/" key is the cue; the keypad's own query (keypad.js). Keyboards and taller screens keep it. */
+@media (max-height:600px) and (pointer:coarse){.box-help{display:none}}
 .msg:empty{display:none}
 
 /* The chocolate bar (HMP-CHOCOLATE): one SVG figure per screen. Squares with rounded corners on the bar's body, so
@@ -187,7 +190,7 @@ body.accessible .typed .box-help{max-width:11rem}
 /* Phone rule (canon §7.6.1): the reason and Next above the fold. On a wrong answer the question, the options and the
    answer box go and the feedback takes their place (it restates the sum); at 600px tall or less so do the score bar
    and the stage label, which nothing changes while the feedback shows. */
-.qcard.fb-open .options,.qcard.fb-open .msg,.qcard.fb-open #qbars,.qcard.fb-open .qrow,.qcard.fb-open #kpHolder,.qcard.fb-open .check-row{display:none}
+.qcard.fb-open .options,.qcard.fb-open .msg,.qcard.fb-open #qbars,.qcard.fb-open .qrow,.qcard.fb-open #kpHolder,.qcard.fb-open .check-row,.qcard.fb-open .box-help{display:none}
 @media (max-height:600px){
   .qcard{gap:.45rem}
   body.fb-open .hud,.qcard.fb-open .stage-label{display:none}
@@ -334,9 +337,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
              MaffsAnswer.fractionForm. A whole-number box in stage 6 only. -->
         <form class="typed" id="typedForm" autocomplete="off" hidden>
           <span id="fracHost"></span>
-          <p class="box-help" id="boxHelp" hidden></p>
         </form>
       </div>
+      <p class="box-help" id="boxHelp" hidden></p>
       <div id="qbars"></div>
       <div class="options" id="options" role="group" aria-label="Answer options"></div>
       <div id="kpHolder"></div>
@@ -1472,6 +1475,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (q.example) { askExample(); return; }
     if (q.typed) { askTyped(); return; }
     $('typedForm').hidden = true;
+    $('boxHelp').hidden = true;
     $('kpHolder').innerHTML = '';
     kp = null;
     var key = { val: q.keyVal, tex: q.keyTex, text: q.keyVal, err: null };
@@ -1520,6 +1524,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // goes on to the questions.
   function askExample() {
     $('typedForm').hidden = true;
+    $('boxHelp').hidden = true;
     $('kpHolder').innerHTML = '';
     kp = null;
     var wrap = document.createElement('div');
