@@ -126,6 +126,8 @@ a.back-link:hover{color:var(--text)}
 .typed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem}
 .typed[hidden]{display:none}
 .box-help{margin:0;max-width:11rem;font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center}
+/* Aa's rule for paragraphs (max-width 65ch) would widen the line and squeeze the sum's column beside it. */
+body.accessible .typed .box-help{max-width:11rem}
 .box-help[hidden]{display:none}
 .msg:empty{display:none}
 
