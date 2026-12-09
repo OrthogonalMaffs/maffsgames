@@ -37,9 +37,15 @@ The bank is read from the live page, then:
     least 44px each way and below the line; the marker's value is shown above the line, at least
     16px; Confirm, and after a wrong answer the feedback and Next (the MaffsNext control), end at
     least 8px above the fold in the real fonts (canon 7.6.1; FONT-FIT); for every target, one tap 1.5
-    units away and then the step buttons reach the target, and Confirm marks it right. (Only Place
-    It's wrong-answer screen is held to the fold: Order Them's and Calculate's Next is below it at
-    320x568, as it was with the old button; the phone-fit lists carry the game.)
+    units away and then the step buttons reach the target, and Confirm marks it right. Order Them's
+    and Calculate's wrong-answer screens too (NNL-PHONE-NEXT, 9 Dec 2026), the bank's first item of
+    each, at the three phones and in Aa at 375x667 and 390x844: the feedback and Next end at least
+    8px above the fold in the page's own coordinates (Next is scrolled into view, which does not
+    count), Next at least 44px tall, no sideways scroll; Aa at 320x568 is measured and printed, not
+    failed (canon 7.6.1's known Aa gap). After a wrong answer the spent controls are not displayed
+    (Order Them's source zone and Reset/Check row, Calculate's options); after a right answer they
+    still are; Calculate's wrong feedback names the pick, "You chose X; S + V = A." (one add, one
+    subtract item, worked out here).
   The session is never finished, so nothing is submitted; every request off the stub server is
   aborted.
 A fault-injection self-test must FAIL each time: a 0.5 tolerance planted in the helper (a patched
@@ -47,7 +53,8 @@ number-line.js served in place of the file, so a game marking anywhere else woul
 wrong Calculate and Order Them keys (patched copies of the bank), and three faults planted in a
 served copy of the page (scripts/plant_common.py: a plant that does not apply is a STALE PLANT and
 fails the run): the wrong options kept to -12..12 again (4 - 7 offers 11), a right answer that waits,
-and a wrong answer that moves on by itself. It runs unless --no-selftest. No file is touched.
+a wrong answer that moves on by itself, and Order Them's and Calculate's spent controls left on screen
+after a wrong answer (each run also plays the phones' wrong-answer screens). It runs unless --no-selftest. No file is touched.
 
     python scripts/verify-negative-number-line.py [--verbose] [--no-selftest] [--chromium PATH]
 """
@@ -87,7 +94,16 @@ PAGE_PLANTS = [
     ('a wrong answer moves on by itself (no Next)',
      'else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion });',
      'else MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);'),
+    # NNL-PHONE-NEXT (9 Dec 2026): a wrong answer hides the spent controls, so Next fits a phone.
+    ("Order Them's spent controls left on screen after a wrong answer",
+     '#orderArea.answered-wrong #sourceZone,#orderArea.answered-wrong .check-row{display:none}\n', ''),
+    ("Calculate's options left on screen after a wrong answer",
+     '#calcArea.answered-wrong #calcOptions{display:none}\n', ''),
 ]
+AA_PHONES = [(375, 667), (390, 844)]   # Aa held to the fold; Aa at 320x568 measured and printed only (canon 7.6.1, "Known gap")
+AA_INIT = "try { localStorage.setItem('mfg_accessible', 'true'); } catch (e) {}"
+# The controls a wrong answer hides, by question type (NNL-PHONE-NEXT): each must not be displayed once answered wrong.
+SPENT = {'order': ['#sourceZone', '#orderArea .check-row'], 'calc': ['#calcOptions']}
 
 
 class Report:
@@ -179,10 +195,12 @@ JS_ANSWER = '''(ok) => { const q = questions[qIndex];
     .find(b => (parseFloat(b.dataset.value) === q.data.answer) === ok).click(); }'''
 
 
-def open_page(pw, base, chromium, viewport, touch, patched_helper, page_plant=None):
+def open_page(pw, base, chromium, viewport, touch, patched_helper, page_plant=None, aa=False):
     browser = pw.chromium.launch(**({'executable_path': chromium} if chromium else {}))
     ctx = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]},
                               has_touch=touch, is_mobile=touch)
+    if aa:
+        ctx.add_init_script(AA_INIT)             # Aa on before the page reads it
     ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)   # MaffsLock's 300 ms window: the sweep answers at once
     ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)   # MaffsNext's 3 s floor: Next is pressed at once
     planted = helper_js = None                   # a plant that does not apply raises StalePlant here, before anything is served
@@ -441,6 +459,98 @@ def phone_pass(rep, page, targets, size, verbose):
         print('  %s: %d targets reached, %d step-button taps' % (tag, len(targets), presses))
 
 
+JS_SPENT = '''(sels) => sels.map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).display !== 'none' : null; })'''
+# After a wrong answer, in the page's own coordinates (MaffsNext scrolls Next into view, so a reading in the
+# viewport's would pass a screen that only fits by scrolling): the feedback's and Next's bottoms, the fold.
+JS_WRONG_FIT = '''() => { const y = scrollY, n = document.querySelector('#nextMount .maffs-next');
+  const fb = document.getElementById('feedbackBar').getBoundingClientRect();
+  return {fb: fb.bottom + y, next: n ? n.getBoundingClientRect().bottom + y : null,
+          nextH: n ? n.getBoundingClientRect().height : 0, fold: innerHeight - 40,
+          wide: document.documentElement.scrollWidth, view: document.documentElement.clientWidth,
+          aa: document.body.classList.contains('accessible')}; }'''
+
+
+def calc_text(x, s, op, v, a):
+    """Calculate's wrong feedback, worked out here (NNL-PHONE-NEXT): the pick named, in Place It's form."""
+    return 'You chose %s; %s %s %s = %s.' % (fmt(F(str(x))), fmt(F(str(s))), '+' if op == 'add' else '\u2212', v, fmt(F(str(a))))
+
+
+def spent_pass(rep, page, bank):
+    """After a wrong answer in Order Them and Calculate the spent controls are not displayed; after a right one
+    they still are until the move on. Calculate's wrong feedback names the pick (one add and one subtract item)."""
+    for kind, data in (('order', bank['ORDER'][0]), ('calc', bank['CALC'][0])):
+        where = {'order': 'Order Them', 'calc': 'Calculate'}[kind]
+        page.evaluate(JS_LOAD_Q, {'type': kind, 'data': data})
+        page.evaluate(JS_ANSWER, True)
+        shown = page.evaluate(JS_SPENT, SPENT[kind])
+        if not all(shown):
+            rep.fail(where, 'right answer', 'hides %s before it moves on (a right answer hides nothing)'
+                     % [sel for sel, v in zip(SPENT[kind], shown) if not v])
+        page.evaluate('MaffsLock.clearTimers()')
+        page.evaluate(JS_LOAD_Q, {'type': kind, 'data': data})
+        page.evaluate(JS_ANSWER, False)
+        shown = page.evaluate(JS_SPENT, SPENT[kind])
+        if any(shown):
+            rep.fail(where, 'wrong answer', 'still shows %s, spent once answered (canon 7.6.1)'
+                     % [sel for sel, v in zip(SPENT[kind], shown) if v])
+        page.evaluate('MaffsLock.clearTimers()')
+    for op in ('add', 'subtract'):
+        data = next(c for c in bank['CALC'] if c['op'] == op)
+        page.evaluate(JS_LOAD_Q, {'type': 'calc', 'data': data})
+        page.evaluate(JS_ANSWER, False)
+        x = float(page.evaluate("document.querySelector('#calcOptions .calc-option.selected-wrong').dataset.value"))
+        got = page.evaluate(JS_NEXT_STATE)['feedback']
+        want = calc_text(x, data['start'], op, data['val'], data['answer'])
+        if got != want:
+            rep.fail('Calculate %s' % op, 'wrong feedback', 'reads %r, expected %r' % (got, want))
+        page.evaluate('MaffsLock.clearTimers()')
+
+
+def wrong_fit_pass(rep, page, bank, size, aa, enforce=True):
+    """Canon 7.6.1 for Order Them and Calculate: after a wrong answer the feedback and Next end at least MARGIN
+    above the fold, Next at least 44px tall, no sideways scroll. Not enforced: measured and printed only."""
+    tag = '%dx%d%s' % (size[0], size[1], ' Aa' if aa else '')
+    out = []
+    for kind, data in (('order', bank['ORDER'][0]), ('calc', bank['CALC'][0])):
+        where = '%s %s' % (tag, {'order': 'Order Them', 'calc': 'Calculate'}[kind])
+        page.evaluate(JS_LOAD_Q, {'type': kind, 'data': data})
+        page.evaluate(JS_ANSWER, False)
+        page.wait_for_timeout(300)                # MaffsNext's scroll and the fonts settle
+        m = page.evaluate(JS_WRONG_FIT)
+        if m['aa'] != aa:
+            rep.fail(where, 'Aa', 'the page is %s Aa' % ('in' if m['aa'] else 'not in'))
+        out.append('%s feedback %.0f, Next %s; fold %.0f' % (
+            {'order': 'Order Them', 'calc': 'Calculate'}[kind], m['fb'], 'none' if m['next'] is None else '%.0f' % m['next'], m['fold']))
+        page.evaluate('MaffsLock.clearTimers()')
+        if not enforce:
+            continue
+        if m['next'] is None:
+            rep.fail(where, 'fold', 'after a wrong answer there is no MaffsNext control to measure (canon 7.6)')
+            continue
+        if m['nextH'] < 44:
+            rep.fail(where, 'fold', 'the Next control is %.0fpx tall, under 44px' % m['nextH'])
+        for name in ('fb', 'next'):
+            if m[name] > m['fold'] - MARGIN:
+                rep.fail(where, 'fold', 'after a wrong answer the %s ends at %.0f, under %dpx above the fold %.0f (canon 7.6.1)'
+                         % ('feedback' if name == 'fb' else 'Next button', m[name], MARGIN, m['fold']))
+        if m['wide'] > m['view']:
+            rep.fail(where, 'sideways', 'the page scrolls sideways (%d px wide in %d)' % (m['wide'], m['view']))
+    print('  %s: after a wrong answer, %s%s' % (tag, '; '.join(out), '' if enforce else ' (measured, not failed: the Aa exception)'))
+
+
+def phones_wrong_fit(rep, pw, base, chromium, bank, page_plant=None):
+    """Order Them's and Calculate's wrong-answer screens on every phone, normal and Aa (NNL-PHONE-NEXT)."""
+    errors = []
+    for size, aa in [(s, False) for s in PHONES] + [(s, True) for s in AA_PHONES] + [((320, 568), True)]:
+        browser, page, errs = open_page(pw, base, chromium, size, True, False, page_plant, aa=aa)
+        if not aa:
+            spent_pass(rep, page, bank)
+        wrong_fit_pass(rep, page, bank, size, aa, enforce=not (aa and size == (320, 568)))
+        close(browser, page)
+        errors += errs
+    return errors
+
+
 def run_page(rep, chromium=None, verbose=False, patched_helper=False, page_plant=None):
     """Returns (bank, clicks, option buttons read). A self-test run does only what its plant needs: the
     desktop marking (patched_helper), or the Calculate options and the moving on (page_plant)."""
@@ -458,6 +568,7 @@ def run_page(rep, chromium=None, verbose=False, patched_helper=False, page_plant
                     print('  %d Calculate option buttons read (%d items, %d seeds each)' % (read, len(bank['CALC']), len(SEEDS)))
             if page_plant:
                 close(browser, page)
+                errors += phones_wrong_fit(rep, pw, base, chromium, bank, page_plant)
                 for e in errors:
                     rep.fail('page', 'error', e)
                 return bank, 0, read
@@ -478,6 +589,7 @@ def run_page(rep, chromium=None, verbose=False, patched_helper=False, page_plant
                     phone_pass(rep, page, bank['PLACE'], size, verbose)
                     close(browser, page)
                     errors += errs
+                errors += phones_wrong_fit(rep, pw, base, chromium, bank)
             for e in errors:
                 rep.fail('page', 'error', e)
             return bank, clicks, 0 if patched_helper else read

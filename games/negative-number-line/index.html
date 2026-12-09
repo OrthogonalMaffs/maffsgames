@@ -91,6 +91,11 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 /* Once answered, nothing here can be used: hide it so the feedback and Next sit above the fold on a
    phone (canon 7.6.1). */
 #placeItArea.answered .place-readout,#placeItArea.answered .step-row,#placeItArea.answered .confirm-btn{display:none}
+/* Order Them and Calculate, after a WRONG answer only: the spent controls go, so the reason and Next sit above
+   the fold on a phone (canon 7.6.1; contract NNL-PHONE-NEXT, 9 Dec 2026). A right answer moves on by itself,
+   so nothing is hidden then. */
+#orderArea.answered-wrong #sourceZone,#orderArea.answered-wrong .check-row{display:none}
+#calcArea.answered-wrong #calcOptions{display:none}
 
 /* Order Them */
 .order-prompt{font-size:1.2rem;font-weight:700;text-align:center;color:var(--text);margin-bottom:20px}
@@ -685,6 +690,7 @@ function confirmPlace() {
 // ============================================================
 function showOrderThem(data) {
   document.getElementById('orderArea').style.display = 'block';
+  document.getElementById('orderArea').classList.remove('answered-wrong');
   const sourceZone = document.getElementById('sourceZone');
   const targetZone = document.getElementById('targetZone');
   sourceZone.innerHTML = '';
@@ -871,6 +877,7 @@ function checkOrder() {
 
   showFeedback(allCorrect, allCorrect ? 'Correct!' : `Correct order: ${correctOrder.map(formatNum).join(', ')}`);
   document.getElementById('orderCheck').disabled = true;
+  if (!allCorrect) document.getElementById('orderArea').classList.add('answered-wrong');
 
   fireAnswerEvent(allCorrect);
   updateScore();
@@ -896,6 +903,7 @@ function calcWrongs(data) {
 
 function showCalculate(data) {
   document.getElementById('calcArea').style.display = 'block';
+  document.getElementById('calcArea').classList.remove('answered-wrong');
   const prompt = document.getElementById('calcPrompt');
   const opText = data.op === 'add' ? 'Add' : 'Subtract';
   prompt.innerHTML = `Start at <span class="calc-num">${formatNum(data.start)}</span>. ${opText} <span class="calc-num">${data.val}</span>. Where do you end up?`;
@@ -955,7 +963,9 @@ function selectCalcOption(btn, selected, data) {
     answerMarker: endVal
   });
 
-  showFeedback(isCorrect, isCorrect ? 'Correct!' : `${formatNum(data.start)} ${data.op === 'add' ? '+' : '\u2212'} ${data.val} = ${formatNum(correct)}`);
+  // A wrong pick hides the options, so the feedback names the pick, in Place It's form.
+  showFeedback(isCorrect, isCorrect ? 'Correct!' : `You chose ${formatNum(selected)}; ${formatNum(data.start)} ${data.op === 'add' ? '+' : '\u2212'} ${data.val} = ${formatNum(correct)}.`);
+  if (!isCorrect) document.getElementById('calcArea').classList.add('answered-wrong');
 
   fireAnswerEvent(isCorrect);
   updateScore();
