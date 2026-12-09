@@ -4960,3 +4960,13 @@ Done on 9 Dec 2026: Jon played stages 6-9, Pro off and on (Jon, 9 Dec 2026, 08:5
 ```
 
 Done on 9 Dec 2026 by contract NNL-PHONE-NEXT: a wrong answer in Order Them and Calculate hides the spent controls (Order Them's source zone and Reset/Check row, Calculate's options), and Calculate's feedback names the pick. Measured in page coordinates by `verify-negative-number-line.py`, Next's bottom after a wrong answer (Order Them / Calculate): 320x568 475 / 463 (fold 528); 375x667 384 / 463 (fold 627); 390x844 384 / 463 (fold 804); Aa 375x667 496 / 544 (fold 627); Aa 390x844 465 / 544 (fold 804). Aa 320x568 (583 / 571, fold 528) stays canon §7.6.1's known Aa gap.
+
+## Closed by HOW-MANY-PARTS-FRACTION (9 Dec 2026)
+
+**HOW-MANY-PARTS-FRACTION: the row, word for word:**
+
+```
+| HOW-MANY-PARTS-FRACTION | **How Many Parts? moves onto MaffsFractionInput** (`scripts/fraction-input-warn.json`). | cloud lane |
+```
+
+Done on 9 Dec 2026 by contract HOW-MANY-PARTS-FRACTION: How Many Parts?'s typed answers use the shared MaffsFractionInput (one box, "/" splits it, in stages 1, 4 and 5; the whole-number box and the fraction in stage 6); its entry is off `scripts/fraction-input-warn.json` (now empty), and `check-fraction-input.py` counts the page as using the shared input.

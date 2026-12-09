@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# ci-shards: How Many Parts? (pools and Foundation's five, keys, every stage's own errors and options, every question's bar and worked steps recomputed, the palette, sessions easiest first, every Foundation stage and Advanced played at 320, 390 and 1280px; every question, worked example and wrong-answer screen drawn by the game and read back step by step; every wrong-answer screen and worked example at 320x568, 375x667, 390x844 and 1280x800, normal and Aa: the reason and Next above the fold, brackets kept with their maths, typed questions' boxes and keypad in the window at 320x568; fault-injection self-test: eighteen planted faults, each caught) |  | 10
+# ci-shards: How Many Parts? (pools and Foundation's five, keys, every stage's own errors and options, every question's bar and worked steps recomputed, the palette, sessions easiest first, every Foundation stage and Advanced played at 320, 390 and 1280px; every question, worked example and wrong-answer screen drawn by the game and read back step by step; every wrong-answer screen and worked example at 320x568, 375x667, 390x844 and 1280x800, normal and Aa: the reason and Next above the fold, brackets kept with their maths, typed questions' boxes and keypad in the window at 320x568; fault-injection self-test: twenty planted faults, each caught) |  | 10
 # ci-deps: games/how-many-parts/
 """Independent verification for How Many Parts? (games/how-many-parts/), built 20 Oct 2026 (contract HOW-MANY-PARTS),
 rebuilt for its redesign, 21 Oct 2026 (contract HMP-CHOCOLATE and Jon's rulings of that day), and again for
-Foundation's five stages, 22 Oct 2026 (contract HMP-FOUNDATION-STAGES). Every contract is verbatim in
-docs/history/contracts/. SR-30: checked from its first PR.
+Foundation's five stages, 22 Oct 2026 (contract HMP-FOUNDATION-STAGES); its typed answers moved onto the shared
+MaffsFractionInput, 9 Dec 2026 (contract HOW-MANY-PARTS-FRACTION). Every contract is verbatim in docs/history/contracts/.
+SR-30: checked from its first PR.
 
 WHY THIS READS THE LIVE PAGE
 -------------------------------------------------------------------------------
@@ -71,15 +72,24 @@ WHAT IT ASSERTS
              three times, then the nudge; any other wrong answer the rule; a typed key in a form fractionForm sends
              back gets the message and nothing is marked; a right answer moves on by itself. Every event at the level
              played and with its stage's own mode; one score, to the stage's own board (foundation-s1..s5; Advanced
-             gcse). The results offer the next stage (none after 5, none for Advanced). No sideways scroll.
+             gcse). The results offer the next stage (none after 5, none for Advanced). No sideways scroll. A typed
+             question's answer is the shared MaffsFractionInput's boxes only (class mfi-in): one box in stages 1, 4 and 5
+             with the help line under it, the whole-number box and the fraction in stage 6; Check off until they are
+             filled; each answer written into them as the keypad writes (a fraction's bottom shows the hidden box).
+  Boxes      (contract HOW-MANY-PARTS-FRACTION) with a hardware keyboard at 1280x800 and on the touch keypad at
+             390x844, one question of each kind: a whole-number key typed in the one box, a fraction key typed top,
+             "/", bottom (a real "/" keypress, or the keypad's "/" key) in stages 1 and 4, a mixed number in stage 6's
+             three boxes (and a stage 6 whole number in its whole-number box); every input the shared input's; Check off
+             with the boxes empty and on once filled; a "." refused, the box keeping its value, the decimal line shown and
+             Check off (no "." key on the keypad); each pressed Check marked right.
   Phone fit  (canon 7.6.1) every pool entry, with every error it can carry and both help forms (and, typed, a wrong
              answer that is none), drawn by the game's wrong-answer path at 320x568, 375x667, 390x844 and 1280x800,
              normal and Aa: the line and Next above the fold (the viewport less the 40px footer); no sideways scroll;
              no "(" at the end of a line or ")" at the start of one in the line or the steps (k-punctuation scan, 22
              Oct 2026). Every worked example stepped through at each size: after each tap its button inside the
              window. At 320x568 every typed question: the answer boxes, Check and the keypad in the window together.
-  Self-test  eighteen faults planted into a copy of the page; each must FAIL (eleven in the engine, seven in play and
-             on the phone), each its own unit.
+  Self-test  twenty faults planted into a copy of the page; each must FAIL (eleven in the engine, seven in play and
+             on the phone, two in the boxes), each its own unit.
 
 EASE (contract HMP-FOUNDATION-STAGES, item 2; the page states it at H.ease): [kind, parts, simplify], compared in
 order. kind: 0, but 1 for a fraction times a fraction (after times a whole number). parts: the parts the answer is
@@ -88,8 +98,8 @@ bottom; times a fraction: the product of the bottoms). simplify: 0 when that ans
 
     python scripts/verify-how-many-parts.py [--shard I/K] [--list-units] [--no-selftest] [--seeds N] [--sessions N]
                                             [--shots DIR]
-    The work is named units (contract SHARD; scripts/ci_shards.py): the drawn screens; the engine, sessions and palette
-    (one page); each level played at each size; each phone size, normal and Aa; each planted fault. CI runs them in
+    The work is named units (contract SHARD; scripts/ci_shards.py): the drawn screens; the boxes; the engine, sessions
+    and palette (one page); each level played at each size; each phone size, normal and Aa; each planted fault. CI runs them in
     parts side by side, --shard I/K, scripts/ci-groups.py choosing K; no --shard runs every unit. --shots DIR saves the
     start screen and, per stage, its worked example step by step, a question and a wrong answer at 390px for Jon, and
     checks nothing.
@@ -126,6 +136,8 @@ MODES = ['stage1', 'stage2', 'stage3', 'stage4', 'stage5']
 MAX_PARTS = 24
 ORDER = ['TB', 'DN', 'KL', 'MD', 'MULT', 'OP']    # the 20 Oct catalogue's order (the pools' filter only)
 SIZES = [(320, 568), (390, 844), (1280, 800)]
+HELP = 'Type a whole number, or press\u00a0/ for a fraction.'   # under the one box (contract HOW-MANY-PARTS-FRACTION)
+DECIMAL_LINE = "Decimal points don't go in these boxes: type a fraction, top over bottom."   # MaffsFractionInput's
 MINUS = '\u2212'
 
 
@@ -1433,7 +1445,11 @@ STATE_JS = r"""() => {
     promptKatex: !!document.querySelector('#prompt .katex'),
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     inputs: [...document.querySelectorAll('#typedForm input')].filter(i => i.offsetParent !== null).length,
-    inputH: [...document.querySelectorAll('#typedForm input, #checkBtn')].filter(i => i.offsetParent !== null).map(i => i.getBoundingClientRect().height),
+    own: [...document.querySelectorAll('#typedForm input')].filter(i => !i.classList.contains('mfi-in')).length,
+    inputH: [...document.querySelectorAll('#typedForm input')].filter(i => i.offsetParent !== null).map(i => i.getBoundingClientRect().height),
+    checkH: vis(document.getElementById('checkBtn')) ? document.getElementById('checkBtn').getBoundingClientRect().height : 0,
+    help: vis(document.getElementById('boxHelp')) ? document.getElementById('boxHelp').textContent : null,
+    tall: window.innerHeight,
     msg: document.getElementById('msg').textContent
   };
 }"""
@@ -1448,9 +1464,25 @@ def typed_entries(q, value, form):
 
 
 def type_answer(page, entries):
-    page.evaluate("""(e) => { const ids = ['tWhole', 'tNum', 'tDen'];
-        ids.forEach((id, i) => { document.getElementById(id).value = e[i]; });
-        document.getElementById('typedForm').requestSubmit(); }""", list(entries))
+    """Writes (whole, num, den) into the shared input's boxes (MaffsFractionInput: tWhole in stage 6 only; in one-box mode a
+    whole number goes in the top box alone, and a bottom written shows the hidden bottom box), each followed by an input
+    event, as the keypad sends one; then submits the form. Returns whether Check was off just before (it must be on once
+    the boxes are filled), or an error string when a box to fill is missing."""
+    return page.evaluate("""(e) => { const ids = ['tWhole', 'tNum', 'tDen'];
+        for (let i = 0; i < 3; i++) { const el = document.getElementById(ids[i]);
+          if (!el) { if (e[i] !== '') return 'no #' + ids[i] + ' to type ' + e[i] + ' into'; continue; }
+          el.value = e[i]; el.dispatchEvent(new Event('input', { bubbles: true })); }
+        const off = document.getElementById('checkBtn').disabled;
+        document.getElementById('typedForm').requestSubmit();
+        return off; }""", list(entries))
+
+
+def typed_off(out, where, entries, got):
+    """type_answer's result: Check on once the boxes are filled; every box to fill there."""
+    if got is True:
+        out.append('%s: Check stayed off with %s typed' % (where, list(entries)))
+    elif isinstance(got, str):
+        out.append('%s: %s' % (where, got))
 
 
 def wait_for(page, js, ms=8000):
@@ -1533,9 +1565,21 @@ def play_session(page, tag, out, mode, wrong_at=(1, 2, 4, 7, 8)):
             form = FORM[q['stage']]
             if s['optH']:
                 out.append('%s: options on a typed question' % where)
-            want_inputs = 3 if form == 'mixed' else 2
-            if s['inputs'] != want_inputs or min(s['inputH'] or [0]) < 44:
-                out.append('%s: %d answer boxes shown (want %d), heights %s (each at least 44px)' % (where, s['inputs'], want_inputs, s['inputH']))
+            # The shared MaffsFractionInput (contract HOW-MANY-PARTS-FRACTION): one box to begin with in stages 1, 4 and 5
+            # ("/" splits it), the whole-number box and the fraction in stage 6; none of the page's own. Its boxes are its
+            # own size (44px; 40px at 700px tall or less), Check at least 44px.
+            want_inputs = 3 if form == 'mixed' else 1
+            box_min = 40 if s['tall'] <= 700 else 44
+            if s['inputs'] != want_inputs or min(s['inputH'] or [0]) < box_min or s['checkH'] < 44:
+                out.append('%s: %d answer boxes shown (want %d), heights %s (each at least %dpx), Check %spx (at least 44)'
+                           % (where, s['inputs'], want_inputs, s['inputH'], box_min, s['checkH']))
+            if s['own']:
+                out.append('%s: %d input(s) in the typed answer that are not the shared input\'s (class mfi-in)' % (where, s['own']))
+            want_help = None if form == 'mixed' else HELP
+            if s['help'] != want_help:
+                out.append('%s: the help line under the boxes reads %r, expected %r' % (where, s['help'], want_help))
+            if not page.evaluate("() => document.getElementById('checkBtn').disabled"):
+                out.append('%s: Check is on with the boxes empty' % where)
             if form == 'mixed' and k.denominator != 1:
                 fmt = ('', str(k.numerator), str(k.denominator))
             elif form == 'mixed':
@@ -1543,7 +1587,7 @@ def play_session(page, tag, out, mode, wrong_at=(1, 2, 4, 7, 8)):
             else:
                 fmt = ('', str(2 * k.numerator), str(2 * k.denominator))
             n_ev = len(page.evaluate("() => window.__ev"))
-            type_answer(page, fmt)
+            typed_off(out, where, fmt, type_answer(page, fmt))
             page.wait_for_timeout(60)
             g = page.evaluate(STATE_JS)
             if g['state'] != 'asking' or not g['msg'] or len(page.evaluate("() => window.__ev")) != n_ev:
@@ -1554,13 +1598,14 @@ def play_session(page, tag, out, mode, wrong_at=(1, 2, 4, 7, 8)):
                     return scored
             go_wrong = i in wrong_at and bool(wrongs)
             if go_wrong:
-                type_answer(page, typed_entries(q, wrongs[0], form))
+                e = typed_entries(q, wrongs[0], form)
             elif i == total:
                 bad = next(v for v in (k + 1, k + 2, k + 3) if v not in errs.values())
                 rule, go_wrong = True, True
-                type_answer(page, typed_entries(q, bad, form))
+                e = typed_entries(q, bad, form)
             else:
-                type_answer(page, typed_entries(q, k, form))
+                e = typed_entries(q, k, form)
+            typed_off(out, where, e, type_answer(page, e))
         else:
             want_opts = len(q['choices']) + 1
             if len(s['optH']) != want_opts or want_opts not in (3, 4) or min(s['optH']) < 44:
@@ -1648,6 +1693,148 @@ def play(page, level, size, out):
         page.click('#nextStageBtn')
     page.click('#againBtn')
     return played
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The boxes (contract HOW-MANY-PARTS-FRACTION): the shared MaffsFractionInput typed as a player types, with a hardware
+# keyboard at 1280x800 and on the touch keypad at 390x844
+
+BOXES_UNIT = 'boxes 1280x800 and 390x844'
+BOXES_SIZES = [(1280, 800), (390, 844)]
+
+# One question of each kind the boxes take, from the pools, as HMP.ui.ask draws it (seed 1): a whole-number key in a
+# one-box stage, a fraction key in stage 1 and in stage 4, a mixed number in stage 6 and, where the pool has one, a
+# stage 6 key that is a whole number.
+CASES_JS = r"""() => {
+  const pick = (st, f) => { for (const src of HMP.POOLS[st]) { const q = HMP.makeQuestion(src, st, HMP.mulberry32(1)); if (f(q.keyParts)) return { st, src, kp: q.keyParts, form: q.form }; } return null; };
+  return [pick('e', k => k.den === 1), pick('a', k => k.den > 1), pick('d', k => k.den > 1),
+          pick('f', k => k.num > 0 && k.whole > 0), pick('f', k => k.num === 0)].filter(Boolean);
+}"""
+
+BOX_STATE_JS = r"""() => {
+  const ins = [...document.querySelectorAll('#typedForm input')];
+  const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
+  const shown = id => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; };
+  const m = document.querySelector('#typedForm .mfi-msg');
+  return { n: ins.length, own: ins.filter(i => !i.classList.contains('mfi-in')).length, check: !document.getElementById('checkBtn').disabled,
+           w: v('tWhole'), num: v('tNum'), den: v('tDen'), denShown: shown('tDen'), state: HMP.ui.state(),
+           line: m && !m.hidden ? m.textContent : '', point: document.querySelectorAll('#kpHolder .maffs-keypad-key[data-val="."]').length,
+           right: !!document.querySelector('#feedback .fb-quick'), wrong: !!document.querySelector('#feedback .fb.wrong') };
+}"""
+
+
+def box_parts(case):
+    """What a player types for the case's key: (whole, top, bottom); '' where nothing goes."""
+    k = case['kp']
+    if case['form'] == 'mixed':
+        return (str(k['whole']), str(k['num']) if k['num'] else '', str(k['den']) if k['num'] else '')
+    return ('', str(k['num']), str(k['den']) if k['den'] != 1 else '')
+
+
+def type_case(page, parts, touch):
+    """Types (whole, top, bottom) into the boxes: the box tapped (or clicked), its digits on the keypad (or keyboard); in
+    one-box mode a fraction is the top's digits, the "/" key (or a "/" keypress), then the bottom's."""
+    w, top, bot = parts
+    key = '#kpHolder .maffs-keypad-key[data-val="%s"]'
+    act = page.tap if touch else page.click
+
+    def digits(text):
+        for ch in text:
+            if touch:
+                page.tap(key % ch)
+            else:
+                page.keyboard.press(ch)
+    if w:
+        act('#tWhole')
+        digits(w)
+    if top:
+        act('#tNum')
+        digits(top)
+    if bot:
+        if page.evaluate("() => !!document.getElementById('tWhole')"):   # stage 6: the bottom box is always shown
+            act('#tDen')
+        elif touch:
+            page.tap('#kpHolder .maffs-keypad-key[data-act="frac"]')
+        else:
+            page.keyboard.press('/')
+        digits(bot)
+
+
+def check_boxes(page, size, out):
+    """Each case on its question (HMP.ui.ask, inside an Advanced session): every box the shared input's; Check off with the
+    boxes empty; a "." refused and the box kept (keyboard: typed after a digit; keypad: no "." key, and one sent as the
+    keypad sends a key); the key typed as a player types it; Check on; Check pressed; marked right. Returns the count."""
+    touch = size[0] <= 600
+    tag = 'boxes %dx%d' % size
+    page.click('.level-btn[data-level="gcse"]')
+    page.click('#startBtn')
+    for _ in range(40):
+        if page.evaluate("() => HMP.ui.state()") != 'example':
+            break
+        page.click('#stepBtn')
+    wait_for(page, "() => HMP.ui.state() === 'asking'")
+    cases = page.evaluate(CASES_JS)
+    if len(cases) < 4:
+        out.append('%s: found %d of the kinds of key to type (a whole number in a one-box stage, fractions in stages 1 and 4,'
+                   ' a mixed number)' % (tag, len(cases)))
+    done = 0
+    for case in cases:
+        parts = box_parts(case)
+        where = '%s: stage %s %s, key %s typed %s' % (tag, case['st'], json.dumps(case['src']), case['kp'], list(parts))
+        page.evaluate("([src, st]) => HMP.ui.ask(src, st)", [case['src'], case['st']])
+        b = page.evaluate(BOX_STATE_JS)
+        mixed = case['form'] == 'mixed'
+        if b['own'] or b['n'] != (3 if mixed else 2) or (b['w'] is None) != (not mixed):
+            out.append('%s: %d inputs, %d not the shared input\'s, a whole-number box %s (want %d, 0, %s)'
+                       % (where, b['n'], b['own'], b['w'] is not None, 3 if mixed else 2, mixed))
+        if not mixed and b['denShown']:
+            out.append('%s: two boxes before anything is typed (one box until "/")' % where)
+        if b['check']:
+            out.append('%s: Check is on with the boxes empty' % where)
+        if touch and b['point']:
+            out.append('%s: the keypad draws a "." key over the boxes' % where)
+        first = '#tWhole' if mixed else '#tNum'
+        if touch:
+            page.tap(first)
+            page.evaluate("(s) => { const t = document.querySelector(s); t.value = t.value + '.'; t.dispatchEvent(new Event('input', { bubbles: true })); }", first)
+            b = page.evaluate(BOX_STATE_JS)
+            if (b['w'] if mixed else b['num']) != '' or b['line'] != DECIMAL_LINE or b['check']:
+                out.append('%s: a "." sent as the keypad sends a key left %r, the line %r, Check %s (refused: the box kept, the line'
+                           ' shown, Check off)' % (where, b['w'] if mixed else b['num'], b['line'], 'on' if b['check'] else 'off'))
+            page.tap('#kpHolder .maffs-keypad-key[data-act="clear"]')
+        else:
+            page.click(first)
+            page.keyboard.press('7')
+            page.keyboard.press('.')
+            b = page.evaluate(BOX_STATE_JS)
+            if (b['w'] if mixed else b['num']) != '7' or b['line'] != DECIMAL_LINE or b['check']:
+                out.append('%s: "7." typed left %r, the line %r, Check %s (the "." refused: the box keeps 7, the line shown,'
+                           ' Check off)' % (where, b['w'] if mixed else b['num'], b['line'], 'on' if b['check'] else 'off'))
+            page.keyboard.press('Backspace')
+        b = page.evaluate(BOX_STATE_JS)
+        if (b['w'] if mixed else b['num']) != '' or b['line']:
+            out.append('%s: the box not emptied and released after the "." (%r, line %r)' % (where, b['w'] if mixed else b['num'], b['line']))
+        type_case(page, parts, touch)
+        b = page.evaluate(BOX_STATE_JS)
+        got = (b['w'] or '', b['num'] or '', b['den'] or '')
+        if got != parts:
+            out.append('%s: the boxes read %s' % (where, list(got)))
+        if not b['check']:
+            out.append('%s: Check is off with the key typed' % where)
+            continue
+        (page.tap if touch else page.click)('#checkBtn')
+        try:
+            wait_for(page, "() => !!document.querySelector('#feedback .fb-quick, #feedback .fb.wrong')", 4000)
+        except Exception:  # noqa: BLE001 - nothing marked is the finding
+            out.append('%s: Check pressed, nothing marked (%r)' % (where, page.evaluate("() => document.getElementById('msg').textContent")))
+            continue
+        b = page.evaluate(BOX_STATE_JS)
+        if not b['right'] or b['wrong']:
+            out.append('%s: the key was not marked right' % where)
+        done += 1
+        # the session's own next question, after the right answer's pause, before the next case is drawn over it
+        wait_for(page, "() => HMP.ui.state() !== 'right' && !document.querySelector('#feedback .fb-quick')")
+    return done
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1857,7 +2044,7 @@ def guarded(out, what, f):
 
 
 def work(html, seeds=3, sessions=60, sizes=SIZES, engine=True, plays=True, drawn=False, phones=PHONES,
-         aa_modes=(False, True), levels=('ks3', 'gcse'), phone_stages=BUILT):
+         aa_modes=(False, True), levels=('ks3', 'gcse'), phone_stages=BUILT, boxes=True):
     """check()'s work as named units (contract SHARD), [(unit id, run)] in the order it runs; each run(pw, base, out,
     info) opens its own page. The engine, sessions and palette share one page, at the first size."""
     units = []
@@ -1895,8 +2082,15 @@ def work(html, seeds=3, sessions=60, sizes=SIZES, engine=True, plays=True, drawn
                 '%dx%d%s: %s' % (size[0], size[1], ' Aa' if aa else '', check_phone(page, size, out, aa, phone_stages))))
         return what
 
+    def do_boxes(pw, base, out, info):
+        for size in BOXES_SIZES:
+            on_page(size, False, lambda page, o, i, size=size: guarded(o, 'the boxes at %dx%d' % size, lambda: i.setdefault(
+                'boxes', []).append('%dx%d: %d typed' % (size[0], size[1], check_boxes(page, size, o)))))(pw, base, out, info)
+
     if drawn:
         units.append(('drawn', on_page((320, 568), False, do_drawn)))
+    if boxes:
+        units.append((BOXES_UNIT, do_boxes))
     if engine and sizes:
         units.append(('engine, sessions and palette', on_page(sizes[0], False, do_engine)))
     if plays:
@@ -1910,11 +2104,11 @@ def work(html, seeds=3, sessions=60, sizes=SIZES, engine=True, plays=True, drawn
 
 
 def check(html, out, seeds=3, sessions=60, sizes=SIZES, engine=True, plays=True, drawn=False, phones=PHONES,
-          aa_modes=(False, True), levels=('ks3', 'gcse'), phone_stages=BUILT, only=None, shard=None):
+          aa_modes=(False, True), levels=('ks3', 'gcse'), phone_stages=BUILT, only=None, shard=None, boxes=True):
     """The checks work() lists (only those named in `only`, when given), each timed as its unit by `shard`."""
     from playwright.sync_api import sync_playwright
     static_checks(html, out)
-    units = work(html, seeds, sessions, sizes, engine, plays, drawn, phones, aa_modes, levels, phone_stages)
+    units = work(html, seeds, sessions, sizes, engine, plays, drawn, phones, aa_modes, levels, phone_stages, boxes)
     if only is not None:
         units = [u for u in units if u[0] in only]
     proc, base = bc.start_stub_server()
@@ -2006,6 +2200,12 @@ PLANTS = [
      'var open = /\\($/.test(p[i - 1]), close = i + 1 < p.length && /^\\)/.test(p[i + 1]);', 'var open = false, close = false;', 'fit'),
     ('a typed answer laid out as on 20 Oct (the answer box under the sum, Check under the keypad)',
      "    var inline = q.typed && q.form !== 'mixed' && !q.example;", "    var inline = false;", 'fit'),
+    # The shared input (contract HOW-MANY-PARTS-FRACTION).
+    ('Check left on with the boxes empty (the filled() gate removed)',
+     "  function refreshCheck() { $('checkBtn').disabled = !(fi && fi.filled()); }",
+     "  function refreshCheck() { $('checkBtn').disabled = false; }", 'boxes'),
+    ('bottomOptional dropped (two boxes from the start: a whole number cannot be typed in one)',
+     ": { bottomOptional: true, label: 'Your answer' });", ": { label: 'Your answer' });", 'boxes'),
 ]
 
 
@@ -2027,7 +2227,7 @@ def selftest(html, names, shard=None):
             got = []
             check(html.replace(old, new), got, seeds=1, sessions=4, sizes=[(390, 844)] if kind != 'fit' else [],
                   engine=kind == 'engine', plays=kind == 'play', phones=[(320, 568)] if kind == 'fit' else [],
-                  aa_modes=(False,), levels=('ks3',), phone_stages=['a'])   # a plant need only be shown caught: stage a, normal
+                  aa_modes=(False,), levels=('ks3',), phone_stages=['a'], boxes=kind == 'boxes')   # a plant need only be shown caught: stage a, normal
             got = [g for g in got if not g.startswith('the page')]
             ok = ok and bool(got)
             print('  self-test %-60s %s' % (what, ('caught: ' + got[0][:110]) if got else '*** MISSED ***'))
@@ -2057,6 +2257,7 @@ def main():
     played = any(u.startswith('play ') for u in ran)
     two = 'drawn' in ran
     phones = any(u.startswith('phone fit ') for u in ran)
+    boxed = BOXES_UNIT in ran
     info = check(html, out, seeds=args.seeds, sessions=args.sessions, drawn=True, only=ran, shard=shard) if ran else {}
     if one:
         print('%s: pools %s (after the filter; stage1-stage5 are Foundation\'s); %d questions checked, %d with their steps; '
@@ -2070,6 +2271,8 @@ def main():
         print('%s: %d screens drawn and read back step by step' % (SLUG, info.get('drawn', 0)))
     if phones:
         print('%s: measured %s' % (SLUG, '; '.join(info.get('phone', []))))
+    if boxed:
+        print('%s: the shared fraction boxes typed as a player types them: %s' % (SLUG, '; '.join(info.get('boxes', []))))
     ok = True
     if any(u in plants for u in mine):
         ok = selftest(html, mine, shard)

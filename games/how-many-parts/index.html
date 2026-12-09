@@ -84,10 +84,21 @@ a.back-link:hover{color:var(--text)}
 .stage-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:700}
 .qrow{display:flex;align-items:center;justify-content:center;gap:.55rem}
 .qrow.stacked{flex-direction:column}
-/* Beside the boxes, the sum's fraction bar lines up with the boxes' (their top box is 44px, then a .6rem gap). */
+/* Beside the answer (the shared MaffsFractionInput), the sum's fraction bar and "=" sit level with it: with one box, level
+   with the box's middle (the box 44px, 40px at 700px tall or less); once "/" has split it, with the input's bar (the top
+   box, a .2rem gap, the 2px bar; .1rem at 700px or less). */
 .qrow:not(.stacked){align-items:flex-start}
-.qrow:not(.stacked) .prompt .sum{margin-top:1.2rem}
-.qrow:not(.stacked) .eq{margin-top:2.55rem}
+.qrow:not(.stacked) .prompt .sum{margin-top:0}
+.qrow:not(.stacked) .eq{margin-top:1rem}
+.qrow:not(.stacked) .typed{margin-top:.6rem}
+.qrow:not(.stacked):has(.mfi-bar:not([hidden])) .prompt .sum{margin-top:1.05rem}
+.qrow:not(.stacked):has(.mfi-bar:not([hidden])) .eq{margin-top:2.05rem}
+.qrow:not(.stacked):has(.mfi-bar:not([hidden])) .typed{margin-top:0}
+@media (max-height:700px){
+  .qrow:not(.stacked) .typed{margin-top:.7rem}
+  .qrow:not(.stacked):has(.mfi-bar:not([hidden])) .prompt .sum{margin-top:.7rem}
+  .qrow:not(.stacked):has(.mfi-bar:not([hidden])) .eq{margin-top:1.7rem}
+}
 .qrow .eq{font-size:1.5rem;font-family:var(--font-num)}
 .qrow .eq[hidden]{display:none}
 .prompt{font-size:1rem;line-height:1.55;text-align:center}
@@ -109,16 +120,13 @@ a.back-link:hover{color:var(--text)}
 .opt.correct{border-color:var(--correct);color:var(--correct)}
 .opt.picked-wrong{border-color:var(--wrong);color:var(--wrong)}
 .msg{min-height:1.2em;text-align:center;font-size:.9rem;color:var(--hint)}
-/* The typed answer (stages 1 and 4-6): a whole-number box (stage 6), then a fraction drawn as one, top over bottom. Each
-   box has its own host, so the keypad's "typing here" tag sits on its own box. */
-.typed{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap}
+/* The typed answer (stages 1 and 4-6): the shared MaffsFractionInput (schools/assets/fraction-input.js; contract
+   HOW-MANY-PARTS-FRACTION, 9 Dec 2026). Stages 1, 4 and 5: one box, which "/" splits into a top over a bottom, a whole
+   number staying as one box, with the help line under it; stage 6: a whole-number box, then the fraction. */
+.typed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem}
 .typed[hidden]{display:none}
-.tfrac{display:inline-flex;flex-direction:column;align-items:center;gap:.6rem}
-.tcell{display:block}
-.tw.off{display:none}
-.typed input{width:4.4rem;min-height:44px;padding:.3rem;border:2px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:1.25rem;text-align:center}
-.typed input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
-.tbar{display:block;width:100%;height:3px;border-radius:2px;background:var(--text)}
+.box-help{margin:0;max-width:11rem;font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center}
+.box-help[hidden]{display:none}
 .msg:empty{display:none}
 
 /* The chocolate bar (HMP-CHOCOLATE): one SVG figure per screen. Squares with rounded corners on the bar's body, so
@@ -248,6 +256,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
      only, never the calculator (roster Calculator field: not allowed). -->
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/fraction-input.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="How Many Parts?"></script>
 </head>
@@ -319,14 +328,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="qrow" id="qrow">
         <div class="qcol"><div class="prompt" id="prompt"></div><div class="ask-line" id="askLine"></div><div class="check-slot" id="checkSlot"></div></div>
         <span class="eq" id="eqSign" aria-hidden="true">=</span>
-        <!-- Stages 1 and 4-6: typed, marked by MaffsAnswer.fractionForm. A whole-number box in stage 6 only. -->
+        <!-- Stages 1 and 4-6: typed in the shared MaffsFractionInput (mounted on #fracHost for each question), marked by
+             MaffsAnswer.fractionForm. A whole-number box in stage 6 only. -->
         <form class="typed" id="typedForm" autocomplete="off" hidden>
-          <span class="tcell tw"><input id="tWhole" type="text" inputmode="numeric" aria-label="Whole number"></span>
-          <span class="tfrac">
-            <span class="tcell"><input id="tNum" type="text" inputmode="numeric" aria-label="Top of the fraction (numerator)"></span>
-            <span class="tbar" aria-hidden="true"></span>
-            <span class="tcell"><input id="tDen" type="text" inputmode="numeric" aria-label="Bottom of the fraction (denominator)"></span>
-          </span>
+          <span id="fracHost"></span>
+          <p class="box-help" id="boxHelp" hidden></p>
         </form>
       </div>
       <div id="qbars"></div>
@@ -1523,18 +1529,26 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     clock();
   }
 
-  // Stages 1 and 4-6: the boxes, and the phone keypad for them (touch screens only; with a mouse they are ordinary inputs).
-  var kp = null, FOOTER_PX = 40;
+  // Stages 1 and 4-6: the shared MaffsFractionInput, and the phone keypad for it (touch screens only; with a mouse the
+  // boxes are ordinary inputs). Stages 1, 4 and 5: one box, "/" splits it (bottomOptional; Jon, 9 Dec 2026: "One box for
+  // all"); stage 6: the whole-number box before the fraction (whole). A fresh input for every question.
+  var kp = null, fi = null, FOOTER_PX = 40, HELP = 'Type a whole number, or press\u00a0/ for a fraction.';   // no break between "press" and "/"
+  function refreshCheck() { $('checkBtn').disabled = !(fi && fi.filled()); }
   function askTyped() {
     var mixed = q.form === 'mixed';
     $('typedForm').hidden = false;
-    $('tWhole').parentElement.classList.toggle('off', !mixed);
-    ['tWhole', 'tNum', 'tDen'].forEach(function (id) { $(id).value = ''; });
-    var targets = (mixed ? ['tWhole', 'tNum', 'tDen'] : ['tNum', 'tDen']).map(function (id) { return $(id); });
+    fi = MaffsFractionInput.mount($('fracHost'), mixed ? { whole: true, label: 'Your answer as a mixed number' }
+                                                     : { bottomOptional: true, label: 'Your answer' });
+    // The ids the lock hint and the scripts that play the game look for.
+    fi.inputs.forEach(function (el, i) { el.id = (mixed ? ['tWhole', 'tNum', 'tDen'] : ['tNum', 'tDen'])[i]; });
+    var targets = fi.inputs;
+    $('boxHelp').textContent = mixed ? '' : HELP;
+    $('boxHelp').hidden = mixed;
+    refreshCheck();
     var holder = $('kpHolder'), el = document.createElement('div');
     holder.innerHTML = ''; holder.appendChild(el);
     document.querySelectorAll('#typedForm .maffs-keypad-cue').forEach(function (c) { c.remove(); });
-    kp = window.MaffsKeypad ? MaffsKeypad.mount(el, { targets: targets, keepInView: $('qrow'), foldInset: FOOTER_PX }) : null;
+    kp = window.MaffsKeypad ? MaffsKeypad.mount(el, { targets: targets, keys: mixed ? undefined : { fraction: true }, keepInView: $('qrow'), foldInset: FOOTER_PX }) : null;
     MaffsLock.fresh($('typedForm'));
     state = 'asking';
     askStart = Date.now();
@@ -1542,19 +1556,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (!(kp && kp.enabled && kp.enabled())) { try { targets[0].focus({ preventScroll: true }); } catch (e) {} }
     clock();
   }
-  // What was typed, as one string for MaffsAnswer.fractionForm ("3/4", "12", "2 1/3"), never read by the game itself.
-  function typedRaw() {
-    var w = q.form === 'mixed' ? $('tWhole').value.trim() : '', n = $('tNum').value.trim(), d = $('tDen').value.trim();
-    var frac = n || d ? n + (d ? '/' + d : '') : '';
-    return w && frac ? w + ' ' + frac : w || frac;
-  }
   function typedTex(raw) {
     var m = /^(\d+) (\d+)\/(\d+)$/.exec(raw) || /^()(\d+)\/(\d+)$/.exec(raw);
     return m ? m[1] + '\\dfrac{' + m[2] + '}{' + m[3] + '}' : raw.replace(/[^0-9 /]/g, '');
   }
+  // Form submit (Check, or a script), Enter's 'fraction-submit': nothing until the input is filled().
   function submitTyped() {
-    if (state !== 'asking' || !q || !q.typed) return;
-    var raw = typedRaw();
+    if (state !== 'asking' || !q || !q.typed || !fi || !fi.filled()) return;
+    // What was typed, as one string for MaffsAnswer.fractionForm ("3/4", "12", "2 1/3"), never read by the game itself.
+    var raw = fi.raw();
     var res = MaffsAnswer.fractionForm(raw, q.keyParts, { form: q.form });
     // A right value in the wrong form (unsimplified, or not a mixed number) and an unreadable entry are never
     // marked: the shared message, no score, no event, and the student fixes it (SR-3).
@@ -1655,6 +1665,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   /* ---------- wiring ---------- */
   $('startBtn').addEventListener('click', startGame);
   $('typedForm').addEventListener('submit', function (e) { e.preventDefault(); submitTyped(); });
+  $('fracHost').addEventListener('fraction-submit', submitTyped);
+  $('fracHost').addEventListener('input', refreshCheck);   // typed, or from the keypad (it sends input after writing)
   $('againBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
   $('nextStageBtn').addEventListener('click', function () { setMode($('nextStageBtn').getAttribute('data-mode')); startGame(); });
   $('levelPick').addEventListener('click', function (e) {
