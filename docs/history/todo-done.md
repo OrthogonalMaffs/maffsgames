@@ -4940,3 +4940,13 @@ Done on 2 Dec 2026: Higher Power joined (`sizePairsGrid()` and `pairsOffered()` 
 ```
 
 Done on 2 Dec 2026: the layer reads a need measured in Aa and uses it while Aa is on, and sends a resize event whenever it changes the zoom (a window resized during Higher Power's Pairs now leaves the grid above the fold); Some Thingies joined.
+
+## Part closed by NNL-PHONE-NEXT's close-out of D-BY-DX-CHECK-FIX (9 Dec 2026)
+
+**D-BY-DX: the row as it stood before the change, word for word:**
+
+```
+| D-BY-DX | **"d by dx? Why?" (`d-by-dx-why`), Jon's Level 3 calculus game: Phase 1, differentiation, and Phase 2, integration, merged unlisted** (contracts D-BY-DX-BUILD, 26 Nov 2026, D-BY-DX-GRAPH, 27 Nov, and D-BY-DX-INTEGRATE, 8 Dec, #1014: stages 6-9, each question with its check step; EAL AME3-004, assessment 004C, probably the 3rd week of January 2027). **Jon:** plays stages 6-9 (the check step as D-BY-DX-CHECK-FIX made it: the question, its curve and the working hidden until the check is right), Pro off and on, before the Christmas break, and stages 1-5 in both modes (`/games/d-by-dx-why/`); rules on the start picture's place on a phone (under the stages); writes the LINES lines (Phase 1's and Phase 2's: Phase 2's eight are placeholders), the tagline and the look; rules on listing. | Jon |
+```
+
+Done on 9 Dec 2026: Jon played stages 6-9, Pro off and on (Jon, 9 Dec 2026, 08:53: "d by dx is fine").
