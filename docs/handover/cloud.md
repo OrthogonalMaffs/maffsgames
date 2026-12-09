@@ -77,6 +77,10 @@ Claude Code (cloud), branch `claude/lucid-ramanujan-s24wtr` from main 6291442. M
 - **Large screen:** check-large-screen.py --only negative-number-line (chromium) PASS; --static PASS; data-need unchanged.
 - **Decided for you:** (1) S and X in the feedback use formatNum as the contract says, so a negative start reads "-3" (hyphen-minus, as Place It's "You placed" line does), not "−3" as the contract's example; the operator is U+2212. (2) The class name is `answered-wrong`, the contract's example. (3) The fit is measured in page coordinates (scrollY added), because MaffsNext scrolls Next into view and a viewport reading would pass a screen that only fits by scrolling. (4) The verifier's ci-line kept: it still fits.
 - **Next:** Gate green, then merge with merge-pr.py.
+- **Done (close-out by HOW-MANY-PARTS-FRACTION, 9 Dec):** [#1016](https://github.com/OrthogonalMaffs/maffsgames/pull/1016) squash-merged as 66d4c75 by merge-pr.py, exit 1, its last line "main 66d4c75 run 48272958413: RED: Tier 3 (play-through) shard 3/4, Gate (every job passed)". Main's runs on 66d4c75, each confirmed with gh api: check-site 48272958413 attempt 1 failure, attempt 2 success; phone-fit-full 48272958562 success; pages 48272956030 success. Contract moved to `docs/history/contracts/`.
+- **Flake:** check-site run 48272958413, attempt 1: Tier 3 (play-through) shard 3/4, `game:expected-damage question 1 threw: Failed to load resource: net::ERR_CONNECTION_CLOSED` (a file failed to load; expected-damage untouched by #1016); failed jobs rerun once (AGENTS.md), attempt 2 passed.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-08 (cloud): D-BY-DX-CHECK-FIX (d by dx? Why?: a real check step, the metadata names integration, the large-screen check plays stages 1-9; `docs/handover/contracts/2026-12-08-d-by-dx-check-fix.md`)
 
