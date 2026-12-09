@@ -28,6 +28,8 @@ Claude Code (home lane), worktree `~/mg-pf`, branch `claude/pair-fractions`, fro
 - **/updates/:** the contract's line under December's Fixed, dated 7 Dec 2026, "The 6 P's" linked as other lines are.
 - **Jon's review:** in The 6 P's straight-line topic (https://maffsgames.co.uk/the-6-ps/), on a graph question type the gradient upside down (for example 1/2 where m is 2) and read the explanation.
 - **Next:** Gate green; merge with merge-pr.py; Project Claude reviews after merge; Jon plays the topic.
+- **Merged (recorded by TAP-TARGET-SURVEY's first commit; each run confirmed with gh api):** 7 Dec, 20:46 UTC, as 0ccec65 (squash, #1012) by merge-pr.py on its first run. PR head 1f93d87; its Gate passed there (check-site 47912291950, phone-fit-full 47912292087). Main on 0ccec65: check-site 47915336544 (done 21:03 UTC), phone-fit-full 47915336427 and the pages build 47915334213, each success on attempt 1. end-task removed the worktree and branch; its contract moved to `docs/history/contracts/2026-12-07-pair-fractions.md`.
+Record: agent Claude Code; wall from the contract's send to main green (7 Dec 21:03 UTC); review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-06 (home): STRAIGHT-LINE-BANK (The 6 P's straight-line graphs: 144 questions from Y So Steep?, asked as m and c)
 
