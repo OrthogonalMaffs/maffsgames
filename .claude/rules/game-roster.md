@@ -3,8 +3,7 @@
 **Look sign-off** (LOOK-STAGE, Jon, 2 Nov 2026): append `Look signed off by Jon, YYYY-MM-DD.`
 to the game's Description after Jon approves its look. Existing listed games except Who Ate All the Pies?
 record `Look signed off by Jon, pre-2 Nov, grandfathered.` under Jon's retrospective approval.
-`scripts/check-look-signoff.py` checks every listed section; its shrink-only warning list is
-`scripts/look-signoff-warn.json`. Remove a warning when recording approval.
+`scripts/check-look-signoff.py` checks every listed section.
 
 **Calculator** (last column, canon §4.4): `required`, `scientific`, `not allowed`, `optional`, `untagged` or `by stage`
 (a staged game whose stages differ; its page declares each stage's value, canon §4.4). A game's
