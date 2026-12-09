@@ -2040,6 +2040,8 @@ its random draw served that question: #588). The rule, for every lane:
   pull request may remove an entry, never add one, and one that edits the list leaves no entry that passes now. The lane that
   adds a limit clears its warnings. The per-line limit's list is `scripts/ci-warn-list.json` (§7.8.1); main's timings job
   removes each entry whose line passes now, in its timings commit.
+- **An empty warn list is removed.** The pull request that removes a warn list's last entry deletes the list and its check's
+  warn code in the same change; check-warn-lists.py fails any empty list (Jon, 9 Dec 2026, contract WARN-LISTS).
 - **A line with no recorded time is estimated and warned, never failed:** a new or renamed line, or a sharded verifier's
   part whose units no main run has timed. The 70% and 80% rules apply once its first main run records it. Past 100% of a
   group's budget, a time measured on the line's own pull-request run still fails: merged, it would refuse main's pack.
@@ -2828,6 +2830,8 @@ games listed before 2 Nov except Pies by commissioning LOOK-STAGE; they record �
 Pies alone starts on `scripts/look-signoff-warn.json` until Jon signs off its PIES-LOOK artwork. The list
 only shrinks: additions (including restoration after removal) fail, and approved or unlisted entries must
 be removed. New listings without approval fail. This applies §7.8.4 without blocking existing listings.
+The list emptied when Jon signed off Pies's look (3 Nov 2026) and was left in place, empty, until it and the check's warn code
+were deleted on 9 Dec 2026 (contract WARN-LISTS); every listed game now needs its sign-off, with no warn path.
 
 ## RULEBOOK rationale and retired procedures (2 Nov 2026)
 
@@ -3452,7 +3456,9 @@ Pies? shipped its own side-by-side boxes with a "/" between them, a typed 1/3. T
 fraction in `MaffsFractionInput` (Pies moved on 3 Nov), and `scripts/check-fraction-input.py` fails a page under `games/` or
 `the-6-ps/` that builds fraction boxes of its own. It warns first (§7.8.4) through the shrink-only `scripts/fraction-input-warn.json`,
 seeded with the two pages that need a whole-number box for mixed numbers, which the shared input does not have yet: The 6 P's and
-How Many Parts?. The follow-up gives it that box and moves both.
+How Many Parts?. The follow-up gives it that box and moves both. The list emptied when How Many Parts? moved (contract
+HOW-MANY-PARTS-FRACTION, #1017, 9 Dec 2026), and it and the check's warn code were deleted the same day (contract WARN-LISTS):
+a page with its own boxes now fails, with no warn path.
 
 ## CLOUD-LEAN: the cloud lane's rules, and main's run in one line (Jon, 2 and 3 Nov 2026)
 
@@ -3586,3 +3592,15 @@ owed and moves the finished part, word for word, to docs/history/todo-done.md; t
 A row never records history. Why: the rule above moved a row only once nothing was owed, so open rows gathered each
 PR's progress until todo.md was back at 152,931 bytes (its largest row 8,360 characters). `scripts/check-context-size.py`
 now names any row over 1,200 characters as a warning, and its cap was lowered to the trimmed size plus 10 KiB.
+
+## WARN-LISTS: an empty warn list is removed (Jon, 9 Dec 2026)
+
+The reason for §7.8.4's line "An empty warn list is removed" and its AGENTS.md entry. §7.8.4 said how a warn list starts and
+shrinks, but not what happens when it empties, so two were left empty with their checks' warn code: the look sign-off list
+from 3 Nov and the fraction-input list from 9 Dec. A shrink-only list that is empty can never gain an entry, so that code
+(reading the list, comparing it with the base, the warnings and their self-test cases) could never run again (Jon, 4 Dec:
+"if it's dead, remove it"). The rule fixes it where it starts, for every warn-first check: the pull request that empties a
+list deletes it and its warn code, and `scripts/check-warn-lists.py` fails any empty `scripts/*warn*.json` so the next one
+is caught (Jon, 9 Dec: "Rule plus a check"). The Gate's per-line list, `scripts/ci-warn-list.json`, is empty too but lives
+in the Gate's own files, so it is exempt by name until its own contract removes it (todo row WARN-LIST-CI); the exemption
+fails once it is stale, and the exemption list is shrink-only.
