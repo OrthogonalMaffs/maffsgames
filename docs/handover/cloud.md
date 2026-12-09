@@ -92,32 +92,3 @@ Claude Code (cloud), branch `claude/lucid-ramanujan-s24wtr` from main b08b90b. M
 
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-## 2026-12-08 (cloud): D-BY-DX-INTEGRATE (d by dx? Why?: Phase 2, integration, stages 6-9 with the check step; `docs/handover/contracts/2026-12-08-d-by-dx-integrate.md`)
-
-Claude Code (cloud), branch `claude/clever-bardeen-epzx24` from main 0a84209. Medium tier: merges on Gate green; Project Claude reviews after merge.
-- **Close-out, MERGE-PR-JSON (#1013):** in this branch's first commit (its entry below; its contract moved; AGENTS.md's phrase).
-- **Bank:** the patch applied by `git apply`; generator sha256 47742bc3...6a91, output 108 items, sha256 3c698f52...5eb54, both the contract's; the first 60 lines byte-identical (cmp).
-- **Page:** nine stages, 18 boards, "Differentiate" and "Integrate" halves; the Integrals table; the answer drawn with C = 0; the check card (three options by dataset.val, never scored, no event); eight placeholder LINES lines; the sub.
-- **Verifier:** 108 items; stages 6-9 integrated in sympy, every decoy and check option recomputed, + C read by the TeX reader; play, graph and fit units cover the check card; 22 planted faults, the four new ones caught.
-- **STOP IF hit, parked (step 2g, title and meta description):** they are generated from `data/games.json` by `scripts/apply-meta.py` (check-meta.py fails a page that differs), a shared file outside the contract. Left as on main. Needed there: `search_phrase` "Differentiation and Integration", a description that names integration, and keywords.
-- **Not changed, for Project Claude:** the large-screen need (617, Aa 682) is measured on stages 1-5 only (ROUTES in `scripts/check-large-screen.py`, a shared script; its walk has no way through the check step). The verifier's fit units pass at 1920x1080 and 2560x1440 as it stands. The verifier's `# ci-shards` line still reads "60-item" and 4 parts (a Gate registration line).
-- **Decided for you:** (1) After a wrong answer the check card comes closed, as a "Check the answer" button under the working; opening it folds the line and the working behind "Show the working" (canon §7.6.1: card under open working put Next 150-300 px below the fold). After a right answer it is open at once. (2) Under 1024 px and in Aa, an integration wrong screen hides the marked options and puts the table rows under the button. (3) Graph: the question's curve is labelled dy/dx, the answer's with the dependent letter and "(C = 0)"; the button reads "See the integral". (4) A wrong check pick is marked and locked; the others stay. (5) Next's floor after the check runs from when the answer was marked. (6) From 1024 px the start screen has the two halves side by side and the badge, Pro switch and its line on one row (nine buttons did not fit otherwise). (7) The fold-out is labelled "Integrals". (8) The pasted patch lacked its last hunk's two trailing blank context lines; restored for `git apply` only, the saved contract is as received. (9) c_missing is the one decoy the verifier lets be a true integral without + C.
-- **Checks by hand:** the verifier in full (log kept), check-meta, check-theme, check-level-logged, check-calculator, check-look-signoff, check-leaderboard-coverage, personal-details scan, skip-CI word check, check-context-size.py.
-- **Next:** Gate green, then merge with merge-pr.py; Jon plays stages 6-9, Pro off and on.
-- **Done (close-out by D-BY-DX-CHECK-FIX, 8 Dec):** [#1014](https://github.com/OrthogonalMaffs/maffsgames/pull/1014) squash-merged as bb5dea0 at 14:17 UTC by merge-pr.py (merged_by Vector52F); merge-pr.py's last line was in that session and is not recorded here. Main's runs on bb5dea0, each confirmed with gh api, attempt 1: check-site 48079592804, phone-fit-full 48079592956, pages 48079592253, all success. Contract moved to `docs/history/contracts/`.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-08 (cloud): MERGE-PR-JSON (merge-pr.py: a malformed `gh api` reply is transient; `docs/handover/contracts/2026-12-08-merge-pr-json.md`)
-
-Claude Code (cloud), branch `claude/clever-bardeen-epzx24` from main 1f95327. Shared tier: stops at Gate green for Project Claude's review; merge only on Jon's "merge".
-- **Close-out, Y-SO-STEEP-TIDY (#1011):** in this branch's first commit (its entry below; its contract moved). Main's runs since 88af5fc all passed on attempt 1: no flake to record.
-- **Change:** `parse_reply(method, path, text)` beside `classify()`: a blank reply is {}, JSON is parsed, anything else raises Transient with status "malformed reply"; `gh_raw` returns through it. `with_retry()` unchanged: a GET is read again, a PUT or POST is refused, never re-sent.
-- **Selftest:** before the change 152 PASS, exit 0; after it 157 PASS, exit 0: four `[json]` cases and the plant `plain_parse` (gh_raw before), caught by 3 of 3.
-- **Not changed, for Project Claude:** AGENTS.md:61 says "GitHub's 5xx reads are retried"; a malformed reply is now retried as well. Canon does not describe the retries.
-- **Decided for you:** (1) the four cases are named `[json]`, inside `robust_cases()` before the `classify()` loop. (2) Cases (b) and (c) call `with_retry` itself, not the `retry` parameter, so only the "json" plant moves them. (3) The message reads "gh api GET <path> gave a malformed reply: <first 300 characters>".
-- **Checks by hand:** selftest, personal-details scan, skip-CI word check, check-context-size.py; no page changed.
-- **Done (close-out by D-BY-DX-INTEGRATE, 8 Dec):** [#1013](https://github.com/OrthogonalMaffs/maffsgames/pull/1013) squash-merged as ab6c7d3 by merge-pr.py on Jon's "merge", exit 0, its last line "main ab6c7d3 run 48051984031: GREEN". Main's runs on ab6c7d3, each confirmed with gh api, attempt 1: check-site 48051984031, phone-fit-full 48051984054, pages 48051982439, all success. Contract moved to `docs/history/contracts/`.
-
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
