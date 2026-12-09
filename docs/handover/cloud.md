@@ -66,6 +66,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-09 (cloud): WARN-LISTS (an empty warn list is removed, with its check's warn code; check-warn-lists.py fails one; `docs/handover/contracts/2026-12-09-warn-lists.md`)
+
+Claude Code (cloud), branch `claude/lucid-ramanujan-s24wtr` from main 8624901. Shared tier: Gate green, then "Ready for architect review"; no merge until Project Claude has reviewed and Jon says merge.
+- **Close-out, HOW-MANY-PARTS-FRACTION (#1017):** in this branch's first commit (its entry below; its contract and Amendment 1 moved).
+- **Next:** steps 1-5.
+
 ## 2026-12-09 (cloud): HOW-MANY-PARTS-FRACTION (How Many Parts?'s typed answers on the shared MaffsFractionInput; `docs/handover/contracts/2026-12-09-how-many-parts-fraction.md`, Amendment 1 `...-amendment-1.md`)
 
 Claude Code (cloud), branch `claude/lucid-ramanujan-s24wtr` from main c31b62a. Medium tier: merges on Gate green; Project Claude reviews after merge.
@@ -80,5 +86,7 @@ Claude Code (cloud), branch `claude/lucid-ramanujan-s24wtr` from main c31b62a. M
 - **OPEN (for Jon):** canon §7.6.1 says "Never shrink a tap target below 44px to make room"; fraction-input.js makes its boxes 40px at 700px tall or less, on every page that uses it (five now). On a touch screen the boxes are read-only and the keypad's keys are the targets; with a mouse on a short screen they are 40px. A Shared-tier question, not changed here.
 - **STOP, then Amendment 1:** the first version (the help line in the answer column beside the sum) pushed the keypad below the fold at 320x568 in Aa (stage 1 542, stage 5 508; after two fixes 521 and 547; main 479 and 527); the lane stopped. Amendment 1 (Jon, 12:15): the line at the card's full width after #qrow, Aa's own spacing kept (Fix 2 reverted), the fallback only if it still did not fit. At full width it did not (Aa 320x568: stage 1 544, stage 5 592), so **the fallback applied**: hidden on a touch screen 600px tall or less.
 - **Keypad's bottom on a typed question** (stage 1 / stage 5; this branch, main; fold): 320x568 433 / 449, 452 / 468 (528); Aa 320x568 460 / 508, 479 / 527 (528); 375x667 505 / 523, 497 / 515 (627); Aa 375x667 594 / 625, 551 / 582 (627); 390x844 505 / 523, 497 / 515 (804); Aa 390x844 594 / 625, 551 / 582 (804). 1280x800, 1366x768, 1280x720: no keypad (no touch), the help line shown. Every size inside its fold; 375x667 and 390x844 sit 8 px (43 px in Aa) lower than main, the help line's height.
-- **Next:** Gate green, then merge with merge-pr.py.
+- **Done (close-out by WARN-LISTS, 9 Dec):** [#1017](https://github.com/OrthogonalMaffs/maffsgames/pull/1017) squash-merged as 8386ff4 by merge-pr.py, exit 0, its last line "main 8386ff4 run 48306807581: GREEN". Main's runs on 8386ff4, each confirmed with gh api, attempt 1: check-site 48306807581, phone-fit-full 48306807649, pages 48306806030, all success. Contract and Amendment 1 moved to `docs/history/contracts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 1; usage n/a.
 
