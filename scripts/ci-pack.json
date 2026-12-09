@@ -191,7 +191,7 @@
   "Moments Master (every key recomputed with SymPy, options distinct in value, every option clicked in Chromium)": "34",
   "Name inputs (every box a student names themselves in takes three-letter initials under MaffsInitials, never a typed name; three plants)": "122",
   "Name inputs, stored names (Equatle, 52-dle and Prime or Composite in Chromium: a 20-character name and past days' lists seeded, the page loaded; past days gone, the name shown as ---, its score kept, other keys untouched; a long name typed keeps three letters, a blocked one refused, saved initials pre-filled)": "75",
-  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones)": "9",
+  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones)": "172",
   "New Shapes (every formula, key, substitution and working step recomputed; the figure's labels checked against the item; every item answered right and wrong in Chromium)": "18",
   "New and updated (dated homepage cards, ordering, cap, deduplication, expiry, unchanged filter sets and phone compact controls; the strips' New flags expire on the same rule; four plants caught)": "64",
   "Normal Navigator (independent recomputation + rendered labels)": "51",
@@ -413,7 +413,7 @@
    "tier": "content"
   },
   "verify-d-by-dx-why.py": {
-   "how": "chosen from 68 timed unit(s)",
+   "how": "kept from the pack (11 needed)",
    "label": "d by dx? Why? (the 60-item bank held to the contract's SHA-256 and counts; every question differentiated in sympy from its own terms; every decoy recomputed from its error key, allowed for its stage (ERR_STAGES) and no two options equal in value; every TeX string, prompt and board line of working re-rendered from its terms, every TeX string read back to its value and every working line equal in sympy to the function or its derivative; every item's two curves finite, inside its window and within 4 times each other's height; the start screen's three pairs each a function and its derivative, none a question in the game; one LINES line per error key; every stage played to the end with the table and in Pro; a right answer and a wrong one each draw the gradient function and wait for Next; the drawn curves read back from the page to f and f' within 1 px, never a decoy; the start screen's two pens at the same x, paused in a hidden tab, still with reduced motion; every item's asking, right and wrong screens above the fold at 375x667, 390x844, 1280x720, 1366x768, 1920x1080 and 2560x1440, normal and Aa, and at 320x568 normal, with the table and in Pro; from 1280 px two columns, the graph's box at least 1.6 times its old area and the table under it; the table's body never able to scroll; every sum in descending powers and no label naming the table's letter; the working's lines at least half an em apart; the start screen at four sizes; fault-injection self-test)",
    "parts": 11,
    "tier": "content"
