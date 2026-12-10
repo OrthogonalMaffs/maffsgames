@@ -4970,3 +4970,13 @@ Done on 9 Dec 2026 by contract NNL-PHONE-NEXT: a wrong answer in Order Them and 
 ```
 
 Done on 9 Dec 2026 by contract HOW-MANY-PARTS-FRACTION (with Amendment 1): How Many Parts?'s typed answers use the shared MaffsFractionInput (one box, "/" splits it, in stages 1, 4 and 5; the whole-number box and the fraction in stage 6); its entry is off `scripts/fraction-input-warn.json` (now empty), and `check-fraction-input.py` counts the page as using the shared input.
+
+## Part closed by AA-PHONE-FOLD (10 Dec 2026)
+
+**BASE60-AA-FOLD: the row, word for word:**
+
+```
+| BASE60-AA-FOLD | **It's Just Base 60, Bruv: Next below the fold in Aa mode on phones, before any clock change** (found by BASE-60-CUCKOO, #929, 26 Nov 2026), at 320x568 and 375x667. The items and how far each is under are held on a known list in `scripts/verify-its-just-base-60-bruv.py` (CI's own measurements, once #929 merges), which fails when an item starts to fit. Reported, not a gate (canon §7.6.1), but large-text users on phones are the priority audience: a look contract to fit them. | Project Claude (contract) |
+```
+
+Done at 375x667 on 10 Dec 2026 by contract AA-PHONE-FOLD: fold.css's phone fold (the picture after Next, the spare options gone in Aa on a phone; the working behind a Working button beside Next in Aa on a short screen), adopted by Base 60. CI run 48529153304: 375x667 Aa, 24 items over before, 0 after; 320x568 Aa, 76 items (49-156 px) before, 70 (14-68 px) after. The row now holds the 320x568 remainder.
