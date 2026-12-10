@@ -136,8 +136,10 @@
   body.accessible .maffs-fb-more-btn.maffs-fb-more-btn { display: flex; }
   body.accessible .maffs-fb-more.maffs-fb-more:not(.maffs-fb-more-open) { display: none; }
   body.accessible .maffs-fb-row.maffs-fb-row {
-    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; column-gap: 8px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; column-gap: 8px;
   }
-  body.accessible .maffs-fb-row > .maffs-fb-more-btn.maffs-fb-more-btn { margin: 11px 0 2px; }
+  /* Bottom-aligned with Next (its 2 px bottom margin), so beside Next it sits level with it, and on a line of its own,
+     where the two do not fit, it takes 46 px, not Next's 57. */
+  body.accessible .maffs-fb-row > .maffs-fb-more-btn.maffs-fb-more-btn { margin: 0 0 2px; }
   body.accessible .maffs-fb-row > :not(.maffs-fb-more-btn) { flex: 0 1 auto; width: auto; }
 }
