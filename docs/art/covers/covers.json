@@ -25,9 +25,9 @@
   },
   {
     "slug": "angle-ace",
-    "alt": "A wooden skateboard ramp slopes up from the pavement beside a brick wall.",
-    "idea": "A skateboard ramp viewed from the side.",
-    "made": "2026-12-09"
+    "alt": "Two straight sections of a desk lamp’s arm meet at a hinge above a wooden desk.",
+    "idea": "A hinged desk lamp with a clearly visible angle between its two straight arm sections.",
+    "made": "2026-12-10"
   },
   {
     "slug": "bearing-blitz",
@@ -237,6 +237,96 @@
     "slug": "who-ate-all-the-pies",
     "alt": "A round pie is cut into unequal wedges, with the largest wedge set on a plate beside it.",
     "idea": "An overhead view of a pie cut into unequal sectors with the largest served on a separate plate.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "just-pythag-it-bruv",
+    "alt": "A ladder leans against a brick wall at a building site with wooden triangular frames.",
+    "idea": "Crop the original building-site scene around the ladder and triangular frames.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "whose-side-are-you-on",
+    "alt": "A wooden skate ramp has a blue upright, a green base and a red sloping edge.",
+    "idea": "Keep the existing side-on ramp with three coloured edges.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "its-a-sine",
+    "alt": "A crane lifts a beam above wooden roof trusses at a building site.",
+    "idea": "Crop the existing crane and triangular roof trusses.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "take-a-walk",
+    "alt": "A mower and line marker sit inside and beside the white boundary of a grassy sports ground.",
+    "idea": "Crop the existing sports ground around the white boundary and groundskeeping equipment.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "constructions-lab",
+    "alt": "A drawing compass and straightedge lie beside two intersecting arcs on a sheet of paper.",
+    "idea": "Two compass arcs cross above and below the midpoint of a pencil line.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "four-quadrant-explorer",
+    "alt": "Two paths cross at right angles in a plaza with a terracotta paving stone in each quarter.",
+    "idea": "Two perpendicular paths divide an overhead courtyard into four parts.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "shape-shifter",
+    "alt": "Two L-shaped tile patterns mirror each other across a straight paving seam.",
+    "idea": "An asymmetric tile pattern and its reflection on opposite sides of a seam.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "new-shapes",
+    "alt": "A slanted wooden frame, a flat trapezium and a triangular prism sit on a cabinetmaker’s workbench.",
+    "idea": "A parallelogram frame, a trapezium template and a triangular prism in a workshop.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "seven-bridges",
+    "alt": "An overhead town map shows seven bridges linking the two riverbanks, the central island and the eastern island.",
+    "idea": "Königsberg’s seven connections: two from each bank to the central island, one between the islands, and one from each bank to the eastern island.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "trig-wars",
+    "alt": "A lawn sprinkler sends an arc of water across the grass in front of a brick wall.",
+    "idea": "A side-on sprinkler arc showing rise and forward travel.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "trig-worms",
+    "alt": "An earthworm peers out beside a nozzle that sprays water towards a raised seed tray.",
+    "idea": "An angled watering nozzle sends a stream to a seed tray on a higher tier.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "trig-identity-duel",
+    "alt": "Two brass triangular jigs with different angles rest on a workshop bench.",
+    "idea": "Two triangular framing jigs with different angles.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "circle-theorem-spotter",
+    "alt": "In a round stained-glass window, two angles with corners on the upper rim share the same chord below.",
+    "idea": "Two inscribed angles on the same side of their shared chord, shown in circular stained-glass leadwork.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "coordinate-geometry-dash",
+    "alt": "Three paving stones sit along a diagonal path beside a round planter, with one halfway between the others.",
+    "idea": "An overhead courtyard with a midpoint on a diagonal path and a circular planter.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "scale-factor-scaling",
+    "alt": "Two matching model sheds sit on a bench, with one half the height, width and depth of the other.",
+    "idea": "Matching model sheds at a one-to-two linear scale.",
     "made": "2026-12-10"
   }
 ]
