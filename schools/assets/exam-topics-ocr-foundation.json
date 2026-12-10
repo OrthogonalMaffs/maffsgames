@@ -618,7 +618,17 @@
     3,
     5
    ],
-   "route": null
+   "route": {
+    "slug": "its-on-sale",
+    "game": "It's on Sale!",
+    "level": "gcse",
+    "modes": [
+     "stage-3",
+     "stage-4",
+     "stage-5"
+    ],
+    "stages": []
+   }
   },
   {
    "id": "hcf-lcm",

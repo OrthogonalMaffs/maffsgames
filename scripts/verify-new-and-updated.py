@@ -6,7 +6,7 @@ the level cards' metadata, read independently in Python. No production requests.
 The only clock replacement is in the test's served copy of the page.
 """
 import argparse
-from datetime import date
+from datetime import date, timedelta
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -53,7 +53,7 @@ def expected(cards, today):
             continue
         stamp = date.fromisoformat(card['data-badge-date'])
         assert stamp.isoformat() == card['data-badge-date'], 'noncanonical badge date'
-        if (today - stamp).days < 56:
+        if 0 <= (today - stamp).days < 56:  # a date after today is not live yet (LIST-TWO-DEC, Amendment 1)
             live.setdefault(card['slug'], card)
     return sorted(live.values(), key=lambda c: (-date.fromisoformat(c['data-badge-date']).toordinal(),
                   c['data-badge'] != 'new', c['title'].casefold()))
@@ -159,18 +159,31 @@ def strip_flags(src):
 
 def check_flags(browser, base, src, flags):
     fails = []
-    days = sorted({d.fromordinal(d.toordinal() + n) for d in flags.values() for n in (55, 56)})
+    days = sorted({d.fromordinal(d.toordinal() + n) for d in flags.values() for n in (-1, 55, 56)})  # the day before its date: not shown yet
     for today in days:
         ctx, page, errors = open_page(browser, base, src, today)
         fails.extend(errors)
         for fid, stamp in flags.items():
-            want = (today - stamp).days < 56
+            want = 0 <= (today - stamp).days < 56
             shown = page.evaluate("i => getComputedStyle(document.getElementById(i)).display !== 'none'", fid)
             if shown != want:
                 fails.append('strip flag #%s (%s) on %s: %s, expected %s' % (
                     fid, stamp, today, 'shown' if shown else 'hidden', 'shown' if want else 'hidden'))
         ctx.close()
     return fails
+
+
+# A card dated the day after the test's today: neither in "New and updated" nor badged (LIST-TWO-DEC, Amendment 1).
+FUTURE_CARD = ('href="games/y-so-steep/" class="game-card" data-badge="new" data-badge-date="2026-12-06"',
+               'href="games/y-so-steep/" class="game-card" data-badge="new" data-badge-date="%s"' % (TODAY + timedelta(days=1)).isoformat())
+
+
+def check_future(page, slug='games/y-so-steep/'):
+    shown = page.locator('#cmpNew .game-card[href^="%s"]' % slug).count()
+    badged = page.locator('.game-card[href^="%s"] .fresh-badge' % slug).count()
+    fresh = page.locator('.game-card[href^="%s"][data-fresh="1"]' % slug).count()
+    return ['a card dated after today is live (%d in New and updated, %d badged, %d fresh)' % (shown, badged, fresh)] \
+        if shown or badged or fresh else []
 
 
 def check_phone(page):
@@ -222,6 +235,12 @@ def run(selftest):
             found = check_flags(browser, base, src, flags)
             fails.extend(found)
             print('strip flags %s: %s' % (', '.join('#%s %s' % kv for kv in sorted(flags.items())), 'FAIL' if found else 'PASS'))
+            future = pc.apply_plant(src, *FUTURE_CARD, name='a card dated after today')
+            ctx, page, errors = open_page(browser, base, future, TODAY)
+            found = check_future(page) + errors
+            fails.extend(found)
+            print('a card dated %s, the day after %s: %s' % ((TODAY + timedelta(days=1)).isoformat(), TODAY, 'FAIL' if found else 'PASS'))
+            ctx.close()
             for size in SIZES:
                 ctx, page, errors = open_page(browser, base, src, TODAY, size)
                 found = check_phone(page) + errors
@@ -245,6 +264,14 @@ def run(selftest):
                     if not caught:
                         fails.append('plant %s: %s' % (name, errors or 'not caught'))
                     ctx.close()
+                planted = pc.apply_plant(future, 'return ageDays >= 0 && ageDays < BADGE_DAYS;', 'return ageDays < BADGE_DAYS;',
+                                         name='a date after today counted as live')
+                ctx, page, errors = open_page(browser, base, planted, TODAY)
+                caught = pc.is_caught(check_future(page), errors or None)
+                print('plant a date after today counted as live: %s' % ('CAUGHT' if caught else 'MISSED/ERROR'))
+                if not caught:
+                    fails.append('plant a date after today counted as live: %s' % (errors or 'not caught'))
+                ctx.close()
                 planted = pc.apply_plant(src, "document.querySelectorAll('.par-flag[data-badge-date]')",
                                          "document.querySelectorAll('#parFlag[data-badge-date]')",
                                          name='the expiry ignores the new flag')
