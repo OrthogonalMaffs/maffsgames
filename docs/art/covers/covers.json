@@ -25,9 +25,9 @@
   },
   {
     "slug": "angle-ace",
-    "alt": "A wooden skateboard ramp slopes up from the pavement beside a brick wall.",
-    "idea": "A skateboard ramp viewed from the side.",
-    "made": "2026-12-09"
+    "alt": "Two straight sections of a desk lamp’s arm meet at a hinge above a wooden desk.",
+    "idea": "A hinged desk lamp with a clearly visible angle between its two straight arm sections.",
+    "made": "2026-12-10"
   },
   {
     "slug": "bearing-blitz",
@@ -58,5 +58,365 @@
     "alt": "A scored chocolate bar lies on a paper wrapper with a strip and several squares snapped off.",
     "idea": "A chocolate bar divided into matching pieces.",
     "made": "2026-12-09"
+  },
+  {
+    "slug": "squared-squirrel",
+    "alt": "A squirrel statue holding an acorn overlooks football pitches in a green valley.",
+    "idea": "Crop the existing start picture of the squirrel statue and football pitches.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "sums-in-disguise",
+    "alt": "A false moustache, glasses, wig, rubber duck and top hat hang above a cloakroom bench.",
+    "idea": "Crop the existing cloakroom scene around the row of disguises.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "six-sevens-bruv",
+    "alt": "Six speaker cabinets form a rectangular stack against a dim wall.",
+    "idea": "Crop the existing speaker stack to keep its repeating grid clear.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "estimation-golf",
+    "alt": "A golf ball lies on a sunset driving range with targets marked by red flags.",
+    "idea": "Crop the existing range to exclude the far yardage sign and retouch the lettering on the other two.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "factor-race",
+    "alt": "Two cars round a racetrack bend beside rectangular banks of glowing lights at dusk.",
+    "idea": "Keep the existing racetrack and its paired banks of lights, retouching the scoreboard and car digits.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "its-just-base-60-bruv",
+    "alt": "An hourglass sits on a counter beneath a wall of clocks.",
+    "idea": "Crop the existing clock-shop start picture.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "prime-factorisation",
+    "alt": "A potted sapling splits into smaller and smaller branches above a wooden potting bench.",
+    "idea": "A branching sapling on a potting bench.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "prime-or-composite",
+    "alt": "Fruit sits in a straight row of five in one tray and in three rows of four in the other.",
+    "idea": "Market trays displaying five fruit in a single row and twelve in a three-by-four rectangle.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "percentage-flip",
+    "alt": "One cream-and-blue card curls upward from a fan of matching cards on a wooden table.",
+    "idea": "A fan of blank two-tone cards with one mid-flip.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "fraction-equivalence",
+    "alt": "Two boards hold pastry cut into halves and quarters, with one half and two quarters shifted up.",
+    "idea": "Two equal pastry sheets cut into different-width strips, with the same fraction shifted up on each.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "split-it",
+    "alt": "Two groups of flour mounds sit beside a mixing bowl and a wooden spoon.",
+    "idea": "A mixing bowl with two unequal groups of equal-sized scoops.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "decimal-detective",
+    "alt": "A jeweller’s loupe rests beside a row of beads that increase in size.",
+    "idea": "A jeweller’s loupe examining beads ordered from smallest to largest.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "higher-power",
+    "alt": "A flat square tile and a cube built from small blocks sit on a workbench.",
+    "idea": "A square tile beside a cube of matching blocks.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "some-thingies",
+    "alt": "One row of seedlings catches the light in a greenhouse tray.",
+    "idea": "A greenhouse tray of evenly arranged seedlings with one row lit.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "modular-battle",
+    "alt": "Loose eggs sit beside cartons on a packing bench.",
+    "idea": "A packing bench with open egg cartons and eggs left over.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "as-you-can-see",
+    "alt": "A tall red bar curls out of a newspaper chart beside a short blue bar and a mug of tea.",
+    "idea": "Crop the existing newspaper chart and café scene.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "gradient-hunter",
+    "alt": "Two paths climb a grassy hillside, one steep and direct and the other winding gently upward.",
+    "idea": "Two cycle paths with different gradients on the same hillside.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "expected-damage",
+    "alt": "Two wooden spinners sit on a game table beside piles of counters.",
+    "idea": "Two spinners beside different piles of outcome counters.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "probability-pioneer",
+    "alt": "Three glass jars hold different mixes of amber and blue marbles, with a loose amber marble in front.",
+    "idea": "Three jars with different mixes of marbles and one marble beside them.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "prisoners-dilemma",
+    "alt": "Two facedown tiles lie across a shared table, each beside a pile of counters.",
+    "idea": "Two opposing tiles with a separate pile of counters for each player.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "probability-paradox",
+    "alt": "Of three painted doors on a stage, one stands open to reveal wooden crates.",
+    "idea": "Three plain stage doors with one open to reveal empty crates.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "correlation-or-coincidence",
+    "alt": "People gather at a parasol stand and an ice-cream cart on a sunny promenade.",
+    "idea": "Two busy stands sharing a sunny day on the promenade.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "chart-interrogator",
+    "alt": "A magnifying glass rests between two compartment trays of stones sorted by size.",
+    "idea": "Compare groups of stones sorted into two trays on a museum workbench.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "expectation-station",
+    "alt": "Beads collect beneath a wooden peg board, filling the middle compartment highest and tapering evenly on both sides.",
+    "idea": "A wooden bead drop with a symmetric distribution of beads in the catch compartments.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "given-that",
+    "alt": "Cream buttons sit in one tray, and round and square green buttons fill separate compartments of another.",
+    "idea": "Sort buttons first by colour and then sort the green buttons by shape.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "screening-room",
+    "alt": "A brass frame surrounds some dark and pale counters in a tray filled mostly with pale counters.",
+    "idea": "Use an inspection frame to pick out a region of an array containing rare dark counters.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "stat-attack",
+    "alt": "Short, medium and tall sample jars stand in separate organisers on a fieldwork bench.",
+    "idea": "Sort sample jars into three height bands.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "test-the-claim",
+    "alt": "Two matching seed trays sit side by side, one with an even spread of sprouts and one with sparser growth.",
+    "idea": "Compare different growth patterns in matching seed trays.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "normal-navigator",
+    "alt": "A mound of sand peaks in the middle and tapers equally on both sides, with a darker band on the right.",
+    "idea": "A symmetric sand mound with a darker interval on one side.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "who-ate-all-the-pies",
+    "alt": "A round pie is cut into unequal wedges, with the largest wedge set on a plate beside it.",
+    "idea": "An overhead view of a pie cut into unequal sectors with the largest served on a separate plate.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "just-pythag-it-bruv",
+    "alt": "A ladder leans against a brick wall at a building site with wooden triangular frames.",
+    "idea": "Crop the original building-site scene around the ladder and triangular frames.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "whose-side-are-you-on",
+    "alt": "A wooden skate ramp has a blue upright, a green base and a red sloping edge.",
+    "idea": "Keep the existing side-on ramp with three coloured edges.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "its-a-sine",
+    "alt": "A crane lifts a beam above wooden roof trusses at a building site.",
+    "idea": "Crop the existing crane and triangular roof trusses.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "take-a-walk",
+    "alt": "A mower and line marker sit inside and beside the white boundary of a grassy sports ground.",
+    "idea": "Crop the existing sports ground around the white boundary and groundskeeping equipment.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "constructions-lab",
+    "alt": "A drawing compass and straightedge lie beside two intersecting arcs on a sheet of paper.",
+    "idea": "Two compass arcs cross above and below the midpoint of a pencil line.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "four-quadrant-explorer",
+    "alt": "Two paths cross at right angles in a plaza with a terracotta paving stone in each quarter.",
+    "idea": "Two perpendicular paths divide an overhead courtyard into four parts.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "shape-shifter",
+    "alt": "Two L-shaped tile patterns mirror each other across a straight paving seam.",
+    "idea": "An asymmetric tile pattern and its reflection on opposite sides of a seam.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "new-shapes",
+    "alt": "A slanted wooden frame, a flat trapezium and a triangular prism sit on a cabinetmaker’s workbench.",
+    "idea": "A parallelogram frame, a trapezium template and a triangular prism in a workshop.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "seven-bridges",
+    "alt": "An overhead town map shows seven bridges linking the two riverbanks, the central island and the eastern island.",
+    "idea": "Königsberg’s seven connections: two from each bank to the central island, one between the islands, and one from each bank to the eastern island.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "trig-wars",
+    "alt": "A lawn sprinkler sends an arc of water across the grass in front of a brick wall.",
+    "idea": "A side-on sprinkler arc showing rise and forward travel.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "trig-worms",
+    "alt": "An earthworm peers out beside a nozzle that sprays water towards a raised seed tray.",
+    "idea": "An angled watering nozzle sends a stream to a seed tray on a higher tier.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "trig-identity-duel",
+    "alt": "Two brass triangular jigs with different angles rest on a workshop bench.",
+    "idea": "Two triangular framing jigs with different angles.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "circle-theorem-spotter",
+    "alt": "In a round stained-glass window, two angles with corners on the upper rim share the same chord below.",
+    "idea": "Two inscribed angles on the same side of their shared chord, shown in circular stained-glass leadwork.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "coordinate-geometry-dash",
+    "alt": "Three paving stones sit along a diagonal path beside a round planter, with one halfway between the others.",
+    "idea": "An overhead courtyard with a midpoint on a diagonal path and a circular planter.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "scale-factor-scaling",
+    "alt": "Two matching model sheds sit on a bench, with one half the height, width and depth of the other.",
+    "idea": "Matching model sheds at a one-to-two linear scale.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "formula-forge",
+    "alt": "Brass operator shapes hang above an anvil beside a glowing forge.",
+    "idea": "Reuse the start artwork and remove the malformed squared plate from the wall.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "y-so-steep",
+    "alt": "A long straight stretch of road climbs a mountainside above a green valley.",
+    "idea": "Crop the original mountain road with its straight uphill stretch.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "sequence-solver",
+    "alt": "Five wooden shoe lasts line up at the heel and grow by equal steps in length.",
+    "idea": "Five shoe lasts on a bootmaker’s bench with a common heel line and equal increases in length.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "equation-builder",
+    "alt": "Loose coloured tiles sit beside the gaps in a partly assembled mosaic.",
+    "idea": "Build a mosaic one tile at a time.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "think-of-a-number",
+    "alt": "An untied ribbon, a lifted lid and peeled-back tissue surround an open parcel.",
+    "idea": "Undo the layers of a wrapped parcel.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "formula-plug-in",
+    "alt": "A removable mould fits into a pottery press beside a finished ceramic tile.",
+    "idea": "Fit a mould into a matching press slot to produce a tile.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "index-laws",
+    "alt": "A wooden tray holds four smaller trays in a two-by-two arrangement, and each has four matching compartments.",
+    "idea": "Repeat the same two-by-two grouping at each of two levels.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "quadratic-factoriser",
+    "alt": "Four coloured tiles form a rectangle, with a large square, two rectangular strips and a small square.",
+    "idea": "Use a large top-left square, two strips and a small bottom-right square to partition the rectangle.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "surd-simplifier",
+    "alt": "The diagonal of a small square tile forms one complete side of a larger square.",
+    "idea": "Construct the larger square on the diagonal of the smaller square.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "proportion-blaster",
+    "alt": "Two matching rain barrels fill buckets, one through a single tap and the other through two taps.",
+    "idea": "Show different total flows from one or two identical taps.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "simultaneous-solver",
+    "alt": "A brass peg marks where two straight inlays cross on a wooden table.",
+    "idea": "Two straight inlays meet at one marked point.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "graph-transformer",
+    "alt": "Two matching wooden arches stand side by side, with one raised on blocks.",
+    "idea": "Shift a matching arch sideways and upward.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "formula-unlocked",
+    "alt": "Removable brass pieces lie beside the open latch of a wooden lockbox.",
+    "idea": "An open lockbox with its removable mechanical pieces laid out.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "component-crusher",
+    "alt": "One rope runs diagonally from a crate where two perpendicular dock inlays meet.",
+    "idea": "A single diagonal rope with the two component directions inlaid on the dock.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "linear-equation-solver",
+    "alt": "A level balance holds a closed box and a weight on one pan and brass weights on the other.",
+    "idea": "Balance a closed box and weights against weights on the other pan.",
+    "made": "2026-12-10"
   }
 ]

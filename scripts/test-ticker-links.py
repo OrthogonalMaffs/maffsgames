@@ -14,7 +14,7 @@ none today). Checked in Chromium:
 
   Links     each first-set item is an <a> exactly where FEED expects, with FEED's href: ?level=<key> only when one of the slug's cards
             lists that key (gcse; alevel; core from the second card only), the bare games/<slug>/ for a board key (q20); a slug with no
-            card (not-a-real-game, a made-up slug; d-by-dx-why, an unlisted game) and an entry with no slug are not shown at all, and
+            card (not-a-real-game, a made-up slug; hc-factor, an unlisted game) and an entry with no slug are not shown at all, and
             no score is a <span>.
   Window    (TICKER-LISTED) a feed of 30 unlisted scores then 5 listed ones still shows the 5, each a link; 30 unlisted then 25
             listed shows exactly 20; an all-unlisted feed shows "No recent scores yet".
@@ -58,7 +58,7 @@ FEED = [
     ('estimation-engine', 'gcse', 'GCSE', 31, 'GHI', 'A', 'games/estimation-engine/?level=gcse', 'plain'),
     ('not-a-real-game', 'stage-1', 'Stage 1', 40, 'JKL', None, None, None),
     (None, None, 'GCSE', 41, 'MNO', None, None, None),
-    ('d-by-dx-why', 'stage-1', 'Stage 1', 44, 'VWX', None, None, None),
+    ('hc-factor', 'stage-1', 'Stage 1', 44, 'VWX', None, None, None),
     ('trig-wars', 'alevel', 'A-Level', 10, 'PQR', 'A', 'games/trig-wars/?level=alevel', 'plain'),
     # Hostile text (Amendment 2, ruling 5). The rules refuse such initials, but let `game` and `level` be any text; each must show as
     # literal text, with no element made from it.
@@ -75,7 +75,7 @@ BOARDS = {
 NAME0 = 'Play Trig Wars (GCSE): high score 900 by ABC'
 NAME8 = 'Play %s (%s): score 43 by STU' % (HOSTILE_GAME, HOSTILE_LEVEL)
 GAME = {'trig-wars': 'Trig Wars', 'six-sevens-bruv': 'Six Sevens, Bruv', 'estimation-engine': 'Estimation Engine',
-        'not-a-real-game': 'not-a-real-game', 'd-by-dx-why': 'd by dx? Why?'}
+        'not-a-real-game': 'not-a-real-game', 'hc-factor': 'The HC Factor'}
 SHOWN = [fe for fe in FEED if fe[5]]                    # what the ticker shows, in order
 I_HOSTILE_INITIALS = next(i for i, fe in enumerate(SHOWN) if fe[4] == HOSTILE_INITIALS)
 I_HOSTILE_GAME = next(i for i, fe in enumerate(SHOWN) if len(fe) > 8)
@@ -86,7 +86,7 @@ def rows(feed):
 
 
 # TICKER-LISTED's window feeds, newest first: unlisted scores (an unlisted game and a made-up slug), then listed ones.
-UNLISTED = [('d-by-dx-why' if i % 2 else 'not-a-real-game', 'stage-1', 'Stage 1', 100 + i, 'UNL', None, None, None) for i in range(30)]
+UNLISTED = [('hc-factor' if i % 2 else 'not-a-real-game', 'stage-1', 'Stage 1', 100 + i, 'UNL', None, None, None) for i in range(30)]
 
 
 def listed(n):
