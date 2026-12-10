@@ -82,11 +82,10 @@ a.back-link:hover{color:var(--text)}
 /* One column with the feedback open: the stage's name gives way (the HUD still shows its number), as Base 60's stage row does
    on a short screen; "Diagrams not drawn accurately" stays. */
 @media (max-width:899px){#qcard:has(.play.fb-open) .stage-label{display:none}}
-/* DI Polly Gon's lines (SR-38): the start screen, the opening of Stages 3 and 4, the results. Text in the page's own type and
-   colours. Her stage line gives way with the stage's name once the feedback opens on one column. */
+/* DI Polly Gon's lines (SR-38): the start screen and the results (her band line; above "Next: Stage 3" or "Next: Stage 4",
+   the next stage's opening line). Never on a question: there it pushed every answer control down (THREE-GON-LIST, Jon,
+   10 Dec 2026). Text in the page's own type and colours. */
 .polly{max-width:34em;margin:.1rem auto .6rem;font-size:.95rem;line-height:1.35;text-align:center;color:var(--text)}
-#pollyStage{margin:0 auto .35rem}
-@media (max-width:899px){#qcard:has(.play.fb-open) #pollyStage{display:none}}
 /* Stage 4's rule buttons belong to the witness's question, so on one column they come straight after it, above the line-up. */
 .play.s4 .rules{order:25}
 @media (min-width:900px){
@@ -231,7 +230,6 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     </div>
     <div class="qcard" id="qcard">
       <div class="stage-row"><div class="stage-label" id="stageLabel"></div><div class="nda" id="nda">Diagrams not drawn accurately</div></div>
-      <p class="polly" id="pollyStage" hidden></p>
       <div class="play" id="play">
         <div class="side">
           <div class="ask" id="ask"></div>
@@ -262,6 +260,7 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
       <div class="final-score" id="resScore">0</div>
       <div class="final-of" id="resOf">out of 8</div>
       <p class="polly" id="pollyResult"></p>
+      <p class="polly" id="pollyNext" hidden></p>
       <div class="res-btns">
         <button class="btn solid" id="nextStageBtn" type="button">Next: Stage 2</button>
         <button class="btn" id="againBtn" type="button">Play this stage again</button>
@@ -538,10 +537,6 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     $('play').classList.remove('fb-open');
     if (qi >= qs.length) { finish(); return; }
     Q = qs[qi++];
-    // DI Polly Gon opens Stages 3 and 4: on the stage's first question only (on one column it gives way to the feedback).
-    var opener = qi === 1 && (Q.stage === 3 || Q.stage === 4) ? POLLY['stage' + Q.stage] : '';
-    $('pollyStage').textContent = opener;
-    $('pollyStage').hidden = !opener;
     $('play').classList.toggle('s4', Q.stage === 4);
     picked = []; step = 1;
     $('hudQ').textContent = qi + '/' + qs.length;
@@ -651,8 +646,6 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
       return mark(false, ['witness_believed'], ['The witness was fooled by number ' + F + '.', LINES[Q.witness_fooled_by], s2Line(Q)]);
     }
     step = 2;
-    // Once the witness has been judged, DI Polly Gon's opening line gives way (SR-35), so step 2's controls keep their room.
-    $('pollyStage').hidden = true;
     if (Q.witness_right) {
       $('ask').textContent = 'The witness is right. Which rule proves it?';
       buildRules(false);
@@ -705,6 +698,10 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     var i = MODES.indexOf(mode);
     $('nextStageBtn').hidden = i >= MODES.length - 1;
     $('nextStageBtn').textContent = 'Next: Stage ' + (i + 2);
+    // The next stage's opening line, above its Next button: Stage 3's after Stage 2, Stage 4's after Stage 3.
+    var opener = POLLY['stage' + (i + 2)] || '';
+    $('pollyNext').textContent = opener;
+    $('pollyNext').hidden = !opener;
     show('results');
   });
 

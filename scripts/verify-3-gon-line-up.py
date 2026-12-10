@@ -48,10 +48,10 @@ from the page and works everything out again with its own code:
            Then the page's own test hook, G3.ui.answer (the lock-hint's answer, canon 7.6.0), on the first item of each
            stage: a wrong answer and a right one each mark the item so, without throwing (contract
            LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026: a wrong answer threw in Stage 3, whose items have no pair).
-  Polly    (contract THREE-GON-LIST step 2) the page's POLLY object is DI Polly Gon's six lines, word for word; at 375x667 her
-           start line in the <p> directly after the start picture; her Stage 3 and Stage 4 lines on each stage's first question
-           before it is answered, and in no other stage; gone once that question is answered (Stage 4: once the witness is
-           judged) and on question 2; on the results screen under the score, full at 8 of 8, through at 4 of 8, low at 3 of 8.
+  Polly    (contract THREE-GON-LIST step 2; the openings placed by Jon, 10 Dec 2026) the page's POLLY object is DI Polly Gon's
+           six lines, word for word; at 375x667 her start line in the <p> directly after the start picture; no line of hers on
+           any question screen; each stage's results show the band line under the score (full at 8 of 8, through at 4, low at
+           3) and, after Stages 2 and 3 only, the next stage's opening line between it and "Next: Stage 3" or "Next: Stage 4".
   Fit      at the four sizes, normal and Aa: for every item, the right answer and every wrong choice (every wrong pair, every
            wrong button, both witness steps): the feedback, Next included, ends above the fold (the viewport less the 40 px
            footer, in page coordinates) and the page does not scroll sideways. At 375x667 normal, each screen is also
@@ -997,20 +997,28 @@ def check_hook(page, items, out):
     page.evaluate("document.getElementById('menuBtn').click()")
 
 
-# What of DI Polly Gon is on screen: each of her three places, its text when it is shown (null when not).
+# What of DI Polly Gon is on screen: each of her places, its text when it is shown (null when not), and where.
 POLLY_JS = r"""() => {
   const v = id => { const e = document.getElementById(id);
     return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? e.textContent : null; };
-  const r = document.getElementById('pollyResult'), sc = document.getElementById('resScore');
-  return { start: v('pollyStart'), stage: v('pollyStage'), result: v('pollyResult'),
+  const box = id => document.getElementById(id).getBoundingClientRect();
+  const game = document.getElementById('game');
+  return { start: v('pollyStart'), result: v('pollyResult'), next: v('pollyNext'),
+           inGame: game.innerText.includes('DI Polly Gon') || game.querySelectorAll('.polly').length,
            results: document.getElementById('results').classList.contains('active'),
-           under: !!(r && sc && r.getBoundingClientRect().top >= sc.getBoundingClientRect().bottom - 0.5),
-           score: G3.ui.score(), q: document.getElementById('hudQ').textContent };
+           under: box('pollyResult').top >= box('resScore').bottom - 0.5,
+           aboveNext: !v('pollyNext') || (box('pollyNext').top >= box('pollyResult').bottom - 0.5 && box('pollyNext').bottom <= box('nextStageBtn').top + 0.5),
+           nextBtn: v('nextStageBtn'), score: G3.ui.score() };
 }"""
+
+# One run of each stage with a planted score: 8, 4 (the boundary) and 3 of 8, and 8 again in Stage 4.
+POLLY_RUNS = [(1, 8, 'full'), (2, 4, 'through'), (3, 3, 'low'), (4, 8, 'full')]
 
 
 def check_polly(page, html, out, info):
-    """DI Polly Gon (contract THREE-GON-LIST step 2): the six lines word for word, each where and when the step says."""
+    """DI Polly Gon (contract THREE-GON-LIST step 2, as Jon placed the openings on 10 Dec 2026): the six lines word for word;
+    the start line after the start picture; never on a question; on each results screen the band line under the score and,
+    after Stages 2 and 3, the next stage's opening line between it and "Next: Stage 3" or "Next: Stage 4"."""
     try:
         got = polly_of(html)
     except ValueError as e:
@@ -1019,49 +1027,31 @@ def check_polly(page, html, out, info):
     for k in sorted(set(POLLY_WANT) | set(got)):
         if got.get(k) != POLLY_WANT.get(k):
             out.append('polly: POLLY %s reads %r, not the contract\'s %r' % (k, got.get(k), POLLY_WANT.get(k)))
-    # The start screen: a <p> directly after the start picture, showing her start line.
     menu = html[html.find('<div id="menu"'):html.find('<div id="game"')]
     if not re.search(r'<img class="start-art"[^>]*>\s*<p class="polly" id="pollyStart">', menu):
         out.append('polly: the start screen has no <p class="polly" id="pollyStart"> directly after the start picture')
     a = page.evaluate(POLLY_JS)
     if a['start'] != POLLY_WANT['start']:
         out.append('polly: the start screen shows %r, not her start line' % a['start'])
-    # Each stage's opening: her stage line in Stages 3 and 4 only, on the first question before it is answered.
-    for st in (1, 2, 3, 4):
-        m, want = 'stage-%d' % st, POLLY_WANT.get('stage%d' % st)
+    for st, k, band in POLLY_RUNS:
+        m = 'stage-%d' % st
         page.evaluate("(m) => document.querySelector('#stageList .stage-btn[data-mode=\"' + m + '\"]').click()", m)
-        a = page.evaluate(POLLY_JS)
-        if a['stage'] != want:
-            out.append('polly: %s question 1 (before answering) shows %r, not %r' % (m, a['stage'], want))
-        if st == 4:
-            # Step 1 answered (the witness judged right): her line gives way, as the bubble does once judged (SR-35).
-            right = page.evaluate("G3.ui.question().witness_right")
-            page.evaluate("(v) => G3.ui.judge(v)", 'right' if right else 'wrong')
-            a = page.evaluate(POLLY_JS)
-            if a['stage'] is not None:
-                out.append('polly: %s question 1, the witness judged, still shows %r' % (m, a['stage']))
-            page.evaluate("document.getElementById('menuBtn').click()")
-            page.evaluate("(m) => document.querySelector('#stageList .stage-btn[data-mode=\"' + m + '\"]').click()", m)
-        page.evaluate("G3.ui.answer(true)")
-        a = page.evaluate(POLLY_JS)
-        if a['stage'] is not None:
-            out.append('polly: %s question 1 answered (one column, 375 px) still shows %r' % (m, a['stage']))
-        page.evaluate("G3.ui.next()")
-        a = page.evaluate(POLLY_JS)
-        if a['q'] != '2/%d' % PER or a['stage'] is not None:
-            out.append('polly: %s question %s shows %r, expected question 2 with no line' % (m, a['q'], a['stage']))
-        page.evaluate("document.getElementById('menuBtn').click()")
-    # The results: under the score, the band chosen by score (8 of 8 full; 4 of 8, the boundary, through; 3 of 8 low).
-    for k, band in ((PER, 'full'), (PER // 2, 'through'), (PER // 2 - 1, 'low')):
-        page.evaluate("document.querySelector('#stageList .stage-btn[data-mode=\"stage-1\"]').click()")
         for i in range(PER):
+            a = page.evaluate(POLLY_JS)
+            if a['inGame']:
+                out.append('polly: %s question %d shows a Polly line on the question screen' % (m, i + 1))
             page.evaluate("(r) => G3.ui.answer(r)", i < k)
             page.evaluate("G3.ui.next()")
         a = page.evaluate(POLLY_JS)
+        want_next = POLLY_WANT.get('stage%d' % (st + 1))
         if not a['results'] or a['score'] != k:
-            out.append('polly: a stage-1 run of %d right did not reach the results with that score (%s)' % (k, a))
-        elif a['result'] != POLLY_WANT[band] or not a['under']:
-            out.append('polly: %d of %d shows %r%s, not the %s line under the score' % (k, PER, a['result'], '' if a['under'] else ' (not under the score)', band))
+            out.append('polly: a %s run of %d right did not reach the results with that score (%s)' % (m, k, a))
+        else:
+            if a['result'] != POLLY_WANT[band] or not a['under']:
+                out.append('polly: %s, %d of %d, shows %r%s, not the %s line under the score' % (m, k, PER, a['result'], '' if a['under'] else ' (not under the score)', band))
+            if a['next'] != want_next or not a['aboveNext']:
+                out.append('polly: %s results show %r%s as the next stage\'s line, not %r directly above its Next button'
+                           % (m, a['next'], '' if a['aboveNext'] else ' (not between the band line and Next)', want_next))
         page.evaluate("document.getElementById('menuBtn').click()")
     info['polly'] = True
 
@@ -1280,7 +1270,7 @@ def main():
     if 'ink_worst' in info:
         print('%s: every label\'s ink inside its bank box; the least room at any edge: %.3f drawing units' % (SLUG, -info['ink_worst']))
     if 'polly' in info:
-        print('%s: DI Polly Gon\'s six lines word for word; the start screen, the Stage 3 and 4 openings and each results band (8, 4 and 3 of 8) shown where the contract says' % SLUG)
+        print('%s: DI Polly Gon\'s six lines word for word; the start screen, each results band (8, 4 and 3 of 8) and the Stage 3 and 4 openings above their Next buttons; none on a question' % SLUG)
     if 'played' in info:
         print('%s: %d stages played to the end at 375x667 (right and wrong in turn)' % (SLUG, info['played']))
     for tag, n, worst in info.get('fit', []):
