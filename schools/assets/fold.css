@@ -83,3 +83,61 @@
   }
   .maffs-compact-bar.maffs-compact-bar > * > * { margin-top: 0; margin-bottom: 0; }
 }
+
+/* The phone fold for feedback (contract AA-PHONE-FOLD, 10 Dec 2026; canon §7.6.1, "Hide what cannot be used", "Collapse
+   secondary panels" and "the picture moves below Next"): on a short screen, and in Aa (large-text) mode on a phone, the
+   feedback after a wrong answer folds away what cannot be used, so the reason, the answer and Next fit. Opt-in by class:
+   a page that uses none of these classes is unchanged.
+
+   The condition, "a short or Aa phone": a screen 600 px tall or less, OR body.accessible (the Aa button) on a screen
+   600 px wide or less. CSS cannot name a condition once and use it twice, so it is the two blocks below, one for each
+   half, holding the same rules: change them together.
+
+   .maffs-fb-pic      a feedback picture. Under the condition it moves after Next: visual order only (CSS order), so the
+                      reading order stays the line, the answer, the picture, Next. Its parent must be a flex or grid
+                      column holding Next's mount as a sibling, as a feedback box usually is. Never shrunk here: a page
+                      that would rather not show it adds .maffs-fb-pic-hide, and it is not displayed under the condition.
+   .maffs-spare       an option that is neither the one chosen nor the answer, on the page's card or options box marked
+   .maffs-fb-open     .maffs-fb-open while the feedback shows: not displayed under the condition. The page never marks
+                      the chosen option or the answer .maffs-spare, so those two always stay.
+   .maffs-fb-more     a secondary block of the feedback, such as the worked method. Only in Aa on a screen 600 px tall or
+                      less (a narrower condition: there the large text leaves no room for it) it collapses behind its
+                      control, which names it by id:
+                        <div class="worked maffs-fb-more" id="w">...</div>
+                        <div class="fb-next maffs-fb-row">
+                          <button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="w">Working</button>
+                          (Next's mount: MaffsNext appends its control here)
+                        </div>
+                      The control is not displayed anywhere else; there it is one line, at least 44 px tall, and a tap
+                      opens the block (fold.js sets aria-expanded and the block's .maffs-fb-more-open together). In a
+                      .maffs-fb-row it sits beside Next on one line, as a collapsed reference card does (.maffs-ref-row),
+                      so collapsing costs no height of its own; the row wraps if the two do not fit. The page writes the
+                      block and its control afresh with each question's feedback, so it is closed again on the next
+                      question. The reason line and the answer are never inside it: the hint never moves below Next. */
+@media (max-height: 600px) {
+  .maffs-fb-pic.maffs-fb-pic { order: 1; }
+  .maffs-fb-pic.maffs-fb-pic-hide { display: none; }
+  .maffs-fb-open .maffs-spare.maffs-spare { display: none; }
+}
+@media (max-width: 600px) {
+  body.accessible .maffs-fb-pic.maffs-fb-pic { order: 1; }
+  body.accessible .maffs-fb-pic.maffs-fb-pic-hide { display: none; }
+  body.accessible .maffs-fb-open .maffs-spare.maffs-spare { display: none; }
+}
+.maffs-fb-more-btn {
+  display: none; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box;
+  width: fit-content; margin: 0 auto; padding: 7px 12px; cursor: pointer;
+  font: inherit; font-size: .85rem; font-weight: 600; line-height: 1.2; color: var(--muted, currentColor);
+  background: transparent; border: 1px solid var(--border, rgba(127, 127, 127, 0.35)); border-radius: 100px;
+}
+.maffs-fb-more-btn:hover { border-color: var(--accent, var(--text, currentColor)); color: var(--accent, var(--text, currentColor)); }
+.maffs-fb-more-btn:focus-visible { outline: 2px solid var(--accent, var(--text, currentColor)); outline-offset: 2px; }
+@media (max-height: 600px) {
+  body.accessible .maffs-fb-more-btn.maffs-fb-more-btn { display: flex; }
+  body.accessible .maffs-fb-more.maffs-fb-more:not(.maffs-fb-more-open) { display: none; }
+  body.accessible .maffs-fb-row.maffs-fb-row {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; column-gap: 8px;
+  }
+  body.accessible .maffs-fb-row > .maffs-fb-more-btn.maffs-fb-more-btn { margin: 11px 0 2px; }
+  body.accessible .maffs-fb-row > :not(.maffs-fb-more-btn) { flex: 0 1 auto; width: auto; }
+}

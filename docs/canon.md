@@ -1331,8 +1331,9 @@ make the hint much taller, so in Six Sevens Next still lands below the fold at 3
 375 × 667 with Aa on. That is much better than before (1,077–1,268px down the page before,
 595–850px after) but not fixed. **Ruled 1 Oct 2026 (Jon): fixed once, in its own contract, across `six-sevens-bruv`, `free-daily-pizza`
 and `new-shapes`** (New Shapes' parallelogram asking screen is 11px over at 320 × 568 in Aa; Free Daily
-Pizza is not yet measured in Aa). Extending the picture-below-Next fallback to Aa mode on every phone is
-the obvious candidate; all three load the shared `schools/assets/opendyslexic.css`. See todo §3.9.
+Pizza is not yet measured in Aa). **Built 10 Dec 2026 (contract AA-PHONE-FOLD): fold.css's phone fold
+(`.maffs-fb-pic`, `.maffs-spare` in `.maffs-fb-open`, `.maffs-fb-more`) gives Aa on a phone the short screen's fold; It's
+Just Base 60, Bruv adopted it first, and the other games adopt it one per contract (todo AA-PHONE-FOLD-ADOPT).**
 
 **The gate: every answer option above the fold (26 Oct 2026, Jon's ruling; contract LOOK-REDS-2).**
 
