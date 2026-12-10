@@ -148,5 +148,95 @@
     "alt": "Loose eggs sit beside cartons on a packing bench.",
     "idea": "A packing bench with open egg cartons and eggs left over.",
     "made": "2026-12-10"
+  },
+  {
+    "slug": "as-you-can-see",
+    "alt": "A tall red bar curls out of a newspaper chart beside a short blue bar and a mug of tea.",
+    "idea": "Crop the existing newspaper chart and café scene.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "gradient-hunter",
+    "alt": "Two paths climb a grassy hillside, one steep and direct and the other winding gently upward.",
+    "idea": "Two cycle paths with different gradients on the same hillside.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "expected-damage",
+    "alt": "Two wooden spinners sit on a game table beside piles of counters.",
+    "idea": "Two spinners beside different piles of outcome counters.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "probability-pioneer",
+    "alt": "Three glass jars hold different mixes of amber and blue marbles, with a loose amber marble in front.",
+    "idea": "Three jars with different mixes of marbles and one marble beside them.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "prisoners-dilemma",
+    "alt": "Two facedown tiles lie across a shared table, each beside a pile of counters.",
+    "idea": "Two opposing tiles with a separate pile of counters for each player.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "probability-paradox",
+    "alt": "Of three painted doors on a stage, one stands open to reveal wooden crates.",
+    "idea": "Three plain stage doors with one open to reveal empty crates.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "correlation-or-coincidence",
+    "alt": "People gather at a parasol stand and an ice-cream cart on a sunny promenade.",
+    "idea": "Two busy stands sharing a sunny day on the promenade.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "chart-interrogator",
+    "alt": "A magnifying glass rests between two compartment trays of stones sorted by size.",
+    "idea": "Compare groups of stones sorted into two trays on a museum workbench.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "expectation-station",
+    "alt": "Beads collect beneath a wooden peg board, filling the middle compartment highest and tapering evenly on both sides.",
+    "idea": "A wooden bead drop with a symmetric distribution of beads in the catch compartments.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "given-that",
+    "alt": "Cream buttons sit in one tray, and round and square green buttons fill separate compartments of another.",
+    "idea": "Sort buttons first by colour and then sort the green buttons by shape.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "screening-room",
+    "alt": "A brass frame surrounds some dark and pale counters in a tray filled mostly with pale counters.",
+    "idea": "Use an inspection frame to pick out a region of an array containing rare dark counters.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "stat-attack",
+    "alt": "Short, medium and tall sample jars stand in separate organisers on a fieldwork bench.",
+    "idea": "Sort sample jars into three height bands.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "test-the-claim",
+    "alt": "Two matching seed trays sit side by side, one with an even spread of sprouts and one with sparser growth.",
+    "idea": "Compare different growth patterns in matching seed trays.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "normal-navigator",
+    "alt": "A mound of sand peaks in the middle and tapers equally on both sides, with a darker band on the right.",
+    "idea": "A symmetric sand mound with a darker interval on one side.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "who-ate-all-the-pies",
+    "alt": "A round pie is cut into unequal wedges, with the largest wedge set on a plate beside it.",
+    "idea": "An overhead view of a pie cut into unequal sectors with the largest served on a separate plate.",
+    "made": "2026-12-10"
   }
 ]
