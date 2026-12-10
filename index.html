@@ -174,6 +174,8 @@
   .no-results.visible{display:block;}
   .no-results p{font-size:16px;color:var(--ink);margin-bottom:8px;}
   .no-results p:last-child{font-size:14px;color:var(--muted);}
+  .no-results p,.did-you-mean{overflow-wrap:anywhere;}
+  .did-you-mean{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 16px;}
 
   @media(max-width:900px){
     .hero{grid-template-columns:1fr;align-items:start;}
@@ -593,6 +595,7 @@
 </div>
 
 <!-- FINDER CARDS -->
+<p class="did-you-mean" id="didYouMean" role="status" hidden></p>
 <div class="games-grid" id="gameGrid">
 
   <a href="games/3-gon-line-up/" class="game-card" data-badge="new" data-badge-date="2026-12-10" data-levels="gcse" data-topics="geometry" data-keywords="congruent | congruence | congruent triangles | sss | sas | asa | rhs | aas | triangles | police line-up">
@@ -2697,8 +2700,8 @@
 <!-- Outside every .games-grid: applyFilters() hides a grid with no card showing, and it hid this message with it
      whenever nothing matched (found by scripts/verify-search.py, SEARCH-KEYWORDS, 4 Nov 2026). -->
 <div class="no-results" id="noResults">
-  <p>No games match this filter yet.</p>
-  <p>More coming soon.</p>
+  <p id="noResultsMain">No games match this filter yet.</p>
+  <p id="noResultsMore">More coming soon.</p>
 </div>
 </div>
 
@@ -2882,22 +2885,28 @@ function searchFor(word) {
   compactSecondary();
 }
 
+// How many cards matched exactly: what result_count reports, so a search that only found close matches counts 0.
+var exactCount = 0;
+
 function applyFilters() {
-  var search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  var search = (document.getElementById('searchInput').value || '').trim();
   var filtering = isFiltering();
   var view = shownView();
-  var list;
+  var list, fuzzy = false;
   if (filtering) {
-    list = allCards.filter(function(card) {
+    var found = MaffsSearch.filter(allCards, search);   // the one search rule, schools/assets/search.js
+    list = found.cards.filter(function(card) {
       var levels = card.dataset.levels || '';
       var topics = card.dataset.topics || '';
       var levelMatch = !activeLevels.length || activeLevels.some(function(l) { return levels.indexOf(l) !== -1; });
       var topicMatch = !activeTopics.length || activeTopics.some(function(t) { return topics.indexOf(t) !== -1; });
-      return levelMatch && topicMatch && MaffsSearch.match(card, search);   // the one search rule, schools/assets/search.js
+      return levelMatch && topicMatch;
     });
+    fuzzy = found.fuzzy && list.length > 0;
   } else {
     list = viewCards(view);
   }
+  exactCount = fuzzy ? 0 : list.length;
 
   var main = document.getElementById('gameGrid');
   var newSection = document.getElementById('cmpNew');
@@ -2914,6 +2923,14 @@ function applyFilters() {
 
   document.getElementById('gameCount').textContent = list.length + ' game' + (list.length !== 1 ? 's' : '');
   document.getElementById('noResults').classList.toggle('visible', filtering && list.length === 0);
+  // The typed words go in as text, never as HTML.
+  var meant = document.getElementById('didYouMean');
+  meant.hidden = !fuzzy;
+  meant.textContent = fuzzy ? 'Nothing matched "' + search + '" exactly. Did you mean one of these?' : '';
+  document.getElementById('noResultsMain').textContent = search
+    ? 'No games match "' + search + '". Try one of the topic tiles, or fewer words.'
+    : 'No games match this filter yet.';
+  document.getElementById('noResultsMore').hidden = !!search;
   document.getElementById('viewTabs').hidden = filtering;
   document.getElementById('resultsBar').hidden = !filtering;
   var current = view === 'all' && activeView === 'most-played' ? 'all' : activeView;
@@ -3002,8 +3019,6 @@ var mfgPortalReady = false;   // suppresses anything the page does to itself on 
 // The only reader of filter state. With several chips pressed, level and topic are comma lists.
 function getFilterState() {
   var q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-  // applyFilters() has already written the number of games on show here ("12 games").
-  var n = parseInt(document.getElementById('gameCount').textContent, 10);
   return {
     level: activeLevels.join(',') || 'all',
     topic: activeTopics.join(',') || 'all',
@@ -3011,7 +3026,7 @@ function getFilterState() {
     search_used: q.length > 0,
     search_length: q.length,
     search_query: q.slice(0, 40),
-    result_count: isNaN(n) ? 0 : n
+    result_count: exactCount   // applyFilters() has already set it
   };
 }
 
@@ -3126,6 +3141,8 @@ function cmpShowResults() {
   });
   var ughCard = document.getElementById('ughStatsCard');
   if (ughCard && ughCard.getClientRects().length) first = ughCard;   // the Statistics card sits above the games
+  var meant = document.getElementById('didYouMean');
+  if (!meant.hidden) first = meant;   // "Did you mean" sits above the close matches
   var target = first || document.getElementById('noResults');
   if (!target) return;
   var bar = document.querySelector('.filter-bar').getBoundingClientRect().height;

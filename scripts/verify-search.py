@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-# ci-line: Search (schools/assets/search.js, the one matcher on the portal and /essentials/, played in Chromium: topic queries find the game whatever it is called, every word on the card text plus its data-keywords, the trailing-s rule, a nonsense query empty with its message, both pages call MaffsSearch.match; planted faults caught) |
+# ci-line: Search (schools/assets/search.js, the one matcher on the portal and /essentials/, played in Chromium: topic queries find the game whatever it is called, every word on the card text plus its data-keywords, short words whole, other names, typos shown under Did you mean only when nothing matches exactly, a nonsense query empty with its message, the typed words shown as text, both pages call MaffsSearch.filter; planted faults caught) |
 # ci-deps: schools/assets/search.js schools/assets/card-filter.js index.html essentials/index.html data/games.json
 """Does a teacher who types a topic into a MaffsGames search box find the games that teach it? Contract SEARCH-KEYWORDS
 (Jon, 4 Nov 2026).
 
 Both pages that search cards, the portal (index.html applyFilters) and /essentials/ (MaffsCardFilter, card-filter.js),
-decide a match with ONE function, MaffsSearch.match (schools/assets/search.js): the card's text plus its data-keywords
-(written from data/games.json by scripts/apply-meta.py, held by scripts/check-meta.py), every query word found, a word
-longer than 3 letters ending in "s" also found without it, an empty query matching all.
+decide a match with ONE rule, MaffsSearch.filter (schools/assets/search.js; its header states the rule): the exact
+pass, MaffsSearch.match, over the card's text plus its data-keywords (written from data/games.json by
+scripts/apply-meta.py, held by scripts/check-meta.py), and a typo-forgiving pass only when the exact one finds nothing.
 
 This loads the real pages from the stub server in Chromium (analytics stubbed) and checks:
   - the matcher on its own, on hand-made cards (the expected answers are written here, not computed by search.js);
-  - each page's filter calls MaffsSearch.match: replaced by one that never matches, the page shows nothing;
+  - each page's filter calls MaffsSearch.filter: replaced by one that never matches, the page shows nothing;
+  - NEW-LOOK-A3 (10 Dec 2026): MUST_FIND (typos, short words, other names) and MUST_NOT; "Did you mean" for a typo and
+    not for an exact match, with result_count and n still counting exact matches only; typed markup shown as text;
   - every query in QUERIES shows its game on the portal and, where the game has a card there, on /essentials/;
     the contract's nine, then ten of this check's own, one per topic area;
-  - which of those the card's visible text alone would not find (keywords are doing the work), and that "nth term"
-    is one of them, so the dropped-keywords plant tests something;
-  - "zzqx": no card, the count "0 games" and the no-results message, on both pages.
+  - which of those the card's visible text alone would not find (keywords are doing the work), and that "best buy"
+    is one of them, so the dropped-keywords plant tests something ("nth term" until NEW-LOOK-A3 made "sequence"
+    another name for it);
+  - "zzqx": no card, the count "0 games" and the no-results message with its wording, on both pages.
 Planted faults, each must fail a check: the matcher ignoring data-keywords; the matcher back to the portal's old rule
-(the whole query as one substring); sequence-solver's cards without data-keywords on both pages.
+(the whole query as one substring); better-value's cards without data-keywords on both pages; the fuzzy pass running
+when exact matches exist; the short-word rule removed; SYNONYMS emptied; the typed words inserted as HTML.
 
     python scripts/verify-search.py
 """
@@ -35,6 +39,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEARCH_JS = os.path.join(ROOT, 'schools', 'assets', 'search.js')
 PORTAL = os.path.join(ROOT, 'index.html')
 ESSENTIALS = os.path.join(ROOT, 'essentials', 'index.html')
+CARD_FILTER_JS = os.path.join(ROOT, 'schools', 'assets', 'card-filter.js')
 STUB_ANALYTICS = "window.__ev = []; window.mfg = function (n, p) { window.__ev.push([n, p]); };"
 
 # (query, the game it must find). The contract's nine, then ten of this check's own, one per topic area.
@@ -54,13 +59,32 @@ QUERIES = [
     ('chain rule', 'differentiation-duel'),                 # calculus
     ('argand diagram', 'complex-converter'),                # further maths
 ]
+# NEW-LOOK-A3's own list. Required on the portal; on /essentials/ wherever the game has a card.
+MUST_FIND = [
+    ('pythagerus', 'just-pythag-it-bruv'), ('probabilty', 'given-that'), ('percentige', 'percentage-flip'),
+    ('persentage', 'percentage-flip'), ('simultanious', 'simultaneous-solver'), ('trigonomitry', 'its-a-sine'),
+    ('differenciation', 'd-by-dx-why'), ('histagram', 'chart-interrogator'), ('quadradic', 'quadratic-factoriser'),
+    ('averige', 'distinctly-average'), ('circel', 'circle-theorem-spotter'), ('angels', 'angle-ace'),
+    ('sequance', 'sequence-solver'), ('indicies', 'index-laws'), ('standerd form', 'standard-form-blitz'),
+    ('factorize', 'quadratic-factoriser'), ('fracions', 'fraction-equivalence'), ('ratoi', 'split-it'),
+    ('pythag', 'just-pythag-it-bruv'), ('sin', 'its-a-sine'), ('tan', 'cast-away'), ('hcf', 'venn-diagrams-again'),
+    ('sohcahtoa', 'its-a-sine'), ('percent', 'its-on-sale'), ('%', 'its-on-sale'),
+]
+MUST_NOT = [('tan', 'standard-form-blitz'), ('sin', 'boolean-blitz')]
+EXACT_QUERY, TYPO_QUERY = 'pythag', 'pythagerus'
+MARKUP = '<b>zzqx</b>'
 NONSENSE = 'zzqx'
-MUST_NEED_KEYWORDS = 'nth term'
+NO_RESULTS = {'portal': 'No games match "%s". Try one of the topic tiles, or fewer words.',
+              'essentials': 'No games match "%s". Try fewer words.'}
+DID_YOU_MEAN = 'Nothing matched "%s" exactly. Did you mean one of these?'
+MUST_NEED_KEYWORDS = 'best buy'
 
 PAGES = {
     'portal': {'url': '/', 'input': '#searchInput', 'cards': 'a.game-card', 'count': '#gameCount',
+               'message': '#noResultsMain', 'meant': '#didYouMean',
                'empty': "(() => { const e = document.getElementById('noResults'); return e.classList.contains('visible') && e.getClientRects().length > 0; })()"},
     'essentials': {'url': '/essentials/', 'input': '.cf-search', 'cards': 'a.card', 'count': '.cf-count',
+                   'message': '.cf-empty-msg:not(.cf-fuzzy)', 'meant': '.cf-fuzzy',
                    'empty': "(() => { const e = document.querySelector('.cf-empty'); return !e.hidden && e.getClientRects().length > 0; })()"},
 }
 
@@ -81,9 +105,18 @@ UNIT = [
     ['abc', 'circle', 'circle zzqx', False],                                        # every word, not any
     ['abc', None, '', True], ['abc', None, '   ', True],                            # empty query: everything
     ['Nth  Term', None, '  NTH   term ', True],                                     # case and whitespace
-    ['Sequence Solver', 'nth term | sequences', 'nth term', True],                  # keywords alone
-    ['Sequence Solver', None, 'nth term', False],
-    ['circle', None, 'circel', False],                                              # no fuzzy matching
+    # keywords alone. Not "Sequence Solver": since NEW-LOOK-A3 "sequence" is another name for "nth term".
+    ['Pattern Solver', 'nth term | sequences', 'nth term', True],
+    ['Pattern Solver', None, 'nth term', False],
+    ['circle', None, 'circel', False],                                              # match() is the exact pass
+    ['using', None, 'sin', False], ['The sine rule', None, 'sin', True],            # short words are whole words
+    ['sins', None, 'sin', True], ['standard', None, 'tan', False],
+    ['Pythagoras', None, 'PYTHÁGORAS!', True],                                      # accents and punctuation
+    ['Factorise it', None, 'factorize', True], ['factorization', None, 'factorisation', True],
+    ['abc', 'percentage', '%', True], ['salt and pepper', None, 'salt & pepper', True],
+    ['abc', 'trigonometry', 'sohcahtoa', True],                                     # other names
+    ['scientific notation', None, 'standard form', True],
+    ['highest common factor', None, 'hcf', True], ['common factor, the highest', None, 'hcf', False],
     ['Six Sevens, Bruv', 'times tables | multiplication', 'times table', True],
 ]
 UNIT_JS = """(cases) => cases.map(([text, kw, q, want]) => {
@@ -106,6 +139,15 @@ def read(path):
         return f.read()
 
 
+# What the page says: the Did you mean line, the no-results message, and any element typed markup turned into.
+SAYS = """([meantSel, msgSel]) => {
+  const meant = document.querySelector(meantSel), msg = document.querySelector(msgSel);
+  return { meant: meant && meant.getClientRects().length ? meant.textContent : '',
+           message: msg && msg.getClientRects().length ? msg.textContent : '',
+           injected: [meant, msg].filter(e => e && e.querySelector('b')).length };
+}"""
+
+
 def open_page(br, base, which, sources):
     ctx = br.new_context(viewport={'width': 1280, 'height': 900})
     ctx.route(lambda url: not url.startswith(base), lambda route: route.abort())
@@ -116,6 +158,9 @@ def open_page(br, base, which, sources):
         ctx.route(match, lambda route: route.fulfill(status=200, content_type=ctype + '; charset=utf-8', body=body))
     if 'search.js' in sources:
         serve(lambda url: url.split('?')[0].endswith('/schools/assets/search.js'), 'application/javascript', sources['search.js'])
+    if 'card-filter.js' in sources:
+        serve(lambda url: url.split('?')[0].endswith('/schools/assets/card-filter.js'), 'application/javascript',
+              sources['card-filter.js'])
     if which in sources:
         path = PAGES[which]['url']
         serve(lambda url: url.split('?')[0] in (base + path, base + path + 'index.html'), 'text/html', sources[which])
@@ -136,8 +181,9 @@ def check_page(br, base, which, sources, out, report=None):
     cfg = PAGES[which]
     ctx, page = open_page(br, base, which, sources)
     try:
-        if not page.evaluate("typeof window.MaffsSearch === 'object' && typeof window.MaffsSearch.match === 'function'"):
-            out.append('%s: window.MaffsSearch.match is not loaded' % which)
+        if not page.evaluate("typeof window.MaffsSearch === 'object' && typeof window.MaffsSearch.match === 'function'"
+                             " && typeof window.MaffsSearch.filter === 'function'"):
+            out.append('%s: window.MaffsSearch.match and .filter are not loaded' % which)
             return
         on_page = set(page.evaluate("([sel]) => [...document.querySelectorAll(sel)].map(%s)" % SLUG_OF, [cfg['cards']]))
         if which == 'portal':
@@ -158,15 +204,47 @@ def check_page(br, base, which, sources, out, report=None):
                 needs.append(q)
         if which == 'portal' and MUST_NEED_KEYWORDS not in needs:
             out.append('portal: %r is found without keywords, so the dropped-keywords plant tests nothing' % MUST_NEED_KEYWORDS)
-        st = search(page, which, NONSENSE)
-        if st['shown'] or not st['count'].startswith('0 ') or not st['empty']:
-            out.append('%s: %r shows %d cards, count %r, no-results message %s' % (which, NONSENSE, len(st['shown']), st['count'], st['empty']))
-        # The page's filter must call the shared matcher: replace it, filter again, nothing may show.
+        for q, slug in MUST_FIND:
+            if slug not in on_page:
+                if which == 'portal':
+                    out.append('portal: no card for %s (query %r)' % (slug, q))
+                continue
+            st = search(page, which, q)
+            if slug not in st['shown']:
+                out.append('%s: %r does not show %s (shows %d games: %s)' % (which, q, slug, len(st['shown']), ', '.join(st['shown'][:8])))
+        for q, slug in MUST_NOT:
+            if slug in search(page, which, q)['shown']:
+                out.append('%s: %r shows %s, and should not' % (which, q, slug))
+        says = lambda: page.evaluate(SAYS, [cfg['meant'], cfg['message']])
+        flag = lambda q: page.evaluate("([sel, q]) => window.MaffsSearch.filter(document.querySelectorAll(sel), q).fuzzy",
+                                       [cfg['cards'], q])
+        st = search(page, which, EXACT_QUERY)
+        if which == 'portal' or st['shown']:
+            if flag(EXACT_QUERY) is not False or says()['meant']:
+                out.append('%s: %r has exact matches but is treated as fuzzy (%r)' % (which, EXACT_QUERY, says()['meant']))
+        page.evaluate('window.__ev.length = 0')
+        st = search(page, which, TYPO_QUERY)
+        if which == 'portal' or st['shown']:
+            if flag(TYPO_QUERY) is not True or says()['meant'] != DID_YOU_MEAN % TYPO_QUERY:
+                out.append('%s: %r should be fuzzy with its Did you mean line, got %r' % (which, TYPO_QUERY, says()['meant']))
+            # Analytics counts exact matches only, so a search that found only close ones stays visible as 0.
+            page.wait_for_timeout(1300)
+            sent = page.evaluate("window.__ev.filter(e => e[0] === 'filter_applied').map(e => e[1])")
+            if not sent or sent[-1].get('result_count') != 0 or not sent[-1].get('filter_value', '').endswith(';n=0'):
+                out.append('%s: after %r the event should carry result_count 0 and n=0, got %s' % (which, TYPO_QUERY, sent[-1:]))
+        for q in (NONSENSE, MARKUP):
+            st = search(page, which, q)
+            said = says()
+            if st['shown'] or not st['count'].startswith('0 ') or not st['empty'] or said['meant']:
+                out.append('%s: %r shows %d cards, count %r, no-results message %s' % (which, q, len(st['shown']), st['count'], st['empty']))
+            if said['message'] != NO_RESULTS[which] % q or said['injected']:
+                out.append('%s: %r message reads %r (%d elements made from the typed words)' % (which, q, said['message'], said['injected']))
+        # The page's filter must call the shared rule: replace it, filter again, nothing may show.
         search(page, which, '')
-        page.evaluate("window.MaffsSearch.match = function () { return false; }")
+        page.evaluate("window.MaffsSearch.filter = function () { return { cards: [], fuzzy: false }; }")
         st = search(page, which, 'ratio')
         if st['shown']:
-            out.append("%s: with MaffsSearch.match never matching, 'ratio' still shows %d cards: the page matches on its own" % (which, len(st['shown'])))
+            out.append("%s: with MaffsSearch.filter never matching, 'ratio' still shows %d cards: the page matches on its own" % (which, len(st['shown'])))
         if report is not None:
             report[which] = (len([q for q, s in QUERIES if s in on_page]), needs)
     finally:
@@ -174,17 +252,28 @@ def check_page(br, base, which, sources, out, report=None):
 
 
 def plants():
-    js, portal, ess = read(SEARCH_JS), read(PORTAL), read(ESSENTIALS)
-    drop = lambda src: pc.apply_re_plant(src, r'(<a\b[^>]*games/sequence-solver/[^>]*?)\s+data-keywords="[^"]*"', r'\1',
-                                         'sequence-solver card without data-keywords', count=0)
+    js, portal, ess, cf = read(SEARCH_JS), read(PORTAL), read(ESSENTIALS), read(CARD_FILTER_JS)
+    drop = lambda src: pc.apply_re_plant(src, r'(<a\b[^>]*better-value/[^>]*?)\s+data-keywords="[^"]*"', r'\1',
+                                         'better-value card without data-keywords', count=0)
     return [
         ('the matcher ignores data-keywords', lambda: {'search.js': pc.apply_plant(
             js, "var kw = (card.getAttribute && card.getAttribute('data-keywords')) || '';", "var kw = '';",
             'matcher ignores data-keywords')}),
         ("the matcher back to the portal's old rule (the whole query as one substring)", lambda: {'search.js': pc.apply_plant(
-            js, "return words.every(function (w) { return found(hay, w); });", "return hay.indexOf(words.join(' ')) !== -1;",
+            js, "return units.every(function (u) { return exactUnit(hay, u); });",
+            "return hay.text.indexOf(tokens(query).join(' ')) !== -1;",
             'whole-query substring')}),
-        ("sequence-solver's cards without data-keywords", lambda: {'portal': drop(portal), 'essentials': drop(ess)}),
+        ("better-value's cards without data-keywords", lambda: {'portal': drop(portal), 'essentials': drop(ess)}),
+        ('the fuzzy pass runs even when exact matches exist', lambda: {'search.js': pc.apply_plant(
+            js, "if (exact.length || !units.length) return", "if (!units.length) return", 'fuzzy always')}),
+        ('the short-word rule removed (back to substring)', lambda: {'search.js': pc.apply_plant(
+            js, "if (word.length <= 3) {", "if (false) {", 'short words as substrings')}),
+        ('SYNONYMS emptied', lambda: {'search.js': pc.apply_re_plant(
+            js, r'var SYNONYMS = \[[\s\S]*?\n  \];', 'var SYNONYMS = [];', 'SYNONYMS emptied')}),
+        ('the query inserted as HTML', lambda: {
+            'portal': pc.apply_plant(portal, "document.getElementById('noResultsMain').textContent = search",
+                                     "document.getElementById('noResultsMain').innerHTML = search", 'portal innerHTML'),
+            'card-filter.js': pc.apply_plant(cf, "els.msg.textContent = q ?", "els.msg.innerHTML = q ?", 'card-filter innerHTML')}),
     ]
 
 
@@ -225,8 +314,8 @@ def main():
     if out or missed:
         print('search: FAILED')
         return 1
-    print('search: OK (%d queries on the portal, the matcher, the nonsense query, both pages through MaffsSearch.match, %d plants caught)'
-          % (len(QUERIES), len(plants())))
+    print('search: OK (%d queries on the portal, the matcher, the nonsense query, both pages through MaffsSearch.filter, %d plants caught)'
+          % (len(QUERIES) + len(MUST_FIND), len(plants())))
     return 0
 
 
