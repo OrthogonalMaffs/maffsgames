@@ -8,6 +8,11 @@
     [
      "height",
      "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
      620.0
     ],
     [
@@ -184,6 +189,11 @@
      "height",
      "ge",
      980.0
+    ],
+    [
+     "height",
+     "le",
+     600.0
     ],
     [
      "width",
@@ -824,6 +834,11 @@
    "need": 691,
    "need_aa": 686,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
     [
      "height",
      "le",
@@ -1562,6 +1577,11 @@
    "need": 691,
    "need_aa": 735,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
     [
      "height",
      "le",
