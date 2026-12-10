@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by LIST-TWO-DEC, 10 Dec 2026
+
+The row as it stood in `docs/todo.md` on main d712d44, word for word. Done: d by dx? Why? listed under A-Level, 10 Dec 2026 (Jon, 13:05: "put it under a-level for now"); nothing is owed, so the whole row moves. A Level 3 portal level is todo L3-SECTION.
+
+### D-BY-DX
+
+| D-BY-DX | **"d by dx? Why?" (`d-by-dx-why`), Jon's Level 3 calculus game (stages 1-9), merged unlisted: listing.** Jon ruled on 10 Dec 2026 to launch it as it is. Owed: Jon rules where it goes on the portal (there is no L3 level filter; CAST Away, L3 and A-Level, is listed as A-Level), then the listing contract. | Jon, then Project Claude (contract) |
+
 ## Moved by D-BY-DX-SR38, 10 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 93f0a53, word for word. Done: Jon played it; look signed off 10 Dec 2026; LINES final under SR-38; the start picture stays where it is built; the tagline is the portal description already in data/games.json. Not done: the listing (where it goes on the portal, then the listing contract), so the row stays in `docs/todo.md`, rewritten to that.

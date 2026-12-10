@@ -80,7 +80,7 @@ UNLISTED_NOT_BY_AUDIT = {'just-pythag-it-bruv': 'new, unlisted until Jon has pla
                          'y-so-steep': 'new (contract Y-SO-STEEP); listed 6 Dec 2026 (Jon approved after playing it, 6 Dec 2026, 16:41)',
                          'whose-side-are-you-on': 'new, unlisted until Jon has played and approved it (contract WHOSE-SIDE)',
                          'who-ate-all-the-pies': 'new, unlisted until Jon has played and approved it (contract WHO-ATE-ALL-THE-PIES)',
-                         'its-on-sale': 'new, unlisted until Jon has played and approved it (contract ITS-ON-SALE)',
+                         'its-on-sale': 'new (contract ITS-ON-SALE); listed 10 Dec 2026 (Jon approved 10 Dec 2026, 14:02)',
                          'as-you-can-see': 'new (contract AS-YOU-CAN-SEE); listed 2 Dec 2026 (Jon approved 2 Dec 2026, 18:50)',
                          'possibly-maybe': 'new, unlisted until Jon has played and approved it (contract POSSIBLY-MAYBE)',
                          'cast-away': 'new, unlisted until Jon has played and approved it (contract CAST-AWAY-BUILD)',
@@ -89,7 +89,7 @@ UNLISTED_NOT_BY_AUDIT = {'just-pythag-it-bruv': 'new, unlisted until Jon has pla
                          'sums-in-disguise': 'new (contract SUMS-IN-DISGUISE); listed 24 Nov 2026 (Jon approved 24 Nov 2026)',
                          'some-thingies': 'new (contract SOME-THINGIES); listed 24 Nov 2026 (Jon approved 24 Nov 2026)',
                          'its-just-base-60-bruv': 'new (contract BASE-60); listed 26 Nov 2026 (Jon approved 26 Nov 2026)',
-                         'd-by-dx-why': 'new, unlisted until Jon has played and approved it (contract D-BY-DX-BUILD)',
+                         'd-by-dx-why': 'new (contract D-BY-DX-BUILD); listed 10 Dec 2026 (Jon approved 10 Dec 2026, 12:50)',
                          '3-gon-line-up': 'new, unlisted until Jon has played and approved it (contract 3-GON-LINE-UP-BUILD)',
                          'venn-diagrams-again': 'new (contract VENN-DIAGRAMS-AGAIN-BUILD); listed 2 Dec 2026 (Jon approved 2 Dec 2026, 19:42)',
                          'maffscards': 'new (contract MAFFSCARDS-GAME); listed 24 Nov 2026 (Jon approved 24 Nov 2026)'}
