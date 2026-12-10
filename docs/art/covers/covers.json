@@ -328,5 +328,95 @@
     "alt": "Two matching model sheds sit on a bench, with one half the height, width and depth of the other.",
     "idea": "Matching model sheds at a one-to-two linear scale.",
     "made": "2026-12-10"
+  },
+  {
+    "slug": "formula-forge",
+    "alt": "Brass operator shapes hang above an anvil beside a glowing forge.",
+    "idea": "Reuse the start artwork and remove the malformed squared plate from the wall.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "y-so-steep",
+    "alt": "A long straight stretch of road climbs a mountainside above a green valley.",
+    "idea": "Crop the original mountain road with its straight uphill stretch.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "sequence-solver",
+    "alt": "Five wooden shoe lasts line up at the heel and grow by equal steps in length.",
+    "idea": "Five shoe lasts on a bootmaker’s bench with a common heel line and equal increases in length.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "equation-builder",
+    "alt": "Loose coloured tiles sit beside the gaps in a partly assembled mosaic.",
+    "idea": "Build a mosaic one tile at a time.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "think-of-a-number",
+    "alt": "An untied ribbon, a lifted lid and peeled-back tissue surround an open parcel.",
+    "idea": "Undo the layers of a wrapped parcel.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "formula-plug-in",
+    "alt": "A removable mould fits into a pottery press beside a finished ceramic tile.",
+    "idea": "Fit a mould into a matching press slot to produce a tile.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "index-laws",
+    "alt": "A wooden tray holds four smaller trays in a two-by-two arrangement, and each has four matching compartments.",
+    "idea": "Repeat the same two-by-two grouping at each of two levels.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "quadratic-factoriser",
+    "alt": "Four coloured tiles form a rectangle, with a large square, two rectangular strips and a small square.",
+    "idea": "Use a large top-left square, two strips and a small bottom-right square to partition the rectangle.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "surd-simplifier",
+    "alt": "The diagonal of a small square tile forms one complete side of a larger square.",
+    "idea": "Construct the larger square on the diagonal of the smaller square.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "proportion-blaster",
+    "alt": "Two matching rain barrels fill buckets, one through a single tap and the other through two taps.",
+    "idea": "Show different total flows from one or two identical taps.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "simultaneous-solver",
+    "alt": "A brass peg marks where two straight inlays cross on a wooden table.",
+    "idea": "Two straight inlays meet at one marked point.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "graph-transformer",
+    "alt": "Two matching wooden arches stand side by side, with one raised on blocks.",
+    "idea": "Shift a matching arch sideways and upward.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "formula-unlocked",
+    "alt": "Removable brass pieces lie beside the open latch of a wooden lockbox.",
+    "idea": "An open lockbox with its removable mechanical pieces laid out.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "component-crusher",
+    "alt": "One rope runs diagonally from a crate where two perpendicular dock inlays meet.",
+    "idea": "A single diagonal rope with the two component directions inlaid on the dock.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "linear-equation-solver",
+    "alt": "A level balance holds a closed box and a weight on one pan and brass weights on the other.",
+    "idea": "Balance a closed box and weights against weights on the other pan.",
+    "made": "2026-12-10"
   }
 ]
