@@ -378,6 +378,8 @@ a.strip:hover .strip-go { text-decoration: underline; text-underline-offset: 3px
   .site-nav { flex: 1 1 100%; justify-content: space-between; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -5px; }
   .site-nav::-webkit-scrollbar { display: none; }
   .site-nav a { padding: 0 5px; font-size: 13px; }
+  .section-label { white-space: normal; }
+  .section-rule { min-width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .game-card, .play-btn::after { transition: none; }
