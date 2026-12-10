@@ -117,7 +117,8 @@ a.back-link:hover{color:var(--text)}
 .fb-ans b{font-family:var(--font-num)}
 .worked{font-size:.94rem;line-height:1.5}
 /* The wrong answer's picture of the maths (BASE-60-PLAY), drawn from the item's own fields: at most 72 px tall, the card's
-   width at most. Not drawn on a short screen (600 px tall or less), the phone rule's pattern below. */
+   width at most. Not drawn on a short screen (600 px tall or less), the phone rule's pattern below; in Aa on a taller phone
+   it moves after Next (.maffs-fb-pic, fold.css; contract AA-PHONE-FOLD). */
 .fb-pic{display:block;width:100%;max-width:320px;height:auto;max-height:72px;margin:0 auto;overflow:visible}
 .fb-pic text{font-family:inherit}
 @media (max-height:600px){.fb-pic{display:none}}
@@ -136,10 +137,11 @@ a.back-link:hover{color:var(--text)}
   .ask{font-size:1rem}
 }
 @media (max-height:620px){.hud-label{display:none}.stage-row{display:none}}
-/* The phone rule (canon §7.6.1: hide what cannot be used): on a short screen (600 px tall or less) the two options that are
-   neither the one chosen nor the answer go while the feedback shows, so the line, the answer, the working and Next fit;
-   they are back with the next question. A fixed rule, so the same phone always gets the same layout. */
-@media (max-height:600px){.qcard.fb-open .opt.is-spare{display:none}}
+/* The phone rule (canon §7.6.1: hide what cannot be used) is fold.css's phone fold (contract AA-PHONE-FOLD, 10 Dec 2026): on a
+   short screen (600 px tall or less), and in Aa on a phone, the two options that are neither the one chosen nor the answer
+   (.maffs-spare) go while the feedback shows (.maffs-fb-open), so the line, the answer, the working and Next fit; they are back
+   with the next question. In Aa on a short screen the working also folds behind "Working", beside Next (.maffs-fb-more). Fixed
+   rules, so the same phone always gets the same layout. */
 @media (min-width:1024px){
   .container{max-width:clamp(720px,60vw,900px)}
   .ask{font-size:clamp(1.05rem,2.6vh,1.4rem)}
@@ -576,7 +578,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       (o.cls ? ' class="' + o.cls + '"' : '') + ' fill="' + (o.fill || 'var(--text)') + '"' + (o.bold ? ' font-weight="700"' : '') + '>' + esc(s) + '</text>';
   }
   function svg(kind, label, body) {
-    return '<svg class="fb-pic" data-kind="' + kind + '" viewBox="0 0 ' + PW + ' ' + PH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
+    return '<svg class="fb-pic maffs-fb-pic" data-kind="' + kind + '" viewBox="0 0 ' + PW + ' ' + PH + '" role="img" aria-label="' + esc(label) + '">' + body + '</svg>';
   }
 
   // Stage 1: the hour bar. A block of 60 for each whole hour, then one block filled to the minutes left over out of 60.
@@ -715,7 +717,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     c.style.cssText = 'position:absolute;left:0;top:0;width:' + real.offsetWidth + 'px;visibility:hidden;pointer-events:none';
     ckPlace(c, size);
     var fb = c.querySelector('.feedback'), bs = c.querySelectorAll('.opt');
-    fb.innerHTML = ''; c.classList.remove('fb-open');
+    fb.innerHTML = ''; c.classList.remove('maffs-fb-open');
     real.parentNode.appendChild(c);
     var base = real.getBoundingClientRect().top + window.scrollY - c.getBoundingClientRect().top, low = -Infinity;
     function at(sel) {
@@ -724,21 +726,22 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     function mark(chosen) {
       for (var k = 0; k < bs.length; k++) {
-        bs[k].classList.remove('is-right', 'is-wrong', 'is-spare');
-        if (chosen !== null) bs[k].classList.add(bs[k].dataset.val === Q.answer ? 'is-right' : (bs[k].dataset.val === chosen ? 'is-wrong' : 'is-spare'));
+        bs[k].classList.remove('is-right', 'is-wrong', 'is-spare', 'maffs-spare');
+        if (chosen !== null) markOpt(bs[k], chosen);
       }
     }
     mark(null); at('.opt');
     mark(Q.answer); fb.innerHTML = rightHtml(deck[dealt % deck.length]); at('.opt'); at('.fb');
-    c.classList.add('fb-open');
+    c.classList.add('maffs-fb-open');
     for (var j = 0; j < bs.length; j++) {
       var v = bs[j].dataset.val;
       if (v === Q.answer) continue;
       mark(v);
       fb.innerHTML = wrongHtml(errOf(v));
-      // Next's footprint: MaffsNext's 44 px control with its 11 px and 2 px margins (next-control.js); its own bottom edge
-      // is what must clear the fold, as the real Next's is.
-      fb.querySelector('.fb-next').innerHTML = '<div class="maffs-next-wrap" style="display:flex"><div class="ck-next" style="height:44px;width:44px;margin:11px auto 2px"></div></div>';
+      // Next's footprint: MaffsNext's 44 px control with its 11 px and 2 px margins, its padding, border, font and label
+      // (next-control.js), appended after the "Working" control as MaffsNext appends it, so the row wraps where the real one
+      // does (fold.css's .maffs-fb-row); its own bottom edge is what must clear the fold, as the real Next's is.
+      fb.querySelector('.fb-next').insertAdjacentHTML('beforeend', '<div class="maffs-next-wrap" style="display:flex"><div class="ck-next" style="display:inline-flex;align-items:center;box-sizing:border-box;height:44px;min-width:44px;margin:11px auto 2px;padding:0 26px;border:2px solid transparent;font-size:15px;font-weight:700;line-height:1;white-space:nowrap">' + esc(qi >= qs.length ? 'See results →' : 'Next →') + '</div></div>');
       at('.opt'); at('.ck-next');
     }
     c.parentNode.removeChild(c);
@@ -794,7 +797,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var fb = $('feedback'), opts = $('opts');
     if (window.MaffsNext) MaffsNext.clear(fb);
     fb.innerHTML = '';
-    $('qcard').classList.remove('fb-open');
+    $('qcard').classList.remove('maffs-fb-open');
     cuckoo('idle');
     if (qi >= qs.length) { finish(); return; }
     Q = qs[qi++];
@@ -827,8 +830,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return '<div class="fb wrong" data-why="wrong" data-err="' + esc(err) + '">' +
       '<div class="fb-err">' + esc(LINES[err]) + '</div>' +
       '<div class="fb-ans">The answer is <b>' + esc(Q.answer) + '</b></div>' + PICS[Q.stage](Q) +
-      '<div class="worked">' + Q.working.map(function (w) { return '<div class="w-line">' + line(w) + '</div>'; }).join('') + '</div>' +
-      '<div class="fb-next"></div></div>';
+      '<div class="worked maffs-fb-more" id="b60-worked">' + Q.working.map(function (w) { return '<div class="w-line">' + line(w) + '</div>'; }).join('') + '</div>' +
+      '<div class="fb-next maffs-fb-row"><button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="b60-worked">Working</button></div></div>';
+  }
+  // An option's mark once `chosen` (a dataset.val) is picked: right, wrong (the one chosen) or spare (neither; fold.css's
+  // .maffs-spare folds it away on a short or Aa phone while the feedback shows). pick() and fitCuckoo's reach() both use it.
+  function markOpt(b, chosen) {
+    if (b.dataset.val === Q.answer) b.classList.add('is-right');
+    else if (b.dataset.val === chosen) b.classList.add('is-wrong');
+    else b.classList.add('is-spare', 'maffs-spare');
   }
   function pick(btn) {
     if (state !== 'asking') return;
@@ -841,7 +851,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var bs = opts.querySelectorAll('.opt');
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
-      b.classList.add(b.dataset.val === Q.answer ? 'is-right' : (b === btn ? 'is-wrong' : 'is-spare'));
+      markOpt(b, val);
     }
     ev('question_answered', { game_slug: SLUG, level: level, mode: mode, question_index: qi, question_id: Q.id, correct: right });
     if (right) {
@@ -854,7 +864,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     // A wrong answer, in order: the line for the error chosen, the answer, the working, then Next (it waits).
     var err = errOf(val);
-    $('qcard').classList.add('fb-open');
+    $('qcard').classList.add('maffs-fb-open');
     cuckoo('wrong');
     fb.innerHTML = wrongHtml(err);
     MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, keep: $('ask'),

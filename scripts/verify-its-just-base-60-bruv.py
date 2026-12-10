@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: It's Just Base 60, Bruv (the 192-item bank held to the contract's SHA-256 and counts; every answer, decoy and working line recomputed from the item's own fields, without the generator; every decoy's error allowed for its item type (ERR_TYPES) and no two options equal in value; one LINES line per error key, none unused; every stage played to the end, right and wrong marked, each wrong option showing its own line; every item's wrong-answer screen above the fold at 375x667, 390x844, 1280x720 and 1366x768; the start picture's tag, file size and that it shows on the start screen only; every item's wrong-answer picture (hour bar, day strip, counting on, clock faces) with every number recomputed, its size, and gone on short screens; the cuckoo's states, right-answer lines and results bands; the cuckoo's place and size, 80-160 px above the question where every screen fits, in the stage row otherwise, judged against room measured here, unchanged at marking, every item's screens above the fold at 320x568, 375x667, 1366x768 and 1920x955, normal and Aa; the bird right out of the house through a right answer's hold, drooping on a wrong one, still under reduced motion, and on a perch joined to the doorway whenever it is out; fault-injection self-test) | | 1
+# ci-shards: It's Just Base 60, Bruv (the 192-item bank held to the contract's SHA-256 and counts; every answer, decoy and working line recomputed from the item's own fields, without the generator; every decoy's error allowed for its item type (ERR_TYPES) and no two options equal in value; one LINES line per error key, none unused; every stage played to the end, right and wrong marked, each wrong option showing its own line; every item's wrong-answer screen above the fold at 375x667, 390x844, 1280x720 and 1366x768; the start picture's tag, file size and that it shows on the start screen only; every item's wrong-answer picture (hour bar, day strip, counting on, clock faces) with every number recomputed, its size, and gone on short screens; the cuckoo's states, right-answer lines and results bands; the cuckoo's place and size, 80-160 px above the question where every screen fits, in the stage row otherwise, judged against room measured here, unchanged at marking, every item's screens above the fold at 320x568, 375x667, 1366x768 and 1920x955, normal and Aa; the bird right out of the house through a right answer's hold, drooping on a wrong one, still under reduced motion, and on a perch joined to the doorway whenever it is out; fold.css's phone fold at 320x568, 375x667 and 390x844, normal and Aa: the picture after Next, the spare options gone, the working behind its 44 px control in Aa on a short screen, every screen as before elsewhere, with two plants in fold.css; fault-injection self-test) | | 1
 # ci-deps: games/its-just-base-60-bruv/ tools/its-just-base-60-bruv/
 r"""Independent verification for It's Just Base 60, Bruv (games/its-just-base-60-bruv/), contract BASE-60 (Amendment 1),
 24 Nov 2026. SR-30: checked from its first PR.
@@ -65,9 +65,22 @@ arithmetic on whole minutes and exact fractions:
            state and in both reduced-motion states, the perch shows and its box touches the door's box and the bird's
            (to within 1 unit of the clock's drawing, 1/40 of its width).
 
+  Fold     (contract AA-PHONE-FOLD, 10 Dec 2026: fold.css's phone fold) every item, at 320 x 568 normal and Aa, 375 x 667
+           Aa and 390 x 844 Aa (a short or Aa phone) and 375 x 667 and 390 x 844 normal (neither). A wrong answer marks the
+           card maffs-fb-open and every option that is neither chosen nor the answer maffs-spare; on a short or Aa phone
+           those are not displayed, elsewhere they are; the chosen option and the answer always are. The picture is in
+           reading order (after the answer, before Next) in the document; on an Aa phone over 600 px tall it is drawn after
+           Next, on a screen over 600 px tall otherwise between the answer and the working, above Next; at 600 px tall or
+           less it is not drawn. The reason line, the answer and Next are never inside the collapsible block. In Aa on a
+           screen 600 px tall or less the working is hidden behind its control (at least 44 px tall, aria-expanded
+           "false", aria-controls naming the working); a tap opens it above Next; in a run, one opened on the first question
+           is closed on the second. Elsewhere the working shows and the control does not. A right answer's screen shows
+           every option and the card is not maffs-fb-open. Two plants are served in place of fold.css: its Aa half of the
+           condition removed, and the working open by default.
+
 Work units: "bank" (no browser), "play 375x667", "why 1280x720", "why 375x667", "art 375x667", "pic 375x667", "pic 320x700",
-"pic 320x568", "cuckoo 1280x720", "fit <W>x<H>" (four), "ck <W>x<H> <normal|Aa> stage-<n>" (32: four sizes, two modes, four stages), "bird 1920x955", "bird 320x568"
-and "plant: <what>" (one per planted fault).
+"pic 320x568", "cuckoo 1280x720", "fit <W>x<H>" (four), "ck <W>x<H> <normal|Aa> stage-<n>" (32: four sizes, two modes, four stages), "bird 1920x955", "bird 320x568",
+"fold <W>x<H> <normal|Aa>" (six) and "plant: <what>" (one per planted fault).
 
     python scripts/verify-its-just-base-60-bruv.py              # every unit, then the self-test
     python scripts/verify-its-just-base-60-bruv.py --selftest   # the planted faults only
@@ -663,7 +676,8 @@ ART_SHOWN_JS = """() => { const i = document.querySelector('img.start-art');
 
 
 # ---------------------------------------------------------------- the page
-def open_page(pw, base, html, size):
+def open_page(pw, base, html, size, assets=None):
+    """`assets`: {served path: text} for a plant in a shared file (fold.css), served in place of the repo's copy."""
     br = pw.chromium.launch()
     touch = size[0] <= 600
     ctx = br.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=touch, is_mobile=touch)
@@ -673,6 +687,11 @@ def open_page(pw, base, html, size):
     page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
     ctx.route(lambda url: bool(page_url.search(url)), lambda route: route.fulfill(
         status=200, content_type='text/html; charset=utf-8', body=html))
+    def serve(path, text):
+        kind = 'text/css' if path.endswith('.css') else 'text/javascript'
+        return lambda route: route.fulfill(status=200, content_type=kind, body=text)
+    for path, text in (assets or {}).items():
+        ctx.route(base + path, serve(path, text))
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -832,6 +851,128 @@ def check_fit(page, items, size, lines, out, info):
     info.setdefault('fit', []).append((size, n, worst))
 
 
+# ---------------------------------------------------------------- the phone fold (fold.css, AA-PHONE-FOLD)
+FOLD_SIZES = [((320, 568), 'normal'), ((320, 568), 'Aa'), ((375, 667), 'Aa'), ((390, 844), 'Aa'), ((375, 667), 'normal'),
+              ((390, 844), 'normal')]
+MIN_TAP = 44
+
+# One item's screen after an answer (right or the first wrong option), read from the page as drawn: what is displayed, where
+# (page coordinates), and in what order in the document.
+FOLD_JS = r"""async ([id, right]) => {
+  const fr = () => new Promise(r => requestAnimationFrame(() => r()));
+  B60.ui.preview(id); await fr(); await fr();
+  B60.ui.answer(right); await fr(); await fr();
+  const vis = (el) => !!el && el.getClientRects().length > 0;
+  const box = (el) => { const r = el.getBoundingClientRect(); return [Math.round((r.top + scrollY) * 10) / 10, Math.round((r.bottom + scrollY) * 10) / 10]; };
+  const fb = document.querySelector('#feedback .fb'), q = (sel) => fb ? fb.querySelector(sel) : null;
+  const pic = q('.fb-pic'), next = document.querySelector('#feedback .maffs-next'), btn = q('.maffs-fb-more-btn'), more = q('.maffs-fb-more');
+  const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+  return {
+    why: fb ? fb.dataset.why : null, open: document.getElementById('qcard').classList.contains('maffs-fb-open'),
+    opts: [...document.querySelectorAll('#opts .opt')].map(b => ({ val: b.dataset.val, cls: b.className, shown: vis(b) })),
+    pic: pic ? { shown: vis(pic), box: vis(pic) ? box(pic) : null, read: after(q('.fb-ans'), pic) && after(pic, next) } : null,
+    next: vis(next) ? box(next) : null, ans: vis(q('.fb-ans')) ? box(q('.fb-ans')) : null, err: vis(q('.fb-err')) ? box(q('.fb-err')) : null,
+    worked: q('.worked') ? { shown: vis(q('.worked')), box: vis(q('.worked')) ? box(q('.worked')) : null } : null,
+    inside: !!(fb && fb.querySelector('.maffs-fb-more .fb-err, .maffs-fb-more .fb-ans, .maffs-fb-more .maffs-next')),
+    btn: btn ? { shown: vis(btn), h: vis(btn) ? btn.getBoundingClientRect().height : 0, exp: btn.getAttribute('aria-expanded'),
+                 ctl: btn.getAttribute('aria-controls'), box: vis(btn) ? box(btn) : null } : null,
+    more: more ? more.id : null };
+}"""
+# Tap the control on the screen as it stands; then what the control and the working say.
+TAP_JS = r"""async () => {
+  const fr = () => new Promise(r => requestAnimationFrame(() => r()));
+  const btn = document.querySelector('#feedback .maffs-fb-more-btn');
+  if (!btn) return null;
+  btn.click(); await fr(); await fr();
+  const w = document.querySelector('#feedback .worked'), n = document.querySelector('#feedback .maffs-next');
+  const box = (el) => el && el.getClientRects().length ? el.getBoundingClientRect() : null;
+  const wb = box(w), nb = box(n);
+  return { exp: btn.getAttribute('aria-expanded'), shown: !!wb, above: !!(wb && nb && wb.bottom <= nb.top + 0.5) };
+}"""
+
+
+def fold_says(tag, size, aa, q, r, out):
+    """One wrong-answer screen against the phone fold's rules at this size and mode."""
+    cond = size[1] <= 600 or (aa and size[0] <= 600)    # a short or Aa phone: fold.css's condition
+    more = aa and size[1] <= 600                          # the working folds only in Aa on a short screen
+    if r['why'] != 'wrong':
+        out.append('%s: the first wrong option is marked %s' % (tag, r['why']))
+        return
+    if not r['open']:
+        out.append('%s: the card is not marked maffs-fb-open while the feedback shows' % tag)
+    for o in r['opts']:
+        keep = 'is-right' in o['cls'] or 'is-wrong' in o['cls']
+        if keep and ('maffs-spare' in o['cls'] or not o['shown']):
+            out.append('%s: the %s option %r is %s' % (tag, 'right' if 'is-right' in o['cls'] else 'chosen', o['val'],
+                                                         'marked maffs-spare' if 'maffs-spare' in o['cls'] else 'not displayed'))
+        if not keep and 'maffs-spare' not in o['cls']:
+            out.append('%s: the spare option %r is not marked maffs-spare' % (tag, o['val']))
+        if not keep and o['shown'] == cond:
+            out.append('%s: the spare option %r is %s' % (tag, o['val'], 'displayed on a short or Aa phone' if cond else 'hidden, as it was not before'))
+    if r['inside']:
+        out.append('%s: the reason line, the answer or Next is inside the collapsible block' % tag)
+    if not r['next']:
+        out.append('%s: no Next' % tag)
+        return
+    p = r['pic']
+    if not p or not p['read']:
+        out.append('%s: the picture is missing or out of reading order (after the answer, before Next): %s' % (tag, p))
+    elif size[1] > 600:
+        if not p['shown']:
+            out.append('%s: the picture is not displayed on a screen over 600 px tall' % tag)
+        elif cond and p['box'][0] < r['next'][1] - 0.5:
+            out.append('%s: the picture (top %s px) is not after Next (bottom %s px) on an Aa phone' % (tag, p['box'][0], r['next'][1]))
+        elif not cond and not (p['box'][1] <= r['next'][0] + 0.5 and r['worked']['box'] and p['box'][1] <= r['worked']['box'][0] + 0.5):
+            out.append('%s: the picture (%s) is not between the answer and the working, above Next, as before' % (tag, p['box']))
+    elif p['shown']:
+        out.append('%s: a picture is drawn on a screen 600 px tall or less' % tag)
+    b, w = r['btn'], r['worked']
+    if not b or not w:
+        out.append('%s: the working or its control is missing (%s, %s)' % (tag, w, b))
+    elif more:
+        if not b['shown'] or b['h'] < MIN_TAP - 0.5:
+            out.append('%s: the working\'s control is %s (it must show, at least %d px tall)' % (tag, ('%.1f px tall' % b['h']) if b['shown'] else 'not displayed', MIN_TAP))
+        if b['exp'] != 'false' or w['shown']:
+            out.append('%s: the working is not collapsed when the feedback opens (aria-expanded %r, working %s)' % (tag, b['exp'], 'shown' if w['shown'] else 'hidden'))
+        if not b['ctl'] or b['ctl'] != r['more']:
+            out.append('%s: the control\'s aria-controls %r does not name the working (%r)' % (tag, b['ctl'], r['more']))
+    else:
+        if b['shown'] or not w['shown']:
+            out.append('%s: the working is %s and its control %s: as before, the working shows and the control does not' % (tag, 'shown' if w['shown'] else 'hidden', 'shown' if b['shown'] else 'hidden'))
+
+
+def check_fold(page, items, size, aa, out, info):
+    tag0 = '%dx%d %s' % (size[0], size[1], 'Aa' if aa else 'normal')
+    rows = Counter()
+    for q in items:
+        tag = '%s, wrong, at %s' % (q['id'], tag0)
+        r = page.evaluate(FOLD_JS, [q['id'], False])
+        fold_says(tag, size, aa, q, r, out)
+        if aa and size[1] <= 600 and r['btn'] and r['btn']['box'] and r['next']:
+            rows['beside Next' if abs(r['btn']['box'][0] - r['next'][0]) < 1 else 'above Next'] += 1
+            t = page.evaluate(TAP_JS)
+            if not t or t['exp'] != 'true' or not t['shown'] or not t['above']:
+                out.append('%s: a tap on the working\'s control does not open it above Next (%s)' % (tag, t))
+        rr = page.evaluate(FOLD_JS, [q['id'], True])
+        if rr['open'] or rr['why'] != 'right' or not all(o['shown'] for o in rr['opts']):
+            out.append('%s: the right answer\'s screen is not as before (every option displayed, the card not maffs-fb-open)' % tag.replace(', wrong,', ', right,'))
+    if aa and size[1] <= 600 and items:
+        # Closed again on the next question: a run's first question opened, then Next, then the second answered wrong.
+        st = 'stage-%d' % items[0]['stage']
+        page.evaluate('(m) => B60.ui.start(m)', st)
+        page.evaluate('B60.ui.answer(false)')
+        page.wait_for_function("() => { const n = document.querySelector('#feedback .maffs-next'); return n && !n.disabled; }", timeout=10000)
+        t = page.evaluate(TAP_JS)
+        page.evaluate('B60.ui.next()')
+        page.wait_for_function("() => B60.ui.state() === 'asking'", timeout=10000)
+        page.evaluate('B60.ui.answer(false)')
+        page.wait_for_timeout(100)
+        b = page.evaluate("() => { const b = document.querySelector('#feedback .maffs-fb-more-btn'), w = document.querySelector('#feedback .worked'); return b && w ? [b.getAttribute('aria-expanded'), w.getClientRects().length > 0] : null; }")
+        if not t or t['exp'] != 'true' or b != ['false', False]:
+            out.append('%s, a run of %s: the working opened on one question is not closed on the next (opened: %s; next: %s)' % (tag0, st, t, b))
+    info.setdefault('fold', []).append((tag0, len(items), rows))
+
+
 # ---------------------------------------------------------------- the cuckoo's place and size (BASE-60-CUCKOO)
 CK_SIZES = [(320, 568), (375, 667), (1366, 768), (1920, 955)]
 CK_MIN, CK_MAX, CK_ROW = 80, 160, 40   # the contract's range above the question (CK_MIN this lane's choice, named in its report)
@@ -847,27 +988,22 @@ CK_SLACK = 14   # a clock above the question but under CK_MAX leaves at most thi
 # items is main's layout; the "below the fold in Aa" lines print them. This container measured the same items 27 to 53 px
 # higher on Stages 1 and 4 and found six Stage 2 items fitting: the glyphs OpenDyslexic lacks (the arrow in Next, the
 # working's signs) fall back to the machine's own fonts, and those differ. CI is the authority (AGENTS.md).
-KNOWN_AA_OVER = {   # check-site run 45864262144 on 67bd306
-    '320x568': {   # 76 items
-        's1a-135': 52, 's1a-150': 52, 's1a-165': 52, 's1a-195': 52, 's1a-210': 52, 's1a-225': 52, 's1a-255': 74,
-        's1a-270': 52, 's1a-285': 74, 's1a-315': 52, 's1a-330': 74, 's1a-345': 52, 's1a-375': 74, 's1a-390': 52,
-        's1a-405': 74, 's1a-435': 52, 's1a-450': 74, 's1a-465': 52, 's1a-495': 74, 's1a-510': 52, 's1a-525': 74,
-        's1a-555': 52, 's1a-570': 74, 's1a-585': 52, 's2a-1230pm': 49, 's2a-1245pm': 49, 's2b-1220': 76,
-        's2b-1255': 76, 's3a-0640-0815': 156, 's3a-0650-0925': 156, 's3a-0745-0930': 133, 's3a-0755-1020': 133,
-        's3a-0825-0910': 49, 's3a-0850-1015': 133, 's3a-0945-1120': 156, 's3a-0955-1040': 49, 's3a-1035-1210': 133,
-        's3a-1045-1315': 133, 's3a-1135-1220': 49, 's3a-1150-1320': 156, 's3a-1245-1430': 133, 's3a-1340-1505': 156,
-        's3a-1350-1635': 156, 's3a-1445-1705': 156, 's3a-1455-1625': 156, 's3a-1525-1610': 49, 's3a-1555-1730': 133,
-        's3a-1650-1805': 156, 's3a-1740-1925': 156, 's3a-1835-2020': 156, 's3a-1930-2115': 156, 's3a-2040-2210': 156,
-        's4a-1.2': 74, 's4a-1.3': 52, 's4a-1.5': 52, 's4a-1.6': 52, 's4a-1.7': 52, 's4a-1.75': 74, 's4a-1.8': 52,
-        's4a-2.1': 74, 's4a-2.25': 77, 's4a-2.4': 52, 's4a-2.5': 52, 's4a-2.9': 52, 's4a-3.1': 74, 's4a-3.25': 77,
-        's4a-3.3': 52, 's4a-3.6': 52, 's4a-3.75': 100, 's4a-4.2': 74, 's4a-4.5': 74, 's4a-4.7': 52, 's4a-4.8': 52,
-        's4a-5.4': 52, 's4a-5.9': 52, 's4a-6.5': 74},
-    '375x667': {   # 24 items
-        's2a-1230pm': 25, 's2a-1245pm': 25, 's2b-1220': 25, 's2b-1255': 25, 's3a-0640-0815': 23, 's3a-0650-0925': 23,
-        's3a-0745-0930': 23, 's3a-0755-1020': 23, 's3a-0850-1015': 23, 's3a-0945-1120': 23, 's3a-1035-1210': 23,
-        's3a-1045-1315': 23, 's3a-1150-1320': 23, 's3a-1245-1430': 23, 's3a-1340-1505': 23, 's3a-1350-1635': 23,
-        's3a-1445-1705': 23, 's3a-1455-1625': 23, 's3a-1555-1730': 23, 's3a-1650-1805': 23, 's3a-1740-1925': 23,
-        's3a-1835-2020': 23, 's3a-1930-2115': 23, 's3a-2040-2210': 23},
+# AA-PHONE-FOLD (10 Dec 2026): with fold.css's phone fold every 375x667 item fits, so that size has no list and an item
+# below the fold there fails; the 320x568 figures are re-taken from the run named below, each at or under its old figure.
+KNOWN_AA_OVER = {   # check-site run 48529153304 on b0272a4 (contract AA-PHONE-FOLD: fold.css's phone fold adopted)
+    '320x568': {   # 70 items (76 before AA-PHONE-FOLD, 49-156 px; 375x667's 24 now all fit, so it has no list)
+        's1a-135': 41, 's1a-150': 41, 's1a-165': 41, 's1a-195': 41, 's1a-210': 41, 's1a-225': 41, 's1a-255': 64,
+        's1a-270': 41, 's1a-285': 64, 's1a-315': 41, 's1a-330': 64, 's1a-345': 41, 's1a-375': 64, 's1a-390': 41,
+        's1a-405': 64, 's1a-435': 41, 's1a-450': 64, 's1a-465': 41, 's1a-495': 64, 's1a-510': 41, 's1a-525': 64,
+        's1a-555': 41, 's1a-570': 64, 's1a-585': 41, 's2b-1220': 14, 's2b-1255': 14, 's3a-0640-0815': 68,
+        's3a-0650-0925': 68, 's3a-0745-0930': 46, 's3a-0755-1020': 46, 's3a-0850-1015': 46, 's3a-0945-1120': 68,
+        's3a-1035-1210': 46, 's3a-1045-1315': 46, 's3a-1150-1320': 68, 's3a-1245-1430': 46, 's3a-1340-1505': 68,
+        's3a-1350-1635': 68, 's3a-1445-1705': 68, 's3a-1455-1625': 68, 's3a-1555-1730': 46, 's3a-1650-1805': 68,
+        's3a-1740-1925': 68, 's3a-1835-2020': 68, 's3a-1930-2115': 68, 's3a-2040-2210': 68, 's4a-1.2': 64,
+        's4a-1.3': 41, 's4a-1.5': 41, 's4a-1.6': 41, 's4a-1.7': 41, 's4a-1.75': 64, 's4a-1.8': 41, 's4a-2.1': 64,
+        's4a-2.25': 41, 's4a-2.4': 41, 's4a-2.5': 41, 's4a-2.9': 41, 's4a-3.1': 64, 's4a-3.25': 41, 's4a-3.3': 41,
+        's4a-3.6': 41, 's4a-3.75': 64, 's4a-4.2': 64, 's4a-4.5': 64, 's4a-4.7': 41, 's4a-4.8': 41, 's4a-5.4': 41,
+        's4a-5.9': 41, 's4a-6.5': 64},
 }
 
 # One screen of an item: the clock's box and place, then (with `val`) the option pressed and the screen after marking.
@@ -1080,7 +1216,7 @@ def check_bird(page, size, out, info):
     info.setdefault('bird', []).append((size, first['w']))
 
 
-def check(html, out, units, shard=None, sample=None):
+def check(html, out, units, shard=None, sample=None, assets=None):
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
     info, items = {}, None
     if 'bank' in units:
@@ -1105,7 +1241,7 @@ def check(html, out, units, shard=None, sample=None):
             for uid in browser:
                 with unit(uid):
                     size = tuple(int(x) for x in uid.split(' ')[1].split('x'))
-                    br, page, errs = open_page(pw, base, html, size)
+                    br, page, errs = open_page(pw, base, html, size, assets)
                     try:
                         if uid.startswith('why'):
                             if page.evaluate("() => { const d = document.querySelector('details#why'); return !d || d.open; }"):
@@ -1135,6 +1271,12 @@ def check(html, out, units, shard=None, sample=None):
                             st = int(uid.split(' ')[3][-1])
                             mine = [q for q in items if q['stage'] == st]
                             check_ck(page, mine[:sample] if sample else mine, size, aa, out, info, uid.split(' ')[3])
+                        elif uid.startswith('fold '):
+                            aa = uid.split(' ')[2] == 'Aa'
+                            if aa:
+                                page.evaluate("document.getElementById('a11yToggle').click()")
+                                page.evaluate("async () => { if (document.fonts && document.fonts.ready) await document.fonts.ready; }")
+                            check_fold(page, items[:sample] if sample else items, size, aa, out, info)
                         elif uid.startswith('bird'):
                             check_bird(page, size, out, info)
                         elif uid.startswith('play'):
@@ -1212,6 +1354,17 @@ PLANTS = [
     # BASE-60-TIDY (26 Nov 2026): the bird must be on a perch joined to the doorway whenever it is out.
     ('the perch removed', [('<g class="ck-perch"><rect x="7" y="18.7" width="29" height="1.3" fill="var(--text)"/><rect x="7.3" y="19" width="28.4" height=".7" fill="var(--brass-dim)"/></g>\n', '')],
      'bird 1920x955', r'the perch does not join the doorway to the bird \(there is no perch\)'),
+    # AA-PHONE-FOLD (10 Dec 2026): the component's Aa half of its condition dropped, and the working open by default in Aa.
+    ('fold.css\'s Aa condition removed', [('/schools/assets/fold.css', '''@media (max-width: 600px) {
+  body.accessible .maffs-fb-pic.maffs-fb-pic { order: 1; }
+  body.accessible .maffs-fb-pic.maffs-fb-pic-hide { display: none; }
+  body.accessible .maffs-fb-open .maffs-spare.maffs-spare { display: none; }
+}
+''', '')],
+     'fold 375x667 Aa', r'is displayed on a short or Aa phone|is not after Next on an Aa phone'),
+    ('the working open by default in Aa', [('/schools/assets/fold.css',
+                                            '  body.accessible .maffs-fb-more.maffs-fb-more:not(.maffs-fb-more-open) { display: none; }\n', '')],
+     'fold 320x568 Aa', r'the working is not collapsed when the feedback opens'),
     ('the perch left behind at the door', [('<g class="ck-perch"><rect x="7" y="18.7" width="29"', '<g class="ck-perch"><rect x="32" y="18.7" width="4"'),
                                            ('<rect x="7.3" y="19" width="28.4"', '<rect x="32.3" y="19" width="3.4"')],
      'bird 320x568', r'ms into a right answer the perch does not join the doorway to the bird \(opacity'),
@@ -1223,16 +1376,20 @@ def selftest(html, plants=None, shard=None):
     for what, edits, unit_id, want in (PLANTS if plants is None else plants):
         with (shard.unit('plant: ' + what) if shard is not None else contextlib.nullcontext()):
             try:
-                src = html
-                for old, new in edits:
-                    src = pc.apply_plant(src, old, new, name=what)
+                src, assets = html, {}
+                for e in edits:
+                    if len(e) == 3:   # (served path, old, new): a plant in a shared file
+                        path, old, new = e
+                        assets[path] = pc.apply_plant(assets.get(path) or open(os.path.join(ROOT, path.lstrip('/')), encoding='utf-8').read(), old, new, name=what)
+                    else:
+                        src = pc.apply_plant(src, e[0], e[1], name=what)
             except pc.StalePlant as e:
                 print('  self-test %-78s *** %s ***' % (what, e))
                 ok = False
                 continue
             got, err = [], None
             try:
-                check(src, got, [unit_id], sample=PLANT_SAMPLE)   # a fit plant needs only the first items' screens
+                check(src, got, [unit_id], sample=PLANT_SAMPLE, assets=assets)   # a fit plant needs only the first items' screens
             except Exception as e:  # noqa: BLE001
                 err = e
             hit = [g for g in got if re.search(want, g)]
@@ -1250,7 +1407,8 @@ def main():
     shard = bc.Shard(__file__, args)
     units = (['bank', 'play 375x667', 'why 1280x720', 'why 375x667', 'art 375x667', 'pic 375x667', 'pic 320x700', 'pic 320x568',
               'cuckoo 1280x720'] + ['fit %dx%d' % s for s in SIZES]
-             + ['ck %dx%d %s %s' % (s + (m, st)) for s in CK_SIZES for m in ('normal', 'Aa') for st in MODES] + ['bird 1920x955', 'bird 320x568'])
+             + ['ck %dx%d %s %s' % (s + (m, st)) for s in CK_SIZES for m in ('normal', 'Aa') for st in MODES] + ['bird 1920x955', 'bird 320x568']
+             + ['fold %dx%d %s' % (s + (m,)) for s, m in FOLD_SIZES])
     if args.selftest:
         units = []
     mine = shard.pick(units + ['plant: ' + p[0] for p in PLANTS])
@@ -1278,6 +1436,8 @@ def main():
         print('%s: below the fold in Aa at %s: %s %d px (clock: %s)' % (SLUG, size, qid, px, place))
     for tag, n in sorted(info.get('known', {}).items()):
         print('%s: %d item(s) at %s below the fold as on main (KNOWN_AA_OVER), the clock in the stage row, none lower than main' % (SLUG, n, tag))
+    for tag, n, rows in info.get('fold', []):
+        print('%s: the phone fold at %s on %d items (wrong and right answers): %s%s' % (SLUG, tag, n, 'the picture after Next, the spare options gone, the working behind its control (opens on a tap, closed on the next question)' if tag.endswith('Aa') and int(tag.split('x')[1].split(' ')[0]) <= 600 else ('the picture after Next, the spare options gone' if tag.endswith('Aa') or int(tag.split('x')[1].split(' ')[0]) <= 600 else 'every screen as before'), (' (the control %s)' % ', '.join('%s x%d' % kv for kv in sorted(rows.items()))) if rows else ''))
     for size, w in info.get('bird', []):
         print('%s: the bird at %dx%d (clock %g px): right out of the house from %d to %d ms of a right answer, back after; drooping on a wrong one; still under reduced motion; on its perch, joined to the doorway, at every one of those' % (SLUG, size[0], size[1], w, HOLD[0], HOLD[-1]))
     if 'played' in info:

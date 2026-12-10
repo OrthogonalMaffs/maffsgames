@@ -97,6 +97,7 @@ Jon" list below. Where a ruling and a canon section say more, the section has th
 | SR-35 | **On a phone, playability beats personality.** Decoration (pictures, characters, art, animation) shrinks or steps aside before it costs the fold or adds a scroll; it grows only where the screen has room. "No point being pretty or cute if it's unplayable because of scroll issues." | 26 Nov 2026 | Jon, 26 Nov 2026 (chat) |
 | SR-36 | **Feedback teaches.** Every marked answer shows why. After a wrong answer: the mistake named, where the game knows it, then the working. After a right answer: a short reason, one or two lines, never just "Correct" or a restated answer. This matters most in multiple choice, where a right answer may have been a guess. A game whose right-answer feedback gives no reason does not meet the rule. Rulings (Jon, 4 Dec 2026): (1) an escape room meets SR-36 through its named misconceptions and its hint ladder, not lock by lock; (2) SR-36 does not apply where a round has no right answer (Prisoner's Dilemma); (3) a reason one tap away does not meet it: every marked answer shows at least one line of reason (right) or working (wrong) without a tap, and a Why/Working card may hold the fuller version. Detail: docs/audits/feedback-teaches-survey-2026-12-04.md. | 1 Dec 2026; rulings 4 Dec 2026 | Jon, 1 Dec 2026 (chat); rulings 4 Dec 2026 |
 | SR-37 | **Gravity.** A question that uses the acceleration due to gravity states its value. A-Level questions take g = 9.8 m s⁻², as the A-Level exam papers instruct; every other level (KS3, GCSE, Core, L3, L4, Further) takes g = 9.81 m s⁻²; g = 10 is never used. | 3 Dec 2026 | Jon |
+| SR-38 | **Personality serves the student who dreads maths.** A game whose roster levels include Year 6, KS3 or GCSE (Essentials included) has a personality: its own lines, a situation, humour in Jon's voice. A game serving only L3, L4, A-Level, A-Level Year 2, Further or Core puts mathematical rigour and scaffolding first: personality there is welcome but optional, and a game without it is finished. Rigour is never traded for personality at any level, and SR-35 still applies on a phone. The levels are the palette rule's (§7.5): a light-palette game needs personality; a dark-palette game may have it. "To say EVERY game has to have personality indicates that it MUST be quirky which I would disagree with." | 10 Dec 2026 | Jon, 10 Dec 2026 (chat) |
 
 **Also recorded with SR-16 to SR-20** (Jon, 6 Oct 2026, 20:30):
 - Start screens and cards state what the code does (timers, scoring claims).
@@ -1331,8 +1332,9 @@ make the hint much taller, so in Six Sevens Next still lands below the fold at 3
 375 × 667 with Aa on. That is much better than before (1,077–1,268px down the page before,
 595–850px after) but not fixed. **Ruled 1 Oct 2026 (Jon): fixed once, in its own contract, across `six-sevens-bruv`, `free-daily-pizza`
 and `new-shapes`** (New Shapes' parallelogram asking screen is 11px over at 320 × 568 in Aa; Free Daily
-Pizza is not yet measured in Aa). Extending the picture-below-Next fallback to Aa mode on every phone is
-the obvious candidate; all three load the shared `schools/assets/opendyslexic.css`. See todo §3.9.
+Pizza is not yet measured in Aa). **Built 10 Dec 2026 (contract AA-PHONE-FOLD): fold.css's phone fold
+(`.maffs-fb-pic`, `.maffs-spare` in `.maffs-fb-open`, `.maffs-fb-more`) gives Aa on a phone the short screen's fold; It's
+Just Base 60, Bruv adopted it first, and the other games adopt it one per contract (todo AA-PHONE-FOLD-ADOPT).**
 
 **The gate: every answer option above the fold (26 Oct 2026, Jon's ruling; contract LOOK-REDS-2).**
 
