@@ -82,6 +82,10 @@ a.back-link:hover{color:var(--text)}
 /* One column with the feedback open: the stage's name gives way (the HUD still shows its number), as Base 60's stage row does
    on a short screen; "Diagrams not drawn accurately" stays. */
 @media (max-width:899px){#qcard:has(.play.fb-open) .stage-label{display:none}}
+/* DI Polly Gon's lines (SR-38): the start screen and the results (her band line; above "Next: Stage 3" or "Next: Stage 4",
+   the next stage's opening line). Never on a question: there it pushed every answer control down (THREE-GON-LIST, Jon,
+   10 Dec 2026). Text in the page's own type and colours. */
+.polly{max-width:34em;margin:.1rem auto .6rem;font-size:.95rem;line-height:1.35;text-align:center;color:var(--text)}
 /* Stage 4's rule buttons belong to the witness's question, so on one column they come straight after it, above the line-up. */
 .play.s4 .rules{order:25}
 @media (min-width:900px){
@@ -202,6 +206,7 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
   <div id="menu" class="screen active">
     <div class="header"><h1>3-gon Line-up</h1><div class="sub">Congruent triangles: find the matching pair, name the rule that proves it, and check the witness.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <img class="start-art" src="assets/start.webp" width="1672" height="941" alt="A cartoon police line-up of six different triangles with faces, each holding a blank placard, under a hanging lamp, with a coffee cup and a magnifying glass on a desk in the corner">
+    <p class="polly" id="pollyStart"></p>
     <div class="panel">
       <div class="mode-h">Pick a stage</div>
       <div class="calc-row"><span class="calc-badge" data-calc="not-allowed">Non-calculator</span></div>
@@ -254,6 +259,8 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
       <h2 id="resTitle">Stage done</h2>
       <div class="final-score" id="resScore">0</div>
       <div class="final-of" id="resOf">out of 8</div>
+      <p class="polly" id="pollyResult"></p>
+      <p class="polly" id="pollyNext" hidden></p>
       <div class="res-btns">
         <button class="btn solid" id="nextStageBtn" type="button">Next: Stage 2</button>
         <button class="btn" id="againBtn" type="button">Play this stage again</button>
@@ -336,7 +343,7 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
 {"id":"s4-12","stage":4,"criterion":"RHS","rule":"RHS","suspects":[{"n":1,"role":"culprit","facts":[["angle",2,90],["side",0,1,10],["side",1,2,5]],"criterion":"RHS","pts":[[-0.4,1.528],[6.4,1.528],[4.7,4.472]],"labels":[{"type":"right","vertex":2},{"type":"side","fact":["side",0,1,10],"text":"10 cm","x":3.0,"y":0.928,"box":[1.738,0.515,4.263,1.341]},{"type":"side","fact":["side",1,2,5],"text":"5 cm","x":6.676,"y":3.65,"box":[5.646,3.238,7.706,4.063]}]},{"n":2,"role":"stranger","facts":[["angle",2,90],["side",0,1,14],["side",1,2,6]],"criterion":"RHS","pts":[[4.317,-0.4],[4.317,6.4],[1.683,5.151]],"labels":[{"type":"right","vertex":2},{"type":"side","fact":["side",0,1,14],"text":"14 cm","x":5.717,"y":3.0,"box":[4.455,2.587,6.98,3.413]},{"type":"side","fact":["side",1,2,6],"text":"6 cm","x":2.572,"y":6.679,"box":[1.542,6.267,3.602,7.092]}]},{"n":3,"role":"drawn_alike","facts":[["angle",2,90],["side",0,1,10],["side",1,2,6]],"criterion":"RHS","pts":[[-0.4,1.528],[6.4,1.528],[4.7,4.472]],"labels":[{"type":"right","vertex":2},{"type":"side","fact":["side",0,1,10],"text":"10 cm","x":3.0,"y":0.928,"box":[1.738,0.515,4.263,1.341]},{"type":"side","fact":["side",1,2,6],"text":"6 cm","x":6.676,"y":3.65,"box":[5.646,3.238,7.706,4.063]}]},{"n":4,"role":"one_differs","facts":[["angle",2,90],["side",0,1,10],["side",1,2,7]],"criterion":"RHS","pts":[[4.7,-0.4],[4.7,6.4],[1.3,3.068]],"labels":[{"type":"right","vertex":2},{"type":"side","fact":["side",0,1,10],"text":"10 cm","x":6.1,"y":3.0,"box":[4.838,2.587,7.363,3.413]},{"type":"side","fact":["side",1,2,7],"text":"7 cm","x":2.16,"y":5.591,"box":[1.13,5.179,3.19,6.004]}]},{"n":5,"role":"twin","facts":[["angle",2,90],["side",0,1,10],["side",1,2,5]],"criterion":"RHS","pts":[[6.4,1.528],[-0.4,1.528],[1.3,4.472]],"labels":[{"type":"right","vertex":2},{"type":"side","fact":["side",0,1,10],"text":"10 cm","x":3.0,"y":0.928,"box":[1.738,0.515,4.263,1.341]},{"type":"side","fact":["side",1,2,5],"text":"5 cm","x":-0.676,"y":3.65,"box":[-1.706,3.238,0.354,4.063]}]},{"n":6,"role":"one_differs","facts":[["angle",2,90],["side",0,1,12],["side",1,2,5]],"criterion":"RHS","pts":[[4.288,-0.4],[4.288,6.4],[1.712,5.219]],"labels":[{"type":"right","vertex":2},{"type":"side","fact":["side",0,1,12],"text":"12 cm","x":5.688,"y":3.0,"box":[4.426,2.587,6.951,3.413]},{"type":"side","fact":["side",1,2,5],"text":"5 cm","x":2.583,"y":6.719,"box":[1.553,6.306,3.613,7.131]}]}],"pair":[1,5],"witness_says":[1,4],"witness_right":false,"witness_fooled_by":"one_differs"}
   ];
 
-  // Placeholders by Project Claude, 28 Nov 2026; Jon writes the real lines after playing.
+  // The named-mistake lines (SR-36): Project Claude, 28 Nov 2026; the witness pair reworded 10 Dec 2026. Final: Jon, 10 Dec 2026.
   var LINES = {
     enlarged: "Same shape, different size. That's an enlargement: similar, not congruent.",
     one_square_out: "Close, but one corner is a square out. Count the squares along each side.",
@@ -350,8 +357,18 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     no_hypotenuse: "RHS needs the hypotenuse, the side opposite the right angle. It isn't marked.",
     not_enough_wrong: "There is enough: these marks match a rule.",
     wrong_rule: "Not that rule. Check which sides and angles are marked, and where.",
-    witness_believed: "The witness was fooled.",
-    witness_doubted: "The witness was right this time."
+    witness_believed: "You believed the witness, but the witness was fooled.",
+    witness_doubted: "You doubted the witness, but the witness was right this time."
+  };
+  // DI Polly Gon, the game's detective (SR-38; contract THREE-GON-LIST, Jon, 10 Dec 2026): her line on the start screen,
+  // at the opening of Stages 3 and 4, and on the results screen by score (full, through half or more, low).
+  var POLLY = {
+    start: "DI Polly Gon: Six suspects. One of them is the triangle we're after. They all say they were somewhere else at the time, which is a tricky claim for a shape.",
+    stage3: "DI Polly Gon: Knowing it's them isn't enough. The court wants to know how you know.",
+    stage4: "DI Polly Gon: Our witness is certain. Our witness was also certain last week, about a hexagon. Check the evidence.",
+    full: "Every one of them, banged to rights. The Chief wants to know how you do it.",
+    through: "Good work. Most of the right triangles are behind bars.",
+    low: "We've arrested an isosceles for no reason. Again."
   };
 
   /* =====================================================================================================
@@ -465,6 +482,9 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id !== 'menu');
     MaffsLock.screen($(id));
+    // Each screen opens at its top: a student who scrolled the start screen to reach a stage must not land on a game
+    // screen with its stage button and back link scrolled off (verify-stage-exit.py, THREE-GON-LIST).
+    window.scrollTo(0, 0);
   }
   function begin(m, list) {
     MaffsLock.newSession();
@@ -677,9 +697,14 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     $('resTitle').textContent = 'Stage ' + mode.slice(-1) + ' done: ' + STAGES[mode.slice(-1)];
     $('resScore').textContent = score;
     $('resOf').textContent = 'out of ' + qs.length;
+    $('pollyResult').textContent = POLLY[score === qs.length ? 'full' : 2 * score >= qs.length ? 'through' : 'low'];
     var i = MODES.indexOf(mode);
     $('nextStageBtn').hidden = i >= MODES.length - 1;
     $('nextStageBtn').textContent = 'Next: Stage ' + (i + 2);
+    // The next stage's opening line, above its Next button: Stage 3's after Stage 2, Stage 4's after Stage 3.
+    var opener = POLLY['stage' + (i + 2)] || '';
+    $('pollyNext').textContent = opener;
+    $('pollyNext').hidden = !opener;
     show('results');
   });
 
@@ -725,6 +750,7 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (state === 'asking') fitBoard(); });
 
   /* ---------- wiring ---------- */
+  $('pollyStart').textContent = POLLY.start;
   $('stageList').addEventListener('click', function (e) { var b = e.target.closest('.stage-btn[data-mode]'); if (b) startMode(b.dataset.mode); });
   $('nextStageBtn').addEventListener('click', function () { var i = MODES.indexOf(mode); startMode(MODES[Math.min(i + 1, MODES.length - 1)]); });
   $('againBtn').addEventListener('click', function () { startMode(mode); });
@@ -755,7 +781,7 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     return null;
   }
   window.G3 = {
-    SLUG: SLUG, MODES: MODES, PER: PER, STAGES: copy(STAGES), LINES: copy(LINES),
+    SLUG: SLUG, MODES: MODES, PER: PER, STAGES: copy(STAGES), LINES: copy(LINES), POLLY: copy(POLLY),
     bank: function () { return copy(BANK); },
     working: function (id) { var q = item(id); return q ? working(q) : null; },
     ui: {
