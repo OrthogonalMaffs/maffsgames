@@ -48,13 +48,17 @@ from the page and works everything out again with its own code:
            Then the page's own test hook, G3.ui.answer (the lock-hint's answer, canon 7.6.0), on the first item of each
            stage: a wrong answer and a right one each mark the item so, without throwing (contract
            LARGE-SCREEN-ZOOM-HELPER, 2 Dec 2026: a wrong answer threw in Stage 3, whose items have no pair).
+  Polly    (contract THREE-GON-LIST step 2; the openings placed by Jon, 10 Dec 2026) the page's POLLY object is DI Polly Gon's
+           six lines, word for word; at 375x667 her start line in the <p> directly after the start picture; no line of hers on
+           any question screen; each stage's results show the band line under the score (full at 8 of 8, through at 4, low at
+           3) and, after Stages 2 and 3 only, the next stage's opening line between it and "Next: Stage 3" or "Next: Stage 4".
   Fit      at the four sizes, normal and Aa: for every item, the right answer and every wrong choice (every wrong pair, every
            wrong button, both witness steps): the feedback, Next included, ends above the fold (the viewport less the 40 px
            footer, in page coordinates) and the page does not scroll sideways. At 375x667 normal, each screen is also
            read: exactly the expected LINES line(s) in order, the working, the true answer lit (the pair, or the button),
            Next.
 
-Work units: "bank" (no browser), "working 375x667", "labels <W>x<H>" (four), "play 375x667", "fit <W>x<H> <normal|Aa>"
+Work units: "bank" (no browser), "working 375x667", "labels <W>x<H>" (four), "play 375x667", "polly 375x667", "fit <W>x<H> <normal|Aa>"
 (eight) and "plant: <what>" (one per planted fault).
 
     python scripts/verify-3-gon-line-up.py              # every unit, then the self-test
@@ -94,7 +98,7 @@ VIEW = (-2.0, -2.0, 8.0, 8.0)
 FULL = {'SSS', 'SAS', 'ASA', 'AAS', 'RHS'}
 RULES = ['SSS', 'SAS', 'ASA', 'RHS']
 
-# Contract step 3i, word for word.
+# Contract step 3i, word for word; the witness pair reworded by contract THREE-GON-LIST (10 Dec 2026, step 1).
 LINES_WANT = {
     'enlarged': "Same shape, different size. That's an enlargement: similar, not congruent.",
     'one_square_out': "Close, but one corner is a square out. Count the squares along each side.",
@@ -108,8 +112,17 @@ LINES_WANT = {
     'no_hypotenuse': "RHS needs the hypotenuse, the side opposite the right angle. It isn't marked.",
     'not_enough_wrong': "There is enough: these marks match a rule.",
     'wrong_rule': "Not that rule. Check which sides and angles are marked, and where.",
-    'witness_believed': "The witness was fooled.",
-    'witness_doubted': "The witness was right this time.",
+    'witness_believed': "You believed the witness, but the witness was fooled.",
+    'witness_doubted': "You doubted the witness, but the witness was right this time.",
+}
+# DI Polly Gon (SR-38), contract THREE-GON-LIST step 2, word for word.
+POLLY_WANT = {
+    'start': "DI Polly Gon: Six suspects. One of them is the triangle we're after. They all say they were somewhere else at the time, which is a tricky claim for a shape.",
+    'stage3': "DI Polly Gon: Knowing it's them isn't enough. The court wants to know how you know.",
+    'stage4': "DI Polly Gon: Our witness is certain. Our witness was also certain last week, about a hexagon. Check the evidence.",
+    'full': "Every one of them, banged to rights. The Chief wants to know how you do it.",
+    'through': "Good work. Most of the right triangles are behind bars.",
+    'low': "We've arrested an isosceles for no reason. Again.",
 }
 
 
@@ -134,6 +147,20 @@ def lines_of(html):
             raise ValueError('a LINES line this script cannot read: %r' % ln[:60])
         if k.group(1) in out:
             raise ValueError('LINES has %s twice' % k.group(1))
+        out[k.group(1)] = json.loads(k.group(2))
+    return out
+
+
+def polly_of(html):
+    """The page's POLLY object, read from its source as LINES is: {key: line}."""
+    m = re.search(r'\n  var POLLY = \{\n(.*?)\n  \};', html, re.S)
+    if not m:
+        raise ValueError('no POLLY object in the page')
+    out = {}
+    for ln in m.group(1).split('\n'):
+        k = re.match(r'^\s+([a-z0-9_]+): (".*"),?$', ln)
+        if not k or k.group(1) in out:
+            raise ValueError('a POLLY line this script cannot read, or a key twice: %r' % ln[:60])
         out[k.group(1)] = json.loads(k.group(2))
     return out
 
@@ -970,6 +997,65 @@ def check_hook(page, items, out):
     page.evaluate("document.getElementById('menuBtn').click()")
 
 
+# What of DI Polly Gon is on screen: each of her places, its text when it is shown (null when not), and where.
+POLLY_JS = r"""() => {
+  const v = id => { const e = document.getElementById(id);
+    return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' ? e.textContent : null; };
+  const box = id => document.getElementById(id).getBoundingClientRect();
+  const game = document.getElementById('game');
+  return { start: v('pollyStart'), result: v('pollyResult'), next: v('pollyNext'),
+           inGame: game.innerText.includes('DI Polly Gon') || game.querySelectorAll('.polly').length,
+           results: document.getElementById('results').classList.contains('active'),
+           under: box('pollyResult').top >= box('resScore').bottom - 0.5,
+           aboveNext: !v('pollyNext') || (box('pollyNext').top >= box('pollyResult').bottom - 0.5 && box('pollyNext').bottom <= box('nextStageBtn').top + 0.5),
+           nextBtn: v('nextStageBtn'), score: G3.ui.score() };
+}"""
+
+# One run of each stage with a planted score: 8, 4 (the boundary) and 3 of 8, and 8 again in Stage 4.
+POLLY_RUNS = [(1, 8, 'full'), (2, 4, 'through'), (3, 3, 'low'), (4, 8, 'full')]
+
+
+def check_polly(page, html, out, info):
+    """DI Polly Gon (contract THREE-GON-LIST step 2, as Jon placed the openings on 10 Dec 2026): the six lines word for word;
+    the start line after the start picture; never on a question; on each results screen the band line under the score and,
+    after Stages 2 and 3, the next stage's opening line between it and "Next: Stage 3" or "Next: Stage 4"."""
+    try:
+        got = polly_of(html)
+    except ValueError as e:
+        out.append('polly: %s' % e)
+        got = {}
+    for k in sorted(set(POLLY_WANT) | set(got)):
+        if got.get(k) != POLLY_WANT.get(k):
+            out.append('polly: POLLY %s reads %r, not the contract\'s %r' % (k, got.get(k), POLLY_WANT.get(k)))
+    menu = html[html.find('<div id="menu"'):html.find('<div id="game"')]
+    if not re.search(r'<img class="start-art"[^>]*>\s*<p class="polly" id="pollyStart">', menu):
+        out.append('polly: the start screen has no <p class="polly" id="pollyStart"> directly after the start picture')
+    a = page.evaluate(POLLY_JS)
+    if a['start'] != POLLY_WANT['start']:
+        out.append('polly: the start screen shows %r, not her start line' % a['start'])
+    for st, k, band in POLLY_RUNS:
+        m = 'stage-%d' % st
+        page.evaluate("(m) => document.querySelector('#stageList .stage-btn[data-mode=\"' + m + '\"]').click()", m)
+        for i in range(PER):
+            a = page.evaluate(POLLY_JS)
+            if a['inGame']:
+                out.append('polly: %s question %d shows a Polly line on the question screen' % (m, i + 1))
+            page.evaluate("(r) => G3.ui.answer(r)", i < k)
+            page.evaluate("G3.ui.next()")
+        a = page.evaluate(POLLY_JS)
+        want_next = POLLY_WANT.get('stage%d' % (st + 1))
+        if not a['results'] or a['score'] != k:
+            out.append('polly: a %s run of %d right did not reach the results with that score (%s)' % (m, k, a))
+        else:
+            if a['result'] != POLLY_WANT[band] or not a['under']:
+                out.append('polly: %s, %d of %d, shows %r%s, not the %s line under the score' % (m, k, PER, a['result'], '' if a['under'] else ' (not under the score)', band))
+            if a['next'] != want_next or not a['aboveNext']:
+                out.append('polly: %s results show %r%s as the next stage\'s line, not %r directly above its Next button'
+                           % (m, a['next'], '' if a['aboveNext'] else ' (not between the band line and Next)', want_next))
+        page.evaluate("document.getElementById('menuBtn').click()")
+    info['polly'] = True
+
+
 def check(html, out, units, shard=None, sample=None):
     unit = shard.unit if shard is not None else (lambda uid: contextlib.nullcontext())
     info = {}
@@ -1006,6 +1092,8 @@ def check(html, out, units, shard=None, sample=None):
                             check_working(page, every, out, info)   # cheap: always every item
                         elif uid.startswith('labels'):
                             check_labels(page, items, size, out, info)
+                        elif uid.startswith('polly'):
+                            check_polly(page, html, out, info)
                         elif uid.startswith('play'):
                             for m in MODES:
                                 play(page, m, items, out)
@@ -1160,7 +1248,7 @@ def main():
     ap.add_argument('--selftest', action='store_true', help='the planted faults only')
     args = ap.parse_args()
     shard = bc.Shard(__file__, args)
-    units = (['bank', 'working 375x667'] + ['labels %dx%d' % s for s in SIZES] + ['play 375x667']
+    units = (['bank', 'working 375x667'] + ['labels %dx%d' % s for s in SIZES] + ['play 375x667', 'polly 375x667']
              + ['fit %dx%d %s' % (s + (m,)) for s in SIZES for m in ('normal', 'Aa')])
     if args.selftest:
         units = []
@@ -1181,6 +1269,8 @@ def main():
         print('%s: %d drawings at %dx%d: corners, label points, arcs and squares the bank\'s' % (SLUG, n, size[0], size[1]))
     if 'ink_worst' in info:
         print('%s: every label\'s ink inside its bank box; the least room at any edge: %.3f drawing units' % (SLUG, -info['ink_worst']))
+    if 'polly' in info:
+        print('%s: DI Polly Gon\'s six lines word for word; the start screen, each results band (8, 4 and 3 of 8) and the Stage 3 and 4 openings above their Next buttons; none on a question' % SLUG)
     if 'played' in info:
         print('%s: %d stages played to the end at 375x667 (right and wrong in turn)' % (SLUG, info['played']))
     for tag, n, worst in info.get('fit', []):
