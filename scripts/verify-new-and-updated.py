@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-# ci-line: New and updated (dated homepage cards, ordering, cap, deduplication, expiry, unchanged filter sets and phone compact controls; the strips' New flags expire on the same rule; four plants caught) | --selftest
+# ci-line: New and updated (the view's dated cards, ordering, cap, one card per game, expiry, badges, filter sets and phone compact controls; the strips' New flags expire on the same rule; four plants caught) | --selftest
 # ci-deps: index.html
 """NEW-AND-UPDATED, Jon, 3 Nov 2026. Browser observations checked against
-the level cards' metadata, read independently in Python. No production requests.
+the cards' metadata in the markup, read independently in Python. No production requests.
+Since NEW-LOOK-A2 (10 Dec 2026) New and updated is one of the finder's views (/#new): it holds the games' own cards,
+moved, not copies.
 The only clock replacement is in the test's served copy of the page.
 """
 import argparse
@@ -22,7 +24,7 @@ PAGE = ROOT / 'index.html'
 TODAY = date(2026, 11, 3)
 SIZES = [(320, 568), (375, 667), (390, 844)]
 NOTE = ("The newest games first, and games that have had real work done: new questions, new levels or new help. "
-        "Each one is also in its level section below. Every game feeds the leaderboards and keeps a score history on your device.")
+        "Every game feeds the leaderboards and keeps a score history on your device.")
 
 
 class Attrs(HTMLParser):
@@ -31,8 +33,8 @@ class Attrs(HTMLParser):
 
 
 def level_cards(src):
-    """Read original cards only; the generated section cannot supply expectations."""
-    src = src[src.index('<!-- KS3 SECTION -->'):]
+    """The cards as the markup has them; the view the script builds cannot supply expectations."""
+    src = src[src.index('<!-- FINDER CARDS -->'):]
     cards = []
     for match in re.finditer(r'<a\b[^>]*class="game-card"[^>]*>(.*?)</a>', src, re.S):
         parser = Attrs()
@@ -42,7 +44,7 @@ def level_cards(src):
         cards.append(dict(attrs, slug=attrs['href'].split('?')[0],
                           title=unescape(title.group(1)).strip(),
                           text=unescape(re.sub('<[^>]+>', ' ', match.group(1))).lower()))
-    assert len(cards) > 100, 'level card parser is blind'
+    assert len(cards) > 100, 'card parser is blind'
     return cards
 
 
@@ -60,7 +62,7 @@ def expected(cards, today):
 
 
 def source_check(src):
-    section = src[src.index('<!-- NEW AND UPDATED SECTION -->'):src.index('<!-- KS3 SECTION -->')]
+    section = src[src.index('<!-- NEW AND UPDATED SECTION -->'):src.index('<!-- FINDER CARDS -->')]
     return ['hand card left in section'] if re.search(r'class="game-card"', section) else []
 
 
@@ -76,7 +78,7 @@ def open_page(browser, base, src, today, size=(1280, 900)):
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda err: errors.append(str(err)))
-    page.goto(base + '/?cb=new-and-updated-' + today.isoformat(), wait_until='load')
+    page.goto(base + '/?cb=new-and-updated-' + today.isoformat() + '#new', wait_until='load')
     page.evaluate('document.fonts.ready')
     return ctx, page, errors
 
@@ -109,39 +111,39 @@ def check_page(page, cards, today):
         fails.append('leaderboards link lost')
     if page.locator('#cmpNew').get_attribute('data-mfg-section') != 'new-and-updated':
         fails.append('section label changed')
-    # Independently derive each set from the level cards, including uncapped live
-    # games. Compare DOM flags and the portal's de-duplicated count.
-    for level, topic, search, fresh in [
-            ('all', 'all', '', False), ('all', 'all', '', True),
-            ('gcse', 'all', '', True), ('ks3', 'number', '', True),
-            ('all', 'statistics', '', True), ('all', 'all', 'pies', True),
-            ('all', 'all', 'no-such-game-xyz', True)]:
-        live_slugs = {c['slug'] for c in want}
+    # Every live game, not only the twelve the view holds, is flagged and badged; no other card is.
+    live_slugs = {c['slug'] for c in want}
+    badged = page.evaluate("() => [...document.querySelectorAll('.game-card')].filter(c => c.dataset.fresh === '1' && "
+                           "c.querySelector('.fresh-badge')).map(c => c.getAttribute('href').split('?')[0])")
+    if sorted(badged) != sorted(live_slugs):
+        fails.append('badged cards differ from the live games: %s' % sorted(set(badged) ^ live_slugs))
+    # Independently derive each filtered set from the cards' markup. Compare what shows and the portal's count.
+    for levels, topics, search in [
+            ([], [], 'pies'), (['gcse'], [], ''), (['ks3'], ['number'], ''), ([], ['statistics'], ''),
+            (['gcse', 'core'], ['statistics', 'number'], ''), (['l4'], [], 'normal'), ([], [], 'no-such-game-xyz')]:
         # Whether a card matches the search is asked of the page's own MaffsSearch.match (the one search rule,
-        # schools/assets/search.js; contract SEARCH-KEYWORDS, Amendment 1), never restated here. It is asked card by
-        # card, the page's level cards aligned with the source cards read above, so level, topic and fresh still have
-        # to hold for the same copy of a game.
-        dom = page.evaluate("q => [...document.querySelectorAll('.game-card')].filter(c => !c.closest('#cmpNew'))"
-                            ".map(c => [c.getAttribute('href'), !q || window.MaffsSearch.match(c, q)])", search)
+        # schools/assets/search.js; contract SEARCH-KEYWORDS, Amendment 1), never restated here.
+        dom = page.evaluate("""q => { setView('all');
+            return [...document.querySelectorAll('.game-card')]
+              .map(c => [c.getAttribute('href'), !q || window.MaffsSearch.match(c, q)]); }""", search)
         if [h for h, _ in dom] != [c['href'] for c in cards]:
-            fails.append('the page\'s level cards differ from the source cards (%d on the page, %d read)' % (len(dom), len(cards)))
+            fails.append('the page\'s cards differ from the source cards (%d on the page, %d read)' % (len(dom), len(cards)))
             continue
         selected = {c['slug'] for c, (_, hit) in zip(cards, dom)
-                    if (level == 'all' or level in c.get('data-levels', ''))
-                    and (topic == 'all' or topic in c.get('data-topics', ''))
-                    and hit
-                    and (not fresh or c['slug'] in live_slugs)}
+                    if (not levels or any(x in c.get('data-levels', '') for x in levels))
+                    and (not topics or any(x in c.get('data-topics', '') for x in topics))
+                    and hit}
         observed = page.evaluate("""s => {
-            activeLevel=s.level; activeTopic=s.topic; freshOnly=s.fresh;
+            activeLevels=s.levels; activeTopics=s.topics;
             document.getElementById('searchInput').value=s.search;
             applyFilters(); compactSecondary();
-            return {slugs:[...new Set([...document.querySelectorAll('.game-card:not(.hidden)')]
-                    .map(c=>c.getAttribute('href').split('?')[0]))].sort(),
+            return {slugs:[...document.querySelectorAll('.game-card:not(.hidden)')]
+                    .map(c=>c.getAttribute('href').split('?')[0]).sort(),
                     count:document.getElementById('gameCount').textContent};
-        }""", dict(level=level, topic=topic, search=search, fresh=fresh))
+        }""", dict(levels=levels, topics=topics, search=search))
         if observed['slugs'] != sorted(selected) or observed['count'] != (
                 str(len(selected)) + (' game' if len(selected) == 1 else ' games')):
-            fails.append('filter results changed: %s: %s' % ((level, topic, search, fresh), observed))
+            fails.append('filter results wrong: %s: %s' % ((levels, topics, search), observed))
     return fails
 
 
@@ -189,28 +191,28 @@ def check_future(page, slug='games/y-so-steep/'):
 def check_phone(page):
     fails = []
     group = page.locator('#cmpNew')
-    n = page.locator('#cmpNew .game-card').count()
-    if 'cmp-on' not in group.get_attribute('class') or 'cmp-open' in group.get_attribute('class'):
-        fails.append('phone is not initially compact')
-    if page.locator('#cmpNew [data-cmp-count]').inner_text() != str(n):
+    cards = page.locator('#cmpNew .game-card')
+    n = cards.count()
+    # A reader who asked for this view sees its cards; its button folds them away and brings them back.
+    if 'cmp-on' not in group.get_attribute('class') or 'cmp-open' not in group.get_attribute('class'):
+        fails.append('phone view does not arrive open in its compact form')
+    if page.locator('#cmpNew [data-cmp-count]').text_content() != str(n) or not n:
         fails.append('phone summary count is stale')
-    if page.locator('#cmpNew .game-card').first.is_visible():
-        fails.append('phone cards visible before opening')
+    if not cards.first.is_visible():
+        fails.append('phone cards hidden on arrival')
     toggle = page.locator('#cmpNew .cmp-toggle')
     toggle.click()
-    if toggle.get_attribute('aria-expanded') != 'true' or not page.locator('#cmpNew .game-card').first.is_visible():
+    if toggle.get_attribute('aria-expanded') != 'false' or cards.first.is_visible():
+        fails.append('phone toggle does not close cards')
+    toggle.click()
+    if toggle.get_attribute('aria-expanded') != 'true' or not cards.first.is_visible():
         fails.append('phone toggle does not open cards')
     if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
         fails.append('phone sideways overflow')
-    toggle.click()
-    if toggle.get_attribute('aria-expanded') != 'false' or page.locator('#cmpNew .game-card').first.is_visible():
-        fails.append('phone toggle does not close cards')
-    # Use the actual control to check that the existing compact listener updates
-    # its summary after filtering.
+    # Use the actual control: a pressed chip puts the view away and shows the results.
     page.locator('.filter-btn.gcse').click()
-    visible = page.locator('#cmpNew .game-card:not(.hidden)').count()
-    if page.locator('#cmpNew [data-cmp-count]').inner_text() != str(visible):
-        fails.append('phone filtered count is stale')
+    if group.is_visible() or cards.count() or not page.locator('#gameGrid .game-card:not(.hidden)').count():
+        fails.append('phone chip does not replace the view with results')
     return fails
 
 

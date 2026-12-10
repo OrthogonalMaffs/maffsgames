@@ -372,12 +372,11 @@ a.strip:hover .strip-go { text-decoration: underline; text-underline-offset: 3px
   .section-heading { margin: 32px 0 16px; }
   .section-label { font-size: 22px; }
 }
-/* Phones: the nav takes its own row under the logo and slides sideways rather than wrapping. */
+/* Phones: the nav takes its own row under the logo and wraps; it never scrolls sideways (NEW-LOOK-A2). */
 @media (max-width: 600px) {
   .site-header-inner { gap: 0; }
-  .site-nav { flex: 1 1 100%; justify-content: space-between; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -5px; }
-  .site-nav::-webkit-scrollbar { display: none; }
-  .site-nav a { padding: 0 5px; font-size: 13px; }
+  .site-nav { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; gap: 0 4px; margin: 0 -5px; }
+  .site-nav a { min-width: 44px; justify-content: center; padding: 0 6px; font-size: 13px; }
   .section-label { white-space: normal; }
   .section-rule { min-width: 24px; }
 }
