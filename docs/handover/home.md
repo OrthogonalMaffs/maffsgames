@@ -16,6 +16,12 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-10 (home): NEW-LOOK-A3b (search tightened; branch new-look, PR #1034, Shared tier)
+Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3b.md`. Not merged: waits for Jon's "merge" at the switch-over.
+- Done: other names match whole words (plus s/es); `tan, tangent` group deleted; `y mx c, gradient, straight line graph`; title matches listed first (`.card-title`, and `.card-name` on /essentials/, where a search also reorders the topic sections and clearing restores them).
+- Parked for Project Claude, two of the six over-matches: "diff" still finds Scale Factor Scaling (typed words match inside "difference"; found() was to stay unchanged); "average" still finds Squared Squirrel (its card says "means", which is "mean" plus "s").
+- "pythagerus" is 4 edits from the title's "Pythag", so in the fuzzy pass a title also counts if it has a name from a group the typed word nearly matches.
+
 ## 2026-12-10 (home): NEW-LOOK-A3 (search made forgiving; branch new-look, PR #1034, Shared tier)
 Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3.md`. Not merged: waits for Jon's "merge" at the switch-over.
 - Done: `search.js` tidies the typing, matches words of 3 letters or fewer as whole words, knows other names (SYNONYMS), and `MaffsSearch.filter` shows close matches under "Did you mean" only when nothing matches exactly. The portal and `/essentials/` both use it; `result_count` / `n` still count exact matches.

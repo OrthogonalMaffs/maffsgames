@@ -5,6 +5,9 @@
    MaffsSearch.filter(cards, query) -> { cards: [...], fuzzy: true|false }
      The exact pass over the cards; only if it finds none, the fuzzy pass. fuzzy is true when the cards returned are
      close matches rather than exact ones, and the page then says "Did you mean one of these?".
+     Order: cards whose title (.card-title, or .card-name on /essentials/) has a query word or another name for it come
+     first, then the rest, each part in the order given. In the fuzzy pass a near-word in the title counts too, and so
+     do the names of a group the typed word is a near-miss for ("pythagerus" lifts "Just Pythag It, Bruv").
 
    MaffsSearch.match(card, query) -> boolean, the exact pass:
      - the haystack is the card's text plus its data-keywords (written from data/games.json by scripts/apply-meta.py and
@@ -14,8 +17,9 @@
      - every query word must be found. A word of 3 letters or fewer must be a whole word, or that word plus "s", "e" or
        "es" ("sin" finds "sine", not "using"). A longer word may sit inside another, and one ending in "s" also matches
        without it ("circles" finds "circle");
-     - a word or phrase in SYNONYMS is also found by any other name in its group;
-     - an empty query matches every card. No ranking.
+     - a word or phrase in SYNONYMS is also found by any other name in its group, as a whole word (or that word plus
+       "s" or "es"): "mode" does not find "model";
+     - an empty query matches every card.
 
    The fuzzy pass: a word of 5 to 7 letters may be 1 edit from a word on the card, one of 8 or more 2 edits (a letter
    added, dropped or changed, or two neighbours swapped). Shorter words stay exact.
@@ -32,7 +36,6 @@
     ['trig', 'trigonometry', 'sohcahtoa'],
     ['sin', 'sine'],
     ['cos', 'cosine'],
-    ['tan', 'tangent'],
     ['diff', 'differentiation', 'differentiate', 'derivative'],
     ['hcf', 'highest common factor'],
     ['lcm', 'lowest common multiple'],
@@ -41,7 +44,7 @@
     ['standard form', 'scientific notation'],
     ['indices', 'index', 'powers'],
     ['graph', 'graf'],
-    ['y mx c', 'straight line', 'gradient'],
+    ['y mx c', 'gradient', 'straight line graph'],
     ['nth term', 'sequence']
   ];
 
@@ -68,9 +71,11 @@
     return word.charAt(word.length - 1) === 's' && hay.text.indexOf(word.slice(0, -1)) !== -1;
   }
 
-  // Another name from a group: one word is found like a typed word, a phrase must be there as a phrase.
+  // Another name from a group: one word must be a whole word (or plus "s" or "es"), a phrase must be there as a phrase.
   function foundName(hay, name) {
-    if (name.length === 1) return found(hay, name[0]);
+    if (name.length === 1) {
+      return [name[0], name[0] + 's', name[0] + 'es'].some(function (w) { return hay.words.indexOf(w) !== -1; });
+    }
     var phrase = ' ' + name.join(' ');
     return hay.text.indexOf(phrase + ' ') !== -1 || hay.text.indexOf(phrase + 's ') !== -1;
   }
@@ -117,8 +122,12 @@
     return Math.min(one[b.length], max + 1);
   }
 
+  function allowed(word) {
+    return word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0;
+  }
+
   function near(hay, word) {
-    var max = word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0;
+    var max = allowed(word);
     if (!max) return false;
     return hay.words.some(function (w) { return distance(word, w, max) <= max; });
   }
@@ -142,13 +151,39 @@
     });
   }
 
+  // The names of every group with a one-word name the typed word is a near-miss for.
+  function meantNames(word) {
+    var max = allowed(word), names = [];
+    if (!max) return names;
+    SYNONYMS.map(function (g) { return g.map(tokens); }).forEach(function (g) {
+      if (g.some(function (n) { return n.length === 1 && distance(word, n[0], max) <= max; })) names = names.concat(g);
+    });
+    return names;
+  }
+
+  function titleFirst(cards, units, fuzzy) {
+    var first = [], rest = [];
+    cards.forEach(function (card) {
+      var el = card.querySelector('.card-title, .card-name');
+      var words = tokens(el ? el.textContent : '');
+      var title = { words: words, text: ' ' + words.join(' ') + ' ' };
+      var named = function (name) { return foundName(title, name); };
+      var inTitle = units.some(function (u) {
+        return u.words.some(function (w) { return found(title, w); }) || u.others.some(named) ||
+          (fuzzy && u.words.some(function (w) { return near(title, w) || meantNames(w).some(named); }));
+      });
+      (inTitle ? first : rest).push(card);
+    });
+    return first.concat(rest);
+  }
+
   function filter(cards, query) {
     var list = Array.prototype.slice.call(cards);
     var units = parse(query);
     var exact = list.filter(function (c) { return match(c, query); });
-    if (exact.length || !units.length) return { cards: exact, fuzzy: false };
+    if (exact.length || !units.length) return { cards: titleFirst(exact, units, false), fuzzy: false };
     var close = list.filter(function (c) { return closeMatch(c, units); });
-    return { cards: close, fuzzy: close.length > 0 };
+    return { cards: titleFirst(close, units, true), fuzzy: close.length > 0 };
   }
 
   window.MaffsSearch = { match: match, filter: filter };

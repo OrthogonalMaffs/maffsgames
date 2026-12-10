@@ -70,6 +70,21 @@
       }
       return true;
     }
+    // Shows the cards in the order search.js returned them: within each section, and the section holding the first
+    // result first. With no search every card comes back in the page's own order, which puts the page back.
+    var arranged = false;
+    function arrange(results) {
+      if (!state.q.trim() && !arranged) return;
+      arranged = !!state.q.trim();
+      var order = results.concat(cards.filter(function (c) { return results.indexOf(c) === -1; }));
+      order.forEach(function (c) { c.parentNode.appendChild(c); });
+      var rank = function (s) {
+        for (var i = 0; i < order.length; i++) if (s.contains(order[i])) return i;
+        return order.length;
+      };
+      sections.slice().sort(function (a, b) { return rank(a) - rank(b); })
+        .forEach(function (s) { s.parentNode.appendChild(s); });
+    }
     function apply() {
       var n = 0;
       var q = state.q.trim();
@@ -82,6 +97,7 @@
       sections.forEach(function (s) {
         s.classList.toggle('cf-hidden', !s.querySelector(cfg.cards + ':not(.cf-hidden)'));
       });
+      arrange(found.cards);
       els.count.textContent = n + (n === 1 ? ' game' : ' games');
       els.empty.hidden = n !== 0;
       var fuzzy = found.fuzzy && n > 0;
@@ -185,9 +201,12 @@
     function sizeBar() { document.documentElement.style.setProperty('--cf-bar-h', bar.offsetHeight + 'px'); }
     function showResults() {
       sizeBar();
+      // The first on the page as it stands now: a search reorders sections and cards.
       var first = null, card = null;
-      for (var i = 0; i < sections.length && !first; i++) if (!sections[i].classList.contains('cf-hidden')) first = sections[i];
-      for (var j = 0; j < cards.length && !card; j++) if (!cards[j].classList.contains('cf-hidden')) card = cards[j];
+      var onPage = sections.length ? document.querySelectorAll(cfg.sections) : [];
+      for (var i = 0; i < onPage.length && !first; i++) if (!onPage[i].classList.contains('cf-hidden')) first = onPage[i];
+      var inOrder = document.querySelectorAll(cfg.cards);
+      for (var j = 0; j < inOrder.length && !card; j++) if (!inOrder[j].classList.contains('cf-hidden')) card = inOrder[j];
       var target = first || empty, barH = bar.offsetHeight;
       // The section's heading under the bar when it and the first card both fit; otherwise the first card itself, so its
       // Play target is whole on screen (a section with a note and a long card does not fit a short phone).

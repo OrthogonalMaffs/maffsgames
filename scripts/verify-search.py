@@ -70,7 +70,16 @@ MUST_FIND = [
     ('pythag', 'just-pythag-it-bruv'), ('sin', 'its-a-sine'), ('tan', 'cast-away'), ('hcf', 'venn-diagrams-again'),
     ('sohcahtoa', 'its-a-sine'), ('percent', 'its-on-sale'), ('%', 'its-on-sale'),
 ]
-MUST_NOT = [('tan', 'standard-form-blitz'), ('sin', 'boolean-blitz')]
+MUST_FIND += [('gradient', 'y-so-steep')]
+# NEW-LOOK-A3b: other names match whole words only, and two groups that mixed meanings were fixed. "derivative", not
+# "diff", for Scale Factor Scaling: typed words still match inside words, and its card says "difference". Not
+# ('average', 'squared-squirrel'): its card says "means", and another name may take a plural "s".
+MUST_NOT = [('tan', 'standard-form-blitz'), ('sin', 'boolean-blitz'),
+            ('average', 'how-many-parts'), ('derivative', 'scale-factor-scaling'),
+            ('index', 'maffscards'), ('gradient', 'angle-ace'), ('tan', 'circle-theorem-spotter')]
+# (query, listed first, listed after): checked on a page that shows both.
+BEFORE = [('pythagerus', 'just-pythag-it-bruv', 'i-found-a-mark')]
+TITLE_QUERY = 'fraction'   # where a card shown has it in its title, the first card listed does
 EXACT_QUERY, TYPO_QUERY = 'pythag', 'pythagerus'
 MARKUP = '<b>zzqx</b>'
 NONSENSE = 'zzqx'
@@ -185,7 +194,9 @@ def check_page(br, base, which, sources, out, report=None):
                              " && typeof window.MaffsSearch.filter === 'function'"):
             out.append('%s: window.MaffsSearch.match and .filter are not loaded' % which)
             return
-        on_page = set(page.evaluate("([sel]) => [...document.querySelectorAll(sel)].map(%s)" % SLUG_OF, [cfg['cards']]))
+        slugs = "([sel]) => [...document.querySelectorAll(sel)].map(%s)" % SLUG_OF
+        as_loaded = page.evaluate(slugs, [cfg['cards']])
+        on_page = set(as_loaded)
         if which == 'portal':
             for text, kw, q, want, got in page.evaluate(UNIT_JS, UNIT):
                 if got != want:
@@ -215,6 +226,23 @@ def check_page(br, base, which, sources, out, report=None):
         for q, slug in MUST_NOT:
             if slug in search(page, which, q)['shown']:
                 out.append('%s: %r shows %s, and should not' % (which, q, slug))
+        for q, earlier, later in BEFORE:
+            shown = search(page, which, q)['shown']
+            if earlier in shown and later in shown:
+                if shown.index(earlier) > shown.index(later):
+                    out.append('%s: %r lists %s before %s' % (which, q, later, earlier))
+            elif which == 'portal':
+                out.append('portal: %r should show both %s and %s, shows %s' % (q, earlier, later, ', '.join(shown[:8])))
+        search(page, which, TITLE_QUERY)
+        titles = page.evaluate("([sel]) => [...document.querySelectorAll(sel)].filter(c => c.getClientRects().length)"
+                               ".map(c => c.querySelector('.card-title, .card-name').textContent)", [cfg['cards']])
+        titled = any(TITLE_QUERY in t.lower() for t in titles)
+        if (which == 'portal' and not titled) or (titled and TITLE_QUERY not in titles[0].lower()):
+            out.append('%s: %r should list a title match first, lists %s' % (which, TITLE_QUERY, titles[:3]))
+        # Clearing the search puts the page's own order back.
+        search(page, which, '')
+        if which == 'essentials' and page.evaluate(slugs, [cfg['cards']]) != as_loaded:
+            out.append('%s: clearing the search does not restore the order of the cards' % which)
         says = lambda: page.evaluate(SAYS, [cfg['meant'], cfg['message']])
         flag = lambda q: page.evaluate("([sel, q]) => window.MaffsSearch.filter(document.querySelectorAll(sel), q).fuzzy",
                                        [cfg['cards'], q])
@@ -268,6 +296,10 @@ def plants():
             js, "if (exact.length || !units.length) return", "if (!units.length) return", 'fuzzy always')}),
         ('the short-word rule removed (back to substring)', lambda: {'search.js': pc.apply_plant(
             js, "if (word.length <= 3) {", "if (false) {", 'short words as substrings')}),
+        ('other names matched as substrings again', lambda: {'search.js': pc.apply_re_plant(
+            js, r'return \[name\[0\], name\[0\] \+ \'s\'.*?;\n', 'return found(hay, name[0]);\n', 'foundName as substring')}),
+        ('the title-first order removed', lambda: {'search.js': pc.apply_plant(
+            js, "return first.concat(rest);", "return cards;", 'title-first removed')}),
         ('SYNONYMS emptied', lambda: {'search.js': pc.apply_re_plant(
             js, r'var SYNONYMS = \[[\s\S]*?\n  \];', 'var SYNONYMS = [];', 'SYNONYMS emptied')}),
         ('the query inserted as HTML', lambda: {
