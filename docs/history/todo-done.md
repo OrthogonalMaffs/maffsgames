@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by D-BY-DX-SR38, 10 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 93f0a53, word for word. Done: Jon played it; look signed off 10 Dec 2026; LINES final under SR-38; the start picture stays where it is built; the tagline is the portal description already in data/games.json. Not done: the listing (where it goes on the portal, then the listing contract), so the row stays in `docs/todo.md`, rewritten to that.
+
+### D-BY-DX
+
+| D-BY-DX | **"d by dx? Why?" (`d-by-dx-why`), Jon's Level 3 calculus game: Phase 1, differentiation, and Phase 2, integration, merged unlisted** (contracts D-BY-DX-BUILD, 26 Nov 2026, D-BY-DX-GRAPH, 27 Nov, and D-BY-DX-INTEGRATE, 8 Dec, #1014: stages 6-9, each question with its check step; EAL AME3-004, assessment 004C, probably the 3rd week of January 2027). **Jon:** plays stages 1-5 in both modes (`/games/d-by-dx-why/`); rules on the start picture's place on a phone (under the stages); writes the LINES lines (Phase 1's and Phase 2's: Phase 2's eight are placeholders), the tagline and the look; rules on listing. | Jon |
+
 ## Moved by D-BY-DX-INTEGRATE, 8 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 0a84209, word for word. Done by #1014: Phase 2, integration, is built (stages 6-9, 48 questions, each with its mandatory, unscored check step; a missing + C is a wrong answer). Not done: Jon's play of it, the LINES lines, the tagline, the look and the listing ruling, so the row stays in `docs/todo.md`, rewritten to those.
