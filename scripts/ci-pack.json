@@ -506,7 +506,7 @@
    "tier": "content"
   },
   "verify-its-just-base-60-bruv.py": {
-   "how": "chosen from 76 timed unit(s)",
+   "how": "kept from the pack (9 needed)",
    "label": "It's Just Base 60, Bruv (the 192-item bank held to the contract's SHA-256 and counts; every answer, decoy and working line recomputed from the item's own fields, without the generator; every decoy's error allowed for its item type (ERR_TYPES) and no two options equal in value; one LINES line per error key, none unused; every stage played to the end, right and wrong marked, each wrong option showing its own line; every item's wrong-answer screen above the fold at 375x667, 390x844, 1280x720 and 1366x768; the start picture's tag, file size and that it shows on the start screen only; every item's wrong-answer picture (hour bar, day strip, counting on, clock faces) with every number recomputed, its size, and gone on short screens; the cuckoo's states, right-answer lines and results bands; the cuckoo's place and size, 80-160 px above the question where every screen fits, in the stage row otherwise, judged against room measured here, unchanged at marking, every item's screens above the fold at 320x568, 375x667, 1366x768 and 1920x955, normal and Aa; the bird right out of the house through a right answer's hold, drooping on a wrong one, still under reduced motion, and on a perch joined to the doorway whenever it is out; fold.css's phone fold at 320x568, 375x667 and 390x844, normal and Aa: the picture after Next, the spare options gone, the working behind its 44 px control in Aa on a short screen, every screen as before elsewhere, with two plants in fold.css; fault-injection self-test)",
    "parts": 9,
    "tier": "content"
