@@ -418,5 +418,245 @@
     "alt": "A level balance holds a closed box and a weight on one pan and brass weights on the other.",
     "idea": "Balance a closed box and weights against weights on the other pan.",
     "made": "2026-12-10"
+  },
+  {
+    "slug": "better-value",
+    "alt": "Two phones sit beside coins, with one large pile by the first and smaller piles on a blank calendar by the second.",
+    "idea": "Compare an upfront phone cost with a series of monthly payments.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "core-maths-paper1",
+    "alt": "On a household budgeting desk, coins sit in plain envelopes beside an open cash tin and stacks of wooden blocks.",
+    "idea": "A budgeting desk with cash envelopes and a small physical chart.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "core-maths-paper2a",
+    "alt": "Small stones form a loose upward trend across a square grid on a field-study desk.",
+    "idea": "Use stones on a grid to show positive correlation.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "core-maths-paper2b",
+    "alt": "An uncovered seed tray stands beside a tray under a clear cover, with coins beside the cover.",
+    "idea": "Compare the cost and benefit of protecting seedlings.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "core-maths-paper2c",
+    "alt": "A clear tank sits beside an unlabelled trace that rises steeply and then levels off.",
+    "idea": "A tank and a trace showing a rate that slows over time.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "growth-and-decay",
+    "alt": "In two rows of sample dishes, green patches grow from left to right and brown patches shrink.",
+    "idea": "Four circular patches per row, doubling in area in one row and halving in the other.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "truth-will-set-you-free",
+    "alt": "Two sliding catches are pulled clear of a wooden latch.",
+    "idea": "A mechanical interlock that requires both catches to be clear.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "suvat",
+    "alt": "Five positions of a red trolley along a straight track are spaced progressively farther apart.",
+    "idea": "Five equally timed trolley snapshots from rest, with consecutive travel distances in the ratio 1:3:5:7.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "force-resolver",
+    "alt": "A cord running parallel to a sloped test rig holds a wooden block on the slope.",
+    "idea": "One taut cord holds a block on an inclined plane.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "moments-master",
+    "alt": "A level beam has two matching weights stacked on one side and one matching weight twice as far from the pivot on the other.",
+    "idea": "Two stacked masses at distance d balance one matching mass at distance 2d.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "dimension-checker",
+    "alt": "A wooden straightedge, a brass mass and an hourglass lie on a measurement bench.",
+    "idea": "Use distinct physical objects for length, mass and time.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "fermi-lab",
+    "alt": "Some of the matching bays in an overhead market square are occupied by striped stalls.",
+    "idea": "Estimate the capacity of a market square from its repeated bays.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "unit-converter",
+    "alt": "Two nested length gauges, square tiles and a clear measuring jug sit on a workshop bench.",
+    "idea": "Put length, area and volume measuring objects in one scene.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "estimation-engine",
+    "alt": "Two stacks of plain parcels reach nearly the same height on a dispatch bench.",
+    "idea": "Compare a varied parcel stack with a stack of fewer uniform boxes.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "word-problem-decoder",
+    "alt": "A notebook shows a garden bed with seed trays inside and a length of string tracing its edge.",
+    "idea": "Show area and perimeter as two possible questions about the same garden bed.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "equatle",
+    "alt": "Two rows of coloured tiles sit in a wooden puzzle tray, with some colours changing positions.",
+    "idea": "Use coloured positional clues in two rows of blank tiles.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "52dle",
+    "alt": "A blank calendar sits beside a puzzle tray with a wooden tile partly pulled out.",
+    "idea": "A daily puzzle tray with one concealed tile emerging.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "spot-the-error",
+    "alt": "A magnifying glass highlights a fabric corner that does not follow the paper sewing pattern.",
+    "idea": "Compare a fabric cut with its original paper pattern.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "truth-buster",
+    "alt": "A wide wood cut-out catches at the opening of a stencil beside narrower pieces.",
+    "idea": "A piece that does not fit provides a counterexample.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "spot-the-muppet",
+    "alt": "Three model bridges sit on a bench, with a stone support beside the third deck.",
+    "idea": "Spot the misplaced support among three bridge models.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "terrible-advice",
+    "alt": "An open coin purse sits near stepping stones and a shortcut stone visible under the water.",
+    "idea": "A tempting shortcut with a hidden cost.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "wrong-on-the-internet",
+    "alt": "A phone displays two bars above a raised baseline, with empty gridlines below.",
+    "idea": "Show how a truncated bar-chart axis exaggerates a difference.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "maths-court",
+    "alt": "Among three groups of pottery shards, one pair fits together along a broken edge.",
+    "idea": "Only one of three pottery exhibits fits together.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "maffscards",
+    "alt": "One playing card has nine pebbles in a three-by-three square, while another has a different pattern.",
+    "idea": "Compare two number cards, one with a true square array.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "standard-form-blitz",
+    "alt": "A telescope and a microscope flank a model moon and a small specimen slide.",
+    "idea": "Contrast very large and very small objects in an observatory workshop.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "integration-duel",
+    "alt": "A smooth curve meets the upper-right corner of each of five equal-width wooden strips.",
+    "idea": "Approximate area with equal-width strips sampled consistently at the right endpoint.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "log-laws",
+    "alt": "Matching blocks form a row of two, a two-by-two layer and a two-by-two-by-two cube.",
+    "idea": "Use the same base of two across a row, a square layer and a cube.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "binomial-blaster",
+    "alt": "Two chutes from neighbouring cups feed differently coloured beads into one cup beneath them.",
+    "idea": "Neighbouring entries combine in the row below.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "partial-fractions-duel",
+    "alt": "A joined brass assembly lies beside its two separated components.",
+    "idea": "Take an assembled brass fitting apart into simpler matching pieces.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "proof-builder",
+    "alt": "A wooden domino tips towards the next in a closely spaced line of standing dominoes.",
+    "idea": "A first domino starts a chain in which each one can reach the next.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "factor-theorem",
+    "alt": "A wooden strip fits through a rectangular template beside an empty tray.",
+    "idea": "An exact fit leaves no offcut or remainder.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "cast-away",
+    "alt": "Two stones sit at the same height on opposite sides of a circular harbour inlay divided into quarters.",
+    "idea": "Two points at equal height on opposite sides of a circle’s vertical centreline.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "complex-converter",
+    "alt": "Two perpendicular inlays and one diagonal inlay lead between the same corner and brass peg.",
+    "idea": "A straight diagonal and a two-leg perpendicular route share an origin and endpoint.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "matrix-crunch",
+    "alt": "A square and a sheared parallelogram share a baseline and have the same height.",
+    "idea": "Slide the top edge parallel to the base while preserving base width and height.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "characteristic-quest",
+    "alt": "A square and a wider rectangular frame have parallel edges but differently sloped diagonal braces.",
+    "idea": "A stretch preserves both perpendicular edge directions and changes the diagonal direction.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "eigenvalue-extractor",
+    "alt": "Two wooden strips extend in the same direction from one stop, with one twice as long.",
+    "idea": "Scale a strip along its original direction.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "eigenvector-engine",
+    "alt": "Two boards show that the horizontal slat keeps its direction and length while two other slats tilt.",
+    "idea": "A horizontal shear leaves the slat along the shear direction fixed.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "i-found-a-mark",
+    "alt": "A gold coin peeks out from under a green sofa in a sunlit room.",
+    "idea": "Crop the original coin-under-the-sofa scene from the game.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "venn-diagrams-again",
+    "alt": "Two wooden hoops overlap on a table, with pieces placed in the shared region and in each outer region.",
+    "idea": "Overlapping hoops with matching pieces in the shared region and different pieces in the outer regions.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "essentials",
+    "alt": "A pizza, lattice pie and gold coin sit on a kitchen table below a cuckoo clock, with a red golf flag visible through the window.",
+    "idea": "Bring five Essentials game objects together in one kitchen overlooking a golf green.",
+    "made": "2026-12-10"
   }
 ]
