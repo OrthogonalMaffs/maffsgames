@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by THREE-GON-LIST, 10 Dec 2026
+
+The row as it stood in `docs/todo.md` on main a0107a7, word for word. Done: Jon played all four stages and approved listing, 10 Dec 2026 (14:26: "I'm happy with it to be listed"); its retouched start picture (#1028, 15:15), the witness pair reworded and DI Polly Gon's lines (14:33) approved; listed under GCSE, not Essentials, 10 Dec 2026 (contract THREE-GON-LIST). Nothing is owed, so the whole row moves.
+
+### 3-GON-LINE-UP
+
+| 3-GON-LINE-UP | **3-gon Line-up (`3-gon-line-up`), a congruence game for GCSE (G5.1, G6.1, G7.1; Jon, 27-28 Nov 2026): a police line-up of triangles in four stages (squared paper; not drawn accurately; which rule proves it, AAS answered as ASA; is the witness right?), built by contract 3-GON-LINE-UP-BUILD (cloud lane, 28 Nov 2026) and merged unlisted.** **Jon:** plays all four stages and gets some wrong; writes the LINES lines (placeholders now), the tagline and the look; rules on listing. Listed under GCSE, not Essentials (G5.1 stays OUT in the grade 1-3 banding). | Jon's play |
+
 ## Moved by LIST-TWO-DEC, 10 Dec 2026
 
 The row as it stood in `docs/todo.md` on main d712d44, word for word. Done: d by dx? Why? listed under A-Level, 10 Dec 2026 (Jon, 13:05: "put it under a-level for now"); nothing is owed, so the whole row moves. A Level 3 portal level is todo L3-SECTION.
