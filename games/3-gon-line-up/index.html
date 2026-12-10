@@ -482,6 +482,9 @@ body.accessible p,body.accessible .fb-err,body.accessible .worked,body.accessibl
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id !== 'menu');
     MaffsLock.screen($(id));
+    // Each screen opens at its top: a student who scrolled the start screen to reach a stage must not land on a game
+    // screen with its stage button and back link scrolled off (verify-stage-exit.py, THREE-GON-LIST).
+    window.scrollTo(0, 0);
   }
   function begin(m, list) {
     MaffsLock.newSession();
