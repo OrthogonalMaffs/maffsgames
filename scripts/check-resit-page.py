@@ -60,7 +60,9 @@ SUITE = [
     # y-so-steep added 6 Dec 2026 (Jon approved listing after playing it, 6 Dec 2026, 16:41; contract Y-SO-STEEP-LIST, Jon's exception for
     # this file in the session): Algebra, after four-quadrant-explorer (coordinates, then straight lines); it picks a stage, never a level, so "One level".
     ("ratio", "Ratio, proportion and percentages", ["split-it", "proportion-blaster",
-        "better-value", "percentage-flip", "squared-squirrel"]),
+        "better-value", "percentage-flip", "its-on-sale", "squared-squirrel"]),
+    # its-on-sale added 10 Dec 2026 (Jon approved listing after playing it, 10 Dec 2026, 14:02; contract LIST-TWO-DEC, Jon's exception for
+    # this file in the session): Ratio, proportion and percentages, after percentage-flip (both N12); it picks a stage, never a level, so "One level".
     ("geometry", "Geometry and measures", ["new-shapes", "angle-ace", "shape-shifter", "just-pythag-it-bruv", "take-a-walk",
         "whose-side-are-you-on"]),  # whose-side-are-you-on added 12 Nov 2026 (Jon approved its /essentials/ card, 11 Nov 18:23: 'it also sits in resit')
     ("probability", "Probability", ["probability-pioneer", "expected-damage", "given-that"]),

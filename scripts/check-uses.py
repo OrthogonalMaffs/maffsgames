@@ -738,11 +738,11 @@ def selftest():
             ("a stale noCheck", lambda: data(set_step("bricklayer", 0, {"text": "Total parts: 1 + 2 + 3 = 6.", "noCheck": "x"})),
              "bricklayer step 1: noCheck on a step the check reads in full"),
             # (d)
-            ("a topic matching only an unlisted game", lambda: data(lambda d: d["topics"][1].update(keywords=["percentage increase"])),
+            ("a topic matching only an unlisted game", lambda: data(lambda d: d["topics"][1].update(keywords=["critical path analysis"])),
              "topic percentages matches no live game"),
             ("a Practise it link to an unlisted game", lambda: edit(bu.SECTION + "/percentages/index.html", '<li><a href="/games/percentage-flip/">',
-                                                                     '<li><a href="/games/its-on-sale/">'),
-             "names its-on-sale, which is not a live game"),
+                                                                     '<li><a href="/games/glorious-gantt/">'),
+             "names glorious-gantt, which is not a live game"),
             # (e)
             ("a route that is not one of the 15", lambda: data(lambda d: sc(d, "plumber").update(route="plumbing"), rebuild=False),
              "route 'plumbing' is not one of the 15"),

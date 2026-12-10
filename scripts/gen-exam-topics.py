@@ -88,8 +88,10 @@ COVERED = [
     # All the Pies?" is the planned game). The page leaves out "Want more practice?" for a topic whose route is null.
     ("pie-charts", "Pie charts", 4.0, 4, (2, 4), None, None, [], []),
     # Bank-first (Jon, 27 Oct 2026; contract PERCENTAGES-MONEY-BANK): percentage change and reverse percentages (36 marks) and interest and
-    # depreciation (44 marks) of 1,800 over 18 papers; they were two coming-soon rows (6.0 and 7.3 a series). "It's on Sale!" is the planned game.
-    ("percentages-money", "Percentages, interest and depreciation", 13.3, 6, (3, 5), None, None, [], []),
+    # depreciation (44 marks) of 1,800 over 18 papers; they were two coming-soon rows (6.0 and 7.3 a series). Live 10 Dec 2026 (contract
+    # LIST-TWO-DEC; Jon approved listing after playing it, 10 Dec 2026, 14:02): It's on Sale!, which loads the same bank, at stage-3 and
+    # stage-4 (percentage change and reverse percentages) or stage-5 (interest and depreciation).
+    ("percentages-money", "Percentages, interest and depreciation", 13.3, 6, (3, 5), "its-on-sale", "gcse", ["stage-3", "stage-4", "stage-5"], []),
     # Bank-first (Jon, 21 Nov 2026; contract SIX-PS-BANKS batch 9): the bank comes from schools/assets/hcf-lcm-gen.js. Band (2, 4): its
     # stages' bands, 2 to 4 (decided for Jon to confirm). Live 2 Dec 2026 (contract VENN-LIST; Jon approved listing, 2 Dec 2026, 19:42):
     # Venn Diagrams AGAIN?, which loads the same file, opening at its fallback level, stage-2 (read the HCF and LCM off a filled Venn) or
