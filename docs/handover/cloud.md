@@ -66,6 +66,16 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-10 (cloud): ART-1033 (Art (Chat) #1033, four extra covers; THREE-GON-LIST's close-out; `docs/handover/contracts/2026-12-10-art-1033.md`)
+
+Claude Code (cloud), branch `claude/art-1033-179693144622157` from main 345e2ea (main's a24a51d and d574099 merged in by an ordinary merge). Small tier: merge on green.
+- **Step 0:** the close-out of THREE-GON-LIST (#1032, 277d3df) in the first commit (333408a): both contract files to docs/history/contracts/; main's runs on 277d3df recorded in its entry; the cancelled first attempt in the Queue as a flake.
+- **Step 1:** #1033 (codex/art-four-extra-covers) changes 9 files against main, all under `docs/art/covers/` (8 WebPs and covers.json), not touched. Taken out of draft (REST ready_for_review). Its head 3a4cacf sits on 277d3df, main's newest merge, so no merge of main was needed. Merged by `merge-pr.py 1033 --head 3a4cacf --watch --wait 3600`, exit 0, squash a24a51d; its last line "main a24a51d run 48632854274: GREEN". Main's runs on a24a51d, attempt 1: check-site 48632854274, phone-fit-full 48632854479, pages 48632850725, all success.
+- **Step 2:** the close-out goes in its own small PR (this branch), not on #1033's branch, so that an art PR stays limited to `docs/art/covers/`. Its own merge is recorded by the lane's next task (the close-out rule).
+- Done: #1033 merged and live. Review state: none asked (Small).
+
+Record: agent Claude Code; wall 0:45 (from the contract's arrival, about 19:25, to hand-off); review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-10 (cloud): THREE-GON-LIST (3-gon Line-up listed under GCSE; DI Polly Gon's lines; the witness pair reworded; Art (Chat) #1028 and #1031; `docs/handover/contracts/2026-12-10-three-gon-list.md`)
 
 Claude Code (cloud), branch `claude/ecstatic-bardeen-h3p8wg` from main a0107a7 (main's 76c8a40, a handover archive, merged in by an ordinary merge). Small tier: merge on green.
