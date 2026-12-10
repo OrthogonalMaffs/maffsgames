@@ -3321,7 +3321,7 @@
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">d by dx? Why?</div>
-      <div class="card-desc">The power rule, roots and fractions, sin and cos, e and ln, then integrate them back. Every wrong answer names the mistake.</div>
+      <div class="card-desc">Differentiate and integrate powers, roots, sin, cos, e and ln. Every wrong answer names the mistake.</div>
       <div class="card-hook">"The table is there; Pro takes it away."</div>
       <div class="card-tags">
         <span class="level-tag alevel">A-Level</span>
@@ -3465,15 +3465,20 @@ const NEW_CAP = 12; // Jon, 3 Nov 2026: newest first, at most 12 games.
 // function's body to simulate a later date — never a committed change.
 function mfgToday() { return new Date(); }
 
+// The one badge rule, for the cards and the strip flags alike: live from the badge's date for BADGE_DAYS days.
+// A date after today (age under 0) is not live yet (contract LIST-TWO-DEC, Amendment 1, 10 Dec 2026).
+function badgeLive(el) {
+  var ageDays = (mfgToday() - new Date(el.dataset.badgeDate + 'T00:00:00')) / 86400000;
+  return ageDays >= 0 && ageDays < BADGE_DAYS;
+}
+
 function applyBadges() {
   var seenSlug = {};
   var anyLive = false;
   var liveCards = [];
 
   document.querySelectorAll('.game-card[data-badge]').forEach(function(card) {
-    var ageMs = mfgToday() - new Date(card.dataset.badgeDate + 'T00:00:00');
-    var live = (ageMs / 86400000) < BADGE_DAYS;
-    if (!live) return;
+    if (!badgeLive(card)) return;
 
     anyLive = true;
     card.dataset.fresh = '1';
@@ -3511,8 +3516,7 @@ function applyBadges() {
 // #parFlag alone, 22 Nov 2026). The strips themselves are permanent. Game cards are applyBadges()'s, untouched.
 function applyStripFlags() {
   document.querySelectorAll('.par-flag[data-badge-date]').forEach(function(flag) {
-    var ageMs = mfgToday() - new Date(flag.dataset.badgeDate + 'T00:00:00');
-    if (ageMs / 86400000 >= BADGE_DAYS) flag.style.display = 'none';
+    if (!badgeLive(flag)) flag.style.display = 'none';
   });
 }
 
