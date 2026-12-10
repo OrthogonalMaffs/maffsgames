@@ -367,7 +367,7 @@
    "tier": "content"
   },
   "check-large-screen.py": {
-   "how": "chosen from 219 timed unit(s)",
+   "how": "kept from the pack (36 needed)",
    "label": "Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught)",
    "parts": 36,
    "tier": "content"
