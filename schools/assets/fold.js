@@ -11,7 +11,8 @@
    when the box's options are replaced (a new question: its direct children change), when the fonts finish loading and
    when the box's width changes (a resize, or the box first shown), never when something inside an option changes (a
    tick added after answering), so the layout never jumps while a student reads the feedback. A box that is not shown
-   is not decided until it is. The styles are in fold.css; a page needs both. */
+   is not decided until it is. The styles are in fold.css; a page needs both.
+   Its second block opens and closes the phone fold's collapsed feedback block (fold.css, .maffs-fb-more). */
 (function () {
   'use strict';
   if (window.MaffsFold) return;
@@ -80,6 +81,18 @@
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   scan();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+
+  // The phone fold's collapsed block (fold.css, .maffs-fb-more; contract AA-PHONE-FOLD, 10 Dec 2026): a tap on its control
+  // opens or closes the block its aria-controls names, setting the control's aria-expanded and the block's
+  // .maffs-fb-more-open from the one value. One listener for the page, so a control written into the feedback later needs
+  // nothing more.
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.maffs-fb-more-btn') : null;
+    if (!b) return;
+    var open = b.getAttribute('aria-expanded') !== 'true', block = document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-expanded', String(open));
+    if (block) block.classList.toggle('maffs-fb-more-open', open);
+  });
 
   window.MaffsFold = { decide: decide, refresh: all };
 })();
