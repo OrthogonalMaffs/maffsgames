@@ -58,5 +58,95 @@
     "alt": "A scored chocolate bar lies on a paper wrapper with a strip and several squares snapped off.",
     "idea": "A chocolate bar divided into matching pieces.",
     "made": "2026-12-09"
+  },
+  {
+    "slug": "squared-squirrel",
+    "alt": "A squirrel statue holding an acorn overlooks football pitches in a green valley.",
+    "idea": "Crop the existing start picture of the squirrel statue and football pitches.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "sums-in-disguise",
+    "alt": "A false moustache, glasses, wig, rubber duck and top hat hang above a cloakroom bench.",
+    "idea": "Crop the existing cloakroom scene around the row of disguises.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "six-sevens-bruv",
+    "alt": "Six speaker cabinets form a rectangular stack against a dim wall.",
+    "idea": "Crop the existing speaker stack to keep its repeating grid clear.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "estimation-golf",
+    "alt": "A golf ball lies on a sunset driving range with targets marked by red flags.",
+    "idea": "Crop the existing range to exclude the far yardage sign and retouch the lettering on the other two.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "factor-race",
+    "alt": "Two cars round a racetrack bend beside rectangular banks of glowing lights at dusk.",
+    "idea": "Keep the existing racetrack and its paired banks of lights, retouching the scoreboard and car digits.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "its-just-base-60-bruv",
+    "alt": "An hourglass sits on a counter beneath a wall of clocks.",
+    "idea": "Crop the existing clock-shop start picture.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "prime-factorisation",
+    "alt": "A potted sapling splits into smaller and smaller branches above a wooden potting bench.",
+    "idea": "A branching sapling on a potting bench.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "prime-or-composite",
+    "alt": "Fruit sits in a straight row of five in one tray and in three rows of four in the other.",
+    "idea": "Market trays displaying five fruit in a single row and twelve in a three-by-four rectangle.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "percentage-flip",
+    "alt": "One cream-and-blue card curls upward from a fan of matching cards on a wooden table.",
+    "idea": "A fan of blank two-tone cards with one mid-flip.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "fraction-equivalence",
+    "alt": "Two boards hold pastry cut into halves and quarters, with one half and two quarters shifted up.",
+    "idea": "Two equal pastry sheets cut into different-width strips, with the same fraction shifted up on each.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "split-it",
+    "alt": "Two groups of flour mounds sit beside a mixing bowl and a wooden spoon.",
+    "idea": "A mixing bowl with two unequal groups of equal-sized scoops.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "decimal-detective",
+    "alt": "A jeweller’s loupe rests beside a row of beads that increase in size.",
+    "idea": "A jeweller’s loupe examining beads ordered from smallest to largest.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "higher-power",
+    "alt": "A flat square tile and a cube built from small blocks sit on a workbench.",
+    "idea": "A square tile beside a cube of matching blocks.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "some-thingies",
+    "alt": "One row of seedlings catches the light in a greenhouse tray.",
+    "idea": "A greenhouse tray of evenly arranged seedlings with one row lit.",
+    "made": "2026-12-10"
+  },
+  {
+    "slug": "modular-battle",
+    "alt": "Loose eggs sit beside cartons on a packing bench.",
+    "idea": "A packing bench with open egg cartons and eggs left over.",
+    "made": "2026-12-10"
   }
 ]
