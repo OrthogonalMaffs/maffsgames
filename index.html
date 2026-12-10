@@ -16,534 +16,85 @@
 <meta name="twitter:title" content="MaffsGames — Free Maths Games for KS3, GCSE, Core Maths and A-Level">
 <meta name="twitter:description" content="Free maths games and 15-to-20-minute escape rooms for UK schools, KS3 to Further Maths, including GCSE Foundation and Core Maths. No sign-up, no personal data.">
 <!-- Google tag (gtag.js) -->
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="schools/assets/analytics.js"></script>
 <script src="schools/assets/search.js"></script>
 <script src="schools/assets/answer-count.js" defer></script>
 <style>
-  :root{
-    --bg:#f8fafc;
-    --white:#ffffff;
-    --navy:#1a2744;
-    --navy-light:#2d3a5a;
-    --teal:#0d9488;
-    --teal-light:#f0fdfa;
-    --text:#1e293b;
-    --text-muted:#64748b;
-    --border:#e2e8f0;
-    --shadow:0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
-    --ks3:#22c55e;
-    --gcse:#3b82f6;
-    --alevel:#f97316;
-    --further:#8b5cf6;
-    --l4:#ef4444;
-    --core:#0ea5e9;
-  }
-
+  :root{--text-muted:var(--muted);}   /* the topic bar's inline label reads it */
+  /* The home page's own rules: what no other page has. Tokens and the shared components (header, hero, trust line,
+     panel, strip, section heading, game card with cover, buttons, link list) are schools/assets/site.css
+     (NEW-LOOK-A, 10 Dec 2026). Every colour below is a site.css token or is measured in the table at its top. */
   *{margin:0;padding:0;box-sizing:border-box;}
+  body{padding-bottom:44px;min-height:100vh;}
 
-  body{
-    background:var(--bg);
-    font-family:'Outfit',system-ui,sans-serif;
-    color:var(--text);
-    font-size:14px;
-    line-height:1.5;
-    min-height:100vh;
-    padding-bottom:44px;
+  /* HERO: the headline and trust line on the left; the search and the questions-answered total beside them. */
+  .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 40px;align-items:end;}
+  .hero-side{background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);padding:18px 20px 16px;}
+  .hero-search-label{display:block;font-weight:800;font-size:18px;margin:0 0 8px;color:var(--ink);}
+  .search-input{
+    width:100%;min-height:48px;padding:0 16px 0 40px;border:2px solid var(--line-strong);border-radius:999px;
+    font-family:var(--font-text);font-size:16px;color:var(--ink);background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235e5347' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 15px center no-repeat;
+    outline:none;transition:border-color 0.15s;
   }
-
-  /* HEADER - Dark navy full-bleed */
-  .header{
-    background:var(--navy);
-    padding:28px 32px;
-    display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:20px;
-  }
-
-  .header-left{display:flex;flex-direction:column;gap:6px;}
-
-  .header-title{
-    font-size:22px;
-    font-weight:700;
-    color:#ffffff;
-    letter-spacing:-0.01em;
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-
-  .header-logo{
-    width:36px;
-    height:36px;
-    flex-shrink:0;
-  }
-
-  .header-sub{
-    font-size:14px;
-    color:rgba(255,255,255,0.7);
-    font-weight:400;
-  }
+  .search-input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--yellow);}
+  .search-input::placeholder{color:var(--muted);}
 
   /* The questions-answered headline (schools/assets/answer-count.js fills it, only from 10,000; hidden otherwise,
      so no rule or gap is left). Tabular figures keep the count-up from jittering. */
-  .answer-total{
-    margin-top:8px;
-    padding-top:12px;
-    border-top:1px solid #2f3e60;
-    display:flex;
-    flex-wrap:wrap;
-    align-items:baseline;
-    gap:2px 10px;
-  }
+  .answer-total{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-strong);display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;}
   .answer-total[hidden]{display:none;}
-  .answer-total .ac-num{
-    font-size:2.4rem;
-    font-weight:700;
-    line-height:1.1;
-    color:#ffffff;
-    font-variant-numeric:tabular-nums;
-    white-space:nowrap;
-  }
-  .answer-total .ac-label{
-    font-size:1rem;
-    color:rgba(255,255,255,0.7);
-  }
-  .answer-updated{
-    font-size:0.8rem;
-    color:rgba(255,255,255,0.7);
-  }
+  .answer-total .ac-num{font-family:var(--font-num);font-size:2.4rem;font-weight:700;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-0.03em;}
+  .answer-total .ac-label{font-size:1rem;color:var(--muted);font-weight:600;}
+  .answer-updated{font-size:0.8rem;color:var(--muted);}
   /* The total links to /ugh-stats/ (UGH-STATS-HOME, 14 Nov 2026) and keeps the total's look. While answer-count.js
      leaves the total hidden, the link is display:none as well, so it takes no space and is never focused. */
   .answer-total-link{display:block;color:inherit;text-decoration:none;border-radius:4px;}
   .answer-total-link:has(> .answer-total[hidden]){display:none;}
   .answer-total-link:hover .ac-num,.answer-total-link:hover .ac-label,.answer-total-link:hover .answer-updated,
   .answer-total-link:focus .ac-num,.answer-total-link:focus .ac-label,.answer-total-link:focus .answer-updated{text-decoration:underline;}
-  .answer-total-link:focus-visible{outline:2px solid #ffffff;outline-offset:4px;}
+  .answer-total-link:focus-visible{outline:3px solid var(--ink);outline-offset:4px;}
 
-  .header-badges{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    align-items:center;
-  }
+  /* FEATURES: Essentials, the escape rooms, Free Daily Pizza */
+  .features{max-width:var(--wrap);margin:0 auto;padding:8px 32px 36px;display:flex;flex-direction:column;gap:24px;}
 
-  .badge{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    background:transparent;
-    border:1px solid rgba(255,255,255,0.3);
-    color:rgba(255,255,255,0.9);
-    padding:6px 12px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:500;
-  }
-
-  .badge svg{
-    width:14px;
-    height:14px;
-    flex-shrink:0;
-  }
-
-  a.badge:hover{text-decoration:underline;}
-
-  /* FILTER BAR - Sticky, white */
-  .filter-bar{
-    background:var(--white);
-    border-bottom:1px solid var(--border);
-    padding:16px 32px;
-    position:sticky;
-    top:0;
-    z-index:100;
-  }
-
-  .filter-inner{
-    max-width:1200px;
-    margin:0 auto;
-    display:flex;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-
-  .filter-label{
-    font-size:11px;
-    font-weight:600;
-    color:var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:0.08em;
-    margin-right:4px;
-  }
-
-  .filter-btn{
-    font-family:'Outfit',system-ui,sans-serif;
-    font-weight:600;
-    font-size:13px;
-    padding:8px 16px;
-    border-radius:20px;
-    border:1.5px solid;
-    cursor:pointer;
-    background:transparent;
-    transition:all 0.15s ease;
-    white-space:nowrap;
-  }
-
-  .filter-btn.all{border-color:var(--border);color:var(--text-muted);}
-  .filter-btn.all.active,.filter-btn.all:hover{background:var(--navy);border-color:var(--navy);color:white;}
-
-  .filter-btn.ks3{border-color:var(--ks3);color:var(--ks3);}
-  .filter-btn.ks3.active,.filter-btn.ks3:hover{background:var(--ks3);border-color:var(--ks3);color:white;}
-
-  .filter-btn.gcse{border-color:var(--gcse);color:var(--gcse);}
-  .filter-btn.gcse.active,.filter-btn.gcse:hover{background:var(--gcse);border-color:var(--gcse);color:white;}
-
-  .filter-btn.alevel{border-color:var(--alevel);color:var(--alevel);}
-  .filter-btn.alevel.active,.filter-btn.alevel:hover{background:var(--alevel);border-color:var(--alevel);color:white;}
-
-  .filter-btn.further{border-color:var(--further);color:var(--further);}
-  .filter-btn.further.active,.filter-btn.further:hover{background:var(--further);border-color:var(--further);color:white;}
-
-  .filter-btn.l4{border-color:var(--l4);color:var(--l4);}
-  .filter-btn.l4.active,.filter-btn.l4:hover{background:var(--l4);border-color:var(--l4);color:white;}
-
-  .filter-btn.core{border-color:var(--core);color:var(--core);}
-  .filter-btn.fresh{border-color:var(--teal);color:var(--teal);margin-left:6px;}
-  .filter-btn.fresh.active,.filter-btn.fresh:hover{background:var(--teal);border-color:var(--teal);color:white;}
-  .filter-btn.core.active,.filter-btn.core:hover{background:var(--core);border-color:var(--core);color:white;}
-
-  .game-count{
-    font-size:13px;
-    font-weight:500;
-    color:var(--text-muted);
-    margin-left:auto;
-  }
-
-  .search-input{
-    width:180px;padding:7px 12px 7px 32px;border:1.5px solid var(--border);border-radius:20px;
-    font-family:'Outfit',system-ui,sans-serif;font-size:13px;color:var(--text);background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") 10px center no-repeat;
-    outline:none;transition:border-color 0.15s;
-  }
-  .search-input:focus{border-color:var(--teal);width:240px;}
-  .search-input::placeholder{color:#94a3b8;}
-
-  .topic-bar{max-width:1200px;margin:0 auto;padding:8px 32px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-  .topic-btn{
-    font-family:'Outfit',system-ui,sans-serif;font-weight:500;font-size:12px;
-    padding:5px 12px;border-radius:16px;border:1px solid var(--border);
-    cursor:pointer;background:transparent;color:var(--text-muted);transition:all 0.15s;
-  }
-  .topic-btn:hover{border-color:var(--teal);color:var(--teal);}
-  .topic-btn.active{background:var(--teal);border-color:var(--teal);color:white;}
-
-  /* CONTENT */
-  .content{
-    max-width:1200px;
-    margin:0 auto;
-    padding:40px 32px 64px;
-  }
-
-  /* SECTION HEADING - Small-caps with horizontal rule */
-  .section-heading{
-    display:flex;
-    align-items:center;
-    gap:16px;
-    margin:48px 0 24px;
-    max-width:1140px;
-    margin-left:auto;
-    margin-right:auto;
-  }
-
-  .content > .section-heading:first-child{margin-top:0;}
-
-  .section-label{
-    font-size:12px;
-    font-weight:600;
-    color:var(--text-muted);
-    text-transform:uppercase;
-    letter-spacing:0.1em;
-    white-space:nowrap;
-    margin:0;
-  }
-
-  .section-rule{
-    flex:1;
-    height:1px;
-    background:var(--border);
-    min-width:50px;
-  }
-
-  .games-grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:20px;
-  }
-
-  /* GAME CARD */
-  .game-card{
-    background:var(--white);
-    border-radius:8px;
-    border:1px solid var(--border);
-    box-shadow:var(--shadow);
-    text-decoration:none;
-    color:var(--text);
-    display:flex;
-    flex-direction:column;
-    position:relative;
-    overflow:hidden;
-    transition:box-shadow 0.2s ease, transform 0.1s ease;
-  }
-
-  .game-card:hover{
-    box-shadow:0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
-    transform:translateY(-1px);
-  }
-
-  .game-card.hidden{display:none;}
-
-  .card-accent{
-    position:absolute;
-    left:0;
-    top:0;
-    bottom:0;
-    width:4px;
-  }
-
-  .card-content{
-    padding:20px 20px 20px 24px;
-    display:flex;
-    flex-direction:column;
-    flex:1;
-    gap:10px;
-  }
-
-  .card-title{
-    font-size:16px;
-    font-weight:600;
-    color:var(--navy);
-    line-height:1.3;
-    padding-right:60px;
-  }
-
-  .card-desc{
-    font-size:13px;
-    color:var(--text-muted);
-    line-height:1.6;
-  }
-
-  .card-hook{
-    font-size:13px;
-    color:var(--teal);
-    font-weight:500;
-    font-style:italic;
-    line-height:1.5;
-  }
-
-  .card-tags{
-    display:flex;
-    gap:6px;
-    flex-wrap:wrap;
-    margin-top:4px;
-  }
-
-  .level-tag{
-    font-size:11px;
-    font-weight:600;
-    padding:4px 10px;
-    border-radius:12px;
-    color:white;
-  }
-
-  .level-tag.ks3{background:var(--ks3);}
-  .level-tag.gcse{background:var(--gcse);}
-  .level-tag.alevel{background:var(--alevel);}
-  .level-tag.further{background:var(--further);}
-  .level-tag.l4{background:var(--l4);}
-  .level-tag.core{background:var(--core);}
-
-  .topic-tag{
-    font-size:11px;
-    font-weight:500;
-    padding:4px 10px;
-    border-radius:12px;
-    background:#f1f5f9;
-    color:var(--text-muted);
-  }
-
-  .section-note{
-    max-width:1140px;
-    margin:-12px auto 24px;
-    font-size:13px;
-    color:var(--text-muted);
-    line-height:1.6;
-  }
-
-  .section-note a{color:var(--teal);font-weight:500;}
-
-  .fresh-badge{
-    font-size:10px;
-    font-weight:600;
-    padding:3px 8px;
-    border-radius:6px;
-    background:var(--alevel);
-    color:white;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-    position:absolute;
-    top:12px;
-    right:12px;
-  }
-
-  .fresh-badge.updated{background:var(--text-muted);}
-
-  .suite-badge{
-    font-size:10px;
-    font-weight:600;
-    padding:3px 8px;
-    border-radius:6px;
-    background:#0d9488;
-    color:white;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-    position:absolute;
-    top:12px;
-    right:12px;
-  }
-
-  .card-footer{
-    display:flex;
-    align-items:center;
-    justify-content:flex-end;
-    margin-top:auto;
-    padding-top:16px;
-    border-top:1px solid var(--border);
-  }
-
-  .play-btn{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    padding:8px 16px;
-    background:var(--navy);
-    color:white;
-    border-radius:6px;
-    font-weight:600;
-    font-size:13px;
-    transition:background 0.15s ease;
-  }
-
-  .play-btn::after{
-    content:"\2192";
-    font-size:14px;
-    transition:transform 0.15s ease;
-  }
-
-  .game-card:hover .play-btn{
-    background:var(--navy-light);
-  }
-
-  .game-card:hover .play-btn::after{
-    transform:translateX(2px);
-  }
-
-  .game-card.coming-soon{
-    opacity:0.6;
-    pointer-events:none;
-  }
-
-  .game-card.coming-soon .card-title{color:var(--text-muted);}
-
-  .soon-pill{
-    position:absolute;
-    top:20px;
-    right:20px;
-    background:#f1f5f9;
-    color:var(--text-muted);
-    font-size:11px;
-    font-weight:600;
-    padding:4px 10px;
-    border-radius:12px;
-  }
-
-  .no-results{
-    display:none;
-    text-align:center;
-    padding:64px 32px;
-    grid-column:1/-1;
-  }
-
-  .no-results.visible{display:block;}
-
-  .no-results p{
-    font-size:15px;
-    color:var(--text-muted);
-    margin-bottom:8px;
-  }
-
-  .no-results p:last-child{
-    font-size:13px;
-    color:#94a3b8;
-  }
-
-  /* SCORE TICKER */
-  .score-ticker{
-    background:var(--navy-light);
-    overflow:hidden;
-    height:36px;
-    position:relative;
-    display:flex;
-    align-items:stretch;
-  }
+  /* SCORE TICKER (ink band). Measured on --ink #211c19: text #ddd3bf 11.36, names --white 16.62, scores #7fd8c9 10.10,
+     high scores --yellow 11.84, weekly bests #7cc8f5 9.19, times, targets and separators #ada08a 6.57 (all need 4.5). */
+  .score-ticker{background:var(--ink);overflow:hidden;height:36px;position:relative;display:flex;align-items:stretch;}
   /* The scores run in a track beside the pause/play button (WCAG 2.2.2); the button is never inside the part that is rebuilt on each update. */
   .score-ticker-track{flex:1 1 auto;min-width:0;position:relative;overflow:hidden;height:100%;}
   .ticker-toggle{
-    flex:none;width:36px;height:36px;padding:0;border:0;border-right:1px solid rgba(255,255,255,0.15);
-    background:var(--navy-light);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1;
+    flex:none;width:36px;height:36px;padding:0;border:0;border-right:1px solid #5e5347;
+    background:var(--ink);color:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1;
   }
-  .ticker-toggle:hover{background:rgba(255,255,255,0.12);}
-  .ticker-toggle:focus-visible{outline:2px solid #fff;outline-offset:-4px;}
+  .ticker-toggle:hover{background:#3a322c;}
+  .ticker-toggle:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px;}
   .ticker-toggle svg{width:14px;height:14px;fill:currentColor;display:block;}
   .ticker-toggle .ic-play{display:none;}
   .ticker-toggle[aria-pressed="true"] .ic-pause{display:none;}
   .ticker-toggle[aria-pressed="true"] .ic-play{display:block;}
-  .score-ticker-inner{
-    display:flex;
-    align-items:center;
-    height:100%;
-    white-space:nowrap;
-    animation:ticker-scroll 30s linear infinite;
-  }
-  .score-ticker-item{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    padding:0 24px;
-    font-size:12px;
-    color:rgba(255,255,255,0.8);
-    flex-shrink:0;
-  }
-  .score-ticker-item .game-name{color:#fff;font-weight:600;}
-  .score-ticker-item .score-val{color:var(--teal);font-weight:700;}
-  .score-ticker-item .time-ago{color:rgba(255,255,255,0.45);font-size:11px;}
-  .score-ticker-item.high-score .game-name{color:#FFD700;}
-  .score-ticker-item.high-score .score-val{color:#FFD700;}
+  .score-ticker-inner{display:flex;align-items:center;height:100%;white-space:nowrap;animation:ticker-scroll 30s linear infinite;}
+  .score-ticker-item{display:inline-flex;align-items:center;gap:6px;padding:0 24px;font-size:12px;color:#ddd3bf;flex-shrink:0;}
+  .score-ticker-item .game-name{color:var(--white);font-weight:600;}
+  .score-ticker-item .score-val{color:#7fd8c9;font-weight:700;font-family:var(--font-num);}
+  .score-ticker-item .time-ago{color:#ada08a;font-size:11px;}
+  .score-ticker-item.high-score .game-name{color:var(--yellow);}
+  .score-ticker-item.high-score .score-val{color:var(--yellow);}
   .score-ticker-item .hs-badge{font-size:11px;font-weight:700;}
-  .score-ticker-item.high-score .hs-badge{color:#FFD700;}
-  .score-ticker-item.weekly-best .game-name{color:#38bdf8;}
-  .score-ticker-item.weekly-best .score-val{color:#38bdf8;}
-  .score-ticker-item.weekly-best .hs-badge{color:#38bdf8;}
-  .score-ticker-item .best-target{color:rgba(255,255,255,0.35);font-size:11px;}
-  .score-ticker-sep{color:rgba(255,255,255,0.2);padding:0 4px;flex-shrink:0;}
+  .score-ticker-item.high-score .hs-badge{color:var(--yellow);}
+  .score-ticker-item.weekly-best .game-name{color:#7cc8f5;}
+  .score-ticker-item.weekly-best .score-val{color:#7cc8f5;}
+  .score-ticker-item.weekly-best .hs-badge{color:#7cc8f5;}
+  .score-ticker-item .best-target{color:#ada08a;font-size:11px;}
+  .score-ticker-sep{color:#ada08a;padding:0 4px;flex-shrink:0;}
   /* A score whose game has a live card is a link to it (contract TICKER-LINKS): the item keeps its own colours, the cue says it opens the game.
      It fills the ticker's height, so the tap area is the full 36 px (WCAG 2.5.8 asks 24); the ring is drawn inside it, because the track clips. */
   a.score-ticker-item{text-decoration:none;cursor:pointer;align-self:stretch;}
-  a.score-ticker-item:focus-visible{outline:2px solid #fff;outline-offset:-4px;}
-  .score-ticker-item .play-cue{color:var(--teal);font-weight:700;}
+  a.score-ticker-item:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px;}
+  .score-ticker-item .play-cue{color:#7fd8c9;font-weight:700;}
   a.score-ticker-item:hover .play-cue,a.score-ticker-item:focus-visible .play-cue{text-decoration:underline;}
   /* Paused: by the button (.tp-user, stays until the button is pressed again), while the pointer is over the scores, or while a keyboard-focused
      element in the scores has focus (.tp-focus). Hovering or focusing the button itself never holds the scores still, or Play could not be seen working. */
@@ -558,46 +109,85 @@
     .score-ticker-track{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
     .score-ticker-track::-webkit-scrollbar{display:none;}
   }
-  .score-ticker-empty{
-    display:flex;align-items:center;justify-content:center;
-    height:100%;font-size:12px;color:rgba(255,255,255,0.5);
-  }
+  .score-ticker-empty{display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:#ada08a;}
   @keyframes ticker-scroll{
     0%{transform:translateX(0);}
     100%{transform:translateX(var(--scroll-dist, -50%));}
   }
 
-  @media(max-width:960px){
-    .games-grid{grid-template-columns:repeat(2,1fr);}
+  /* FILTER BAR: sticky, on paper */
+  .filter-bar{background:var(--paper);border-bottom:2px solid var(--ink);padding:12px 32px;position:sticky;top:0;z-index:100;scroll-margin-top:0;}
+  .filter-inner{max-width:var(--wrap);margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .filter-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;}
+  .filter-btn{
+    font-family:var(--font-text);font-weight:700;font-size:14px;min-height:44px;padding:0 16px;border-radius:999px;
+    border:2px solid;cursor:pointer;background:var(--white);transition:background 0.15s ease,color 0.15s ease;white-space:nowrap;
   }
+  .filter-btn.all{border-color:var(--line-strong);color:var(--ink);}
+  .filter-btn.all.active,.filter-btn.all:hover{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+  .filter-btn.ks3{border-color:var(--ks3);color:var(--ks3);}
+  .filter-btn.ks3.active,.filter-btn.ks3:hover{background:var(--ks3);border-color:var(--ks3);color:#ffffff;}
+  .filter-btn.gcse{border-color:var(--gcse);color:var(--gcse);}
+  .filter-btn.gcse.active,.filter-btn.gcse:hover{background:var(--gcse);border-color:var(--gcse);color:#ffffff;}
+  .filter-btn.alevel{border-color:var(--alevel);color:var(--alevel);}
+  .filter-btn.alevel.active,.filter-btn.alevel:hover{background:var(--alevel);border-color:var(--alevel);color:#ffffff;}
+  .filter-btn.further{border-color:var(--further);color:var(--further);}
+  .filter-btn.further.active,.filter-btn.further:hover{background:var(--further);border-color:var(--further);color:#ffffff;}
+  .filter-btn.l4{border-color:var(--l4);color:var(--l4);}
+  .filter-btn.l4.active,.filter-btn.l4:hover{background:var(--l4);border-color:var(--l4);color:#ffffff;}
+  .filter-btn.core{border-color:var(--core);color:var(--core);}
+  .filter-btn.core.active,.filter-btn.core:hover{background:var(--core);border-color:var(--core);color:#ffffff;}
+  .filter-btn.fresh{border-color:var(--teal);color:var(--teal);margin-left:6px;}
+  .filter-btn.fresh.active,.filter-btn.fresh:hover{background:var(--teal);border-color:var(--teal);color:var(--white);}
+  .game-count{font-family:var(--font-num);font-size:13px;font-weight:600;color:var(--muted);margin-left:auto;}
 
+  .topic-bar{max-width:var(--wrap);margin:0 auto;padding:10px 32px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .topic-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;}
+  .topic-btn{
+    font-family:var(--font-text);font-weight:600;font-size:14px;min-height:44px;padding:0 14px;border-radius:999px;
+    border:2px solid var(--line-strong);cursor:pointer;background:var(--white);color:var(--ink);transition:background 0.15s;
+  }
+  .topic-btn:hover{border-color:var(--ink);}
+  .topic-btn.active{background:var(--teal);border-color:var(--teal);color:var(--white);}
+
+  /* CONTENT */
+  .content{max-width:var(--wrap);margin:0 auto;padding:28px 32px 64px;}
+  .content > .section-heading:first-child{margin-top:0;}
+
+  .game-card.coming-soon{opacity:0.6;pointer-events:none;}
+  .game-card.coming-soon .card-title{color:var(--muted);}
+  .soon-pill{position:absolute;top:10px;right:10px;background:var(--cream);color:var(--muted);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;}
+
+  .no-results{display:none;text-align:center;padding:64px 32px;grid-column:1/-1;}
+  .no-results.visible{display:block;}
+  .no-results p{font-size:16px;color:var(--ink);margin-bottom:8px;}
+  .no-results p:last-child{font-size:14px;color:var(--muted);}
+
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;align-items:start;}
+  }
   @media(max-width:768px){
-    .header{padding:24px 20px;}
-    .header-badges{width:100%;margin-top:8px;}
-    .filter-bar{padding:14px 20px;}
-    .search-input{width:100%;margin-top:4px;}
-    .search-input:focus{width:100%;}
-    .content{padding:24px 20px 48px;}
-    .games-grid{grid-template-columns:1fr;}
-    .section-heading{margin:32px 0 20px;}
+    .features{padding:4px 16px 28px;gap:18px;}
+    .filter-bar{padding:10px 16px;}
+    .content{padding:22px 16px 48px;}
   }
 
   /* Misunderstood Maths fact card */
-  .fact-card{background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);margin-bottom:28px;overflow:hidden;display:flex}
-  .fact-accent{width:5px;background:#7c3aed;flex-shrink:0}
+  .fact-card{background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);margin-bottom:24px;overflow:hidden;display:flex}
+  .fact-accent{width:8px;background:var(--tomato);flex-shrink:0;border-right:2px solid var(--ink)}
   .fact-body{padding:18px 22px;flex:1;min-width:0}
-  .fact-label{font-size:11px;font-weight:600;color:#7c3aed;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
-  .fact-title{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:6px;line-height:1.4}
-  .fact-hook{font-size:14px;color:var(--text);line-height:1.6;margin-bottom:8px}
-  .fact-toggle{background:none;border:none;color:#7c3aed;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px}
+  .fact-label{font-size:12px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+  .fact-title{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:6px;line-height:1.3}
+  .fact-hook{font-size:15px;color:var(--ink);line-height:1.6;margin-bottom:8px}
+  .fact-toggle{background:none;border:none;color:var(--teal);font-family:var(--font-text);font-size:14px;font-weight:700;cursor:pointer;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:4px}
   .fact-toggle:hover{text-decoration:underline}
-  .fact-expansion{display:none;font-size:15px;color:var(--text);line-height:1.6;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .fact-expansion{display:none;font-size:15px;color:var(--ink);line-height:1.6;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
   .fact-expansion.open{display:block}
   .fact-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-  .fact-game-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:8px;border:none;background:var(--teal);color:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
-  .fact-game-btn:hover{opacity:0.9}
-  .fact-share-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text-muted);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
-  .fact-share-btn:hover{border-color:#7c3aed;color:#7c3aed}
+  .fact-game-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--teal);background:var(--teal);color:var(--white);font-family:var(--font-text);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+  .fact-game-btn:hover{text-decoration:underline}
+  .fact-share-btn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line-strong);background:var(--white);color:var(--ink);font-family:var(--font-text);font-size:14px;font-weight:700;cursor:pointer}
+  .fact-share-btn:hover{border-color:var(--ink)}
   .fact-share-btn.copied{border-color:var(--teal);color:var(--teal)}
   /* The Ugh, stats card (UGH-STATS-HOME): the fact card's look, shown only with the Statistics topic. */
   .topic-card[hidden]{display:none}
@@ -605,66 +195,62 @@
   .topic-card .fact-title{margin:0 0 6px}
   .topic-card .fact-hook{margin:0 0 12px}
 
-  /* ---------- Escape Rooms feature band ---------- */
-  .esc-band{max-width:1140px;margin:0 auto 32px;padding:26px 26px 24px;border-radius:16px;color:#e2e8f0;
-    background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#3b2f63 100%);
-    box-shadow:0 10px 30px rgba(15,23,42,0.18);}
-  .esc-band h2{font-size:27px;line-height:1.15;margin:0 0 10px;color:#fff;font-weight:800;letter-spacing:-.02em;}
-  .esc-lede{font-size:15px;line-height:1.65;margin:0 0 16px;color:#cbd5e1;max-width:72ch;}
-  .esc-lede b{color:#fff;}
-  .esc-facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
-  .esc-fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
-    border-radius:999px;padding:5px 12px;font-size:12.5px;color:#e2e8f0;}
-  .esc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
-  .esc-card{display:block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-    border-radius:11px;overflow:hidden;text-decoration:none;
-    transition:transform .15s ease,border-color .15s ease;}
-  .esc-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.42);}
-  .esc-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:#1e293b;}
+  /* ---------- Escape rooms: a feature panel with the rooms' scene art ---------- */
+  .esc-band{padding:24px 26px 22px;border:2px solid var(--ink);border-radius:var(--radius);color:var(--ink);background:var(--white);box-shadow:4px 4px 0 var(--ink);}
+  .esc-band h2{font-size:28px;line-height:1.05;margin:0 0 10px;color:var(--ink);font-weight:800;letter-spacing:-.02em;}
+  .esc-lede{font-size:16px;line-height:1.6;margin:0 0 14px;color:var(--muted);max-width:72ch;}
+  .esc-lede b{color:var(--ink);}
+  .esc-facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .esc-fact{background:var(--cream);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink);}
+  .esc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+  .esc-card{display:block;background:var(--paper);border:2px solid var(--ink);border-radius:12px;overflow:hidden;text-decoration:none;
+    transition:transform .12s ease,box-shadow .12s ease;}
+  .esc-card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink);}
+  .esc-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--cream);}
   .esc-body{padding:10px 12px 12px;}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .esc-chip{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    color:#fcd34d;margin-bottom:4px;}
-  .esc-card h3{font-size:14px;margin:0 0 4px;color:#fff;font-weight:700;line-height:1.3;}
-  .esc-card p{font-size:12px;line-height:1.5;margin:0;color:#a5b4c8;}
+  .esc-chip{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:4px;}
+  .esc-card h3{font-size:16px;margin:0 0 4px;color:var(--ink);font-weight:800;line-height:1.25;}
+  .esc-card p{font-size:13px;line-height:1.5;margin:0;color:var(--muted);}
   .esc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;}
-  .esc-btn{display:inline-block;background:#f59e0b;color:#1f2937;font-weight:700;font-size:14px;
-    padding:11px 20px;border-radius:9px;text-decoration:none;transition:background .15s ease;}
-  .esc-btn:hover{background:#fbbf24;}
-  .esc-note{font-size:12.5px;color:#a5b4c8;}
-  .esc-note a{color:#fff;}
-  .esc-key{margin:-6px 0 14px;}
+  .esc-btn{display:inline-flex;align-items:center;min-height:44px;background:var(--yellow);border:2px solid var(--ink);color:var(--ink);font-weight:800;font-size:15px;
+    padding:0 20px;border-radius:999px;text-decoration:none;}
+  .esc-btn:hover{text-decoration:underline;text-underline-offset:3px;}
+  .esc-note{font-size:13px;color:var(--muted);}
+  .esc-note a{color:var(--teal);font-weight:700;}
+  .esc-key{margin:-4px 0 14px;}
   .esc-band.cmp-on:not(.cmp-open) .esc-key{margin:10px 0 0;}
-  @media(max-width:768px){.esc-band{padding:20px 18px;}.esc-band h2{font-size:22px;}
+  @media(max-width:768px){.esc-band{padding:18px 16px;}.esc-band h2{font-size:24px;}
     .esc-grid{grid-template-columns:repeat(2,1fr);gap:10px;}}
   @media(max-width:460px){.esc-grid{grid-template-columns:1fr;}}
   /* ESC-BAND-SLIM (15 Nov 2026): three featured rooms, one per star band. Above 768 px each card sets its picture
      beside its text, so the band is about a third of the fourteen-card height; phones stack the cards as before. */
   @media(min-width:769px){.esc-card{display:flex;align-items:stretch;}
-    .esc-card img{width:40%;flex:none;height:auto;aspect-ratio:auto;align-self:stretch;}
+    .esc-card img{width:40%;flex:none;height:auto;aspect-ratio:auto;align-self:stretch;border-right:2px solid var(--ink);}
     .esc-card .esc-body{flex:1;min-width:0;align-self:center;}}
 
   /* ---------- Parent Guides strip ---------- */
-  .par-strip{max-width:1140px;margin:0 auto 32px;padding:16px 22px;border-radius:12px;
-    background:#f8fafc;border:1px solid var(--border);
+  .par-strip{max-width:1140px;margin:0 auto 24px;padding:16px 22px;border-radius:var(--radius);
+    background:var(--white);border:2px solid var(--ink);
     display:flex;align-items:center;justify-content:space-between;gap:20px;}
   .par-text{min-width:0;}
-  .par-flag{display:inline-block;background:var(--teal);color:#fff;font-size:10px;font-weight:700;
-    letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:6px;}
-  .par-strip h2{font-size:18px;line-height:1.25;margin:0 0 4px;color:var(--navy);font-weight:700;}
-  .par-lede{font-size:14px;line-height:1.55;margin:0 0 10px;color:var(--text-muted);max-width:70ch;}
+  .par-flag{display:inline-block;background:var(--tomato);color:var(--ink);border:2px solid var(--ink);font-size:11px;font-weight:800;
+    letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-bottom:6px;}
+  .par-strip h2{font-size:20px;line-height:1.2;margin:0 0 4px;color:var(--ink);font-weight:800;}
+  .par-lede{font-size:15px;line-height:1.55;margin:0 0 10px;color:var(--muted);max-width:70ch;}
   .par-facts{display:flex;flex-wrap:wrap;gap:6px;}
-  .par-fact{background:#fff;border:1px solid var(--border);border-radius:999px;
-    padding:3px 10px;font-size:12px;color:var(--navy-light);}
-  .par-btn{flex:none;display:inline-block;background:var(--teal);color:#fff;font-weight:600;font-size:14px;
-    padding:10px 18px;border-radius:9px;text-decoration:none;transition:opacity .15s ease;}
-  .par-btn:hover{opacity:.9;}
+  .par-fact{background:var(--cream);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;color:var(--muted);}
+  .par-btn{flex:none;display:inline-flex;align-items:center;min-height:44px;background:var(--teal);border:2px solid var(--teal);color:var(--white);font-weight:700;font-size:15px;
+    padding:0 20px;border-radius:999px;text-decoration:none;}
+  .par-btn:hover{text-decoration:underline;text-underline-offset:3px;}
   @media(max-width:768px){.par-strip{flex-direction:column;align-items:flex-start;gap:14px;padding:16px 18px;}}
-  /* When will I use this? (WWIUT-STAND-OUT, 22 Nov 2026): the parents strip's shape and spacing, on navy */
-  .uses-strip{background:var(--navy);border-color:var(--navy);}
-  .uses-strip h2{color:#fff;}
-  .uses-strip .par-lede{color:#cbd5e1;}
-  .uses-strip .par-fact{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#fff;}
+  /* When will I use this? (WWIUT-STAND-OUT, 22 Nov 2026): the parents strip's shape and spacing, on teal. Measured on
+     --teal #075c56: heading --white 7.73, line #e4f0ed 6.73 (need 4.5); chip border #9cc7bf 4.24 (decorative). */
+  .uses-strip{background:var(--teal);border-color:var(--ink);}
+  .uses-strip h2{color:var(--white);}
+  .uses-strip .par-lede{color:#e4f0ed;}
+  .uses-strip .par-fact{background:transparent;border:1px solid #9cc7bf;color:var(--white);}
+  .uses-strip .par-btn{background:var(--yellow);border-color:var(--ink);color:var(--ink);}
 
   /* ---------- Secondary sections compact on phones and when filtering ----------
      One mechanism for the fact card, the escape-room band, the parents strip and
@@ -678,49 +264,43 @@
   .cmp.cmp-on.cmp-open .cmp-summary{display:none;}
   .cmp.cmp-on:not(.cmp-open) [data-cmp-hide]{display:none !important;}
   .cmp-toggle{flex:none;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;
-    font-family:'Outfit',system-ui,sans-serif;font-size:14px;font-weight:600;
-    background:var(--white);border:1.5px solid var(--border);color:var(--teal);}
-  .cmp-toggle:hover{border-color:var(--teal);}
-  .esc-band.cmp-on:not(.cmp-open){padding:14px 16px;margin-bottom:24px;}
+    font-family:var(--font-text);font-size:14px;font-weight:700;
+    background:var(--white);border:2px solid var(--line-strong);color:var(--ink);}
+  .cmp-toggle:hover{border-color:var(--ink);}
+  .esc-band.cmp-on:not(.cmp-open){padding:12px 14px;}
   .esc-sum{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
   .esc-band.cmp-open .esc-sum{margin-bottom:16px;justify-content:flex-end;}
   .esc-sum-link{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-width:0;min-height:44px;
-    color:#cbd5e1;text-decoration:none;font-size:14px;line-height:1.4;}
-  .esc-sum-link strong{color:#fff;}
+    color:var(--muted);text-decoration:none;font-size:15px;line-height:1.4;}
+  .esc-sum-link strong{color:var(--ink);font-weight:800;}
   .esc-sum-link:hover strong{text-decoration:underline;}
-  .esc-sum-img{width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:#1e293b;}
-  .esc-sum .cmp-toggle{background:transparent;border-color:rgba(255,255,255,.4);color:#fff;}
-  .esc-sum .cmp-toggle:hover{border-color:#fff;}
+  .esc-sum-img{width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:2px solid var(--ink);flex:none;background:var(--cream);}
   .new-sum{max-width:1140px;margin:-8px auto 24px;align-items:center;justify-content:space-between;
     flex-wrap:wrap;gap:10px 16px;}
-  .new-sum .cmp-summary{margin:0;flex:1 1 220px;font-size:14px;line-height:1.5;color:var(--text-muted);}
-  .new-sum .cmp-summary strong{color:var(--navy);}
+  .new-sum .cmp-summary{margin:0;flex:1 1 220px;font-size:15px;line-height:1.5;color:var(--muted);}
+  .new-sum .cmp-summary strong{color:var(--ink);}
   .fact-card.cmp-on:not(.cmp-open){margin-bottom:20px;}
-  .fact-card.cmp-on .fact-body{padding:14px 18px;}
-  .par-strip.cmp-on{gap:10px;margin-bottom:24px;padding:12px 16px;}
-  .par-strip.cmp-on h2{font-size:16px;}
+  .fact-card.cmp-on .fact-body{padding:12px 18px;}
+  .par-strip.cmp-on{gap:10px;margin-bottom:20px;padding:12px 16px;}
+  .par-strip.cmp-on h2{font-size:17px;}
 
-  /* Phones: the header badges, the level buttons and the topic buttons each sit on
-     one line that swipes sideways, so the filter bar (sticky) stays short. On a
-     wider screen .filter-btns is display:contents, so the buttons lay out exactly
+  /* Phones: the level buttons and the topic buttons each sit on one line that swipes sideways, so the filter bar
+     (sticky) stays short. On a wider screen .filter-btns is display:contents, so the buttons lay out exactly
      as they did before the wrapper existed. */
   .filter-btns{display:contents;}
   @media(max-width:600px){
-    .header{padding:18px 16px 16px;gap:10px;}
-    .header-badges{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:4px;padding-bottom:2px;}
-    .header-badges::-webkit-scrollbar,.filter-btns::-webkit-scrollbar,.topic-bar::-webkit-scrollbar{display:none;}
-    .badge{flex:none;white-space:nowrap;}
+    .filter-btns::-webkit-scrollbar,.topic-bar::-webkit-scrollbar{display:none;}
     .filter-bar{padding:8px 16px;}
-    .filter-inner{gap:8px;}
+    .filter-inner{gap:8px;flex-wrap:nowrap;}
     .filter-label{display:none;}
-    .filter-btns{display:flex;gap:8px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;}
-    .filter-btn{flex:none;min-height:44px;}
+    .filter-btns{display:flex;gap:8px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}
+    .filter-btn{flex:none;}
     .filter-btn.fresh{margin-left:0;}
-    .search-input,.search-input:focus{flex:1 1 0;width:auto;min-width:0;margin-top:0;min-height:40px;}
     .game-count{flex:none;}
     .topic-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 16px 0;}
     .topic-bar > span{flex:none;}
-    .topic-btn{flex:none;min-height:44px;white-space:nowrap;}
+    .topic-btn{flex:none;white-space:nowrap;}
+    .hero-side{padding:14px 14px 12px;}
   }
 </style>
 <script type="application/ld+json">
@@ -753,118 +333,56 @@
 </head>
 <body>
 
-<div class="header">
-  <div class="header-left">
-    <h1 class="header-title">
-      <svg class="header-logo" viewBox="130 90 140 120" xmlns="http://www.w3.org/2000/svg">
-        <path d="M 140,100 L 170,100 L 200,140 L 230,100 L 260,100 L 260,200 L 220,200 L 220,155 L 205,175 L 195,175 L 180,155 L 180,200 L 140,200 Z" fill="#ffffff"/>
-        <path d="M 155,140 L 155,130 L 165,130 L 165,140 L 175,140 L 175,150 L 165,150 L 165,160 L 155,160 L 155,150 L 145,150 L 145,140 Z" fill="#1a2744"/>
-        <rect x="222.5" y="130" width="35" height="12" rx="2" fill="#0d9488"/>
-        <rect x="222.5" y="148" width="35" height="12" rx="2" fill="#0d9488"/>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href="/">
+      <svg viewBox="130 90 140 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <path d="M 140,100 L 170,100 L 200,140 L 230,100 L 260,100 L 260,200 L 220,200 L 220,155 L 205,175 L 195,175 L 180,155 L 180,200 L 140,200 Z" fill="#211c19"/>
+        <path d="M 155,140 L 155,130 L 165,130 L 165,140 L 175,140 L 175,150 L 165,150 L 165,160 L 155,160 L 155,150 L 145,150 L 145,140 Z" fill="#fff7e3"/>
+        <rect x="222.5" y="130" width="35" height="12" rx="2" fill="#ffd43b"/>
+        <rect x="222.5" y="148" width="35" height="12" rx="2" fill="#ffd43b"/>
       </svg>
       MaffsGames
-    </h1>
-    <div class="header-sub">Free curriculum-aligned maths games for UK schools, KS3 to Further Maths</div>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#finder">Browse games</a>
+      <a href="/escape-rooms/">Escape rooms</a>
+      <a href="/essentials/">Essentials</a>
+      <a href="/leaderboards/">Leaderboards</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO. Its .header class is the hook check-answer-count.py measures the questions-answered block by. -->
+<section class="hero header">
+  <div class="hero-main">
+    <h1 class="hero-title">Maths games <span class="hero-mark">worth playing.</span></h1>
+    <p class="hero-sub">For UK schools and colleges, Year 6 to Level 4.</p>
+    <p class="trust-line">Free <span class="sep">&middot;</span> No sign-up <span class="sep">&middot;</span> No ads <span class="sep">&middot;</span> <a href="/privacy/">No personal data</a> <span class="sep">&middot;</span> <a href="/spec-map/">Curriculum aligned</a> (AQA, Edexcel, OCR, BTEC)</p>
+  </div>
+  <div class="hero-side">
+    <label class="hero-search-label" for="searchInput">Find a game</label>
+    <input type="text" class="search-input" id="searchInput" placeholder="Search..." oninput="applyFilters()">
     <div data-mfg-section="answer-total" style="display:contents">
     <a href="/ugh-stats/" class="answer-total-link" data-mfg-item="answer-total-ugh-stats" title="How we use these numbers">
     <div class="answer-total" data-maffs-answer-total hidden></div>
     </a>
     </div>
   </div>
-  <div class="header-badges">
-    <span data-mfg-section="essentials-link" style="display:contents">
-    <a href="/essentials/" class="badge" data-mfg-item="open-essentials" style="background:rgba(13,148,136,0.12);color:#0d9488;border:1px solid rgba(13,148,136,0.3);text-decoration:none;font-weight:600">
-      Essentials &rarr;
-    </a>
-    </span>
-    <a href="about/" class="badge" style="text-decoration:none;color:rgba(255,255,255,0.9)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-      No sign-up
-    </a>
-    <a href="spec-map/" class="badge" style="text-decoration:none;color:rgba(255,255,255,0.9)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-      Curriculum aligned
-    </a>
-    <a href="about/" class="badge" style="text-decoration:none;color:rgba(255,255,255,0.9)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-      Free forever
-    </a>
-    <a href="privacy/" class="badge" style="text-decoration:none;color:rgba(255,255,255,0.9)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-      No personal data
-    </a>
-    <a href="/op/" class="badge" style="background:rgba(99,102,241,0.1);color:#6366f1;border:1px solid rgba(99,102,241,0.25);text-decoration:none;font-weight:600">
-      OP for Secondary &rarr;
-    </a>
-    <a href="/leaderboards/" class="badge" style="background:rgba(13,148,136,0.12);color:#0d9488;border:1px solid rgba(13,148,136,0.3);text-decoration:none;font-weight:600">
-      &#127942; Leaderboards
-    </a>
-    <span data-mfg-section="ugh-stats-link" style="display:contents">
-    <a href="/ugh-stats/" class="badge" data-mfg-item="open-ugh-stats" style="text-decoration:none;color:rgba(255,255,255,0.9)">
-      Ugh, stats &rarr;
-    </a>
-    </span>
+</section>
+
+<!-- FEATURE PANELS: Essentials, the escape rooms, Free Daily Pizza -->
+<div class="features">
+<span data-mfg-section="essentials-link" style="display:contents">
+<section class="panel">
+  <img class="panel-pic" src="/docs/art/covers/essentials.webp" width="1200" height="630" alt="A pizza, lattice pie and gold coin sit on a kitchen table below a cuckoo clock, with a red golf flag visible through the window.">
+  <div class="panel-body">
+    <h2 class="panel-title">Essentials</h2>
+    <p class="panel-text">Working towards grade 4? Practise one topic at a time.</p>
+    <a class="btn btn-yellow" href="/essentials/" data-mfg-item="open-essentials">Explore Essentials</a>
   </div>
-</div>
-
-<div class="score-ticker" id="scoreTicker">
-  <button type="button" class="ticker-toggle" id="tickerToggle" aria-pressed="false" aria-label="Pause scores">
-    <svg class="ic-pause" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="2" y="1" width="3.5" height="12"/><rect x="8.5" y="1" width="3.5" height="12"/></svg>
-    <svg class="ic-play" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M3 1 L13 7 L3 13 Z"/></svg>
-  </button>
-  <div class="score-ticker-track" id="scoreTickerTrack">
-    <div class="score-ticker-empty">Loading recent scores...</div>
-  </div>
-</div>
-
-<div class="filter-bar">
-  <div class="filter-inner">
-    <span class="filter-label">Filter</span>
-    <div class="filter-btns">
-    <button class="filter-btn all active" onclick="filter('all')">All</button>
-    <button class="filter-btn ks3" onclick="filter('ks3')">KS3</button>
-    <button class="filter-btn gcse" onclick="filter('gcse')">GCSE</button>
-    <button class="filter-btn alevel" onclick="filter('alevel')">A-Level</button>
-    <button class="filter-btn further" onclick="filter('further')">Further Maths</button>
-    <button class="filter-btn l4" onclick="filter('l4')">Level 4</button>
-    <button class="filter-btn core" onclick="filter('core')">Core Maths</button>
-    <button class="filter-btn fresh" id="freshBtn" onclick="toggleFresh()" aria-pressed="false">New &amp; updated</button>
-    </div>
-    <input type="text" class="search-input" id="searchInput" placeholder="Search..." oninput="applyFilters()">
-    <span class="game-count" id="gameCount"></span>
-  </div>
-</div>
-
-<div class="topic-bar" id="topicBar">
-  <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;">Topic</span>
-  <button class="topic-btn active" onclick="setTopic('all')">All</button>
-  <button class="topic-btn" onclick="setTopic('number')">Number</button>
-  <button class="topic-btn" onclick="setTopic('algebra')">Algebra</button>
-  <button class="topic-btn" onclick="setTopic('geometry')">Geometry</button>
-  <button class="topic-btn" onclick="setTopic('statistics')">Statistics</button>
-  <button class="topic-btn" onclick="setTopic('applied')">Applied</button>
-</div>
-
-<div class="content">
-
-<!-- MISUNDERSTOOD MATHS WEEKLY FACT -->
-<div class="fact-card cmp" id="factCard">
-  <div class="fact-accent"></div>
-  <div class="fact-body">
-    <div class="fact-label">Misunderstood Maths</div>
-    <div class="fact-title" id="factTitle"></div>
-    <div class="fact-hook" id="factHook" data-cmp-hide></div>
-    <button class="fact-toggle" id="factToggle" onclick="toggleFact()">Read more <span id="factArrow">&#9662;</span></button>
-    <div class="fact-expansion" id="factExpansion">
-      <div id="factText"></div>
-      <div class="fact-actions">
-        <a class="fact-game-btn" id="factGameBtn" href="#" style="display:none"></a>
-        <button class="fact-share-btn" id="factShareBtn" onclick="shareFact()">Share</button>
-      </div>
-    </div>
-  </div>
-</div>
-
+</section>
+</span>
 
 <!-- ESCAPE ROOMS FEATURE BAND -->
 <div class="esc-band cmp" data-mfg-section="escape-rooms" data-room-count="14">
@@ -920,6 +438,67 @@
     <span class="esc-note">Free, in a browser, nothing to install.</span>
   </div>
 </div>
+
+<a class="strip" href="/games/free-daily-pizza/"><span><strong>Free Daily Pizza:</strong> the same ten questions for everyone today. Beat today's best.</span><span class="strip-go" aria-hidden="true">&rarr;</span></a>
+</div>
+
+<div class="score-ticker" id="scoreTicker">
+  <button type="button" class="ticker-toggle" id="tickerToggle" aria-pressed="false" aria-label="Pause scores">
+    <svg class="ic-pause" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="2" y="1" width="3.5" height="12"/><rect x="8.5" y="1" width="3.5" height="12"/></svg>
+    <svg class="ic-play" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M3 1 L13 7 L3 13 Z"/></svg>
+  </button>
+  <div class="score-ticker-track" id="scoreTickerTrack">
+    <div class="score-ticker-empty">Loading recent scores...</div>
+  </div>
+</div>
+
+<div class="filter-bar" id="finder">
+  <div class="filter-inner">
+    <span class="filter-label">Filter</span>
+    <div class="filter-btns">
+    <button class="filter-btn all active" onclick="filter('all')">All</button>
+    <button class="filter-btn ks3" onclick="filter('ks3')">KS3</button>
+    <button class="filter-btn gcse" onclick="filter('gcse')">GCSE</button>
+    <button class="filter-btn alevel" onclick="filter('alevel')">A-Level</button>
+    <button class="filter-btn further" onclick="filter('further')">Further Maths</button>
+    <button class="filter-btn l4" onclick="filter('l4')">Level 4</button>
+    <button class="filter-btn core" onclick="filter('core')">Core Maths</button>
+    <button class="filter-btn fresh" id="freshBtn" onclick="toggleFresh()" aria-pressed="false">New &amp; updated</button>
+    </div>
+    <span class="game-count" id="gameCount"></span>
+  </div>
+</div>
+
+<div class="topic-bar" id="topicBar">
+  <span style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;">Topic</span>
+  <button class="topic-btn active" onclick="setTopic('all')">All</button>
+  <button class="topic-btn" onclick="setTopic('number')">Number</button>
+  <button class="topic-btn" onclick="setTopic('algebra')">Algebra</button>
+  <button class="topic-btn" onclick="setTopic('geometry')">Geometry</button>
+  <button class="topic-btn" onclick="setTopic('statistics')">Statistics</button>
+  <button class="topic-btn" onclick="setTopic('applied')">Applied</button>
+</div>
+
+<div class="content">
+
+<!-- MISUNDERSTOOD MATHS WEEKLY FACT -->
+<div class="fact-card cmp" id="factCard">
+  <div class="fact-accent"></div>
+  <div class="fact-body">
+    <div class="fact-label">Misunderstood Maths</div>
+    <div class="fact-title" id="factTitle"></div>
+    <div class="fact-hook" id="factHook" data-cmp-hide></div>
+    <button class="fact-toggle" id="factToggle" onclick="toggleFact()">Read more <span id="factArrow">&#9662;</span></button>
+    <div class="fact-expansion" id="factExpansion">
+      <div id="factText"></div>
+      <div class="fact-actions">
+        <a class="fact-game-btn" id="factGameBtn" href="#" style="display:none"></a>
+        <button class="fact-share-btn" id="factShareBtn" onclick="shareFact()">Share</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- WHEN WILL I USE THIS? STRIP (WWIUT-STAND-OUT): the parents strip's pattern on navy; not .game-card, so
      applyFilters() and #gameCount never see it. Its New flag expires with every strip flag (applyStripFlags). -->
@@ -985,6 +564,7 @@
 <div class="games-grid">
 
   <a href="games/split-it/?level=ks3" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="ratio | simplifying ratio | equivalent ratio | sharing in a ratio | dividing in a ratio | ratio and fraction | unitary method | scaling a recipe | direct proportion | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/split-it-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Split It</div>
@@ -1003,6 +583,7 @@
   </a>
 
   <a href="games/sequence-solver/?level=ks3" class="game-card" data-levels="ks3 gcse alevel" data-topics="algebra" data-keywords="nth term | sequence | arithmetic sequence | geometric sequence | quadratic sequence | term-to-term | common difference | fibonacci | sigma notation | sum to infinity | arithmetic series | geometric series | recurrence relation | ks3 | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/sequence-solver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Sequence Solver</div>
@@ -1021,6 +602,7 @@
   </a>
 
   <a href="games/estimation-golf/?level=ks3" class="game-card" data-levels="ks3 gcse alevel l4" data-topics="number statistics" data-keywords="estimation | estimate | approximation | rounding | mental maths">
+    <img class="card-cover" src="/docs/art/covers/estimation-golf-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Estimation Golf</div>
@@ -1041,6 +623,7 @@
 
 
   <a href="games/factor-race/?level=ks3" class="game-card" data-levels="ks3" data-topics="number" data-keywords="factor | finding factors | factors of a number | number of factors | ks3">
+    <img class="card-cover" src="/docs/art/covers/factor-race-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Factor Race</div>
@@ -1058,6 +641,7 @@
   </a>
 
   <a href="games/prime-factorisation/?level=ks3" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="prime factorisation | prime factor | product of prime factors | product of primes | prime number | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/prime-factorisation-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Prime Sprint</div>
@@ -1076,6 +660,7 @@
   </a>
 
   <a href="games/prime-or-composite/?level=ks3" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="prime | prime number | composite number | divisibility | factor | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/prime-or-composite-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Prime or Composite</div>
@@ -1093,6 +678,7 @@
   </a>
 
   <a href="games/percentage-flip/?level=gcse" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="percentage | percentage of an amount | finding percentages | non-calculator percentages | percent | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/percentage-flip-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Percentage Flip</div>
@@ -1111,6 +697,7 @@
   </a>
 
   <a href="games/fraction-equivalence/?level=ks3" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="equivalent fraction | fraction | simplifying fractions | cross multiplication | comparing fractions | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/fraction-equivalence-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Fraction Snap</div>
@@ -1129,6 +716,7 @@
   </a>
 
   <a href="games/equatle/" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="order of operations | bodmas | bidmas | mental arithmetic | arithmetic | four operations | number puzzle | reasoning | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/equatle-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Equatle</div>
@@ -1146,6 +734,7 @@
   </a>
 
   <a href="games/52dle/" class="game-card" data-levels="ks3 gcse" data-topics="number" data-keywords="number puzzle | daily puzzle | prime number | square number | fibonacci | mathematical constant | number properties | reasoning | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/52dle-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">52-dle</div>
@@ -1163,6 +752,7 @@
   </a>
 
   <a href="games/constructions-lab/" class="game-card" data-levels="ks3 gcse" data-topics="geometry" data-keywords="construction | constructions and loci | locus | loci | perpendicular bisector | angle bisector | compass construction | ruler and compass | equilateral triangle | perpendicular from a point | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/constructions-lab-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Constructions Lab</div>
@@ -1181,6 +771,7 @@
   </a>
 
   <a href="games/word-problem-decoder/?level=ks3" class="game-card" data-levels="ks3 gcse" data-topics="algebra number geometry statistics" data-keywords="word problem | worded problem | problem solving | choosing a method | identifying the topic | mixed topic | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/word-problem-decoder-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="suite-badge">Word Problems 1/3</div>
     <div class="card-content">
@@ -1200,6 +791,7 @@
   </a>
 
   <a href="games/equation-builder/?level=ks3" class="game-card" data-levels="ks3 gcse l4" data-topics="algebra" data-keywords="forming equations | forming expressions | writing a formula | word problem | worded problem | algebra | ks3 | gcse | btec">
+    <img class="card-cover" src="/docs/art/covers/equation-builder-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="suite-badge">Word Problems 2/3</div>
     <div class="card-content">
@@ -1219,6 +811,7 @@
   </a>
 
   <a href="games/spot-the-error/?level=ks3" class="game-card" data-levels="ks3 gcse l4" data-topics="algebra number geometry statistics" data-keywords="spot the error | error analysis | find the mistake | common mistake | misconception | word problem | checking working | mixed topic | ks3 | gcse | btec">
+    <img class="card-cover" src="/docs/art/covers/spot-the-error-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="suite-badge">Word Problems 3/3</div>
     <div class="card-content">
@@ -1239,6 +832,7 @@
 
 
   <a href="games/truth-buster/" class="game-card" data-levels="ks3 gcse alevel" data-topics="algebra number geometry statistics" data-keywords="always sometimes never | always true | true or false | counterexample | mathematical reasoning | misconception | mathematical statement | ks3 | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/truth-buster-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Truth Buster</div>
@@ -1257,6 +851,7 @@
   </a>
 
   <a href="games/spot-the-muppet/" class="game-card" data-levels="ks3 gcse core" data-topics="number algebra statistics" data-keywords="misconception | common mistake | spot the mistake | error analysis | mathematical reasoning | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/spot-the-muppet-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Spot the Muppet</div>
@@ -1275,6 +870,7 @@
   </a>
 
   <a href="games/terrible-advice/" class="game-card" data-levels="ks3 gcse core" data-topics="number algebra statistics" data-keywords="misconception | common mistake | spot the mistake | error analysis | mathematical reasoning | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/terrible-advice-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Terrible Advice</div>
@@ -1293,6 +889,7 @@
   </a>
 
   <a href="games/wrong-on-the-internet/" class="game-card" data-levels="ks3 gcse core" data-topics="number algebra statistics" data-keywords="misconception | common mistake | spot the mistake | error analysis | mathematical reasoning | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/wrong-on-the-internet-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Wrong on the Internet</div>
@@ -1311,6 +908,7 @@
   </a>
 
   <a href="games/maths-court/" class="game-card" data-levels="ks3 gcse core" data-topics="algebra number statistics geometry" data-keywords="mathematical reasoning | reasoning | misconception | common mistake | comparing methods | evaluating arguments | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/maths-court-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Maths Court</div>
@@ -1329,6 +927,7 @@
   </a>
 
   <a href="games/expected-damage/" class="game-card" data-levels="ks3 gcse core" data-topics="statistics" data-keywords="expected value | expectation | probability | risk | decision making | comparing outcomes | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/expected-damage-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Expected Damage</div>
@@ -1347,6 +946,7 @@
   </a>
 
   <a href="games/negative-number-line/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="number" data-keywords="negative number | number line | directed number | ordering negative numbers | ordering numbers | calculating across zero | integer">
+    <img class="card-cover" src="/docs/art/covers/negative-number-line-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Negative Number Line</div>
@@ -1363,6 +963,7 @@
   </a>
 
   <a href="games/think-of-a-number/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="inverse operation | think of a number | working backwards | reverse operations | solving equations | number puzzle">
+    <img class="card-cover" src="/docs/art/covers/think-of-a-number-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Think of a Number</div>
@@ -1379,6 +980,7 @@
   </a>
 
   <a href="games/formula-plug-in/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="substitution | substituting into a formula | formula | area of a rectangle | area of a triangle | perimeter | volume of a cuboid | speed distance time | mean">
+    <img class="card-cover" src="/docs/art/covers/formula-plug-in-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Formula Plug-In</div>
@@ -1395,6 +997,7 @@
   </a>
 
   <a href="games/decimal-detective/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="number" data-keywords="decimal | ordering decimals | rounding decimals | decimal place | rounding to the nearest whole number | number line | place value">
+    <img class="card-cover" src="/docs/art/covers/decimal-detective-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Decimal Detective</div>
@@ -1411,6 +1014,7 @@
   </a>
 
   <a href="games/four-quadrant-explorer/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="coordinate | four quadrants | coordinate grid | plotting points | reading coordinates | negative coordinates | x and y axis">
+    <img class="card-cover" src="/docs/art/covers/four-quadrant-explorer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Four Quadrant Explorer</div>
@@ -1427,6 +1031,7 @@
   </a>
 
   <a href="games/like-terms-collector/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="collecting like terms | like terms | simplifying expressions | simplify | algebraic expression | simplifying algebra">
+    <img class="card-cover" src="/docs/art/covers/like-terms-collector-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Like Terms Collector</div>
@@ -1443,6 +1048,7 @@
   </a>
 
   <a href="games/probability-pioneer/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="statistics" data-keywords="probability | probability scale | simple probability | theoretical probability | equally likely outcomes | impossible likely certain | chance | probability of an event not happening">
+    <img class="card-cover" src="/docs/art/covers/probability-pioneer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Probability Pioneer</div>
@@ -1459,6 +1065,7 @@
   </a>
 
   <a href="games/shape-shifter/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="transformation | translation | reflection | rotation | enlargement | mirror line | centre of rotation | centre of enlargement | scale factor">
+    <img class="card-cover" src="/docs/art/covers/shape-shifter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Shape Shifter</div>
@@ -1475,6 +1082,7 @@
   </a>
 
   <a href="games/new-shapes/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="area of a parallelogram | area of a trapezium | volume of a prism | area | volume | parallelogram | trapezium | prism | area formula">
+    <img class="card-cover" src="/docs/art/covers/new-shapes-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">New Shapes</div>
@@ -1491,6 +1099,7 @@
   </a>
 
   <a href="games/higher-power/?level=ks3" class="game-card" data-levels="ks3 gcse alevel" data-topics="number algebra" data-keywords="power | root | square root | factorial | mathematical constants | pi | comparing numbers | estimating powers and roots | number sense | ks3 | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/higher-power-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Higher Power</div>
@@ -1510,6 +1119,7 @@
   </a>
 
   <a href="games/prisoners-dilemma/?level=ks3" class="game-card" data-levels="ks3 gcse alevel core" data-topics="statistics applied reasoning" data-keywords="game theory | payoff matrix | prisoner's dilemma | nash equilibrium | strategy | cooperation | decision making">
+    <img class="card-cover" src="/docs/art/covers/prisoners-dilemma-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Prisoner's Dilemma</div>
@@ -1530,6 +1140,7 @@
   </a>
 
   <a href="games/seven-bridges/?level=ks3" class="game-card" data-levels="ks3 gcse alevel" data-topics="geometry reasoning" data-keywords="graph theory | euler path | eulerian path | eulerian circuit | semi-eulerian | network | traversable network | vertex degree | odd vertices | decision maths">
+    <img class="card-cover" src="/docs/art/covers/seven-bridges-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Seven Bridges</div>
@@ -1549,6 +1160,7 @@
   </a>
 
   <a href="games/distinctly-average/" class="game-card" data-badge="updated" data-badge-date="2026-09-29" data-levels="ks3 gcse" data-topics="statistics" data-keywords="average | mean | median | mode | range | frequency table | mean from a frequency table | outlier | comparing data sets | missing value | bimodal | foundation | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/distinctly-average-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Distinctly Average</div>
@@ -1566,6 +1178,7 @@
   </a>
 
   <a href="games/six-sevens-bruv/" class="game-card" data-badge="new" data-badge-date="2026-09-30" data-levels="ks3 gcse" data-topics="number" data-keywords="times tables | multiplication | multiplication facts | multiplication grid | number facts | mental maths | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/six-sevens-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Six Sevens, Bruv</div>
@@ -1583,6 +1196,7 @@
   </a>
 
   <a href="games/free-daily-pizza/" class="game-card" data-badge="new" data-badge-date="2026-09-30" data-levels="ks3 gcse" data-topics="number" data-keywords="fractions decimals percentages | fdp | converting fractions | fraction to decimal | fraction to percentage | recurring decimal | simplifying fractions | percentage of an amount | fraction of an amount | one quantity as a percentage | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/free-daily-pizza-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Free Daily Pizza</div>
@@ -1600,6 +1214,7 @@
   </a>
 
   <a href="games/just-pythag-it-bruv/" class="game-card" data-badge="new" data-badge-date="2026-10-08" data-levels="ks3" data-topics="geometry" data-keywords="pythagoras | pythagoras' theorem | hypotenuse | right-angled triangle | shorter side | missing side | pythagorean triple | resit | ks3 | foundation">
+    <img class="card-cover" src="/docs/art/covers/just-pythag-it-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Just Pythag It, Bruv</div>
@@ -1616,6 +1231,7 @@
   </a>
 
   <a href="games/how-many-parts/" class="game-card" data-badge="new" data-badge-date="2026-10-23" data-levels="ks3 gcse" data-topics="number" data-keywords="fraction | adding fractions | subtracting fractions | multiplying fractions | dividing fractions | mixed number | improper fraction | common denominator | lowest common denominator | simplest form | bar model | resit | ks3 | foundation">
+    <img class="card-cover" src="/docs/art/covers/how-many-parts-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">How Many Parts?</div>
@@ -1633,6 +1249,7 @@
   </a>
 
   <a href="games/take-a-walk/" class="game-card" data-badge="new" data-badge-date="2026-10-23" data-levels="ks3 gcse" data-topics="geometry" data-keywords="perimeter | area | circle | area of a circle | circumference | semicircle | compound shape | rectangle | triangle | parallelogram | missing length | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/take-a-walk-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Take a Walk</div>
@@ -1650,6 +1267,7 @@
   </a>
 
   <a href="games/squared-squirrel/" class="game-card" data-badge="new" data-badge-date="2026-10-24" data-levels="ks3 gcse" data-topics="number" data-keywords="compound measure | compound unit | speed distance time | speed | density | pressure | unit price | rate | better value | units of speed | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/squared-squirrel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Football Pitches per Squared Squirrel</div>
@@ -1668,6 +1286,7 @@
   </a>
 
   <a href="games/maffscards/" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="ks3" data-topics="number" data-keywords="number properties | factors | prime factors | roman numerals | square numbers | pi | card game | ks3">
+    <img class="card-cover" src="/docs/art/covers/maffscards-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">MaffsCards</div>
@@ -1683,6 +1302,7 @@
   </a>
 
   <a href="games/sums-in-disguise/?level=year6" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="year6 ks3" data-topics="number" data-keywords="addition | adding within 100 | number bonds | mental addition | known facts | adding tens | crossing a ten | essentials">
+    <img class="card-cover" src="/docs/art/covers/sums-in-disguise-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Sums in Disguise</div>
@@ -1699,6 +1319,7 @@
   </a>
 
   <a href="games/some-thingies/?level=year6" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="year6 ks3" data-topics="number" data-keywords="multiplication | times tables | arrays | repeated addition | equal groups | groups of | 2 times table | 5 times table | 10 times table | essentials">
+    <img class="card-cover" src="/docs/art/covers/some-thingies-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
       <div class="card-title">Some Thingies</div>
@@ -1715,6 +1336,7 @@
   </a>
 
   <a href="games/its-just-base-60-bruv/" class="game-card" data-badge="new" data-badge-date="2026-11-26" data-levels="ks3 gcse" data-topics="number" data-keywords="time | 24-hour clock | 12-hour clock | converting time | hours and minutes | decimal hours | duration | timetables | essentials">
+    <img class="card-cover" src="/docs/art/covers/its-just-base-60-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">It's Just Base 60, Bruv</div>
@@ -1732,6 +1354,7 @@
   </a>
 
   <a href="games/venn-diagrams-again/" class="game-card" data-badge="new" data-badge-date="2026-12-02" data-levels="ks3 gcse" data-topics="number" data-keywords="hcf | lcm | highest common factor | lowest common multiple | prime factors | prime factorisation | venn diagram | multiples | factors | index form">
+    <img class="card-cover" src="/docs/art/covers/venn-diagrams-again-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">Venn Diagrams AGAIN?</div>
@@ -1749,6 +1372,7 @@
   </a>
 
   <a href="games/as-you-can-see/" class="game-card" data-badge="new" data-badge-date="2026-12-02" data-levels="ks3 gcse" data-topics="statistics" data-keywords="reading charts | pictogram | bar chart | dual bar chart | composite bar chart | line graph | time series | scatter graph | correlation | line of best fit | outlier | misleading graph | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/as-you-can-see-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
       <div class="card-title">As You Can See</div>
@@ -1792,6 +1416,7 @@
   </a>
 
   <a href="games/estimation-engine/" class="game-card" data-levels="gcse" data-topics="number" data-keywords="estimation | estimate | rounding | significant figures | 1 significant figure | approximation | estimating calculations | foundation | gcse">
+    <img class="card-cover" src="/docs/art/covers/estimation-engine-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Estimation Engine</div>
@@ -1809,6 +1434,7 @@
   </a>
 
   <a href="games/index-laws/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="algebra" data-keywords="laws of indices | index laws | indices | power | negative indices | fractional indices | zero index | power of a power | exponent | higher | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/index-laws-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Index Laws</div>
@@ -1827,6 +1453,7 @@
   </a>
 
   <a href="games/linear-equation-solver/" class="game-card" data-badge="new" data-badge-date="2026-09-18" data-levels="gcse" data-topics="algebra" data-keywords="linear equation | solving equations | one-step equation | two-step equation | inverse operation | equations with brackets | equations with fractions | balance method | foundation | resit | gcse">
+    <img class="card-cover" src="/docs/art/covers/linear-equation-solver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Linear Equation Solver</div>
@@ -1844,6 +1471,7 @@
   </a>
 
   <a href="games/quadratic-factoriser/?level=gcse" class="game-card" data-badge="updated" data-badge-date="2026-09-27" data-levels="gcse" data-topics="algebra" data-keywords="factorising quadratics | quadratic | quadratic expression | double brackets | difference of two squares | ac method | quadratic formula | solving quadratics | discriminant | higher | gcse">
+    <img class="card-cover" src="/docs/art/covers/quadratic-factoriser-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Quadratic Factoriser</div>
@@ -1861,6 +1489,7 @@
   </a>
 
   <a href="games/trig-wars/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="geometry" data-keywords="projectile | projectile motion | resolving velocity | horizontal and vertical components | trajectory | sine and cosine | trigonometry | angle of projection | mechanics">
+    <img class="card-cover" src="/docs/art/covers/trig-wars-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Trig Wars</div>
@@ -1879,6 +1508,7 @@
   </a>
 
   <a href="games/trig-worms/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="geometry" data-keywords="soh cah toa | trigonometry | right-angled triangle | trigonometric ratios | sine cosine tangent | missing side | missing angle | inverse trigonometry | hypotenuse">
+    <img class="card-cover" src="/docs/art/covers/trig-worms-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Trig Worms</div>
@@ -1897,6 +1527,7 @@
   </a>
 
   <a href="games/modular-battle/?level=gcse" class="game-card" data-levels="gcse" data-topics="number" data-keywords="modular arithmetic | remainder | division with remainder | mod | division">
+    <img class="card-cover" src="/docs/art/covers/modular-battle-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Modular Battle</div>
@@ -1914,6 +1545,7 @@
   </a>
 
   <a href="games/surd-simplifier/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="number algebra" data-keywords="surd | simplifying surds | rationalising the denominator | adding surds | expanding brackets with surds | recurring decimal | recurring decimal to fraction | higher | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/surd-simplifier-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Surd Simplifier</div>
@@ -1932,6 +1564,7 @@
   </a>
 
   <a href="games/proportion-blaster/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="number algebra" data-keywords="direct proportion | inverse proportion | proportion | constant of proportionality | ratio | sharing in a ratio | three-part ratio | proportional to x squared | higher | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/proportion-blaster-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Proportion Blaster</div>
@@ -1950,6 +1583,7 @@
   </a>
 
   <a href="games/trig-identity-duel/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="geometry" data-keywords="exact trig values | sine rule | cosine rule | area of a triangle | trigonometry | trig identities | double angle formulae | compound angle formulae | radians | trig equation | higher | a level">
+    <img class="card-cover" src="/docs/art/covers/trig-identity-duel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Trig Identity Duel</div>
@@ -1968,6 +1602,7 @@
   </a>
 
   <a href="games/standard-form-blitz/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="number" data-keywords="standard form | standard index form | scientific notation | multiplying in standard form | dividing in standard form | adding in standard form | ordinary number | ordering standard form | powers of 10 | gcse">
+    <img class="card-cover" src="/docs/art/covers/standard-form-blitz-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Standard Form Blitz</div>
@@ -1986,6 +1621,7 @@
   </a>
 
   <a href="games/simultaneous-solver/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="algebra" data-keywords="simultaneous equation | solving simultaneous equations | elimination method | linear simultaneous equations | substitution | simultaneous equation word problems | forming equations | line and curve | foundation | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/simultaneous-solver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Simultaneous Solver</div>
@@ -2004,6 +1640,7 @@
   </a>
 
   <a href="games/circle-theorem-spotter/?level=gcse" class="game-card" data-levels="gcse" data-topics="geometry" data-keywords="circle theorem | angle at the centre | angle in a semicircle | cyclic quadrilateral | angles in the same segment | alternate segment theorem | tangent and radius | tangents from a point | perpendicular bisector of a chord | higher | gcse">
+    <img class="card-cover" src="/docs/art/covers/circle-theorem-spotter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Circle Theorem Spotter</div>
@@ -2021,6 +1658,7 @@
   </a>
 
   <a href="games/probability-paradox/" class="game-card" data-levels="gcse core" data-topics="statistics" data-keywords="conditional probability | probability misconceptions | venn diagram | tree diagram | independent events | mutually exclusive events | bayes theorem | false positive | gambler's fallacy | monty hall problem | base rate | core maths | gcse">
+    <img class="card-cover" src="/docs/art/covers/probability-paradox-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Probability Paradox</div>
@@ -2039,6 +1677,7 @@
   </a>
 
   <a href="games/angle-ace/" class="game-card" data-levels="gcse" data-topics="geometry" data-keywords="angle fact | missing angle | angles in parallel lines | alternate angle | corresponding angle | co-interior angle | vertically opposite angle | angles on a straight line | angles at a point | angles in a triangle | geometric reason | gcse">
+    <img class="card-cover" src="/docs/art/covers/angle-ace-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Angle Ace</div>
@@ -2056,6 +1695,7 @@
   </a>
 
   <a href="games/coordinate-geometry-dash/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="geometry" data-keywords="coordinate geometry | midpoint | gradient | distance between two points | equation of a straight line | perpendicular lines | intersection of lines | equation of a circle | tangent to a circle | parametric equation | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/coordinate-geometry-dash-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Coordinate Geometry Dash</div>
@@ -2073,6 +1713,7 @@
   </a>
 
   <a href="games/graph-transformer/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="algebra geometry" data-keywords="graph transformation | transforming graphs | translating graphs | reflecting graphs | stretching graphs | transformation of functions | higher | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/graph-transformer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Graph Transformer</div>
@@ -2090,6 +1731,7 @@
   </a>
 
   <a href="games/formula-unlocked/?level=gcse" class="game-card" data-levels="gcse alevel level4" data-topics="algebra" data-keywords="changing the subject | rearranging formulae | make the subject | rearranging equations | formulae | subject appears twice | higher | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/formula-unlocked-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Formula Unlocked</div>
@@ -2109,6 +1751,7 @@
   </a>
 
   <a href="games/bearing-blitz/?level=gcse" class="game-card" data-levels="gcse" data-topics="geometry" data-keywords="bearing | three-figure bearing | estimating bearings | estimating angles | compass | angle | gcse">
+    <img class="card-cover" src="/docs/art/covers/bearing-blitz-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Bearing Blitz</div>
@@ -2126,6 +1769,7 @@
   </a>
 
   <a href="games/scale-factor-scaling/?level=gcse" class="game-card" data-levels="gcse alevel l4" data-topics="number geometry" data-keywords="scale factor | area scale factor | volume scale factor | length scale factor | similar shape | similar solid | similarity | area and volume of similar shapes | higher | gcse">
+    <img class="card-cover" src="/docs/art/covers/scale-factor-scaling-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">But It's Only Half the Size!</div>
@@ -2145,6 +1789,7 @@
   </a>
 
   <a href="games/unit-converter/?level=gcse" class="game-card" data-levels="gcse alevel l4" data-topics="number" data-keywords="unit conversion | converting units | metric units | metric conversion | length conversion | area conversion | volume conversion | litre | capacity | engineering unit | gcse">
+    <img class="card-cover" src="/docs/art/covers/unit-converter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Unit Converter</div>
@@ -2164,6 +1809,7 @@
   </a>
 
   <a href="games/formula-forge/?level=gcse" class="game-card" data-levels="gcse alevel l4" data-topics="algebra" data-keywords="rearranging formulae | changing the subject | subject of a formula | rearrange formula | transposing formulae | inverse operation | literal equations | gcse | higher">
+    <img class="card-cover" src="/docs/art/covers/formula-forge-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Formula Forge</div>
@@ -2183,6 +1829,7 @@
   </a>
 
   <a href="games/correlation-or-coincidence/" class="game-card" data-badge="updated" data-badge-date="2026-10-08" data-levels="gcse alevel core" data-topics="statistics" data-keywords="correlation | causation | correlation and causation | correlation does not imply causation | scatter graph | scatter diagram | lurking variable | confounding variable | spurious correlation | positive correlation | negative correlation | gcse">
+    <img class="card-cover" src="/docs/art/covers/correlation-or-coincidence-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Correlation or Coincidence?</div>
@@ -2202,6 +1849,7 @@
   </a>
 
   <a href="games/chart-interrogator/?type=stemleaf&level=gcse" class="game-card" data-levels="gcse alevel core l4" data-topics="statistics" data-keywords="stem and leaf | back to back stem and leaf | box plot | cumulative frequency | histogram | frequency density | median | quartile | interquartile range | comparing distributions | statistical diagram | gcse | a level | core maths">
+    <img class="card-cover" src="/docs/art/covers/chart-interrogator-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Chart Interrogator</div>
@@ -2221,6 +1869,7 @@
   </a>
 
   <a href="games/component-crusher/?level=gcse" class="game-card" data-levels="gcse alevel l4" data-topics="algebra applied" data-keywords="vector | column vector | magnitude of a vector | vector addition | scalar product | dot product | angle between vectors | resultant vector | position vector | parallel vector | collinear | 3d vector | vector equation of a line | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/component-crusher-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Component Crusher</div>
@@ -2240,6 +1889,7 @@
   </a>
 
   <a href="games/stat-attack/?level=gcse" class="game-card" data-levels="gcse core l4" data-topics="statistics" data-keywords="grouped frequency table | grouped data | estimated mean | mean from a frequency table | modal class | median class | standard deviation | variance | midpoint | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/stat-attack-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Stat Attack</div>
@@ -2259,6 +1909,7 @@
 
 
   <a href="games/expectation-station/?level=gcse" class="game-card" data-badge="updated" data-badge-date="2026-10-08" data-levels="gcse core alevel" data-topics="statistics" data-keywords="expected value | expectation | probability distribution | discrete random variable | probability table | interpreting expected value | expected profit | core maths | a level">
+    <img class="card-cover" src="/docs/art/covers/expectation-station-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Expectation Station</div>
@@ -2277,6 +1928,7 @@
   </a>
 
   <a href="games/better-value/?level=gcse" class="game-card" data-levels="gcse core" data-topics="number applied" data-keywords="best buy | value for money | unit price | unit pricing | break-even | cost-benefit analysis | comparing costs | tariff | financial maths | personal finance | core maths | gcse">
+    <img class="card-cover" src="/docs/art/covers/better-value-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Better Value</div>
@@ -2295,6 +1947,7 @@
   </a>
 
   <a href="games/given-that/?level=gcse" class="game-card" data-levels="gcse alevel core l4" data-topics="statistics" data-keywords="conditional probability | given that | two-way table | venn diagram | frequency tree | reduced sample space | independent event | probability | gcse | a level | core maths">
+    <img class="card-cover" src="/docs/art/covers/given-that-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Given That</div>
@@ -2314,6 +1967,7 @@
   </a>
 
   <a href="games/screening-room/?level=gcse" class="game-card" data-levels="gcse alevel core l4" data-topics="statistics" data-keywords="false positive | base rate | conditional probability | bayes theorem | natural frequency | sensitivity | specificity | medical screening | icon array | core maths | a level">
+    <img class="card-cover" src="/docs/art/covers/screening-room-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Screening Room</div>
@@ -2334,6 +1988,7 @@
 
 
   <a href="games/distinctly-average/?level=gcse" class="game-card" data-badge="updated" data-badge-date="2026-09-29" data-levels="ks3 gcse" data-topics="statistics" data-keywords="average | mean | median | mode | range | frequency table | mean from a frequency table | outlier | comparing data sets | missing value | bimodal | foundation | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/distinctly-average-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Distinctly Average</div>
@@ -2351,6 +2006,7 @@
   </a>
 
   <a href="games/six-sevens-bruv/" class="game-card" data-badge="new" data-badge-date="2026-09-30" data-levels="ks3 gcse" data-topics="number" data-keywords="times tables | multiplication | multiplication facts | multiplication grid | number facts | mental maths | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/six-sevens-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Six Sevens, Bruv</div>
@@ -2368,6 +2024,7 @@
   </a>
 
   <a href="games/free-daily-pizza/" class="game-card" data-badge="new" data-badge-date="2026-09-30" data-levels="ks3 gcse" data-topics="number" data-keywords="fractions decimals percentages | fdp | converting fractions | fraction to decimal | fraction to percentage | recurring decimal | simplifying fractions | percentage of an amount | fraction of an amount | one quantity as a percentage | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/free-daily-pizza-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Free Daily Pizza</div>
@@ -2385,6 +2042,7 @@
   </a>
 
   <a href="games/how-many-parts/" class="game-card" data-badge="new" data-badge-date="2026-10-23" data-levels="ks3 gcse" data-topics="number" data-keywords="fraction | adding fractions | subtracting fractions | multiplying fractions | dividing fractions | mixed number | improper fraction | common denominator | lowest common denominator | simplest form | bar model | resit | ks3 | foundation">
+    <img class="card-cover" src="/docs/art/covers/how-many-parts-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">How Many Parts?</div>
@@ -2402,6 +2060,7 @@
   </a>
 
   <a href="games/take-a-walk/" class="game-card" data-badge="new" data-badge-date="2026-10-23" data-levels="ks3 gcse" data-topics="geometry" data-keywords="perimeter | area | circle | area of a circle | circumference | semicircle | compound shape | rectangle | triangle | parallelogram | missing length | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/take-a-walk-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Take a Walk</div>
@@ -2419,6 +2078,7 @@
   </a>
 
   <a href="games/squared-squirrel/" class="game-card" data-badge="new" data-badge-date="2026-10-24" data-levels="ks3 gcse" data-topics="number" data-keywords="compound measure | compound unit | speed distance time | speed | density | pressure | unit price | rate | better value | units of speed | resit | ks3">
+    <img class="card-cover" src="/docs/art/covers/squared-squirrel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Football Pitches per Squared Squirrel</div>
@@ -2437,6 +2097,7 @@
   </a>
 
   <a href="games/i-found-a-mark/" class="game-card" data-badge="new" data-badge-date="2026-10-30" data-levels="gcse" data-topics="number algebra geometry" data-keywords="exam technique | method marks | exam questions | problem solving | multi-step problem | ratio | compound interest | angles in parallel lines | mean from a frequency table | pythagoras | simultaneous equations | two-way table | resit | gcse">
+    <img class="card-cover" src="/docs/art/covers/i-found-a-mark-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">I Found a Mark</div>
@@ -2455,6 +2116,7 @@
   </a>
 
   <a href="games/who-ate-all-the-pies/" class="game-card" data-badge="new" data-badge-date="2026-10-30" data-levels="gcse" data-topics="statistics" data-keywords="pie chart | drawing pie charts | interpreting pie charts | sector | angle | frequency table | comparing pie charts | data handling | resit | gcse">
+    <img class="card-cover" src="/docs/art/covers/who-ate-all-the-pies-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Who Ate All the Pies?</div>
@@ -2471,6 +2133,7 @@
   </a>
 
   <a href="games/whose-side-are-you-on/" class="game-card" data-badge="new" data-badge-date="2026-11-12" data-levels="gcse" data-topics="geometry" data-keywords="soh cah toa | sohcahtoa | hypotenuse | opposite | adjacent | labelling triangle sides | right-angled triangle | trigonometric ratios | sine cosine tangent | trigonometry">
+    <img class="card-cover" src="/docs/art/covers/whose-side-are-you-on-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Whose Side Are You On?</div>
@@ -2488,6 +2151,7 @@
   </a>
 
   <a href="games/its-a-sine/" class="game-card" data-badge="new" data-badge-date="2026-11-17" data-levels="gcse l4" data-topics="geometry" data-keywords="sine rule | cosine rule | non right-angled triangles | resultant forces | phasors | triangle of forces | gcse higher | level 3 | level 4">
+    <img class="card-cover" src="/docs/art/covers/its-a-sine-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">It's a SINE!! / No it's not</div>
@@ -2506,6 +2170,7 @@
   </a>
 
   <a href="games/its-just-base-60-bruv/" class="game-card" data-badge="new" data-badge-date="2026-11-26" data-levels="ks3 gcse" data-topics="number" data-keywords="time | 24-hour clock | 12-hour clock | converting time | hours and minutes | decimal hours | duration | timetables | essentials">
+    <img class="card-cover" src="/docs/art/covers/its-just-base-60-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">It's Just Base 60, Bruv</div>
@@ -2523,6 +2188,7 @@
   </a>
 
   <a href="games/venn-diagrams-again/" class="game-card" data-badge="new" data-badge-date="2026-12-02" data-levels="ks3 gcse" data-topics="number" data-keywords="hcf | lcm | highest common factor | lowest common multiple | prime factors | prime factorisation | venn diagram | multiples | factors | index form">
+    <img class="card-cover" src="/docs/art/covers/venn-diagrams-again-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Venn Diagrams AGAIN?</div>
@@ -2540,6 +2206,7 @@
   </a>
 
   <a href="games/as-you-can-see/" class="game-card" data-badge="new" data-badge-date="2026-12-02" data-levels="ks3 gcse" data-topics="statistics" data-keywords="reading charts | pictogram | bar chart | dual bar chart | composite bar chart | line graph | time series | scatter graph | correlation | line of best fit | outlier | misleading graph | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/as-you-can-see-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">As You Can See</div>
@@ -2557,6 +2224,7 @@
   </a>
 
   <a href="games/y-so-steep/" class="game-card" data-badge="new" data-badge-date="2026-12-06" data-levels="gcse" data-topics="algebra" data-keywords="straight line graph | equation of a straight line | gradient | y-intercept | linear graph | gradient from two points | parallel line | perpendicular line | negative reciprocal | gcse | foundation | higher">
+    <img class="card-cover" src="/docs/art/covers/y-so-steep-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
       <div class="card-title">Y So Steep?</div>
@@ -2599,6 +2267,7 @@
 <div class="games-grid">
 
   <a href="games/core-maths-paper1/" class="game-card" data-levels="core" data-topics="statistics applied" data-keywords="core maths | exam practice | mathematical studies | analysis of data | personal finance | sampling | box plot | standard deviation | simple interest | compound interest | income tax | national insurance | exchange rate | inflation">
+    <img class="card-cover" src="/docs/art/covers/core-maths-paper1-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Core Maths Paper 1 Practice</div>
@@ -2616,6 +2285,7 @@
   </a>
 
   <a href="games/core-maths-paper2a/" class="game-card" data-levels="core" data-topics="statistics" data-keywords="core maths | exam practice | mathematical studies | critical analysis | normal distribution | confidence interval | correlation | regression line | pmcc | scatter diagram">
+    <img class="card-cover" src="/docs/art/covers/core-maths-paper2a-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Core Maths Paper 2A Practice</div>
@@ -2632,6 +2302,7 @@
   </a>
 
   <a href="games/core-maths-paper2b/" class="game-card" data-levels="core" data-topics="statistics applied" data-keywords="core maths | exam practice | mathematical studies | critical analysis | expected value | expectation | probability | conditional probability | cost-benefit analysis | risk | insurance">
+    <img class="card-cover" src="/docs/art/covers/core-maths-paper2b-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Core Maths Paper 2B Practice</div>
@@ -2649,6 +2320,7 @@
   </a>
 
   <a href="games/core-maths-paper2c/" class="game-card" data-levels="core" data-topics="statistics applied" data-keywords="core maths | exam practice | mathematical studies | graphs of functions | intersection of graphs | rates of change | gradient | distance-time graph | velocity-time graph | area under a graph | exponential function | exponential model">
+    <img class="card-cover" src="/docs/art/covers/core-maths-paper2c-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Core Maths Paper 2C Practice</div>
@@ -2666,6 +2338,7 @@
   </a>
 
   <a href="games/tax-theft/" class="game-card" data-levels="core" data-topics="applied" data-keywords="income tax | national insurance | take-home pay | payslip | personal allowance | tax band | taxable income | higher rate tax | net pay | personal finance | core maths">
+    <img class="card-cover" src="/docs/art/covers/tax-theft-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Tax Theft</div>
@@ -2682,6 +2355,7 @@
   </a>
 
   <a href="games/growth-and-decay/?level=core" class="game-card" data-levels="core alevel l4" data-topics="statistics applied" data-keywords="exponential growth | exponential decay | exponential model | exponential function | natural logarithm | half-life | modelling | core maths | a level">
+    <img class="card-cover" src="/docs/art/covers/growth-and-decay-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Growth and Decay</div>
@@ -2701,6 +2375,7 @@
   </a>
 
   <a href="games/gradient-hunter/?level=gcse" class="game-card" data-levels="gcse core alevel" data-topics="applied statistics" data-keywords="gradient | rate of change | average rate of change | gradient of a chord | chord | real-life graph | interpreting gradient | core maths | gcse | a level">
+    <img class="card-cover" src="/docs/art/covers/gradient-hunter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
       <div class="card-title">Gradient Hunter</div>
@@ -2722,6 +2397,7 @@
 
 
   <a href="games/spot-the-muppet/?level=core" class="game-card" data-levels="ks3 gcse core" data-topics="number algebra statistics" data-keywords="misconception | common mistake | spot the mistake | error analysis | mathematical reasoning | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/spot-the-muppet-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Spot the Muppet</div>
@@ -2740,6 +2416,7 @@
   </a>
 
   <a href="games/terrible-advice/?level=core" class="game-card" data-levels="ks3 gcse core" data-topics="number algebra statistics" data-keywords="misconception | common mistake | spot the mistake | error analysis | mathematical reasoning | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/terrible-advice-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Terrible Advice</div>
@@ -2758,6 +2435,7 @@
   </a>
 
   <a href="games/wrong-on-the-internet/?level=core" class="game-card" data-levels="ks3 gcse core" data-topics="number algebra statistics" data-keywords="misconception | common mistake | spot the mistake | error analysis | mathematical reasoning | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/wrong-on-the-internet-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Wrong on the Internet</div>
@@ -2776,6 +2454,7 @@
   </a>
 
   <a href="games/maths-court/?level=core" class="game-card" data-levels="ks3 gcse core" data-topics="algebra number statistics geometry" data-keywords="mathematical reasoning | reasoning | misconception | common mistake | comparing methods | evaluating arguments | mixed topic | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/maths-court-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Maths Court</div>
@@ -2793,6 +2472,7 @@
   </a>
 
   <a href="games/expected-damage/?level=core" class="game-card" data-levels="ks3 gcse core" data-topics="statistics" data-keywords="expected value | expectation | probability | risk | decision making | comparing outcomes | ks3 | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/expected-damage-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Expected Damage</div>
@@ -2810,6 +2490,7 @@
   </a>
 
   <a href="games/probability-paradox/?level=core" class="game-card" data-levels="gcse core" data-topics="statistics" data-keywords="conditional probability | probability misconceptions | venn diagram | tree diagram | independent events | mutually exclusive events | bayes theorem | false positive | gambler's fallacy | monty hall problem | base rate | core maths | gcse">
+    <img class="card-cover" src="/docs/art/covers/probability-paradox-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Probability Paradox</div>
@@ -2826,6 +2507,7 @@
   </a>
 
   <a href="games/correlation-or-coincidence/?level=core" class="game-card" data-badge="updated" data-badge-date="2026-10-08" data-levels="gcse alevel core" data-topics="statistics" data-keywords="correlation | causation | correlation and causation | correlation does not imply causation | scatter graph | scatter diagram | lurking variable | confounding variable | spurious correlation | positive correlation | negative correlation | gcse">
+    <img class="card-cover" src="/docs/art/covers/correlation-or-coincidence-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Correlation or Coincidence?</div>
@@ -2843,6 +2525,7 @@
   </a>
 
   <a href="games/chart-interrogator/?level=core" class="game-card" data-levels="gcse alevel core l4" data-topics="statistics" data-keywords="stem and leaf | back to back stem and leaf | box plot | cumulative frequency | histogram | frequency density | median | quartile | interquartile range | comparing distributions | statistical diagram | gcse | a level | core maths">
+    <img class="card-cover" src="/docs/art/covers/chart-interrogator-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Chart Interrogator</div>
@@ -2861,6 +2544,7 @@
   </a>
 
   <a href="games/stat-attack/?level=core" class="game-card" data-levels="gcse core l4" data-topics="statistics" data-keywords="grouped frequency table | grouped data | estimated mean | mean from a frequency table | modal class | median class | standard deviation | variance | midpoint | gcse | core maths">
+    <img class="card-cover" src="/docs/art/covers/stat-attack-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Stat Attack</div>
@@ -2879,6 +2563,7 @@
 
 
   <a href="games/expectation-station/?level=core" class="game-card" data-badge="updated" data-badge-date="2026-10-08" data-levels="gcse core alevel" data-topics="statistics" data-keywords="expected value | expectation | probability distribution | discrete random variable | probability table | interpreting expected value | expected profit | core maths | a level">
+    <img class="card-cover" src="/docs/art/covers/expectation-station-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Expectation Station</div>
@@ -2896,6 +2581,7 @@
   </a>
 
   <a href="games/better-value/?level=core" class="game-card" data-levels="gcse core" data-topics="number applied" data-keywords="best buy | value for money | unit price | unit pricing | break-even | cost-benefit analysis | comparing costs | tariff | financial maths | personal finance | core maths | gcse">
+    <img class="card-cover" src="/docs/art/covers/better-value-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Better Value</div>
@@ -2913,6 +2599,7 @@
   </a>
 
   <a href="games/normal-navigator/?level=core" class="game-card" data-levels="alevel l4 core" data-topics="statistics" data-keywords="normal distribution | z-score | standardising | standard normal distribution | inverse normal | bell curve | normal approximation | continuity correction | standard deviation | a level | core maths | btec">
+    <img class="card-cover" src="/docs/art/covers/normal-navigator-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Normal Navigator</div>
@@ -2930,6 +2617,7 @@
   </a>
 
   <a href="games/fermi-lab/?level=core" class="game-card" data-levels="ks3 gcse alevel l4 core" data-topics="statistics reasoning" data-keywords="fermi estimation | fermi problem | estimation | estimating | modelling | problem solving | assumption | core maths | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/fermi-lab-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Fermi Lab</div>
@@ -2949,6 +2637,7 @@
   </a>
 
   <a href="games/given-that/?level=core" class="game-card" data-levels="gcse alevel core l4" data-topics="statistics" data-keywords="conditional probability | given that | two-way table | venn diagram | frequency tree | reduced sample space | independent event | probability | gcse | a level | core maths">
+    <img class="card-cover" src="/docs/art/covers/given-that-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Given That</div>
@@ -2967,6 +2656,7 @@
   </a>
 
   <a href="games/screening-room/?level=core" class="game-card" data-levels="gcse alevel core l4" data-topics="statistics" data-keywords="false positive | base rate | conditional probability | bayes theorem | natural frequency | sensitivity | specificity | medical screening | icon array | core maths | a level">
+    <img class="card-cover" src="/docs/art/covers/screening-room-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Screening Room</div>
@@ -2986,6 +2676,7 @@
 
 
   <a href="games/prisoners-dilemma/?level=core" class="game-card" data-levels="ks3 gcse alevel core" data-topics="statistics applied reasoning" data-keywords="game theory | payoff matrix | prisoner's dilemma | nash equilibrium | strategy | cooperation | decision making">
+    <img class="card-cover" src="/docs/art/covers/prisoners-dilemma-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Prisoner's Dilemma</div>
@@ -3014,6 +2705,7 @@
 <div class="games-grid">
 
   <a href="games/differentiation-duel/?level=alevel" class="game-card" data-levels="alevel l4" data-topics="applied" data-keywords="differentiation | derivative | power rule | chain rule | product rule | quotient rule | implicit differentiation | parametric differentiation | differentiating trig | differentiating exponentials | calculus | a level">
+    <img class="card-cover" src="/docs/art/covers/differentiation-duel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Differentiation Duel</div>
@@ -3032,6 +2724,7 @@
   </a>
 
   <a href="games/integration-duel/?level=alevel" class="game-card" data-levels="alevel l4" data-topics="applied" data-keywords="integration | integral | integration by parts | integration by substitution | reverse chain rule | definite integral | area under a curve | integrating trig | partial fractions | calculus | a level">
+    <img class="card-cover" src="/docs/art/covers/integration-duel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Integration Duel</div>
@@ -3050,6 +2743,7 @@
   </a>
 
   <a href="games/suvat/?level=alevel" class="game-card" data-levels="alevel l4" data-topics="applied" data-keywords="suvat | suvat equations | equations of motion | constant acceleration | kinematics | projectile | projectile motion | motion under gravity | mechanics | a level">
+    <img class="card-cover" src="/docs/art/covers/suvat-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">SUVAT Selector</div>
@@ -3068,6 +2762,7 @@
   </a>
 
   <a href="games/force-resolver/?level=alevel" class="game-card" data-levels="alevel l4" data-topics="applied" data-keywords="resolving forces | components of a force | resultant force | inclined plane | equilibrium | pulley | connected particles | tension | friction | coefficient of friction | mechanics | a level">
+    <img class="card-cover" src="/docs/art/covers/force-resolver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Force Resolver</div>
@@ -3086,6 +2781,7 @@
   </a>
 
   <a href="games/moments-master/?level=alevel" class="game-card" data-levels="alevel l4" data-topics="applied" data-keywords="moment | principle of moments | turning effect | equilibrium | beam | reaction force | pivot | uniform rod | non-uniform rod | centre of mass | tilting | rigid body | mechanics | a level">
+    <img class="card-cover" src="/docs/art/covers/moments-master-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Moments Master</div>
@@ -3104,6 +2800,7 @@
   </a>
 
   <a href="games/log-laws/?level=alevel" class="game-card" data-badge="updated" data-badge-date="2026-09-28" data-levels="alevel l4" data-topics="algebra" data-keywords="laws of logarithms | logarithm | log rules | product rule | quotient rule | power rule | change of base | natural logarithm | solving exponential equations | exponential equation | a level">
+    <img class="card-cover" src="/docs/art/covers/log-laws-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Log Laws</div>
@@ -3122,6 +2819,7 @@
   </a>
 
   <a href="games/factor-theorem/" class="game-card" data-levels="alevel" data-topics="algebra" data-keywords="factor theorem | remainder theorem | algebraic division | algebraic long division | polynomial division | polynomial | cubic | factorising cubics | roots of a polynomial | a level">
+    <img class="card-cover" src="/docs/art/covers/factor-theorem-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Factor Theorem</div>
@@ -3139,6 +2837,7 @@
 
 
   <a href="games/binomial-blaster/?level=alevel" class="game-card" data-levels="alevel" data-topics="algebra statistics" data-keywords="binomial expansion | binomial theorem | pascal's triangle | ncr | binomial coefficient | coefficient of x | range of validity | binomial approximation | negative index | fractional index | a level">
+    <img class="card-cover" src="/docs/art/covers/binomial-blaster-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Binomial Blaster</div>
@@ -3157,6 +2856,7 @@
   </a>
 
   <a href="games/partial-fractions-duel/?level=alevel" class="game-card" data-levels="alevel l4" data-topics="algebra" data-keywords="partial fraction | algebraic fractions | decomposition | distinct linear factors | repeated factor | improper fraction | algebraic long division | comparing coefficients | a level | btec">
+    <img class="card-cover" src="/docs/art/covers/partial-fractions-duel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Partial Fractions Duel</div>
@@ -3175,6 +2875,7 @@
   </a>
 
   <a href="games/proof-builder/?level=alevel" class="game-card" data-levels="alevel further" data-topics="applied" data-keywords="proof | mathematical proof | counterexample | disproof by counterexample | proof by contradiction | proof by induction | proof by deduction | algebraic proof | odd and even numbers | irrational | a level | further maths">
+    <img class="card-cover" src="/docs/art/covers/proof-builder-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Proof Builder</div>
@@ -3192,6 +2893,7 @@
   </a>
 
   <a href="games/normal-navigator/" class="game-card" data-levels="alevel l4 core" data-topics="statistics" data-keywords="normal distribution | z-score | standardising | standard normal distribution | inverse normal | bell curve | normal approximation | continuity correction | standard deviation | a level | core maths | btec">
+    <img class="card-cover" src="/docs/art/covers/normal-navigator-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">Normal Navigator</div>
@@ -3211,6 +2913,7 @@
   </a>
 
   <a href="games/fermi-lab/?level=ks3" class="game-card" data-levels="ks3 gcse alevel l4 core" data-topics="statistics applied" data-keywords="fermi estimation | fermi problem | estimation | estimating | modelling | problem solving | assumption | core maths | ks3 | gcse">
+    <img class="card-cover" src="/docs/art/covers/fermi-lab-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--core)"></div>
     <div class="card-content">
       <div class="card-title">Fermi Lab</div>
@@ -3232,6 +2935,7 @@
   </a>
 
   <a href="games/dimension-checker/?level=level4" class="game-card" data-levels="l4" data-topics="applied" data-keywords="dimensional analysis | dimension | dimensional homogeneity | dimensionally consistent | mlt | si unit | dimensionless | mechanics | engineering | btec">
+    <img class="card-cover" src="/docs/art/covers/dimension-checker-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--l4)"></div>
     <div class="card-content">
       <div class="card-title">Dimension Checker</div>
@@ -3249,6 +2953,7 @@
   </a>
 
   <a href="games/test-the-claim/?mode=binomial" class="game-card" data-levels="alevel l4" data-topics="statistics applied" data-keywords="hypothesis testing | hypothesis test | critical region | critical value | significance level | one-tailed test | two-tailed test | p-value | binomial hypothesis test | poisson hypothesis test | normal distribution | pmcc | a level">
+    <img class="card-cover" src="/docs/art/covers/test-the-claim-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#f97316"></div>
     <div class="card-content">
       <div class="card-title">Test the Claim</div>
@@ -3267,6 +2972,7 @@
   </a>
 
   <a href="games/boolean-blitz/?level=level4" class="game-card" data-levels="l4" data-topics="algebra applied" data-keywords="boolean algebra | boolean simplification | logic simplification | logic laws | de morgan's law | absorption law | distributive law | complement law | exclusive or | digital logic | btec">
+    <img class="card-cover" src="/docs/art/covers/boolean-blitz-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--l4)"></div>
     <div class="card-content">
       <div class="card-title">Boolean Blitz</div>
@@ -3284,6 +2990,7 @@
   </a>
 
   <a href="games/truth-will-set-you-free/?level=level4" class="game-card" data-levels="l4" data-topics="algebra applied" data-keywords="truth table | boolean algebra | boolean expression | boolean logic | logic | exclusive or | engineering | btec">
+    <img class="card-cover" src="/docs/art/covers/truth-will-set-you-free-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--l4)"></div>
     <div class="card-content">
       <div class="card-title">The Truth Will Set You Free</div>
@@ -3301,6 +3008,7 @@
   </a>
 
   <a href="games/cast-away/" class="game-card" data-badge="new" data-badge-date="2026-11-10" data-levels="alevel" data-topics="algebra geometry" data-keywords="solving trig equations | trigonometric equations | cast diagram | cast rule | quadrants | sin x = k | inverse sine | solutions in an interval | trig graphs | a level | level 3">
+    <img class="card-cover" src="/docs/art/covers/cast-away-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--alevel)"></div>
     <div class="card-content">
       <div class="card-title">CAST Away</div>
@@ -3345,6 +3053,7 @@
 <div class="games-grid">
 
   <a href="games/complex-converter/?level=further" class="game-card" data-levels="further l4" data-topics="algebra" data-keywords="complex number | argand diagram | polar form | exponential form | cartesian form | rectangular form | modulus | argument | modulus-argument form | phasor | further maths | btec">
+    <img class="card-cover" src="/docs/art/covers/complex-converter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--further)"></div>
     <div class="card-content">
       <div class="card-title">Complex Converter</div>
@@ -3362,6 +3071,7 @@
   </a>
 
   <a href="games/matrix-crunch/?level=further" class="game-card" data-levels="further l4" data-topics="algebra" data-keywords="matrices | matrix | determinant | inverse matrix | singular matrix | cramer's rule | simultaneous equations | area scale factor | further maths | btec">
+    <img class="card-cover" src="/docs/art/covers/matrix-crunch-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--further)"></div>
     <div class="card-content">
       <div class="card-title">Matrix Crunch</div>
@@ -3376,6 +3086,7 @@
   </a>
 
   <a href="games/characteristic-quest/?level=further" class="game-card" data-levels="further l4" data-topics="algebra" data-keywords="characteristic equation | eigenvalue | matrices | matrix | determinant | trace | linear algebra | further maths | btec">
+    <img class="card-cover" src="/docs/art/covers/characteristic-quest-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--further)"></div>
     <div class="card-content">
       <div class="card-title">Characteristic Quest</div>
@@ -3394,6 +3105,7 @@
   </a>
 
   <a href="games/eigenvalue-extractor/?level=further" class="game-card" data-levels="further l4" data-topics="algebra" data-keywords="eigenvalue | characteristic equation | repeated eigenvalue | complex eigenvalue | matrices | matrix | linear algebra | further maths | btec">
+    <img class="card-cover" src="/docs/art/covers/eigenvalue-extractor-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--further)"></div>
     <div class="card-content">
       <div class="card-title">Eigenvalue Extractor</div>
@@ -3412,6 +3124,7 @@
   </a>
 
   <a href="games/eigenvector-engine/?level=further" class="game-card" data-levels="further l4" data-topics="algebra" data-keywords="eigenvector | eigenvalue | matrices | matrix | linear algebra | further maths | btec">
+    <img class="card-cover" src="/docs/art/covers/eigenvector-engine-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--further)"></div>
     <div class="card-content">
       <div class="card-title">Eigenvector Engine</div>
@@ -3437,6 +3150,24 @@
   <p>No games match this filter yet.</p>
   <p>More coming soon.</p>
 </div>
+
+<!-- MORE FROM MAFFSGAMES: what the old header's badges reached, and the footer's pages, in one list. Not .games-grid. -->
+<nav class="link-list-wrap" aria-label="More from MaffsGames">
+  <div class="section-heading">
+    <h2 class="section-label">More from MaffsGames</h2>
+    <span class="section-rule"></span>
+  </div>
+  <ul class="link-list">
+    <li><a href="/op/">OP for Secondary</a></li>
+    <li><span data-mfg-section="ugh-stats-link" style="display:contents"><a href="/ugh-stats/" data-mfg-item="open-ugh-stats">Ugh, stats</a></span></li>
+    <li><a href="/leaderboards/">Leaderboards</a></li>
+    <li><a href="/spec-map/">Spec map</a></li>
+    <li><a href="/updates/">What's changed</a></li>
+    <li><a href="/printables/">Printable class packs</a></li>
+    <li><a href="/parents/">Parent guides</a></li>
+    <li><a href="/when-will-i-use-this/">When will I use this?</a></li>
+  </ul>
+</nav>
 
 </div>
 
@@ -3944,8 +3675,8 @@ loadFact();
       (s.highScore ? 'high score ' : s.weeklyBest ? 'weekly best ' : 'score ') + s.score + (s.initials ? ' by ' + s.initials : '');
     var h = '<a class="score-ticker-item' + cls + '" href="' + href + '" data-slug="' + esc(s.slug) + '" data-detail="' +
       (s.highScore ? 'high' : s.weeklyBest ? 'weekly' : 'plain') + '" aria-label="' + esc(name) + '"' + (dup ? ' tabindex="-1"' : '') + '>';
-    if (s.highScore) h += '<span class="hs-badge">&#127942; HIGH SCORE</span> ';
-    else if (s.weeklyBest) h += '<span class="hs-badge">&#11088; WEEKLY BEST</span> ';
+    if (s.highScore) h += '<span class="hs-badge">HIGH SCORE</span> ';
+    else if (s.weeklyBest) h += '<span class="hs-badge">WEEKLY BEST</span> ';
     if (s.initials) h += '<span class="score-val">' + esc(s.initials) + '</span> &mdash; ';
     h += '<span class="game-name">' + esc(s.game) + '</span>' + levelStr;
     h += ' &mdash; <span class="score-val">' + esc(s.score) + '</span>';

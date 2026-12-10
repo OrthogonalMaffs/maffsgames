@@ -21,7 +21,8 @@
 Claude Code (home lane), worktree `~/mg-new-look`, branch `new-look` (the contract names it, no `claude/` prefix), from 5c77509 (fresh origin/main). The contract is at `docs/handover/contracts/2026-12-10-new-look-a.md` (verbatim). Shared tier: one PR for the whole new look, kept open across tasks A, B, C and the game batches; it stops at every Gate green and is merged only when Jon says "merge" at the switch-over.
 
 - **Close-out of TAP-TARGET-SURVEY (#1019):** its entry below carries the merge line, main's three runs on 63408f5 (each confirmed with gh api: success, attempt 1) and its Record line; its contract moved to `docs/history/contracts/`.
-- **Next:** site.css, the home page, apply-covers.py, the PR.
+- **Done so far (WIP, pushed to `new-look`, no PR yet):** `schools/assets/site.css` (tokens, components, measured contrast table at its top); `index.html` restyled onto it (site header and nav, hero with the trust line, the search box and the answer total; Essentials panel, the escape-room band moved up as a panel, Free Daily Pizza strip; every existing section after them in order; "More from MaffsGames" link list after the last level section; no emoji, the ticker's trophy and star included); `scripts/apply-covers.py` written and run (134 of 136 game cards carry covers). Jon's ruling, 10 Dec 2026: d-by-dx-why and its-on-sale (listed 10 Dec, no cover yet) go in apply-covers.py's PENDING list (warn, band shown, failed when stale). The 6 P's card links to /the-6-ps/, not games/, so it has no cover.
+- **Next:** finish the local browser checks (answer-count, section clicks, new-and-updated, search, ticker), open the PR, screenshots, restart the PC's port-8000 server from this branch, report.
 
 ## 2026-12-09 (home): TAP-TARGET-SURVEY (every tappable control under 44px at phone sizes, measured; report only, nothing fixed)
 
