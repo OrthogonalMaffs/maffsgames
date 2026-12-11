@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,60 +14,58 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Standard Form Game – GCSE/A-Level Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/burst.js" defer></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#060d1f;--surface:#0e1a32;--border:#1a2a4a;--primary:#38bdf8;--accent:#a3e635;--wrong:#fb7185;--text:#e8f0fe;--muted:#6e85aa}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--primary:#0369a1;--accent:#44720c;--teal:#0f766e;--on-primary:#fffdfa;--lvl-gcse:#1d4ed8;--lvl-alevel:#b43c0b;
+  --accent-tint:color-mix(in srgb,var(--accent) 10%,var(--surface));--wrong-tint:color-mix(in srgb,var(--wrong) 8%,var(--surface))}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 .header{text-align:center;padding:1.5rem 0 1rem}
 .header h1{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .header .sub{font-size:0.85rem;color:var(--muted);margin-top:0.3rem}
 .level-select{display:flex;gap:0.5rem;justify-content:center;margin:1rem 0;flex-wrap:wrap}
-.level-btn{padding:0.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.level-btn{padding:0.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s}
 .level-btn:hover{border-color:var(--primary)}
-.level-btn.active{border-color:var(--primary);background:var(--primary);color:#000}
-.level-btn[data-level="gcse"].active{background:#3b82f6;border-color:#3b82f6;color:var(--bg)}
-.level-btn[data-level="alevel"].active{background:#f97316;border-color:#f97316;color:#fff}
+.level-btn.active{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.level-btn[data-level="gcse"].active{background:var(--lvl-gcse);border-color:var(--lvl-gcse);color:var(--on-primary)}
+.level-btn[data-level="alevel"].active{background:var(--lvl-alevel);border-color:var(--lvl-alevel);color:var(--on-primary)}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:0.8rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:1rem}
-.hud-item{text-align:center}.hud-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700}
+.hud-item{text-align:center}.hud-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}.hud-val{font-family:var(--font-num);font-size:1.2rem;font-weight:700}
 .q-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1rem;text-align:center;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0.6rem}
 .q-card .prompt{font-size:0.85rem;color:var(--accent);font-weight:600}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:1rem}
-.opt-btn{padding:1rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.95rem;cursor:pointer;transition:all 0.15s;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center}
-.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 16px rgba(56,189,248,0.2)}
-.opt-btn.correct{border-color:var(--accent);background:rgba(163,230,53,0.1);animation:pop .3s}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(251,113,133,0.1);animation:shake .3s}
+.opt-btn{padding:1rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:0.95rem;cursor:pointer;transition:all 0.15s;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center}
+.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 16px color-mix(in srgb,var(--primary) 20%,transparent)}
+.opt-btn.correct{border-color:var(--accent);background:var(--accent-tint);animation:pop .3s}
+.opt-btn.wrong{border-color:var(--wrong);background:var(--wrong-tint);animation:shake .3s}
 .opt-btn.reveal{border-color:var(--accent);opacity:.7}.opt-btn.disabled{pointer-events:none;opacity:.5}
 @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .timer-text{text-align:center;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:1rem}
 .progress{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
 .pip{width:10px;height:10px;border-radius:50%;background:var(--border);transition:background .3s}
-.pip.done{background:var(--accent)}.pip.fail{background:var(--wrong)}.pip.current{background:var(--primary);box-shadow:0 0 6px var(--primary)}
+.pip.done{background:var(--accent)}.pip.fail{background:var(--wrong)}.pip.current{background:var(--primary);box-shadow:0 0 6px color-mix(in srgb,var(--primary) 60%,transparent)}
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.6rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:1rem 0}
+.results .final-score{font-family:var(--font-num);font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:1rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.5rem}
-.play-again{padding:.8rem 2rem;border-radius:10px;border:none;background:var(--primary);color:#000;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
+.play-again{padding:.8rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
 .play-again:hover{transform:scale(1.05)}
 .screen{display:none}.screen.active{display:block}
 .katex{font-size:1.1em!important}.q-card .katex{font-size:1.4em!important}
 .back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoration:none;font-size:.85rem}.back-link:hover{color:var(--text)}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}
 body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}
-body.accessible{background-color:#12141f!important}
-body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}
 body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after{content:' \2713';font-size:.85em;opacity:.8}
 .incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
@@ -126,7 +124,7 @@ body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}
       <strong>GCSE:</strong> Convert, order, multiply, divide in standard form<br>
       <strong>A-Level:</strong> + add/subtract, context problems, very large/small magnitudes
     </p>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <div style="text-align:center;margin-top:1.5rem"><button class="play-again" onclick="startGame()">Start</button></div>
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
