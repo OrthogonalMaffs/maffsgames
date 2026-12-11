@@ -2,16 +2,16 @@
    in the new look (contract NEW-LOOK-C1, 11 Dec 2026).
 
    The new look is site.css's: warm paper instead of cool grey, near-black ink instead of navy.
-   The light palette takes site.css's tokens (paper #fff7e3, white #fffdfa, cream #f3ead2, ink #211c19,
-   muted #5e5347, line-strong #8f7b55). The dark palette is the spec's dark set (paper #171f33,
-   surface #23304a, ink #fff7e3, line #8a9ab8). --correct, --wrong and --hint are unchanged.
-   Games load this file, never site.css, so the look changes here once for every game on it.
+   There is ONE palette, cream, for every game (Jon, 11 Dec 2026, contract NEW-LOOK-C1b: the dark
+   palette for post-16 games is retired). It takes site.css's tokens (paper #fff7e3, white #fffdfa,
+   cream #f3ead2, ink #211c19, muted #5e5347, line-strong #8f7b55). --correct, --wrong and --hint
+   are unchanged. Games load this file, never site.css, so the look changes here once for every game.
 
    This file is the one source, on the footer's pattern (canon §7.5.2): the tokens and the
    fonts live here, scripts/check-theme.py holds each migrated game to it in CI.
 
-   - The palette is set by data-theme on <html>, "light" or "dark". It is never chosen per
-     game: check-theme.py derives it from the game's roster levels (canon §7.5).
+   - Every game carries data-theme="light" on <html>; the tokens below hang on it. It is never
+     chosen per game: check-theme.py gives light for every roster level (canon §7.5).
    - Base tokens, which a game must never redefine: --bg --surface --surface-alt --text
      --muted --border --correct --wrong --hint --font-text --font-num. A game sets its own
      --accent and --accent-dim, and any non-base tokens it needs (its own data colours).
@@ -30,18 +30,6 @@
      --wrong   #b91c1c       6.06           6.37                5.39
      --hint    #a14a05       5.62           5.91                5.01
      --border  #8f7b55       3.83           4.03                (not text)
-
-     dark               --bg #171f33   --surface #23304a   --surface-alt #273450
-     --text    #fff7e3      15.36          12.34               11.61
-     --muted   #a3adc2       7.28           5.85                5.50
-     --correct #4ade80       9.41           7.56                7.12
-     --wrong   #fb7185       6.09           4.90                4.61
-     --hint    #fbbf24       9.83           7.90                7.43
-     --border  #8a9ab8       5.78           4.64                (not text)
-
-   --surface-alt on dark is #273450, between --surface #23304a and the ceiling #2c3a57: at
-   #2c3a57 --wrong falls to 4.22:1, so the lightest value that keeps every token at 4.5 or
-   better with margin was chosen.
 
    It coexists with opendyslexic.css (font faces only) and site-footer.css (its own
    colours, no font) without touching either. */
@@ -73,28 +61,13 @@
   --hint: #a14a05;
 }
 
-/* Dark. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #171f33;
-  --surface: #23304a;
-  --surface-alt: #273450;
-  --text: #fff7e3;
-  --muted: #a3adc2;
-  --border: #8a9ab8;
-  --correct: #4ade80;
-  --wrong: #fb7185;
-  --hint: #fbbf24;
-}
-
 /* Aa mode: OpenDyslexic for everything written with the font tokens, and the reduced-glare
-   page backgrounds the per-game Aa snippet has always used (cream on light, deep navy on dark). */
+   page background the per-game Aa snippet has always used (cream). */
 body.accessible {
   --font-text: 'OpenDyslexic', sans-serif;
   --font-num: 'OpenDyslexic', monospace;
 }
 :root[data-theme="light"] body.accessible { --bg: #fdf6e3; }
-:root[data-theme="dark"] body.accessible { --bg: #12141f; }
 
 body {
   background: var(--bg);
