@@ -52,7 +52,13 @@ body{padding-bottom:44px;background:var(--paper);font-family:var(--font-text);co
 .spec-section{margin-bottom:40px;}
 .spec-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
 .spec-label{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;}
-.spec-rule{flex:1;height:1px;background:var(--line);}
+.spec-rule{flex:1;height:2px;background:var(--line);}
+/* Each section's rule takes its level's colour, as the chips at the top. */
+.spec-section[data-spec="gcse"] .spec-rule{background:var(--gcse);}
+.spec-section[data-spec="alevel"] .spec-rule{background:var(--alevel);}
+.spec-section[data-spec="further"] .spec-rule{background:var(--further);}
+.spec-section[data-spec="l4"] .spec-rule{background:var(--l4);}
+.spec-section[data-spec="core"] .spec-rule{background:var(--core);}
 .spec-board{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;}
 table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:8px;}
 th{background:var(--cream);text-align:left;padding:10px 14px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);}
