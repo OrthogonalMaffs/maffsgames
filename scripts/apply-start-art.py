@@ -21,8 +21,8 @@ exactly one of the four exists and it is not hidden at load; otherwise the page 
 selector, "#id" or ".class", the first match), added by hand after reading that page. A page with no start screen at all
 (the board is live at load) is in PARKED with its reason: it gets no picture, and --check reports it.
 
-A game whose picture would push its first control below the fold on a phone is in CAPS (slug -> "short" or "none"): the
-script writes data-start-art="short"|"none" on its img and start-art.css caps or hides it under 600px wide.
+A game whose picture would push its first control below the fold on a phone is in CAPS (slug -> "short", "none", "none-short" or
+"hide"): the script writes data-start-art on its img and start-art.css caps or hides it (tiers in start-art.css).
 
 --check fails: a listed game with neither its own art, a cover picture nor a PARKED entry; a cover picture whose file
 does not exist; a page with its own art and a cover picture too; a second cover picture; a cover picture that is not
@@ -55,57 +55,61 @@ PARKED = {
     "equatle": "the daily board is live at load; no start screen",
     "estimation-golf": "the course is live at load; its own start.webp is not wired in (home lane, todo GOLF-HEADER)",
     "factor-theorem": "opens on the Learn tab, no start screen",
+    "how-many-parts": "its verifier forbids an image file in the page (verify-how-many-parts.py); an owner decision, not this script's",
 }
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
 OWN_ART = {"i-found-a-mark": "the living-room scene (assets/scene.webp) on its menu"}
-# Pages whose picture is capped ("short", 90 px) or hidden ("none") under 600 px wide, because at 360x780, 375x667 or 320x568
+# Pages whose picture is capped or hidden (tiers in start-art.css: short, none, none-short, hide), because at 360x780, 375x667 or 320x568
 # it pushed the start control below the fold (measured 11 Dec 2026, contract START-PICTURES step 4; the Gate's phone-fit is the proof).
 CAPS = {
+    "52dle": "short",
     "angle-ace": "none",
-    "bearing-blitz": "short",
+    "bearing-blitz": "none",
     "binomial-blaster": "none",
-    "component-crusher": "short",
+    "cast-away": "none",
+    "circle-theorem-spotter": "none",
+    "component-crusher": "none",
     "coordinate-geometry-dash": "none",
     "core-maths-paper1": "none",
     "core-maths-paper2a": "none",
     "core-maths-paper2b": "none",
     "core-maths-paper2c": "none",
-    "d-by-dx-why": "none",
     "decimal-detective": "none",
     "differentiation-duel": "none",
     "dimension-checker": "none",
-    "distinctly-average": "short",
+    "distinctly-average": "none",
     "eigenvalue-extractor": "none",
     "equation-builder": "none",
     "estimation-engine": "none",
-    "force-resolver": "short",
+    "force-resolver": "none",
     "formula-plug-in": "none",
     "formula-unlocked": "none",
-    "fraction-equivalence": "short",
+    "fraction-equivalence": "none",
     "given-that": "none",
     "gradient-hunter": "none",
     "graph-transformer": "none",
     "growth-and-decay": "none",
-    "index-laws": "short",
+    "higher-power": "short",
+    "index-laws": "none",
     "integration-duel": "none",
     "linear-equation-solver": "short",
-    "maffscards": "short",
+    "maffscards": "none-short",
     "matrix-crunch": "none",
     "modular-battle": "none",
     "moments-master": "none",
-    "negative-number-line": "none",
     "normal-navigator": "none",
+    "partial-fractions-duel": "none",
+    "percentage-flip": "short",
     "prime-factorisation": "none",
-    "prime-or-composite": "none",
-    "proportion-blaster": "short",
+    "proportion-blaster": "none",
     "quadratic-factoriser": "none",
     "scale-factor-scaling": "none",
     "sequence-solver": "none",
+    "some-thingies": "none-short",
     "spot-the-error": "none",
-    "spot-the-muppet": "none",
-    "standard-form-blitz": "short",
+    "standard-form-blitz": "none",
     "stat-attack": "none",
-    "surd-simplifier": "short",
+    "surd-simplifier": "none",
     "suvat": "none",
     "tax-theft": "none",
     "think-of-a-number": "none",
@@ -192,7 +196,9 @@ def strip_cover(html):
 
 def render(slug, html, exists):
     """The page with its cover written. Returns (text, problem or None). A page with own art or parked is left as it is."""
-    if slug in PARKED or own_art(slug, html):
+    if slug in PARKED:
+        return strip_cover(html), None   # a parked page carries no cover picture
+    if own_art(slug, html):
         return html, None
     if not exists(cover_file(slug)) or not exists(cover_file(slug, 1200)):
         return html, "%s has no cover file" % cover_file(slug)
@@ -204,7 +210,12 @@ def render(slug, html, exists):
     indent = nl.group(1) if nl else ""
     pic = expected_img(slug)
     base = base[:at] + ("\n" + indent + pic if nl else pic) + base[at:]
-    head = masked(base).find("</head>")
+    mb = masked(base)
+    # Before the large-screen layer's tag when the page has one (check-large-screen: no stylesheet may follow it), else
+    # at the end of <head>.
+    # (masked() blanks whole script elements, so the tag is searched for in the page itself.)
+    tag = re.search(r'<script\b[^>]*large-screen\.js[^>]*>', base)
+    head = tag.start() if tag and tag.start() < mb.find("</head>") else mb.find("</head>")
     if head < 0:
         return html, "no </head>"
     cut = base.rfind("\n", 0, head) + 1
@@ -322,6 +333,10 @@ def main():
         p = page(s)
         html = p.read_text(encoding="utf-8")
         if s in PARKED:
+            new = render(s, html, exists)[0]
+            if new != html:
+                p.write_text(new, encoding="utf-8", newline="")
+                written += 1
             continue
         if own_art(s, html):
             own += 1

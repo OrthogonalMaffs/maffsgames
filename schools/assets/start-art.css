@@ -7,9 +7,17 @@
 /* Short screens (600 px tall or less): capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). Declared after
    the phone rule so that it wins on a short phone. */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
-/* A game whose Start control the picture would push below the fold on a phone: capped lower, or hidden, under 600 px
-   wide. Written by apply-start-art.py (its CAPS map) as data-start-art on the picture, never in the game's own CSS. */
+/* A game whose Start control the picture would push below the fold: apply-start-art.py (its CAPS map) writes data-start-art
+   on the picture, never in the game's own CSS.
+     short       90 px under 600 px wide, and on screens 800 px tall or less
+     none        hidden under 600 px wide
+     none-short  hidden under 600 px wide; 90 px on screens 800 px tall or less
+     hide        hidden under 600 px wide, and on screens 800 px tall or less */
 @media (max-width:600px){
   .start-art[data-start-art="short"]{max-height:90px}
-  .start-art[data-start-art="none"]{display:none}
+  .start-art[data-start-art="none"],.start-art[data-start-art="none-short"],.start-art[data-start-art="hide"]{display:none}
+}
+@media (max-height:800px){
+  .start-art[data-start-art="short"],.start-art[data-start-art="none-short"]{max-height:90px}
+  .start-art[data-start-art="hide"]{display:none}
 }
