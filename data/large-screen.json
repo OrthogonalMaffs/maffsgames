@@ -1056,7 +1056,7 @@
   },
   "games/six-sevens-bruv/index.html": {
    "need": 707,
-   "need_aa": 848,
+   "need_aa": 884,
    "thresholds": [
     [
      "height",
