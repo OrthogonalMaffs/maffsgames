@@ -1508,8 +1508,8 @@ each NOT_YET game's static page text (its start screen; text a script builds is 
 
 **The NOT_YET games keep their own look until each is migrated** (the new-look switch-over, 11 Dec
 2026, PR #1034): the games that have not moved onto `theme.css` keep the page they have, in the order
-of answers played (to-do NEW-LOOK-REST). When this was written, **75 games were left on `new-look`
-NOT_YET and 44 were MIGRATED**; the lists are `NOT_YET` and `MIGRATED` in `scripts/check-theme.py`,
+of answers played (to-do NEW-LOOK-REST). When this was written, **70 games were left on `new-look`
+NOT_YET and 49 were MIGRATED**; the lists are `NOT_YET` and `MIGRATED` in `scripts/check-theme.py`,
 which is the count's only source.
 
 **Migration is per game, never by sweep.** Two site-wide sweeps once left `chart-interrogator` and
