@@ -1685,6 +1685,11 @@
      620.0
     ],
     [
+     "height",
+     "le",
+     800.0
+    ],
+    [
      "width",
      "ge",
      1024.0
@@ -1716,7 +1721,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1739,10 +1745,10 @@
     "variants": [
      "kids"
     ],
-    "sessions": 48,
-    "questions": 528,
-    "answers": 528,
-    "wrong_answers": 528,
+    "sessions": 96,
+    "questions": 1056,
+    "answers": 1056,
+    "wrong_answers": 1056,
     "tallest": {
      "what": "Next after an answer",
      "question": 4,
@@ -1756,10 +1762,10 @@
      "start": "ST.ui.start('main-3')"
     },
     "aa": {
-     "sessions": 48,
-     "questions": 528,
-     "answers": 528,
-     "wrong_answers": 528,
+     "sessions": 96,
+     "questions": 1056,
+     "answers": 1056,
+     "wrong_answers": 1056,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
@@ -1777,8 +1783,8 @@
    }
   },
   "games/venn-diagrams-again/index.html": {
-   "need": 655,
-   "need_aa": 692,
+   "need": 736,
+   "need_aa": 729,
    "thresholds": [
     [
      "height",
@@ -1789,6 +1795,11 @@
      "height",
      "le",
      700.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
     ],
     [
      "width",
@@ -1817,7 +1828,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1838,34 +1850,34 @@
      "VD.ui.start('stage-7')"
     ],
     "variants": [],
-    "sessions": 42,
-    "questions": 420,
-    "answers": 420,
-    "wrong_answers": 420,
+    "sessions": 84,
+    "questions": 840,
+    "answers": 840,
+    "wrong_answers": 840,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "ks3",
      "variant": null,
      "start": "VD.ui.start('stage-7')"
     },
     "aa": {
-     "sessions": 42,
-     "questions": 420,
-     "answers": 420,
-     "wrong_answers": 420,
+     "sessions": 84,
+     "questions": 840,
+     "answers": 840,
+     "wrong_answers": 840,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
       "seed": 1,
       "window": [
        1280,
-       720
+       801
       ],
       "level": "ks3",
       "variant": null,
