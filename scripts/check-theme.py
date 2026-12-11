@@ -117,9 +117,10 @@ MIGRATED = [
     "think-of-a-number",  # migrated 24 Nov 2026, contract THINK-FIT
     "equatle",  # migrated 1 Dec 2026, contract EQUATLE-LOOK-MODES
     "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
 ]
 NOT_YET = [
-    "sequence-solver", "estimation-golf",
+    "sequence-solver",
     "prime-or-composite",
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",

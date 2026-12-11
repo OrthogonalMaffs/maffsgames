@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,35 +14,35 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Estimation and Rounding Game – GCSE Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root {
-  --cream:   #f5f0e8;
-  --parch:   #ede5d0;
   --green:   #2d5a27;
   --dkgreen: #1a3a16;
-  --fairway: #4a8c3f;
+  --fairway: #3a7231;
+  --turf-hi: #5aa84e;
+  --turf-lo: #3d7a34;
   --sand:    #c8a96e;
-  --ink:     #1c1208;
+  --sand-ink:#7a5f26;
   --red:     #b5303a;
   --blue:    #1a4a7a;
-  --gold:    #c8922a;
+  --gold:    #b07d1c;
+  --gold-ink:#8a6212;
+  --ace:     #7a5200;
   --ltgold:  #e8b84b;
-  --border:  #786a4e;
-  --shadow:  rgba(28,18,8,0.18);
+  --teal:    #0f766e;
+  --on-dark: #fffdfa;
+  --shadow:  color-mix(in srgb, var(--text) 28%, transparent);
+  --shadow-soft: color-mix(in srgb, var(--text) 18%, transparent);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background: var(--green);
-  background-image:
-    radial-gradient(ellipse at 20% 50%, rgba(74,140,63,0.6) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 20%, rgba(26,58,22,0.8) 0%, transparent 50%),
-    repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(0,0,0,0.03) 40px, rgba(0,0,0,0.03) 80px);
+  background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-text);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -63,7 +63,7 @@ body {
 }
 .flag {
   width: 3px; height: 44px;
-  background: var(--ink);
+  background: var(--text);
   position: relative;
 }
 .flag::after {
@@ -75,16 +75,16 @@ body {
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 h1 {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 3.2rem;
   font-weight: 700;
-  color: var(--cream);
-  text-shadow: 2px 3px 0 var(--dkgreen), 0 0 40px rgba(200,146,42,0.3);
+  color: var(--dkgreen);
+  text-shadow: 2px 3px 0 color-mix(in srgb, var(--gold) 35%, transparent);
   letter-spacing: 0.04em;
 }
 .subtitle {
-  font-family: 'Special Elite', cursive;
-  color: var(--sand);
+  font-family: var(--font-text);
+  color: var(--sand-ink);
   font-size: 0.8rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -96,24 +96,24 @@ h1 {
   display: flex;
   gap: 8px;
   margin-bottom: 18px;
-  background: rgba(0,0,0,0.25);
+  background: var(--surface-alt);
   padding: 8px 12px;
-  border: 1px solid rgba(200,169,110,0.3);
+  border: 1px solid var(--border);
 }
 .lvl-btn {
   padding: 5px 14px;
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   cursor: pointer;
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(245,240,232,0.5);
+  color: var(--muted);
   transition: all 0.2s;
   text-transform: uppercase;
 }
-.lvl-btn:hover { color: var(--cream); border-color: rgba(200,169,110,0.5); }
-.lvl-btn.active { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 700; }
+.lvl-btn:hover { color: var(--text); border-color: var(--border); }
+.lvl-btn.active { background: var(--gold); color: var(--text); border-color: var(--gold); font-weight: 700; }
 
 /* ── MAIN LAYOUT ── */
 .game-wrap {
@@ -126,9 +126,9 @@ h1 {
 
 /* ── SCORECARD ── */
 .scorecard {
-  background: var(--cream);
+  background: var(--surface);
   border: 2px solid var(--border);
-  box-shadow: 4px 6px 0 rgba(0,0,0,0.3), inset 0 0 60px rgba(200,169,110,0.08);
+  box-shadow: 4px 6px 0 var(--shadow), inset 0 0 60px color-mix(in srgb, var(--sand) 8%, transparent);
   padding: 0;
   overflow: hidden;
 }
@@ -140,13 +140,13 @@ h1 {
   justify-content: space-between;
 }
 .card-title {
-  font-family: 'Playfair Display', serif;
-  color: var(--cream);
+  font-family: var(--font-text);
+  color: var(--surface);
   font-size: 1rem;
   font-style: italic;
 }
 .card-course {
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   color: var(--sand);
   font-size: 0.65rem;
   letter-spacing: 0.12em;
@@ -158,11 +158,11 @@ table.holes {
   font-size: 0.72rem;
 }
 table.holes th {
-  background: var(--parch);
-  color: var(--ink);
+  background: var(--surface-alt);
+  color: var(--text);
   padding: 5px 8px;
   text-align: center;
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   letter-spacing: 0.08em;
   border-bottom: 2px solid var(--border);
   font-size: 0.65rem;
@@ -171,34 +171,34 @@ table.holes th {
 table.holes td {
   padding: 5px 8px;
   text-align: center;
-  border-bottom: 1px solid rgba(138,122,90,0.25);
-  color: var(--ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 35%, transparent);
+  color: var(--text);
   font-size: 0.78rem;
 }
-table.holes tr:nth-child(even) td { background: rgba(200,169,110,0.08); }
-table.holes tr.active-row td { background: rgba(74,140,63,0.15); font-weight: 700; }
-table.holes tr.done-row td { color: #555; }
+table.holes tr:nth-child(even) td { background: color-mix(in srgb, var(--sand) 8%, transparent); }
+table.holes tr.active-row td { background: color-mix(in srgb, var(--fairway) 15%, transparent); font-weight: 700; }
+table.holes tr.done-row td { color: var(--muted); }
 
 .score-cell { font-weight: 700; }
-.score-hole-in-one { background: #ffd700 !important; color: var(--ink) !important; border-radius: 50%; box-shadow: 0 0 8px #ffd700; }
-.score-eagle  { background: #ffd700 !important; color: var(--ink) !important; border-radius: 50%; }
-.score-birdie { background: #e8b84b !important; color: var(--ink) !important; }
-.score-par    { background: #c8e6c9 !important; color: var(--dkgreen) !important; }
-.score-bogey  { background: #ffccbc !important; }
-.score-double { background: #ef9a9a !important; }
-.score-triple { background: #e57373 !important; color: var(--ink) !important; }
+.score-hole-in-one { background: var(--gold) !important; color: var(--text) !important; border-radius: 50%; box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent); }
+.score-eagle  { background: var(--gold) !important; color: var(--text) !important; border-radius: 50%; }
+.score-birdie { background: var(--ltgold) !important; color: var(--text) !important; }
+.score-par    { background: color-mix(in srgb, var(--green) 20%, var(--surface)) !important; color: var(--dkgreen) !important; }
+.score-bogey  { background: color-mix(in srgb, var(--red) 14%, var(--surface)) !important; }
+.score-double { background: color-mix(in srgb, var(--red) 32%, var(--surface)) !important; }
+.score-triple { background: color-mix(in srgb, var(--red) 50%, var(--surface)) !important; color: var(--text) !important; }
 
 .total-row td {
   background: var(--dkgreen) !important;
-  color: var(--cream) !important;
-  font-family: 'Playfair Display', serif;
+  color: var(--on-dark) !important;
+  font-family: var(--font-text);
   font-size: 0.85rem;
   border-top: 2px solid var(--border);
 }
 .par-row td {
-  background: var(--parch);
+  background: var(--surface-alt);
   font-size: 0.65rem;
-  color: #666;
+  color: var(--muted);
   font-style: italic;
 }
 
@@ -211,9 +211,9 @@ table.holes tr.done-row td { color: #555; }
 
 /* ── HOLE CARD ── */
 .hole-card {
-  background: var(--cream);
+  background: var(--surface);
   border: 2px solid var(--border);
-  box-shadow: 4px 6px 0 rgba(0,0,0,0.3);
+  box-shadow: 4px 6px 0 var(--shadow);
   padding: 20px 24px;
   position: relative;
   overflow: hidden;
@@ -232,41 +232,40 @@ table.holes tr.done-row td { color: #555; }
   margin-bottom: 14px;
 }
 .hole-num {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 2.2rem;
   color: var(--green);
   font-weight: 700;
   line-height: 1;
 }
 .hole-topic {
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 0.7rem;
   letter-spacing: 0.15em;
-  color: var(--gold);
+  color: var(--gold-ink);
   text-transform: uppercase;
 }
 .hole-par {
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 0.72rem;
-  color: var(--border);
+  color: var(--muted);
   text-transform: uppercase;
 }
 .question-text {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 1.25rem;
-  color: var(--ink);
+  color: var(--text);
   line-height: 1.5;
   margin-bottom: 18px;
-  font-style: italic;
   min-height: 3.5rem;
 }
 .hint-text {
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-text);
   font-size: 0.72rem;
   color: var(--blue);
   margin-bottom: 14px;
   padding: 6px 10px;
-  background: rgba(26,74,122,0.07);
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
   border-left: 3px solid var(--blue);
   display: none;
 }
@@ -281,12 +280,12 @@ table.holes tr.done-row td { color: #555; }
 #answerInput {
   flex: 1;
   padding: 10px 14px;
-  font-family: 'Courier Prime', monospace;
+  font-family: var(--font-num);
   font-size: 1.1rem;
   font-weight: 700;
-  background: var(--parch);
+  background: var(--surface-alt);
   border: 2px solid var(--border);
-  color: var(--ink);
+  color: var(--text);
   outline: none;
   transition: border-color 0.15s;
 }
@@ -294,20 +293,20 @@ table.holes tr.done-row td { color: #555; }
 .submit-btn {
   padding: 10px 22px;
   background: var(--green);
-  color: var(--cream);
+  color: var(--surface);
   border: 2px solid var(--dkgreen);
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 0.85rem;
   letter-spacing: 0.1em;
   cursor: pointer;
   text-transform: uppercase;
   transition: all 0.15s;
-  box-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  box-shadow: 2px 2px 0 var(--shadow);
 }
 .submit-btn:hover:not(:disabled) {
   background: var(--fairway);
   transform: translate(-1px,-1px);
-  box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  box-shadow: 3px 3px 0 var(--shadow);
 }
 .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
@@ -316,52 +315,52 @@ table.holes tr.done-row td { color: #555; }
   background: transparent;
   color: var(--blue);
   border: 1px solid var(--blue);
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 0.7rem;
   cursor: pointer;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   transition: all 0.15s;
 }
-.hint-btn:hover:not(:disabled) { background: rgba(26,74,122,0.08); }
+.hint-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--blue) 8%, var(--surface)); }
 .hint-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
 /* ── RESULT PANEL ── */
 .result-panel {
   padding: 14px 18px;
   border: 2px solid var(--border);
-  background: var(--parch);
+  background: var(--surface-alt);
   display: none;
   position: relative;
 }
 .result-panel.show { display: block; }
 .result-grade {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 1.8rem;
   font-weight: 700;
   margin-bottom: 4px;
 }
 .result-detail {
   font-size: 0.78rem;
-  color: #444;
+  color: var(--muted);
   line-height: 1.6;
 }
-.result-detail strong { color: var(--ink); }
+.result-detail strong { color: var(--text); }
 .next-btn {
   margin-top: 12px;
   padding: 9px 24px;
   background: var(--gold);
-  color: var(--ink);
-  border: 2px solid #a07020;
-  font-family: 'Special Elite', cursive;
+  color: var(--text);
+  border: 2px solid var(--gold-ink);
+  font-family: var(--font-text);
   font-size: 0.85rem;
   cursor: pointer;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   transition: all 0.15s;
-  box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  box-shadow: 2px 2px 0 var(--shadow-soft);
 }
-.next-btn:hover { background: var(--ltgold); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 rgba(0,0,0,0.2); }
+.next-btn:hover { background: var(--ltgold); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--shadow-soft); }
 
 /* ── FAIRWAY VISUAL ── */
 .fairway-wrap {
@@ -372,15 +371,15 @@ table.holes tr.done-row td { color: #555; }
 }
 .fairway-bg {
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, #5aa84e 0%, #3d7a34 100%);
+  background: linear-gradient(180deg, var(--turf-hi) 0%, var(--turf-lo) 100%);
   border-radius: 4px;
 }
-.rough { position: absolute; top:0; bottom:0; width: 24px; background: #2d5a27; }
+.rough { position: absolute; top:0; bottom:0; width: 24px; background: var(--green); }
 .rough.left { left:0; }
 .rough.right { right:0; }
 .fairway-stripe {
   position: absolute; top:0; bottom:0; width: 40px;
-  background: rgba(255,255,255,0.04);
+  background: color-mix(in srgb, var(--surface) 4%, transparent);
 }
 .hole-pin {
   position: absolute;
@@ -388,7 +387,7 @@ table.holes tr.done-row td { color: #555; }
   bottom: 0;
   width: 3px;
   height: 40px;
-  background: #222;
+  background: var(--text);
 }
 .hole-pin::after {
   content: '';
@@ -403,69 +402,69 @@ table.holes tr.done-row td { color: #555; }
   right: 22px;
   bottom: 0;
   width: 15px; height: 6px;
-  background: #111;
+  background: var(--text);
   border-radius: 50%;
 }
 .ball {
   position: absolute;
   bottom: 6px;
   width: 14px; height: 14px;
-  background: radial-gradient(circle at 35% 35%, #fff 0%, #ddd 60%, #aaa 100%);
+  background: radial-gradient(circle at 35% 35%, var(--surface) 0%, color-mix(in srgb, var(--text) 12%, var(--surface)) 60%, color-mix(in srgb, var(--text) 35%, var(--surface)) 100%);
   border-radius: 50%;
-  border: 1px solid #999;
+  border: 1px solid color-mix(in srgb, var(--text) 45%, var(--surface));
   transition: left 0.8s cubic-bezier(0.34,1.56,0.64,1);
-  box-shadow: 1px 2px 4px rgba(0,0,0,0.4);
+  box-shadow: 1px 2px 4px var(--shadow);
 }
 
 /* ── SCORECARD SUMMARY ── */
 .summary-card {
-  background: var(--cream);
+  background: var(--surface);
   border: 2px solid var(--border);
-  box-shadow: 4px 6px 0 rgba(0,0,0,0.3);
+  box-shadow: 4px 6px 0 var(--shadow);
   padding: 24px;
   text-align: center;
   display: none;
 }
 .summary-card.show { display: block; }
 .summary-title {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 2rem;
   color: var(--green);
   margin-bottom: 8px;
 }
 .summary-score {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 4rem;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--text);
   line-height: 1;
 }
 .summary-vs-par {
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 1.1rem;
   margin: 6px 0 18px;
 }
 .summary-rank {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-text);
   font-size: 1.4rem;
   font-style: italic;
-  color: var(--gold);
+  color: var(--gold-ink);
   margin-bottom: 20px;
 }
 .play-again-btn {
   padding: 12px 32px;
   background: var(--green);
-  color: var(--cream);
+  color: var(--surface);
   border: 2px solid var(--dkgreen);
-  font-family: 'Special Elite', cursive;
+  font-family: var(--font-text);
   font-size: 1rem;
   cursor: pointer;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  box-shadow: 3px 3px 0 var(--shadow);
   transition: all 0.15s;
 }
-.play-again-btn:hover { background: var(--fairway); transform: translate(-1px,-1px); box-shadow: 4px 4px 0 rgba(0,0,0,0.3); }
+.play-again-btn:hover { background: var(--fairway); transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--shadow); }
 
 /* ── PHONES: one column, the hole card above the scorecard ──
    The desktop grid (a fixed 340px scorecard column beside the hole card) needs about 815px, and the
@@ -483,7 +482,7 @@ table.holes tr.done-row td { color: #555; }
   .scorecard { min-width: 0; }
   #answerInput { min-width: 0; }
 }
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--green);color:var(--on-dark);border-color:var(--green)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -513,7 +512,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 </head>
 <body>
 
-<div style="width:100%;padding:8px 20px;"><a href="../../" style="color:var(--sand);text-decoration:none;font-family:'Special Elite',cursive;font-size:13px;">← Back</a></div>
+<div style="width:100%;padding:8px 20px;"><a href="../../" style="color:var(--sand-ink);text-decoration:none;font-family:var(--font-text);font-size:13px;">← Back</a></div>
 <div class="header">
   <div class="flag-row">
     <div class="flag"></div>
@@ -607,10 +606,10 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <div class="summary-score" id="summaryScore"></div>
       <div class="summary-vs-par" id="summaryVsPar"></div>
       <div class="summary-rank" id="summaryRank"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
       <button class="play-again-btn" onclick="startGame()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
-  <p id="teacherInvite" style="color:var(--ink)"></p>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
+  <p id="teacherInvite" style="color:var(--text)"></p>
     </div>
 
   </div>
@@ -869,7 +868,7 @@ function submitAnswer() {
   const detail = document.getElementById('resultDetail');
 
   grade.textContent = `${band.emoji} ${band.label}`;
-  grade.style.color = band.strokes <= 1 ? '#ffd700' : band.strokes <= 2 ? '#c8922a' : band.strokes <= 3 ? '#4a8c3f' : band.strokes <= 4 ? '#1a4a7a' : '#b5303a';
+  grade.style.color = band.strokes <= 1 ? 'var(--ace)' : band.strokes <= 2 ? 'var(--gold-ink)' : band.strokes <= 3 ? 'var(--fairway)' : band.strokes <= 4 ? 'var(--blue)' : 'var(--red)';
 
   const diff = guess - answer;
   const diffStr = diffText(diff);
