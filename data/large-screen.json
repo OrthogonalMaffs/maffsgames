@@ -1304,6 +1304,11 @@
      600.0
     ],
     [
+     "height",
+     "le",
+     800.0
+    ],
+    [
      "width",
      "le",
      480.0
@@ -1325,7 +1330,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1340,14 +1346,14 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 396,
-    "answers": 396,
-    "wrong_answers": 396,
+    "sessions": 12,
+    "questions": 792,
+    "answers": 792,
+    "wrong_answers": 792,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -1357,10 +1363,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 396,
-     "answers": 396,
-     "wrong_answers": 396,
+     "sessions": 12,
+     "questions": 792,
+     "answers": 792,
+     "wrong_answers": 792,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
@@ -1369,7 +1375,7 @@
        1280,
        720
       ],
-      "level": "gcse",
+      "level": "ks3",
       "variant": null,
       "start": null
      },
@@ -1578,9 +1584,19 @@
    }
   },
   "games/higher-power/index.html": {
-   "need": 718,
-   "need_aa": 716,
+   "need": 798,
+   "need_aa": 796,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
     [
      "width",
      "le",
@@ -1598,7 +1614,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1616,8 +1633,8 @@
     "variants": [
      "pairs"
     ],
-    "sessions": 18,
-    "questions": 126,
+    "sessions": 36,
+    "questions": 252,
     "answers": 0,
     "wrong_answers": 0,
     "tallest": {
@@ -1626,15 +1643,15 @@
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "ks3",
      "variant": "pairs",
      "start": null
     },
     "aa": {
-     "sessions": 18,
-     "questions": 126,
+     "sessions": 36,
+     "questions": 252,
      "answers": 0,
      "wrong_answers": 0,
      "tallest": {
@@ -1643,7 +1660,7 @@
       "seed": 1,
       "window": [
        1280,
-       720
+       801
       ],
       "level": "ks3",
       "variant": "pairs",
