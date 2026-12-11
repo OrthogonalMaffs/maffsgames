@@ -1154,7 +1154,7 @@
   },
   "games/like-terms-collector/index.html": {
    "need": 607,
-   "need_aa": 612,
+   "need_aa": 637,
    "thresholds": [
     [
      "height",
@@ -1165,6 +1165,11 @@
      "width",
      "le",
      480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
     ],
     [
      "width",
@@ -1216,7 +1221,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 16,
-      "seed": 1,
+      "seed": 3,
       "window": [
        1280,
        720
