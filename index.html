@@ -139,7 +139,7 @@
   .game-count{font-family:var(--font-num);font-size:15px;font-weight:700;color:var(--ink);}
 
   /* THE FINDER: lesson tiles, view tabs (or, while filtering, the count and Clear) above the one grid. */
-  .finder-body{scroll-margin-top:84px;}
+  .finder-body{scroll-margin-top:84px;margin-bottom:32px;}
   .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 18px;}
   .tile{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:6px 8px;border:2px solid var(--ink);border-radius:12px;
     background:var(--yellow);color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;}
@@ -494,67 +494,6 @@
 
 <div class="content">
 
-<!-- MISUNDERSTOOD MATHS WEEKLY FACT -->
-<div class="fact-card cmp" id="factCard">
-  <div class="fact-accent"></div>
-  <div class="fact-body">
-    <div class="fact-label">Misunderstood Maths</div>
-    <div class="fact-title" id="factTitle"></div>
-    <div class="fact-hook" id="factHook" data-cmp-hide></div>
-    <button class="fact-toggle" id="factToggle" onclick="toggleFact()">Read more <span id="factArrow">&#9662;</span></button>
-    <div class="fact-expansion" id="factExpansion">
-      <div id="factText"></div>
-      <div class="fact-actions">
-        <a class="fact-game-btn" id="factGameBtn" href="#" style="display:none"></a>
-        <button class="fact-share-btn" id="factShareBtn" onclick="shareFact()">Share</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- WHEN WILL I USE THIS? STRIP (WWIUT-STAND-OUT): the parents strip's pattern on navy; not .game-card, so
-     applyFilters() and #gameCount never see it. Its New flag expires with every strip flag (applyStripFlags). -->
-<div class="par-strip uses-strip cmp" id="usesStrip" data-mfg-section="when-will-i-use-this">
-  <div class="par-text">
-    <span class="par-flag" id="usesFlag" data-badge-date="2026-11-22">New</span>
-    <h2>When will I use this?</h2>
-    <p class="par-lede" data-cmp-hide>Real jobs that use the maths you practise, with worked examples.</p>
-    <div class="par-facts" data-cmp-hide>
-      <span class="par-fact"><!-- uses-count: written by scripts/build-uses.py from data/uses.json -->47 real jobs<!-- /uses-count --></span>
-      <span class="par-fact">Worked examples</span>
-      <span class="par-fact">Sources you can check</span>
-    </div>
-  </div>
-  <a class="par-btn" href="when-will-i-use-this/" data-mfg-item="open-wwiut">See the jobs</a>
-</div>
-
-<!-- PARENT GUIDES STRIP — deliberately not .game-card / esc-*, so applyFilters() and #gameCount never see it -->
-<div class="par-strip cmp" id="parStrip" data-mfg-section="parent-guides">
-  <div class="par-text">
-    <span class="par-flag" id="parFlag" data-badge-date="2026-09-29">New</span>
-    <h2>Help your child with maths</h2>
-    <p class="par-lede" data-cmp-hide>Plain-English guides to how schools teach maths now, so you can help without teaching it the old way.</p>
-    <div class="par-facts" data-cmp-hide>
-      <span class="par-fact">20 KS3 and GCSE topics</span>
-      <span class="par-fact">Each links to a game to practise</span>
-      <span class="par-fact">No sign-up</span>
-    </div>
-  </div>
-  <a class="par-btn" href="parents/" data-mfg-item="open-guides">Open the Parent Guides</a>
-</div>
-
-<!-- UGH, STATS CARD: shown only while the Statistics topic is chosen (applyFilters). Deliberately not a .game-card,
-     so the game count, search and the New badges never see it. -->
-<div class="fact-card topic-card" id="ughStatsCard" data-mfg-section="ugh-stats-topic" hidden>
-  <div class="fact-accent"></div>
-  <div class="fact-body">
-    <h2 class="fact-title">Ugh, stats.</h2>
-    <p class="fact-hook">Real numbers from this site, the decisions we made with them, and questions for your class.</p>
-    <a class="fact-game-btn" href="/ugh-stats/" data-mfg-item="topic-ugh-stats">Read the cases &rarr;</a>
-  </div>
-</div>
-
 <!-- THE FINDER (NEW-LOOK-A2, 10 Dec 2026): lesson tiles, four views and one results grid. Every game has exactly one
      card in this page (scripts/verify-finder.py); a view or a filter only chooses which cards show, and in what order.
      The tiles, tabs and Clear are links because analytics.js counts a labelled link, not a plain button. -->
@@ -577,6 +516,17 @@
   <div class="results-bar" id="resultsBar" hidden>
     <span class="game-count" id="gameCount" role="status"></span>
     <a class="clear-link" id="clearFilters" href="#most-played" data-mfg-item="clear">Clear</a>
+  </div>
+</div>
+
+<!-- UGH, STATS CARD: shown only while the Statistics topic is chosen (applyFilters). Deliberately not a .game-card,
+     so the game count, search and the New badges never see it. -->
+<div class="fact-card topic-card" id="ughStatsCard" data-mfg-section="ugh-stats-topic" hidden>
+  <div class="fact-accent"></div>
+  <div class="fact-body">
+    <h2 class="fact-title">Ugh, stats.</h2>
+    <p class="fact-hook">Real numbers from this site, the decisions we made with them, and questions for your class.</p>
+    <a class="fact-game-btn" href="/ugh-stats/" data-mfg-item="topic-ugh-stats">Read the cases &rarr;</a>
   </div>
 </div>
 
@@ -2703,6 +2653,55 @@
   <p id="noResultsMain">No games match this filter yet.</p>
   <p id="noResultsMore">More coming soon.</p>
 </div>
+</div>
+
+<!-- WHEN WILL I USE THIS? STRIP (WWIUT-STAND-OUT): the parents strip's pattern on navy; not .game-card, so
+     applyFilters() and #gameCount never see it. Its New flag expires with every strip flag (applyStripFlags). -->
+<div class="par-strip uses-strip cmp" id="usesStrip" data-mfg-section="when-will-i-use-this">
+  <div class="par-text">
+    <span class="par-flag" id="usesFlag" data-badge-date="2026-11-22">New</span>
+    <h2>When will I use this?</h2>
+    <p class="par-lede" data-cmp-hide>Real jobs that use the maths you practise, with worked examples.</p>
+    <div class="par-facts" data-cmp-hide>
+      <span class="par-fact"><!-- uses-count: written by scripts/build-uses.py from data/uses.json -->47 real jobs<!-- /uses-count --></span>
+      <span class="par-fact">Worked examples</span>
+      <span class="par-fact">Sources you can check</span>
+    </div>
+  </div>
+  <a class="par-btn" href="when-will-i-use-this/" data-mfg-item="open-wwiut">See the jobs</a>
+</div>
+
+<!-- PARENT GUIDES STRIP — deliberately not .game-card / esc-*, so applyFilters() and #gameCount never see it -->
+<div class="par-strip cmp" id="parStrip" data-mfg-section="parent-guides">
+  <div class="par-text">
+    <span class="par-flag" id="parFlag" data-badge-date="2026-09-29">New</span>
+    <h2>Help your child with maths</h2>
+    <p class="par-lede" data-cmp-hide>Plain-English guides to how schools teach maths now, so you can help without teaching it the old way.</p>
+    <div class="par-facts" data-cmp-hide>
+      <span class="par-fact">20 KS3 and GCSE topics</span>
+      <span class="par-fact">Each links to a game to practise</span>
+      <span class="par-fact">No sign-up</span>
+    </div>
+  </div>
+  <a class="par-btn" href="parents/" data-mfg-item="open-guides">Open the Parent Guides</a>
+</div>
+
+<!-- MISUNDERSTOOD MATHS WEEKLY FACT -->
+<div class="fact-card cmp" id="factCard">
+  <div class="fact-accent"></div>
+  <div class="fact-body">
+    <div class="fact-label">Misunderstood Maths</div>
+    <div class="fact-title" id="factTitle"></div>
+    <div class="fact-hook" id="factHook" data-cmp-hide></div>
+    <button class="fact-toggle" id="factToggle" onclick="toggleFact()">Read more <span id="factArrow">&#9662;</span></button>
+    <div class="fact-expansion" id="factExpansion">
+      <div id="factText"></div>
+      <div class="fact-actions">
+        <a class="fact-game-btn" id="factGameBtn" href="#" style="display:none"></a>
+        <button class="fact-share-btn" id="factShareBtn" onclick="shareFact()">Share</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- MORE FROM MAFFSGAMES: what the old header's badges reached, and the footer's pages, in one list. Not .games-grid. -->

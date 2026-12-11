@@ -67,6 +67,28 @@ def static_faults(src, listed):
         out.append('markup: a card this check cannot read')
     for slug in sorted(listed - {c['slug'] for c in cards}):
         out.append('markup: listed game %s has no card' % slug)
+    return out + block_faults(src)
+
+
+def block_faults(src):
+    """NEW-LOOK-C3: the finder's controls and #gameGrid have no other feature panel between them, and the three
+    strips come after the games, in their order."""
+    out = []
+    a, b = src.find('<div class="filter-bar" id="finder">'), src.find('id="gameGrid"')
+    if a < 0 or b < 0 or a > b:
+        return ['markup: the level bar or #gameGrid is missing, or out of order']
+    between = src[a:b]
+    for m in re.finditer(r'class="([^"]*)"', between):
+        words = m.group(1).split()
+        if {'par-strip', 'uses-strip', 'strip', 'esc-band', 'panel', 'features'} & set(words) or \
+                ('fact-card' in words and 'topic-card' not in words):
+            out.append('markup: a feature panel (%s) sits between the finder and the games' % m.group(1))
+    after, last = src.find('id="noResults"'), -1
+    for ident in ('usesStrip', 'parStrip', 'factCard'):
+        at = src.find('id="%s"' % ident)
+        if at < after or at < last:
+            out.append('markup: #%s is not below the games, in the order When will I use this, Parent guides, Misunderstood Maths' % ident)
+        last = max(last, at)
     return out
 
 
@@ -279,6 +301,12 @@ def main():
                 print('plant a duplicated card: %s' % ('CAUGHT' if caught else 'MISSED'))
                 if not caught:
                     fails.append('plant a duplicated card: not caught')
+                for name, old, new in [('a strip between the finder and the games', '<div class="finder-body" id="finderBody">',
+                                        '<div class="finder-body" id="finderBody"><div class="par-strip" id="x"></div>')]:
+                    caught = any('feature panel' in f for f in static_faults(pc.apply_plant(src, old, new, name=name), listed))
+                    print('plant %s: %s' % (name, 'CAUGHT' if caught else 'MISSED'))
+                    if not caught:
+                        fails.append('plant %s: not caught' % name)
                 plants = [
                     ('Most played lowest first', 'return b.n - a.n ||', 'return a.n - b.n ||',
                      lambda s: view_faults(browser, base, s, cards)),
