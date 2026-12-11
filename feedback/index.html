@@ -14,42 +14,44 @@
 <link rel="icon" type="image/svg+xml" href="../schools/assets/favicon.svg">
 <title>Feedback — MaffsGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <script src="../schools/assets/analytics.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
+/* Colours and fonts are site.css tokens; only the two status colours are this page's own. */
 :root{
-  --navy:#1a2744;--teal:#0d9488;--bg:#f8fafc;--card:#ffffff;
-  --border:#e2e8f0;--text:#1e293b;--muted:#64748b;
-  --success:#16a34a;--error:#dc2626;
+  --success:#15803d;--success-bg:#f0fdf4;--success-edge:#bbf7d0;
+  --error:#b91c1c;--error-bg:#fef2f2;--error-edge:#fecaca;
 }
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+body{padding-bottom:44px;font-size:16px;line-height:normal;font-family:var(--font-text);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
 
 /* Container */
 .container{max-width:640px;width:100%;margin:0 auto;padding:2rem 1.5rem}
 
 /* Header */
-h1{font-size:1.6rem;font-weight:700;color:var(--navy);margin-bottom:0.5rem}
+h1{font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem}
 .intro{color:var(--muted);font-size:0.92rem;line-height:1.6;margin-bottom:2rem}
 
 /* Form */
-.form-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.form-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:2rem;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
 
 .field{margin-bottom:1.5rem}
-.field label{display:block;font-weight:600;font-size:0.88rem;color:var(--navy);margin-bottom:0.4rem}
+.field label{display:block;font-weight:600;font-size:0.88rem;color:var(--ink);margin-bottom:0.4rem}
 .field .hint{font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem}
 
 .field select,
 .field input[type="email"],
 .field textarea{
-  width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--border);border-radius:8px;
-  font-family:'Outfit',sans-serif;font-size:0.92rem;color:var(--text);
-  background:var(--bg);transition:border-color 0.2s;resize:vertical
+  width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--line-strong);border-radius:8px;
+  font-family:var(--font-text);font-size:0.92rem;color:var(--ink);
+  background:var(--paper);transition:border-color 0.2s;resize:vertical
 }
 .field select:focus,
 .field input[type="email"]:focus,
 .field textarea:focus{outline:none;border-color:var(--teal)}
 .field textarea{min-height:140px}
+.field textarea::placeholder{color:var(--muted);opacity:1}
 
 /* Honeypot — visually hidden, accessible to bots */
 .hp{position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden}
@@ -58,21 +60,21 @@ h1{font-size:1.6rem;font-weight:700;color:var(--navy);margin-bottom:0.5rem}
 .submit-btn{
   display:inline-flex;align-items:center;gap:0.5rem;
   padding:0.75rem 2rem;border:none;border-radius:8px;
-  background:var(--navy);color:#fff;
-  font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:600;
+  background:var(--ink);color:var(--paper);
+  font-family:var(--font-text);font-size:0.95rem;font-weight:600;
   cursor:pointer;transition:all 0.15s
 }
-.submit-btn:hover{background:#243558;transform:translateY(-1px)}
+.submit-btn:hover{background:var(--teal);color:var(--white);transform:translateY(-1px)}
 .submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
 
 /* Status messages */
 .status{margin-top:1rem;padding:0.8rem 1rem;border-radius:8px;font-size:0.88rem;display:none}
-.status.success{display:block;background:#f0fdf4;border:1px solid #bbf7d0;color:var(--success)}
-.status.error{display:block;background:#fef2f2;border:1px solid #fecaca;color:var(--error)}
+.status.success{display:block;background:var(--success-bg);border:1px solid var(--success-edge);color:var(--success)}
+.status.error{display:block;background:var(--error-bg);border:1px solid var(--error-edge);color:var(--error)}
 
 /* Privacy note */
-.privacy-note{margin-top:2rem;padding:1rem 1.2rem;background:#f1f5f9;border-radius:8px;font-size:0.82rem;color:var(--muted);line-height:1.6}
-.privacy-note strong{color:var(--navy)}
+.privacy-note{margin-top:2rem;padding:1rem 1.2rem;background:var(--cream);border-radius:8px;font-size:0.82rem;color:var(--muted);line-height:1.6}
+.privacy-note strong{color:var(--ink)}
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/page-bar.css">
