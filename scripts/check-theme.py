@@ -119,6 +119,7 @@ MIGRATED = [
     "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "free-daily-pizza",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "negative-number-line",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "prime-or-composite",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
@@ -147,7 +148,7 @@ NOT_YET = [
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
     "eigenvector-engine",
-    "free-daily-pizza",
+    
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.

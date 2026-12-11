@@ -1329,7 +1329,7 @@
   },
   "games/free-daily-pizza/index.html": {
    "need": 659,
-   "need_aa": 757,
+   "need_aa": 764,
    "thresholds": [
     [
      "height",
