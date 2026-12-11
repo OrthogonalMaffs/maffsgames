@@ -120,6 +120,7 @@ MIGRATED = [
     "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "formula-plug-in",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "circle-theorem-spotter",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
 ]
 NOT_YET = [
     "prime-or-composite",
@@ -131,7 +132,7 @@ NOT_YET = [
     "prisoners-dilemma", "seven-bridges",
     "index-laws", "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
-    "circle-theorem-spotter", "probability-paradox", "angle-ace",
+    "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
     "formula-forge",
     "chart-interrogator", "component-crusher", "expectation-station", "better-value",
