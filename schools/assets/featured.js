@@ -20,10 +20,23 @@
     return e;
   }
 
+  // The game's cover, in the markup apply-covers.py writes on the home page. An item's id is its game's slug.
+  function cover(id) {
+    var img = el('img', 'card-cover');
+    img.width = 600;
+    img.height = 315;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = '/docs/art/covers/' + id + '-600.webp';
+    return img;
+  }
+
   function card(item) {
     var a = el('a', 'featured-card');
     a.href = item.href;
     a.setAttribute('data-mfg-item', item.id);
+    a.appendChild(cover(item.id));
     a.appendChild(el('span', 'featured-flag', item.flag));
     a.appendChild(el('span', 'featured-title', item.title));
     a.appendChild(el('span', 'featured-lede', item.lede));
