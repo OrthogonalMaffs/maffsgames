@@ -22,45 +22,36 @@
 <script src="/schools/assets/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <style>
-  /* Canon 7.5's portal row, as /updates/ uses it: Outfit, white, navy, teal, adult register. */
-  :root {
-    --navy: #1a2744;
-    --teal: #0d9488;
-    --teal-dark: #0f766e;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --border: #e2e8f0;
-    --text: #1e293b;
-    --muted: #526077;
-  }
+  /* Colours and fonts are site.css tokens. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: 'Outfit', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    font-family: var(--font-text);
+    background: var(--paper);
+    color: var(--ink);
     line-height: 1.6;
     font-size: 1rem;
     overflow-wrap: anywhere;
   }
   .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-  h1 { color: var(--navy); font-size: 2rem; line-height: 1.2; margin-bottom: 0.4rem; }
-  .teacher-line { max-width: 760px; font-size: 1.1rem; font-weight: 600; color: var(--navy); margin-bottom: 1rem; }
+  h1 { color: var(--ink); font-size: 2rem; line-height: 1.2; margin-bottom: 0.4rem; }
+  .teacher-line { max-width: 760px; font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
   .intro { max-width: 760px; font-size: 1.05rem; margin-bottom: 1rem; }
   .how { max-width: 760px; color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
-  a { color: var(--teal-dark); }
-  a:hover { color: var(--navy); }
+  a { color: var(--teal); }
+  a:hover { color: var(--ink); }
   .topic { margin-bottom: 2.25rem; }
   .topic > h2 {
-    color: var(--navy);
+    color: var(--ink);
     font-size: 1.4rem;
     padding-bottom: 0.4rem;
     border-bottom: 3px solid var(--teal);
     margin-bottom: 1rem;
   }
   .note {
-    background: #f0fdfa;
+    background: var(--cream);
     border-left: 4px solid var(--teal);
     border-radius: 0 8px 8px 0;
     padding: 0.75rem 1rem;
@@ -71,19 +62,19 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: var(--white);
+    border: 1px solid var(--line-strong);
     border-top: 3px solid var(--teal);
     border-radius: 10px;
     padding: 0.9rem 1rem 1rem;
-    color: var(--text);
+    color: var(--ink);
     text-decoration: none;
   }
-  .card:hover, .card:focus-visible { border-color: var(--teal); color: var(--text); }
-  .card-name { color: var(--navy); font-weight: 700; font-size: 1.08rem; }
+  .card:hover, .card:focus-visible { border-color: var(--teal); color: var(--ink); }
+  .card-name { color: var(--ink); font-weight: 700; font-size: 1.08rem; }
   .card-line { font-size: 0.95rem; }
   .card-spec { color: var(--muted); font-size: 0.85rem; }
-  .card-level { margin-top: auto; padding-top: 0.25rem; color: var(--teal-dark); font-weight: 600; font-size: 0.9rem; }
+  .card-level { margin-top: auto; padding-top: 0.25rem; color: var(--teal); font-weight: 600; font-size: 0.9rem; }
   @media (max-width: 480px) {
     .container { padding: 1.5rem 1rem 2.5rem; }
     h1 { font-size: 1.6rem; }
