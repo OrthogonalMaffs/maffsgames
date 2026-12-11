@@ -124,13 +124,17 @@ MIGRATED = [
     "index-laws",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "tax-theft",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "seven-bridges",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "four-quadrant-explorer",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "free-daily-pizza",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "negative-number-line",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "prime-or-composite",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
 ]
 NOT_YET = [
-    "prime-or-composite",
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
-    "wrong-on-the-internet", "maths-court", "expected-damage", "negative-number-line",
-    "decimal-detective", "four-quadrant-explorer",
+    "wrong-on-the-internet", "maths-court", "expected-damage",
+    "decimal-detective",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
     "prisoners-dilemma",
     "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
@@ -149,7 +153,7 @@ NOT_YET = [
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
     "eigenvector-engine",
-    "six-sevens-bruv", "free-daily-pizza",
+    
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.

@@ -282,13 +282,23 @@
    }
   },
   "games/negative-number-line/index.html": {
-   "need": 609,
-   "need_aa": 639,
+   "need": 529,
+   "need_aa": 538,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
     [
      "width",
      "le",
      480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
     ],
     [
      "width",
@@ -321,8 +331,8 @@
     "answers": 29,
     "wrong_answers": 29,
     "tallest": {
-     "what": "Next after an answer",
-     "question": 3,
+     "what": "the answer controls",
+     "question": 1,
      "seed": 1,
      "window": [
       1280,
@@ -338,9 +348,9 @@
      "answers": 29,
      "wrong_answers": 29,
      "tallest": {
-      "what": "Next after an answer",
-      "question": 3,
-      "seed": 1,
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 2,
       "window": [
        1280,
        720
@@ -1056,7 +1066,7 @@
   },
   "games/six-sevens-bruv/index.html": {
    "need": 707,
-   "need_aa": 848,
+   "need_aa": 884,
    "thresholds": [
     [
      "height",
@@ -1236,8 +1246,23 @@
   },
   "games/prime-or-composite/index.html": {
    "need": 644,
-   "need_aa": 683,
+   "need_aa": 751,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
     [
      "width",
      "le",
@@ -1294,7 +1319,7 @@
        1280,
        720
       ],
-      "level": "ks3",
+      "level": "gcse",
       "variant": null,
       "start": null
      },
@@ -1304,7 +1329,7 @@
   },
   "games/free-daily-pizza/index.html": {
    "need": 659,
-   "need_aa": 757,
+   "need_aa": 764,
    "thresholds": [
     [
      "height",
