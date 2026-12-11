@@ -1,58 +1,68 @@
-/* The pinned, featured card (schools/assets/featured.js; launch contract SIX-PS-LAUNCH). An ink band with a yellow flag and
-   button (NEW-LOOK-B1, 11 Dec 2026: the home page's ink-band pattern; teal #075c56 on ink is 2.2:1, so teal stays off it). */
-:root {
-  --feat-navy: #211c19;
-  --feat-navy-deep: #211c19;
-  --feat-teal: #ffd43b;
-  --feat-teal-light: #ffd43b;
-  --feat-text: #fff7e3;
-}
+/* The featured cards (schools/assets/featured.js; launch contract SIX-PS-LAUNCH). White cards with an ink edge and the
+   home page panel's offset ink shadow, the game's cover on top; side by side on wide screens, stacked on phones
+   (NEW-LOOK-B2, 11 Dec 2026). Colours are site.css's tokens: only /essentials/ links this file, with site.css. */
 [data-featured] { margin: 0 0 1.5rem; }
-[data-featured] > a:not(.featured-card) { display: inline-block; min-height: 44px; padding: 0.6rem 0; font-weight: 700; color: var(--feat-navy); }
+[data-featured] > a:not(.featured-card) { display: inline-block; min-height: 44px; padding: 0.6rem 0; font-weight: 700; color: var(--ink); }
+.featured-on { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; padding-right: 4px; }   /* room for the shadow */
 .featured-card {
-  display: block;
-  padding: 1.4rem 1.5rem 1.3rem;
-  border-radius: 16px;
-  color: var(--feat-text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 1.25rem 1.25rem;
+  overflow: hidden;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
   text-decoration: none;
-  background: var(--feat-navy);
-  border: 2px solid var(--feat-navy);
-  box-shadow: 0 10px 30px rgba(33, 28, 25, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.featured-card:hover { border-color: var(--feat-teal-light); }
-.featured-card:focus-visible { outline: 3px solid var(--feat-navy); outline-offset: 3px; }   /* outside the card, on paper: ink, not yellow */
+.featured-card:hover { color: var(--ink); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.featured-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 7px; }   /* clear of the shadow */
+.featured-card .card-cover { align-self: stretch; width: auto; flex: none; margin: 0 -1.25rem 1.1rem; }
 .featured-flag {
   display: inline-block;
   margin-bottom: 0.7rem;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  background: var(--feat-teal-light);
-  color: #211c19;
+  background: var(--yellow);
+  color: var(--ink);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.featured-title { display: block; margin-bottom: 0.4rem; color: #fff7e3; font-size: 1.7rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
-.featured-lede { display: block; max-width: 62ch; margin-bottom: 0.9rem; font-size: 1rem; line-height: 1.6; color: var(--feat-text); }
+.featured-title { display: block; margin-bottom: 0.4rem; color: var(--ink); font-size: 1.7rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.featured-lede { display: block; max-width: 62ch; margin-bottom: 0.9rem; font-size: 1rem; line-height: 1.6; color: var(--ink); }
 .featured-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin-bottom: 1rem; }
-.featured-fact { padding: 0.15rem 0.65rem; border-radius: 999px; border: 1px solid rgba(255, 247, 227, 0.45); font-size: 0.85rem; color: var(--feat-text); }
+.featured-fact { padding: 0.15rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.85rem; color: var(--ink); }
 .featured-cta {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  margin-top: auto;   /* the two buttons line up */
   padding: 0.5rem 1.2rem;
+  border: 2px solid var(--ink);
   border-radius: 10px;
-  background: var(--feat-teal);
-  color: #211c19;
+  background: var(--yellow);
+  color: var(--ink);
   font-weight: 700;
 }
-.featured-card:hover .featured-cta { background: #fff7e3; }
+.featured-card:hover .featured-cta { background: var(--cream); }
+@media (max-width: 700px) {
+  .featured-on { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 480px) {
-  .featured-card { padding: 1.1rem 1rem 1rem; }
+  .featured-card { padding: 0 1rem 1rem; }
+  .featured-card .card-cover { margin: 0 -1rem 1rem; }
   .featured-title { font-size: 1.45rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .featured-on .featured-card { animation: featured-in 0.35s ease both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-card { transition: none; }
+  .featured-card:hover { transform: none; }
 }
 @keyframes featured-in { from { opacity: 0; } to { opacity: 1; } }
