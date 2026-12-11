@@ -1,11 +1,12 @@
-/* MaffsCardFilter's bar (schools/assets/card-filter.js; contract ESSENTIALS-FILTER). Navy and teal, as /essentials/. */
+/* MaffsCardFilter's bar (schools/assets/card-filter.js; contract ESSENTIALS-FILTER). The new look (NEW-LOOK-B1, 11 Dec 2026): ink, teal #075c56, line-strong on controls. */
 :root {
-  --cf-navy: #1a2744;
-  --cf-teal: #0d9488;
-  --cf-teal-dark: #0f766e;
-  --cf-border: #cbd5e1;
-  --cf-bg: #ffffff;
-  --cf-muted: #526077;
+  --cf-navy: #211c19;
+  --cf-teal: #075c56;
+  --cf-teal-dark: #075c56;
+  --cf-border: #8f7b55;   /* a control's edge (3.83:1 on paper) */
+  --cf-rule: #bcae91;     /* the bar's own decorative rule */
+  --cf-bg: #fffdfa;
+  --cf-muted: #5e5347;
   --cf-bar-h: 100px;
 }
 html { scroll-padding-top: var(--cf-bar-h); }   /* focus and anchors land under the sticky bar, not behind it */
@@ -18,7 +19,7 @@ html { scroll-padding-top: var(--cf-bar-h); }   /* focus and anchors land under 
   margin: 0 -1.25rem 1.25rem;
   padding: 0.5rem 1.25rem;
   background: var(--cf-bg);
-  border-bottom: 1px solid var(--cf-border);
+  border-bottom: 1px solid var(--cf-rule);
 }
 .cf-chips {
   display: flex;

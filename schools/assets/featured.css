@@ -1,11 +1,11 @@
-/* The pinned, featured card (schools/assets/featured.js; launch contract SIX-PS-LAUNCH). Navy and teal, as the portal's
-   escape-rooms band is a dark rounded band with a flag, a heading and a lede. */
+/* The pinned, featured card (schools/assets/featured.js; launch contract SIX-PS-LAUNCH). An ink band with a yellow flag and
+   button (NEW-LOOK-B1, 11 Dec 2026: the home page's ink-band pattern; teal #075c56 on ink is 2.2:1, so teal stays off it). */
 :root {
-  --feat-navy: #1a2744;
-  --feat-navy-deep: #0f172a;
-  --feat-teal: #0f766e;
-  --feat-teal-light: #5eead4;
-  --feat-text: #e2e8f0;
+  --feat-navy: #211c19;
+  --feat-navy-deep: #211c19;
+  --feat-teal: #ffd43b;
+  --feat-teal-light: #ffd43b;
+  --feat-text: #fff7e3;
 }
 [data-featured] { margin: 0 0 1.5rem; }
 [data-featured] > a:not(.featured-card) { display: inline-block; min-height: 44px; padding: 0.6rem 0; font-weight: 700; color: var(--feat-navy); }
@@ -15,28 +15,28 @@
   border-radius: 16px;
   color: var(--feat-text);
   text-decoration: none;
-  background: linear-gradient(135deg, var(--feat-navy-deep) 0%, var(--feat-navy) 100%);
-  border: 1px solid rgba(94, 234, 212, 0.35);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  background: var(--feat-navy);
+  border: 2px solid var(--feat-navy);
+  box-shadow: 0 10px 30px rgba(33, 28, 25, 0.18);
 }
 .featured-card:hover { border-color: var(--feat-teal-light); }
-.featured-card:focus-visible { outline: 3px solid var(--feat-teal-light); outline-offset: 3px; }
+.featured-card:focus-visible { outline: 3px solid var(--feat-navy); outline-offset: 3px; }   /* outside the card, on paper: ink, not yellow */
 .featured-flag {
   display: inline-block;
   margin-bottom: 0.7rem;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
   background: var(--feat-teal-light);
-  color: var(--feat-navy-deep);
+  color: #211c19;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.featured-title { display: block; margin-bottom: 0.4rem; color: #fff; font-size: 1.7rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
-.featured-lede { display: block; max-width: 62ch; margin-bottom: 0.9rem; font-size: 1rem; line-height: 1.6; color: #cbd5e1; }
+.featured-title { display: block; margin-bottom: 0.4rem; color: #fff7e3; font-size: 1.7rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.featured-lede { display: block; max-width: 62ch; margin-bottom: 0.9rem; font-size: 1rem; line-height: 1.6; color: var(--feat-text); }
 .featured-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin-bottom: 1rem; }
-.featured-fact { padding: 0.15rem 0.65rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); font-size: 0.85rem; color: var(--feat-text); }
+.featured-fact { padding: 0.15rem 0.65rem; border-radius: 999px; border: 1px solid rgba(255, 247, 227, 0.45); font-size: 0.85rem; color: var(--feat-text); }
 .featured-cta {
   display: inline-flex;
   align-items: center;
@@ -44,10 +44,10 @@
   padding: 0.5rem 1.2rem;
   border-radius: 10px;
   background: var(--feat-teal);
-  color: #fff;
+  color: #211c19;
   font-weight: 700;
 }
-.featured-card:hover .featured-cta { background: #115e59; }
+.featured-card:hover .featured-cta { background: #fff7e3; }
 @media (max-width: 480px) {
   .featured-card { padding: 1.1rem 1rem 1rem; }
   .featured-title { font-size: 1.45rem; }
