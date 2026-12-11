@@ -59,7 +59,11 @@ PARKED = {
     "how-many-parts": "its verifier forbids an image file in the page (verify-how-many-parts.py); an owner decision, not this script's",
 }
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
-OWN_ART = {"i-found-a-mark": "the living-room scene (assets/scene.webp) on its menu"}
+OWN_ART = {
+    "i-found-a-mark": "the living-room scene (assets/scene.webp) on its menu",
+    "maffscards": "Jon's start art, drawn in the page (#mcArt), held by verify-maffscards.py",
+    "some-thingies": "the thingies' crowd, drawn in the page, held by verify-some-thingies.py",
+}
 # Pages whose picture is capped or hidden (tiers in start-art.css: short, none, none-short, hide), because at 360x780, 375x667 or 320x568
 # it pushed the start control below the fold (measured 11 Dec 2026, contract START-PICTURES step 4; the Gate's phone-fit is the proof).
 CAPS = {
@@ -94,7 +98,6 @@ CAPS = {
     "index-laws": "none",
     "integration-duel": "none",
     "linear-equation-solver": "short",
-    "maffscards": "none-short",
     "matrix-crunch": "none",
     "modular-battle": "none",
     "moments-master": "none",
@@ -106,7 +109,6 @@ CAPS = {
     "quadratic-factoriser": "none",
     "scale-factor-scaling": "none",
     "sequence-solver": "none",
-    "some-thingies": "none-short",
     "spot-the-error": "none",
     "standard-form-blitz": "none",
     "stat-attack": "none",
@@ -200,7 +202,7 @@ def render(slug, html, exists):
     if slug in PARKED:
         return strip_cover(html), None   # a parked page carries no cover picture
     if own_art(slug, html):
-        return html, None
+        return strip_cover(html), None   # own art: no cover picture
     if not exists(cover_file(slug)) or not exists(cover_file(slug, 1200)):
         return html, "%s has no cover file" % cover_file(slug)
     base = strip_cover(html)
@@ -341,6 +343,10 @@ def main():
             continue
         if own_art(s, html):
             own += 1
+            new = render(s, html, exists)[0]
+            if new != html:
+                p.write_text(new, encoding="utf-8", newline="")
+                written += 1
             continue
         new, why = render(s, html, exists)
         if why:

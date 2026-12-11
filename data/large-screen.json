@@ -16,11 +16,6 @@
      620.0
     ],
     [
-     "height",
-     "le",
-     800.0
-    ],
-    [
      "width",
      "ge",
      640.0
@@ -47,8 +42,7 @@
      1280
     ],
     "heights": [
-     720,
-     801
+     720
     ],
     "seeds": [
      1,
@@ -62,9 +56,9 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 106,
-    "answers": 106,
+    "sessions": 3,
+    "questions": 53,
+    "answers": 53,
     "wrong_answers": 0,
     "tallest": {
      "what": "the answer controls",
@@ -79,9 +73,9 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 106,
-     "answers": 106,
+     "sessions": 3,
+     "questions": 53,
+     "answers": 53,
      "wrong_answers": 0,
      "tallest": {
       "what": "the answer controls",
@@ -1685,11 +1679,6 @@
      620.0
     ],
     [
-     "height",
-     "le",
-     800.0
-    ],
-    [
      "width",
      "ge",
      1024.0
@@ -1721,8 +1710,7 @@
      1280
     ],
     "heights": [
-     720,
-     801
+     720
     ],
     "seeds": [
      1,
@@ -1745,10 +1733,10 @@
     "variants": [
      "kids"
     ],
-    "sessions": 96,
-    "questions": 1056,
-    "answers": 1056,
-    "wrong_answers": 1056,
+    "sessions": 48,
+    "questions": 528,
+    "answers": 528,
+    "wrong_answers": 528,
     "tallest": {
      "what": "Next after an answer",
      "question": 4,
@@ -1762,10 +1750,10 @@
      "start": "ST.ui.start('main-3')"
     },
     "aa": {
-     "sessions": 96,
-     "questions": 1056,
-     "answers": 1056,
-     "wrong_answers": 1056,
+     "sessions": 48,
+     "questions": 528,
+     "answers": 528,
+     "wrong_answers": 528,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
