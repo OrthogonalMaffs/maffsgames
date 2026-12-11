@@ -119,6 +119,7 @@ MIGRATED = [
     "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "four-quadrant-explorer",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "free-daily-pizza",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "negative-number-line",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "prime-or-composite",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
@@ -129,7 +130,7 @@ NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
     "wrong-on-the-internet", "maths-court", "expected-damage",
-    "formula-plug-in", "decimal-detective", "four-quadrant-explorer",
+    "formula-plug-in", "decimal-detective",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
     "prisoners-dilemma", "seven-bridges",
     "index-laws", "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
