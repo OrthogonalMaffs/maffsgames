@@ -18,29 +18,23 @@
 <meta name="twitter:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <!-- Google tag (gtag.js) -->
 <script src="../schools/assets/analytics.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <style>
+  /* Colours and fonts are site.css tokens; only the shadow and the two badge colours are this page's own. */
   :root {
-    --bg: #f8fafc;
-    --white: #ffffff;
-    --navy: #1a2744;
-    --teal: #0d9488;
-    --indigo: #6366f1;
-    --text: #1e293b;
-    --text-muted: #64748b;
-    --text-light: #475569;
-    --text-faint: #94a3b8;
-    --border: #e2e8f0;
     --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
-    --amber: #f59e0b;
+    --new-ink: #047857;
+    --new-bg: #ecfdf5;
+    --year6-bg: #eef2ff;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--bg);
-    font-family: 'Outfit', system-ui, sans-serif;
-    color: var(--text);
+    background: var(--paper);
+    font-family: var(--font-text);
+    color: var(--ink);
     font-size: 14px;
     line-height: 1.5;
     min-height: 100vh;
@@ -59,23 +53,26 @@
     font-size: 4rem;
     font-weight: 700;
     line-height: 1.1;
-    margin-bottom: 16px;
+    margin: 0 0 16px;
+    max-width: none;
+    letter-spacing: normal;
   }
 
-  .hero-title .op { color: var(--navy); }
+  .hero-title .op { color: var(--ink); }
   .hero-title .secondary { color: var(--teal); }
 
   .hero-sub {
     font-size: 1.1rem;
-    color: var(--text-light);
-    margin-bottom: 28px;
+    color: var(--muted);
+    margin: 0 0 28px;
+    font-weight: 400;
   }
 
   .hero-cta {
     display: inline-block;
-    background: var(--navy);
-    color: #fff;
-    font-family: 'Outfit', system-ui, sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-text);
     font-size: 1rem;
     font-weight: 600;
     padding: 14px 32px;
@@ -86,11 +83,11 @@
     transition: background 0.2s;
   }
 
-  .hero-cta:hover { background: #2d3a5a; }
+  .hero-cta:hover { background: var(--teal); color: var(--white); }
 
   .hero-note {
     font-size: 0.85rem;
-    color: var(--text-faint);
+    color: var(--muted);
     margin-top: 14px;
   }
 
@@ -112,7 +109,7 @@
     text-align: center;
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 24px;
   }
 
@@ -126,7 +123,7 @@
     background: var(--white);
     border-radius: 8px;
     padding: 18px 20px;
-    border-left: 4px solid var(--indigo);
+    border-left: 4px solid var(--y6);
     box-shadow: var(--shadow);
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
@@ -140,21 +137,21 @@
   .topic-card h3 {
     font-size: 0.95rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 4px;
   }
 
   .topic-card p {
     font-size: 0.85rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.4;
   }
 
   /* SUMMER BANNER */
   .summer-banner {
     display: none;
-    background: var(--amber);
-    color: var(--navy);
+    background: var(--yellow);
+    color: var(--ink);
     text-align: center;
     padding: 20px 24px;
     font-size: 0.95rem;
@@ -182,13 +179,13 @@
   .games-section .section-head h2 {
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 6px;
   }
 
   .games-section .section-head p {
     font-size: 1rem;
-    color: var(--text-muted);
+    color: var(--muted);
   }
 
   .games-grid {
@@ -201,7 +198,10 @@
     background: var(--white);
     border-radius: 10px;
     padding: 20px 22px;
-    border-top: 4px solid var(--indigo);
+    position: static;
+    overflow: visible;
+    border: 0;
+    border-top: 4px solid var(--y6);
     box-shadow: var(--shadow);
     text-decoration: none;
     color: inherit;
@@ -219,12 +219,12 @@
   .game-card h3 {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
   }
 
   .game-card p {
     font-size: 0.85rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.4;
   }
 
@@ -239,13 +239,13 @@
   }
 
   .badge-new {
-    background: #ecfdf5;
-    color: #059669;
+    background: var(--new-bg);
+    color: var(--new-ink);
   }
 
   .badge-existing {
-    background: #eef2ff;
-    color: var(--indigo);
+    background: var(--year6-bg);
+    color: var(--y6);
   }
 
   /* TEACHERS / PARENTS SECTION */
@@ -265,13 +265,13 @@
   .info-card h2 {
     font-size: 1.3rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 16px;
   }
 
   .info-card p {
     font-size: 0.95rem;
-    color: var(--text-light);
+    color: var(--muted);
     line-height: 1.7;
     margin-bottom: 14px;
   }
