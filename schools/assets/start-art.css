@@ -1,0 +1,8 @@
+/* The start-screen picture every game without its own art opens with: the game's cover from docs/art/covers/,
+   written by scripts/apply-start-art.py (contract START-PICTURES, 11 Dec 2026). The rule is factor-race's, shared:
+   the start container's full width, rounded, centred. Games with their own start art keep their own rules. */
+.start-art{display:block;width:100%;max-width:100%;height:auto;margin:.4rem auto .7rem;border-radius:14px}
+/* Short screens (600 px tall or less): capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
+@media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+/* Phones (600 px wide or less): capped at 160 px so the Start control stays above the fold. */
+@media (max-width:600px){.start-art{max-height:160px;object-fit:cover;object-position:center}}

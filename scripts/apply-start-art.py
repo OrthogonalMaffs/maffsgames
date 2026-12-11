@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+# ci-line: Start pictures (every listed game opens with its own start art or its cover from docs/art/covers/, written once into its start container; the file present, one picture, the shared stylesheet linked; planted faults caught) | --selftest && --check
+# ci-deps: games/ docs/art/covers/ schools/assets/start-art.css .claude/rules/game-roster.md scripts/check-meta.py
+"""Write every game's start-screen cover, and check them (contract START-PICTURES, 11 Dec 2026).
+
+    python scripts/apply-start-art.py              # write
+    python scripts/apply-start-art.py --check      # report; exit 1 on any fault (CI)
+    python scripts/apply-start-art.py --selftest   # planted faults, each must be caught
+
+THE RULE. Every game in the roster's listed sections opens with a picture: its own start art (an <img> that is
+class="start-art" or src="assets/start.*", or a page named in OWN_ART) or, if it has none, exactly
+
+    <img class="start-art" src="/docs/art/covers/<slug>-600.webp" srcset="<slug>-600.webp 600w, <slug>.webp 1200w" sizes="(max-width: 700px) 100vw, 600px"
+         width="1200" height="630" alt="" decoding="async">
+
+as the FIRST CHILD of its start container, with /schools/assets/start-art.css linked once in <head>. alt is empty: the
+start screen's title names the game. The covers are docs/art/covers/<slug>-600.webp and <slug>.webp (1200), read-only here.
+
+THE START CONTAINER is the one element with id menu, startScreen, menuScreen or start-screen (in that order) when
+exactly one of the four exists and it is not hidden at load; otherwise the page has an entry in CONTAINERS (slug ->
+selector, "#id" or ".class", the first match), added by hand after reading that page. A page with no start screen at all
+(the board is live at load) is in PARKED with its reason: it gets no picture, and --check reports it.
+
+A game whose picture would push its first control below the fold on a phone is in CAPS (slug -> "short" or "none"): the
+script writes data-start-art="short"|"none" on its img and start-art.css caps or hides it under 600px wide.
+
+--check fails: a listed game with neither its own art, a cover picture nor a PARKED entry; a cover picture whose file
+does not exist; a page with its own art and a cover picture too; a second cover picture; a cover picture that is not
+the first child of the container the rule names; a cover page without the stylesheet link. The write is idempotent.
+"""
+import argparse
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+BASE = pathlib.Path(__file__).resolve().parent.parent
+COVERS = "docs/art/covers"
+COVERS_JSON = COVERS + "/covers.json"
+CSS_HREF = "/schools/assets/start-art.css"
+CSS_LINK = '<link rel="stylesheet" href="%s">' % CSS_HREF
+IDS = ("menu", "startScreen", "menuScreen", "start-screen")
+
+# Pages whose start container is not one of IDS (or is not the first screen shown): slug -> "#id" or ".class".
+# Mapped by hand after reading each page (11 Dec 2026).
+CONTAINERS = {
+    "chart-interrogator": "#selector",     # the type/level chooser, shown at load
+    "tax-theft": "#diffScreen",            # the salary-band chooser, shown at load
+    "prime-or-composite": "#intro-box",    # the 6/7 intro panel, hidden when the game starts (no wrapper around the start)
+    "trig-wars": ".briefing",              # the Mission Briefing dialog, open on a first visit
+}
+# Pages with no start screen: the board is live at load, so there is nowhere to put a start picture without new markup.
+PARKED = {
+    "equatle": "the daily board is live at load; no start screen",
+    "estimation-golf": "the course is live at load; its own start.webp is not wired in (home lane, todo GOLF-HEADER)",
+    "factor-theorem": "opens on the Learn tab, no start screen",
+}
+# Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
+OWN_ART = {"i-found-a-mark": "the living-room scene (assets/scene.webp) on its menu"}
+# Pages whose picture is capped or hidden on a phone (measure-phone-fit.py, contract START-PICTURES step 4).
+CAPS = {}
+
+OWN_IMG = re.compile(r'<img\b[^>]*?(?:\bclass="[^"]*\bstart-art\b[^"]*"|\bsrc="assets/start\.[a-z]+")[^>]*>', re.I)
+COVER_IMG = re.compile(r'[ \t]*<img\b[^>]*\bsrc="/' + re.escape(COVERS) + r'/[^"]*"[^>]*\bclass="start-art"[^>]*>[ \t]*\n?|'
+                       r'[ \t]*<img\b[^>]*\bclass="start-art"[^>]*\bsrc="/' + re.escape(COVERS) + r'/[^"]*"[^>]*>[ \t]*\n?', re.I)
+CSS_ANY = re.compile(r'[ \t]*<link\b[^>]*start-art\.css[^>]*>[ \t]*\n?', re.I)
+MASK = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", re.I | re.S)
+
+
+def cover_file(slug, w=600):
+    """The 600-wide cover is <slug>-600.webp; the 1200-wide one is <slug>.webp."""
+    return "%s/%s-600.webp" % (COVERS, slug) if w == 600 else "%s/%s.webp" % (COVERS, slug)
+
+
+def expected_img(slug):
+    s = ('<img class="start-art" src="/%s" srcset="/%s 600w, /%s 1200w" sizes="(max-width: 700px) 100vw, 600px" '
+         'width="1200" height="630" alt="" decoding="async"') % (cover_file(slug), cover_file(slug), cover_file(slug, 1200))
+    if slug in CAPS:
+        s += ' data-start-art="%s"' % CAPS[slug]
+    return s + ">"
+
+
+def masked(html):
+    """html with script, style and comment bodies blanked (same length), so markup inside them is never matched."""
+    return MASK.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), html)
+
+
+def hidden_at_load(tag):
+    cls = (re.search(r'\bclass="([^"]*)"', tag) or [None, ""])[1].split()
+    if re.search(r"\bhidden\b", tag) and "hidden" not in cls:
+        return True
+    if re.search(r'style="[^"]*display:\s*none', tag):
+        return True
+    return "hidden" in cls
+
+
+def find_container(slug, html):
+    """(index just after the container's opening tag, how) or (None, why). how is 'id' or 'map'."""
+    m = masked(html)
+    if slug in CONTAINERS:
+        sel = CONTAINERS[slug]
+        pat = r'<\w+\b[^>]*\bid="%s"[^>]*>' % re.escape(sel[1:]) if sel[0] == "#" else \
+            r'<\w+\b[^>]*\bclass="(?:[^"]*\s)?%s(?:\s[^"]*)?"[^>]*>' % re.escape(sel[1:])
+        hits = list(re.finditer(pat, m))
+        if not hits:
+            return None, "mapped container %s not found" % sel
+        return hits[0].end(), "map"
+    found = []
+    for i in IDS:
+        found += list(re.finditer(r'<\w+\b[^>]*\bid="%s"[^>]*>' % re.escape(i), m))
+    if len(found) != 1:
+        return None, "%d containers among ids %s (map it by hand)" % (len(found), "/".join(IDS))
+    tag = found[0].group(0)
+    if hidden_at_load(tag):
+        return None, "container %r is hidden at load (map it by hand)" % tag[:80]
+    return found[0].end(), "id"
+
+
+def own_art(slug, html):
+    return slug in OWN_ART or bool(OWN_IMG.search(COVER_IMG.sub('', masked(html))))
+
+
+def cover_count(html):
+    return len(COVER_IMG.findall(masked(html)))
+
+
+def strip_cover(html):
+    """html without any cover picture (and without the stylesheet link). Matches on the masked text, cuts the real one."""
+    m = masked(html)
+    spans = [x.span() for x in COVER_IMG.finditer(m)] + [x.span() for x in CSS_ANY.finditer(m)]
+    for a, b in sorted(spans, reverse=True):
+        html = html[:a] + html[b:]
+    return html
+
+
+def render(slug, html, exists):
+    """The page with its cover written. Returns (text, problem or None). A page with own art or parked is left as it is."""
+    if slug in PARKED or own_art(slug, html):
+        return html, None
+    if not exists(cover_file(slug)) or not exists(cover_file(slug, 1200)):
+        return html, "%s has no cover file" % cover_file(slug)
+    base = strip_cover(html)
+    at, how = find_container(slug, base)
+    if at is None:
+        return html, how
+    nl = re.match(r"[ \t]*\n([ \t]*)", base[at:])
+    indent = nl.group(1) if nl else ""
+    pic = expected_img(slug)
+    base = base[:at] + ("\n" + indent + pic if nl else pic) + base[at:]
+    head = masked(base).find("</head>")
+    if head < 0:
+        return html, "no </head>"
+    cut = base.rfind("\n", 0, head) + 1
+    return base[:cut] + CSS_LINK + "\n" + base[cut:], None
+
+
+def check_page(slug, html, exists):
+    """Every fault on one page, as text."""
+    errs, own, n = [], own_art(slug, html), cover_count(html)
+    if slug in PARKED:
+        return [] if n == 0 else ["%s: parked page carries a cover picture" % slug]
+    if own and n:
+        errs.append("%s: has its own start art and a cover picture too" % slug)
+    if n > 1:
+        errs.append("%s: %d cover pictures (duplicated)" % (slug, n))
+    if not own and n == 0:
+        errs.append("%s: no start picture, own or cover (run scripts/apply-start-art.py)" % slug)
+    if n:
+        for m in COVER_IMG.finditer(masked(html)):
+            src = re.search(r'src="/([^"]*)"', m.group(0)).group(1)
+            if not exists(src):
+                errs.append("%s: %s does not exist" % (slug, src))
+        if CSS_HREF not in html:
+            errs.append("%s: cover picture without the %s link" % (slug, CSS_HREF))
+        if own is False and n == 1:
+            want, why = render(slug, html, lambda rel: True)
+            if why:
+                errs.append("%s: %s" % (slug, why))
+            elif want != html:
+                errs.append("%s: the cover picture is not the first child of its start container (or the link is misplaced)" % slug)
+    return errs
+
+
+def load_listed(root):
+    spec = importlib.util.spec_from_file_location("check_meta", root / "scripts" / "check-meta.py")
+    cm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cm)
+    return sorted(cm.listed_slugs(root))
+
+
+def load_covers(root):
+    return {e["slug"] for e in json.loads((root / COVERS_JSON).read_text(encoding="utf-8"))}
+
+
+def page(slug):
+    return BASE / "games" / slug / "index.html"
+
+
+def file_exists(root):
+    return lambda rel: (root / rel).is_file()
+
+
+def selftest():
+    """Plants on real pages as the writer leaves them; each must be caught, and the clean pages must pass."""
+    exists, listed = file_exists(BASE), load_listed(BASE)
+    fails = []
+    ours = [s for s in listed if s not in PARKED and not own_art(s, page(s).read_text(encoding="utf-8"))]
+    owns = [s for s in listed if own_art(s, page(s).read_text(encoding="utf-8"))]
+    if not ours or not owns:
+        print("FAIL: need a cover page and an own-art page in the tree")
+        return 1
+    slug, other = ours[0], owns[0]
+    raw = strip_cover(page(slug).read_text(encoding="utf-8"))
+    clean, why = render(slug, raw, exists)
+    if why:
+        fails.append("the writer cannot write %s: %s" % (slug, why))
+        clean = raw
+    if render(slug, clean, exists)[0] != clean:
+        fails.append("the writer is not idempotent on %s" % slug)
+    if check_page(slug, clean, exists):
+        fails.append("the written page does not pass: %s" % check_page(slug, clean, exists)[0])
+    pic = expected_img(slug)
+    own_html = page(other).read_text(encoding="utf-8")
+    plants = [
+        ("a page with no picture", raw, exists, slug, "no start picture"),
+        ("a picture whose file is gone", clean, lambda rel: rel != cover_file(slug) and exists(rel), slug, "does not exist"),
+        ("own art and a cover picture too", own_html.replace("<body>", "<body>\n" + expected_img(other), 1)
+         if "<body>" in own_html else own_html + expected_img(other), exists, other, "own start art and a cover picture"),
+        ("a duplicated picture", clean.replace(pic, pic + "\n" + pic, 1), exists, slug, "(duplicated)"),
+        ("a picture not first in its container", clean.replace(pic, "<p>x</p>" + pic, 1), exists, slug, "not the first child"),
+        ("a picture without the stylesheet link", clean.replace(CSS_LINK, "", 1), exists, slug, "without the"),
+    ]
+    for label, html, ex, who, want in plants:
+        got = check_page(who, html, ex)
+        if any(want in e for e in got):
+            print("  caught  %s" % label)
+        else:
+            fails.append("plant not caught: %s (got %s)" % (label, got[:2]))
+    for f in fails:
+        print("FAIL: " + f)
+    print("selftest: %s" % ("FAILED" if fails else "ok (%d cover pages, %d own art, %d parked)" % (len(ours), len(owns), len(PARKED))))
+    return 1 if fails else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    exists, listed = file_exists(BASE), load_listed(BASE)
+    covers = load_covers(BASE)
+    if a.check:
+        errors = [("%s: listed with no covers.json entry" % s) for s in listed if s not in covers and s not in PARKED]
+        for s in listed:
+            errors += check_page(s, page(s).read_text(encoding="utf-8"), exists)
+        errors += ["%s: in PARKED but not listed" % s for s in PARKED if s not in listed]
+        for e in errors:
+            print("FAIL: " + e)
+        print("%s: %d listed games, %d parked (%s)" % ("FAILED" if errors else "OK", len(listed), len(PARKED), ", ".join(PARKED)))
+        return 1 if errors else 0
+    written = own = problems = 0
+    for s in listed:
+        p = page(s)
+        html = p.read_text(encoding="utf-8")
+        if s in PARKED:
+            continue
+        if own_art(s, html):
+            own += 1
+            continue
+        new, why = render(s, html, exists)
+        if why:
+            problems += 1
+            print("PROBLEM: %s: %s" % (s, why))
+            continue
+        if new != html:
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
+            written += 1
+    print("wrote %d pages; %d keep their own art; %d parked; %d problems" % (written, own, len(PARKED), problems))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
