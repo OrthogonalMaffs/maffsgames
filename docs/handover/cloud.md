@@ -145,6 +145,8 @@ Agent Claude Code, branch `new-look` (PR #1034), not merged. `schools/assets/the
 | y-so-steep | light | --accent | `#0b6b6b` | 5.91 | 6.21 |
 | y-so-steep | light | --accent-dim (fill) | `#e0f2f1` | 1.08 | 1.14 |
 
+**Gate on 37291de: check-site GREEN; phone-fit-full RED, one finding, parked (STOP IF: a check needs a game page edited).** Contrast, normal and Aa modes: `venn-diagrams-again`, `button.reg-btn` ("32 only"), the game's own `#a8530b` text on the new light `--surface-alt` `#f3ead2`: 4.48:1, needs 4.5. Before C1 that button sat on `#f1f5f9` and passed. theme.css cannot fix it without changing the contract's `--surface-alt`; the fixes are the game's (darken `#a8530b` a shade, task D) or an entry in `scripts/contrast-state.json`. Both are outside C1's files, so neither was done. Needs Jon or Project Claude to choose. All other games pass contrast.
+
 Screenshots: 36 start screens at 360×780, WebP, on branch `new-look-shots` under `c1/<slug>.webp`, linked from the PR #1034 comment.
 
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
