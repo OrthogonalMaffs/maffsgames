@@ -4,7 +4,6 @@
   --cf-teal: #075c56;
   --cf-teal-dark: #075c56;
   --cf-border: #8f7b55;   /* a control's edge (3.83:1 on paper) */
-  --cf-rule: #bcae91;     /* the bar's own decorative rule */
   --cf-bg: #fffdfa;
   --cf-muted: #5e5347;
   --cf-bar-h: 100px;
@@ -16,10 +15,11 @@ html { scroll-padding-top: var(--cf-bar-h); }   /* focus and anchors land under 
   position: sticky;
   top: 0;
   z-index: 50;
-  margin: 0 -1.25rem 1.25rem;
-  padding: 0.5rem 1.25rem;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 0.75rem;
   background: var(--cf-bg);
-  border-bottom: 1px solid var(--cf-rule);
+  border: 2px solid var(--cf-navy);
+  border-radius: var(--radius, 14px);
 }
 .cf-chips {
   display: flex;
@@ -76,7 +76,7 @@ html { scroll-padding-top: var(--cf-bar-h); }   /* focus and anchors land under 
   cursor: pointer;
 }
 @media (max-width: 480px) {
-  .cf-bar { margin: 0 -1rem 1rem; padding: 0.25rem 1rem; }
+  .cf-bar { margin: 0 0 1rem; padding: 0.25rem 0.6rem; }
   .cf-chips { padding: 0; }
   .cf-searchline { margin-top: 0.25rem; }
   .cf-count { display: none; }
