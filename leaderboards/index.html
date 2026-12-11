@@ -21,8 +21,8 @@
 <script src="../schools/assets/score-history.js"></script>
 <script src="../schools/assets/firebase-leaderboard.js"></script>
 <style>
-  /* Colours and fonts are site.css tokens; only the all-time-high gold is this page's own. */
-  :root{--gold:#f59e0b;--gold-dim:rgba(245,158,11,0.12);--gold-ink:#92660a;}
+  /* Colours and fonts are site.css tokens; only the warning note's gold is this page's own. */
+  :root{--gold-dim:rgba(245,158,11,0.12);--gold-ink:#92660a;}
   *{margin:0;padding:0;box-sizing:border-box;}
   body{
     padding-bottom:56px;
@@ -69,17 +69,29 @@
   /* Game grid */
   /* site.css styles the home page's .game-card too: its shadow, lift and clipping are undone here. */
   .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
-  .game-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;position:static;overflow:visible;box-shadow:none;transition:none;}
+  .game-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;position:static;overflow:hidden;box-shadow:none;transition:none;}
   .game-card:hover{transform:none;box-shadow:none;}
+  /* The cover bleeds to the card's edges, cropped to a 3:1 band. */
+  .game-card .card-cover{width:auto;aspect-ratio:3/1;height:auto;margin:-18px -20px 0;flex:none;}
   .gc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
   .gc-name{font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;}
   .gc-name:hover{color:var(--teal);}
   .gc-levels{display:flex;gap:5px;flex-wrap:wrap;}
   .gc-level-pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:12px;background:var(--paper);color:var(--muted);border:1px solid var(--line-strong);cursor:pointer;font-family:inherit;}
-  .gc-level-pill.active{background:var(--teal);color:var(--white);border-color:var(--teal);}
+  .gc-level-pill.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  /* Level tags take site.css's level colours; the chosen one has an ink ring. */
+  .gc-level-pill[data-level="year6"]{--lv:var(--y6);}
+  .gc-level-pill[data-level^="ks3"]{--lv:var(--ks3);}
+  .gc-level-pill[data-level^="gcse"],.gc-level-pill[data-level^="foundation"],.gc-level-pill[data-level="higher"]{--lv:var(--gcse);}
+  .gc-level-pill[data-level^="alevel"]{--lv:var(--alevel);}
+  .gc-level-pill[data-level="further"]{--lv:var(--further);}
+  .gc-level-pill[data-level^="level4"],.gc-level-pill[data-level="l4"]{--lv:var(--l4);}
+  .gc-level-pill[data-level^="core"]{--lv:var(--core);}
+  .gc-level-pill:is([data-level="year6"],[data-level^="ks3"],[data-level^="gcse"],[data-level^="foundation"],[data-level="higher"],[data-level^="alevel"],[data-level="further"],[data-level^="level4"],[data-level="l4"],[data-level^="core"]){background:var(--lv);color:var(--white);border-color:var(--lv);}
+  .gc-level-pill.active:is([data-level="year6"],[data-level^="ks3"],[data-level^="gcse"],[data-level^="foundation"],[data-level="higher"],[data-level^="alevel"],[data-level="further"],[data-level^="level4"],[data-level="l4"],[data-level^="core"]){box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--ink);}
 
-  .gc-ath{font-size:12.5px;color:var(--ink);background:var(--gold-dim);border-left:3px solid var(--gold);border-radius:4px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;}
-  .gc-ath .ath-label{color:var(--gold-ink);font-weight:600;}
+  .gc-ath{font-size:12.5px;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:4px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;}
+  .gc-ath .ath-label{color:var(--ink);font-weight:600;}
   .gc-ath .ath-val{font-family:var(--font-num);font-weight:700;}
 
   .gc-week-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-top:2px;}
@@ -432,6 +444,7 @@ function buildCard(game){
   }).join('');
 
   card.innerHTML =
+    '<img class="card-cover" src="/docs/art/covers/' + game.slug + '-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">' +
     '<div class="gc-head">' +
       '<a class="gc-name" href="../games/' + game.slug + '/">' + game.name + '</a>' +
     '</div>' +
