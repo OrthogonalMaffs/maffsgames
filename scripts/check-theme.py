@@ -130,6 +130,7 @@ MIGRATED = [
     "prime-or-composite",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "trig-wars",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "formula-forge",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
@@ -142,8 +143,7 @@ NOT_YET = [
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
-    "formula-forge",
-    "chart-interrogator", "component-crusher", "expectation-station", "better-value",
+        "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "given-that", "screening-room", "linear-equation-solver",
     "core-maths-paper1", "core-maths-paper2a", "core-maths-paper2b", "core-maths-paper2c",
     "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
