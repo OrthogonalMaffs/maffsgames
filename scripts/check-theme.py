@@ -116,6 +116,7 @@ MIGRATED = [
     "scale-factor-scaling",  # migrated 24 Nov 2026, contract HALF-THE-SIZE-LOOK
     "think-of-a-number",  # migrated 24 Nov 2026, contract THINK-FIT
     "equatle",  # migrated 1 Dec 2026, contract EQUATLE-LOOK-MODES
+    "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
 ]
 NOT_YET = [
     "sequence-solver", "estimation-golf",
@@ -124,7 +125,7 @@ NOT_YET = [
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
     "wrong-on-the-internet", "maths-court", "expected-damage", "negative-number-line",
     "formula-plug-in", "decimal-detective", "four-quadrant-explorer",
-    "like-terms-collector", "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
+    "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
     "prisoners-dilemma", "seven-bridges",
     "index-laws", "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
