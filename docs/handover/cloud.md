@@ -145,7 +145,7 @@ Agent Claude Code, branch `new-look` (PR #1034), not merged. `schools/assets/the
 | y-so-steep | light | --accent | `#0b6b6b` | 5.91 | 6.21 |
 | y-so-steep | light | --accent-dim (fill) | `#e0f2f1` | 1.08 | 1.14 |
 
-**Gate on 37291de: check-site GREEN; phone-fit-full RED, one finding, parked (STOP IF: a check needs a game page edited).** Contrast, normal and Aa modes: `venn-diagrams-again`, `button.reg-btn` ("32 only"), the game's own `#a8530b` text on the new light `--surface-alt` `#f3ead2`: 4.48:1, needs 4.5. Before C1 that button sat on `#f1f5f9` and passed. theme.css cannot fix it without changing the contract's `--surface-alt`; the fixes are the game's (darken `#a8530b` a shade, task D) or an entry in `scripts/contrast-state.json`. Both are outside C1's files, so neither was done. Needs Jon or Project Claude to choose. All other games pass contrast.
+**Gate on 37291de: check-site GREEN; phone-fit-full RED, one finding, fixed under Jon's approval (11 Dec 2026, a game-page edit limited to one line).** Contrast, normal and Aa: `venn-diagrams-again`, `button.reg-btn` ("32 only"), the game's `--nb` `#a8530b` on the new light `--surface-alt` `#f3ead2`, 4.48:1. `--nb` (games/venn-diagrams-again/index.html:29) is now `#9c4d0a`: 5.03 on `#f3ead2`, 5.65 on `#fff7e3`, 5.94 on `#fffdfa`. No `contrast-state.json` entry. Jon also agreed `--accent-dim` rows are fills and stay unflagged. Nothing older was left to archive: main's archive had already taken every entry but ART-1033.
 
 Screenshots: 36 start screens at 360×780, WebP, on branch `new-look-shots` under `c1/<slug>.webp`, linked from the PR #1034 comment.
 
