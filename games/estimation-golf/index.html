@@ -484,6 +484,19 @@ table.holes tr.done-row td { color: var(--muted); }
   .scorecard { min-width: 0; }
   #answerInput { min-width: 0; }
 }
+/* Aa on a phone: the headings now follow Aa's font (they were fixed to their own faces before the theme), so the header is
+   tightened to keep the answer box above the fold and the page from scrolling sideways (phone-fit, Aa mode). */
+@media (max-width: 820px) {
+  body.accessible { padding-top: 12px; }
+  body.accessible h1 { font-size: min(1.7rem, 7vw); letter-spacing: 0; }
+  body.accessible .header { margin-bottom: 10px; }
+  body.accessible .flag-row { gap: 8px; padding: 0 22px; margin-bottom: 2px; }
+  body.accessible .flag { height: 30px; }
+  body.accessible .subtitle { font-size: 0.62rem; letter-spacing: 0.02em; margin-top: 2px; word-spacing: 0; }
+  body.accessible .level-bar { margin-bottom: 10px; padding: 4px 6px; gap: 2px; }
+  body.accessible .lvl-btn { padding: 3px 8px; letter-spacing: 0; font-size: 0.66rem; }
+  body.accessible .hole-card { padding: 14px 16px; }
+}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--green);color:var(--on-dark);border-color:var(--green)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 </style>
 <!-- Google Analytics -->
