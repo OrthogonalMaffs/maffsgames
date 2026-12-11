@@ -121,6 +121,7 @@ MIGRATED = [
     "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "formula-plug-in",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "circle-theorem-spotter",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "index-laws",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
 ]
 NOT_YET = [
     "prime-or-composite",
@@ -130,7 +131,7 @@ NOT_YET = [
     "decimal-detective", "four-quadrant-explorer",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
     "prisoners-dilemma", "seven-bridges",
-    "index-laws", "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
+    "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
