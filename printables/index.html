@@ -56,7 +56,16 @@
     padding: 1rem 1.1rem;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
+  /* A room's scene, or a bundle's scenes side by side, bleeding to the card's edges in a 3:1 band. */
+  .pack > .scene, .pack > .scene-band {
+    display: block; flex: none; width: calc(100% + 2.2rem); max-width: none; aspect-ratio: 3 / 1;
+    margin: -1rem -1.1rem 0.75rem; background: var(--cream); border-bottom: 2px solid var(--ink);
+  }
+  .pack > .scene { height: auto; object-fit: cover; }
+  .pack > .scene-band { display: flex; gap: 2px; background: var(--ink); overflow: hidden; }
+  .scene-band img { flex: 1 1 0; width: 0; min-width: 0; height: 100%; object-fit: cover; }
   .chip {
     align-self: flex-start;
     background: var(--cream);
@@ -92,6 +101,7 @@
 
 <div class="packs">
   <article class="pack">
+    <img class="scene" src="/docs/art/christmas-tree-fiasco-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The Christmas Tree Fiasco</h3>
     <p class="topics">Negative numbers &middot; Scale &middot; Ratio</p>
@@ -103,6 +113,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/kiln-disaster-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="1"><span aria-hidden="true">★ Warm-up &middot; grades 1–3</span><span class="sr-only">Difficulty: 1 of 3, Warm-up, grades 1–3</span></span>
     <h3>The Kiln Disaster</h3>
     <p class="topics">Multiples &middot; LCM &middot; Order of operations</p>
@@ -114,6 +125,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/comic-caper-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="1"><span aria-hidden="true">★ Warm-up &middot; grades 1–3</span><span class="sr-only">Difficulty: 1 of 3, Warm-up, grades 1–3</span></span>
     <h3>The Comic Caper</h3>
     <p class="topics">Factors &middot; Primes &middot; HCF</p>
@@ -125,6 +137,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/library-jam-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="1"><span aria-hidden="true">★ Warm-up &middot; grades 1–3</span><span class="sr-only">Difficulty: 1 of 3, Warm-up, grades 1–3</span></span>
     <h3>The Library Jam</h3>
     <p class="topics">Ordering decimals &middot; Angles on a straight line &middot; Money</p>
@@ -136,6 +149,7 @@
   </article>
 
   <article class="pack">
+    <div class="scene-band"><img src="/docs/art/kiln-disaster-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/comic-caper-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/library-jam-scene.webp" alt="" loading="lazy" decoding="async"></div>
     <span class="chip" data-stars="1"><span aria-hidden="true">★ Warm-up &middot; grades 1–3</span><span class="sr-only">Difficulty: 1 of 3, Warm-up, grades 1–3</span></span>
     <h3>Warm-up bundle: Kiln, Comic Caper and Library Jam</h3>
     <p class="price">£5</p>
@@ -145,6 +159,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/hamster-heist-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The Great Hamster Heist</h3>
     <p class="topics">Circumference &middot; Bounds &middot; Gradient</p>
@@ -156,6 +171,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/pe-shed-rebellion-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The P.E. Store Rebellion</h3>
     <p class="topics">Sector area &middot; Inverse proportion &middot; Sequences</p>
@@ -167,6 +183,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/heatwave-mutiny-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The Heatwave Mutiny</h3>
     <p class="topics">LCM &middot; Surface area to volume &middot; Inequalities</p>
@@ -178,6 +195,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/prom-budget-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The Prom Budget Embezzlement</h3>
     <p class="topics">Reverse percentages &middot; Compound growth &middot; Venn diagrams</p>
@@ -189,6 +207,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/canteen-hack-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The Canteen Menu Hack</h3>
     <p class="topics">Averages &middot; Simultaneous equations &middot; Fractions of an amount</p>
@@ -200,6 +219,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/car-trap-v2-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The Headteacher&rsquo;s Car Trap</h3>
     <p class="topics">Error intervals &middot; Arc length &middot; Quadratics</p>
@@ -211,6 +231,7 @@
   </article>
 
   <article class="pack">
+    <img class="scene" src="/docs/art/roll-for-initiative-scene.webp" alt="" loading="lazy" decoding="async">
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>Roll for Initiative</h3>
     <p class="topics">Probability &middot; Scale drawings &middot; Area of a circle</p>
@@ -222,6 +243,7 @@
   </article>
 
   <article class="pack">
+    <div class="scene-band"><img src="/docs/art/car-trap-v2-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/roll-for-initiative-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/prom-budget-scene.webp" alt="" loading="lazy" decoding="async"></div>
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>Core bundle: Car Trap, Roll for Initiative and Prom Budget</h3>
     <p class="price">£5</p>
@@ -231,6 +253,7 @@
   </article>
 
   <article class="pack">
+    <div class="scene-band"><img src="/docs/art/hamster-heist-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/pe-shed-rebellion-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/heatwave-mutiny-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/canteen-hack-scene.webp" alt="" loading="lazy" decoding="async"></div>
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>Core bundle 2: Hamster Heist, P.E. Store, Heatwave and Canteen</h3>
     <p class="price">£6.50</p>
@@ -240,6 +263,7 @@
   </article>
 
   <article class="pack">
+    <div class="scene-band"><img src="/docs/art/car-trap-v2-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/roll-for-initiative-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/prom-budget-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/hamster-heist-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/pe-shed-rebellion-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/heatwave-mutiny-scene.webp" alt="" loading="lazy" decoding="async"><img src="/docs/art/canteen-hack-scene.webp" alt="" loading="lazy" decoding="async"></div>
     <span class="chip" data-stars="2"><span aria-hidden="true">★★ Core &middot; grades 4–5</span><span class="sr-only">Difficulty: 2 of 3, Core, grades 4–5</span></span>
     <h3>The complete Core collection: all seven Core rooms</h3>
     <p class="price">£10</p>
