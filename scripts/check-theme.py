@@ -123,6 +123,7 @@ MIGRATED = [
     "circle-theorem-spotter",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "index-laws",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "tax-theft",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "seven-bridges",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
 ]
 NOT_YET = [
     "prime-or-composite",
@@ -131,7 +132,7 @@ NOT_YET = [
     "wrong-on-the-internet", "maths-court", "expected-damage", "negative-number-line",
     "decimal-detective", "four-quadrant-explorer",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
-    "prisoners-dilemma", "seven-bridges",
+    "prisoners-dilemma",
     "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
     "probability-paradox", "angle-ace",

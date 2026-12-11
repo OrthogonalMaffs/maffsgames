@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,29 +15,29 @@
 <title>Graph Theory: Euler Paths Game – GCSE Maths | MaffsGames</title>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root{
---bg:#0f1117;--surface:#1a1d27;--surface-alt:#1e2235;--border:#2a2f45;
---text:#e8eaf0;--muted:#818696;
---cyan:#06bad9;--cyan-dim:rgba(6,182,212,0.25);--cyan-glow:rgba(6,182,212,0.5);
---green:#22c55e;--green-dim:rgba(34,197,94,0.12);
---red:#ef4444;--red-dim:rgba(239,68,68,0.12);
---amber:#f59e0b;
+--cyan:#0b7285;--cyan-strong:#164e63;--on-cyan:#fffdfa;--cyan-fill:color-mix(in srgb,var(--cyan) 20%,var(--surface));--cyan-fill-hover:color-mix(in srgb,var(--cyan) 40%,var(--surface));
+--cyan-dim:color-mix(in srgb,var(--cyan) 12%,var(--surface));--cyan-edge:color-mix(in srgb,var(--cyan) 30%,var(--surface));--cyan-glow:color-mix(in srgb,var(--cyan) 50%,transparent);
+--green:var(--correct);--green-dim:color-mix(in srgb,var(--correct) 10%,var(--surface));--green-edge:color-mix(in srgb,var(--correct) 30%,var(--surface));
+--red:var(--wrong);--red-dim:color-mix(in srgb,var(--wrong) 8%,var(--surface));--red-edge:color-mix(in srgb,var(--wrong) 30%,var(--surface));--red-dim-hover:color-mix(in srgb,var(--wrong) 14%,var(--surface));
+--amber:#9a5b0a;--amber-dim:color-mix(in srgb,var(--amber) 10%,var(--surface));--amber-edge:color-mix(in srgb,var(--amber) 30%,var(--surface));--amber-dim-hover:color-mix(in srgb,var(--amber) 18%,var(--surface));
+--teal:#0f766e;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .back-link{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500}
 .back-link:hover{color:var(--text)}
-.header-div{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.header-div{width:1px;height:18px;background:var(--border)}
 .header-title{font-size:17px;font-weight:700}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .score-display{font-size:14px;font-weight:600;color:var(--muted)}
 .score-display span{color:var(--cyan)}
-.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(6,182,212,0.3)}
+.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan-edge)}
 .puzzle-counter{font-size:13px;color:var(--muted);font-weight:500}
 
 .screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
@@ -50,7 +50,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .level-card.selected{border-color:var(--cyan);background:var(--surface-alt)}
 .level-card h3{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--cyan)}
 .level-card p{font-size:13px;color:var(--muted);line-height:1.5}
-.start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--cyan);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
+.start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--cyan);color:var(--on-cyan);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
 .start-btn:hover{opacity:0.9}
 .start-btn:disabled{opacity:0.4;cursor:default}
 .how-to{background:var(--surface);border-radius:12px;padding:20px;margin-bottom:20px;border-left:3px solid var(--cyan)}
@@ -64,28 +64,28 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .svg-wrap svg{display:block;width:100%;height:auto}
 
 .controls{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.ctrl-btn{padding:10px 20px;border-radius:10px;border:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.ctrl-btn{padding:10px 20px;border-radius:10px;border:none;font-family:var(--font-text);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s}
 .ctrl-btn:disabled{opacity:0.35;cursor:default}
 .btn-undo{background:var(--surface);color:var(--text);border:1px solid var(--border)}
 .btn-undo:hover:not(:disabled){border-color:var(--cyan)}
-.btn-reset{background:var(--surface);color:var(--amber);border:1px solid rgba(245,158,11,0.3)}
+.btn-reset{background:var(--surface);color:var(--amber);border:1px solid var(--amber-edge)}
 .btn-reset:hover:not(:disabled){border-color:var(--amber)}
-.btn-impossible{background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.3);margin-left:auto}
-.btn-impossible:hover:not(:disabled){background:rgba(239,68,68,0.2);border-color:var(--red)}
+.btn-impossible{background:var(--red-dim);color:var(--red);border:1px solid var(--red-edge);margin-left:auto}
+.btn-impossible:hover:not(:disabled){background:var(--red-dim-hover);border-color:var(--red)}
 
 .hint-bar{margin-top:12px;padding:14px 18px;background:var(--surface-alt);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.6;display:none;border-left:3px solid var(--amber)}
 .hint-bar.visible{display:block}
-.hint-btn{padding:6px 14px;border-radius:8px;border:1px solid rgba(245,158,11,0.3);background:rgba(245,158,11,0.1);color:var(--amber);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px}
-.hint-btn:hover{background:rgba(245,158,11,0.2)}
+.hint-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--amber-edge);background:var(--amber-dim);color:var(--amber);font-family:var(--font-text);font-size:12px;font-weight:600;cursor:pointer;margin-top:8px}
+.hint-btn:hover{background:var(--amber-dim-hover)}
 
 .status-msg{margin-top:16px;padding:18px 20px;border-radius:12px;font-size:14px;line-height:1.7;display:none}
 .status-msg.visible{display:block}
-.status-msg.success{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
-.status-msg.fail{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
-.status-msg.info{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(6,182,212,0.3)}
+.status-msg.success{background:var(--green-dim);color:var(--green);border:1px solid var(--green-edge)}
+.status-msg.fail{background:var(--red-dim);color:var(--red);border:1px solid var(--red-edge)}
+.status-msg.info{background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan-edge)}
 .status-msg h4{font-weight:700;margin-bottom:6px}
 
-.next-puzzle-btn{display:none;width:100%;padding:14px;border-radius:10px;border:none;background:var(--cyan);color:var(--bg);font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:16px;transition:opacity 0.15s}
+.next-puzzle-btn{display:none;width:100%;padding:14px;border-radius:10px;border:none;background:var(--cyan);color:var(--on-cyan);font-family:var(--font-text);font-size:15px;font-weight:700;cursor:pointer;margin-top:16px;transition:opacity 0.15s}
 .next-puzzle-btn:hover{opacity:0.9}
 .next-puzzle-btn.visible{display:block}
 
@@ -104,7 +104,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .euler-box{background:var(--surface);border-radius:12px;padding:20px;margin-bottom:20px;border-left:3px solid var(--cyan)}
 .euler-box h4{font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:8px}
 .euler-box p{font-size:13px;color:var(--muted);line-height:1.7}
-.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--cyan);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--cyan);color:var(--on-cyan);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .play-again-btn:hover{opacity:0.9}
 
 @media(prefers-reduced-motion:reduce){
@@ -119,18 +119,18 @@ svg .vertex-pulse{animation:none !important}
 
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .status-msg,body.accessible .hint-bar{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:var(--cyan);color:var(--bg)}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--cyan);color:var(--on-cyan);border-color:var(--cyan)}
 
-.edge-line{stroke:#fff;stroke-opacity:0.6;stroke-width:3;fill:none;cursor:pointer;transition:stroke 0.2s,stroke-opacity 0.2s,stroke-width 0.2s}
+.edge-line{stroke:var(--border);stroke-opacity:0.9;stroke-width:3;fill:none;cursor:pointer;transition:stroke 0.2s,stroke-opacity 0.2s,stroke-width 0.2s}
 .edge-line.traversed{stroke:var(--cyan);stroke-opacity:1;stroke-width:4;filter:drop-shadow(0 0 6px var(--cyan-glow))}
-.edge-line.available{stroke-opacity:0.9;stroke-width:4}
+.edge-line.available{stroke:var(--muted);stroke-opacity:0.9;stroke-width:4}
 .edge-line.available:hover{stroke:var(--cyan);stroke-opacity:1}
-.vertex-circle{fill:var(--cyan);stroke:#fff;stroke-width:3;cursor:pointer;transition:fill 0.15s}
-.vertex-circle:hover{fill:#22d3ee}
-.vertex-circle.current{fill:#22d3ee;stroke:var(--cyan);stroke-width:4}
-.vertex-label{fill:#fff;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.degree-label{fill:var(--amber);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;text-anchor:middle;pointer-events:none}
+.vertex-circle{fill:var(--cyan-fill);stroke:var(--cyan);stroke-width:3;cursor:pointer;transition:fill 0.15s}
+.vertex-circle:hover{fill:var(--cyan-fill-hover)}
+.vertex-circle.current{fill:var(--cyan-fill-hover);stroke:var(--cyan-strong);stroke-width:5}
+.vertex-label{fill:var(--text);font-family:var(--font-num);font-size:14px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.degree-label{fill:var(--amber);font-family:var(--font-num);font-size:12px;font-weight:700;text-anchor:middle;pointer-events:none}
 @keyframes pulse-vertex{0%,100%{r:22}50%{r:26}}
 .vertex-pulse{animation:pulse-vertex 1.2s ease-in-out infinite}
 @keyframes flash-edge{0%{stroke-opacity:1}50%{stroke-opacity:0.3}100%{stroke-opacity:1}}
@@ -263,7 +263,7 @@ body.accessible p,body.accessible .status-msg,body.accessible .hint-bar{line-hei
   </div>
   <div class="sub" id="pbLine" style="text-align:center;margin-bottom:16px;color:var(--muted)"></div>
   <button class="play-again-btn" onclick="playAgain()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">Back to Games</a>
   <p id="teacherInvite"></p>
 </div>
 
@@ -623,7 +623,7 @@ function renderDegreeLabels() {
     label.setAttribute('class', 'degree-label');
     label.setAttribute('x', v.x);
     label.setAttribute('y', v.y - 34);
-    label.setAttribute('fill', isOdd ? '#f59e0b' : '#7a7f90');
+    label.setAttribute('fill', isOdd ? 'var(--amber)' : 'var(--muted)');
     label.textContent = 'deg ' + d;
     svg.appendChild(label);
   });
@@ -723,7 +723,7 @@ function highlightOddVertices() {
     ring.setAttribute('cy', v.y);
     ring.setAttribute('r', 30);
     ring.setAttribute('fill', 'none');
-    ring.setAttribute('stroke', '#f59e0b');
+    ring.setAttribute('stroke', 'var(--amber)');
     ring.setAttribute('stroke-width', '3');
     ring.setAttribute('stroke-dasharray', '6,4');
     svg.appendChild(ring);
