@@ -58,8 +58,64 @@ PARKED = {
 }
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
 OWN_ART = {"i-found-a-mark": "the living-room scene (assets/scene.webp) on its menu"}
-# Pages whose picture is capped or hidden on a phone (measure-phone-fit.py, contract START-PICTURES step 4).
-CAPS = {}
+# Pages whose picture is capped ("short", 90 px) or hidden ("none") under 600 px wide, because at 360x780, 375x667 or 320x568
+# it pushed the start control below the fold (measured 11 Dec 2026, contract START-PICTURES step 4; the Gate's phone-fit is the proof).
+CAPS = {
+    "angle-ace": "none",
+    "bearing-blitz": "short",
+    "binomial-blaster": "none",
+    "component-crusher": "short",
+    "coordinate-geometry-dash": "none",
+    "core-maths-paper1": "none",
+    "core-maths-paper2a": "none",
+    "core-maths-paper2b": "none",
+    "core-maths-paper2c": "none",
+    "d-by-dx-why": "none",
+    "decimal-detective": "none",
+    "differentiation-duel": "none",
+    "dimension-checker": "none",
+    "distinctly-average": "short",
+    "eigenvalue-extractor": "none",
+    "equation-builder": "none",
+    "estimation-engine": "none",
+    "force-resolver": "short",
+    "formula-plug-in": "none",
+    "formula-unlocked": "none",
+    "fraction-equivalence": "short",
+    "given-that": "none",
+    "gradient-hunter": "none",
+    "graph-transformer": "none",
+    "growth-and-decay": "none",
+    "index-laws": "short",
+    "integration-duel": "none",
+    "linear-equation-solver": "short",
+    "maffscards": "short",
+    "matrix-crunch": "none",
+    "modular-battle": "none",
+    "moments-master": "none",
+    "negative-number-line": "none",
+    "normal-navigator": "none",
+    "prime-factorisation": "none",
+    "prime-or-composite": "none",
+    "proportion-blaster": "short",
+    "quadratic-factoriser": "none",
+    "scale-factor-scaling": "none",
+    "sequence-solver": "none",
+    "spot-the-error": "none",
+    "spot-the-muppet": "none",
+    "standard-form-blitz": "short",
+    "stat-attack": "none",
+    "surd-simplifier": "short",
+    "suvat": "none",
+    "tax-theft": "none",
+    "think-of-a-number": "none",
+    "trig-identity-duel": "none",
+    "trig-worms": "none",
+    "truth-buster": "none",
+    "truth-will-set-you-free": "none",
+    "unit-converter": "none",
+    "who-ate-all-the-pies": "none",
+}
 
 OWN_IMG = re.compile(r'<img\b[^>]*?(?:\bclass="[^"]*\bstart-art\b[^"]*"|\bsrc="assets/start\.[a-z]+")[^>]*>', re.I)
 COVER_IMG = re.compile(r'[ \t]*<img\b[^>]*\bsrc="/' + re.escape(COVERS) + r'/[^"]*"[^>]*\bclass="start-art"[^>]*>[ \t]*\n?|'
