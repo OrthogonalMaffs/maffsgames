@@ -650,7 +650,7 @@
     });
     return '<svg class="dial" id="dial_' + id + '" viewBox="0 0 180 180" aria-hidden="true">' +
       '<circle class="face" cx="90" cy="90" r="84"/>' + ticks +
-      '<path id="wedge_' + id + '" fill="rgba(245,165,36,0.18)" stroke="none"></path>' +
+      '<path class="wedge" id="wedge_' + id + '"></path>' +
       '<line class="needle" id="needle_' + id + '" x1="90" y1="90" x2="90" y2="22"/>' +
       '<circle class="boss" cx="90" cy="90" r="7"/>' + labels +      // numbers last: the needle never hides one
       '</svg>';
