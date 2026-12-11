@@ -119,6 +119,11 @@ MIGRATED = [
     "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "formula-plug-in",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "circle-theorem-spotter",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "index-laws",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "tax-theft",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "seven-bridges",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "four-quadrant-explorer",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "free-daily-pizza",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "negative-number-line",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
@@ -126,22 +131,21 @@ MIGRATED = [
     "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
 ]
 NOT_YET = [
-    
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
     "wrong-on-the-internet", "maths-court", "expected-damage",
-    "formula-plug-in", "decimal-detective",
+    "decimal-detective",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
-    "prisoners-dilemma", "seven-bridges",
-    "index-laws", "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
+    "prisoners-dilemma",
+    "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
-    "circle-theorem-spotter", "probability-paradox", "angle-ace",
+    "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
     "formula-forge",
     "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "given-that", "screening-room", "linear-equation-solver",
     "core-maths-paper1", "core-maths-paper2a", "core-maths-paper2b", "core-maths-paper2c",
-    "tax-theft", "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
+    "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
