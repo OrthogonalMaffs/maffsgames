@@ -122,6 +122,7 @@ MIGRATED = [
     "formula-plug-in",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "circle-theorem-spotter",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
     "index-laws",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "tax-theft",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
 ]
 NOT_YET = [
     "prime-or-composite",
@@ -139,7 +140,7 @@ NOT_YET = [
     "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "given-that", "screening-room", "linear-equation-solver",
     "core-maths-paper1", "core-maths-paper2a", "core-maths-paper2b", "core-maths-paper2c",
-    "tax-theft", "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
+    "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
