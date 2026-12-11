@@ -15,61 +15,60 @@
 <title>Specification Map — MaffsGames</title>
 <!-- Google tag (gtag.js) -->
 <script src="../schools/assets/analytics.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <style>
+/* Colours and fonts are site.css tokens; only the "gap" red is this page's own. */
 :root{
-  --bg:#f8fafc;--white:#fff;--navy:#1a2744;--navy-light:#2d3a5a;
-  --teal:#0d9488;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;
-  --ks3:#22c55e;--gcse:#3b82f6;--alevel:#f97316;--further:#8b5cf6;--l4:#ef4444;--core:#0ea5e9;
   --shadow:0 1px 3px rgba(0,0,0,0.05),0 1px 2px rgba(0,0,0,0.03);
-  --gap-bg:#fef2f2;--gap-border:#fecaca;
+  --gap:#b91c1c;--gap-bg:#fef2f2;--gap-border:#fecaca;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);font-size:14px;line-height:1.5;}
-.header{background:var(--navy);padding:28px 32px;}
+body{padding-bottom:44px;background:var(--paper);font-family:var(--font-text);color:var(--ink);font-size:14px;line-height:1.5;}
+.header{background:var(--ink);padding:28px 32px;}
 .header-inner{max-width:1100px;margin:0 auto;}
-.header-title{font-size:22px;font-weight:700;color:#fff;}
-.header-sub{font-size:14px;color:rgba(255,255,255,.7);margin-top:4px;}
-.nav-bar{background:var(--white);border-bottom:1px solid var(--border);padding:12px 32px;position:sticky;top:0;z-index:100;}
+.header-title{font-size:22px;font-weight:700;color:var(--paper);}
+.header-sub{font-size:14px;color:var(--cream);margin-top:4px;}
+.nav-bar{background:var(--white);border-bottom:1px solid var(--line);padding:12px 32px;position:sticky;top:0;z-index:100;}
 .nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .nav-btn{font-family:inherit;font-size:12px;font-weight:600;padding:6px 14px;border-radius:16px;border:1.5px solid;cursor:pointer;background:transparent;transition:all .15s;white-space:nowrap;}
-.nav-btn.all{border-color:var(--border);color:var(--muted);}
-.nav-btn.all.active,.nav-btn.all:hover{background:var(--navy);border-color:var(--navy);color:#fff;}
+.nav-btn.all{border-color:var(--line-strong);color:var(--muted);}
+.nav-btn.all.active,.nav-btn.all:hover{background:var(--ink);border-color:var(--ink);color:var(--paper);}
 .nav-btn.gcse-b{border-color:var(--gcse);color:var(--gcse);}
-.nav-btn.gcse-b.active,.nav-btn.gcse-b:hover{background:var(--gcse);color:#fff;}
+.nav-btn.gcse-b.active,.nav-btn.gcse-b:hover{background:var(--gcse);color:var(--white);}
 .nav-btn.alevel-b{border-color:var(--alevel);color:var(--alevel);}
-.nav-btn.alevel-b.active,.nav-btn.alevel-b:hover{background:var(--alevel);color:#fff;}
+.nav-btn.alevel-b.active,.nav-btn.alevel-b:hover{background:var(--alevel);color:var(--white);}
 .nav-btn.further-b{border-color:var(--further);color:var(--further);}
-.nav-btn.further-b.active,.nav-btn.further-b:hover{background:var(--further);color:#fff;}
+.nav-btn.further-b.active,.nav-btn.further-b:hover{background:var(--further);color:var(--white);}
 .nav-btn.l4-b{border-color:var(--l4);color:var(--l4);}
-.nav-btn.l4-b.active,.nav-btn.l4-b:hover{background:var(--l4);color:#fff;}
+.nav-btn.l4-b.active,.nav-btn.l4-b:hover{background:var(--l4);color:var(--white);}
 .nav-btn.core-b{border-color:var(--core);color:var(--core);}
-.nav-btn.core-b.active,.nav-btn.core-b:hover{background:var(--core);color:#fff;}
-.nav-btn.gap-b{border-color:#f87171;color:#f87171;}
-.nav-btn.gap-b.active,.nav-btn.gap-b:hover{background:#f87171;color:#fff;}
+.nav-btn.core-b.active,.nav-btn.core-b:hover{background:var(--core);color:var(--white);}
+.nav-btn.gap-b{border-color:var(--gap);color:var(--gap);}
+.nav-btn.gap-b.active,.nav-btn.gap-b:hover{background:var(--gap);color:var(--white);}
 .content{max-width:1100px;margin:0 auto;padding:32px 32px 64px;}
 .intro{font-size:14px;color:var(--muted);margin-bottom:32px;max-width:700px;line-height:1.7;}
-.intro strong{color:var(--text);}
+.intro strong{color:var(--ink);}
 .spec-section{margin-bottom:40px;}
 .spec-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
-.spec-label{font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;}
-.spec-rule{flex:1;height:1px;background:var(--border);}
+.spec-label{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;}
+.spec-rule{flex:1;height:1px;background:var(--line);}
 .spec-board{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;}
-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:8px;}
-th{background:#f1f5f9;text-align:left;padding:10px 14px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);}
-td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:top;}
+table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:8px;}
+th{background:var(--cream);text-align:left;padding:10px 14px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);}
+td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--line);vertical-align:top;}
 tr:last-child td{border-bottom:none;}
-td.ref{font-weight:600;color:var(--navy);white-space:nowrap;width:100px;}
+td.ref{font-weight:600;color:var(--ink);white-space:nowrap;width:100px;}
 td.topic{width:200px;}
 td.games{color:var(--teal);font-weight:600;}
-td.gap{background:var(--gap-bg);color:#b91c1c;font-style:italic;font-weight:500;}
+td.gap{background:var(--gap-bg);color:var(--gap);font-style:italic;font-weight:500;}
 .game-link{color:var(--teal);text-decoration:none;font-weight:600;}
 .game-link:hover{text-decoration:underline;}
 .level-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;}
-.gap-legend{display:flex;align-items:center;gap:8px;margin:16px 0;padding:12px 16px;background:var(--gap-bg);border:1px solid var(--gap-border);border-radius:8px;font-size:13px;color:#b91c1c;}
-.gap-legend .dot{width:10px;height:10px;background:#f87171;border-radius:50%;flex-shrink:0;}
+.gap-legend{display:flex;align-items:center;gap:8px;margin:16px 0;padding:12px 16px;background:var(--gap-bg);border:1px solid var(--gap-border);border-radius:8px;font-size:13px;color:var(--gap);}
+.gap-legend .dot{width:10px;height:10px;background:var(--gap);border-radius:50%;flex-shrink:0;}
 .stat-bar{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:32px;}
-.stat-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px 20px;box-shadow:var(--shadow);min-width:140px;}
+.stat-card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px 20px;box-shadow:var(--shadow);min-width:140px;}
 .stat-card .num{font-size:28px;font-weight:700;color:var(--teal);}
 .stat-card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
 .back-link{display:inline-block;margin-bottom:24px;color:var(--teal);text-decoration:none;font-weight:600;font-size:13px;}
@@ -93,7 +92,7 @@ td.gap{background:var(--gap-bg);color:#b91c1c;font-style:italic;font-weight:500;
 
 <div class="header">
   <div class="header-inner">
-    <a href="../" style="color:rgba(255,255,255,.6);text-decoration:none;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;">&larr; Back to Games</a>
+    <a href="../" style="color:var(--cream);text-decoration:none;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;">&larr; Back to Games</a>
     <div class="header-title">Specification Map</div>
     <div class="header-sub">Which games cover which spec references — AQA, Edexcel, and BTEC</div>
   </div>
