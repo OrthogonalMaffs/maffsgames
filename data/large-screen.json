@@ -177,8 +177,8 @@
    }
   },
   "games/surd-simplifier/index.html": {
-   "need": 816,
-   "need_aa": 830,
+   "need": 817,
+   "need_aa": 839,
    "thresholds": [
     [
      "height",
@@ -273,7 +273,7 @@
        1280,
        860
       ],
-      "level": "gcse",
+      "level": "alevel",
       "variant": null,
       "start": null
      },

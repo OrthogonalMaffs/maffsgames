@@ -132,6 +132,7 @@ MIGRATED = [
     "trig-wars",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
     "formula-forge",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
     "prisoners-dilemma",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "surd-simplifier",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
@@ -140,7 +141,7 @@ NOT_YET = [
     "decimal-detective",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
         "quadratic-factoriser", "trig-worms", "modular-battle",
-    "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
+    "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
