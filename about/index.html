@@ -14,44 +14,41 @@
 <link rel="icon" type="image/svg+xml" href="../schools/assets/favicon.svg">
 <title>About — MaffsGames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <script src="../schools/assets/analytics.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --navy:#1a2744;--teal:#0d9488;--bg:#f8fafc;--card:#ffffff;
-  --border:#e2e8f0;--text:#1e293b;--muted:#64748b;
-  --accent-light:#f0fdfa;
-}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+/* Colours and fonts are site.css tokens. */
+body{padding-bottom:44px;font-size:16px;line-height:normal;font-family:var(--font-text);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
 
 .container{max-width:640px;width:100%;margin:0 auto;padding:2rem 1.5rem}
 
 /* Hero */
-.hero{margin-bottom:2.5rem}
-.hero h1{font-size:1.8rem;font-weight:700;color:var(--navy);margin-bottom:0.3rem}
+.hero{max-width:none;margin:0 0 2.5rem;padding:0}
+.hero h1{font-size:1.8rem;font-weight:700;color:var(--ink);margin-bottom:0.3rem}
 .hero .strapline{color:var(--teal);font-weight:600;font-size:1rem;margin-bottom:1.5rem}
 
 /* Bio section */
-.bio{line-height:1.75;font-size:0.95rem;color:var(--text)}
+.bio{line-height:1.75;font-size:0.95rem;color:var(--ink)}
 .bio p{margin-bottom:1rem}
 .bio .credentials{
-  background:var(--accent-light);border-left:3px solid var(--teal);
+  background:var(--cream);border-left:3px solid var(--teal);
   padding:0.8rem 1rem;border-radius:0 8px 8px 0;margin:1.5rem 0;
-  font-size:0.88rem;color:var(--navy);line-height:1.6
+  font-size:0.88rem;color:var(--ink);line-height:1.6
 }
 .bio .credentials strong{font-weight:700}
 
 /* Principles */
 .principles{
-  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  background:var(--white);border:1px solid var(--line);border-radius:12px;
   padding:1.5rem 1.8rem;margin:2rem 0;box-shadow:0 1px 3px rgba(0,0,0,0.04)
 }
-.principles h2{font-size:1.1rem;font-weight:700;color:var(--navy);margin-bottom:0.8rem}
+.principles h2{font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:0.8rem}
 .principles ul{list-style:none;padding:0}
 .principles li{
   padding:0.4rem 0;padding-left:1.4rem;position:relative;
-  font-size:0.9rem;color:var(--text);line-height:1.5
+  font-size:0.9rem;color:var(--ink);line-height:1.5
 }
 .principles li::before{
   content:'\2713';position:absolute;left:0;color:var(--teal);font-weight:700
@@ -60,34 +57,34 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 /* Origin */
 .origin{
   margin:2rem 0;padding:1.2rem 1.5rem;
-  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  background:var(--white);border:1px solid var(--line);border-radius:12px;
   font-size:0.88rem;color:var(--muted);line-height:1.6;
   box-shadow:0 1px 3px rgba(0,0,0,0.04)
 }
-.origin strong{color:var(--navy)}
+.origin strong{color:var(--ink)}
 
 /* Support */
 .support{
   margin:2rem 0;padding:1.5rem;text-align:center;
-  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  background:var(--white);border:1px solid var(--line);border-radius:12px;
   box-shadow:0 1px 3px rgba(0,0,0,0.04)
 }
 .support p{font-size:0.88rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;max-width:480px;margin-left:auto;margin-right:auto}
 .coffee-btn{
   display:inline-flex;align-items:center;gap:0.5rem;
-  padding:0.65rem 1.4rem;border-radius:8px;border:1.5px solid #FFDD00;
-  background:#FFDD00;color:#000;text-decoration:none;
-  font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;
+  padding:0.65rem 1.4rem;border-radius:8px;border:1.5px solid var(--ink);
+  background:var(--yellow);color:var(--ink);text-decoration:none;
+  font-family:var(--font-text);font-size:0.9rem;font-weight:600;
   transition:all 0.15s
 }
-.coffee-btn:hover{background:#ffce00;transform:translateY(-1px);box-shadow:0 2px 8px rgba(255,221,0,0.3)}
+.coffee-btn:hover{transform:translateY(-1px);box-shadow:0 2px 0 var(--ink)}
 .coffee-btn svg{width:20px;height:20px}
 
 /* Links */
 .page-links{display:flex;gap:1rem;flex-wrap:wrap;margin:2rem 0}
 .page-link{
-  padding:0.6rem 1.2rem;border-radius:8px;border:1.5px solid var(--border);
-  background:var(--card);color:var(--navy);text-decoration:none;
+  padding:0.6rem 1.2rem;border-radius:8px;border:1.5px solid var(--line-strong);
+  background:var(--white);color:var(--ink);text-decoration:none;
   font-weight:600;font-size:0.88rem;transition:all 0.15s
 }
 .page-link:hover{border-color:var(--teal);color:var(--teal)}
