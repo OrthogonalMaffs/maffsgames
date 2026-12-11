@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <!-- Google tag (gtag.js) -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -16,31 +16,24 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Prime Numbers Game – KS3/GCSE Maths | MaffsGames</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root {
-  --bg: #0f172a;
-  --surface: #1e293b;
-  --border: #334155;
-  --border-dim: rgba(51,65,85,0.5);
-  --text: #f1f5f9;
-  --text-dim: #94a3b8;
-  --accent: #3b82f6;
-  --green: #22c55e;
-  --green-bg: rgba(34,197,94,0.12);
-  --amber: #f59e0b;
-  --amber-bg: rgba(245,158,11,0.12);
-  --red: #ef4444;
-  --red-bg: rgba(239,68,68,0.12);
-  --prime: #60a5fa;
-  --composite: #f97316;
+  --accent: #1d4ed8;
+  --on-accent: #fffdfa;
+  --prime: #1e40af;
+  --composite: #a8390b;
+  --amber: #b45309;
+  --border-dim: color-mix(in srgb, var(--border) 45%, transparent);
+  --correct-tint: color-mix(in srgb, var(--correct) 12%, var(--surface));
+  --wrong-tint: color-mix(in srgb, var(--wrong) 10%, var(--surface));
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:var(--font-text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 
 /* Header */
-.header{width:100%;background:#0b1120;border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px}
+.header{width:100%;background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px}
 .back-link{color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
 .back-link:hover{text-decoration:underline}
 .game-title{font-weight:700;font-size:clamp(14px,3vw,18px);color:var(--text);letter-spacing:0.02em}
@@ -52,16 +45,16 @@ body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:'Out
 /* Status bar */
 .status-bar{display:flex;gap:0.8rem;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;justify-content:space-around}
 .si{display:flex;flex-direction:column;align-items:center;gap:0.15rem}
-.si-val{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:600;color:var(--text)}
-.si-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim)}
+.si-val{font-family:var(--font-num);font-size:1.1rem;font-weight:600;color:var(--text)}
+.si-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
 
 /* Number arena */
 .number-arena{width:100%;min-height:200px;background:var(--surface);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden}
-.round-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim)}
-.big-number{font-family:'JetBrains Mono',monospace;font-size:clamp(3rem,15vw,6rem);font-weight:700;color:var(--text);transition:transform 0.15s,opacity 0.15s}
-.big-number.flash-correct{color:var(--green);transform:scale(1.05)}
-.big-number.flash-wrong{color:var(--red);animation:shake 0.35s ease}
-.number-hint{font-size:13px;color:var(--text-dim);font-style:italic;text-align:center;padding:0 16px}
+.round-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.big-number{font-family:var(--font-num);font-size:clamp(3rem,15vw,6rem);font-weight:700;color:var(--text);transition:transform 0.15s,opacity 0.15s}
+.big-number.flash-correct{color:var(--correct);transform:scale(1.05)}
+.big-number.flash-wrong{color:var(--wrong);animation:shake 0.35s ease}
+.number-hint{font-size:13px;color:var(--muted);font-style:italic;text-align:center;padding:0 16px}
 
 /* 2026/27 intro — the 6/7 mnemonic. Safe to delete wholesale after July 2027:
    remove this block, #intro-box in the markup, and its hide-on-start line. */
@@ -69,84 +62,85 @@ body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:'Out
 .n-prime{color:var(--prime)}
 .intro-box{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .intro-row{display:flex;align-items:center;gap:14px}
-.intro-n{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;width:40px;text-align:center;flex-shrink:0;line-height:1}
-.intro-txt{font-size:14px;color:var(--text-dim);line-height:1.5}
+.intro-n{font-family:var(--font-num);font-size:30px;font-weight:700;width:40px;text-align:center;flex-shrink:0;line-height:1}
+.intro-txt{font-size:14px;color:var(--muted);line-height:1.5}
 .intro-txt strong{color:var(--text);font-weight:600}
-.intro-foot{font-size:12px;color:var(--text-dim);font-style:italic;border-top:1px solid var(--border-dim);padding-top:10px}
+.intro-foot{font-size:12px;color:var(--muted);font-style:italic;border-top:1px solid var(--border-dim);padding-top:10px}
 
 /* Timer bar */
 .timer-track{width:90%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
 .timer-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.1s linear,background 0.3s}
 .timer-fill.warn{background:var(--amber)}
-.timer-fill.danger{background:var(--red)}
+.timer-fill.danger{background:var(--wrong)}
 
 /* Answer buttons */
 .answer-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
-.ans-btn{padding:20px 16px;font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;cursor:pointer;border-radius:12px;border:2px solid;transition:all 0.15s}
-.ans-prime{background:rgba(96,165,250,0.08);border-color:rgba(96,165,250,0.3);color:var(--prime)}
-.ans-prime:hover{background:rgba(96,165,250,0.18);border-color:var(--prime)}
-.ans-composite{background:rgba(249,115,22,0.08);border-color:rgba(249,115,22,0.3);color:var(--composite)}
-.ans-composite:hover{background:rgba(249,115,22,0.18);border-color:var(--composite)}
-.ans-btn.correct{background:var(--green-bg);border-color:var(--green)}
-.ans-btn.wrong{background:var(--red-bg);border-color:var(--red)}
+.ans-btn{padding:20px 16px;font-family:var(--font-num);font-size:1.4rem;font-weight:700;cursor:pointer;border-radius:12px;border:2px solid;transition:all 0.15s}
+.ans-prime{background:color-mix(in srgb,var(--prime) 8%,var(--bg));border-color:var(--prime);color:var(--prime)}
+.ans-prime:hover{background:color-mix(in srgb,var(--prime) 16%,var(--bg))}
+.ans-composite{background:color-mix(in srgb,var(--composite) 8%,var(--bg));border-color:var(--composite);color:var(--composite)}
+.ans-composite:hover{background:color-mix(in srgb,var(--composite) 16%,var(--bg))}
+.ans-btn.correct{background:var(--correct-tint);border-color:var(--correct)}
+.ans-btn.wrong{background:var(--wrong-tint);border-color:var(--wrong)}
 .ans-btn:disabled{pointer-events:none}
 
 /* Streak bar */
 .streak-bar{width:100%;display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-.streak-dot{width:10px;height:10px;border-radius:50%;background:var(--border);border:1px solid var(--text-dim);transition:all 0.2s}
-.streak-dot.hit{background:var(--green);border-color:var(--green);box-shadow:0 0 6px rgba(34,197,94,0.4)}
-.streak-dot.miss{background:var(--red);border-color:var(--red)}
+.streak-dot{width:10px;height:10px;border-radius:50%;background:var(--border);border:1px solid var(--muted);transition:all 0.2s}
+.streak-dot.hit{background:var(--correct);border-color:var(--correct);box-shadow:0 0 6px color-mix(in srgb,var(--correct) 40%,transparent)}
+.streak-dot.miss{background:var(--wrong);border-color:var(--wrong)}
 
 /* Explanation box */
-.explain-box{width:100%;background:var(--surface);border:1px solid var(--border-dim);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-dim);line-height:1.6;animation:slideIn 0.2s ease;display:none}
+.explain-box{width:100%;background:var(--surface);border:1px solid var(--border-dim);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;font-family:var(--font-num);font-size:13px;color:var(--muted);line-height:1.6;animation:slideIn 0.2s ease;display:none}
 @keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 
 /* Buttons */
-.btn{padding:12px 20px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:none;transition:all 0.2s;width:100%}
-.btn-accent{background:var(--accent);color:var(--bg)}
+.btn{padding:12px 20px;font-family:var(--font-text);font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:none;transition:all 0.2s;width:100%}
+.btn-accent{background:var(--accent);color:var(--on-accent)}
 .btn-accent:hover{opacity:0.9}
-.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
 
 /* Leaderboard */
 .lb-section{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
 .lb-header{padding:12px 16px;border-bottom:1px solid var(--border-dim)}
-.lb-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim)}
+.lb-title{font-family:var(--font-num);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
 .lb-body{padding-bottom:44px;padding:8px 0}
-.lb-empty{font-size:13px;color:var(--text-dim);text-align:center;padding:20px;font-style:italic}
-.lb-row{display:grid;grid-template-columns:1.5rem 1fr auto auto;gap:8px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--border-dim);font-family:'JetBrains Mono',monospace;font-size:12px}
+.lb-empty{font-size:13px;color:var(--muted);text-align:center;padding:20px;font-style:italic}
+.lb-row{display:grid;grid-template-columns:1.5rem 1fr auto auto;gap:8px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--border-dim);font-family:var(--font-num);font-size:12px}
 .lb-row:last-child{border-bottom:none}
-.lb-row.hl{background:rgba(59,130,246,0.06)}
-.lb-rank{color:var(--text-dim)}.lb-name{color:var(--text)}.lb-score{color:var(--accent);text-align:right}.lb-acc{color:var(--text-dim);font-size:11px;text-align:right}
+.lb-row.hl{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.lb-rank{color:var(--muted)}.lb-name{color:var(--text)}.lb-score{color:var(--accent);text-align:right}.lb-acc{color:var(--muted);font-size:11px;text-align:right}
 
 /* Modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(7,13,26,0.88);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn 0.2s ease}
+.modal-overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--text) 60%,transparent);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn 0.2s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .modal-overlay.hidden{display:none}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:380px;overflow:hidden;animation:popIn 0.25s ease}
 @keyframes popIn{from{transform:scale(0.95);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .modal-header{padding:24px 24px 0;text-align:center}
-.modal-result{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:6px}
-.modal-score{margin:16px 24px;background:#0f172a;border:1px solid var(--border-dim);border-radius:10px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-result{font-family:var(--font-num);font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.modal-score{margin:16px 24px;background:var(--surface-alt);border:1px solid var(--border-dim);border-radius:10px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ms-item{display:flex;flex-direction:column;gap:2px}
-.ms-val{font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--accent)}
-.ms-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim)}
+.ms-val{font-family:var(--font-num);font-size:1rem;color:var(--accent)}
+.ms-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .modal-name{padding:0 24px;display:flex;flex-direction:column;gap:6px}
-.modal-name label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim)}
-.name-input{background:#0f172a;border:2px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text);outline:none;width:100%;transition:border-color 0.2s}
+.modal-name label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.name-input{background:var(--bg);border:2px solid var(--border);border-radius:8px;padding:10px 14px;font-family:var(--font-num);font-size:14px;color:var(--text);outline:none;width:100%;transition:border-color 0.2s}
 .name-input:focus{border-color:var(--accent)}
-.name-err{font-size:13px;color:var(--red)}
+.name-err{font-size:13px;color:var(--wrong)}
 .modal-acts{display:flex;gap:8px;padding:16px 24px 24px}
 .modal-acts .btn{flex:1}
 
 /* Accessibility */
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}
-body.accessible{background-color:#12141f!important}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s;margin-left:auto}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s;margin-left:auto}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .correct::after{content:' ✓';font-size:.85em;opacity:.8}
 .incorrect::after{content:' ✗';font-size:.85em;opacity:.8}
+/* Aa on a phone: the buttons and the status bar now follow Aa's wider font (theme.css); tighten them so nothing scrolls sideways. */
+@media (max-width:480px){body.accessible .ans-btn{font-size:1rem;padding:16px 6px;letter-spacing:0}body.accessible .si-lbl{letter-spacing:0;font-size:9px}body.accessible .status-bar{padding:12px 8px;gap:.3rem}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -176,7 +170,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prime or Composite"></script>
-<script src="/schools/assets/large-screen.js" data-need="644" data-need-aa="683" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="644" data-need-aa="751" data-pointer="none"></script>
 </head>
 <body>
 <div class="header">

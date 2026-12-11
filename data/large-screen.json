@@ -1236,8 +1236,23 @@
   },
   "games/prime-or-composite/index.html": {
    "need": 644,
-   "need_aa": 683,
+   "need_aa": 751,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
     [
      "width",
      "le",
@@ -1294,7 +1309,7 @@
        1280,
        720
       ],
-      "level": "ks3",
+      "level": "gcse",
       "variant": null,
       "start": null
      },

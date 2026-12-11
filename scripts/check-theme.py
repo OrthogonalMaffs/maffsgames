@@ -119,10 +119,11 @@ MIGRATED = [
     "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
     "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "prime-or-composite",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
 ]
 NOT_YET = [
-    "prime-or-composite",
+    
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
     "wrong-on-the-internet", "maths-court", "expected-damage", "negative-number-line",
