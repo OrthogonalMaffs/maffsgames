@@ -131,6 +131,7 @@ MIGRATED = [
     "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
     "trig-wars",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
     "formula-forge",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "prisoners-dilemma",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
@@ -138,8 +139,7 @@ NOT_YET = [
     "wrong-on-the-internet", "maths-court", "expected-damage",
     "decimal-detective",
     "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
-    "prisoners-dilemma",
-    "quadratic-factoriser", "trig-worms", "modular-battle",
+        "quadratic-factoriser", "trig-worms", "modular-battle",
     "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
