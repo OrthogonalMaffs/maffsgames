@@ -64,6 +64,8 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}
 body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}
 body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}
+/* Aa: OpenDyslexic now reaches the options too (they named JetBrains Mono before), so they are tightened to keep Next above the fold. */
+body.accessible .opt-btn{padding:.7rem .6rem;min-height:48px}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after{content:' \2713';font-size:.85em;opacity:.8}
