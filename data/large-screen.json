@@ -1298,11 +1298,6 @@
      600.0
     ],
     [
-     "height",
-     "le",
-     800.0
-    ],
-    [
      "width",
      "le",
      480.0
@@ -1324,8 +1319,7 @@
      1280
     ],
     "heights": [
-     720,
-     801
+     720
     ],
     "seeds": [
      1,
@@ -1340,14 +1334,14 @@
      null
     ],
     "variants": [],
-    "sessions": 12,
-    "questions": 792,
-    "answers": 792,
-    "wrong_answers": 792,
+    "sessions": 6,
+    "questions": 396,
+    "answers": 396,
+    "wrong_answers": 396,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 2,
+     "seed": 1,
      "window": [
       1280,
       720
@@ -1357,10 +1351,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 12,
-     "questions": 792,
-     "answers": 792,
-     "wrong_answers": 792,
+     "sessions": 6,
+     "questions": 396,
+     "answers": 396,
+     "wrong_answers": 396,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
@@ -1369,7 +1363,7 @@
        1280,
        720
       ],
-      "level": "ks3",
+      "level": "gcse",
       "variant": null,
       "start": null
      },
