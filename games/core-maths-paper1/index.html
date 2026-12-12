@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,8 +13,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Paper 1 Exam Practice Game – Core Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
@@ -41,17 +39,19 @@
 }
 -->
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#0f172a;--surface:#1e293b;--surface2:#162032;--border:#334155;
-  --accent:#0ea5e9;--accent-dim:rgba(14,165,233,.12);--accent-glow:rgba(14,165,233,.25);
-  --correct:#0c8378;--correct-dim:rgba(13,148,136,.12);
-  --wrong:#ef4444;--wrong-dim:rgba(239,68,68,.12);
-  --text:#e2e8f0;--muted:#94a3b8;--text-dark:#1e293b;
+  --surface2:var(--surface-alt);
+  --accent:#0369a1;--on-accent:#fffdfa;--accent-hover:color-mix(in srgb,var(--accent) 85%,var(--text));
+  --accent-dim:color-mix(in srgb,var(--accent) 10%,var(--surface));
+  --correct-dim:color-mix(in srgb,var(--correct) 10%,var(--surface));
+  --wrong-dim:color-mix(in srgb,var(--wrong) 8%,var(--surface));
+  --navy:#1e3a5f;--on-navy:#fffdfa;--teal:#0f766e;
 }
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.mono{font-family:'JetBrains Mono',monospace}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.mono{font-family:var(--font-num)}
 .container{max-width:720px;width:100%;padding:1rem;flex:1;display:flex;flex-direction:column}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 
@@ -63,8 +63,8 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 /* Accessibility */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{position:absolute;top:1.2rem;right:0;background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:var(--correct)}
+.a11y-toggle{position:absolute;top:1.2rem;right:0;background:var(--navy);color:var(--on-navy);border:1px solid var(--navy);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--correct);color:var(--on-navy)}
 
 /* Screens */
 .screen{display:none;flex-direction:column;gap:16px}.screen.active{display:flex}
@@ -73,7 +73,7 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
 .start-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center}
 .start-icon{font-size:48px;margin-bottom:12px}
 .start-desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:20px;max-width:520px;margin-left:auto;margin-right:auto}
-.start-btn{padding:14px 40px;border-radius:12px;border:none;background:var(--accent);color:#000;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .15s}
+.start-btn{padding:14px 40px;border-radius:12px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:1rem;font-weight:700;cursor:pointer;transition:transform .15s}
 .start-btn:hover{transform:scale(1.04)}
 
 /* Progress bar */
@@ -81,29 +81,29 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
 .progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
 
 /* Section banner */
-.section-banner{background:#1a2744;border-left:4px solid var(--accent);border-radius:8px;padding:16px 20px;text-align:center;animation:fadeIn .4s}
-.section-banner h2{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:4px}
-.section-banner .section-range{font-size:.8rem;color:var(--muted)}
+.section-banner{background:var(--navy);border-left:4px solid var(--accent);border-radius:8px;padding:16px 20px;text-align:center;animation:fadeIn .4s}
+.section-banner h2{font-size:1.1rem;font-weight:700;color:var(--on-navy);margin-bottom:4px}
+.section-banner .section-range{font-size:.8rem;color:var(--on-navy)}
 
 /* Question card */
 .q-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;animation:fadeIn .3s}
 .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.q-counter{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--accent)}
+.q-counter{font-family:var(--font-num);font-size:13px;font-weight:600;color:var(--accent)}
 .q-tag{font-size:12px;color:var(--muted)}
 .q-stem{font-size:16px;line-height:1.7;color:var(--text);margin-bottom:20px}
 
 /* Data tables in stems */
 .data-table{border-collapse:collapse;margin:12px 0 16px;max-width:480px}
-.data-table th{background:#1a2744;color:#fff;padding:8px 12px;font-size:13px;font-weight:600;text-align:left;border:1px solid var(--border)}
+.data-table th{background:var(--navy);color:var(--on-navy);padding:8px 12px;font-size:13px;font-weight:600;text-align:left;border:1px solid var(--border)}
 .data-table td{padding:8px 12px;font-size:13px;border:1px solid var(--border);color:var(--text)}
-.data-table tr:nth-child(even) td{background:rgba(248,250,252,.04)}
+.data-table tr:nth-child(even) td{background:var(--surface-alt)}
 .data-table tr:nth-child(odd) td{background:transparent}
 
 /* Stem-and-leaf table */
-.stem-leaf-table{border-collapse:collapse;margin:12px auto 16px;font-family:'JetBrains Mono',monospace;font-size:14px}
-.stem-leaf-table th{background:#1a2744;color:#fff;padding:6px 14px;font-size:12px;font-weight:600;text-align:center;border:1px solid var(--border)}
+.stem-leaf-table{border-collapse:collapse;margin:12px auto 16px;font-family:var(--font-num);font-size:14px}
+.stem-leaf-table th{background:var(--navy);color:var(--on-navy);padding:6px 14px;font-size:12px;font-weight:600;text-align:center;border:1px solid var(--border)}
 .stem-leaf-table td{padding:6px 14px;border:1px solid var(--border);color:var(--text)}
-.stem-leaf-table .stem-col{text-align:center;font-weight:700;background:rgba(14,165,233,.08)}
+.stem-leaf-table .stem-col{text-align:center;font-weight:700;background:var(--accent-dim)}
 .stem-leaf-table .left-col{text-align:right}
 .stem-leaf-table .right-col{text-align:left}
 
@@ -113,21 +113,21 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
 
 /* Options */
 .options{display:flex;flex-direction:column;gap:10px}
-.option-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:12px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;cursor:pointer;transition:all .15s;text-align:left}
+.option-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:12px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font-family:var(--font-text);font-size:15px;cursor:pointer;transition:all .15s;text-align:left}
 .option-btn:hover:not(.locked){border-color:var(--accent);background:var(--accent-dim)}
-.option-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.option-letter{font-family:var(--font-num);font-weight:700;font-size:14px;width:28px;height:28px;border-radius:8px;background:var(--surface-alt);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .option-text{flex:1;line-height:1.5}
 .option-btn.correct{border-color:var(--correct);background:var(--correct-dim)}
-.option-btn.correct .option-letter{background:var(--correct);color:#fff}
+.option-btn.correct .option-letter{background:var(--correct);color:var(--on-accent)}
 .option-btn.incorrect{border-color:var(--wrong);background:var(--wrong-dim)}
-.option-btn.incorrect .option-letter{background:var(--wrong);color:#fff}
+.option-btn.incorrect .option-letter{background:var(--wrong);color:var(--on-accent)}
 .option-btn.reveal{border-color:var(--correct);background:var(--correct-dim)}
-.option-btn.reveal .option-letter{background:var(--correct);color:#fff}
+.option-btn.reveal .option-letter{background:var(--correct);color:var(--on-accent)}
 
 /* Feedback */
-.working-note{font-size:13px;color:var(--muted);font-style:italic;line-height:1.6;padding:12px 16px;background:rgba(14,165,233,.06);border-radius:8px;border-left:3px solid var(--accent);margin-top:12px;display:none}
+.working-note{font-size:13px;color:var(--muted);font-style:italic;line-height:1.6;padding:12px 16px;background:var(--accent-dim);border-radius:8px;border-left:3px solid var(--accent);margin-top:12px;display:none}
 .working-note.visible{display:block}
-.next-btn{padding:12px 32px;border-radius:10px;border:none;background:var(--accent);color:#000;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;display:none;align-self:flex-end;transition:transform .15s}
+.next-btn{padding:12px 32px;border-radius:10px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:15px;font-weight:700;cursor:pointer;margin-top:12px;display:none;align-self:flex-end;transition:transform .15s}
 .next-btn.visible{display:block}
 .next-btn:hover{transform:scale(1.04)}
 
@@ -139,11 +139,11 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
 /* Results screen */
 .results-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center}
 .results-title{font-size:1.4rem;font-weight:800;color:var(--accent);margin-bottom:8px}
-.results-score{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700;margin:16px 0}
+.results-score{font-family:var(--font-num);font-size:2rem;font-weight:700;margin:16px 0}
 .section-scores{display:flex;flex-direction:column;gap:8px;margin:20px auto;max-width:400px}
 .section-score-row{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
 .section-score-label{font-size:14px;color:var(--muted)}
-.section-score-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+.section-score-val{font-family:var(--font-num);font-size:16px;font-weight:700}
 .dot-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:360px;margin:16px auto}
 .dot-grid-section{display:flex;flex-direction:column;gap:4px;width:100%}
 .dot-grid-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
@@ -151,12 +151,12 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
 .dot{width:16px;height:16px;border-radius:50%;cursor:default;position:relative}
 .dot.correct-dot{background:var(--correct)}
 .dot.incorrect-dot{background:var(--wrong)}
-.dot:hover::after{content:attr(data-q);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:10px;background:#000;color:#fff;padding:2px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.dot:hover::after{content:attr(data-q);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:10px;background:var(--text);color:var(--surface);padding:2px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
 .results-actions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
-.results-btn{padding:12px 28px;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;text-decoration:none}
-.results-btn:hover{background:var(--accent);color:#000}
-.results-btn.primary{background:var(--accent);color:#000;border-color:var(--accent)}
-.results-btn.primary:hover{background:#38bdf8}
+.results-btn{padding:12px 28px;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--font-text);font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;text-decoration:none}
+.results-btn:hover{background:var(--accent);color:var(--on-accent)}
+.results-btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.results-btn.primary:hover{background:var(--accent-hover)}
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:500px){
@@ -581,7 +581,7 @@ function renderHistogram(bars, xLabel, yLabel) {
   for (var g = 0, n = 0; g <= maxFD * 1.1 + 1e-9; n++, g = n * gridGap) {
     var gy = pad.t + plotH - g * scaleY;
     var major = Math.abs(g / yStep - Math.round(g / yStep)) < 1e-9;
-    svg += '<line class="grid' + (major ? ' major' : ' minor') + '" x1="' + pad.l + '" y1="' + gy + '" x2="' + (pad.l + plotW) + '" y2="' + gy + '" stroke="#94a3b8" stroke-width="' + (major ? 0.8 : 0.4) + '"/>';
+    svg += '<line class="grid' + (major ? ' major' : ' minor') + '" x1="' + pad.l + '" y1="' + gy + '" x2="' + (pad.l + plotW) + '" y2="' + gy + '" stroke="var(--border)" stroke-width="' + (major ? 0.8 : 0.4) + '"/>';
   }
   // Bars
   bars.forEach(function(b) {
@@ -589,30 +589,30 @@ function renderHistogram(bars, xLabel, yLabel) {
     var w = (b.x1 - b.x0) * scaleX;
     var h = b.fd * scaleY;
     var y = pad.t + plotH - h;
-    svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#0d9488" stroke="#0f172a" stroke-width="1" opacity="0.85"/>';
+    svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(--teal)" stroke="var(--text)" stroke-width="1" opacity="0.85"/>';
   });
   // X axis
-  svg += '<line x1="' + pad.l + '" y1="' + (pad.t + plotH) + '" x2="' + (pad.l + plotW) + '" y2="' + (pad.t + plotH) + '" stroke="#94a3b8" stroke-width="1"/>';
+  svg += '<line x1="' + pad.l + '" y1="' + (pad.t + plotH) + '" x2="' + (pad.l + plotW) + '" y2="' + (pad.t + plotH) + '" stroke="var(--border)" stroke-width="1"/>';
   // X ticks
   var xTicks = [...new Set(bars.flatMap(b => [b.x0, b.x1]))].sort((a, b) => a - b);
   xTicks.forEach(function(v) {
     var x = pad.l + v * scaleX;
-    svg += '<line x1="' + x + '" y1="' + (pad.t + plotH) + '" x2="' + x + '" y2="' + (pad.t + plotH + 5) + '" stroke="#94a3b8" stroke-width="1"/>';
-    svg += '<text x="' + x + '" y="' + (pad.t + plotH + 18) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + v + '</text>';
+    svg += '<line x1="' + x + '" y1="' + (pad.t + plotH) + '" x2="' + x + '" y2="' + (pad.t + plotH + 5) + '" stroke="var(--border)" stroke-width="1"/>';
+    svg += '<text x="' + x + '" y="' + (pad.t + plotH + 18) + '" fill="var(--muted)" font-size="11" text-anchor="middle">' + v + '</text>';
   });
   // X label
-  svg += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 4) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + xLabel + '</text>';
+  svg += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 4) + '" fill="var(--muted)" font-size="11" text-anchor="middle">' + xLabel + '</text>';
   // Y axis
-  svg += '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (pad.t + plotH) + '" stroke="#94a3b8" stroke-width="1"/>';
+  svg += '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (pad.t + plotH) + '" stroke="var(--border)" stroke-width="1"/>';
   // Y ticks
   for (var v = 0; v <= maxFD * 1.1; v += yStep) {
     var y = pad.t + plotH - v * scaleY;
     if (y < pad.t - 5) break;
-    svg += '<line x1="' + (pad.l - 5) + '" y1="' + y + '" x2="' + pad.l + '" y2="' + y + '" stroke="#94a3b8" stroke-width="1"/>';
-    svg += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="10" text-anchor="end">' + v.toFixed(1) + '</text>';
+    svg += '<line x1="' + (pad.l - 5) + '" y1="' + y + '" x2="' + pad.l + '" y2="' + y + '" stroke="var(--border)" stroke-width="1"/>';
+    svg += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" fill="var(--muted)" font-size="10" text-anchor="end">' + v.toFixed(1) + '</text>';
   }
   // Y label
-  svg += '<text x="12" y="' + (pad.t + plotH / 2) + '" fill="#94a3b8" font-size="11" text-anchor="middle" transform="rotate(-90,12,' + (pad.t + plotH / 2) + ')">' + yLabel + '</text>';
+  svg += '<text x="12" y="' + (pad.t + plotH / 2) + '" fill="var(--muted)" font-size="11" text-anchor="middle" transform="rotate(-90,12,' + (pad.t + plotH / 2) + ')">' + yLabel + '</text>';
   svg += '</svg>';
   return svg;
 }
@@ -628,19 +628,19 @@ function renderBoxPlot(min, lq, med, uq, max) {
 
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="font-family:Outfit,sans-serif">';
   // Whiskers
-  svg += '<line x1="' + sx(min) + '" y1="' + midY + '" x2="' + sx(lq) + '" y2="' + midY + '" stroke="#94a3b8" stroke-width="2"/>';
-  svg += '<line x1="' + sx(uq) + '" y1="' + midY + '" x2="' + sx(max) + '" y2="' + midY + '" stroke="#94a3b8" stroke-width="2"/>';
+  svg += '<line x1="' + sx(min) + '" y1="' + midY + '" x2="' + sx(lq) + '" y2="' + midY + '" stroke="var(--border)" stroke-width="2"/>';
+  svg += '<line x1="' + sx(uq) + '" y1="' + midY + '" x2="' + sx(max) + '" y2="' + midY + '" stroke="var(--border)" stroke-width="2"/>';
   // Min/max caps
-  svg += '<line x1="' + sx(min) + '" y1="' + (midY - 8) + '" x2="' + sx(min) + '" y2="' + (midY + 8) + '" stroke="#94a3b8" stroke-width="2"/>';
-  svg += '<line x1="' + sx(max) + '" y1="' + (midY - 8) + '" x2="' + sx(max) + '" y2="' + (midY + 8) + '" stroke="#94a3b8" stroke-width="2"/>';
+  svg += '<line x1="' + sx(min) + '" y1="' + (midY - 8) + '" x2="' + sx(min) + '" y2="' + (midY + 8) + '" stroke="var(--border)" stroke-width="2"/>';
+  svg += '<line x1="' + sx(max) + '" y1="' + (midY - 8) + '" x2="' + sx(max) + '" y2="' + (midY + 8) + '" stroke="var(--border)" stroke-width="2"/>';
   // Box
-  svg += '<rect x="' + sx(lq) + '" y="' + (midY - boxH / 2) + '" width="' + (sx(uq) - sx(lq)) + '" height="' + boxH + '" fill="#0d9488" stroke="#1e293b" stroke-width="2" opacity="0.8" rx="2"/>';
+  svg += '<rect x="' + sx(lq) + '" y="' + (midY - boxH / 2) + '" width="' + (sx(uq) - sx(lq)) + '" height="' + boxH + '" fill="var(--teal)" stroke="var(--text)" stroke-width="2" opacity="0.8" rx="2"/>';
   // Median line
-  svg += '<line x1="' + sx(med) + '" y1="' + (midY - boxH / 2) + '" x2="' + sx(med) + '" y2="' + (midY + boxH / 2) + '" stroke="#1e293b" stroke-width="2.5"/>';
+  svg += '<line x1="' + sx(med) + '" y1="' + (midY - boxH / 2) + '" x2="' + sx(med) + '" y2="' + (midY + boxH / 2) + '" stroke="var(--text)" stroke-width="2.5"/>';
   // Labels, each over a tick (SR-32: a value to be read sits on a labelled tick)
   [min, lq, med, uq, max].forEach(function(v) {
-    svg += '<line class="tick" x1="' + sx(v) + '" y1="' + (midY + boxH / 2 + 2) + '" x2="' + sx(v) + '" y2="' + (midY + boxH / 2 + 7) + '" stroke="#94a3b8" stroke-width="1"/>';
-    svg += '<text x="' + sx(v) + '" y="' + (midY + boxH / 2 + 16) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + v + '</text>';
+    svg += '<line class="tick" x1="' + sx(v) + '" y1="' + (midY + boxH / 2 + 2) + '" x2="' + sx(v) + '" y2="' + (midY + boxH / 2 + 7) + '" stroke="var(--border)" stroke-width="1"/>';
+    svg += '<text x="' + sx(v) + '" y="' + (midY + boxH / 2 + 16) + '" fill="var(--muted)" font-size="11" text-anchor="middle">' + v + '</text>';
   });
   svg += '</svg>';
   return svg;
