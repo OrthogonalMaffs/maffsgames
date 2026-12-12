@@ -61,6 +61,7 @@ PARKED = {
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
 OWN_ART = {
     "i-found-a-mark": "the living-room scene (assets/scene.webp) on its menu",
+    "who-ate-all-the-pies": "Jon's pie stall (assets/stall.webp) on its start screen, held by verify-who-ate-all-the-pies.py",
     "maffscards": "Jon's start art, drawn in the page (#mcArt), held by verify-maffscards.py",
     "some-thingies": "the thingies' crowd, drawn in the page, held by verify-some-thingies.py",
 }
@@ -121,7 +122,6 @@ CAPS = {
     "truth-buster": "none",
     "truth-will-set-you-free": "none",
     "unit-converter": "none",
-    "who-ate-all-the-pies": "none",
 }
 
 OWN_IMG = re.compile(r'<img\b[^>]*?(?:\bclass="[^"]*\bstart-art\b[^"]*"|\bsrc="assets/start\.[a-z]+")[^>]*>', re.I)
