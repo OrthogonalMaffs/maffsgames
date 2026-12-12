@@ -38,6 +38,7 @@ import json
 import os
 import sys
 import time
+import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -88,7 +89,7 @@ class _Ctx:
                 got = await asyncio.wait_for(page.evaluate(STATES_JS), timeout=20)
                 got["end"] = await asyncio.wait_for(page.evaluate(END_JS), timeout=20)
                 self._sink.update(got)
-            except Exception as exc:
+            except pf.DRIVER_ERRORS as exc:     # a page that is gone; any other error is ours and fails the run
                 self._sink["error"] = str(exc).split("\n")[0][:120]
         await self._ctx.close()
 
@@ -114,9 +115,10 @@ class _OneRun:
 
 async def measure(wrapped, base, slug, size, mode, opts):
     sink = {}
-    args = argparse.Namespace(aa=(mode == "aa"), proxy_from_env=opts.proxy_from_env, fonts="real",
-                              katex_dir=opts.katex_dir)
-    out = await pf.measure_one(_OneRun(wrapped, sink), base, slug, size, args)
+    # laptop=False: contrast reads the page as served at its own two sizes, never the laptop run's picture-hidden pass.
+    mo = pf.MeasureOptions(aa=(mode == "aa"), laptop=False, fonts="real", katex_dir=opts.katex_dir,
+                           proxy_from_env=opts.proxy_from_env)
+    out = await pf.measure_one(_OneRun(wrapped, sink), base, slug, size, mo)
     states = {}
     if isinstance(sink.get("start"), list):
         states["start"] = sink["start"]
@@ -372,7 +374,48 @@ def selftest():
         bad.append("lightness_fix")
     if cc.lightness_fix("#808080", ["#000000", "#ffffff"], target=10) is not None:
         bad.append("lightness_fix impossible")
-    print("selftest: %s (%d plants)" % ("FAILED: " + ", ".join(bad) if bad else "PASS", len(want) + 6))
+    # MEASURE-ERRORS (12 Dec 2026): a programming error in the shared driver, or in reading a page's scans, fails the run;
+    # only a driver error is a note. Pure: a fake browser, no Chromium.
+    class FakeContrastPage(pf.FakePage):
+        def __init__(self, fault, scan_fault=None):
+            super().__init__(fault)
+            self._scan_fault = scan_fault
+
+        async def evaluate(self, js, arg=None):
+            if js in (STATES_JS, END_JS):
+                if self._scan_fault:
+                    raise self._scan_fault
+                return {} if js == STATES_JS else []
+            return await super().evaluate(js, arg)
+
+    def contrast_run(page):
+        try:
+            row = asyncio.run(measure(_Browser(pf.FakeBrowser(page)), "http://x", "plant", (390, 844), "normal",
+                                      types.SimpleNamespace(katex_dir=None, proxy_from_env=False)))
+            return row, None
+        except BaseException as exc:
+            return None, exc
+    row, exc = contrast_run(FakeContrastPage(AttributeError("opts.nothing")))
+    ok = isinstance(exc, AttributeError)
+    print("  %s  a programming error in the shared driver fails the run" % ("PASS" if ok else "FAIL"))
+    if not ok:
+        bad.append("driver programming error")
+    row, exc = contrast_run(FakeContrastPage(pf.DRIVER_ERRORS[0]("Target closed")))
+    ok = exc is None and row["note"] == "driver: Target closed"
+    print("  %s  a Playwright error in the driver is a note, the run goes on" % ("PASS" if ok else "FAIL"))
+    if not ok:
+        bad.append("driver error note")
+    row, exc = contrast_run(FakeContrastPage(pf.DRIVER_ERRORS[0]("gone"), scan_fault=AttributeError("scan")))
+    ok = isinstance(exc, AttributeError)
+    print("  %s  a programming error reading the page's scans fails the run" % ("PASS" if ok else "FAIL"))
+    if not ok:
+        bad.append("scan programming error")
+    row, exc = contrast_run(FakeContrastPage(pf.DRIVER_ERRORS[0]("gone"), scan_fault=pf.DRIVER_ERRORS[0]("Target closed")))
+    ok = exc is None and row["error"] == "Target closed"
+    print("  %s  a Playwright error reading the page's scans is the row's error" % ("PASS" if ok else "FAIL"))
+    if not ok:
+        bad.append("scan driver error")
+    print("selftest: %s (%d plants)" % ("FAILED: " + ", ".join(bad) if bad else "PASS", len(want) + 10))
     return 1 if bad else 0
 
 
