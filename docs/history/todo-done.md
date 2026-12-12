@@ -5004,3 +5004,8 @@ Done on 9 Dec 2026 by contract HOW-MANY-PARTS-FRACTION (with Amendment 1): How M
 ```
 
 Done at 375x667 on 10 Dec 2026 by contract AA-PHONE-FOLD: fold.css's phone fold (the picture after Next, the spare options gone in Aa on a phone; the working behind a Working button beside Next in Aa on a short screen), adopted by Base 60. CI run 48529153304: 375x667 Aa, 24 items over before, 0 after; 320x568 Aa, 76 items (49-156 px) before, 70 (14-68 px) after. The row now holds the 320x568 remainder.
+
+| MATHS-COURT-BACK | **`maths-court`: its "Back to Games" link now sits below the start picture, because the picture is the container's first child** (found in START-PICTURES, 11 Dec 2026). Move the link above the picture, or mount the picture below it. | cloud lane, after the switch-over to the new look |
+| START-GHOST-GLYPH | **Faint title lettering now squashed under the start picture: the dy/dx behind Differentiation Duel's title and the xⁿ behind Index Laws'** (found in START-PICTURES, 11 Dec 2026). Look at both start screens on a phone and a laptop and decide: move the lettering or drop it. | cloud lane, after the switch-over to the new look |
+
+Done on 12 Dec 2026 by contract START-LAPTOP-3 (Jon's ruling, 09:09): covers moved below Start, just before the start-note mount, so the picture is no longer the first child of the start container: Maths Court's "Back to Games" link is above its title again, and Differentiation Duel's and Index Laws' title lettering is no longer under a picture (checked on the 1366x768 and 360x780 screenshots, new-look-shots, startpic-below/).
