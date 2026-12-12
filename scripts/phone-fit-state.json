@@ -1,5 +1,5 @@
 {
-  "note": "canon 7.6.1, Jon's rulings of 26 Oct 2026. Read by scripts/measure-phone-fit.py. Per mode (normal, aa, laptop): known-failures, each game with the entries at which it fails the gate (phones: the size; laptop, ruling R2: the size and 'option' or 'next'), reported, never failed; sideways, each game with the sizes at which a measured screen scrolls sideways; unmeasurable, each game the driver cannot measure, with the reason (they never read as passing). Take a game (or an entry) off in the PR that fixes it. A list grows only when the measurement itself improves, with Jon's ruling, never because of a new fault. Recorded 26 Oct 2026 (branch claude/theme-distinctly-average-2), re-recorded the same day under PHONE-FIT-DRIVER (docs/audits/phone-fit-runs-2026-10-26/), and on 27 Oct 2026 under FOLD-COMPONENTS: the laptop and sideways lists added and the canvas games measured (docs/audits/fold-components-2026-10-27.md). On 21 Nov 2026, under PHONE-FIT-WAIT-NEXT (Jon, 21 Nov 2026, 16:24: \"we fix them gradually, or nothing gets built\"), the driver began waiting for Next after a wrong answer, and the next entries it newly found were listed: laptop/probability-paradox (1366x768 next, 1280x720 next) and laptop/trig-worms (1366x768 next, 1280x720 next); todo row PHONE-FIT-NEXT-FOLD.",
+  "note": "canon 7.6.1, Jon's rulings of 26 Oct 2026. Read by scripts/measure-phone-fit.py. Per mode (normal, aa, laptop): known-failures, each game with the entries at which it fails the gate (phones: the size; laptop, ruling R2: the size and 'option' or 'next'), reported, never failed; sideways, each game with the sizes at which a measured screen scrolls sideways; unmeasurable, each game the driver cannot measure, with the reason (they never read as passing). Take a game (or an entry) off in the PR that fixes it. A list grows only when the measurement itself improves, with Jon's ruling, never because of a new fault. Recorded 26 Oct 2026 (branch claude/theme-distinctly-average-2), re-recorded the same day under PHONE-FIT-DRIVER (docs/audits/phone-fit-runs-2026-10-26/), and on 27 Oct 2026 under FOLD-COMPONENTS: the laptop and sideways lists added and the canvas games measured (docs/audits/fold-components-2026-10-27.md). On 21 Nov 2026, under PHONE-FIT-WAIT-NEXT (Jon, 21 Nov 2026, 16:24: \"we fix them gradually, or nothing gets built\"), the driver began waiting for Next after a wrong answer, and the next entries it newly found were listed: laptop/probability-paradox (1366x768 next, 1280x720 next) and laptop/trig-worms (1366x768 next, 1280x720 next); todo row PHONE-FIT-NEXT-FOLD. On 12 Dec 2026, under START-LAPTOP-3 (Jon's ruling, 09:09), the laptop entry 'start' was added: the Start control of a game with a start picture, judged only where the picture pushes it below the fold; the four own-art games factor-race, formula-forge, free-daily-pizza and like-terms-collector were listed (todo rows LAPTOP-START-*).",
   "known-failures": {
     "normal": {
       "bearing-blitz": [
@@ -282,11 +282,19 @@
         "1366x768 next",
         "1280x720 next"
       ],
+      "factor-race": [
+        "1366x768 start",
+        "1280x720 start"
+      ],
       "fermi-lab": [
         "1366x768 next",
         "1366x768 option",
         "1280x720 next",
         "1280x720 option"
+      ],
+      "formula-forge": [
+        "1366x768 start",
+        "1280x720 start"
       ],
       "formula-plug-in": [
         "1366x768 next",
@@ -297,8 +305,15 @@
       "four-quadrant-explorer": [
         "1280x720 option"
       ],
+      "free-daily-pizza": [
+        "1280x720 start"
+      ],
       "gradient-hunter": [
         "1280x720 option"
+      ],
+      "like-terms-collector": [
+        "1366x768 start",
+        "1280x720 start"
       ],
       "matrix-crunch": [
         "1280x720 next"
