@@ -87,6 +87,8 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 body.accessible { font-family: 'OpenDyslexic', sans-serif !important; letter-spacing: 0.12em; word-spacing: 0.16em; }
 body.accessible p, body.accessible .question-text, body.accessible .step-text, body.accessible .option-label, body.accessible .card-text { line-height: 2.0; max-width: 65ch; }
 body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em; }
+/* Aa on a phone: the question card's padding is 1rem, not 1.5rem, so a long prompt (alevel[16]) never wraps to a fourth line on a 320px screen and Next stays above the fold. */
+@media (max-width:759px){body.accessible .q-card{padding:1rem}}
 .a11y-toggle { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-text); transition: background 0.15s; }
 .a11y-toggle.active, .a11y-toggle:hover { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
