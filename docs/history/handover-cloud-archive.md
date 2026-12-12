@@ -4,6 +4,82 @@ History only, never loaded by default (contract CTX, 8 Oct 2026). `docs/handover
 and the last three entries; older entries move here, newest first, unchanged.
 
 
+## Moved 2026-12-12 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2026-12-11 (cloud): NEW-LOOK-SWITCH, canon and todo for the switch-over (contract `docs/handover/contracts/2026-12-11-new-look-switch.md`)
+
+Agent Claude Code, worktree `/home/user/maffsgames`, branch `new-look-switch` (from `origin/new-look` b70fa9c), PR #1034. Steps 0 to 5 done: canon §3.1, §7.5, §7.5.1 and §7.5.2 describe the cream look, and 11 todo rows are in. Step 6: `origin/main` (ed2040f) was already in `new-look`, so no merge and no conflicts. Step 7: D3 reached `new-look` (c6d77e8, five more games); `origin/new-look` merged into the branch with no conflicts, NOT_YET is now 70 (MIGRATED 49), `new-look` fast-forwarded to the branch. PR #1034's description updated for Jon, who merges. **Gate on 0283aae red: one finding, not from this task: `verify-circle-theorem-spotter.py` Aa phone fit (`layout aa 430x1300 item 9`, Next ends at 1270px past the 1260px fold), from D3's Circle Theorem Spotter migration (5fa49b35; D3's head c6d77e8 was red too). Games are outside this contract; home lane to fix, then re-run the Gate.** SR-38's last clause now goes by levels (Jon, 11 Dec). The stale "The levels are the palette rule's (§7.5):" clause before it in canon line 100 is left for the home lane.
+
+## 2026-12-11 (cloud): NEW-LOOK-D2, Six Sevens Bruv, Prime or Composite, Negative Number Line, Free Daily Pizza and Four Quadrant Explorer in cream (contract `docs/handover/contracts/2026-12-11-new-look-d2.md`)
+
+Agent Claude Code, branch `new-look-d2`, merged into `new-look` (PR #1034), not merged to main. One commit per game (f6c46d2, b350c3d, 7645d3d, 5a63549 plus a one-line fix, acd8cb1), each moved NOT_YET to MIGRATED; old to new maps with ratios are in the commit messages. Local runs: `check-theme.py`, each game's verifier, `check-contrast.py --only` (all five pass; it caught Free Daily Pizza's `--on-accent` set to itself, fixed), `measure-phone-fit.py` normal and `--aa` against the untouched page, `measure-large-screen.py --only` for the four large-screen games (`data/large-screen.json`: Six Sevens need_aa 848 to 884; Prime or Composite 683 to 751; Negative Number Line 609/639 to 529/538, the stored figures were stale since NNL-PHONE-NEXT, the untouched page measures 529/530; Free Daily Pizza 757 to 764; tags by `apply-large-screen.py`). Aa-only phone rules: Six Sevens (keys, question and HUD line height), Prime or Composite (buttons and status bar, nothing scrolls sideways now), Negative Number Line (Confirm, Check and Reset line height). `scripts/phone-fit-state.json`: Prime or Composite's aa sideways entry (320x568) removed, as the check calls it stale (lists only shrink). Four Quadrant Explorer: its canvas colours are now `--cv-*` tokens read by one `cv()` helper; no drawing logic changed; the point stays `#6366f1` (4.40 on the canvas) because `verify-four-quadrant-explorer.py` reads that exact pixel. One comment's "#453" became "PR 453" (the theme check read it as a hex colour). Not run here: `check-large-screen.py` (over 30 minutes), the Gate is its proof. Screenshots on `new-look-shots` under `d2/`, with real fonts and KaTeX from `scripts/fonts/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-D1, Like Terms Collector, Estimation Golf and Sequence Solver in cream (contract `docs/handover/contracts/2026-12-11-new-look-d1.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. Three commits (d915827, c86357f, 292ed41), one game each, each moved NOT_YET to MIGRATED; `scripts/check-theme.py` passes with all three enforced (list moves only). Each game keeps its own hues deepened for cream; old to new maps with ratios are in the commit messages and the PR comment. Estimation Golf's one script colour (the result grade) now sets `var(--x)` strings, same branches. Its serif and typewriter faces are gone (allowed stacks only). Nothing else in the three games changed. Screenshots (18 WebP) on `new-look-shots` under `d1/`, made with KaTeX and the two fonts served from npm through the browser router, so maths and type are real. Results shots are forced end states (scores are made up). Gate fixes after the first push (all green on 59d47b0): `check-teacher-invite.py`'s selftest plants its fault by the literal `var(--ink)` to `var(--cream)` on Golf's invite line, so Golf keeps `--ink`/`--cream` as aliases (13af718); linking theme.css brings fold.css's `max-width:600px` breakpoint, so Like Terms Collector's `data/large-screen.json` entry was re-measured with `measure-large-screen.py` (need_aa 612 to 637, measured here in fallback type, Outfit unreachable) (2b5fd2a); Golf's header was wider in Aa once its headings followed Aa's font, so Aa-only rules in its 820px block tighten the header (59d47b0). Not mine, left as found: Estimation Golf's scorecard footer rows have 5 cells under a 4-column header, so a narrow blank strip shows at the table's right edge.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NNL-SHARD, Negative Number Line's verifier under SHARD (contract `docs/handover/contracts/2026-12-11-nnl-shard.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. Answers B1's stop (PR budget, Content verifiers 172: 185 s of a 270 s line). `scripts/verify-negative-number-line.py` is `# ci-shards: ... | | 2` with 22 named units (bank keys, Calculate options, moving on, helper and Place It at 1000px, arrow keys, 3 phones, 6 wrong-answer screens, 8 plants); no assertion changed, a full local run printed the same output as before (200 s whole, 99 s and 102 s as two parts). `ci_shards.py`, `ci-groups.py`, the pack and timings are untouched: the two new lines are WARN (no main time yet) until main's timings job records them. B1 counts as done when this Gate is green.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-B1, the shared page stylesheets in cream (contract `docs/handover/contracts/2026-12-11-new-look-b1.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged; C3's Gate was green first (214 checks). Cream set in `site-footer.css` (ink band, paper links, still 40 px), `page-bar.css` (paper, ink edge as an inset shadow so 48 px holds), `parents/guide.css`, `ugh-stats.css`, `featured.css` (ink band, yellow flag and button: teal on ink is 2.2:1) and `card-filter.css`; `uses.css` is generated, so its source `scripts/build-uses.py` changed and was rerun. No page file changed. For B2: `/essentials/`' own CSS (pale-blue body, navy heading), `NO_ROUTE` `#1a2744` in the generated uses pages, the Ugh, stats chart colours in `ugh-stats.js`. `check-uses.py --check` and `--selftest` need Python Playwright (absent here): the Gate is their proof.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-C3, the finder together and the rooms' ink edge (contract `docs/handover/contracts/2026-12-11-new-look-c3.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. `index.html`: level bar, topic bar, tiles, tabs, results bar, the Ugh, stats card (moved inside `#finderBody`), New and updated and the grid now sit together; the three strips (When will I use this?, Parent guides, Misunderstood Maths) follow `#noResults`; markup moved only, plus `.finder-body{margin-bottom:32px}`. `engine.css`: ink edge (`--text`) on `.btn` (inset 2px shadow, so no size change; `.btn.ghost` resets it), `.a11y-toggle.active` (2px border) and both slider thumbs (border `--accent-ink` to `--text`); the dial hub `.boss` is a drawing, left alone. `verify-finder.py` gained `block_faults` (no feature panel between the level bar and `#gameGrid`; strips below, in order) and one plant. Python Playwright is missing here, so the four verifiers ran only as far as the static unit; the Gate is the proof. No check asserted the old order. Screenshots on `new-look-shots` under `c3/`.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-C2, the escape rooms in cream (contract `docs/handover/contracts/2026-12-11-new-look-c2.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. `escape-rooms/assets/engine.css` carries the cream set; `--accent` is split into fill (`--accent`, 5 uses) and ink (`--accent-ink`, 21 uses), with `--on-accent` and `--on-red`. `engine.js` :653's wedge is now `class="wedge"` (CSS). Deviations from step 3, each a measured failure: slider-thumb borders and the dial hub are `--accent-ink` (a `--surface` border is 1.4:1 on the thumb); the wedge has an ink edge; the low-clock pulse dips to 0.8, not 0.45; "searched, nothing" objects are dashed and muted, not half-opaque. Pair ratios and 19 screenshots (`new-look-shots`, `c2/`) are in the PR #1034 comment. The allowlist's PHONE-SCROLL entry still describes engine.css truly. Local browser checks not run (no Python Playwright here); the Gate is the proof.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-C1c, Unit Converter onto the shared theme (contract `docs/handover/contracts/2026-12-11-new-look-c1c.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. `games/unit-converter/` only, plus its move from NOT_YET to MIGRATED in `check-theme.py` (no rule changed): exact theme link, `data-theme="light"`, no own fonts, own tokens `--primary #155e75` and `--accent #92400e`, `--on-primary`, three tints from the theme's tokens, no hex outside `:root`. Every pair measured, none darkened (ratios in the #1034 comment). 6 screenshots on `new-look-shots` under `c1c/`. Nothing open.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-C1b, one cream palette (contract `docs/handover/contracts/2026-12-11-new-look-c1b.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. The dark palette is retired (Jon, 11 Dec): `check-theme.py` `palette()` gives light for every known level (unknown still raises; `palette_unit()` runs on every run of the check, so no Gate line changed), `theme.css` has no dark block, and `cast-away` and `d-by-dx-why` carry `data-theme="light"` with the contract's colour sets. Every pair measured and passing with no darkening (comment on #1034 lists the ratios); C1's accent table moved to `docs/history/new-look-c1-accents.md`. 12 screenshots on `new-look-shots` under `c1b/`. Open: the tapped quadrant in Cast Away is a fill only (1.19:1), as before; reported. Canon §7.5's palette rule still says dark until the switch-over.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (cloud): NEW-LOOK-C1, the new look in theme.css (contract `docs/handover/contracts/2026-12-11-new-look-c1.md`)
+
+Agent Claude Code, branch `new-look` (PR #1034), not merged. `schools/assets/theme.css` only: the light and dark base tokens now carry the new look and its header holds the measured contrast table. Every base text pair is at least 4.5:1 (lowest: dark `--wrong` on `--surface-alt`, 4.61) and both borders clear 3:1 (lowest 3.83). Dark `--surface-alt` chosen: `#273450`. `check-theme.py` passes; no game page edited.
+
+**Accent report** (every `--accent` as text on its palette's new `--bg` and `--surface`; the palette is the page's `data-theme`; `--accent-dim` is a tint used as a fill, never as text, so its ratio is shown for the record and not judged; a value that is not a plain hex is `n/a`). **Open accent failures: 1, `unit-converter`** (`#f59e0b`, 2.01 / 2.12): its page has no `data-theme`, so theme.css's tokens never apply to it and its accent sits on its own background; it is task D's, not a theme.css change. All other 35 games' `--accent` clear 4.5:1 on both backgrounds (lowest `estimation-engine` 4.70, `split-it` 4.70).
+
+The accent table (36 games): `docs/history/new-look-c1-accents.md`.
+
+Screenshots: 36 start screens at 360×780, WebP, on branch `new-look-shots` under `c1/<slug>.webp`, linked from the PR #1034 comment.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-10 (cloud): ART-1033 (Art (Chat) #1033, four extra covers; THREE-GON-LIST's close-out; `docs/handover/contracts/2026-12-10-art-1033.md`)
+
+Claude Code (cloud), branch `claude/art-1033-179693144622157` from main 345e2ea (main's a24a51d and d574099 merged in by an ordinary merge). Small tier: merge on green.
+- **Step 0:** the close-out of THREE-GON-LIST (#1032, 277d3df) in the first commit (333408a): both contract files to docs/history/contracts/; main's runs on 277d3df recorded in its entry; the cancelled first attempt in the Queue as a flake.
+- **Step 1:** #1033 (codex/art-four-extra-covers) changes 9 files against main, all under `docs/art/covers/` (8 WebPs and covers.json), not touched. Taken out of draft (REST ready_for_review). Its head 3a4cacf sits on 277d3df, main's newest merge, so no merge of main was needed. Merged by `merge-pr.py 1033 --head 3a4cacf --watch --wait 3600`, exit 0, squash a24a51d; its last line "main a24a51d run 48632854274: GREEN". Main's runs on a24a51d, attempt 1: check-site 48632854274, phone-fit-full 48632854479, pages 48632850725, all success.
+- **Step 2:** the close-out goes in its own small PR (this branch), not on #1033's branch, so that an art PR stays limited to `docs/art/covers/`. Its own merge is recorded by the lane's next task (the close-out rule).
+- Done: #1033 merged and live. Review state: none asked (Small).
+
+Record: agent Claude Code; wall 0:45 (from the contract's arrival, about 19:25, to hand-off); review cycles 0; amendments 0; usage n/a.
+
 ## Moved 2026-12-10 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
 ## 2026-12-10 (cloud): THREE-GON-LIST (3-gon Line-up listed under GCSE; DI Polly Gon's lines; the witness pair reworded; Art (Chat) #1028 and #1031; `docs/handover/contracts/2026-12-10-three-gon-list.md`)
