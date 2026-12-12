@@ -70,6 +70,7 @@ package's dist/, and --proxy-from-env routes Chromium through $HTTPS_PROXY
 """
 import argparse
 import asyncio
+import dataclasses
 import datetime
 import importlib.util
 import json
@@ -89,6 +90,46 @@ _spec.loader.exec_module(cs)
 _spec_sa = importlib.util.spec_from_file_location("apply_start_art", os.path.join(HERE, "apply-start-art.py"))
 sa = importlib.util.module_from_spec(_spec_sa)
 _spec_sa.loader.exec_module(sa)
+
+try:
+    from playwright.async_api import Error as _PlaywrightError
+except ImportError:   # --selftest runs without Playwright; so does nothing that could raise one
+    class _PlaywrightError(Exception):
+        pass
+
+# What a page may do to a driver that is no fault of the driver's: a navigation or evaluation that fails, a context that
+# closes, a timeout (Playwright's TimeoutError is a subclass of its Error). measure_one() and its callers tolerate these
+# and nothing else, so a programming error fails the run instead of becoming a note (MEASURE-ERRORS, 12 Dec 2026).
+# Never widen it to make a run pass.
+DRIVER_ERRORS = (_PlaywrightError, asyncio.TimeoutError)
+
+
+def guarded_route(serve, faults):
+    """A page.route() handler around `serve`. A request that is already gone (page closed, route handled) is no fault of
+    ours. Anything else is a fault in `serve`: appended to `faults`, for the caller to raise after the run, because
+    Playwright does not hand a handler's exception back to the code awaiting the page."""
+    async def route(r):
+        try:
+            return await serve(r)
+        except DRIVER_ERRORS:
+            return None
+        except BaseException as exc:
+            if isinstance(exc, Exception):
+                faults.append(exc)
+            raise
+    return route
+
+
+@dataclasses.dataclass(frozen=True)
+class MeasureOptions:
+    """Everything measure_one() reads from its caller, in one place (MEASURE-ERRORS). aa and laptop have no defaults: a
+    caller says which it measures, so a new field can never be silently missing from one of the callers."""
+    aa: bool
+    laptop: bool
+    fonts: str = "real"
+    katex_dir: str = None
+    proxy_from_env: bool = False
+
 
 ROOT = bc.ROOT
 SIZES = [(320, 568), (375, 667), (390, 844)]
@@ -469,41 +510,42 @@ def roster_slugs():
             if os.path.isfile(os.path.join(ROOT, "games", s, "index.html"))]
 
 
-async def measure_one(browser, base, slug, size, args):
+async def measure_one(browser, base, slug, size, opts):
     w, h = size
     out = {"slug": slug, "w": w, "h": h, "ask": None, "wrong": None, "note": ""}
     ctx = await browser.new_context(viewport={"width": w, "height": h},
-                                    ignore_https_errors=bool(args.proxy_from_env))
+                                    ignore_https_errors=bool(opts.proxy_from_env))
     # Seeded as tier 1's phone pass is (cs.PHONE_SEED: Math.random from the page's own path), so every run measures the
     # same first question and two runs, such as --fonts real and --fonts fallback, compare cell by cell.
     await ctx.add_init_script(cs.PHONE_SEED)
     await ctx.add_init_script(cs.TIER3_INIT)
     await ctx.add_init_script(CORRECT_INIT)
-    if args.aa:
+    if opts.aa:
         await ctx.add_init_script(AA_INIT)
     page = await ctx.new_page()
     escaped = []
     page.on("requestfinished", lambda r: escaped.append(r.url) if cs.is_write_host(r.url) else None)
 
-    async def route(r):
+    route_faults = []
+
+    async def serve(r):
         url = r.request.url
-        try:
-            # The fonts students see (FONT-FIT): KaTeX and Google Fonts from their pinned copies, never the network.
-            # --fonts fallback is the old way, for comparison: Google Fonts blocked, KaTeX still real.
-            if bc.is_font_cdn(url):
-                if args.fonts == "fallback" and not url.startswith(bc.KATEX_CDN):
-                    return await r.abort()
-                got = bc.real_font_response(url)
-                return await (r.fulfill(**got) if got else r.abort())
-            if args.katex_dir and url.startswith(KATEX_PREFIX):
-                p = os.path.join(args.katex_dir, url[len(KATEX_PREFIX):].split("?")[0])
-                if os.path.isfile(p):
-                    return await r.fulfill(path=p)
-            if cs.block_reason(url):
+        # The fonts students see (FONT-FIT): KaTeX and Google Fonts from their pinned copies, never the network.
+        # --fonts fallback is the old way, for comparison: Google Fonts blocked, KaTeX still real.
+        if bc.is_font_cdn(url):
+            if opts.fonts == "fallback" and not url.startswith(bc.KATEX_CDN):
                 return await r.abort()
-            return await r.continue_()
-        except Exception:
-            pass
+            got = bc.real_font_response(url)
+            return await (r.fulfill(**got) if got else r.abort())
+        if opts.katex_dir and url.startswith(KATEX_PREFIX):
+            p = os.path.join(opts.katex_dir, url[len(KATEX_PREFIX):].split("?")[0])
+            if os.path.isfile(p):
+                return await r.fulfill(path=p)
+        if cs.block_reason(url):
+            return await r.abort()
+        return await r.continue_()
+
+    route = guarded_route(serve, route_faults)
     await page.route("**/*", route)
 
     async def ev(js, arg=None):
@@ -515,7 +557,7 @@ async def measure_one(browser, base, slug, size, args):
                         wait_until="domcontentloaded", timeout=20000)
         try:
             await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
-        except Exception:
+        except DRIVER_ERRORS:
             pass
         await settle(page)
 
@@ -526,7 +568,7 @@ async def measure_one(browser, base, slug, size, args):
             # Laptop, a game with a start picture (Jon, 12 Dec 2026): the same measurement with the picture hidden, then
             # the style removed and the layout settled again before anything is pressed, so every later measurement is
             # the page as served. The gate is the difference (start_sizes).
-            sel = picture_selector(slug) if getattr(args, "laptop", False) else None   # check-contrast.py hands measure_one its own args
+            sel = picture_selector(slug) if opts.laptop else None
             if sel:
                 await ev("""(sel) => { const st = document.createElement('style'); st.id = '__pfHidePic';
                     st.textContent = sel + '{display:none!important}'; document.head.appendChild(st); }""", sel)
@@ -556,7 +598,7 @@ async def measure_one(browser, base, slug, size, args):
         if not (await ev("window.__mfgStats()"))["started"]:
             try:
                 await ev("typeof window.startGame === 'function' && window.startGame()")
-            except Exception:
+            except DRIVER_ERRORS:
                 pass
         await settle(page)
 
@@ -568,7 +610,7 @@ async def measure_one(browser, base, slug, size, args):
             # The generic route reached no question; the page's own declared start (its maffs-lock-hint, canon 7.6.0).
             try:
                 await asyncio.wait_for(page.evaluate("async () => { %s }" % hint), timeout=15)
-            except Exception:
+            except DRIVER_ERRORS:
                 pass
             await settle(page)
             await ev("window.scrollTo(0, 0)")
@@ -654,11 +696,13 @@ async def measure_one(browser, base, slug, size, args):
                 await ev("window.__mfgClickContinue()")
         else:
             out["note"] = "five answers, none wrong"
-    except Exception as exc:
+    except DRIVER_ERRORS as exc:
         out["note"] = "driver: " + str(exc).split("\n")[0][:90]
     finally:
         out["escaped"] = escaped
         await ctx.close()
+    if route_faults:
+        raise route_faults[0]
     return out
 
 
@@ -1019,8 +1063,15 @@ def write_report(results, path, elapsed, mode="normal", only=None, sizes=None, r
     return games
 
 
+def options_from(args):
+    """measure_one()'s options from the command line, in one place."""
+    return MeasureOptions(aa=args.aa, laptop=args.laptop, fonts=args.fonts, katex_dir=args.katex_dir,
+                          proxy_from_env=args.proxy_from_env)
+
+
 async def run(args):
     from playwright.async_api import async_playwright
+    opts = options_from(args)
     slugs = roster_slugs()
     if args.only:
         # A comma-separated list (PHONE-FIT-CHANGED-GAMES, 22 Nov 2026: the workflow measures the games a change touches).
@@ -1049,7 +1100,7 @@ async def run(args):
 
             async def job(s, sz):
                 async with sem:
-                    r = await measure_one(browser, base, s, sz, args)
+                    r = await measure_one(browser, base, s, sz, opts)
                     done[0] += 1
                     if done[0] % 15 == 0 or args.only:
                         print("  %d/%d measured" % (done[0], len(jobs)), flush=True)
@@ -1267,6 +1318,7 @@ def selftest():
             if not sizes or set(sizes) - (laptop if mode == "laptop" else phone):
                 print("  FAIL  phone-fit-state.json: sideways %s/%s has no sizes or an unknown one" % (mode, slug))
                 ok = False
+    ok = driver_error_plants() and ok
     ok = canvas_plant() and ok
     ok = aside_plant() and ok
     print("selftest: %s" % ("PASS" if ok else "FAIL"))
@@ -1360,6 +1412,118 @@ def chromium_next_plants():
     for name, good, seen in checks:
         print("  %s  %-52s %s" % ("ok  " if good else "FAIL", name, seen))
         ok = ok and good
+    return ok
+
+
+class FakeRoute:
+    """A route measure_one()'s handler can be called with, on a planted browser (driver_error_plants)."""
+    def __init__(self, url, fault):
+        self.request = type("Req", (), {"url": url})()
+        self._fault = fault
+
+    async def abort(self):
+        raise self._fault
+
+    async def fulfill(self, **kw):
+        raise self._fault
+
+    async def continue_(self):
+        raise self._fault
+
+
+class FakePage:
+    """What measure_one() calls on a page, with no browser. `fault` is raised by the first reading it makes after the
+    page has settled (window.__mfgStats()); `route_fault` by the route handler's own calls."""
+    def __init__(self, fault, route_fault=None):
+        self._fault, self._route_fault, self._handler = fault, route_fault, None
+
+    def on(self, *a):
+        pass
+
+    async def route(self, pattern, handler):
+        self._handler = handler
+
+    async def goto(self, url, **kw):
+        if self._route_fault:
+            try:
+                # Playwright does not give a handler's exception back to the code awaiting goto().
+                await self._handler(FakeRoute(bc.KATEX_CDN + "katex.min.css", self._route_fault))
+            except BaseException:
+                pass
+
+    async def evaluate(self, js, arg=None):
+        if "__mfgStats" in js and self._fault:
+            raise self._fault
+        return ["", 0] if "__pfSig" in js else 1
+
+    async def wait_for_timeout(self, ms):
+        pass
+
+
+class FakeBrowser:
+    def __init__(self, page):
+        self.page = page
+
+    async def new_context(self, **kw):
+        page = self.page
+
+        class Ctx:
+            async def add_init_script(self, js):
+                pass
+
+            async def new_page(self):
+                return page
+
+            async def close(self):
+                pass
+        return Ctx()
+
+
+def driver_error_plants():
+    """MEASURE-ERRORS (12 Dec 2026), offline: measure_one() tolerates a driver error as a note and nothing else. A fake
+    page whose reading raises AttributeError (a programming error) makes it raise; one raising Playwright's Error is a
+    'driver:' note, as before; a route handler's own programming error is raised after the run, its driver error is
+    not. MeasureOptions refuses to be built without aa and laptop."""
+    ok = True
+    opts = MeasureOptions(aa=False, laptop=False)
+
+    def run_one(page):
+        try:
+            return asyncio.run(measure_one(FakeBrowser(page), "http://x", "plant", (390, 844), opts)), None
+        except BaseException as exc:
+            return None, exc
+
+    def check(name, good):
+        nonlocal ok
+        print("  %s  %s" % ("ok  " if good else "FAIL", name))
+        ok = ok and good
+
+    out, exc = run_one(FakePage(AttributeError("opts.nothing")))
+    check("driver plant: a programming error (AttributeError) in the driver raises", isinstance(exc, AttributeError))
+    out, exc = run_one(FakePage(KeyError("started")))
+    check("driver plant: a KeyError in the driver raises", isinstance(exc, KeyError))
+    out, exc = run_one(FakePage(DRIVER_ERRORS[0]("Execution context was destroyed\nat ...")))
+    check("driver plant: a Playwright error is the note 'driver: ...', no raise",
+          exc is None and out["note"] == "driver: Execution context was destroyed")
+    out, exc = run_one(FakePage(asyncio.TimeoutError()))
+    check("driver plant: a timeout is a note, no raise", exc is None and out["note"].startswith("driver:"))
+    out, exc = run_one(FakePage(DRIVER_ERRORS[0]("x"), route_fault=AttributeError("route")))
+    check("driver plant: a programming error in the route handler raises after the run", isinstance(exc, AttributeError))
+    out, exc = run_one(FakePage(DRIVER_ERRORS[0]("x"), route_fault=DRIVER_ERRORS[0]("Target closed")))
+    check("driver plant: a driver error in the route handler is tolerated", exc is None and out["note"].startswith("driver:"))
+    for name, kw in (("aa", {"laptop": False}), ("laptop", {"aa": False}), ("both", {})):
+        try:
+            MeasureOptions(**kw)
+            built = True
+        except TypeError:
+            built = False
+        check("driver plant: MeasureOptions refuses to be built without %s" % name if name != "both" else
+              "driver plant: MeasureOptions refuses to be built without aa and laptop", not built)
+    try:
+        MeasureOptions(aa=True, laptop=False).aa = False
+        check("driver plant: MeasureOptions is frozen", False)
+    except dataclasses.FrozenInstanceError:
+        check("driver plant: MeasureOptions is frozen", True)
     return ok
 
 
