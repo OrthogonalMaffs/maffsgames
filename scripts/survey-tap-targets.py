@@ -371,8 +371,9 @@ def _declared(slug):
 mpf.declared_start = _declared   # this process only: a page that is not a game declares no start
 
 
-def _phone_args(aa):
-    return argparse.Namespace(aa=aa, fonts="real", katex_dir=None, proxy_from_env=False)
+def _phone_options(aa):
+    # laptop=False: the survey reads the phone sizes' screens, never the laptop run's picture-hidden pass.
+    return mpf.MeasureOptions(aa=aa, laptop=False, fonts="real", katex_dir=None, proxy_from_env=False)
 
 
 async def _load_only(browser, base, path, size, aa):
@@ -389,32 +390,33 @@ async def _load_only(browser, base, path, size, aa):
     escaped = []
     page.on("requestfinished", lambda r: escaped.append(r.url) if cs.is_write_host(r.url) else None)
 
-    async def route(r):
+    route_faults = []
+
+    async def serve(r):
         url = r.request.url
-        try:
-            if bc.is_font_cdn(url):
-                got = bc.real_font_response(url)
-                return await (r.fulfill(**got) if got else r.abort())
-            if cs.block_reason(url):
-                return await r.abort()
-            return await r.continue_()
-        except Exception:
-            pass
-    await page.route("**/*", route)
+        if bc.is_font_cdn(url):
+            got = bc.real_font_response(url)
+            return await (r.fulfill(**got) if got else r.abort())
+        if cs.block_reason(url):
+            return await r.abort()
+        return await r.continue_()
+    await page.route("**/*", mpf.guarded_route(serve, route_faults))
     out = {"note": "", "escaped": escaped}
     try:
         await page.goto(base + "/" + path + "?cb=%d" % time.time_ns(), wait_until="domcontentloaded", timeout=20000)
         try:
             await asyncio.wait_for(page.evaluate("document.fonts.ready.then(() => 1)"), timeout=8)
-        except Exception:
+        except mpf.DRIVER_ERRORS:
             pass
         await mpf.settle(page)
         await page.evaluate("window.scrollTo(0, 0)")
         out["page"] = await page.evaluate(TAP_JS)
-    except Exception as exc:
+    except mpf.DRIVER_ERRORS as exc:
         out["note"] = "driver: " + str(exc).split("\n")[0][:90]
     finally:
         await ctx.close()
+    if route_faults:
+        raise route_faults[0]
     return out
 
 
@@ -438,7 +440,7 @@ async def measure_page(browser, base, key, size, aa):
         return [row], got["escaped"]
     sink = {}
     out = await mpf.measure_one(_Browser(browser, sink, path if key in other else None),
-                                base, key, size, _phone_args(aa))
+                                base, key, size, _phone_options(aa))
     rows = []
     start = dict(base_row, screen="start", reached="start" in sink, note="" if "start" in sink else
                  "no start screen (the page had started when it settled)")
@@ -479,7 +481,7 @@ async def run(args):
                     async with sem:
                         try:
                             got = await measure_page(browser, base, k, sz, mode == "aa")
-                        except Exception as exc:
+                        except mpf.DRIVER_ERRORS as exc:
                             got = ([{"page": k, "size": "%dx%d" % sz, "mode": mode, "screen": "page", "reached": False,
                                      "note": "survey: " + str(exc).split("\n")[0][:90]}], [])
                         done[0] += 1
@@ -893,6 +895,37 @@ def selftest():
                                                              "sheet": {"styleId": "", "inPage": True}}, "games/x/index.html")[:2]
           == ("page", "games/x/index.html"))
     check("owner_file: fraction-input.js injects mfi-css", owner_file("mfi-css") == ASSETS + "fraction-input.js")
+    # MEASURE-ERRORS (12 Dec 2026): a programming error on the driven path or the load-only path fails the run; only a
+    # driver error is a note. A fake browser, no Chromium.
+    class LoadPage(mpf.FakePage):
+        def __init__(self, fault, route_fault=None):
+            super().__init__(None, route_fault)
+            self._load_fault = fault
+
+        async def evaluate(self, js, arg=None):
+            if js == TAP_JS and self._load_fault:
+                raise self._load_fault
+            return await super().evaluate(js, arg)
+
+    def run_page(key, page):
+        try:
+            return asyncio.run(measure_page(mpf.FakeBrowser(page), "http://x", key, (390, 844), False)), None
+        except BaseException as exc:
+            return None, exc
+    rows, exc = run_page("sequence-solver", mpf.FakePage(AttributeError("opts.nothing")))
+    check("a programming error in the driven path fails the run", isinstance(exc, AttributeError))
+    rows, exc = run_page("sequence-solver", mpf.FakePage(mpf.DRIVER_ERRORS[0]("Target closed")))
+    check("a Playwright error in the driven path is the question row's note",
+          exc is None and rows[0][1]["note"] == "driver: Target closed")
+    rows, exc = run_page("@home", LoadPage(AttributeError("TAP_JS")))
+    check("a programming error on the load-only path fails the run", isinstance(exc, AttributeError))
+    rows, exc = run_page("@home", LoadPage(mpf.DRIVER_ERRORS[0]("Target closed")))
+    check("a Playwright error on the load-only path is the row's note",
+          exc is None and rows[0][0]["note"] == "driver: Target closed")
+    rows, exc = run_page("@home", LoadPage(None, route_fault=AttributeError("route")))
+    check("a programming error in the load-only route handler fails the run", isinstance(exc, AttributeError))
+    check("measure_one is handed MeasureOptions, never a namespace",
+          _phone_options(True) == mpf.MeasureOptions(aa=True, laptop=False))
     print("selftest: %s" % ("FAIL (%d)" % len(fails) if fails else "PASS"))
     return 1 if fails else 0
 
