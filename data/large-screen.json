@@ -459,8 +459,8 @@
    }
   },
   "games/core-maths-paper1/index.html": {
-   "need": 1102,
-   "need_aa": 1177,
+   "need": 1122,
+   "need_aa": 1197,
    "thresholds": [
     [
      "height",
@@ -542,7 +542,7 @@
      "wrong_answers": 216,
      "tallest": {
       "what": "Next after an answer",
-      "question": 3,
+      "question": 26,
       "seed": 2,
       "window": [
        1280,

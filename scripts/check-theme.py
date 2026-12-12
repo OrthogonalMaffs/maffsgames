@@ -134,6 +134,7 @@ MIGRATED = [
     "prisoners-dilemma",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
     "surd-simplifier",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
     "standard-form-blitz",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "core-maths-paper1",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
@@ -146,7 +147,7 @@ NOT_YET = [
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "given-that", "screening-room", "linear-equation-solver",
-    "core-maths-paper1", "core-maths-paper2a", "core-maths-paper2b", "core-maths-paper2c",
+    "core-maths-paper2a", "core-maths-paper2b", "core-maths-paper2c",
     "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
