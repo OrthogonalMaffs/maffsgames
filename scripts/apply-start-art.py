@@ -65,6 +65,16 @@ OWN_ART = {
     "maffscards": "Jon's start art, drawn in the page (#mcArt), held by verify-maffscards.py",
     "some-thingies": "the thingies' crowd, drawn in the page, held by verify-some-thingies.py",
 }
+# The CSS selector that matches each OWN_ART page's start art (read from its page, 12 Dec 2026, contract START-LAPTOP-2): the laptop
+# gate in measure-phone-fit.py hides it to see whether the picture is what pushes Start below the fold. A page with an
+# <img class="start-art"> or src="assets/start.*" needs none; --check fails an OWN_ART slug without an entry, or an entry
+# that matches nothing on its page.
+OWN_ART_SELECTOR = {
+    "i-found-a-mark": ".sofa-img",
+    "who-ate-all-the-pies": ".stall-art",
+    "maffscards": "#mcArt",
+    "some-thingies": "#crowdStart",
+}
 # Pages whose picture is capped or hidden (tiers in start-art.css: short, none, none-short, hide), because at 360x780, 375x667 or 320x568
 # it pushed the start control below the fold (measured 11 Dec 2026, contract START-PICTURES step 4; the Gate's phone-fit is the proof).
 CAPS = {
@@ -194,6 +204,51 @@ def has_start_picture(slug, html):
     return slug not in PARKED and (own_art(slug, html) or cover_count(html) > 0)
 
 
+IMG_SELECTOR = 'img.start-art, img[src*="assets/start."]'
+
+
+def selector_matches(selector, html):
+    """Does the page's markup (scripts, styles and comments masked) hold an element this simple selector matches?
+    Supports what OWN_ART_SELECTOR and IMG_SELECTOR use: #id, .class, img.class, img[src*="..."], comma lists."""
+    m = masked(html)
+    for sel in (x.strip() for x in selector.split(",")):
+        if sel[0] == "#":
+            pat = r'<\w+\b[^>]*\bid="%s"' % re.escape(sel[1:])
+        elif sel[0] == ".":
+            pat = r'<\w+\b[^>]*\bclass="(?:[^"]*\s)?%s(?:\s[^"]*)?"' % re.escape(sel[1:])
+        elif sel.startswith("img."):
+            pat = r'<img\b[^>]*\bclass="(?:[^"]*\s)?%s(?:\s[^"]*)?"' % re.escape(sel[4:])
+        else:
+            mm = re.fullmatch(r'img\[src\*="([^"]+)"\]', sel)
+            pat = r'<img\b[^>]*\bsrc="[^"]*%s' % re.escape(mm.group(1))
+        if re.search(pat, m):
+            return True
+    return False
+
+
+def start_picture_selector(slug, html, own_selectors=None):
+    """The CSS selector matching the page's start picture, or None when it has none (or is parked). Covers and own-art
+    images are img.start-art or img[src*="assets/start."]; an OWN_ART page's art is its OWN_ART_SELECTOR entry."""
+    own_selectors = OWN_ART_SELECTOR if own_selectors is None else own_selectors
+    if not has_start_picture(slug, html):
+        return None
+    return own_selectors.get(slug, IMG_SELECTOR) if slug in OWN_ART else IMG_SELECTOR
+
+
+def selector_errors(slug, html, own_selectors=None):
+    """Faults in how a page's start picture is matched (for --check): an OWN_ART slug with no OWN_ART_SELECTOR entry, or
+    a selector that matches nothing on the page."""
+    own_selectors = OWN_ART_SELECTOR if own_selectors is None else own_selectors
+    if slug in PARKED or not has_start_picture(slug, html):
+        return []
+    if slug in OWN_ART and slug not in own_selectors:
+        return ["%s: in OWN_ART with no OWN_ART_SELECTOR entry" % slug]
+    sel = start_picture_selector(slug, html, own_selectors)
+    if sel and not selector_matches(sel, html):
+        return ["%s: its start-picture selector %r matches nothing on the page" % (slug, sel)]
+    return []
+
+
 def strip_cover(html):
     """html without any cover picture (and without the stylesheet link). Matches on the masked text, cuts the real one."""
     m = masked(html)
@@ -313,6 +368,22 @@ def selftest():
             print("  caught  %s" % label)
         else:
             fails.append("plant not caught: %s (got %s)" % (label, got[:2]))
+    # The start-picture selector (START-LAPTOP-2): every real page matches its own, and the two faults are caught.
+    for s in listed:
+        h = page(s).read_text(encoding="utf-8")
+        if selector_errors(s, h):
+            fails.append("a real page fails its selector check: %s" % selector_errors(s, h)[0])
+    own_slug = next(x for x in OWN_ART if x in listed)
+    own_page = page(own_slug).read_text(encoding="utf-8")
+    sel_plants = [
+        ("an OWN_ART slug with no selector entry", selector_errors(own_slug, own_page, {}), "no OWN_ART_SELECTOR entry"),
+        ("a selector that matches nothing", selector_errors(own_slug, own_page, {own_slug: "#no-such-art"}), "matches nothing"),
+    ]
+    for label, got, want in sel_plants:
+        if any(want in e for e in got):
+            print("  caught  %s" % label)
+        else:
+            fails.append("plant not caught: %s (got %s)" % (label, got[:2]))
     for f in fails:
         print("FAIL: " + f)
     print("selftest: %s" % ("FAILED" if fails else "ok (%d cover pages, %d own art, %d parked)" % (len(ours), len(owns), len(PARKED))))
@@ -332,6 +403,8 @@ def main():
         errors = [("%s: listed with no covers.json entry" % s) for s in listed if s not in covers and s not in PARKED]
         for s in listed:
             errors += check_page(s, page(s).read_text(encoding="utf-8"), exists)
+            errors += selector_errors(s, page(s).read_text(encoding="utf-8"))
+        errors += ["%s: in OWN_ART_SELECTOR but not in OWN_ART" % s for s in OWN_ART_SELECTOR if s not in OWN_ART]
         errors += ["%s: in PARKED but not listed" % s for s in PARKED if s not in listed]
         for e in errors:
             print("FAIL: " + e)
