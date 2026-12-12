@@ -526,7 +526,7 @@ async def measure_one(browser, base, slug, size, args):
             # Laptop, a game with a start picture (Jon, 12 Dec 2026): the same measurement with the picture hidden, then
             # the style removed and the layout settled again before anything is pressed, so every later measurement is
             # the page as served. The gate is the difference (start_sizes).
-            sel = picture_selector(slug) if args.laptop else None
+            sel = picture_selector(slug) if getattr(args, "laptop", False) else None   # check-contrast.py hands measure_one its own args
             if sel:
                 await ev("""(sel) => { const st = document.createElement('style'); st.id = '__pfHidePic';
                     st.textContent = sel + '{display:none!important}'; document.head.appendChild(st); }""", sel)
