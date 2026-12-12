@@ -1516,10 +1516,10 @@ PLANTS = [
       ('  // Grey-out animation\n', '  inferGreyOut(q);\n  // Grey-out animation\n')], None),
     # GIVEN-THAT-SET-LABELS's (contract step 3; Amendments 1 and 2).
     ('~venn-set-label', "the set names' fill removed (SVG's default black)",
-     "font-weight:700;text-anchor:middle;fill:var(--text);dominant-baseline", "font-weight:700;text-anchor:middle;dominant-baseline"),
-    ('~ is 4.22:1 (', 'the old muted grey (#7a7f90, 4.22:1)', '--muted:#8a8fa0;', '--muted:#7a7f90;'),
-    ('~#startBtn', "Start Game's white text on the amber back", "background:var(--accent);color:#0f1117;font-family:'Outfit',sans-serif;font-size:17px",
-     "background:var(--accent);color:#fff;font-family:'Outfit',sans-serif;font-size:17px"),
+     "font-weight:700;text-anchor:middle;fill:var(--text);dominant-baseline", "font-weight:700;text-anchor:middle;fill:var(--bg);dominant-baseline"),  # cream: no fill is readable black, so the plant paints them in the page colour
+    ('~ under 4.5:1', 'the old muted grey (#7a7f90, 4.22:1)', '.start-sub{color:var(--muted);', '.start-sub{color:#bdb29a;'),  # cream: a pale grey on the start text
+    ('~#startBtn', "Start Game's white text on the amber back", "background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:17px",
+     "background:var(--accent);color:var(--accent);font-family:var(--font-text);font-size:17px"),  # cream: the label in the button's own colour
 ]
 # A plant that must be caught on every item of a kind: the ids, from the page's bank, each must be named in a fault.
 PLANT_EVERY = {"the set names' fill removed (SVG's default black)":
