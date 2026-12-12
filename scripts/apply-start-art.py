@@ -59,6 +59,7 @@ PARKED = {
     "estimation-golf": "the course is live at load; its own start.webp is not wired in (home lane, todo GOLF-HEADER)",
     "factor-theorem": "opens on the Learn tab, no start screen",
     "d-by-dx-why": "its large-screen measurement cannot finish (measure-large-screen.py: pro-stage-9 in Aa, 1280x801, the answer is not marked), so its stale entry cannot be refreshed; todo row to follow",
+    "prime-or-composite": "no start container wraps its Start Game button: the mount sits in #intro-box, Start Game after it (index.html:198-221); a picture before the mount would sit above Start",
     "how-many-parts": "its verifier forbids an image file in the page (verify-how-many-parts.py); an owner decision, not this script's",
 }
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
@@ -78,64 +79,14 @@ OWN_ART_SELECTOR = {
     "maffscards": "#mcArt",
     "some-thingies": "#crowdStart",
 }
-# Pages whose picture is capped or hidden (tiers in start-art.css: short, none, none-short, hide), because at 360x780, 375x667 or 320x568
-# it pushed the start control below the fold (measured 11 Dec 2026, contract START-PICTURES step 4; the Gate's phone-fit is the proof).
-CAPS = {
-    "52dle": "short",
-    "angle-ace": "none",
-    "bearing-blitz": "none",
-    "binomial-blaster": "none",
-    "cast-away": "none",
-    "circle-theorem-spotter": "none",
-    "component-crusher": "none",
-    "coordinate-geometry-dash": "none",
-    "core-maths-paper1": "none",
-    "core-maths-paper2a": "none",
-    "core-maths-paper2b": "none",
-    "core-maths-paper2c": "none",
-    "decimal-detective": "none",
-    "differentiation-duel": "none",
-    "dimension-checker": "none",
-    "distinctly-average": "none",
-    "eigenvalue-extractor": "none",
-    "equation-builder": "none",
-    "estimation-engine": "none",
-    "force-resolver": "none",
-    "formula-plug-in": "none",
-    "formula-unlocked": "none",
-    "fraction-equivalence": "none",
-    "given-that": "none",
-    "gradient-hunter": "none",
-    "graph-transformer": "none",
-    "growth-and-decay": "none",
-    "higher-power": "short",
-    "index-laws": "none",
-    "integration-duel": "none",
-    "linear-equation-solver": "short",
-    "matrix-crunch": "none",
-    "modular-battle": "none",
-    "moments-master": "none",
-    "normal-navigator": "none",
-    "partial-fractions-duel": "none",
-    "percentage-flip": "short",
-    "prime-factorisation": "none",
-    "proportion-blaster": "none",
-    "quadratic-factoriser": "none",
-    "scale-factor-scaling": "none",
-    "sequence-solver": "none",
-    "spot-the-error": "none",
-    "standard-form-blitz": "none",
-    "stat-attack": "none",
-    "surd-simplifier": "none",
-    "suvat": "none",
-    "tax-theft": "none",
-    "think-of-a-number": "none",
-    "trig-identity-duel": "none",
-    "trig-worms": "none",
-    "truth-buster": "none",
-    "truth-will-set-you-free": "none",
-    "unit-converter": "none",
-}
+# Pages whose picture is capped or hidden (tiers in start-art.css: short, none, none-short, hide): slug -> tier. EMPTY since 12 Dec 2026
+# (contract START-LAPTOP-3, Jon's ruling 09:09): the cover now sits below Start, just before the start-note mount, so it can
+# no longer push Start or a picker below the fold. Measured 12 Dec 2026 with every tier cleared and the covers in their new
+# place (draft run, local Chromium 158; normal mode with fallback fonts, Aa with the real ones): at 320x568, 375x667, 390x844 and
+# 360x780, every game whose Start or picker was below the fold had it there with no picture at all (a tall start screen, not
+# the picture's doing), and no start screen scrolled sideways except the games already on the sideways lists. All 54 earlier
+# entries (50 "none", 4 "short") were therefore removed. A tier comes back only with a measured problem in this comment.
+CAPS = {}
 
 OWN_IMG = re.compile(r'<img\b[^>]*?(?:\bclass="[^"]*\bstart-art\b[^"]*"|\bsrc="assets/start\.[a-z]+")[^>]*>', re.I)
 COVER_IMG = re.compile(r'[ \t]*<img\b[^>]*\bsrc="/' + re.escape(COVERS) + r'/[^"]*"[^>]*\bclass="start-art"[^>]*>[ \t]*\n?|'
