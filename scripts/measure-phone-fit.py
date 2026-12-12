@@ -70,9 +70,11 @@ package's dist/, and --proxy-from-env routes Chromium through $HTTPS_PROXY
 """
 import argparse
 import asyncio
+import contextlib
 import dataclasses
 import datetime
 import importlib.util
+import io
 import json
 import os
 import random
@@ -148,7 +150,7 @@ async def check_footer_pages(browser, base, overrides=None):
         ctx = await browser.new_context(viewport={"width": width, "height": 720})
         page = await ctx.new_page()
 
-        async def route(r):
+        async def serve(r):
             url = r.request.url
             path = url.split("?", 1)[0].removeprefix(base)
             if overrides and path in overrides:
@@ -161,7 +163,8 @@ async def check_footer_pages(browser, base, overrides=None):
                 return await r.abort()
             return await r.continue_()
 
-        await page.route("**/*", route)
+        route_faults = []
+        await page.route("**/*", guarded_route(serve, route_faults))
         for rel in FOOTER_PAGES:
             await page.goto(base + "/" + rel + "?cb=%d" % time.time_ns(),
                             wait_until="domcontentloaded", timeout=20000)
@@ -187,6 +190,8 @@ async def check_footer_pages(browser, base, overrides=None):
                     found["scroll"] > found["client"] or found["height"] != 40 or
                     found["centre"] > 1):
                 failures.append("%s at %dpx: %s" % (rel, width, found))
+        if route_faults:   # Playwright does not hand a handler's exception back to goto() (BROAD-CATCH-FIX)
+            raise route_faults[0]
         await ctx.close()
     for failure in failures:
         print("  FAIL footer " + failure)
@@ -414,7 +419,7 @@ async def settle(page):
         try:
             sig, pending = await asyncio.wait_for(page.evaluate(
                 "[window.__pfSig ? window.__pfSig() : '', window.__pfPending ? window.__pfPending() : 0]"), timeout=5)
-        except Exception:
+        except DRIVER_ERRORS:   # a page that is navigating or closing has no signature yet; anything else is a fault
             sig, pending = None, 0
         samples.append((int((time.monotonic() - t0) * 1000), sig, pending))
         got = settle_point(samples)
@@ -1319,6 +1324,7 @@ def selftest():
                 print("  FAIL  phone-fit-state.json: sideways %s/%s has no sizes or an unknown one" % (mode, slug))
                 ok = False
     ok = driver_error_plants() and ok
+    ok = broad_catch_plants() and ok
     ok = canvas_plant() and ok
     ok = aside_plant() and ok
     print("selftest: %s" % ("PASS" if ok else "FAIL"))
@@ -1524,6 +1530,102 @@ def driver_error_plants():
         check("driver plant: MeasureOptions is frozen", False)
     except dataclasses.FrozenInstanceError:
         check("driver plant: MeasureOptions is frozen", True)
+    return ok
+
+
+class FooterPage:
+    """A page for check_footer_pages(): goto() calls the registered route handler with `route`, as Playwright does, and
+    drops what the handler raises (Playwright does not give it back to the code awaiting goto)."""
+    def __init__(self, route):
+        self._route, self._handler = route, None
+
+    async def route(self, pattern, handler):
+        self._handler = handler
+
+    async def goto(self, url, **kw):
+        try:
+            await self._handler(self._route)
+        except BaseException:
+            pass
+
+    async def evaluate(self, js, arg=None):
+        return None
+
+
+class FooterRoute:
+    """A route whose request cannot be read (a programming error) or whose continue_() fails (a driver error)."""
+    def __init__(self, request_fault=None, continue_fault=None):
+        self._request_fault, self._continue_fault = request_fault, continue_fault
+
+    @property
+    def request(self):
+        if self._request_fault:
+            raise self._request_fault
+
+        class Req:
+            url = "http://x/index.html"
+        return Req()
+
+    async def continue_(self):
+        raise self._continue_fault
+
+
+def broad_catch_plants():
+    """BROAD-CATCH-FIX (12 Dec 2026), offline: settle() tolerates a driver error and nothing else; the footer check's
+    route handler is guarded, so a programming error in it is raised after the run, a driver error is not."""
+    ok = True
+
+    def check(name, good):
+        nonlocal ok
+        print("  %s  %s" % ("ok  " if good else "FAIL", name))
+        ok = ok and good
+
+    class SettlePage:
+        def __init__(self, fault):
+            self.fault, self.calls = fault, 0
+
+        async def evaluate(self, js, arg=None):
+            self.calls += 1
+            if self.fault and self.calls <= 2:
+                raise self.fault
+            return ["", 0]
+
+        async def wait_for_timeout(self, ms):
+            pass
+
+    def run(coro):
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):   # the footer check prints its own verdict on the planted page
+                return asyncio.run(coro), None
+        except BaseException as exc:
+            return None, exc
+
+    _, exc = run(settle(SettlePage(AttributeError("window.nothing"))))
+    check("settle plant: a programming error (AttributeError) raises", isinstance(exc, AttributeError))
+    got, exc = run(settle(SettlePage(DRIVER_ERRORS[0]("Execution context was destroyed"))))
+    check("settle plant: a Playwright error is tolerated, the wait carries on", exc is None and got is not None)
+    got, exc = run(settle(SettlePage(asyncio.TimeoutError())))
+    check("settle plant: a timeout is tolerated", exc is None and got is not None)
+
+    class FooterBrowser:
+        def __init__(self, route):
+            self.route = route
+
+        async def new_context(self, **kw):
+            page = FooterPage(self.route)
+
+            class Ctx:
+                async def new_page(self):
+                    return page
+
+                async def close(self):
+                    pass
+            return Ctx()
+
+    _, exc = run(check_footer_pages(FooterBrowser(FooterRoute(request_fault=AttributeError("route"))), "http://x"))
+    check("footer plant: a programming error in the route handler raises after the run", isinstance(exc, AttributeError))
+    _, exc = run(check_footer_pages(FooterBrowser(FooterRoute(continue_fault=DRIVER_ERRORS[0]("Target closed"))), "http://x"))
+    check("footer plant: a driver error in the route handler is tolerated", exc is None)
     return ok
 
 
