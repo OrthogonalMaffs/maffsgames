@@ -28,8 +28,11 @@
   margin: 0;
   padding: 0 16px;
   overflow: hidden;
-  background: #1a2744;
-  color: #fff;
+  /* NEW-LOOK-B1: the home header's look. The 2px ink bottom edge is an inset shadow: a border would take 2 px from
+     the 48 px the links fill, and the height must not move. */
+  background: #fff7e3;
+  box-shadow: inset 0 -2px 0 #211c19;
+  color: #211c19;
   font-family: 'Outfit', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -47,7 +50,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  color: #fff;
+  color: #211c19;
   font-family: inherit;
   font-size: 14px;
   font-weight: 400;
@@ -58,7 +61,7 @@
 }
 .page-bar a:hover { text-decoration: underline; }
 .page-bar a:focus-visible,
-.page-bar .a11y-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.page-bar .a11y-btn:focus-visible { outline: 2px solid #211c19; outline-offset: -4px; }
 .page-bar a.page-bar-home { flex: none; font-size: 16px; font-weight: 600; }
 .page-bar-links {
   display: flex;
@@ -85,10 +88,10 @@
   min-width: 36px;
   margin: 0;
   padding: 0 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid #8f7b55;
   border-radius: 6px;
   background: transparent;
-  color: #fff;
+  color: #211c19;
   font-family: 'Outfit', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -96,8 +99,8 @@
   letter-spacing: normal;
   cursor: pointer;
 }
-.page-bar .a11y-btn:hover { background: rgba(255, 255, 255, 0.12); }
-.page-bar .a11y-btn.active { background: #fff; color: #1a2744; border-color: #fff; }
+.page-bar .a11y-btn:hover { background: rgba(33, 28, 25, 0.08); }
+.page-bar .a11y-btn.active { background: #211c19; color: #fff7e3; border-color: #211c19; }
 @media (max-width: 479px) {
   .page-bar { gap: 10px; padding: 0 12px; }
   .page-bar-links { gap: 12px; }

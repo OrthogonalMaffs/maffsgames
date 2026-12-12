@@ -9,7 +9,7 @@
      groups: [{ param: 'topic', attr: 'data-topic', label: 'Topic',
                 options: [{ key: 'number', label: 'Number' }, ...] }],   // chip rows; 'all' is added first
                 // an option may carry values: [...] to accept several attribute values (data-calc both counts as either)
-     search: true                             // a box over the cards; MaffsSearch.match (search.js) decides a match
+     search: true                             // a box over the cards; MaffsSearch.filter (search.js) decides a match
    });
 
    One reader of filter state: getState(). The bar, the URL (?topic=..&q=..), the count, the analytics and the
@@ -32,7 +32,8 @@
     var state = { q: '' };
     cfg.groups.forEach(function (g) { state[g.param] = 'all'; });
     var ready = false;                       // load-time setup is not a user action: no event
-    var els = { chips: {}, input: null, count: null, empty: null };
+    var els = { chips: {}, input: null, count: null, empty: null, msg: null, meant: null };
+    var exactCount = 0;                      // what result_count reports: close matches count 0
 
     function validKey(g, v) {
       return v === 'all' || g.options.some(function (o) { return o.key === v; });
@@ -67,20 +68,45 @@
         var accepts = (opt && opt.values) || [state[g.param]];   // an option may accept several attribute values
         if (accepts.indexOf(card.getAttribute(g.attr)) === -1) return false;
       }
-      return window.MaffsSearch.match(card, state.q);   // the one search rule, schools/assets/search.js
+      return true;
+    }
+    // Shows the cards in the order search.js returned them: within each section, and the section holding the first
+    // result first. With no search every card comes back in the page's own order, which puts the page back.
+    var arranged = false;
+    function arrange(results) {
+      if (!state.q.trim() && !arranged) return;
+      arranged = !!state.q.trim();
+      var order = results.concat(cards.filter(function (c) { return results.indexOf(c) === -1; }));
+      order.forEach(function (c) { c.parentNode.appendChild(c); });
+      var rank = function (s) {
+        for (var i = 0; i < order.length; i++) if (s.contains(order[i])) return i;
+        return order.length;
+      };
+      sections.slice().sort(function (a, b) { return rank(a) - rank(b); })
+        .forEach(function (s) { s.parentNode.appendChild(s); });
     }
     function apply() {
       var n = 0;
+      var q = state.q.trim();
+      var found = window.MaffsSearch.filter(cards, q);   // the one search rule, schools/assets/search.js
       cards.forEach(function (c) {
-        var show = matches(c);
+        var show = found.cards.indexOf(c) !== -1 && matches(c);
         c.classList.toggle('cf-hidden', !show);
         if (show) n++;
       });
       sections.forEach(function (s) {
         s.classList.toggle('cf-hidden', !s.querySelector(cfg.cards + ':not(.cf-hidden)'));
       });
+      arrange(found.cards);
       els.count.textContent = n + (n === 1 ? ' game' : ' games');
       els.empty.hidden = n !== 0;
+      var fuzzy = found.fuzzy && n > 0;
+      exactCount = fuzzy ? 0 : n;
+      // The typed words go in as text, never as HTML.
+      els.meant.hidden = !fuzzy;
+      els.meant.textContent = fuzzy ? 'Nothing matched "' + q + '" exactly. Did you mean one of these?' : '';
+      els.msg.textContent = q ? 'No games match "' + q + '". Try fewer words.'
+                              : 'No games match. Try fewer words, or clear the filters.';
       cfg.groups.forEach(function (g) {
         Object.keys(els.chips[g.param]).forEach(function (k) {
           var on = k === state[g.param];
@@ -97,7 +123,7 @@
     function getState() {
       var q = state.q.trim().toLowerCase();
       var out = { search_used: q.length > 0, search_length: q.length, search_query: q.slice(0, 40),
-                  result_count: parseInt(els.count.textContent, 10) || 0 };
+                  result_count: exactCount };
       cfg.groups.forEach(function (g) { out[g.param] = state[g.param]; });
       return out;
     }
@@ -160,16 +186,27 @@
     empty.appendChild(msg);
     empty.appendChild(clear);
     els.empty = empty;
+    els.msg = msg;
+    msg.style.overflowWrap = 'anywhere';
+    var meant = el('p', 'cf-fuzzy cf-empty-msg');
+    meant.setAttribute('role', 'status');
+    meant.style.overflowWrap = 'anywhere';
+    meant.hidden = true;
+    els.meant = meant;
     mount.appendChild(bar);
+    mount.appendChild(meant);
     mount.appendChild(empty);
 
     // After a change the results start just under the sticky bar (the page may have got shorter under the reader).
     function sizeBar() { document.documentElement.style.setProperty('--cf-bar-h', bar.offsetHeight + 'px'); }
     function showResults() {
       sizeBar();
+      // The first on the page as it stands now: a search reorders sections and cards.
       var first = null, card = null;
-      for (var i = 0; i < sections.length && !first; i++) if (!sections[i].classList.contains('cf-hidden')) first = sections[i];
-      for (var j = 0; j < cards.length && !card; j++) if (!cards[j].classList.contains('cf-hidden')) card = cards[j];
+      var onPage = sections.length ? document.querySelectorAll(cfg.sections) : [];
+      for (var i = 0; i < onPage.length && !first; i++) if (!onPage[i].classList.contains('cf-hidden')) first = onPage[i];
+      var inOrder = document.querySelectorAll(cfg.cards);
+      for (var j = 0; j < inOrder.length && !card; j++) if (!inOrder[j].classList.contains('cf-hidden')) card = inOrder[j];
       var target = first || empty, barH = bar.offsetHeight;
       // The section's heading under the bar when it and the first card both fit; otherwise the first card itself, so its
       // Play target is whole on screen (a section with a note and a long card does not fit a short phone).
@@ -177,6 +214,7 @@
         var fit = card.getBoundingClientRect().bottom - first.getBoundingClientRect().top + barH + 8 <= window.innerHeight;
         if (!fit) target = card;
       }
+      if (!els.meant.hidden) target = els.meant;     // "Did you mean" sits above the close matches
       var y = target.getBoundingClientRect().top + window.pageYOffset - barH - 8;
       // window.scroll, not scrollTo: this places filter results under the bar; it is not feedback or Next (MaffsScroll's job).
       if (Math.abs(window.pageYOffset - y) > 4) window.scroll(0, Math.max(0, y));

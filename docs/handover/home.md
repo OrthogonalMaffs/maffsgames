@@ -16,6 +16,49 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-11 (home): NEW-LOOK-D4 (five more games onto the cream theme; branch new-look-d4, Shared tier)
+Agent Claude Code; the Windows clone the port-8000 server serves, branch `new-look-d4` from `new-look` 0283aae2 (D3 and SWITCH in). Contract: `docs/handover/contracts/2026-12-11-new-look-d4.md`. Not merged to main: waits for Jon's "merge".
+- Done, one commit each, old to new maps with ratios in the messages: trig-wars (canvases read tokens), formula-forge (its violet `--hint` renamed `--violet`, a base token), prisoners-dilemma (28 avatar hexes now `--av-*` tokens; Aa table and buttons tightened), surd-simplifier (large-screen need re-measured and applied, 817/839), standard-form-blitz (Aa options tightened after its verifier's layout failed). All five in MIGRATED; check-theme, check-contrast and the five verifiers pass.
+- Local phone-fit: Aa as the untouched pages; normal mode with real fonts within 1px of the untouched pages (surd and standard-form-blitz show Next 1px lower at 320x568, over the fold on this machine for old and new alike); CI's Gate decides. trig-wars' sideways scroll (todo 1.34) untouched.
+- Noted: check-large-screen --static cannot run in this clone (no origin/main, rule 7).
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (home): NEW-LOOK-D3 (five games onto the cream theme; branch new-look-d3, Shared tier)
+Agent Claude Code; the Windows clone the port-8000 server serves, branch `new-look-d3` from `new-look` 89b0357e. Contract: `docs/handover/contracts/2026-12-11-new-look-d3.md`. Not merged to main: waits for Jon's "merge".
+- Done, one commit each, old to new maps with ratios in the messages: formula-plug-in (c41fd4db, Jon played it), circle-theorem-spotter, index-laws, tax-theft, seven-bridges. All five in MIGRATED; check-theme and check-contrast pass; none is on the large-screen layer; phone-fit (Aa, local) as before.
+- Next: D2 is not on `new-look` yet (no record in cloud.md). When it is: merge origin/new-look into new-look-d3, push, fast-forward `new-look` to it, push, then watch PR #1034's Gate. Jon plays the last four from the local server.
+- Noted: this clone had no git identity (set to Vector52F, repo-local). Local normal-mode phone-fit stops on the footer-width check (3 pages, none touched here); CI is the authority.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-10 (home): NEW-LOOK-A3b (search tightened; branch new-look, PR #1034, Shared tier)
+Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3b.md`. Not merged: waits for Jon's "merge" at the switch-over.
+- Done: other names match whole words (plus s/es); `tan, tangent` group deleted; `y mx c, gradient, straight line graph`; title matches listed first (`.card-title`, and `.card-name` on /essentials/, where a search also reorders the topic sections and clearing restores them).
+- Parked for Project Claude, two of the six over-matches: "diff" still finds Scale Factor Scaling (typed words match inside "difference"; found() was to stay unchanged); "average" still finds Squared Squirrel (its card says "means", which is "mean" plus "s").
+- "pythagerus" is 4 edits from the title's "Pythag", so in the fuzzy pass a title also counts if it has a name from a group the typed word nearly matches.
+
+## 2026-12-10 (home): NEW-LOOK-A3 (search made forgiving; branch new-look, PR #1034, Shared tier)
+Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3.md`. Not merged: waits for Jon's "merge" at the switch-over.
+- Done: `search.js` tidies the typing, matches words of 3 letters or fewer as whole words, knows other names (SYNONYMS), and `MaffsSearch.filter` shows close matches under "Did you mean" only when nothing matches exactly. The portal and `/essentials/` both use it; `result_count` / `n` still count exact matches.
+- Test change: the `nth term, sequence` group made "Sequence Solver" match "nth term" by title, so verify-search's keywords-only unit case and dropped-keywords plant moved to "Pattern Solver" and better-value / "best buy".
+- Groups that over-match (reported, not changed): "average" reaches model/modelling/modes cards through "mode" and "mean"; "diff" reaches "difference"; "index" reaches "superpowers"; "gradient" reaches Angle Ace through "straight line".
+- Owed at switch-over: the /updates/ line covers search too.
+
+## 2026-12-10 (home): NEW-LOOK-A2 (the home page's level sections replaced by a finder; branch new-look, PR #1034, Shared tier)
+Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract and Amendment 1: `docs/handover/contracts/2026-12-10-new-look-a2.md`. Not merged: waits for Jon's "merge" at the switch-over.
+- Done: one card per game (138 cards -> 113); level chips, topic chips, six lesson tiles (sixth is "Area"), views Most played / Daily / New and updated / All games, results with count and Clear; "Daily" header link; the phone header wraps.
+- Checks: new `scripts/verify-finder.py`; `verify-new-and-updated.py` reads the view (it now arrives open on a phone); `test-section-clicks.py` finds cards in the one grid.
+- Owed at switch-over: the /updates/ line (this contract keeps other pages untouched); `.claude/rules/analytics.md` still describes level sections and the New & updated button (level and topic are now comma lists; a card click's section is the view name or "Results").
+- For Project Claude: Most played uses all-time counts since 1 Sep. A 28-day version needs the counts Apps Script to return recent per-game counts, and Jon would have to redeploy it. Post-freeze.
+
+## 2026-12-10 (home): NEW-LOOK-A (site.css, the home page restyled with covers on every card, apply-covers.py; the new-look PR, Shared tier)
+
+Claude Code (home lane), worktree `~/mg-new-look`, branch `new-look` (the contract names it, no `claude/` prefix), from 5c77509 (fresh origin/main). The contract is at `docs/handover/contracts/2026-12-10-new-look-a.md` (verbatim). Shared tier: one PR for the whole new look, kept open across tasks A, B, C and the game batches; it stops at every Gate green and is merged only when Jon says "merge" at the switch-over.
+
+- **Close-out of TAP-TARGET-SURVEY (#1019):** its entry below carries the merge line, main's three runs on 63408f5 (each confirmed with gh api: success, attempt 1) and its Record line; its contract moved to `docs/history/contracts/`.
+- **Done:** `schools/assets/site.css` (tokens, components, measured contrast table at its top); `index.html` restyled onto it (site header and nav, hero with the trust line, the search box and the answer total; Essentials panel, the escape-room band moved up as a panel, Free Daily Pizza strip; every existing section after them in order; "More from MaffsGames" link list after the last level section; no emoji, the ticker's trophy and star included); `scripts/apply-covers.py`. origin/main merged in (a24a51d: #1032 3-gon Line-up, #1033 four covers); all 138 cover cards carry their cover, The 6 P's included (the one card outside `games/`). Jon's PENDING ruling of 10 Dec is spent: #1033 reached main, so the list and its code are deleted.
+- **For task B:** the footer keeps its navy until then.
+- **Next:** the PR "NEW-LOOK" holds at Gate green; merged only on Jon's "merge" at the switch-over. This PC's port-8000 server serves this branch for Jon's play-through.
+
 ## 2026-12-09 (home): TAP-TARGET-SURVEY (every tappable control under 44px at phone sizes, measured; report only, nothing fixed)
 
 Claude Code (home lane), worktree `~/mg-tap-survey`, branch `claude/tap-target-survey`, from 8624901. The contract is at `docs/handover/contracts/2026-12-09-tap-target-survey.md` (verbatim). Medium tier: merge on green with merge-pr.py; Project Claude reviews after merge; Jon rules on the fix from the report.
@@ -26,6 +69,8 @@ Claude Code (home lane), worktree `~/mg-tap-survey`, branch `claude/tap-target-s
 - **Found (facts; Jon chooses the fix):** six shared rules under 44px: the footer's links (`site-footer.css:33`, 40px, fixed; under 44px on 116 measured pages, 194 pages load it), fraction boxes (`fraction-input.js:62`, 40px under 700px tall), the Aa button (`page-bar.css:84`, 36x30), the teacher-invite link (`teacher-invite.js:45`, its text's height), the homepage strip (`launch-sash.css:9`, 34px) and the stage-exit HUD button (`stage-exit.css:11`, 42px wide, one game at 320x568). A 44px footer would put 2 games' last answer control (matrix-crunch, prime-or-composite) and 1 game's Next (scale-factor-scaling) newly below the fold, all at 320x568 normal; no other size or mode changes. Page-owned hits on 112 of 118 pages (worst: trig-wars' range slider, 278x3). Unmeasured: the question screens of just-pythag-it-bruv and maffscards (no option group, input or submit), so no STOP.
 - **Decided for you:** (1) On main the homepage is the games portal (`index.html`), so it is measured once, as both. (2) The 6 P's and Big School Begins go through `measure_one()` with its URL rewritten from `/games/<key>/` to the page's path, and `declared_start` answers "" for those two keys in the survey's own process; `measure-phone-fit.py` is not changed. (3) Other pages: when-will-i-use-this/angles and parents/fractions (both carry the shared bar or footer); the room is Big School Begins. (4) Raw rows keep each screen's counts and only its hits and inline links, not every passing target (about 1.7 MB a mode as it is). (5) A rule's selector is ignored as a size source when it is the bare universal reset (`*`), and an ancestor counts only when its box is the target's size (within 2px): a first run blamed `* { padding: 0 }` and `body { min-height: 100vh }`. (6) The table adds "Pages loading the file" (a static count) beside the pages measured, as a part is seen only on the screens surveyed. (7) Off-screen elements (parked skip links) are not counted. (8) The inferred column is read from each part's CSS, never measured.
 - **Next:** Gate green; merge with merge-pr.py; Project Claude reviews after merge; Jon rules on the fix (Project Claude adds the todo row then).
+- **Merged (recorded by NEW-LOOK-A's first commit; each run confirmed with gh api):** 9 Dec, 20:19 UTC, as 63408f5 (squash, #1019) by merge-pr.py on its first run. PR head 6a91e19; its Gate passed there (check-site 48392443215, phone-fit-full 48392443187). Main on 63408f5: check-site 48396322787 (done 20:43 UTC), phone-fit-full 48396322756 and the pages build 48396318592, each success on attempt 1. end-task removed the worktree and branch; its contract moved to `docs/history/contracts/2026-12-09-tap-target-survey.md`.
+Record: agent Claude Code; wall from the contract's send to main green (9 Dec 20:43 UTC); review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-07 (home): PAIR-FRACTIONS (The 6 P's pair boxes can take fractions; straight-line graphs gets its 32 run-over-rise slips back)
 

@@ -1,22 +1,35 @@
-/* The game theme: one adult register for every game (canon §7.5, Jon's ruling of 2 Oct 2026).
+/* The game theme: one adult register for every game (canon §7.5, Jon's ruling of 2 Oct 2026),
+   in the new look (contract NEW-LOOK-C1, 11 Dec 2026).
 
-   Until October 2026 every game styled itself from scratch, and canon licensed a light,
-   playful row (Nunito + Press Start 2P) for any game a Year 6 or KS3 student might play.
-   The register drifted game by game: pixel fonts in six games, twelve games rendering a
-   different row from the one canon gave them, colour names that differ between games.
+   The new look is site.css's: warm paper instead of cool grey, near-black ink instead of navy.
+   There is ONE palette, cream, for every game (Jon, 11 Dec 2026, contract NEW-LOOK-C1b: the dark
+   palette for post-16 games is retired). It takes site.css's tokens (paper #fff7e3, white #fffdfa,
+   cream #f3ead2, ink #211c19, muted #5e5347, line-strong #8f7b55). --correct, --wrong and --hint
+   are unchanged. Games load this file, never site.css, so the look changes here once for every game.
+
    This file is the one source, on the footer's pattern (canon §7.5.2): the tokens and the
    fonts live here, scripts/check-theme.py holds each migrated game to it in CI.
 
-   - The palette is set by data-theme on <html>, "light" or "dark". It is never chosen per
-     game: check-theme.py derives it from the game's roster levels (canon §7.5).
+   - Every game carries data-theme="light" on <html>; the tokens below hang on it. It is never
+     chosen per game: check-theme.py gives light for every roster level (canon §7.5).
    - Base tokens, which a game must never redefine: --bg --surface --surface-alt --text
      --muted --border --correct --wrong --hint --font-text --font-num. A game sets its own
      --accent and --accent-dim, and any non-base tokens it needs (its own data colours).
    - Fonts: Outfit for text, JetBrains Mono for numbers and code. Nothing else, except
      OpenDyslexic in Aa mode, which wins: body.accessible switches both font tokens, so
      every rule written with var(--font-text) or var(--font-num) follows it.
-   - Contrast (WCAG AA, 4.5:1 for text) is measured and recorded in canon §7.5. Change a
-     colour here only with the ratios re-measured.
+
+   CONTRAST (WCAG 2 AA: 4.5:1 for text, 3:1 for the border that identifies a control).
+   Every base pair, measured (relative luminance, WCAG 2 formula). Change a colour here only
+   with this table re-measured. A game's own --accent is measured per game (NEW-LOOK-C1 report).
+
+     light              --bg #fff7e3   --surface #fffdfa   --surface-alt #f3ead2
+     --text    #211c19      15.80          16.62               14.07
+     --muted   #5e5347       7.01           7.38                6.24
+     --correct #166534       6.68           7.02                5.95
+     --wrong   #b91c1c       6.06           6.37                5.39
+     --hint    #a14a05       5.62           5.91                5.01
+     --border  #8f7b55       3.83           4.03                (not text)
 
    It coexists with opendyslexic.css (font faces only) and site-footer.css (its own
    colours, no font) without touching either. */
@@ -34,42 +47,27 @@
   --font-num: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-/* Light: sits beside the portal (white surfaces, navy text). */
+/* Light: sits beside the portal (warm paper, ink text). */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-alt: #f1f5f9;
-  --text: #1a2744;
-  --muted: #526077;
-  --border: #e2e8f0;
+  --bg: #fff7e3;
+  --surface: #fffdfa;
+  --surface-alt: #f3ead2;
+  --text: #211c19;
+  --muted: #5e5347;
+  --border: #8f7b55;
   --correct: #166534;
   --wrong: #b91c1c;
   --hint: #a14a05;
 }
 
-/* Dark. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0f1420;
-  --surface: #182033;
-  --surface-alt: #212b42;
-  --text: #e8ecf4;
-  --muted: #a3adc2;
-  --border: #2e3850;
-  --correct: #4ade80;
-  --wrong: #fb7185;
-  --hint: #fbbf24;
-}
-
 /* Aa mode: OpenDyslexic for everything written with the font tokens, and the reduced-glare
-   page backgrounds the per-game Aa snippet has always used (cream on light, deep navy on dark). */
+   page background the per-game Aa snippet has always used (cream). */
 body.accessible {
   --font-text: 'OpenDyslexic', sans-serif;
   --font-num: 'OpenDyslexic', monospace;
 }
 :root[data-theme="light"] body.accessible { --bg: #fdf6e3; }
-:root[data-theme="dark"] body.accessible { --bg: #12141f; }
 
 body {
   background: var(--bg);

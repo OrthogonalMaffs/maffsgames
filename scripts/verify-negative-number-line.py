@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones) |
+# ci-shards: Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones) |  | 2
 """Negative Number Line: every key recomputed, Place It marked by exact match through real taps,
 and every target reachable on a phone.
 
@@ -56,9 +56,14 @@ fails the run): the wrong options kept to -12..12 again (4 - 7 offers 11), a rig
 a wrong answer that moves on by itself, and Order Them's and Calculate's spent controls left on screen
 after a wrong answer (each run also plays the phones' wrong-answer screens). It runs unless --no-selftest. No file is touched.
 
-    python scripts/verify-negative-number-line.py [--verbose] [--no-selftest] [--chromium PATH]
+    python scripts/verify-negative-number-line.py [--verbose] [--no-selftest] [--chromium PATH] [--shard I/K] [--list-units]
+
+The work is named units (contract NNL-SHARD, 11 Dec 2026; scripts/ci_shards.py): the bank's keys, the Calculate options, the moving on,
+Place It at 1000px, the arrow keys, each phone, each wrong-answer screen (every phone, normal and Aa) and each planted fault. CI runs
+part I of K, scripts/ci-groups.py choosing K; no --shard runs every unit, exactly as before. Each unit opens its own page.
 """
 import argparse
+import contextlib
 import copy
 import os
 import sys
@@ -538,29 +543,46 @@ def wrong_fit_pass(rep, page, bank, size, aa, enforce=True):
     print('  %s: after a wrong answer, %s%s' % (tag, '; '.join(out), '' if enforce else ' (measured, not failed: the Aa exception)'))
 
 
+WRONG_FIT_RUNS = [(s, False) for s in PHONES] + [(s, True) for s in AA_PHONES] + [((320, 568), True)]
+
+
+def wrong_fit_id(size, aa):
+    return 'wrong answers %dx%d%s' % (size[0], size[1], ' Aa' if aa else '')
+
+
+def wrong_fit_run(rep, pw, base, chromium, bank, size, aa, page_plant=None):
+    """Order Them's and Calculate's wrong-answer screens on one phone, normal or Aa (NNL-PHONE-NEXT). Returns its page errors."""
+    browser, page, errs = open_page(pw, base, chromium, size, True, False, page_plant, aa=aa)
+    if bank is None:                       # a unit of its own: the bank is read from this page
+        bank = page.evaluate(BANK_JS)
+    if not aa:
+        spent_pass(rep, page, bank)
+    wrong_fit_pass(rep, page, bank, size, aa, enforce=not (aa and size == (320, 568)))
+    close(browser, page)
+    return errs
+
+
 def phones_wrong_fit(rep, pw, base, chromium, bank, page_plant=None):
-    """Order Them's and Calculate's wrong-answer screens on every phone, normal and Aa (NNL-PHONE-NEXT)."""
+    """Every wrong-answer screen, on every phone, normal and Aa: a planted fault's run does all of them."""
     errors = []
-    for size, aa in [(s, False) for s in PHONES] + [(s, True) for s in AA_PHONES] + [((320, 568), True)]:
-        browser, page, errs = open_page(pw, base, chromium, size, True, False, page_plant, aa=aa)
-        if not aa:
-            spent_pass(rep, page, bank)
-        wrong_fit_pass(rep, page, bank, size, aa, enforce=not (aa and size == (320, 568)))
-        close(browser, page)
-        errors += errs
+    for size, aa in WRONG_FIT_RUNS:
+        errors += wrong_fit_run(rep, pw, base, chromium, bank, size, aa, page_plant)
     return errors
 
 
+BANK_JS = 'JSON.parse(JSON.stringify({PLACE: PLACE_QUESTIONS, ORDER: ORDER_QUESTIONS, CALC: CALC_QUESTIONS}))'
+
+
 def run_page(rep, chromium=None, verbose=False, patched_helper=False, page_plant=None):
-    """Returns (bank, clicks, option buttons read). A self-test run does only what its plant needs: the
-    desktop marking (patched_helper), or the Calculate options and the moving on (page_plant)."""
+    """A self-test run's page work: it does only what its plant needs, the desktop marking (patched_helper), or the
+    Calculate options, the moving on and every wrong-answer screen (page_plant). The checks of an unplanted run are
+    the units of run_units()."""
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
         with sync_playwright() as pw:
             browser, page, errors = open_page(pw, base, chromium, (1000, 900), False, patched_helper, page_plant)
-            bank = page.evaluate('JSON.parse(JSON.stringify({PLACE: PLACE_QUESTIONS, ORDER: ORDER_QUESTIONS, '
-                                 'CALC: CALC_QUESTIONS}))')
+            bank = page.evaluate(BANK_JS)
             if not patched_helper:
                 read = calc_options_pass(rep, page, bank['CALC'])
                 advance_pass(rep, page, bank)
@@ -572,33 +594,104 @@ def run_page(rep, chromium=None, verbose=False, patched_helper=False, page_plant
                 for e in errors:
                     rep.fail('page', 'error', e)
                 return bank, 0, read
-            if not patched_helper:
+            clicks = desktop_pass(rep, page, bank['PLACE'], verbose)
+            close(browser, page)
+            for e in errors:
+                rep.fail('page', 'error', e)
+            return bank, clicks, 0
+    finally:
+        proc.terminate()
+        proc.wait()
+
+
+# The checks of an unplanted run, in run order. Each is one unit (contract NNL-SHARD) and opens its own page.
+CHECK_UNITS = (['bank keys', 'Calculate options', 'moving on', 'helper and Place It at 1000px', 'arrow keys']
+               + ['phone %dx%d' % s for s in PHONES] + [wrong_fit_id(s, aa) for s, aa in WRONG_FIT_RUNS])
+
+
+def read_bank(chromium=None):
+    """The bank, read from the page as served."""
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser, page, _ = open_page(pw, base, chromium, (1000, 900), False, False)
+            bank = page.evaluate(BANK_JS)
+            close(browser, page)
+            return bank
+    finally:
+        proc.terminate()
+        proc.wait()
+
+
+def run_units(rep, ran, shard=None, chromium=None, verbose=False):
+    """The unplanted run's checks named in `ran` (CHECK_UNITS ids), each timed as its unit, in run order. Returns the counts
+    {'items', 'clicks', 'read'} of the units that ran."""
+    from playwright.sync_api import sync_playwright
+    stats = {'items': None, 'clicks': 0, 'read': 0}
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            def timed(uid):
+                return shard.unit(uid) if shard else contextlib.nullcontext()
+
+            def on_desktop(uid, fn):
+                with timed(uid):
+                    browser, page, errors = open_page(pw, base, chromium, (1000, 900), False, False)
+                    fn(page, page.evaluate(BANK_JS))
+                    close(browser, page)
+                    for e in errors:
+                        rep.fail('page', 'error', e)
+
+            def calc(page, bank):
+                stats['read'] += calc_options_pass(rep, page, bank['CALC'])
+                if verbose:
+                    print('  %d Calculate option buttons read (%d items, %d seeds each)' % (stats['read'], len(bank['CALC']), len(SEEDS)))
+
+            def helper_and_place(page, bank):
                 h = page.evaluate(JS_HELPER)
                 for (p, t, got), want in zip(h['cases'], HELPER_WANT):
                     if got is not want:
                         rep.fail('MaffsNumberLine', 'snapped', 'placed %s, target %s gave %s, expected %s' % (p, t, got, want))
                 if 'must snap (canon §7.1.2)' not in h['cont']:
                     rep.fail('MaffsNumberLine', 'continuous', 'expected a throw "must snap (canon §7.1.2)", got %r' % h['cont'])
-            clicks = desktop_pass(rep, page, bank['PLACE'], verbose)
-            if not patched_helper:
-                keys_pass(rep, page)
-            close(browser, page)
-            if not patched_helper:
-                for size in PHONES:
-                    browser, page, errs = open_page(pw, base, chromium, size, True, False)
-                    phone_pass(rep, page, bank['PLACE'], size, verbose)
-                    close(browser, page)
-                    errors += errs
-                errors += phones_wrong_fit(rep, pw, base, chromium, bank)
-            for e in errors:
-                rep.fail('page', 'error', e)
-            return bank, clicks, 0 if patched_helper else read
+                stats['clicks'] += desktop_pass(rep, page, bank['PLACE'], verbose)
+
+            def bank_keys(page, bank):
+                stats['items'] = sum(len(v) for v in bank.values())
+                check_bank(rep, bank, verbose)
+
+            desktop = {'bank keys': bank_keys, 'Calculate options': calc,
+                       'moving on': lambda page, bank: advance_pass(rep, page, bank),
+                       'helper and Place It at 1000px': helper_and_place,
+                       'arrow keys': lambda page, bank: keys_pass(rep, page)}
+            for uid in ran:
+                if uid in desktop:
+                    on_desktop(uid, desktop[uid])
+                    continue
+                with timed(uid):
+                    size = next((s for s in PHONES if uid == 'phone %dx%d' % s), None)
+                    if size:
+                        browser, page, errors = open_page(pw, base, chromium, size, True, False)
+                        phone_pass(rep, page, page.evaluate(BANK_JS)['PLACE'], size, verbose)
+                        close(browser, page)
+                    else:
+                        size, aa = next((s, a) for s, a in WRONG_FIT_RUNS if wrong_fit_id(s, a) == uid)
+                        errors = wrong_fit_run(rep, pw, base, chromium, None, size, aa)
+                    for e in errors:
+                        rep.fail('page', 'error', e)
     finally:
         proc.terminate()
         proc.wait()
+    return stats
 
 
-def selftest(bank, chromium):
+def plant_id(name):
+    return 'plant ' + name
+
+
+def selftest(bank, chromium, mine=None, shard=None):
+    """The planted faults named in `mine` (plant_id of each; all when None), each timed as its unit."""
     lines, ok = [], True
     base = Report()
     check_bank(base, bank)
@@ -618,12 +711,10 @@ def selftest(bank, chromium):
 
     def calc_key(b):
         b['CALC'][0]['answer'] += 1
-    expect('wrong Calculate key (first item + 1)', calc_key)
 
     def order_key(b):
         a = b['ORDER'][0]['answer']
         a[0], a[1] = a[1], a[0]
-    expect('wrong Order Them key (first two swapped)', order_key)
 
     def page_run(name, **kw):
         nonlocal ok
@@ -636,10 +727,21 @@ def selftest(bank, chromium):
             return
         record(name, rep, [])
 
-    page_run('0.5 tolerance planted in the helper', patched_helper=True)        # the audit's F1, F2
+    steps = [('wrong Calculate key (first item + 1)', lambda: expect('wrong Calculate key (first item + 1)', calc_key)),
+             ('wrong Order Them key (first two swapped)', lambda: expect('wrong Order Them key (first two swapped)', order_key)),
+             ('0.5 tolerance planted in the helper', lambda: page_run('0.5 tolerance planted in the helper', patched_helper=True))]  # the audit's F1, F2
     for plant in PAGE_PLANTS:
-        page_run(plant[0], page_plant=plant)
+        steps.append((plant[0], lambda plant=plant: page_run(plant[0], page_plant=plant)))
+    for name, fn in steps:
+        if mine is not None and plant_id(name) not in mine:
+            continue
+        with (shard.unit(plant_id(name)) if shard else contextlib.nullcontext()):
+            fn()
     return ok, lines
+
+
+PLANT_UNITS = [plant_id(n) for n in (['wrong Calculate key (first item + 1)', 'wrong Order Them key (first two swapped)',
+                                      '0.5 tolerance planted in the helper'] + [p[0] for p in PAGE_PLANTS])]
 
 
 def main():
@@ -651,23 +753,31 @@ def main():
     ap.add_argument('--verbose', action='store_true')
     ap.add_argument('--no-selftest', action='store_true')
     ap.add_argument('--chromium', help='Chromium executable (a cloud sandbox: /opt/pw-browsers/chromium)')
+    bc.shard_args(ap)
     args = ap.parse_args()
 
+    # Every unit, in the order of the full run: the checks, then the plants.
+    shard = bc.Shard(__file__, args)
+    mine = shard.pick(CHECK_UNITS + ([] if args.no_selftest else PLANT_UNITS))
+    ran = [u for u in mine if u in CHECK_UNITS]
+    planted = [u for u in mine if u in PLANT_UNITS]
+
     rep = Report()
-    bank, clicks, read = run_page(rep, args.chromium, args.verbose)
-    check_bank(rep, bank, args.verbose)
+    stats = run_units(rep, ran, shard, args.chromium, args.verbose) if ran else {'items': None, 'clicks': 0, 'read': 0}
     for f in rep.fails:
         print('FAIL ' + f)
     ok = not rep.fails
-    if not args.no_selftest:
-        s_ok, lines = selftest(bank, args.chromium)
+    if planted:
+        s_ok, lines = selftest(read_bank(args.chromium), args.chromium, mine, shard)
         print('\nFault-injection self-test (patched copies; no file is touched):')
         for ln in lines:
             print(ln)
         ok = ok and s_ok
-    print('\n%s: %d FAIL(s); %d items (Order Them and Calculate keys recomputed), %d placements marked in '
-          'Chromium, %d Calculate option buttons read (every one on the line), every target reached on three '
-          'phones' % ('PASS' if ok else 'FAILED', len(rep.fails), sum(len(v) for v in bank.values()), clicks, read))
+    print('\n%s: %d FAIL(s); %s%d placements marked in Chromium, %d Calculate option buttons read (every one on the line)%s'
+          % ('PASS' if ok else 'FAILED', len(rep.fails),
+             '%d items (Order Them and Calculate keys recomputed), ' % stats['items'] if stats['items'] else '',
+             stats['clicks'], stats['read'],
+             ', every target reached on three phones' if all(u in mine for u in CHECK_UNITS) else ''))
     return 0 if ok else 1
 
 

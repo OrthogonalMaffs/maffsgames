@@ -14,7 +14,11 @@ THE GATE (canon 7.6.1; Jon's rulings of 26 Oct 2026): in normal mode at every si
 without knowing it. In Aa mode at 320x568, the recorded exception (OpenDyslexic cannot fit a long GCSE prompt and
 its feedback on that screen), the options must START above the fold, and an overflow beyond that is WARN.
 --laptop (ruling R2): at 1366x768 and 1280x720, normal mode, the last answer option AND Next after a wrong answer
-end above the fold. In every mode the page must not scroll sideways, on the asking screen or after a wrong answer.
+end above the fold. And (Jon, 12 Dec 2026) for a game with a start picture, a cover or its own art as
+scripts/apply-start-art.py classifies it, the Start control is measured twice on the start screen, as served and with the
+picture hidden: the entry "1280x720 start" fails only when Start ends above the fold without the picture and below it
+with it. Below the fold either way is a tall start screen: reported (todo SLIM-START), never judged. Phones: the start
+screen is reported only. In every mode the page must not scroll sideways, on the asking screen or after a wrong answer.
 A canvas question (no option group, input or submit) is measured by the canvas's own box and the buttons beside it.
 A container marked data-mfg-aside="<what>" (a leaderboard) holds no part of the answer: its controls are never counted
 or pressed, and an option group found inside one FAILS (ASIDE_GUARD), whatever the lists say.
@@ -81,6 +85,10 @@ import bank_common as bc  # noqa: E402
 _spec = importlib.util.spec_from_file_location("check_site", os.path.join(HERE, "check-site.py"))
 cs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cs)
+
+_spec_sa = importlib.util.spec_from_file_location("apply_start_art", os.path.join(HERE, "apply-start-art.py"))
+sa = importlib.util.module_from_spec(_spec_sa)
+_spec_sa.loader.exec_module(sa)
 
 ROOT = bc.ROOT
 SIZES = [(320, 568), (375, 667), (390, 844)]
@@ -302,7 +310,8 @@ CORRECT_INIT = r"""
     return parts.join('|');
   };
 
-  // The start screen, reported, never judged (Jon's correction, 26 Oct 2026): where the level picker (the option
+  // The start screen: reported on phones (Jon's correction, 26 Oct 2026), judged on a laptop for a game with a start
+  // picture (Jon, 12 Dec 2026): where the level picker (the option
   // group tier 3 finds on the start screen) and the Start control end against the fold.
   window.__pfStart = function () {
     window.__mfgProbe();
@@ -510,10 +519,22 @@ async def measure_one(browser, base, slug, size, args):
             pass
         await settle(page)
 
-        # The start screen, as it first shows, for the report (never judged): measured before anything is pressed.
+        # The start screen, as it first shows, for the report (judged only on a laptop, with a start picture): measured before anything is pressed.
         if not (await ev("window.__mfgStats()"))["started"]:
             await ev("window.scrollTo(0, 0)")
             out["start"] = await ev("window.__pfStart()")
+            # Laptop, a game with a start picture (Jon, 12 Dec 2026): the same measurement with the picture hidden, then
+            # the style removed and the layout settled again before anything is pressed, so every later measurement is
+            # the page as served. The gate is the difference (start_sizes).
+            sel = picture_selector(slug) if getattr(args, "laptop", False) else None   # check-contrast.py hands measure_one its own args
+            if sel:
+                await ev("""(sel) => { const st = document.createElement('style'); st.id = '__pfHidePic';
+                    st.textContent = sel + '{display:none!important}'; document.head.appendChild(st); }""", sel)
+                await settle(page)
+                await ev("window.scrollTo(0, 0)")
+                out["start_nopic"] = await ev("window.__pfStart()")
+                await ev("(() => { const st = document.getElementById('__pfHidePic'); if (st) st.remove(); })()")
+                await settle(page)
 
         # Getting to question 1, generically (contract PHONE-FIT-DRIVER): the first level or option, then Start,
         # waiting for the layout to settle after every press, so a timed banner (the Core Maths papers' two-second
@@ -645,14 +666,68 @@ def size_key(r):
     return "%dx%d" % (r["w"], r["h"])
 
 
-def gate_sizes(rows, mode="normal"):
+def has_picture(slug):
+    """Does the game open on a start picture (a cover or its own art)? Decided by apply-start-art.py's own classification
+    (START-LAPTOP, Jon, 12 Dec 2026), never a second list."""
+    try:
+        with open(sa.page(slug), encoding="utf-8") as fh:
+            return sa.has_start_picture(slug, fh.read())
+    except OSError:
+        return False
+
+
+def picture_selector(slug):
+    """The CSS selector of the game's start picture, from apply-start-art.py (None: no picture)."""
+    try:
+        with open(sa.page(slug), encoding="utf-8") as fh:
+            return sa.start_picture_selector(slug, fh.read())
+    except OSError:
+        return None
+
+
+def _start_pair(r):
+    """(served Start, Start with the picture hidden) for one row, or None when either was not measured: no picture, or no
+    Start control found."""
+    a = (r.get("start") or {}).get("start")
+    b = (r.get("start_nopic") or {}).get("start")
+    return (a, b) if a and b else None
+
+
+def start_sizes(rows):
+    """Jon's ruling (12 Dec 2026): "<size> start" fails only when the start PICTURE pushes Start below the fold, that is
+    Start ends above the fold with the picture hidden and below it as served. A game whose Start control was not found,
+    or that has no picture, is not judged."""
+    out = []
+    for r in rows:
+        p = _start_pair(r)
+        if p and p[0]["bottom"] > p[0]["fold"] and p[1]["bottom"] <= p[1]["fold"]:
+            out.append(size_key(r) + " start")
+    return out
+
+
+def tall_sizes(rows):
+    """The sizes at which Start ends below the fold with the picture hidden too: a tall start screen, reported, never
+    judged (todo SLIM-START). Each is (size, served bottom, bottom without the picture, fold)."""
+    out = []
+    for r in rows:
+        p = _start_pair(r)
+        if p and p[0]["bottom"] > p[0]["fold"] and p[1]["bottom"] > p[1]["fold"]:
+            out.append((size_key(r), p[0]["bottom"], p[1]["bottom"], p[1]["fold"]))
+    return out
+
+
+def gate_sizes(rows, mode="normal", picture=False):
     """The entries at which a game fails THE GATE (canon 7.6.1, Jon's rulings of 26 Oct 2026). Phones (modes "normal"
     and "aa"): the LAST answer control must end above the fold, in normal mode at every size and in Aa mode at 375x667
     and 390x844; in Aa at 320x568, the recorded exception, the controls must START above the fold; an entry is the
     size, "320x568". Laptops (mode "laptop", ruling R2): at 1366x768 and 1280x720 the last answer control AND Next after
     a wrong answer end above the fold; an entry is the size and the control, "1280x720 option" or "1280x720 next".
+    On a laptop a game with a start picture is measured twice on its start screen, as served and with the picture hidden
+    (Jon, 12 Dec 2026): the entry "1280x720 start" is a failure only when Start ends above the fold without the picture
+    and below it with it. Below the fold either way is a tall start screen (tall_sizes): reported, never judged. A game
+    with no picture, or no Start control found, is not judged on it.
     A size whose asking screen was not reached is not judged here (UNMEASURABLE is the game-level case)."""
-    out = []
+    out = start_sizes(rows) if picture and mode == "laptop" else []
     for r in rows:
         a = r["ask"]
         if not a:
@@ -680,7 +755,7 @@ def sideways_sizes(rows):
             if any(m and m["sw"] > m["vw"] for m in (r["ask"], r["wrong"]))]
 
 
-def classify(rows, mode="normal", known=(), unmeasurable_listed=False, sideways=(), exempt=None):
+def classify(rows, mode="normal", known=(), unmeasurable_listed=False, sideways=(), exempt=None, picture=False):
     """One game's sizes in one mode -> (status, severity, detail).
 
     THE GATE (gate_sizes) and SIDEWAYS SCROLL (sideways_sizes), each against its own list in phone-fit-state.json. A
@@ -693,7 +768,7 @@ def classify(rows, mode="normal", known=(), unmeasurable_listed=False, sideways=
 
     exempt (the game's reason on the "scroll-exempt" list, canon 7.6.1's recorded exception for exam-length items,
     Jon 20 Nov 2026): the game may scroll at every size, so the fold is measured and reported (SCROLL_EXEMPT), never
-    failed and never STALE. Still required: no sideways scroll (against its sideways list, as for every game), and a
+    failed and never STALE. The laptop start rule (picture=True) still holds. Still required: no sideways scroll (against its sideways list, as for every game), and a
     Next control after a wrong answer wherever the driver produced one (no Next there is HARD_FAIL)."""
     known, sideways = set(known or ()), set(sideways or ())
     guard = [size_key(r) for r in rows if r.get("inAside")]
@@ -725,6 +800,13 @@ def classify(rows, mode="normal", known=(), unmeasurable_listed=False, sideways=
         if stale_side:
             return STALE, -10 ** 3, ("on the sideways list at %s but does not scroll sideways there: take it off (the lists"
                                      " only shrink)" % ", ".join(stale_side))
+        if picture and mode == "laptop":
+            st_now = start_sizes(rows)
+            new_st = [k for k in st_now if k not in known]
+            if new_st:
+                return HARD_FAIL, 0, "scroll-exempt, but the Start control ends below the fold, not on the known-failures list: " + ", ".join(new_st)
+            if sorted(k for k in known if k.endswith(" start") and k not in st_now):
+                return STALE, -10 ** 3, "on the known-failures list at a start entry that now fits: take it off (the lists only shrink)"
         below = []
         for r in asks:
             a = r["ask"]
@@ -740,6 +822,9 @@ def classify(rows, mode="normal", known=(), unmeasurable_listed=False, sideways=
     def edge(k):
         size, _, what = k.partition(" ")
         r = by[size]
+        if what == "start":
+            s = r["start"]["start"]
+            return "%s (Start %d / %d)" % (size, s["bottom"], s["fold"])
         if what == "next":
             return "%s (Next %d / %d)" % (size, r["wrong"]["bottom"], r["wrong"]["fold"])
         a = r["ask"]
@@ -749,9 +834,9 @@ def classify(rows, mode="normal", known=(), unmeasurable_listed=False, sideways=
 
     def over(k):
         size, _, what = k.partition(" ")
-        m = by[size]["wrong"] if what == "next" else by[size]["ask"]
+        m = by[size]["start"]["start"] if what == "start" else by[size]["wrong"] if what == "next" else by[size]["ask"]
         return m["bottom"] - m["fold"]
-    gate, side = gate_sizes(rows, mode), sideways_sizes(rows)
+    gate, side = gate_sizes(rows, mode, picture), sideways_sizes(rows)
     sev = max([over(k) for k in gate] + [0])
     new = [k for k in gate if k not in known]
     new_side = [k for k in side if k not in sideways]
@@ -840,7 +925,7 @@ def write_report(results, path, elapsed, mode="normal", only=None, sizes=None, r
     for slug, rows in by.items():
         rows.sort(key=lambda r: r["w"])
         st, sev, detail = classify(rows, mode, known.get(slug, ()), slug in unmeasurable, sideways.get(slug, ()),
-                                   exempt.get(slug))
+                                   exempt.get(slug), picture=mode == "laptop" and has_picture(slug))
         if report:
             st = {HARD_FAIL: BELOW_REPORT, UNMEASURABLE_NEW: UNMEASURABLE}.get(st, st)
         games.append((st, sev, slug, rows, detail))
@@ -899,10 +984,11 @@ def write_report(results, path, elapsed, mode="normal", only=None, sizes=None, r
                  + ([cell(r["wrong"]) for r in rows] or ["–"] * len(szs)) + [side, detail.replace("|", "/")])
         lines.append("| " + " | ".join(cells) + " |")
 
-    # The start screen, measured and reported, never judged (Jon's correction to PHONE-FIT-DRIVER, 26 Oct 2026: a
-    # start-screen rule is his to rule on). A game that opens straight on its first question has no row.
+    # The start screen, measured and reported. On phones never judged (Jon's correction to PHONE-FIT-DRIVER, 26 Oct
+    # 2026); on a laptop the Start control of a game with a start picture is judged where the picture pushes it below the fold
+    # (Jon, 12 Dec 2026), in the status column above as the entry "<size> start"; tall start screens are listed below. A game that opens straight on its first question has no row.
     starts = [(g[2], g[3]) for g in games if any(r.get("start") for r in g[3])]
-    lines += ["", "## Start screen (report only: no pass or fail until Jon rules on a start-screen rule)", "",
+    lines += ["", "## Start screen (phones: report only; laptop: judged only where the picture pushes Start below the fold, Jon, 12 Dec 2026)", "",
               "Where the level picker (the option group on the start screen, if any) and the Start control end, as "
               "`bottom edge / fold`, before anything is pressed. `–`: none on that screen.", "",
               "| Game | " + " | ".join("Picker " + z for z in szs) + " | " + " | ".join("Start " + z for z in szs) + " |",
@@ -910,6 +996,15 @@ def write_report(results, path, elapsed, mode="normal", only=None, sizes=None, r
     for slug, rows in sorted(starts):
         lines.append("| `%s` | " % slug + " | ".join(cell((r.get("start") or {}).get("picker")) for r in rows) + " | "
                      + " | ".join(cell((r.get("start") or {}).get("start")) for r in rows) + " |")
+    if mode == "laptop":
+        talls = [(g[2], t) for g in games for t in tall_sizes(g[3])]
+        lines += ["", "## Tall start screens on a laptop (report only; todo SLIM-START)", "",
+                  "Start ends below the fold with the start picture hidden as well as with it: the picture is not the cause, so "
+                  "nothing is judged. %d entries. `served` is Start's bottom edge as the page loads, `no picture` with the picture "
+                  "hidden, both against the fold." % len(talls), "",
+                  "| Game | Size | Served | No picture | Fold |", "|---|---|---|---|---|"]
+        for slug, (size, served, nopic, fold) in sorted(talls, key=lambda x: (-x[1][2], x[0])):
+            lines.append("| `%s` | %s | %d | %d | %d |" % (slug, size, served, nopic, fold))
     # Declared non-answer regions (canon 7.6.1): what each one kept out of the measurement on the asking screen.
     asides = [(g[2], g[3]) for g in games if any(r.get("asides") for r in g[3])]
     lines += ["", "## Declared non-answer regions (`data-mfg-aside`)", "",
@@ -1064,6 +1159,28 @@ def selftest():
         ("laptop: no Next control is not judged", [lap(1366, 500, 0, found=False), lap(1280, 500, 0, found=False)], "laptop", (),
          False, "PASS (no Next)", ()),
     ]
+    # The laptop start rule (START-LAPTOP, Jon, 12 Dec 2026): a game with a start picture has its Start control above the
+    # fold. Planted: (name, rows, known entries, has a picture, wanted status).
+    def ls(rows, pairs):
+        """pairs: per row (served Start bottom, Start bottom with the picture hidden); None = Start control not found."""
+        out = []
+        for r, pr in zip(rows, pairs):
+            r = dict(r); f = r["ask"]["fold"]
+            mk = lambda b: {"picker": None, "start": {"top": b - 44, "bottom": b, "fold": f, "label": "Start"}}
+            r["start"], r["start_nopic"] = (None, None) if pr is None else (mk(pr[0]), mk(pr[1]))
+            out.append(r)
+        return out
+    fine, push, tall = (500, 480), (700, 500), (900, 800)
+    start_cases = [
+        ("laptop start: the picture pushes Start below", ls(lfit, [fine, push]), (), True, HARD_FAIL),
+        ("laptop start: the same, listed", ls(lfit, [fine, push]), ("1280x720 start",), True, KNOWN_FAIL),
+        ("laptop start: listed but fits (STALE)", ls(lfit, [fine, fine]), ("1280x720 start",), True, STALE),
+        ("laptop start: below with and without (tall, not judged)", ls(lfit, [tall, tall]), (), True, "PASS"),
+        ("laptop start: no picture (not judged)", ls(lfit, [None, None]), (), False, "PASS"),
+        ("laptop start: no Start control found (not judged)", ls(lfit, [None, None]), (), True, "PASS"),
+        ("laptop start: above the fold with the picture", ls(lfit, [fine, fine]), (), True, "PASS"),
+    ]
+    tall_ok = tall_sizes(ls(lfit, [tall, push])) == [("1366x768", 900, 800, 728)]
     # A canvas question measured by its box (classification; the page side is planted in Chromium below).
     def cv(r):
         r = dict(r); r["ask"] = dict(r["ask"], canvas=True); return r
@@ -1102,6 +1219,16 @@ def selftest():
         got = classify(rows, mode, known, unl, sw)[0]
         print("  %s  %-52s %s" % ("ok  " if got == want else "FAIL", name, got))
         ok = ok and got == want
+    print("  %s  %-52s" % ("ok  " if tall_ok else "FAIL", "tall start screens are listed, a pushed one is not"))
+    ok = ok and tall_ok
+    for name, rows, known, pic, want in start_cases:
+        got = classify(rows, "laptop", known, False, (), None, picture=pic)[0]
+        print("  %s  %-52s %s" % ("ok  " if got == want else "FAIL", name, got))
+        ok = ok and got == want
+    # A scroll-exempt game with a picture is still held to the start rule.
+    got = classify(ls(lfit, [fine, push]), "laptop", (), False, (), "exam-length items", picture=True)[0]
+    print("  %s  %-52s %s" % ("ok  " if got == HARD_FAIL else "FAIL", "scroll-exempt: laptop picture pushes Start", got))
+    ok = ok and got == HARD_FAIL
     for name, rows, aa, known, unl, want in cases:
         got = classify(rows, aa, known, unl)[0]
         print("  %s  %-52s %s" % ("ok  " if got == want else "FAIL", name, got))
@@ -1130,7 +1257,7 @@ def selftest():
         st = json.load(fh)
     phone = {"%dx%d" % s for s in SIZES}
     laptop = {"%dx%d" % s for s in LAPTOP_SIZES}
-    allowed = {"normal": phone, "aa": phone, "laptop": {k + " " + c for k in laptop for c in ("option", "next")}}
+    allowed = {"normal": phone, "aa": phone, "laptop": {k + " " + c for k in laptop for c in ("option", "next", "start")}}
     for mode in ("normal", "aa", "laptop"):
         for slug, sizes in st["known-failures"][mode].items():
             if not sizes or set(sizes) - allowed[mode]:

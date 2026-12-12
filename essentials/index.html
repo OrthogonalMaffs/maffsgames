@@ -22,45 +22,36 @@
 <script src="/schools/assets/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <style>
-  /* Canon 7.5's portal row, as /updates/ uses it: Outfit, white, navy, teal, adult register. */
-  :root {
-    --navy: #1a2744;
-    --teal: #0d9488;
-    --teal-dark: #0f766e;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --border: #e2e8f0;
-    --text: #1e293b;
-    --muted: #526077;
-  }
+  /* Colours and fonts are site.css tokens. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: 'Outfit', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    font-family: var(--font-text);
+    background: var(--paper);
+    color: var(--ink);
     line-height: 1.6;
     font-size: 1rem;
     overflow-wrap: anywhere;
   }
   .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-  h1 { color: var(--navy); font-size: 2rem; line-height: 1.2; margin-bottom: 0.4rem; }
-  .teacher-line { max-width: 760px; font-size: 1.1rem; font-weight: 600; color: var(--navy); margin-bottom: 1rem; }
+  h1 { color: var(--ink); font-size: 2rem; line-height: 1.2; margin-bottom: 0.4rem; }
+  .teacher-line { max-width: 760px; font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
   .intro { max-width: 760px; font-size: 1.05rem; margin-bottom: 1rem; }
   .how { max-width: 760px; color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
-  a { color: var(--teal-dark); }
-  a:hover { color: var(--navy); }
+  a { color: var(--teal); }
+  a:hover { color: var(--ink); }
   .topic { margin-bottom: 2.25rem; }
   .topic > h2 {
-    color: var(--navy);
+    color: var(--ink);
     font-size: 1.4rem;
     padding-bottom: 0.4rem;
     border-bottom: 3px solid var(--teal);
     margin-bottom: 1rem;
   }
   .note {
-    background: #f0fdfa;
+    background: var(--cream);
     border-left: 4px solid var(--teal);
     border-radius: 0 8px 8px 0;
     padding: 0.75rem 1rem;
@@ -71,19 +62,22 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: var(--white);
+    border: 1px solid var(--line-strong);
     border-top: 3px solid var(--teal);
     border-radius: 10px;
     padding: 0.9rem 1rem 1rem;
-    color: var(--text);
+    color: var(--ink);
     text-decoration: none;
+    overflow: hidden;
   }
-  .card:hover, .card:focus-visible { border-color: var(--teal); color: var(--text); }
-  .card-name { color: var(--navy); font-weight: 700; font-size: 1.08rem; }
+  /* The cover bleeds to the card's edges, cropped to a 3:1 band. */
+  .card .card-cover { width: auto; height: auto; aspect-ratio: 3 / 1; margin: -0.9rem -1rem 0.35rem; flex: none; }
+  .card:hover, .card:focus-visible { border-color: var(--teal); color: var(--ink); }
+  .card-name { color: var(--ink); font-weight: 700; font-size: 1.08rem; }
   .card-line { font-size: 0.95rem; }
   .card-spec { color: var(--muted); font-size: 0.85rem; }
-  .card-level { margin-top: auto; padding-top: 0.25rem; color: var(--teal-dark); font-weight: 600; font-size: 0.9rem; }
+  .card-level { margin-top: auto; padding-top: 0.25rem; color: var(--teal); font-weight: 600; font-size: 0.9rem; }
   @media (max-width: 480px) {
     .container { padding: 1.5rem 1rem 2.5rem; }
     h1 { font-size: 1.6rem; }
@@ -122,78 +116,91 @@
 <h2>Number</h2>
 <div class="cards">
 <a class="card" href="/games/six-sevens-bruv/" data-topic="number" data-calc="non-calc" data-mfg-item="six-sevens-bruv" data-slug="six-sevens-bruv" data-kind="one" data-keywords="times tables | multiplication | multiplication facts | multiplication grid | number facts | mental maths | resit | ks3">
+  <img class="card-cover" src="/docs/art/covers/six-sevens-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Six Sevens, Bruv</span>
   <span class="card-line">Times tables to 12 × 12, typed answers, with a grid that lights up as each fact is learned.</span>
   <span class="card-spec">GCSE spec: N2</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/free-daily-pizza/" data-topic="number" data-calc="non-calc" data-mfg-item="free-daily-pizza" data-slug="free-daily-pizza" data-kind="one" data-keywords="fractions decimals percentages | fdp | converting fractions | fraction to decimal | fraction to percentage | recurring decimal | simplifying fractions | percentage of an amount | fraction of an amount | one quantity as a percentage | resit | ks3">
+  <img class="card-cover" src="/docs/art/covers/free-daily-pizza-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Free Daily Pizza</span>
   <span class="card-line">Converting between fractions, decimals and percentages, with a new round every day.</span>
   <span class="card-spec">GCSE spec: N10–N11, N12, R9, R3</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/how-many-parts/?level=ks3" data-topic="number" data-calc="non-calc" data-mfg-item="how-many-parts" data-slug="how-many-parts" data-kind="choose" data-label="Foundation" data-key="ks3" data-keywords="fraction | adding fractions | subtracting fractions | multiplying fractions | dividing fractions | mixed number | improper fraction | common denominator | lowest common denominator | simplest form | bar model | resit | ks3 | foundation">
+  <img class="card-cover" src="/docs/art/covers/how-many-parts-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">How Many Parts?</span>
   <span class="card-line">Adding, taking away, multiplying and dividing fractions, with a chocolate bar: the bottom number says how many parts.</span>
   <span class="card-spec">GCSE spec: N2</span>
   <span class="card-level">Choose: Foundation</span>
 </a>
 <a class="card" href="/games/negative-number-line/" data-topic="number" data-calc="non-calc" data-mfg-item="negative-number-line" data-slug="negative-number-line" data-kind="one" data-keywords="negative number | number line | directed number | ordering negative numbers | ordering numbers | calculating across zero | integer">
+  <img class="card-cover" src="/docs/art/covers/negative-number-line-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Negative Number Line</span>
   <span class="card-line">Placing, ordering and calculating with negative numbers on a number line.</span>
   <span class="card-spec">GCSE spec: N2, N1</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/decimal-detective/" data-topic="number" data-calc="non-calc" data-mfg-item="decimal-detective" data-slug="decimal-detective" data-kind="one" data-keywords="decimal | ordering decimals | rounding decimals | decimal place | rounding to the nearest whole number | number line | place value">
+  <img class="card-cover" src="/docs/art/covers/decimal-detective-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Decimal Detective</span>
   <span class="card-line">Ordering, rounding and placing decimals on a number line.</span>
   <span class="card-spec">GCSE spec: N14–N16, N1</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/think-of-a-number/" data-topic="number" data-calc="non-calc" data-mfg-item="think-of-a-number" data-slug="think-of-a-number" data-kind="one" data-keywords="inverse operation | think of a number | working backwards | reverse operations | solving equations | number puzzle">
+  <img class="card-cover" src="/docs/art/covers/think-of-a-number-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Think of a Number</span>
   <span class="card-line">“I think of a number” puzzles, solved by undoing each step.</span>
   <span class="card-spec">GCSE spec: N3</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/factor-race/?level=year6" data-topic="number" data-calc="non-calc" data-mfg-item="factor-race" data-slug="factor-race" data-kind="link" data-label="Starter" data-key="year6" data-keywords="factor | finding factors | factors of a number | number of factors | ks3">
+  <img class="card-cover" src="/docs/art/covers/factor-race-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Factor Race</span>
   <span class="card-line">Two numbers: pick the one with more factors.</span>
   <span class="card-spec">GCSE spec: N4</span>
   <span class="card-level">Opens at: Starter</span>
 </a>
 <a class="card" href="/games/prime-factorisation/?level=year6" data-topic="number" data-calc="non-calc" data-mfg-item="prime-factorisation" data-slug="prime-factorisation" data-kind="link" data-label="Starter" data-key="year6" data-keywords="prime factorisation | prime factor | product of prime factors | product of primes | prime number | ks3 | gcse">
+  <img class="card-cover" src="/docs/art/covers/prime-factorisation-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Prime Sprint</span>
   <span class="card-line">Building a number’s prime factorisation, one prime at a time.</span>
   <span class="card-spec">GCSE spec: N4</span>
   <span class="card-level">Opens at: Starter</span>
 </a>
 <a class="card" href="/games/venn-diagrams-again/" data-topic="number" data-calc="both" data-mfg-item="venn-diagrams-again" data-slug="venn-diagrams-again" data-kind="one" data-keywords="hcf | lcm | highest common factor | lowest common multiple | prime factors | prime factorisation | venn diagram | multiples | factors | index form">
+  <img class="card-cover" src="/docs/art/covers/venn-diagrams-again-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Venn Diagrams AGAIN?</span>
   <span class="card-line">HCF and LCM by prime-factor Venn diagrams, in seven stages from filling the diagram to picking the powers.</span>
   <span class="card-spec">GCSE spec: N4</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/estimation-engine/" data-topic="number" data-calc="non-calc" data-mfg-item="estimation-engine" data-slug="estimation-engine" data-kind="one" data-keywords="estimation | estimate | rounding | significant figures | 1 significant figure | approximation | estimating calculations | foundation | gcse">
+  <img class="card-cover" src="/docs/art/covers/estimation-engine-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Estimation Engine</span>
   <span class="card-line">Rounding each number to 1 significant figure, then estimating: a mark for each step.</span>
   <span class="card-spec">GCSE spec: N14–N16</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/estimation-golf/?level=ks3" data-topic="number" data-calc="non-calc" data-mfg-item="estimation-golf" data-slug="estimation-golf" data-kind="choose" data-label="Foundation" data-key="ks3" data-keywords="estimation | estimate | approximation | rounding | mental maths">
+  <img class="card-cover" src="/docs/art/covers/estimation-golf-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Estimation Golf</span>
   <span class="card-line">Estimating answers: the closer the estimate, the nearer the hole.</span>
   <span class="card-spec">GCSE spec: N14–N16</span>
   <span class="card-level">Choose: Foundation</span>
 </a>
 <a class="card" href="/games/unit-converter/?level=gcse" data-topic="number" data-calc="calc" data-mfg-item="unit-converter" data-slug="unit-converter" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="unit conversion | converting units | metric units | metric conversion | length conversion | area conversion | volume conversion | litre | capacity | engineering unit | gcse">
+  <img class="card-cover" src="/docs/art/covers/unit-converter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Unit Converter</span>
   <span class="card-line">Converting units of length, area and volume.</span>
   <span class="card-spec">GCSE spec: N13</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/its-just-base-60-bruv/" data-topic="number" data-calc="non-calc" data-mfg-item="its-just-base-60-bruv" data-slug="its-just-base-60-bruv" data-kind="one" data-keywords="time | 24-hour clock | 12-hour clock | converting time | hours and minutes | decimal hours | duration | timetables | essentials">
+  <img class="card-cover" src="/docs/art/covers/its-just-base-60-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">It's Just Base 60, Bruv</span>
   <span class="card-line">Time: hours and minutes, the 12- and 24-hour clocks, durations and decimal hours. Four stages; no calculator.</span>
   <span class="card-spec">GCSE spec: N13</span>
@@ -206,54 +213,63 @@
 <h2>Algebra</h2>
 <div class="cards">
 <a class="card" href="/games/formula-plug-in/" data-topic="algebra" data-calc="non-calc" data-mfg-item="formula-plug-in" data-slug="formula-plug-in" data-kind="one" data-keywords="substitution | substituting into a formula | formula | area of a rectangle | area of a triangle | perimeter | volume of a cuboid | speed distance time | mean">
+  <img class="card-cover" src="/docs/art/covers/formula-plug-in-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Formula Plug-In</span>
   <span class="card-line">Substituting values into formulae.</span>
   <span class="card-spec">GCSE spec: R11, A2, G16</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/like-terms-collector/" data-topic="algebra" data-calc="non-calc" data-mfg-item="like-terms-collector" data-slug="like-terms-collector" data-kind="one" data-keywords="collecting like terms | like terms | simplifying expressions | simplify | algebraic expression | simplifying algebra">
+  <img class="card-cover" src="/docs/art/covers/like-terms-collector-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Like Terms Collector</span>
   <span class="card-line">Collecting like terms, building up to full simplification.</span>
   <span class="card-spec">GCSE spec: A4</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/linear-equation-solver/" data-topic="algebra" data-calc="non-calc" data-mfg-item="linear-equation-solver" data-slug="linear-equation-solver" data-kind="choose" data-label="GCSE" data-keywords="linear equation | solving equations | one-step equation | two-step equation | inverse operation | equations with brackets | equations with fractions | balance method | foundation | resit | gcse">
+  <img class="card-cover" src="/docs/art/covers/linear-equation-solver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Linear Equation Solver</span>
   <span class="card-line">Solving one- and two-step equations by choosing the inverse operation at each step.</span>
   <span class="card-spec">GCSE spec: A17</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/equation-builder/?level=ks3" data-topic="algebra" data-calc="non-calc" data-mfg-item="equation-builder" data-slug="equation-builder" data-kind="choose" data-label="Foundation" data-key="ks3" data-keywords="forming equations | forming expressions | writing a formula | word problem | worded problem | algebra | ks3 | gcse | btec">
+  <img class="card-cover" src="/docs/art/covers/equation-builder-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Equation Builder</span>
   <span class="card-line">Turning a word problem into an equation or formula.</span>
   <span class="card-spec">GCSE spec: A21</span>
   <span class="card-level">Choose: Foundation</span>
 </a>
 <a class="card" href="/games/four-quadrant-explorer/" data-topic="algebra" data-calc="non-calc" data-mfg-item="four-quadrant-explorer" data-slug="four-quadrant-explorer" data-kind="one" data-keywords="coordinate | four quadrants | coordinate grid | plotting points | reading coordinates | negative coordinates | x and y axis">
+  <img class="card-cover" src="/docs/art/covers/four-quadrant-explorer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Four Quadrant Explorer</span>
   <span class="card-line">Plotting and reading coordinates in all four quadrants.</span>
   <span class="card-spec">GCSE spec: A8</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/y-so-steep/" data-topic="algebra" data-calc="non-calc" data-mfg-item="y-so-steep" data-slug="y-so-steep" data-kind="one" data-keywords="straight line graph | equation of a straight line | gradient | y-intercept | linear graph | gradient from two points | parallel line | perpendicular line | negative reciprocal | gcse | foundation | higher">
+  <img class="card-cover" src="/docs/art/covers/y-so-steep-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Y So Steep?</span>
   <span class="card-line">The equation of a straight line in six stages, from reading m and c to parallel and perpendicular lines.</span>
   <span class="card-spec">GCSE spec: A9–A10</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/formula-unlocked/?level=gcse" data-topic="algebra" data-calc="calc" data-mfg-item="formula-unlocked" data-slug="formula-unlocked" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="changing the subject | rearranging formulae | make the subject | rearranging equations | formulae | subject appears twice | higher | gcse | a level">
+  <img class="card-cover" src="/docs/art/covers/formula-unlocked-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Formula Unlocked</span>
   <span class="card-line">Changing the subject of a formula, with hints when needed.</span>
   <span class="card-spec">GCSE spec: A5</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/formula-forge/?level=gcse" data-topic="algebra" data-calc="calc" data-mfg-item="formula-forge" data-slug="formula-forge" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="rearranging formulae | changing the subject | subject of a formula | rearrange formula | transposing formulae | inverse operation | literal equations | gcse | higher">
+  <img class="card-cover" src="/docs/art/covers/formula-forge-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Formula Forge</span>
   <span class="card-line">Rearranging formulae, step by step.</span>
   <span class="card-spec">GCSE spec: A5</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/sequence-solver/?level=ks3" data-topic="algebra" data-calc="both" data-mfg-item="sequence-solver" data-slug="sequence-solver" data-kind="choose" data-label="Foundation" data-key="ks3" data-keywords="nth term | sequence | arithmetic sequence | geometric sequence | quadratic sequence | term-to-term | common difference | fibonacci | sigma notation | sum to infinity | arithmetic series | geometric series | recurrence relation | ks3 | gcse | a level">
+  <img class="card-cover" src="/docs/art/covers/sequence-solver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Sequence Solver</span>
   <span class="card-line">Next terms, term-to-term rules and the nth term.</span>
   <span class="card-spec">GCSE spec: A23–A25</span>
@@ -266,36 +282,42 @@
 <h2>Ratio, proportion and percentages</h2>
 <div class="cards">
 <a class="card" href="/games/split-it/" data-topic="ratio" data-calc="both" data-mfg-item="split-it" data-slug="split-it" data-kind="choose" data-label="Foundation" data-keywords="ratio | simplifying ratio | equivalent ratio | sharing in a ratio | dividing in a ratio | ratio and fraction | unitary method | scaling a recipe | direct proportion | ks3 | gcse">
+  <img class="card-cover" src="/docs/art/covers/split-it-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Split It</span>
   <span class="card-line">Ratio: simplifying, sharing, scaling recipes and unit pricing. Pick a mode first.</span>
   <span class="card-spec">GCSE spec: R9</span>
   <span class="card-level">Choose: Foundation</span>
 </a>
 <a class="card" href="/games/proportion-blaster/?level=gcse" data-topic="ratio" data-calc="both" data-mfg-item="proportion-blaster" data-slug="proportion-blaster" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="direct proportion | inverse proportion | proportion | constant of proportionality | ratio | sharing in a ratio | three-part ratio | proportional to x squared | higher | gcse | a level">
+  <img class="card-cover" src="/docs/art/covers/proportion-blaster-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Proportion Blaster</span>
   <span class="card-line">Direct and inverse proportion, and sharing in a ratio.</span>
   <span class="card-spec">GCSE spec: R9</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/better-value/?level=gcse" data-topic="ratio" data-calc="calc" data-mfg-item="better-value" data-slug="better-value" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="best buy | value for money | unit price | unit pricing | break-even | cost-benefit analysis | comparing costs | tariff | financial maths | personal finance | core maths | gcse">
+  <img class="card-cover" src="/docs/art/covers/better-value-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Better Value</span>
   <span class="card-line">Comparing deals to find the better value.</span>
   <span class="card-spec">GCSE spec: R11</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/percentage-flip/?level=gcse" data-topic="ratio" data-calc="non-calc" data-mfg-item="percentage-flip" data-slug="percentage-flip" data-kind="link" data-label="GCSE" data-key="gcse" data-keywords="percentage | percentage of an amount | finding percentages | non-calculator percentages | percent | ks3 | gcse">
+  <img class="card-cover" src="/docs/art/covers/percentage-flip-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Percentage Flip</span>
   <span class="card-line">Percentages of amounts, worked out mentally.</span>
   <span class="card-spec">GCSE spec: N10–N11, N12</span>
   <span class="card-level">Opens at: GCSE</span>
 </a>
 <a class="card" href="/games/its-on-sale/" data-topic="ratio" data-calc="both" data-mfg-item="its-on-sale" data-slug="its-on-sale" data-kind="one" data-keywords="percentage | percentage of an amount | percentage increase | percentage decrease | percentage change | reverse percentage | original price | multiplier | simple interest | compound interest | depreciation | gcse">
+  <img class="card-cover" src="/docs/art/covers/its-on-sale-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">It's on Sale!</span>
   <span class="card-line">Sale prices, price rises, percentage change, reverse percentages and interest, in five short stages; a calculator in the last one only.</span>
   <span class="card-spec">GCSE spec: N12</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/squared-squirrel/" data-topic="ratio" data-calc="both" data-mfg-item="squared-squirrel" data-slug="squared-squirrel" data-kind="one" data-keywords="compound measure | compound unit | speed distance time | speed | density | pressure | unit price | rate | better value | units of speed | resit | ks3">
+  <img class="card-cover" src="/docs/art/covers/squared-squirrel-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Football Pitches per Squared Squirrel</span>
   <span class="card-line">Speed, density, pressure and best buys, worked out by reading the units: per means divide. Five short stages; a calculator in the last two only.</span>
   <span class="card-spec">GCSE spec: R11</span>
@@ -309,36 +331,42 @@
 <p class="note">Geometry is the thinnest section for now. More games are on the way before the June 2027 exams.</p>
 <div class="cards">
 <a class="card" href="/games/new-shapes/" data-topic="geometry" data-calc="non-calc" data-mfg-item="new-shapes" data-slug="new-shapes" data-kind="one" data-keywords="area of a parallelogram | area of a trapezium | volume of a prism | area | volume | parallelogram | trapezium | prism | area formula">
+  <img class="card-cover" src="/docs/art/covers/new-shapes-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">New Shapes</span>
   <span class="card-line">Area of parallelograms and trapezia, and volume of prisms.</span>
   <span class="card-spec">GCSE spec: G16</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/angle-ace/?level=year6" data-topic="geometry" data-calc="non-calc" data-mfg-item="angle-ace" data-slug="angle-ace" data-kind="choose" data-label="Starter" data-key="year6" data-keywords="angle fact | missing angle | angles in parallel lines | alternate angle | corresponding angle | co-interior angle | vertically opposite angle | angles on a straight line | angles at a point | angles in a triangle | geometric reason | gcse">
+  <img class="card-cover" src="/docs/art/covers/angle-ace-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Angle Ace</span>
   <span class="card-line">Finding missing angles and giving the reason.</span>
   <span class="card-spec">GCSE spec: G1–G3</span>
   <span class="card-level">Choose: Starter</span>
 </a>
 <a class="card" href="/games/shape-shifter/" data-topic="geometry" data-calc="non-calc" data-mfg-item="shape-shifter" data-slug="shape-shifter" data-kind="one" data-keywords="transformation | translation | reflection | rotation | enlargement | mirror line | centre of rotation | centre of enlargement | scale factor">
+  <img class="card-cover" src="/docs/art/covers/shape-shifter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Shape Shifter</span>
   <span class="card-line">Translating, reflecting and rotating shapes on a coordinate grid. Pick a mode first.</span>
   <span class="card-spec">GCSE spec: G7</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/just-pythag-it-bruv/" data-topic="geometry" data-calc="calc" data-mfg-item="just-pythag-it-bruv" data-slug="just-pythag-it-bruv" data-kind="one" data-keywords="pythagoras | pythagoras' theorem | hypotenuse | right-angled triangle | shorter side | missing side | pythagorean triple | resit | ks3 | foundation">
+  <img class="card-cover" src="/docs/art/covers/just-pythag-it-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Just Pythag It, Bruv</span>
   <span class="card-line">Pythagoras' theorem: find the missing side, from whole-number triangles to ladders and ramps. Calculator required (one is on screen).</span>
   <span class="card-spec">GCSE spec: G20</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/take-a-walk/" data-topic="geometry" data-calc="both" data-mfg-item="take-a-walk" data-slug="take-a-walk" data-kind="one" data-keywords="perimeter | area | circle | area of a circle | circumference | semicircle | compound shape | rectangle | triangle | parallelogram | missing length | resit | ks3">
+  <img class="card-cover" src="/docs/art/covers/take-a-walk-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Take a Walk</span>
   <span class="card-line">Perimeter and area on sports pitches: walk round the edge, or cover the grass. Four stages, from rectangles to circles; a calculator in the last stage only.</span>
   <span class="card-spec">GCSE spec: G16</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/whose-side-are-you-on/" data-topic="geometry" data-calc="both" data-mfg-item="whose-side-are-you-on" data-slug="whose-side-are-you-on" data-kind="one" data-keywords="soh cah toa | sohcahtoa | hypotenuse | opposite | adjacent | labelling triangle sides | right-angled triangle | trigonometric ratios | sine cosine tangent | trigonometry">
+  <img class="card-cover" src="/docs/art/covers/whose-side-are-you-on-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Whose Side Are You On?</span>
   <span class="card-line">Label the hypotenuse, opposite and adjacent from the marked angle, then link them to sin, cos and tan. Four stages, before SOHCAHTOA.</span>
   <span class="card-spec">GCSE spec: G20–G21</span>
@@ -351,18 +379,21 @@
 <h2>Probability</h2>
 <div class="cards">
 <a class="card" href="/games/probability-pioneer/" data-topic="probability" data-calc="non-calc" data-mfg-item="probability-pioneer" data-slug="probability-pioneer" data-kind="one" data-keywords="probability | probability scale | simple probability | theoretical probability | equally likely outcomes | impossible likely certain | chance | probability of an event not happening">
+  <img class="card-cover" src="/docs/art/covers/probability-pioneer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Probability Pioneer</span>
   <span class="card-line">The probability scale, simple probabilities, and true-or-false statements.</span>
   <span class="card-spec">GCSE spec: P3–P4, P7</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/expected-damage/?level=ks3" data-topic="probability" data-calc="both" data-mfg-item="expected-damage" data-slug="expected-damage" data-kind="link" data-label="Foundation" data-key="ks3" data-keywords="expected value | expectation | probability | risk | decision making | comparing outcomes | ks3 | gcse | core maths">
+  <img class="card-cover" src="/docs/art/covers/expected-damage-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Expected Damage</span>
   <span class="card-line">Using probabilities to work out expected outcomes and pick the better option.</span>
   <span class="card-spec">GCSE spec: P2</span>
   <span class="card-level">Opens at: Foundation</span>
 </a>
 <a class="card" href="/games/given-that/?level=gcse" data-topic="probability" data-calc="non-calc" data-mfg-item="given-that" data-slug="given-that" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="conditional probability | given that | two-way table | venn diagram | frequency tree | reduced sample space | independent event | probability | gcse | a level | core maths">
+  <img class="card-cover" src="/docs/art/covers/given-that-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Given That</span>
   <span class="card-line">Probabilities from two-way tables, Venn diagrams and frequency trees.</span>
   <span class="card-spec">GCSE spec: P6, P9</span>
@@ -375,36 +406,42 @@
 <h2>Statistics</h2>
 <div class="cards">
 <a class="card" href="/games/distinctly-average/?level=ks3" data-topic="statistics" data-calc="both" data-mfg-item="distinctly-average" data-slug="distinctly-average" data-kind="choose" data-label="Foundation" data-key="ks3" data-keywords="average | mean | median | mode | range | frequency table | mean from a frequency table | outlier | comparing data sets | missing value | bimodal | foundation | ks3 | gcse">
+  <img class="card-cover" src="/docs/art/covers/distinctly-average-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Distinctly Average</span>
   <span class="card-line">Mean, median, mode and range.</span>
   <span class="card-spec">GCSE spec: S1–S4</span>
   <span class="card-level">Choose: Foundation</span>
 </a>
 <a class="card" href="/games/stat-attack/?level=gcse" data-topic="statistics" data-calc="calc" data-mfg-item="stat-attack" data-slug="stat-attack" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="grouped frequency table | grouped data | estimated mean | mean from a frequency table | modal class | median class | standard deviation | variance | midpoint | gcse | core maths">
+  <img class="card-cover" src="/docs/art/covers/stat-attack-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Stat Attack</span>
   <span class="card-line">Grouped frequency tables: modal class, median class and estimated mean.</span>
   <span class="card-spec">GCSE spec: S1–S4</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/chart-interrogator/?level=gcse" data-topic="statistics" data-calc="non-calc" data-mfg-item="chart-interrogator" data-slug="chart-interrogator" data-kind="choose" data-label="GCSE" data-key="gcse" data-keywords="stem and leaf | back to back stem and leaf | box plot | cumulative frequency | histogram | frequency density | median | quartile | interquartile range | comparing distributions | statistical diagram | gcse | a level | core maths">
+  <img class="card-cover" src="/docs/art/covers/chart-interrogator-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Chart Interrogator</span>
   <span class="card-line">Reading and comparing statistical diagrams. Pick a diagram type too.</span>
   <span class="card-spec">GCSE spec: S1–S4</span>
   <span class="card-level">Choose: GCSE</span>
 </a>
 <a class="card" href="/games/correlation-or-coincidence/" data-topic="statistics" data-calc="non-calc" data-mfg-item="correlation-or-coincidence" data-slug="correlation-or-coincidence" data-kind="one" data-keywords="correlation | causation | correlation and causation | correlation does not imply causation | scatter graph | scatter diagram | lurking variable | confounding variable | spurious correlation | positive correlation | negative correlation | gcse">
+  <img class="card-cover" src="/docs/art/covers/correlation-or-coincidence-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Correlation or Coincidence?</span>
   <span class="card-line">Correlation and causation: does one cause the other, does something else cause both, or is it chance?</span>
   <span class="card-spec">GCSE spec: S6</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/who-ate-all-the-pies/" data-topic="statistics" data-calc="both" data-mfg-item="who-ate-all-the-pies" data-slug="who-ate-all-the-pies" data-kind="one" data-keywords="pie chart | drawing pie charts | interpreting pie charts | sector | angle | frequency table | comparing pie charts | data handling | resit | gcse">
+  <img class="card-cover" src="/docs/art/covers/who-ate-all-the-pies-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">Who Ate All the Pies?</span>
   <span class="card-line">Pie charts on matchday pie sales, from reading a slice to working back to the total.</span>
   <span class="card-spec">GCSE spec: S2</span>
   <span class="card-level">One level</span>
 </a>
 <a class="card" href="/games/as-you-can-see/" data-topic="statistics" data-calc="non-calc" data-mfg-item="as-you-can-see" data-slug="as-you-can-see" data-kind="one" data-keywords="reading charts | pictogram | bar chart | dual bar chart | composite bar chart | line graph | time series | scatter graph | correlation | line of best fit | outlier | misleading graph | ks3 | gcse">
+  <img class="card-cover" src="/docs/art/covers/as-you-can-see-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">As You Can See</span>
   <span class="card-line">Read pictograms, bar charts, line and scatter graphs, and spot the chart that is lying.</span>
   <span class="card-spec">GCSE spec: S1–S4, S6</span>
@@ -417,6 +454,7 @@
 <h2>Exam technique</h2>
 <div class="cards">
 <a class="card" href="/games/i-found-a-mark/" data-topic="technique" data-calc="both" data-mfg-item="i-found-a-mark" data-slug="i-found-a-mark" data-kind="one" data-keywords="exam technique | method marks | exam questions | problem solving | multi-step problem | ratio | compound interest | angles in parallel lines | mean from a frequency table | pythagoras | simultaneous equations | two-way table | resit | gcse">
+  <img class="card-cover" src="/docs/art/covers/i-found-a-mark-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
   <span class="card-name">I Found a Mark</span>
   <span class="card-line">Bank the method marks on exam-style questions, across a growing range of GCSE topics.</span>
   <span class="card-spec">GCSE assessment objective: AO3</span>

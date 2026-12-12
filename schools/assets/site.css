@@ -1,0 +1,386 @@
+/* site.css: the one stylesheet for the front of the site (contract NEW-LOOK-A, 10 Dec 2026).
+
+   Tokens and the front-of-site components: site header, hero, trust line, feature panel, strip,
+   section heading, game card with cover, buttons, link list, footer colours. The home page loads it
+   now; every other non-game page moves onto it in task B. A page's own <style> keeps only what is
+   unique to that page. Game pages, rooms and their shared files (theme.css, fold.css, calculator.css)
+   do not load it.
+
+   Fonts: Outfit for text, JetBrains Mono for numbers, from the Google Fonts link the page already
+   carries (no new font, no new host). OpenDyslexic in Aa mode comes from opendyslexic.css, as before.
+
+   CONTRAST (WCAG 2 AA: 4.5:1 for text, 3:1 for large text and for the borders that identify a control).
+   Every text/background pair this file defines, measured (relative luminance, WCAG 2 formula):
+
+     text                    on                        ratio   need   use
+     --ink     #211c19       --paper  #fff7e3          15.80   4.5    body text, headings, nav
+     --ink     #211c19       --white  #fffdfa          16.62   4.5    cards, panels
+     --muted   #5e5347       --paper  #fff7e3           7.01   4.5    sub-lines, notes, counts
+     --muted   #5e5347       --white  #fffdfa           7.38   4.5    card descriptions
+     --muted   #5e5347       --cream  #f3ead2           6.24   4.5    topic tags, soft chips
+     --ink     #211c19       --cream  #f3ead2          14.07   4.5    chips on cream
+     --teal    #075c56       --paper  #fff7e3           7.35   4.5    links, hook lines, trust links
+     --teal    #075c56       --white  #fffdfa           7.73   4.5    card hooks
+     --white   #fffdfa       --teal   #075c56           7.73   4.5    teal buttons and strips
+     --ink     #211c19       --yellow #ffd43b          11.84   4.5    yellow buttons and strip
+     --paper   #fff7e3       --ink    #211c19          15.80   4.5    ink buttons, ink bands
+     --yellow  #ffd43b       --ink    #211c19          11.84   4.5    accents on ink
+     --ink     #211c19       --tomato #ef5843           4.94   4.5    tomato badges (ink text only)
+     white     #ffffff       --ks3     #15803d          5.02   4.5    level tag and active filter
+     white     #ffffff       --gcse    #1d4ed8          6.70   4.5
+     white     #ffffff       --alevel  #c2410c          5.18   4.5
+     white     #ffffff       --further #6d28d9          7.10   4.5
+     white     #ffffff       --l4      #b91c1c          6.47   4.5
+     white     #ffffff       --core    #0369a1          5.93   4.5
+     white     #ffffff       --y6      #4338ca          7.90   4.5    Year 6 tag (was #6366f1 on a 15% tint, 3.65:1)
+     --ks3     #15803d       --paper  #fff7e3           4.70   4.5    filter button text before it is chosen
+     --gcse    #1d4ed8       --paper  #fff7e3           6.28   4.5
+     --alevel  #c2410c       --paper  #fff7e3           4.85   4.5
+     --further #6d28d9       --paper  #fff7e3           6.65   4.5
+     --l4      #b91c1c       --paper  #fff7e3           6.06   4.5
+     --core    #0369a1       --paper  #fff7e3           5.56   4.5
+     borders
+     --line-strong #8f7b55   --paper  #fff7e3           3.83   3.0    inputs, outline buttons (identify a control)
+     --line-strong #8f7b55   --white  #fffdfa           4.03   3.0
+     --line    #bcae91       --paper  #fff7e3           2.05   none   decorative only: card and panel edges, rules
+
+   Two pairs failed and were darkened, never shipped: the old level colours under white text (2.28 to 4.23:1;
+   each is now its darker shade of the same hue: green, blue, orange, violet, red, sky) and --line as a control's
+   border (2.05:1; controls use --line-strong). A third, from the cards' own markup, is fixed here too: the Year 6
+   tag's inline indigo on its tint (3.65:1; now white on --y6). --line itself is unchanged and is used only where WCAG 1.4.11 asks
+   for no contrast (a card or panel is identified by its text, not by its edge). --tomato is never used under
+   white text (3.42:1) or as text on paper (3.20:1): only as a fill under ink and as decoration. */
+
+:root {
+  /* The new-look tokens (spec v1.1). */
+  --paper: #fff7e3;
+  --white: #fffdfa;
+  --ink: #211c19;
+  --line: #bcae91;
+  --yellow: #ffd43b;
+  --tomato: #ef5843;
+  --teal: #075c56;
+  /* Derived, each measured above. */
+  --muted: #5e5347;
+  --cream: #f3ead2;
+  --line-strong: #8f7b55;
+  /* Level colours: the same meaning as before (KS3 green, GCSE blue, A-Level orange, Further violet,
+     Level 4 red, Core sky), each darkened until white text on it reads at 4.5:1 or better. */
+  --ks3: #15803d;
+  --gcse: #1d4ed8;
+  --alevel: #c2410c;
+  --further: #6d28d9;
+  --l4: #b91c1c;
+  --core: #0369a1;
+  --y6: #4338ca;
+  /* Footer colours, for task B to wire site-footer.css to (it carries its own navy until then). */
+  --footer-bg: var(--ink);
+  --footer-fg: var(--paper);
+  --font-text: 'Outfit', system-ui, sans-serif;
+  --font-num: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 14px;
+  --shadow: 0 2px 0 var(--line);
+  --wrap: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+a { color: var(--teal); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* ---------- Site header: logo, wordmark, nav ---------- */
+.site-header {
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+.site-header-inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 10px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.site-brand svg { width: 34px; height: 34px; flex: none; }
+.site-brand:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-nav { display: flex; gap: 4px; align-items: center; min-width: 0; }
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-nav a:hover { background: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Hero: a big heavy headline, the sub-line, the trust line ---------- */
+.hero {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 44px 32px 32px;
+}
+.hero-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 7vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  max-width: 14ch;
+}
+.hero-title .hero-mark {
+  background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%);
+  padding: 0 0.04em;
+}
+.hero-sub {
+  margin: 16px 0 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  color: var(--muted);
+  font-weight: 600;
+}
+.trust-line {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.7;
+}
+.trust-line a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.trust-line .sep { color: var(--muted); padding: 0 2px; }
+
+/* ---------- Buttons (each at least 44 px high) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.btn-yellow { background: var(--yellow); color: var(--ink); }
+.btn-teal { background: var(--teal); border-color: var(--teal); color: var(--white); }
+.btn-outline { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn-outline:hover { border-color: var(--ink); }
+
+/* ---------- Feature panel: picture, heading, text, one button ---------- */
+.panel {
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.panel-pic { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 600 / 315; background: var(--cream); }
+.panel-body { padding: 24px 26px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.panel-title { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); }
+.panel-text { margin: 0; font-size: 16px; color: var(--muted); }
+.panel-body .btn { align-self: flex-start; margin-top: 4px; }
+@media (max-width: 768px) {
+  .panel { grid-template-columns: 1fr; }
+  .panel-pic { height: auto; }
+  .panel-body { padding: 18px 18px 20px; }
+  .panel-title { font-size: 24px; }
+}
+
+/* ---------- Strip: a one-line call to action ---------- */
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  padding: 10px 12px 10px 22px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.strip strong { font-weight: 800; }
+a.strip:hover .strip-go { text-decoration: underline; text-underline-offset: 3px; }
+.strip-go { flex: none; }
+
+/* ---------- Section heading ---------- */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 48px auto 20px;
+  max-width: 1140px;
+}
+.section-label {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.section-rule { flex: 1; min-width: 50px; height: 2px; background: var(--ink); }
+.section-note { max-width: 1140px; margin: -8px auto 20px; font-size: 14px; color: var(--muted); line-height: 1.6; }
+.section-note a { color: var(--teal); font-weight: 600; }
+
+/* ---------- Game card with cover ---------- */
+.games-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.game-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.game-card.hidden { display: none; }
+/* The cover: the picture on top at 600:315 (written by scripts/apply-covers.py). */
+.card-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600 / 315;
+  object-fit: cover;
+  background: var(--cream);
+  border-bottom: 2px solid var(--ink);
+}
+/* The level-colour band: under a cover it is a thin rule in the card's level colour; with no cover (a game listed
+   before its cover is made, which apply-covers.py --check names) it is a plain band the cover's size, so the gap is
+   seen, not hidden. Its colour stays the card's inline background. */
+.card-accent { display: block; width: 100%; aspect-ratio: 600 / 315; border-bottom: 2px solid var(--ink); }
+.card-cover + .card-accent { aspect-ratio: auto; height: 6px; }
+.card-content { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+.card-title { font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+.card-desc { font-size: 14px; color: var(--muted); line-height: 1.55; }
+.card-hook { font-size: 14px; color: var(--teal); font-weight: 600; font-style: italic; line-height: 1.45; }
+.card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.level-tag { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #ffffff; }
+.level-tag.ks3 { background: var(--ks3); }
+.level-tag.gcse { background: var(--gcse); }
+.level-tag.alevel { background: var(--alevel); }
+.level-tag.further { background: var(--further); }
+.level-tag.l4 { background: var(--l4); }
+.level-tag.core { background: var(--core); }
+/* The Year 6 tag carries no level class and sets its indigo inline (3.65:1); the markup is the cards' own, so the
+   fix is here: white on --y6, the same indigo darkened. */
+.level-tag:not(.ks3):not(.gcse):not(.alevel):not(.further):not(.l4):not(.core) {
+  background: var(--y6) !important; color: #ffffff !important; border: 0 !important;
+}
+.topic-tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--cream); color: var(--muted); }
+.card-footer { display: flex; align-items: center; justify-content: flex-end; margin-top: auto; padding-top: 12px; }
+.play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 15px;
+}
+.play-btn::after { content: "\2192"; transition: transform 0.15s ease; }
+.game-card:hover .play-btn { background: var(--teal); color: var(--white); }
+.game-card:hover .play-btn::after { transform: translateX(3px); }
+/* New / Updated / Suite badges sit on the cover's top right corner. */
+.fresh-badge, .suite-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--tomato);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fresh-badge.updated { background: var(--yellow); }
+.suite-badge { background: var(--white); }
+@media (max-width: 960px) { .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .games-grid { grid-template-columns: 1fr; gap: 18px; } }
+
+/* ---------- Link list ---------- */
+.link-list-wrap { max-width: 1140px; margin: 48px auto 0; }
+.link-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.link-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-list a:hover { border-color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 768px) {
+  .site-header-inner { padding: 8px 16px; }
+  .hero { padding: 28px 16px 22px; }
+  .section-heading { margin: 32px 0 16px; }
+  .section-label { font-size: 22px; }
+}
+/* Phones: the nav takes its own row under the logo and wraps; it never scrolls sideways (NEW-LOOK-A2). */
+@media (max-width: 600px) {
+  .site-header-inner { gap: 0; }
+  .site-nav { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; gap: 0 4px; margin: 0 -5px; }
+  .site-nav a { min-width: 44px; justify-content: center; padding: 0 6px; font-size: 13px; }
+  .section-label { white-space: normal; }
+  .section-rule { min-width: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-card, .play-btn::after { transition: none; }
+  .game-card:hover { transform: none; }
+}

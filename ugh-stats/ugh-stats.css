@@ -1,15 +1,18 @@
 /* "Ugh, stats" (contract UGH-STATS-PAGES, 14 Nov 2026): the four pages' shared look.
-   Canon 7.5's portal row: white surfaces, navy, teal, Outfit; JetBrains Mono for figures. Phone first. */
+   The new look (NEW-LOOK-B1, 11 Dec 2026; site.css's token table): paper, white, cream, ink, teal; Outfit; JetBrains Mono for figures. Phone first. */
 :root {
-  --navy: #1a2744;
-  --teal: #0d9488;
-  --teal-dark: #0f766e;
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --text: #1e293b;
-  --muted: #64748b;
-  --accent-light: #f0fdfa;
+  --navy: #211c19;          /* the ink (the name is kept) */
+  --teal: #075c56;
+  --teal-dark: #075c56;
+  --bg: #fff7e3;            /* paper */
+  --soft: #f3ead2;          /* cream */
+  --card: #fffdfa;          /* white */
+  --border: #bcae91;        /* decorative rules and card edges only */
+  --border-strong: #8f7b55; /* a control's edge */
+  --text: #211c19;
+  --muted: #5e5347;
+  --accent-light: #e5f2ef;
+  --tint-edge: #a9d3cc;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -79,15 +82,15 @@ h3 { color: var(--navy); font-size: 1.1rem; line-height: 1.3; margin: 0 0 0.4rem
 .today { border-left: 4px solid var(--teal); border-radius: 0 12px 12px 0; }
 .when.now { background: var(--teal-dark); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.8rem 0 1rem; }
-.stats > div { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.75rem; }
+.stats > div { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.75rem; }
 .stats dt { font-size: 0.8rem; color: var(--muted); line-height: 1.3; }
 .stats dd { font-family: var(--mono); font-weight: 700; color: var(--navy); font-size: 1.25rem; line-height: 1.3; }
 @media (min-width: 640px) { .stats.three { grid-template-columns: repeat(3, 1fr); } }
 .box h2 { font-size: 1.1rem; }
 .box ul, .box ol, .step ul { padding-left: 1.25rem; margin-bottom: 0.8rem; }
 .box li, .step li { margin-bottom: 0.5rem; }
-.box.cant { background: #fff; border-left: 4px solid var(--muted); border-radius: 0 12px 12px 0; }
-.box.turn { background: var(--accent-light); border-color: #99f6e4; }
+.box.cant { background: var(--card); border-left: 4px solid var(--muted); border-radius: 0 12px 12px 0; }
+.box.turn { background: var(--accent-light); border-color: var(--tint-edge); }
 .btn {
   display: inline-block; font-family: inherit; font-size: 0.95rem; font-weight: 600; color: #fff; background: var(--teal-dark);
   border: 0; border-radius: 8px; padding: 0.65rem 1.1rem; margin: 0.2rem 0 0.8rem; cursor: pointer; min-height: 44px;
@@ -111,7 +114,7 @@ h3 { color: var(--navy); font-size: 1.1rem; line-height: 1.3; margin: 0 0 0.4rem
 .ugh-table thead th { font-weight: 600; color: var(--navy); }
 .ugh-table td { font-family: var(--mono); }
 
-.ugh-swatch.ring { background: #fff; border: 2px solid; border-radius: 50%; }
+.ugh-swatch.ring { background: var(--card); border: 2px solid; border-radius: 50%; }
 
 /* the questions (contract UGH-STATS-QUESTIONS): one widget, drawn by ugh-stats.js */
 .ugh-quiz { margin-bottom: 0.8rem; }
@@ -122,14 +125,14 @@ h3 { color: var(--navy); font-size: 1.1rem; line-height: 1.3; margin: 0 0 0.4rem
 .ugh-q-label { flex-basis: 100%; font-size: 0.9rem; color: var(--muted); }
 .ugh-q-input {
   font-family: var(--mono); font-size: 1.15rem; width: 8.5rem; min-height: 44px; padding: 0.4rem 0.6rem;
-  border: 2px solid var(--border); border-radius: 8px; background: #fff; color: var(--navy);
+  border: 2px solid var(--border-strong); border-radius: 8px; background: var(--card); color: var(--navy);
 }
 .ugh-q-input:focus { border-color: var(--teal); outline: none; }
 .ugh-q-form .btn { margin: 0; }
 .ugh-q-options { display: grid; gap: 0.5rem; margin-bottom: 0.7rem; }
 .ugh-q-option {
-  font-family: inherit; font-size: 0.98rem; text-align: left; color: var(--text); background: #fff; line-height: 1.45;
-  border: 2px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; min-height: 44px; cursor: pointer;
+  font-family: inherit; font-size: 0.98rem; text-align: left; color: var(--text); background: var(--card); line-height: 1.45;
+  border: 2px solid var(--border-strong); border-radius: 10px; padding: 0.6rem 0.8rem; min-height: 44px; cursor: pointer;
 }
 .ugh-q-option:hover:not(:disabled) { border-color: var(--teal); }
 .ugh-q-option:disabled { cursor: default; color: var(--text); }

@@ -18,29 +18,20 @@
 <meta name="twitter:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <!-- Google tag (gtag.js) -->
 <script src="../schools/assets/analytics.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
 <style>
+  /* Colours and fonts are site.css tokens; only the shadow is this page's own. */
   :root {
-    --bg: #f8fafc;
-    --white: #ffffff;
-    --navy: #1a2744;
-    --teal: #0d9488;
-    --indigo: #6366f1;
-    --text: #1e293b;
-    --text-muted: #64748b;
-    --text-light: #475569;
-    --text-faint: #94a3b8;
-    --border: #e2e8f0;
     --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
-    --amber: #f59e0b;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--bg);
-    font-family: 'Outfit', system-ui, sans-serif;
-    color: var(--text);
+    background: var(--paper);
+    font-family: var(--font-text);
+    color: var(--ink);
     font-size: 14px;
     line-height: 1.5;
     min-height: 100vh;
@@ -59,23 +50,26 @@
     font-size: 4rem;
     font-weight: 700;
     line-height: 1.1;
-    margin-bottom: 16px;
+    margin: 0 0 16px;
+    max-width: none;
+    letter-spacing: normal;
   }
 
-  .hero-title .op { color: var(--navy); }
+  .hero-title .op { color: var(--ink); }
   .hero-title .secondary { color: var(--teal); }
 
   .hero-sub {
     font-size: 1.1rem;
-    color: var(--text-light);
-    margin-bottom: 28px;
+    color: var(--muted);
+    margin: 0 0 28px;
+    font-weight: 400;
   }
 
   .hero-cta {
     display: inline-block;
-    background: var(--navy);
-    color: #fff;
-    font-family: 'Outfit', system-ui, sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-text);
     font-size: 1rem;
     font-weight: 600;
     padding: 14px 32px;
@@ -86,11 +80,11 @@
     transition: background 0.2s;
   }
 
-  .hero-cta:hover { background: #2d3a5a; }
+  .hero-cta:hover { background: var(--teal); color: var(--white); }
 
   .hero-note {
     font-size: 0.85rem;
-    color: var(--text-faint);
+    color: var(--muted);
     margin-top: 14px;
   }
 
@@ -112,7 +106,7 @@
     text-align: center;
     font-size: 1.4rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 24px;
   }
 
@@ -126,7 +120,7 @@
     background: var(--white);
     border-radius: 8px;
     padding: 18px 20px;
-    border-left: 4px solid var(--indigo);
+    border-left: 4px solid var(--y6);
     box-shadow: var(--shadow);
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
@@ -140,21 +134,21 @@
   .topic-card h3 {
     font-size: 0.95rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 4px;
   }
 
   .topic-card p {
     font-size: 0.85rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.4;
   }
 
   /* SUMMER BANNER */
   .summer-banner {
     display: none;
-    background: var(--amber);
-    color: var(--navy);
+    background: var(--yellow);
+    color: var(--ink);
     text-align: center;
     padding: 20px 24px;
     font-size: 0.95rem;
@@ -182,13 +176,13 @@
   .games-section .section-head h2 {
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 6px;
   }
 
   .games-section .section-head p {
     font-size: 1rem;
-    color: var(--text-muted);
+    color: var(--muted);
   }
 
   .games-grid {
@@ -201,7 +195,10 @@
     background: var(--white);
     border-radius: 10px;
     padding: 20px 22px;
-    border-top: 4px solid var(--indigo);
+    position: static;
+    overflow: hidden;
+    border: 0;
+    border-top: 4px solid var(--y6);
     box-shadow: var(--shadow);
     text-decoration: none;
     color: inherit;
@@ -216,36 +213,25 @@
     box-shadow: 0 6px 16px rgba(0,0,0,0.1);
   }
 
+  /* The cover bleeds to the card's edges, cropped to a 3:1 band. */
+  .game-card .card-cover {
+    width: auto;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    margin: -20px -22px 6px;
+    flex: none;
+  }
+
   .game-card h3 {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
   }
 
   .game-card p {
     font-size: 0.85rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.4;
-  }
-
-  .game-card .badge {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-top: 4px;
-    width: fit-content;
-  }
-
-  .badge-new {
-    background: #ecfdf5;
-    color: #059669;
-  }
-
-  .badge-existing {
-    background: #eef2ff;
-    color: var(--indigo);
   }
 
   /* TEACHERS / PARENTS SECTION */
@@ -265,13 +251,13 @@
   .info-card h2 {
     font-size: 1.3rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--ink);
     margin-bottom: 16px;
   }
 
   .info-card p {
     font-size: 0.95rem;
-    color: var(--text-light);
+    color: var(--muted);
     line-height: 1.7;
     margin-bottom: 14px;
   }
@@ -392,91 +378,91 @@
   <div class="games-grid">
     <!-- NEW GAMES -->
     <a href="../games/negative-number-line/?level=year6" class="game-card" id="game-negative-number-line">
+      <img class="card-cover" src="/docs/art/covers/negative-number-line-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Negative Number Line</h3>
       <p>Place, order and calculate with numbers below zero.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/think-of-a-number/?level=year6" class="game-card" id="game-think-of-a-number">
+      <img class="card-cover" src="/docs/art/covers/think-of-a-number-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Think of a Number</h3>
       <p>Reverse the steps to find the mystery number &mdash; the start of algebra.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/formula-plug-in/?level=year6" class="game-card" id="game-formula-plug-in">
+      <img class="card-cover" src="/docs/art/covers/formula-plug-in-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Formula Plug-In</h3>
       <p>Substitute values into formulae and calculate the result.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/decimal-detective/?level=year6" class="game-card" id="game-decimal-detective">
+      <img class="card-cover" src="/docs/art/covers/decimal-detective-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Decimal Detective</h3>
       <p>Order decimals, round to decimal places, and spot place-value traps.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/four-quadrant-explorer/?level=year6" class="game-card" id="game-four-quadrant-explorer">
+      <img class="card-cover" src="/docs/art/covers/four-quadrant-explorer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Four Quadrant Explorer</h3>
       <p>Plot and read coordinates in all four quadrants &mdash; positive and negative.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/like-terms-collector/?level=year6" class="game-card" id="game-like-terms-collector">
+      <img class="card-cover" src="/docs/art/covers/like-terms-collector-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Like Terms Collector</h3>
       <p>From apples to algebra &mdash; collect like terms and simplify expressions.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/probability-pioneer/?level=year6" class="game-card" id="game-probability-pioneer">
+      <img class="card-cover" src="/docs/art/covers/probability-pioneer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Probability Pioneer</h3>
       <p>The 0 to 1 scale, simple calculations, and busting probability myths.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/shape-shifter/?level=year6" class="game-card" id="game-shape-shifter">
+      <img class="card-cover" src="/docs/art/covers/shape-shifter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Shape Shifter</h3>
       <p>Translate, reflect and rotate shapes on a coordinate grid.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/new-shapes/?level=year6" class="game-card" id="game-new-shapes">
+      <img class="card-cover" src="/docs/art/covers/new-shapes-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>New Shapes</h3>
       <p>Parallelograms, trapezia and prisms &mdash; the new formulae Year 7 introduces.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/angle-ace/?level=year6" class="game-card" id="game-angle-ace">
+      <img class="card-cover" src="/docs/art/covers/angle-ace-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Angle Ace</h3>
       <p>Angles on lines, at a point, and your first look at parallel lines.</p>
-      <span class="badge badge-existing">Fan favourite</span>
     </a>
     <a href="../games/six-sevens-bruv/" class="game-card" id="game-six-sevens-bruv">
+      <img class="card-cover" src="/docs/art/covers/six-sevens-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Six Sevens, Bruv</h3>
       <p>Times tables, 1 to 12. Every fact you get right turns gold on your own grid.</p>
-      <span class="badge badge-new">New</span>
     </a>
     <a href="../games/free-daily-pizza/" class="game-card" id="game-free-daily-pizza">
+      <img class="card-cover" src="/docs/art/covers/free-daily-pizza-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Free Daily Pizza</h3>
       <p>Fractions, decimals and percentages. Ten questions a day, the same pizza for everyone.</p>
-      <span class="badge badge-new">New</span>
     </a>
 
     <!-- EXISTING GAMES -->
     <a href="../games/fraction-equivalence/?level=year6" class="game-card" id="game-fraction-equivalence">
+      <img class="card-cover" src="/docs/art/covers/fraction-equivalence-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Fraction Snap</h3>
       <p>Spot equivalent fractions under time pressure.</p>
-      <span class="badge badge-existing">Fan favourite</span>
     </a>
     <a href="../games/factor-race/?level=year6" class="game-card" id="game-factor-race">
+      <img class="card-cover" src="/docs/art/covers/factor-race-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Factor Race</h3>
       <p>Which number has more factors? Tap fast, think faster.</p>
-      <span class="badge badge-existing">Fan favourite</span>
     </a>
     <a href="../games/prime-factorisation/?level=year6" class="game-card" id="game-prime-factorisation">
+      <img class="card-cover" src="/docs/art/covers/prime-factorisation-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Prime Sprint</h3>
       <p>Build numbers from their prime factors before time runs out.</p>
-      <span class="badge badge-existing">Fan favourite</span>
     </a>
     <a href="../games/percentage-flip/?level=year6" class="game-card" id="game-percentage-flip">
+      <img class="card-cover" src="/docs/art/covers/percentage-flip-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Percentage Flip</h3>
       <p>Flip the card &mdash; estimate the percentage shaded.</p>
-      <span class="badge badge-existing">Fan favourite</span>
     </a>
     <a href="../games/estimation-golf/?level=year6" class="game-card" id="game-estimation-golf">
+      <img class="card-cover" src="/docs/art/covers/estimation-golf-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
       <h3>Estimation Golf</h3>
       <p>Estimate answers to earn birdies. Accuracy is everything.</p>
-      <span class="badge badge-existing">Fan favourite</span>
     </a>
   </div>
 </section>

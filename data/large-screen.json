@@ -178,7 +178,7 @@
   },
   "games/surd-simplifier/index.html": {
    "need": 816,
-   "need_aa": 830,
+   "need_aa": 839,
    "thresholds": [
     [
      "height",
@@ -194,6 +194,11 @@
      "height",
      "le",
      600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
     ],
     [
      "width",
@@ -228,6 +233,7 @@
     ],
     "heights": [
      720,
+     801,
      860,
      980
     ],
@@ -244,10 +250,10 @@
      null
     ],
     "variants": [],
-    "sessions": 18,
-    "questions": 360,
-    "answers": 360,
-    "wrong_answers": 360,
+    "sessions": 24,
+    "questions": 480,
+    "answers": 480,
+    "wrong_answers": 480,
     "tallest": {
      "what": "Next after an answer",
      "question": 19,
@@ -256,15 +262,15 @@
       1280,
       860
      ],
-     "level": "gcse",
+     "level": "alevel",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 18,
-     "questions": 360,
-     "answers": 360,
-     "wrong_answers": 360,
+     "sessions": 24,
+     "questions": 480,
+     "answers": 480,
+     "wrong_answers": 480,
      "tallest": {
       "what": "Next after an answer",
       "question": 19,
@@ -273,7 +279,7 @@
        1280,
        860
       ],
-      "level": "gcse",
+      "level": "alevel",
       "variant": null,
       "start": null
      },
@@ -282,13 +288,28 @@
    }
   },
   "games/negative-number-line/index.html": {
-   "need": 609,
-   "need_aa": 639,
+   "need": 529,
+   "need_aa": 538,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
     [
      "width",
      "le",
      480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
     ],
     [
      "width",
@@ -302,7 +323,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -316,14 +338,14 @@
      null
     ],
     "variants": [],
-    "sessions": 3,
-    "questions": 30,
-    "answers": 29,
-    "wrong_answers": 29,
+    "sessions": 6,
+    "questions": 60,
+    "answers": 58,
+    "wrong_answers": 58,
     "tallest": {
-     "what": "Next after an answer",
-     "question": 3,
-     "seed": 1,
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -333,14 +355,14 @@
      "start": null
     },
     "aa": {
-     "sessions": 3,
-     "questions": 30,
-     "answers": 29,
-     "wrong_answers": 29,
+     "sessions": 6,
+     "questions": 60,
+     "answers": 58,
+     "wrong_answers": 58,
      "tallest": {
-      "what": "Next after an answer",
-      "question": 3,
-      "seed": 1,
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 2,
       "window": [
        1280,
        720
@@ -358,6 +380,21 @@
    "need_aa": 767,
    "thresholds": [
     [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
      "width",
      "le",
      809.0
@@ -369,7 +406,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -383,14 +421,14 @@
      null
     ],
     "variants": [],
-    "sessions": 3,
-    "questions": 9,
-    "answers": 9,
-    "wrong_answers": 9,
+    "sessions": 6,
+    "questions": 18,
+    "answers": 18,
+    "wrong_answers": 18,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -400,10 +438,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 3,
-     "questions": 9,
-     "answers": 9,
-     "wrong_answers": 9,
+     "sessions": 6,
+     "questions": 18,
+     "answers": 18,
+     "wrong_answers": 18,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
@@ -425,6 +463,16 @@
    "need_aa": 1177,
    "thresholds": [
     [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
      "width",
      "le",
      360.0
@@ -442,6 +490,11 @@
     [
      "width",
      "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
      809.0
     ]
    ],
@@ -451,7 +504,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -465,10 +519,10 @@
      null
     ],
     "variants": [],
-    "sessions": 3,
-    "questions": 108,
-    "answers": 108,
-    "wrong_answers": 108,
+    "sessions": 6,
+    "questions": 216,
+    "answers": 216,
+    "wrong_answers": 216,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
@@ -482,10 +536,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 3,
-     "questions": 108,
-     "answers": 108,
-     "wrong_answers": 108,
+     "sessions": 6,
+     "questions": 216,
+     "answers": 216,
+     "wrong_answers": 216,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,
@@ -1056,7 +1110,7 @@
   },
   "games/six-sevens-bruv/index.html": {
    "need": 707,
-   "need_aa": 848,
+   "need_aa": 884,
    "thresholds": [
     [
      "height",
@@ -1154,7 +1208,7 @@
   },
   "games/like-terms-collector/index.html": {
    "need": 607,
-   "need_aa": 612,
+   "need_aa": 637,
    "thresholds": [
     [
      "height",
@@ -1165,6 +1219,11 @@
      "width",
      "le",
      480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
     ],
     [
      "width",
@@ -1216,7 +1275,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 16,
-      "seed": 1,
+      "seed": 3,
       "window": [
        1280,
        720
@@ -1231,8 +1290,23 @@
   },
   "games/prime-or-composite/index.html": {
    "need": 644,
-   "need_aa": 683,
+   "need_aa": 751,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
     [
      "width",
      "le",
@@ -1289,7 +1363,7 @@
        1280,
        720
       ],
-      "level": "ks3",
+      "level": "gcse",
       "variant": null,
       "start": null
      },
@@ -1299,7 +1373,7 @@
   },
   "games/free-daily-pizza/index.html": {
    "need": 659,
-   "need_aa": 757,
+   "need_aa": 764,
    "thresholds": [
     [
      "height",
@@ -1498,9 +1572,19 @@
    }
   },
   "games/higher-power/index.html": {
-   "need": 718,
-   "need_aa": 716,
+   "need": 798,
+   "need_aa": 796,
    "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
     [
      "width",
      "le",
@@ -1518,7 +1602,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1536,8 +1621,8 @@
     "variants": [
      "pairs"
     ],
-    "sessions": 18,
-    "questions": 126,
+    "sessions": 36,
+    "questions": 252,
     "answers": 0,
     "wrong_answers": 0,
     "tallest": {
@@ -1546,15 +1631,15 @@
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "ks3",
      "variant": "pairs",
      "start": null
     },
     "aa": {
-     "sessions": 18,
-     "questions": 126,
+     "sessions": 36,
+     "questions": 252,
      "answers": 0,
      "wrong_answers": 0,
      "tallest": {
@@ -1563,7 +1648,7 @@
       "seed": 1,
       "window": [
        1280,
-       720
+       801
       ],
       "level": "ks3",
       "variant": "pairs",
@@ -1680,8 +1765,8 @@
    }
   },
   "games/venn-diagrams-again/index.html": {
-   "need": 655,
-   "need_aa": 692,
+   "need": 736,
+   "need_aa": 729,
    "thresholds": [
     [
      "height",
@@ -1692,6 +1777,11 @@
      "height",
      "le",
      700.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
     ],
     [
      "width",
@@ -1720,7 +1810,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1741,34 +1832,34 @@
      "VD.ui.start('stage-7')"
     ],
     "variants": [],
-    "sessions": 42,
-    "questions": 420,
-    "answers": 420,
-    "wrong_answers": 420,
+    "sessions": 84,
+    "questions": 840,
+    "answers": 840,
+    "wrong_answers": 840,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "ks3",
      "variant": null,
      "start": "VD.ui.start('stage-7')"
     },
     "aa": {
-     "sessions": 42,
-     "questions": 420,
-     "answers": 420,
-     "wrong_answers": 420,
+     "sessions": 84,
+     "questions": 840,
+     "answers": 840,
+     "wrong_answers": 840,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
       "seed": 1,
       "window": [
        1280,
-       720
+       801
       ],
       "level": "ks3",
       "variant": null,

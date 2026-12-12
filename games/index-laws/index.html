@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,28 +14,26 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Laws of Indices Game – GCSE/A-Level Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
   :root {
-    --bg:        #f8fafc;
-    --white:     #ffffff;
+    --white:     var(--surface);
     --navy:      #1a2744;
     --navy-mid:  #253563;
-    --teal:      #0d9488;
-    --accent:    #594fff;
+    --on-navy:   #fffdfa;
+    --teal:      #0f766e;
+    --accent:    #4b42e8;
     --accent-on-header: #9690ff;
-    --accent-lt: #f0eeff;
-    --green:     #15803d;
-    --green-lt:  #dcfce7;
-    --red:       #dc2626;
-    --red-lt:    #fee2e2;
-    --text:      #1e293b;
-    --muted:     #64748b;
-    --border:    #e2e8f0;
+    --accent-lt: color-mix(in srgb, var(--accent) 9%, var(--surface));
+    --accent-edge: color-mix(in srgb, var(--accent) 22%, var(--surface));
+    --accent-glow: color-mix(in srgb, var(--accent) 12%, transparent);
+    --green:     var(--correct);
+    --green-lt:  color-mix(in srgb, var(--correct) 10%, var(--surface));
+    --red:       var(--wrong);
+    --red-lt:    color-mix(in srgb, var(--wrong) 8%, var(--surface));
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
     --shadow-md: 0 4px 16px rgba(0,0,0,0.09), 0 2px 4px rgba(0,0,0,0.05);
   }
@@ -44,7 +42,7 @@
 
   body {
     background: var(--bg);
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family: var(--font-text);
     color: var(--text);
     min-height: 100vh;
     display: flex;
@@ -72,7 +70,7 @@
     gap: 4px;
     transition: color 0.15s;
   }
-  .back:hover { color: #fff; }
+  .back:hover { color: var(--on-navy); }
 
   .header-divider {
     width: 1px;
@@ -83,7 +81,7 @@
   .header-title {
     font-size: 15px;
     font-weight: 700;
-    color: #fff;
+    color: var(--on-navy);
     letter-spacing: -0.01em;
   }
 
@@ -92,8 +90,8 @@
     font-size: 11px;
     font-weight: 600;
     color: var(--accent-on-header);
-    background: rgba(108,99,255,0.15);
-    border: 1px solid rgba(108,99,255,0.3);
+    background: color-mix(in srgb, var(--accent) 15%, var(--navy));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--navy));
     padding: 3px 10px;
     border-radius: 100px;
     letter-spacing: 0.04em;
@@ -136,7 +134,7 @@
   .score-val {
     font-size: 22px;
     font-weight: 800;
-    color: var(--navy);
+    color: var(--text);
     margin-top: 2px;
     letter-spacing: -0.02em;
   }
@@ -165,7 +163,7 @@
     padding: 10px 12px;
     text-align: center;
     font-size: 13px;
-    color: var(--navy);
+    color: var(--text);
     line-height: 1.4;
     display: flex;
     align-items: center;
@@ -190,7 +188,7 @@
     font-weight: 700;
     color: var(--accent);
     background: var(--accent-lt);
-    border: 1px solid rgba(108,99,255,0.2);
+    border: 1px solid var(--accent-edge);
     padding: 3px 12px;
     border-radius: 100px;
     text-transform: uppercase;
@@ -201,7 +199,7 @@
   .q-text {
     font-size: clamp(20px, 4vw, 28px);
     font-weight: 600;
-    color: var(--navy);
+    color: var(--text);
     margin-bottom: 24px;
     min-height: 48px;
     display: flex;
@@ -231,13 +229,13 @@
   }
 
   .choice {
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family: var(--font-text);
     font-size: clamp(13px, 2.5vw, 15px);
     font-weight: 600;
     padding: 16px 10px;
     border: 2px solid var(--border);
     background: var(--white);
-    color: var(--navy);
+    color: var(--text);
     border-radius: 12px;
     cursor: pointer;
     transition: all 0.14s ease;
@@ -252,7 +250,7 @@
     border-color: var(--accent);
     background: var(--accent-lt);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(108,99,255,0.12);
+    box-shadow: 0 4px 12px var(--accent-glow);
   }
 
   .choice.correct {
@@ -270,7 +268,7 @@
   .choice.reveal {
     background: var(--bg);
     border-color: var(--border);
-    color: #94a3b8;
+    color: var(--muted);
     cursor: default;
   }
 
@@ -311,18 +309,18 @@
   .start-glyph {
     font-size: 52px;
     font-weight: 800;
-    color: var(--navy);
+    color: var(--text);
     opacity: 0.08;
     line-height: 1;
     margin-bottom: -8px;
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-text);
     letter-spacing: -0.05em;
   }
 
   .start-title {
     font-size: 28px;
     font-weight: 800;
-    color: var(--navy);
+    color: var(--text);
     letter-spacing: -0.02em;
     margin-bottom: 8px;
   }
@@ -348,7 +346,7 @@
 
   .law-list-item {
     font-size: 14px;
-    color: var(--navy);
+    color: var(--text);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -411,7 +409,7 @@
 
   /* ── Button ── */
   .btn {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-text);
     font-weight: 700;
     font-size: 15px;
     padding: 12px 32px;
@@ -422,7 +420,7 @@
   }
   .btn-primary {
     background: var(--navy);
-    color: #fff;
+    color: var(--on-navy);
   }
   .btn-primary:hover {
     background: var(--navy-mid);
@@ -464,7 +462,7 @@
 
   .lb-rank { color: var(--muted); font-weight: 600; width: 28px; }
   .lb-date { color: var(--muted); flex: 1; text-align: center; }
-  .lb-score { font-weight: 800; color: var(--navy); font-size: 15px; }
+  .lb-score { font-weight: 800; color: var(--text); font-size: 15px; }
 
   @media (max-width: 500px) {
     .choices { grid-template-columns: 1fr; }
@@ -474,11 +472,9 @@
 /* === Accessibility === */
 body.accessible { font-family: 'OpenDyslexic', sans-serif !important; letter-spacing: 0.12em; word-spacing: 0.16em; }
 body.accessible p, body.accessible .question-text, body.accessible .step-text, body.accessible .option-label, body.accessible .card-text { line-height: 2.0; max-width: 65ch; }
-body.accessible { background-color: #12141f !important; }
-body.accessible.light-theme { background-color: #fdf6e3 !important; color: #2d2d2d !important; }
 body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em; }
-.a11y-toggle { background: #1a2744; color: #ffffff; border: 1px solid #2a3a5c; border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.15s; }
-.a11y-toggle.active, .a11y-toggle:hover { background: #0c8378; }
+.a11y-toggle { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: var(--font-text); transition: background 0.15s; }
+.a11y-toggle.active, .a11y-toggle:hover { background: var(--accent); color: var(--on-navy); border-color: var(--accent); }
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
@@ -509,6 +505,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/fold.js" defer></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Index Laws"></script>
+<link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
 
@@ -535,6 +532,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     <div class="start-desc">Six rules. All tested. Can you apply them under pressure?</div>
     <div class="law-list" id="howTo"></div>
     <button class="btn btn-primary" onclick="startGame()">Start Game</button>
+    <img class="start-art" src="/docs/art/covers/index-laws-600.webp" srcset="/docs/art/covers/index-laws-600.webp 600w, /docs/art/covers/index-laws.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
 
@@ -566,9 +564,9 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     <div class="go-label">Game Over</div>
     <div class="go-score" id="finalScore">0</div>
     <div class="go-detail" id="goDetail"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="btn btn-primary" onclick="startGame()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
   </div>
 

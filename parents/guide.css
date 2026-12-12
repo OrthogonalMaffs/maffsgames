@@ -10,8 +10,8 @@
  * Grown up, for adults." So the four families collapse to this one file, and every
  * template-level finding (T1-T18) is fixed here once rather than 20 times.
  *
- * Palette and fonts are canon 7.5's portal row -- Outfit, white surfaces, navy #1a2744,
- * teal #0d9488, no decorative emoji -- set on a wider, quieter reading column than the
+ * Palette and fonts are the new look's (NEW-LOOK-B1, 11 Dec 2026; site.css's token table) -- Outfit,
+ * paper #fff7e3, white #fffdfa, cream #f3ead2, ink #211c19, teal #075c56, no decorative emoji -- set on a wider, quieter reading column than the
  * portal uses, because this is prose for an adult, not a grid of game cards. Canon 7.5.1
  * (theme by lowest tier) does not apply: the reader is the parent, not the child, so a KS3
  * guide and a GCSE guide look identical.
@@ -27,16 +27,18 @@
  */
 
 :root {
-  --navy: #1a2744;
-  --teal: #0d9488;
-  --teal-dark: #0f766e;
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text: #1e293b;
-  --muted: #64748b;
-  --accent-light: #f0fdfa;
+  --navy: #211c19;          /* the ink: headings, bands (the name is kept; the guides' inline styles use it) */
+  --teal: #075c56;
+  --teal-dark: #075c56;
+  --bg: #fff7e3;            /* paper */
+  --soft: #f3ead2;          /* cream: soft panels */
+  --card: #fffdfa;          /* white: surfaces and cards */
+  --border: #bcae91;        /* decorative rules and card edges only (2.05:1) */
+  --border-strong: #8f7b55; /* a control's or a meaningful line's edge (3.83:1) */
+  --text: #211c19;
+  --muted: #5e5347;
+  --accent-light: #e5f2ef;  /* the teal tint: tips, badges, step numbers */
+  --tint-edge: #a9d3cc;
   --amber: #b45309;
   --amber-light: #fffbeb;
   --red: #b91c1c;
@@ -45,11 +47,11 @@
   --sky: #0369a1;
 
   /* Re-declared MathsWins names, for inline styles carried over with the content. */
-  --accent: #0f766e;
-  --surface: #f8fafc;
-  --surface2: #f1f5f9;
-  --border2: #e2e8f0;
-  --text-bright: #1a2744;
+  --accent: #075c56;
+  --surface: #fff7e3;
+  --surface2: #f3ead2;
+  --border2: #bcae91;
+  --text-bright: #211c19;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -78,7 +80,7 @@ body {
   border-radius: 4px;
   background: var(--accent-light);
   color: var(--teal-dark);
-  border: 1px solid #99f6e4;
+  border: 1px solid var(--tint-edge);
   margin-bottom: 0.9rem;
 }
 h1 {
@@ -188,7 +190,7 @@ a { color: var(--teal-dark); }
   width: 1.8rem;
   height: 1.8rem;
   background: var(--accent-light);
-  border: 1px solid #99f6e4;
+  border: 1px solid var(--tint-edge);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -227,7 +229,7 @@ a { color: var(--teal-dark); }
 
 /* ------------------------------------------------------------- panels */
 .worked-panel, .worked, .example-box, .cta-box, .cta-card, .key-box, .rule-box, .explain {
-  background: var(--bg);
+  background: var(--soft);
   border: 1px solid var(--border);
   border-left: 3px solid var(--teal);
   border-radius: 0 10px 10px 0;
@@ -272,7 +274,7 @@ a { color: var(--teal-dark); }
 
 .tip {
   background: var(--accent-light);
-  border: 1px solid #99f6e4;
+  border: 1px solid var(--tint-edge);
   border-left: 3px solid var(--teal);
   border-radius: 0 8px 8px 0;
   padding: 1rem 1.2rem;
@@ -319,7 +321,7 @@ table {
 }
 .table-scroll > table { margin: 0; }
 th, td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
-th { font-weight: 700; color: var(--navy); background: var(--bg); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+th { font-weight: 700; color: var(--navy); background: var(--soft); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
 tbody tr:last-child td { border-bottom: none; }
 
 /* PHONE-SCROLL: a KaTeX display line wider than the phone scrolls inside its own line,
@@ -349,7 +351,7 @@ tbody tr:last-child td { border-bottom: none; }
 .nl-line { height: 2px; background: var(--border-strong); flex: 1; min-width: 8px; }
 
 .seq-visual { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.3rem; margin: 1.25rem 0; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
-.seq-num { font-weight: 700; color: var(--navy); background: var(--accent-light); border: 1px solid #99f6e4; border-radius: 6px; padding: 0.35rem 0.7rem; }
+.seq-num { font-weight: 700; color: var(--navy); background: var(--accent-light); border: 1px solid var(--tint-edge); border-radius: 6px; padding: 0.35rem 0.7rem; }
 .seq-arrow { color: var(--teal-dark); font-size: 0.85rem; font-weight: 600; padding: 0 0.15rem; }
 .seq-label { font-size: 0.85rem; color: var(--muted); text-align: center; }
 
@@ -378,7 +380,7 @@ svg text { fill: var(--text); font-family: 'Outfit', system-ui, sans-serif; }
   text-decoration: none;
   margin-top: 0.6rem;
 }
-.cta-btn:hover, .practice-link:hover { background: var(--teal-dark); }
+.cta-btn:hover, .practice-link:hover { background: var(--navy); }
 
 .practice-note { font-size: 0.9rem; color: var(--muted); margin-top: 0.9rem; }
 .practice-note a { color: var(--teal-dark); }
@@ -419,7 +421,7 @@ svg text { fill: var(--text); font-family: 'Outfit', system-ui, sans-serif; }
 
 .faq-section { margin-top: 2.5rem; }
 .faq-section h2 { font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 1rem; }
-.faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.6rem; overflow: hidden; }
+.faq-item { background: var(--card); border: 1px solid var(--border-strong); border-radius: 10px; margin-bottom: 0.6rem; overflow: hidden; }
 .faq-q { padding: 0.95rem 1.2rem; font-weight: 600; color: var(--navy); cursor: pointer; position: relative; padding-right: 2.5rem; }
 .faq-q::after { content: '+'; position: absolute; right: 1.2rem; top: 0.85rem; color: var(--teal-dark); font-size: 1.2rem; font-weight: 400; }
 .faq-item.open .faq-q::after { content: '\2212'; }

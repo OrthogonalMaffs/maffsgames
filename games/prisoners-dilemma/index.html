@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,8 +17,6 @@
 <meta name="twitter:description" content="Play the iterated prisoner's dilemma against computer opponents and weigh up the payoffs. For KS3, GCSE, A-Level and Core Maths. Free, no sign-up.">
 <meta name="twitter:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -37,77 +35,82 @@
 }
 -->
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#0a0a12;--surface:#14142a;--border:#252550;
-  --primary:#d97706;--accent:#fbbf24;--wrong:#f43f5e;--correct:#22c55e;
-  --text:#ede9fe;--muted:#8b85b0;
-  --coop:#22c55e;--defect:#ef4444;
+  --primary:#b45309;--accent:#8a5a00;--on-primary:#fffdfa;
+  --coop:var(--correct);--defect:var(--wrong);
+  --av-green:#15803d;--av-red:var(--wrong);--av-blue:#1d4ed8;--av-purple:#7e22ce;--av-orange:#b43c0b;
+  --av-pink:#be185d;--av-cyan:#0b6f8a;--av-teal:#0f766e;--av-yellow:#826000;
+  --primary-tint:color-mix(in srgb,var(--primary) 15%,var(--surface));
+  --primary-wash:color-mix(in srgb,var(--primary) 10%,var(--bg));
+  --coop-tint:color-mix(in srgb,var(--coop) 15%,var(--surface));--defect-tint:color-mix(in srgb,var(--defect) 15%,var(--surface));
+  --coop-wash:color-mix(in srgb,var(--coop) 15%,var(--bg));--defect-wash:color-mix(in srgb,var(--defect) 15%,var(--bg));
 }
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 .header{text-align:center;padding:1.5rem 0 1rem}
 .header h1{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .header .sub{font-size:.85rem;color:var(--muted);margin-top:.3rem}
 .level-select{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}
-.level-btn{padding:.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.level-btn{padding:.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
 .level-btn:hover{border-color:var(--primary)}
-.level-btn.active{background:var(--primary);border-color:var(--primary);color:var(--bg)}
+.level-btn.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .screen{display:none}.screen.active{display:block}
 .back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoration:none;font-size:.85rem}.back-link:hover{color:var(--text)}
-.btn-primary{padding:.7rem 1.8rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
+.btn-primary{padding:.7rem 1.8rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
 .btn-primary:hover{transform:scale(1.05)}
-.btn-secondary{padding:.6rem 1.4rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-secondary{padding:.6rem 1.4rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .15s}
 .btn-secondary:hover{border-color:var(--primary)}
 
 /* Opponent select grid */
 .opponent-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
 @media(max-width:500px){.opponent-grid{grid-template-columns:1fr}}
 .opp-card{display:flex;align-items:center;gap:.8rem;padding:.8rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);cursor:pointer;transition:all .15s}
-.opp-card:hover{border-color:var(--primary);box-shadow:0 0 12px rgba(217,119,6,.2)}
+.opp-card:hover{border-color:var(--primary);box-shadow:0 0 12px color-mix(in srgb,var(--primary) 20%,transparent)}
 .opp-card.locked{opacity:.45;pointer-events:none}
-.opp-card .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:var(--bg);flex-shrink:0}
+.opp-card .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:var(--on-primary);flex-shrink:0}
 .opp-card .opp-info{flex:1;min-width:0}
 .opp-card .opp-name{font-weight:600;font-size:.9rem}
 .opp-card .opp-hint{font-size:.75rem;color:var(--muted);margin-top:.15rem}
-.opp-card .opp-pb{font-size:.7rem;color:var(--accent);margin-top:.15rem;font-family:'JetBrains Mono',monospace}
+.opp-card .opp-pb{font-size:.7rem;color:var(--accent);margin-top:.15rem;font-family:var(--font-num)}
 
 /* Game HUD */
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:1rem}
-.hud-item{text-align:center}.hud-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700}
+.hud-item{text-align:center}.hud-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:1.1rem;font-weight:700}
 
 /* Payoff matrix */
 .matrix-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-bottom:1rem}
 .matrix-wrap h3{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em}
-.matrix{width:100%;border-collapse:collapse;font-size:.82rem;font-family:'JetBrains Mono',monospace}
+.matrix{width:100%;border-collapse:collapse;font-size:.82rem;font-family:var(--font-num)}
 .matrix th,.matrix td{padding:.4rem .5rem;text-align:center;border:1px solid var(--border)}
-.matrix th{background:rgba(217,119,6,.15);color:var(--accent);font-weight:600;font-family:'Outfit',sans-serif;font-size:.75rem}
+.matrix th{background:var(--primary-tint);color:var(--accent);font-weight:600;font-family:var(--font-text);font-size:.75rem}
 .matrix td{background:var(--bg)}
-.matrix .you-label{color:var(--accent);font-weight:600;font-family:'Outfit',sans-serif;font-size:.75rem;background:rgba(217,119,6,.15)}
+.matrix .you-label{color:var(--accent);font-weight:600;font-family:var(--font-text);font-size:.75rem;background:var(--primary-tint)}
 
 /* Choice buttons */
 .choice-area{display:flex;gap:1rem;justify-content:center;margin:1.2rem 0}
-.choice-btn{flex:1;max-width:200px;padding:1.2rem 1rem;border-radius:12px;border:3px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.choice-btn{flex:1;max-width:200px;padding:1.2rem 1rem;border-radius:12px;border:3px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:.3rem}
 .choice-btn .symbol{font-size:1.4rem}
-.choice-btn.coop-btn{border-color:rgba(34,197,94,.3)}.choice-btn.coop-btn:hover{border-color:var(--coop);background:rgba(34,197,94,.1);box-shadow:0 0 20px rgba(34,197,94,.2)}
-.choice-btn.defect-btn{border-color:rgba(239,68,68,.3)}.choice-btn.defect-btn:hover{border-color:var(--defect);background:rgba(239,68,68,.1);box-shadow:0 0 20px rgba(239,68,68,.2)}
+.choice-btn.coop-btn{border-color:var(--coop)}.choice-btn.coop-btn:hover{border-color:var(--coop);background:color-mix(in srgb,var(--coop) 10%,var(--surface));box-shadow:0 0 20px color-mix(in srgb,var(--coop) 20%,transparent)}
+.choice-btn.defect-btn{border-color:var(--defect)}.choice-btn.defect-btn:hover{border-color:var(--defect);background:color-mix(in srgb,var(--defect) 10%,var(--surface));box-shadow:0 0 20px color-mix(in srgb,var(--defect) 20%,transparent)}
 .choice-btn:disabled{opacity:.4;pointer-events:none;cursor:default}
-.choice-btn kbd{font-size:.65rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:.2rem}
+.choice-btn kbd{font-size:.65rem;color:var(--muted);font-family:var(--font-num);margin-top:.2rem}
 
 /* Reveal area */
 .reveal-area{display:flex;justify-content:center;gap:2rem;align-items:center;margin:1rem 0;min-height:100px}
 .reveal-card{width:120px;text-align:center}
 .reveal-card .rc-label{font-size:.75rem;color:var(--muted);margin-bottom:.4rem}
 .reveal-card .rc-choice{width:80px;height:80px;margin:0 auto;border-radius:12px;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;transition:all .3s}
-.reveal-card .rc-choice.coop{border-color:var(--coop);background:rgba(34,197,94,.15);color:var(--coop)}
-.reveal-card .rc-choice.defect{border-color:var(--defect);background:rgba(239,68,68,.15);color:var(--defect)}
+.reveal-card .rc-choice.coop{border-color:var(--coop);background:var(--coop-tint);color:var(--coop)}
+.reveal-card .rc-choice.defect{border-color:var(--defect);background:var(--defect-tint);color:var(--defect)}
 .reveal-card .rc-choice.hidden{background:var(--surface);color:var(--muted);font-size:2rem}
-.reveal-card .rc-points{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;margin-top:.4rem;min-height:1.4rem}
+.reveal-card .rc-points{font-family:var(--font-num);font-size:1rem;font-weight:700;margin-top:.4rem;min-height:1.4rem}
 .reveal-vs{font-size:1.2rem;color:var(--muted);font-weight:700;margin-top:1.5rem}
 
 /* Score animation */
-.score-pop{position:fixed;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;z-index:200;opacity:0}
+.score-pop{position:fixed;pointer-events:none;font-family:var(--font-num);font-size:1.4rem;font-weight:700;z-index:200;opacity:0}
 @keyframes scorePop{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
 
 /* Round tooltip (KS3) */
@@ -119,13 +122,13 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .history-strip{display:flex;gap:4px;flex-wrap:wrap}
 .history-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;border:1px solid var(--border);position:relative}
 .history-icon .hi-round{position:absolute;top:-1px;left:50%;transform:translateX(-50%);font-size:.5rem;color:var(--muted)}
-.hi-cc{background:rgba(34,197,94,.2);color:var(--coop);border-color:rgba(34,197,94,.3)}
-.hi-dd{background:rgba(239,68,68,.2);color:var(--defect);border-color:rgba(239,68,68,.3)}
-.hi-cd{background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(239,68,68,.2));color:var(--accent);border-color:rgba(217,119,6,.3)}
-.hi-dc{background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(34,197,94,.2));color:var(--accent);border-color:rgba(217,119,6,.3)}
+.hi-cc{background:var(--coop-wash);color:var(--coop);border-color:var(--coop)}
+.hi-dd{background:var(--defect-wash);color:var(--defect);border-color:var(--defect)}
+.hi-cd{background:linear-gradient(135deg,var(--coop-wash),var(--defect-wash));color:var(--accent);border-color:var(--primary)}
+.hi-dc{background:linear-gradient(135deg,var(--defect-wash),var(--coop-wash));color:var(--accent);border-color:var(--primary)}
 
 /* Halfway message */
-.halfway-msg{background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.3);border-radius:10px;padding:.8rem;text-align:center;font-size:.9rem;color:var(--accent);margin:.8rem 0;font-weight:600}
+.halfway-msg{background:var(--primary-wash);border:1px solid var(--primary);border-radius:10px;padding:.8rem;text-align:center;font-size:.9rem;color:var(--accent);margin:.8rem 0;font-weight:600}
 
 /* Results screen */
 .results{text-align:center;padding:1.5rem 0}
@@ -133,7 +136,7 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .score-comparison{display:flex;justify-content:center;gap:2rem;margin:1rem 0}
 .score-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;min-width:120px}
 .score-box .sb-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;margin-bottom:.3rem}
-.score-box .sb-val{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700}
+.score-box .sb-val{font-family:var(--font-num);font-size:2rem;font-weight:700}
 .score-box.winner .sb-val{color:var(--accent)}
 .ideal-note{font-size:.82rem;color:var(--muted);margin:.8rem 0;font-style:italic}
 .strategy-reveal{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0;text-align:left}
@@ -141,8 +144,8 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .strategy-reveal p{font-size:.85rem;color:var(--muted);line-height:1.6}
 .breakdown{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0;font-size:.82rem}
 .bd-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;display:flex;justify-content:space-between}
-.bd-item .bd-label{color:var(--muted)}.bd-item .bd-val{font-family:'JetBrains Mono',monospace;font-weight:700}
-.insight-box{background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.3);border-radius:10px;padding:1rem;margin:1rem 0;font-size:.9rem;line-height:1.6}
+.bd-item .bd-label{color:var(--muted)}.bd-item .bd-val{font-family:var(--font-num);font-weight:700}
+.insight-box{background:var(--primary-wash);border:1px solid var(--primary);border-radius:10px;padding:1rem;margin:1rem 0;font-size:.9rem;line-height:1.6}
 .insight-box strong{color:var(--accent)}
 .result-actions{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
 
@@ -150,7 +153,7 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .ev-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0;text-align:left}
 .ev-section h3{font-size:.9rem;color:var(--accent);margin-bottom:.6rem}
 .ev-section p{font-size:.82rem;color:var(--muted);line-height:1.7;margin-bottom:.4rem}
-.ev-section .ev-calc{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--text);background:var(--bg);border-radius:6px;padding:.5rem;margin:.4rem 0}
+.ev-section .ev-calc{font-family:var(--font-num);font-size:.8rem;color:var(--text);background:var(--bg);border-radius:6px;padding:.5rem;margin:.4rem 0}
 
 /* Nash section (A-Level) */
 .nash-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0;text-align:left}
@@ -164,7 +167,7 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 .tournament-progress{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem;margin:1rem 0}
 .tp-row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;font-size:.82rem;border-bottom:1px solid var(--border)}
 .tp-row:last-child{border-bottom:none}
-.tp-row .tp-name{color:var(--text)}.tp-row .tp-score{font-family:'JetBrains Mono',monospace;font-weight:700}
+.tp-row .tp-name{color:var(--text)}.tp-row .tp-score{font-family:var(--font-num);font-weight:700}
 .tp-row.current{color:var(--accent);font-weight:600}
 .tp-row.done{color:var(--muted)}
 .tournament-results{margin:1rem 0}
@@ -176,17 +179,23 @@ body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);co
 
 /* Opponent avatar in game */
 .game-opponent{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
-.game-opponent .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:var(--bg);flex-shrink:0}
+.game-opponent .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:var(--on-primary);flex-shrink:0}
 .game-opponent .opp-name{font-weight:600;font-size:.95rem}
-.game-opponent .opp-round{font-size:.75rem;color:var(--muted);margin-left:auto;font-family:'JetBrains Mono',monospace}
+.game-opponent .opp-round{font-size:.75rem;color:var(--muted);margin-left:auto;font-family:var(--font-num)}
 
 /* Accessibility */
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}
 body.accessible p,body.accessible .round-tooltip,body.accessible .opp-hint{line-height:2;max-width:65ch}
-body.accessible{background-color:#12141f!important}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 
+/* Aa on a phone: OpenDyslexic now reaches the table and the buttons too, so they are tightened to keep the page inside the width and the choices above the fold. */
+body.accessible .matrix th,body.accessible .matrix td{padding:.3rem .2rem;font-size:.68rem;letter-spacing:.03em;word-spacing:0}
+body.accessible .matrix-wrap{padding:.5rem}
+body.accessible .matrix-wrap h3{letter-spacing:.03em;word-spacing:0;margin-bottom:.3rem}
+body.accessible .hud{padding:.5rem .8rem;margin-bottom:.6rem}
+body.accessible .choice-area{margin:.8rem 0}
+body.accessible .choice-btn{padding:.7rem .5rem}
 /* Reduced motion */
 @media(prefers-reduced-motion:reduce){
   .reveal-card .rc-choice,.score-pop,.choice-btn,.btn-primary{transition:none!important;animation:none!important}
@@ -194,6 +203,7 @@ body.accessible{background-color:#12141f!important}
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prisoner&#x27;s Dilemma"></script>
+<link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
 <div class="container">
@@ -218,6 +228,7 @@ body.accessible{background-color:#12141f!important}
       <button class="btn-secondary" onclick="startTournament()">Tournament Mode</button>
       <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">Round-robin: play all opponents at this level</div>
     </div>
+    <img class="start-art" src="/docs/art/covers/prisoners-dilemma-600.webp" srcset="/docs/art/covers/prisoners-dilemma-600.webp 600w, /docs/art/covers/prisoners-dilemma.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
 
@@ -357,54 +368,54 @@ function addWin(level, oppId) {
 // ---- Opponent Definitions ----
 const OPPONENTS = {
   ks3: [
-    { id: 'nora', name: 'Always Nice Nora', hint: 'Believes the best in everyone', color: '#22c55e', letter: 'N',
+    { id: 'nora', name: 'Always Nice Nora', hint: 'Believes the best in everyone', color: 'var(--av-green)', letter: 'N',
       stratName: 'Always Cooperate', desc: 'Nora always cooperates, no matter what you do. She believes that kindness is always the best policy.',
       play: function() { return 'cooperate'; }
     },
-    { id: 'marcus', name: 'Always Mean Marcus', hint: 'Trust no one, take everything', color: '#ef4444', letter: 'M',
+    { id: 'marcus', name: 'Always Mean Marcus', hint: 'Trust no one, take everything', color: 'var(--av-red)', letter: 'M',
       stratName: 'Always Defect', desc: 'Marcus always defects. He thinks the only way to win is to take advantage of everyone.',
       play: function() { return 'defect'; }
     },
-    { id: 'chloe', name: 'Copycat Chloe', hint: 'Starts friendly, then mirrors your choices', color: '#3b82f6', letter: 'C',
+    { id: 'chloe', name: 'Copycat Chloe', hint: 'Starts friendly, then mirrors your choices', color: 'var(--av-blue)', letter: 'C',
       stratName: 'Tit-for-Tat', desc: 'Chloe cooperates on the first round, then copies whatever you did last round. She treats you exactly how you treated her.',
       play: function(h) { if (h.length === 0) return 'cooperate'; return h[h.length - 1].player; }
     },
-    { id: 'rita', name: 'Random Rita', hint: 'Nobody knows what she\'ll do next', color: '#a855f7', letter: 'R',
+    { id: 'rita', name: 'Random Rita', hint: 'Nobody knows what she\'ll do next', color: 'var(--av-purple)', letter: 'R',
       stratName: 'Random', desc: 'Rita flips a coin each round. There\'s no pattern to find — she\'s completely unpredictable.',
       play: function() { return Math.random() < 0.5 ? 'cooperate' : 'defect'; }
     },
-    { id: 'gary', name: 'Grudge Gary', hint: 'Starts friendly but has a long memory', color: '#f97316', letter: 'G',
+    { id: 'gary', name: 'Grudge Gary', hint: 'Starts friendly but has a long memory', color: 'var(--av-orange)', letter: 'G',
       stratName: 'Grudge (Grim Trigger)', desc: 'Gary starts by cooperating, but the moment you defect even once, he defects for the rest of the game. He never forgives.',
       play: function(h) { for (let i = 0; i < h.length; i++) { if (h[i].player === 'defect') return 'defect'; } return 'cooperate'; }
     }
   ],
   gcse: [
     // includes all KS3 + 2 more
-    { id: 'nora', name: 'Always Nice Nora', hint: 'Believes the best in everyone', color: '#22c55e', letter: 'N',
+    { id: 'nora', name: 'Always Nice Nora', hint: 'Believes the best in everyone', color: 'var(--av-green)', letter: 'N',
       stratName: 'Always Cooperate', desc: 'Nora always cooperates, no matter what you do. She believes that kindness is always the best policy.',
       play: function() { return 'cooperate'; }
     },
-    { id: 'marcus', name: 'Always Mean Marcus', hint: 'Trust no one, take everything', color: '#ef4444', letter: 'M',
+    { id: 'marcus', name: 'Always Mean Marcus', hint: 'Trust no one, take everything', color: 'var(--av-red)', letter: 'M',
       stratName: 'Always Defect', desc: 'Marcus always defects. He thinks the only way to win is to take advantage of everyone.',
       play: function() { return 'defect'; }
     },
-    { id: 'chloe', name: 'Copycat Chloe', hint: 'Starts friendly, then mirrors your choices', color: '#3b82f6', letter: 'C',
+    { id: 'chloe', name: 'Copycat Chloe', hint: 'Starts friendly, then mirrors your choices', color: 'var(--av-blue)', letter: 'C',
       stratName: 'Tit-for-Tat', desc: 'Chloe cooperates on the first round, then copies whatever you did last round. She treats you exactly how you treated her.',
       play: function(h) { if (h.length === 0) return 'cooperate'; return h[h.length - 1].player; }
     },
-    { id: 'rita', name: 'Random Rita', hint: 'Nobody knows what she\'ll do next', color: '#a855f7', letter: 'R',
+    { id: 'rita', name: 'Random Rita', hint: 'Nobody knows what she\'ll do next', color: 'var(--av-purple)', letter: 'R',
       stratName: 'Random', desc: 'Rita flips a coin each round. There\'s no pattern to find — she\'s completely unpredictable.',
       play: function() { return Math.random() < 0.5 ? 'cooperate' : 'defect'; }
     },
-    { id: 'gary', name: 'Grudge Gary', hint: 'Starts friendly but has a long memory', color: '#f97316', letter: 'G',
+    { id: 'gary', name: 'Grudge Gary', hint: 'Starts friendly but has a long memory', color: 'var(--av-orange)', letter: 'G',
       stratName: 'Grudge (Grim Trigger)', desc: 'Gary starts by cooperating, but the moment you defect even once, he defects for the rest of the game. He never forgives.',
       play: function(h) { for (let i = 0; i < h.length; i++) { if (h[i].player === 'defect') return 'defect'; } return 'cooperate'; }
     },
-    { id: 'sue', name: 'Suspicious Sue', hint: 'Doesn\'t trust easily — you have to earn it', color: '#ec4899', letter: 'S',
+    { id: 'sue', name: 'Suspicious Sue', hint: 'Doesn\'t trust easily — you have to earn it', color: 'var(--av-pink)', letter: 'S',
       stratName: 'Suspicious Tit-for-Tat', desc: 'Sue defects on the first round (she doesn\'t trust strangers), then copies your last move — just like Tit-for-Tat but with a suspicious start.',
       play: function(h) { if (h.length === 0) return 'defect'; return h[h.length - 1].player; }
     },
-    { id: 'pete', name: 'Pavlov Pete', hint: 'Sticks with what works, changes what doesn\'t', color: '#06b6d4', letter: 'P',
+    { id: 'pete', name: 'Pavlov Pete', hint: 'Sticks with what works, changes what doesn\'t', color: 'var(--av-cyan)', letter: 'P',
       stratName: 'Pavlov (Win-Stay, Lose-Shift)', desc: 'Pete cooperates first. If he scored 3 or 5 points last round (a "win"), he repeats his choice. If he scored 0 or 1 (a "loss"), he switches. He adapts based on outcomes.',
       play: function(h) {
         if (h.length === 0) return 'cooperate';
@@ -417,31 +428,31 @@ const OPPONENTS = {
   ],
   alevel: [
     // includes all GCSE + 2 more
-    { id: 'nora', name: 'Always Nice Nora', hint: 'Believes the best in everyone', color: '#22c55e', letter: 'N',
+    { id: 'nora', name: 'Always Nice Nora', hint: 'Believes the best in everyone', color: 'var(--av-green)', letter: 'N',
       stratName: 'Always Cooperate (ALLC)', desc: 'Always cooperates regardless of opponent\'s actions. Formally: s(h) = C for all histories h.',
       play: function() { return 'cooperate'; }
     },
-    { id: 'marcus', name: 'Always Mean Marcus', hint: 'Trust no one, take everything', color: '#ef4444', letter: 'M',
+    { id: 'marcus', name: 'Always Mean Marcus', hint: 'Trust no one, take everything', color: 'var(--av-red)', letter: 'M',
       stratName: 'Always Defect (ALLD)', desc: 'Always defects regardless of opponent\'s actions. Formally: s(h) = D for all histories h. This is the Nash equilibrium strategy in the one-shot game.',
       play: function() { return 'defect'; }
     },
-    { id: 'chloe', name: 'Copycat Chloe', hint: 'Starts friendly, then mirrors your choices', color: '#3b82f6', letter: 'C',
+    { id: 'chloe', name: 'Copycat Chloe', hint: 'Starts friendly, then mirrors your choices', color: 'var(--av-blue)', letter: 'C',
       stratName: 'Tit-for-Tat (TFT)', desc: 'Cooperates first, then copies opponent\'s previous move. Winner of Axelrod\'s 1980 tournament. Key properties: nice (never defects first), retaliatory, forgiving, and clear.',
       play: function(h) { if (h.length === 0) return 'cooperate'; return h[h.length - 1].player; }
     },
-    { id: 'rita', name: 'Random Rita', hint: 'Nobody knows what she\'ll do next', color: '#a855f7', letter: 'R',
+    { id: 'rita', name: 'Random Rita', hint: 'Nobody knows what she\'ll do next', color: 'var(--av-purple)', letter: 'R',
       stratName: 'Random (RAND)', desc: 'Each round independently P(C) = P(D) = 0.5. A memoryless strategy with no exploitable pattern.',
       play: function() { return Math.random() < 0.5 ? 'cooperate' : 'defect'; }
     },
-    { id: 'gary', name: 'Grudge Gary', hint: 'Starts friendly but has a long memory', color: '#f97316', letter: 'G',
+    { id: 'gary', name: 'Grudge Gary', hint: 'Starts friendly but has a long memory', color: 'var(--av-orange)', letter: 'G',
       stratName: 'Grim Trigger', desc: 'Cooperates until opponent defects once, then defects forever. Uses permanent punishment as a deterrent. Formally: s(h) = C if opponent has never played D in h, else D.',
       play: function(h) { for (let i = 0; i < h.length; i++) { if (h[i].player === 'defect') return 'defect'; } return 'cooperate'; }
     },
-    { id: 'sue', name: 'Suspicious Sue', hint: 'Doesn\'t trust easily — you have to earn it', color: '#ec4899', letter: 'S',
+    { id: 'sue', name: 'Suspicious Sue', hint: 'Doesn\'t trust easily — you have to earn it', color: 'var(--av-pink)', letter: 'S',
       stratName: 'Suspicious Tit-for-Tat (STFT)', desc: 'Defects first round, then mirrors opponent\'s last move. Like TFT but assumes the worst initially.',
       play: function(h) { if (h.length === 0) return 'defect'; return h[h.length - 1].player; }
     },
-    { id: 'pete', name: 'Pavlov Pete', hint: 'Sticks with what works, changes what doesn\'t', color: '#06b6d4', letter: 'P',
+    { id: 'pete', name: 'Pavlov Pete', hint: 'Sticks with what works, changes what doesn\'t', color: 'var(--av-cyan)', letter: 'P',
       stratName: 'Pavlov / Win-Stay Lose-Shift (WSLS)', desc: 'Cooperates first. Repeats previous action if it yielded a high payoff (3 or 5); switches if it yielded a low payoff (0 or 1). Can correct mutual defection spirals, unlike TFT.',
       play: function(h) {
         if (h.length === 0) return 'cooperate';
@@ -451,7 +462,7 @@ const OPPONENTS = {
         return last.opponent === 'cooperate' ? 'defect' : 'cooperate';
       }
     },
-    { id: 'tara', name: 'Two-Tit Tara', hint: 'Patient and forgiving — but push her too far...', color: '#14b8a6', letter: 'T',
+    { id: 'tara', name: 'Two-Tit Tara', hint: 'Patient and forgiving — but push her too far...', color: 'var(--av-teal)', letter: 'T',
       stratName: 'Two-Tits-for-Tat (TF2T)', desc: 'Cooperates initially. Only retaliates after TWO consecutive defections by the opponent. More forgiving than TFT — a single defection is forgiven, but two in a row triggers punishment.',
       play: function(h) {
         if (h.length < 2) return 'cooperate';
@@ -459,7 +470,7 @@ const OPPONENTS = {
         return 'cooperate';
       }
     },
-    { id: 'pat', name: 'Prober Pat', hint: 'Tests you early — your response determines everything', color: '#eab308', letter: 'P',
+    { id: 'pat', name: 'Prober Pat', hint: 'Tests you early — your response determines everything', color: 'var(--av-yellow)', letter: 'P',
       stratName: 'Prober (a simplified version of Axelrod\'s)', desc: 'Cooperates rounds 1-3, defects round 4 as a probe. If the opponent cooperates on round 5 (doesn\'t retaliate), Pat concludes they\'re exploitable and always defects. If the opponent defects on round 5 (retaliates), Pat switches to Tit-for-Tat.',
       play: function(h) {
         const r = h.length; // 0-indexed current round
@@ -482,31 +493,31 @@ const OPPONENTS = {
     }
   ],
   core: [
-    { id: 'discount', name: 'The Discount Store', hint: 'Always undercuts to share the market', color: '#22c55e', letter: 'D',
+    { id: 'discount', name: 'The Discount Store', hint: 'Always undercuts to share the market', color: 'var(--av-green)', letter: 'D',
       stratName: 'Always Cooperate', desc: 'The Discount Store always keeps prices fair, sharing the market with competitors. They believe collaboration grows the whole pie.',
       play: function() { return 'cooperate'; }
     },
-    { id: 'monopolist', name: 'The Monopolist', hint: 'Aggressive pricing to crush the competition', color: '#ef4444', letter: 'M',
+    { id: 'monopolist', name: 'The Monopolist', hint: 'Aggressive pricing to crush the competition', color: 'var(--av-red)', letter: 'M',
       stratName: 'Always Defect', desc: 'The Monopolist always undercuts aggressively, trying to drive competitors out and dominate the market.',
       play: function() { return 'defect'; }
     },
-    { id: 'fairtrader', name: 'The Fair Trader', hint: 'Matches your pricing strategy exactly', color: '#3b82f6', letter: 'F',
+    { id: 'fairtrader', name: 'The Fair Trader', hint: 'Matches your pricing strategy exactly', color: 'var(--av-blue)', letter: 'F',
       stratName: 'Tit-for-Tat', desc: 'The Fair Trader starts with fair prices, then mirrors your strategy. If you compete fairly, so do they. If you undercut, they undercut back.',
       play: function(h) { if (h.length === 0) return 'cooperate'; return h[h.length - 1].player; }
     },
-    { id: 'random_market', name: 'The Random Market', hint: 'Unpredictable pricing — no clear strategy', color: '#a855f7', letter: 'R',
+    { id: 'random_market', name: 'The Random Market', hint: 'Unpredictable pricing — no clear strategy', color: 'var(--av-purple)', letter: 'R',
       stratName: 'Random', desc: 'The Random Market has no consistent pricing strategy. External factors drive their decisions unpredictably.',
       play: function() { return Math.random() < 0.5 ? 'cooperate' : 'defect'; }
     },
-    { id: 'reputation', name: 'The Reputation Builder', hint: 'Values trust above all — but betray them once...', color: '#f97316', letter: 'R',
+    { id: 'reputation', name: 'The Reputation Builder', hint: 'Values trust above all — but betray them once...', color: 'var(--av-orange)', letter: 'R',
       stratName: 'Grudge', desc: 'The Reputation Builder cooperates as long as you do. But if you ever undercut them, they permanently switch to aggressive pricing. Trust, once broken, is never rebuilt.',
       play: function(h) { for (let i = 0; i < h.length; i++) { if (h[i].player === 'defect') return 'defect'; } return 'cooperate'; }
     },
-    { id: 'cautious', name: 'The Cautious Entrant', hint: 'New to the market — starts defensive', color: '#ec4899', letter: 'C',
+    { id: 'cautious', name: 'The Cautious Entrant', hint: 'New to the market — starts defensive', color: 'var(--av-pink)', letter: 'C',
       stratName: 'Suspicious Tit-for-Tat', desc: 'The Cautious Entrant enters the market with aggressive pricing (defensive), then mirrors your approach. You need to show good faith first.',
       play: function(h) { if (h.length === 0) return 'defect'; return h[h.length - 1].player; }
     },
-    { id: 'adaptive', name: 'The Adaptive Firm', hint: 'Changes strategy based on profit outcomes', color: '#06b6d4', letter: 'A',
+    { id: 'adaptive', name: 'The Adaptive Firm', hint: 'Changes strategy based on profit outcomes', color: 'var(--av-cyan)', letter: 'A',
       stratName: 'Pavlov (Win-Stay, Lose-Shift)', desc: 'The Adaptive Firm repeats its pricing strategy after a good result (£3k or £5k) and changes it after a poor one (£0k or £1k). They respond to the bottom line, not emotions.',
       play: function(h) {
         if (h.length === 0) return 'cooperate';

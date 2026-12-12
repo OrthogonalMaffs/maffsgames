@@ -175,8 +175,9 @@ async def main():
                 print("  ok  %-40s nothing" % ("%s / %s (close)" % (sec, item)))
 
         print("unchanged events")
-        check("game card (in a level section)", await click('.games-grid:not([data-cmp-hide]) a.game-card'),
+        check("game card (in the finder grid)", await click('#gameGrid a.game-card:not(.hidden)'),
               "game_card_clicked")
+        await click('.view-tab[data-view="new"]')   # the view takes the games' own cards when it is chosen
         check("game card (inside new-and-updated)", await click('[data-mfg-section="new-and-updated"] a.game-card'),
               "game_card_clicked", {"section": "New and updated"})
         check("Misunderstood Maths: Read more", await click('#factToggle'), "fact_expanded")

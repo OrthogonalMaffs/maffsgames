@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,30 +16,24 @@
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/burst.js" defer></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
-:root{
---bg:#0f1117;--surface:#1a1d27;--surface-alt:#1e2235;--border:#2a2f45;
---text:#e8eaf0;--muted:#818696;
---accent:#9193f5;--accent-dim:rgba(99,102,241,0.25);
---green:#22c55e;--green-dim:rgba(34,197,94,0.12);
---red:#f15656;--red-dim:rgba(239,68,68,0.12);
-}
+:root{--accent:#4f46e5;--on-accent:#fffdfa;--accent-dim:color-mix(in srgb,var(--accent) 12%,var(--surface));--accent-edge:color-mix(in srgb,var(--accent) 30%,var(--surface));--teal:#0f766e;--green-dim:color-mix(in srgb,var(--correct) 10%,var(--surface));--red-dim:color-mix(in srgb,var(--wrong) 8%,var(--surface))}
 *{margin:0;padding:0;box-sizing:border-box}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
 .back-link{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500}
 .back-link:hover{color:var(--text)}
-.header-div{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.header-div{width:1px;height:18px;background:var(--border)}
 .header-title{font-size:17px;font-weight:700}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .score-display{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
 .score-display span span{color:var(--accent)}
-.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(99,102,241,0.3)}
+.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-edge)}
 
 .screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
 .screen.active{display:block}
@@ -49,16 +43,16 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.7;font-size:15px}
 .session-label{font-size:14px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.04em}
 .session-btns{display:flex;gap:12px;justify-content:center;margin-bottom:28px}
-.session-btn{padding:14px 28px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.15s}
+.session-btn{padding:14px 28px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:16px;font-weight:700;cursor:pointer;transition:all 0.15s}
 .session-btn:hover,.session-btn.selected{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
 .example-card{background:var(--surface);border-radius:12px;padding:24px;margin-bottom:24px;border-left:3px solid var(--accent)}
 .example-card .formula-name{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px}
 .example-card .formula-display{font-size:1.3rem;margin-bottom:12px;text-align:center}
-.example-card .vars-display{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--accent);text-align:center;margin-bottom:8px}
+.example-card .vars-display{font-family:var(--font-num);font-size:14px;color:var(--accent);text-align:center;margin-bottom:8px}
 .example-card .prompt{font-size:14px;color:var(--muted);text-align:center}
 .pb-display{text-align:center;margin-bottom:20px;font-size:14px;color:var(--muted)}
 .pb-display span{color:var(--accent);font-weight:700}
-.start-btn,.reveal-continue{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.start-btn,.reveal-continue{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .start-btn:hover,.reveal-continue:hover{opacity:0.9}
 .reveal-continue{max-width:320px;margin:32px auto 0}
 
@@ -66,22 +60,22 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .formula-card{background:var(--surface);border-radius:16px;padding:32px 24px;margin:20px 0;text-align:center}
 .formula-card .formula-name{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.04em}
 .formula-card .formula-katex{font-size:1.5rem;margin-bottom:20px}
-.formula-card .vars-line{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--accent);margin-bottom:16px;line-height:1.8}
+.formula-card .vars-line{font-family:var(--font-num);font-size:16px;color:var(--accent);margin-bottom:16px;line-height:1.8}
 .formula-card .question-prompt{font-size:16px;font-weight:600;color:var(--text)}
 
 /* Answer input display */
-.answer-display{background:var(--surface-alt);border:2px solid var(--border);border-radius:12px;padding:16px 20px;margin:16px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:border-color 0.15s}
-.answer-display.correct{border-color:var(--green);color:var(--green)}
-.answer-display.incorrect{border-color:var(--red);color:var(--red)}
+.answer-display{background:var(--surface-alt);border:2px solid var(--border);border-radius:12px;padding:16px 20px;margin:16px 0;text-align:center;font-family:var(--font-num);font-size:28px;font-weight:600;min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:border-color 0.15s}
+.answer-display.correct{border-color:var(--correct);color:var(--correct)}
+.answer-display.incorrect{border-color:var(--wrong);color:var(--wrong)}
 .answer-display .cursor{display:inline-block;width:2px;height:28px;background:var(--accent);margin-left:2px;animation:blink 1s step-end infinite;vertical-align:middle}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
 /* Number pad */
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:16px auto}
-.numpad-btn{padding:18px 8px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;cursor:pointer;transition:all 0.12s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.numpad-btn{padding:18px 8px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:22px;font-weight:600;cursor:pointer;transition:all 0.12s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .numpad-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
 .numpad-btn:active{transform:scale(0.95)}
-.numpad-btn.enter{background:var(--accent);color:var(--bg);border-color:var(--accent);font-family:'Outfit',sans-serif;font-size:16px;font-weight:700}
+.numpad-btn.enter{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-family:var(--font-text);font-size:16px;font-weight:700}
 .numpad-btn.enter:hover{opacity:0.9}
 .numpad-btn.backspace{font-size:18px}
 .numpad-btn:disabled{opacity:0.35;cursor:default;transform:none}
@@ -89,18 +83,18 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 /* Feedback */
 .feedback-panel{background:var(--surface-alt);border-top:3px solid var(--border);border-radius:12px;padding:24px 20px;margin:20px 0;opacity:0;transform:translateY(20px);transition:opacity 0.25s,transform 0.25s;display:none}
 .feedback-panel.show{opacity:1;transform:translateY(0);display:block}
-.feedback-panel.flash-green{border-top-color:var(--green)}
-.feedback-panel.flash-red{border-top-color:var(--red)}
+.feedback-panel.flash-green{border-top-color:var(--correct)}
+.feedback-panel.flash-red{border-top-color:var(--wrong)}
 .feedback-indicator{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.feedback-indicator.correct{color:var(--green)}
-.feedback-indicator.incorrect{color:var(--red)}
-.working-steps{background:#141620;border-left:3px solid var(--accent);border-radius:4px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#cbd5e1;line-height:2}
+.feedback-indicator.correct{color:var(--correct)}
+.feedback-indicator.incorrect{color:var(--wrong)}
+.working-steps{background:var(--surface-alt);border-left:3px solid var(--accent);border-radius:4px;padding:14px 18px;font-family:var(--font-num);font-size:14px;color:var(--text);line-height:2}
 
 /* Reveal screen */
 .reveal-screen{display:none;max-width:680px;margin:0 auto;padding:60px 20px;text-align:center}
 .reveal-screen.active{display:block}
 .reveal-icon{font-size:48px;margin-bottom:20px}
-.reveal-message{font-size:18px;font-weight:500;line-height:1.8;color:#cbd5e1;max-width:540px;margin:0 auto}
+.reveal-message{font-size:18px;font-weight:500;line-height:1.8;color:var(--text);max-width:540px;margin:0 auto}
 .reveal-message strong{color:var(--accent);font-weight:700}
 
 /* Results screen */
@@ -111,7 +105,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .result-card .score{font-size:32px;font-weight:800;color:var(--accent)}
 .result-card .sub{font-size:13px;color:var(--muted);margin-top:4px}
 .pb-badge{background:var(--accent-dim);color:var(--accent);font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;display:inline-block;margin-bottom:16px}
-.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .play-again-btn:hover{opacity:0.9}
 
 @media(prefers-reduced-motion:reduce){
@@ -167,8 +161,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
@@ -184,6 +178,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Formula Plug-In"></script>
+<link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
 
@@ -223,6 +218,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="pb-display" id="pbDisplay" style="display:none">Personal Best: <span id="pbValue"></span></div>
 
   <button class="start-btn" onclick="startGame()">Start</button>
+  <img class="start-art" src="/docs/art/covers/formula-plug-in-600.webp" srcset="/docs/art/covers/formula-plug-in-600.webp 600w, /docs/art/covers/formula-plug-in.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
 </div>
 
@@ -283,9 +279,9 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
   </div>
   <div class="sub" id="pbLine" style="text-align:center;margin-bottom:16px;color:var(--muted)"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
   <button class="play-again-btn" onclick="resetToStart()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
 </div>
 

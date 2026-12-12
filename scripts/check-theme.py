@@ -12,9 +12,11 @@ with pixel or rounded fonts, twelve rendering a different row from the one canon
 colour names that differ between games. The fix is the footer's pattern (canon §7.5.2): one
 stylesheet (schools/assets/theme.css), one canon rule (§7.5), one check (this file).
 
-The palette is DERIVED, never chosen: palette() below is the only copy of the rule (canon §7.5),
-read from the Levels column of .claude/rules/game-roster.md. A level label the rule does not
-know is an error, not a default.
+There is one palette, cream (light), for every game (Jon, 11 Dec 2026, contract NEW-LOOK-C1b: the
+dark palette for post-16 games is retired). palette() below is still the only copy of the rule
+(canon §7.5): it reads the Levels column of .claude/rules/game-roster.md, gives "light" for every
+known level, and a level label it does not know is an error, not a default. Every migrated
+game carries data-theme="light". The palette unit runs on every run of this check.
 
 Every roster game is in exactly one of two lists:
   MIGRATED  every rule enforced; a breach fails CI.
@@ -39,9 +41,11 @@ ROSTER = ".claude/rules/game-roster.md"
 THEME_PATH = "schools/assets/theme.css"
 THEME_LINK = '<link rel="stylesheet" href="/schools/assets/theme.css">'
 
-# ── The palette rule (canon §7.5, Jon's ruling of 2 Oct 2026). The only copy. ──────────────
+# ── The palette rule (canon §7.5). The only copy. ───────────────────────────────────────────
+# The dark palette was retired (Jon, 11 Dec 2026): every game is light. The two sets below are
+# kept as the list of KNOWN levels, so a new label is still an error, not a silent default.
 LIGHT_LEVELS = {"Year 6", "KS3", "GCSE"}
-DARK_LEVELS = {"A-Level", "A-Level Year 2", "Further", "Core", "L3", "L4"}
+DARK_LEVELS = {"A-Level", "A-Level Year 2", "Further", "Core", "L3", "L4"}  # post-16: light too
 
 
 class UnknownLevel(Exception):
@@ -49,12 +53,29 @@ class UnknownLevel(Exception):
 
 
 def palette(levels):
-    """A game serving Year 6, KS3 or GCSE is light; one serving only post-16 levels is dark.
-    Core Maths is dark (Jon, 2 Oct 2026); GCSE + Core is light because it includes GCSE."""
+    """Every game is light (Jon, 11 Dec 2026); an unknown level is an error."""
     unknown = [l for l in levels if l not in LIGHT_LEVELS | DARK_LEVELS]
     if unknown or not levels:
         raise UnknownLevel(", ".join(unknown) or "(no levels)")
-    return "light" if any(l in LIGHT_LEVELS for l in levels) else "dark"
+    return "light"
+
+
+def palette_unit():
+    """The palette unit: every known level, alone and mixed, gives light (a post-16-only game
+    included), and an unknown level or no levels raises. Returns the failures."""
+    bad = []
+    for lv in sorted(LIGHT_LEVELS | DARK_LEVELS):
+        if palette([lv]) != "light":
+            bad.append("palette([%r]) is not light" % lv)
+    if palette(["A-Level", "L4"]) != "light" or palette(["Core"]) != "light":
+        bad.append("a post-16-only game is not light")
+    for levels in (["Sixth Form"], ["KS3", "Sixth Form"], []):
+        try:
+            palette(levels)
+            bad.append("palette(%r) did not raise" % (levels,))
+        except UnknownLevel:
+            pass
+    return bad
 
 
 # ── The two lists. Move a game from NOT_YET to MIGRATED in the PR that migrates it. ─────────
@@ -89,30 +110,44 @@ MIGRATED = [
     "simultaneous-solver",  # rebuilt to the theme, 6 Oct 2026 (staged elimination; the keypad and the calculator badge live in theme.css)
     "prime-factorisation",  # migrated 4 Nov 2026 (contract LOOK-REFRESH-1)
     "percentage-flip",  # migrated 4 Nov 2026 (contract LOOK-REFRESH-1)
+    "unit-converter",  # migrated 11 Dec 2026 (contract NEW-LOOK-C1c)
     "fraction-equivalence",  # migrated 4 Nov 2026 (contract LOOK-REFRESH-1)
     "52dle",  # rebuilt to the theme, 20 Nov 2026 (contract 52DLE-REBUILD)
     "scale-factor-scaling",  # migrated 24 Nov 2026, contract HALF-THE-SIZE-LOOK
     "think-of-a-number",  # migrated 24 Nov 2026, contract THINK-FIT
     "equatle",  # migrated 1 Dec 2026, contract EQUATLE-LOOK-MODES
+    "like-terms-collector",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "estimation-golf",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "sequence-solver",  # migrated 11 Dec 2026 (contract NEW-LOOK-D1)
+    "formula-plug-in",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "circle-theorem-spotter",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "index-laws",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "tax-theft",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "seven-bridges",  # migrated 11 Dec 2026 (contract NEW-LOOK-D3)
+    "four-quadrant-explorer",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "free-daily-pizza",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "negative-number-line",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "prime-or-composite",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "six-sevens-bruv",  # migrated 11 Dec 2026 (contract NEW-LOOK-D2)
+    "trig-wars",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "formula-forge",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "prisoners-dilemma",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "surd-simplifier",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
+    "standard-form-blitz",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
 ]
 NOT_YET = [
-    "sequence-solver", "estimation-golf",
-    "prime-or-composite",
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
-    "wrong-on-the-internet", "maths-court", "expected-damage", "negative-number-line",
-    "formula-plug-in", "decimal-detective", "four-quadrant-explorer",
-    "like-terms-collector", "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
-    "prisoners-dilemma", "seven-bridges",
-    "index-laws", "quadratic-factoriser", "trig-wars", "trig-worms", "modular-battle",
-    "surd-simplifier", "proportion-blaster", "trig-identity-duel", "standard-form-blitz",
-    "circle-theorem-spotter", "probability-paradox", "angle-ace",
+    "wrong-on-the-internet", "maths-court", "expected-damage",
+    "decimal-detective",
+    "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
+        "quadratic-factoriser", "trig-worms", "modular-battle",
+    "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
-    "unit-converter", "formula-forge",
-    "chart-interrogator", "component-crusher", "expectation-station", "better-value",
+        "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "given-that", "screening-room", "linear-equation-solver",
     "core-maths-paper1", "core-maths-paper2a", "core-maths-paper2b", "core-maths-paper2c",
-    "tax-theft", "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
+    "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
@@ -120,7 +155,7 @@ NOT_YET = [
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
     "eigenvector-engine",
-    "six-sevens-bruv", "free-daily-pizza",
+    
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.
@@ -249,7 +284,7 @@ def main():
     root = pathlib.Path(args.root).resolve()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a Windows console is cp1252
 
-    errors = []          # fail CI
+    errors = [("palette unit", b) for b in palette_unit()]   # fail CI
     if not (root / THEME_PATH).is_file():
         errors.append((THEME_PATH, "missing"))
     games = roster(root)
@@ -296,9 +331,8 @@ def main():
     for slug, why in errors:
         print("FAIL  %s: %s" % (slug, why))
 
-    light = sum(1 for p in expected.values() if p == "light")
-    print("Palette from the roster: %d light, %d dark (of %d roster games)."
-          % (light, len(expected) - light, len(expected)))
+    print("Palette: light for all %d roster games (palette unit %s)."
+          % (len(expected), "FAILED" if any(s == "palette unit" for s, _ in errors) else "ok"))
     print("NOT_YET (reported, never fails): %d games." % len(report))
     for slug, pal, found, ages in report:
         rules = {}

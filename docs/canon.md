@@ -97,7 +97,7 @@ Jon" list below. Where a ruling and a canon section say more, the section has th
 | SR-35 | **On a phone, playability beats personality.** Decoration (pictures, characters, art, animation) shrinks or steps aside before it costs the fold or adds a scroll; it grows only where the screen has room. "No point being pretty or cute if it's unplayable because of scroll issues." | 26 Nov 2026 | Jon, 26 Nov 2026 (chat) |
 | SR-36 | **Feedback teaches.** Every marked answer shows why. After a wrong answer: the mistake named, where the game knows it, then the working. After a right answer: a short reason, one or two lines, never just "Correct" or a restated answer. This matters most in multiple choice, where a right answer may have been a guess. A game whose right-answer feedback gives no reason does not meet the rule. Rulings (Jon, 4 Dec 2026): (1) an escape room meets SR-36 through its named misconceptions and its hint ladder, not lock by lock; (2) SR-36 does not apply where a round has no right answer (Prisoner's Dilemma); (3) a reason one tap away does not meet it: every marked answer shows at least one line of reason (right) or working (wrong) without a tap, and a Why/Working card may hold the fuller version. Detail: docs/audits/feedback-teaches-survey-2026-12-04.md. | 1 Dec 2026; rulings 4 Dec 2026 | Jon, 1 Dec 2026 (chat); rulings 4 Dec 2026 |
 | SR-37 | **Gravity.** A question that uses the acceleration due to gravity states its value. A-Level questions take g = 9.8 m s⁻², as the A-Level exam papers instruct; every other level (KS3, GCSE, Core, L3, L4, Further) takes g = 9.81 m s⁻²; g = 10 is never used. | 3 Dec 2026 | Jon |
-| SR-38 | **Personality serves the student who dreads maths.** A game whose roster levels include Year 6, KS3 or GCSE (Essentials included) has a personality: its own lines, a situation, humour in Jon's voice. A game serving only L3, L4, A-Level, A-Level Year 2, Further or Core puts mathematical rigour and scaffolding first: personality there is welcome but optional, and a game without it is finished. Rigour is never traded for personality at any level, and SR-35 still applies on a phone. The levels are the palette rule's (§7.5): a light-palette game needs personality; a dark-palette game may have it. "To say EVERY game has to have personality indicates that it MUST be quirky which I would disagree with." | 10 Dec 2026 | Jon, 10 Dec 2026 (chat) |
+| SR-38 | **Personality serves the student who dreads maths.** A game whose roster levels include Year 6, KS3 or GCSE (Essentials included) has a personality: its own lines, a situation, humour in Jon's voice. A game serving only L3, L4, A-Level, A-Level Year 2, Further or Core puts mathematical rigour and scaffolding first: personality there is welcome but optional, and a game without it is finished. Rigour is never traded for personality at any level, and SR-35 still applies on a phone. The levels are the palette rule's (§7.5): a game whose levels include Year 6, KS3 or GCSE needs personality; a game serving only A-Level, Further, Core, L3 or L4 may have it. "To say EVERY game has to have personality indicates that it MUST be quirky which I would disagree with." | 10 Dec 2026 | Jon, 10 Dec 2026 (chat) |
 
 **Also recorded with SR-16 to SR-20** (Jon, 6 Oct 2026, 20:30):
 - Start screens and cards state what the code does (timers, scoring claims).
@@ -404,14 +404,21 @@ games.json entry in the PR that adds it, or `check-meta.py` fails.
 
 ## 3.1 Level Filter System
 
-| **Filter** | **Colour** | **CSS Variable** | **Audience** |
-| --- | --- | --- | --- |
-| KS3 | #22c55e green | --ks3: #22c55e | Year 7–9, ages 11–14 |
-| GCSE | #3b82f6 blue | --gcse: #3b82f6 | Year 10–11, ages 14–16 |
-| A-Level | #f97316 orange | --alevel: #f97316 | Year 12–13, standard maths |
-| Further Maths | #8b5cf6 purple | --further: #8b5cf6 | Year 12–13, further maths |
-| Level 4 | #ef4444 red | --l4: #ef4444 | HNC/HND/BTEC Level 4 |
-| Core Maths | #0ea5e9 sky blue | --core: #0ea5e9 | AQA Core Maths (1350) |
+| **Filter** | **Colour** | **CSS Variable** | **Audience** | **White text on it** | **As text on `--paper` `#fff7e3`** |
+| --- | --- | --- | --- | --- | --- |
+| KS3 | #15803d green | --ks3: #15803d | Year 7–9, ages 11–14 | 5.02 | 4.70 |
+| GCSE | #1d4ed8 blue | --gcse: #1d4ed8 | Year 10–11, ages 14–16 | 6.70 | 6.28 |
+| A-Level | #c2410c orange | --alevel: #c2410c | Year 12–13, standard maths | 5.18 | 4.85 |
+| Further Maths | #6d28d9 violet | --further: #6d28d9 | Year 12–13, further maths | 7.10 | 6.65 |
+| Level 4 | #b91c1c red | --l4: #b91c1c | HNC/HND/BTEC Level 4 | 6.47 | 6.06 |
+| Core Maths | #0369a1 sky blue | --core: #0369a1 | AQA Core Maths (1350) | 5.93 | 5.56 |
+| Year 6 | #4338ca indigo | --y6: #4338ca | Year 6 tag | 7.90 | n/a |
+
+The values are `schools/assets/site.css`'s (the new look, NEW-LOOK-A, 10 Dec 2026), which holds the
+measurements. Each is the darker shade of its old hue (green #22c55e, blue #3b82f6, orange #f97316,
+purple #8b5cf6, red #ef4444, sky #0ea5e9: white text on those was 2.28 to 4.23:1, below AA); the
+meaning of each colour is unchanged. Year 6 (#4338ca) replaces the Year 6 tag's inline indigo
+(#6366f1 on its tint, 3.65:1).
 
 ## 3.2 Topic Filter System
 
@@ -1359,7 +1366,10 @@ Just Base 60, Bruv adopted it first, and the other games adopt it one per contra
   `scripts/phone-fit-state.json`. Next below the fold after a wrong answer fails it on a laptop (ruling R2). On a
   phone, Next below the fold is reported, not gated, because a generic driver sees one question and a game's own
   all-items measurement is the proof (Distinctly Average's: every item, every wrong option, three sizes, both
-  modes). CI runs it through `.github/workflows/phone-fit-full.yml` ("The full run", below).
+  modes). On a laptop, a game with a start picture (§7.5.4) fails the entry `1280x720 start` only when the picture pushes Start
+  below the fold: Start is measured as served and with the picture hidden, and it fails when it ends above the fold
+  without the picture and below it with it (Jon, 12 Dec 2026). Below the fold either way is a tall start screen, reported
+  and never judged (todo SLIM-START); on a phone the start screen is reported only. CI runs it through `.github/workflows/phone-fit-full.yml` ("The full run", below).
 - **Two lists that only shrink** (the `check-theme.py` and answer-lock pattern), in
   `scripts/phone-fit-state.json`, per mode. **`known-failures`**: each game already failing the gate, with
   the sizes at which it fails; reported, never failed. **`unmeasurable`**: the games the driver cannot
@@ -1440,59 +1450,54 @@ the same look whatever the age. This reasoning was first ruled for the resit str
   qualification (GCSE, A-Level, Core Maths); a key stage or a year group is replaced by what the
   level does (Split It's KS3 button reads "Foundation", Jon's ruling of 2 Oct 2026; a third level, if a game has one, is "Advanced"; a Year 6 level is "Starter", SR-11). **Level keys never change**: the Firebase leaderboard keys (`ks3`, `gcse` …) stay as they are, and the label a student sees is declared once per game and read by the leaderboard hub too (§3.12; it folds into `games.json` when that is built).
 - **Each game keeps its own `--accent`** (and `--accent-dim`). The level colours of §3.1 are portal
-  chrome and are not a game's accent.
-- **A light or a dark palette, set by the rule below**, never chosen per game.
+  chrome and are not a game's accent. A game's own colours are deepened within their hue until they
+  pass on cream (text 4.5:1, meaningful graphics 3:1), as tasks NEW-LOOK-C1b, C1c and D1 to D3 did;
+  a game's accent is its own to measure, and a colour changes only with its contrast re-measured.
+- **One palette, cream, for every game (Jon's ruling, 11 Dec 2026), set by the rule below**, never
+  chosen per game.
 
-**The palette rule.** A game whose roster levels include **Year 6, KS3 or GCSE** takes
-`data-theme="light"`. A game serving **only** A-Level, A-Level Year 2, Further, Core, L3 or L4
-takes `data-theme="dark"`. Core Maths is dark (Jon's ruling, 2 Oct 2026); a game serving GCSE and
-Core is light, because it includes GCSE. The palette is **derived from the Levels column of
-`.claude/rules/game-roster.md`**, never chosen and never set by editing the roster: the only copy of
-the rule is `palette()` in `scripts/check-theme.py`, and a level label it does not know fails CI
-rather than taking a default. On 2 Oct 2026 the roster gives 67 games light and 30 dark. Three live
-games move from light to dark (`differentiation-duel`, `integration-duel`, `log-laws`, the
-light-slate sub-family §7.5 used to leave alone) and 53 move from dark to light (listed in to-do
-§3.12). Withdrawn `regression-rumble` is dark by the rule if it returns.
+**The palette rule.** Every game takes `data-theme="light"`, the cream palette of `theme.css`
+(Jon's ruling, 11 Dec 2026, 09:44, "yes change the rule", reversing his ruling of 2 Oct 2026, which
+had A-Level, A-Level Year 2, Further, Core, L3 and L4 games dark; the dark palette is retired, contract
+NEW-LOOK-C1b). The value is **derived from the Levels column of `.claude/rules/game-roster.md`**,
+never chosen and never set by editing the roster: the only copy of the rule is `palette()` in
+`scripts/check-theme.py`, which gives light for every level the roster uses, and a level label it does
+not know fails CI rather than taking a default.
 
 Games for Year 6 and below give their main objects a character: faces, reactions and a look of their own (Some Thingies is the model).
 
 **Child look: one shared fragment rule (MaffsKids); the class page /class/#<Name> lists every game with a child look** (Jon, 21 Nov 2026; contract CLASS-PAGE). `#kids` is the child look and `#kids/<Name>` greets the class; the rule (decoded, trimmed, 1 to 20 letters, spaces, hyphens or apostrophes, at least one letter; no second "Class") is `schools/assets/kids-look.js`, used by every child-look game, the class page and site-nav.js, and held by `scripts/test-kids-look.py`. The class page lists the games marked `"kids": true` in `data/games.json` (written in by `scripts/apply-class-page.py`; data/ is never published) and passes `#kids/<Name>` to each; a game opened from it goes back to `/class/#<Name>` (§7.5.8). The class name lives only in the link: never in the repo (check-site.py's site-wide part holds any names in `MAFFS_CLASS_NAMES` to comments only and refuses a hard-coded class link; the documented example, Example, is invented and not held: CLASS-NAME-SCRUB, Jon, 26 Nov 2026), never sent, never stored. The page is noindex and in no menu, search index or sitemap.
 
-**One stylesheet: `schools/assets/theme.css`.** It holds the base tokens, the two palettes (chosen
-by `data-theme` on `<html>`) and the font stacks, and loads both fonts itself. Base tokens, which a
-game never redefines: `--bg`, `--surface`, `--surface-alt`, `--text`, `--muted`, `--border`,
-`--correct`, `--wrong`, `--hint`, `--font-text`, `--font-num`. A game sets `--accent`,
-`--accent-dim` and any non-base tokens of its own (Split It's three ratio-bar part colours), all in
-its `:root`; a colour hard-coded anywhere else becomes a token. Write every font as
+**Two stylesheets: `schools/assets/site.css` for the front pages, `schools/assets/theme.css` for
+games.** The front pages (portal, hubs, teacher and parent pages, feedback and the rest: contract
+NEW-LOOK, tasks A, B1 and B2) share `site.css`. Its tokens are `--paper` `#fff7e3`, `--white`
+`#fffdfa`, `--cream` `#f3ead2`, `--ink` `#211c19`, `--muted` `#5e5347`, `--line` `#bcae91`,
+`--line-strong` `#8f7b55`, `--yellow` `#ffd43b`, `--tomato` `#ef5843`, `--teal` `#075c56` and the level
+colours of §3.1; its header holds the measured contrast table. `theme.css` holds the games' base
+tokens, the one cream palette (on `data-theme="light"` on `<html>`) and the font stacks, and loads both
+fonts itself. Games load `theme.css` and never `site.css`, so the look changes in one place for every
+game. Base tokens, which a game never redefines: `--bg`, `--surface`, `--surface-alt`, `--text`,
+`--muted`, `--border`, `--correct`, `--wrong`, `--hint`, `--font-text`, `--font-num`. A game sets
+`--accent`, `--accent-dim` and any non-base tokens of its own (Split It's three ratio-bar part
+colours), all in its `:root`; a colour hard-coded anywhere else becomes a token. Write every font as
 `var(--font-text)` or `var(--font-num)`: in Aa mode `theme.css` switches both tokens to
 OpenDyslexic, so every element follows (before, any element with its own `font-family`, such as
 Split It's pixel-font score, stayed out of Aa mode). Aa mode keeps the per-game snippet's
-reduced-glare backgrounds, now as tokens: cream `#fdf6e3` on light, deep navy `#12141f` on dark. The
-light palette sits beside the portal: white surfaces, navy `#1a2744` text. `theme.css` coexists with
-`opendyslexic.css` (font faces only) and `site-footer.css` (its own colours, no font) and edits
-neither. The portal (root `index.html`) is not a game and keeps its own stylesheet.
+reduced-glare background, now a token: cream `#fdf6e3`. `theme.css` coexists with `opendyslexic.css`
+(font faces only) and `site-footer.css` (its own colours, no font) and edits neither.
 
-**Contrast, measured 2 Oct 2026** (WCAG AA is 4.5:1 for text; every pair passes). Tint is the
-token on a 10% mix of itself into `--surface`, the feedback-panel pattern.
+**Contrast, measured 11 Dec 2026** (contract NEW-LOOK-C1; relative luminance, WCAG 2 formula; AA is
+4.5:1 for text and 3:1 for the border that identifies a control). Copied from `theme.css`'s header,
+which is the source: change a token only with its table re-measured there and here.
 
-| Light | on `--bg` `#f8fafc` | on `--surface` `#ffffff` | on `--surface-alt` `#f1f5f9` | on Aa `--bg` `#fdf6e3` | on its tint |
-|---|---|---|---|---|---|
-| `--text` `#1a2744` | 14.16 | 14.81 | 13.52 | 13.73 | – |
-| `--muted` `#526077` | 6.09 | 6.37 | 5.81 | 5.90 | – |
-| `--correct` `#166534` | 6.81 | 7.13 | 6.51 | 6.61 | 6.14 |
-| `--wrong` `#b91c1c` | 6.18 | 6.47 | 5.91 | 6.00 | 5.45 |
-| `--hint` `#a14a05` | 5.74 | 6.00 | 5.48 | 5.57 | 5.20 |
-
-| Dark | on `--bg` `#0f1420` | on `--surface` `#182033` | on `--surface-alt` `#212b42` | on Aa `--bg` `#12141f` | on its tint |
-|---|---|---|---|---|---|
-| `--text` `#e8ecf4` | 15.54 | 13.71 | 11.91 | 15.48 | – |
-| `--muted` `#a3adc2` | 8.16 | 7.20 | 6.26 | 8.13 | – |
-| `--correct` `#4ade80` | 10.56 | 9.32 | 8.09 | 10.52 | 7.58 |
-| `--wrong` `#fb7185` | 6.84 | 6.03 | 5.24 | 6.81 | 5.25 |
-| `--hint` `#fbbf24` | 11.02 | 9.73 | 8.45 | 10.98 | 7.91 |
-
-A game's accent is its own to measure: Split It's `#15803d` is 5.02 on `--surface`, 4.79 on `--bg`,
-4.65 on the Aa cream. Change a token only with the table re-measured.
+| Cream | on `--bg` `#fff7e3` | on `--surface` `#fffdfa` | on `--surface-alt` `#f3ead2` |
+|---|---|---|---|
+| `--text` `#211c19` | 15.80 | 16.62 | 14.07 |
+| `--muted` `#5e5347` | 7.01 | 7.38 | 6.24 |
+| `--correct` `#166534` | 6.68 | 7.02 | 5.95 |
+| `--wrong` `#b91c1c` | 6.06 | 6.37 | 5.39 |
+| `--hint` `#a14a05` | 5.62 | 5.91 | 5.01 |
+| `--border` `#8f7b55` (control border, not text) | 3.83 | 4.03 | n/a |
 
 ### 7.5.1 How it is checked, and how a game moves onto it
 
@@ -1503,6 +1508,12 @@ Google Fonts link of its own; no base token redefined in the game's CSS or scrip
 literal outside `:root`; no emoji in `<h1>`. **NOT_YET**: the same findings and the game's expected
 palette are reported and never fail. It also reports, for Jon to rule on, the age-specific wording in
 each NOT_YET game's static page text (its start screen; text a script builds is not read).
+
+**The NOT_YET games keep their own look until each is migrated** (the new-look switch-over, 11 Dec
+2026, PR #1034): the games that have not moved onto `theme.css` keep the page they have, in the order
+of answers played (to-do NEW-LOOK-REST). When this was written, **70 games were left on `new-look`
+NOT_YET and 49 were MIGRATED**; the lists are `NOT_YET` and `MIGRATED` in `scripts/check-theme.py`,
+which is the count's only source.
 
 **Migration is per game, never by sweep.** Two site-wide sweeps once left `chart-interrogator` and
 `modular-battle` dead for six months. A game moves from NOT_YET to MIGRATED in the PR that migrates
@@ -1523,8 +1534,8 @@ palette and one check replace the rows, the tie-break and the exception.
 
 ### 7.5.2 The site footer — one markup, one stylesheet, checked in CI
 
-Added 2 Oct 2026 (to-do §1.28). Every page carries the same footer: a fixed navy (`#1a2744`) bar,
-exactly 40px, one line. Its look lives only in `schools/assets/site-footer.css`; its markup, ten
+Added 2 Oct 2026 (to-do §1.28). Every page carries the same footer: a fixed ink (`#211c19`) bar
+with paper (`#fff7e3`) links, exactly 40px, one line. Its look lives only in `schools/assets/site-footer.css`; its markup, ten
 root-absolute links (About · Leaderboards · Spec Map · Parent guides · What's changed · Ugh, stats ·
 Printable packs · Contact · Privacy · Feedback), lives only in `scripts/check-footer.py` as `CANONICAL`.
 `scripts/apply-footer.py` writes both into every page (idempotent); `check-footer.py` fails CI on a
@@ -1608,6 +1619,8 @@ too late (not visible before Start) or too long (still visible once play has beg
 question in Chromium). `NO_START` lists the games that open straight into play (52dle, Equatle, Estimation Golf, Factor
 Theorem); they carry no mount. A new game takes the mount and a `CONTAINERS` entry in its first PR. `teacher-invite.js` and
 its mounts are separate (§7.1: the results screen) and are not touched by this.
+
+A listed game without its own start art carries its cover immediately before its start-note mount, after its title, picker and Start control (Jon, 12 Dec 2026, 09:09: a cover above Start pushed Start below the fold), written by `scripts/apply-start-art.py` and held by its check. A phone cap or hide is a `data-start-art` in the script's `CAPS`, never the game's CSS (`CAPS` is empty since 12 Dec 2026: a cover below Start cannot push it). A game whose mount does not sit below its Start control is in the script's `PARKED` until its page has a start container that wraps both. On a laptop (1366 × 768, 1280 × 720) the picture must not push Start below the fold: `measure-phone-fit.py --laptop` measures Start twice on the start screen, as served and with the picture hidden (the selector comes from `apply-start-art.py`), and the entry `<size> start` fails only when Start is above the fold without the picture and below it with it. Below the fold either way is a tall start screen: listed in the report's "Tall start screens on a laptop" section, never judged, and owned by the todo row SLIM-START.
 
 ### 7.5.5 The answer count: "N questions answered since September" (Jon, 22-23 Oct 2026; contract ANSWER-COUNTS)
 
