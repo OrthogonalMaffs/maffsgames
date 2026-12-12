@@ -136,13 +136,14 @@ MIGRATED = [
     "standard-form-blitz",  # migrated 11 Dec 2026 (contract NEW-LOOK-D4)
     "core-maths-paper1",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "given-that",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
+    "higher-power",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
     "wrong-on-the-internet", "maths-court", "expected-damage",
     "decimal-detective",
-    "probability-pioneer", "shape-shifter", "new-shapes", "higher-power",
+    "probability-pioneer", "shape-shifter", "new-shapes", 
         "quadratic-factoriser", "trig-worms", "modular-battle",
     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash", "graph-transformer", "formula-unlocked", "bearing-blitz",
