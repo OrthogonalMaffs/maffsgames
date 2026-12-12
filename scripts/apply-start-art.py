@@ -13,7 +13,10 @@ class="start-art" or src="assets/start.*", or a page named in OWN_ART) or, if it
     <img class="start-art" src="/docs/art/covers/<slug>-600.webp" srcset="<slug>-600.webp 600w, <slug>.webp 1200w" sizes="(max-width: 700px) 100vw, 600px"
          width="1200" height="630" alt="" decoding="async">
 
-as the FIRST CHILD of its start container, with /schools/assets/start-art.css linked once in <head>. alt is empty: the
+immediately BEFORE its start container's start-note mount (<div class="maffs-start-note" data-maffs-start-note></div>,
+the container's last child, canon 7.5.4), so after its title, level picker and Start control, with /schools/assets/start-art.css
+linked once in <head>. Jon, 12 Dec 2026: a cover above Start pushed Start below the fold on laptops and (with a phone's
+smaller screen) on phones, so no picture that is worth showing could fit; a cover below Start never can. alt is empty: the
 start screen's title names the game. The covers are docs/art/covers/<slug>-600.webp and <slug>.webp (1200), read-only here.
 
 THE START CONTAINER is the one element with id menu, startScreen, menuScreen or start-screen (in that order) when
@@ -26,7 +29,7 @@ A game whose picture would push its first control below the fold on a phone is i
 
 --check fails: a listed game with neither its own art, a cover picture nor a PARKED entry; a cover picture whose file
 does not exist; a page with its own art and a cover picture too; a second cover picture; a cover picture that is not
-the first child of the container the rule names; a cover page without the stylesheet link. The write is idempotent.
+immediately before the container's mount (whitespace and comments between allowed), or a cover page with no mount or two; a cover page without the stylesheet link. The write is idempotent.
 """
 import argparse
 import importlib.util
@@ -139,6 +142,9 @@ COVER_IMG = re.compile(r'[ \t]*<img\b[^>]*\bsrc="/' + re.escape(COVERS) + r'/[^"
                        r'[ \t]*<img\b[^>]*\bclass="start-art"[^>]*\bsrc="/' + re.escape(COVERS) + r'/[^"]*"[^>]*>[ \t]*\n?', re.I)
 CSS_ANY = re.compile(r'[ \t]*<link\b[^>]*start-art\.css[^>]*>[ \t]*\n?', re.I)
 MASK = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", re.I | re.S)
+
+
+MOUNT_RE = re.compile(r'<div\b[^>]*\bdata-maffs-start-note\b[^>]*>', re.I)
 
 
 def cover_file(slug, w=600):
@@ -270,10 +276,17 @@ def render(slug, html, exists):
     at, how = find_container(slug, base)
     if at is None:
         return html, how
-    nl = re.match(r"[ \t]*\n([ \t]*)", base[at:])
-    indent = nl.group(1) if nl else ""
+    mounts = list(MOUNT_RE.finditer(masked(base)))
+    if len(mounts) != 1:
+        return html, "%s has %d start-note mounts (the cover goes before the one mount)" % (slug, len(mounts))
+    m0 = mounts[0].start()
+    if m0 < at:
+        return html, "%s: the start-note mount is not inside its start container" % slug
+    # Immediately before the mount, on its own line when the mount has one (Jon, 12 Dec 2026).
+    ls = base.rfind("\n", 0, m0) + 1
+    indent = base[ls:m0] if not base[ls:m0].strip() else None
     pic = expected_img(slug)
-    base = base[:at] + ("\n" + indent + pic if nl else pic) + base[at:]
+    base = base[:m0] + (pic + "\n" + indent if indent is not None else pic) + base[m0:]
     mb = masked(base)
     # Before the large-screen layer's tag when the page has one (check-large-screen: no stylesheet may follow it), else
     # at the end of <head>.
@@ -309,7 +322,7 @@ def check_page(slug, html, exists):
             if why:
                 errs.append("%s: %s" % (slug, why))
             elif want != html:
-                errs.append("%s: the cover picture is not the first child of its start container (or the link is misplaced)" % slug)
+                errs.append("%s: the cover picture is not immediately before its start-note mount (or the link is misplaced)" % slug)
     return errs
 
 
@@ -352,6 +365,15 @@ def selftest():
     if check_page(slug, clean, exists):
         fails.append("the written page does not pass: %s" % check_page(slug, clean, exists)[0])
     pic = expected_img(slug)
+    # A cover at the old position (first child) and one placed after the mount, built from the clean page.
+    stripped = strip_cover(clean)
+    at0 = find_container(slug, stripped)[0]
+    first = stripped[:at0] + "\n" + pic + stripped[at0:]
+    mt = MOUNT_RE.search(masked(stripped))
+    mend = stripped.find("</div>", mt.end()) + len("</div>")
+    after = stripped[:mend] + "\n" + pic + stripped[mend:]
+    link = CSS_LINK + "\n"
+    first, after = [h if CSS_HREF in h else h.replace("</head>", link + "</head>", 1) for h in (first, after)]
     own_html = page(other).read_text(encoding="utf-8")
     plants = [
         ("a page with no picture", raw, exists, slug, "no start picture"),
@@ -359,7 +381,10 @@ def selftest():
         ("own art and a cover picture too", own_html.replace("<body>", "<body>\n" + expected_img(other), 1)
          if "<body>" in own_html else own_html + expected_img(other), exists, other, "own start art and a cover picture"),
         ("a duplicated picture", clean.replace(pic, pic + "\n" + pic, 1), exists, slug, "(duplicated)"),
-        ("a picture not first in its container", clean.replace(pic, "<p>x</p>" + pic, 1), exists, slug, "not the first child"),
+        ("a picture with something between it and the mount", clean.replace(pic, pic + "<p>x</p>", 1), exists, slug, "not immediately before"),
+        ("a cover still first in its container", first, exists, slug, "not immediately before"),
+        ("a cover after the mount", after, exists, slug, "not immediately before"),
+        ("a cover page with no mount", clean.replace("data-maffs-start-note", "data-x", 1), exists, slug, "mount"),
         ("a picture without the stylesheet link", clean.replace(CSS_LINK, "", 1), exists, slug, "without the"),
     ]
     for label, html, ex, who, want in plants:
