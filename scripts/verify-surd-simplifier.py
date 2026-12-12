@@ -470,26 +470,6 @@ LAYOUT_JS = r"""async () => {
 }"""
 
 
-
-DEBUG_JS = r"""async () => {
-  level = 'alevel'; startGame();
-  const i = 16, q = QUESTIONS.alevel[i]; questions[qIdx] = q; showQ();
-  [...document.querySelectorAll('#options .opt-btn')].find(x => x.dataset.val !== q.correct).click();
-  await document.fonts.ready;
-  const out = [];
-  const walk = (el, d) => { if (d > 4) return; for (const c of el.children) {
-    const cn = typeof c.className === 'string' ? c.className : '';
-    if (/katex/.test(cn)) continue;
-    const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
-    out.push([' '.repeat(d * 2) + c.tagName.toLowerCase() + (c.id ? '#' + c.id : '') + (cn ? '.' + cn.trim().split(/\s+/).join('.') : ''),
-      +(r.top + scrollY).toFixed(2), +r.height.toFixed(2), cs.fontFamily.slice(0, 50), cs.fontSize, cs.lineHeight]);
-    walk(c, d + 1); } };
-  walk(document.querySelector('.container'), 0);
-  return {out, fonts: [...document.fonts].map(f => f.family + ':' + f.status), ua: navigator.userAgent,
-    bodyClass: document.body.className, innerH: innerHeight, scrollH: document.documentElement.scrollHeight};
-}"""
-
-
 def layout(fails, html, sizes=None):
     """WORKING-CARD: Next within the fold with the card the media query shows, every item, normal and Aa."""
     from playwright.sync_api import sync_playwright
@@ -530,16 +510,6 @@ def layout(fails, html, sizes=None):
                             fails.append('%s: with the card open, Next ends at %.0fpx, past the %dpx fold' % (tag, bottom, fold))
                         if card == 'collapsed' and cost > NO_HEIGHT_TOL:
                             fails.append('%s: the collapsed card costs %.0fpx: Next ends lower than with no card' % (tag, cost))
-                    if mode == 'aa' and (w, h) == (320, 980):   # TEMPORARY DEBUG (START-PICTURES), never merged to new-look
-                        import subprocess
-                        d = page.evaluate(DEBUG_JS)
-                        print('DEBUG browser', browser.version, '|', d['ua'])
-                        for fam in ('sans-serif', 'monospace', 'OpenDyslexic', 'Outfit', 'Inter'):
-                            print('DEBUG fc-match', fam, subprocess.run(['fc-match', fam], capture_output=True, text=True).stdout.strip())
-                        print('DEBUG body', d['bodyClass'], 'innerH', d['innerH'], 'scrollH', d['scrollH'])
-                        print('DEBUG fonts', ' '.join(d['fonts']))
-                        for row in d['out']:
-                            print('DEBUG blk %-60s top %8.2f h %8.2f  %s %s %s' % tuple(row))
                     ctx.close()
             browser.close()
     finally:
