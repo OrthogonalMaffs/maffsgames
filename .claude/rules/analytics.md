@@ -35,10 +35,12 @@ mfg('game_card_clicked',  { level, topic, fresh, search_used, search_length, sea
 ```
 
 `trigger` is `level` | `topic` | `fresh` | `search` | `reset` (`reset` reserved — no such control
-yet). Search is debounced 1000 ms and only sends when the trimmed query changed. `section` is the
-section id, or its heading text when there is none (currently always). `result_count` is read back
-from `#gameCount`, the de-duplicated total `applyFilters()` already computed — never recount, a
-game appears in several sections.
+yet). `fresh` is sent when the New and updated view tab is chosen (a lesson tile sends `search`). With several
+chips pressed, `level` and `topic` are comma lists (`all` when none); `fresh` is true while the New and updated
+view is showing and nothing is filtered. Search is debounced 1000 ms and only sends when the trimmed query
+changed. `section` is the name of the view a card was in (`Most played`, `Daily`, `New and updated`,
+`All games`), or `Results` while a filter or search is active. `result_count` is the number `applyFilters()` already
+computed (`exactCount`, 0 for a fuzzy-only search) — never recount.
 
 **`filter_value` exists because the Sheets endpoint drops unknown keys.** `doPost` writes a fixed
 column list, so of everything above only `event`, `game_slug` and `level` would reach the sheet.

@@ -1366,7 +1366,8 @@ Just Base 60, Bruv adopted it first, and the other games adopt it one per contra
   `scripts/phone-fit-state.json`. Next below the fold after a wrong answer fails it on a laptop (ruling R2). On a
   phone, Next below the fold is reported, not gated, because a generic driver sees one question and a game's own
   all-items measurement is the proof (Distinctly Average's: every item, every wrong option, three sizes, both
-  modes). CI runs it through `.github/workflows/phone-fit-full.yml` ("The full run", below).
+  modes). On a laptop the Start control of a game with a start picture (§7.5.4) must end above the fold too: the
+  entry `1280x720 start` (Jon, 12 Dec 2026); on a phone the start screen is reported only. CI runs it through `.github/workflows/phone-fit-full.yml` ("The full run", below).
 - **Two lists that only shrink** (the `check-theme.py` and answer-lock pattern), in
   `scripts/phone-fit-state.json`, per mode. **`known-failures`**: each game already failing the gate, with
   the sizes at which it fails; reported, never failed. **`unmeasurable`**: the games the driver cannot
@@ -1616,6 +1617,8 @@ too late (not visible before Start) or too long (still visible once play has beg
 question in Chromium). `NO_START` lists the games that open straight into play (52dle, Equatle, Estimation Golf, Factor
 Theorem); they carry no mount. A new game takes the mount and a `CONTAINERS` entry in its first PR. `teacher-invite.js` and
 its mounts are separate (§7.1: the results screen) and are not touched by this.
+
+A listed game without its own start art opens with its cover, written by `scripts/apply-start-art.py` and held by its check; a phone cap or hide is a `data-start-art` in the script's `CAPS`, never the game's CSS. On a laptop (1366 × 768, 1280 × 720) the picture must not push Start below the fold: a gate in `measure-phone-fit.py --laptop` (Jon, 12 Dec 2026).
 
 ### 7.5.5 The answer count: "N questions answered since September" (Jon, 22-23 Oct 2026; contract ANSWER-COUNTS)
 

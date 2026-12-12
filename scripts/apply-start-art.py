@@ -188,6 +188,12 @@ def cover_count(html):
     return len(COVER_IMG.findall(masked(html)))
 
 
+def has_start_picture(slug, html):
+    """True when the page opens with a start picture, a cover or its own art, and is not parked. The one classification
+    the laptop start gate in measure-phone-fit.py reads (START-LAPTOP, Jon, 12 Dec 2026): never a second list."""
+    return slug not in PARKED and (own_art(slug, html) or cover_count(html) > 0)
+
+
 def strip_cover(html):
     """html without any cover picture (and without the stylesheet link). Matches on the masked text, cuts the real one."""
     m = masked(html)
