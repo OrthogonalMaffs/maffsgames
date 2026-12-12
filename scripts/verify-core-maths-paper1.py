@@ -846,8 +846,9 @@ def selftest(bank, ctx):
     def q9_whiskers(b, c):
         q = find(b, r'more than half the class scored above')
         svg = c['charts'][q['svg']]['svg']
-        c['charts'][q['svg']]['svg'] = re.sub(r'(<line\b[^>]*?)stroke="#[0-9a-fA-F]{6}"', r'\1stroke="#1e293b"', svg)
-    expect("Q9's old whisker colour (#1e293b)", q9_whiskers)
+        card = '#%02x%02x%02x' % c['bg']  # the whisker drawn in the card's own colour, as #1e293b was on the old dark card
+        c['charts'][q['svg']]['svg'] = re.sub(r'(<line\b[^>]*?)stroke="#[0-9a-fA-F]{6}"', lambda m: m.group(1) + 'stroke="%s"' % card, svg)
+    expect("Q9's whisker in the card's own colour (was #1e293b on the old dark card)", q9_whiskers)
 
     def q18_old(b, c):
         q = find(b, r'Eating breakfast causes')

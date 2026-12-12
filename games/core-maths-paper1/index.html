@@ -48,7 +48,7 @@
   --accent-dim:color-mix(in srgb,var(--accent) 10%,var(--surface));
   --correct-dim:color-mix(in srgb,var(--correct) 10%,var(--surface));
   --wrong-dim:color-mix(in srgb,var(--wrong) 8%,var(--surface));
-  --navy:#1e3a5f;--on-navy:#fffdfa;--teal:#0f766e;
+  --navy:#1e3a5f;--on-navy:#fffdfa;--teal:#0d9488;
 }
 body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .mono{font-family:var(--font-num)}
@@ -563,6 +563,9 @@ function gridStep(values) {
 // Minimum spacing of gridlines in drawing units: the chart scales to about 0.56 at 320 px wide, so 8.5 units stay over 4 px.
 var MIN_GRID_GAP = 8.5;
 
+/* Chart colours are read from the theme's tokens when a chart is drawn, so a chart's markup carries real colours (the verifier reads them). */
+function tk(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+var C={get line(){return tk('--border')},get txt(){return tk('--muted')},get bar(){return tk('--teal')},get ink(){return tk('--text')}};
 function renderHistogram(bars, xLabel, yLabel) {
   var W = 500, pad = { l: 55, r: 15, t: 15, b: 45 };
   var maxX = Math.max(...bars.map(b => b.x1));
@@ -581,7 +584,7 @@ function renderHistogram(bars, xLabel, yLabel) {
   for (var g = 0, n = 0; g <= maxFD * 1.1 + 1e-9; n++, g = n * gridGap) {
     var gy = pad.t + plotH - g * scaleY;
     var major = Math.abs(g / yStep - Math.round(g / yStep)) < 1e-9;
-    svg += '<line class="grid' + (major ? ' major' : ' minor') + '" x1="' + pad.l + '" y1="' + gy + '" x2="' + (pad.l + plotW) + '" y2="' + gy + '" stroke="var(--border)" stroke-width="' + (major ? 0.8 : 0.4) + '"/>';
+    svg += '<line class="grid' + (major ? ' major' : ' minor') + '" x1="' + pad.l + '" y1="' + gy + '" x2="' + (pad.l + plotW) + '" y2="' + gy + '" stroke="' + C.line + '" stroke-width="' + (major ? 0.8 : 0.4) + '"/>';
   }
   // Bars
   bars.forEach(function(b) {
@@ -589,30 +592,30 @@ function renderHistogram(bars, xLabel, yLabel) {
     var w = (b.x1 - b.x0) * scaleX;
     var h = b.fd * scaleY;
     var y = pad.t + plotH - h;
-    svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="var(--teal)" stroke="var(--text)" stroke-width="1" opacity="0.85"/>';
+    svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + C.bar + '" stroke="' + C.ink + '" stroke-width="1" opacity="0.85"/>';
   });
   // X axis
-  svg += '<line x1="' + pad.l + '" y1="' + (pad.t + plotH) + '" x2="' + (pad.l + plotW) + '" y2="' + (pad.t + plotH) + '" stroke="var(--border)" stroke-width="1"/>';
+  svg += '<line x1="' + pad.l + '" y1="' + (pad.t + plotH) + '" x2="' + (pad.l + plotW) + '" y2="' + (pad.t + plotH) + '" stroke="' + C.line + '" stroke-width="1"/>';
   // X ticks
   var xTicks = [...new Set(bars.flatMap(b => [b.x0, b.x1]))].sort((a, b) => a - b);
   xTicks.forEach(function(v) {
     var x = pad.l + v * scaleX;
-    svg += '<line x1="' + x + '" y1="' + (pad.t + plotH) + '" x2="' + x + '" y2="' + (pad.t + plotH + 5) + '" stroke="var(--border)" stroke-width="1"/>';
-    svg += '<text x="' + x + '" y="' + (pad.t + plotH + 18) + '" fill="var(--muted)" font-size="11" text-anchor="middle">' + v + '</text>';
+    svg += '<line x1="' + x + '" y1="' + (pad.t + plotH) + '" x2="' + x + '" y2="' + (pad.t + plotH + 5) + '" stroke="' + C.line + '" stroke-width="1"/>';
+    svg += '<text x="' + x + '" y="' + (pad.t + plotH + 18) + '" fill="' + C.txt + '" font-size="11" text-anchor="middle">' + v + '</text>';
   });
   // X label
-  svg += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 4) + '" fill="var(--muted)" font-size="11" text-anchor="middle">' + xLabel + '</text>';
+  svg += '<text x="' + (pad.l + plotW / 2) + '" y="' + (H - 4) + '" fill="' + C.txt + '" font-size="11" text-anchor="middle">' + xLabel + '</text>';
   // Y axis
-  svg += '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (pad.t + plotH) + '" stroke="var(--border)" stroke-width="1"/>';
+  svg += '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (pad.t + plotH) + '" stroke="' + C.line + '" stroke-width="1"/>';
   // Y ticks
   for (var v = 0; v <= maxFD * 1.1; v += yStep) {
     var y = pad.t + plotH - v * scaleY;
     if (y < pad.t - 5) break;
-    svg += '<line x1="' + (pad.l - 5) + '" y1="' + y + '" x2="' + pad.l + '" y2="' + y + '" stroke="var(--border)" stroke-width="1"/>';
-    svg += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" fill="var(--muted)" font-size="10" text-anchor="end">' + v.toFixed(1) + '</text>';
+    svg += '<line x1="' + (pad.l - 5) + '" y1="' + y + '" x2="' + pad.l + '" y2="' + y + '" stroke="' + C.line + '" stroke-width="1"/>';
+    svg += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" fill="' + C.txt + '" font-size="10" text-anchor="end">' + v.toFixed(1) + '</text>';
   }
   // Y label
-  svg += '<text x="12" y="' + (pad.t + plotH / 2) + '" fill="var(--muted)" font-size="11" text-anchor="middle" transform="rotate(-90,12,' + (pad.t + plotH / 2) + ')">' + yLabel + '</text>';
+  svg += '<text x="12" y="' + (pad.t + plotH / 2) + '" fill="' + C.txt + '" font-size="11" text-anchor="middle" transform="rotate(-90,12,' + (pad.t + plotH / 2) + ')">' + yLabel + '</text>';
   svg += '</svg>';
   return svg;
 }
@@ -628,19 +631,19 @@ function renderBoxPlot(min, lq, med, uq, max) {
 
   var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="font-family:Outfit,sans-serif">';
   // Whiskers
-  svg += '<line x1="' + sx(min) + '" y1="' + midY + '" x2="' + sx(lq) + '" y2="' + midY + '" stroke="var(--border)" stroke-width="2"/>';
-  svg += '<line x1="' + sx(uq) + '" y1="' + midY + '" x2="' + sx(max) + '" y2="' + midY + '" stroke="var(--border)" stroke-width="2"/>';
+  svg += '<line x1="' + sx(min) + '" y1="' + midY + '" x2="' + sx(lq) + '" y2="' + midY + '" stroke="' + C.line + '" stroke-width="2"/>';
+  svg += '<line x1="' + sx(uq) + '" y1="' + midY + '" x2="' + sx(max) + '" y2="' + midY + '" stroke="' + C.line + '" stroke-width="2"/>';
   // Min/max caps
-  svg += '<line x1="' + sx(min) + '" y1="' + (midY - 8) + '" x2="' + sx(min) + '" y2="' + (midY + 8) + '" stroke="var(--border)" stroke-width="2"/>';
-  svg += '<line x1="' + sx(max) + '" y1="' + (midY - 8) + '" x2="' + sx(max) + '" y2="' + (midY + 8) + '" stroke="var(--border)" stroke-width="2"/>';
+  svg += '<line x1="' + sx(min) + '" y1="' + (midY - 8) + '" x2="' + sx(min) + '" y2="' + (midY + 8) + '" stroke="' + C.line + '" stroke-width="2"/>';
+  svg += '<line x1="' + sx(max) + '" y1="' + (midY - 8) + '" x2="' + sx(max) + '" y2="' + (midY + 8) + '" stroke="' + C.line + '" stroke-width="2"/>';
   // Box
-  svg += '<rect x="' + sx(lq) + '" y="' + (midY - boxH / 2) + '" width="' + (sx(uq) - sx(lq)) + '" height="' + boxH + '" fill="var(--teal)" stroke="var(--text)" stroke-width="2" opacity="0.8" rx="2"/>';
+  svg += '<rect x="' + sx(lq) + '" y="' + (midY - boxH / 2) + '" width="' + (sx(uq) - sx(lq)) + '" height="' + boxH + '" fill="' + C.bar + '" stroke="' + C.ink + '" stroke-width="2" opacity="0.8" rx="2"/>';
   // Median line
-  svg += '<line x1="' + sx(med) + '" y1="' + (midY - boxH / 2) + '" x2="' + sx(med) + '" y2="' + (midY + boxH / 2) + '" stroke="var(--text)" stroke-width="2.5"/>';
+  svg += '<line x1="' + sx(med) + '" y1="' + (midY - boxH / 2) + '" x2="' + sx(med) + '" y2="' + (midY + boxH / 2) + '" stroke="' + C.ink + '" stroke-width="2.5"/>';
   // Labels, each over a tick (SR-32: a value to be read sits on a labelled tick)
   [min, lq, med, uq, max].forEach(function(v) {
-    svg += '<line class="tick" x1="' + sx(v) + '" y1="' + (midY + boxH / 2 + 2) + '" x2="' + sx(v) + '" y2="' + (midY + boxH / 2 + 7) + '" stroke="var(--border)" stroke-width="1"/>';
-    svg += '<text x="' + sx(v) + '" y="' + (midY + boxH / 2 + 16) + '" fill="var(--muted)" font-size="11" text-anchor="middle">' + v + '</text>';
+    svg += '<line class="tick" x1="' + sx(v) + '" y1="' + (midY + boxH / 2 + 2) + '" x2="' + sx(v) + '" y2="' + (midY + boxH / 2 + 7) + '" stroke="' + C.line + '" stroke-width="1"/>';
+    svg += '<text x="' + sx(v) + '" y="' + (midY + boxH / 2 + 16) + '" fill="' + C.txt + '" font-size="11" text-anchor="middle">' + v + '</text>';
   });
   svg += '</svg>';
   return svg;
