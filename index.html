@@ -18,6 +18,7 @@
 <!-- Google tag (gtag.js) -->
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/schools/assets/site.css">
+<script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="schools/assets/analytics.js"></script>
@@ -50,6 +51,27 @@
   .answer-total .ac-num{font-family:var(--font-num);font-size:2.4rem;font-weight:700;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-0.03em;}
   .answer-total .ac-label{font-size:1rem;color:var(--muted);font-weight:600;}
   .answer-updated{font-size:0.8rem;color:var(--muted);}
+
+  /* PHONES (HOME-PHONE-HEADER, 12 Dec 2026): the five header links fold behind a Menu button so the header is one row,
+     and the questions-answered total sits directly under the trust line, above the search card. The collapse needs
+     script (the .js class on <html>); without it the button is hidden and the nav wraps as it always did. Above
+     600 px the button is hidden and nothing here applies. schools/assets/site.css's own phone rule for .site-nav is
+     the open menu's layout. */
+  .site-menu-btn{display:none;}
+  @media(max-width:600px){
+    .js .site-menu-btn{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:44px;padding:0 18px;
+      background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:999px;
+      font-family:var(--font-text);font-size:15px;font-weight:700;cursor:pointer;}
+    .js .site-menu-btn[aria-expanded="true"]{background:var(--yellow);}
+    .js .site-header .site-nav{display:none;}
+    .js .site-header.menu-open .site-nav{display:flex;}
+    .hero{gap:14px;}
+    .hero-side{display:contents;}
+    .hero-main{order:1;}
+    .answer-total-link{order:2;}
+    .hero-search{order:3;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);padding:14px 14px 12px;}
+    .answer-total{margin-top:0;}   /* keeps its rule above (check-answer-count.py reads it) */
+  }
   /* The total links to /ugh-stats/ (UGH-STATS-HOME, 14 Nov 2026) and keeps the total's look. While answer-count.js
      leaves the total hidden, the link is display:none as well, so it takes no space and is never focused. */
   .answer-total-link{display:block;color:inherit;text-decoration:none;border-radius:4px;}
@@ -360,7 +382,8 @@
       </svg>
       MaffsGames
     </a>
-    <nav class="site-nav" aria-label="Main">
+    <button type="button" class="site-menu-btn" aria-expanded="false" aria-controls="siteNav">Menu</button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
       <a href="#finder">Browse games</a>
       <a href="/#daily">Daily</a>
       <a href="/escape-rooms/">Escape rooms</a>
@@ -378,8 +401,10 @@
     <p class="trust-line">Free <span class="sep">&middot;</span> No sign-up <span class="sep">&middot;</span> No ads <span class="sep">&middot;</span> <a href="/privacy/">No personal data</a> <span class="sep">&middot;</span> <a href="/spec-map/">Curriculum aligned</a> (AQA, Edexcel, OCR, BTEC)</p>
   </div>
   <div class="hero-side">
+    <div class="hero-search">
     <label class="hero-search-label" for="searchInput">Find a game</label>
     <input type="text" class="search-input" id="searchInput" placeholder="Search..." oninput="applyFilters()">
+    </div>
     <div data-mfg-section="answer-total" style="display:contents">
     <a href="/ugh-stats/" class="answer-total-link" data-mfg-item="answer-total-ugh-stats" title="How we use these numbers">
     <div class="answer-total" data-maffs-answer-total hidden></div>
@@ -2987,7 +3012,27 @@ function showFinder() {
   if (top < 0 || top > window.innerHeight * 0.6) body.scrollIntoView();
 }
 
+// The phone Menu button (HOME-PHONE-HEADER): folds the header links away below 600 px. No script, no button.
+function menuInit() {
+  var hd = document.querySelector('.site-header'), btn = document.querySelector('.site-menu-btn');
+  if (!hd || !btn) return;
+  function setOpen(open, focusBtn) {
+    hd.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open && focusBtn) btn.focus();
+  }
+  btn.addEventListener('click', function() { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') setOpen(false, true);
+  });
+  // Closes before the other click handlers run, so the finder is scrolled to with the header at its short height.
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest && e.target.closest('.site-nav a')) setOpen(false);
+  }, true);
+}
+
 function finderInit() {
+  menuInit();
   document.addEventListener('click', function(e) {
     if (!e.target || !e.target.closest) return;
     // Never preventDefault: each is a real link, and analytics.js has already counted it.
