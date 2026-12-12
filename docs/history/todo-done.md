@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by SR38-AUDIT, 12 Dec 2026
+
+The row as it stood in `docs/todo.md` on main eb998ee, word for word. Done: the audit is `docs/audits/personality-sr38-2026-12-12.md` (87 games need a personality: 14 HAS, 20 THIN, 53 NONE; 31 need none). Its gaps are the rows SR38-TIER1, SR38-TIER2 and SR38-GAPS.
+
+### SR38-AUDIT
+
+| SR38-AUDIT | **List every game whose levels require a personality (SR-38: Year 6, KS3 or GCSE in its roster levels, Essentials included) and mark which have one.** SR-38's test is the roster's levels, not the palette (every game is now cream, canon §7.5). Order the list by priority audience (grade 1 to 3 and Foundation first, canon §0.2), put it in `docs/audits/`, and file one row per gap. Known gaps: `unit-converter` and `formula-plug-in`. Jon, 11 Dec 2026: "VERY dull, we have some work to do when we unfreeze". Rigour is never traded for personality (SR-38). | home lane (audit); games after the unfreeze |
+
 ## Moved by THREE-GON-LIST, 10 Dec 2026
 
 The row as it stood in `docs/todo.md` on main a0107a7, word for word. Done: Jon played all four stages and approved listing, 10 Dec 2026 (14:26: "I'm happy with it to be listed"); its retouched start picture (#1028, 15:15), the witness pair reworded and DI Polly Gon's lines (14:33) approved; listed under GCSE, not Essentials, 10 Dec 2026 (contract THREE-GON-LIST). Nothing is owed, so the whole row moves.
