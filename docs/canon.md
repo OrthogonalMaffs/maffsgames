@@ -1636,7 +1636,7 @@ The same run publishes a second file, `schools/assets/ugh-stats.json`, for the "
 **Every slug is counted; the total never falls (Jon, 27 Oct 2026).** The validator once rejected the whole file for a slug off the roster (`the-6-ps`, a page that sends events but is not in `games/`; every run from 10:56 UTC on 27 Oct failed). There is now no slug check: the file holds every slug the Sheet returns and the total is all rows. The rules left are whole numbers, total = sum of the per-slug counts, `as_of` today, and a new one: the total may not fall below the published file's total in the same school year (`since` equal), which fails the run with "the counts only grow, so rows have been lost". The selftest plants an unknown slug (counted) and a lower total (fails).
 
 `schools/assets/answer-count.js` fills the start-screen mount (7.5.4) with that game's count from 1,000, and the
-homepage's `[data-maffs-answer-total]` with the total from 10,000. It shows the daily file's figure at once.
+homepage's `[data-maffs-answer-total]` with the total from 10,000. It shows the daily file's figure at once. On a phone (600 px and under) the homepage's header links sit behind a Menu button (one short row) and the total sits directly under the trust line, above the search box; above 600 px the header and the total inside the search card are unchanged (HOME-PHONE-HEADER; Jon, 12 Dec 2026).
 **A game page shows the daily file's figure only and never calls the live address** (Jon, 23 Oct 2026: both Apps Scripts
 run as Jon and share one concurrent-execution limit, so a class opening games together could crowd out `doPost` and lose
 events). Only the homepage fetches the live address: once on load, then every 60 s while the tab is visible, for 10 minutes

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Finder (the home page's one card per game, Most played in count order and its fallback, Daily, All games, the six lesson tiles, chips and Clear, every view hash, level links the games accept, 44 px controls and no sideways scroll at 320 px; planted faults caught) | --selftest
+# ci-line: Finder (the home page's one card per game, Most played in count order and its fallback, Daily, All games, the six lesson tiles, chips and Clear, every view hash, level links the games accept, 44 px controls and no sideways scroll at 320 px, the phone Menu and the total under the trust line; planted faults caught) | --selftest
 # ci-deps: index.html schools/assets/site.css schools/assets/search.js schools/assets/answer-count.js scripts/check-levels.py scripts/check-meta.py .claude/rules/game-roster.md
 """The home page's finder (contract NEW-LOOK-A2, 10 Dec 2026, with Amendment 1).
 
@@ -29,7 +29,7 @@ VIEWS = ['most-played', 'daily', 'new', 'all']
 DAILY = ['free-daily-pizza', 'equatle', '52dle', 'maffscards']
 TILES = ['percentages', 'fractions', 'ratio', 'equations', 'probability', 'area']
 LEVELS = ['ks3', 'gcse', 'alevel', 'further', 'core', 'l4']
-CONTROLS = ('.site-nav a, .filter-btn, .topic-btn, .tile, .view-tab, .clear-link, #searchInput, .cmp-toggle')
+CONTROLS = ('.site-nav a, .site-menu-btn, .filter-btn, .topic-btn, .tile, .view-tab, .clear-link, #searchInput, .cmp-toggle')
 
 
 def load(name):
@@ -238,10 +238,70 @@ def filter_faults(browser, base, src, cards, decls):
     return out
 
 
+HEADER_SIZES = ((320, 568), (360, 780), (390, 844), (412, 915))
+# The total stubbed to show (the page's loader shows it only from 10,000 answers, and the counts here are made up).
+SHOW_TOTAL = ("() => { const t = document.querySelector('[data-maffs-answer-total]'); t.hidden = false; "
+              "t.innerHTML = '<span class=\"ac-num\">1,234,567</span><span class=\"ac-label\">questions answered</span>'; }")
+BOX = ("() => { const b = s => document.querySelector(s).getBoundingClientRect(); "
+       "return {hdr: b('.site-header').height, tot: b('[data-maffs-answer-total]').top, inp: b('#searchInput').top, "
+       "navShown: document.querySelector('.site-nav').getClientRects().length > 0, "
+       "btnShown: document.querySelector('.site-menu-btn').getClientRects().length > 0, "
+       "open: document.querySelector('.site-menu-btn').getAttribute('aria-expanded'), "
+       "onBtn: document.activeElement === document.querySelector('.site-menu-btn')}; }")
+
+
+def header_faults(browser, base, src, cards):
+    """HOME-PHONE-HEADER (12 Dec 2026): on a phone the five header links sit behind a Menu button (one short row while it
+    is closed, five 44 px links once open, Escape closes it, the Daily link still works) and the questions-answered
+    total is above the search box; on a laptop the header and the total's place are as they were."""
+    out = []
+    for size in HEADER_SIZES + ((1280, 900),):
+        where = '%dx%d' % size
+        phone = size[0] <= 600
+        ctx, page, errors = open_page(browser, base, src, counts_for(cards), size=size)
+        page.evaluate(SHOW_TOTAL)
+        box = page.evaluate(BOX)
+        if phone:
+            if box['hdr'] > 64:
+                out.append('%s: the header is %d px tall with the menu closed, want one row (at most 64)' % (where, box['hdr']))
+            if box['navShown'] or not box['btnShown'] or box['open'] != 'false':
+                out.append('%s: the closed menu shows the nav, or has no Menu button (nav %s, button %s, aria-expanded %s)'
+                           % (where, box['navShown'], box['btnShown'], box['open']))
+            if not box['tot'] < box['inp']:
+                out.append('%s: the total (top %d) is not above the search box (top %d)' % (where, box['tot'], box['inp']))
+            page.click('.site-menu-btn')
+            links = page.evaluate("() => [...document.querySelectorAll('.site-nav a')].map(a => "
+                                  "[a.getClientRects().length > 0, Math.round(a.getBoundingClientRect().height)])")
+            if len(links) != 5 or not all(v and h >= 44 for v, h in links):
+                out.append('%s: after a tap the five header links are not all shown at 44 px: %s' % (where, links))
+            if page.evaluate(BOX)['open'] != 'true':
+                out.append('%s: the Menu button does not say aria-expanded=true once open' % where)
+            page.keyboard.press('Escape')
+            after = page.evaluate(BOX)
+            if after['navShown'] or after['open'] != 'false' or not after['onBtn']:
+                out.append('%s: Escape does not close the menu and return focus to the button (%s)' % (where, after))
+            if size == (360, 780):
+                page.click('.view-tab[data-view="most-played"]')
+                page.click('.site-menu-btn')
+                page.click('.site-nav a[href="/#daily"]')
+                page.wait_for_timeout(200)
+                if current_tab(page) != ['daily'] or page.evaluate(BOX)['navShown']:
+                    out.append('%s: the header Daily link does not select Daily and close the menu (tab %s)' % (where, current_tab(page)))
+        else:
+            if box['btnShown'] or not box['navShown'] or not box['tot'] > box['inp']:
+                out.append('%s: the laptop header or hero changed (button %s, nav %s, total top %d vs search top %d)'
+                           % (where, box['btnShown'], box['navShown'], box['tot'], box['inp']))
+        out += errors
+        ctx.close()
+    return out
+
+
 def phone_faults(browser, base, src, cards):
     out = []
     for size in ((320, 568), (360, 780), (1280, 900)):
         ctx, page, errors = open_page(browser, base, src, counts_for(cards), size=size)
+        if size[0] <= 600:
+            page.click('.site-menu-btn')        # the header links are behind the Menu button on a phone
         for state in ('most-played', 'new', 'results'):
             if state == 'results':
                 page.click('.tile[data-q="ratio"]')
@@ -290,7 +350,8 @@ def main():
             browser = pw.chromium.launch()
             for name, found in [('views and hashes', lambda: view_faults(browser, base, src, cards)),
                                 ('tiles, chips, Clear and level links', lambda: filter_faults(browser, base, src, cards, decls)),
-                                ('sizes', lambda: phone_faults(browser, base, src, cards))]:
+                                ('sizes', lambda: phone_faults(browser, base, src, cards)),
+                                ('the phone Menu and the total', lambda: header_faults(browser, base, src, cards))]:
                 got = found()
                 fails += got
                 print('%s: %s' % (name, 'FAIL' if got else 'PASS'))
@@ -314,6 +375,10 @@ def main():
                      lambda s: view_faults(browser, base, s, cards)),
                     ('a tile that finds nothing', 'data-q="area"', 'data-q="zzqx"',
                      lambda s: filter_faults(browser, base, s, cards, decls)),
+                    ('a nav that stays open on a phone', '.js .site-header .site-nav{display:none;}',
+                     '.js .site-header .site-nav{display:flex;}', lambda s: header_faults(browser, base, s, cards)),
+                    ('the total left under the search box on a phone', '.answer-total-link{order:2;}',
+                     '.answer-total-link{order:4;}', lambda s: header_faults(browser, base, s, cards)),
                     ('Level 4 sent as l4', "? 'level4' : level;", "? 'l4' : level;",
                      lambda s: filter_faults(browser, base, s, cards, decls)),
                 ]
