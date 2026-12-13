@@ -29,7 +29,7 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     step 0) makes the estimate larger, at a divide step smaller; right must open with that word ("Larger," or
     "Smaller,"), and neither vague nor offtopic says larger or smaller. A Core key is a whole number (at most two
     decimal places where a step is in pounds), and, as everywhere, within 5/4 of its chain. In Chromium, for every
-    Core item after its Brilliant play: Follow-up opens, the computed direction is tapped (feedback opens "Yes."),
+    Core item after its Brilliant play: Follow-up opens, the computed direction is tapped (feedback opens "Correct."),
     the right explanation is tapped, and the item's score rises by 10; for one item a wrong direction and the vague
     explanation score nothing, the right explanation is marked, and continuing loads the next question.
   - FOLD (Amendment 1, 13 Dec 2026): the follow-up is two steps, direction then explanation (Continue opens step 2 in
@@ -384,8 +384,8 @@ def play(page, data, rep, counts):
             rep[where].append('the follow-up did not open with the question and its prompt')
         if sorted(r['dirButtons']) != ['larger', 'smaller', 'unchanged']:
             rep[where].append(f'direction buttons {r["dirButtons"]}')
-        if not r['dirFb'].startswith('Yes.') or not r['dirRightMarked']:
-            rep[where].append(f'tapping {want} gave {r["dirFb"]!r}, not "Yes."')
+        if not r['dirFb'].startswith('Correct.') or not r['dirRightMarked']:
+            rep[where].append(f'tapping {want} gave {r["dirFb"]!r}, not "Correct."')
         if not r['contShown'] or not r['step1Hidden'] or not r['expVisible'] or r['expValues'] != ['offtopic', 'right', 'vague']:
             rep[where].append(f'Continue did not replace step 1 with the three explanations ({r["expValues"]})')
         if not r['expFb'].startswith('That earns the mark') or not r['expRightMarked']:

@@ -2100,11 +2100,6 @@
       "detail": "level 'level4' has 10 question(s), below the 40 minimum",
       "id": "fermi-lab::level4",
       "line": null
-     },
-     {
-      "detail": "level 'core' has 15 question(s), below the 40 minimum",
-      "id": "fermi-lab::core",
-      "line": null
      }
     ],
     "status": "fail"
