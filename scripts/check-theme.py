@@ -140,10 +140,11 @@ MIGRATED = [
     "decimal-detective",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "formula-unlocked",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "graph-transformer",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
+    "terrible-advice",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
-    "gradient-hunter", "truth-buster", "spot-the-muppet", "terrible-advice",
+    "gradient-hunter", "truth-buster", "spot-the-muppet", 
     "wrong-on-the-internet", "maths-court", "expected-damage",
     
     "probability-pioneer", "shape-shifter", "new-shapes", 
