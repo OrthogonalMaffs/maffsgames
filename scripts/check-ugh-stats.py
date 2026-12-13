@@ -8,6 +8,8 @@ UGH-STATS-PAGES and UGH-STATS-QUESTIONS, 14 Nov 2026)
     python scripts/check-ugh-stats.py --selftest              # three planted faults must each be caught
     python scripts/check-ugh-stats.py --screens docs/screens/ugh-stats   # also save a phone screenshot of each page
 
+Plants never depend on live counts: a plant that needs particular numbers carries its own fixed answer-counts.json.
+
 A figure on a page is a claim. The four pages (/ugh-stats/, half-our-games/, charts/, whos-playing/) draw every live
 figure from two committed files through one loader, schools/assets/ugh-stats.js. This holds them to it:
 
@@ -1041,6 +1043,20 @@ def _num(s):
 
 
 # ------------------------------------------------------------------------------------------------ self-test
+def game2_counts(small):
+    """The repo's answer-counts.json with fixed numbers, so a game-2 plant bites whatever the live counts say.
+    Factor Theorem 5 (under 10, so it is not picked at once), every other game 1000 or more, and one game at the
+    bottom: a small-level (A level, Further Maths, Level 4) game with 1 answer when `small`, else a game that is not
+    only small-level with 400 answers. Chosen by slug order from the repo's pages, never from the live numbers."""
+    counts, ld, levels = repo_json(COUNTS), repo_json(LAUNCH), home_levels({})
+    games = {k: max(int(v), 1000) for k, v in counts["games"].items()}
+    games[FT] = 5
+    ok = lambda k: k not in (SIX, FT) and k in ld and levels.get(k) and page_h1(k) and (levels[k] <= SMALL_LEVELS) == small
+    pick = sorted(k for k in games if ok(k))[0]
+    games[pick] = 1 if small else 400
+    return dict(counts, as_of=now_iso(0), games=games, total=sum(games.values()))
+
+
 def selftest():
     loader = repo_text(LOADER)
     case1_html = repo_text(PAGES["case1"])
@@ -1064,7 +1080,8 @@ def selftest():
                                                           "Math.round(Number(raw)) === Math.round(q.answer)")},
          ("QUIZ",), "a whole number was accepted for a 1 dp question"),
         ("a game 2 at 0.0", {"/" + PAGES["case1"]: swap(case1_html, "g[k] >= 10 && ld[k] && small(k) && visible(k, ld); })",
-                                                        "g[k] >= 1 && ld[k] && small(k); })")}, ("QUIZ",), "0.0 answers a day"),
+                                                        "g[k] >= 1 && ld[k] && small(k); })"), COUNTS: game2_counts(True)},
+         ("QUIZ",), "0.0 answers a day"),
         ('a "<10" question not skipped', {"/" + PAGES["case2"]: swap(case2_html, "if (!v.length || v.some(U.hidden)) return null;",
                                                                     "if (!v.length) return null;")}, ("SKIP",), "SKIP"),
         ("a game with no launch date", {LAUNCH: launch}, ("LAUNCH",), "LAUNCH"),
@@ -1073,7 +1090,8 @@ def selftest():
         ("a CSV figure changed", {CSV3: swap(csv3, "2026-10-15,Thu,513,", "2026-10-15,Thu,514,")}, ("CASE34",), "CSV"),
         ("an r changed", {"/" + PAGES["case4"]: swap(case4_html, "For these two, r = 0.70.", "For these two, r = 0.80.")}, ("CASE34",), "r = "),
         ("a GCSE game as game 2", {"/" + PAGES["case1"]: swap(case1_html, "g[k] >= 10 && ld[k] && small(k) && visible(k, ld); })",
-                                                                 "g[k] >= 10 && ld[k] && visible(k, ld); })")},
+                                                                 "g[k] >= 10 && ld[k] && visible(k, ld); })"),
+                                                    COUNTS: game2_counts(False)},
          ("QUIZ",), "game 2"),
     ]
     bad = []
