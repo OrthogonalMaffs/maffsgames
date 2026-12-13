@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,18 +14,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Solving Linear Equations Game – GCSE Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/burst.js" defer></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#070910;--surface:#0d1118;--border:#182030;--primary:#3b82f6;--accent:#f59e0b;--wrong:#f43f5e;--correct:#22c55e;--text:#e4eaf2;--muted:#6c829d;--hint:#9063f6;--stage1:#22c55e;--stage2:#4a8bf7;--stage3:#f97316;--stage4:#f54c69}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--primary:#1d4ed8;--on-primary:#fffdfa;--accent:#92400e;--on-accent:#fffdfa;--violet:#6d28d9;--stage1:var(--correct);--stage2:#1d4ed8;--stage3:#c2410c;--stage4:var(--wrong);--navy:#1e3a5f;--on-navy:#fffdfa;--teal:#0f766e;--orange:#c2410c}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .5rem}
@@ -34,21 +33,21 @@ a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decorati
 .screen{display:none}.screen.active{display:block}
 
 .level-row{display:flex;gap:.5rem;justify-content:center;margin:.8rem 0;flex-wrap:wrap}
-.level-btn{padding:.4rem 1rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.level-btn{padding:.4rem 1rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
 .level-btn:hover{border-color:var(--primary)}
 .level-btn.active{border-color:var(--primary);background:var(--primary);color:var(--bg)}
-.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
+.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7;margin:.8rem auto;max-width:560px}
 
 .stage-legend{display:flex;gap:.6rem;justify-content:center;margin:.6rem 0;flex-wrap:wrap;font-size:.72rem}
 .stage-pill{padding:2px 10px;border-radius:10px;font-weight:600}
-.sp1{background:rgba(34,197,94,.15);color:var(--stage1)}
-.sp2{background:rgba(59,130,246,.15);color:var(--stage2)}
-.sp3{background:rgba(249,115,22,.15);color:var(--stage3)}
-.sp4{background:rgba(244,63,94,.15);color:var(--stage4)}
+.sp1{background:color-mix(in srgb,var(--stage1) 12%,var(--surface));color:var(--stage1)}
+.sp2{background:color-mix(in srgb,var(--stage2) 12%,var(--surface));color:var(--stage2)}
+.sp3{background:color-mix(in srgb,var(--stage3) 12%,var(--surface));color:var(--stage3)}
+.sp4{background:color-mix(in srgb,var(--stage4) 12%,var(--surface));color:var(--stage4)}
 
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:.5rem;flex-wrap:wrap;gap:.2rem}
-.hud-item{text-align:center;min-width:48px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700}
+.hud-item{text-align:center;min-width:48px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:.9rem;font-weight:700}
 
 .stage-indicator{text-align:center;margin-bottom:.4rem;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 
@@ -58,20 +57,20 @@ a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decorati
 .work-line .katex{font-size:1.45em!important}
 .work-line.done{opacity:.45}
 .work-line.done .katex{font-size:1.15em!important}
-.work-op{font-size:.72rem;color:var(--hint);font-family:'JetBrains Mono',monospace;padding:.1rem 0}
+.work-op{font-size:.72rem;color:var(--violet);font-family:var(--font-num);padding:.1rem 0}
 .work-op .katex{font-size:1em!important}
 
 .ask{text-align:center;font-size:.86rem;color:var(--accent);font-weight:600;margin:.5rem 0 .4rem}
 
 .options{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem}
-.opt-btn{padding:.55rem .4rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.82rem;cursor:pointer;transition:all .12s;text-align:center;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-width:0;overflow-wrap:anywhere}
-.opt-btn .opt-op{color:var(--hint);font-size:.9em}
+.opt-btn{padding:.55rem .4rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:.82rem;cursor:pointer;transition:all .12s;text-align:center;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-width:0;overflow-wrap:anywhere}
+.opt-btn .opt-op{color:var(--violet);font-size:.9em}
 .opt-btn .opt-line .katex{font-size:1.25em!important}
-.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 10px rgba(59,130,246,.12)}
-.opt-btn.correct{border-color:var(--correct);background:rgba(34,197,94,.08)}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(244,63,94,.08)}
+.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 10px color-mix(in srgb,var(--primary) 15%,transparent)}
+.opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 10%,var(--surface))}
+.opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 8%,var(--surface))}
 .opt-btn.wrong::after{content:' \2717';font-size:.85em;opacity:.8}
-.opt-btn.slow{border-color:var(--accent);background:rgba(245,158,11,.1)}
+.opt-btn.slow{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .opt-btn.slow::after{content:' \223C';font-size:.85em;opacity:.8}
 .move-fb{display:none;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--wrong);border-radius:10px;padding:.7rem .8rem;margin-bottom:.5rem;font-size:.84rem;line-height:1.6;text-align:left}
 .move-fb.show{display:block}
@@ -83,28 +82,28 @@ a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decorati
 
 /* Hint system */
 .hint-bar{display:flex;gap:.4rem;justify-content:center;margin-bottom:.5rem;align-items:center}
-.hint-btn{padding:.4rem 1rem;border-radius:8px;border:2px solid var(--hint);background:transparent;color:var(--hint);font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .12s}
-.hint-btn:hover{background:rgba(139,92,246,.1)}
+.hint-btn{padding:.4rem 1rem;border-radius:8px;border:2px solid var(--violet);background:transparent;color:var(--violet);font-family:var(--font-text);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .12s}
+.hint-btn:hover{background:color-mix(in srgb,var(--violet) 10%,var(--surface))}
 .hint-btn.disabled{opacity:.3;pointer-events:none}
 .hint-count{font-size:.7rem;color:var(--muted)}
-.hint-panel{display:none;background:var(--surface);border:1px solid var(--hint);border-radius:10px;padding:.8rem;margin-bottom:.5rem;text-align:left;font-size:.82rem;line-height:1.6}
+.hint-panel{display:none;background:var(--surface);border:1px solid var(--violet);border-radius:10px;padding:.8rem;margin-bottom:.5rem;text-align:left;font-size:.82rem;line-height:1.6}
 .hint-panel.show{display:block;animation:fadeIn .2s}
-.hint-panel .hint-step{padding:.3rem .6rem;border-left:2px solid var(--hint);color:var(--hint)}
+.hint-panel .hint-step{padding:.3rem .6rem;border-left:2px solid var(--violet);color:var(--violet)}
 
 .solution{display:none;background:var(--surface);border:1px solid var(--primary);border-radius:12px;padding:1rem;margin-bottom:.6rem;text-align:left;font-size:.85rem;line-height:1.7}
 .solution.show{display:block;animation:fadeIn .3s}
 .solution h3{color:var(--accent);font-size:.85rem;margin-bottom:.4rem;font-weight:600}
 .solution .step{margin-bottom:.4rem;padding-left:.7rem;border-left:2px solid var(--border)}
 .solution .step .katex{font-size:1.05em!important}
-.solution .next-btn{display:inline-block;margin-top:.5rem;padding:.4rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
+.solution .next-btn{display:inline-block;margin-top:.5rem;padding:.4rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.5rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
+.results .final-score{font-family:var(--font-num);font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.2rem;line-height:1.8;font-size:.85rem}
-.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--navy);color:var(--on-navy);border:1px solid var(--navy);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--correct)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -158,9 +157,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       You are not picking the answer — you are picking the <strong>move</strong>. Each option shows a move and
       the line it gives. Pick the optimal one: the fewest moves to x, keeping whole numbers where you can. A move
       that works but is slower loses half as many points as a wrong move. When the x is on its own, say what it equals.
-      Use the <span style="color:var(--hint)">hint button</span> if you are stuck; hints cost points but keep you going.
+      Use the <span style="color:var(--violet)">hint button</span> if you are stuck; hints cost points but keep you going.
     </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="start-btn" onclick="startGame()">Start</button>
     <img class="start-art" src="/docs/art/covers/linear-equation-solver-600.webp" srcset="/docs/art/covers/linear-equation-solver-600.webp 600w, /docs/art/covers/linear-equation-solver.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
