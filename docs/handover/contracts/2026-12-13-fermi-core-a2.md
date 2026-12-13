@@ -1,0 +1,28 @@
+FERMI-CORE Amendment 2 (Project Claude, Sun 13 Dec 2026, 11:20). This replaces FERMI-CORE and Amendment 1 in full. Hello again, and thank you: stopping with the measured fix rather than applying it was exactly right.
+Model: Sonnet, effort medium (two CSS/script folds on one screen, then the PR).
+LANE: cloud, the same session. START: now. Build on claude/wizardly-einstein-0kkmxp at 7059e02; never force-push. Tier: Medium.
+JON'S DECISION (13 Dec 2026, 11:18): apply both of your measured folds; no exemption for 320x568 (it stays a measured size, as canon §7.6.1 says). Both folds are canon §7.6.1's own rule: hide what cannot be used during the feedback, and collapse secondary panels at 600 px wide and under. Everything from FERMI-CORE and Amendment 1 stands except as below; your deviations stay accepted (numeric prompt-value match; Playwright 1.63.0 in your sandbox only; the question text hidden on Step 1 at 600 px and under).
+Save this amendment verbatim as docs/handover/contracts/2026-12-13-fermi-core-a2.md beside the other two, in the first commit of this work; all three move to docs/history/contracts/ when the work merges.
+
+TASK: Make Step 2 of Fermi Lab's Core follow-up fit above the fold at 320x568 with two folds, get verify-fermi-lab.py green, then open the PR and merge all the FERMI-CORE work.
+
+ROOT CAUSE: Your FOLD run on 7059e02: Step 2's continue button ends at 582-636 px at 320x568 against a 528 px fold, for all 50 Core items (worst eq_morning_routine, 636). You measured that removing the follow-up screen's score bar (82 px with its gap) and hiding the spare explanation after the tap (52-87 px) together fit all 50; either alone fits 13 and 0.
+
+CLASS CHECK: Local. Both folds are in the follow-up screen of games/fermi-lab/index.html (#followScreen), this page's own markup, CSS and script; nothing shared changes.
+
+EXACT CHANGE:
+1. games/fermi-lab/index.html, at max-width:600px only:
+   a. The score bar inside #followScreen (index.html:316-319 on 7059e02: Score and Question) is hidden for the whole follow-up, Step 1 and Step 2, so it never disappears part-way through. The results screen's and game screen's score bars are unchanged. The step keeps its own "Follow-up: +a +b" line.
+   b. After the explanation tap on Step 2, hide the spare explanation(s): after a wrong choice, the student's choice stays (marked wrong) and the right one stays (marked right), and the third is hidden; after a right choice, the two others are hidden. All three explanations stay visible until the tap: nothing is hidden before the student chooses.
+   c. Above 600 px wide, nothing changes from 7059e02.
+2. scripts/verify-fermi-lab.py: FOLD stays as built. Add to it, at 320x568: before the Step 2 tap all three explanation buttons are visible; after a wrong tap exactly two are visible (the chosen and the right one); after a right tap exactly one. Add a planted case to --selftest: an explanation hidden before the tap must fail. Update the docstring.
+3. Everything FERMI-CORE and Amendment 1 asked for stays: 50 Core items with followUp and no eval_ fields; eq_morning_routine keyed 110; the how-to line; Step 1 and Step 2 as built; the verifier's DATA, IN CHROMIUM, FOLD and SELFTEST checks; roster row #85; docs/todo.md LEDGER-B4-FERMI-LAB with its move to docs/history/todo-done.md; the new row FERMI-RESULTS-FOLD (results screen's Next below the fold at 320x568, 375x667 and 390x844, against Jon's ruling of 1 Oct 2026); the /updates/ line; the docs/handover/cloud.md entry (one or two lines covering both stops and both amendments; the file is close to its 20 KiB limit). The lane exception for the roster row and the todo rows still applies until this PR merges.
+4. Open one PR (not a draft) with FERMI-CORE, both amendments and your report in its body, and merge it with python -X utf8 scripts/merge-pr.py <n> --watch --wait 3600 once the Gate and phone-fit are green.
+
+DO NOT TOUCH: text sizes and tap targets (no shrinking; 44 px minimum stays); the results screen (its layout and Next); scripts/phone-fit-state.json and measure-phone-fit.py; the ks3, gcse, alevel and level4 arrays; FIG; the 50 Core items' content as built (questions, chains, keys, notes, followUp text); getLight, getFinalRating and all scoring; schools/assets/; canon; analytics.js and every mfg() call; the page's theme (the home lane's NEW-LOOK-REST re-themes it later); any other game; any file the home lane's NEW-LOOK-REST is editing (games/* other than fermi-lab, scripts/check-theme.py, docs/handover/home.md).
+
+SUCCESS CONDITION: The PR merges on green via merge-pr.py (exit 0); verify-fermi-lab.py with --selftest passes, FOLD included for all 50 Core items on both steps at 320x568, 375x667 and 390x844; check-answer-lock.py, check-quoted-figures.py, the Gate and phone-fit are green; main's full run on the merge commit is green. On a 320x568 phone, each Core question's result is followed by Step 1 and then Step 2, each with its feedback and button on the first screen, with all three explanations shown until the tap. Claim released, all three contract files saved, todo, roster, /updates/ and cloud.md done, nothing left open. Report: PR number, merge commit, run IDs, and FOLD's worst item and bottom at each size for both steps.
+
+STOP IF: any Core item still fails FOLD at any size with both folds applied (report the worst items and bottoms; do not shrink anything or add other folds); any check outside verify-fermi-lab.py needs changing to pass; fermi-lab is claimed or in progress in the home lane; any check fails twice with the same reading after a fix.
+
+Thank you very much.
