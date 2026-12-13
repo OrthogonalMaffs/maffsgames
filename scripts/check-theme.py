@@ -145,11 +145,12 @@ MIGRATED = [
     "core-maths-paper2b",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "maths-court",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "truth-buster",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
+    "wrong-on-the-internet",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "spot-the-muppet", 
-    "wrong-on-the-internet", "expected-damage",
+    "expected-damage",
     
     "probability-pioneer", "shape-shifter", "new-shapes", 
         "quadratic-factoriser", "trig-worms", "modular-battle",
