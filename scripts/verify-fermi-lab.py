@@ -32,6 +32,9 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     Core item after its Brilliant play: Follow-up opens, the computed direction is tapped (feedback opens "Correct."),
     the right explanation is tapped, and the item's score rises by 10; for one item a wrong direction and the vague
     explanation score nothing, the right explanation is marked, and continuing loads the next question.
+  - RAW ESCAPES (contract FERMI-ARROW, 13 Dec 2026): on every screen it plays (game, results, follow-up step 1 and
+    step 2, end) the visible text must hold no backslash-u-and-four-hex-digits: a \\u2192 written in HTML markup shows
+    as those six characters (the follow-up's Continue button did).
   - FOLD (Amendment 1, 13 Dec 2026): the follow-up is two steps, direction then explanation (Continue opens step 2 in
     place of step 1). For every Core item at 320x568, 375x667 and 390x844, after a wrong answer on each step (a
     wrong direction; the vague explanation), the step's feedback and its continue button both end within the
@@ -46,7 +49,7 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
 --file checks another copy of the page (served in place of the real one). --selftest plants faults in a copy
 (a chain that changes unit, a hint that types its figure, a figure its source no longer supports, a follow-up
 whose right explanation contradicts its direction, a vague one that says "larger", a Core key of 112.5, an
-eval_question left in, both follow-up steps forced onto one view, an explanation hidden before the tap) and requires each to be caught.
+eval_question left in, both follow-up steps forced onto one view, an explanation hidden before the tap, a raw \\u2192 in a button) and requires each to be caught.
 """
 import argparse
 import math
@@ -99,12 +102,23 @@ FOLD_STEP = """([step]) => {
   return out;
 }"""
 
+# A raw escape shown to a student (contract FERMI-ARROW, 13 Dec 2026): a \\uXXXX written in HTML markup is not
+# translated, so the button read "Continue \\u2192". window.__raw(screen) reads what the screen shows and records a hit.
+RAWJS = r"""() => {
+  window.__rawHits = [];
+  window.__raw = screen => {
+    const m = document.body.innerText.match(/\\u[0-9a-fA-F]{4}/g);
+    if (m) window.__rawHits.push({screen: screen, found: m, text: document.body.innerText.slice(0, 200)});
+  };
+}"""
+
 PLAY = """async ([tier, id, values]) => {
   currentTier = tier;
   startGame(0);
   const q = QUESTIONS[tier].find(x => x.id === id);
   sessionQuestions = [q]; sessionLength = 1; qIndex = 0;
   loadQuestion();
+  window.__raw('game');
   const lights = [];
   for (let i = 0; i < values.length; i++) {
     const input = document.getElementById('input-' + i);
@@ -115,6 +129,7 @@ PLAY = """async ([tier, id, values]) => {
   const btn = document.getElementById('chainSubmitBtn');
   if (btn.disabled) return {lights: lights, rating: null};
   btn.click();
+  window.__raw('results');
   return {lights: lights, rating: document.getElementById('cascadeRating').textContent};
 }"""
 
@@ -135,15 +150,18 @@ FOLLOW = """([want, wrong, nextId]) => {
   out.dirButtons = Array.from(document.querySelectorAll('#fuDirBtns [data-val]')).map(b => b.dataset.val);
   const tap = wrong ? (want === 'larger' ? 'smaller' : 'larger') : want;
   document.querySelector('#fuDirBtns [data-val="' + tap + '"]').click();
+  window.__raw('follow-up step 1');
   out.dirFb = document.getElementById('fuDirFb').textContent;
   out.dirRightMarked = document.querySelector('#fuDirBtns [data-val="' + want + '"]').classList.contains('fu-right');
   out.contShown = document.getElementById('fuContBtn').style.display !== 'none';
   document.getElementById('fuContBtn').click();
+  window.__raw('follow-up step 2');
   out.step1Hidden = document.getElementById('fuStep1').style.display === 'none';
   out.expVisible = document.getElementById('fuStep2').style.display !== 'none';
   out.expValues = Array.from(document.querySelectorAll('#fuExpBtns [data-val]')).map(b => b.dataset.val).sort();
   const pick = wrong ? 'vague' : 'right';
   document.querySelector('#fuExpBtns [data-val="' + pick + '"]').click();
+  window.__raw('follow-up step 2, answered');
   out.expFb = document.getElementById('fuExpFb').textContent;
   out.expRightMarked = document.querySelector('#fuExpBtns [data-val="right"]').classList.contains('fu-right');
   out.gain = totalScore - before;
@@ -377,6 +395,8 @@ def play(page, data, rep, counts):
         page.evaluate(PLAY, [q['tier'], q['id'], values])
         r = page.evaluate(FOLLOW, [want, False, ''])
         counts['follow-ups played'] += 1
+        if n == 0:   # the end screen, once: the continue button of a one-question session
+            page.evaluate("() => { document.getElementById('fuNextBtn').click(); window.__raw('end'); }")
         where = ('chromium follow-up', q['id'])
         if r['nextLabel'] != 'Follow-up \u2192':
             rep[where].append(f'the results button reads {r["nextLabel"]!r}, not "Follow-up \u2192"')
@@ -404,6 +424,25 @@ def play(page, data, rep, counts):
                 rep[where].append(f'the vague explanation gave {w["expFb"]!r}, or the right one was not marked')
             if not w.get('continued'):
                 rep[where].append('continuing after a wrong follow-up did not load the next question')
+    collect_raw(page, rep)
+
+
+def collect_raw(page, rep):
+    seen = set()
+    for hit in page.evaluate('() => window.__rawHits.splice(0)'):
+        k = (hit['screen'], tuple(hit['found']))
+        if k not in seen:
+            seen.add(k)
+            rep[('raw escape', hit['screen'])].append(f'{hit["found"]} shown to a student: {hit["text"]!r}')
+
+
+def probe_raw(page, data, rep):
+    """The raw-escape scan on one Core item's screens, for the self-test (no full play)."""
+    q = next(x for x in data['items'] if x['tier'] == 'core' and isinstance(x.get('followUp'), dict))
+    page.evaluate(PLAY, [q['tier'], q['id'], [js_num(s['reference']) for s in q['chain']]])
+    page.evaluate(FOLLOW, [direction(q), False, ''])
+    page.evaluate("() => { document.getElementById('fuNextBtn').click(); window.__raw('end'); }")
+    collect_raw(page, rep)
 
 
 def fold(page, data, rep, counts, limit=None):
@@ -441,7 +480,7 @@ def fold(page, data, rep, counts, limit=None):
         print(f'  fold worst, step {step} at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
 
 
-def run(path, browser_play=True, fold_limit=0):
+def run(path, browser_play=True, fold_limit=0, raw_probe=False):
     from playwright.sync_api import sync_playwright
     rep = defaultdict(list)
     counts = defaultdict(int)
@@ -459,12 +498,15 @@ def run(path, browser_play=True, fold_limit=0):
                     status=200, content_type='text/html; charset=utf-8', body=src))
             page.goto(f'{base.rstrip("/")}/games/{SLUG}/')
             data = page.evaluate(READ)
+            page.evaluate(RAWJS)
             counts['items'] = len(data['items'])
             counts['figures'] = len(data['fig'])
             check_data(data, src, rep)
             check_followups(data, rep)
             if browser_play:
                 play(page, data, rep, counts)
+            if raw_probe:
+                probe_raw(page, data, rep)
             if browser_play or fold_limit:
                 fold(page, data, rep, counts, fold_limit or None)
             browser.close()
@@ -537,6 +579,17 @@ def selftest():
     hit = any(k == 'chromium fold' and any('explanations shown' in m for m in v) for (k, _), v in rep.items())
     print(f'  {"caught" if hit else "MISSED"}: an explanation hidden before the tap')
     failed += not hit
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, 'style="display:none">Continue \u2192</button>'.replace('\u2192', '\u2192'),
+                       'style="display:none">Go ' + '\\' + 'u2192</button>'))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, raw_probe=True)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'raw escape' for (k, _) in rep)
+    print(f'  {"caught" if hit else "MISSED"}: a raw backslash-u2192 shown on a button')
+    failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -548,7 +601,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) + 2 - failed}/{len(cases) + 2} planted faults caught')
+    print(f'self-test: {len(cases) + 3 - failed}/{len(cases) + 3} planted faults caught')
     return 1 if failed else 0
 
 
