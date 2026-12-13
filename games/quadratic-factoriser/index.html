@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,43 +14,39 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Factorising Quadratics Game – GCSE Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
 <link rel="stylesheet" href="../../schools/assets/calculator.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
   /* canon 7.5.1 GCSE+ row: dark theme, Outfit + JetBrains Mono, unique accent per game.
      Every level this game serves (gcse, higher, formula) is GCSE-and-above, so the whole
      game is on the dark row from Phase 1 even though only 'gcse' has content yet. */
   :root {
-    --bg:        #14111f;
-    --white:     #1e1b2e;
-    --navy:      #f1f0f6;
-    --navy-mid:  #2a2540;
-    --teal:      #22d3b8;
-    --accent:    #a78bfa;
-    --accent-lt: rgba(167,139,250,0.14);
-    --green:     #4ade80;
-    --green-lt:  rgba(74,222,128,0.14);
-    --red:       #f87171;
-    --red-lt:    rgba(248,113,113,0.14);
-    --text:      #f1f0f6;
-    --muted:     #9a94b3;
-    --border:    #342d52;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.2);
-    /* for the shared phone keypad (calculator.css, tokens only) */
-    --surface: #1e1b2e; --surface-alt: #2a2540; --font-text: 'Outfit', sans-serif;
-    --font-num: 'JetBrains Mono', monospace; --wrong: #f87171; --hint: #9a94b3; --on-accent: #000;
-  }
+  --white: var(--surface);
+  --navy: var(--text);
+  --navy-mid: var(--surface-alt);
+  --teal: #0f766e;
+  --accent: #6d28d9;
+  --on-accent: #fffdfa;
+  --accent-lt: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --accent-edge: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  --green: var(--correct);
+  --green-lt: color-mix(in srgb, var(--correct) 10%, var(--surface));
+  --red: var(--wrong);
+  --red-lt: color-mix(in srgb, var(--wrong) 8%, var(--surface));
+  --red-edge: color-mix(in srgb, var(--wrong) 35%, var(--surface));
+  --shadow-sm: 0 1px 3px color-mix(in srgb, var(--text) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent);
+  --shadow-md: 0 4px 16px color-mix(in srgb, var(--text) 12%, transparent), 0 2px 4px color-mix(in srgb, var(--text) 6%, transparent);
+  --navy-fill: #1e3a5f; --on-navy: #fffdfa;
+}
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     background: var(--bg);
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family:var(--font-text);
     color: var(--text);
     min-height: 100vh;
     display: flex;
@@ -62,7 +58,7 @@
   /* ── Header ── */
   .header {
     width: 100%;
-    background: #100e1a;
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
     padding: 14px 24px;
     display: flex;
@@ -101,7 +97,7 @@
     font-weight: 600;
     color: var(--accent);
     background: var(--accent-lt);
-    border: 1px solid rgba(167,139,250,0.35);
+    border: 1px solid var(--accent-edge);
     padding: 3px 10px;
     border-radius: 100px;
     letter-spacing: 0.04em;
@@ -142,7 +138,7 @@
   }
 
   .score-val {
-    font-family: 'JetBrains Mono', monospace;
+    font-family:var(--font-num);
     font-size: 22px;
     font-weight: 800;
     color: var(--navy);
@@ -243,7 +239,7 @@
     border-radius: 100px;
     background: var(--accent-lt);
     color: var(--accent);
-    border: 1px solid rgba(167,139,250,0.3);
+    border: 1px solid var(--accent-edge);
   }
   .hint-chip .katex { font-size: 1em; }
 
@@ -322,7 +318,7 @@
   @container (min-width: 616px) { .num-block { max-width: none; } }
 
   .num-btn {
-    font-family: 'JetBrains Mono', monospace;
+    font-family:var(--font-num);
     font-size: 14px;
     font-weight: 700;
     width: 44px;
@@ -345,7 +341,7 @@
   /* ── Check button ── */
   .check-btn {
     width: 100%;
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-weight: 700;
     font-size: 15px;
     padding: 14px;
@@ -353,7 +349,7 @@
     border-radius: 10px;
     cursor: pointer;
     background: var(--accent);
-    color: #1a1530;
+    color: var(--on-accent);
     transition: all 0.14s ease;
   }
   .check-btn:hover:not(:disabled) {
@@ -380,7 +376,7 @@
     opacity: 0.1;
     line-height: 1;
     margin-bottom: -8px;
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     letter-spacing: -0.05em;
   }
 
@@ -410,7 +406,7 @@
   }
 
   .level-btn, .session-btn {
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-weight: 700;
     font-size: 13px;
     padding: 10px 18px;
@@ -483,7 +479,7 @@
   }
 
   .go-score {
-    font-family: 'JetBrains Mono', monospace;
+    font-family:var(--font-num);
     font-size: 56px;
     font-weight: 800;
     color: var(--accent);
@@ -507,7 +503,7 @@
 
   /* ── Button ── */
   .btn {
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-weight: 700;
     font-size: 15px;
     padding: 12px 32px;
@@ -518,7 +514,7 @@
   }
   .btn-primary {
     background: var(--accent);
-    color: #1a1530;
+    color: var(--on-accent);
   }
   .btn-primary:hover {
     filter: brightness(1.08);
@@ -559,7 +555,7 @@
 
   .lb-rank { color: var(--muted); font-weight: 600; width: 28px; }
   .lb-date { color: var(--muted); flex: 1; text-align: center; }
-  .lb-score { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--navy); font-size: 15px; }
+  .lb-score { font-family:var(--font-num); font-weight: 800; color: var(--navy); font-size: 15px; }
 
   /* ── 'higher' tutorial / guided / independent flow ── */
   .hf-box {
@@ -582,7 +578,7 @@
     margin-bottom: 14px;
     background: var(--accent-lt);
     color: var(--accent);
-    border: 1px solid rgba(167,139,250,0.35);
+    border: 1px solid var(--accent-edge);
   }
   .hf-quadratic { font-size: clamp(20px, 5vw, 26px); font-weight: 700; color: var(--navy); margin-bottom: 16px; }
   .hf-quadratic .katex { font-size: 1em; }
@@ -595,7 +591,7 @@
   .hf-note .katex { font-size: 1em; }
   .hf-choice-row { display: flex; flex-direction: column; gap: 8px; max-width: 420px; margin: 0 auto; }
   .hf-choice-btn {
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-size: 14px;
     font-weight: 600;
     padding: 12px 16px;
@@ -614,19 +610,19 @@
   .hf-feedback { font-size: 13px; font-weight: 700; min-height: 20px; margin-top: 14px; }
   .hf-feedback.correct { color: var(--green); }
   .hf-feedback.wrong { color: var(--red); }
-  .hf-misconception { font-size: 13px; color: var(--red); margin-top: 8px; line-height: 1.6; text-align: left; background: var(--red-lt); border: 1px solid rgba(248,113,113,0.35); border-radius: 10px; padding: 12px 14px; }
+  .hf-misconception { font-size: 13px; color: var(--red); margin-top: 8px; line-height: 1.6; text-align: left; background: var(--red-lt); border: 1px solid var(--red-edge); border-radius: 10px; padding: 12px 14px; }
   .hf-misconception .katex { font-size: 1em; }
   .hf-continue-btn { margin-top: 14px; }
   .hf-picker-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-  .hf-slot { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--navy); background: var(--bg); border: 2px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 34px; cursor: pointer; }
+  .hf-slot { font-family:var(--font-num); font-size: 18px; font-weight: 700; color: var(--navy); background: var(--bg); border: 2px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 34px; cursor: pointer; }
   .hf-slot.active { border-color: var(--accent); color: var(--accent); }
-  .hf-show-method { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 8px 16px; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  .hf-show-method { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 8px 16px; font-family:var(--font-text); font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 10px; }
   .hf-show-method:hover { border-color: var(--accent); color: var(--accent); }
 
   /* ── 'formula' inputs ── */
   .formula-inputs { display: flex; gap: 12px; justify-content: center; margin: 18px 0; flex-wrap: wrap; }
   .formula-input {
-    font-family: 'JetBrains Mono', monospace;
+    font-family:var(--font-num);
     font-size: 18px;
     font-weight: 700;
     width: 110px;
@@ -643,7 +639,7 @@
   .no-real-btn {
     display: block;
     margin: 0 auto 4px;
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-weight: 700;
     font-size: 13px;
     padding: 10px 18px;
@@ -668,11 +664,9 @@
 /* === Accessibility === */
 body.accessible { font-family: 'OpenDyslexic', sans-serif !important; letter-spacing: 0.12em; word-spacing: 0.16em; }
 body.accessible p, body.accessible .question-text, body.accessible .step-text, body.accessible .option-label, body.accessible .card-text { line-height: 2.0; max-width: 65ch; }
-body.accessible { background-color: #12141f !important; }
-body.accessible.light-theme { background-color: #fdf6e3 !important; color: #2d2d2d !important; }
 body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em; }
-.a11y-toggle { background: #1a2744; color: #ffffff; border: 1px solid #2a3a5c; border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.15s; }
-.a11y-toggle.active, .a11y-toggle:hover { background: #0c8378; }
+.a11y-toggle { background: var(--navy-fill); color: var(--on-navy); border: 1px solid var(--navy-fill); border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family:var(--font-text); transition: background 0.15s; }
+.a11y-toggle.active, .a11y-toggle:hover { background: var(--correct); }
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 </style>
@@ -782,9 +776,9 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     <div class="go-label">Game Over</div>
     <div class="go-score" id="finalScore">0</div>
     <div class="go-detail" id="goDetail"></div>
-  <div style="text-align:center;color:#22d3b8;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="btn btn-primary" onclick="startGame()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#9a94b3;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
   </div>
 
