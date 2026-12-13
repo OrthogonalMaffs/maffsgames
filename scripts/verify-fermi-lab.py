@@ -37,13 +37,16 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     wrong direction; the vague explanation), the step's feedback and its continue button both end within the
     viewport less the 40 px footer, in page coordinates (rect + scrollY), the page at the top, nothing scrolling
     sideways, every button at least 44 px tall. The worst item and its bottom are printed for each step and size.
+    Amendment 2 (13 Dec 2026): at 600 px and under the follow-up's own score bar is hidden and, once an explanation
+    is chosen, the spare ones are; at 320x568 all three explanations are visible before the tap, exactly two after
+    a wrong one (the chosen and the right) and exactly one after the right one.
 
     python scripts/verify-fermi-lab.py [--file PATH] [--selftest]
 
 --file checks another copy of the page (served in place of the real one). --selftest plants faults in a copy
 (a chain that changes unit, a hint that types its figure, a figure its source no longer supports, a follow-up
 whose right explanation contradicts its direction, a vague one that says "larger", a Core key of 112.5, an
-eval_question left in, both follow-up steps forced onto one view) and requires each to be caught.
+eval_question left in, both follow-up steps forced onto one view, an explanation hidden before the tap) and requires each to be caught.
 """
 import argparse
 import math
@@ -84,9 +87,12 @@ FOLD_STEP = """([step]) => {
     out.minH = Math.min(...Array.from(document.querySelectorAll('#fuDirBtns .fu-btn, #fuContBtn')).map(x => x.getBoundingClientRect().height));
   } else {
     document.getElementById('fuContBtn').click();
-    document.querySelector('#fuExpBtns [data-val="vague"]').click();
+    const shown = () => Array.from(document.querySelectorAll('#fuExpBtns .fu-btn')).filter(b => b.getClientRects().length > 0).length;
+    out.shownBefore = shown();
+    document.querySelector('#fuExpBtns [data-val="' + (step === 3 ? 'right' : 'vague') + '"]').click();
+    out.shownAfter = shown();
     out.feedback = bot('fuExpFb'); out.button = bot('fuNextBtn');
-    out.minH = Math.min(...Array.from(document.querySelectorAll('#fuExpBtns .fu-btn, #fuNextBtn')).map(x => x.getBoundingClientRect().height));
+    out.minH = Math.min(...Array.from(document.querySelectorAll('#fuExpBtns .fu-btn, #fuNextBtn')).filter(x => x.getClientRects().length > 0).map(x => x.getBoundingClientRect().height));
   }
   out.scrollY = Math.round(scrollY);
   out.sideways = document.documentElement.scrollWidth > innerWidth;
@@ -408,15 +414,21 @@ def fold(page, data, rep, counts, limit=None):
         page.set_viewport_size({'width': w, 'height': h})
         for q in core:
             values = [js_num(s['reference']) for s in q['chain']]
-            for step in (1, 2):
+            for step in ((1, 2, 3) if w == 320 else (1, 2)):
                 page.evaluate(PLAY, [q['tier'], q['id'], values])
                 r = page.evaluate(FOLD_STEP, [step])
                 counts['fold readings'] += 1
+                if step >= 2 and w == 320:
+                    want_after = 1 if step == 3 else 2
+                    if r['shownBefore'] != 3 or r['shownAfter'] != want_after:
+                        rep[('chromium fold', q['id'])].append(
+                            f'the explanations shown: {r["shownBefore"]} before the tap (3), {r["shownAfter"]} after '
+                            f'a {"right" if step == 3 else "wrong"} one ({want_after})')
                 bottom = max(r['feedback'], r['button'])
-                if bottom > worst.get((w, h, step), (0, ''))[0]:
+                if step < 3 and bottom > worst.get((w, h, step), (0, ''))[0]:
                     worst[(w, h, step)] = (bottom, q['id'])
                 where = ('chromium fold', q['id'])
-                if bottom > h - FOLD_FOOTER:
+                if bottom > h - FOLD_FOOTER and step < 3:
                     rep[where].append(f'step {step} at {w}x{h}: feedback ends {r["feedback"]}, button {r["button"]}; the fold is {h - FOLD_FOOTER}')
                 if r['scrollY'] != 0:
                     rep[where].append(f'step {step} at {w}x{h}: the page is scrolled {r["scrollY"]} px, not at the top of the step')
@@ -514,6 +526,17 @@ def selftest():
     hit = any(k == 'chromium fold' for (k, _) in rep)
     print(f'  {"caught" if hit else "MISSED"}: step 1 and step 2 forced onto one view (fold)')
     failed += not hit
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, "  document.getElementById('fuExpBtns').innerHTML = h;\n  document.getElementById('fuStep1')",
+                       "  document.getElementById('fuExpBtns').innerHTML = h;\n  document.querySelector('#fuExpBtns .fu-btn').classList.add('fu-spare');\n  document.getElementById('fuStep1')"))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, fold_limit=3)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'chromium fold' and any('explanations shown' in m for m in v) for (k, _), v in rep.items())
+    print(f'  {"caught" if hit else "MISSED"}: an explanation hidden before the tap')
+    failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -525,7 +548,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) + 1 - failed}/{len(cases) + 1} planted faults caught')
+    print(f'self-test: {len(cases) + 2 - failed}/{len(cases) + 2} planted faults caught')
     return 1 if failed else 0
 
 

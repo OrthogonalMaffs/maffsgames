@@ -159,7 +159,8 @@ body { background:var(--bg); font-family:'Outfit',sans-serif; color:var(--text);
 
 /* Core follow-up (contract FERMI-CORE): direction, then the explanation that earns the mark */
 .fu-q { font-size:14px; color:var(--text-dim); line-height:1.4; margin-bottom:8px; }
-@media (max-width:600px) { .fu-q { display:none; } }
+/* Phones (canon 7.6.1): the question text, the follow-up's own score bar and, once an explanation is chosen, the spare ones are folded away */
+@media (max-width:600px) { .fu-q { display:none; } #followScreen .scorebar { display:none; } .fu-btn.fu-spare { display:none; } }
 .fu-prompt { font-size:15px; font-weight:600; line-height:1.4; margin-bottom:10px; }
 .fu-label { font-size:12px; color:var(--text-dim); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
 .fu-dirs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
@@ -902,6 +903,9 @@ function followExpTap(btn) {
   if (right) { followState.b = 5; totalScore += 5; }
   btn.classList.add(right ? 'fu-right' : 'fu-wrong');
   if (!right) document.querySelector('#fuExpBtns [data-val="right"]').classList.add('fu-right');
+  Array.prototype.forEach.call(document.querySelectorAll('#fuExpBtns .fu-btn'), function(x) {
+    if (x !== btn && x.dataset.val !== 'right') x.classList.add('fu-spare');
+  });
   document.getElementById('fuExpFb').textContent = right
     ? 'That earns the mark: it names your assumption and says which way your estimate moves.'
     : (v === 'vague'
