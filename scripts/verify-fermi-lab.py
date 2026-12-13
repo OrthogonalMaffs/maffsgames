@@ -23,11 +23,30 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     green), then Calculate Estimate, and the cascade must read Brilliant. Each step that names a figure is then
     played again with each source figure typed in: its light must be green.
 
+  - CORE FOLLOW-UPS (contract FERMI-CORE, 13 Dec 2026): every Core item has a followUp (a step of the chain, a
+    new value, a prompt that states it, and three explanations: right, vague, offtopic) and no item keeps the old
+    eval_question or eval_answer. The direction is computed, never stored: a bigger value at a multiply step (or
+    step 0) makes the estimate larger, at a divide step smaller; right must open with that word ("Larger," or
+    "Smaller,"), and neither vague nor offtopic says larger or smaller. A Core key is a whole number (at most two
+    decimal places where a step is in pounds), and, as everywhere, within 5/4 of its chain. In Chromium, for every
+    Core item after its Brilliant play: Follow-up opens, the computed direction is tapped (feedback opens "Correct."),
+    the right explanation is tapped, and the item's score rises by 10; for one item a wrong direction and the vague
+    explanation score nothing, the right explanation is marked, and continuing loads the next question.
+  - FOLD (Amendment 1, 13 Dec 2026): the follow-up is two steps, direction then explanation (Continue opens step 2 in
+    place of step 1). For every Core item at 320x568, 375x667 and 390x844, after a wrong answer on each step (a
+    wrong direction; the vague explanation), the step's feedback and its continue button both end within the
+    viewport less the 40 px footer, in page coordinates (rect + scrollY), the page at the top, nothing scrolling
+    sideways, every button at least 44 px tall. The worst item and its bottom are printed for each step and size.
+    Amendment 2 (13 Dec 2026): at 600 px and under the follow-up's own score bar is hidden and, once an explanation
+    is chosen, the spare ones are; at 320x568 all three explanations are visible before the tap, exactly two after
+    a wrong one (the chosen and the right) and exactly one after the right one.
+
     python scripts/verify-fermi-lab.py [--file PATH] [--selftest]
 
 --file checks another copy of the page (served in place of the real one). --selftest plants faults in a copy
-(a chain that changes unit, a hint that types its figure, a figure its source no longer supports) and
-requires each to be caught.
+(a chain that changes unit, a hint that types its figure, a figure its source no longer supports, a follow-up
+whose right explanation contradicts its direction, a vague one that says "larger", a Core key of 112.5, an
+eval_question left in, both follow-up steps forced onto one view, an explanation hidden before the tap) and requires each to be caught.
 """
 import argparse
 import math
@@ -51,6 +70,35 @@ READ = """() => {
   return out;
 }"""
 
+# The follow-up's fold (contract FERMI-CORE Amendment 1): after a wrong answer on each step, its feedback and its
+# continue button end within the viewport less the 40 px footer, in page coordinates (rect + scrollY, as
+# measure-phone-fit.py does), the page left at the top of the step.
+FOLD_SIZES = [(320, 568), (375, 667), (390, 844)]
+FOLD_FOOTER = 40
+FOLD_STEP = """([step]) => {
+  const bot = id => { const r = document.getElementById(id).getBoundingClientRect(); return Math.round(r.bottom + scrollY); };
+  const wrongDir = want => (want === 'larger' ? 'smaller' : 'larger');
+  const out = {};
+  document.getElementById('nextBtn').click();
+  const want = followDirection(currentQ).answer;
+  document.querySelector('#fuDirBtns [data-val="' + wrongDir(want) + '"]').click();
+  if (step === 1) {
+    out.feedback = bot('fuDirFb'); out.button = bot('fuContBtn');
+    out.minH = Math.min(...Array.from(document.querySelectorAll('#fuDirBtns .fu-btn, #fuContBtn')).map(x => x.getBoundingClientRect().height));
+  } else {
+    document.getElementById('fuContBtn').click();
+    const shown = () => Array.from(document.querySelectorAll('#fuExpBtns .fu-btn')).filter(b => b.getClientRects().length > 0).length;
+    out.shownBefore = shown();
+    document.querySelector('#fuExpBtns [data-val="' + (step === 3 ? 'right' : 'vague') + '"]').click();
+    out.shownAfter = shown();
+    out.feedback = bot('fuExpFb'); out.button = bot('fuNextBtn');
+    out.minH = Math.min(...Array.from(document.querySelectorAll('#fuExpBtns .fu-btn, #fuNextBtn')).filter(x => x.getClientRects().length > 0).map(x => x.getBoundingClientRect().height));
+  }
+  out.scrollY = Math.round(scrollY);
+  out.sideways = document.documentElement.scrollWidth > innerWidth;
+  return out;
+}"""
+
 PLAY = """async ([tier, id, values]) => {
   currentTier = tier;
   startGame(0);
@@ -68,6 +116,44 @@ PLAY = """async ([tier, id, values]) => {
   if (btn.disabled) return {lights: lights, rating: null};
   btn.click();
   return {lights: lights, rating: document.getElementById('cascadeRating').textContent};
+}"""
+
+# After a Core item is marked: the follow-up. `want` is the direction this script computed; `wrong` taps a wrong
+# direction and the vague explanation, in a two-question session so that continuing has a next question to load.
+FOLLOW = """([want, wrong, nextId]) => {
+  const out = {};
+  if (wrong) {
+    const q2 = QUESTIONS.core.find(x => x.id === nextId);
+    sessionQuestions = [currentQ, q2]; sessionLength = 2;
+  }
+  const before = totalScore;
+  out.nextLabel = document.getElementById('nextBtn').textContent;
+  document.getElementById('nextBtn').click();
+  out.opened = document.getElementById('followScreen').classList.contains('active');
+  out.prompt = document.getElementById('fuPrompt').textContent;
+  out.hasQuestion = document.getElementById('fuQuestion').textContent === currentQ.question;
+  out.dirButtons = Array.from(document.querySelectorAll('#fuDirBtns [data-val]')).map(b => b.dataset.val);
+  const tap = wrong ? (want === 'larger' ? 'smaller' : 'larger') : want;
+  document.querySelector('#fuDirBtns [data-val="' + tap + '"]').click();
+  out.dirFb = document.getElementById('fuDirFb').textContent;
+  out.dirRightMarked = document.querySelector('#fuDirBtns [data-val="' + want + '"]').classList.contains('fu-right');
+  out.contShown = document.getElementById('fuContBtn').style.display !== 'none';
+  document.getElementById('fuContBtn').click();
+  out.step1Hidden = document.getElementById('fuStep1').style.display === 'none';
+  out.expVisible = document.getElementById('fuStep2').style.display !== 'none';
+  out.expValues = Array.from(document.querySelectorAll('#fuExpBtns [data-val]')).map(b => b.dataset.val).sort();
+  const pick = wrong ? 'vague' : 'right';
+  document.querySelector('#fuExpBtns [data-val="' + pick + '"]').click();
+  out.expFb = document.getElementById('fuExpFb').textContent;
+  out.expRightMarked = document.querySelector('#fuExpBtns [data-val="right"]').classList.contains('fu-right');
+  out.gain = totalScore - before;
+  out.line = document.getElementById('fuScore').textContent;
+  out.nextShown = document.getElementById('fuNextBtn').style.display !== 'none';
+  if (wrong) {
+    document.getElementById('fuNextBtn').click();
+    out.continued = document.getElementById('gameScreen').classList.contains('active') && currentQ === sessionQuestions[1] && qIndex === 1;
+  }
+  return out;
 }"""
 
 
@@ -111,6 +197,71 @@ def fig_text(v):
     s = str(int(v)) if v == int(v) else repr(round(v, 12))
     whole, dot, frac_part = s.partition('.')
     return re.sub(r'\B(?=(\d{3})+(?!\d))', ',', whole) + dot + frac_part
+
+
+def direction(q):
+    """The follow-up's answer, computed as the page does and as the contract states it (never stored)."""
+    f = q['followUp']
+    s = q['chain'][f['step']]
+    up = f['value'] > s['reference']
+    divides = f['step'] != 0 and s.get('operation') == 'divide'
+    return 'larger' if up != divides else 'smaller'
+
+
+def prompt_states(value, prompt):
+    """The prompt writes the value as a number (commas allowed, so 2 may read 2.00 in pounds) or, under 1, a percentage."""
+    for m in re.finditer(r'(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(%?)', prompt):
+        n = float(m.group(1).replace(',', '') + (m.group(2) or ''))
+        if m.group(3):
+            if value < 1 and abs(n / 100 - value) < 1e-9:
+                return True
+        elif abs(n - value) < 1e-9:
+            return True
+    return False
+
+
+def check_followups(data, rep):
+    for q in data['items']:
+        iid = q['id']
+        for k in ('eval_question', 'eval_answer'):
+            if k in q:
+                rep[('followup', iid)].append(f'{k} is still on the item (it is replaced by followUp)')
+        if q['tier'] != 'core':
+            if 'followUp' in q:
+                rep[('followup', iid)].append('only Core items carry a followUp')
+            continue
+        key = q.get('acceptedAnswer')
+        pounds = any(str(s.get('unit', '')).startswith('\u00a3') for s in q['chain'])
+        if isinstance(key, (int, float)):
+            if pounds:
+                if round(key, 2) != key:
+                    rep[('core key', iid)].append(f'key {key} has more than two decimal places')
+            elif key != int(key):
+                rep[('core key', iid)].append(f'key {key} is not a whole number: an estimate is a whole number, never a decimal')
+        f = q.get('followUp')
+        if not isinstance(f, dict):
+            rep[('followup', iid)].append('no followUp')
+            continue
+        if not isinstance(f.get('step'), int) or not 0 <= f['step'] < len(q['chain']):
+            rep[('followup', iid)].append(f'step {f.get("step")!r} does not index the chain')
+            continue
+        if not isinstance(f.get('value'), (int, float)) or f['value'] <= 0 or f['value'] == q['chain'][f['step']]['reference']:
+            rep[('followup', iid)].append(f'value {f.get("value")!r} is not a positive number different from the step\'s reference')
+            continue
+        for k in ('prompt', 'right', 'vague', 'offtopic'):
+            if not isinstance(f.get(k), str) or not f[k].strip():
+                rep[('followup', iid)].append(f'no {k} text')
+        if rep.get(('followup', iid)):
+            continue
+        want = direction(q)
+        first = f['right'].split(' ')[0]
+        if first != want.capitalize() + ',':
+            rep[('followup', iid)].append(f'the direction is {want} but right opens {first!r}')
+        for k in ('vague', 'offtopic'):
+            if re.search(r'\b(larger|smaller)\b', f[k], re.I):
+                rep[('followup', iid)].append(f'{k} says larger or smaller: it must not give the direction away')
+        if not prompt_states(f['value'], f['prompt']):
+            rep[('followup', iid)].append(f'the prompt does not state the value {f["value"]}')
 
 
 def item_line(src, iid):
@@ -175,7 +326,7 @@ def check_data(data, src, rep):
                         rep[('source figure', iid)].append(f'the source figure {v} ({name}) is not Brilliant '
                                                            f'against the key {q["acceptedAnswer"]}')
         # built words: stated in the hint or note, never typed on the item's line
-        words = ' '.join([s['hint'] for s in q['chain']] + [q.get('answerNote', ''), q.get('eval_answer', '')])
+        words = ' '.join([s['hint'] for s in q['chain']] + [q.get('answerNote', '')])
         line = item_line(src, iid)
         for name, scale in named:
             if name not in fig:
@@ -219,9 +370,78 @@ def play(page, data, rep, counts):
                 counts['source figures played'] += 1
                 if r2['lights'][i] != 'green':
                     rep[('chromium', q['id'])].append(f'step {i}: the source figure {vals[i]} lights {r2["lights"][i]!r}')
+    core = [q for q in data['items'] if q['tier'] == 'core' and isinstance(q.get('followUp'), dict)]
+    for n, q in enumerate(core):
+        want = direction(q)
+        values = [js_num(s['reference']) for s in q['chain']]
+        page.evaluate(PLAY, [q['tier'], q['id'], values])
+        r = page.evaluate(FOLLOW, [want, False, ''])
+        counts['follow-ups played'] += 1
+        where = ('chromium follow-up', q['id'])
+        if r['nextLabel'] != 'Follow-up \u2192':
+            rep[where].append(f'the results button reads {r["nextLabel"]!r}, not "Follow-up \u2192"')
+        if not r['opened'] or r['prompt'] != q['followUp']['prompt'] or not r['hasQuestion']:
+            rep[where].append('the follow-up did not open with the question and its prompt')
+        if sorted(r['dirButtons']) != ['larger', 'smaller', 'unchanged']:
+            rep[where].append(f'direction buttons {r["dirButtons"]}')
+        if not r['dirFb'].startswith('Correct.') or not r['dirRightMarked']:
+            rep[where].append(f'tapping {want} gave {r["dirFb"]!r}, not "Correct."')
+        if not r['contShown'] or not r['step1Hidden'] or not r['expVisible'] or r['expValues'] != ['offtopic', 'right', 'vague']:
+            rep[where].append(f'Continue did not replace step 1 with the three explanations ({r["expValues"]})')
+        if not r['expFb'].startswith('That earns the mark') or not r['expRightMarked']:
+            rep[where].append(f'the right explanation gave {r["expFb"]!r}')
+        if r['gain'] != 10 or r['line'] != 'Follow-up: +5 +5' or not r['nextShown']:
+            rep[where].append(f'score rose by {r["gain"]} ({r["line"]!r}), not 10 (+5 +5), or no continue button')
+        if n == 0:
+            page.evaluate(PLAY, [q['tier'], q['id'], values])
+            w = page.evaluate(FOLLOW, [want, True, core[1]['id']])
+            counts['wrong follow-ups played'] += 1
+            if not w['dirFb'].startswith('Not quite.') or not w['dirRightMarked']:
+                rep[where].append(f'a wrong direction gave {w["dirFb"]!r}, or the right one was not marked')
+            if w['gain'] != 0 or w['line'] != 'Follow-up: +0 +0':
+                rep[where].append(f'wrong answers scored {w["gain"]} ({w["line"]!r}), not 0')
+            if not w['expFb'].startswith('No mark.') or not w['expRightMarked']:
+                rep[where].append(f'the vague explanation gave {w["expFb"]!r}, or the right one was not marked')
+            if not w.get('continued'):
+                rep[where].append('continuing after a wrong follow-up did not load the next question')
 
 
-def run(path, browser_play=True):
+def fold(page, data, rep, counts, limit=None):
+    """FOLD: every Core item, each step, each phone size, after a wrong answer. Prints the worst bottoms."""
+    core = [q for q in data['items'] if q['tier'] == 'core' and isinstance(q.get('followUp'), dict)][:limit]
+    worst = {}
+    for (w, h) in FOLD_SIZES:
+        page.set_viewport_size({'width': w, 'height': h})
+        for q in core:
+            values = [js_num(s['reference']) for s in q['chain']]
+            for step in ((1, 2, 3) if w == 320 else (1, 2)):
+                page.evaluate(PLAY, [q['tier'], q['id'], values])
+                r = page.evaluate(FOLD_STEP, [step])
+                counts['fold readings'] += 1
+                if step >= 2 and w == 320:
+                    want_after = 1 if step == 3 else 2
+                    if r['shownBefore'] != 3 or r['shownAfter'] != want_after:
+                        rep[('chromium fold', q['id'])].append(
+                            f'the explanations shown: {r["shownBefore"]} before the tap (3), {r["shownAfter"]} after '
+                            f'a {"right" if step == 3 else "wrong"} one ({want_after})')
+                bottom = max(r['feedback'], r['button'])
+                if step < 3 and bottom > worst.get((w, h, step), (0, ''))[0]:
+                    worst[(w, h, step)] = (bottom, q['id'])
+                where = ('chromium fold', q['id'])
+                if bottom > h - FOLD_FOOTER and step < 3:
+                    rep[where].append(f'step {step} at {w}x{h}: feedback ends {r["feedback"]}, button {r["button"]}; the fold is {h - FOLD_FOOTER}')
+                if r['scrollY'] != 0:
+                    rep[where].append(f'step {step} at {w}x{h}: the page is scrolled {r["scrollY"]} px, not at the top of the step')
+                if r['sideways']:
+                    rep[where].append(f'step {step} at {w}x{h}: the page scrolls sideways')
+                if r['minH'] < 44:
+                    rep[where].append(f'step {step} at {w}x{h}: a button is {r["minH"]:.0f} px tall (44 px minimum)')
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    for (w, h, step), (b, iid) in sorted(worst.items()):
+        print(f'  fold worst, step {step} at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
+
+
+def run(path, browser_play=True, fold_limit=0):
     from playwright.sync_api import sync_playwright
     rep = defaultdict(list)
     counts = defaultdict(int)
@@ -242,8 +462,11 @@ def run(path, browser_play=True):
             counts['items'] = len(data['items'])
             counts['figures'] = len(data['fig'])
             check_data(data, src, rep)
+            check_followups(data, rep)
             if browser_play:
                 play(page, data, rep, counts)
+            if browser_play or fold_limit:
+                fold(page, data, rep, counts, fold_limit or None)
             browser.close()
             for e in errors:
                 rep[('page', 'script error')].append(e)
@@ -278,11 +501,42 @@ def selftest():
          lambda s: plant(s, 'coachFuelPer100km: {value:20,', 'coachFuelPer100km: {value:8,')),
         ('a key that is not the chain (piano tuners keyed 140, the chain gives 82: fermi-lab-s1-003)', 'piano-tuners-london',
          lambda s: plant(s, 'acceptedAnswer:82,answerNote:"Classic Fermi problem.', 'acceptedAnswer:140,answerNote:"Classic Fermi problem.')),
+        ('a right explanation whose first word contradicts the computed direction', 'eq_canteen',
+         lambda s: plant(s, 'right:"Larger, because more students eating', 'right:"Smaller, because more students eating')),
+        ('a vague explanation that says "larger"', 'eq_canteen',
+         lambda s: plant(s, 'vague:"The answer would change, because the number of students in the canteen varies.',
+                         'vague:"The answer would be larger, because the number of students in the canteen varies.')),
+        ('a Core key of 112.5 (a decimal on an estimate)', 'eq_morning_routine',
+         lambda s: plant(s, 'acceptedAnswer:110,answerNote:"30 ', 'acceptedAnswer:112.5,answerNote:"30 ')),
+        ('an eval_question left in', 'eq_canteen',
+         lambda s: plant(s, 'followUp:{step:0,value:800,', 'eval_question:"x",followUp:{step:0,value:800,')),
         ('a stored figure with no source URL', 'ukPowerPerPerson',
          lambda s: plant(s, 'url:"https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025"}},\npackedLunchShare',
                          'url:""}},\npackedLunchShare')),
     ]
     failed = 0
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, "document.getElementById('fuStep1').style.display = 'none';\n  document.getElementById('fuStep2')",
+                       "document.getElementById('fuStep2')"))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, fold_limit=3)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'chromium fold' for (k, _) in rep)
+    print(f'  {"caught" if hit else "MISSED"}: step 1 and step 2 forced onto one view (fold)')
+    failed += not hit
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, "  document.getElementById('fuExpBtns').innerHTML = h;\n  document.getElementById('fuStep1')",
+                       "  document.getElementById('fuExpBtns').innerHTML = h;\n  document.querySelector('#fuExpBtns .fu-btn').classList.add('fu-spare');\n  document.getElementById('fuStep1')"))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, fold_limit=3)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'chromium fold' and any('explanations shown' in m for m in v) for (k, _), v in rep.items())
+    print(f'  {"caught" if hit else "MISSED"}: an explanation hidden before the tap')
+    failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -294,7 +548,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) - failed}/{len(cases)} planted faults caught')
+    print(f'self-test: {len(cases) + 2 - failed}/{len(cases) + 2} planted faults caught')
     return 1 if failed else 0
 
 

@@ -3,6 +3,22 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by FERMI-CORE, 13 Dec 2026
+
+The row as it stood in `docs/todo.md` on main 5b8baff, word for word. Done: Fermi Lab's Core tier is at 50 questions with a follow-up on every one (contract FERMI-CORE); the four other levels are still owed and stay in the row.
+
+### LEDGER-B4-FERMI-LAB
+
+| LEDGER-B4-FERMI-LAB | **B4 ledger debt, `fermi-lab`: 5 levels below the 40-question minimum** (ks3 12, gcse 15, alevel 13, level4 10, core 15). | cloud lane |
+
+## Moved by FERMI-CORE A3, 13 Dec 2026
+
+Moved by FERMI-CORE A3 for the todo cap, word for word, from row FEEDBACK-TEACHES-SURVEY of `docs/todo.md`. Full results: `docs/audits/feedback-teaches-survey-2026-12-04.md`.
+
+### FEEDBACK-TEACHES-SURVEY
+
+106 of the 108 listed games played to a right and a wrong answer (constructions-lab and maffscards send no `question_answered`); 57 fail (a) or (b), ranked there by answers; none builds feedback through a shared asset, and 16 of the 57 are copies of the timed multiple-choice template.
+
 ## Moved by SR38-AUDIT, 12 Dec 2026
 
 The row as it stood in `docs/todo.md` on main eb998ee, word for word. Done: the audit is `docs/audits/personality-sr38-2026-12-12.md` (87 games need a personality: 14 HAS, 20 THIN, 53 NONE; 31 need none). Its gaps are the rows SR38-TIER1, SR38-TIER2 and SR38-GAPS.
