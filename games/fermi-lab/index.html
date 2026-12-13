@@ -159,9 +159,9 @@ body { background:var(--bg); font-family:'Outfit',sans-serif; color:var(--text);
 
 /* Core follow-up (contract FERMI-CORE): direction, then the explanation that earns the mark */
 .fu-q { font-size:14px; color:var(--text-dim); line-height:1.4; margin-bottom:8px; }
+@media (max-width:600px) { .fu-q { display:none; } }
 .fu-prompt { font-size:15px; font-weight:600; line-height:1.4; margin-bottom:10px; }
 .fu-label { font-size:12px; color:var(--text-dim); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
-.fu-part { margin-top:12px; }
 .fu-dirs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .fu-opts { display:flex; flex-direction:column; gap:8px; }
 .fu-btn { font-family:'Outfit',sans-serif; font-weight:600; font-size:14px; line-height:1.35; min-height:44px; padding:10px 12px; border:1px solid #475569; border-radius:10px; background:transparent; color:var(--text); cursor:pointer; text-align:left; }
@@ -320,21 +320,26 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
     <div class="results-card" id="followCard">
       <div class="results-title">Follow-up</div>
-      <div class="fu-q" id="fuQuestion"></div>
-      <div class="fu-prompt" id="fuPrompt"></div>
-      <div class="fu-part" id="fuDir">
-        <div class="fu-label">Your estimate would be:</div>
-        <div class="fu-dirs" id="fuDirBtns"></div>
-        <div class="fu-fb" id="fuDirFb" aria-live="polite"></div>
+      <div id="fuStep1">
+        <div class="fu-q" id="fuQuestion"></div>
+        <div class="fu-prompt" id="fuPrompt"></div>
+        <div id="fuDir">
+          <div class="fu-label">Your estimate would be:</div>
+          <div class="fu-dirs" id="fuDirBtns"></div>
+          <div class="fu-fb" id="fuDirFb" aria-live="polite"></div>
+        </div>
+        <button class="next-btn" id="fuContBtn" onclick="followStep2()" style="display:none">Continue \u2192</button>
       </div>
-      <div class="fu-part" id="fuExp" style="display:none">
+      <div id="fuStep2" style="display:none">
         <div class="fu-label">Which explanation earns the mark?</div>
-        <div class="fu-opts" id="fuExpBtns"></div>
-        <div class="fu-fb" id="fuExpFb" aria-live="polite"></div>
+        <div id="fuExp">
+          <div class="fu-opts" id="fuExpBtns"></div>
+          <div class="fu-fb" id="fuExpFb" aria-live="polite"></div>
+        </div>
+        <div class="fu-score" id="fuScore"></div>
+        <button class="next-btn" id="fuNextBtn" onclick="nextQuestion()" style="display:none">Next Question</button>
       </div>
-      <div class="fu-score" id="fuScore"></div>
     </div>
-    <button class="next-btn" id="fuNextBtn" onclick="nextQuestion()" style="display:none">Next Question</button>
   </div>
 
   <!-- END SCREEN -->
@@ -842,7 +847,7 @@ function resultsContinue() {
 
 function openFollowUp() {
   var f = currentQ.followUp;
-  followState = { dir: followDirection(currentQ), a: 0, b: 0 };
+  followState = { dir: followDirection(currentQ), a: 0, b: 0, step: 1 };
   showScreen('followScreen');
   document.getElementById('scoreDisplay3').textContent = totalScore;
   document.getElementById('qDisplay3').textContent = (qIndex+1) + '/' + sessionLength;
@@ -853,7 +858,9 @@ function openFollowUp() {
   for (var i = 0; i < dirs.length; i++) h += '<button type="button" class="fu-btn" data-val="' + dirs[i][0] + '" onclick="followDirTap(this)">' + dirs[i][1] + '</button>';
   document.getElementById('fuDirBtns').innerHTML = h;
   document.getElementById('fuDirFb').textContent = '';
-  document.getElementById('fuExp').style.display = 'none';
+  document.getElementById('fuContBtn').style.display = 'none';
+  document.getElementById('fuStep1').style.display = '';
+  document.getElementById('fuStep2').style.display = 'none';
   document.getElementById('fuExpBtns').innerHTML = '';
   document.getElementById('fuExpFb').textContent = '';
   document.getElementById('fuScore').textContent = '';
@@ -861,6 +868,7 @@ function openFollowUp() {
   MaffsLock.fresh(document.getElementById('fuDir'));
 }
 
+// Step 1: the direction. Its feedback, then Continue (the reason before the control, canon 7.6.1).
 function followDirTap(btn) {
   if (!MaffsLock.lock(document.getElementById('fuDir'))) return;
   var right = btn.dataset.val === followState.dir.answer;
@@ -869,13 +877,21 @@ function followDirTap(btn) {
   if (!right) document.querySelector('#fuDirBtns [data-val="' + followState.dir.answer + '"]').classList.add('fu-right');
   document.getElementById('fuDirFb').textContent = (right ? 'Yes. ' : 'Not quite. ') + followRule(followState.dir);
   document.getElementById('scoreDisplay3').textContent = totalScore;
-  // Part 2: the three explanations in random order
+  document.getElementById('fuContBtn').style.display = '';
+}
+
+// Step 2 replaces step 1: the three explanations in random order. Once only; the new step ignores input for a moment (MaffsLock.fresh).
+function followStep2() {
+  if (followState.step !== 1 || !MaffsLock.isLocked(document.getElementById('fuDir'))) return;
+  followState.step = 2;
   var f = currentQ.followUp;
   var opts = [['right', f.right], ['vague', f.vague], ['offtopic', f.offtopic]].sort(function() { return Math.random() - 0.5; });
   var h = '';
   for (var i = 0; i < opts.length; i++) h += '<button type="button" class="fu-btn" data-val="' + opts[i][0] + '" onclick="followExpTap(this)">' + escapeHtml(opts[i][1]) + '</button>';
   document.getElementById('fuExpBtns').innerHTML = h;
-  document.getElementById('fuExp').style.display = '';
+  document.getElementById('fuStep1').style.display = 'none';
+  document.getElementById('fuStep2').style.display = '';
+  window.scrollTo(0, 0);
   MaffsLock.fresh(document.getElementById('fuExp'));
   followScoreLine();
 }

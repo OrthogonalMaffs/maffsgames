@@ -32,13 +32,18 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     Core item after its Brilliant play: Follow-up opens, the computed direction is tapped (feedback opens "Yes."),
     the right explanation is tapped, and the item's score rises by 10; for one item a wrong direction and the vague
     explanation score nothing, the right explanation is marked, and continuing loads the next question.
+  - FOLD (Amendment 1, 13 Dec 2026): the follow-up is two steps, direction then explanation (Continue opens step 2 in
+    place of step 1). For every Core item at 320x568, 375x667 and 390x844, after a wrong answer on each step (a
+    wrong direction; the vague explanation), the step's feedback and its continue button both end within the
+    viewport less the 40 px footer, in page coordinates (rect + scrollY), the page at the top, nothing scrolling
+    sideways, every button at least 44 px tall. The worst item and its bottom are printed for each step and size.
 
     python scripts/verify-fermi-lab.py [--file PATH] [--selftest]
 
 --file checks another copy of the page (served in place of the real one). --selftest plants faults in a copy
 (a chain that changes unit, a hint that types its figure, a figure its source no longer supports, a follow-up
 whose right explanation contradicts its direction, a vague one that says "larger", a Core key of 112.5, an
-eval_question left in) and requires each to be caught.
+eval_question left in, both follow-up steps forced onto one view) and requires each to be caught.
 """
 import argparse
 import math
@@ -59,6 +64,32 @@ PAGE = os.path.join(bc.GAMES_DIR, SLUG, 'index.html')
 READ = """() => {
   const out = {fig: FIG, items: []};
   for (const tier in QUESTIONS) for (const q of QUESTIONS[tier]) out.items.push(Object.assign({tier: tier}, q));
+  return out;
+}"""
+
+# The follow-up's fold (contract FERMI-CORE Amendment 1): after a wrong answer on each step, its feedback and its
+# continue button end within the viewport less the 40 px footer, in page coordinates (rect + scrollY, as
+# measure-phone-fit.py does), the page left at the top of the step.
+FOLD_SIZES = [(320, 568), (375, 667), (390, 844)]
+FOLD_FOOTER = 40
+FOLD_STEP = """([step]) => {
+  const bot = id => { const r = document.getElementById(id).getBoundingClientRect(); return Math.round(r.bottom + scrollY); };
+  const wrongDir = want => (want === 'larger' ? 'smaller' : 'larger');
+  const out = {};
+  document.getElementById('nextBtn').click();
+  const want = followDirection(currentQ).answer;
+  document.querySelector('#fuDirBtns [data-val="' + wrongDir(want) + '"]').click();
+  if (step === 1) {
+    out.feedback = bot('fuDirFb'); out.button = bot('fuContBtn');
+    out.minH = Math.min(...Array.from(document.querySelectorAll('#fuDirBtns .fu-btn, #fuContBtn')).map(x => x.getBoundingClientRect().height));
+  } else {
+    document.getElementById('fuContBtn').click();
+    document.querySelector('#fuExpBtns [data-val="vague"]').click();
+    out.feedback = bot('fuExpFb'); out.button = bot('fuNextBtn');
+    out.minH = Math.min(...Array.from(document.querySelectorAll('#fuExpBtns .fu-btn, #fuNextBtn')).map(x => x.getBoundingClientRect().height));
+  }
+  out.scrollY = Math.round(scrollY);
+  out.sideways = document.documentElement.scrollWidth > innerWidth;
   return out;
 }"""
 
@@ -100,7 +131,10 @@ FOLLOW = """([want, wrong, nextId]) => {
   document.querySelector('#fuDirBtns [data-val="' + tap + '"]').click();
   out.dirFb = document.getElementById('fuDirFb').textContent;
   out.dirRightMarked = document.querySelector('#fuDirBtns [data-val="' + want + '"]').classList.contains('fu-right');
-  out.expVisible = document.getElementById('fuExp').style.display !== 'none';
+  out.contShown = document.getElementById('fuContBtn').style.display !== 'none';
+  document.getElementById('fuContBtn').click();
+  out.step1Hidden = document.getElementById('fuStep1').style.display === 'none';
+  out.expVisible = document.getElementById('fuStep2').style.display !== 'none';
   out.expValues = Array.from(document.querySelectorAll('#fuExpBtns [data-val]')).map(b => b.dataset.val).sort();
   const pick = wrong ? 'vague' : 'right';
   document.querySelector('#fuExpBtns [data-val="' + pick + '"]').click();
@@ -346,8 +380,8 @@ def play(page, data, rep, counts):
             rep[where].append(f'direction buttons {r["dirButtons"]}')
         if not r['dirFb'].startswith('Yes.') or not r['dirRightMarked']:
             rep[where].append(f'tapping {want} gave {r["dirFb"]!r}, not "Yes."')
-        if not r['expVisible'] or r['expValues'] != ['offtopic', 'right', 'vague']:
-            rep[where].append(f'the explanations were {r["expValues"]}')
+        if not r['contShown'] or not r['step1Hidden'] or not r['expVisible'] or r['expValues'] != ['offtopic', 'right', 'vague']:
+            rep[where].append(f'Continue did not replace step 1 with the three explanations ({r["expValues"]})')
         if not r['expFb'].startswith('That earns the mark') or not r['expRightMarked']:
             rep[where].append(f'the right explanation gave {r["expFb"]!r}')
         if r['gain'] != 10 or r['line'] != 'Follow-up: +5 +5' or not r['nextShown']:
@@ -366,7 +400,36 @@ def play(page, data, rep, counts):
                 rep[where].append('continuing after a wrong follow-up did not load the next question')
 
 
-def run(path, browser_play=True):
+def fold(page, data, rep, counts, limit=None):
+    """FOLD: every Core item, each step, each phone size, after a wrong answer. Prints the worst bottoms."""
+    core = [q for q in data['items'] if q['tier'] == 'core' and isinstance(q.get('followUp'), dict)][:limit]
+    worst = {}
+    for (w, h) in FOLD_SIZES:
+        page.set_viewport_size({'width': w, 'height': h})
+        for q in core:
+            values = [js_num(s['reference']) for s in q['chain']]
+            for step in (1, 2):
+                page.evaluate(PLAY, [q['tier'], q['id'], values])
+                r = page.evaluate(FOLD_STEP, [step])
+                counts['fold readings'] += 1
+                bottom = max(r['feedback'], r['button'])
+                if bottom > worst.get((w, h, step), (0, ''))[0]:
+                    worst[(w, h, step)] = (bottom, q['id'])
+                where = ('chromium fold', q['id'])
+                if bottom > h - FOLD_FOOTER:
+                    rep[where].append(f'step {step} at {w}x{h}: feedback ends {r["feedback"]}, button {r["button"]}; the fold is {h - FOLD_FOOTER}')
+                if r['scrollY'] != 0:
+                    rep[where].append(f'step {step} at {w}x{h}: the page is scrolled {r["scrollY"]} px, not at the top of the step')
+                if r['sideways']:
+                    rep[where].append(f'step {step} at {w}x{h}: the page scrolls sideways')
+                if r['minH'] < 44:
+                    rep[where].append(f'step {step} at {w}x{h}: a button is {r["minH"]:.0f} px tall (44 px minimum)')
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    for (w, h, step), (b, iid) in sorted(worst.items()):
+        print(f'  fold worst, step {step} at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
+
+
+def run(path, browser_play=True, fold_limit=0):
     from playwright.sync_api import sync_playwright
     rep = defaultdict(list)
     counts = defaultdict(int)
@@ -390,6 +453,8 @@ def run(path, browser_play=True):
             check_followups(data, rep)
             if browser_play:
                 play(page, data, rep, counts)
+            if browser_play or fold_limit:
+                fold(page, data, rep, counts, fold_limit or None)
             browser.close()
             for e in errors:
                 rep[('page', 'script error')].append(e)
@@ -438,6 +503,17 @@ def selftest():
                          'url:""}},\npackedLunchShare')),
     ]
     failed = 0
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, "document.getElementById('fuStep1').style.display = 'none';\n  document.getElementById('fuStep2')",
+                       "document.getElementById('fuStep2')"))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, fold_limit=3)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'chromium fold' for (k, _) in rep)
+    print(f'  {"caught" if hit else "MISSED"}: step 1 and step 2 forced onto one view (fold)')
+    failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -449,7 +525,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) - failed}/{len(cases)} planted faults caught')
+    print(f'self-test: {len(cases) + 1 - failed}/{len(cases) + 1} planted faults caught')
     return 1 if failed else 0
 
 
