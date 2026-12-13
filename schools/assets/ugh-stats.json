@@ -1,41 +1,41 @@
 {
- "as_of": "2026-12-12T21:01:40Z",
+ "as_of": "2026-12-13T20:20:14Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 2026
+   "sessions": 2038
   },
   {
    "country": "United States",
-   "sessions": 241
+   "sessions": 253
   },
   {
    "country": "Singapore",
-   "sessions": 231
+   "sessions": 234
   },
   {
    "country": "Canada",
-   "sessions": 90
+   "sessions": 91
   },
   {
    "country": "New Zealand",
    "sessions": 75
   },
   {
+   "country": "Unknown",
+   "sessions": 66
+  },
+  {
    "country": "Australia",
    "sessions": 64
   },
   {
-   "country": "Unknown",
-   "sessions": 61
-  },
-  {
    "country": "Ireland",
-   "sessions": 50
+   "sessions": 49
   },
   {
    "country": "China",
-   "sessions": 39
+   "sessions": 41
   },
   {
    "country": "Argentina",
@@ -55,26 +55,22 @@
   },
   {
    "country": "India",
-   "sessions": 17
+   "sessions": 15
   },
   {
    "country": "France",
-   "sessions": 13
+   "sessions": 14
   },
   {
    "country": "Brazil",
-   "sessions": 12
+   "sessions": 13
   },
   {
    "country": "Other countries",
-   "sessions": 174
+   "sessions": 176
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-12",
-   "starts": 144
-  },
   {
    "date": "2026-11-13",
    "starts": 105
@@ -190,6 +186,10 @@
   {
    "date": "2026-12-11",
    "starts": 135
+  },
+  {
+   "date": "2026-12-12",
+   "starts": 24
   }
  ],
  "hours": {
@@ -230,58 +230,58 @@
    0,
    12,
    "<10",
-   10,
+   11,
+   13,
    13,
    "<10",
-   10,
-   25,
+   23,
    26,
    "<10",
    31,
-   17,
-   34,
+   23,
+   35,
    28,
    21,
-   "<10",
-   13
+   10,
+   15
   ]
  },
  "levels": [
   {
    "level": "gcse",
-   "starts": 257
+   "starts": 260
   },
   {
    "level": "ks3",
-   "starts": 152
+   "starts": 154
   },
   {
    "level": "year6",
-   "starts": 60
+   "starts": 61
   },
   {
    "level": "level3",
-   "starts": 52
+   "starts": 54
   },
   {
    "level": "all",
-   "starts": 41
+   "starts": 39
   },
   {
    "level": "alevel",
-   "starts": 34
+   "starts": 36
   },
   {
    "level": "core",
-   "starts": 13
+   "starts": 12
   },
   {
    "level": "level4",
-   "starts": 10
+   "starts": 11
   },
   {
    "level": "main-hard",
-   "starts": 10
+   "starts": 11
   },
   {
    "level": "further",
