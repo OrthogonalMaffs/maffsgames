@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-site-logo="off">
+<html data-theme="light" lang="en" data-site-logo="off">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,31 +15,29 @@
 <title>Spot the Mistake Game – KS3/GCSE/Core Maths | MaffsGames</title>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root{
---bg:#0f1117;--surface:#1a1d27;--surface-alt:#1e2235;--border:#2a2f45;
---text:#e8eaf0;--muted:#818696;
---teal:#0fa89a;--teal-dim:rgba(13,148,136,0.25);
---green:#22c55e;--green-dim:rgba(34,197,94,0.12);
---red:#ef4444;--red-dim:rgba(239,68,68,0.12);
---amber:#f59e0b;--blue:#3b82f6;
+--teal:#0f766e;--on-teal:#fffdfa;--teal-dim:color-mix(in srgb,var(--teal) 14%,var(--surface));
+--green:var(--correct);--green-dim:color-mix(in srgb,var(--correct) 10%,var(--surface));
+--red:var(--wrong);--red-dim:color-mix(in srgb,var(--wrong) 8%,var(--surface));
+--amber:#92400e;--blue:#1d4ed8;--navy:#1e3a5f;--on-navy:#fffdfa;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
 .back-link{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500}
 .back-link:hover{color:var(--text)}
-.header-div{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.header-div{width:1px;height:18px;background:var(--border)}
 .header-title{font-size:17px;font-weight:700}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .score-display{font-size:14px;font-weight:600;color:var(--muted)}
 .score-display span{color:var(--teal)}
-.stage-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:rgba(13,148,136,0.15);color:var(--teal);border:1px solid rgba(13,148,136,0.3)}
+.stage-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--teal-dim);color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 35%,var(--surface))}
 
 .screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
 .screen.active{display:block}
@@ -49,17 +47,17 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.7;font-size:15px}
 
 .level-selector{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
-.level-btn{padding:10px 20px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.level-btn{padding:10px 20px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--font-text);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s}
 .level-btn:hover{border-color:var(--teal);color:var(--text)}
 .level-btn.active{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
 
 .session-selector{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
-.session-btn{padding:8px 18px;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.session-btn{padding:8px 18px;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--font-text);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s}
 .session-btn:hover{border-color:var(--teal);color:var(--text)}
 .session-btn.active{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
 
 .start-label{font-size:13px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.04em}
-.start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
+.start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--on-teal);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
 .start-btn:hover{opacity:0.9}
 .pb-start{text-align:center;color:var(--muted);font-size:13px;margin-top:12px}
 .pb-start span{color:var(--teal);font-weight:600}
@@ -72,8 +70,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .numblr-card{background:var(--surface);border-radius:16px;overflow:hidden;margin:20px 0;animation:slideIn 0.2s ease-out}
 @keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .numblr-header{background:var(--teal);padding:10px 16px;display:flex;align-items:center;gap:10px}
-.numblr-logo{font-size:20px;font-weight:800;color:var(--bg);font-family:'JetBrains Mono',monospace}
-.numblr-label{font-size:12px;color:var(--bg);font-weight:500}
+.numblr-logo{font-size:20px;font-weight:800;color:var(--on-teal);font-family:var(--font-num)}
+.numblr-label{font-size:12px;color:var(--on-teal);font-weight:500}
 .numblr-body{padding-bottom:44px;padding:20px}
 .numblr-username{color:var(--teal);font-weight:600;font-size:14px;margin-bottom:8px}
 .numblr-text{font-size:15px;line-height:1.7;color:var(--text);margin-bottom:16px}
@@ -82,22 +80,22 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 /* Replies */
 .numblr-replies{border-top:1px solid var(--border);padding:12px 20px}
-.numblr-reply{padding:10px 0;border-bottom:1px solid rgba(42,47,69,0.5)}
+.numblr-reply{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,var(--surface))}
 .numblr-reply:last-child{border-bottom:none}
 .numblr-reply .reply-user{color:var(--teal);font-weight:600;font-size:13px;margin-bottom:2px}
-.numblr-reply .reply-text{font-size:13px;color:#cbd5e1;line-height:1.5}
+.numblr-reply .reply-text{font-size:13px;color:var(--muted);line-height:1.5}
 
 /* Thread (indented) */
 .numblr-thread{border-top:1px solid var(--border);padding:12px 20px}
-.thread-reply{background:#141620;border-radius:8px;padding:10px 14px;margin-bottom:8px;margin-left:16px;border-left:3px solid var(--border)}
+.thread-reply{background:var(--surface-alt);border-radius:8px;padding:10px 14px;margin-bottom:8px;margin-left:16px;border-left:3px solid var(--border)}
 .thread-reply:first-child{margin-left:0;border-left:3px solid var(--teal);background:var(--surface-alt)}
 .thread-reply .reply-user{color:var(--teal);font-weight:600;font-size:13px;margin-bottom:2px}
-.thread-reply .reply-text{font-size:13px;color:#cbd5e1;line-height:1.5}
+.thread-reply .reply-text{font-size:13px;color:var(--muted);line-height:1.5}
 
 /* Poll */
 .numblr-poll{border-top:1px solid var(--border);padding:12px 20px}
 .poll-bar{margin-bottom:8px;position:relative;border-radius:6px;overflow:hidden;background:var(--surface-alt)}
-.poll-fill{height:36px;border-radius:6px;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;color:#fff;transition:width 0.6s ease-out}
+.poll-fill{height:36px;border-radius:6px;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;color:var(--on-teal);transition:width 0.6s ease-out}
 .poll-fill.winner{background:var(--blue)}
 .poll-fill.loser{background:var(--surface-alt);color:var(--muted)}
 .poll-pct{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;color:var(--text)}
@@ -109,7 +107,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 /* Options grid */
 .options-grid{display:grid;gap:10px;margin-bottom:20px}
-.option-btn{padding:14px 18px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;cursor:pointer;text-align:left;line-height:1.5;transition:all 0.15s}
+.option-btn{padding:14px 18px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:14px;font-weight:500;cursor:pointer;text-align:left;line-height:1.5;transition:all 0.15s}
 .option-btn:hover:not(:disabled){border-color:var(--teal);background:var(--surface-alt)}
 .option-btn:disabled{cursor:default;opacity:0.7}
 .option-btn.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
@@ -118,16 +116,16 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 /* Banner */
 .banner{padding:14px 20px;border-radius:10px;text-align:center;font-weight:700;font-size:15px;margin-bottom:16px;display:none}
-.banner.correct-banner{display:block;background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
-.banner.incorrect-banner{display:block;background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+.banner.correct-banner{display:block;background:var(--green-dim);color:var(--green);border:1px solid color-mix(in srgb,var(--correct) 35%,var(--surface))}
+.banner.incorrect-banner{display:block;background:var(--red-dim);color:var(--red);border:1px solid color-mix(in srgb,var(--wrong) 35%,var(--surface))}
 
 /* Explanation panel */
 .explanation-panel{background:var(--surface-alt);border-radius:12px;padding:20px;margin-bottom:20px;border-left:3px solid var(--teal);display:none}
 .explanation-panel.show{display:block}
 .explanation-title{font-size:14px;font-weight:700;color:var(--teal);margin-bottom:8px}
-.explanation-text{font-size:14px;color:#cbd5e1;line-height:1.7}
+.explanation-text{font-size:14px;color:var(--muted);line-height:1.7}
 
-.next-btn{display:none;width:100%;padding:14px;border-radius:10px;border:none;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:border-color 0.15s}
+.next-btn{display:none;width:100%;padding:14px;border-radius:10px;border:none;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font-text);font-size:15px;font-weight:600;cursor:pointer;transition:border-color 0.15s}
 .next-btn:hover{border-color:var(--teal)}
 .next-btn.visible{display:block}
 
@@ -139,7 +137,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .result-card .score{font-size:32px;font-weight:800;color:var(--teal)}
 .result-card .sub{font-size:13px;color:var(--muted);margin-top:4px}
 .pb-badge{background:var(--teal-dim);color:var(--teal);font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;display:inline-block;margin-bottom:16px}
-.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--on-teal);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .play-again-btn:hover{opacity:0.9}
 
 @media(prefers-reduced-motion:reduce){
@@ -156,8 +154,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--navy);color:var(--on-navy);border:1px solid var(--navy);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--correct)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
@@ -253,9 +251,9 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
   </div>
   <div class="sub" id="pbLine" style="text-align:center;margin-bottom:16px;color:var(--muted)"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
   <button class="play-again-btn" onclick="resetToStart()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
 </div>
 
