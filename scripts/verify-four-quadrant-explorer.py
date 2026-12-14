@@ -29,12 +29,22 @@ Checks, independent of the game's code:
     every piece of text drawGrid() writes on the canvas is measured where it is drawn (measureText's bounding box at
     its alignment); the tick labels -5..5 on both axes are all there, the origin label "(0,0)" once, and no two
     boxes overlap, so "(0,0)" covers no tick label and every tick label can be read.
+  The panel (FQE-PANEL, 14 Dec 2026), in Chromium at 320x568, 375x667, 390x844, 1280x720 and 1366x768, normal and with Aa
+    on: on every question of all three banks the answers (read), the feedback line and Next are inside the viewport and
+    inside the one panel laid over the grid (or, when neither edge is clear, just under it), the grid is at least 260 px,
+    and the panel does not cover the answer's point (the read point, the plot target, the fourth corner), except after an
+    answer at 320x568 with Aa, where only "on screen" is required; a read question's point is never covered while it is asked. Five wrong plots per target (swapped x and y, both signs
+    flipped, x sign only, y sign only, anything else) read "The correct position was (x, y)." and the first matching one
+    of Jon's five lines; the panel does not jump between a read question's start and its answer.
+  Logging: every question_answered carries question_id ("plot:x,y", "read:x,y", "shape:x,y") and detail ("tap:a,b" or
+    "pick:" + the option's text); nothing else about the player.
 No analytics or leaderboard request leaves the stub server (every other request is aborted).
 
 A self-test plants faults in a copy of the page and each must FAIL: a wrong read key (the second option made the key),
 a second correct read option (a distractor equal to the point), a wrong shape key, a plot tolerance of 1.4 cells (a
-wrong tap marked right), a wrong figure in the plot feedback (x and y swapped) and the origin label back below-left of
-the origin, over the -1 labels (r-001).
+wrong tap marked right), a wrong figure in the plot feedback (x and y swapped), the origin label back below-left of
+the origin, over the -1 labels (r-001), a panel that always sits at the bottom (covering a point), a panel pushed below the
+screen, a wrong slip line, and a wrong question_id.
 
     python scripts/verify-four-quadrant-explorer.py [--no-selftest] [--against FILE]
 """
@@ -76,6 +86,28 @@ def fourth_corner(verts):
     if len(verts) != 3 or len(ox) != 1 or len(oy) != 1 or len(set(xs)) != 2 or len(set(ys)) != 2:
         return None
     return (ox[0], oy[0])
+
+
+SLIPS = {
+    'swapped': 'You went up before you went along. x comes first: along the corridor, then up the stairs.',
+    'both': 'Both signs flipped. Negative x is left of 0, negative y is below it.',
+    'x': 'Right distance, wrong way along. Negative x is left of 0, positive x is right.',
+    'y': 'Right distance, wrong way up. Negative y is below 0, positive y is above.',
+    'other': 'Start at (0, 0): go along to x first, then up or down to y.',
+}
+
+
+def slip(x, y, a, b):
+    """Jon's five lines (14 Dec 2026), the first that matches the tap (a, b) for the target (x, y)."""
+    if (a, b) == (y, x):
+        return SLIPS['swapped']
+    if x and y and (a, b) == (-x, -y):
+        return SLIPS['both']
+    if x and (a, b) == (-x, y):
+        return SLIPS['x']
+    if y and (a, b) == (x, -y):
+        return SLIPS['y']
+    return SLIPS['other']
 
 
 def check_banks(fails, plots, reads, shapes):
@@ -183,6 +215,71 @@ READ_JS = r"""(q) => {
   MaffsLock.clearTimers();
   return {answers: out, hits: hits};
 }""" % POINT_RGB
+LAYOUT_JS = r"""async (args) => {
+  const [plots, reads, shapes] = args;
+  await document.fonts.ready;
+  const out = [];
+  const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+  const vis = e => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getBoundingClientRect().width > 0; };
+  const byId = id => document.getElementById(id);
+  const snap = (label, pts, extra) => {
+    const cr = canvas.getBoundingClientRect();
+    out.push(Object.assign({label: label, vw: innerWidth, vh: innerHeight, canvas: R(canvas),
+      panel: R(byId('answerPanel')), panelVis: vis(byId('answerPanel')), passive: byId('answerPanel').classList.contains('passive'),
+      fb: R(byId('feedbackBar')), fbVis: vis(byId('feedbackBar')), fbText: byId('feedbackBar').textContent,
+      next: R(byId('nextBtn')), nextVis: vis(byId('nextBtn')),
+      optsVis: vis(byId('optionsRow')), opts: [...document.querySelectorAll('#optionsRow .option-btn')].map(R),
+      pts: pts.map(p => [cr.left + toCanvasX(p.x) * cr.width / canvasW, cr.top + toCanvasY(p.y) * cr.height / canvasH])}, extra || {}));
+  };
+  const begin = (q, type) => { startGame(); questions = [Object.assign({type: type}, q)]; currentQ = 0; score = 0; showQuestion(); };
+  const click = (gx, gy) => {
+    const r = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new MouseEvent('click', {clientX: r.left + toCanvasX(gx) * r.width / canvasW,
+                                                   clientY: r.top + toCanvasY(gy) * r.height / canvasH, bubbles: true}));
+  };
+  const opt = (i) => [...document.querySelectorAll('#optionsRow .option-btn')].find(x => +x.dataset.idx === i);
+  for (const q of plots) {
+    begin(q, 'plot'); click(q.x, q.y); snap('plot ok', [q]);
+    const taps = [[q.y, q.x], [-q.x, -q.y], [-q.x, q.y], [q.x, -q.y], [q.x === 5 ? 4 : q.x + 1, q.y]];
+    for (const [a, b] of taps) {
+      if ((a === q.x && b === q.y) || Math.abs(a) > 5 || Math.abs(b) > 5) continue;
+      begin(q, 'plot'); click(a, b); snap('plot miss', [q, {x: a, y: b}], {tap: [a, b], q: [q.x, q.y]});
+    }
+  }
+  for (const q of reads) {
+    begin(q, 'read'); snap('read start', [q]);
+    opt(q.correct).click(); snap('read ok', [q]);
+    begin(q, 'read'); opt((q.correct + 1) % 4).click(); snap('read miss', [q]);
+  }
+  for (const q of shapes) {
+    const ans = q.answer, off = {x: ans.x === 5 ? 4 : ans.x + 1, y: ans.y};
+    begin(q, 'shape'); click(off.x, off.y); snap('shape retry', [off]);
+    click(off.x, off.y); snap('shape miss', [ans, off]);
+    begin(q, 'shape'); click(ans.x, ans.y); snap('shape ok', [ans]);
+  }
+  MaffsLock.clearTimers();
+  return out;
+}"""
+LOG_JS = r"""(args) => {
+  const [plot, read, shape] = args;
+  const ev = [];
+  window.mfg = function (name, params) { ev.push([name, params]); };
+  const begin = (q, type) => { startGame(); questions = [Object.assign({type: type}, q)]; currentQ = 0; score = 0; showQuestion(); };
+  const click = (gx, gy) => {
+    const r = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new MouseEvent('click', {clientX: r.left + toCanvasX(gx) * r.width / canvasW,
+                                                   clientY: r.top + toCanvasY(gy) * r.height / canvasH, bubbles: true}));
+  };
+  const answered = () => ev.filter(e => e[0] === 'question_answered').map(e => e[1]);
+  const out = {};
+  begin(plot, 'plot'); click(-plot.x === plot.x ? 1 : -plot.x, plot.y); out.plot = answered().slice(-1)[0];
+  begin(read, 'read'); const b = [...document.querySelectorAll('#optionsRow .option-btn')][2]; b.click();
+  out.read = answered().slice(-1)[0]; out.readText = b.textContent;
+  begin(shape, 'shape'); click(shape.answer.x, shape.answer.y); out.shape = answered().slice(-1)[0];
+  MaffsLock.clearTimers();
+  return out;
+}"""
+LAYOUT_SIZES = ((320, 568), (375, 667), (390, 844), (1280, 720), (1366, 768))
 LABEL_WIDTHS = (320, 390, 1280)
 LABELS_JS = r"""async () => {
   await document.fonts.load('12px Outfit');
@@ -211,7 +308,8 @@ def play_checks(fails, page, plots, reads, shapes):
                                                    [p['x'], p['y'], 0.55, 0], [p['x'], p['y'], 0, -0.55]]])
         for c in res['cells']:
             hit = (c['gx'], c['gy']) == (p['x'], p['y'])
-            want = '✓ Correct!' if hit else '✗ The correct position was (%d, %d)' % (p['x'], p['y'])
+            want = '✓ Correct!' if hit else '✗ The correct position was (%d, %d). %s' % (
+                p['x'], p['y'], slip(p['x'], p['y'], c['gx'], c['gy']))
             if c['fb'] != want or c['score'] != (1 if hit else 0):
                 fails.append('plot (%d, %d), tapped (%d, %d): %r score %d, expected %r' % (
                     p['x'], p['y'], c['gx'], c['gy'], c['fb'], c['score'], want))
@@ -250,6 +348,96 @@ def play_checks(fails, page, plots, reads, shapes):
         s2 = page.evaluate(SHAPE_SEQ_JS, [q, [miss[0], miss[1]]])
         if not (s2[1]['fb'] == '✗ The fourth corner was (%d, %d)' % ans and s2[1]['score'] == 0):
             fails.append('shape %r: two misses read %r' % (q['verts'], s2))
+
+
+def inside(r, vw, vh, tol=1.0):
+    return r[0] >= -tol and r[1] >= -tol and r[2] <= vw + tol and r[3] <= vh + tol
+
+
+def within(a, b, tol=1.0):
+    return a[0] >= b[0] - tol and a[1] >= b[1] - tol and a[2] <= b[2] + tol and a[3] <= b[3] + tol
+
+
+def judge_layout(fails, tag, states, strict_cover=True):
+    seen = {}
+    for st in states:
+        lab, vw, vh = st['label'], st['vw'], st['vh']
+        where = '%s, %s' % (tag, lab)
+        c = st['canvas']
+        if c[2] - c[0] < 259 or c[3] > vh + 1:
+            fails.append('layout %s: the grid is %d px wide and ends at %d of %d' % (where, c[2] - c[0], c[3], vh))
+        pan = st['panel']
+        if lab == 'shape retry':
+            if not st['fbVis'] or not inside(st['fb'], vw, vh) or not st['passive']:
+                fails.append('layout %s: the try-again message is off screen or blocks taps (off screen)' % where)
+            continue
+        if not st['panelVis'] or not inside(pan, vw, vh):
+            fails.append('layout %s: the panel is off screen %s of %sx%s (off screen)' % (
+                where, [round(v) for v in pan], vw, vh))
+            continue
+        if lab == 'read start':
+            if not st['optsVis'] or len(st['opts']) != 4 or not all(inside(o, vw, vh) and within(o, pan) for o in st['opts']):
+                fails.append('layout %s: the four answers are not all on screen inside the panel (off screen)' % where)
+        else:
+            if not (st['fbVis'] and st['fbText'].strip() and inside(st['fb'], vw, vh) and within(st['fb'], pan)):
+                fails.append('layout %s: the feedback line is not on screen inside the panel (off screen)' % where)
+            if not (st['nextVis'] and inside(st['next'], vw, vh) and within(st['next'], pan)):
+                fails.append('layout %s: Next is not on screen inside the panel (off screen)' % where)
+            if lab.startswith('read') and not all(inside(o, vw, vh) for o in st['opts']):
+                fails.append('layout %s: an answer is off screen (off screen)' % where)
+        ax, ay = st['pts'][0]
+        # A read question's point is never covered while it is asked, at any size; after an answer it may be at 320x568 Aa.
+        if (strict_cover or lab == 'read start') and pan[0] - 6 < ax < pan[2] + 6 and pan[1] - 6 < ay < pan[3] + 6:
+            fails.append('layout %s: the panel covers the answer at (%d, %d), panel %s (covers the answer)' % (
+                where, ax, ay, [round(v) for v in pan]))
+        if lab in ('read start', 'read miss'):
+            seen.setdefault(tuple(round(v) for v in st['pts'][0]), []).append(pan)
+        if lab == 'plot miss':
+            want = '✗ The correct position was (%d, %d). %s' % (st['q'][0], st['q'][1],
+                                                              slip(st['q'][0], st['q'][1], st['tap'][0], st['tap'][1]))
+            if st['fbText'] != want:
+                fails.append('layout %s: tapped %s for %s, the feedback reads %r, expected %r (slip)' % (
+                    where, st['tap'], st['q'], st['fbText'], want))
+    for pt, panels in seen.items():
+        if len(panels) == 2 and max(abs(a - b) for a, b in zip(panels[0], panels[1])) > 1.5:
+            fails.append('layout %s: the panel moved between a read question and its answer at %s (jumps)' % (tag, pt))
+
+
+def layout_checks(fails, browser, base, html, page_url, plots, reads, shapes):
+    for w, h in LAYOUT_SIZES:
+        for aa in (False, True):
+            lctx = browser.new_context(viewport={'width': w, 'height': h})
+            lctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            if aa:
+                lctx.add_init_script("localStorage.setItem('mfg_accessible', '1')")
+            lctx.route(lambda url: not url.startswith(base), lambda route: route.abort())
+            lctx.route(lambda u: bc.is_font_cdn(u), bc.serve_real_font)
+            lctx.route(lambda url: bool(page_url.search(url)), lambda route: route.fulfill(
+                status=200, content_type='text/html; charset=utf-8', body=html))
+            page = lctx.new_page()
+            page.goto(base + '/games/%s/?cb=layout%dx%d%s' % (SLUG, w, h, 'aa' if aa else ''), wait_until='load', timeout=20000)
+            page.wait_for_function('typeof showQuestion === "function"', timeout=15000)
+            # 320x568 with Aa is the one place no edge can clear the longest wrong-plot line (7 lines on a 296 px grid): there,
+            # after an answer, the panel must still be on screen but may cover the point. Asking a read question never may.
+            judge_layout(fails, '%dx%d%s' % (w, h, ' Aa' if aa else ''), page.evaluate(LAYOUT_JS, [plots, reads, shapes]),
+                         strict_cover=not (aa and w == 320))
+            lctx.close()
+
+
+def log_checks(fails, page, plots, reads, shapes):
+    plot = plots[0]
+    tap_x = 1 if plot['x'] == 0 else -plot['x']
+    res = page.evaluate(LOG_JS, [plot, reads[0], shapes[0]])
+    for kind, got, qid, detail in (
+            ('plot', res['plot'], 'plot:%d,%d' % (plot['x'], plot['y']), 'tap:%d,%d' % (tap_x, plot['y'])),
+            ('read', res['read'], 'read:%d,%d' % (reads[0]['x'], reads[0]['y']), 'pick:' + res['readText']),
+            ('shape', res['shape'], 'shape:%d,%d' % (shapes[0]['answer']['x'], shapes[0]['answer']['y']),
+             'tap:%d,%d' % (shapes[0]['answer']['x'], shapes[0]['answer']['y']))):
+        if not got or got.get('question_id') != qid or got.get('detail') != detail:
+            fails.append('%s question_answered carries %r, expected question_id %r and detail %r (question_id)' % (
+                kind, got, qid, detail))
+        elif set(got) - {'game_slug', 'level', 'question_index', 'correct', 'question_id', 'detail'}:
+            fails.append('%s question_answered carries more than the known fields: %r (question_id)' % (kind, sorted(got)))
 
 
 def check_labels(fails, width, boxes):
@@ -304,6 +492,8 @@ def play(fails, html):
                     if len(d) != int(n) or d != [('plot', 'read', 'shape')[i % 3] for i in range(int(n))]:
                         fails.append('a %s-question queue is not the plot, read, shape cycle: %r' % (n, d[:6]))
             play_checks(fails, page, plots, reads, shapes)
+            log_checks(fails, page, plots, reads, shapes)
+            layout_checks(fails, browser, base, html, page_url, plots, reads, shapes)
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
             browser.close()
@@ -324,7 +514,15 @@ PLANTS = [
     ('a plot tolerance of 1.4 cells (a wrong tap marked right)', 'tapped',
      [("const tolerance = 0.4;\n  const dx = Math.abs(snapped.x - q.x);", "const tolerance = 1.4;\n  const dx = Math.abs(snapped.x - q.x);")]),
     ('a wrong figure in the plot feedback (x and y swapped)', 'tapped',
-     [("showFeedback(false, 'The correct position was (' + q.x + ', ' + q.y + ')');", "showFeedback(false, 'The correct position was (' + q.y + ', ' + q.x + ')');")]),
+     [("showFeedback(false, 'The correct position was (' + q.x + ', ' + q.y + '). '", "showFeedback(false, 'The correct position was (' + q.y + ', ' + q.x + '). '")]),
+    ('a panel that always sits at the bottom (it covers points)', 'covers the answer',
+     [("let edge = (cb[0] < ct[0] || (cb[0] === ct[0] && cb[1] <= ct[1])) ? 'bottom' : 'top';", "let edge = 'bottom';")]),
+    ('a panel pushed below the screen', 'off screen',
+     [(".answer-panel.bottom{bottom:6px}", ".answer-panel.bottom{bottom:-140px}")]),
+    ('the wrong slip line for both signs flipped', 'slip',
+     [("return 'Both signs flipped. Negative x is left of 0, negative y is below it.';", "return 'Right distance, wrong way up. Negative y is below 0, positive y is above.';")]),
+    ('a wrong plot question_id', 'question_id',
+     [("question_id: 'plot:' + q.x + ',' + q.y,", "question_id: 'plt:' + q.x + ',' + q.y,")]),
     ('the origin label back over the -1 labels (r-001)', 'covers',
      [("  ctx.textAlign = 'left';\n  ctx.textBaseline = 'bottom';\n  ctx.fillText('(0,0)', toCanvasX(0) + 6, toCanvasY(0) - 6);",
        "  ctx.textAlign = 'right';\n  ctx.textBaseline = 'top';\n  ctx.fillText('(0,0)', toCanvasX(0) - 6, toCanvasY(0) + 6);")]),
@@ -359,8 +557,12 @@ def main():
             hit = [f for f in rep if tag in f]
             ok = ok and bool(hit)
             print('  self-test %-54s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
-    for f in fails[:40]:
-        print('FAIL  ' + f[:400])
+    groups = {}
+    for f in fails:   # the layout run reports one line per state: group them by size, state and kind
+        key = f[:f.index(':')] + ' ' + f[f.rindex('('):] if f.startswith('layout ') and '(' in f else f
+        groups.setdefault(key, []).append(f)
+    for key, fs in list(groups.items())[:40]:
+        print('FAIL  %s%s' % (fs[0][:400], ('  [x%d]' % len(fs)) if len(fs) > 1 else ''))
     if not ok:
         print('FAIL  self-test: a planted fault was not caught')
     print('FAILED' if fails or not ok else 'PASS')
