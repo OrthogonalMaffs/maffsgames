@@ -150,13 +150,14 @@ MIGRATED = [
     "bearing-blitz",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "integration-duel",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "differentiation-duel",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "shape-shifter",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
     "gradient-hunter", "spot-the-muppet", 
     "expected-damage",
     
-    "probability-pioneer", "shape-shifter", "new-shapes", 
+    "probability-pioneer", "new-shapes", 
         "trig-worms", "modular-battle",
     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
