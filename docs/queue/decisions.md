@@ -31,3 +31,10 @@ Meanwhile: the game stays listed (the maths is verified; only the wording is unr
 What happened: the 29 Nov pilot (21 games, 1,263 questions) found no disagreement and nothing unclear; 137 questions were skipped because they need their diagram.
 Recommends: run it on the remaining listed games with banks, a few at a time, as a home-lane item.
 Meanwhile: nothing is waiting on it.
+
+## 2026-12-14 cloud MERGE-GUARD-QUEUE: merge-pr.py treats a person's queue commit as an unrun merge (For Project Claude)
+
+What happened: #1065 is refused because main's newest non-bot commit, 204e2d0 ("Queue: ... [skip ci]", docs/queue/ only), has no check-site run. merge-pr.py (b') passes over only github-actions[bot]'s skip-marker commits, so every docs/queue/ commit by a person makes (b') red and, through (a''), every open PR's Gate stale. A hand dispatch does not help: it runs on the bot commit after it, not on the queue commit. This will recur on each queue commit.
+Recommends: (b') and (a'') also pass over a skip-marker commit whose files are all under docs/queue/ (commits/<sha> lists them; unreadable means not passed over); selftest cases for queue-only, queue plus another path (not passed over) and unreadable. I would put it in #1067, which already edits merge-pr.py, unless you want it in its own Shared PR first.
+Meanwhile: #1065's Gate is re-running on f48a124 (main merged in); I stop there because merge-pr.py will refuse it, and I carry on with NEW-LOOK-REST.
+
