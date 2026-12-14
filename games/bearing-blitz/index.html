@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,46 +14,45 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Three-Figure Bearings Game – GCSE Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#020408;--surface:#0a1018;--border:#142030;--primary:#06b6d4;--accent:#22c55e;--wrong:#f43f5e;--text:#c8dae8;--muted:#6781a7;--torpedo:#fbbf24}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--primary:#0e7490;--on-primary:#fffdfa;--accent:var(--correct);--torpedo:#a16207;--teal:#0f766e;--on-wrong:#fffdfa;--hit-tint:color-mix(in srgb,var(--correct) 10%,var(--surface));--miss-tint:color-mix(in srgb,var(--wrong) 8%,var(--surface));--grid:color-mix(in srgb,var(--border) 40%,var(--bg))}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .5rem}
 .header h1{font-size:1.9rem;font-weight:700;color:var(--primary)}
 .header .sub{font-size:.82rem;color:var(--muted);margin-top:.2rem}
 .screen{display:none}.screen.active{display:block}
-.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
-.start-btn:hover{background:var(--primary);color:#fff}
+.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
+.start-btn:hover{background:var(--primary);color:var(--on-primary)}
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7;margin:.8rem auto;max-width:520px}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:.5rem;flex-wrap:wrap;gap:.2rem}
-.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700}
+.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:.9rem;font-weight:700}
 .lives{display:flex;gap:4px;justify-content:center}
 .life{width:16px;height:16px;border-radius:50%;transition:.3s}
 .life.alive{background:var(--accent)}.life.dead{background:var(--wrong)}
 
 .target-info{text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.8rem;margin-bottom:.5rem}
 .target-info .label{font-size:.7rem;color:var(--muted);text-transform:uppercase}
-.target-info .bearing{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--torpedo)}
+.target-info .bearing{font-family:var(--font-num);font-size:1.8rem;font-weight:700;color:var(--torpedo)}
 
 /* Canvas compass — drawn via JS, no HTML labels */
 .compass-wrap{display:flex;justify-content:center;margin-bottom:.8rem}
 canvas{border-radius:50%;cursor:crosshair;touch-action:none}
 
-.fire-btn{display:block;width:100%;padding:.8rem;border-radius:10px;border:none;background:var(--wrong);color:var(--bg);font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;transition:all .15s}
+.fire-btn{display:block;width:100%;padding:.8rem;border-radius:10px;border:none;background:var(--wrong);color:var(--on-wrong);font-family:var(--font-text);font-size:1rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;transition:all .15s}
 .fire-btn:hover{transform:scale(1.02)}
 .fire-btn.disabled{opacity:.4;pointer-events:none}
 
 .message{text-align:center;padding:.6rem;margin-top:.5rem;border-radius:8px;font-size:.85rem;font-weight:600;display:none}
 .message.show{display:block;animation:fadeIn .3s}
-.message.hit{background:rgba(34,197,94,.1);border:1px solid var(--accent);color:var(--accent)}
-.message.miss{background:rgba(244,63,94,.1);border:1px solid var(--wrong);color:var(--wrong)}
+.message.hit{background:var(--hit-tint);border:1px solid var(--accent);color:var(--accent)}
+.message.miss{background:var(--miss-tint);border:1px solid var(--wrong);color:var(--wrong)}
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes shake{0%,100%{transform:translateX(0)}10%{transform:translateX(-10px)}20%{transform:translateX(10px)}30%{transform:translateX(-8px)}40%{transform:translateX(8px)}50%{transform:translateX(-5px)}60%{transform:translateX(5px)}70%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
@@ -61,11 +60,12 @@ canvas{border-radius:50%;cursor:crosshair;touch-action:none}
 
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.5rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;color:var(--primary);margin:.8rem 0}
+.results .final-score{font-family:var(--font-num);font-size:2.8rem;font-weight:700;color:var(--primary);margin:.8rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.2rem;line-height:1.8;font-size:.85rem}
-.play-again{padding:.7rem 2rem;border-radius:10px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
-.play-again:hover{background:var(--primary);color:#fff}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.play-again{padding:.7rem 2rem;border-radius:10px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
+.play-again:hover{background:var(--primary);color:var(--on-primary)}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}body.accessible .hud{padding:.3rem .6rem;margin-bottom:.3rem}body.accessible .target-info{padding:.4rem;margin-bottom:.3rem}body.accessible .target-info .bearing{font-size:1.5rem}body.accessible .compass-wrap{margin-bottom:.4rem}body.accessible .fire-btn{padding:.6rem}
+.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -88,13 +88,13 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Bearing Blitz"></script>
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="715" data-need-aa="767" data-pointer="verified"></script>
+<script src="/schools/assets/large-screen.js" data-need="715" data-need-aa="750" data-pointer="verified"></script>
 </head>
 <body>
 <div class="container" id="gameContainer">
 <a href="../../" class="back-link">← Back to Games</a>
 <div id="menu" class="screen active">
-<div class="header"><h1>⚓ Bearing Blitz</h1><div class="sub">You are a submarine. Enemy ships are closing in.<br>Set your bearing by eye — no numbers, no labels. Fire first.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+<div class="header"><h1>Bearing Blitz</h1><div class="sub">You are a submarine. Enemy ships are closing in.<br>Set your bearing by eye — no numbers, no labels. Fire first.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
 <div class="menu-info">
 <strong id="runLength"></strong><br>
 Drag the needle to the target bearing. You have <strong>no readout</strong> — judge it by eye using the tick marks.<br>
@@ -102,7 +102,7 @@ Drag the needle to the target bearing. You have <strong>no readout</strong> — 
 <strong>Three lives.</strong> Lose them all and the surface ships destroy you. After a miss you get the same target again.<br><br>
 <em>Remember: bearings are measured clockwise from the top (North).</em>
 </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
 <button class="start-btn" onclick="startGame()">Dive! Dive! Dive!</button>
   <img class="start-art" src="/docs/art/covers/bearing-blitz-600.webp" srcset="/docs/art/covers/bearing-blitz-600.webp 600w, /docs/art/covers/bearing-blitz.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
@@ -151,13 +151,17 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function showMenu(){show('menu')}
 function pad3(n){return String(n).padStart(3,'0')}
 
+// Every colour the compass draws is a token of the page (theme.css and :root), read once.
+const _cs=getComputedStyle(document.documentElement);
+const TK=n=>_cs.getPropertyValue('--'+n).trim();
+const K={ring:TK('border'),grid:TK('grid'),major:TK('text'),wrong:TK('wrong'),primary:TK('primary')};
 function drawCompass(){
   ctx.clearRect(0,0,320,320);
 
-  ctx.strokeStyle='#1a2a3a';ctx.lineWidth=3;
+  ctx.strokeStyle=K.ring;ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.stroke();
 
-  ctx.strokeStyle='#0a1520';ctx.lineWidth=0.5;
+  ctx.strokeStyle=K.grid;ctx.lineWidth=0.5;
   for(let r=30;r<R;r+=30){ctx.beginPath();ctx.arc(CX,CY,r,0,Math.PI*2);ctx.stroke()}
 
   for(let deg=0;deg<360;deg+=10){
@@ -165,7 +169,7 @@ function drawCompass(){
     let innerR=R-8;
     if(deg%90===0)innerR=R-18;
     else if(deg%30===0)innerR=R-14;
-    ctx.strokeStyle=deg%90===0?'#3a5060':'#1a2a3a';
+    ctx.strokeStyle=deg%90===0?K.major:K.ring;
     ctx.lineWidth=deg%90===0?2:1;
     ctx.beginPath();
     ctx.moveTo(CX+innerR*Math.cos(rad),CY+innerR*Math.sin(rad));
@@ -173,7 +177,7 @@ function drawCompass(){
     ctx.stroke();
   }
 
-  ctx.fillStyle='#f43f5e';
+  ctx.fillStyle=K.wrong;
   ctx.beginPath();
   ctx.moveTo(CX,CY-R-8);
   ctx.lineTo(CX-5,CY-R+2);
@@ -184,12 +188,12 @@ function drawCompass(){
   const nx=CX+R*0.85*Math.cos(needleRad);
   const ny=CY+R*0.85*Math.sin(needleRad);
 
-  ctx.strokeStyle='#06b6d4';ctx.lineWidth=3;
+  ctx.strokeStyle=K.primary;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(nx,ny);ctx.stroke();
 
   const tipLen=10,tipW=5;
   const angle=needleRad;
-  ctx.fillStyle='#06b6d4';
+  ctx.fillStyle=K.primary;
   ctx.beginPath();
   ctx.moveTo(nx+tipLen*Math.cos(angle),ny+tipLen*Math.sin(angle));
   ctx.lineTo(nx+tipW*Math.cos(angle+Math.PI/2),ny+tipW*Math.sin(angle+Math.PI/2));
@@ -200,12 +204,12 @@ function drawCompass(){
     const tRad=(targetAngleToShow-90)*Math.PI/180;
     const tx=CX+R*0.75*Math.cos(tRad);
     const ty=CY+R*0.75*Math.sin(tRad);
-    ctx.strokeStyle='rgba(244,63,94,0.5)';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+    ctx.strokeStyle=K.wrong;ctx.lineWidth=2;ctx.setLineDash([6,4]);
     ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(tx,ty);ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  ctx.fillStyle='#06b6d4';
+  ctx.fillStyle=K.primary;
   ctx.beginPath();ctx.arc(CX,CY,5,0,Math.PI*2);ctx.fill();
 }
 

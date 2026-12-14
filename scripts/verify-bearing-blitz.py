@@ -47,7 +47,7 @@ SLUG = 'bearing-blitz'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
 FIXED = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330]
 TARGETS = sorted(set(FIXED + [359, 1, 180] + [(17 * k + 7) % 360 for k in range(21)]))
-NEEDLE_RGB = (6, 182, 212)          # #06b6d4
+NEEDLE_RGB = (14, 116, 144)         # #0e7490, the needle (--primary) deepened to 3:1 on cream (NEW-LOOK-REST)
 
 
 def err(n, t):
