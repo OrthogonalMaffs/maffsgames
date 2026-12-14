@@ -8,8 +8,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## In progress (cloud)
-
 ## FQE-PANEL: Four Quadrant Explorer's answers, feedback and Next on the grid (lane: home; tier: Medium)
 
 What: in `games/four-quadrant-explorer/`, put the read question's four answer buttons, and after any answer the feedback line and Next, in one panel laid over the grid, on whichever edge (top or bottom; bottom if both are clear) does not cover the answer. Size the grid to the screen's height as well as its width (never under 260 px). A wrong plot keeps "The correct position was (x, y)." and adds the first matching line: swapped x and y: "You went up before you went along. x comes first: along the corridor, then up the stairs."; both signs flipped: "Both signs flipped. Negative x is left of 0, negative y is below it."; x sign only: "Right distance, wrong way along. Negative x is left of 0, positive x is right."; y sign only: "Right distance, wrong way up. Negative y is below 0, positive y is above."; anything else: "Start at (0, 0): go along to x first, then up or down to y." Jon wrote these lines; use them word for word.
@@ -17,6 +15,8 @@ Logging: every question_answered gets `question_id` ("plot:x,y", "read:x,y" or "
 Why: a Year 6 class (East Kilbride) uses it now; Next and two of the four read answers sit below the screen on a phone and on a laptop, and a wrong plot says nothing about the slip.
 Done when: at 320x568, 375x667, 390x844 (normal and Aa) and 1280x720, 1366x768 the answers, feedback and Next are on screen on every question in all three banks; the verifier checks that, the five slip lines and the two log fields; the laptop known-failure entry is gone; a line on /updates/.
 Limits: banks, marking, scoring, drawing and leaderboard unchanged; read and shape feedback wording unchanged. The phone-fit tool only measures the first question and does not fail a phone Next: say so in the PR, do not change the tool here.
+
+## In progress (cloud)
 
 ## EQUATLE-LB-DATE: Equatle's daily leaderboard date from the UK day (lane: home; tier: Small)
 
