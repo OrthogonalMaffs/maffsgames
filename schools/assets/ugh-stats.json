@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-13T20:20:14Z",
+ "as_of": "2026-12-14T23:22:39Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 2038
+   "sessions": 1986
   },
   {
    "country": "United States",
-   "sessions": 253
+   "sessions": 264
   },
   {
    "country": "Singapore",
@@ -23,7 +23,7 @@
   },
   {
    "country": "Unknown",
-   "sessions": 66
+   "sessions": 74
   },
   {
    "country": "Australia",
@@ -31,11 +31,11 @@
   },
   {
    "country": "Ireland",
-   "sessions": 49
+   "sessions": 47
   },
   {
    "country": "China",
-   "sessions": 41
+   "sessions": 40
   },
   {
    "country": "Argentina",
@@ -51,19 +51,19 @@
   },
   {
    "country": "Hong Kong",
-   "sessions": 20
-  },
-  {
-   "country": "India",
-   "sessions": 15
+   "sessions": 19
   },
   {
    "country": "France",
-   "sessions": 14
+   "sessions": 16
   },
   {
    "country": "Brazil",
-   "sessions": 13
+   "sessions": 15
+  },
+  {
+   "country": "India",
+   "sessions": 14
   },
   {
    "country": "Other countries",
@@ -71,10 +71,6 @@
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-13",
-   "starts": 105
-  },
   {
    "date": "2026-11-14",
    "starts": 15
@@ -190,6 +186,10 @@
   {
    "date": "2026-12-12",
    "starts": 24
+  },
+  {
+   "date": "2026-12-13",
+   "starts": 27
   }
  ],
  "hours": {
@@ -220,7 +220,7 @@
    25
   ],
   "weekend": [
-   "<10",
+   0,
    "<10",
    "<10",
    "<10",
@@ -228,22 +228,22 @@
    "<10",
    11,
    0,
+   13,
+   11,
+   10,
    12,
    "<10",
-   11,
-   13,
-   13,
    "<10",
-   23,
+   29,
    26,
    "<10",
-   31,
-   23,
-   35,
-   28,
+   26,
+   22,
+   29,
+   25,
    21,
-   10,
-   15
+   "<10",
+   18
   ]
  },
  "levels": [
@@ -253,23 +253,23 @@
   },
   {
    "level": "ks3",
-   "starts": 154
+   "starts": 153
   },
   {
    "level": "year6",
-   "starts": 61
+   "starts": 67
   },
   {
    "level": "level3",
-   "starts": 54
+   "starts": 53
   },
   {
    "level": "all",
-   "starts": 39
+   "starts": 38
   },
   {
    "level": "alevel",
-   "starts": 36
+   "starts": 35
   },
   {
    "level": "core",
