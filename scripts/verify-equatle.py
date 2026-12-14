@@ -842,7 +842,7 @@ UK_INSTANTS = [
 
 def uk_day_run(fails, html):
     """The same puzzle, puzzle number and eq_d_ key in London, Auckland and Toronto at each instant; and the key turns over
-    between 23:30 and 00:30 UK on a BST day."""
+    between 23:30 and 00:30 UK on a BST day; and the daily leaderboard's date label is the UK day, in all three (EQUATLE-LB-DATE)."""
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     seen = {}
@@ -853,7 +853,12 @@ def uk_day_run(fails, html):
                 page, errors = open_page(browser, base, html, size=(1280, 720), tz=tz)
                 for what, when in UK_INSTANTS:
                     page.clock.set_system_time(when)
-                    seen[(tz, what)] = page.evaluate('() => ({target: dailyTarget(), num: pnum(), key: DSK()})')
+                    seen[(tz, what)] = page.evaluate('() => { renderLB(); return {target: dailyTarget(), num: pnum(), key: DSK(), '
+                                                     'lbd: document.getElementById("lbd").textContent, day: MaffsDay.ukParts().d}; }')
+                    lbd = seen[(tz, what)]['lbd']
+                    if not lbd.startswith('%d ' % seen[(tz, what)]['day']):
+                        fails.append('uk day: %s, a device in %s labels the daily leaderboard %r, not the UK day %d' % (
+                            what, tz, lbd, seen[(tz, what)]['day']))
                 if errors:
                     fails.append('page errors (uk day, %s): %s' % (tz, '; '.join(errors[:3])))
             browser.close()
@@ -866,7 +871,7 @@ def uk_day_run(fails, html):
             got = seen.get((tz, what))
             if got != ref:
                 fails.append('uk day: %s, a device in %s shows %r, one in %s shows %r; the same instant must give the same '
-                             'puzzle, number and key' % (what, tz, got, UK_ZONES[0], ref))
+                             'puzzle, number, key and leaderboard date' % (what, tz, got, UK_ZONES[0], ref))
     a, b = seen.get((UK_ZONES[0], '23:30 UK, a BST day')), seen.get((UK_ZONES[0], '00:30 UK, the next BST day'))
     if a and b and (a['key'] == b['key'] or a['num'] == b['num']):
         fails.append('uk day: the key and the puzzle number must both turn over at UK midnight, but 23:30 and 00:30 UK on a BST '
@@ -1096,6 +1101,10 @@ ENTER_PLANTS = [
      [("e.target.closest('.mode,#kbd button')", "e.target.closest('.mode')")]),
 ]
 UK_PLANTS = [
+    ("the daily leaderboard's date from the device", 'uk day:',
+     [("const up=MaffsDay.ukParts(), d=new Date(Date.UTC(up.y,up.m-1,up.d,12));",
+       "const d=new Date();"),
+      ("d.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric'", "d.toLocaleDateString('en-GB',{day:'numeric'")]),
     ("dailyTarget on the device's own date", 'uk day:',
      [("const p=MaffsDay.ukParts(), seed=p.y*10000+p.m*100+p.d;",
        "const d=new Date(), seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();")]),
