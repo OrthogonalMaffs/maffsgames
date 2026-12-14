@@ -153,10 +153,10 @@ MIGRATED = [
     "shape-shifter",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "word-problem-decoder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "spot-the-muppet",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "spot-the-error",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "constructions-lab", "equation-builder", "spot-the-error",
-    "gradient-hunter", 
+    "constructions-lab", "equation-builder",     "gradient-hunter", 
     "expected-damage",
     
     "probability-pioneer", "new-shapes", 
