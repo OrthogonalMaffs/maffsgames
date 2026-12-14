@@ -137,6 +137,7 @@ body.accessible p,body.accessible .fb-line,body.accessible .dyk,body.accessible 
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/uk-day.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. One mark (question_answered) per number, when it is found or missed. 'answer' with i = 0 guesses the number right; with i >= 1 it guesses wrong six times, so the number is missed and the page waits on Next (MaffsNext.wrong).
 {
   "start": "D52.ui.start('run')",
@@ -1396,17 +1397,7 @@ var LADDERS = {
   /* ---------- the pools, the daily and the run ---------- */
   function pool(lv) { return Object.keys(LADDERS[lv]).map(Number).sort(function (a, b) { return a - b; }); }
   function laddersOf(lv, n) { return LADDERS[lv][n].split('|').map(function (l) { return l.split(' '); }); }
-  // The date in the UK, YYYY-MM-DD: the daily turns over at midnight in Europe/London for everyone.
-  function ukDate(d) {
-    try {
-      var o = {};
-      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' })
-        .formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-      if (o.year && o.month && o.day) return o.year + '-' + o.month + '-' + o.day;
-    } catch (e) { /* no time-zone support: the device's own date */ }
-    var mm = d.getMonth() + 1, dd = d.getDate();
-    return d.getFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
-  }
+  // The daily turns over at midnight in Europe/London for everyone: the UK day comes from schools/assets/uk-day.js.
   // FNV-1a, 32-bit: the same text gives the same number on every device. Not a random generator.
   function fnv(s) {
     var h = 0x811c9dc5;
@@ -1450,7 +1441,7 @@ var LADDERS = {
       done: state !== 'asking', solved: results.length ? results[0].solved : null, score: total }));
   }
   function dailyNote() {
-    var st = dailyState(ukDate(new Date()), level);
+    var st = dailyState(MaffsDay.ukDate(), level);
     $('dailyNote').textContent = st && st.done ? 'Done today: ' + st.score + ' out of 100. See your result and share it.'
       : 'One number a day, the same for everyone. Share how you did.';
   }
@@ -1458,7 +1449,7 @@ var LADDERS = {
     MaffsLock.newSession();
     mode = m; qi = 0; total = 0; results = [];
     if (m === 'daily') {
-      date = ukDate(new Date());
+      date = MaffsDay.ukDate();
       var st = dailyState(date, level), pick = dailyPick(date, level);
       if (st && st.n === pick.n && st.done) { showDailyResult(st); return; }
       items = [pick];
@@ -1646,7 +1637,7 @@ var LADDERS = {
   // Names stored before initials: past days' lists are removed; in today's lists a name that is not initials shows as ---.
   function cleanLists() {
     try {
-      var today = '_' + ukDate(new Date()), MI = window.MaffsInitials, keep = [], gone = [], i, k;
+      var today = '_' + MaffsDay.ukDate(), MI = window.MaffsInitials, keep = [], gone = [], i, k;
       for (i = 0; i < localStorage.length; i++) {
         k = localStorage.key(i);
         if (!k || k.indexOf('52dle_list_') !== 0) continue;
@@ -1726,7 +1717,7 @@ var LADDERS = {
     SLUG: SLUG, LEVELS: LEVELS, TOP: copy(TOP), RUN: RUN, MAX_GUESSES: MAX_GUESSES, FACTS: copy(FACTS),
     ladders: function () { return copy(LADDERS); },
     words: words, fits: fits, broken: broken, warmth: warmth, worth: worth,
-    dailyPick: dailyPick, runPick: runPick, ukDate: function (iso) { return ukDate(new Date(iso)); },
+    dailyPick: dailyPick, runPick: runPick, ukDate: function (iso) { return MaffsDay.ukDate(new Date(iso)); },
     ui: {
       state: function () { return state; },
       level: function () { return level; },

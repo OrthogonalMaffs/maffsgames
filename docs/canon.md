@@ -1106,6 +1106,24 @@ sufficient condition.**
 - **Checked in CI:** `verify-better-value-claims.py` reads every crossover claim as a switch point;
   `verify-better-value.py`'s BREAK_EVEN check fails a sufficient-condition option that is true as written.
 
+### 7.1.6 The UK day
+
+Ruled by Jon, 14 Dec 2026 (contract UK-DAY).
+
+**A daily mode's content and its day turn over at midnight in Europe/London for everyone, whatever the
+device's own time zone or clock says.**
+
+- A daily mode reads the day only through `schools/assets/uk-day.js` (`MaffsDay`: `ukDate`, `ukParts`,
+  `addDays`, `daysBetween`, `msToNextDay`), loaded before the page's own script. A page does not work out a UK
+  date, a "yesterday", a puzzle number or a countdown to midnight from the device's own calendar.
+- The clock-seed scan (`check-site.py`, Tier 2) has no per-game exceptions for daily games: a daily page that reads
+  the clock for its seed fails the Gate, and an exception that allows nothing fails too (unused exception).
+- A stored key format (a save key, a board name) keeps its existing form; the day inside it is the UK day.
+- Checked in CI: `check-site.py`'s clock-seed scan and its plants; `verify-equatle.py`'s check that London, Auckland
+  and Toronto devices show the same puzzle, number and key.
+- Reason: Equatle's daily puzzle followed the device's own date, so a student abroad or with a wrong clock got another
+  puzzle, save key and streak; three other daily games each kept their own copy of the UK-date code.
+
 ## 7.2 KaTeX Reference — Common Patterns
 
 | **Pattern** | **LaTeX** | **Output** |

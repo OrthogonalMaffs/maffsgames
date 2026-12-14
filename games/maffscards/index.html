@@ -237,6 +237,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
 <script src="../../schools/assets/level.js"></script>
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/uk-day.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <!-- Marvin's lines, verbatim from the contract (MAFFSCARDS-GAME parts 3 and 4, approved by Jon, 19 Nov 2026).
      scripts/verify-maffscards.py checks every line against docs/handover/contracts/2026-11-20-maffscards-game.md. -->
@@ -492,18 +493,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
      played again. It changes at UK midnight. */
   var DAILY_SET = { deck: 'main', length: 'ten', marvin: 'hard' }, DAILY_LINE_MAX = 240;
   var dayHook = null;                              // a date for scripts/verify-maffscards.py (MC.daily.setToday); never set here
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  // The UK calendar day at an instant, whatever the device's own time zone.
-  function ukDate(when) {
-    try {
-      var o = {};
-      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' })
-        .formatToParts(when).forEach(function (p) { o[p.type] = p.value; });
-      if (/^\d{4}$/.test(o.year) && /^\d{2}$/.test(o.month) && /^\d{2}$/.test(o.day)) return o.year + '-' + o.month + '-' + o.day;
-    } catch (e) {}
-    return when.getUTCFullYear() + '-' + pad2(when.getUTCMonth() + 1) + '-' + pad2(when.getUTCDate());   // no time zones here: the UTC day
-  }
-  function ukToday() { return dayHook || ukDate(new Date()); }
+  function ukToday() { return dayHook || MaffsDay.ukDate(); }
   // The day's seed: the date's characters chained through mix32, reduced to a seed that takes every setting.
   function daySeed(date) { var h = 0; for (var i = 0; i < date.length; i++) h = mix32(h + date.charCodeAt(i) | 0); return h % CH_SEEDS; }
   function dayCode(date) { return chEncode(daySeed(date), DAILY_SET); }
@@ -1040,7 +1030,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
     daily: {
       ready: dailyReady, LINE_MAX: DAILY_LINE_MAX,
       today: function () { return ukToday(); },
-      at: function (ms) { return ukDate(new Date(ms)); },
+      at: function (ms) { return MaffsDay.ukDate(ms); },
       setToday: function (date) { dayHook = date; renderDaily(); },
       seed: function (date) { return daySeed(date); },
       code: function (date) { return dayCode(date); },
