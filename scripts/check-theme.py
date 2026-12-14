@@ -148,6 +148,7 @@ MIGRATED = [
     "wrong-on-the-internet",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "quadratic-factoriser",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "bearing-blitz",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "growth-and-decay",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
@@ -160,7 +161,7 @@ NOT_YET = [
     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "screening-room", 
     "core-maths-paper2a", "core-maths-paper2c",
-    "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
+    "stat-attack", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
