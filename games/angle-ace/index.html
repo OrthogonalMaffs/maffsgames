@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,29 +14,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Angle Facts Game – GCSE Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/burst.js" defer></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#070a10;--surface:#0d1118;--border:#1a2235;--primary:#22c55e;--accent:#f59e0b;--wrong:#f43f5e;--correct:#22c55e;--text:#e4eaf0;--muted:#748aa7;--angle1:#3b82f6;--angle2:#f97316;--unknown:#f43f5e;--line:#4a6080;--parallel:#06b6d4}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--primary:#166534;--on-primary:#fffdfa;--accent:#a16207;--angle1:#1d4ed8;--angle2:#c2410c;--unknown:var(--wrong);--line:#4a6080;--trans:#5b6b85;--parallel:#0e7490;--teal:#0f766e}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .5rem}
 .header h1{font-size:1.9rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .header .sub{font-size:.82rem;color:var(--muted);margin-top:.2rem}
 .screen{display:none}.screen.active{display:block}
-.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
+.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7;margin:.8rem auto;max-width:520px}
 .menu-reasons{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem;text-align:left;font-size:.78rem;color:var(--muted);margin:1rem auto;max-width:520px;line-height:1.5}
 .menu-reasons span{color:var(--accent)}
 
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:.5rem;flex-wrap:wrap;gap:.2rem}
-.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700}
+.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:.9rem;font-weight:700}
 
 .diagram-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:.5rem}
 canvas{display:block;width:100%;height:auto}
@@ -47,32 +46,32 @@ canvas{display:block;width:100%;height:auto}
 
 .options{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem}
 .options.reasons{grid-template-columns:1fr}
-.opt-btn{padding:.65rem .5rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;cursor:pointer;transition:all .12s;text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px}
-.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 10px rgba(34,197,94,.12)}
-.opt-btn.correct{border-color:var(--correct);background:rgba(34,197,94,.08)}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(244,63,94,.08)}
-.opt-btn.partial{border-color:var(--accent);background:rgba(245,158,11,.08)}
+.opt-btn{padding:.65rem .5rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.85rem;cursor:pointer;transition:all .12s;text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px}
+.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 10px color-mix(in srgb,var(--primary) 12%,transparent)}
+.opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 8%,transparent)}
+.opt-btn.partial{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .opt-btn.disabled{pointer-events:none;opacity:.5}
 
 .solution{display:none;background:var(--surface);border:1px solid var(--primary);border-radius:10px;padding:1rem;margin-bottom:.6rem;text-align:left;font-size:.85rem;line-height:1.7}
 .solution.show{display:block;animation:fadeIn .3s}
 .solution h3{color:var(--accent);font-size:.85rem;margin-bottom:.4rem;font-weight:600}
 .solution .step{margin-bottom:.4rem;padding-left:.7rem;border-left:2px solid var(--border)}
-.solution .misconception{margin-top:.5rem;padding:.5rem .7rem;background:rgba(245,158,11,.08);border-radius:8px;border-left:3px solid var(--accent);font-size:.78rem;color:var(--accent)}
-.solution .next-btn{display:inline-block;margin-top:.5rem;padding:.4rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
+.solution .misconception{margin-top:.5rem;padding:.5rem .7rem;background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:8px;border-left:3px solid var(--accent);font-size:.78rem;color:var(--accent)}
+.solution .next-btn{display:inline-block;margin-top:.5rem;padding:.4rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.5rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
+.results .final-score{font-family:var(--font-num);font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.2rem;line-height:1.8;font-size:.85rem}
-.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 .level-select{display:flex;flex-direction:column;gap:.5rem;margin:1rem auto;max-width:400px}
-.level-btn{display:flex;flex-direction:column;align-items:flex-start;padding:.7rem 1rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;cursor:pointer;transition:all .15s;text-align:left}
-.level-btn:hover{border-color:var(--primary);box-shadow:0 0 12px rgba(34,197,94,.12)}
-.level-btn.selected{border-color:var(--primary);background:rgba(34,197,94,.08)}
+.level-btn{display:flex;flex-direction:column;align-items:flex-start;padding:.7rem 1rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.9rem;cursor:pointer;transition:all .15s;text-align:left}
+.level-btn:hover{border-color:var(--primary);box-shadow:0 0 12px color-mix(in srgb,var(--primary) 12%,transparent)}
+.level-btn.selected{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent)}
 .level-btn .level-name{font-weight:700;font-size:.95rem}
 .level-btn .level-arrow{font-size:.78rem;color:var(--muted);margin-top:.15rem}
 .level-btn .level-star{font-size:.72rem;color:var(--accent);margin-top:.1rem}
@@ -124,7 +123,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <button class="level-btn" data-level="year6" onclick="selectLevel('year6')"><span class="level-name">Starter</span> <span class="level-arrow">Build the method</span></button>
       <button class="level-btn" data-level="gcse" onclick="selectLevel('gcse')"><span class="level-name">GCSE</span> <span class="level-arrow">Full exam practice</span></button>
     </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="start-btn" id="startBtn" onclick="startGame()">Start</button>
     <img class="start-art" src="/docs/art/covers/angle-ace-600.webp" srcset="/docs/art/covers/angle-ace-600.webp 600w, /docs/art/covers/angle-ace.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
@@ -181,7 +180,8 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 //                                bottom: q0 is the angle at Q between QP and the line (alternate
 //                                to the triangle's angle at P), R and Q the triangle's angles
 // ============================================================
-const COL={line:'#4a6080',trans:'#8090a8',par:'#06b6d4',bg:'#0d1118',x:'#f43f5e',y:'#f97316',given:['#3b82f6','#f97316','#22c55e']};
+const _cs=getComputedStyle(document.documentElement),TK=n=>_cs.getPropertyValue('--'+n).trim();
+const COL={line:TK('line'),trans:TK('trans'),par:TK('parallel'),bg:TK('surface'),x:TK('unknown'),y:TK('angle2'),given:[TK('angle1'),TK('angle2'),TK('correct')]};
 const PAD=14,ARC=20,SQ=12,FIG_FONT='bold 15px JetBrains Mono, monospace',RAD=Math.PI/180;
 function uv(a){return [Math.cos(a*RAD),-Math.sin(a*RAD)]}
 function at(V,a,d){const u=uv(a);return [V[0]+d*u[0],V[1]+d*u[1]]}
