@@ -3637,3 +3637,19 @@ list deletes it and its warn code, and `scripts/check-warn-lists.py` fails any e
 is caught (Jon, 9 Dec: "Rule plus a check"). The Gate's per-line list, `scripts/ci-warn-list.json`, is empty too but lives
 in the Gate's own files, so it is exempt by name until its own contract removes it (todo row WARN-LIST-CI); the exemption
 fails once it is stale, and the exemption list is shrink-only.
+
+## LANE-FLOW: briefs, queue folder and lane latitude (Jon, 14 Dec 2026; a trial)
+
+The reason for AGENTS.md's brief, latitude and lane-ownership entries and for `docs/queue/`. On 14 Dec Jon relayed about 14 lane
+reports to Project Claude; about 3 needed his judgement. About 6 were infrastructure, about 3 were lanes stopping because a
+contract's DO NOT TOUCH or STOP IF forbade a fix they knew (the home lane stopped on Free Daily Pizza's fold), and about 2 were
+Project Claude's own contract errors. "Before every task" required all seven fields and stopped on any missing one, "any other
+unexpected event" was a stop, and no written channel ran from a lane to Project Claude, so every question went through Jon.
+Jon (19:29-19:32): lanes are Claude too and should fix their own problems; problems go to a central place Project Claude reads;
+plain-English briefs instead of seven-field contracts; "we run a trial for a few days and see how it goes."
+The trial: `docs/queue/` (README, next.md, decisions.md) on main, which Project Claude and both lanes may commit to directly with
+`[skip ci]`; a plain-English brief for Small and Medium work, the seven-field contract for Shared tier only; the lane fixes its
+own change's faults, small faults in files its task touches and understood check failures, and stops (writing decisions.md)
+only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
+lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
+other lane last changed. Jon reviews the trial after a few days.
