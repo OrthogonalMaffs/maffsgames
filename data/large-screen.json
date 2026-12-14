@@ -377,7 +377,7 @@
   },
   "games/bearing-blitz/index.html": {
    "need": 715,
-   "need_aa": 767,
+   "need_aa": 750,
    "thresholds": [
     [
      "height",
@@ -428,7 +428,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 2,
+     "seed": 1,
      "window": [
       1280,
       720
