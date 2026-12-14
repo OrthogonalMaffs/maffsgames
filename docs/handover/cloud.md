@@ -68,7 +68,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-14 (cloud): NEW-LOOK-REST-CLOUD (the rest of the games onto the cream theme, one PR each; branches claude/new-look-rest-<slug>, Small tier)
 Claude Code. Taken over from the home lane at game 14, Jon 14 Dec; order as in `docs/handover/home.md`'s NEW-LOOK-REST entry ("Order"), from bearing-blitz. Contracts: `docs/handover/contracts/2026-12-14-new-look-rest-cloud.md` (this lane's) and `2026-12-12-new-look-rest.md` (the method). Excepted: graph-sketcher, curling-friction. A fresh session reads **Progress** and carries on from the next game; main's run on ab6a260 was green before any work.
-- **Progress:** 0 of 50 merged. In flight: bearing-blitz.
+- **Progress:** 4 of 50 merged (bearing-blitz #1057 (89a9dd1), integration-duel #1058 (52a2ce4), differentiation-duel #1059 (0abc8b3), shape-shifter #1060 (598c8d1)). In flight: word-problem-decoder. Pushed to origin as branches claude/new-look-rest-<slug>, no PR yet, to go through in this order: spot-the-muppet, spot-the-error, probability-pioneer, proof-builder, expected-damage, fermi-lab, growth-and-decay, core-maths-paper2a, eigenvector-engine, angle-ace, modular-battle. Not yet built: the rest of the order in `docs/handover/home.md`, after the last of these.
 - Skipped: none yet.
 
 ## 2026-12-13 (cloud): FERMI-ARROW, the follow-up's Continue button showed a raw escape (contract `docs/handover/contracts/2026-12-13-fermi-arrow.md`)

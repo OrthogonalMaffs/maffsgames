@@ -148,6 +148,9 @@ MIGRATED = [
     "wrong-on-the-internet",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "quadratic-factoriser",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "bearing-blitz",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "integration-duel",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "differentiation-duel",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "shape-shifter",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "word-problem-decoder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
@@ -155,7 +158,7 @@ NOT_YET = [
     "gradient-hunter", "spot-the-muppet", 
     "expected-damage",
     
-    "probability-pioneer", "shape-shifter", "new-shapes", 
+    "probability-pioneer", "new-shapes", 
         "trig-worms", "modular-battle",
     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
@@ -163,7 +166,7 @@ NOT_YET = [
     "core-maths-paper2a", "core-maths-paper2c",
     "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
-    "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
+    "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
     "normal-navigator", "fermi-lab", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
