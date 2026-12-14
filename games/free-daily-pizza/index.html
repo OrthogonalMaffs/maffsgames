@@ -165,7 +165,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 /* Jon's start-screen illustration (assets/start.webp, contract ESSENTIALS-ART): the card's width and corners. */
 .start-art{display:block;width:100%;max-width:620px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
 /* Laptops and projectors (wider than a phone): never taller than 30vh, cropped from the centre, so Start stays above the fold at 1366 x 768 and 1280 x 720 (UK-DAY, 14 Dec 2026). */
-@media (min-width:601px){.start-art{max-height:30vh;object-fit:cover;object-position:center}body.accessible .start-art{max-height:14vh}}
+.start-art{max-height:30vh;object-fit:cover;object-position:center}body.accessible .start-art{max-height:14vh}
+/* Phones (600 px wide or less) keep the picture as it was: no cap. */
+@media (max-width:600px){.start-art,body.accessible .start-art{max-height:none}}
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
 </style>
