@@ -18,6 +18,11 @@ Limits: banks, marking, scoring, drawing and leaderboard unchanged; read and sha
 
 ## In progress (cloud)
 
+## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
+
+What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed, Fermi Lab first (DAILY-FERMI waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
+Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
+
 ## EQUATLE-LB-DATE: Equatle's daily leaderboard date from the UK day (lane: home; tier: Small)
 
 What: `games/equatle/index.html:1029` writes the daily leaderboard's date label from the device's date. Take it from `MaffsDay` (schools/assets/uk-day.js), as the rest of Equatle's daily now is.
@@ -40,11 +45,6 @@ Limits: the questions come from the Core bank as it stands; no new wording in Jo
 What: today every push to main re-runs every check (about 6 runner-hours), even after a one-game PR whose Gate ran that game's checks minutes before. Make main's run check what the merged PR's Gate checked (the same plan from ci-deps.py), and add a scheduled full run every night that reports red by email as main's runs do. Docs-only pushes run no content checks.
 Why: Jon, 14 Dec 2026: "a daily check (overnight) is an acceptable compromise, 1 day of a fault is not the end of the world."
 Shared tier: Project Claude adds the seven-field contract under this item before the cloud lane reaches it.
-
-## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
-
-What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed, Fermi Lab first (DAILY-FERMI waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
-Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
 
 ## LAPTOP-START-FOUR: Start on screen on a laptop for four games (lane: cloud; tier: Small)
 
