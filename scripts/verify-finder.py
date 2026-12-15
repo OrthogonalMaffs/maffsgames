@@ -101,7 +101,13 @@ def counts_for(cards, age_days=0):
 
 
 def most_played(cards, counts):
-    return [c['slug'] for c in sorted(cards, key=lambda c: (-counts['games'][c['slug']], title_key(c)))][:12]
+    use = counts['recent']['games'] if counts.get('recent') and any(counts['recent']['games'].values()) else counts['games']
+    return [c['slug'] for c in sorted(cards, key=lambda c: (-use.get(c['slug'], 0), title_key(c)))][:12]
+
+
+def with_recent(counts, games):
+    """The counts file as the redeployed Apps Script writes it: the same all-time figures plus the last 28 days."""
+    return dict(counts, recent={'days': 28, 'from': '2026-11-17', 'to': '2026-12-14', 'games': games})
 
 
 def open_page(browser, base, src, counts, tail='', size=(1280, 900)):
@@ -169,6 +175,19 @@ def view_faults(browser, base, src, cards):
     compare(page, 'daily', 'the header Daily link')
     out += errors
     ctx.close()
+
+    # MOST-PLAYED-28D: the last 28 days rule when the file has them, in an order that differs from all time; with none, all time.
+    flipped = {c['slug']: (len(cards) - i) * 3 for i, c in enumerate(cards)}
+    for label, c in [('recent counts', with_recent(counts, flipped)), ('recent counts all zero', with_recent(counts, {}))]:
+        want_now = most_played(cards, c)
+        ctx, page, errors = open_page(browser, base, src, c)
+        got = shown(page)
+        if got != want_now:
+            out.append('%s: Most played shows %s, expected %s' % (label, got[:12], want_now[:12]))
+        if label == 'recent counts' and want_now == most_played(cards, counts):
+            out.append('%s: the test data does not tell the 28 days from all time' % label)
+        out += errors
+        ctx.close()
 
     # Counts the page cannot trust: All games, quietly.
     for label, bad in [('8 days old', counts_for(cards, 8)), ('missing', None), ('unreadable', '{not json')]:
@@ -370,6 +389,8 @@ def main():
                         fails.append('plant %s: not caught' % name)
                 plants = [
                     ('Most played lowest first', 'return b.n - a.n ||', 'return a.n - b.n ||',
+                     lambda s: view_faults(browser, base, s, cards)),
+                    ('Most played ignores the last 28 days', "if (src && src.recent && typeof src.recent === 'object')", "if (false)",
                      lambda s: view_faults(browser, base, s, cards)),
                     ('a fifth daily game', "'52dle', 'maffscards'];", "'52dle', 'maffscards', 'split-it'];",
                      lambda s: view_faults(browser, base, s, cards)),
