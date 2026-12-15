@@ -850,15 +850,21 @@ def matrix(hdrs=None, timings=None, prev=None):
 
 def selected_matrix(m, run_all, selected):
     """(matrix, lines) for a change (CI-SPEED, 15 Dec 2026): the groups of `m` that hold at least one line the change selects,
-    and how many lines run. `run_all` true: every group, every line. Otherwise a line runs when its script (the first
-    scripts/<name>.py in its command, as the workflow's "Lines to run" step reads it) is in `selected`. A group with no such
-    line is left out, so its job never starts and pulls no image; a group that stays keeps every line and the step still
-    skips the unselected ones. `selected` None means no selection was given: everything."""
+    and how many lines run. `run_all` true: every group, every line. Otherwise a "Content verifiers" line runs when its script
+    (the first scripts/<name>.py in its command, as the workflow's "Lines to run" step reads it) is in `selected`; a group
+    with no such line is left out, so its job never starts and pulls no image. An "Answer lock" group is ALWAYS kept, every
+    line counted (Jon, 15 Dec 2026): ci-deps cannot derive what check-answer-lock.py depends on, because it reads the roster at
+    run time, so most game pages would not select it (todo CI-DEPS-RUNTIME). `selected` None means no selection: everything."""
     if run_all or selected is None:
         return list(m), sum(g["checks"].count("\n") for g in m)
     want, kept, n = set(selected), [], 0
     for g in m:
-        hit = [1 for line in g["checks"].split("\n") if line and script_of(line.split("|", 1)[-1]) in want]
+        lines = [line for line in g["checks"].split("\n") if line]
+        if g["name"].startswith(LOCK_PREFIX):
+            kept.append(g)
+            n += len(lines)
+            continue
+        hit = [1 for line in lines if script_of(line.split("|", 1)[-1]) in want]
         if hit:
             kept.append(g)
             n += len(hit)
@@ -1908,22 +1914,30 @@ def selftest():
           {"name": "Content verifiers 2", "checks": "C|python scripts/verify-c.py --x && python scripts/verify-c.py\n"},
           {"name": "Answer lock L1", "checks": "L|python scripts/check-answer-lock.py --shard 1/2\n"}]
     got, n = selected_matrix(mm, False, [])
-    check("no line selected: no group, 0 lines (the content job does not start)", got == [] and n == 0)
+    check("no content line selected: only the Answer lock groups stay, all their lines counted (they always run)",
+          [g["name"] for g in got] == ["Answer lock L1"] and n == 1)
+    got, n = selected_matrix(mm + [{"name": "Answer lock L2", "checks": "L|python scripts/check-answer-lock.py --shard 2/2\n"}], False, [])
+    check("a selection of 0 lines keeps every Answer lock group: 2 groups, 2 lines",
+          [g["name"] for g in got] == ["Answer lock L1", "Answer lock L2"] and n == 2)
+    got, n = selected_matrix([g for g in mm if not g["name"].startswith("Answer lock")], False, [])
+    check("no content line selected and no lock group in the matrix: no group, 0 lines (the content job would not start)",
+          got == [] and n == 0)
     got, n = selected_matrix(mm, False, ["scripts/verify-b.py"])
-    check("one verifier selected: only its group (its group keeps both lines), 1 line", [g["name"] for g in got] == ["Content verifiers 1"] and n == 1)
+    check("one verifier selected: its group (keeping both lines) and the lock group, 1 + 1 lines",
+          [g["name"] for g in got] == ["Content verifiers 1", "Answer lock L1"] and n == 2)
     got, n = selected_matrix(mm, False, ["scripts/verify-c.py", "scripts/check-answer-lock.py"])
-    check("a verifier in a group with a command run twice, and an answer-lock part, are selected: 2 groups, 2 lines",
+    check("a verifier in a group with a command run twice, and the always-kept lock group: 2 groups, 2 lines",
           [g["name"] for g in got] == ["Content verifiers 2", "Answer lock L1"] and n == 2)
     got, n = selected_matrix(mm, True, [])
     check("run_all: every group and line whatever is selected", len(got) == 3 and n == 4)
     got, n = selected_matrix(mm, False, None)
     check("no selection given: everything (the plan before CI-SPEED)", len(got) == 3 and n == 4)
     got, n = selected_matrix(mm, False, ["scripts/verify-zzz.py"])
-    check("a script no line runs selects nothing", got == [] and n == 0)
+    check("a script no line runs selects no content group (the lock group stays)", [g["name"] for g in got] == ["Answer lock L1"] and n == 1)
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         out = os.path.join(td, "o.txt")
-        for argv, want in ((["--github-output", out, "--run-all", "false", "--selected", "[]"], "selected_count=0"),
+        for argv, want in ((["--github-output", out, "--run-all", "false", "--selected", "[]"], "groups=[{"),
                            (["--github-output", out, "--run-all", "true", "--selected", "[]"], "groups=[{")):
             open(out, "w", newline="").close()
             sys.argv = ["ci-groups.py"] + argv
@@ -1938,7 +1952,12 @@ def selftest():
         with contextlib.redirect_stdout(io.StringIO()):
             main()
         with open(out, encoding="utf-8") as f:
-            check("nothing selected writes groups=[] (an empty matrix the job's `if` keeps from starting)", "groups=[]\n" in f.read())
+            text = f.read()
+        gl = [l for l in text.split("\n") if l.startswith("groups=")]
+        names = [g["name"] for g in json.loads(gl[0][len("groups="):])] if gl else []
+        cnt = [l for l in text.split("\n") if l.startswith("selected_count=")]
+        check("nothing selected on the real matrix writes only the Answer lock groups, counted in selected_count (they always run)",
+              bool(names) and all(n.startswith(LOCK_PREFIX) for n in names) and cnt and cnt[0] != "selected_count=0")
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 

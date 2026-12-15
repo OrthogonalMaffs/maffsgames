@@ -36,8 +36,9 @@ name: check-site
 # SELECTIVE RUNS (4 Oct 2026, canon §7.8; CI-SPEED, 15 Dec 2026). The repo is public, so Actions minutes are free; what a
 # PR costs is wall-clock. The "plan" job asks scripts/ci-deps.py which content verifiers the change can affect (a
 # dependency map DERIVED from each verifier's source and the pages it tests, never a hand-kept list), and the content
-# job starts only the groups ("Content verifiers", "Answer lock") that hold a selected line; when the change selects no
-# line, the content job does not start at all (the Gate reads the plan's selected_count, scripts/ci-gate.py). The
+# job starts only the "Content verifiers" groups that hold a selected line, and always every "Answer lock" group (ci-deps
+# cannot derive that check's dependency: it reads the roster at run time; todo CI-DEPS-RUNTIME). If a matrix ever held no
+# group, the content job would not start and the Gate would read the plan's selected_count (scripts/ci-gate.py). The
 # site-wide jobs and the leaderboard-coverage job always run. A pull request selects from its own files; a push to
 # main selects from that push's own change (ci-deps.py --push: the squash merge's diff from its parent, or from the
 # event's before commit when the push carried more than one). A change to CI itself (.github/, scripts/ci-*,
@@ -634,11 +635,11 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"
 
-      # Which of this group's lines run. Site-wide groups run every line; a "Content verifiers" or "Answer lock"
-      # group runs the lines whose script the plan selected (all of them on a run that selects everything: the
-      # schedule, a manual run, a push or a PR that changes CI). Canon §7.8 says the answer-lock parts are selected
-      # like the content groups; this step used to name only "Content verifiers", so they ran on every change
-      # (CI-SPEED, 15 Dec 2026). A group with nothing selected skips its setup too.
+      # Which of this group's lines run. Site-wide groups run every line; a "Content verifiers" group runs the lines whose
+      # script the plan selected (all of them on a run that selects everything: the schedule, a manual run, a push or a PR
+      # that changes CI). An "Answer lock" group always runs every line, on every change (Jon, 15 Dec 2026): ci-deps cannot
+      # derive the check's dependency, because it reads the roster at run time (todo CI-DEPS-RUNTIME). A content group with
+      # nothing selected is not started at all (ci-groups.py selected_matrix).
       - name: Lines to run
         id: lines
         shell: bash
@@ -652,7 +653,7 @@ jobs:
           while IFS='|' read -r label cmd; do
             [ -z "$label" ] && continue
             script=$(grep -oE 'scripts/[A-Za-z0-9_.-]+\.py' <<< "$cmd" | head -1)
-            if [[ "$GROUP" != "Content verifiers"* && "$GROUP" != "Answer lock"* ]] || [ "$RUN_ALL" = "true" ] || grep -qF "\"$script\"" <<< "$SELECTED"; then
+            if [[ "$GROUP" != "Content verifiers"* ]] || [ "$RUN_ALL" = "true" ] || grep -qF "\"$script\"" <<< "$SELECTED"; then
               run+="$label|$cmd"$'\n'; n=$((n + 1))
             else
               echo "skipped  $label  (not selected: nothing it depends on changed)"; skipped=$((skipped + 1))
