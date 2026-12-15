@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,36 +16,35 @@
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/burst.js" defer></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
 <link rel="stylesheet" href="../../schools/assets/calculator.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root{
---bg:#0f1117;--surface:#1a1d27;--surface-alt:#1e2235;--border:#2a2f45;
---text:#e8eaf0;--muted:#868b9a;
---blue:#4689f6;--orange:#f97316;
---green:#22c55e;--green-dim:rgba(34,197,94,0.12);
---red:#ef4444;--red-dim:rgba(239,68,68,0.12);
---amber:#f59e0b;--teal:#0fa89a;--teal-dim:rgba(13,148,136,0.25);
---wrong:var(--red);--accent:var(--teal);--hint:#94a3b8;--on-accent:#fff;--font-text:'Outfit',sans-serif;--font-num:'JetBrains Mono',monospace;
+--blue:#1d4ed8;--orange:#9a3412;
+--green:#166534;--green-dim:color-mix(in srgb,var(--green) 10%,var(--surface));
+--red:#b91c1c;--red-dim:color-mix(in srgb,var(--red) 9%,var(--surface));
+--amber:#92400e;--teal:#0f766e;--teal-dim:color-mix(in srgb,var(--teal) 13%,var(--surface));
+--accent:var(--teal);--primary:var(--teal);--on-primary:#fffdfa;--on-accent:#fffdfa;
+--sky:#0369a1;--sky-dim:color-mix(in srgb,var(--sky) 12%,var(--surface));--sky-line:color-mix(in srgb,var(--sky) 40%,transparent);--blue-dim:color-mix(in srgb,var(--blue) 11%,var(--surface));--blue-line:color-mix(in srgb,var(--blue) 40%,transparent);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 
 /* Header */
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
 .back-link{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500}
 .back-link:hover{color:var(--text)}
-.header-div{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.header-div{width:1px;height:18px;background:var(--border)}
 .header-title{font-size:17px;font-weight:700}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:12px}
 .score-display{font-size:14px;font-weight:600;color:var(--muted)}
 .score-display span{color:var(--teal)}
 .level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em}
-.level-pill.core{background:rgba(14,165,233,0.15);color:#0ea5e9;border:1px solid rgba(14,165,233,0.3)}
-.level-pill.gcse{background:rgba(59,130,246,0.15);color:var(--blue);border:1px solid rgba(59,130,246,0.3)}
+.level-pill.core{background:var(--sky-dim);color:var(--sky);border:1px solid var(--sky-line)}
+.level-pill.gcse{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue-line)}
 
 /* Progress bar */
 .progress-wrap{width:100%;height:4px;background:var(--border);position:relative}
@@ -60,16 +59,16 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .start-sub{color:var(--muted);text-align:center;margin-bottom:28px;line-height:1.7;font-size:15px}
 .session-label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;text-align:center}
 .session-row{display:flex;gap:12px;justify-content:center;margin-bottom:28px}
-.session-btn{padding:12px 28px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.session-btn{padding:12px 28px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:16px;font-weight:600;cursor:pointer;transition:all 0.15s}
 .session-btn:hover,.session-btn.selected{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
 .level-select{display:flex;gap:12px;margin-bottom:20px;justify-content:center;flex-wrap:wrap}
-.level-btn{padding:12px 24px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.level-btn{padding:12px 24px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.15s}
 .level-btn:hover{border-color:var(--teal)}
 .level-btn.selected{border-color:var(--teal);background:var(--teal-dim)}
 .level-info{background:var(--surface);border-radius:12px;padding:18px 20px;margin-bottom:12px;border-left:3px solid var(--teal)}
 .level-info h3{font-size:15px;font-weight:700;margin-bottom:4px}
 .level-info p{font-size:13px;color:var(--muted);line-height:1.5}
-.start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
+.start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--on-primary);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
 .start-btn:hover{opacity:0.9}
 
 /* Game screen */
@@ -84,10 +83,10 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .option-label{font-size:14px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.03em}
 .option-a .option-label{color:var(--blue)}
 .option-b .option-label{color:var(--orange)}
-.detail-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.detail-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 35%,transparent)}
 .detail-row:last-child{border-bottom:none}
 .detail-key{font-size:13px;color:var(--muted);font-weight:500}
-.detail-value{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--text)}
+.detail-value{font-family:var(--font-num);font-size:13px;font-weight:600;color:var(--text)}
 
 /* Conclusion cards */
 .conclusions-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
@@ -103,7 +102,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .explanation-panel{background:var(--surface-alt);border-left:4px solid var(--amber);border-radius:8px;padding:20px 22px;margin-bottom:20px;opacity:0;transform:translateY(16px);transition:opacity 0.25s,transform 0.25s}
 .explanation-panel.show{opacity:1;transform:translateY(0)}
 .explanation-label{font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
-.explanation-text{font-size:14px;color:#cbd5e1;line-height:1.7}
+.explanation-text{font-size:14px;color:var(--muted);line-height:1.7}
 
 
 /* Results screen */
@@ -114,7 +113,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .result-card .score{font-size:32px;font-weight:800;color:var(--teal)}
 .result-card .sub{font-size:13px;color:var(--muted);margin-top:4px}
 .pb-badge{background:var(--teal-dim);color:var(--teal);font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;display:inline-block;margin-bottom:16px}
-.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--on-primary);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .play-again-btn:hover{opacity:0.9}
 .pb-line{text-align:center;margin-bottom:16px;color:var(--muted);font-size:14px}
 
@@ -176,19 +175,19 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 }
 
 /* Method modal */
-.method-btn{display:block;margin:1rem auto;padding:.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s}.method-btn:hover{border-color:var(--teal);color:var(--text)}
-.method-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}.method-overlay.show{display:flex}
+.method-btn{display:block;margin:1rem auto;padding:.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s}.method-btn:hover{border-color:var(--teal);color:var(--text)}
+.method-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--text) 55%,transparent);z-index:100;align-items:center;justify-content:center}.method-overlay.show{display:flex}
 .method-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;max-width:560px;width:92%;max-height:80vh;overflow-y:auto}
 .method-box h2{font-size:1.1rem;font-weight:700;color:var(--teal);margin-bottom:1rem}
 .method-section{margin-bottom:1rem;padding:.8rem;background:var(--bg);border-radius:8px;font-size:.85rem;line-height:1.8}
 .method-section strong{color:var(--teal);display:block;margin-bottom:.3rem}
-.method-close{display:block;margin:1rem auto 0;padding:.4rem 1.5rem;border:none;border-radius:8px;background:var(--teal);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer}
+.method-close{display:block;margin:1rem auto 0;padding:.4rem 1.5rem;border:none;border-radius:8px;background:var(--teal);color:var(--on-primary);font-family:var(--font-text);font-size:.85rem;font-weight:600;cursor:pointer}
 
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
@@ -291,9 +290,9 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
   </div>
   <div class="pb-line" id="pbLine"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--primary);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
   <button class="play-again-btn" onclick="resetToStart()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
 </div>
 
@@ -1774,13 +1773,13 @@ function resetToStart() {
   document.getElementById('methodValue').innerHTML=
     '<strong>Comparing two deals by unit cost</strong>'+
     'A gym offers two membership options:<br><br>'+
-    '<b style="color:#3b82f6">Option A:</b> \u00A312 per month, 12-month contract = '+k('12 \\times 12 = \\pounds144')+' total<br>'+
-    '<b style="color:#f97316">Option B:</b> Pay-as-you-go at \u00A34.50 per visit<br><br>'+
+    '<b style="color:var(--blue)">Option A:</b> \u00A312 per month, 12-month contract = '+k('12 \\times 12 = \\pounds144')+' total<br>'+
+    '<b style="color:var(--orange)">Option B:</b> Pay-as-you-go at \u00A34.50 per visit<br><br>'+
     'You plan to visit <b>3 times per week</b> for the full year.<br>'+
     'Total visits: '+k('3 \\times 52 = 156')+' visits.<br><br>'+
-    '<b style="color:#3b82f6">Option A cost per visit:</b>'+
+    '<b style="color:var(--blue)">Option A cost per visit:</b>'+
     K('\\frac{\\pounds144}{156} = \\pounds0.92 \\text{ per visit}')+
-    '<b style="color:#f97316">Option B total cost:</b>'+
+    '<b style="color:var(--orange)">Option B total cost:</b>'+
     K('156 \\times \\pounds4.50 = \\pounds702')+
     '<b>Recommendation:</b> Option A is significantly better value \u2014 you save \u00A3558 over the year. The monthly contract gives a unit cost of 92p per visit versus \u00A34.50 per visit.<br><br>'+
     '<em style="color:var(--muted)">Tip: always convert to the same unit (per item, per month, per litre, etc.) to make a fair comparison.</em>';
