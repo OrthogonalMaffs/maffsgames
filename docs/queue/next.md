@@ -8,9 +8,9 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## MOST-PLAYED-28D: Most played by the last 28 days (lane: home; tier: Medium)
+## CALC-CLEAR-ON-RIGHT: a right answer clears the calculator, except mid-question (lane: home; tier: Medium)
 
-What: docs/todo.md row MOST-PLAYED-28D. Jon ruled (14 Dec 2026): 28 days, all-time as fallback. The Apps Script change goes in docs/apps-script-endpoint.js; the PR body says plainly "Jon: redeploy the Apps Script after this merges", and writes the same in decisions.md as For Jon. Until he does, the page shows the all-time list.
+What: docs/todo.md row CALC-CLEAR-ON-RIGHT and its saved contract (docs/history/contracts/2026-11-20-calc-implied-mult.md). Jon ruled (14 Dec 2026): clear on a right answer, but not between parts of one multi-part question; it clears when the whole question is finished (Growth and Decay's CM2 keeps k for its later part). Shared calculator.js: the selftest covers a single question and a multi-part one.
 
 ## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
 
@@ -186,14 +186,6 @@ What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number aske
 ## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
 
 What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
-## YEAR6-KS3-TAGS: five Year 6 games also tagged KS3 (lane: home; tier: Small)
-
-What: docs/todo.md row 3.14 (first part). Jon ruled (14 Dec 2026): add KS3 to probability-pioneer, like-terms-collector, new-shapes, shape-shifter and decimal-detective, keeping Year 6 (roster, data/games.json, portal cards, through the existing tools). Seven Bridges and Truth Buster are not part of this ruling.
-
-## CALC-CLEAR-ON-RIGHT: a right answer clears the calculator, except mid-question (lane: home; tier: Medium)
-
-What: docs/todo.md row CALC-CLEAR-ON-RIGHT and its saved contract (docs/history/contracts/2026-11-20-calc-implied-mult.md). Jon ruled (14 Dec 2026): clear on a right answer, but not between parts of one multi-part question; it clears when the whole question is finished (Growth and Decay's CM2 keeps k for its later part). Shared calculator.js: the selftest covers a single question and a multi-part one.
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
