@@ -61,7 +61,7 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       commits/<sha>, are all under docs/queue/; a commit that touches any other path, one whose files cannot be read or
       are cut off, and a person's skip-marker commit anywhere else are judged as before (no run: refused).
   (b'') the nightly (CI-SPEED, 15 Dec 2026, Amendment 1): a push to main now checks only what it changed, so the full run is
-      the manual nightly (workflow_dispatch on main at 01:47 UK, Project Claude's scheduled task; a schedule run counts the
+      the nightly (the 01:47 UTC schedule, and optionally a workflow_dispatch on main from Project Claude's scheduled task; each counts the
       same). Refused while main's newest COMPLETED full run is failure, cancelled or timed out and no newer one passed,
       naming its failed jobs; a newer green full run clears it (it is then the newest). A full run being re-run (attempt 2,
       not finished) is waited on. The one start-up rerun applies to it as to a PR's run. If no full run has completed in the

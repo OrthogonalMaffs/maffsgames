@@ -42,16 +42,18 @@ name: check-site
 # main selects from that push's own change (ci-deps.py --push: the squash merge's diff from its parent, or from the
 # event's before commit when the push carried more than one). A change to CI itself (.github/, scripts/ci-*,
 # requirements*.txt) or to a path in no known area runs everything, and so does a merge commit, an unreadable
-# parent or a forced push. PRs and pushes to main run what the change selects; the nightly manual run (started at 01:47 UK
-# by Project Claude's scheduled task, a workflow_dispatch on main) runs EVERYTHING, and so does any other manual run. A
-# failure there is a red run on main, and merge-pr.py refuses while it is red. This file has no schedule: GitHub starts
-# schedules late (hours, 14 Dec 2026).
+# parent or a forced push. PRs and pushes to main run what the change selects; the NIGHTLY full run runs EVERYTHING: the
+# schedule below (01:47 UTC), which GitHub may start hours late (14 Dec 2026), and an optional manual run on main (a
+# workflow_dispatch, which Project Claude's scheduled task may start at 01:47 UK). Both count as full runs: a failure there
+# is a red run on main, and merge-pr.py refuses while it is red.
 # The "gate" job is the one check that sums up a run (for branch protection, later).
 
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "47 1 * * *"          # 01:47 UTC every night: the full run (CI-SPEED; it was Mondays 05:17)
   workflow_dispatch:
 
 # A new push to a PR supersedes its running checks; runs on main are never cancelled.
@@ -144,7 +146,7 @@ jobs:
   # run's own ci-timing-* files after the content groups and judges the lines this change selects at the larger of
   # main's median and this run's time, and a line with no median at this run's time, with --check's own rules
   # (contract PR-MEASURED, Jon's ruling 25 Oct 2026; canon 7.8.1). It runs on every event, so the Gate never sees it
-  # skipped: on main, a manual run, and on a PR that ran no verifier, it says why and passes.
+  # skipped: on main, the schedule, a manual run, and on a PR that ran no verifier, it says why and passes.
   pr-budget:
     name: PR budget (measured times)
     needs: content
@@ -176,7 +178,7 @@ jobs:
   # canon §0.4): every fix PR used to regenerate it, so any two PRs conflicted. On a push to main, once the Gate
   # has passed, this job regenerates it from the newest main and commits it as the workflow's GITHUB_TOKEN if it
   # changed ("[skip ci]": a push by GITHUB_TOKEN starts no workflow anyway). If main moves between the fetch and
-  # the push, it fetches and regenerates again. Never runs on a PR or a manual run.
+  # the push, it fetches and regenerates again. Never runs on a PR, the schedule or a manual run.
   register:
     name: Regenerate REGISTER.md (main only)
     needs: gate
@@ -254,9 +256,9 @@ jobs:
     name: CI timings and pack (main only)
     needs: [gate, plan]
     # CI-SPEED: only a run that ran EVERY line records timings (its packing reads each line's median); a push that selected a
-    # few verifiers does not, and the nightly full run (a manual run) does.
+    # few verifiers does not, and the nightly full run (scheduled or manual) does.
     if: >-
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
       && needs.gate.result == 'success' && needs.plan.outputs.run_all == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -634,7 +636,7 @@ jobs:
 
       # Which of this group's lines run. Site-wide groups run every line; a "Content verifiers" or "Answer lock"
       # group runs the lines whose script the plan selected (all of them on a run that selects everything: the
-      # nightly manual run, a push or a PR that changes CI). Canon §7.8 says the answer-lock parts are selected
+      # schedule, a manual run, a push or a PR that changes CI). Canon §7.8 says the answer-lock parts are selected
       # like the content groups; this step used to name only "Content verifiers", so they ran on every change
       # (CI-SPEED, 15 Dec 2026). A group with nothing selected skips its setup too.
       - name: Lines to run
@@ -788,7 +790,7 @@ jobs:
   # verifier's own "# ci-line:" headers (scripts/ci-groups.py; group names and timeouts in its GROUPS), so a new
   # verifier never edits this file. Same container, same steps, same job names as when the groups were listed
   # in check-site's matrix: "Lines to run" still runs only the lines the plan selected on a PR, everything on
-  # main on a manual run. The Gate needs this job, so a group that fails, is cancelled or is
+  # main, the schedule and a manual run. The Gate needs this job, so a group that fails, is cancelled or is
   # skipped (a plan failure) fails the run.
   content:
     name: ${{ matrix.name }}

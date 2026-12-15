@@ -1682,8 +1682,7 @@ A schedule GitHub never starts sends nothing, so `.github/workflows/scheduled-wa
 reason (`as_of 2026-10-25T10:00:00Z is 30.0 hours old (limit 24): the daily answer-counts job has not committed a figure since`), when the
 committed `schools/assets/answer-counts.json` is over 24 hours old (`fetch-answer-counts.py --check --fresh`; its selftest plants stale files in every offset form). That failed run is
 its own alert. The check-site's `--check` enforces the 24 hours only in a scheduled run (`GITHUB_EVENT_NAME == schedule`), so a push or a pull
-request never goes red because the daily job is behind. check-site.yml has had no schedule since CI-SPEED (15 Dec 2026), so
-no run enforces it until that is decided (raised in CI-SPEED's review).
+request never goes red because the daily job is behind; the nightly schedule (01:47 UTC) enforces it daily.
 
 **The homepage remembers its last live figure for the session** (Jon, 26 Oct 2026, option b). After the live figure is shown it is stored in
 `sessionStorage` (`maffsAnswerCount`: the figure and its `since`, on the viewer's own device, never sent). On load the count starts from it
@@ -1822,7 +1821,7 @@ grew with the number of games, not with the size of the change.
 | --- | --- |
 | Pull request | Every site-wide check (tiers 1-2 in four shards, links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator; tier 4 bank extraction and lint; the shared-asset tests; leaderboard coverage), plus the content verifiers `scripts/ci-deps.py` selects for the files the PR changes |
 | Push to main (every merge) | What the merge's own change selects (CI-SPEED, 15 Dec 2026): `ci-deps.py --push`, the same rules as a PR, from the merge's diff against its parent (or the push's `before` commit when a push carried several). A change to CI, a path in no known area, a merge commit with two parents, an unreadable parent or a forced push runs **everything** |
-| Manual (`workflow_dispatch`), the nightly full run | **Everything**. Project Claude's scheduled task starts it on main at 01:47 UK every night (GitHub's own schedules start hours late: 14 Dec); check-site.yml has no `schedule` |
+| Nightly (`schedule`, 01:47 UTC) and manual (`workflow_dispatch`) | **Everything**. GitHub starts schedules late (hours, 14 Dec), so Project Claude's scheduled task may also start a dispatch on main at 01:47 UK; both count as full runs for merge-pr.py (b'') |
 
 - **The selection is derived, never kept by hand.** `scripts/ci-deps.py` reads the checks (the site-wide
   jobs from `check-site.yml`, the "Content verifiers" groups from each script's `# ci-line:` header, §7.8.2;
@@ -3674,8 +3673,12 @@ and writes `selected_count`; with none the content job does not start (`if: sele
 excuses that skip only when `selected_count` is 0, so a content job skipped or cancelled for any other reason still fails it. A push
 selects from its own change (`ci-deps.py --push`; a CI change, an unknown path, a two-parent HEAD, an unreadable parent or a forced
 push runs everything; a push carrying several commits diffs from the event's `before`, a superset of HEAD^1). The full run is the
-manual nightly (01:47 UK, Project Claude's scheduled task; check-site.yml has no schedule, as GitHub starts schedules hours late);
+nightly: a `schedule` (01:47 UTC), which GitHub may start late, plus an optional manual `workflow_dispatch` on main (Project Claude's scheduled task); both count as full runs;
 `merge-pr.py` (b'') refuses while main's newest completed full run is red and warns after 36 hours without one. Side effects: the
 Answer lock groups are now selected like the content groups (canon §7.8 always said so; the step named only "Content verifiers", so
-they ran on every change); the timings job records only a run that ran every line, so the nightly now commits timings; the
-answer-counts freshness check (`--check` in a scheduled run only) is enforced by no run.
+they ran on every change); the timings job records only a run that ran every line, so the nightly (scheduled or manual) commits timings; the
+nightly schedule enforces the answer-counts freshness check (`--check` in a scheduled run only) again daily.
+
+## LOCAL-BROWSER-PIN: local layout figures need CI's Playwright (15 Dec 2026)
+
+CI measures layout in Microsoft's Playwright image at the version pinned in `requirements-ci.txt`. A different Playwright brings a different Chromium and text can wrap differently: on 11 Dec 2026 Surd Simplifier's 944 px fold failure could not be reproduced in Chromium 158 against CI's 153 (the prompt of `alevel[16]` wrapped to a fourth line in 153 only). `scripts/local_browser.py` compares the installed Playwright with the pin and prints "matches", "differs" (local fold figures are a guide only) or, where the pinned Chromium cannot be downloaded (as in the cloud session, where cdn.playwright.dev is refused), says so and points to the Gate. `measure-phone-fit.py` and `measure-large-screen.py` print its line once at their start. It reports and never fails a run; the PR's phone-fit stays the judge.

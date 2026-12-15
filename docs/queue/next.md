@@ -8,19 +8,61 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## EQUATLE-LB-DATE: Equatle's daily leaderboard date from the UK day (lane: home; tier: Small)
+## MOST-PLAYED-28D: Most played by the last 28 days (lane: home; tier: Medium)
 
-What: `games/equatle/index.html:1029` writes the daily leaderboard's date label from the device's date. Take it from `MaffsDay` (schools/assets/uk-day.js), as the rest of Equatle's daily now is.
-Why: UK-DAY (#1064) moved the puzzle to the UK day; a device in another time zone still shows the wrong date over the board.
-Done when: the label matches the UK date at any device time zone; a case in Equatle's verifier (or check-site's clock scan) catches a device-date label.
+What: docs/todo.md row MOST-PLAYED-28D. Jon ruled (14 Dec 2026): 28 days, all-time as fallback. The Apps Script change goes in docs/apps-script-endpoint.js; the PR body says plainly "Jon: redeploy the Apps Script after this merges", and writes the same in decisions.md as For Jon. Until he does, the page shows the all-time list.
 
-## FQE-PANEL: Four Quadrant Explorer's answers, feedback and Next on the grid (lane: home; tier: Medium)
+## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
 
-What: in `games/four-quadrant-explorer/`, put the read question's four answer buttons, and after any answer the feedback line and Next, in one panel laid over the grid, on whichever edge (top or bottom; bottom if both are clear) does not cover the answer. Size the grid to the screen's height as well as its width (never under 260 px). A wrong plot keeps "The correct position was (x, y)." and adds the first matching line: swapped x and y: "You went up before you went along. x comes first: along the corridor, then up the stairs."; both signs flipped: "Both signs flipped. Negative x is left of 0, negative y is below it."; x sign only: "Right distance, wrong way along. Negative x is left of 0, positive x is right."; y sign only: "Right distance, wrong way up. Negative y is below 0, positive y is above."; anything else: "Start at (0, 0): go along to x first, then up or down to y." Jon wrote these lines; use them word for word.
-Logging: every question_answered gets `question_id` ("plot:x,y", "read:x,y" or "shape:x,y") and `detail` ("tap:a,b" for a tap, "pick:" + the option's text for a read answer). Take the game off `scripts/question-id-warn.json`. Add the item to the privacy page's list: "In games where you tap a grid or pick an answer, which point was tapped or which answer was picked. Nothing typed is ever sent." Jon approved this collection on 14 Dec 2026.
-Why: a Year 6 class (East Kilbride) uses it now; Next and two of the four read answers sit below the screen on a phone and on a laptop, and a wrong plot says nothing about the slip.
-Done when: at 320x568, 375x667, 390x844 (normal and Aa) and 1280x720, 1366x768 the answers, feedback and Next are on screen on every question in all three banks; the verifier checks that, the five slip lines and the two log fields; the laptop known-failure entry is gone; a line on /updates/.
-Limits: banks, marking, scoring, drawing and leaderboard unchanged; read and shape feedback wording unchanged. The phone-fit tool only measures the first question and does not fail a phone Next: say so in the PR, do not change the tool here.
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+FREE-TEXT. Home lane, Shared tier: stop at Gate green for Project Claude's review and Jon's "merge". From Project Claude, 15 Dec 2026, against main at 0d69a1e5. Jon approved the spec on 15 Dec 2026, 09:07 (typed answers a near-future priority, 10 Dec; build the shared input now with The HC Factor as the test, unlisted until Jon plays it, 14 Dec 23:56; "expand" accepts uncollected terms, "expand and simplify" does not, 15 Dec 09:04).
+
+TASK: Build MaffsExpr, a shared typed-algebra answer input (one box, read back in KaTeX, marked by value and by form), add algebra keys to MaffsKeypad, and rebuild The HC Factor's typed steps on it; The HC Factor stays unlisted.
+
+ROOT CAUSE: There is no way on the site to type an algebraic answer. The HC Factor fakes it with bracket-shaped number boxes (hc-factor-gen.js LAYOUTS, :76-84; drawn at games/hc-factor/index.html:316-320), which give the answer's shape away; its x and brackets are plain text, not KaTeX (:318, esc(tk.lit)); it loads no keypad; it is on check-large-screen.py's NOT_YET (:168). Every game that should take a typed expression has the same gap.
+
+CLASS CHECK: Architectural: a shared component (schools/assets/expr-input.js) and a shared keypad change (keypad.js), because typed algebra is wanted in many games (The 6 P's, Equation Builder, Simultaneous Solver, d by dx? Why?). The HC Factor is the first adopter, not the place the parser lives.
+
+EXACT CHANGE:
+1. schools/assets/expr-input.js, window.MaffsExpr:
+   a. mount(host, {variable: 'x', keypad: true, onChange}) draws one text box and a live read-back line under it; returns {value(), parse(), clear(), focus(), disable()}.
+   b. parse(text) -> {ok: true, tree, factors, poly} or {ok: false, why}. Integer coefficients; one variable (default x); + and −; times as *, ×, · or implied (2x, 3(…), )(, x(); brackets; powers typed x² or x^2, degree at most 3; unary minus; spaces ignored. Decimals, fractions, division and any other letter are refused with a reason. factors: the product as typed (a number, then each factor's polynomial); poly: all multiplied out. Reasons are short and plain, e.g. "A bracket isn't closed.", "Use x as the letter.", "Something is missing after the +."
+   c. The read-back is KaTeX built from the parsed tree (never from the raw text), highest power first; when parse fails the reason shows in its place. An unreadable entry is never marked and never counts as an attempt.
+   d. mark(parsed, {target, form, slips, generic, formatWhy}) -> {kind: 'right'|'format'|'slip'|'wrong', why}. Forms:
+      - 'expanded': no brackets; any order; like terms may be uncollected.
+      - 'expanded-simplified': as expanded, and each power appears once, else format "Nearly: collect the like terms."
+      - 'factorised': a product of brackets that multiplies out to the target; brackets in either order; (3 + x) the same as (x + 3).
+      - 'fully-factorised': as factorised, and the outside factor is the highest common factor (number and x) with a positive number, nothing common left inside; else format with formatWhy, prefixed "Take out a positive factor." where the sign is the fault.
+      A value that is not the target: matched against slips by polynomial, else wrong with generic. An answer in the wrong form for its question (brackets for "expand", an expansion for "factorise") is format with a one-line reason, not wrong.
+   e. Theme tokens only; the box, read-back and messages pass contrast; 44 px tap targets.
+2. schools/assets/keypad.js: keys {algebra: true} adds x, x², (, ) and + (minus exists), keeping the existing key size; x² types the two characters "x²". check-keypad.py extended: the algebra keys type into the target and nothing else changes without the option.
+3. scripts/test-expr-input.py (a new CI line by its ci-line header): every answer in The HC Factor's bank (all six stages) typed at least four equivalent ways (spacing, order, ^2 and ², *, implied times) parses to the same poly and marks right in its form; each form's right, format, slip and wrong cases; every reason message; plants caught: an expansion accepted for "factorise"; a partial factorisation accepted as fully factorised; an unreadable entry marked wrong; x^2 read as 2x; uncollected terms accepted for "expand and simplify".
+4. The HC Factor (games/hc-factor/index.html and hc-factor-gen.js):
+   - each 'boxes' step becomes one MaffsExpr box. Forms: Stages 1 and 2 'expanded'; Stage 4 'expanded-simplified' (its stem says "Expand and simplify", hc-factor-gen.js:238); Stage 3 'fully-factorised'; Stage 6 'factorised' after its sign-grid step. Stage 5 (the sign grid) stays three buttons.
+   - the bank's target, slips, generic and FORMAT_WHY are reused; mark() gains the typed path; LAYOUTS and evalForm may go once nothing uses them. verify-hc-factor.py keeps recomputing every answer through its own path and plays typed answers through the new marking.
+   - every x and expression on screen in KaTeX; the keypad with algebra keys on touch screens; the game joins the large-screen layer (off NOT_YET, apply-large-screen.py); Stage 6 gets its leaderboard (firebase-leaderboard.js:137 already has 'stage-6').
+   - phone fit at 320x568, 375x667, 390x844 in normal and Aa, and 1280x720, 1366x768: the box, the read-back, the keypad and Next on screen.
+5. Canon §7.1 (a short MaffsExpr entry beside MaffsAnswer) and §12 (FREE-TEXT: reason and Jon's rulings above). The todo row FREE-TEXT is rewritten to what is still owed (the later adopters) under TODO-TRIM. No /updates/ line while The HC Factor is unlisted.
+
+DO NOT TOUCH:
+- answer.js (MaffsAnswer), fraction-input.js, calculator.js, except what the keypad change needs;
+- every other game; The HC Factor's stage order, theme, personality, judges' lines and listing (it stays unlisted);
+- analytics: no new field, nothing typed is ever sent; question_answered stays as it is (QUESTION-ID-BUILD is a separate item);
+- Gate files (workflow, scripts/ci-*, ci_shards.py, merge-pr.py, check-context-size.py, check-changed.py); docs/queue/ beyond the claim and the deletion.
+
+SUCCESS CONDITION:
+- Typing 2x(2x + 3), 2x (3 + 2x) or 2*x*(2x+3) for "Factorise fully 4x² + 6x" marks right; 4x² + 6x marks format (wrong form); 2(2x² + 3x) marks format (not fully factorised); (x+2)(x+3) typed in reverse marks right for Stage 6; x² + 2x + 3x + 6 marks format in Stage 4 and right where the question says "Expand"; "2x(2x + 3" shows "A bracket isn't closed." and marks nothing.
+- test-expr-input.py, check-keypad.py and verify-hc-factor.py pass with their plants; phone fit and large-screen pass for hc-factor; the Gate is green.
+- Project Claude reviews, Jon says merge; then Jon plays all six stages from https://maffsgames.co.uk/games/hc-factor/ and gives feedback before any listing.
+
+STOP IF:
+- a form rule would mark a mathematically equal, correctly formed answer wrong, or the bank holds an answer the parser cannot read: write docs/queue/decisions.md and carry on with the rest;
+- the keypad change would alter any existing game's keypad without the algebra option;
+- a check still fails after your second fix (the standing rule);
+- a push is refused (never force).
+```
 
 ## In progress (cloud)
 
@@ -28,11 +70,6 @@ Limits: banks, marking, scoring, drawing and leaderboard unchanged; read and sha
 
 What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed, Fermi Lab first (DAILY-FERMI waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
 Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
-
-## END-TASK-CLOSED: the clean-up script accepts a superseded pull request (lane: home; tier: Small)
-
-What: `scripts/end-task.py` refuses a branch whose pull request is closed, not merged, so its folder stays for ever (claude/lane-flow, #1066, carried into #1068). Let it also clean up a closed PR when its body or a comment names the PR that replaced it and that PR has merged; it still keeps its copy of data/audit/ and dist-packs/ first. Then clean up claude/lane-flow.
-Done when: the selftest covers merged (as now), closed-and-replaced (cleans up) and closed with no replacement (still refuses).
 
 ## DAILY-FERMI: a daily Fermi question, sixth tile on the Daily view (lane: home; tier: Medium; take it only once cloud's Fermi Lab new-look PR has merged)
 
@@ -95,14 +132,6 @@ What: redraw the cover so the two front cards are clearly two cards (an edge, a 
 
 What: the hub shows no level tags for probability-paradox and bearing-blitz. Find where the hub reads a game's levels and why these two come out empty; fix it at that source so every game is read the same way, and add the case to scripts/check-leaderboard-coverage.js (docs/todo.md row LB-LEVELS). If the fix is in a shared file under schools/assets/, it is the home lane's: write decisions.md.
 
-## ANALYTICS-RETRY-RULE: write the logging rules Jon has already ruled into the analytics rules file (lane: home; tier: Small)
-
-What: `.claude/rules/analytics.md` gains a short section stating, as Jon ruled (13-14 Nov 2026; docs/todo.md row ANALYTICS-RETRY-RULE has the wording and sources): one question_answered per question, correct = right first time, attempts = tries; a multi-part step marked as a whole is one question (Chart Interrogator's Phase 2); "Completed" means ended, not won; and which count the Dashboard uses where a game sends more question_answered than its questions_answered. Docs only; no game or script changes. Move the row to todo-done.
-
-## LOCAL-BROWSER-PIN: local layout measurements use CI's Playwright version, or defer to the Gate (lane: home; tier: Small)
-
-What: docs/todo.md row LOCAL-BROWSER-PIN. A small helper (scripts/, not a Gate file) that compares the installed Playwright with requirements-ci.txt's pin and prints either "matches" or "differs: local fold figures are a guide only, the PR's phone-fit is the judge". The measuring scripts call it once at the start and print its line. One AGENTS.md line (under 300 bytes, reason in canon §12) pointing to it. When the pinned browser cannot be downloaded, the helper says so and the lane relies on the Gate.
-
 ## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
 
 What: canon §7.6.1 and docs/history/contracts/2026-12-10-aa-phone-fold.md: fold.css has an opt-in component (`maffs-fb-pic`, `maffs-spare` in `maffs-fb-open`, `maffs-fb-more`) that folds feedback away in Aa on a phone; It's Just Base 60, Bruv is its first adopter and the pattern. Adopt it in the 30 games on scripts/phone-fit-state.json known-failures "aa", Year 6, KS3 and GCSE games first (think-of-a-number, negative-number-line, better-value, terrible-advice, spot-the-muppet, wrong-on-the-internet, maths-court, equation-builder, word-problem-decoder, circle-theorem-spotter, quadratic-factoriser, probability-paradox, ...), 3-5 games a PR, one game a commit.
@@ -125,10 +154,6 @@ What: docs/todo.md row BETTER-VALUE-AA-SIDEWAYS. Trace it with phone-fit's own d
 ## D-BY-DX-AA-MEASURE: d by dx? Why?'s large-screen measurement finishes, so it gets its start picture (lane: either; tier: Small)
 
 What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
-
-## MODULAR-BATTLE-PRESS-ALL: Modular Battle's verifier presses every option, as it claims (lane: either; tier: Small)
-
-What: docs/todo.md row MODULAR-BATTLE-PRESS-ALL: press by value (the values read in the k = -1 call) so every option, the right one included, is pressed once per deal. Read verify-matrix-crunch.py (~108-114) and verify-boolean-blitz.py (~276-285) for the same shape and fix them in the same PR if they have it.
 
 ## PRIME-OR-COMPOSITE-START: Prime or Composite gets a start container and its cover (lane: cloud; tier: Small; once it is on the new look)
 
@@ -162,10 +187,6 @@ What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number aske
 
 What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
 
-## MOST-PLAYED-28D: Most played by the last 28 days (lane: home; tier: Medium)
-
-What: docs/todo.md row MOST-PLAYED-28D. Jon ruled (14 Dec 2026): 28 days, all-time as fallback. The Apps Script change goes in docs/apps-script-endpoint.js; the PR body says plainly "Jon: redeploy the Apps Script after this merges", and writes the same in decisions.md as For Jon. Until he does, the page shows the all-time list.
-
 ## YEAR6-KS3-TAGS: five Year 6 games also tagged KS3 (lane: home; tier: Small)
 
 What: docs/todo.md row 3.14 (first part). Jon ruled (14 Dec 2026): add KS3 to probability-pioneer, like-terms-collector, new-shapes, shape-shifter and decimal-detective, keeping Year 6 (roster, data/games.json, portal cards, through the existing tools). Seven Bridges and Truth Buster are not part of this ruling.
@@ -189,6 +210,10 @@ What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins:
 ## ANSWER-AUDIT-WIDEN: the answer audit on the remaining listed games (lane: home; tier: Medium)
 
 What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-audit-2026-11-29.md, its method and scripts) on the remaining listed games with banks, a few games a PR. Any disagreement or unclear answer goes in decisions.md for Project Claude first; nothing in a bank changes in these PRs.
+
+## SIX-SEVENS-GOLD: the lit cells on Six Sevens, Bruv's grid pop again (lane: cloud; tier: Small)
+
+What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
 
 ## When a lane's list is empty
 

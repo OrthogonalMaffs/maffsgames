@@ -51,15 +51,23 @@ ONE_JS = r"""([a, b, k]) => {
   score = 0; scaffoldOn = true; scaffoldCorrect = 0; scaffoldWrongStreak = 0;
   window.__steer = [pick(10, 60, a), pick(2, 9, b)];
   loadQuestion();
+  // k >= 0 is the VALUE to press, not a position: generateChoices re-shuffles on every loadQuestion (Math.random, which the
+  // steer does not fix), so a position is a different answer on each deal. Deal again until the value is offered.
+  let btns = [...document.querySelectorAll('#answerRow .choice-btn')];
+  for (let t = 0; k >= 0 && t < 200 && !btns.some(b => +b.textContent === k); t++) {
+    window.__steer = [pick(10, 60, a), pick(2, 9, b)];
+    loadQuestion();
+    btns = [...document.querySelectorAll('#answerRow .choice-btn')];
+  }
   const q = document.getElementById('qText').textContent;
-  const btns = [...document.querySelectorAll('#answerRow .choice-btn')];
   const grid = document.getElementById('dotGrid');
   const groups = [...grid.querySelectorAll('.dot-group')].map(g => ({left: g.classList.contains('leftover'),
     n: g.querySelectorAll('.dot').length, red: g.querySelectorAll('.dot.remainder').length}));
   const info = {q: q, cur: [currentA, currentB, currentAns], opts: btns.map(b => b.textContent), shown: grid.style.display,
                 groups: groups, label: document.getElementById('dotLabel').textContent};
   if (k < 0) return info;
-  const target = btns[k];
+  const target = btns.find(b => +b.textContent === k);
+  if (!target) return Object.assign(info, {notOffered: k});
   target.click();
   info.pressed = target.textContent;
   info.cls = target.className;
@@ -184,8 +192,12 @@ def play(fails, html):
                     info = page.evaluate(ONE_JS, [a, b, -1])
                     if not check_one(fails, a, b, info, -1):
                         continue
-                    for k in range(len(info['opts'])):
-                        check_one(fails, a, b, page.evaluate(ONE_JS, [a, b, k]), k)
+                    for v in sorted(int(o) for o in info['opts']):     # press by value: every option of the deal read above, once
+                        got = page.evaluate(ONE_JS, [a, b, v])
+                        if 'notOffered' in got:
+                            fails.append('press: %d mod %d never offered the option %d in 200 deals' % (a, b, v))
+                            continue
+                        check_one(fails, a, b, got, v)
                     n += 1
             plan = [True, True, False, False, True, True]
             sc = page.evaluate(SCAFFOLD_JS, [plan, DRIVE_PAIRS])
