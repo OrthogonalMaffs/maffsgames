@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-15 (home): LOCAL-BROWSER-PIN (scripts/local_browser.py says whether local Playwright is CI's pin; branch claude/local-browser-pin, Small tier, from docs/queue/next.md)
+
+Done: helper with selftest (matches, differs, browser missing, no Playwright, no pin); measure-phone-fit.py and measure-large-screen.py print its line at start; one AGENTS.md line; canon §12 entry. The todo row LOCAL-BROWSER-PIN is left for the cloud lane's half only if Jon wants it (the row names both lanes): see PR. Owed: delete the item from docs/queue/next.md once #1072 has merged.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-14 (home): UK-DAY (one shared UK-date helper for the daily games; Equatle's daily on the UK day; branch claude/uk-day, Medium tier)
 Contract `docs/handover/contracts/2026-12-14-uk-day.md`. `schools/assets/uk-day.js` (MaffsDay) is now the only place a UK date is worked out; equatle, 52dle, free-daily-pizza and maffscards load it. CLOCK_SEED_ALLOW is empty; check-site.py's clock-seed scan fails an unused exception, with five plants; verify-equatle.py's new unit checks London, Auckland and Toronto agree at 12 instants. Comparison on main vs branch, 1 Jan 2026 to 31 Dec 2027 at 12:00 UK: 0 differences in all four games (730 dates each). Canon 7.1.6 and an /updates/ line are in. Phone-fit went red on free-daily-pizza at 1366x768 (Start 757/728), already so on untouched main; fixed in the PR by capping Pizza's own start picture on laptops (30vh, 14vh with Aa; Start 632/618 at 1366x768/1280x720, Aa 666/659) and dropping its stale `1280x720 start` entry from phone-fit-state.json (Jon, 14 Dec). Close-out (merge commit, main's run IDs) rides on the next home contract's first commit.
 Record: agent Claude Code; wall about 1:30; review cycles 0; amendments 0; usage n/a.
