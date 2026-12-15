@@ -3,7 +3,7 @@
 
     python scripts/ci-groups.py                       # every content group and its lines
     python scripts/ci-groups.py --json                # the matrix, as the workflow's content job reads it
-    python scripts/ci-groups.py --github-output FILE  # plan job: writes groups=<that JSON>
+    python scripts/ci-groups.py --github-output FILE [--run-all true|false --selected JSON]  # plan job: writes groups=<that JSON> and selected_count (with the selection: only the groups holding a selected line, CI-SPEED)
     python scripts/ci-groups.py --compare FILE        # equal, line for line, to FILE's static content groups?
     python scripts/ci-groups.py --check               # the budget check: fails past 80% (contract CI-BALANCE)
     python scripts/ci-groups.py --check-measured --run-id ID --from-dir D  # the same check on this PR run's own times
@@ -131,7 +131,7 @@ site-wide jobs (tiers 1-2, site-wide checks, tier 4, shared assets) stay listed 
 
 Stdlib only.
 """
-import argparse, json, os, re, sys, time
+import argparse, contextlib, io, json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
@@ -301,14 +301,21 @@ def shard_cap(tier, timings):
 def choose_parts(script, tier, start, timings, prev_k=None):
     """(k, how): how many parts a sharded verifier runs in. Until a main run has timed its units, the header's number.
     Then the fewest parts whose every estimate fits shard_cap(); if no number does (one unit is too long to share a
-    part), one part per unit, and the line check names the unit. The previous k (the pack's) is kept while it fits and
+    part), the fewest parts that reach the best split, and the line check names the unit. The previous k (the pack's) is kept while it fits and
     is at most one more than needed, so a time hovering at a boundary does not rename the lines on every repack."""
     times = unit_medians(script, timings)
     if not times:
         return start, "not yet timed: the header's %d" % start
     cap = shard_cap(tier, timings)
     fits = lambda k: max(part_estimates(script, k, timings)) <= cap
-    need = next((k for k in range(1, len(times) + 1) if fits(k)), len(times))
+    need = next((k for k in range(1, len(times) + 1) if fits(k)), None)
+    if need is None:
+        # No number fits (one unit is longer than a part may be): the fewest parts that reach the best split there is,
+        # never one part per unit. That fallback made 219 parts of a 219-unit verifier on 15 Dec 2026 (a slow run's 87 s
+        # units against a cap of 86 s) and its labels took the Plan's `groups` output past GitHub's 1 MiB job-output limit.
+        # The line check still names the unit that is too long.
+        best = min(max(part_estimates(script, k, timings)) for k in range(1, len(times) + 1))
+        need = next(k for k in range(1, len(times) + 1) if max(part_estimates(script, k, timings)) <= best + 1e-9)
     if prev_k and need <= prev_k <= min(need + 1, len(times)) and fits(prev_k):
         return prev_k, "kept from the pack (%d needed)" % need
     return need, "chosen from %d timed unit(s)" % len(times)
@@ -786,7 +793,7 @@ def worst_case(changed, deps, gs=None, timings=None, listed=None, need=None):
     return True, faults, "gate files: %s; a change to %s selects %d verifier(s)" % (", ".join(gates), WORST_CASE, len(sel))
 
 
-def pr_selection(env=None, deps=None):
+def pr_selection(env=None, deps=None, plan=None):
     """(selected, how) for --check: the scripts the change being checked selects, as CI's plan job selects them
     (scripts/ci-deps.py select() on the files changed since the base), or () for none. A change that selects every verifier
     (CI itself, or an unknown path) selects none for a reason of its own, so it is () too (Jon, 21 Oct 2026). True (every
@@ -795,11 +802,19 @@ def pr_selection(env=None, deps=None):
     base is the event's pull_request.base.sha, the plan job's own BASE, read from GITHUB_EVENT_PATH, so the plan job's
     interface is unchanged. Locally: the merge base with origin/main. If the base cannot be read, every line counts as
     selected: a check that cannot tell fails strictly rather than passes. `deps` is ci-deps.py's module (loaded here when
-    None; the self-test passes a stand-in, because its dependency map takes about a minute to build)."""
+    None; the self-test passes a stand-in, because its dependency map takes about a minute to build).
+    `plan` is the plan job's own selection, (run_all, [scripts]) from its Select step (CI-SPEED, 15 Dec 2026): when given, it
+    is used as it is and ci-deps.py's dependency map is not built a second time (about 2 to 6 minutes of a Plan job that
+    has a time limit); without it (a local run) the selection is worked out here."""
     import importlib.util
     base, how = pr_base(env)
     if base is None:
         return how
+    if plan is not None:
+        run_all, picked = plan
+        if run_all:
+            return (), "this change selects every verifier (the plan job's selection: run_all), none for a reason of its own: a line over the limit warns"
+        return set(picked), "this change selects %d verifier(s) (the plan job's selection)" % len(picked)
     if deps is None:
         spec = importlib.util.spec_from_file_location("ci_deps", os.path.join(SCRIPTS, "ci-deps.py"))
         deps = importlib.util.module_from_spec(spec)
@@ -846,6 +861,29 @@ def matrix(hdrs=None, timings=None, prev=None):
     return [{"name": g["name"], "timeout": g["timeout"], "job_timeout": g["job_timeout"],
              "checks": "".join("%s|%s\n" % l for l in g["lines"])}
             for g in groups(hdrs, timings, prev) if g["lines"]]
+
+
+def selected_matrix(m, run_all, selected):
+    """(matrix, lines) for a change (CI-SPEED, 15 Dec 2026): the groups of `m` that hold at least one line the change selects,
+    and how many lines run. `run_all` true: every group, every line. Otherwise a "Content verifiers" line runs when its script
+    (the first scripts/<name>.py in its command, as the workflow's "Lines to run" step reads it) is in `selected`; a group
+    with no such line is left out, so its job never starts and pulls no image. An "Answer lock" group is ALWAYS kept, every
+    line counted (Jon, 15 Dec 2026): ci-deps cannot derive what check-answer-lock.py depends on, because it reads the roster at
+    run time, so most game pages would not select it (todo CI-DEPS-RUNTIME). `selected` None means no selection: everything."""
+    if run_all or selected is None:
+        return list(m), sum(g["checks"].count("\n") for g in m)
+    want, kept, n = set(selected), [], 0
+    for g in m:
+        lines = [line for line in g["checks"].split("\n") if line]
+        if g["name"].startswith(LOCK_PREFIX):
+            kept.append(g)
+            n += len(lines)
+            continue
+        hit = [1 for line in lines if script_of(line.split("|", 1)[-1]) in want]
+        if hit:
+            kept.append(g)
+            n += len(hit)
+    return kept, n
 
 
 def errors(hdrs=None):
@@ -1551,6 +1589,21 @@ def selftest():
     check("selection on a PR: ci-deps.py's select() on the files changed since the event's base (%s)" % how1,
           d1.base == "0123456789abcdef" and sel1 == X)
     check("selection on a PR that changes CI: none of its own (%s)" % how2, sel2 == ())
+    class NoDeps:                                 # the dependency map must not be built when the plan's selection is given
+        def __getattr__(self, name):
+            raise AssertionError("the dependency map was built again")
+    with tempfile.TemporaryDirectory() as td:
+        ev = os.path.join(td, "event.json")
+        with open(ev, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"pull_request": {"base": {"sha": "0123456789abcdef"}}}, f)
+        env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_EVENT_PATH": ev}
+        try:
+            sel3, how3 = pr_selection(env, NoDeps(), plan=(False, ["scripts/verify-x.py"]))
+            sel4, how4 = pr_selection(env, NoDeps(), plan=(True, []))
+            ok34 = sel3 == {"scripts/verify-x.py"} and sel4 == ()
+        except AssertionError:
+            ok34 = False
+    check("the plan job's selection is used as it is, no second dependency map (CI-SPEED): a list, and run_all", ok34)
     fl, wn = line_faults(g170, ft, sel2)
     check("a CI PR and an unchanged line over the limit: a warning, never a fault (Jon, 21 Oct): %s" % (wn[:1],),
           not fl and len(wn) == 1 and "split candidate" in wn[0] and not budget_faults(g170, ft, sel2))
@@ -1847,6 +1900,10 @@ def selftest():
         ws = line_faults(gb, tb, ())[1]
         return (any("'big'" in f and "part 1 of 2" in f for f in fs)
                 and any("'big'" in w for w in ws) and not line_faults(gb, tb, ())[0]), fs
+    tf = {"lines": {}, "setup": 20, "units": {"verify-x.py": dict({"big": 200.0}, **{"s%d" % i: 1.0 for i in range(8)})},
+          "overhead": {"verify-x.py": 10}}
+    check("no number of parts fits one long unit: the fewest that reach the best split, not one part per unit (%r)"
+          % (choose_parts("verify-x.py", "content", 3, tf)[0],), choose_parts("verify-x.py", "content", 3, tf)[0] == 2)
     ok, got = big_unit_case()
     check("a part over the limit after the repack: a fault where selected, naming the unit; a warning elsewhere (%r)" % got, ok)
     real_units = globals()["unit_medians"]
@@ -1886,6 +1943,55 @@ def selftest():
           'export %s="$timing"' % ci_shards.ENV in wf)
     check("the repo's own headers parse", not errors())
     check("the repo's pack passes --check", not budget_faults())
+    # CI-SPEED (15 Dec 2026): the matrix holds only the groups with a selected line; none selected, none start
+    mm = [{"name": "Content verifiers 1", "checks": "A|python scripts/verify-a.py\nB|python scripts/verify-b.py\n"},
+          {"name": "Content verifiers 2", "checks": "C|python scripts/verify-c.py --x && python scripts/verify-c.py\n"},
+          {"name": "Answer lock L1", "checks": "L|python scripts/check-answer-lock.py --shard 1/2\n"}]
+    got, n = selected_matrix(mm, False, [])
+    check("no content line selected: only the Answer lock groups stay, all their lines counted (they always run)",
+          [g["name"] for g in got] == ["Answer lock L1"] and n == 1)
+    got, n = selected_matrix(mm + [{"name": "Answer lock L2", "checks": "L|python scripts/check-answer-lock.py --shard 2/2\n"}], False, [])
+    check("a selection of 0 lines keeps every Answer lock group: 2 groups, 2 lines",
+          [g["name"] for g in got] == ["Answer lock L1", "Answer lock L2"] and n == 2)
+    got, n = selected_matrix([g for g in mm if not g["name"].startswith("Answer lock")], False, [])
+    check("no content line selected and no lock group in the matrix: no group, 0 lines (the content job would not start)",
+          got == [] and n == 0)
+    got, n = selected_matrix(mm, False, ["scripts/verify-b.py"])
+    check("one verifier selected: its group (keeping both lines) and the lock group, 1 + 1 lines",
+          [g["name"] for g in got] == ["Content verifiers 1", "Answer lock L1"] and n == 2)
+    got, n = selected_matrix(mm, False, ["scripts/verify-c.py", "scripts/check-answer-lock.py"])
+    check("a verifier in a group with a command run twice, and the always-kept lock group: 2 groups, 2 lines",
+          [g["name"] for g in got] == ["Content verifiers 2", "Answer lock L1"] and n == 2)
+    got, n = selected_matrix(mm, True, [])
+    check("run_all: every group and line whatever is selected", len(got) == 3 and n == 4)
+    got, n = selected_matrix(mm, False, None)
+    check("no selection given: everything (the plan before CI-SPEED)", len(got) == 3 and n == 4)
+    got, n = selected_matrix(mm, False, ["scripts/verify-zzz.py"])
+    check("a script no line runs selects no content group (the lock group stays)", [g["name"] for g in got] == ["Answer lock L1"] and n == 1)
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "o.txt")
+        for argv, want in ((["--github-output", out, "--run-all", "false", "--selected", "[]"], "groups=[{"),
+                           (["--github-output", out, "--run-all", "true", "--selected", "[]"], "groups=[{")):
+            open(out, "w", newline="").close()
+            sys.argv = ["ci-groups.py"] + argv
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = main()
+            with open(out, encoding="utf-8") as f:
+                text = f.read()
+            check("--github-output %s: writes groups and selected_count (%s)" % (" ".join(argv[2:]), want), rc == 0 and want in text
+                  and "groups=" in text and "selected_count=" in text)
+        open(out, "w", newline="").close()
+        sys.argv = ["ci-groups.py", "--github-output", out, "--run-all", "false", "--selected", "[]"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            main()
+        with open(out, encoding="utf-8") as f:
+            text = f.read()
+        gl = [l for l in text.split("\n") if l.startswith("groups=")]
+        names = [g["name"] for g in json.loads(gl[0][len("groups="):])] if gl else []
+        cnt = [l for l in text.split("\n") if l.startswith("selected_count=")]
+        check("nothing selected on the real matrix writes only the Answer lock groups, counted in selected_count (they always run)",
+              bool(names) and all(n.startswith(LOCK_PREFIX) for n in names) and cnt and cnt[0] != "selected_count=0")
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 
@@ -1920,6 +2026,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--github-output")
+    ap.add_argument("--run-all", metavar="true|false", help="with --github-output: the plan's run_all; with --selected, the "
+                    "groups written are only those holding a selected line, and selected_count is how many lines run; "
+                    "with --check: the plan's selection, used as it is instead of building the dependency map again")
+    ap.add_argument("--selected", metavar="JSON", help="with --github-output or --check: the plan's selected (a JSON list of scripts)")
     ap.add_argument("--compare")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--record-timings", metavar="RUN_ID")
@@ -1949,6 +2059,11 @@ def main():
     if a.worst_case:
         return run_worst_case()
     if a.check:
+        try:
+            plan = None if a.selected is None else ((a.run_all or "").strip().lower() == "true", json.loads(a.selected))
+        except ValueError:
+            print("ERROR  --selected is not JSON: %r" % a.selected[:60], file=sys.stderr)
+            return 1
         timings = read_json(TIMINGS)
         gs = groups(timings=timings)
         for g in gs:
@@ -1959,7 +2074,7 @@ def main():
                 "" if not missing else "  NO TIMING (counted as %ds each): %s" % (TIERS[g["tier"]][3], "; ".join(missing))))
         # The selection costs ci-deps.py's dependency map (about a minute in CI), and it matters only for a split
         # candidate: with none, nothing is computed.
-        selected, how = (pr_selection() if split_candidates(gs, timings) or over_budget(gs, timings)
+        selected, how = (pr_selection(plan=plan) if split_candidates(gs, timings) or over_budget(gs, timings)
                          else ((), "no line is over the per-line limit and no group past %d%%" % (FAIL * 100)))
         print("selection: " + how)
         listed = read_warn_list()
@@ -1985,9 +2100,18 @@ def main():
     if a.json:
         print(json.dumps(m, indent=1))
     elif a.github_output:
+        try:
+            chosen = None if a.selected is None else json.loads(a.selected)
+        except ValueError:
+            print("ERROR  --selected is not JSON: %r" % a.selected[:60], file=sys.stderr)
+            return 1
+        full = (a.run_all or "").strip().lower() == "true"
+        total = sum(c["checks"].count("\n") for c in m)
+        m, n = selected_matrix(m, full, chosen)
         with open(a.github_output, "a", encoding="utf-8", newline='') as f:
             f.write("groups=%s\n" % json.dumps(m))
-        print("%d content group(s), %d line(s)" % (len(m), sum(c["checks"].count("\n") for c in m)))
+            f.write("selected_count=%d\n" % n)
+        print("%d content group(s), %d of %d line(s) selected" % (len(m), n, total))
     else:
         for g in groups():
             print("%s  (%s min, estimated %ds)" % (g["name"], g["timeout"], estimate(g)[0]))
