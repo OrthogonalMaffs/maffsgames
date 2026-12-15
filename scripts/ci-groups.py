@@ -1925,7 +1925,7 @@ def selftest():
         out = os.path.join(td, "o.txt")
         for argv, want in ((["--github-output", out, "--run-all", "false", "--selected", "[]"], "selected_count=0"),
                            (["--github-output", out, "--run-all", "true", "--selected", "[]"], "groups=[{")):
-            open(out, "w").close()
+            open(out, "w", newline="").close()
             sys.argv = ["ci-groups.py"] + argv
             with contextlib.redirect_stdout(io.StringIO()):
                 rc = main()
@@ -1933,7 +1933,7 @@ def selftest():
                 text = f.read()
             check("--github-output %s: writes groups and selected_count (%s)" % (" ".join(argv[2:]), want), rc == 0 and want in text
                   and "groups=" in text and "selected_count=" in text)
-        open(out, "w").close()
+        open(out, "w", newline="").close()
         sys.argv = ["ci-groups.py", "--github-output", out, "--run-all", "false", "--selected", "[]"]
         with contextlib.redirect_stdout(io.StringIO()):
             main()
