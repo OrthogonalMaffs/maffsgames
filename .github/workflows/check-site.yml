@@ -137,7 +137,7 @@ jobs:
     needs: content
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10            # temporary, like the Plan's 15: on a gate PR it rebuilds the dependency map (~4-5 min); PLAN-SPEED removes the repeated builds
     permissions:
       contents: read
       actions: read                # download-artifact from this run
