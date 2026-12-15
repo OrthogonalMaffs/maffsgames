@@ -18,6 +18,13 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-15 (home): ANALYTICS-FIELDS batch 1 (branch claude/analytics-fields-1, Small tier, from docs/queue/next.md)
+
+- Six games' `game_completed` now send `questions_correct` (the count of right answers the page already held) in place of `accuracy`: angle-ace (fullMarks), binomial-blaster, circle-theorem-spotter, curling-friction, force-resolver (correctCount), coordinate-geometry-dash (correctN). Nothing a student sees changes.
+- New `scripts/check-analytics-fields.py` (CI line, selftest with a plant): every game_completed call (mfg or a page's ev wrapper) must carry `questions_correct`; the 48 games not yet fixed are its shrink-only NOT_YET list, so new games cannot omit it and each later batch takes games off it.
+- Verifiers and answer-lock for all six games PASS; check-answer-logging PASS. 48 games remain (batches of six, in the todo row).
+- Record: PR (this branch).
+
 ## 2026-12-15 (home): SHARED-APPROVAL + UPDATES-LINES (1) (branch claude/docs-rules-1215, Small tier, docs only, from docs/queue/next.md)
 
 - AGENTS.md: the Shared-tier line (now 278 bytes) and "Jon's merge is the gate" wording replaced by the approval rule: Project Claude's "#N approved" in docs/queue/decisions.md, then merge; listing/unlisting, new data collection, deleting data and money still need Jon. docs/agent-workflow.md §2-3 matched; reason in canon (SHARED-APPROVAL). The brief says "canon §12": §12 is the Engineering reference, so it is a new ## section at the end of canon, as LOCAL-BROWSER-PIN's is.
