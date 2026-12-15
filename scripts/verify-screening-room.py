@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Screening Room (every count, band and key from the stated rates; every figure from the data; all 70 items marked in Chromium) |  && --selftest
+# ci-shards: Screening Room | | 4
 """Independent verification of Screening Room: every count, answer, band and figure from the stated rates.
 
 Until Oct 2026 every item's counts, answer and gut-check band were typed in beside its rates (tranche 4 audit,
@@ -49,9 +49,12 @@ rates, and computes everything else; this script recomputes it all with exact fr
     t4-015: phase 3 keeps the scenario and the icon array above the question, Continue gone.
     t4-016 (fixed on main by #92, pinned): the prompt counts no "people"; the hint's examples are no item's answer.
 
-    python scripts/verify-screening-room.py [--file PATH] [--selftest]
+    python scripts/verify-screening-room.py [--file PATH] [--selftest] [--no-selftest] [--shard I/K] [--list-units]
 
---selftest plants 23 faults in copies of the page (a hand-keyed band, alevel_16's old 130 false positives in the
+The plants run by default after the page's own checks (--no-selftest drops them, --selftest runs only them), and the run is
+divided into work units for CI: the page's text and extras, each level's items, each planted fault (`# ci-shards`).
+
+The plants are 23 faults in copies of the page (a hand-keyed band, alevel_16's old 130 false positives in the
 engine and typed into its explanation, marking that accepts 0, one or two for each SR-21 entry, and the old start
 screen, phase 1 prompt and gcse_09 wording, and the answer box without its % unit, from SWEEP-1) and requires each to
 be caught.
@@ -547,33 +550,36 @@ def extra_checks(browser, base, src, path, data, rep, only):
         ctx.close()
 
 
-def run(path, play=True, only=None):
+def run(path, play=True, only=None, levels=LEVELS, static=True):
+    # `levels` and `static` divide the run into work units (ci-shards): a unit plays some levels' items, or (static) reads the
+    # page's text, its SOURCES and the extra checks. Defaults run everything, as before.
     from playwright.sync_api import sync_playwright
     rep = defaultdict(list)
     counts = defaultdict(int)
     src = open(path, encoding='utf-8').read()
     block = re.search(r'var QUESTIONS = \{.*?\n\};', src, re.S)
     block = block.group(0) if block else ''
-    for field in ('gutCheckCorrect', 'answer', 'testPositive', 'testNegative', 'count', 'answerFraction', 'bayesWorking'):
-        for m in re.finditer(r'[{,]\s*' + field + r'\s*:', block):
-            line = block[:m.start()].count('\n')
-            rep[('hand-keyed', f'item line {line}')].append(f'an item literal carries {field}: it must be computed')
-    # SWEEP-1 (screening-room-s1-002..004): the words agree with what the page does. The start screen promised an
-    # "exact" answer "as a fraction" (rounded, and a fraction is never marked); the phase 1 prompt asked whether
-    # "someone" has "the condition" on welds, emails and alarms; gcse_09 gave its false-positive rate for "people
-    # carrying harmless metal" where every count uses all the people with no prohibited item.
-    for pat, why in ((r'Calculate the exact probability|enter as a fraction', 'screening-room-s1-003'),
-                     (r'they actually have the condition', 'screening-room-s1-004'),
-                     (r'of people carrying harmless metal', 'screening-room-s1-002'),
-                     # SWEEP-1 rulings (R3, R1): the legend names what blue is, the share is a share, one word for failing, a percentage
-                     # asked for as a percentage, and no sentence that is false in general
-                     (r'id="legendCondLabel">Has condition<', 'screening-room-s1-005'),
-                     (r'so more of its positives are real', 'screening-room-s1-007'),
-                     (r'would struggle|predicted to struggle', 'screening-room-s1-008'),
-                     (r'how many are real\?', 'screening-room-s1-009'),
-                     (r'The base rate matters more than test accuracy', 'screening-room-s1-010')):
-        if re.search(pat, src):
-            rep[(why, 'page text')].append('the page says %r, which its marking or counts contradict' % pat)
+    if static:
+        for field in ('gutCheckCorrect', 'answer', 'testPositive', 'testNegative', 'count', 'answerFraction', 'bayesWorking'):
+            for m in re.finditer(r'[{,]\s*' + field + r'\s*:', block):
+                line = block[:m.start()].count('\n')
+                rep[('hand-keyed', f'item line {line}')].append(f'an item literal carries {field}: it must be computed')
+        # SWEEP-1 (screening-room-s1-002..004): the words agree with what the page does. The start screen promised an
+        # "exact" answer "as a fraction" (rounded, and a fraction is never marked); the phase 1 prompt asked whether
+        # "someone" has "the condition" on welds, emails and alarms; gcse_09 gave its false-positive rate for "people
+        # carrying harmless metal" where every count uses all the people with no prohibited item.
+        for pat, why in ((r'Calculate the exact probability|enter as a fraction', 'screening-room-s1-003'),
+                         (r'they actually have the condition', 'screening-room-s1-004'),
+                         (r'of people carrying harmless metal', 'screening-room-s1-002'),
+                         # SWEEP-1 rulings (R3, R1): the legend names what blue is, the share is a share, one word for failing, a percentage
+                         # asked for as a percentage, and no sentence that is false in general
+                         (r'id="legendCondLabel">Has condition<', 'screening-room-s1-005'),
+                         (r'so more of its positives are real', 'screening-room-s1-007'),
+                         (r'would struggle|predicted to struggle', 'screening-room-s1-008'),
+                         (r'how many are real\?', 'screening-room-s1-009'),
+                         (r'The base rate matters more than test accuracy', 'screening-room-s1-010')):
+            if re.search(pat, src):
+                rep[(why, 'page text')].append('the page says %r, which its marking or counts contradict' % pat)
     proc, base = bc.start_stub_server()
     try:
         with sync_playwright() as p:
@@ -590,21 +596,21 @@ def run(path, play=True, only=None):
             page.goto(f'{base.rstrip("/")}/games/{SLUG}/')
             data = page.evaluate(READ)
             sources = page.evaluate("() => typeof SOURCES === 'undefined' ? null : SOURCES")
-            if not sources:
+            if static and not sources:
                 rep[('sources', 'SOURCES')].append('no SOURCES list: every real-world rate is stored with its source')
-            for name, f in (sources or {}).items():
+            for name, f in (sources or {}).items() if static else ():
                 if not isinstance(f.get('value'), (int, float)) or not f.get('text') or not re.match(r'https?://', f.get('url', '')):
                     rep[('sources', name)].append('a stored rate needs a value, a source text and a URL')
                 if not re.search(r'SOURCES\.' + re.escape(name) + r'\.value', block):
                     rep[('sources', name)].append('no item reads it')
-            for lv in LEVELS:
+            for lv in levels:
                 for q in data.get(lv, []):
                     counts['items'] += 1
                     check_item(lv, q, block, rep)
                     if play and (only is None or q['id'] in only):
                         check_play(page, lv, q, expected(q), rep)
                         counts['played'] += 1
-            if play:
+            if play and static:
                 extra_checks(browser, base, src, path, data, rep, only)
             browser.close()
             for e in errors:
@@ -629,9 +635,8 @@ def plant(src, old, new):
     return src.replace(old, new)
 
 
-def selftest():
-    src = open(PAGE, encoding='utf-8').read()
-    cases = [
+def plant_cases(src):
+    return [
         ('a hand-keyed band in an item literal', 'hand-keyed', None,
          lambda s: plant(s, '{id:"gcse_01",', '{id:"gcse_01",gutCheckCorrect:"unlikely",')),
         ('a hand-keyed band in the engine (gcse_01 keyed unlikely)', 'gcse_01', None,
@@ -688,34 +693,75 @@ def selftest():
         ('laptop fold: 1,000 icons on the 25-column grid (Continue below the fold)', 'screening-room-fold', {'gcse_14'},
          lambda s: plant(s, '  } else if (displayPop <= 250) {', '  } else if (displayPop <= 1000) {')),
     ]
-    failed = 0
-    for label, where, only, mutate in cases:
-        with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
-            t.write(mutate(src))
-            tmp = t.name
-        try:
-            rep, _ = run(tmp, play=only is not None, only=only)
-        finally:
-            os.unlink(tmp)
-        hit = any(k == where or w == where for (k, w) in rep)
-        print(f'  {"caught" if hit else "MISSED"}: {label}')
-        failed += not hit
-    print(f'self-test: {len(cases) - failed}/{len(cases)} planted faults caught')
-    return 1 if failed else 0
+
+
+def run_plant(src, case):
+    """One planted fault: True if it was caught."""
+    label, where, only, mutate = case
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
+        t.write(mutate(src))
+        tmp = t.name
+    try:
+        rep, _ = run(tmp, play=only is not None, only=only)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == where or w == where for (k, w) in rep)
+    print(f'  {"caught" if hit else "MISSED"}: {label}')
+    return hit
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--file', help='check another copy of the page')
-    ap.add_argument('--selftest', action='store_true', help='plant faults and require each to be caught')
+    ap.add_argument('--selftest', action='store_true', help='only the planted faults, each required to be caught')
+    ap.add_argument('--no-selftest', action='store_true', help='only the checks of the real page')
+    bc.shard_args(ap)
     a = ap.parse_args()
-    if a.selftest:
-        return selftest()
-    rc = report(*run(a.file or PAGE))
-    if FOLD_ROWS:
-        print('laptop fold (size, item, grid, icon px, Continue bottom / fold):')
-        for size, iid, grid, icon, bottom, fold in FOLD_ROWS:
-            print(f'  {size} {iid:<10} {grid:<8} {icon:>4} px  {bottom} / {fold}')
+    # The units (ci-shards): the page's text, sources and extra checks; each level's items played; each planted fault.
+    # Default is all of them (the real page, then the plants); --file and --no-selftest drop the plants, --selftest the rest.
+    base = [] if a.selftest else ['base: text, sources and extras'] + ['base: ' + lv for lv in LEVELS]
+    plants = []
+    cases = []
+    if not a.file and not a.no_selftest:
+        cases = plant_cases(open(PAGE, encoding='utf-8').read())
+        plants = ['plant: ' + c[0] for c in cases]
+    shard = bc.Shard(__file__, a)
+    mine = shard.pick(base + plants)
+    rep = defaultdict(list)
+    counts = defaultdict(int)
+    path = a.file or PAGE
+    for unit in base:
+        if unit not in mine:
+            continue
+        with shard.unit(unit):
+            lv = unit[len('base: '):]
+            if unit == base[0]:
+                r, c = run(path, levels=())
+            else:
+                r, c = run(path, levels=(lv,), static=False)
+            for k, v in r.items():
+                rep[k].extend(v)
+            for k, v in c.items():
+                counts[k] += v
+    rc = 0
+    if any(u in mine for u in base):
+        rc = report(rep, counts)
+        if FOLD_ROWS:
+            print('laptop fold (size, item, grid, icon px, Continue bottom / fold):')
+            for size, iid, grid, icon, bottom, fold in FOLD_ROWS:
+                print(f'  {size} {iid:<10} {grid:<8} {icon:>4} px  {bottom} / {fold}')
+    if cases:
+        src = open(PAGE, encoding='utf-8').read()
+        failed = 0
+        done = 0
+        for case in cases:
+            if 'plant: ' + case[0] not in mine:
+                continue
+            with shard.unit('plant: ' + case[0]):
+                done += 1
+                failed += not run_plant(src, case)
+        print(f'self-test: {done - failed}/{done} planted faults caught')
+        rc = rc or (1 if failed else 0)
     return rc
 
 
