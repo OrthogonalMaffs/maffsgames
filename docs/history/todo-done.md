@@ -5039,3 +5039,7 @@ Done at 375x667 on 10 Dec 2026 by contract AA-PHONE-FOLD: fold.css's phone fold 
 | START-GHOST-GLYPH | **Faint title lettering now squashed under the start picture: the dy/dx behind Differentiation Duel's title and the xⁿ behind Index Laws'** (found in START-PICTURES, 11 Dec 2026). Look at both start screens on a phone and a laptop and decide: move the lettering or drop it. | cloud lane, after the switch-over to the new look |
 
 Done on 12 Dec 2026 by contract START-LAPTOP-3 (Jon's ruling, 09:09): covers moved below Start, just before the start-note mount, so the picture is no longer the first child of the start container: Maths Court's "Back to Games" link is above its title again, and Differentiation Duel's and Index Laws' title lettering is no longer under a picture (checked on the 1366x768 and 360x780 screenshots, new-look-shots, startpic-below/).
+
+Moved by MOST-PLAYED-28D, 15 Dec 2026 (the row as it stood, before the build):
+
+| MOST-PLAYED-28D | **The home page's Most played uses all-time counts; make it the last 28 days.** The counts Apps Script (`docs/apps-script-endpoint.js`) must return recent per-game counts as well as the all-time ones, and the page must read the 28-day figure with the all-time as fallback. **Jon redeploys the Apps Script** after the PR merges; until then the page keeps the all-time list. | Jon (redeploy) |
