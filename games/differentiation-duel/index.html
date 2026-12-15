@@ -959,7 +959,7 @@ function guess(val,q,btn,div){
   const correct=val===q.correct;
   const fb=document.getElementById('feedback');
   document.getElementById('explanation').innerHTML=MaffsText.html(q.exp);
-  mfg('question_answered',{game_slug:'differentiation-duel',level:LEVEL,correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'differentiation-duel',level:LEVEL,correct:correct,question_index:qNum,question_text:q.rule+': '+q.q});
   if(correct){
     window._ddCorrect++;
     const pts=Math.max(1,Math.round(BASE));

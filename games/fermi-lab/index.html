@@ -124,8 +124,7 @@ body { background:var(--bg); font-family:var(--font-text); color:var(--text); mi
 .cascade-row .c-val { color:var(--text); font-weight:600; }
 .cascade-row .c-op { color:var(--accent); margin:0 8px; font-size:11px; }
 .cascade-row .c-running { color:var(--accent); font-weight:700; font-size:14px; }
-.cascade-final { margin-top:16px; padding-top:16px; border-top:1px solid var(--border); text-align:center; opacity:0; transition:opacity 0.5s; }
-.cascade-final.visible { opacity:1; }
+.cascade-final { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px 20px; text-align:center; }
 .cascade-estimate { font-family:var(--font-num); font-size:clamp(20px,5vw,28px); font-weight:700; color:var(--text); }
 .cascade-accepted { font-size:13px; color:var(--text-dim); margin-top:8px; }
 .cascade-rating { font-family:var(--font-num); font-size:14px; font-weight:700; margin-top:8px; padding:6px 16px; border-radius:8px; display:inline-block; }
@@ -294,14 +293,17 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       <div class="score-item"><div class="score-label">Question</div><div class="score-val" id="qDisplay2">1/5</div></div>
       <div class="score-item"><div class="score-label">Greens</div><div class="score-val" id="greenDisplay2">0</div></div>
     </div>
+    <!-- FERMI-RESULTS-FOLD (Jon, 1 Oct 2026; 15 Dec 2026): the estimate, the accepted answer, the "within factor" rating and
+         Next come first, so Next is above the phone fold; the chain's working and the comparison follow below. -->
+    <div class="cascade-final" id="cascadeFinal">
+      <div class="cascade-estimate" id="cascadeEstimate"></div>
+      <div class="cascade-accepted" id="cascadeAccepted"></div>
+      <div class="cascade-rating" id="cascadeRating"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="resultsContinue()">Next Question</button>
     <div class="cascade-container" id="cascadeContainer">
       <div class="cascade-title">Chain Calculation</div>
       <div class="cascade-steps" id="cascadeSteps"></div>
-      <div class="cascade-final" id="cascadeFinal">
-        <div class="cascade-estimate" id="cascadeEstimate"></div>
-        <div class="cascade-accepted" id="cascadeAccepted"></div>
-        <div class="cascade-rating" id="cascadeRating"></div>
-      </div>
     </div>
     <div class="results-card" id="resultsCard">
       <div class="results-title">Your Chain vs Model Chain</div>
@@ -309,7 +311,6 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       <div class="results-note" id="resultsNote"></div>
       <div class="score-breakdown" id="scoreBreakdown"></div>
     </div>
-    <button class="next-btn" id="nextBtn" onclick="resultsContinue()">Next Question</button>
   </div>
 
   <!-- FOLLOW-UP SCREEN (Core only: direction, then the explanation that earns the mark) -->
@@ -784,7 +785,6 @@ function submitChain() {
   var ratingEl = document.getElementById('cascadeRating');
   ratingEl.textContent = rating.label + ' (within factor of ' + rating.factor.toFixed(1) + ')';
   ratingEl.className = 'cascade-rating ' + rating.cls;
-  document.getElementById('cascadeFinal').classList.remove('visible');
 
   // Animate cascade rows
   var rows = document.querySelectorAll('.cascade-row');
@@ -793,9 +793,6 @@ function submitChain() {
       MaffsLock.timer(function() { row.classList.add('visible'); }, delay);
     })(rows[i], (i + 1) * 350);
   }
-  MaffsLock.timer(function() {
-    document.getElementById('cascadeFinal').classList.add('visible');
-  }, (rows.length + 1) * 350);
 
   // Build comparison table
   var tbody = '';
