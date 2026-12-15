@@ -40,11 +40,48 @@ What: one Core-tier Fermi Lab question a day, the same for everyone, chosen by t
 Why: Jon's decisions, 13-14 Dec 2026: a starter for a Core Maths lesson.
 Limits: the questions come from the Core bank as it stands; no new wording in Jon's voice (write decisions.md if a line is needed). If the leaderboard needs a Firebase rules change, it follows AGENTS.md's emulator rule and stops for Jon to deploy.
 
-## CI-SPEED: main checks only what the pull request checked, and one full check every night (lane: cloud; tier: Shared; take it only after #1067 has merged)
+## CI-SPEED: PRs start only the jobs they need, main checks what each merge changed, the full run moves to nightly (lane: cloud; tier: Shared; #1067 has merged, so it can start)
 
-What: today every push to main re-runs every check (about 6 runner-hours), even after a one-game PR whose Gate ran that game's checks minutes before. Make main's run check what the merged PR's Gate checked (the same plan from ci-deps.py), and add a scheduled full run every night that reports red by email as main's runs do. Docs-only pushes run no content checks.
-Why: Jon, 14 Dec 2026: "a daily check (overnight) is an acceptable compromise, 1 day of a fault is not the end of the world."
-Shared tier: Project Claude adds the seven-field contract under this item before the cloud lane reaches it.
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+CI-SPEED. Cloud lane, Shared tier (Gate files). From Project Claude, 15 Dec 2026, against main at 469f3f13. Jon's decision, 14 Dec 2026: "a daily check (overnight) is an acceptable compromise, 1 day of a fault is not the end of the world"; the nightly run at about 2am UK (15 Dec 2026, 23:5x).
+
+TASK: Make a pull request spin up only the content jobs its change selects, make a push to main check what that merge changed instead of everything, and move the full run from weekly to nightly; one PR, Shared tier: stop at Gate green for Project Claude's review and Jon's "merge".
+
+ROOT CAUSE: The selection is already right; the jobs are not. #1068 (8 docs files) selected 4 verifiers (its Plan log: check-canon-rooms, check-context-size, merge-pr and one more), yet its run started all 186 content matrix jobs: scripts/ci-groups.py builds the "content" matrix from every group whatever ci-deps selected, and each empty job still queues for a runner, pulls the image and checks out (20m 29s wall for the run, of which the Plan job 3m 47s). Then the push to main runs everything again (check-site.yml:42 "a push to main ... all run EVERYTHING"; ci-deps.py --all on any non-PR event, check-site.yml:91-96), about 6.4 runner-hours and 4-25 minutes per merge, and every lane's next merge waits on it (merge-pr.py (b')).
+
+CLASS CHECK: Architectural, by definition: one workflow and the two scripts that plan it serve every PR and every merge from both lanes. The fix is in the plan (ci-deps.py, ci-groups.py, check-site.yml), never per game or per PR.
+
+EXACT CHANGE:
+1. Content matrix from the selection. The Plan job's groups output holds only the groups that contain at least one selected line (on a PR: ci-deps.py's selection; run_all true: every group). Inside a group only selected lines run (as now). When no line is selected, the content job does not start.
+2. The Gate (check-site.yml gate job) treats content (and pr-budget, if it is affected) as passed when it was skipped BECAUSE the plan selected no line: read a plan output (e.g. selected_count == 0), never a bare "skipped"; a content job skipped or cancelled for any other reason still fails the Gate.
+3. Push to main: select from the push's own change, `ci-deps.py --changed-from HEAD^1` (the squash merge's diff is the PR's change, rebased on main), with every existing rule kept: a CI change (.github/, scripts/ci-*, requirements*) or a path in no known area runs everything; a shared path selects every verifier that depends on it. A merge commit with more than one parent, or a HEAD^1 that cannot be read, runs everything.
+4. Nightly full run: check-site.yml's schedule becomes daily, "47 1 * * *" (01:47 UTC, about 2am UK; the weekly Monday 05:17 line goes). It runs everything as the schedule does now. Update the header comment (SELECTIVE RUNS) to say: PRs and pushes to main run what the change selects; the nightly schedule and a manual run run everything.
+5. A red nightly run must not be missed: merge-pr.py (b') also refuses while main's newest COMPLETED scheduled check-site run is a failure and no newer full run (schedule or workflow_dispatch) on main is green, naming the failed jobs; its own one-time start-up rerun rule applies to that run too. Selftest cases: nightly red refuses; nightly red then a green dispatch merges; nightly green merges; no nightly yet merges.
+6. phone-fit-full.yml is unchanged (its "changed" job already selects on push, nightly at 02:23).
+7. Selftests: ci-deps.py: a push of docs-only files selects only the docs verifiers; a push touching .github/ runs everything; a two-parent HEAD runs everything. ci-groups.py: a selection of 0 lines gives an empty groups list; 1 game's lines give only that game's groups. check-site's Gate step: a plant where content is "skipped" with selected_count > 0 fails.
+8. Measure and report in the PR: the run on this PR itself (it changes CI, so it runs everything); then, after merge, the first docs-only PR and the first one-game PR (jobs started, wall time). Expected: a docs-only PR about 5 minutes and no content jobs; a one-game PR its game's groups only.
+9. Canon §7.8 (selective runs) and §12 (a CI-SPEED entry: reason and the numbers above); AGENTS.md only if a rule every task needs changes (300 bytes max).
+
+DO NOT TOUCH:
+- What any verifier checks, its ci-line header, group or timeout; ci-deps.py's dependency rules other than adding the push mode;
+- merge-pr.py's MERGE-GUARD (a''), its queue rule (#1072) and its start-up rerun (#1067), except the nightly refusal in step 5;
+- phone-fit-full.yml, ci-image.yml, the container image and requirements-ci.txt;
+- any game, shared asset, canon §0, docs/queue/ (Project Claude's), the other lane's branches.
+
+SUCCESS CONDITION:
+- On this PR's merge: main's push run selects from the merge's diff (its Plan log shows the changed files and the selection);
+- A later docs-only PR starts no content job and its Gate is green; a one-game PR starts only that game's groups;
+- The schedule is daily at 01:47 UTC and runs everything; merge-pr.py refuses on a red nightly and clears on a newer green full run (selftest);
+- Every selftest passes; the Gate on this PR is green.
+
+STOP IF:
+- GitHub Actions cannot skip a matrix job cleanly from an empty matrix without the Gate seeing a failure, and step 2's rule cannot tell the two apart: report what you found and the option you would take;
+- the push-mode selection would run less than the PR's Gate ran for the same change (any rule that exists for PRs but not for pushes): stop and list it;
+- a check still fails after your second fix (the standing rule);
+- a push is refused (never force).
+```
 
 ## LAPTOP-START-FOUR: Start on screen on a laptop for four games (lane: cloud; tier: Small)
 
@@ -77,9 +114,9 @@ Done when: the "aa" known-failures list is empty or each remaining entry is expl
 
 What: on the results screen Next ends at 1012, 928 and 825 px at 320x568, 375x667 and 390x844 (Jon, 1 Oct 2026: above it). Fold or reorder the results so Next is on screen at those sizes in normal mode, without removing the estimate, the "within ×N" factor or the follow-up. DAILY-FERMI builds on this screen, so do it before the home lane takes DAILY-FERMI.
 
-## GOLF-HEADER: Estimation Golf's header and scorecard on a phone (lane: cloud; tier: Small)
+## GOLF-HEADER: Estimation Golf's header, scorecard and a start screen (lane: cloud; tier: Small)
 
-What: docs/todo.md row GOLF-HEADER: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Leave GOLF-START-ART (the start screen) alone: it waits for a decision.
+What: docs/todo.md rows GOLF-HEADER and GOLF-START-ART: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Jon ruled GOLF-START-ART (14 Dec 2026): Golf gets a start screen holding its unused assets/start.webp, then comes out of PARKED in scripts/apply-start-art.py. Equatle and Factor Theorem stay as they are (live boards, no cover): take them off that row.
 
 ## BETTER-VALUE-AA-SIDEWAYS: Better Value scrolls sideways in Aa at 320x568 (lane: either; tier: Small)
 
@@ -100,6 +137,58 @@ What: docs/todo.md row PRIME-OR-COMPOSITE-START, as written there. It is the mos
 ## FEEDBACK-FIND: a type-to-find box on the feedback page's game list (lane: cloud; tier: Small)
 
 What: docs/todo.md row FEEDBACK-FIND: use schools/assets/search.js's matching and SYNONYMS as they are (never a second copy); the list filters as you type and says when nothing matches. If search.js needs a change to be reused, that is the home lane's: write decisions.md.
+
+## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
+
+What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
+
+## TRUTH-BUSTER-LEVELS: Truth Buster gets a level picker (lane: cloud; tier: Medium)
+
+What: Jon ruled (14 Dec 2026): sessions by level, KS3/GCSE, A-Level and Beyond the curriculum, each with its own leaderboard, and a Mixed option kept (today's session, logged as level 'all' as now). Each statement's tier is in its bank; a level's session draws only its tier. Logged level is the resolved level (R10).
+
+## BEST-KEY-PER-LEVEL: one personal best per level in six games (lane: cloud; tier: Small)
+
+What: docs/todo.md row BEST-KEY-PER-LEVEL (percentage-flip, prime-factorisation, factor-race, index-laws, log-laws, trig-worms). Jon ruled (14 Dec 2026): a best per level ('<key>_' + level, fraction-equivalence's pattern), and a student's existing shared best is carried over once to the level they last played (if the game stores it; else the game's default level), then the old key is left alone. One PR, one game a commit.
+
+## PRIME-OR-COMPOSITE-FOUNDATION: a Foundation level, 2 to 100, then Essentials (lane: cloud; tier: Medium; with PRIME-OR-COMPOSITE-START)
+
+What: docs/todo.md row 3.17. Jon ruled (14 Dec 2026): a Foundation level with numbers 2 to 100; then add the game to SUITE in scripts/check-resit-page.py and a card on /essentials/ in the same PR. Own leaderboard for the new level. Do it with PRIME-OR-COMPOSITE-START.
+
+## MONEY-UNITS: show the money unit at the answer box (lane: cloud; tier: Small)
+
+What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number asked for is unchanged, and the unit shows at the box: '£ [ ] k' for thousands, '£ [ ] ×100' or the game's own '(£100s)' wording beside it for hundreds, '[ ] p' for pence. The games and items are listed in the row; the escape rooms (shared engine.js) are the home lane's: write decisions.md for those.
+
+## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
+
+What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
+
+## MOST-PLAYED-28D: Most played by the last 28 days (lane: home; tier: Medium)
+
+What: docs/todo.md row MOST-PLAYED-28D. Jon ruled (14 Dec 2026): 28 days, all-time as fallback. The Apps Script change goes in docs/apps-script-endpoint.js; the PR body says plainly "Jon: redeploy the Apps Script after this merges", and writes the same in decisions.md as For Jon. Until he does, the page shows the all-time list.
+
+## YEAR6-KS3-TAGS: five Year 6 games also tagged KS3 (lane: home; tier: Small)
+
+What: docs/todo.md row 3.14 (first part). Jon ruled (14 Dec 2026): add KS3 to probability-pioneer, like-terms-collector, new-shapes, shape-shifter and decimal-detective, keeping Year 6 (roster, data/games.json, portal cards, through the existing tools). Seven Bridges and Truth Buster are not part of this ruling.
+
+## CALC-CLEAR-ON-RIGHT: a right answer clears the calculator, except mid-question (lane: home; tier: Medium)
+
+What: docs/todo.md row CALC-CLEAR-ON-RIGHT and its saved contract (docs/history/contracts/2026-11-20-calc-implied-mult.md). Jon ruled (14 Dec 2026): clear on a right answer, but not between parts of one multi-part question; it clears when the whole question is finished (Growth and Decay's CM2 keeps k for its later part). Shared calculator.js: the selftest covers a single question and a multi-part one.
+
+## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
+
+What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
+
+## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
+
+What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
+
+## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
+
+What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
+
+## ANSWER-AUDIT-WIDEN: the answer audit on the remaining listed games (lane: home; tier: Medium)
+
+What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-audit-2026-11-29.md, its method and scripts) on the remaining listed games with banks, a few games a PR. Any disagreement or unclear answer goes in decisions.md for Project Claude first; nothing in a bank changes in these PRs.
 
 ## When a lane's list is empty
 
