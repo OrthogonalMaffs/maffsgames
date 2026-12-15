@@ -571,7 +571,20 @@ def measured_pages(changed_paths, measured=None, state=None):
 
 def select(changed, dmap=None):
     """(run_all, reasons, {script: [why]}) for a list of changed paths."""
-    dmap = dependency_map() if dmap is None else dmap
+    if dmap is None:
+        # A change to CI itself runs everything whatever the map says: answer it before the map's ~4 minute build, so the
+        # callers that only need the verdict (ci-groups.py --check, --check-measured, --worst-case) do not pay for it. Stops
+        # at the first path that is not plainly CI or plainly known, since only the map can say what that one selects.
+        for path in changed:
+            path = path.replace("\\", "/").strip()
+            if not path:
+                continue
+            kind = classify(path)
+            if kind == "all":
+                return True, ["%s changes CI itself: everything runs" % path], {}
+            if kind == "unknown":
+                break
+        dmap = dependency_map()
     picked, reasons = {}, []
     for s, info in dmap.items():
         if info["selective"] and info["always"]:
@@ -644,6 +657,19 @@ def selftest(dmap=None):
         if not ok:
             fails.append(name)
 
+    # A change to CI itself is answered without the map (select() with no map given): a build here would fail the check.
+    real_map = globals()["dependency_map"]
+
+    def no_map():
+        raise AssertionError("the dependency map was built for a change to CI itself")
+    globals()["dependency_map"] = no_map
+    try:
+        ci_run_all, ci_reasons, _ = select(["docs/todo.md", "scripts/ci-groups.py"])
+    except AssertionError as e:
+        ci_run_all, ci_reasons = None, [str(e)]
+    finally:
+        globals()["dependency_map"] = real_map
+    check("a CI path selects everything without building the map", ci_run_all is True, "; ".join(ci_reasons))
     always = {s for s, i in sel.items() if i["always"]}
     anyp = {s for s, i in sel.items() if i.get("any_page")}       # selected by every page or shared-asset change
     # Assertions that do not lean on the always-set (each (a)-(b) check below is "expected | always", so it
