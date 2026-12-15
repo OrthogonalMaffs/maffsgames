@@ -1109,6 +1109,8 @@ function formulaSubstitutionMsg(a, b, c, root1, root2) {
    Level select / session length (start screen)
    ---------------------------------------------------------------------------- */
 let currentLevel = MaffsLevel.resolve({slug:'quadratic-factoriser',levels:['gcse','higher','formula'],fallback:'gcse'});
+// LEVEL-VALUES (Jon, 14 Dec 2026): the analytics level is a site level; this game's three tiers go in `mode`.
+const GA_LEVEL = 'gcse';
 let sessionLength = 8;
 
 function renderLevelButtons() {
@@ -1258,12 +1260,12 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
-  mfg('game_started', { game_slug: SLUG, level: currentLevel });
+  mfg('game_started', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel });
   window._qfAbandoned = true;
   if (!window._qfBeforeUnloadSet) {
     window._qfBeforeUnloadSet = true;
     window.addEventListener('beforeunload', function () {
-      if (window._qfAbandoned) mfg('game_abandoned', { game_slug: SLUG, level: currentLevel, questions_answered: qIndex });
+      if (window._qfAbandoned) mfg('game_abandoned', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, questions_answered: qIndex });
     });
   }
   if (currentLevel === 'higher') {
@@ -1319,7 +1321,7 @@ function checkAnswer() {
   setGridEnabled(false);
   const correct = (val1 === currentQ.p && val2 === currentQ.q) || (val1 === currentQ.q && val2 === currentQ.p);
   const fb = document.getElementById('feedback');
-  mfg('question_answered', { game_slug: SLUG, level: currentLevel, correct: correct, question_index: qIndex });
+  mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: correct, question_index: qIndex });
   if (correct) {
     score += 10; correctCount++;
     document.getElementById('score').textContent = score;
@@ -1642,12 +1644,12 @@ function hfCompleteStepFlow() {
   }
   if (hfViaShowMethod) {
     hfViaShowMethod = false;
-    mfg('question_answered', { game_slug: SLUG, level: currentLevel, correct: true, question_index: qIndex });
+    mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: true, question_index: qIndex });
     score += 15; correctCount++; document.getElementById('score').textContent = score;
     MaffsLock.timer(hfBeginRealQuestion, 1200);
     return;
   }
-  mfg('question_answered', { game_slug: SLUG, level: currentLevel, correct: true, question_index: qIndex });
+  mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: true, question_index: qIndex });
   score += 15; correctCount++; document.getElementById('score').textContent = score;
   hfConsecCorrect++;
   if (hfConsecCorrect >= 2) { hfMode = 'independent'; hfConsecCorrect = 0; hfConsecWrong = 0; }
@@ -1722,7 +1724,7 @@ function hfIndepCheck() {
   const k = isHcf ? picks.k : 1;
   const sa = k * picks.p * picks.r, sb = k * (picks.p * picks.s + picks.q * picks.r), sc = k * picks.q * picks.s;
   const correct = (sa === currentQ.a && sb === currentQ.b && sc === currentQ.c);
-  mfg('question_answered', { game_slug: SLUG, level: currentLevel, correct: correct, question_index: qIndex });
+  mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: correct, question_index: qIndex });
   document.getElementById('hfIndepCheckBtn').disabled = true;
   const fb = document.getElementById('hfFeedback');
   if (correct) {
@@ -1832,7 +1834,7 @@ function submitFormulaAnswer(n1, n2, saidNoReal) {
   else correct = rootsMatch(n1, n2, root1, root2);
 
   formulaDisable();
-  mfg('question_answered', { game_slug: SLUG, level: currentLevel, correct: correct, question_index: qIndex });
+  mfg('question_answered', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, correct: correct, question_index: qIndex });
   const fb = document.getElementById('fFeedback');
   const hint = document.getElementById('fHintText');
   if (correct) {
@@ -1872,12 +1874,12 @@ const finishGame = MaffsLock.finishOnce(function () {
   // scores 15/correct, and inferring the count back from score/10 silently broke for
   // 'higher' (gave e.g. 150% on an all-correct run). Track the real count instead.
   const pct = total > 0 ? Math.round(correctCount / total * 100) : 0;
-  mfg('game_completed', { game_slug: SLUG, level: currentLevel, score: score, questions_answered: total, accuracy: pct });
+  mfg('game_completed', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, score: score, questions_answered: total, accuracy: pct });
   if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, currentLevel, score);
   if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, currentLevel, score, total).catch(function () {});
   const oldBest = getBest(currentLevel);
   saveBest(currentLevel, score);
-  if (score > oldBest) mfg('personal_best_set', { game_slug: SLUG, level: currentLevel, score: score, previous_best: oldBest });
+  if (score > oldBest) mfg('personal_best_set', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, score: score, previous_best: oldBest });
   renderLB();
 });
 
