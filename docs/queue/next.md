@@ -13,11 +13,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
 
 
-## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
-
-What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
-
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
 What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.

@@ -590,7 +590,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
           challenge: ch ? ch.code : null, seed: ch ? ch.seed : null, chosen: {}, daily: !!(ch && daily) };
     cards.forEach(function (c, i) { (i % 2 === 0 ? G.you : G.mar).push(c); });   // dealt one each, face down
     show('game');
-    ev('game_started', { game_slug: SLUG, level: board(), mode: modeOf(), challenge: !!G.challenge });
+    ev('game_started', { game_slug: SLUG, level: level, mode: modeOf() + ':' + board(), challenge: !!G.challenge });
     beginRound();
   }
 
@@ -755,7 +755,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
     // The Sheet keeps fixed columns and drops 'won' (MARVIN-LOG, Jon 25 Nov 2026): the result rides in correct,
     // the tally in questions_answered (rounds played) and questions_correct (rounds won), the score line in detail.
     var outcome = res.winner === 'you' ? 'win' : res.winner === 'marvin' ? 'loss' : 'draw';
-    ev('game_completed', { game_slug: SLUG, level: board(), mode: modeOf(), score: G.round, won: res.winner === 'you',
+    ev('game_completed', { game_slug: SLUG, level: level, mode: modeOf() + ':' + board(), score: G.round, won: res.winner === 'you',
       correct: res.winner === 'you', questions_answered: G.round, questions_correct: G.wins.you,
       detail: 'you ' + G.wins.you + ' · Marvin ' + G.wins.marvin + ' · ties ' + G.ties + ' · ' + outcome + ' · ' + res.why + (G.challenge ? ' · challenge' : '') + (G.daily ? ' · daily' : ''),
       challenge: !!G.challenge });                 // true or false, never the code, the date or Jon's result
