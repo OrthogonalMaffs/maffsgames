@@ -23,7 +23,14 @@
 - games/fermi-lab: the results screen now reads estimate, accepted answer and "within factor" rating, then Next, then the chain calculation and the comparison table (nothing removed; the cascade still animates, the rating no longer waits for it). Next ends at 452, 392, 392 px (worst item) at 320x568, 375x667, 390x844; it was 1070-1256, 970-1144, 921-1109.
 - verify-fermi-lab.py: results_fold() checks Next above the fold for all 100 items at the three sizes, and the estimate and rating present; a plant (a spacer before Next) is caught (selftest 13/13).
 - DAILY-FERMI builds on this screen next.
-- Record: PR (this branch).
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-15 (home): CALC-CLEAR-ON-RIGHT (a right answer clears the shared calculator, except between parts of one question; branch claude/calc-clear-on-right, Medium tier, from docs/queue/next.md)
+
+- analytics.js mfg(): `question_answered` announces the window event `maffs:answered` {correct, more} before the production gate; `more` is read there and never sent. calculator.js: every mounted calculator clears on correct and not `more`. scripts/serve-stubbed.py's stub dispatches the same event, so every game verifier sees what the student sees.
+- growth-and-decay: `more` on each right sub-question but the last (`sqMore`), and part 4, which logs no answer of its own, announces itself. CM2 keeps its k until the last part.
+- Tests: test-calculator-js.py (two calculators, wrong/more/right cases, `more` not sent to gtag, 4 plants); verify-growth-and-decay.py plays every scenario (parts keep, last clears, wrong never) with 2 plants. canon §4.4 and /updates/ line.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-15 (home): YEAR6-KS3-TAGS (five Year 6 games also tagged KS3; branch claude/year6-ks3-tags, Small tier, from docs/queue/next.md)
 

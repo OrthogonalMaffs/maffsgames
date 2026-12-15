@@ -66,6 +66,7 @@ import plant_common as pc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CALC_JS = os.path.join(ROOT, 'schools', 'assets', 'calculator.js')
+ANALYTICS_JS = os.path.join(ROOT, 'schools', 'assets', 'analytics.js')
 KEYPAD_JS = os.path.join(ROOT, 'schools', 'assets', 'keypad.js')   # MaffsCalc's answer mode composes MaffsKeypad
 THEME_CSS = os.path.join(ROOT, 'schools', 'assets', 'theme.css')
 # theme.css imports calculator.css (the calculator and keypad styles, SCI-CALC); the tests drop @import
@@ -534,6 +535,82 @@ async def _toggle_check(page, w, want_icon, touch, at):
     return out
 
 
+# A right answer clears the calculator (CALC-CLEAR-ON-RIGHT, Jon, 14 Dec 2026). analytics.js's mfg() announces every
+# answer as 'maffs:answered' before its production gate; every mounted calculator clears on a right one unless a later
+# part of the same question is still to come (`more`); a wrong one never clears; `more` is never sent to analytics.
+# Each plant is (file, old, new) in one copy of analytics.js or calculator.js, and must break one of the checks below.
+ANSWERED_FAULTS = [
+    ("the announcement moved after the production gate", 'analytics',
+     "    if (eventName === 'question_answered') {\n      var more",
+     "    if (false) {\n      var more"),
+    ("a wrong answer clears too", 'calculator', "d.correct === true && d.more !== true", "d.more !== true"),
+    ("the later part's working cleared", 'calculator', "d.correct === true && d.more !== true", "d.correct === true"),
+    ("`more` sent on to analytics", 'analytics', "delete params.more;", ""),
+]
+ANSWERED_PAGE = '<html><body><div id="c1"></div><div id="c2"></div></body></html>'
+
+
+async def answered_check(browser, fault=None):
+    """The 'maffs:answered' cases; failures (with a fault planted in analytics.js or calculator.js, if given)."""
+    out = []
+    ana = open(ANALYTICS_JS, encoding='utf-8').read()
+    calc = open(CALC_JS, encoding='utf-8').read()
+    if fault:
+        if fault[1] == 'analytics':
+            ana = pc.apply_plant(ana, fault[2], fault[3], name=fault[0])
+        else:
+            calc = pc.apply_plant(calc, fault[2], fault[3], name=fault[0])
+    ctx = await browser.new_context(viewport={'width': 390, 'height': 844})
+    await ctx.route('**/*', lambda r: r.abort())
+    page = await ctx.new_page()
+    await page.set_content(ANSWERED_PAGE)
+    await page.add_script_tag(path=KEYPAD_JS)
+    await page.add_script_tag(content=calc)
+    # location.hostname is 'about:blank' here, so mfg() stops at its production gate: the announcement must come first.
+    await page.add_script_tag(content=ana)
+    await page.evaluate("() => { window.__c = [MaffsCalc.mount(document.getElementById('c1')), MaffsCalc.mount(document.getElementById('c2'))]; }")
+
+    async def shown():
+        return await page.evaluate("() => __c.map(c => c.display().result)")
+
+    async def typed():
+        await page.evaluate("() => __c.forEach(c => { c.press('C'); ['2', '+', '3', '='].forEach(k => c.press(k)); })")
+    for label, args, want in [
+            ('a wrong answer', "{correct: false}", '5'),
+            ('a wrong answer that has a later part', "{correct: false, more: true}", '5'),
+            ('a right answer with a later part to come', "{correct: true, more: true}", '5'),
+            ('a right answer', "{correct: true}", '0'),
+            ('a right answer, its last part', "{correct: true, more: false}", '0')]:
+        await typed()
+        if await shown() != ['5', '5']:
+            out.append('setup: 2+3= did not show 5 on both calculators')
+        await page.evaluate("() => mfg('question_answered', %s)" % args)
+        got = await shown()
+        if got != [want, want]:
+            out.append('%s: the calculators show %r, expected %r on both' % (label, got, want))
+    # another event never clears
+    await typed()
+    await page.evaluate("() => mfg('game_started', {correct: true})")
+    if await shown() != ['5', '5']:
+        out.append('game_started cleared the calculators')
+    # `more` is never sent on: gtag sees the event without it (the page claims to be the production host)
+    ctx2 = await browser.new_context(viewport={'width': 390, 'height': 844})
+    await ctx2.route('**/*', lambda r: r.abort())
+    await ctx2.route('https://maffsgames.co.uk/**', lambda r: r.fulfill(status=200, content_type='text/html', body=ANSWERED_PAGE))
+    pg = await ctx2.new_page()
+    await pg.goto('https://maffsgames.co.uk/x')
+    await pg.add_script_tag(content=ana)
+    # after the script: it sets up its own gtag, which would replace one set before it
+    await pg.evaluate("() => { window.__g = []; window.gtag = function () { window.__g.push([...arguments]); }; window.fetch = function () { return Promise.resolve(); }; }")
+    await pg.evaluate("() => mfg('question_answered', {game_slug: 'x', level: 'y', correct: true, more: true, question_index: 1})")
+    sent = await pg.evaluate("() => window.__g.filter(a => a[1] === 'question_answered').map(a => Object.keys(a[2]))")
+    if not sent or any('more' in k for k in sent) or not all('correct' in k for k in sent):
+        out.append("question_answered reached gtag with keys %r (it must carry correct and never `more`)" % (sent,))
+    await ctx2.close()
+    await ctx.close()
+    return out
+
+
 async def run():
     from playwright.async_api import async_playwright
     fails = []
@@ -610,6 +687,13 @@ async def run():
             if not bad:
                 fails.append('scientific plant not caught: ' + name)
             await pg.close()
+        # A right answer clears every mounted calculator unless a later part is still to come
+        fails.extend(await answered_check(browser))
+        for fault in ANSWERED_FAULTS:
+            bad = await answered_check(browser, fault)
+            print('  answered fault %-52s %s' % (fault[0], 'caught' if bad else 'NOT CAUGHT'))
+            if not bad:
+                fails.append('answered plant not caught: ' + fault[0])
         # Toggle
         st = await page.evaluate("""() => { const t = document.querySelector('.maffs-calc-toggle'),
             p = document.querySelector('.maffs-calc-panel'); const a = [p.hidden, t.getAttribute('aria-expanded')];
@@ -853,9 +937,9 @@ def main():
           'answer target on touch phones in Chromium and WebKit (read-only, inputmode none, never focused, '
           'operators disabled, display switching, 48px keys), unchanged with a mouse; %d planted answer faults caught; '
           'the toggle unchanged without {toggle}, a 44x44 icon named "Calculator" at phone widths with {toggle: \'icon\'}, '
-          'the full toggle above them; %d planted toggle faults caught'
+          'the full toggle above them; %d planted toggle faults caught; a right answer clears every calculator unless a later part is to come (never `more` sent on), %d planted faults caught'
           % (len(CASES), len(IMPLIED_PLANTS), len(SCI_CASES), len(SCI_PLANTS), len(SEQS), len(DOCK_FAULTS), len(COLUMN_FAULTS),
-             len(ANSWER_FAULTS), len(TOGGLE_FAULTS)))
+             len(ANSWER_FAULTS), len(TOGGLE_FAULTS), len(ANSWERED_FAULTS)))
     return 0
 
 
