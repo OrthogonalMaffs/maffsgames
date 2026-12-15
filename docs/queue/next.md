@@ -8,6 +8,10 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## FERMI-RESULTS-FOLD: Fermi Lab's results Next above the phone fold (lane: cloud; tier: Small; after Fermi Lab's new-look PR)
+
+What: on the results screen Next ends at 1012, 928 and 825 px at 320x568, 375x667 and 390x844 (Jon, 1 Oct 2026: above it). Fold or reorder the results so Next is on screen at those sizes in normal mode, without removing the estimate, the "within ×N" factor or the follow-up. DAILY-FERMI builds on this screen, so do it before the home lane takes DAILY-FERMI.
+
 ## CALC-CLEAR-ON-RIGHT: a right answer clears the calculator, except mid-question (lane: home; tier: Medium)
 
 What: docs/todo.md row CALC-CLEAR-ON-RIGHT and its saved contract (docs/history/contracts/2026-11-20-calc-implied-mult.md). Jon ruled (14 Dec 2026): clear on a right answer, but not between parts of one multi-part question; it clears when the whole question is finished (Growth and Decay's CM2 keeps k for its later part). Shared calculator.js: the selftest covers a single question and a multi-part one.
@@ -138,10 +142,6 @@ What: canon §7.6.1 and docs/history/contracts/2026-12-10-aa-phone-fold.md: fold
 Each game: add the classes to its own feedback picture, spare options and secondary working; never hide the reason line or the answer; remove the game's Aa known-failure entries that now pass (lists only shrink); where an entry still fails, keep it with its new, lower figure from CI and say why in the PR.
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
-
-## FERMI-RESULTS-FOLD: Fermi Lab's results Next above the phone fold (lane: cloud; tier: Small; after Fermi Lab's new-look PR)
-
-What: on the results screen Next ends at 1012, 928 and 825 px at 320x568, 375x667 and 390x844 (Jon, 1 Oct 2026: above it). Fold or reorder the results so Next is on screen at those sizes in normal mode, without removing the estimate, the "within ×N" factor or the follow-up. DAILY-FERMI builds on this screen, so do it before the home lane takes DAILY-FERMI.
 
 ## GOLF-HEADER: Estimation Golf's header, scorecard and a start screen (lane: cloud; tier: Small)
 
