@@ -3706,3 +3706,10 @@ nightly schedule enforces the answer-counts freshness check (`--check` in a sche
 ## LOCAL-BROWSER-PIN: local layout figures need CI's Playwright (15 Dec 2026)
 
 CI measures layout in Microsoft's Playwright image at the version pinned in `requirements-ci.txt`. A different Playwright brings a different Chromium and text can wrap differently: on 11 Dec 2026 Surd Simplifier's 944 px fold failure could not be reproduced in Chromium 158 against CI's 153 (the prompt of `alevel[16]` wrapped to a fourth line in 153 only). `scripts/local_browser.py` compares the installed Playwright with the pin and prints "matches", "differs" (local fold figures are a guide only) or, where the pinned Chromium cannot be downloaded (as in the cloud session, where cdn.playwright.dev is refused), says so and points to the Gate. `measure-phone-fit.py` and `measure-large-screen.py` print its line once at their start. It reports and never fails a run; the PR's phone-fit stays the judge.
+
+## SHARED-APPROVAL: Shared tier no longer waits for Jon's "merge" (Jon, 15 Dec 2026)
+
+Jon, 15 Dec 2026, 16:47-16:48: the wait for his "merge" on Shared-tier PRs held a lane for hours for what Project Claude's review already
+settles. Now a Shared PR stops at Gate green, Project Claude reviews the diff and writes "#N approved" in docs/queue/decisions.md, and the
+lane merges (merge-pr.py as for every tier). Jon is still the gate for listing or unlisting a game, new data collection, deleting data and
+spending money. The rule is in AGENTS.md (Checks) and docs/agent-workflow.md §2-3; docs/queue/README.md carried it first.

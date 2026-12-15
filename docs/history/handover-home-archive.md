@@ -2,6 +2,35 @@
 
 ## Moved 2026-12-15 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
+## 2026-12-12 (home): NEW-LOOK-REST (the other 63 games onto the cream theme, one PR each; branches claude/new-look-rest-<slug>, Small tier)
+Agent Claude Code; WSL worktrees ~/mg-nlr-<slug>. Contract: `docs/handover/contracts/2026-12-12-new-look-rest.md`. Each PR merges itself on green with merge-pr.py; after a /clear read **Progress** and carry on from the next game.
+- Handed to the cloud lane at game 14 (Jon, 14 Dec); progress lives in docs/handover/cloud.md. The home lane does not resume it.
+- Order (answers played, ties alphabetical; graph-sketcher and curling-friction excepted, due rebuilds): core-maths-paper1, given-that, higher-power, decimal-detective, formula-unlocked, graph-transformer, terrible-advice, linear-equation-solver, core-maths-paper2b, maths-court, truth-buster, wrong-on-the-internet, quadratic-factoriser, bearing-blitz, integration-duel, differentiation-duel, shape-shifter, word-problem-decoder, spot-the-muppet, spot-the-error, probability-pioneer, proof-builder, expected-damage, fermi-lab, growth-and-decay, core-maths-paper2a, eigenvector-engine, angle-ace, modular-battle, matrix-crunch, better-value, probability-paradox, chart-interrogator, new-shapes, force-resolver, boolean-blitz, complex-converter, suvat, coordinate-geometry-dash, equation-builder, log-laws, normal-navigator, proportion-blaster, trig-identity-duel, factor-theorem, screening-room, binomial-blaster, truth-will-set-you-free, core-maths-paper2c, test-the-claim, trig-worms, component-crusher, eigenvalue-extractor, expectation-station, dimension-checker, gradient-hunter, characteristic-quest, constructions-lab, glorious-gantt, moments-master, partial-fractions-duel, regression-rumble, stat-attack.
+- **Progress:** 12 of 63 merged (core-maths-paper1 #1037, given-that #1039, higher-power #1040, decimal-detective #1041, formula-unlocked #1043, graph-transformer #1047, terrible-advice #1048, linear-equation-solver #1049, core-maths-paper2b #1050, maths-court #1051, truth-buster #1052, wrong-on-the-internet #1053 (a33b69b)). In flight: quadratic-factoriser (this PR). Next: bearing-blitz, integration-duel, differentiation-duel.
+- Skipped: none yet.
+
+## 2026-12-11 (home): NEW-LOOK-D4 (five more games onto the cream theme; branch new-look-d4, Shared tier)
+Agent Claude Code; the Windows clone the port-8000 server serves, branch `new-look-d4` from `new-look` 0283aae2 (D3 and SWITCH in). Contract: `docs/handover/contracts/2026-12-11-new-look-d4.md`. Not merged to main: waits for Jon's "merge".
+- Done, one commit each, old to new maps with ratios in the messages: trig-wars (canvases read tokens), formula-forge (its violet `--hint` renamed `--violet`, a base token), prisoners-dilemma (28 avatar hexes now `--av-*` tokens; Aa table and buttons tightened), surd-simplifier (large-screen need re-measured and applied, 817/839), standard-form-blitz (Aa options tightened after its verifier's layout failed). All five in MIGRATED; check-theme, check-contrast and the five verifiers pass.
+- Local phone-fit: Aa as the untouched pages; normal mode with real fonts within 1px of the untouched pages (surd and standard-form-blitz show Next 1px lower at 320x568, over the fold on this machine for old and new alike); CI's Gate decides. trig-wars' sideways scroll (todo 1.34) untouched.
+- Noted: check-large-screen --static cannot run in this clone (no origin/main, rule 7).
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-11 (home): NEW-LOOK-D3 (five games onto the cream theme; branch new-look-d3, Shared tier)
+Agent Claude Code; the Windows clone the port-8000 server serves, branch `new-look-d3` from `new-look` 89b0357e. Contract: `docs/handover/contracts/2026-12-11-new-look-d3.md`. Not merged to main: waits for Jon's "merge".
+- Done, one commit each, old to new maps with ratios in the messages: formula-plug-in (c41fd4db, Jon played it), circle-theorem-spotter, index-laws, tax-theft, seven-bridges. All five in MIGRATED; check-theme and check-contrast pass; none is on the large-screen layer; phone-fit (Aa, local) as before.
+- Next: D2 is not on `new-look` yet (no record in cloud.md). When it is: merge origin/new-look into new-look-d3, push, fast-forward `new-look` to it, push, then watch PR #1034's Gate. Jon plays the last four from the local server.
+- Noted: this clone had no git identity (set to Vector52F, repo-local). Local normal-mode phone-fit stops on the footer-width check (3 pages, none touched here); CI is the authority.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-10 (home): NEW-LOOK-A3b (search tightened; branch new-look, PR #1034, Shared tier)
+Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3b.md`. Not merged: waits for Jon's "merge" at the switch-over.
+- Done: other names match whole words (plus s/es); `tan, tangent` group deleted; `y mx c, gradient, straight line graph`; title matches listed first (`.card-title`, and `.card-name` on /essentials/, where a search also reorders the topic sections and clearing restores them).
+- Parked for Project Claude, two of the six over-matches: "diff" still finds Scale Factor Scaling (typed words match inside "difference"; found() was to stay unchanged); "average" still finds Squared Squirrel (its card says "means", which is "mean" plus "s").
+- "pythagerus" is 4 edits from the title's "Pythag", so in the fuzzy pass a title also counts if it has a name from a group the typed word nearly matches.
+
+## Moved 2026-12-15 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
 ## 2026-12-10 (home): NEW-LOOK-A3 (search made forgiving; branch new-look, PR #1034, Shared tier)
 Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3.md`. Not merged: waits for Jon's "merge" at the switch-over.
 - Done: `search.js` tidies the typing, matches words of 3 letters or fewer as whole words, knows other names (SYNONYMS), and `MaffsSearch.filter` shows close matches under "Did you mean" only when nothing matches exactly. The portal and `/essentials/` both use it; `result_count` / `n` still count exact matches.

@@ -8,9 +8,9 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## SHARED-APPROVAL: write the new Shared-tier rule into AGENTS.md (lane: home; tier: Small)
+## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
 
-What: Jon, 15 Dec 2026, 16:47-16:48: Shared tier no longer waits for his "merge". Project Claude reviews at Gate green and writes "#N approved" in docs/queue/decisions.md; the lane then merges. Replace AGENTS.md's Shared-tier line and the "Jon's \"merge\" is the gate" wording (Checks section) with that, at most 300 bytes, reason in canon §12 (SHARED-APPROVAL), and update docs/agent-workflow.md's tier definitions to match. Listing or unlisting a game, new data collection, deleting data and spending money still need Jon. The rule is already live in docs/queue/README.md.
+What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
 
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
@@ -216,10 +216,6 @@ What: docs/todo.md row 3.17. Jon ruled (14 Dec 2026): a Foundation level with nu
 
 What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number asked for is unchanged, and the unit shows at the box: '£ [ ] k' for thousands, '£ [ ] ×100' or the game's own '(£100s)' wording beside it for hundreds, '[ ] p' for pence. The games and items are listed in the row; the escape rooms (shared engine.js) are the home lane's: write decisions.md for those.
 
-## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
-
-What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
@@ -238,7 +234,7 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
-What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." Do (1) at once; leave this item in place for (2). Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
+What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
 ## When a lane's list is empty
 
