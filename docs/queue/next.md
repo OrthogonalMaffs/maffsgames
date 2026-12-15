@@ -201,9 +201,47 @@ What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-a
 
 What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
 
-## PLAN-SPEED: the Plan job's self-tests take ~9 of every PR's minutes (lane: cloud; tier: Shared; after #1078; Project Claude adds the seven-field contract before it is taken)
+## PLAN-SPEED: an ordinary PR's Plan job from ~9 minutes to under 2 (lane: cloud; tier: Shared; take it NEXT, as soon as #1078 has merged, before new-look batches and SMART-GUARD)
 
-What: found while merging #1078 (15 Dec 2026): every PR's Plan job runs ci-deps/ci-groups self-tests (4.4-4.9 min) and the worst-case test (4-4.5 min) before any check starts, ~9 minutes of each Gate, and #1078 raised its timeout from 10 to 20 minutes to stop runner variance cancelling it. Run each self-test only when its own script or what it reads changed (the plan already knows the changed files), and the worst-case test only when CI files changed; the nightly full run runs them all.
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+PLAN-SPEED. Cloud lane, Shared tier (Gate files): stop at Gate green for Project Claude's review and Jon's "merge". Take it next, as soon as #1078 (CI-SPEED) has merged. From Project Claude, 15 Dec 2026. Jon, 16:09: "we need to shorten them then please. we're leaving no wiggle room, and it's slowing all merges down."
+
+TASK: Cut an ordinary pull request's Plan job from about 9 minutes to under 2, by running the checking system's own self-tests only when the checking system changes (and every night), and put its time limit back to 10 minutes.
+
+ROOT CAUSE: Measured by the cloud lane on 15 Dec 2026 (runs 49550775119, 49579700372): every pull request's Plan job runs ci-deps.py --selftest (4.4-4.9 min, building the dependency map and proving the selection rules), the ci-groups.py and ci-gate.py self-tests, and on a gate change ci-groups.py --worst-case (4-4.5 min), before any game check starts. #1078 had to raise timeout-minutes from 10 to 20 because runner variance cancelled it. The proofs test the CI scripts' own logic, which only changes when those scripts change, yet they run on every docs or one-game change.
+
+CLASS CHECK: Architectural by nature: the Plan job (.github/workflows/check-site.yml) and the scripts it runs (scripts/ci-deps.py, ci-groups.py, ci-gate.py) serve every PR and every push from both lanes.
+
+EXACT CHANGE:
+1. Measure first, and put the table in the PR: the time of each part of the Plan job on an ordinary one-game PR and on main (checkout and pip; building the dependency map; each self-test; the selection; ci-groups --check; the groups output; the worst-case test). Use the step timings of real runs and a local timed run.
+2. Split each script's --selftest into two kinds, by what it proves:
+   a. LOGIC proofs (the script's own rules on planted inputs): run on a PR or a push only when the change touches a CI file (ci-groups.py's GATE_PREFIXES: .github/, scripts/ci-*, ci_shards.py, merge-pr.py, bank_common.py and the rest of that list), and always on the nightly full run (workflow_dispatch) and any manual run.
+   b. DATA checks (the repository as it is now: every verifier's ci-line header readable, every group within budget (ci-groups --check), every page mapped, the selection itself): run on every PR, push and nightly, as now.
+   If a proof cannot be classed cleanly, keep it on every run and list it in the PR.
+3. The worst-case test: only when the change touches a CI file (as now) and on the nightly full run.
+4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
+5. timeout-minutes back to 10; the comment says what a Plan now takes, with the measured figures.
+6. Self-tests of the new split: a docs-only change and a one-game change skip the logic proofs; a change to scripts/ci-deps.py, to .github/workflows/check-site.yml and to bank_common.py each run them; workflow_dispatch runs everything; a plant that marks a CI file as not-CI is caught.
+7. Canon §7.8 and §12 (a PLAN-SPEED entry: the measured before and after).
+
+DO NOT TOUCH:
+- What any game verifier checks; the selection rules themselves (which verifiers a change selects); ci-gate.py's judgement; merge-pr.py; the nightly task's timing;
+- phone-fit-full.yml, ci-image.yml, the container image;
+- games, shared assets, canon §0, docs/queue/.
+
+SUCCESS CONDITION:
+- On a one-game PR after merge, the Plan job takes under 2 minutes (step timings in the PR's report), and under 1 minute is reported if reached; a CI-file PR still runs every proof and the worst-case test;
+- the nightly full run runs every proof;
+- timeout-minutes is 10; every self-test passes; the Gate on this PR is green.
+
+STOP IF:
+- skipping a proof would let a fault in a non-CI file reach main unchecked (a proof that is really a data check): keep it on every run and say so, then carry on;
+- an ordinary PR's Plan cannot get under 3 minutes without a cache: report the table and stop for a decision;
+- a check still fails after your second fix (the standing rule);
+- a push is refused (never force).
+```
 
 ## SMART-GUARD: a merge only makes another PR's Gate stale when it could change that PR's result (lane: cloud; tier: Shared; after #1078; Project Claude adds the seven-field contract first)
 
