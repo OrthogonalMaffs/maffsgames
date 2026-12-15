@@ -301,14 +301,21 @@ def shard_cap(tier, timings):
 def choose_parts(script, tier, start, timings, prev_k=None):
     """(k, how): how many parts a sharded verifier runs in. Until a main run has timed its units, the header's number.
     Then the fewest parts whose every estimate fits shard_cap(); if no number does (one unit is too long to share a
-    part), one part per unit, and the line check names the unit. The previous k (the pack's) is kept while it fits and
+    part), the fewest parts that reach the best split, and the line check names the unit. The previous k (the pack's) is kept while it fits and
     is at most one more than needed, so a time hovering at a boundary does not rename the lines on every repack."""
     times = unit_medians(script, timings)
     if not times:
         return start, "not yet timed: the header's %d" % start
     cap = shard_cap(tier, timings)
     fits = lambda k: max(part_estimates(script, k, timings)) <= cap
-    need = next((k for k in range(1, len(times) + 1) if fits(k)), len(times))
+    need = next((k for k in range(1, len(times) + 1) if fits(k)), None)
+    if need is None:
+        # No number fits (one unit is longer than a part may be): the fewest parts that reach the best split there is,
+        # never one part per unit. That fallback made 219 parts of a 219-unit verifier on 15 Dec 2026 (a slow run's 87 s
+        # units against a cap of 86 s) and its labels took the Plan's `groups` output past GitHub's 1 MiB job-output limit.
+        # The line check still names the unit that is too long.
+        best = min(max(part_estimates(script, k, timings)) for k in range(1, len(times) + 1))
+        need = next(k for k in range(1, len(times) + 1) if max(part_estimates(script, k, timings)) <= best + 1e-9)
     if prev_k and need <= prev_k <= min(need + 1, len(times)) and fits(prev_k):
         return prev_k, "kept from the pack (%d needed)" % need
     return need, "chosen from %d timed unit(s)" % len(times)
@@ -1893,6 +1900,10 @@ def selftest():
         ws = line_faults(gb, tb, ())[1]
         return (any("'big'" in f and "part 1 of 2" in f for f in fs)
                 and any("'big'" in w for w in ws) and not line_faults(gb, tb, ())[0]), fs
+    tf = {"lines": {}, "setup": 20, "units": {"verify-x.py": dict({"big": 200.0}, **{"s%d" % i: 1.0 for i in range(8)})},
+          "overhead": {"verify-x.py": 10}}
+    check("no number of parts fits one long unit: the fewest that reach the best split, not one part per unit (%r)"
+          % (choose_parts("verify-x.py", "content", 3, tf)[0],), choose_parts("verify-x.py", "content", 3, tf)[0] == 2)
     ok, got = big_unit_case()
     check("a part over the limit after the repack: a fault where selected, naming the unit; a warning elsewhere (%r)" % got, ok)
     real_units = globals()["unit_medians"]

@@ -6,7 +6,7 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## MERGE HOLD (15 Dec 2026, 15:45, Project Claude for Jon): no merge to main by anyone except #1078 (CI-SPEED, cloud) until #1078 has merged. Keep building and opening PRs; do not run merge-pr.py. The cloud lane deletes this section when #1078 merges.
+## MERGE HOLD (15 Dec 2026, 18:00, Project Claude): no merge to main by anyone except, in this order, #1088 (the ci-groups part-count fix plus SHARD-TWO's two divided verifiers, approved) and then #1078 (CI-SPEED, approved). #1087 is superseded by #1088. Keep building and opening PRs; do not run merge-pr.py for anything else. The cloud lane lifts the hold when #1078 merges, by deleting this section in a docs-only [skip ci] commit.
 
 ## In progress (home)
 
@@ -67,6 +67,90 @@ STOP IF:
 ```
 
 ## In progress (cloud)
+
+## COMPLEX-CONVERTER-AA: the last live game without the Aa button (lane: cloud; tier: Small; take it first, Jon's MEDEA entry)
+
+What: Jon, 15 Dec 2026: Complex Converter is the only listed game with no Aa (dyslexia-friendly font) toggle; scripts/check-aa-flag.py names it as "the one listed game with no toggle" (SAMPLE, :53). Give it the shared Aa toggle and the `accessible` body class as the other games use (split-it as the pattern), with its Aa layout checked by phone-fit in Aa mode. check-aa-flag.py's Chromium sample then needs a different no-toggle case: use a planted copy of a page with the toggle removed (the selftest's plant style) instead of a real game, so the "no toggle, no aa" rule is still proven. Add a check that every listed game has a toggle, so this cannot recur. A line on /updates/.
+
+## PLAN-SPEED: an ordinary PR's Plan job from ~9 minutes to under 2 (lane: cloud; tier: Shared; take it NEXT, as soon as #1078 has merged, before new-look batches and SMART-GUARD)
+
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+PLAN-SPEED. Cloud lane, Shared tier (Gate files): stop at Gate green for Project Claude's review and Jon's "merge". Take it next, as soon as #1078 (CI-SPEED) has merged. From Project Claude, 15 Dec 2026. Jon, 16:09: "we need to shorten them then please. we're leaving no wiggle room, and it's slowing all merges down."
+
+TASK: Cut an ordinary pull request's Plan job from about 9 minutes to under 2, by running the checking system's own self-tests only when the checking system changes (and every night), and put its time limit back to 10 minutes.
+
+ROOT CAUSE: Measured by the cloud lane on 15 Dec 2026 (runs 49550775119, 49579700372): every pull request's Plan job runs ci-deps.py --selftest (4.4-4.9 min, building the dependency map and proving the selection rules), the ci-groups.py and ci-gate.py self-tests, and on a gate change ci-groups.py --worst-case (4-4.5 min), before any game check starts. #1078 had to raise timeout-minutes from 10 to 20 because runner variance cancelled it. The proofs test the CI scripts' own logic, which only changes when those scripts change, yet they run on every docs or one-game change.
+
+CLASS CHECK: Architectural by nature: the Plan job (.github/workflows/check-site.yml) and the scripts it runs (scripts/ci-deps.py, ci-groups.py, ci-gate.py) serve every PR and every push from both lanes.
+
+EXACT CHANGE:
+1. Measure first, and put the table in the PR: the time of each part of the Plan job on an ordinary one-game PR and on main (checkout and pip; building the dependency map; each self-test; the selection; ci-groups --check; the groups output; the worst-case test). Use the step timings of real runs and a local timed run.
+2. Split each script's --selftest into two kinds, by what it proves:
+   a. LOGIC proofs (the script's own rules on planted inputs): run on a PR or a push only when the change touches a CI file (ci-groups.py's GATE_PREFIXES: .github/, scripts/ci-*, ci_shards.py, merge-pr.py, bank_common.py and the rest of that list), and always on the nightly full run (workflow_dispatch) and any manual run.
+   b. DATA checks (the repository as it is now: every verifier's ci-line header readable, every group within budget (ci-groups --check), every page mapped, the selection itself): run on every PR, push and nightly, as now.
+   If a proof cannot be classed cleanly, keep it on every run and list it in the PR.
+3. The worst-case test: only when the change touches a CI file (as now) and on the nightly full run.
+4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups, and the worst-case test, which still builds its own: about 4 minutes, found by #1078); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
+5. timeout-minutes back to 10; the comment says what a Plan now takes, with the measured figures.
+6. Self-tests of the new split: a docs-only change and a one-game change skip the logic proofs; a change to scripts/ci-deps.py, to .github/workflows/check-site.yml and to bank_common.py each run them; workflow_dispatch runs everything; a plant that marks a CI file as not-CI is caught.
+7. Canon §7.8 and §12 (a PLAN-SPEED entry: the measured before and after).
+
+DO NOT TOUCH:
+- What any game verifier checks; the selection rules themselves (which verifiers a change selects); ci-gate.py's judgement; merge-pr.py; the nightly task's timing;
+- phone-fit-full.yml, ci-image.yml, the container image;
+- games, shared assets, canon §0, docs/queue/.
+
+SUCCESS CONDITION:
+- On a one-game PR after merge, the Plan job takes under 2 minutes (step timings in the PR's report), and under 1 minute is reported if reached; a CI-file PR still runs every proof and the worst-case test;
+- the nightly full run runs every proof;
+- timeout-minutes is 10; every self-test passes; the Gate on this PR is green.
+
+STOP IF:
+- skipping a proof would let a fault in a non-CI file reach main unchecked (a proof that is really a data check): keep it on every run and say so, then carry on;
+- an ordinary PR's Plan cannot get under 3 minutes without a cache: report the table and stop for a decision;
+- a check still fails after your second fix (the standing rule);
+- a push is refused (never force).
+```
+
+
+## SMART-GUARD: a merge only sends back the PRs it could affect (lane: cloud; tier: Shared; take it straight after PLAN-SPEED, before new-look batches)
+
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+SMART-GUARD. Cloud lane, Shared tier (merge-pr.py is a Gate file): stop at Gate green for Project Claude's review and Jon's "merge". Take it straight after PLAN-SPEED. From Project Claude, 15 Dec 2026. Jon, 16:07-16:45: stop merges blocking each other; it jumps the list.
+
+TASK: Make merge-pr.py's freshness rule (a'') refuse a PR only when main's merges since its checks started could change what those checks found, instead of on any new merge.
+
+ROOT CAUSE: check_fresh() (scripts/merge-pr.py:492-535) reads main's newest merge M and refuses when the PR's Gate or phone-fit run started before M's committer date (:530), whatever M changed. With two lanes merging, every merge sends every other open PR back for a full re-run: #1078 was refused five times on 15 Dec 2026 and needed a manual merge hold; a one-game PR and a docs PR reset each other although no check of one reads a file of the other. It also looks only at the newest merge, not at every merge since the run started.
+
+CLASS CHECK: Architectural: one guard in the one merge route both lanes use (merge-pr.py), on every merge.
+
+EXACT CHANGE:
+1. The merges to judge: every commit on main that is not in the PR's branch (GET compare/<branch head>...main, or the merge base), skip-marker queue-only commits passed over as now (#1072). Their changed files, unioned. Unreadable (a failed or cut-off read, a list GitHub truncates, more than 300 files): stale, as now.
+2. What the PR's checks read: ci-deps.py's dependency map for the verifiers the PR's own Gate selected (read from the run's Plan output, or recomputed from the PR's changed files with ci-deps.py exactly as the Plan did), plus the PR's own changed files; for phone-fit, the games its run measured and every shared path phone-fit-full.yml's "changed" job treats as all games.
+3. Stale only when: (a) any judged file is read by a check the PR ran, or is one of the PR's own files; or (b) any judged file is a CI file (ci-groups.py's GATE_PREFIXES) or in no known area (ci-deps' run-everything rule); or (c) the PR's Gate ran everything (run_all) and main changed anything; or (d) anything in 1-2 cannot be read. Otherwise the Gate stands and the PR merges, and the log line names the merges passed over and why ("main gained 3 merges since this PR's Gate; none touches what its checks read").
+4. The phone-fit run is judged the same way with its own inputs (2).
+5. Nothing else in merge-pr.py changes: (a), (a'), (b), (b'), (b'') and the start-up rerun stand; --override still never waives (a'').
+6. Selftest cases, each a fixture: a one-game PR and a docs merge on main: merges; two PRs on the same game: stale; main changes a shared asset the PR's verifier reads: stale; main changes .github/ or scripts/ci-*: stale; the PR ran everything: stale; three merges since, one overlapping: stale, naming it; a compare read that fails or is truncated: stale; a queue-only commit: passed over (as #1072). Plants, each caught: an overlap ignored; only the newest merge read.
+7. AGENTS.md: the MERGE-GUARD line updated to the new rule in at most 300 bytes; canon §7.8.3 and §12 (SMART-GUARD: the reason, 15 Dec 2026's five refusals).
+
+DO NOT TOUCH:
+- ci-deps.py's dependency rules (read them, do not change them); the Gate's own judgement; phone-fit-full.yml; the nightly run and its refusal (CI-SPEED);
+- games, shared assets, canon §0, docs/queue/.
+
+SUCCESS CONDITION:
+- After merge, a one-game PR whose Gate started before an unrelated merge (another game, or docs) merges without re-running; a PR overlapping a merge is still refused with the overlap named;
+- the selftest passes with its plants; the Gate on this PR is green; the first real pass-over appears in a lane's merge log and is quoted in the PR.
+
+STOP IF:
+- the PR's selected verifiers cannot be read reliably from the run or recomputed identically: report how close you can get and stop for a decision;
+- the rule would pass a PR whose checks read a file a newer merge changed (any case where (3) is narrower than the checks' real inputs);
+- a check still fails after your second fix (the standing rule);
+- a push is refused (never force).
+```
 
 ## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
 
@@ -201,51 +285,13 @@ What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-a
 
 What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
 
-## PLAN-SPEED: an ordinary PR's Plan job from ~9 minutes to under 2 (lane: cloud; tier: Shared; take it NEXT, as soon as #1078 has merged, before new-look batches and SMART-GUARD)
+## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
-The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." Do (1) at once; leave this item in place for (2). Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
-```
-PLAN-SPEED. Cloud lane, Shared tier (Gate files): stop at Gate green for Project Claude's review and Jon's "merge". Take it next, as soon as #1078 (CI-SPEED) has merged. From Project Claude, 15 Dec 2026. Jon, 16:09: "we need to shorten them then please. we're leaving no wiggle room, and it's slowing all merges down."
+## SHARED-APPROVAL: write the new Shared-tier rule into AGENTS.md (lane: home; tier: Small)
 
-TASK: Cut an ordinary pull request's Plan job from about 9 minutes to under 2, by running the checking system's own self-tests only when the checking system changes (and every night), and put its time limit back to 10 minutes.
-
-ROOT CAUSE: Measured by the cloud lane on 15 Dec 2026 (runs 49550775119, 49579700372): every pull request's Plan job runs ci-deps.py --selftest (4.4-4.9 min, building the dependency map and proving the selection rules), the ci-groups.py and ci-gate.py self-tests, and on a gate change ci-groups.py --worst-case (4-4.5 min), before any game check starts. #1078 had to raise timeout-minutes from 10 to 20 because runner variance cancelled it. The proofs test the CI scripts' own logic, which only changes when those scripts change, yet they run on every docs or one-game change.
-
-CLASS CHECK: Architectural by nature: the Plan job (.github/workflows/check-site.yml) and the scripts it runs (scripts/ci-deps.py, ci-groups.py, ci-gate.py) serve every PR and every push from both lanes.
-
-EXACT CHANGE:
-1. Measure first, and put the table in the PR: the time of each part of the Plan job on an ordinary one-game PR and on main (checkout and pip; building the dependency map; each self-test; the selection; ci-groups --check; the groups output; the worst-case test). Use the step timings of real runs and a local timed run.
-2. Split each script's --selftest into two kinds, by what it proves:
-   a. LOGIC proofs (the script's own rules on planted inputs): run on a PR or a push only when the change touches a CI file (ci-groups.py's GATE_PREFIXES: .github/, scripts/ci-*, ci_shards.py, merge-pr.py, bank_common.py and the rest of that list), and always on the nightly full run (workflow_dispatch) and any manual run.
-   b. DATA checks (the repository as it is now: every verifier's ci-line header readable, every group within budget (ci-groups --check), every page mapped, the selection itself): run on every PR, push and nightly, as now.
-   If a proof cannot be classed cleanly, keep it on every run and list it in the PR.
-3. The worst-case test: only when the change touches a CI file (as now) and on the nightly full run.
-4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
-5. timeout-minutes back to 10; the comment says what a Plan now takes, with the measured figures.
-6. Self-tests of the new split: a docs-only change and a one-game change skip the logic proofs; a change to scripts/ci-deps.py, to .github/workflows/check-site.yml and to bank_common.py each run them; workflow_dispatch runs everything; a plant that marks a CI file as not-CI is caught.
-7. Canon §7.8 and §12 (a PLAN-SPEED entry: the measured before and after).
-
-DO NOT TOUCH:
-- What any game verifier checks; the selection rules themselves (which verifiers a change selects); ci-gate.py's judgement; merge-pr.py; the nightly task's timing;
-- phone-fit-full.yml, ci-image.yml, the container image;
-- games, shared assets, canon §0, docs/queue/.
-
-SUCCESS CONDITION:
-- On a one-game PR after merge, the Plan job takes under 2 minutes (step timings in the PR's report), and under 1 minute is reported if reached; a CI-file PR still runs every proof and the worst-case test;
-- the nightly full run runs every proof;
-- timeout-minutes is 10; every self-test passes; the Gate on this PR is green.
-
-STOP IF:
-- skipping a proof would let a fault in a non-CI file reach main unchecked (a proof that is really a data check): keep it on every run and say so, then carry on;
-- an ordinary PR's Plan cannot get under 3 minutes without a cache: report the table and stop for a decision;
-- a check still fails after your second fix (the standing rule);
-- a push is refused (never force).
-```
-
-## SMART-GUARD: a merge only makes another PR's Gate stale when it could change that PR's result (lane: cloud; tier: Shared; after #1078; Project Claude adds the seven-field contract first)
-
-What: today any new merge on main makes every open PR's Gate stale (merge-pr.py (a'')), so two lanes merging send each other back for a full re-run; #1078 was refused five times on 15 Dec 2026 and needed a hold. With CI-SPEED's selection, merge-pr.py can compare: the files main gained since the PR's Gate started against the files the PR's checks read (ci-deps.py's dependency map for the PR's selected verifiers, plus the PR's own files). No overlap: the Gate stands, merge. Overlap, a CI file, or anything unreadable: stale, as now. The nightly full run still catches what a narrower check misses.
+What: Jon, 15 Dec 2026, 16:47-16:48: Shared tier no longer waits for his "merge". Project Claude reviews at Gate green and writes "#N approved" in docs/queue/decisions.md; the lane then merges. Replace AGENTS.md's Shared-tier line and the "Jon's \"merge\" is the gate" wording (Checks section) with that, at most 300 bytes, reason in canon §12 (SHARED-APPROVAL), and update docs/agent-workflow.md's tier definitions to match. Listing or unlisting a game, new data collection, deleting data and spending money still need Jon. The rule is already live in docs/queue/README.md.
 
 ## When a lane's list is empty
 
