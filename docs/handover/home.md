@@ -24,7 +24,14 @@
 - Own id at the call site: factor-race (`12v18`, the pair whichever side), prime-or-composite (`n47`), negative-number-line (`place:-5`, `order:-3,7,-8,2`, `calc:-3,add,5`), think-of-a-number and formula-plug-in (the bank's `id`), fraction-equivalence (`1/2v2/4`), six-sevens-bruv (the fact's key). `question_text` (hashed by analytics.js, never sent) where the page holds the stem: like-terms-collector (`prompt` / `expr`), estimation-golf (`q`), differentiation-duel (`rule: q`), circle-theorem-spotter (`ctx` plus the figure's data).
 - Deviation from the brief, on purpose: no `data-maffs-stem` reader was built. Every one of the 11 holds its question as data at the call site, so passing it there gives the same hash with none of §5.4's risk 1 (a DOM stem that changes before mfg is called). The reader stays for a page that needs it.
 - No new field beyond question_id; nothing typed is read.
-- Record: PR (this branch).
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-15 (home): FERMI-RESULTS-FOLD (Fermi Lab's results Next above the phone fold; branch claude/fermi-results-fold, Small tier, taken from the cloud list at Jon's direction)
+
+- games/fermi-lab: the results screen now reads estimate, accepted answer and "within factor" rating, then Next, then the chain calculation and the comparison table (nothing removed; the cascade still animates, the rating no longer waits for it). Next ends at 452, 392, 392 px (worst item) at 320x568, 375x667, 390x844; it was 1070-1256, 970-1144, 921-1109.
+- verify-fermi-lab.py: results_fold() checks Next above the fold for all 100 items at the three sizes, and the estimate and rating present; a plant (a spacer before Next) is caught (selftest 13/13).
+- DAILY-FERMI builds on this screen next.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-15 (home): CALC-CLEAR-ON-RIGHT (a right answer clears the shared calculator, except between parts of one question; branch claude/calc-clear-on-right, Medium tier, from docs/queue/next.md)
 
