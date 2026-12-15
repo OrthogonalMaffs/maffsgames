@@ -18,6 +18,14 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-15 (home): QUESTION-ID-BUILD batch 1 (a question id on the 12 busiest pages; branch claude/question-id-build, Medium tier, from docs/queue/next.md)
+
+- Jon approved 14 Dec. 11 pages moved off scripts/question-id-warn.json (now 91 pages); Four Quadrant Explorer already named its questions (FQE-PANEL).
+- Own id at the call site: factor-race (`12v18`, the pair whichever side), prime-or-composite (`n47`), negative-number-line (`place:-5`, `order:-3,7,-8,2`, `calc:-3,add,5`), think-of-a-number and formula-plug-in (the bank's `id`), fraction-equivalence (`1/2v2/4`), six-sevens-bruv (the fact's key). `question_text` (hashed by analytics.js, never sent) where the page holds the stem: like-terms-collector (`prompt` / `expr`), estimation-golf (`q`), differentiation-duel (`rule: q`), circle-theorem-spotter (`ctx` plus the figure's data).
+- Deviation from the brief, on purpose: no `data-maffs-stem` reader was built. Every one of the 11 holds its question as data at the call site, so passing it there gives the same hash with none of §5.4's risk 1 (a DOM stem that changes before mfg is called). The reader stays for a page that needs it.
+- No new field beyond question_id; nothing typed is read.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-15 (home): FERMI-RESULTS-FOLD (Fermi Lab's results Next above the phone fold; branch claude/fermi-results-fold, Small tier, taken from the cloud list at Jon's direction)
 
 - games/fermi-lab: the results screen now reads estimate, accepted answer and "within factor" rating, then Next, then the chain calculation and the comparison table (nothing removed; the cascade still animates, the rating no longer waits for it). Next ends at 452, 392, 392 px (worst item) at 320x568, 375x667, 390x844; it was 1070-1256, 970-1144, 921-1109.
@@ -113,27 +121,4 @@ Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/
 - Done: other names match whole words (plus s/es); `tan, tangent` group deleted; `y mx c, gradient, straight line graph`; title matches listed first (`.card-title`, and `.card-name` on /essentials/, where a search also reorders the topic sections and clearing restores them).
 - Parked for Project Claude, two of the six over-matches: "diff" still finds Scale Factor Scaling (typed words match inside "difference"; found() was to stay unchanged); "average" still finds Squared Squirrel (its card says "means", which is "mean" plus "s").
 - "pythagerus" is 4 edits from the title's "Pythag", so in the fuzzy pass a title also counts if it has a name from a group the typed word nearly matches.
-
-## 2026-12-10 (home): NEW-LOOK-A3 (search made forgiving; branch new-look, PR #1034, Shared tier)
-Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract: `docs/handover/contracts/2026-12-10-new-look-a3.md`. Not merged: waits for Jon's "merge" at the switch-over.
-- Done: `search.js` tidies the typing, matches words of 3 letters or fewer as whole words, knows other names (SYNONYMS), and `MaffsSearch.filter` shows close matches under "Did you mean" only when nothing matches exactly. The portal and `/essentials/` both use it; `result_count` / `n` still count exact matches.
-- Test change: the `nth term, sequence` group made "Sequence Solver" match "nth term" by title, so verify-search's keywords-only unit case and dropped-keywords plant moved to "Pattern Solver" and better-value / "best buy".
-- Groups that over-match (reported, not changed): "average" reaches model/modelling/modes cards through "mode" and "mean"; "diff" reaches "difference"; "index" reaches "superpowers"; "gradient" reaches Angle Ace through "straight line".
-- Owed at switch-over: the /updates/ line covers search too.
-
-## 2026-12-10 (home): NEW-LOOK-A2 (the home page's level sections replaced by a finder; branch new-look, PR #1034, Shared tier)
-Agent Claude Code; worktree `~/mg-new-look`, branch `new-look`. Contract and Amendment 1: `docs/handover/contracts/2026-12-10-new-look-a2.md`. Not merged: waits for Jon's "merge" at the switch-over.
-- Done: one card per game (138 cards -> 113); level chips, topic chips, six lesson tiles (sixth is "Area"), views Most played / Daily / New and updated / All games, results with count and Clear; "Daily" header link; the phone header wraps.
-- Checks: new `scripts/verify-finder.py`; `verify-new-and-updated.py` reads the view (it now arrives open on a phone); `test-section-clicks.py` finds cards in the one grid.
-- Owed at switch-over: the /updates/ line (this contract keeps other pages untouched); `.claude/rules/analytics.md` still describes level sections and the New & updated button (level and topic are now comma lists; a card click's section is the view name or "Results").
-- For Project Claude: Most played uses all-time counts since 1 Sep. A 28-day version needs the counts Apps Script to return recent per-game counts, and Jon would have to redeploy it. Post-freeze.
-
-## 2026-12-10 (home): NEW-LOOK-A (site.css, the home page restyled with covers on every card, apply-covers.py; the new-look PR, Shared tier)
-
-Claude Code (home lane), worktree `~/mg-new-look`, branch `new-look` (the contract names it, no `claude/` prefix), from 5c77509 (fresh origin/main). The contract is at `docs/handover/contracts/2026-12-10-new-look-a.md` (verbatim). Shared tier: one PR for the whole new look, kept open across tasks A, B, C and the game batches; it stops at every Gate green and is merged only when Jon says "merge" at the switch-over.
-
-- **Close-out of TAP-TARGET-SURVEY (#1019):** its entry below carries the merge line, main's three runs on 63408f5 (each confirmed with gh api: success, attempt 1) and its Record line; its contract moved to `docs/history/contracts/`.
-- **Done:** `schools/assets/site.css` (tokens, components, measured contrast table at its top); `index.html` restyled onto it (site header and nav, hero with the trust line, the search box and the answer total; Essentials panel, the escape-room band moved up as a panel, Free Daily Pizza strip; every existing section after them in order; "More from MaffsGames" link list after the last level section; no emoji, the ticker's trophy and star included); `scripts/apply-covers.py`. origin/main merged in (a24a51d: #1032 3-gon Line-up, #1033 four covers); all 138 cover cards carry their cover, The 6 P's included (the one card outside `games/`). Jon's PENDING ruling of 10 Dec is spent: #1033 reached main, so the list and its code are deleted.
-- **For task B:** the footer keeps its navy until then.
-- **Next:** the PR "NEW-LOOK" holds at Gate green; merged only on Jon's "merge" at the switch-over. This PC's port-8000 server serves this branch for Jon's play-through.
 

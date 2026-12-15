@@ -6,6 +6,8 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
+## MERGE HOLD (15 Dec 2026, 15:45, Project Claude for Jon): no merge to main by anyone except #1078 (CI-SPEED, cloud) until #1078 has merged. Keep building and opening PRs; do not run merge-pr.py. The cloud lane deletes this section when #1078 merges.
+
 ## In progress (home)
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)

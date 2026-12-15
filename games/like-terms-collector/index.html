@@ -469,7 +469,7 @@ function checkInputAnswer(){
   updateScore();
   showFeedback(correct, correct?null:(decimals.length?`${decimals.join(' and ')} ${decimals.length>1?'are not whole numbers':'is not a whole number'}: you are counting, so each answer is a whole number. `:'')+`The answer is ${q.answers.map((a,k)=>a+(currentStage===0?' ':'')+q.labels[k]).join(' + ')}.`);
 
-  if(typeof mfg==='function') mfg('question_answered',{game_slug:'like-terms-collector',level:resolvedLevel,question_index:questionIndex,correct:correct});
+  if(typeof mfg==='function') mfg('question_answered',{game_slug:'like-terms-collector',level:resolvedLevel,question_index:questionIndex,correct:correct,question_text:q.prompt});
 }
 
 function checkMCQ(btn,chosen,answer){
@@ -487,7 +487,7 @@ function checkMCQ(btn,chosen,answer){
   updateScore();
   showFeedback(correct, correct?null:`The correct answer is ${answer}.`);
 
-  if(typeof mfg==='function') mfg('question_answered',{game_slug:'like-terms-collector',level:resolvedLevel,question_index:questionIndex,correct:correct});
+  if(typeof mfg==='function') mfg('question_answered',{game_slug:'like-terms-collector',level:resolvedLevel,question_index:questionIndex,correct:correct,question_text:STAGE3[currentQ].expr});
 }
 
 function showFeedback(correct,detail){
