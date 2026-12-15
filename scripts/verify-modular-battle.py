@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-shards: Modular Battle (all 408 questions the generator can draw, each driven through the game's own generator: key, options, dot grid and feedback figures recomputed; every option pressed in Chromium) | | 3
+# ci-shards: Modular Battle | | 3
 """Modular Battle: "a mod b = ?", 90 seconds, multiple choice, with a dot-grid scaffold that withdraws and returns.
 
 Generated, not banked: `generateQ()` draws a from 10..60 and b from 2..9 with `randInt`, so there are 51 x 8 = 408 questions.
