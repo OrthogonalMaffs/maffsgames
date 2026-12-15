@@ -1813,6 +1813,10 @@ the wall-clock time a PR waits. Every PR used to run every content verifier (Jus
 about 9 minutes) whatever it touched, and the full suite was run again locally on Windows first. The cost
 grew with the number of games, not with the size of the change.
 
+**The CI image (CI-IMAGE, 14 Dec 2026).** Check jobs run `ghcr.io/orthogonalmaffs/playwright-python`, GitHub's copy of
+`mcr.microsoft.com/playwright/python:v1.63.0-noble` made by `.github/workflows/ci-image.yml`, pinned by index digest
+`sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0` (Microsoft's registry stalled jobs in "Initialize containers" on 14 Dec).
+
 | **Run** | **What runs** |
 | --- | --- |
 | Pull request | Every site-wide check (tiers 1-2 in four shards, links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator; tier 4 bank extraction and lint; the shared-asset tests; leaderboard coverage), plus the content verifiers `scripts/ci-deps.py` selects for the files the PR changes |
@@ -2053,6 +2057,10 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - On success it squash-merges, pinned to the head commit (a) judged, and prints main's head and the run it judged. The merging
   session then waits for main's run on that commit and reports it (above); `end-task.py` runs after, unchanged.
 - `--watch` (CLOUD-LEAN, 3 Nov 2026) then watches main's run on the squash commit, up to `--wait`, as (b) reads and judges it, and prints one line last: `GREEN`, `RED: <failed jobs>`, `NOT FINISHED after <n>s` or `NO RUN FOUND`, exit 0 only for green; `--watch-main [<sha>]` (default: the newest merge, (b')) watches without merging.
+- **The one rerun, by the script (CI-IMAGE, 14 Dec 2026).** When the run it waits on (a PR's Gate or phone-fit run, or main's run after a merge)
+  ends red and every failed or cancelled job died in `Set up job`, `Initialize containers` or the pinned pip install (no check step started)
+  on `run_attempt` 1, `merge-pr.py` re-runs the failed jobs once, prints `flake: re-ran <jobs> on run <id> (died in <step>)` and keeps waiting.
+  Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
 - `--override "<Jon's ruling and date>"` waives (b) only, writes the ruling and the run it overrode as a PR comment before
   merging, and still requires (a). An empty ruling is refused. Only Jon's ruling is a reason to use it.
 - `--selftest` replays recorded API shapes: green and green merges; red, cancelled, in-progress or absent main refuses; red Gate
@@ -3653,3 +3661,7 @@ own change's faults, small faults in files its task touches and understood check
 only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
 lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
 other lane last changed. Jon reviews the trial after a few days.
+
+## LOCAL-BROWSER-PIN: local layout figures need CI's Playwright (15 Dec 2026)
+
+CI measures layout in Microsoft's Playwright image at the version pinned in `requirements-ci.txt`. A different Playwright brings a different Chromium and text can wrap differently: on 11 Dec 2026 Surd Simplifier's 944 px fold failure could not be reproduced in Chromium 158 against CI's 153 (the prompt of `alevel[16]` wrapped to a fourth line in 153 only). `scripts/local_browser.py` compares the installed Playwright with the pin and prints "matches", "differs" (local fold figures are a guide only) or, where the pinned Chromium cannot be downloaded (as in the cloud session, where cdn.playwright.dev is refused), says so and points to the Gate. `measure-phone-fit.py` and `measure-large-screen.py` print its line once at their start. It reports and never fails a run; the PR's phone-fit stays the judge.
