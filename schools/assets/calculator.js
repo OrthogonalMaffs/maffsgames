@@ -517,6 +517,14 @@
       e.preventDefault();
     });
 
+    // CALC-CLEAR-ON-RIGHT: analytics.js's mfg() announces every answer ('maffs:answered', before its production gate).
+    // A right answer clears this calculator for the next question; a wrong one never does; and `more` (a later part of
+    // the same question to come) keeps the working the next part needs. Every mounted calculator listens.
+    window.addEventListener('maffs:answered', function (e) {
+      var d = e && e.detail;
+      if (d && d.correct === true && d.more !== true) { select('calc'); press('clear', ''); }
+    });
+
     return {
       el: el,
       open: function () { setOpen(true); },
