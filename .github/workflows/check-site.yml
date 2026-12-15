@@ -76,10 +76,7 @@ jobs:
     # 10, not 5: the map is built once for the self-test and the selection (PLAN-MAP-ONCE, 3 Dec 2026: a typical Plan ~3 min,
     # 29 runs of 1-2 Dec less the second build), but ci-groups.py --worst-case builds its own on a gate PR (~2.5-3.5 min
     # more; todo PLAN-MAP-ONCE). Jon's freeze exception, 29 Oct 2026.
-    # 20, not 10 (CI-SPEED, 15 Dec 2026): a pull request's Plan is the self-test (4.4-4.9 min) plus the worst-case test (4-4.5 min)
-    # plus set-up, 8.8-10 min measured on 15 Dec, so the 10-minute limit cancelled #1078's Plan at its last step on two runs
-    # (49550775119, 49579700372); every pull request ran within a minute of it.
-    timeout-minutes: 20
+    timeout-minutes: 10
     outputs:
       run_all: ${{ steps.select.outputs.run_all }}
       selected: ${{ steps.select.outputs.selected }}
@@ -116,7 +113,7 @@ jobs:
         env:
           RUN_ALL: ${{ steps.select.outputs.run_all }}
           SELECTED: ${{ steps.select.outputs.selected }}
-        run: python scripts/ci-groups.py --selftest && python scripts/ci-gate.py --selftest && python scripts/ci-groups.py --check && python scripts/ci-groups.py && python scripts/ci-groups.py --github-output "$GITHUB_OUTPUT" --run-all "$RUN_ALL" --selected "$SELECTED"
+        run: python scripts/ci-groups.py --selftest && python scripts/ci-gate.py --selftest && python scripts/ci-groups.py --check --run-all "$RUN_ALL" --selected "$SELECTED" && python scripts/ci-groups.py && python scripts/ci-groups.py --github-output "$GITHUB_OUTPUT" --run-all "$RUN_ALL" --selected "$SELECTED"
       # GATE-WARN-THEN-ENFORCE step 2 (Jon, 27 Oct 2026; canon 7.8.4): a pull request that touches the gate's own files
       # (ci-groups.py's GATE_PREFIXES) also passes --check on the selection a change to scripts/bank_common.py makes.
       - name: Worst-case test (a gate change is judged as a change to bank_common.py)

@@ -786,7 +786,7 @@ def worst_case(changed, deps, gs=None, timings=None, listed=None, need=None):
     return True, faults, "gate files: %s; a change to %s selects %d verifier(s)" % (", ".join(gates), WORST_CASE, len(sel))
 
 
-def pr_selection(env=None, deps=None):
+def pr_selection(env=None, deps=None, plan=None):
     """(selected, how) for --check: the scripts the change being checked selects, as CI's plan job selects them
     (scripts/ci-deps.py select() on the files changed since the base), or () for none. A change that selects every verifier
     (CI itself, or an unknown path) selects none for a reason of its own, so it is () too (Jon, 21 Oct 2026). True (every
@@ -795,11 +795,19 @@ def pr_selection(env=None, deps=None):
     base is the event's pull_request.base.sha, the plan job's own BASE, read from GITHUB_EVENT_PATH, so the plan job's
     interface is unchanged. Locally: the merge base with origin/main. If the base cannot be read, every line counts as
     selected: a check that cannot tell fails strictly rather than passes. `deps` is ci-deps.py's module (loaded here when
-    None; the self-test passes a stand-in, because its dependency map takes about a minute to build)."""
+    None; the self-test passes a stand-in, because its dependency map takes about a minute to build).
+    `plan` is the plan job's own selection, (run_all, [scripts]) from its Select step (CI-SPEED, 15 Dec 2026): when given, it
+    is used as it is and ci-deps.py's dependency map is not built a second time (about 2 to 6 minutes of a Plan job that
+    has a time limit); without it (a local run) the selection is worked out here."""
     import importlib.util
     base, how = pr_base(env)
     if base is None:
         return how
+    if plan is not None:
+        run_all, picked = plan
+        if run_all:
+            return (), "this change selects every verifier (the plan job's selection: run_all), none for a reason of its own: a line over the limit warns"
+        return set(picked), "this change selects %d verifier(s) (the plan job's selection)" % len(picked)
     if deps is None:
         spec = importlib.util.spec_from_file_location("ci_deps", os.path.join(SCRIPTS, "ci-deps.py"))
         deps = importlib.util.module_from_spec(spec)
@@ -1574,6 +1582,21 @@ def selftest():
     check("selection on a PR: ci-deps.py's select() on the files changed since the event's base (%s)" % how1,
           d1.base == "0123456789abcdef" and sel1 == X)
     check("selection on a PR that changes CI: none of its own (%s)" % how2, sel2 == ())
+    class NoDeps:                                 # the dependency map must not be built when the plan's selection is given
+        def __getattr__(self, name):
+            raise AssertionError("the dependency map was built again")
+    with tempfile.TemporaryDirectory() as td:
+        ev = os.path.join(td, "event.json")
+        with open(ev, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"pull_request": {"base": {"sha": "0123456789abcdef"}}}, f)
+        env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_EVENT_PATH": ev}
+        try:
+            sel3, how3 = pr_selection(env, NoDeps(), plan=(False, ["scripts/verify-x.py"]))
+            sel4, how4 = pr_selection(env, NoDeps(), plan=(True, []))
+            ok34 = sel3 == {"scripts/verify-x.py"} and sel4 == ()
+        except AssertionError:
+            ok34 = False
+    check("the plan job's selection is used as it is, no second dependency map (CI-SPEED): a list, and run_all", ok34)
     fl, wn = line_faults(g170, ft, sel2)
     check("a CI PR and an unchanged line over the limit: a warning, never a fault (Jon, 21 Oct): %s" % (wn[:1],),
           not fl and len(wn) == 1 and "split candidate" in wn[0] and not budget_faults(g170, ft, sel2))
@@ -1993,8 +2016,9 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--github-output")
     ap.add_argument("--run-all", metavar="true|false", help="with --github-output: the plan's run_all; with --selected, the "
-                    "groups written are only those holding a selected line, and selected_count is how many lines run")
-    ap.add_argument("--selected", metavar="JSON", help="with --github-output: the plan's selected (a JSON list of scripts)")
+                    "groups written are only those holding a selected line, and selected_count is how many lines run; "
+                    "with --check: the plan's selection, used as it is instead of building the dependency map again")
+    ap.add_argument("--selected", metavar="JSON", help="with --github-output or --check: the plan's selected (a JSON list of scripts)")
     ap.add_argument("--compare")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--record-timings", metavar="RUN_ID")
@@ -2024,6 +2048,11 @@ def main():
     if a.worst_case:
         return run_worst_case()
     if a.check:
+        try:
+            plan = None if a.selected is None else ((a.run_all or "").strip().lower() == "true", json.loads(a.selected))
+        except ValueError:
+            print("ERROR  --selected is not JSON: %r" % a.selected[:60], file=sys.stderr)
+            return 1
         timings = read_json(TIMINGS)
         gs = groups(timings=timings)
         for g in gs:
@@ -2034,7 +2063,7 @@ def main():
                 "" if not missing else "  NO TIMING (counted as %ds each): %s" % (TIERS[g["tier"]][3], "; ".join(missing))))
         # The selection costs ci-deps.py's dependency map (about a minute in CI), and it matters only for a split
         # candidate: with none, nothing is computed.
-        selected, how = (pr_selection() if split_candidates(gs, timings) or over_budget(gs, timings)
+        selected, how = (pr_selection(plan=plan) if split_candidates(gs, timings) or over_budget(gs, timings)
                          else ((), "no line is over the per-line limit and no group past %d%%" % (FAIL * 100)))
         print("selection: " + how)
         listed = read_warn_list()

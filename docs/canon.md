@@ -3680,7 +3680,7 @@ excuses that skip only when `selected_count` is 0, so a content job skipped or c
 selects from its own change (`ci-deps.py --push`; a CI change, an unknown path, a two-parent HEAD, an unreadable parent or a forced
 push runs everything; a push carrying several commits diffs from the event's `before`, a superset of HEAD^1). The full run is the
 nightly: a `schedule` (01:47 UTC), which GitHub may start late, plus an optional manual `workflow_dispatch` on main (Project Claude's scheduled task); both count as full runs;
-`merge-pr.py` (b'') refuses while main's newest completed full run is red and warns after 36 hours without one. Side effects: the
+`merge-pr.py` (b'') refuses while main's newest completed full run is red and warns after 36 hours without one. The Plan job builds ci-deps' dependency map once now: `ci-groups.py --check` is given the Select step's selection (`--run-all`, `--selected`) instead of building its own (about 5 minutes on 15 Dec, which with the self-test and the worst-case test took a PR's Plan past its 10-minute limit and got it cancelled). Side effects: the
 the Answer lock groups still run on every change (Jon, 15 Dec 2026): a first version selected them like the content groups, but
 `ci-deps.py --files games/split-it/index.html` did not select `check-answer-lock.py` (nor 3-gon-line-up or 52dle), because it
 reads the roster at run time and so has no per-game dependency to derive; `selected_matrix` always keeps them and counts their
