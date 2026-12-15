@@ -154,6 +154,10 @@ def view_faults(browser, base, src, cards):
             out.append('%s: shows %d games %s, expected %d %s' % (where, len(got), got[:12], len(want[view]), want[view][:12]))
         if current_tab(page) != [view]:
             out.append('%s: the tab marked current is %s' % (where, current_tab(page)))
+        # DAILY-FERMI: the Daily Fermi card is the Daily view's sixth tile and shows nowhere else.
+        card_on = page.locator('#dailyFermiCard').is_visible()
+        if card_on != (view == 'daily'):
+            out.append('%s: the Daily Fermi card is %s' % (where, 'showing' if card_on else 'missing'))
 
     # By load, by hash and by tab.
     for tail, view in [('', 'most-played'), ('#finder', 'most-played')] + [('#' + v, v) for v in VIEWS]:
