@@ -1,0 +1,67 @@
+# The Playwright image the Gate runs in, copied from Microsoft's registry to GitHub's own (contract CI-IMAGE,
+# 14 Dec 2026). Microsoft's registry stalled in "Initialize containers" on three of four runs on 14 Dec; a copy on
+# ghcr.io keeps every job's pull inside GitHub's network. check-site.yml and phone-fit-full.yml run the ghcr copy,
+# pinned by digest.
+#
+# Source (read from the registry, 14 Dec 2026): mcr.microsoft.com/playwright/python:v1.63.0-noble
+#   index digest  sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0
+#   amd64         sha256:96b39581c89131729a7ecb8d532314af54c7f9bcc7a61fe15c7a9e77602acf59
+#   arm64         sha256:832286ebbc124bd50c914b27cf2f88fb88d4e261f84f578060191c4daa9c68ac
+# The copy is made with `docker buildx imagetools create`, which copies the manifest list as it is, so the copy has
+# the SAME index digest as the source (a docker pull and docker push would push the one platform's manifest and
+# change the digest). The job fails if the two digests differ.
+#
+# Refresh: when requirements-ci.txt's Playwright pin changes, change SRC_TAG and SRC_DIGEST here (read the new digest
+# from the registry), run this workflow, then put the new digest in the two workflows that run the image.
+name: CI image copy
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ci-image.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    name: Copy the Playwright image to ghcr.io
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SRC: mcr.microsoft.com/playwright/python
+      SRC_TAG: v1.63.0-noble
+      SRC_DIGEST: sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0
+      DEST: ghcr.io/orthogonalmaffs/playwright-python
+    steps:
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      # Up to three tries, ten minutes each: a stalled pull must not hold the job for its whole limit.
+      - name: Copy by digest, keeping the index digest
+        run: |
+          ok=0
+          for try in 1 2 3; do
+            echo "try $try: $SRC@$SRC_DIGEST -> $DEST:$SRC_TAG"
+            if timeout 600 docker buildx imagetools create --tag "$DEST:$SRC_TAG" "$SRC@$SRC_DIGEST"; then ok=1; break; fi
+            echo "try $try failed or timed out"
+          done
+          [ "$ok" = 1 ] || { echo "::error::the copy failed three times"; exit 1; }
+
+      - name: Pull it back from ghcr.io and compare digests
+        run: |
+          copy_digest=$(docker buildx imagetools inspect "$DEST:$SRC_TAG" | awk '/^Digest:/{print $2; exit}')
+          echo "source digest: $SRC_DIGEST"
+          echo "ghcr digest:   $copy_digest"
+          if [ "$copy_digest" != "$SRC_DIGEST" ]; then
+            echo "::error::the ghcr copy's digest differs from the source's"; exit 1
+          fi
+          timeout 600 docker pull "$DEST@$copy_digest"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$DEST@$copy_digest"
+          echo "ghcr.io copy: $DEST@$copy_digest (mirrors $SRC:$SRC_TAG)"
