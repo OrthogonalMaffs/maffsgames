@@ -7,3 +7,4 @@ LANE-FLOW trial, started 14 Dec 2026 (Jon). Reasons: canon §12, LANE-FLOW.
 - Briefs are plain English: what to do, why, done when, limits, lane, tier. The seven-field contract is for Shared-tier tasks only.
 - Read both files at the start of every task.
 - A merge conflict in a docs file (docs/todo.md, canon, a handover, this folder): combine the two edits yourself, keeping both lanes' changes. Write decisions.md only if they contradict each other.
+- Never stop while next.md has work for you. When you are waiting (a Gate, main's run, another PR, a hold), check again every 5 minutes and carry on the moment it clears; a hold means "pause merging", not "end your turn". When your list and the "either" items are empty, check next.md every 15 minutes for new items. An idle session needs Jon to wake it, which is what this trial exists to stop.
