@@ -205,6 +205,10 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 What: found while merging #1078 (15 Dec 2026): every PR's Plan job runs ci-deps/ci-groups self-tests (4.4-4.9 min) and the worst-case test (4-4.5 min) before any check starts, ~9 minutes of each Gate, and #1078 raised its timeout from 10 to 20 minutes to stop runner variance cancelling it. Run each self-test only when its own script or what it reads changed (the plan already knows the changed files), and the worst-case test only when CI files changed; the nightly full run runs them all.
 
+## SMART-GUARD: a merge only makes another PR's Gate stale when it could change that PR's result (lane: cloud; tier: Shared; after #1078; Project Claude adds the seven-field contract first)
+
+What: today any new merge on main makes every open PR's Gate stale (merge-pr.py (a'')), so two lanes merging send each other back for a full re-run; #1078 was refused five times on 15 Dec 2026 and needed a hold. With CI-SPEED's selection, merge-pr.py can compare: the files main gained since the PR's Gate started against the files the PR's checks read (ci-deps.py's dependency map for the PR's selected verifiers, plus the PR's own files). No overlap: the Gate stands, merge. Overlap, a CI file, or anything unreadable: stale, as now. The nightly full run still catches what a narrower check misses.
+
 ## When a lane's list is empty
 
 Take the first "either" item not in progress. If none is left, write one line in decisions.md ("<lane> list empty") and stop: Project Claude refills the list.
