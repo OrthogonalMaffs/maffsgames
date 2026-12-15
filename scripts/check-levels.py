@@ -22,7 +22,7 @@ Site-wide, for every game migrated or not (an unmigrated game serves the roster'
   e. every portal card (`<a href="games/<slug>/..." class="game-card" data-levels="...">`) lists only levels its
      game serves, and its link's level is one of them. "A level that serves another level's items is not listed
      as that level" (SR-16 to SR-20): a wrong listing is corrected to match the game, never made true by adding
-     content. SR-29 (Jon, 13 Oct 2026) narrows that: AUDIENCE_LISTINGS names five games whose single bank suits a
+     content. SR-29 (Jon, 13 Oct 2026) narrows that: AUDIENCE_LISTINGS names the games whose single bank suits a
      second audience; for each the check also requires no level selector, one submit key and one hub board.
 
 NOT_YET (built the way check-answer-lock.py's is, canon 7.6.0): the games not yet migrated. Reported, never
@@ -133,6 +133,12 @@ AUDIENCE_LISTINGS = {
     'eigenvector-engine': ('further', ('level4',)),
     'partial-fractions-duel': ('alevel', ('level4',)),
     'normal-navigator': ('alevel', ('level4', 'core')),
+    # YEAR6-KS3-TAGS (Jon, 14 Dec 2026): KS3 content in the National Curriculum, kept as Year 6 as well; one board, year6.
+    'decimal-detective': ('year6', ('ks3',)),
+    'like-terms-collector': ('year6', ('ks3',)),
+    'new-shapes': ('year6', ('ks3',)),
+    'probability-pioneer': ('year6', ('ks3',)),
+    'shape-shifter': ('year6', ('ks3',)),
 }
 SELECTOR = re.compile(r'''class="level-btn|class="level-select|id="levelSelect|setLevel\s*\(|selectLevel\s*\(|data-level=''')
 HUB_ROW = re.compile(r"\['([a-z0-9-]+)','[^']*',\[([^\]]*)\]")
