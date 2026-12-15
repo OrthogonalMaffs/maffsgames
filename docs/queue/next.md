@@ -234,6 +234,10 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
+## DAILY-GRID: the Daily view as one 3x2 grid of matching tiles (lane: home; tier: Small; after the #1089 hold lifts)
+
+What: Jon, 15 Dec 2026, 23:05: the Daily view should be a 3x2 grid of tiles that look alike; Daily Fermi landed as a separate fact-style block (#dailyFermiCard, index.html:558-567) outside the grid, so it reads as an afterthought. Make Daily Fermi a tile inside the Daily grid, the same size and look as the four game cards (Fermi Lab's cover picture, the title "Daily Fermi", one line, the play link to games/fermi-lab/?daily=1), still not a .game-card (so search, counts and badges never see it, as DAILY-FERMI decided). Leave the sixth slot ready for the daily brain teaser (DAILY-TWO, its 60 teasers to come from Project Claude): until then the grid shows five tiles without a gap that looks broken, on phone and desktop. Phone fit and the large-screen layer for the home page; a line on /updates/ for Daily Fermi on the home page if none exists.
+
 ## When a lane's list is empty
 
 Take the first "either" item not in progress. If none is left, write one line in decisions.md ("<lane> list empty") and stop: Project Claude refills the list.
