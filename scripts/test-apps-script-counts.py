@@ -172,7 +172,7 @@ HARNESS = r"""
        JSON.stringify(st.counts) === JSON.stringify({ a: 3, b: 2, c: 1, d: 1 }), JSON.stringify(st.counts));
     const p = g.payload_(st, NOW_OCT);
     ok('payload: total is the sum of games', p.total === 7 && Object.values(p.games).reduce((x, y) => x + y, 0) === 7, JSON.stringify(p));
-    ok('payload: exactly as_of, since, total, games', JSON.stringify(Object.keys(p).sort()) === '["as_of","games","since","total"]', Object.keys(p));
+    ok('payload: exactly as_of, since, total, games, recent', JSON.stringify(Object.keys(p).sort()) === '["as_of","games","recent","since","total"]', Object.keys(p));
     ok('payload: caught up gives a dated as_of', /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(p.as_of), p.as_of);
     // the offset is Z while London is on GMT ("XXX"): every reader accepts both forms (the validator did not until 26 Oct 2026)
     const isoOffset = s => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/.test(s);
@@ -180,6 +180,34 @@ HARNESS = r"""
        ['2026-10-26T11:31:31Z', '2026-10-24T20:46:04+01:00', '2026-10-26T11:31:31+00:00'].every(isoOffset) && !isoOffset('2026-10-26T11:31:31') && !isoOffset('2026-10-26T11:31:31z'));
     ok('reads: only the Sheets advanced service was used (no SpreadsheetApp, DriveApp, ScriptApp, UrlFetchApp)',
        env.calls.length > 0 && env.calls.every(c => /^(values\.get|spreadsheets\.get)/.test(c)), env.calls.slice(0, 3));
+  }
+
+  // ---- recent (MOST-PLAYED-28D): answers per game over the 28 complete UK dates ending the day before as_of (23 Oct)
+  {
+    const env = makeEnv([
+      row('2026-09-24T10:00:00Z', QA, 'a'),   // 29 days back: outside the window (from is 25 Sep)
+      row('2026-09-25T10:00:00Z', QA, 'a'),   // first day in
+      row('2026-10-10T10:00:00Z', QA, 'a'),
+      row('2026-10-10T10:00:01Z', QA, 'b'),
+      row('2026-10-22T23:30:00Z', QA, 'b'),   // 00:30 London on 23 Oct: today, still being played: left out
+      row('2026-10-22T10:00:00Z', QA, 'b'),   // last day in
+      row('2026-10-12T10:00:00Z', 'game_started', 'a'),   // not an answer
+      row('2026-10-12T10:00:00Z', QA, 'test'),            // a test slug
+      row('2026-10-12T10:00:00Z', QA, 'Bad Slug!'),       // not a plain label
+    ]);
+    const g = load(env);
+    g.updateCounts_(1e9, 0);
+    let p = g.payload_(g.loadState_(), NOW_OCT);
+    ok('recent: 28 complete UK dates, per game; today, older days, test and odd slugs left out',
+       p.recent && p.recent.days === 28 && p.recent.from === '2026-09-25' && p.recent.to === '2026-10-22' &&
+       JSON.stringify(p.recent.games) === '{"a":2,"b":2}', JSON.stringify(p.recent));
+    ok('recent: the all-time counts are untouched by it', p.games.a === 3 && p.games.b === 3, JSON.stringify(p.games));
+    const g2 = load(env);   // a new execution: read back from the properties
+    ok('recent: survives a reload from the properties', JSON.stringify(g2.payload_(g2.loadState_(), NOW_OCT).recent) === JSON.stringify(p.recent));
+    ok('recent: one property per kept date (5), none held over 9 KB', Object.keys(env.props).filter(k => k.indexOf('a:') === 0).length === 5 &&
+       Object.values(env.props).every(v => String(v).length < 9000), Object.keys(env.props));
+    const q = g.payload_(Object.assign({}, g.loadState_(), { asOf: null }), NOW_OCT);
+    ok('recent: absent while the count is incomplete', !('recent' in q), JSON.stringify(q));
   }
 
   // ---- incremental
@@ -276,7 +304,7 @@ HARNESS = r"""
     const text = g.doGet({ parameter: {} }).text;
     let served = null; try { served = JSON.parse(text); } catch (e) {}
     ok('safe tallies: doGet serves valid JSON, whole numbers only, total = the sum of games',
-       served && JSON.stringify(Object.keys(served).sort()) === '["as_of","games","since","total"]' && served.total === 11 &&
+       served && JSON.stringify(Object.keys(served).sort()) === '["as_of","games","recent","since","total"]' && served.total === 11 &&
        Object.keys(served.games).length === 5 && wholes(served.games) && Object.keys(served.games).reduce((s, k) => s + served.games[k], 0) === 11, text);
     // the next run is a new execution: the counts come back from the properties, and are added to
     NAMES.forEach((n, i) => env.rows.push(named('2026-10-21T10:0' + i + ':00Z', QA, n)));

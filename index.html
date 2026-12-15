@@ -2969,16 +2969,24 @@ function applyFilters() {
   if (ughCard) ughCard.hidden = activeTopics.indexOf('statistics') === -1;
 }
 
-// Most played: the games with the most answers in the daily counts file, highest first, ties by title. Trusted on
+// Most played: the games with the most answers (the last 28 days, else all time) in the daily counts file, highest first, ties by title. Trusted on
 // answer-count.js's own rule (MaffsAnswerCount.figure: nothing from a file more than 7 days old). No figure shows.
 function useCounts(src) {
   var A = window.MaffsAnswerCount, rows = [];
-  if (A && src && src.games && typeof src.games === 'object') {
-    allCards.forEach(function(card) {
-      var n = A.figure(src, card._slug, false, Date.now());
-      if (n) rows.push({ card: card, n: n });
-    });
+  // MOST-PLAYED-28D (Jon, 14 Dec 2026): the last 28 days when the file carries them (src.recent, from the redeployed
+  // counts script) and any game has an answer in them; otherwise the all-time counts, as before.
+  function rank(from) {
+    var out = [];
+    if (A && from && from.games && typeof from.games === 'object') {
+      allCards.forEach(function(card) {
+        var n = A.figure(from, card._slug, false, Date.now());
+        if (n) out.push({ card: card, n: n });
+      });
+    }
+    return out;
   }
+  if (src && src.recent && typeof src.recent === 'object') rows = rank({ as_of: src.as_of, games: src.recent.games });
+  if (!rows.length) rows = rank(src);
   rows.sort(function(a, b) { return b.n - a.n || byTitle(a.card, b.card); });
   mostPlayed = rows.length ? rows.slice(0, MOST_PLAYED).map(function(r) { return r.card; }) : false;
   applyFilters();
