@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Analytics fields (every game_completed sends questions_correct, as .claude/rules/analytics.md says; NOT_YET lists the games still to fix and only shrinks; one plant)
+# ci-line: Analytics fields (every game_completed sends questions_correct, as .claude/rules/analytics.md says; NOT_YET lists the games still to fix and only shrinks; one plant) | --selftest && --check
 # ci-deps: games/ .claude/rules/analytics.md
 """Does every game_completed send the rule's three fields: score, questions_answered, questions_correct?
 (contract ANALYTICS-FIELDS, Jon's ruling 14 Dec 2026: the rule wins; `accuracy` is dropped, the Sheet never stored it.)
