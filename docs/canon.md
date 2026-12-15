@@ -1124,6 +1124,17 @@ device's own time zone or clock says.**
 - Reason: Equatle's daily puzzle followed the device's own date, so a student abroad or with a wrong clock got another
   puzzle, save key and streak; three other daily games each kept their own copy of the UK-date code.
 
+### 7.1.7 Typed algebra answers: MaffsExpr
+
+Built under contract FREE-TEXT (Jon approved the spec 15 Dec 2026); The HC Factor is the first adopter and stays unlisted until Jon plays it.
+
+**A game that asks for an expression takes it typed, in one box, through `schools/assets/expr-input.js` (`MaffsExpr`), never from bracket-shaped number boxes.**
+
+- `MaffsExpr.mount(host, {keypad, button, onSubmit})` draws the box, a live read-back in KaTeX built from the parsed tree (never from the raw text) and, on a touch screen, `MaffsKeypad` with `{algebra: true}`. `parse(text)` reads whole-number coefficients, one letter, + and -, times as `*`, `×`, `·` or implied, round brackets, powers up to x³, unary minus; anything else is refused with a short plain reason.
+- `mark(parsed, {target, form, slips, generic, formatWhy})` marks by value first, then by form: `expanded`, `expanded-simplified`, `factorised`, `fully-factorised`. "Expand" accepts uncollected terms; "expand and simplify" does not (Jon, 15 Dec 2026). A right value in the wrong form is `format`, never wrong; a bank's named slips are matched by polynomial.
+- An unreadable entry is `none`: it shows its reason, is never marked and never counts as an attempt; the Check button waits for an entry that reads. Nothing typed is ever sent.
+- Checked in CI: `scripts/test-expr-input.py` (every answer of The HC Factor's bank typed several ways, every form and reason, five planted faults) and `scripts/check-keypad.py` (the algebra keys).
+
 ## 7.2 KaTeX Reference — Common Patterns
 
 | **Pattern** | **LaTeX** | **Output** |
@@ -3661,3 +3672,8 @@ own change's faults, small faults in files its task touches and understood check
 only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
 lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
 other lane last changed. Jon reviews the trial after a few days.
+
+## FREE-TEXT: typed algebra answers (Jon, 10-15 Dec 2026)
+
+Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess". 14 Dec, 23:56: build the shared input now, with The HC Factor as the test, unlisted until he plays it. 15 Dec, 09:04: "expand" accepts uncollected terms, "expand and simplify" does not. 15 Dec, 09:07: spec approved.
+The reason: The HC Factor faked typed algebra with bracket-shaped number boxes, which give the answer's shape away, with its x and brackets as plain text and no keypad; every game that should take a typed expression had the same gap. So the parser and marker live in one shared file (§7.1.7), and the game is its first adopter, not the place the parser lives. Stage 6 gets its leaderboard with this build.

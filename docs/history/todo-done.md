@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by FREE-TEXT, 15 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: MaffsExpr and The HC Factor rebuilt on it (contract FREE-TEXT); the row now lists what is still owed.
+
+| FREE-TEXT | **Typed answers over multiple choice: a priority for the near future** (Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess"). First: a shared expression input in schools/assets/ (typed algebra read into terms; marked by value and by form, so "factorise" does not accept an expanded answer; the bank's named slips still matched; keypad keys for x, x², brackets, + and -; the typed answer shown back in KaTeX; an unreadable entry is said so, never marked wrong), with The HC Factor (`hc-factor`) rebuilt on it: its answer boxes give the answer's shape away, the x between them is plain text, not KaTeX (games/hc-factor/index.html:318), it loads no keypad, and it is not on the large-screen layer (check-large-screen.py NOT_YET). Then multiple-choice games, priority audience first. Related: D-BY-DX-TYPED, SIX-PS-EXPAND-FACTORISE. Spec by Project Claude first. | Project Claude (spec) |
+
 ## Moved by FERMI-CORE, 13 Dec 2026
 
 The row as it stood in `docs/todo.md` on main 5b8baff, word for word. Done: Fermi Lab's Core tier is at 50 questions with a follow-up on every one (contract FERMI-CORE); the four other levels are still owed and stay in the row.
