@@ -598,6 +598,12 @@ styled in `theme.css` (`.maffs-calc*`, tokens only; a game's `--accent` colours 
   267 ÷ 2π = 42.49...; the rule SR-28 states for algebraic terms; contract CALC-IMPLIED-MULT, Jon 20 Nov 2026);
   missing closing brackets are closed on =, extra ones are an error. After =,
   an operator carries the answer on as "Ans"; a digit starts afresh.
+- **A right answer clears it (CALC-CLEAR-ON-RIGHT, Jon, 20 Nov and 14 Dec 2026).** `mfg('question_answered')` (analytics.js)
+  announces every answer as the window event `maffs:answered` {correct, more} BEFORE its production gate, so it fires in
+  tests; every mounted calculator clears on `correct: true` and never on a wrong answer. A question with several parts
+  passes `more: true` on every part but the last (Growth and Decay's sub-questions: CM2 finds k in one part and uses it
+  in another), so the working stays until the whole question is finished. `more` is read there and never sent to GA4
+  or the Sheet. A game with no `more` clears on each right answer. Tested in `scripts/test-calculator-js.py`.
 - **Display:** 10 significant figures, trailing zeros dropped, so 0.1 + 0.2 shows 0.3, never
   0.30000000000000004; 10^10 and over, or under 10^−6, as a×10^n. Divide by 0, √ of a negative,
   unbalanced brackets and 1.2.3 show "Error", never NaN. The engine is a parser, never `eval()`.
