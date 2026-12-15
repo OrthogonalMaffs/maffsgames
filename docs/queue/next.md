@@ -44,6 +44,7 @@ EXACT CHANGE:
    If a proof cannot be classed cleanly, keep it on every run and list it in the PR.
 3. The worst-case test: only when the change touches a CI file (as now) and on the nightly full run.
 4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups, and the worst-case test, which still builds its own: about 4 minutes, found by #1078); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
+4b. The PR-budget check fails a PR when a verifier runs slower than its median (Growth and Decay, 135 s against a 126 s median, on #1086, 15 Dec 2026), which is runner variance, not the PR's fault. Make its threshold allow for variance (for example the line's recorded p90, or the median plus a stated margin), with the measured spread in the PR; a real slowdown must still fail.
 5. timeout-minutes back to 10; the comment says what a Plan now takes, with the measured figures.
 6. Self-tests of the new split: a docs-only change and a one-game change skip the logic proofs; a change to scripts/ci-deps.py, to .github/workflows/check-site.yml and to bank_common.py each run them; workflow_dispatch runs everything; a plant that marks a CI file as not-CI is caught.
 7. Canon §7.8 and §12 (a PLAN-SPEED entry: the measured before and after).
