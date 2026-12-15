@@ -5,10 +5,10 @@ This is the single home for agent-neutral mechanics. Codex loads it directly; Cl
 ## Before every task
 
 - Read the workflow, canon §0 and contract-named sections, both lane handovers with their Queues, and `docs/todo.md`'s START block. Handovers give work in flight (yours) and conflicts (the other's); `docs/todo.md` is the backlog. Missing access: stop and report.
-- Require TASK, ROOT CAUSE, CLASS CHECK, EXACT CHANGE, DO NOT TOUCH, SUCCESS CONDITION, STOP IF, lane and tier. Before editing, state the root cause in one sentence and check the contract against code. Missing fields or a contradiction: stop.
+- A task is a plain-English brief (what, why, done when, limits, lane, tier) from docs/queue/next.md or Jon; only Shared tier keeps the seven-field contract. State the root cause in one sentence first; apply the class check (shared code or repeated shape: fix the shared layer). Canon §12, LANE-FLOW.
 - CLASS CHECK precedes EXACT CHANGE: repeated bug shapes, shared infrastructure or missing safety on multiple call paths require an architectural fix. Otherwise explain why the defect is local. Reference: canon §12, RULEBOOK.
 - Apply canon §0.3 standing rulings before asking for decisions; list applied SR numbers in the PR. Contract STOP IF and “Still stops for Jon” remain binding.
-- Change only EXACT CHANGE: no unrelated refactoring, renaming, reformatting or tidying. No new collection, dependencies or changes to canon §0 principles. Unsafe work or access: stop and report.
+- Change only what the brief or EXACT CHANGE names: no unrelated refactoring, renaming, reformatting or tidying. No new collection, dependencies or changes to canon §0 principles. Unsafe work or access: stop and report.
 - Codex skips the planner's `.claude/rules/project-claude.md`. Claude Code's role clarification is in CLAUDE.md. Read saved contracts only when starting their item, never the contracts directory at session start.
 
 ## Platform principles (bind every task)
@@ -54,7 +54,8 @@ git -C ~/maffsgames worktree add -b codex/<task> ~/mg-<task> origin/main
 - A Firebase rules change adds its REFUSE/ACCEPT cases to firebase/rules.test.mjs and runs the emulator suite before Jon deploys; the console's Rules Playground is optional, never the proof. See docs/firebase-rules-deploy.md; canon §12, RULES-EMULATOR-TEST.
 - An empty warn list is removed: the PR that removes its last entry deletes the list and its check's warn code; check-warn-lists.py fails any empty one. Canon §7.8.4; reason: canon §12, WARN-LISTS.
 - On the maffs WSL machine, CI is the authority over local browser runs: local runs are unreliable (LOCAL-CHECKS row in `docs/todo.md`). Jon, 7 Nov; contract BACKLOG-ONE.
-- A check failing after your change may be fixed when its cause is understood and the fix stays in EXACT CHANGE's files. Stop if the same check still fails after your second fix, or its cause is unclear. Any other unexpected event: stop and report. Jon, 2 Nov; canon §12.
+- Fix it yourself, and note it in the PR, when the fault is your own change's, a small fault in a file your task touches, or a check fails for a cause you understand. Start-up failures (Set up job, Initialize containers, the pinned pip install) are re-run, never a stop. Canon §12, LANE-FLOW.
+- Stop, write docs/queue/decisions.md, and carry on with other work only for: a question's maths or content; wording in Jon's voice; deleting data, spending money or new collection; a shared file, workflow or other lane's in-flight work the brief omits; the same failure after two fixes.
 - Merge only with `python -X utf8 scripts/merge-pr.py <number>`, unpiped; check its exit status before proceeding. No other merge route, in either lane. If merge-pr.py cannot reach GitHub, STOP: report its output; the PR waits. `gh auth status` is not a test of this (cloud sessions report the token invalid while `gh api` works; diagnostic of 16 Nov 2026). It requires green Gate on the PR head and green main; an override needs Jon's written dated ruling. Detail: canon §7.8.3. The 10 Nov merge-route ruling was retired by Jon on 16 Nov 2026.
 - Never merge on a Gate result older than main's newest checks: if main has gained checks since the PR's last Gate, merge main into the branch and re-run the Gate; merge-pr.py enforces this (MERGE-GUARD, 27 Nov 2026). Jon, 7 Nov; contract BACKLOG-ONE.
 - No draft PRs. Merge order goes in the PR body ("merges after #NNN"); Jon's "merge" is the gate. A draft is taken out by a cloud session with REST `POST /repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`, not GraphQL. Jon, 7 Nov; BACKLOG-ONE.
@@ -75,6 +76,7 @@ python -X utf8 /tmp/maffs-end-task.py <branch>
 
 - One lane at a time: home or one cloud session, unless Jon asks for more (Jon, 7 Nov; contract BACKLOG-ONE). Home owns shared code/assets, canon and docs, including batched relisting; cloud owns per-game fixes and their findings. Edit only your lane's handover. Contract exceptions must be explicit. See canon §7.8.2.
 - Gate files belong to cloud: workflow, `scripts/ci-*`, ci_shards.py, merge-pr.py, check-context-size.py and check-changed.py. Other lanes report proposed changes and wait. Before game/listing work read `docs/rules/games.md` for claims and register restrictions.
+- A lane may fix a small fault in a game the other lane last changed when its own task touches that file, and says so in the PR; the other lane's in-flight branches stay off limits. Canon §12, LANE-FLOW.
 - `docs/todo.md` is the single backlog. A handover Queue, before its first `## ` entry, holds only in-flight cross-lane facts (merge dependencies, files in use, flakes); the archive never moves it. Unfinished work is a todo row, never a Queue line or a "live pointer". Jon, 7 Nov; BACKLOG-ONE; canon §12, RULEBOOK.
 
 ## Contracts and handovers

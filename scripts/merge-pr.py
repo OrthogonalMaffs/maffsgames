@@ -56,6 +56,10 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       bot skip-marker commit (github-actions[bot]'s REGISTER, timings and answer-counts commits) must have its own
       check-site run (push or manual), completed and green as above. A merge with no run is NOT green: #631's squash
       message carried a skip marker, GitHub started no run on main, and the guard went on judging the run before it.
+      MERGE-GUARD-QUEUE (14 Dec 2026): LANE-FLOW lets either lane commit to docs/queue/ on main with a skip marker, so
+      such a commit by a person has no run either. (b') and (a'') pass over a skip-marker commit whose files, read from
+      commits/<sha>, are all under docs/queue/; a commit that touches any other path, one whose files cannot be read or
+      are cut off, and a person's skip-marker commit anywhere else are judged as before (no run: refused).
   (c) the squash message it builds has GitHub's skip markers disarmed (GATE-FIX): the PR's title and body become the
       commit's title and message, and a body that quotes "[skip ci]" (#631's did) would stop main's run. Each bracketed
       marker keeps its words in round brackets; "skip-checks: true" loses its colon.
@@ -86,7 +90,8 @@ commit that (a) judged, so a later push cannot ride in on an earlier green. GitH
 The watch (CLOUD-LEAN, Jon, 3 Nov 2026) is additive and changes nothing above. --watch-main [<sha>] waits up to --wait
 seconds for main's check-site run (push or manual) on that commit to finish, read and judged as (b) reads and judges a
 run, and prints ONE line, exit 0 for GREEN and 1 for anything else. With no <sha> it watches main's newest merge as
-(b') picks it (newest_merge(): the bot's skip-marker commits have no run and are passed over):
+(b') picks it (newest_merge(): the bot's skip-marker commits have no run and are passed over, and so is a person's
+skip-marker commit that touches only docs/queue/, MERGE-GUARD-QUEUE):
 
     main <sha7> run <id>: GREEN
     main <sha7> run <id>: RED: <failed job names>
@@ -372,8 +377,30 @@ def _named(jobs):
     return ", ".join(names[:5]) + (" and %d more" % (len(names) - 5) if len(names) > 5 else "")
 
 
-def newest_merge(api, runs=None):
-    """(sha, why): the newest commit on main that is not a bot skip-marker commit, or (None, why) if none can be read."""
+QUEUE_DIR = "docs/queue/"
+
+
+def queue_only(api, sha):
+    """True when commits/<sha> lists its files and every one is under docs/queue/ (MERGE-GUARD-QUEUE). Unreadable, no
+    files listed, a list GitHub cut off (it lists 300 at most) or any other path is False: never passed over on a guess.
+    A Transient read is raised, for the guard to wait on."""
+    try:
+        files = api("GET", "%s/commits/%s" % (R, sha)).get("files")
+    except Transient:
+        raise
+    except Refused:
+        return False
+    if not isinstance(files, list) or not files or len(files) >= 300:
+        return False
+    return all(str(f.get("filename") or "").startswith(QUEUE_DIR) and
+               str(f.get("previous_filename") or QUEUE_DIR).startswith(QUEUE_DIR) for f in files)
+
+
+def newest_merge(api, runs=None, queue=True):
+    """(sha, why): the newest commit on main that is not a skip-marker commit with no run to judge, or (None, why) if none
+    can be read. Passed over: a bot's skip-marker commit (REGISTER, timings, answer counts), and (MERGE-GUARD-QUEUE, 14 Dec
+    2026) a person's skip-marker commit that touches only docs/queue/, which LANE-FLOW lets either lane push to main
+    directly. `queue=False` is the planted fault: the bots only."""
     try:
         commits = api("GET", "%s/commits?sha=main&per_page=50" % R)
     except Transient:
@@ -383,8 +410,9 @@ def newest_merge(api, runs=None):
     for c in commits if isinstance(commits, list) else []:
         login = (c.get("author") or {}).get("login") or ""
         name = ((c.get("commit") or {}).get("author") or {}).get("name") or ""
-        if BOT in (login, name) and has_skip_marker((c.get("commit") or {}).get("message")):
-            continue
+        if has_skip_marker((c.get("commit") or {}).get("message")):
+            if BOT in (login, name) or (queue and queue_only(api, c["sha"])):
+                continue
         return c["sha"], None
     return None, "no commit on main in the last 50 that is not a bot skip-marker commit"
 
@@ -836,9 +864,12 @@ def _job(name, status="completed", concl="success"):
     return {"name": name, "status": status, "conclusion": concl}
 
 
-def _commit(sha, msg, who="Vector52F", when=None):
-    return {"sha": sha, "author": {"login": who},
-            "commit": {"author": {"name": who}, "message": msg, "committer": {"date": when}}}
+def _commit(sha, msg, who="Vector52F", when=None, files=None):
+    c = {"sha": sha, "author": {"login": who},
+         "commit": {"author": {"name": who}, "message": msg, "committer": {"date": when}}}
+    if files is not None:
+        c["files"] = [{"filename": f} for f in files]
+    return c
 
 
 # main's commits, newest first: the merge the GREEN runs were for ("a" * 40)
@@ -848,6 +879,13 @@ BOT_ON_TOP = [_commit("c" * 40, "Record CI timings and repack (run 41428467865) 
 # 2 Nov 2026: #631's merge (34bac35) carried "[skip ci]" from its body; no run started; the newest run was the merge before
 UNRUN_MERGE = [_commit("b" * 40, "GATE-WARN-THEN-ENFORCE step 5 ... (#631)\n\n... commits what moved ([skip ci]) ...")] + BOT_ON_TOP
 PERSON_MARKED = [_commit("e" * 40, "Quick fix [skip ci]")] + COMMITS
+# MERGE-GUARD-QUEUE (14 Dec 2026): a person's queue commit with a skip marker (204e2d0 on 14 Dec), by what it touches
+QUEUE_MSG = "Queue: home takes FQE-PANEL [skip ci]"
+QUEUE_ONLY = [_commit("f" * 40, QUEUE_MSG, files=["docs/queue/next.md", "docs/queue/decisions.md"])] + BOT_ON_TOP
+QUEUE_PLUS = [_commit("f" * 40, QUEUE_MSG, files=["docs/queue/next.md", "docs/todo.md"])] + BOT_ON_TOP
+QUEUE_BLIND = [_commit("f" * 40, QUEUE_MSG)] + BOT_ON_TOP          # the commit read lists no files
+QUEUE_MOVED = [_commit("f" * 40, QUEUE_MSG, files=["docs/queue/next.md"])] + BOT_ON_TOP
+QUEUE_MOVED[0]["files"].append({"filename": "docs/queue/x.md", "previous_filename": "games/equatle/index.html"})
 MARKED_PR = dict(PR_OPEN, title="Gate [skip ci] notes",
                  body="It commits [skip ci]; also [CI Skip], [ no  ci ], [skip actions], [Actions Skip].\n\nskip-checks: true")
 
@@ -1168,6 +1206,26 @@ def cases(main_check=check_main, clean=disarm):
     err = _try(f, main_check=main_check)
     case("(b') a person's commit with a skip marker is not passed over as a bot commit: no run, refused",
          err and "eeeeeee" in err and not f.merged(), err or "MERGED")
+
+    f = Fake(commits=QUEUE_ONLY)
+    err = _try(f, main_check=main_check)
+    case("(b') MERGE-GUARD-QUEUE: a person's skip-marker commit touching only docs/queue/ is passed over; the merge's run is judged",
+         err is None and len(f.merged()) == 1, err or "")
+
+    f = Fake(commits=QUEUE_PLUS)
+    err = _try(f, main_check=main_check)
+    case("(b') MERGE-GUARD-QUEUE: a skip-marker commit touching docs/queue/ and another path is not passed over: refused",
+         err and "fffffff" in err and not f.merged(), err or "MERGED")
+
+    f = Fake(commits=QUEUE_BLIND)
+    err = _try(f, main_check=main_check)
+    case("(b') MERGE-GUARD-QUEUE: a skip-marker commit whose files cannot be read is not passed over: refused",
+         err and "fffffff" in err and not f.merged(), err or "MERGED")
+
+    f = Fake(commits=QUEUE_MOVED)
+    err = _try(f, main_check=main_check)
+    case("(b') MERGE-GUARD-QUEUE: a file moved into docs/queue/ from another path is not queue-only: refused",
+         err and "fffffff" in err and not f.merged(), err or "MERGED")
 
     f = Fake(commits_error=True)
     err = _try(f, main_check=main_check)
@@ -1715,6 +1773,25 @@ def fresh_cases(fresh=check_fresh):
     case("(a'') only bot skip-marker commits on main since the runs started (42270b2, 16:58:12Z): merges",
          err is None and len(f.merged()) == 1, err or "", "bots")
 
+    Q_AT = "2026-11-26T17:50:00Z"   # after the Gate's run (F_BEFORE): a queue commit landing while the checks ran
+    F_QUEUE = [_commit("9" * 40, QUEUE_MSG, when=Q_AT, files=["docs/queue/next.md"])] + F_COMMITS
+    f = _ffake(F_BEFORE, F_BEFORE, commits=F_QUEUE, compare={F_M: "ahead", "9" * 40: "diverged"}, tie=False)
+    err, c = go(f)
+    case("(a'') MERGE-GUARD-QUEUE: a docs/queue/ skip-marker commit since the runs started is passed over (main's merge is in the branch): merges",
+         err is None and len(f.merged()) == 1, err or "", "queue")
+
+    f = _ffake(F_BEFORE, F_BEFORE, commits=F_QUEUE[:1] + [_commit(F_M, F_TITLE + "\n\nThe layer.", when=F_M_AT)],
+               compare={F_M: "diverged"})
+    err, c = go(f)
+    case("(a'') MERGE-GUARD-QUEUE: the same queue commit passed over, and the merge before it judged: its Gate started before that merge, refused naming it",
+         err and "17:35:08Z" in err and not f.merged(), err or "MERGED")
+
+    F_QPLUS = [_commit("9" * 40, QUEUE_MSG, when=Q_AT, files=["docs/queue/next.md", "docs/todo.md"])] + F_COMMITS
+    f = _ffake(F_BEFORE, F_BEFORE, commits=F_QPLUS, compare={F_M: "diverged"})
+    err, c = go(f)
+    case("(a'') MERGE-GUARD-QUEUE: a skip-marker commit touching docs/queue/ and another path counts as main's newest merge: refused",
+         err and "9999999" in err and not f.merged(), err or "MERGED")
+
     f = _ffake(F_BEFORE, F_AFTER)
     err, c = go(f)
     case("(a'') not an ancestor, the Gate's run created before the merge, phone-fit after: refused, naming the merge and the Gate",
@@ -2177,6 +2254,12 @@ def selftest():
     caught = [n for n in old_b if n.startswith("(b') a merge with no run")]
     print("  %s  planting the newest-run judge (no merge check) fails the unrun-merge case" % ("PASS" if caught else "FAIL"))
     bad += not caught
+    old_q = [n for n, ok, _ in cases(main_check=lambda api: check_main(api, merge_of=lambda a: newest_merge(a, queue=False)))
+             if not ok]
+    caught = [n for n in old_q if "MERGE-GUARD-QUEUE" in n and "only docs/queue/" in n]
+    print("  %s  planting bots-only newest_merge() (a person's queue commit is an unrun merge) fails the queue-only case" % (
+        "PASS" if caught else "FAIL"))
+    bad += not caught
     old_a = [n for n, ok, _ in cases(clean=lambda t: t) if not ok]
     caught = [n for n in old_a if n.startswith("(a)")]
     print("  %s  planting a squash message copied as it is fails the disarm case" % ("PASS" if caught else "FAIL"))
@@ -2223,6 +2306,8 @@ def selftest():
                lambda api, pr, waived=False: check_fresh(api, pr, waived, gate_when=lambda a, s, g: (g["id"], g.get("started_at")))),
               ("bots", "bot skip-marker commits counted as main's newest merge",
                lambda api, pr, waived=False: check_fresh(api, pr, waived, merge_of=head_literally)),
+              ("queue", "a person's docs/queue/ skip-marker commit counted as main's newest merge",
+               lambda api, pr, waived=False: check_fresh(api, pr, waived, merge_of=lambda a: newest_merge(a, queue=False))),
               ("inverted", "the ancestor test inverted",
                lambda api, pr, waived=False: check_fresh(api, pr, waived, inside=lambda a, b, h: not in_branch(a, b, h))))
     want = fresh_cases()
