@@ -8,13 +8,13 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
+
+What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
+
 ## FERMI-RESULTS-FOLD: Fermi Lab's results Next above the phone fold (lane: cloud; tier: Small; after Fermi Lab's new-look PR)
 
 What: on the results screen Next ends at 1012, 928 and 825 px at 320x568, 375x667 and 390x844 (Jon, 1 Oct 2026: above it). Fold or reorder the results so Next is on screen at those sizes in normal mode, without removing the estimate, the "within ×N" factor or the follow-up. DAILY-FERMI builds on this screen, so do it before the home lane takes DAILY-FERMI.
-
-## CALC-CLEAR-ON-RIGHT: a right answer clears the calculator, except mid-question (lane: home; tier: Medium)
-
-What: docs/todo.md row CALC-CLEAR-ON-RIGHT and its saved contract (docs/history/contracts/2026-11-20-calc-implied-mult.md). Jon ruled (14 Dec 2026): clear on a right answer, but not between parts of one multi-part question; it clears when the whole question is finished (Growth and Decay's CM2 keeps k for its later part). Shared calculator.js: the selftest covers a single question and a multi-part one.
 
 ## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
 
@@ -186,10 +186,6 @@ What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number aske
 ## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
 
 What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
-## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
-
-What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
