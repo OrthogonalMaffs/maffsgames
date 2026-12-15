@@ -18,6 +18,13 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-15 (home): FERMI-RESULTS-FOLD (Fermi Lab's results Next above the phone fold; branch claude/fermi-results-fold, Small tier, taken from the cloud list at Jon's direction)
+
+- games/fermi-lab: the results screen now reads estimate, accepted answer and "within factor" rating, then Next, then the chain calculation and the comparison table (nothing removed; the cascade still animates, the rating no longer waits for it). Next ends at 452, 392, 392 px (worst item) at 320x568, 375x667, 390x844; it was 1070-1256, 970-1144, 921-1109.
+- verify-fermi-lab.py: results_fold() checks Next above the fold for all 100 items at the three sizes, and the estimate and rating present; a plant (a spacer before Next) is caught (selftest 13/13).
+- DAILY-FERMI builds on this screen next.
+- Record: PR (this branch).
+
 ## 2026-12-15 (home): YEAR6-KS3-TAGS (five Year 6 games also tagged KS3; branch claude/year6-ks3-tags, Small tier, from docs/queue/next.md)
 
 - Roster Levels "Year 6, KS3" for decimal-detective, like-terms-collector, new-shapes, probability-pioneer, shape-shifter (Jon, 14 Dec). Each page declares levels ['year6','ks3'], fallback year6; the scores and personal bests of the three that used LEVEL are now written under 'year6', so there is still one board. Analytics `level` says ks3 for a ks3 visit. check-levels.py lists them in AUDIENCE_LISTINGS (SR-29). apply-meta.py rewrote the five pages' titles and descriptions ("KS3 Maths"); the portal cards already carried both tags.

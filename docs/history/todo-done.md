@@ -5051,3 +5051,7 @@ Moved by YEAR6-KS3-TAGS, 15 Dec 2026 (row 3.14 as it stood):
 Moved by MOST-PLAYED-28D, 15 Dec 2026 (the row as it stood, before the build):
 
 | MOST-PLAYED-28D | **The home page's Most played uses all-time counts; make it the last 28 days.** The counts Apps Script (`docs/apps-script-endpoint.js`) must return recent per-game counts as well as the all-time ones, and the page must read the 28-day figure with the all-time as fallback. **Jon redeploys the Apps Script** after the PR merges; until then the page keeps the all-time list. | Jon (redeploy) |
+
+| FERMI-RESULTS-FOLD | **`fermi-lab` results Next is below the phone fold** (1012, 928, 825 px at 320x568, 375x667, 390x844; Jon, 1 Oct 2026: above it). | cloud lane |
+
+Done on 15 Dec 2026 (FERMI-RESULTS-FOLD, home lane at Jon's direction): the results screen shows the estimate, the accepted answer, the "within factor" rating and Next first; the chain calculation and the comparison table follow. Next now ends at 452, 392 and 392 px at 320x568, 375x667 and 390x844 (folds 528, 627, 804).
