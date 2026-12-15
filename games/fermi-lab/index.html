@@ -640,7 +640,7 @@ function startDaily() {
   try { localStorage.setItem(dailyKey(date), '1'); } catch (e) {}
   showScreen('gameScreen');
   loadQuestion();
-  mfg('game_started',{game_slug:'fermi-lab',level:'daily'});
+  mfg('game_started',{game_slug:'fermi-lab',level:currentTier});
 }
 var dailyState = null;
 
