@@ -376,9 +376,17 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04          # pinned: see the coverage job
     timeout-minutes: ${{ matrix.job_timeout }}
+    permissions:
+      contents: read
+      packages: read               # the container image below is a ghcr.io package (CI-IMAGE)
     container: &check-container
-      # Pinned to the Playwright version in requirements-ci.txt (its browsers are built for it).
-      image: mcr.microsoft.com/playwright/python:v1.63.0-noble
+      # Pinned to the Playwright version in requirements-ci.txt (its browsers are built for it). CI-IMAGE (14 Dec 2026):
+      # GitHub's own copy of mcr.microsoft.com/playwright/python:v1.63.0-noble, pinned by the index digest it has there
+      # (made by ci-image.yml; Microsoft's registry stalled in "Initialize containers" on three of four runs on 14 Dec).
+      image: ghcr.io/orthogonalmaffs/playwright-python@sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
       # --ipc=host: Chromium's shared memory, as Playwright's Docker docs advise.
       # --add-host: a job-level network guard under every script's own. The Apps Script
       # endpoint and Google Analytics' collect hosts are write-only sinks (nothing reads
@@ -768,6 +776,9 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04          # pinned: see the coverage job
     timeout-minutes: ${{ matrix.job_timeout }}
+    permissions:
+      contents: read
+      packages: read               # the container image is a ghcr.io package (CI-IMAGE)
     container: *check-container
     strategy:
       fail-fast: false             # one group's failure must not hide another's
