@@ -221,7 +221,7 @@ EXACT CHANGE:
    b. DATA checks (the repository as it is now: every verifier's ci-line header readable, every group within budget (ci-groups --check), every page mapped, the selection itself): run on every PR, push and nightly, as now.
    If a proof cannot be classed cleanly, keep it on every run and list it in the PR.
 3. The worst-case test: only when the change touches a CI file (as now) and on the nightly full run.
-4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
+4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups, and the worst-case test, which still builds its own: about 4 minutes, found by #1078); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
 5. timeout-minutes back to 10; the comment says what a Plan now takes, with the measured figures.
 6. Self-tests of the new split: a docs-only change and a one-game change skip the logic proofs; a change to scripts/ci-deps.py, to .github/workflows/check-site.yml and to bank_common.py each run them; workflow_dispatch runs everything; a plant that marks a CI file as not-CI is caught.
 7. Canon §7.8 and §12 (a PLAN-SPEED entry: the measured before and after).
