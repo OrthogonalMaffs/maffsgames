@@ -8,6 +8,11 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
+
+What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
+
+
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
 What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
@@ -108,12 +113,6 @@ STOP IF:
 
 What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed, Fermi Lab first (DAILY-FERMI waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
 Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
-
-## DAILY-FERMI: a daily Fermi question, sixth tile on the Daily view (lane: home; tier: Medium; take it only once cloud's Fermi Lab new-look PR has merged)
-
-What: one Core-tier Fermi Lab question a day, the same for everyone, chosen by the UK day with `MaffsDay`, with its two-step follow-up (how an assumption changes the answer, the extra mark). A daily leaderboard ranked by how close the estimate is, using the "within ×N" factor the game already shows (to 1 d.p., smaller is better); ties broken by follow-up marks, then by who answered first; only a device's first attempt each day counts. A tile on the home page's Daily view.
-Why: Jon's decisions, 13-14 Dec 2026: a starter for a Core Maths lesson.
-Limits: the questions come from the Core bank as it stands; no new wording in Jon's voice (write decisions.md if a line is needed). If the leaderboard needs a Firebase rules change, it follows AGENTS.md's emulator rule and stops for Jon to deploy.
 
 ## CI-SPEED: PRs start only the jobs they need, main checks what each merge changed, the full run moves to nightly (lane: cloud; tier: Shared; #1067 has merged, so it can start)
 
@@ -217,10 +216,6 @@ What: docs/todo.md row 3.17. Jon ruled (14 Dec 2026): a Foundation level with nu
 
 What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number asked for is unchanged, and the unit shows at the box: '£ [ ] k' for thousands, '£ [ ] ×100' or the game's own '(£100s)' wording beside it for hundreds, '[ ] p' for pence. The games and items are listed in the row; the escape rooms (shared engine.js) are the home lane's: write decisions.md for those.
 
-## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
-
-What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
@@ -239,11 +234,7 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
-What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." Do (1) at once; leave this item in place for (2). Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
-
-## SHARED-APPROVAL: write the new Shared-tier rule into AGENTS.md (lane: home; tier: Small)
-
-What: Jon, 15 Dec 2026, 16:47-16:48: Shared tier no longer waits for his "merge". Project Claude reviews at Gate green and writes "#N approved" in docs/queue/decisions.md; the lane then merges. Replace AGENTS.md's Shared-tier line and the "Jon's \"merge\" is the gate" wording (Checks section) with that, at most 300 bytes, reason in canon §12 (SHARED-APPROVAL), and update docs/agent-workflow.md's tier definitions to match. Listing or unlisting a game, new data collection, deleting data and spending money still need Jon. The rule is already live in docs/queue/README.md.
+What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
 ## When a lane's list is empty
 
