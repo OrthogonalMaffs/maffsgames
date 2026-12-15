@@ -214,7 +214,9 @@ const TOURNAMENT_ONLY = { 'prisoners-dilemma': "currentLevel+'-tournament'" };
 // ticker can always name them. [pattern, sample key, why]
 const OFF_HUB_LEVEL_PATTERNS = {
   'free-daily-pizza': [/^daily-\d{4}-\d{2}-\d{2}$/, 'daily-2026-10-01',
-    "the daily pizza: one board per UK day, submitted as 'daily-YYYY-MM-DD'; not on the hub (Jon, 30 Sep 2026)"]
+    "the daily pizza: one board per UK day, submitted as 'daily-YYYY-MM-DD'; not on the hub (Jon, 30 Sep 2026)"],
+  'fermi-lab': [/^day-\d{4}-\d{2}-\d{2}$/, 'day-2026-12-15',
+    "the daily Fermi, a mode of Fermi Lab: one board per UK day, submitted as 'day-YYYY-MM-DD'; not on the hub (DAILY-FERMI)"]
 };
 
 // Keys a game writes to score history (MaffsScoreHistory.record) that it never submits to a

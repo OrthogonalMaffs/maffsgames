@@ -555,6 +555,17 @@
   </div>
 </div>
 
+<!-- DAILY FERMI CARD (DAILY-FERMI): the sixth tile of the Daily view only (applyFilters). Not a .game-card: it is a mode of
+     Fermi Lab, which has its own card, so the game count, search and the badges never see it. -->
+<div class="fact-card topic-card" id="dailyFermiCard" data-mfg-section="daily-fermi" hidden>
+  <div class="fact-accent"></div>
+  <div class="fact-body">
+    <h2 class="fact-title">Daily Fermi</h2>
+    <p class="fact-hook">One Core Maths estimation question a day, the same for everyone, with its follow-up. Ranked by how close your estimate is.</p>
+    <a class="fact-game-btn" href="games/fermi-lab/?daily=1" data-mfg-item="daily-fermi">Play today&rsquo;s question &rarr;</a>
+  </div>
+</div>
+
 <!-- NEW AND UPDATED SECTION -->
 <div class="cmp" id="cmpNew" data-mfg-section="new-and-updated" hidden>
 <div class="section-heading">
@@ -2967,6 +2978,8 @@ function applyFilters() {
   // above counts, searches or badges it.
   var ughCard = document.getElementById('ughStatsCard');
   if (ughCard) ughCard.hidden = activeTopics.indexOf('statistics') === -1;
+  var dfCard = document.getElementById('dailyFermiCard');
+  if (dfCard) dfCard.hidden = filtering || view !== 'daily';
 }
 
 // Most played: the games with the most answers (the last 28 days, else all time) in the daily counts file, highest first, ties by title. Trusted on
@@ -3389,17 +3402,18 @@ loadFact();
   function buildTickerItem(s, dup) {
     var cls = s.highScore ? ' high-score' : s.weeklyBest ? ' weekly-best' : '';
     var levelStr = s.level && s.level !== '' ? ' <span class="time-ago">(' + esc(s.level) + ')</span>' : '';
+    var shown = function(v) { return window.MaffsLeaderboard && MaffsLeaderboard.shownScore ? MaffsLeaderboard.shownScore(s.slug, s.levelKey, v) : v; };   // DAILY-FERMI: the daily's number is never shown raw
     var href = tickerHref(s.slug, s.levelKey);   // never empty: annotateAndRender() keeps only scores onPortal()
     var name = 'Play ' + s.game + (s.level ? ' (' + s.level + ')' : '') + ': ' +
-      (s.highScore ? 'high score ' : s.weeklyBest ? 'weekly best ' : 'score ') + s.score + (s.initials ? ' by ' + s.initials : '');
+      (s.highScore ? 'high score ' : s.weeklyBest ? 'weekly best ' : 'score ') + shown(s.score) + (s.initials ? ' by ' + s.initials : '');
     var h = '<a class="score-ticker-item' + cls + '" href="' + href + '" data-slug="' + esc(s.slug) + '" data-detail="' +
       (s.highScore ? 'high' : s.weeklyBest ? 'weekly' : 'plain') + '" aria-label="' + esc(name) + '"' + (dup ? ' tabindex="-1"' : '') + '>';
     if (s.highScore) h += '<span class="hs-badge">HIGH SCORE</span> ';
     else if (s.weeklyBest) h += '<span class="hs-badge">WEEKLY BEST</span> ';
     if (s.initials) h += '<span class="score-val">' + esc(s.initials) + '</span> &mdash; ';
     h += '<span class="game-name">' + esc(s.game) + '</span>' + levelStr;
-    h += ' &mdash; <span class="score-val">' + esc(s.score) + '</span>';
-    if (!s.highScore && s.best) h += ' <span class="best-target">&middot; best: ' + esc(s.best) + '</span>';
+    h += ' &mdash; <span class="score-val">' + esc(shown(s.score)) + '</span>';
+    if (!s.highScore && s.best) h += ' <span class="best-target">&middot; best: ' + esc(shown(s.best)) + '</span>';
     h += ' <span class="time-ago">&middot; ' + timeAgo(s.timestamp) + '</span>';
     h += ' <span class="play-cue">Play <span aria-hidden="true">&rarr;</span></span>';
     h += '</a><span class="score-ticker-sep">|</span>';

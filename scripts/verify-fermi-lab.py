@@ -508,6 +508,64 @@ def fold(page, data, rep, counts, limit=None):
         print(f'  fold worst, step {step} at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
 
 
+# DAILY-FERMI: the day's question, the board number and the first-attempt rule. A date picks a Core question; the number
+# ranks a closer estimate, then more follow-up marks, higher; a second play on the same day submits nothing.
+DAILY = """async () => {
+  const out = {};
+  const days = []; for (let i = 0; i < 50; i++) days.push(MaffsDay.addDays('2026-12-15', i));
+  const ids = days.map(d => dailyQuestion(d).id);
+  out.distinct = new Set(ids).size;
+  out.stable = dailyQuestion('2026-12-15').id === dailyQuestion('2026-12-15').id;
+  out.core = ids.every(id => QUESTIONS.core.some(q => q.id === id) && !!QUESTIONS.core.find(q => q.id === id).followUp);
+  out.order = [dailyScore(1.2, 0), dailyScore(1.2, 10), dailyScore(1.5, 10), dailyScore(1.5, 5), dailyScore(40, 10)];
+  localStorage.clear();
+  const subs = [];
+  MaffsLeaderboard.submitScore = function () { subs.push(Array.prototype.slice.call(arguments)); return Promise.resolve(); };
+  async function playDay() {
+    startDaily();
+    out.today = MaffsDay.ukDate();
+    const q = currentQ, chain = q.chain;
+    out.pickedToday = q.id === dailyQuestion(out.today).id;
+    for (let i = 0; i < chain.length; i++) {
+      document.getElementById('input-' + i).value = chain[i].reference;
+      document.getElementById('submitBtn-' + i).click();
+    }
+    document.getElementById('chainSubmitBtn').click();
+    document.getElementById('nextBtn').click();
+    document.querySelector('#fuDirBtns [data-val="' + followDirection(q).answer + '"]').click();
+    document.getElementById('fuContBtn').click();
+    document.querySelector('#fuExpBtns [data-val="right"]').click();
+    document.getElementById('fuNextBtn').click();
+    return document.getElementById('dailyNote').textContent;
+  }
+  out.note1 = await playDay();
+  out.subs1 = subs.length ? subs[0] : null;
+  window.MaffsLock && MaffsLock.newSession();
+  out.note2 = await playDay();
+  out.subs2 = subs.length;
+  return out;
+}"""
+
+
+def check_daily(page, rep):
+    where = ('chromium daily', 'daily-fermi')
+    page.goto(page.url.split('?')[0])
+    page.evaluate(RAWJS)
+    r = page.evaluate(DAILY)
+    if not r['stable'] or r['distinct'] != 50 or not r['core']:
+        rep[where].append(f'the day pick: stable {r["stable"]}, {r["distinct"]} distinct in 50 days, all marked Core {r["core"]}')
+    o = r['order']
+    if not (o[1] > o[0] > o[2] > o[3] > o[4]):
+        rep[where].append(f'the board numbers do not rank closer then more marks higher: {o}')
+    if not r['pickedToday']:
+        rep[where].append('startDaily did not load the question for today')
+    s1 = r['subs1']
+    if not s1 or s1[0] != 'fermi-lab' or s1[1] != 'day-' + r['today'] or s1[2] != 999900:
+        rep[where].append(f'the first attempt submitted {s1}, not fermi-lab / day-{r["today"]} / 999900')
+    if r['subs2'] != 1 or 'not ranked' not in r['note2']:
+        rep[where].append(f'a second attempt the same day submitted ({r["subs2"]} in all) or did not say so: {r["note2"]!r}')
+
+
 def run(path, browser_play=True, fold_limit=0, raw_probe=False):
     from playwright.sync_api import sync_playwright
     rep = defaultdict(list)
@@ -538,6 +596,8 @@ def run(path, browser_play=True, fold_limit=0, raw_probe=False):
             if browser_play or fold_limit:
                 fold(page, data, rep, counts, fold_limit or None)
                 results_fold(page, data, rep, counts, fold_limit or None)
+            if browser_play or fold_limit:
+                check_daily(page, rep)
             browser.close()
             for e in errors:
                 rep[('page', 'script error')].append(e)
@@ -630,6 +690,19 @@ def selftest():
     hit = any(k == 'chromium results fold' for (k, _) in rep)
     print(f'  {"caught" if hit else "MISSED"}: results Next pushed below the fold')
     failed += not hit
+    for label, old, new in (
+            ('a second attempt the same day still ranked (first-attempt rule removed)', 'counts: !localStorage.getItem(dailyKey(date))', 'counts: true'),
+            ('a board number that ranks a worse estimate higher', 'return DAILY_TOP - (t * 10', 'return DAILY_TOP + (t * 10')):
+        with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+            t_.write(plant(src, old, new))
+            tmp = t_.name
+        try:
+            rep, _ = run(tmp, browser_play=False, fold_limit=3)
+        finally:
+            os.unlink(tmp)
+        hit = any(k == 'chromium daily' for (k, _) in rep)
+        print(f'  {"caught" if hit else "MISSED"}: {label}')
+        failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -641,7 +714,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) + 4 - failed}/{len(cases) + 4} planted faults caught')
+    print(f'self-test: {len(cases) + 6 - failed}/{len(cases) + 6} planted faults caught')
     return 1 if failed else 0
 
 
