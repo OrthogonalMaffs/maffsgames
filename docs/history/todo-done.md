@@ -5067,3 +5067,7 @@ Done on 15 Dec 2026 (Jon's ruling of 14 Dec: clear on a right answer, not betwee
 Moved by QUESTION-ID-BUILD batch 1, 15 Dec 2026 (the row as it stood):
 
 | QUESTION-ID-BUILD | **A question id on every `question_answered`** (from `docs/audits/question-id-survey-2026-12-04.md` §5). `question_id` at the call site where a page already holds an item id (41 games and The 6 P's); a marked stem (`data-maffs-stem`) read by `analytics.js` for the rest; start with the 12 high-volume pages (§5.2: 46% of answers); a longer window per id in the report (§4.3). | Project Claude to propose; **Jon** decides |
+
+Moved by LEVEL-VALUES, 15 Dec 2026 (the row as it stood):
+
+| LEVEL-VALUES | **`game_started`'s `level` carries values outside the site's level set** (Dashboard, last 7 days, 4 Dec 2026): "all" (77 starts), "main-easy" (8), "main-hard" (12), "higher" (1). Pages that send such values include `games/bearing-blitz`, `games/maffscards`, `games/equatle` and `games/prime-or-composite` (grep). Decide whether these are modes (and belong in a mode field) or levels, and document the set. | Project Claude to survey |
