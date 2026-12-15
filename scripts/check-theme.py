@@ -154,6 +154,7 @@ MIGRATED = [
     "word-problem-decoder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "spot-the-muppet",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "spot-the-error",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "fermi-lab",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
@@ -169,7 +170,7 @@ NOT_YET = [
     "test-the-claim",
     "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
-    "normal-navigator", "fermi-lab", "dimension-checker", "factor-theorem", "boolean-blitz",
+    "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
     "eigenvector-engine",
