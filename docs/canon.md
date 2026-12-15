@@ -3661,3 +3661,7 @@ own change's faults, small faults in files its task touches and understood check
 only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
 lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
 other lane last changed. Jon reviews the trial after a few days.
+
+## LOCAL-BROWSER-PIN: local layout figures need CI's Playwright (15 Dec 2026)
+
+CI measures layout in Microsoft's Playwright image at the version pinned in `requirements-ci.txt`. A different Playwright brings a different Chromium and text can wrap differently: on 11 Dec 2026 Surd Simplifier's 944 px fold failure could not be reproduced in Chromium 158 against CI's 153 (the prompt of `alevel[16]` wrapped to a fourth line in 153 only). `scripts/local_browser.py` compares the installed Playwright with the pin and prints "matches", "differs" (local fold figures are a guide only) or, where the pinned Chromium cannot be downloaded (as in the cloud session, where cdn.playwright.dev is refused), says so and points to the Gate. `measure-phone-fit.py` and `measure-large-screen.py` print its line once at their start. It reports and never fails a run; the PR's phone-fit stays the judge.
