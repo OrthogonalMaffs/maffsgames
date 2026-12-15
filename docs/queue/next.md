@@ -68,6 +68,10 @@ STOP IF:
 
 ## In progress (cloud)
 
+## COMPLEX-CONVERTER-AA: the last live game without the Aa button (lane: cloud; tier: Small; take it first, Jon's MEDEA entry)
+
+What: Jon, 15 Dec 2026: Complex Converter is the only listed game with no Aa (dyslexia-friendly font) toggle; scripts/check-aa-flag.py names it as "the one listed game with no toggle" (SAMPLE, :53). Give it the shared Aa toggle and the `accessible` body class as the other games use (split-it as the pattern), with its Aa layout checked by phone-fit in Aa mode. check-aa-flag.py's Chromium sample then needs a different no-toggle case: use a planted copy of a page with the toggle removed (the selftest's plant style) instead of a real game, so the "no toggle, no aa" rule is still proven. Add a check that every listed game has a toggle, so this cannot recur. A line on /updates/.
+
 ## PLAN-SPEED: an ordinary PR's Plan job from ~9 minutes to under 2 (lane: cloud; tier: Shared; take it NEXT, as soon as #1078 has merged, before new-look batches and SMART-GUARD)
 
 The contract (save it verbatim in docs/handover/contracts/ in the first commit):
