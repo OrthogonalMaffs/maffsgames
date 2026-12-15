@@ -12,58 +12,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
 
-## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
-
-The contract (save it verbatim in docs/handover/contracts/ in the first commit):
-
-```
-FREE-TEXT. Home lane, Shared tier: stop at Gate green for Project Claude's review and Jon's "merge". From Project Claude, 15 Dec 2026, against main at 0d69a1e5. Jon approved the spec on 15 Dec 2026, 09:07 (typed answers a near-future priority, 10 Dec; build the shared input now with The HC Factor as the test, unlisted until Jon plays it, 14 Dec 23:56; "expand" accepts uncollected terms, "expand and simplify" does not, 15 Dec 09:04).
-
-TASK: Build MaffsExpr, a shared typed-algebra answer input (one box, read back in KaTeX, marked by value and by form), add algebra keys to MaffsKeypad, and rebuild The HC Factor's typed steps on it; The HC Factor stays unlisted.
-
-ROOT CAUSE: There is no way on the site to type an algebraic answer. The HC Factor fakes it with bracket-shaped number boxes (hc-factor-gen.js LAYOUTS, :76-84; drawn at games/hc-factor/index.html:316-320), which give the answer's shape away; its x and brackets are plain text, not KaTeX (:318, esc(tk.lit)); it loads no keypad; it is on check-large-screen.py's NOT_YET (:168). Every game that should take a typed expression has the same gap.
-
-CLASS CHECK: Architectural: a shared component (schools/assets/expr-input.js) and a shared keypad change (keypad.js), because typed algebra is wanted in many games (The 6 P's, Equation Builder, Simultaneous Solver, d by dx? Why?). The HC Factor is the first adopter, not the place the parser lives.
-
-EXACT CHANGE:
-1. schools/assets/expr-input.js, window.MaffsExpr:
-   a. mount(host, {variable: 'x', keypad: true, onChange}) draws one text box and a live read-back line under it; returns {value(), parse(), clear(), focus(), disable()}.
-   b. parse(text) -> {ok: true, tree, factors, poly} or {ok: false, why}. Integer coefficients; one variable (default x); + and −; times as *, ×, · or implied (2x, 3(…), )(, x(); brackets; powers typed x² or x^2, degree at most 3; unary minus; spaces ignored. Decimals, fractions, division and any other letter are refused with a reason. factors: the product as typed (a number, then each factor's polynomial); poly: all multiplied out. Reasons are short and plain, e.g. "A bracket isn't closed.", "Use x as the letter.", "Something is missing after the +."
-   c. The read-back is KaTeX built from the parsed tree (never from the raw text), highest power first; when parse fails the reason shows in its place. An unreadable entry is never marked and never counts as an attempt.
-   d. mark(parsed, {target, form, slips, generic, formatWhy}) -> {kind: 'right'|'format'|'slip'|'wrong', why}. Forms:
-      - 'expanded': no brackets; any order; like terms may be uncollected.
-      - 'expanded-simplified': as expanded, and each power appears once, else format "Nearly: collect the like terms."
-      - 'factorised': a product of brackets that multiplies out to the target; brackets in either order; (3 + x) the same as (x + 3).
-      - 'fully-factorised': as factorised, and the outside factor is the highest common factor (number and x) with a positive number, nothing common left inside; else format with formatWhy, prefixed "Take out a positive factor." where the sign is the fault.
-      A value that is not the target: matched against slips by polynomial, else wrong with generic. An answer in the wrong form for its question (brackets for "expand", an expansion for "factorise") is format with a one-line reason, not wrong.
-   e. Theme tokens only; the box, read-back and messages pass contrast; 44 px tap targets.
-2. schools/assets/keypad.js: keys {algebra: true} adds x, x², (, ) and + (minus exists), keeping the existing key size; x² types the two characters "x²". check-keypad.py extended: the algebra keys type into the target and nothing else changes without the option.
-3. scripts/test-expr-input.py (a new CI line by its ci-line header): every answer in The HC Factor's bank (all six stages) typed at least four equivalent ways (spacing, order, ^2 and ², *, implied times) parses to the same poly and marks right in its form; each form's right, format, slip and wrong cases; every reason message; plants caught: an expansion accepted for "factorise"; a partial factorisation accepted as fully factorised; an unreadable entry marked wrong; x^2 read as 2x; uncollected terms accepted for "expand and simplify".
-4. The HC Factor (games/hc-factor/index.html and hc-factor-gen.js):
-   - each 'boxes' step becomes one MaffsExpr box. Forms: Stages 1 and 2 'expanded'; Stage 4 'expanded-simplified' (its stem says "Expand and simplify", hc-factor-gen.js:238); Stage 3 'fully-factorised'; Stage 6 'factorised' after its sign-grid step. Stage 5 (the sign grid) stays three buttons.
-   - the bank's target, slips, generic and FORMAT_WHY are reused; mark() gains the typed path; LAYOUTS and evalForm may go once nothing uses them. verify-hc-factor.py keeps recomputing every answer through its own path and plays typed answers through the new marking.
-   - every x and expression on screen in KaTeX; the keypad with algebra keys on touch screens; the game joins the large-screen layer (off NOT_YET, apply-large-screen.py); Stage 6 gets its leaderboard (firebase-leaderboard.js:137 already has 'stage-6').
-   - phone fit at 320x568, 375x667, 390x844 in normal and Aa, and 1280x720, 1366x768: the box, the read-back, the keypad and Next on screen.
-5. Canon §7.1 (a short MaffsExpr entry beside MaffsAnswer) and §12 (FREE-TEXT: reason and Jon's rulings above). The todo row FREE-TEXT is rewritten to what is still owed (the later adopters) under TODO-TRIM. No /updates/ line while The HC Factor is unlisted.
-
-DO NOT TOUCH:
-- answer.js (MaffsAnswer), fraction-input.js, calculator.js, except what the keypad change needs;
-- every other game; The HC Factor's stage order, theme, personality, judges' lines and listing (it stays unlisted);
-- analytics: no new field, nothing typed is ever sent; question_answered stays as it is (QUESTION-ID-BUILD is a separate item);
-- Gate files (workflow, scripts/ci-*, ci_shards.py, merge-pr.py, check-context-size.py, check-changed.py); docs/queue/ beyond the claim and the deletion.
-
-SUCCESS CONDITION:
-- Typing 2x(2x + 3), 2x (3 + 2x) or 2*x*(2x+3) for "Factorise fully 4x² + 6x" marks right; 4x² + 6x marks format (wrong form); 2(2x² + 3x) marks format (not fully factorised); (x+2)(x+3) typed in reverse marks right for Stage 6; x² + 2x + 3x + 6 marks format in Stage 4 and right where the question says "Expand"; "2x(2x + 3" shows "A bracket isn't closed." and marks nothing.
-- test-expr-input.py, check-keypad.py and verify-hc-factor.py pass with their plants; phone fit and large-screen pass for hc-factor; the Gate is green.
-- Project Claude reviews, Jon says merge; then Jon plays all six stages from https://maffsgames.co.uk/games/hc-factor/ and gives feedback before any listing.
-
-STOP IF:
-- a form rule would mark a mathematically equal, correctly formed answer wrong, or the bank holds an answer the parser cannot read: write docs/queue/decisions.md and carry on with the rest;
-- the keypad change would alter any existing game's keypad without the algebra option;
-- a check still fails after your second fix (the standing rule);
-- a push is refused (never force).
-```
-
 ## In progress (cloud)
 
 ## AA-EVERYWHERE: one Aa that does the same thing on every game and escape room (lane: cloud; tier: Small; take it first, Jon's MEDEA entry)
@@ -96,6 +44,7 @@ EXACT CHANGE:
    If a proof cannot be classed cleanly, keep it on every run and list it in the PR.
 3. The worst-case test: only when the change touches a CI file (as now) and on the nightly full run.
 4. Build the dependency map once per Plan job and pass it to every consumer (selection, data checks, groups, and the worst-case test, which still builds its own: about 4 minutes, found by #1078); if building it is still over 60 seconds after steps 2-3, report its cost in the PR and propose (do not build) a cache keyed on the hash of every file it reads.
+4b. The PR-budget check fails a PR when a verifier runs slower than its median (Growth and Decay, 135 s against a 126 s median, on #1086, 15 Dec 2026), which is runner variance, not the PR's fault. Make its threshold allow for variance (for example the line's recorded p90, or the median plus a stated margin), with the measured spread in the PR; a real slowdown must still fail.
 5. timeout-minutes back to 10; the comment says what a Plan now takes, with the measured figures.
 6. Self-tests of the new split: a docs-only change and a one-game change skip the logic proofs; a change to scripts/ci-deps.py, to .github/workflows/check-site.yml and to bank_common.py each run them; workflow_dispatch runs everything; a plant that marks a CI file as not-CI is caught.
 7. Canon §7.8 and §12 (a PLAN-SPEED entry: the measured before and after).
