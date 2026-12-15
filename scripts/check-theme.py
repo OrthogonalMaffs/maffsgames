@@ -156,6 +156,7 @@ MIGRATED = [
     "spot-the-error",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "fermi-lab",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "probability-pioneer",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "matrix-crunch",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
@@ -173,7 +174,7 @@ NOT_YET = [
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
-    "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
+    "complex-converter", "characteristic-quest", "eigenvalue-extractor",
     "eigenvector-engine",
     
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
