@@ -6,7 +6,7 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## MERGE HOLD (15 Dec 2026, Project Claude): no merge to main by anyone except, in this order, the cloud lane's SHARD-TWO PR (verify-modular-battle.py and verify-screening-room.py divided into work units) and then #1078 (CI-SPEED). Keep building and opening PRs; do not run merge-pr.py. The home lane does NOT shard those two verifiers: the cloud lane has it. The cloud lane deletes this section when #1078 merges.
+## MERGE HOLD (15 Dec 2026, 17:30, Project Claude): no merge to main by anyone except, in this order, #1088 (ci-groups part-count fix, approved), #1087 (SHARD-TWO), then #1078 (CI-SPEED, approved). Keep building and opening PRs; do not run merge-pr.py for anything else. The home lane does NOT shard verify-modular-battle.py or verify-screening-room.py: the cloud lane has it. The cloud lane deletes this section when #1078 merges.
 
 ## In progress (home)
 
