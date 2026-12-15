@@ -36,6 +36,13 @@ ROOT = os.path.dirname(HERE)
 # removes it from this list in that PR (Jon, 13 Oct 2026).
 NOT_YET = {'characteristic-quest'}
 
+# LEVEL-VALUES (Jon, 14 Dec 2026): `level` carries only the site's levels; a deck, difficulty or tier goes in `mode`.
+# 'all' stays where R10 allows it. A game whose MaffsLevel declaration lists anything else (its own tiers, kept for
+# its boards) must not log the resolved variable as `level`.
+SITE_LEVELS = {'ks3', 'gcse', 'alevel', 'alevel2', 'further', 'level3', 'level4', 'l4', 'core', 'year6', 'all'}
+LEVELS_KEY = re.compile(r'levels\s*:\s*\[([^\]]*)\]')
+RESOLVED_VAR = re.compile(r'(\w+)\s*=\s*MaffsLevel\.resolve\s*\(')
+
 DECL = re.compile(r'MaffsLevel\.resolve\s*\(\s*\{(.*?)\}\s*\)', re.S)
 BOARDS = re.compile(r'boards\s*:\s*\[([^\]]*)\]')
 LEVEL_KEY = re.compile(r'''[{,]\s*['"]?level['"]?\s*:\s*([^,}]+)''')
@@ -114,11 +121,26 @@ def declared_boards(src):
     return set(re.findall(r'''['"]([^'"]+)['"]''', b.group(1))) if b else set()
 
 
+def tier_levels(src):
+    """(variable, [non-site levels]) when the page's resolver declares levels outside the site's set."""
+    code = strip_comments(src)
+    d, v = DECL.search(code), RESOLVED_VAR.search(code)
+    lv = LEVELS_KEY.search(d.group(1)) if d else None
+    if not (d and v and lv):
+        return None
+    extra = [x for x in re.findall(r'''['"]([^'"]+)['"]''', lv.group(1)) if x not in SITE_LEVELS]
+    return (v.group(1), extra) if extra else None
+
+
 def literal_faults(src):
     """[(line, value, why)] for the mfg level values on a page that are not allowed."""
     boards = declared_boards(src)
     faults = []
+    tiers = tier_levels(src)
     for line, v in mfg_levels(src):
+        if tiers and v == tiers[0]:
+            faults.append((line, '%s (its levels %s are not site levels: log a site level and put the tier in mode)' % (v, tiers[1])))
+            continue
         if not re.search(r'''['"`]''', v):
             continue
         if re.fullmatch(r'''(['"])all\1''', v) and 'all' in boards:
@@ -182,7 +204,7 @@ def selftest():
         print('  %-52s %s' % (name, 'ok' if got == expect_err else 'WRONG (%s)' % errs))
         ok = ok and got == expect_err
 
-    decl = "<script>var resolvedLevel=MaffsLevel.resolve({slug:'g',levels:['a','b'],fallback:'a'%s});</script>"
+    decl = "<script>var resolvedLevel=MaffsLevel.resolve({slug:'g',levels:['gcse','alevel'],fallback:'gcse'%s});</script>"
     good = decl % '' + "<script>mfg('game_started',{game_slug:'g',level:resolvedLevel});</script>"
     case('PLANT: a literal level in an mfg call', {'games/g/index.html': decl % '' +
          "<script>mfg('game_started',{game_slug:'g',level:'a'});</script>"}, set(), True)
@@ -191,6 +213,10 @@ def selftest():
          "<script>mfg('x',{level:'all'});</script>"}, set(), True)
     case("'all' with boards:['all'] passes", {'games/g/index.html': decl % ",boards:['all']" +
          "<script>mfg('x',{level:'all'});</script>"}, set(), False)
+    case('PLANT: a tier logged as the level (higher)', {'games/g/index.html':
+         "<script>var lv=MaffsLevel.resolve({slug:'g',levels:['gcse','higher'],fallback:'gcse'});mfg('x',{level:lv});</script>"}, set(), True)
+    case('a tier in mode with a site level passes', {'games/g/index.html':
+         "<script>var lv=MaffsLevel.resolve({slug:'g',levels:['gcse','higher'],fallback:'gcse'});var GA='gcse';mfg('x',{level:GA,mode:lv});</script>"}, set(), False)
     case('a literal in a comment is ignored', {'games/g/index.html': good +
          "<script>// mfg('x',{level:'gcse'})\n</script>"}, set(), False)
     case('a literal on NOT_YET is reported, not failed', {'games/g/index.html': decl % '' +
