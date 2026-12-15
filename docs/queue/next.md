@@ -247,6 +247,10 @@ STOP IF:
 
 What: today any new merge on main makes every open PR's Gate stale (merge-pr.py (a'')), so two lanes merging send each other back for a full re-run; #1078 was refused five times on 15 Dec 2026 and needed a hold. With CI-SPEED's selection, merge-pr.py can compare: the files main gained since the PR's Gate started against the files the PR's checks read (ci-deps.py's dependency map for the PR's selected verifiers, plus the PR's own files). No overlap: the Gate stands, merge. Overlap, a CI file, or anything unreadable: stale, as now. The nightly full run still catches what a narrower check misses.
 
+## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
+
+What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." Do (1) at once; leave this item in place for (2). Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
+
 ## When a lane's list is empty
 
 Take the first "either" item not in progress. If none is left, write one line in decisions.md ("<lane> list empty") and stop: Project Claude refills the list.
