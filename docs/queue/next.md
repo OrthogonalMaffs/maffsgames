@@ -12,10 +12,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 What: on the results screen Next ends at 1012, 928 and 825 px at 320x568, 375x667 and 390x844 (Jon, 1 Oct 2026: above it). Fold or reorder the results so Next is on screen at those sizes in normal mode, without removing the estimate, the "within ×N" factor or the follow-up. DAILY-FERMI builds on this screen, so do it before the home lane takes DAILY-FERMI.
 
-## CALC-CLEAR-ON-RIGHT: a right answer clears the calculator, except mid-question (lane: home; tier: Medium)
-
-What: docs/todo.md row CALC-CLEAR-ON-RIGHT and its saved contract (docs/history/contracts/2026-11-20-calc-implied-mult.md). Jon ruled (14 Dec 2026): clear on a right answer, but not between parts of one multi-part question; it clears when the whole question is finished (Growth and Decay's CM2 keeps k for its later part). Shared calculator.js: the selftest covers a single question and a multi-part one.
-
 ## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
 
 The contract (save it verbatim in docs/handover/contracts/ in the first commit):
