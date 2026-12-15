@@ -201,6 +201,10 @@ What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-a
 
 What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
 
+## PLAN-SPEED: the Plan job's self-tests take ~9 of every PR's minutes (lane: cloud; tier: Shared; after #1078; Project Claude adds the seven-field contract before it is taken)
+
+What: found while merging #1078 (15 Dec 2026): every PR's Plan job runs ci-deps/ci-groups self-tests (4.4-4.9 min) and the worst-case test (4-4.5 min) before any check starts, ~9 minutes of each Gate, and #1078 raised its timeout from 10 to 20 minutes to stop runner variance cancelling it. Run each self-test only when its own script or what it reads changed (the plan already knows the changed files), and the worst-case test only when CI files changed; the nightly full run runs them all.
+
 ## When a lane's list is empty
 
 Take the first "either" item not in progress. If none is left, write one line in decisions.md ("<lane> list empty") and stop: Project Claude refills the list.
