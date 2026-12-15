@@ -18,12 +18,19 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+<<<<<<< HEAD
 ## 2026-12-15 (home): MOST-PLAYED-28D (Most played ranks by the last 28 days; branch claude/most-played-28d, Medium tier, from docs/queue/next.md)
 
 - docs/apps-script-counts.js: per-date, per-slug answer tallies (`a:<date>` properties, 35 dates) and an optional `recent` {days, from, to, games} in the payload; version 2026-12-15-a. The all-time counts are untouched. scripts/fetch-answer-counts.py accepts and validates `recent`.
 - index.html: Most played uses `recent.games` when any game has an answer in it, else all-time. verify-finder.py has the two cases and a plant; test-apps-script-counts.py has five new checks.
 - Owed by Jon: redeploy the counts Apps Script, then `backfill()` (docs/apps-script-counts.md, "15 Dec 2026"); entry in docs/queue/decisions.md. Until then the page shows the all-time list.
 - Record: PR (this branch).
+=======
+## 2026-12-15 (home): MODULAR-BATTLE-PRESS-ALL (verify-modular-battle.py presses every option by value; branch claude/modular-press-all, Small tier, an "either" item from docs/queue/next.md)
+
+Done: the todo row moved to todo-done; the press is by the option's value, redealing until it is offered, so every option of the deal read is pressed once, the right one included; full verifier and its plants PASS. verify-matrix-crunch.py and verify-boolean-blitz.py read their options once and press within the same deal, so they do not have the shape: unchanged. Owed: delete the item from docs/queue/next.md once #1072 has merged.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+>>>>>>> origin/main
 
 ## 2026-12-15 (home): LOCAL-BROWSER-PIN (scripts/local_browser.py says whether local Playwright is CI's pin; branch claude/local-browser-pin, Small tier, from docs/queue/next.md)
 
@@ -111,17 +118,4 @@ Claude Code (home lane), worktree `~/mg-new-look`, branch `new-look` (the contra
 - **Done:** `schools/assets/site.css` (tokens, components, measured contrast table at its top); `index.html` restyled onto it (site header and nav, hero with the trust line, the search box and the answer total; Essentials panel, the escape-room band moved up as a panel, Free Daily Pizza strip; every existing section after them in order; "More from MaffsGames" link list after the last level section; no emoji, the ticker's trophy and star included); `scripts/apply-covers.py`. origin/main merged in (a24a51d: #1032 3-gon Line-up, #1033 four covers); all 138 cover cards carry their cover, The 6 P's included (the one card outside `games/`). Jon's PENDING ruling of 10 Dec is spent: #1033 reached main, so the list and its code are deleted.
 - **For task B:** the footer keeps its navy until then.
 - **Next:** the PR "NEW-LOOK" holds at Gate green; merged only on Jon's "merge" at the switch-over. This PC's port-8000 server serves this branch for Jon's play-through.
-
-## 2026-12-09 (home): TAP-TARGET-SURVEY (every tappable control under 44px at phone sizes, measured; report only, nothing fixed)
-
-Claude Code (home lane), worktree `~/mg-tap-survey`, branch `claude/tap-target-survey`, from 8624901. The contract is at `docs/handover/contracts/2026-12-09-tap-target-survey.md` (verbatim). Medium tier: merge on green with merge-pr.py; Project Claude reviews after merge; Jon rules on the fix from the report.
-
-- **Close-out of PAIR-FRACTIONS (#1012):** its entry below carries the merge line, main's three runs on 0ccec65 (each confirmed with gh api: success, attempt 1) and its Record line; its contract moved to `docs/history/contracts/`.
-- **scripts/survey-tap-targets.py** (not in CI, no ci-line): `measure_page()` measures one page at one size in one mode; `write_report()` is apart from it. Games, The 6 P's and the room are driven by `measure-phone-fit.py`'s own `measure_one()`, unchanged: its page is wrapped so the targets are read straight after its `__pfStart()` and `__pfAsking()` readings, and its ask and Next readings are kept for the fold count. Its footer pre-check is not run. `--selftest` (12 planted cases, no browser) passes.
-- **Run:** main 8624901, 109 listed games and 9 other pages, 320x568, 375x667 and 390x844, normal and Aa: 1,374 screens, about 15 minutes a mode locally. Raw rows: `docs/audits/tap-target-survey-2026-12-09/normal.json` and `aa.json`; report: `docs/audits/tap-target-survey-2026-12-09.md`.
-- **Found (facts; Jon chooses the fix):** six shared rules under 44px: the footer's links (`site-footer.css:33`, 40px, fixed; under 44px on 116 measured pages, 194 pages load it), fraction boxes (`fraction-input.js:62`, 40px under 700px tall), the Aa button (`page-bar.css:84`, 36x30), the teacher-invite link (`teacher-invite.js:45`, its text's height), the homepage strip (`launch-sash.css:9`, 34px) and the stage-exit HUD button (`stage-exit.css:11`, 42px wide, one game at 320x568). A 44px footer would put 2 games' last answer control (matrix-crunch, prime-or-composite) and 1 game's Next (scale-factor-scaling) newly below the fold, all at 320x568 normal; no other size or mode changes. Page-owned hits on 112 of 118 pages (worst: trig-wars' range slider, 278x3). Unmeasured: the question screens of just-pythag-it-bruv and maffscards (no option group, input or submit), so no STOP.
-- **Decided for you:** (1) On main the homepage is the games portal (`index.html`), so it is measured once, as both. (2) The 6 P's and Big School Begins go through `measure_one()` with its URL rewritten from `/games/<key>/` to the page's path, and `declared_start` answers "" for those two keys in the survey's own process; `measure-phone-fit.py` is not changed. (3) Other pages: when-will-i-use-this/angles and parents/fractions (both carry the shared bar or footer); the room is Big School Begins. (4) Raw rows keep each screen's counts and only its hits and inline links, not every passing target (about 1.7 MB a mode as it is). (5) A rule's selector is ignored as a size source when it is the bare universal reset (`*`), and an ancestor counts only when its box is the target's size (within 2px): a first run blamed `* { padding: 0 }` and `body { min-height: 100vh }`. (6) The table adds "Pages loading the file" (a static count) beside the pages measured, as a part is seen only on the screens surveyed. (7) Off-screen elements (parked skip links) are not counted. (8) The inferred column is read from each part's CSS, never measured.
-- **Next:** Gate green; merge with merge-pr.py; Project Claude reviews after merge; Jon rules on the fix (Project Claude adds the todo row then).
-- **Merged (recorded by NEW-LOOK-A's first commit; each run confirmed with gh api):** 9 Dec, 20:19 UTC, as 63408f5 (squash, #1019) by merge-pr.py on its first run. PR head 6a91e19; its Gate passed there (check-site 48392443215, phone-fit-full 48392443187). Main on 63408f5: check-site 48396322787 (done 20:43 UTC), phone-fit-full 48396322756 and the pages build 48396318592, each success on attempt 1. end-task removed the worktree and branch; its contract moved to `docs/history/contracts/2026-12-09-tap-target-survey.md`.
-Record: agent Claude Code; wall from the contract's send to main green (9 Dec 20:43 UTC); review cycles 0; amendments 0; usage n/a.
 
