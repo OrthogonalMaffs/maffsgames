@@ -8,6 +8,10 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## MOST-PLAYED-28D: Most played by the last 28 days (lane: home; tier: Medium)
+
+What: docs/todo.md row MOST-PLAYED-28D. Jon ruled (14 Dec 2026): 28 days, all-time as fallback. The Apps Script change goes in docs/apps-script-endpoint.js; the PR body says plainly "Jon: redeploy the Apps Script after this merges", and writes the same in decisions.md as For Jon. Until he does, the page shows the all-time list.
+
 ## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
 
 The contract (save it verbatim in docs/handover/contracts/ in the first commit):
@@ -151,10 +155,6 @@ What: docs/todo.md row BETTER-VALUE-AA-SIDEWAYS. Trace it with phone-fit's own d
 
 What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
 
-## MODULAR-BATTLE-PRESS-ALL: Modular Battle's verifier presses every option, as it claims (lane: either; tier: Small)
-
-What: docs/todo.md row MODULAR-BATTLE-PRESS-ALL: press by value (the values read in the k = -1 call) so every option, the right one included, is pressed once per deal. Read verify-matrix-crunch.py (~108-114) and verify-boolean-blitz.py (~276-285) for the same shape and fix them in the same PR if they have it.
-
 ## PRIME-OR-COMPOSITE-START: Prime or Composite gets a start container and its cover (lane: cloud; tier: Small; once it is on the new look)
 
 What: docs/todo.md row PRIME-OR-COMPOSITE-START, as written there. It is the most-played game with no identity (SR38-GAPS: 2,251), so its cover matters.
@@ -186,10 +186,6 @@ What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number aske
 ## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
 
 What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
-## MOST-PLAYED-28D: Most played by the last 28 days (lane: home; tier: Medium)
-
-What: docs/todo.md row MOST-PLAYED-28D. Jon ruled (14 Dec 2026): 28 days, all-time as fallback. The Apps Script change goes in docs/apps-script-endpoint.js; the PR body says plainly "Jon: redeploy the Apps Script after this merges", and writes the same in decisions.md as For Jon. Until he does, the page shows the all-time list.
 
 ## YEAR6-KS3-TAGS: five Year 6 games also tagged KS3 (lane: home; tier: Small)
 
