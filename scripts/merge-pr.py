@@ -74,6 +74,13 @@ run that has created no check run yet is not seen, as a run not yet listed was n
 Actions check run's details_url carries no run id, that one lookup reads the workflow-run listing as before and says so
 on stderr. (b) reads the runs on main's newest merge as (b') picks it, the watch the runs on the commit it watches.
 
+The one rerun (CI-IMAGE, 14 Dec 2026): when the run being waited on (a PR's Gate or phone-fit run, or main's run after a merge) ends
+red and EVERY failed or cancelled job (the Gate and "Every mode passed" aside) died in "Set up job", "Initialize containers" or the
+pinned pip install (the first step of the job that did not succeed is one of them, so no check step started), and the run is on
+run_attempt 1, the failed jobs are re-run once (POST actions/runs/<id>/rerun-failed-jobs), "flake: re-ran <jobs> on run <id> (died in
+<step>)" is printed, and the wait goes on. Any other failure, or a second start-up failure, is red as before. A refused request (403, the
+home lane's token) prints "needs Jon: click Re-run failed jobs on run <id>" and stays red. Rerunner and startup_failure() hold it.
+
 --override "<ruling>" waives (b) and only (b): it writes the ruling, with the run and any unfinished or red jobs it
 overrode, as a comment on the
 PR first, then merges. An empty ruling is refused. (a), (a') and (a'') are never waived. The merge is a squash pinned to the head
@@ -527,6 +534,101 @@ def check_fresh(api, pr, waived=False, merge_of=newest_merge, inside=in_branch, 
     return True, "the PR's runs were created after main's newest merge %s" % m[:7]
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# CI-IMAGE (14 Dec 2026): the one rerun, made here. On 13-14 Dec three of four runs had jobs that died before any check ran
+# (the Playwright image's pull stalled in "Initialize containers" until the hang guard cancelled the job). Each lane read the
+# logs and re-ran by hand; the home lane's token gets 403 on a rerun. So: when the run being waited on (a PR's Gate or
+# phone-fit run, or main's run after a merge) ends red, and EVERY job that failed or was cancelled died in "Set up job",
+# "Initialize containers" or the pinned pip install, with no check step started, and the run has had no rerun (run_attempt
+# 1), the failed jobs are re-run once and the wait goes on. Anything else is red as before, and a second start-up failure is
+# red. A refused rerun (403) prints one line for Jon and stops as before. Rerunner is built by main() and passed in; a caller
+# that passes none (the selftests of the rules above) never reruns.
+
+PIP_STEP = "Python packages (pinned, requirements-ci.txt)"
+STARTUP_STEPS = ("Set up job", "Initialize containers", PIP_STEP)
+AGGREGATES = (GATE, "Every mode passed")   # the jobs that only report the others; they fail when another job does
+RED_RUN = ("failure", "cancelled", "timed_out")
+RERUN_GRACE_POLLS = 4   # polls to wait for GitHub to show the new attempt before the old result is believed
+_ENDED_RED = re.compile(r" is (failure|cancelled|timed_out|action_required|startup_failure|stale)$")
+
+
+def startup_failure(api, run_id, jobs_of=None):
+    """-> (names of the failed jobs, the start-up steps they died in), or None. Only when every failed or cancelled job (the
+    aggregate jobs excepted) has a step list whose first step that did not succeed is one of STARTUP_STEPS: the steps after
+    it did not run, so no check started. A failed job with no step list, or that died in any other step, gives None."""
+    jobs = (jobs_of or run_jobs)(api, run_id)
+    failed = [j for j in jobs if j.get("status") == "completed" and j.get("conclusion") not in JOB_OK
+              and j.get("name") not in AGGREGATES]
+    if not failed:
+        return None
+    names, steps = [], []
+    for j in failed:
+        bad = next((st for st in (j.get("steps") or []) if st.get("conclusion") not in JOB_OK), None)
+        if bad is None or bad.get("name") not in STARTUP_STEPS:
+            return None
+        names.append(j["name"])
+        steps.append(bad["name"])
+    return names, sorted(set(steps))
+
+
+class Rerunner:
+    """decide(run) -> "wait" (an attempt is running, or the rerun was just requested), "jon" (the rerun was refused; the
+    line for Jon is printed) or None (not a start-up-only first failure: red as now). `run` is a workflow run's record."""
+    def __init__(self, api, log=print, jobs_of=None, startup=None, first_only=True):
+        self.api, self.log, self.jobs_of, self.tried = api, log, jobs_of, {}
+        self.startup, self.first_only = startup or startup_failure, first_only   # the selftest plants faults through these
+
+    def decide(self, run):
+        if run.get("status") != "completed":
+            return "wait"           # an attempt is running, ours or Jon's: its result is not in yet
+        if self.first_only and int(run.get("run_attempt") or 1) > 1:
+            return None             # the rerun's own result: judged as it stands
+        rid = run["id"]
+        if rid in self.tried:       # asked already: GitHub may still show the old attempt for a poll or two
+            self.tried[rid] -= 1
+            return "wait" if self.tried[rid] > 0 else None
+        if run.get("conclusion") not in RED_RUN:
+            return None
+        try:
+            found = self.startup(self.api, rid, self.jobs_of)
+        except Transient:
+            raise
+        except Refused:
+            return None
+        if not found:
+            return None
+        names, steps = found
+        try:
+            self.api("POST", "%s/actions/runs/%s/rerun-failed-jobs" % (R, rid))
+        except Refused:
+            self.log("needs Jon: click Re-run failed jobs on run %s" % rid)
+            return "jon"
+        self.tried[rid] = RERUN_GRACE_POLLS
+        self.log("flake: re-ran %s on run %s (died in %s)" % (", ".join(names), rid, ", ".join(steps)))
+        return "wait"
+
+
+def pr_run(api, sha, workflow, listing):
+    """The newest pull_request run of `workflow` on `sha` (by id), or None."""
+    found = runs_on(api, sha, workflow, ("pull_request",), listing)
+    runs = sorted((r for r in found if (r.get("head_sha") or "").lower() == sha.lower()), key=lambda r: r["id"])
+    return runs[-1] if runs else None
+
+
+def rerun_wait(api, pr, why_a, why_p, rerun):
+    """True when a red Gate or phone-fit run on the head is being re-run (or was just), so the guard waits instead of
+    refusing. Reads each red run once; a "jon" or None answer leaves the refusal as it was."""
+    sha = pr["head"]["sha"]
+    waiting = False
+    for why, wf in ((why_a, WORKFLOW), (why_p, PHONE_FIT)):
+        if not _ENDED_RED.search(why or ""):
+            continue
+        r = pr_run(api, sha, wf, "%s/actions/workflows/%s/runs?event=pull_request&head_sha=%s&per_page=100" % (R, wf, sha))
+        if r is not None and rerun.decide(r) == "wait":
+            waiting = True
+    return waiting
+
+
 def no_local(ref):
     """The default for guard()'s `local`: no checkout to compare with."""
     return None
@@ -546,7 +648,7 @@ def git_local(ref):
 
 def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.sleep, log=print, clean=disarm,
           head=None, local=no_local, clock=time.time, phone_check=check_phone_fit, fresh_check=check_fresh,
-          conflict_check=check_conflict):
+          conflict_check=check_conflict, rerun=None):
     """Merge or raise Refused. Returns (merge_response, judged_run).
 
     MERGE-PR-ROBUST: `head` is the commit expected at the PR's head (--head, or `local(<the PR's head ref>)`, the
@@ -596,6 +698,12 @@ def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.
         unfinished = ("not finished" in why_a or "no %r" % GATE in why_a or "not finished" in why_b)
         red = ((not ok_a and not unfinished) or (not ok_b and "not finished" not in why_b)
                or (not ok_p and "not finished" not in why_p) or not ok_f)
+        if red and rerun is not None and ok_f and (ok_b or "not finished" in why_b):
+            try:   # CI-IMAGE: a red run that died in start-up is re-run once, and waited on
+                if rerun_wait(api, pr, why_a, why_p, rerun):
+                    red, why_a = False, "a run on head %s is being re-run (died before any check ran)" % pr["head"]["sha"][:7]
+            except Transient:
+                pass   # unreadable now: red as before, never a guess
         said = "; ".join(w for ok, w in ((ok_a, why_a), (ok_p, why_p), (ok_f, why_f), (ok_b, why_b)) if not ok)
         if red or clock() >= deadline:
             raise Refused(said)
@@ -651,7 +759,7 @@ def watch_state(api, sha):
 REGISTER_GRACE_S = 180   # a fresh merge's push runs register within seconds to a minute (#803: NO RUN FOUND at --wait 0)
 
 
-def watch_main(api, sha, wait=0, state=watch_state, sleep=time.sleep, clock=time.time, log=None, grace=0):
+def watch_main(api, sha, wait=0, state=watch_state, sleep=time.sleep, clock=time.time, log=None, grace=0, rerun=None):
     """-> (exit code, the one line). Polls every POLL_S while the run is missing or unfinished, up to `wait` seconds;
     while no run has registered, up to max(wait, grace) (the post-merge watch passes REGISTER_GRACE_S)."""
     start = clock()
@@ -659,6 +767,8 @@ def watch_main(api, sha, wait=0, state=watch_state, sleep=time.sleep, clock=time
         st, r, detail = state(api, sha)
         if st == "green":
             return 0, "main %s run %s: GREEN" % (sha[:7], r["id"])
+        if st == "red" and rerun is not None and rerun.decide(r) == "wait":
+            st, detail = "going", "run %s is being re-run (CI-IMAGE: its failed jobs died before any check ran)" % r["id"]
         if st == "red":
             return 1, "main %s run %s: RED: %s" % (sha[:7], r["id"], detail)
         elapsed = clock() - start
@@ -673,11 +783,12 @@ def watch_main(api, sha, wait=0, state=watch_state, sleep=time.sleep, clock=time
 
 
 def merge_and_report(api, number, override=None, wait=0, watch=False, out=print, note=None, sleep=time.sleep,
-                     clock=time.time, state=watch_state, head=None, local=no_local, log=print, grace=REGISTER_GRACE_S):
+                     clock=time.time, state=watch_state, head=None, local=no_local, log=print, grace=REGISTER_GRACE_S,
+                     rerun=None):
     """The merge command: guard(), then its report; with `watch`, the watch on the squash commit last, which waits at
     least `grace` seconds for that commit's run to register, whatever `wait` is."""
     try:
-        res, run = guard(api, number, override, wait, sleep=sleep, clock=clock, head=head, local=local, log=log)
+        res, run = guard(api, number, override, wait, sleep=sleep, clock=clock, head=head, local=local, log=log, rerun=rerun)
     except Refused as e:
         out("REFUSED #%d: %s" % (number, e))
         return 1
@@ -695,7 +806,7 @@ def merge_and_report(api, number, override=None, wait=0, watch=False, out=print,
     if not sha:
         out("main: NOT FINISHED after 0s (neither the squash commit nor main's head could be read; use --watch-main)")
         return 1
-    code, line = watch_main(api, sha, wait, state=state, sleep=sleep, clock=clock, log=note, grace=grace)
+    code, line = watch_main(api, sha, wait, state=state, sleep=sleep, clock=clock, log=note, grace=grace, rerun=rerun)
     out(line)
     return code
 
@@ -1944,6 +2055,171 @@ def direct_cases(conflict=check_conflict):
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# CI-IMAGE (14 Dec 2026): the rerun's cases, on faked job data. The run and job shapes are those of 14 Dec: #1063's run
+# 49305943833 lost "Content verifiers 159" and "34" in "Initialize containers" (the image's last layer never arrived).
+
+def _sjob(name, died=None, ok=False):
+    """A finished job. `died`: the step it stopped in (cancelled at a start-up step, failed in any other); the steps before it
+    succeeded and the ones after it were skipped, as GitHub records them. ok: every step succeeded."""
+    order = ["Set up job", "Initialize containers", "Run actions/checkout@v4", PIP_STEP, name]
+    steps, hit = [], False
+    for i, st in enumerate(order, 1):
+        if ok:
+            c = "success"
+        elif st == died:
+            c, hit = ("cancelled" if st in STARTUP_STEPS else "failure"), True
+        else:
+            c = "skipped" if hit else "success"
+        steps.append({"number": i, "name": st, "status": "completed", "conclusion": c})
+    return {"name": name, "status": "completed", "conclusion": "success" if ok else ("cancelled" if died in STARTUP_STEPS else "failure"),
+            "steps": steps}
+
+
+GATE_JOB = {"name": GATE, "status": "completed", "conclusion": "failure",
+            "steps": [{"number": 1, "name": "Set up job", "status": "completed", "conclusion": "success"},
+                      {"number": 2, "name": "Check", "status": "completed", "conclusion": "failure"}]}
+RRUN = {"id": 49305943833, "status": "completed", "conclusion": "cancelled", "run_attempt": 1, "event": "pull_request",
+        "head_sha": HEAD, "created_at": "2026-12-14T14:12:26Z"}
+
+
+class RApi:
+    """The calls the Rerunner makes: one run's jobs, and the rerun request (refused with a 403 if `refuse`)."""
+    def __init__(self, jobs, refuse=False):
+        self.jobs, self.refuse, self.posts = jobs, refuse, []
+
+    def __call__(self, method, path, **fields):
+        if method == "GET" and "/jobs" in path:
+            return {"total_count": len(self.jobs), "jobs": self.jobs}
+        if method == "POST" and path.endswith("/rerun-failed-jobs"):
+            self.posts.append(path)
+            if self.refuse:
+                raise classify("POST", path, "gh: Resource not accessible by integration (HTTP 403)")
+            return {}
+        raise AssertionError("unexpected call %s %s" % (method, path))
+
+
+def rerun_cases(startup=None, first_only=True):
+    """-> [(name, ok, detail, planted-by keys)]. `startup` and `first_only` are how the selftest plants its faults."""
+    out = []
+
+    def run_decide(jobs, run=RRUN, refuse=False, times=1):
+        api, said = RApi(jobs, refuse), []
+        rr = Rerunner(api, log=said.append, startup=startup, first_only=first_only)
+        verdicts = [rr.decide(dict(run)) for _ in range(times)]
+        return verdicts, api.posts, said
+
+    def case(name, ok, detail, keys=()):
+        out.append((name, bool(ok), "" if ok else detail, keys))
+
+    stall = [_sjob("Plan", ok=True), _sjob("Content verifiers 159", "Initialize containers"),
+             _sjob("Content verifiers 34", "Initialize containers"), _sjob("Content verifiers 1", ok=True), GATE_JOB]
+    v, posts, said = run_decide(stall)
+    case("CI-IMAGE: an image-pull stall (two jobs cancelled in Initialize containers) is re-run once, and waited on",
+         v == ["wait"] and len(posts) == 1 and posts[0].endswith("/actions/runs/49305943833/rerun-failed-jobs"), "%s %s" % (v, posts))
+    case("CI-IMAGE: the rerun says what it did, one line naming the jobs, the run and the step",
+         said == ["flake: re-ran Content verifiers 159, Content verifiers 34 on run 49305943833 (died in Initialize containers)"], str(said))
+    v, posts, said = run_decide(stall, run=dict(RRUN, run_attempt=2))
+    case("CI-IMAGE: a second start-up failure (run_attempt 2) is red, and nothing is re-run",
+         v == [None] and not posts, "%s %s" % (v, posts), ("attempt",))
+    v, posts, said = run_decide(stall, times=3)
+    case("CI-IMAGE: asked twice about the same run (GitHub still shows attempt 1), it re-runs once and keeps waiting",
+         v == ["wait", "wait", "wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    v, posts, said = run_decide(stall, times=RERUN_GRACE_POLLS + 1)
+    case("CI-IMAGE: the wait for the new attempt is bounded: a rerun GitHub never shows is red after %d polls" % RERUN_GRACE_POLLS,
+         v[-1] is None and len(posts) == 1, "%s %s" % (v, posts))
+    v, posts, said = run_decide([_sjob("Plan", ok=True), _sjob("Content verifiers 7", "Content verifiers 7"), GATE_JOB],
+                                run=dict(RRUN, conclusion="failure"))
+    case("CI-IMAGE: a job that failed in a check step is never re-run", v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
+    v, posts, said = run_decide([_sjob("Content verifiers 159", "Initialize containers"),
+                                 _sjob("Content verifiers 7", "Content verifiers 7"), GATE_JOB], run=dict(RRUN, conclusion="failure"))
+    case("CI-IMAGE: a stall mixed with a real failure is not re-run", v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
+    v, posts, said = run_decide([_sjob("Content verifiers 12", PIP_STEP), GATE_JOB], run=dict(RRUN, conclusion="failure"))
+    case("CI-IMAGE: a job that died in the pinned pip install is re-run (it had started no check)",
+         v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    v, posts, said = run_decide([_sjob("Plan", "Set up job"), GATE_JOB])
+    case("CI-IMAGE: a job that died in Set up job is re-run", v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    failed_no_steps = [dict(_sjob("Content verifiers 3", "Initialize containers"), steps=[]), GATE_JOB]
+    v, posts, said = run_decide(failed_no_steps)
+    case("CI-IMAGE: a failed job with no step record is not guessed at: no rerun", v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
+    v, posts, said = run_decide([_sjob("Content verifiers 1", ok=True), GATE_JOB])
+    case("CI-IMAGE: only the Gate failed (no other failed job): no rerun", v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
+    v, posts, said = run_decide(stall, run=dict(RRUN, status="in_progress", conclusion=None))
+    case("CI-IMAGE: a run still going is waited on, never re-run", v == ["wait"] and not posts, "%s %s" % (v, posts))
+    v, posts, said = run_decide(stall, refuse=True)
+    case("CI-IMAGE: a refused rerun (403, the home lane's token) prints the one line for Jon and stays red",
+         v == ["jon"] and said == ["needs Jon: click Re-run failed jobs on run 49305943833"], "%s %s" % (v, said))
+
+    # the guard: a red Gate whose jobs died in start-up is re-run, waited on, and merged when the new attempt is green
+    def guarded(refuse=False, real_failure=False):
+        failing = [_sjob("Content verifiers 3", "Content verifiers 3" if real_failure else "Initialize containers"), GATE_JOB]
+        gate_run = dict(_run(7001, "pull_request", "completed", "failure", "2026-12-14T14:12:26Z", branch="claude/x", sha=HEAD),
+                        run_attempt=1, check_suite_id=1)
+        fake = Fake(pr=PR_OPEN, gate=GATE_RED, gate_runs=[gate_run])   # main's jobs: all green; the PR run's jobs come from jobs_of
+        base = fake.__call__
+
+        def call(method, path, **fields):
+            if method == "POST" and path.endswith("/rerun-failed-jobs"):
+                fake.calls.append((method, path, fields))
+                if refuse:
+                    raise classify("POST", path, "gh: Resource not accessible by integration (HTTP 403)")
+                fake.gate = GATE_OK       # the new attempt is green once it is requested
+                gate_run.update(conclusion="success", run_attempt=2)
+                return {}
+            return base(method, path, **fields)
+        said = []
+        rr = Rerunner(call, log=said.append, jobs_of=lambda a, r: failing, startup=startup, first_only=first_only)
+        try:
+            guard(call, 473, wait=600, sleep=lambda s: None, log=lambda *a: None, rerun=rr, clock=_ticker())
+            return None, fake, said
+        except Refused as e:
+            return str(e), fake, said
+
+    err, fake, said = guarded()
+    posts = [c for c in fake.calls if c[0] == "POST" and c[1].endswith("/rerun-failed-jobs")]
+    case("CI-IMAGE: the guard re-runs a start-up-dead Gate once, waits, and merges on the new attempt's green",
+         err is None and len(posts) == 1 and len(fake.merged()) == 1, "%s posts %d merged %d" % (err, len(posts), len(fake.merged())))
+    err, fake, said = guarded(real_failure=True)
+    posts = [c for c in fake.calls if c[0] == "POST" and c[1].endswith("/rerun-failed-jobs")]
+    case("CI-IMAGE: the guard never re-runs a Gate that failed in a check step: refused, nothing merged",
+         err is not None and "is failure" in err and not posts and not fake.merged(), "%s posts %d" % (err, len(posts)), ("steps",))
+    err, fake, said = guarded(refuse=True)
+    case("CI-IMAGE: the guard, rerun refused with a 403: Jon's line, then refused as before, nothing merged",
+         err is not None and said == ["needs Jon: click Re-run failed jobs on run 7001"] and not fake.merged(), "%s %s" % (err, said))
+
+    # the watch: main's red run is re-run once and watched on to green
+    def watched(refuse=False, attempt=1):
+        api = RApi(stall, refuse)
+        run1 = {"id": 8001, "status": "completed", "conclusion": "failure", "run_attempt": attempt}
+        run2 = {"id": 8001, "status": "completed", "conclusion": "success", "run_attempt": 2}
+        seq = [("red", run1, "Content verifiers 159"), ("going", run1, "run 8001 is in_progress"), ("green", run2, "all")]
+        said = []
+        rr = Rerunner(api, log=said.append, startup=startup, first_only=first_only)
+        code, line = watch_main(api, "m" * 40, wait=600, state=lambda a, s: seq.pop(0) if len(seq) > 1 else seq[0],
+                                sleep=lambda s: None, clock=_ticker(), rerun=rr)
+        return code, line, api.posts, said
+    code, line, posts, said = watched()
+    case("CI-IMAGE: the watch re-runs main's start-up-dead run once and reports the new attempt GREEN",
+         code == 0 and "GREEN" in line and len(posts) == 1, "%s %s %s" % (code, line, posts))
+    code, line, posts, said = watched(attempt=2)
+    case("CI-IMAGE: the watch reports main's second start-up failure RED, with no further rerun",
+         code == 1 and "RED" in line and not posts, "%s %s %s" % (code, line, posts), ("attempt",))
+    code, line, posts, said = watched(refuse=True)
+    case("CI-IMAGE: the watch, rerun refused: Jon's line and RED",
+         code == 1 and "RED" in line and said == ["needs Jon: click Re-run failed jobs on run 8001"], "%s %s %s" % (code, line, said))
+    return out
+
+
+def _ticker():
+    """A clock that moves 1 s a call, so a wait with a deadline ends."""
+    t = [0.0]
+
+    def clock():
+        t[0] += 1.0
+        return t[0]
+    return clock
+
+
 def selftest():
     bad = 0
     for name, ok, detail in cases():
@@ -2067,6 +2343,22 @@ def selftest():
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
             "" if not missed else "; NOT caught by " + str(missed)))
         bad += bool(missed) or not must
+    # CI-IMAGE: the rerun's cases pass, and each planted fault is caught
+    for name, ok, detail, _ in rerun_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want = rerun_cases()
+    for key, label, kw in (("steps", "a rerun that ignores the failed step (any failed job is re-run)",
+                            dict(startup=lambda api, rid, jobs_of=None: (["any"], ["Initialize containers"])
+                                 if any(j.get("conclusion") not in JOB_OK for j in (jobs_of or run_jobs)(api, rid)) else None)),
+                           ("attempt", "a rerun that ignores run_attempt (every red run is re-run)", dict(first_only=False))):
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in rerun_cases(**kw) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
     print("%s" % ("selftest FAILED" if bad else "selftest passed"))
     return 1 if bad else 0
 
@@ -2097,7 +2389,7 @@ def main():
             ap.error("--watch-main takes a commit sha (7 to 40 hex digits)")
         if a.head:
             ap.error("--watch-main takes no --head")
-        code, line, to_stderr = watch_cmd(api, sha, a.wait, log=note)
+        code, line, to_stderr = watch_cmd(api, sha, a.wait, log=note, rerun=Rerunner(api, note))
         print(line, file=sys.stderr if to_stderr else sys.stdout)
         return code
     if not a.number:
@@ -2105,7 +2397,8 @@ def main():
     head = (a.head or "").strip().lower()
     if a.head is not None and not re.fullmatch(r"[0-9a-f]{7,40}", head):
         ap.error("--head takes a commit sha (7 to 40 hex digits)")
-    return merge_and_report(api, a.number, a.override, a.wait, a.watch, note=note, head=head or None, local=git_local)
+    return merge_and_report(api, a.number, a.override, a.wait, a.watch, note=note, head=head or None, local=git_local,
+                            rerun=Rerunner(api, note))
 
 
 if __name__ == "__main__":
