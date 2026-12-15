@@ -3,6 +3,11 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by FREE-TEXT, 15 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: MaffsExpr and The HC Factor rebuilt on it (contract FREE-TEXT); the row now lists what is still owed.
+
+| FREE-TEXT | **Typed answers over multiple choice: a priority for the near future** (Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess"). First: a shared expression input in schools/assets/ (typed algebra read into terms; marked by value and by form, so "factorise" does not accept an expanded answer; the bank's named slips still matched; keypad keys for x, x², brackets, + and -; the typed answer shown back in KaTeX; an unreadable entry is said so, never marked wrong), with The HC Factor (`hc-factor`) rebuilt on it: its answer boxes give the answer's shape away, the x between them is plain text, not KaTeX (games/hc-factor/index.html:318), it loads no keypad, and it is not on the large-screen layer (check-large-screen.py NOT_YET). Then multiple-choice games, priority audience first. Related: D-BY-DX-TYPED, SIX-PS-EXPAND-FACTORISE. Spec by Project Claude first. | Project Claude (spec) |
 ## Moved by MODULAR-BATTLE-PRESS-ALL, 15 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: verify-modular-battle.py presses each option by value; the other two scripts named do not have the shape.
@@ -5052,6 +5057,13 @@ Moved by MOST-PLAYED-28D, 15 Dec 2026 (the row as it stood, before the build):
 
 | MOST-PLAYED-28D | **The home page's Most played uses all-time counts; make it the last 28 days.** The counts Apps Script (`docs/apps-script-endpoint.js`) must return recent per-game counts as well as the all-time ones, and the page must read the 28-day figure with the all-time as fallback. **Jon redeploys the Apps Script** after the PR merges; until then the page keeps the all-time list. | Jon (redeploy) |
 
+| FERMI-RESULTS-FOLD | **`fermi-lab` results Next is below the phone fold** (1012, 928, 825 px at 320x568, 375x667, 390x844; Jon, 1 Oct 2026: above it). | cloud lane |
+
+Done on 15 Dec 2026 (FERMI-RESULTS-FOLD, home lane at Jon's direction): the results screen shows the estimate, the accepted answer, the "within factor" rating and Next first; the chain calculation and the comparison table follow. Next now ends at 452, 392 and 392 px at 320x568, 375x667 and 390x844 (folds 528, 627, 804).
 | CALC-CLEAR-ON-RIGHT | **A right answer clears the shared calculator (CALC-IMPLIED-MULT Amendment 2, Jon 20 Nov 2026): stopped at its STOP IF, nothing built.** `growth-and-decay` CM2 marks sub-question 3 (find k) correct before sub-question 1 uses that k, so a clear there would wipe working still needed. Jon to rule: build it as written (CM2's k then retyped from the feedback), exempt multi-part scenarios, or change CM2. The design (a `maffs:answered` event from mfg before the production gate; every mounted calculator clears on correct:true only) and its tests are in the saved contract, `docs/history/contracts/2026-11-20-calc-implied-mult.md` once merged. | **Jon** (ruling); then home lane |
 
 Done on 15 Dec 2026 (Jon's ruling of 14 Dec: clear on a right answer, not between parts of one question): mfg() announces `maffs:answered` {correct, more} before its production gate (the local stub does the same); every mounted calculator clears on a right answer unless `more`; Growth and Decay passes `more` on every sub-question but the last. See canon §4.4.
+
+Moved by QUESTION-ID-BUILD batch 1, 15 Dec 2026 (the row as it stood):
+
+| QUESTION-ID-BUILD | **A question id on every `question_answered`** (from `docs/audits/question-id-survey-2026-12-04.md` §5). `question_id` at the call site where a page already holds an item id (41 games and The 6 P's); a marked stem (`data-maffs-stem`) read by `analytics.js` for the rest; start with the 12 high-volume pages (§5.2: 46% of answers); a longer window per id in the report (§4.3). | Project Claude to propose; **Jon** decides |

@@ -445,6 +445,34 @@ def probe_raw(page, data, rep):
     collect_raw(page, rep)
 
 
+# FERMI-RESULTS-FOLD (Jon, 1 Oct 2026; built 15 Dec 2026): on the results screen, Next ends above the fold at each phone size
+# whatever the chain's length, with the estimate and the "within factor" rating still on the screen.
+RESULTS_NEXT = """() => { const r = e => Math.round(e.getBoundingClientRect().bottom + scrollY);
+  return {next: r(document.getElementById('nextBtn')), rating: document.getElementById('cascadeRating').textContent,
+          estimate: document.getElementById('cascadeEstimate').textContent, vis: getComputedStyle(document.getElementById('cascadeFinal')).opacity}; }"""
+
+
+def results_fold(page, data, rep, counts, limit=None):
+    items = data['items'][:limit] if limit else data['items']
+    worst = {}
+    for (w, h) in FOLD_SIZES:
+        page.set_viewport_size({'width': w, 'height': h})
+        for q in items:
+            page.evaluate(PLAY, [q['tier'], q['id'], [js_num(s['reference']) for s in q['chain']]])
+            r = page.evaluate(RESULTS_NEXT)
+            counts['results fold readings'] += 1
+            if r['next'] > worst.get((w, h), (0, ''))[0]:
+                worst[(w, h)] = (r['next'], q['id'])
+            where = ('chromium results fold', q['id'])
+            if r['next'] > h - FOLD_FOOTER:
+                rep[where].append(f'results Next ends at {r["next"]} at {w}x{h}; the fold is {h - FOLD_FOOTER}')
+            if not r['rating'].startswith('Brilliant') or 'within factor of' not in r['rating'] or not r['estimate'].startswith('Your estimate') or r['vis'] != '1':
+                rep[where].append(f'at {w}x{h} the estimate or the within-factor rating is missing: {r}')
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    for (w, h), (b, iid) in sorted(worst.items()):
+        print(f'  results Next worst at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
+
+
 def fold(page, data, rep, counts, limit=None):
     """FOLD: every Core item, each step, each phone size, after a wrong answer. Prints the worst bottoms."""
     core = [q for q in data['items'] if q['tier'] == 'core' and isinstance(q.get('followUp'), dict)][:limit]
@@ -509,6 +537,7 @@ def run(path, browser_play=True, fold_limit=0, raw_probe=False):
                 probe_raw(page, data, rep)
             if browser_play or fold_limit:
                 fold(page, data, rep, counts, fold_limit or None)
+                results_fold(page, data, rep, counts, fold_limit or None)
             browser.close()
             for e in errors:
                 rep[('page', 'script error')].append(e)
@@ -590,6 +619,17 @@ def selftest():
     hit = any(k == 'raw escape' for (k, _) in rep)
     print(f'  {"caught" if hit else "MISSED"}: a raw backslash-u2192 shown on a button')
     failed += not hit
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, '    <button class="next-btn" id="nextBtn" onclick="resultsContinue()">Next Question</button>\n    <div class="cascade-container"',
+                       '    <div style="height:900px"></div><button class="next-btn" id="nextBtn" onclick="resultsContinue()">Next Question</button>\n    <div class="cascade-container"'))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, fold_limit=3)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'chromium results fold' for (k, _) in rep)
+    print(f'  {"caught" if hit else "MISSED"}: results Next pushed below the fold')
+    failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -601,7 +641,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) + 3 - failed}/{len(cases) + 3} planted faults caught')
+    print(f'self-test: {len(cases) + 4 - failed}/{len(cases) + 4} planted faults caught')
     return 1 if failed else 0
 
 

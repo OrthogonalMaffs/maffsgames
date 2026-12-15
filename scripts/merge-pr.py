@@ -42,8 +42,8 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       read, (b') refuses and this adds nothing (under --override, which waives (b'), it refuses itself). GitHub's
       "require branches to be up to date" setting is not used: the bots commit to main with a skip marker several times
       a day (daily.json, answer counts, CI timings, REGISTER, handover archives) and it would force a re-run after each.
-  (b) main's check-site runs, counting only a push to main or a manual run on main (a pull request run or the
-      Monday schedule is not "main's full run"): none is queued or in progress, and the newest completed one is
+  (b) main's check-site runs, counting only a push to main or a manual run on main (a pull request run is not main's full
+      run; the nightly manual run is one): none is queued or in progress, and the newest completed one is
       a success, AND every job of that run has finished and none failed (a run can read "completed success" in the
       list while GitHub's job records are still open, so the run's own status is not trusted alone): jobs are read
       from actions/runs/<id>/jobs, all pages, latest attempt; success, skipped and neutral pass; a job queued or in
@@ -60,6 +60,12 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       such a commit by a person has no run either. (b') and (a'') pass over a skip-marker commit whose files, read from
       commits/<sha>, are all under docs/queue/; a commit that touches any other path, one whose files cannot be read or
       are cut off, and a person's skip-marker commit anywhere else are judged as before (no run: refused).
+  (b'') the nightly (CI-SPEED, 15 Dec 2026, Amendment 1): a push to main now checks only what it changed, so the full run is
+      the nightly (the 01:47 UTC schedule, and optionally a workflow_dispatch on main from Project Claude's scheduled task; each counts the
+      same). Refused while main's newest COMPLETED full run is failure, cancelled or timed out and no newer one passed,
+      naming its failed jobs; a newer green full run clears it (it is then the newest). A full run being re-run (attempt 2,
+      not finished) is waited on. The one start-up rerun applies to it as to a PR's run. If no full run has completed in the
+      last 36 hours (or ever) it prints "warning: ..." naming the newest, and merges. --override waives it with (b).
   (c) the squash message it builds has GitHub's skip markers disarmed (GATE-FIX): the PR's title and body become the
       commit's title and message, and a body that quotes "[skip ci]" (#631's did) would stop main's run. Each bracketed
       marker keeps its words in round brackets; "skip-checks: true" loses its colon.
@@ -455,6 +461,48 @@ def check_main(api, merge_of=newest_merge, jobs_of=run_jobs):
         r["id"], len(jobs), r["head_sha"][:7], r["updated_at"]), r
 
 
+def full_runs(api, event):
+    """main's check-site runs of one `event` ("schedule" or "workflow_dispatch"), newest first (CI-SPEED)."""
+    d = api("GET", "%s/actions/workflows/%s/runs?branch=main&event=%s&per_page=10" % (R, WORKFLOW, event))
+    runs = [r for r in d.get("workflow_runs", []) if r.get("event") == event and r.get("head_branch") == "main"]
+    return sorted(runs, key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
+
+
+def check_nightly(api, jobs_of=run_jobs, now=None):
+    """(b'') -> (ok, why, run). CI-SPEED, 15 Dec 2026 (Amendment 1): a push to main now checks only what it changed, so the
+    nightly full run is what catches the rest (started at 01:47 UK by Project Claude's scheduled task, a workflow_dispatch on
+    main; a schedule run counts the same), and a red one must not be missed. Refused while main's newest COMPLETED full
+    check-site run (workflow_dispatch or schedule) failed (failure, cancelled or timed out): a newer green full run is then the
+    newest, so it clears it. A full run being re-run (attempt 2 not finished) is waited on. Green: passes. If no full run has
+    completed in the last 36 hours (or ever), it passes and `why` starts "warning:", for the guard to print. A Transient read
+    is raised, not judged. `run` is the red run, for the guard's one start-up rerun."""
+    now = time.time() if now is None else now
+    full = sorted(full_runs(api, "schedule") + full_runs(api, "workflow_dispatch"),
+                  key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
+    if full and full[0].get("status") != "completed" and int(full[0].get("run_attempt") or 1) > 1:
+        return False, "main's full run %s is being re-run (attempt %s), not finished" % (full[0]["id"], full[0].get("run_attempt")), None
+    done = [r for r in full if r.get("status") == "completed"]
+    if not done:
+        return True, "warning: no full check-site run on main has completed (the nightly full run is started at 01:47 UK)", None
+    n = done[0]
+    if n.get("conclusion") not in RED_RUN:
+        age = now - (_when(n.get("updated_at")) or _when(n.get("created_at")) or 0)
+        if age > 36 * 3600:
+            return True, ("warning: no full check-site run on main has completed in the last 36 hours; the newest, %s (%s), ended %s"
+                          % (n["id"], n.get("conclusion"), n.get("updated_at") or n.get("created_at"))), None
+        return True, "main's newest full run %s is %s" % (n["id"], n.get("conclusion")), None
+    try:
+        failed = [j["name"] for j in jobs_of(api, n["id"]) if j.get("status") == "completed" and j.get("conclusion") not in JOB_OK]
+        what = ", ".join(failed[:8]) + (" and %d more" % (len(failed) - 8) if len(failed) > 8 else "") if failed else "no failed job listed"
+    except Transient:
+        raise
+    except Refused as e:
+        what = "its jobs could not be read (%s)" % e
+    return False, ("main's newest full run %s (%s, %s, finished %s) is %s, and no newer full run on main has passed: %s. Fix it, "
+                   "then start a full run by hand (workflow_dispatch on main)" % (
+                       n["id"], n["head_sha"][:7], n.get("event"), n.get("updated_at"), n["conclusion"], what)), n
+
+
 def _when(stamp):
     """GitHub's UTC time ("2026-11-26T17:35:08Z") in seconds, or None if it is not one."""
     try:
@@ -648,7 +696,7 @@ def git_local(ref):
 
 def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.sleep, log=print, clean=disarm,
           head=None, local=no_local, clock=time.time, phone_check=check_phone_fit, fresh_check=check_fresh,
-          conflict_check=check_conflict, rerun=None):
+          conflict_check=check_conflict, rerun=None, nightly_check=check_nightly):
     """Merge or raise Refused. Returns (merge_response, judged_run).
 
     MERGE-PR-ROBUST: `head` is the commit expected at the PR's head (--head, or `local(<the PR's head ref>)`, the
@@ -684,6 +732,13 @@ def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.
                 raise Refused(conflict)
             ok_p, why_p = phone_check(api, pr)          # (a'), never waived
             ok_b, why_b, run = main_check(api) if override is None else (True, "waived by --override", None)
+            nightly_red = None
+            if ok_b and override is None:   # (b'') CI-SPEED: a red full run (nightly) is main's red too, until a full run passes
+                ok_n, why_n, n_run = nightly_check(api)
+                if ok_n and why_n.startswith("warning:"):
+                    log(why_n)
+                if not ok_n:
+                    ok_b, why_b, nightly_red = False, why_n, n_run
             ok_f, why_f = fresh_check(api, pr, waived=override is not None)   # (a''), never waived, never waited on
         except Transient as e:
             what = "GitHub %s reading %s" % (e.status, e.what)
@@ -698,6 +753,12 @@ def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.
         unfinished = ("not finished" in why_a or "no %r" % GATE in why_a or "not finished" in why_b)
         red = ((not ok_a and not unfinished) or (not ok_b and "not finished" not in why_b)
                or (not ok_p and "not finished" not in why_p) or not ok_f)
+        if red and rerun is not None and nightly_red is not None and ok_a and ok_p and ok_f:
+            try:   # CI-SPEED: the red nightly's one start-up rerun, as for a PR's run
+                if rerun.decide(nightly_red) == "wait":
+                    red, why_b = False, "main's full run %s is being re-run (died before any check ran), not finished" % nightly_red["id"]
+            except Transient:
+                pass
         if red and rerun is not None and ok_f and (ok_b or "not finished" in why_b):
             try:   # CI-IMAGE: a red run that died in start-up is re-run once, and waited on
                 if rerun_wait(api, pr, why_a, why_p, rerun):
@@ -898,7 +959,8 @@ JOBS_RED = JOBS_OK + [_job("Content verifiers 4", concl="failure")]
 class Fake:
     def __init__(self, pr=PR_OPEN, gate=GATE_OK, runs=GREEN, script=None, jobs=None, jobs_script=None, jobs_error=False,
                  max_per_page=None, commits=None, commits_error=False, faults=None, pr_script=None, gates=None,
-                 pf=None, compare=None, gate_runs=None, lag=False, misfile=None, blind=None, checks_per_page=None):
+                 pf=None, compare=None, gate_runs=None, lag=False, misfile=None, blind=None, checks_per_page=None,
+                 nightly=None, dispatched=None):
         self.pr, self.gate, self.runs, self.calls = pr, gate, runs, []
         # MERGE-RUNS-DIRECT: runs_on() reads commits/<sha>/check-runs?...&filter=all and actions/runs/<id>. Both are
         # answered from the run lists the listing answers from (main's runs or script, gate_runs, pf), each run under the
@@ -907,6 +969,8 @@ class Fake:
         # misfile: {sha: [(run, workflow file)]} served under that sha's check runs whatever commit the run is on.
         # blind: {sha: [check run]} whose details_url carries no run id. checks_per_page: the check runs in pages.
         self.lag, self.misfile, self.blind, self.checks_per_page = lag, misfile or {}, blind or {}, checks_per_page
+        # CI-SPEED: main's scheduled (nightly) and manual (workflow_dispatch) check-site runs, for (b'')
+        self.nightly, self.dispatched = nightly or [], dispatched or []
         self._by_id, self._main_now = {}, None
         self._heads = ({pr["head"]["sha"].lower()} | {p["head"]["sha"].lower() for p in (pr_script or [])}
                        | {s.lower() for s in (gates or {})})
@@ -945,6 +1009,8 @@ class Fake:
             if rid not in self._by_id:
                 raise Refused("gh api GET %s failed: gh: Not Found (HTTP 404)" % path)
             return self._by_id[rid]
+        if method == "GET" and "/actions/workflows/%s/runs?branch=main&event=" % WORKFLOW in path:   # check_nightly()
+            return {"workflow_runs": self.nightly if "event=schedule" in path else self.dispatched}
         if method == "GET" and "/actions/workflows/" in path and self.lag:
             return {"workflow_runs": []}
         if method == "GET" and "/check-runs" in path:
@@ -1286,7 +1352,7 @@ def phone_fit_cases(main_check=check_main, phone_check=check_phone_fit):
     f = Fake(pf=[[ok]])
     err, c, logs = go(f, wait=3600)
     case("(a') a run that measured nothing (no game or shared path changed) is a success: merges with no wait",
-         err is None and len(f.merged()) == 1 and c.t == 0 and not logs, err or repr(logs))
+         err is None and len(f.merged()) == 1 and c.t == 0 and not [l for l in logs if not l.startswith("warning:")], err or repr(logs))
     f = Fake(pf=[[_pfrun(HEAD, "completed", "success", i=45000000001), _pfrun(HEAD, "completed", "failure", i=45000000009)]])
     err, c, _ = go(f)
     case("(a') the newest run on the head wins: a red rerun after a green one refuses",
@@ -1930,8 +1996,8 @@ def direct_cases(conflict=check_conflict):
         except Refused as e:
             return str(e), c, logs
 
-    def listed(fake):
-        return [x for x in fake.calls if "/actions/workflows/" in x[1]]
+    def listed(fake):   # the run lookups of a PR head and main's merge; the nightly's own listing (CI-SPEED) is hours old, never a lagging one
+        return [x for x in fake.calls if "/actions/workflows/" in x[1] and "?branch=main&event=" not in x[1]]
 
     # ---- each of the four lookups sees a run the listing does not show ----
     f = Fake(lag=True)
@@ -2210,6 +2276,129 @@ def rerun_cases(startup=None, first_only=True):
     return out
 
 
+def nightly_cases(nightly=check_nightly):
+    """-> [(name, ok, detail, planted-by keys)]: CI-SPEED (b''), the red nightly. `nightly` is how the selftest plants faults."""
+    out = []
+
+    def case(name, ok, detail, *keys):
+        out.append((name, bool(ok), "" if ok else detail, set(keys)))
+
+    def nrun(i, concl, created, status="completed", attempt=1, event="schedule", sha="a" * 40):
+        return dict(_run(i, event, status, concl, created, sha=sha), run_attempt=attempt)
+
+    failing = [_sjob("Content verifiers 3", "Content verifiers 3"), GATE_JOB]
+    stall = [_sjob("Content verifiers 3", "Initialize containers"), GATE_JOB]
+
+    NOW = _when("2026-12-15T09:00:00Z")
+    said = []
+
+    def go(fake, jobs=failing, rerun=None, override=None, wait=0):
+        del said[:]
+        try:
+            guard(fake, 473, sleep=lambda s: None, log=lambda *a: said.append(" ".join(map(str, a))), clock=_ticker(), wait=wait,
+                  override=override, rerun=rerun, nightly_check=lambda api: nightly(api, jobs_of=lambda a, rid: jobs, now=NOW))
+            return None
+        except Refused as e:
+            return str(e)
+
+    RED = nrun(9001, "failure", "2026-12-15T01:47:10Z")
+    OLD = nrun(9000, "success", "2026-12-14T01:47:10Z")
+    f = Fake(nightly=[RED, OLD])
+    err = go(f)
+    case("CI-SPEED: a red nightly run refuses the merge, naming the run and its failed jobs",
+         err and "9001" in err and "Content verifiers 3" in err and "workflow_dispatch" in err and not f.merged(), err or "MERGED", "none")
+    f = Fake(nightly=[RED, OLD], dispatched=[nrun(9100, "success", "2026-12-15T09:00:00Z", event="workflow_dispatch")])
+    err = go(f)
+    case("CI-SPEED: a red nightly, then a green manual full run created after it: merges",
+         err is None and len(f.merged()) == 1, err or "", "never_clears")
+    f = Fake(nightly=[RED, OLD], dispatched=[nrun(9100, "success", "2026-12-15T00:30:00Z", event="workflow_dispatch")])
+    err = go(f)
+    case("CI-SPEED: a green manual run created BEFORE the red nightly does not clear it: refused",
+         err and "9001" in err and not f.merged(), err or "MERGED", "any_dispatch")
+    f = Fake(nightly=[RED, OLD], dispatched=[nrun(9100, "failure", "2026-12-15T09:00:00Z", event="workflow_dispatch")])
+    err = go(f)
+    case("CI-SPEED: a red manual run after the red nightly does not clear it: refused, naming the newest",
+         err and "9100" in err and not f.merged(), err or "MERGED", "any_dispatch")
+    f = Fake(nightly=[nrun(9002, "success", "2026-12-15T01:47:10Z"), nrun(9001, "failure", "2026-12-14T01:47:10Z")])
+    err = go(f)
+    case("CI-SPEED: a green nightly after a red one: the newest completed run is judged, merges",
+         err is None and len(f.merged()) == 1, err or "")
+    f = Fake()
+    err = go(f)
+    case("CI-SPEED: no full run has completed in 36 hours (none ever): warns and merges",
+         err is None and len(f.merged()) == 1 and any(m.startswith("warning:") and "36 hours" not in "" for m in said), err or str(said), "no_warning")
+    f = Fake(nightly=[nrun(9006, "success", "2026-12-13T01:47:10Z")])
+    err = go(f)
+    case("CI-SPEED: the newest full run is green but over 36 hours old: warns, naming it, and merges",
+         err is None and len(f.merged()) == 1 and any("36 hours" in m and "9006" in m for m in said), err or str(said), "no_warning")
+    f = Fake(nightly=[nrun(9007, "success", "2026-12-15T01:47:10Z")])
+    err = go(f)
+    case("CI-SPEED: a green nightly under 36 hours old: merges with no warning", err is None and len(f.merged()) == 1
+         and not any("warning" in m for m in said), err or str(said))
+    f = Fake(nightly=[nrun(9008, "failure", "2026-12-14T01:47:10Z")], dispatched=[nrun(9101, "success", "2026-12-14T20:00:00Z", event="workflow_dispatch")])
+    err = go(f)
+    case("CI-SPEED: the nightly is a manual run: a green workflow_dispatch full run is judged like a scheduled one: merges",
+         err is None and len(f.merged()) == 1, err or "", "never_clears")
+    f = Fake(dispatched=[nrun(9102, "failure", "2026-12-15T01:47:10Z", event="workflow_dispatch")])
+    err = go(f)
+    case("CI-SPEED: a red nightly started by hand (workflow_dispatch) refuses, naming it",
+         err and "9102" in err and "workflow_dispatch" in err and not f.merged(), err or "MERGED", "none", "schedule_only")
+    f = Fake(nightly=[nrun(9003, None, "2026-12-15T01:47:10Z", status="in_progress"), OLD])
+    err = go(f)
+    case("CI-SPEED: a nightly still running (first attempt) does not block: the newest completed one is judged, merges",
+         err is None and len(f.merged()) == 1, err or "")
+    f = Fake(nightly=[nrun(9004, "cancelled", "2026-12-15T01:47:10Z"), OLD])
+    err = go(f)
+    case("CI-SPEED: a cancelled nightly counts as red: refused", err and "9004" in err and "cancelled" in err and not f.merged(),
+         err or "MERGED", "none")
+    f = Fake(nightly=[nrun(9005, None, "2026-12-15T01:47:10Z", status="in_progress", attempt=2), OLD])
+    err = go(f)
+    case("CI-SPEED: a nightly being re-run (attempt 2 not finished) is waited on, never passed", err and "9005" in err and "not finished" in err
+         and not f.merged(), err or "MERGED", "none")
+    f = Fake(nightly=[RED, OLD])
+    err = go(f, override="Jon, 15 Dec 2026: merge it")
+    case("CI-SPEED: --override waives main's rule, the nightly's too (and comments)", err is None and len(f.merged()) == 1, err or "")
+
+    # the one start-up rerun applies to the nightly too
+    def nightly_rerun(jobs, refuse=False, attempt=1):
+        run = dict(RED, run_attempt=attempt)
+        fake = Fake(nightly=[run, OLD])
+        base = fake.__call__
+
+        def call(method, path, **fields):
+            if method == "POST" and path.endswith("/rerun-failed-jobs"):
+                fake.calls.append((method, path, fields))
+                if refuse:
+                    raise classify("POST", path, "gh: Resource not accessible by integration (HTTP 403)")
+                run.update(conclusion="success", run_attempt=2)       # the new attempt is green once it is requested
+                return {}
+            return base(method, path, **fields)
+        said = []
+        rr = Rerunner(call, log=said.append, jobs_of=lambda a, r: jobs)
+        try:
+            guard(call, 473, wait=600, sleep=lambda s: None, log=lambda *a: None, rerun=rr, clock=_ticker(),
+                  nightly_check=lambda api: nightly(api, jobs_of=lambda a, rid: jobs))
+            err = None
+        except Refused as e:
+            err = str(e)
+        posts = [c for c in fake.calls if c[0] == "POST" and c[1].endswith("/rerun-failed-jobs")]
+        return err, fake, posts, said
+    err, fake, posts, said = nightly_rerun(stall)
+    case("CI-SPEED: a nightly that died in start-up is re-run once by the guard, waited on, and merged on the new attempt's green",
+         err is None and len(posts) == 1 and posts[0][1].endswith("/runs/9001/rerun-failed-jobs") and len(fake.merged()) == 1,
+         "%s posts %d merged %d" % (err, len(posts), len(fake.merged())), "none")
+    err, fake, posts, said = nightly_rerun(failing)
+    case("CI-SPEED: a nightly that failed in a check step is never re-run: refused", err and "9001" in err and not posts
+         and not fake.merged(), "%s %d" % (err, len(posts)), "none")
+    err, fake, posts, said = nightly_rerun(stall, refuse=True)
+    case("CI-SPEED: a refused nightly rerun prints Jon's line and stays refused", err and said == ["needs Jon: click Re-run failed jobs on run 9001"]
+         and not fake.merged(), "%s %s" % (err, said), "none")
+    err, fake, posts, said = nightly_rerun(stall, attempt=2)
+    case("CI-SPEED: a nightly's second start-up failure (attempt 2) is refused, no further rerun", err and not posts and not fake.merged(),
+         "%s %d" % (err, len(posts)), "none")
+    return out
+
+
 def _ticker():
     """A clock that moves 1 s a call, so a wait with a deadline ends."""
     t = [0.0]
@@ -2354,6 +2543,31 @@ def selftest():
                            ("attempt", "a rerun that ignores run_attempt (every red run is re-run)", dict(first_only=False))):
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in rerun_cases(**kw) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
+    # CI-SPEED (b''): the nightly cases pass, and each planted fault is caught
+    for name, ok, detail, _ in nightly_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want = nightly_cases()
+    for key, label, planted in (
+            ("none", "the nightly never read (always ok)", lambda api, jobs_of=None, now=None: (True, "mutant: no nightly check", None)),
+            ("no_warning", "the 36-hour warning never printed",
+             lambda api, jobs_of=None, now=None: (lambda r: (r[0], "" if r[1].startswith("warning:") else r[1], r[2]))(check_nightly(api, jobs_of or run_jobs, now))),
+            ("schedule_only", "only scheduled runs are read (a manual nightly is invisible)",
+             lambda api, jobs_of=None, now=None: check_nightly(api, jobs_of or run_jobs, now) if full_runs(api, "schedule") else (True, "mutant", None)),
+            ("any_dispatch", "any manual run clears a red nightly, whenever it ran or however it ended",
+             lambda api, jobs_of=None, now=None: (True, "mutant", None) if full_runs(api, "workflow_dispatch") else check_nightly(api, jobs_of or run_jobs, now)),
+            ("never_clears", "a red nightly is never cleared (no dispatch read)",
+             lambda api, jobs_of=None, now=None: (lambda r: (r[0] and True, r[1], r[2]))(
+                 (False, "mutant: red nightly never cleared", full_runs(api, "schedule")[0])
+                 if full_runs(api, "schedule") and full_runs(api, "schedule")[0].get("conclusion") == "failure"
+                 else check_nightly(api, jobs_of or run_jobs, now)))):
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in nightly_cases(nightly=planted) if not ok}
         missed = [n for n in must if n not in failed]
         print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),

@@ -1130,6 +1130,17 @@ device's own time zone or clock says.**
 - Reason: Equatle's daily puzzle followed the device's own date, so a student abroad or with a wrong clock got another
   puzzle, save key and streak; three other daily games each kept their own copy of the UK-date code.
 
+### 7.1.7 Typed algebra answers: MaffsExpr
+
+Built under contract FREE-TEXT (Jon approved the spec 15 Dec 2026); The HC Factor is the first adopter and stays unlisted until Jon plays it.
+
+**A game that asks for an expression takes it typed, in one box, through `schools/assets/expr-input.js` (`MaffsExpr`), never from bracket-shaped number boxes.**
+
+- `MaffsExpr.mount(host, {keypad, button, onSubmit})` draws the box, a live read-back in KaTeX built from the parsed tree (never from the raw text) and, on a touch screen, `MaffsKeypad` with `{algebra: true}`. `parse(text)` reads whole-number coefficients, one letter, + and -, times as `*`, `×`, `·` or implied, round brackets, powers up to x³, unary minus; anything else is refused with a short plain reason.
+- `mark(parsed, {target, form, slips, generic, formatWhy})` marks by value first, then by form: `expanded`, `expanded-simplified`, `factorised`, `fully-factorised`. "Expand" accepts uncollected terms; "expand and simplify" does not (Jon, 15 Dec 2026). A right value in the wrong form is `format`, never wrong; a bank's named slips are matched by polynomial.
+- An unreadable entry is `none`: it shows its reason, is never marked and never counts as an attempt; the Check button waits for an entry that reads. Nothing typed is ever sent.
+- Checked in CI: `scripts/test-expr-input.py` (every answer of The HC Factor's bank typed several ways, every form and reason, five planted faults) and `scripts/check-keypad.py` (the algebra keys).
+
 ## 7.2 KaTeX Reference — Common Patterns
 
 | **Pattern** | **LaTeX** | **Output** |
@@ -1687,8 +1698,8 @@ failed answer-counts runs of 25 and 26 Oct each sent one: they were buried among
 A schedule GitHub never starts sends nothing, so `.github/workflows/scheduled-watch.yml` runs daily at 07:50 UTC and fails, with a plain
 reason (`as_of 2026-10-25T10:00:00Z is 30.0 hours old (limit 24): the daily answer-counts job has not committed a figure since`), when the
 committed `schools/assets/answer-counts.json` is over 24 hours old (`fetch-answer-counts.py --check --fresh`; its selftest plants stale files in every offset form). That failed run is
-its own alert. The weekly check-site holds the file to 24 hours too (`--check` enforces it only in a scheduled run, so a push or a pull
-request never goes red because the daily job is behind).
+its own alert. The check-site's `--check` enforces the 24 hours only in a scheduled run (`GITHUB_EVENT_NAME == schedule`), so a push or a pull
+request never goes red because the daily job is behind; the nightly schedule (01:47 UTC) enforces it daily.
 
 **The homepage remembers its last live figure for the session** (Jon, 26 Oct 2026, option b). After the live figure is shown it is stored in
 `sessionStorage` (`maffsAnswerCount`: the figure and its `since`, on the viewer's own device, never sent). On load the count starts from it
@@ -1826,8 +1837,8 @@ grew with the number of games, not with the size of the change.
 | **Run** | **What runs** |
 | --- | --- |
 | Pull request | Every site-wide check (tiers 1-2 in four shards, links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator; tier 4 bank extraction and lint; the shared-asset tests; leaderboard coverage), plus the content verifiers `scripts/ci-deps.py` selects for the files the PR changes |
-| Push to main (every merge) | **Everything**, every verifier: the safety net |
-| Weekly (Mondays 05:17 UTC) and manual (`workflow_dispatch`) | **Everything** |
+| Push to main (every merge) | What the merge's own change selects (CI-SPEED, 15 Dec 2026): `ci-deps.py --push`, the same rules as a PR, from the merge's diff against its parent (or the push's `before` commit when a push carried several). A change to CI, a path in no known area, a merge commit with two parents, an unreadable parent or a forced push runs **everything** |
+| Nightly (`schedule`, 01:47 UTC) and manual (`workflow_dispatch`) | **Everything**. GitHub starts schedules late (hours, 14 Dec), so Project Claude's scheduled task may also start a dispatch on main at 01:47 UK; both count as full runs for merge-pr.py (b'') |
 
 - **The selection is derived, never kept by hand.** `scripts/ci-deps.py` reads the checks (the site-wide
   jobs from `check-site.yml`, the "Content verifiers" groups from each script's `# ci-line:` header, §7.8.2;
@@ -1870,7 +1881,7 @@ for 9m41s, and group B for 8 minutes. Nothing a check checks changed; only where
 | Site-wide checks | links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator, content safety, teacher line, search titles, findings register, quoted figures |
 | Tier 4 layer A | bank extraction and its lint (together: the lint reads what the extraction wrote) |
 | Shared asset tests | Next control, section clicks, answer.js, calculator, keypad |
-| Content verifiers 1..n and Answer lock L1..Ln (the `content` job) | the per-game verifiers and the answer-lock parts, selected on a PR (above); since contract V the matrix is built in the plan job from each script's `# ci-line:` header (§7.8.2), not listed in the workflow, and since CI-BALANCE (9 Oct 2026) packed from measured times (below), not named by hand: the A, B1-B4, C1-C4, D1-D2, E and E2 groups this row described are gone, though their scripts' parts are as described here. C1-C4 are Just Pythag It, Bruv's `--part 1` .. `4`, dealt by measured cost; each first runs `--part-selftest` (the parts are exactly the unsplit task list, nothing twice, and CI runs every part). D1-D2 are Equation Builder's `--part 1/2` and `2/2`: each classifies every second candidate arrangement of every question (one question is 60% of the time, so it is split by candidate, not by question); the whole-question checks and the planted-fault self-test run in D1, and the self-test proves the two parts together fail exactly where the whole run does. B1-B4 were group B cut by the slowest time each line had taken (runners vary up to 1.8x). |
+| Content verifiers 1..n and Answer lock L1..Ln (the `content` job) | the per-game verifiers, selected on a PR (above), and the answer-lock parts, which always run (CI-SPEED, 15 Dec 2026: ci-deps cannot derive their dependency, because `check-answer-lock.py` reads the roster at run time; todo CI-DEPS-RUNTIME); since contract V the matrix is built in the plan job from each script's `# ci-line:` header (§7.8.2), not listed in the workflow, and since CI-BALANCE (9 Oct 2026) packed from measured times (below), not named by hand: the A, B1-B4, C1-C4, D1-D2, E and E2 groups this row described are gone, though their scripts' parts are as described here. C1-C4 are Just Pythag It, Bruv's `--part 1` .. `4`, dealt by measured cost; each first runs `--part-selftest` (the parts are exactly the unsplit task list, nothing twice, and CI runs every part). D1-D2 are Equation Builder's `--part 1/2` and `2/2`: each classifies every second candidate arrangement of every question (one question is 60% of the time, so it is split by candidate, not by question); the whole-question checks and the planted-fault self-test run in D1, and the self-test proves the two parts together fail exactly where the whole run does. B1-B4 were group B cut by the slowest time each line had taken (runners vary up to 1.8x). |
 | Regenerate REGISTER.md | push to main only, after the Gate (§0.4) |
 
 **Timings** (GitHub-hosted `ubuntu-24.04`, 4 CPUs):
@@ -2054,7 +2065,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - **(a)** the PR is open, aimed at main, and its `Gate (every job passed)` is a completed success on the PR's head commit
   (the newest Gate check on that commit wins, so a rerun that passed counts).
 - **(b)** of main's `check-site` runs, counting only `push` to main and `workflow_dispatch` on main (the API's `event` field
-  separates them from pull-request runs, which are selective, and from the Monday schedule), none is queued or in progress,
+  separates them from pull-request runs, which are selective, and from the nightly manual run's own, which is a full run), none is queued or in progress,
   and the newest completed one is a success **and every job of that run has finished and none failed** (read from
   `actions/runs/<id>/jobs`, all pages: success, skipped and neutral pass; failure, cancelled, timed_out, action_required are red;
   no jobs, or a jobs call that errors, refuses). A run or job still going is NOT green: `--wait <seconds>` polls for it and is the
@@ -3667,6 +3678,30 @@ own change's faults, small faults in files its task touches and understood check
 only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
 lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
 other lane last changed. Jon reviews the trial after a few days.
+
+## FREE-TEXT: typed algebra answers (Jon, 10-15 Dec 2026)
+
+Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess". 14 Dec, 23:56: build the shared input now, with The HC Factor as the test, unlisted until he plays it. 15 Dec, 09:04: "expand" accepts uncollected terms, "expand and simplify" does not. 15 Dec, 09:07: spec approved.
+The reason: The HC Factor faked typed algebra with bracket-shaped number boxes, which give the answer's shape away, with its x and brackets as plain text and no keypad; every game that should take a typed expression had the same gap. So the parser and marker live in one shared file (§7.1.7), and the game is its first adopter, not the place the parser lives. Stage 6 gets its leaderboard with this build.
+
+## CI-SPEED (Jon, 14 and 15 Dec 2026)
+
+The reason for §7.8's selective runs. #1068 (eight docs files) selected four verifiers, yet its run started all 186 content jobs:
+`ci-groups.py` built the matrix from every group whatever `ci-deps.py` selected, and each empty job still queued for a runner, pulled
+the image and checked out (20 min 29 s wall, 3 min 47 s of it the Plan job). Every push to main then ran everything again, about
+6.4 runner-hours and 4 to 25 minutes a merge, and each lane's next merge waited on it. Jon, 14 Dec: a daily overnight check is an
+acceptable compromise, one day of a fault is not the end of the world. Now: `ci-groups.py` keeps only groups holding a selected line
+and writes `selected_count`; with none the content job does not start (`if: selected_count != '0'`); the Gate (`scripts/ci-gate.py`)
+excuses that skip only when `selected_count` is 0, so a content job skipped or cancelled for any other reason still fails it. A push
+selects from its own change (`ci-deps.py --push`; a CI change, an unknown path, a two-parent HEAD, an unreadable parent or a forced
+push runs everything; a push carrying several commits diffs from the event's `before`, a superset of HEAD^1). The full run is the
+nightly: a `schedule` (01:47 UTC), which GitHub may start late, plus an optional manual `workflow_dispatch` on main (Project Claude's scheduled task); both count as full runs;
+`merge-pr.py` (b'') refuses while main's newest completed full run is red and warns after 36 hours without one. The Plan job builds ci-deps' dependency map once now: `ci-groups.py --check` is given the Select step's selection (`--run-all`, `--selected`) instead of building its own (about 5 minutes on 15 Dec, which with the self-test and the worst-case test took a PR's Plan past its 10-minute limit and got it cancelled). Side effects: the
+the Answer lock groups still run on every change (Jon, 15 Dec 2026): a first version selected them like the content groups, but
+`ci-deps.py --files games/split-it/index.html` did not select `check-answer-lock.py` (nor 3-gon-line-up or 52dle), because it
+reads the roster at run time and so has no per-game dependency to derive; `selected_matrix` always keeps them and counts their
+lines in `selected_count`, so a docs-only PR starts the ten lock jobs (todo CI-DEPS-RUNTIME); the timings job records only a run that ran every line, so the nightly (scheduled or manual) commits timings; the
+nightly schedule enforces the answer-counts freshness check (`--check` in a scheduled run only) again daily.
 
 ## LOCAL-BROWSER-PIN: local layout figures need CI's Playwright (15 Dec 2026)
 
