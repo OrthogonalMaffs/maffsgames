@@ -68,10 +68,14 @@ STOP IF:
 
 ## In progress (cloud)
 
-## COMPLEX-CONVERTER-AA: the last live game without the Aa button (lane: cloud; tier: Small; take it first, Jon's MEDEA entry)
+## AA-EVERYWHERE: one Aa that does the same thing on every game and escape room (lane: cloud; tier: Small; take it first, Jon's MEDEA entry)
 
-What: Jon, 15 Dec 2026: Complex Converter is the only listed game with no Aa (dyslexia-friendly font) toggle; scripts/check-aa-flag.py names it as "the one listed game with no toggle" (SAMPLE, :53). Give it the shared Aa toggle and the `accessible` body class as the other games use (split-it as the pattern), with its Aa layout checked by phone-fit in Aa mode. check-aa-flag.py's Chromium sample then needs a different no-toggle case: use a planted copy of a page with the toggle removed (the selftest's plant style) instead of a real game, so the "no toggle, no aa" rule is still proven. Add a check that every listed game and every live escape room (and its teacher page) has a toggle, so this cannot recur (Jon, 15 Dec 2026: Aa is a requirement for escape rooms too; all 14 live rooms have it today through engine.js's .a11y-toggle; it-vengeance is a redirect). A line on /updates/.
-
+What (Jon, 15 Dec 2026):
+1. Complex Converter is the only listed game with no Aa toggle (scripts/check-aa-flag.py names it at :53 as its no-toggle sample). Give it the shared toggle (#a11yToggle, `accessible` class, as split-it), its Aa layout checked by phone-fit in Aa mode. check-aa-flag.py's no-toggle case then uses a planted copy of a page with the toggle removed, not a real game.
+2. Escape rooms: escape-rooms/assets/engine.css:15 makes Aa Outfit/Verdana with wider spacing; switch it to OpenDyslexic (load schools/assets/opendyslexic.css as the games do) and KEEP the wider letter and line spacing. Rooms and their teacher pages alike.
+3. Spot the Error and Word Problem Decoder each show two Aa buttons: the shared #a11yToggle (OpenDyslexic) and an older #a11yBtn (`dyslexia` class: bigger text and spacing, no font change). Remove the older button and its `dyslexia` rules so each page has one Aa that does one thing; keep the shared one.
+4. A check (in check-aa-flag.py or its own script, in CI) that every listed game, every live escape room and each room's teacher page has exactly one Aa toggle, and that in Chromium switching it on changes the computed font of the page's body text to OpenDyslexic. Boolean Blitz's `accessible-mode` class passes if the font changes.
+A line on /updates/. Phone-fit in Aa for every page touched; a known-failure entry that now fails worse is a fault to fix, not to list.
 ## PLAN-SPEED: an ordinary PR's Plan job from ~9 minutes to under 2 (lane: cloud; tier: Shared; take it NEXT, as soon as #1078 has merged, before new-look batches and SMART-GUARD)
 
 The contract (save it verbatim in docs/handover/contracts/ in the first commit):
