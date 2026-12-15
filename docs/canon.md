@@ -1106,6 +1106,24 @@ sufficient condition.**
 - **Checked in CI:** `verify-better-value-claims.py` reads every crossover claim as a switch point;
   `verify-better-value.py`'s BREAK_EVEN check fails a sufficient-condition option that is true as written.
 
+### 7.1.6 The UK day
+
+Ruled by Jon, 14 Dec 2026 (contract UK-DAY).
+
+**A daily mode's content and its day turn over at midnight in Europe/London for everyone, whatever the
+device's own time zone or clock says.**
+
+- A daily mode reads the day only through `schools/assets/uk-day.js` (`MaffsDay`: `ukDate`, `ukParts`,
+  `addDays`, `daysBetween`, `msToNextDay`), loaded before the page's own script. A page does not work out a UK
+  date, a "yesterday", a puzzle number or a countdown to midnight from the device's own calendar.
+- The clock-seed scan (`check-site.py`, Tier 2) has no per-game exceptions for daily games: a daily page that reads
+  the clock for its seed fails the Gate, and an exception that allows nothing fails too (unused exception).
+- A stored key format (a save key, a board name) keeps its existing form; the day inside it is the UK day.
+- Checked in CI: `check-site.py`'s clock-seed scan and its plants; `verify-equatle.py`'s check that London, Auckland
+  and Toronto devices show the same puzzle, number and key.
+- Reason: Equatle's daily puzzle followed the device's own date, so a student abroad or with a wrong clock got another
+  puzzle, save key and streak; three other daily games each kept their own copy of the UK-date code.
+
 ## 7.2 KaTeX Reference — Common Patterns
 
 | **Pattern** | **LaTeX** | **Output** |
@@ -1795,6 +1813,10 @@ the wall-clock time a PR waits. Every PR used to run every content verifier (Jus
 about 9 minutes) whatever it touched, and the full suite was run again locally on Windows first. The cost
 grew with the number of games, not with the size of the change.
 
+**The CI image (CI-IMAGE, 14 Dec 2026).** Check jobs run `ghcr.io/orthogonalmaffs/playwright-python`, GitHub's copy of
+`mcr.microsoft.com/playwright/python:v1.63.0-noble` made by `.github/workflows/ci-image.yml`, pinned by index digest
+`sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0` (Microsoft's registry stalled jobs in "Initialize containers" on 14 Dec).
+
 | **Run** | **What runs** |
 | --- | --- |
 | Pull request | Every site-wide check (tiers 1-2 in four shards, links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator; tier 4 bank extraction and lint; the shared-asset tests; leaderboard coverage), plus the content verifiers `scripts/ci-deps.py` selects for the files the PR changes |
@@ -2035,6 +2057,10 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - On success it squash-merges, pinned to the head commit (a) judged, and prints main's head and the run it judged. The merging
   session then waits for main's run on that commit and reports it (above); `end-task.py` runs after, unchanged.
 - `--watch` (CLOUD-LEAN, 3 Nov 2026) then watches main's run on the squash commit, up to `--wait`, as (b) reads and judges it, and prints one line last: `GREEN`, `RED: <failed jobs>`, `NOT FINISHED after <n>s` or `NO RUN FOUND`, exit 0 only for green; `--watch-main [<sha>]` (default: the newest merge, (b')) watches without merging.
+- **The one rerun, by the script (CI-IMAGE, 14 Dec 2026).** When the run it waits on (a PR's Gate or phone-fit run, or main's run after a merge)
+  ends red and every failed or cancelled job died in `Set up job`, `Initialize containers` or the pinned pip install (no check step started)
+  on `run_attempt` 1, `merge-pr.py` re-runs the failed jobs once, prints `flake: re-ran <jobs> on run <id> (died in <step>)` and keeps waiting.
+  Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
 - `--override "<Jon's ruling and date>"` waives (b) only, writes the ruling and the run it overrode as a PR comment before
   merging, and still requires (a). An empty ruling is refused. Only Jon's ruling is a reason to use it.
 - `--selftest` replays recorded API shapes: green and green merges; red, cancelled, in-progress or absent main refuses; red Gate
@@ -3619,3 +3645,19 @@ list deletes it and its warn code, and `scripts/check-warn-lists.py` fails any e
 is caught (Jon, 9 Dec: "Rule plus a check"). The Gate's per-line list, `scripts/ci-warn-list.json`, is empty too but lives
 in the Gate's own files, so it is exempt by name until its own contract removes it (todo row WARN-LIST-CI); the exemption
 fails once it is stale, and the exemption list is shrink-only.
+
+## LANE-FLOW: briefs, queue folder and lane latitude (Jon, 14 Dec 2026; a trial)
+
+The reason for AGENTS.md's brief, latitude and lane-ownership entries and for `docs/queue/`. On 14 Dec Jon relayed about 14 lane
+reports to Project Claude; about 3 needed his judgement. About 6 were infrastructure, about 3 were lanes stopping because a
+contract's DO NOT TOUCH or STOP IF forbade a fix they knew (the home lane stopped on Free Daily Pizza's fold), and about 2 were
+Project Claude's own contract errors. "Before every task" required all seven fields and stopped on any missing one, "any other
+unexpected event" was a stop, and no written channel ran from a lane to Project Claude, so every question went through Jon.
+Jon (19:29-19:32): lanes are Claude too and should fix their own problems; problems go to a central place Project Claude reads;
+plain-English briefs instead of seven-field contracts; "we run a trial for a few days and see how it goes."
+The trial: `docs/queue/` (README, next.md, decisions.md) on main, which Project Claude and both lanes may commit to directly with
+`[skip ci]`; a plain-English brief for Small and Medium work, the seven-field contract for Shared tier only; the lane fixes its
+own change's faults, small faults in files its task touches and understood check failures, and stops (writing decisions.md)
+only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
+lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
+other lane last changed. Jon reviews the trial after a few days.
