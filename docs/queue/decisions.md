@@ -18,3 +18,7 @@ PR-916: closed by Project Claude with a comment; the site bar is rebuilt on the 
 - The HC Factor judges' lines and Possibly, Maybe's Pythagoras lines: Project Claude drafts, Jon cuts.
 - Take a Walk's answer screen on a phone: a design ruling (todo TAKE-A-WALK-PHONE-LAYOUT), best with screenshots.
 - The FREE-TEXT spec: Project Claude writes it; Jon reads it before a lane builds it.
+
+## 2026-12-15 home MOST-PLAYED-28D: Jon: redeploy the Apps Script after this merges (For Jon)
+
+The page and the file check are ready; the counts script now writes `recent` (last 28 days). Until Jon redeploys docs/apps-script-counts.js (steps in docs/apps-script-counts.md, "15 Dec 2026"), Most played keeps showing the all-time list. After the redeploy, run `backfill()` until it logs `caught up: true`; the next daily counts file then carries `recent`. Delete this entry once he has.
