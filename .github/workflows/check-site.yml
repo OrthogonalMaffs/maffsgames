@@ -69,7 +69,7 @@ jobs:
     # 10, not 5: the map is built once for the self-test and the selection (PLAN-MAP-ONCE, 3 Dec 2026: a typical Plan ~3 min,
     # 29 runs of 1-2 Dec less the second build), but ci-groups.py --worst-case builds its own on a gate PR (~2.5-3.5 min
     # more; todo PLAN-MAP-ONCE). Jon's freeze exception, 29 Oct 2026.
-    timeout-minutes: 10
+    timeout-minutes: 15            # a gate PR's Plan took 12+ min on 15 Dec 2026 (select 3.5, groups 3.4, worst-case 4+): cancelled at 10; CI-SPEED/PLAN-SPEED bring it back to 10
     outputs:
       run_all: ${{ steps.select.outputs.run_all }}
       selected: ${{ steps.select.outputs.selected }}
