@@ -6,8 +6,6 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## MERGE HOLD (15 Dec 2026, 18:00, Project Claude): no merge to main by anyone except, in this order, #1088 (the ci-groups part-count fix plus SHARD-TWO's two divided verifiers, approved) and then #1078 (CI-SPEED, approved). #1087 is superseded by #1088. Keep building and opening PRs; do not run merge-pr.py for anything else. The cloud lane lifts the hold when #1078 merges, by deleting this section in a docs-only [skip ci] commit.
-
 ## In progress (home)
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
