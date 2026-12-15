@@ -33,21 +33,28 @@ name: check-site
 # scripts/check-verifier-coverage.py fails the run if any scripts/verify-*.py declares no ci-line and no
 # ci-held reason, or any scripts/test-*.py is neither declared nor listed here.
 #
-# SELECTIVE RUNS (4 Oct 2026, canon §7.8). The repo is public, so Actions minutes are free; what a PR
-# costs is wall-clock. On a pull request the "plan" job asks scripts/ci-deps.py which content verifiers
-# the change can affect (a dependency map DERIVED from each verifier's source and the pages it tests,
-# never a hand-kept list), and the "Content verifiers" groups run only those lines. Every other group,
-# and the leaderboard-coverage job, is site-wide and always runs. A change to CI itself (.github/,
-# scripts/ci-*, requirements*.txt) or to a path in no known area runs everything. The safety net: a push
-# to main (every merge), the weekly schedule and a manual run all run EVERYTHING; a failure there is a red
-# run on main. The "gate" job is the one check that sums up a run (for branch protection, later).
+# SELECTIVE RUNS (4 Oct 2026, canon §7.8; CI-SPEED, 15 Dec 2026). The repo is public, so Actions minutes are free; what a
+# PR costs is wall-clock. The "plan" job asks scripts/ci-deps.py which content verifiers the change can affect (a
+# dependency map DERIVED from each verifier's source and the pages it tests, never a hand-kept list), and the content
+# job starts only the "Content verifiers" groups that hold a selected line, and always every "Answer lock" group (ci-deps
+# cannot derive that check's dependency: it reads the roster at run time; todo CI-DEPS-RUNTIME). If a matrix ever held no
+# group, the content job would not start and the Gate would read the plan's selected_count (scripts/ci-gate.py). The
+# site-wide jobs and the leaderboard-coverage job always run. A pull request selects from its own files; a push to
+# main selects from that push's own change (ci-deps.py --push: the squash merge's diff from its parent, or from the
+# event's before commit when the push carried more than one). A change to CI itself (.github/, scripts/ci-*,
+# requirements*.txt) or to a path in no known area runs everything, and so does a merge commit, an unreadable
+# parent or a forced push. PRs and pushes to main run what the change selects; the NIGHTLY full run runs EVERYTHING: the
+# schedule below (01:47 UTC), which GitHub may start hours late (14 Dec 2026), and an optional manual run on main (a
+# workflow_dispatch, which Project Claude's scheduled task may start at 01:47 UK). Both count as full runs: a failure there
+# is a red run on main, and merge-pr.py refuses while it is red.
+# The "gate" job is the one check that sums up a run (for branch protection, later).
 
 on:
   push:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "17 5 * * 1"          # Mondays 05:17 UTC: the weekly full run
+    - cron: "47 1 * * *"          # 01:47 UTC every night: the full run (CI-SPEED; it was Mondays 05:17)
   workflow_dispatch:
 
 # A new push to a PR supersedes its running checks; runs on main are never cancelled.
@@ -74,6 +81,7 @@ jobs:
       run_all: ${{ steps.select.outputs.run_all }}
       selected: ${{ steps.select.outputs.selected }}
       groups: ${{ steps.groups.outputs.groups }}
+      selected_count: ${{ steps.groups.outputs.selected_count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,15 +98,22 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             python scripts/ci-deps.py --selftest --changed-from "$BASE" --github-output "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "push" ]; then
+            # CI-SPEED: a push to main checks what that push changed (everything on a CI change, a merge commit, an unreadable parent)
+            python scripts/ci-deps.py --selftest --push "$BEFORE" --github-output "$GITHUB_OUTPUT"
           else
             python scripts/ci-deps.py --selftest --all --github-output "$GITHUB_OUTPUT"
           fi
-      - name: Content groups (packed from each verifier's ci-line headers and main's measured times)
+      - name: Content groups (packed from each verifier's ci-line headers and main's measured times; only the groups the change selects)
         id: groups
-        run: python scripts/ci-groups.py --selftest && python scripts/ci-groups.py --check && python scripts/ci-groups.py && python scripts/ci-groups.py --github-output "$GITHUB_OUTPUT"
+        env:
+          RUN_ALL: ${{ steps.select.outputs.run_all }}
+          SELECTED: ${{ steps.select.outputs.selected }}
+        run: python scripts/ci-groups.py --selftest && python scripts/ci-gate.py --selftest && python scripts/ci-groups.py --check --run-all "$RUN_ALL" --selected "$SELECTED" && python scripts/ci-groups.py && python scripts/ci-groups.py --github-output "$GITHUB_OUTPUT" --run-all "$RUN_ALL" --selected "$SELECTED"
       # GATE-WARN-THEN-ENFORCE step 2 (Jon, 27 Oct 2026; canon 7.8.4): a pull request that touches the gate's own files
       # (ci-groups.py's GATE_PREFIXES) also passes --check on the selection a change to scripts/bank_common.py makes.
       - name: Worst-case test (a gate change is judged as a change to bank_common.py)
@@ -113,25 +128,26 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
+      - uses: actions/checkout@v4
+      # scripts/ci-gate.py (CI-SPEED, 15 Dec 2026): every job passed, none cancelled or skipped, except the content job when
+      # the plan's selected_count is exactly 0 (the plan selected no line, so the job did not start). A content job skipped
+      # for any other reason fails the Gate. Its self-test runs in the plan job.
       - name: Every job passed
         env:
           # The results only. toJSON(needs) also carried every job's outputs, and the Plan job's "groups" output (126 KB after the 29 Oct repack)
           # took this variable past Linux's 128 KiB limit for one: "Argument list too long", the Gate failing with every job green.
           # needs.*.result is every job named in `needs` above, including one added later (Jon, freeze exception, 29 Oct 2026).
           RESULTS: ${{ toJSON(needs.*.result) }}
-        run: |
-          echo "$RESULTS" | jq -c .
-          n=$(echo "$RESULTS" | jq 'length')
-          bad=$(echo "$RESULTS" | jq '[.[] | select(. != "success")] | length')
-          if [ "$n" = "0" ]; then echo "::error::the Gate saw no job results"; exit 1; fi
-          if [ "$bad" != "0" ]; then echo "::error::$bad of $n job(s) did not pass"; exit 1; fi
+          CONTENT_RESULT: ${{ needs.content.result }}
+          SELECTED_COUNT: ${{ needs.plan.outputs.selected_count }}
+        run: python3 scripts/ci-gate.py
 
   # The plan job's budget check (ci-groups.py --check) runs before any verifier and knows only main's medians, so a
   # line a PR grew or renamed passed its PR and turned main red after merge (#515, #525/#527, #526). This job reads the
   # run's own ci-timing-* files after the content groups and judges the lines this change selects at the larger of
   # main's median and this run's time, and a line with no median at this run's time, with --check's own rules
   # (contract PR-MEASURED, Jon's ruling 25 Oct 2026; canon 7.8.1). It runs on every event, so the Gate never sees it
-  # skipped: on main, the schedule and a manual run, and on a PR that ran no verifier, it says why and passes.
+  # skipped: on main, the schedule, a manual run, and on a PR that ran no verifier, it says why and passes.
   pr-budget:
     name: PR budget (measured times)
     needs: content
@@ -239,8 +255,12 @@ jobs:
   # that passes is committed as the register job does ("[skip ci]"; retried if main moves).
   timings:
     name: CI timings and pack (main only)
-    needs: gate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.gate.result == 'success'
+    needs: [gate, plan]
+    # CI-SPEED: only a run that ran EVERY line records timings (its packing reads each line's median); a push that selected a
+    # few verifiers does not, and the nightly full run (scheduled or manual) does.
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+      && needs.gate.result == 'success' && needs.plan.outputs.run_all == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -615,9 +635,11 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"
 
-      # Which of this group's lines run. Site-wide groups run every line; a "Content verifiers" group
-      # runs the lines whose script the plan selected (all of them on main, the schedule, a manual run,
-      # or a PR that changes CI). A group with nothing selected skips its setup too.
+      # Which of this group's lines run. Site-wide groups run every line; a "Content verifiers" group runs the lines whose
+      # script the plan selected (all of them on a run that selects everything: the schedule, a manual run, a push or a PR
+      # that changes CI). An "Answer lock" group always runs every line, on every change (Jon, 15 Dec 2026): ci-deps cannot
+      # derive the check's dependency, because it reads the roster at run time (todo CI-DEPS-RUNTIME). A content group with
+      # nothing selected is not started at all (ci-groups.py selected_matrix).
       - name: Lines to run
         id: lines
         shell: bash
@@ -774,6 +796,10 @@ jobs:
   content:
     name: ${{ matrix.name }}
     needs: plan
+    # CI-SPEED: the plan's matrix holds only the groups with a selected line, and when no line is selected the job does not
+    # start (an empty matrix is an error, so the job's own `if` keeps it from expanding). The Gate excuses this skip only
+    # when selected_count is exactly 0 (scripts/ci-gate.py).
+    if: needs.plan.outputs.selected_count != '0'
     runs-on: ubuntu-24.04          # pinned: see the coverage job
     timeout-minutes: ${{ matrix.job_timeout }}
     permissions:
