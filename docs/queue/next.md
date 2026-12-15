@@ -285,6 +285,10 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." Do (1) at once; leave this item in place for (2). Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
+## SHARED-APPROVAL: write the new Shared-tier rule into AGENTS.md (lane: home; tier: Small)
+
+What: Jon, 15 Dec 2026, 16:47-16:48: Shared tier no longer waits for his "merge". Project Claude reviews at Gate green and writes "#N approved" in docs/queue/decisions.md; the lane then merges. Replace AGENTS.md's Shared-tier line and the "Jon's \"merge\" is the gate" wording (Checks section) with that, at most 300 bytes, reason in canon §12 (SHARED-APPROVAL), and update docs/agent-workflow.md's tier definitions to match. Listing or unlisting a game, new data collection, deleting data and spending money still need Jon. The rule is already live in docs/queue/README.md.
+
 ## When a lane's list is empty
 
 Take the first "either" item not in progress. If none is left, write one line in decisions.md ("<lane> list empty") and stop: Project Claude refills the list.
