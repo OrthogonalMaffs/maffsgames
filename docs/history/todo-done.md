@@ -3,6 +3,11 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by MODULAR-BATTLE-PRESS-ALL, 15 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: verify-modular-battle.py presses each option by value; the other two scripts named do not have the shape.
+
+| MODULAR-BATTLE-PRESS-ALL | **`scripts/verify-modular-battle.py` does not press every option as its header says** (found by SHAPE-SHIFTER-FLAKE's sweep, 16 Nov 2026, the same stale-position shape as main run 43961875130). `play()` (around lines 184-188) reads the button order with `ONE_JS([a, b, -1])`, then for each position k calls `ONE_JS([a, b, k])`, which runs `loadQuestion()` again; the game's `generateChoices()` (games/modular-battle/index.html, around line 184) re-shuffles with `Math.random`, and the steer fixes only the draws for a and b, so position k is a different answer on each deal: an option can be pressed twice and another, the right one included, never. No false failure (each press is judged on what was pressed), but the "every option pressed" coverage is not guaranteed. Fix: press by value (the values read in the k = -1 call), or steer the shuffle draws too. Also read, judged safe but timing-dependent: verify-matrix-crunch.py around 108-114 (focus after a wrong click, inside the 1000 ms advance) and verify-boolean-blitz.py around 276-285. | cloud lane |
 ## Moved by ANALYTICS-RETRY-RULE, 15 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: `.claude/rules/analytics.md` now states the rule (one question_answered per question, correct = right first time, attempts = tries; a multi-part step marked as a whole is one question; "Completed" means ended, not won; the Dashboard counts question_answered events).

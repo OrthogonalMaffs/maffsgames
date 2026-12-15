@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-15 (home): MODULAR-BATTLE-PRESS-ALL (verify-modular-battle.py presses every option by value; branch claude/modular-press-all, Small tier, an "either" item from docs/queue/next.md)
+
+Done: the todo row moved to todo-done; the press is by the option's value, redealing until it is offered, so every option of the deal read is pressed once, the right one included; full verifier and its plants PASS. verify-matrix-crunch.py and verify-boolean-blitz.py read their options once and press within the same deal, so they do not have the shape: unchanged. Owed: delete the item from docs/queue/next.md once #1072 has merged.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-15 (home): LOCAL-BROWSER-PIN (scripts/local_browser.py says whether local Playwright is CI's pin; branch claude/local-browser-pin, Small tier, from docs/queue/next.md)
 
 Done: helper with selftest (matches, differs, browser missing, no Playwright, no pin); measure-phone-fit.py and measure-large-screen.py print its line at start; one AGENTS.md line; canon §12 entry. The todo row LOCAL-BROWSER-PIN is left for the cloud lane's half only if Jon wants it (the row names both lanes): see PR. Owed: delete the item from docs/queue/next.md once #1072 has merged.
