@@ -18,6 +18,9 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-15 (home): FREE-TEXT (MaffsExpr, the typed-algebra answer, with The HC Factor rebuilt on it; branch claude/free-text, Shared tier)
+Contract `docs/handover/contracts/2026-12-15-free-text.md`. `schools/assets/expr-input.js` (MaffsExpr: parse, mark by value and form, KaTeX read-back from the tree, box and Check button); `keypad.js` `{algebra: true}`; The HC Factor's boxes steps are one typed box (Stage 5's sign grid stays buttons), Stage 6 has its leaderboard, the game is on the large-screen layer; `test-expr-input.py` new, `check-keypad.py` and `verify-hc-factor.py` extended, each with plants. Stops at Gate green for Project Claude's review and Jon's "merge"; then Jon plays all six stages before any listing.
+
 ## 2026-12-15 (home): QUESTION-ID-BUILD batch 1 (a question id on the 12 busiest pages; branch claude/question-id-build, Medium tier, from docs/queue/next.md)
 
 - Jon approved 14 Dec. 11 pages moved off scripts/question-id-warn.json (now 91 pages); Four Quadrant Explorer already named its questions (FQE-PANEL).

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: The HC Factor (every question of the six stages recomputed from its own printed expression by polynomial multiplication, never from the module's parameters: expansions, factorisations fully factorised, sign-grid answers against b and c, every slip different from the answer; 40 distinct questions a stage; the module's marking compared with an independent marker on thousands of probe answers; all six stages played in the page at 375, 360, 320, 1280 and 1366 px: typed answers, both bracket orders, a named slip, a partial factorisation, the sign grid marked on its own; answer boxes and Next above the fold; no sideways scroll; one board submission a round, none for round 6; fault-injection self-test: planted faults, each caught, including a wrong middle term, a sign-grid answer contradicting c, and a partial factorisation accepted in Stage 3) | | 3
-# ci-deps: games/hc-factor/ schools/assets/hc-factor-gen.js
+# ci-deps: games/hc-factor/ schools/assets/hc-factor-gen.js schools/assets/expr-input.js schools/assets/keypad.js
 """Independent verification for The HC Factor (games/hc-factor/), built 27 Oct 2026 (contract HC-FACTOR, Jon).
 SR-30: checked from its first PR.
 
@@ -25,7 +25,7 @@ parameters or functions:
   Variety      at least 30 distinct questions a stage, the same bank on every load (fixed seed), sessions of six distinct
                questions that take the kinds of the stage in turn.
   Page         every stage played at five sizes; the answer boxes, the question and Next above the fold, no sideways scroll;
-               a mark only for a right step; the sign grid its own mark; one submission a round (none for round 6).
+               a mark only for a right step; the sign grid its own mark; one submission a round, to its own board (round 6 has one too, FREE-TEXT).
 
 Work units (contract SHARD; CI runs a slice with --shard i/k, scripts/ci-groups.py chooses k): "engine" (the bank and the
 marking, on one 1280x800 page), "play WxH" (all six stages at one size) and "plant: <what>" (one per planted fault). Until
@@ -55,7 +55,7 @@ SHAPES = {   # the box layouts the contract asks for, written out: □ a number 
     'lin2': '□x±□', 'lin2neg': '±□x±□', 'quad3': '□x²±□x±□', 'quad3lead1': 'x²±□x±□',
     'hcfnum': '□(□x±□)', 'hcfx': '□x(□x±□)', 'brackets': '(x±□)(x±□)',
 }
-BOARD_OF = {1: 'stage-1', 2: 'stage-2', 3: 'stage-3', 4: 'stage-4', 5: 'stage-5'}
+BOARD_OF = {1: 'stage-1', 2: 'stage-2', 3: 'stage-3', 4: 'stage-4', 5: 'stage-5', 6: 'stage-6'}
 
 
 # ---------------------------------------------------------------- polynomials of our own: {degree: coefficient}
@@ -144,6 +144,45 @@ def form_poly(form, v):     # what the typed numbers multiply out to, written he
     if form == 'brackets':
         return vec(p_mul({1: 1, 0: v[0]}, {1: 1, 0: v[1]}))
     raise AssertionError(form)
+
+
+def _signed(n, lead=False):
+    return ('-' if n < 0 else '' if lead else '+') + str(abs(n))
+
+
+def poly_text(c2, c1, c0):
+    """A quadratic as a student writes it, zero terms left out: 2x^2 - 3x + 5 (written here again, not the module's)."""
+    out = ''
+    for c, pw in ((c2, 2), (c1, 1), (c0, 0)):
+        if not c:
+            continue
+        mag = abs(c)
+        body = str(mag) if pw == 0 else ('' if mag == 1 else str(mag)) + 'x' + ('^2' if pw == 2 else '')
+        out += ('-' if c < 0 else '') + body if not out else (' - ' if c < 0 else ' + ') + body
+    return out or '0'
+
+
+def text_of(form, v):
+    """What typing the numbers v in the form's shape looks like as one expression."""
+    if form in ('lin2', 'lin2neg'):
+        return poly_text(0, v[0], v[1])
+    if form == 'quad3':
+        return poly_text(v[0], v[1], v[2])
+    if form == 'quad3lead1':
+        return poly_text(1, v[0], v[1])
+    if form == 'hcfnum':
+        return '%d(%s)' % (v[0], poly_text(0, v[1], v[2]))
+    if form == 'hcfx':
+        return '%sx(%s)' % ('' if v[0] == 1 else str(v[0]), poly_text(0, v[1], v[2]))
+    if form == 'brackets':
+        return '(x %s %d)(x %s %d)' % ('-' if v[0] < 0 else '+', abs(v[0]), '-' if v[1] < 0 else '+', abs(v[1]))
+    raise AssertionError(form)
+
+
+def spellings(text):
+    """The same expression spelt other ways: squares as ², the spaces gone, an explicit times, brackets' order kept."""
+    out = [text, text.replace('^2', '\u00b2'), text.replace(' ', ''), text.replace('^2', '\u00b2').replace(' ', '')]
+    return [t for i, t in enumerate(out) if t not in out[:i]]
 
 
 def shape_of(layout):
@@ -451,6 +490,7 @@ GEN_JS = """() => {
   }
   return out;
 }"""
+TYPED_JS = """(items) => items.map(([st, qi, si, t]) => { const q = MaffsHCFactor.bank(st)[qi]; const r = MaffsHCFactor.mark(q.steps[si], MaffsExpr.parse(t)); return r.kind; })"""
 PROBE_JS = """(items) => items.map(([st, qi, si, v]) => { const q = MaffsHCFactor.bank(st)[qi]; const r = MaffsHCFactor.mark(q.steps[si], v); return r.kind; })"""
 
 
@@ -528,7 +568,22 @@ def check_engine(page, out, rng_seed=7):
             out.append('stage %d: mark() said %s for %s of %s, an independent marker says %s' % (st, g, it[3], bank[it[1]]['stem'], w))
         if len(wrong) > 4:
             out.append('stage %d: ... and %d more marking differences' % (st, len(wrong) - 4))
-        info['probes%d' % st] = len(items)
+        # the same probes TYPED as one expression (FREE-TEXT): the typed marking says what the numbers' marking says
+        titems, twant = [], []
+        for it, w in zip(items, want):
+            step = bank[it[1]]['steps'][it[2]]
+            if step['kind'] != 'boxes':
+                continue
+            for t in spellings(text_of(step['form'], it[3])):
+                titems.append([st, it[1], it[2], t])
+                twant.append(w)
+        tgot = page.evaluate(TYPED_JS, titems)
+        tdiff = [(titems[i], twant[i], tgot[i]) for i in range(len(titems)) if twant[i] != tgot[i]]
+        for (it, w, g) in tdiff[:4]:
+            out.append('stage %d: typed %r of %s marks %s, the numbers marked %s' % (st, it[3], bank[it[1]]['stem'], g, w))
+        if len(tdiff) > 4:
+            out.append('stage %d: ... and %d more typed marking differences' % (st, len(tdiff) - 4))
+        info['probes%d' % st] = len(items) + len(titems)
         if st == 3:
             partial = [1 for (it, w, g) in zip(items, want, got) if w == 'format' and g == 'format']
             if not partial:
@@ -545,14 +600,11 @@ def check_engine(page, out, rng_seed=7):
 
 
 # ---------------------------------------------------------------- the page played
-def fill(page, vals):
-    nbs = page.query_selector_all('#answer .nb')
-    for nb, v in zip(nbs, vals):
-        sg = nb.query_selector('.sgn')
-        inp = nb.query_selector('input')
-        if sg and ((v < 0) != (sg.get_attribute('aria-pressed') == 'true')):
-            sg.click()
-        inp.fill(str(abs(v)))
+def fill(page, step, vals):
+    # Typed through the box's value and an input event: on a touch screen the box is read-only (the keypad types), which
+    # scripts/check-keypad.py plays key by key.
+    page.evaluate("t => { const i = document.querySelector('#answer .mex-in'); i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); }",
+                  text_of(step['form'], vals))
     page.click('#checkBtn')
 
 
@@ -631,7 +683,7 @@ def play_stage(page, st, size, out):
                     v = sol[:-1] + [sol[-1] + 7]
                 if kind == 'partial':
                     note = 'fully factorised'
-                fill(page, v)
+                fill(page, step, v)
             page.wait_for_timeout(200)
             answered += 1
             if ok:
@@ -663,11 +715,8 @@ def play_stage(page, st, size, out):
     page.wait_for_function("document.getElementById('results').classList.contains('active')", timeout=8000)
     sub = page.evaluate('window.__sub')
     comp = [p for n, p in page.evaluate('window.__ev') if n == 'game_completed']
-    if st in BOARD_OF:
-        if len(sub) != 1 or sub[0][0] != SLUG or sub[0][1] != BOARD_OF[st] or sub[0][2] != expect:
-            out.append('%s: the leaderboard got %s, the marks were %d on %s' % (where, sub, expect, BOARD_OF[st]))
-    elif sub:
-        out.append('%s: round 6 has no board, but it submitted %s' % (where, sub))
+    if len(sub) != 1 or sub[0][0] != SLUG or sub[0][1] != BOARD_OF[st] or sub[0][2] != expect:
+        out.append('%s: the leaderboard got %s, the marks were %d on %s' % (where, sub, expect, BOARD_OF[st]))
     if len(comp) != 1 or comp[0].get('score') != expect or comp[0].get('level') != 'gcse':
         out.append('%s: game_completed says %s, the marks were %d' % (where, comp, expect))
     if int(page.inner_text('#resScore')) != expect:
