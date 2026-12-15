@@ -1681,8 +1681,9 @@ failed answer-counts runs of 25 and 26 Oct each sent one: they were buried among
 A schedule GitHub never starts sends nothing, so `.github/workflows/scheduled-watch.yml` runs daily at 07:50 UTC and fails, with a plain
 reason (`as_of 2026-10-25T10:00:00Z is 30.0 hours old (limit 24): the daily answer-counts job has not committed a figure since`), when the
 committed `schools/assets/answer-counts.json` is over 24 hours old (`fetch-answer-counts.py --check --fresh`; its selftest plants stale files in every offset form). That failed run is
-its own alert. The weekly check-site holds the file to 24 hours too (`--check` enforces it only in a scheduled run, so a push or a pull
-request never goes red because the daily job is behind).
+its own alert. The check-site's `--check` enforces the 24 hours only in a scheduled run (`GITHUB_EVENT_NAME == schedule`), so a push or a pull
+request never goes red because the daily job is behind. check-site.yml has had no schedule since CI-SPEED (15 Dec 2026), so
+no run enforces it until that is decided (raised in CI-SPEED's review).
 
 **The homepage remembers its last live figure for the session** (Jon, 26 Oct 2026, option b). After the live figure is shown it is stored in
 `sessionStorage` (`maffsAnswerCount`: the figure and its `since`, on the viewer's own device, never sent). On load the count starts from it
@@ -1820,8 +1821,8 @@ grew with the number of games, not with the size of the change.
 | **Run** | **What runs** |
 | --- | --- |
 | Pull request | Every site-wide check (tiers 1-2 in four shards, links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator; tier 4 bank extraction and lint; the shared-asset tests; leaderboard coverage), plus the content verifiers `scripts/ci-deps.py` selects for the files the PR changes |
-| Push to main (every merge) | **Everything**, every verifier: the safety net |
-| Weekly (Mondays 05:17 UTC) and manual (`workflow_dispatch`) | **Everything** |
+| Push to main (every merge) | What the merge's own change selects (CI-SPEED, 15 Dec 2026): `ci-deps.py --push`, the same rules as a PR, from the merge's diff against its parent (or the push's `before` commit when a push carried several). A change to CI, a path in no known area, a merge commit with two parents, an unreadable parent or a forced push runs **everything** |
+| Manual (`workflow_dispatch`), the nightly full run | **Everything**. Project Claude's scheduled task starts it on main at 01:47 UK every night (GitHub's own schedules start hours late: 14 Dec); check-site.yml has no `schedule` |
 
 - **The selection is derived, never kept by hand.** `scripts/ci-deps.py` reads the checks (the site-wide
   jobs from `check-site.yml`, the "Content verifiers" groups from each script's `# ci-line:` header, §7.8.2;
@@ -2048,7 +2049,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - **(a)** the PR is open, aimed at main, and its `Gate (every job passed)` is a completed success on the PR's head commit
   (the newest Gate check on that commit wins, so a rerun that passed counts).
 - **(b)** of main's `check-site` runs, counting only `push` to main and `workflow_dispatch` on main (the API's `event` field
-  separates them from pull-request runs, which are selective, and from the Monday schedule), none is queued or in progress,
+  separates them from pull-request runs, which are selective, and from the nightly manual run's own, which is a full run), none is queued or in progress,
   and the newest completed one is a success **and every job of that run has finished and none failed** (read from
   `actions/runs/<id>/jobs`, all pages: success, skipped and neutral pass; failure, cancelled, timed_out, action_required are red;
   no jobs, or a jobs call that errors, refuses). A run or job still going is NOT green: `--wait <seconds>` polls for it and is the
@@ -3661,3 +3662,20 @@ own change's faults, small faults in files its task touches and understood check
 only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
 lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
 other lane last changed. Jon reviews the trial after a few days.
+
+## CI-SPEED (Jon, 14 and 15 Dec 2026)
+
+The reason for §7.8's selective runs. #1068 (eight docs files) selected four verifiers, yet its run started all 186 content jobs:
+`ci-groups.py` built the matrix from every group whatever `ci-deps.py` selected, and each empty job still queued for a runner, pulled
+the image and checked out (20 min 29 s wall, 3 min 47 s of it the Plan job). Every push to main then ran everything again, about
+6.4 runner-hours and 4 to 25 minutes a merge, and each lane's next merge waited on it. Jon, 14 Dec: a daily overnight check is an
+acceptable compromise, one day of a fault is not the end of the world. Now: `ci-groups.py` keeps only groups holding a selected line
+and writes `selected_count`; with none the content job does not start (`if: selected_count != '0'`); the Gate (`scripts/ci-gate.py`)
+excuses that skip only when `selected_count` is 0, so a content job skipped or cancelled for any other reason still fails it. A push
+selects from its own change (`ci-deps.py --push`; a CI change, an unknown path, a two-parent HEAD, an unreadable parent or a forced
+push runs everything; a push carrying several commits diffs from the event's `before`, a superset of HEAD^1). The full run is the
+manual nightly (01:47 UK, Project Claude's scheduled task; check-site.yml has no schedule, as GitHub starts schedules hours late);
+`merge-pr.py` (b'') refuses while main's newest completed full run is red and warns after 36 hours without one. Side effects: the
+Answer lock groups are now selected like the content groups (canon §7.8 always said so; the step named only "Content verifiers", so
+they ran on every change); the timings job records only a run that ran every line, so the nightly now commits timings; the
+answer-counts freshness check (`--check` in a scheduled run only) is enforced by no run.

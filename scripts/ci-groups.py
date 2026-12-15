@@ -3,7 +3,7 @@
 
     python scripts/ci-groups.py                       # every content group and its lines
     python scripts/ci-groups.py --json                # the matrix, as the workflow's content job reads it
-    python scripts/ci-groups.py --github-output FILE  # plan job: writes groups=<that JSON>
+    python scripts/ci-groups.py --github-output FILE [--run-all true|false --selected JSON]  # plan job: writes groups=<that JSON> and selected_count (with the selection: only the groups holding a selected line, CI-SPEED)
     python scripts/ci-groups.py --compare FILE        # equal, line for line, to FILE's static content groups?
     python scripts/ci-groups.py --check               # the budget check: fails past 80% (contract CI-BALANCE)
     python scripts/ci-groups.py --check-measured --run-id ID --from-dir D  # the same check on this PR run's own times
@@ -131,7 +131,7 @@ site-wide jobs (tiers 1-2, site-wide checks, tier 4, shared assets) stay listed 
 
 Stdlib only.
 """
-import argparse, json, os, re, sys, time
+import argparse, contextlib, io, json, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
@@ -846,6 +846,23 @@ def matrix(hdrs=None, timings=None, prev=None):
     return [{"name": g["name"], "timeout": g["timeout"], "job_timeout": g["job_timeout"],
              "checks": "".join("%s|%s\n" % l for l in g["lines"])}
             for g in groups(hdrs, timings, prev) if g["lines"]]
+
+
+def selected_matrix(m, run_all, selected):
+    """(matrix, lines) for a change (CI-SPEED, 15 Dec 2026): the groups of `m` that hold at least one line the change selects,
+    and how many lines run. `run_all` true: every group, every line. Otherwise a line runs when its script (the first
+    scripts/<name>.py in its command, as the workflow's "Lines to run" step reads it) is in `selected`. A group with no such
+    line is left out, so its job never starts and pulls no image; a group that stays keeps every line and the step still
+    skips the unselected ones. `selected` None means no selection was given: everything."""
+    if run_all or selected is None:
+        return list(m), sum(g["checks"].count("\n") for g in m)
+    want, kept, n = set(selected), [], 0
+    for g in m:
+        hit = [1 for line in g["checks"].split("\n") if line and script_of(line.split("|", 1)[-1]) in want]
+        if hit:
+            kept.append(g)
+            n += len(hit)
+    return kept, n
 
 
 def errors(hdrs=None):
@@ -1886,6 +1903,42 @@ def selftest():
           'export %s="$timing"' % ci_shards.ENV in wf)
     check("the repo's own headers parse", not errors())
     check("the repo's pack passes --check", not budget_faults())
+    # CI-SPEED (15 Dec 2026): the matrix holds only the groups with a selected line; none selected, none start
+    mm = [{"name": "Content verifiers 1", "checks": "A|python scripts/verify-a.py\nB|python scripts/verify-b.py\n"},
+          {"name": "Content verifiers 2", "checks": "C|python scripts/verify-c.py --x && python scripts/verify-c.py\n"},
+          {"name": "Answer lock L1", "checks": "L|python scripts/check-answer-lock.py --shard 1/2\n"}]
+    got, n = selected_matrix(mm, False, [])
+    check("no line selected: no group, 0 lines (the content job does not start)", got == [] and n == 0)
+    got, n = selected_matrix(mm, False, ["scripts/verify-b.py"])
+    check("one verifier selected: only its group (its group keeps both lines), 1 line", [g["name"] for g in got] == ["Content verifiers 1"] and n == 1)
+    got, n = selected_matrix(mm, False, ["scripts/verify-c.py", "scripts/check-answer-lock.py"])
+    check("a verifier in a group with a command run twice, and an answer-lock part, are selected: 2 groups, 2 lines",
+          [g["name"] for g in got] == ["Content verifiers 2", "Answer lock L1"] and n == 2)
+    got, n = selected_matrix(mm, True, [])
+    check("run_all: every group and line whatever is selected", len(got) == 3 and n == 4)
+    got, n = selected_matrix(mm, False, None)
+    check("no selection given: everything (the plan before CI-SPEED)", len(got) == 3 and n == 4)
+    got, n = selected_matrix(mm, False, ["scripts/verify-zzz.py"])
+    check("a script no line runs selects nothing", got == [] and n == 0)
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "o.txt")
+        for argv, want in ((["--github-output", out, "--run-all", "false", "--selected", "[]"], "selected_count=0"),
+                           (["--github-output", out, "--run-all", "true", "--selected", "[]"], "groups=[{")):
+            open(out, "w").close()
+            sys.argv = ["ci-groups.py"] + argv
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = main()
+            with open(out, encoding="utf-8") as f:
+                text = f.read()
+            check("--github-output %s: writes groups and selected_count (%s)" % (" ".join(argv[2:]), want), rc == 0 and want in text
+                  and "groups=" in text and "selected_count=" in text)
+        open(out, "w").close()
+        sys.argv = ["ci-groups.py", "--github-output", out, "--run-all", "false", "--selected", "[]"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            main()
+        with open(out, encoding="utf-8") as f:
+            check("nothing selected writes groups=[] (an empty matrix the job's `if` keeps from starting)", "groups=[]\n" in f.read())
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
 
@@ -1920,6 +1973,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--github-output")
+    ap.add_argument("--run-all", metavar="true|false", help="with --github-output: the plan's run_all; with --selected, the "
+                    "groups written are only those holding a selected line, and selected_count is how many lines run")
+    ap.add_argument("--selected", metavar="JSON", help="with --github-output: the plan's selected (a JSON list of scripts)")
     ap.add_argument("--compare")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--record-timings", metavar="RUN_ID")
@@ -1985,9 +2041,18 @@ def main():
     if a.json:
         print(json.dumps(m, indent=1))
     elif a.github_output:
+        try:
+            chosen = None if a.selected is None else json.loads(a.selected)
+        except ValueError:
+            print("ERROR  --selected is not JSON: %r" % a.selected[:60], file=sys.stderr)
+            return 1
+        full = (a.run_all or "").strip().lower() == "true"
+        total = sum(c["checks"].count("\n") for c in m)
+        m, n = selected_matrix(m, full, chosen)
         with open(a.github_output, "a", encoding="utf-8", newline='') as f:
             f.write("groups=%s\n" % json.dumps(m))
-        print("%d content group(s), %d line(s)" % (len(m), sum(c["checks"].count("\n") for c in m)))
+            f.write("selected_count=%d\n" % n)
+        print("%d content group(s), %d of %d line(s) selected" % (len(m), n, total))
     else:
         for g in groups():
             print("%s  (%s min, estimated %ds)" % (g["name"], g["timeout"], estimate(g)[0]))
