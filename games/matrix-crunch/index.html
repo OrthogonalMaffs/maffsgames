@@ -437,7 +437,7 @@ function updateHUD(){
 const endGame=MaffsLock.finishOnce(function(){
   window._ggAbandoned=false;
   const pct=totalAnswered>0?Math.round(correctCount/totalAnswered*100):0;
-  mfg('game_completed',{game_slug:'matrix-crunch',level:level,score:score,questions_answered:totalAnswered,accuracy:pct});
+  mfg('game_completed',{game_slug:'matrix-crunch',level:level,score:score,questions_answered:totalAnswered,questions_correct:correctCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('matrix-crunch',level,score,totalAnswered).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('matrix-crunch',level,score);}}
   let t='Keep Practising!';
   if(lives<=0)t='Out of Lives!';
