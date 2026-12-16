@@ -136,7 +136,7 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
-## FERMI-GIVENS: no Core question asks the student to "estimate" a number it gives them (lane: home; tier: Medium; after the #1089 hold lifts, before DAILY-GRID)
+## FERMI-GIVENS: no Core question asks the student to "estimate" a number it gives them (lane: home; tier: Medium; before DAILY-GRID)
 
 What: Jon, 15 Dec 2026, 23:06-23:08: 25 of the 50 Core items in games/fermi-lab/index.html (40 steps) have steps whose hint is "The question tells you.", so the student types back a number from the question (bin lorries: "Houses", 25,000). Jon: rewrite each question so every step is a real estimate, e.g. a town of 85,000 people and the student estimates people per household; "not just write off one of the answers". Rewrites below are Project Claude's (content); Jon reviews by playing.
 
@@ -176,7 +176,7 @@ The 25 items (G = the one locked Given; NEW = was given, now estimated):
 
 Done when: verify-fermi-lab.py's new check passes (no "The question tells you." step in Core, at most one Given, its value in the question), every model answer and follow-up recomputed by the verifier, phone fit for fermi-lab, a line on /updates/ ("Fermi Lab's Core questions: every step is now something to estimate; the number the question gives is shown, not asked for."), then Jon plays a few including the bin lorries.
 
-## DAILY-GRID: the Daily view as one 3x2 grid of matching tiles (lane: home; tier: Small; after the #1089 hold lifts)
+## DAILY-GRID: the Daily view as one 3x2 grid of matching tiles (lane: home; tier: Small; after FERMI-GIVENS)
 
 What: Jon, 15 Dec 2026, 23:05: the Daily view should be a 3x2 grid of tiles that look alike; Daily Fermi landed as a separate fact-style block (#dailyFermiCard, index.html:558-567) outside the grid, so it reads as an afterthought. Make Daily Fermi a tile inside the Daily grid, the same size and look as the four game cards (Fermi Lab's cover picture, the title "Daily Fermi", one line, the play link to games/fermi-lab/?daily=1), still not a .game-card (so search, counts and badges never see it, as DAILY-FERMI decided). Leave the sixth slot ready for the daily brain teaser (DAILY-TWO, its 60 teasers to come from Project Claude): until then the grid shows five tiles without a gap that looks broken, on phone and desktop. Phone fit and the large-screen layer for the home page; a line on /updates/ for Daily Fermi on the home page if none exists.
 
