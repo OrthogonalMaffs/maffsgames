@@ -1,5 +1,29 @@
 # Handover archive: home lane
 
+## Moved 2026-12-16 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
+## 2026-12-14 (home): UK-DAY (one shared UK-date helper for the daily games; Equatle's daily on the UK day; branch claude/uk-day, Medium tier)
+Contract `docs/handover/contracts/2026-12-14-uk-day.md`. `schools/assets/uk-day.js` (MaffsDay) is now the only place a UK date is worked out; equatle, 52dle, free-daily-pizza and maffscards load it. CLOCK_SEED_ALLOW is empty; check-site.py's clock-seed scan fails an unused exception, with five plants; verify-equatle.py's new unit checks London, Auckland and Toronto agree at 12 instants. Comparison on main vs branch, 1 Jan 2026 to 31 Dec 2027 at 12:00 UK: 0 differences in all four games (730 dates each). Canon 7.1.6 and an /updates/ line are in. Phone-fit went red on free-daily-pizza at 1366x768 (Start 757/728), already so on untouched main; fixed in the PR by capping Pizza's own start picture on laptops (30vh, 14vh with Aa; Start 632/618 at 1366x768/1280x720, Aa 666/659) and dropping its stale `1280x720 start` entry from phone-fit-state.json (Jon, 14 Dec). Close-out (merge commit, main's run IDs) rides on the next home contract's first commit.
+Record: agent Claude Code; wall about 1:30; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-14 (home): FQE-PANEL (Four Quadrant Explorer: answers, feedback and Next in one panel over the grid; branch claude/fqe-panel, Medium tier, from docs/queue/next.md)
+
+Done: panel on the edge that does not cover the answer (bottom if both clear), just under the grid when neither edge is clear and it fits; grid sized to the screen's height (min 260 px); Jon's five slip lines; question_id and detail on every question_answered; game off scripts/question-id-warn.json; laptop known-failure entry removed; privacy line; /updates/ line. The verifier checks all of it at 320x568, 375x667, 390x844, 1280x720 and 1366x768, normal and Aa (self-test: 10 plants caught). One exception: after an answer at 320x568 with Aa the panel may cover the point (a read question's point is never covered while it is asked). Next: Gate, then merge on green; delete the item from docs/queue/next.md. The phone-fit tool measures only the first question and does not fail a phone Next: not changed here.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-14 (home): EQUATLE-LB-DATE (the daily leaderboard's date label from MaffsDay, not the device; branch claude/equatle-lb-date, Small tier, from docs/queue/next.md)
+
+Done: `renderLB()` builds the label from `MaffsDay.ukParts()`; verify-equatle.py's uk-day run reads the label in London, Auckland and Toronto and fails a device-date label (plant caught); /updates/ line. Next: Gate, merge on green; delete the item from docs/queue/next.md.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-13 (home): UGH-PLANT-FIXED (check-ugh-stats.py selftest: two game-2 plants given their own fixed counts)
+Contract `docs/history/contracts/2026-12-13-ugh-plant-fixed.md`. MERGED as 680cf71 (#1056) under Jon's one-PR override (13 Dec 20:56); main's runs on 680cf71 all green: check-site 49164832615, phone-fit-full 49164832682, pages build and deployment 49164831350. Plants "a GCSE game as game 2" and "a game 2 at 0.0" now carry a COUNTS plant (game2_counts) built from the repo's file with fixed numbers; selftest 13/13 on 5f63456's counts and on 9f49c65's. Survey (report only, no changes): scripts that name auto-recorded files in a selftest:
+- check-answer-count.py reads the repo's answer-counts.json as a check, not inside a plant: stale or odd counts fail it honestly.
+- fetch-answer-counts.py --selftest plants its own payloads: independent of the repo files.
+- verify-finder.py routes answer-counts.json to its own 404/200 body: independent.
+- serve-stubbed.py pins answer-counts.json and ugh-stats.json to fixed stubs: independent.
+- check-ugh-stats.py other plants run on "the repo's files" (typed answer not exact, whole number at 1 dp, question_answered sent) bite on Q1 of Six Sevens whatever the numbers; they need six-sevens-bruv in counts and launch-dates only.
+
 ## Moved 2026-12-15 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
 ## 2026-12-12 (home): NEW-LOOK-REST (the other 63 games onto the cream theme, one PR each; branches claude/new-look-rest-<slug>, Small tier)
