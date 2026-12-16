@@ -121,6 +121,7 @@ PLAY = """async ([tier, id, values]) => {
   window.__raw('game');
   const lights = [];
   for (let i = 0; i < values.length; i++) {
+    if (q.chain[i].given) { lights.push('given'); continue; }   // FERMI-GIVENS: a locked Given row has no box to type in
     const input = document.getElementById('input-' + i);
     input.value = values[i];
     document.getElementById('submitBtn-' + i).click();
@@ -287,6 +288,31 @@ def item_line(src, iid):
     return m.group(0) if m else ''
 
 
+def check_givens(data, rep):
+    """FERMI-GIVENS (15 Dec 2026): every Core step is a real estimate. A question may give ONE starting number, shown as a
+    locked Given row first in the chain (no hint, no tolerance, no input); no other step may say "The question tells you";
+    the Given's value is in the question's own words."""
+    for q in data['items']:
+        if q['tier'] != 'core':
+            continue
+        iid, chain = q['id'], q['chain']
+        gs = [i for i, s in enumerate(chain) if s.get('given')]
+        if len(gs) > 1:
+            rep[('given', iid)].append(f'{len(gs)} Given rows (at most one)')
+        if gs and gs[0] != 0:
+            rep[('given', iid)].append('the Given row is not first in the chain')
+        for i, s in enumerate(chain):
+            if s.get('given'):
+                if 'hint' in s or 'tolerance' in s:
+                    rep[('given', iid)].append(f'step {i}: a Given carries no hint and no tolerance')
+                if not prompt_states(s['reference'], q['question']):
+                    rep[('given', iid)].append(f'step {i}: the Given value {s["reference"]} is not in the question text')
+            elif 'the question tells you' in s.get('hint', '').lower():
+                rep[('given', iid)].append(f'step {i} ({s["label"]}): hint says the question tells you; make it an estimate or the Given')
+            elif not s.get('hint'):
+                rep[('given', iid)].append(f'step {i} ({s["label"]}): no hint')
+
+
 def check_data(data, src, rep):
     fig = data['fig']
     used = set()
@@ -344,7 +370,7 @@ def check_data(data, src, rep):
                         rep[('source figure', iid)].append(f'the source figure {v} ({name}) is not Brilliant '
                                                            f'against the key {q["acceptedAnswer"]}')
         # built words: stated in the hint or note, never typed on the item's line
-        words = ' '.join([s['hint'] for s in q['chain']] + [q.get('answerNote', '')])
+        words = ' '.join([s.get('hint', '') for s in q['chain']] + [q.get('answerNote', '')])
         line = item_line(src, iid)
         for name, scale in named:
             if name not in fig:
@@ -374,7 +400,7 @@ def play(page, data, rep, counts):
         values = [js_num(s['reference']) for s in q['chain']]
         r = page.evaluate(PLAY, [q['tier'], q['id'], values])
         counts['played'] += 1
-        if any(l != 'green' for l in r['lights']):
+        if any(l not in ('green', 'given') for l in r['lights']):
             rep[('chromium', q['id'])].append(f'references typed in: lights {r["lights"]}')
         if not r['rating'] or not r['rating'].startswith('Brilliant'):
             rep[('chromium', q['id'])].append(f'references typed in: rated {r["rating"]!r}, not Brilliant')
@@ -527,6 +553,7 @@ DAILY = """async () => {
     const q = currentQ, chain = q.chain;
     out.pickedToday = q.id === dailyQuestion(out.today).id;
     for (let i = 0; i < chain.length; i++) {
+      if (chain[i].given) continue;
       document.getElementById('input-' + i).value = chain[i].reference;
       document.getElementById('submitBtn-' + i).click();
     }
@@ -589,6 +616,7 @@ def run(path, browser_play=True, fold_limit=0, raw_probe=False):
             counts['figures'] = len(data['fig'])
             check_data(data, src, rep)
             check_followups(data, rep)
+            check_givens(data, rep)
             if browser_play:
                 play(page, data, rep, counts)
             if raw_probe:
@@ -641,6 +669,11 @@ def selftest():
          lambda s: plant(s, 'acceptedAnswer:110,answerNote:"30 ', 'acceptedAnswer:112.5,answerNote:"30 ')),
         ('an eval_question left in', 'eq_canteen',
          lambda s: plant(s, 'followUp:{step:0,value:800,', 'eval_question:"x",followUp:{step:0,value:800,')),
+        ('a Core step that only types back a number the question gives', 'eq_kettle_boils',
+         lambda s: plant(s, 'chain:[{label:"People in a household",hint:"The UK average is between 2 and 3.",unit:"people",reference:2.4,tolerance:{green:1.3,amber:1.6}},{label:"Boils per person per day"',
+                         'chain:[{label:"People in a household",hint:"The question tells you.",unit:"people",reference:2.4,tolerance:{green:1.3,amber:1.6}},{label:"Boils per person per day"')),
+        ('a Given whose number is not in the question', 'eq_bin_lorries',
+         lambda s: plant(s, '{label:"People",given:true,unit:"people",reference:85000}', '{label:"People",given:true,unit:"people",reference:95000}')),
         ('a stored figure with no source URL', 'ukPowerPerPerson',
          lambda s: plant(s, 'url:"https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025"}},\npackedLunchShare',
                          'url:""}},\npackedLunchShare')),
