@@ -163,6 +163,7 @@ MIGRATED = [
     "eigenvector-engine",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "angle-ace",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "modular-battle",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "matrix-crunch",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
@@ -176,7 +177,7 @@ NOT_YET = [
     "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
-    "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
+    "complex-converter", "characteristic-quest", "eigenvalue-extractor",
         
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
