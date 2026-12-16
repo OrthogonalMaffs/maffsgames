@@ -48,6 +48,13 @@
 - Still owed: the other listed games (matrix-crunch needs its matrix shown, formula-forge/formula-unlocked need their wording read, percentage-flip is typed).
 - Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
+## 2026-12-16 (home): ANALYTICS-FIELDS batch 3 (branch claude/analytics-fields-3, Small tier, from docs/queue/next.md)
+
+- Seven more games' `game_completed` send `questions_correct` in place of `accuracy`: eigenvector-engine, formula-forge and formula-unlocked (correctN), equatle (1 if won, else 0), estimation-golf (holes at or under 3), factor-race (`_frCorrect`), fraction-equivalence (`_feCorrect`). NOT_YET 40 to 33.
+- Left on NOT_YET: fermi-lab. Its `accuracy` is the green-step percentage; a question-level count of right answers needs a rule (a question counts when its final estimate is inside the green band?). For Project Claude to say.
+- Per Jon (16 Dec), the per-game verifiers were not run locally; the Gate runs them. check-analytics-fields --check and --selftest pass.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-16 (home): ANALYTICS-FIELDS batch 2 (branch claude/analytics-fields-2, Small tier, from docs/queue/next.md)
 
 - Eight more games' `game_completed` send `questions_correct` in place of `accuracy`: bearing-blitz (sunkCount), characteristic-quest, dimension-checker, eigenvalue-extractor and correlation-or-coincidence (correctN), chart-interrogator (qFirstTry, right first time), complex-converter (its three modes: rCorrect, rounds x 5 less wrong, hits), differentiation-duel (_ddCorrect). `scripts/check-analytics-fields.py` NOT_YET shrinks from 48 to 40; the todo row says so.

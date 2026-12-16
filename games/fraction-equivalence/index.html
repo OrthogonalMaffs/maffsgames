@@ -432,8 +432,8 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('finalScore').textContent=score;
   document.getElementById('goDetail').textContent=`${QUESTIONS} questions, max streak was ${streak}`;
   window._ggAbandoned=false;
-  var _feAcc=Math.round(((window._feCorrect||0)/QUESTIONS)*100);
-  mfg('game_completed',{game_slug:'fraction-equivalence',level:gameLevel,score:score,questions_answered:QUESTIONS,accuracy:_feAcc});
+  var _feOk=window._feCorrect||0;
+  mfg('game_completed',{game_slug:'fraction-equivalence',level:gameLevel,score:score,questions_answered:QUESTIONS,questions_correct:_feOk});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('fraction-equivalence',gameLevel,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('fraction-equivalence',gameLevel,score,QUESTIONS).catch(function(){});}
   var _pbOld=getBest();if(score>_pbOld){mfg('personal_best_set',{game_slug:'fraction-equivalence',level:gameLevel,score:score,previous_best:_pbOld});}
   saveBest(score);renderLB();

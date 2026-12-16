@@ -442,11 +442,11 @@ const endGame = MaffsLock.finishOnce(function () {
   MaffsLock.screen(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent = score;
 
-  const accuracy = Math.round(((window._frCorrect||0) / QUESTIONS) * 100);
+  const _frOk = window._frCorrect||0;
   document.getElementById('goDetail').textContent = `${QUESTIONS} questions completed`;
 
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'factor-race',level:gameLevel,score:score,questions_answered:QUESTIONS,accuracy:accuracy});
+  mfg('game_completed',{game_slug:'factor-race',level:gameLevel,score:score,questions_answered:QUESTIONS,questions_correct:_frOk});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('factor-race',gameLevel,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('factor-race',gameLevel,score,QUESTIONS).catch(function(){});}
   var _pbOld=getBest();if(score>_pbOld){mfg('personal_best_set',{game_slug:'factor-race',level:gameLevel,score:score,previous_best:_pbOld});}
   saveBest(score);

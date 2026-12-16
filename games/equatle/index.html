@@ -757,7 +757,7 @@ function submit(){
 
 // Once per session (MaffsLock.finishOnce): game_completed and the local history can never be recorded twice.
 const finishGame=MaffsLock.finishOnce(function(won){
-  {G.status=won?'won':'lost';G.t1=Date.now();recStats(won,G.guesses.length);renderSbar();window._ggAbandoned=false;mfg('game_completed',{game_slug:'equatle',level:'all',score:won?G.guesses.length:0,questions_answered:G.guesses.length,accuracy:won?100:0});
+  {G.status=won?'won':'lost';G.t1=Date.now();recStats(won,G.guesses.length);renderSbar();window._ggAbandoned=false;mfg('game_completed',{game_slug:'equatle',level:'all',score:won?G.guesses.length:0,questions_answered:G.guesses.length,questions_correct:won?1:0});
   // LEADERBOARD HELD - this game is lower-is-better. It submits guesses-used, and the boards rank
   // high score first, so a 6-guess scrape would beat a 2-guess win and a 2-guess win would sit
   // barely above a loss. Held until scoring modes exist: docs/next-contract-leaderboard-modes.md,

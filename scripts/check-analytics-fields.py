@@ -21,14 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 NOT_YET = set([
-    'eigenvector-engine',
-    'equatle',
-    'estimation-golf',
-    'factor-race',
     'fermi-lab',
-    'formula-forge',
-    'formula-unlocked',
-    'fraction-equivalence',
     'glorious-gantt',
     'graph-sketcher',
     'graph-transformer',
