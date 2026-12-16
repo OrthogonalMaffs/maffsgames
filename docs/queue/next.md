@@ -8,14 +8,17 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## OP-CLAIM: OP for Secondary stops making an unsourced claim and loses its emoji (lane: either; tier: Small)
+## HC-FACTOR-SIGNS: The HC Factor's sign step says the words, the words lead, every game is balanced across the three sign cases, the one-apart trick is taught, and every round's bank is replayable (lane: either; tier: Medium; next for home, before MN-CORE)
 
-What: Project Claude, 16 Dec 2026; Jon agreed 16:40. op/index.html:474 states as fact "The biggest predictor of a student struggling in Year 7 maths isn't which primary school they attended - it's a small number of specific gaps arriving from Year 6." with no source; a teacher can't check it (the platform's "the maths must be right" covers claims too). Reword it as a plain statement of what the page does, no claim about predictors, e.g. "Year 7 builds on a few things from Year 6: negative numbers, the first steps of algebra, substituting into formulae and decimals. These games practise exactly those." Also op/index.html:337 starts "&#128197; Starting secondary in September?": remove the decorative calendar emoji (canon §7.5, no decorative emoji on the portal). Check the rest of /op/ for any other unsourced claim or emoji and fix them the same way. A /updates/ line. Done when: the page makes no claim it can't back and shows no emoji.
+What: Jon played The HC Factor round 6, 16 Dec 2026, 19:22-19:23. (A) "we use words. Both positive, both negative, one of each, the words need to take the focus more than the brackets." (B) "first 3 questions have all be negative C questions ... first 4 questions now": measured by Project Claude, round 6's bank (schools/assets/hc-factor-gen.js bank(6)) holds 23 one-of-each (c < 0), 9 both positive, 8 both negative; round 5's 22, 12, 6; rounds 5 and 6 have one kind each (STAGES, lines 189-190), so session() (line 319), which takes the kinds in turn, cannot balance them: the first three of a game are all c < 0 in 17% of games (20,000 simulated). Root cause of (B): the sign case is not a kind. Class: the shared generator, rounds 5 and 6 together.
+1. hc-factor-gen.js: rounds 5 and 6 get three kinds, 'pos' (both positive), 'neg' (both negative), 'mix' (one of each); gen() makes a question of the asked case (choose the signs of p and r to fit, magnitudes random as now); the bank keeps at least 13 distinct of each (40 or more per round); session() then gives two of each in six, in a shuffled order. Board keys and marks unchanged.
+2. Words: SIGN_OPTIONS (line 157) becomes ['Both positive', 'Both negative', 'One of each']; the reasons say the words (line 165 "so both +." / "so both −." become "so both positive." / "so both negative."; lines 175 and 177 "Two + signs ... both signs are −." / "Two − signs ... both signs are +." become "Two positive signs ... so both signs are negative." / "Two negative signs ... so both signs are positive.").
+3. games/hc-factor/index.html: in each sign button the words come first and lead (bold, about 1.2rem, var(--text)); the bracket form follows, smaller and muted (lines 85-88; buildSigns about line 302 puts the name before the brackets).
+4. scripts/verify-hc-factor.py: every bank meets 1's counts; every session of rounds 5 and 6 over many seeds has exactly two of each case; a planted unbalanced session is caught; strings it reads updated. The answer-lock play still taps by index.
+5. The "one apart" trick (Jon, 19:24: "spotting the 1 difference between b and c is a trick we should highlight"). Round 6 (and the round 6 worked lines): when |b| and |c| differ by exactly 1, the two numbers are always 1 and |c| (no other factor pair of |c| can sum or differ to |c| +/- 1), so the feedback after the answer (right or wrong) and the worked lines add, as their first line: "Spot it: b and c are one apart (8 and 9), so the numbers are 1 and 9." with the question's own values in KaTeX, then the sign rule as now. Every round 6 question with a 1 or -1 as one of its numbers shows it; no other question does. verify-hc-factor.py checks both directions and a planted wrong trigger (a question with numbers 2 and 5 showing it) is caught.
+6. Replayable banks, every round (Jon, 19:27: "this is a game that would be used a lot in lessons, this is a core skill for GCSE students"). Today every round's bank is a fixed 40 (BANK_SIZE, line 308) and a game takes 6, so two games in a row share a question about 64% of the time and a student has seen the round after about seven games. Each round's bank becomes the whole set of distinct questions its generator can make (round 1: 144; round 2: its three kinds, about 300; round 4: 171; rounds 5 and 6: 162 = 45 both positive + 45 both negative + 72 one of each), enumerated rather than sampled; where a round's set is larger than about 500 (round 3), at least 300 distinct, fixed seed. session() keeps taking the kinds in turn (and, in rounds 5 and 6, the three sign cases two each) and draws without repeats within a game. verify-hc-factor.py recomputes every question of every bank (all of them, not a sample) and states each bank's size; the 40 minimum stays the rule's floor. Board keys and marks unchanged.
+Its width comes with GAME-WIDTH, not here. Unlisted: no /updates/ line.
 
-
-## PHONE-OVERFLOW-THREE: Tax Theft, Component Crusher and Gradient Hunter stop scrolling sideways on a 320px phone (lane: cloud; tier: Small)
-
-What: Jon, 16 Dec 2026, 18:28; the same shape as PHONE-OVERFLOW-TWO (#1112). Three LISTED games still overflow 320px at their start screens (scripts/checker-allowlist.json tier1_phone_overflow): tax-theft 484px (div.input-panel; div.payslip-panel), component-crusher 334px (div.canvas-panel; div.right-panel), gradient-hunter 327px (canvas#graphCanvas). Fix each page's own layout (panels stack, canvas scales to its container keeping its aspect ratio), keep every control reachable and the drawing readable at 320x568, remove each allowlist entry and its phone-fit-state entries in the PR that fixes it, and rewrite todo §3.9 (TODO-TRIM). Cloud lane because component-crusher and gradient-hunter are still in NOT_YET: fix those two inside their NEW-LOOK-REST batch (one PR, no second touch of the page); tax-theft (already migrated) can go any time. A /updates/ line for each. glorious-gantt's entry stays (unlisted; GANTT-REBUILD).
 
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
@@ -30,10 +33,12 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
 
+Added 16 Dec 2026 (Jon, GAME-WIDTH): once GAME-WIDTH's PR 1 has merged (the shared width rule in theme.css), each game you migrate drops its own .container/.panel width override and takes the shared rule, in the same commit.
+
 What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed (Fermi Lab is already migrated, check-theme.py:157, and DAILY-FERMI merged in #1086: nothing waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
 Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
 
-## MN-CORE: the level table, three new levels, shared voice and shared rekenrek (lane: home; tier: Shared; next for home, before ANSWER-AUDIT-WIDEN)
+## MN-CORE: the level table, three new levels, shared voice and shared rekenrek (lane: home; tier: Shared; after HC-FACTOR-SIGNS, before ANSWER-AUDIT-WIDEN)
 
 What: Jon, 16 Dec 2026, 16:27-17:49: a new strand for Reception to Year 2 (the NCETM's Mastering Number, at Iona's school), on a classroom touch screen; this builds its shared base. Four PRs, each reviewed by Project Claude.
 
@@ -86,6 +91,65 @@ STOP IF:
 - A check still fails after your second fix (the standing rule); a push is refused (never force).
 ```
 
+## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
+
+What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
+
+```
+GAME-WIDTH. Home lane, Shared tier (shared stylesheet; every game page): PRs as below, each stopping at Gate green for Project Claude's review in decisions.md. After MN-CORE. From Project Claude, 16 Dec 2026; Jon approved 19:24 ("Every game at once"). Model: Sonnet, effort high.
+
+TASK: Make every game use the width of the screen it is on, from one shared rule, instead of each page's own narrow column.
+
+ROOT CAUSE: Each game page sets its own column width (.container max-width: 37 pages 760px, 21 pages 720px, others 560-1240px; many with an inner .panel capped at 600px, e.g. games/hc-factor/index.html:32,41), and schools/assets/large-screen.js zooms a page only when the window is at least 1500px wide (its rule a). So on laptops, classroom screens under 1500px and tablets in landscape a game sits in a strip about half the screen wide.
+
+CLASS CHECK: Architectural: the column width is the same decision made separately in about 75 pages. One rule in schools/assets/theme.css decides it; the pages' own width overrides go. Reading text keeps a comfortable measure (at most about 70ch) inside the wider column.
+
+EXACT CHANGE:
+1. Survey first (in the first PR's body): every game page's container and panel widths, which pages override, and any page whose layout depends on its fixed width (canvas sizes, absolute positions, drag code reading widths). Those are listed and left on their own width, with the reason.
+2. schools/assets/theme.css: one game column rule (a token such as --game-width, about min(1100px, 100% - 2rem)) for the page container, inner panels filling it, paragraphs of reading text capped near 70ch, answer buttons and grids allowed the full column.
+3. PR 1: the rule, and The HC Factor adopting it (its .container and .panel width overrides removed) as the pilot. Jon looks at it before PR 2.
+4. PR 2 onward: the migrated games (MIGRATED in scripts/check-theme.py) drop their own width overrides, about 15 a PR. Games still in NOT_YET take the shared width inside their NEW-LOOK-REST batch (the cloud lane is told in its queue item; this contract does not touch them).
+5. Each PR: phone-fit (on the PR) and the large-screen measurement re-run for the pages it changes; data/large-screen.json refreshed by scripts/measure-large-screen.py, never by hand; a /updates/ line ("Games now use more of the screen on laptops and classroom screens.") on PR 2 only.
+6. Canon §7.5 one paragraph (the width rule) and §12 GAME-WIDTH.
+
+DO NOT TOUCH: any game's questions, marking, logging or behaviour; large-screen.js's zoom rules (only its measured data); the cloud lane's in-flight NEW-LOOK-REST pages; canon §0.
+
+SUCCESS CONDITION: one width rule in theme.css; no migrated game keeps its own width override except the surveyed exceptions; phone-fit and large-screen green for every changed page; Jon has seen the HC Factor pilot.
+
+STOP IF: a page's layout breaks at the wider width in a way its own CSS can't absorb without changing behaviour (list it, leave it on its width); phone-fit or large-screen fails for a reason not understood after a second fix; a push is refused.
+```
+
+## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
+
+What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
+
+```
+MAFFSEXPR-V2. Home lane, Shared tier (schools/assets/expr-input.js is shared): stop at Gate green for Project Claude's review in decisions.md. After GAME-WIDTH. From Project Claude, 16 Dec 2026; Jon approved 19:39. Model: Sonnet, effort high.
+
+TASK: Widen MaffsExpr so the next games can use it (Sequence Solver's nth term, Index Laws, Like Terms Collector): any lowercase letters, several letters in one answer, and whole-number powers including negative ones, with The HC Factor's behaviour unchanged and no other game adopting it.
+
+ROOT CAUSE: MaffsExpr v1 (schools/assets/expr-input.js, header lines 15-18, MAXDEG = 3 at line 41, the letter refusal at line 107) reads one letter, powers up to 3 and whole-number coefficients, with a dense one-variable polynomial inside, so nth terms in n need only the existing option but Index Laws (x^7, 6x^7, a^-2 x a^5, from games/index-laws/index.html) and Like Terms Collector (3a + 2b) cannot be typed at all.
+
+CLASS CHECK: Architectural: one shared reader widened in one place, with one representation (terms as letter-power maps) every game will share, rather than each game parsing its own answers.
+
+EXACT CHANGE:
+1. Inside: a sparse polynomial, a map from each monomial (letters with whole-number powers, negative allowed) to its whole-number coefficient, used for value comparison. v1's dense poly is still returned unchanged for a one-letter caller, so The HC Factor reads exactly what it reads today.
+2. Options: mount(host, {letters: ['x'] (default) | ['n'] | ['a','b'] | 'any', maxPower: 3 (default) up to 12, negativePowers: false (default)}). Defaults reproduce v1 exactly. A letter not allowed still gets "Use x as the letter." (or the list, "Use a or b.").
+3. Grammar additions, only when the options allow them: several letters and products of them (3ab, a^2b, 2xy); powers to maxPower; negative powers typed x^-2 or x^(-2) and read back as x^{-2}; implicit multiplication between letters. Decimals, division, fractional powers, roots and functions are still refused with a reason (they come with the game that needs them).
+4. mark() forms: the v1 forms unchanged; new 'simplified' (one term per monomial, coefficients collected, each letter once per term with its powers added, any order of terms and of letters within a term), which Index Laws' "simplify" answers need. Value first, then form, exactly as v1.
+5. Read-back TeX from the tree, letters in alphabetical order within a term, highest total power first.
+6. scripts/test-expr-input.py: every v1 case unchanged and passing (The HC Factor's answers typed four ways each); new cases for each option and form (nth term 3n + 2 with letters ['n']; x^3 * x^4 -> x^7; 2x^2 * 3x^5 -> 6x^7; a^-2 * a^5 -> a^3 with negativePowers; 3a + 2b + a -> 4a + 2b); plants caught: a v1 caller seeing a letter it did not allow accepted; x^2 y read as x^(2y); a^-2 read as a^2; uncollected a + a accepted as 'simplified'.
+7. Canon §12 MAFFSEXPR-V2 and the header comment updated. No /updates/ line (nothing a student sees changes).
+
+DO NOT TOUCH: any game page, The HC Factor included (its behaviour must be identical); keypad.js (a letters keypad comes with the first game that needs it); docs/queue/ beyond the lane's own lines.
+
+SUCCESS CONDITION: the test passes with every v1 case unchanged and every plant caught; The HC Factor's verifier and play-through pass untouched; Project Claude's approval in decisions.md; merged on green.
+
+STOP IF: keeping v1's output identical for The HC Factor turns out impossible with the new inside (report what differs); a check still fails after your second fix; a push is refused.
+```
+
+Adoption (Jon, 19:39): Sequence Solver's nth term, Angle Ace's typed angle, Index Laws, The 6 P's and the number-box games are queued only after Jon lists The HC Factor.
+
 ## LEND-ME-A-FIVER: the first Mastering Number game, merged unlisted (lane: cloud; tier: Medium; as soon as MN-CORE has merged, before the next NEW-LOOK-REST batch)
 
 What: Jon, 16 Dec 2026: "it directly impacts my daughter's education so we're doing it". Waits for MN-CORE's four PRs; then the cloud lane takes it between NEW-LOOK-REST batches.
@@ -134,6 +198,10 @@ STOP IF:
 - A check still fails after your second fix (the standing rule); a push is refused (never force).
 ```
 
+## PHONE-OVERFLOW-THREE: Tax Theft, Component Crusher and Gradient Hunter stop scrolling sideways on a 320px phone (lane: cloud; tier: Small)
+
+What: Jon, 16 Dec 2026, 18:28; the same shape as PHONE-OVERFLOW-TWO (#1112). Three LISTED games still overflow 320px at their start screens (scripts/checker-allowlist.json tier1_phone_overflow): tax-theft 484px (div.input-panel; div.payslip-panel), component-crusher 334px (div.canvas-panel; div.right-panel), gradient-hunter 327px (canvas#graphCanvas). Fix each page's own layout (panels stack, canvas scales to its container keeping its aspect ratio), keep every control reachable and the drawing readable at 320x568, remove each allowlist entry and its phone-fit-state entries in the PR that fixes it, and rewrite todo §3.9 (TODO-TRIM). Cloud lane because component-crusher and gradient-hunter are still in NOT_YET: fix those two inside their NEW-LOOK-REST batch (one PR, no second touch of the page); tax-theft (already migrated) can go any time. A /updates/ line for each. glorious-gantt's entry stays (unlisted; GANTT-REBUILD).
+
 ## FLAKE-UPLOAD: merge-pr.py re-runs an artifact-upload timeout once by itself (lane: cloud; tier: Shared; next small item between NEW-LOOK-REST batches)
 
 What: Jon's review, 16 Dec 2026: #1109's Gate failed only because a Tier 3 shard's artifact upload timed out (its play-through passed, 36 PASS, 0 FAIL); merge-pr.py's one automatic rerun covers only start-up steps, so the home lane re-ran by hand, which AGENTS.md does not allow.
@@ -155,6 +223,12 @@ SUCCESS CONDITION: selftest passes with its plant caught; a PR whose only failur
 
 STOP IF: the upload step names cannot be read reliably from the run's jobs API; a check still fails after your second fix; a push is refused.
 ```
+
+## GOLF-HEADER: Estimation Golf's ball goes in the hole, and its header, scorecard and a start screen (lane: cloud; tier: Small; take it between NEW-LOOK-REST batches, right after FLAKE-UPLOAD: a live game's picture contradicts its score)
+
+What: docs/todo.md rows GOLF-HEADER and GOLF-START-ART: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Jon ruled GOLF-START-ART (14 Dec 2026): Golf gets a start screen holding its unused assets/start.webp, then comes out of PARKED in scripts/apply-start-art.py. Equatle and Factor Theorem stay as they are (live boards, no cover): take them off that row.
+
+Added 16 Dec 2026 (Jon, 19:28, playing it: "hole in one, but the ball stays outside the hole? makes no sense, this is like curling friction all over again"). The ball can never reach the cup: line 876 sets its distance as 0.12 + proximity * 0.82 (at most 94% of the way, even at 0% error), and moveBall() (line 921) stops the ball's left edge at 50px from the fairway's right end while the cup (.hole-cup, about line 380) sits 22-37px from it; the ball also rides 6px above the ground (.ball bottom:6px) while the cup is at ground level. Fix (local to this page): read the cup's position from the DOM; give each scoring band (BANDS, line 730) its own resting distance from the cup, monotonic: Hole in One sinks into the cup (the ball ends centred on it and drops in), Eagle on the lip, Birdie just short, then Par, Bogey, Double, Triple each further back; never past the cup. The picture must agree with the score on every band, on a phone, a laptop and a large screen. A check that plays one shot per band and asserts the ball's final position against the cup (in the game's verifier or the play-through). A /updates/ line.
 
 ## PER-PAGE-DEPS: a merge to one game stops sending every other game's PR back (lane: cloud; tier: Shared; after NEW-LOOK-REST)
 
@@ -211,10 +285,6 @@ What: canon §7.6.1 and docs/history/contracts/2026-12-10-aa-phone-fold.md: fold
 Each game: add the classes to its own feedback picture, spare options and secondary working; never hide the reason line or the answer; remove the game's Aa known-failure entries that now pass (lists only shrink); where an entry still fails, keep it with its new, lower figure from CI and say why in the PR.
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
-
-## GOLF-HEADER: Estimation Golf's header, scorecard and a start screen (lane: cloud; tier: Small)
-
-What: docs/todo.md rows GOLF-HEADER and GOLF-START-ART: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Jon ruled GOLF-START-ART (14 Dec 2026): Golf gets a start screen holding its unused assets/start.webp, then comes out of PARKED in scripts/apply-start-art.py. Equatle and Factor Theorem stay as they are (live boards, no cover): take them off that row.
 
 ## BETTER-VALUE-AA-SIDEWAYS: Better Value scrolls sideways in Aa at 320x568 (lane: either; tier: Small)
 
