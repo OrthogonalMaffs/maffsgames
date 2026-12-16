@@ -8,11 +8,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## PHONE-OVERFLOW-TWO: Trig Wars and the spec map stop scrolling sideways on a 320px phone (lane: either; tier: Small)
-
-What: todo 1.34, the two oldest live faults on listed pages and in no lane's list (Project Claude, 16 Dec 2026). scripts/checker-allowlist.json tier1_phone_overflow: games/trig-wars/index.html at load and start, 711px wide (div.top-bar; canvas#battlefield; div.game-ui), and spec-map/index.html at load, 540px (span.spec-board; table). Fix each page's own layout so it fits 320px (the canvas scaled to its container with its aspect ratio kept, the spec map's table able to wrap or scroll inside its own box, never the page), remove each allowlist entry in the PR that fixes it (Tier 1 fails a stale entry), and rewrite todo 1.34 (TODO-TRIM). Trig Wars must stay playable: the angle and power controls reachable and the shot visible at 320x568. One PR per page or one for both. A /updates/ line for each.
-
-
 ## PHONE-OVERFLOW-THREE: Tax Theft, Component Crusher and Gradient Hunter stop scrolling sideways on a 320px phone (lane: cloud; tier: Small)
 
 What: Jon, 16 Dec 2026, 18:28; the same shape as PHONE-OVERFLOW-TWO (#1112). Three LISTED games still overflow 320px at their start screens (scripts/checker-allowlist.json tier1_phone_overflow): tax-theft 484px (div.input-panel; div.payslip-panel), component-crusher 334px (div.canvas-panel; div.right-panel), gradient-hunter 327px (canvas#graphCanvas). Fix each page's own layout (panels stack, canvas scales to its container keeping its aspect ratio), keep every control reachable and the drawing readable at 320x568, remove each allowlist entry and its phone-fit-state entries in the PR that fixes it, and rewrite todo §3.9 (TODO-TRIM). Cloud lane because component-crusher and gradient-hunter are still in NOT_YET: fix those two inside their NEW-LOOK-REST batch (one PR, no second touch of the page); tax-theft (already migrated) can go any time. A /updates/ line for each. glorious-gantt's entry stays (unlisted; GANTT-REBUILD).
