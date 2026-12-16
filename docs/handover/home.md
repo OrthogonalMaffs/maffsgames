@@ -22,7 +22,7 @@
 
 - Trig Wars (todo 1.34): the battlefield canvas scales to its container (`max-width:100%; height:auto`, its drawing size unchanged), the game-ui grid is no wider than the screen and stacks to one column at 700px and under, and the top bar wraps. Measured at 320x568: scrollWidth 320 at load and after the briefing; angle, power and Fire are reachable and the shot area is visible.
 - Spec map: at 768px and under the heading and the table cells wrap (`overflow-wrap:anywhere`, the fixed ref and topic widths released); scrollWidth 320.
-- Removed the three `tier1_phone_overflow` entries (trig-wars load and start, spec-map load). Todo 1.34 moved word for word to docs/history/todo-done.md. Two /updates/ lines.
+- Removed the three `tier1_phone_overflow` entries (trig-wars load and start, spec-map load) and trig-wars' two sideways entries in `scripts/phone-fit-state.json` (normal and aa); I missed those first, and the PR's phone-fit failed them as stale (my fault, fixed in the same PR). Todo 1.34 moved word for word to docs/history/todo-done.md. Two /updates/ lines.
 - Per Jon (16 Dec), the Gate runs the verifiers; I measured only the two pages' width with one local browser load each.
 - Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
