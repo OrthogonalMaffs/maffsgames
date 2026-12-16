@@ -473,7 +473,7 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('finalScore').textContent=score;
   document.getElementById('statsLine').innerHTML='Coordinate Geometry Dash<br>'+correctN+'/'+total+' correct ('+pct+'%)<br>'+(level==='gcse'?'GCSE':'A-Level');
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'coordinate-geometry-dash',level:level,score:score,questions_answered:total,accuracy:pct});
+  mfg('game_completed',{game_slug:'coordinate-geometry-dash',level:level,score:score,questions_answered:total,questions_correct:correctN});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('coordinate-geometry-dash',level,score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('coordinate-geometry-dash',level,score);}}
   show('results');
 });
