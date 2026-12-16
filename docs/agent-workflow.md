@@ -27,13 +27,13 @@ Project Claude sets the tier in the contract; when unsure, classify it Shared. S
 | Medium | Several games, one shared file for a new game, verifier rework | Full | After merge |
 | Shared | Infrastructure multiple games load or CI runs, shared assets, analytics, Firebase, roster format or gate files | Full | Before merge |
 
-Shared work waits because one fault can affect many games and existing checks cannot prove every behaviour. Merge authority and holds are specified in the rulebook.
+Shared work waits because one fault can affect many games and existing checks cannot prove every behaviour. It waits for Project Claude's review, recorded as “#N approved” in docs/queue/decisions.md (Jon, 15 Dec 2026; canon §12, SHARED-APPROVAL); Jon is still the gate for listing or unlisting a game, new data collection, deleting data and spending money. Merge authority and holds are specified in the rulebook.
 
 ## 3. Lifecycle and evidence
 
 Jon sets priorities through Project Claude, who investigates main and handover Queues, answers CLASS CHECK and supplies the contract. The implementer follows AGENTS.md, produces the scoped change and opens a PR containing the contract and report below.
 
-For Shared work, write “Ready for architect review” when the Gate is green. Jon relays the PR for Project Claude to review the actual GitHub diff. Findings follow §4; approval is recorded in the handover. Visible work is accepted after Jon plays it.
+For Shared work, write “Ready for architect review” when the Gate is green. Project Claude reviews the actual GitHub diff. Findings follow §4; approval is recorded as “#N approved” in docs/queue/decisions.md. Visible work is accepted after Jon plays it.
 
 | State | Evidence |
 |---|---|

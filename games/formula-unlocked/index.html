@@ -774,7 +774,7 @@ const finishGame=MaffsLock.finishOnce(function(){
   document.getElementById('finalScore').textContent=score;
   document.getElementById('statsLine').innerHTML=
     lvlNames[level]+' mode<br>'+correctN+'/'+total+' correct ('+pct+'%)<br>Hints used: '+hintsTotal;
-  window._ggAbandoned=false;mfg('game_completed',{game_slug:'formula-unlocked',level:level,score:score,questions_answered:total,accuracy:pct});
+  window._ggAbandoned=false;mfg('game_completed',{game_slug:'formula-unlocked',level:level,score:score,questions_answered:total,questions_correct:correctN});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('formula-unlocked',level,score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('formula-unlocked',level,score);}}
   var _pbKey='funlock_best_'+level;var _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');if(score>_pbOld){mfg('personal_best_set',{game_slug:'formula-unlocked',level:level,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score);}
   show('results');

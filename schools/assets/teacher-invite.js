@@ -61,7 +61,7 @@
     // Inline, so a game's own rules for p (often by id) cannot resize or hide it.
     var st = target.style;
     st.display = 'block'; st.margin = '12px auto 0'; st.padding = '0'; st.maxWidth = '100%';
-    st.fontSize = '0.8rem'; st.lineHeight = '1.4'; st.textAlign = 'center';
+    st.fontSize = '0.8rem'; st.lineHeight = 'var(--aa-lh, 1.4)'; st.textAlign = 'center';
     target.textContent = '';
     target.appendChild(a);
     return target;

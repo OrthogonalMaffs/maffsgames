@@ -227,6 +227,27 @@
   .fact-share-btn.copied{border-color:var(--teal);color:var(--teal)}
   /* The Ugh, stats card (UGH-STATS-HOME): the fact card's look, shown only with the Statistics topic. */
   .topic-card[hidden]{display:none}
+  .daily-tile-link{display:flex;flex-direction:column;flex:1;color:inherit;text-decoration:none}
+  .daily-tile{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none;transition:transform 0.12s ease,box-shadow 0.12s ease}
+  .daily-tile:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+  .daily-tile:hover .play-btn{background:var(--teal);color:var(--white)}
+  .daily-tile:hover .play-btn::after{transform:translateX(3px)}
+  .daily-tile[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){.daily-tile{transition:none}.daily-tile:hover{transform:none}}
+  /* The Daily view: tiles two columns wide of six, so five tiles read as three over two, the two centred, not as a gap; a
+     sixth (DAILY-TWO) fills the row with no change. On a tablet, four columns: two a row, the odd last one centred. */
+  .games-grid.daily-view{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .games-grid.daily-view>a,.games-grid.daily-view>.daily-tile{grid-column:span 2}
+  .games-grid.daily-view>.dg-start2{grid-column:2/span 2}
+  @media (max-width:960px){
+    .games-grid.daily-view{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .games-grid.daily-view>.dg-start2{grid-column:span 2}
+    .games-grid.daily-view>.dg-mid{grid-column:2/span 2}
+  }
+  @media (max-width:600px){
+    .games-grid.daily-view{grid-template-columns:1fr}
+    .games-grid.daily-view>a,.games-grid.daily-view>.daily-tile,.games-grid.daily-view>.dg-start2,.games-grid.daily-view>.dg-mid{grid-column:auto}
+  }
   .topic-card .fact-accent{background:var(--teal)}
   .topic-card .fact-title{margin:0 0 6px}
   .topic-card .fact-hook{margin:0 0 12px}
@@ -2670,6 +2691,23 @@
     </div>
   </a>
 
+  <!-- DAILY FERMI TILE (DAILY-GRID): the Daily view's fifth tile, built to look like a game card and sit in the same grid.
+       Deliberately not a.game-card (it is a mode of Fermi Lab, which has its own card): allCards, search, counts and the
+       badges never see it. applyFilters() shows it in the Daily view only and keeps it last. -->
+  <div class="daily-tile" id="dailyFermiCard" data-mfg-section="daily-fermi" hidden>
+  <a href="games/fermi-lab/?daily=1" class="daily-tile-link" data-mfg-item="daily-fermi">
+    <img class="card-cover" src="/docs/art/covers/fermi-lab-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
+    <div class="card-accent" style="background:var(--core)"></div>
+    <div class="card-content">
+      <div class="card-title">Daily Fermi</div>
+      <div class="card-desc">One Core Maths estimation question a day, the same for everyone, with its follow-up. Ranked by how close your estimate is.</div>
+      <div class="card-footer">
+        <div class="play-btn">Play</div>
+      </div>
+    </div>
+  </a>
+  </div>
+
 </div>
 
 <!-- Outside every .games-grid: applyFilters() hides a grid with no card showing, and it hid this message with it
@@ -2967,6 +3005,16 @@ function applyFilters() {
   // above counts, searches or badges it.
   var ughCard = document.getElementById('ughStatsCard');
   if (ughCard) ughCard.hidden = activeTopics.indexOf('statistics') === -1;
+  var dfCard = document.getElementById('dailyFermiCard');   // DAILY-GRID: a tile in the Daily grid, last
+  var inDaily = !filtering && view === 'daily';
+  if (dfCard) { dfCard.hidden = !inDaily; if (inDaily) main.appendChild(dfCard); }
+  main.classList.toggle('daily-view', inDaily);
+  // Five tiles centre the last two (desktop); an odd count centres the last one (tablet). The hidden cards sit in the grid
+  // too, so this is counted here, not by :nth-child.
+  var tiles = inDaily ? list.concat(dfCard ? [dfCard] : []) : [];
+  allCards.concat(dfCard ? [dfCard] : []).forEach(function(c) { c.classList.remove('dg-start2', 'dg-mid'); });
+  if (tiles.length % 3 === 2) tiles[tiles.length - 2].classList.add('dg-start2');
+  if (tiles.length % 2 === 1) tiles[tiles.length - 1].classList.add('dg-mid');
 }
 
 // Most played: the games with the most answers (the last 28 days, else all time) in the daily counts file, highest first, ties by title. Trusted on
@@ -3389,17 +3437,18 @@ loadFact();
   function buildTickerItem(s, dup) {
     var cls = s.highScore ? ' high-score' : s.weeklyBest ? ' weekly-best' : '';
     var levelStr = s.level && s.level !== '' ? ' <span class="time-ago">(' + esc(s.level) + ')</span>' : '';
+    var shown = function(v) { return window.MaffsLeaderboard && MaffsLeaderboard.shownScore ? MaffsLeaderboard.shownScore(s.slug, s.levelKey, v) : v; };   // DAILY-FERMI: the daily's number is never shown raw
     var href = tickerHref(s.slug, s.levelKey);   // never empty: annotateAndRender() keeps only scores onPortal()
     var name = 'Play ' + s.game + (s.level ? ' (' + s.level + ')' : '') + ': ' +
-      (s.highScore ? 'high score ' : s.weeklyBest ? 'weekly best ' : 'score ') + s.score + (s.initials ? ' by ' + s.initials : '');
+      (s.highScore ? 'high score ' : s.weeklyBest ? 'weekly best ' : 'score ') + shown(s.score) + (s.initials ? ' by ' + s.initials : '');
     var h = '<a class="score-ticker-item' + cls + '" href="' + href + '" data-slug="' + esc(s.slug) + '" data-detail="' +
       (s.highScore ? 'high' : s.weeklyBest ? 'weekly' : 'plain') + '" aria-label="' + esc(name) + '"' + (dup ? ' tabindex="-1"' : '') + '>';
     if (s.highScore) h += '<span class="hs-badge">HIGH SCORE</span> ';
     else if (s.weeklyBest) h += '<span class="hs-badge">WEEKLY BEST</span> ';
     if (s.initials) h += '<span class="score-val">' + esc(s.initials) + '</span> &mdash; ';
     h += '<span class="game-name">' + esc(s.game) + '</span>' + levelStr;
-    h += ' &mdash; <span class="score-val">' + esc(s.score) + '</span>';
-    if (!s.highScore && s.best) h += ' <span class="best-target">&middot; best: ' + esc(s.best) + '</span>';
+    h += ' &mdash; <span class="score-val">' + esc(shown(s.score)) + '</span>';
+    if (!s.highScore && s.best) h += ' <span class="best-target">&middot; best: ' + esc(shown(s.best)) + '</span>';
     h += ' <span class="time-ago">&middot; ' + timeAgo(s.timestamp) + '</span>';
     h += ' <span class="play-cue">Play <span aria-hidden="true">&rarr;</span></span>';
     h += '</a><span class="score-ticker-sep">|</span>';

@@ -36,6 +36,10 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             the group and moves the keys back; over fraction boxes that cannot split no "/" key is drawn, even with
             {fraction: true}, and the keys are those of the same mount without it. At 320x568 and 390x844, and at
             320x568 with the tag in a wide font.
+  Algebra   a mount with {keys: {algebra: true}} (MaffsExpr's, FREE-TEXT): 18 keys, no point, the algebra row x, x², (, ) and +
+            in one row, every key the size of a digit key and in the window at 375x667 and 320x568, normal and Aa; "2x²+3x",
+            "(x+2)(x-3)", a minus first and after a letter, DEL, the 12-character limit; nothing sent. A mount without it has no
+            algebra key and its minus still types into an empty box only. Five planted faults must fail it.
   Mouse     at 1280x720 and 390x844 with no touch: no keys are drawn; the boxes are ordinary text
             inputs (not read-only, inputmode="decimal") that take focus and typing.
   Privacy   nothing leaves the page: no request, no analytics call, no storage.
@@ -107,7 +111,7 @@ STATE_JS = """() => { const ts = [...document.querySelectorAll('.row input')], v
     vh: innerHeight, vw: innerWidth }; }"""
 
 FAULTS = [
-    ("a key leaks to the wrong box", 'src', 'var done = typeInto(t, act, val, max, frac);', 'var done = typeInto(targets[0], act, val, max, frac);'),
+    ("a key leaks to the wrong box", 'src', 'var done = typeInto(t, act, val, max, frac, alg);', 'var done = typeInto(targets[0], act, val, max, frac, alg);'),
     ("a tap focuses a box", 'js', 'MaffsKeypad.CONFIG.blur = false;'),
     ("the active box is not marked", 'js', 'MaffsKeypad.CONFIG.cue = false;'),
     ("the length limit ignored", 'src', 'v.length < max', 'true'),
@@ -129,9 +133,18 @@ KEY_FAULTS = [
     ("a slash key without {fraction: true}", 'src', "if (k[1] === 'frac' && !slash) return;", ""),
 ]
 
+# FREE-TEXT: planted in the algebra keys; each must fail algebra_check.
+ALGEBRA_FAULTS = [
+    ("an algebra row without the option", 'src', "(alg ? KEYS.concat(ALG) : KEYS).forEach(", "KEYS.concat(ALG).forEach("),
+    ("x squared typing only the x", 'src', "['x\\u00b2', 'alg', 'x\\u00b2',", "['x\\u00b2', 'alg', 'x',"),
+    ("a minus refused after a digit with the option", 'src', "else if (alg && act === 'minus') { if (v.length >= max) return false; v += '-'; }", ""),
+    ("the point key drawn with the option", 'src', "if (k[0] === '.' && (noPoint || alg)) return;", "if (k[0] === '.' && noPoint) return;"),
+    ("the length limit ignored for algebra keys", 'src', "if (v.length + val.length > max) return false; v += val;", "v += val;"),
+]
+
 # KEYPAD-BOXES: planted in the keypad's handling of fraction boxes; each must fail boxes_check, minus_check or touch_check.
 BOX_FAULTS = [
-    ("a point drawn over fraction boxes", 'src', "if (k[0] === '.' && noPoint) return;", ""),
+    ("a point drawn over fraction boxes", 'src', "if (k[0] === '.' && (noPoint || alg)) return;", "if (k[0] === '.' && alg) return;"),
     ("the point's place left as a hole", 'src', "place = slash ? '2/4/4/5' : '2/4/4/6';", "place = '';"),
     ("the minus refusing a filled signed box", 'src', "else if (act === 'minus' && t.maffsFraction && t.maffsFraction.toggleSign) t.maffsFraction.toggleSign();", ""),
     ("the tag over the fraction line", 'src', "var under = !!t.maffsFraction && t.maffsFraction.part === 'bottom';", "var under = false;"),
@@ -411,7 +424,7 @@ def aa_css():
     return out
 
 
-async def open_page(browser, w, h, touch, n, fault=None, minus=False, spacer=0, keep=False, frac=False, aa=False):
+async def open_page(browser, w, h, touch, n, fault=None, minus=False, spacer=0, keep=False, frac=False, aa=False, alg=False):
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch)
     reqs = []
 
@@ -433,16 +446,16 @@ async def open_page(browser, w, h, touch, n, fault=None, minus=False, spacer=0, 
     await page.add_script_tag(content=keypad_src(fault))
     if fault and fault[1] == 'js':
         await page.evaluate(fault[2])
-    await page.evaluate("""([minus, keep, frac]) => { window.__mfg = []; window.mfg = function () { window.__mfg.push([...arguments]); };
+    await page.evaluate("""([minus, keep, frac, alg]) => { window.__mfg = []; window.mfg = function () { window.__mfg.push([...arguments]); };
       window.gtag = function () { window.__mfg.push(['gtag', ...arguments]); };
       window.__store = 0; Storage.prototype.setItem = function () { window.__store++; };
       const ts = [...document.querySelectorAll('.row input')];
       window.__inp = ts.map(() => 0);
       ts.forEach((t, i) => t.addEventListener('input', () => window.__inp[i]++));
       window.__kp = MaffsKeypad.mount(document.getElementById('keypad'), { targets: ts,
-        keys: frac ? { minus: minus, fraction: true } : minus ? { minus: true } : undefined,
+        keys: alg ? { algebra: true } : frac ? { minus: minus, fraction: true } : minus ? { minus: true } : undefined,
         keepInView: keep ? document.getElementById('row') : undefined }); }""",
-                        [minus, keep, frac])
+                        [minus, keep, frac, alg])
     reqs.clear()
     return ctx, page, reqs
 
@@ -724,6 +737,81 @@ async def _fraction_check(browser, fault):
     return out
 
 
+# FREE-TEXT: {keys: {algebra: true}} (MaffsExpr's keys). Typed on box 0 from empty each time (C first): the keys, what the
+# box must hold, how many keys were taken (one "input" event each).
+ALGEBRA_CASES = [
+    (('2', 'x\u00b2', '+', '3', 'x'), '2x\u00b2+3x', 5),
+    (('(', 'x', '+', '2', ')', '(', 'x', '-', '3', ')'), '(x+2)(x-3)', 10),
+    (('-', '4', 'x', '-', '5', 'DEL', 'DEL'), '-4x', 7),            # a minus first and after a letter; DEL takes a character each
+    (('1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', 'x', '+'), '123456789012', 12),   # the 12-character limit
+]
+ALGEBRA_SIZES = [(375, 667), (320, 568)]
+
+
+def alg_layout(m, at):
+    out = []
+    ks = m['keys']
+    if len(ks) != 18:
+        out.append('%s: %d keys drawn, expected 18 (the 13 of a minus keypad with no point, and the algebra row of 5)' % (at, len(ks)))
+    if any(k['val'] == '.' for k in ks):
+        out.append('%s: a point key is drawn (an expression takes no decimals)' % at)
+    row = sorted([k for k in ks if k['act'] == 'alg'], key=lambda k: k['l'])
+    if [k['val'] for k in row] != ['x', 'x\u00b2', '(', ')', '+'] or max(k['t'] for k in row) - min(k['t'] for k in row) > 1:
+        out.append('%s: the algebra row is %r, expected x, x\u00b2, (, ), + in one row' % (at, [k['val'] for k in row]))
+    three = [k for k in ks if k['val'] == '3']
+    if three:
+        small = [k for k in ks if k['w'] < three[0]['w'] - .5 or k['h'] < three[0]['h'] - .5 or k['w'] < 44 or k['h'] < 47.5]
+        if small:
+            k = min(small, key=lambda k: k['w'] * k['h'])
+            out.append('%s: the %r key is %.1f x %.1f px, smaller than a digit key (%.1f x %.1f) or than 44 x 48'
+                       % (at, k['val'] or k['act'], k['w'], k['h'], three[0]['w'], three[0]['h']))
+    off = [k for k in ks if k['l'] < 0 or k['t'] < 0 or k['r'] > m['vw'] or k['b'] > m['vh']]
+    if off:
+        out.append('%s: %d key(s) outside the %dx%d window' % (at, len(off), m['vw'], m['vh']))
+    if m['sw'] > m['cw']:
+        out.append('%s: the page is %dpx wide in a %dpx window' % (at, m['sw'], m['cw']))
+    return out
+
+
+async def algebra_check(browser, fault=None):
+    try:
+        return await _algebra_check(browser, fault)
+    except Exception as exc:
+        return ['algebra keys: broke: %s' % str(exc).splitlines()[0]]
+
+
+async def _algebra_check(browser, fault):
+    out = []
+    for w, h in ALGEBRA_SIZES:
+        for aa in (False, True):
+            ctx, page, _ = await open_page(browser, w, h, True, 1, fault, alg=True, aa=aa)
+            out.extend(alg_layout(await page.evaluate(KEYS_JS), 'algebra keys %dx%d %s' % (w, h, 'Aa' if aa else 'normal')))
+            await ctx.close()
+    ctx, page, reqs = await open_page(browser, 390, 844, True, 1, fault, alg=True)
+    await page.tap('#t0')
+    for keys, want, taken in ALGEBRA_CASES:
+        await page.tap(key_sel('C'))
+        before = await page.evaluate("window.__inp[0]")
+        for k in keys:
+            await page.tap(key_sel(k))
+        got = await page.evaluate("[document.getElementById('t0').value, window.__inp[0]]")
+        if got[0] != want:
+            out.append('algebra keys: the keys %s leave %r in the box, expected %r' % (' '.join(keys), got[0], want))
+        if got[1] - before != taken:
+            out.append('algebra keys: the keys %s fired %d input events, expected %d' % (' '.join(keys), got[1] - before, taken))
+    if reqs or await page.evaluate("window.__mfg.length + window.__store"):
+        out.append('algebra keys: the keypad sent a request, called analytics or wrote to storage')
+    await ctx.close()
+    # Without the option: no algebra key, none through the handle, and the minus still types into an empty box only.
+    ctx, page, _ = await open_page(browser, 390, 844, True, 1, fault, minus=True)
+    got = await page.evaluate("""() => { const t = document.getElementById('t0'); __kp.select(0); __kp.press('5');
+        return [document.querySelectorAll('.maffs-keypad-key[data-act="alg"]').length, __kp.press('x'), __kp.type('alg', '('), __kp.press('-'), t.value]; }""")
+    if got != [0, False, False, False, '5']:
+        out.append('a mount without {keys: {algebra: true}} has algebra keys or types them, or its minus typed after a digit: %r' % got)
+    await ctx.close()
+    return out
+
+
 async def mouse_check(browser, w, h, fault=None):
     at = 'mouse %dx%d' % (w, h)
     out = []
@@ -754,6 +842,7 @@ async def run(shots):
         fails.extend(await minus_check(browser))
         fails.extend(await fraction_check(browser))
         fails.extend(await boxes_check(browser))
+        fails.extend(await algebra_check(browser))
         report = []
         fails.extend(await fraction_fit(browser, shots, report))
         for line in report:
@@ -775,8 +864,13 @@ async def run(shots):
             if not caught:
                 fails.append('planted fault not caught: ' + fault[0])
         for fault in KEY_FAULTS:
-            caught = (await minus_check(browser, fault)) + (await fraction_check(browser, fault))
+            caught = (await minus_check(browser, fault)) + (await fraction_check(browser, fault)) + (await algebra_check(browser, fault))
             print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:80]) if caught else '*** MISSED ***'))
+            if not caught:
+                fails.append('planted fault not caught: ' + fault[0])
+        for fault in ALGEBRA_FAULTS:
+            caught = await algebra_check(browser, fault)
+            print('  fault %-34s %s' % (fault[0], ('caught (%s)' % caught[0][:110]) if caught else '*** MISSED ***'))
             if not caught:
                 fails.append('planted fault not caught: ' + fault[0])
         for fault in BOX_FAULTS:
@@ -810,7 +904,7 @@ def main():
           'MaffsAnswer.fraction(), its place and sizes at 375x667 and 320x568, normal and Aa); over fraction boxes no point key, '
           'no hole, the minus as "-" typed, the "/" key splitting a bottomOptional group and none over boxes that cannot split, the tag off the fraction line; ordinary inputs with a mouse; '
           'nothing sent; the ghost-click window with the wall clock stepped; %d planted faults caught'
-          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS) + len(BOX_FAULTS)))
+          % ('/'.join(str(w) for w, _ in TOUCH), '/'.join(str(n) for n in COUNTS), len(FAULTS) + len(CLOCK_FAULTS) + len(KEY_FAULTS) + len(BOX_FAULTS) + len(ALGEBRA_FAULTS)))
     return 0
 
 

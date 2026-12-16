@@ -8,125 +8,74 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## TODO-S1-TIDY: docs/todo.md section 1 holds only real live faults (lane: home; tier: Small)
+
+What: Jon, 16 Dec 2026, 09:20-09:28, after Project Claude checked all 20 rows of section 1 against main (4fe3825): "lets ensure we are giving correct information". Section 1 is "Live bugs and false claims" but holds done work, polish and internal work. In one PR (TODO-TRIM rules: finished parts word for word to docs/history/todo-done.md):
+- To done: LAPTOP-START-FREE-DAILY-PIZZA (gone from phone-fit-state.json's laptop known-failures); LOCAL-BROWSER-PIN (AGENTS.md:57 and scripts/local_browser.py exist; confirm the helper says what to do when the pinned browser cannot be downloaded, else leave that part as a section 4 row).
+- 1.26 rewritten: Jon ruled 14 Dec 2026 (regenerate the data); the work is queue item REGRESSION-RUMBLE-DATA. The "never reports a wrong answer" note under the table moves into that row (the rebuild logs every attempt).
+- To section 4 (prevention and quality): ANALYTICS-FIELDS, ANALYTICS-SILENT-QUESTIONS, CI-DEPS-RUNTIME, 1.36 (its only known case is the unlisted graph-sketcher), PRIME-OR-COMPOSITE-START, GOLF-START-ART, D-BY-DX-AA-MEASURE, SLIM-START.
+- To section 6 (Jon): 1.14.
+- 1.71 Glorious Gantt rewritten to point at queue item GANTT-REBUILD (Jon, 16 Dec 2026: relevant from Sept 2027).
+- Stay in section 1: 1.34, GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART, LAPTOP-START-FACTOR-RACE, -LIKE-TERMS-COLLECTOR, -FORMULA-FORGE.
+Done when: every section 1 row is a fault a student or teacher can meet on a listed page today. Docs only, no game changes.
+
+
+## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
+
+What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
+
+
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
 What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
-
-## FERMI-RESULTS-FOLD: Fermi Lab's results Next above the phone fold (lane: cloud; tier: Small; after Fermi Lab's new-look PR)
-
-What: on the results screen Next ends at 1012, 928 and 825 px at 320x568, 375x667 and 390x844 (Jon, 1 Oct 2026: above it). Fold or reorder the results so Next is on screen at those sizes in normal mode, without removing the estimate, the "within ×N" factor or the follow-up. DAILY-FERMI builds on this screen, so do it before the home lane takes DAILY-FERMI.
-
-## FREE-TEXT: typed algebra answers, MaffsExpr, with The HC Factor as the test (lane: home; tier: Shared; Jon's top priority, take it first once your open PRs have merged)
-
-The contract (save it verbatim in docs/handover/contracts/ in the first commit):
-
-```
-FREE-TEXT. Home lane, Shared tier: stop at Gate green for Project Claude's review and Jon's "merge". From Project Claude, 15 Dec 2026, against main at 0d69a1e5. Jon approved the spec on 15 Dec 2026, 09:07 (typed answers a near-future priority, 10 Dec; build the shared input now with The HC Factor as the test, unlisted until Jon plays it, 14 Dec 23:56; "expand" accepts uncollected terms, "expand and simplify" does not, 15 Dec 09:04).
-
-TASK: Build MaffsExpr, a shared typed-algebra answer input (one box, read back in KaTeX, marked by value and by form), add algebra keys to MaffsKeypad, and rebuild The HC Factor's typed steps on it; The HC Factor stays unlisted.
-
-ROOT CAUSE: There is no way on the site to type an algebraic answer. The HC Factor fakes it with bracket-shaped number boxes (hc-factor-gen.js LAYOUTS, :76-84; drawn at games/hc-factor/index.html:316-320), which give the answer's shape away; its x and brackets are plain text, not KaTeX (:318, esc(tk.lit)); it loads no keypad; it is on check-large-screen.py's NOT_YET (:168). Every game that should take a typed expression has the same gap.
-
-CLASS CHECK: Architectural: a shared component (schools/assets/expr-input.js) and a shared keypad change (keypad.js), because typed algebra is wanted in many games (The 6 P's, Equation Builder, Simultaneous Solver, d by dx? Why?). The HC Factor is the first adopter, not the place the parser lives.
-
-EXACT CHANGE:
-1. schools/assets/expr-input.js, window.MaffsExpr:
-   a. mount(host, {variable: 'x', keypad: true, onChange}) draws one text box and a live read-back line under it; returns {value(), parse(), clear(), focus(), disable()}.
-   b. parse(text) -> {ok: true, tree, factors, poly} or {ok: false, why}. Integer coefficients; one variable (default x); + and −; times as *, ×, · or implied (2x, 3(…), )(, x(); brackets; powers typed x² or x^2, degree at most 3; unary minus; spaces ignored. Decimals, fractions, division and any other letter are refused with a reason. factors: the product as typed (a number, then each factor's polynomial); poly: all multiplied out. Reasons are short and plain, e.g. "A bracket isn't closed.", "Use x as the letter.", "Something is missing after the +."
-   c. The read-back is KaTeX built from the parsed tree (never from the raw text), highest power first; when parse fails the reason shows in its place. An unreadable entry is never marked and never counts as an attempt.
-   d. mark(parsed, {target, form, slips, generic, formatWhy}) -> {kind: 'right'|'format'|'slip'|'wrong', why}. Forms:
-      - 'expanded': no brackets; any order; like terms may be uncollected.
-      - 'expanded-simplified': as expanded, and each power appears once, else format "Nearly: collect the like terms."
-      - 'factorised': a product of brackets that multiplies out to the target; brackets in either order; (3 + x) the same as (x + 3).
-      - 'fully-factorised': as factorised, and the outside factor is the highest common factor (number and x) with a positive number, nothing common left inside; else format with formatWhy, prefixed "Take out a positive factor." where the sign is the fault.
-      A value that is not the target: matched against slips by polynomial, else wrong with generic. An answer in the wrong form for its question (brackets for "expand", an expansion for "factorise") is format with a one-line reason, not wrong.
-   e. Theme tokens only; the box, read-back and messages pass contrast; 44 px tap targets.
-2. schools/assets/keypad.js: keys {algebra: true} adds x, x², (, ) and + (minus exists), keeping the existing key size; x² types the two characters "x²". check-keypad.py extended: the algebra keys type into the target and nothing else changes without the option.
-3. scripts/test-expr-input.py (a new CI line by its ci-line header): every answer in The HC Factor's bank (all six stages) typed at least four equivalent ways (spacing, order, ^2 and ², *, implied times) parses to the same poly and marks right in its form; each form's right, format, slip and wrong cases; every reason message; plants caught: an expansion accepted for "factorise"; a partial factorisation accepted as fully factorised; an unreadable entry marked wrong; x^2 read as 2x; uncollected terms accepted for "expand and simplify".
-4. The HC Factor (games/hc-factor/index.html and hc-factor-gen.js):
-   - each 'boxes' step becomes one MaffsExpr box. Forms: Stages 1 and 2 'expanded'; Stage 4 'expanded-simplified' (its stem says "Expand and simplify", hc-factor-gen.js:238); Stage 3 'fully-factorised'; Stage 6 'factorised' after its sign-grid step. Stage 5 (the sign grid) stays three buttons.
-   - the bank's target, slips, generic and FORMAT_WHY are reused; mark() gains the typed path; LAYOUTS and evalForm may go once nothing uses them. verify-hc-factor.py keeps recomputing every answer through its own path and plays typed answers through the new marking.
-   - every x and expression on screen in KaTeX; the keypad with algebra keys on touch screens; the game joins the large-screen layer (off NOT_YET, apply-large-screen.py); Stage 6 gets its leaderboard (firebase-leaderboard.js:137 already has 'stage-6').
-   - phone fit at 320x568, 375x667, 390x844 in normal and Aa, and 1280x720, 1366x768: the box, the read-back, the keypad and Next on screen.
-5. Canon §7.1 (a short MaffsExpr entry beside MaffsAnswer) and §12 (FREE-TEXT: reason and Jon's rulings above). The todo row FREE-TEXT is rewritten to what is still owed (the later adopters) under TODO-TRIM. No /updates/ line while The HC Factor is unlisted.
-
-DO NOT TOUCH:
-- answer.js (MaffsAnswer), fraction-input.js, calculator.js, except what the keypad change needs;
-- every other game; The HC Factor's stage order, theme, personality, judges' lines and listing (it stays unlisted);
-- analytics: no new field, nothing typed is ever sent; question_answered stays as it is (QUESTION-ID-BUILD is a separate item);
-- Gate files (workflow, scripts/ci-*, ci_shards.py, merge-pr.py, check-context-size.py, check-changed.py); docs/queue/ beyond the claim and the deletion.
-
-SUCCESS CONDITION:
-- Typing 2x(2x + 3), 2x (3 + 2x) or 2*x*(2x+3) for "Factorise fully 4x² + 6x" marks right; 4x² + 6x marks format (wrong form); 2(2x² + 3x) marks format (not fully factorised); (x+2)(x+3) typed in reverse marks right for Stage 6; x² + 2x + 3x + 6 marks format in Stage 4 and right where the question says "Expand"; "2x(2x + 3" shows "A bracket isn't closed." and marks nothing.
-- test-expr-input.py, check-keypad.py and verify-hc-factor.py pass with their plants; phone fit and large-screen pass for hc-factor; the Gate is green.
-- Project Claude reviews, Jon says merge; then Jon plays all six stages from https://maffsgames.co.uk/games/hc-factor/ and gives feedback before any listing.
-
-STOP IF:
-- a form rule would mark a mathematically equal, correctly formed answer wrong, or the bank holds an answer the parser cannot read: write docs/queue/decisions.md and carry on with the rest;
-- the keypad change would alter any existing game's keypad without the algebra option;
-- a check still fails after your second fix (the standing rule);
-- a push is refused (never force).
-```
 
 ## In progress (cloud)
 
 ## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
 
-What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed, Fermi Lab first (DAILY-FERMI waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
+What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed (Fermi Lab is already migrated, check-theme.py:157, and DAILY-FERMI merged in #1086: nothing waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
 Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
 
-## DAILY-FERMI: a daily Fermi question, sixth tile on the Daily view (lane: home; tier: Medium; take it only once cloud's Fermi Lab new-look PR has merged)
+## PER-PAGE-DEPS: a merge to one game stops sending every other game's PR back (lane: cloud; tier: Shared; after NEW-LOOK-REST)
 
-What: one Core-tier Fermi Lab question a day, the same for everyone, chosen by the UK day with `MaffsDay`, with its two-step follow-up (how an assumption changes the answer, the extra mark). A daily leaderboard ranked by how close the estimate is, using the "within ×N" factor the game already shows (to 1 d.p., smaller is better); ties broken by follow-up marks, then by who answered first; only a device's first attempt each day counts. A tile on the home page's Daily view.
-Why: Jon's decisions, 13-14 Dec 2026: a starter for a Core Maths lesson.
-Limits: the questions come from the Core bank as it stands; no new wording in Jon's voice (write decisions.md if a line is needed). If the leaderboard needs a Firebase rules change, it follows AGENTS.md's emulator rule and stops for Jon to deploy.
-
-## CI-SPEED: PRs start only the jobs they need, main checks what each merge changed, the full run moves to nightly (lane: cloud; tier: Shared; #1067 has merged, so it can start)
+What: Jon, 16 Dec 2026, 09:05, after SMART-GUARD (#1096). SMART-GUARD passes a PR over docs and queue merges, but any game merge still sends every other game's PR back: about 21 selective verifiers read every game page (fermi-lab vs equatle share 21 on ci-deps at eb67568), and most look at each page by itself. Declare, per check and audited by reading it, which ones judge each page alone, and let merge-pr.py's (a'') ignore another page's change for those only.
 
 The contract (save it verbatim in docs/handover/contracts/ in the first commit):
 
 ```
-CI-SPEED. Cloud lane, Shared tier (Gate files). From Project Claude, 15 Dec 2026, against main at 469f3f13. Jon's decision, 14 Dec 2026: "a daily check (overnight) is an acceptable compromise, 1 day of a fault is not the end of the world"; the nightly run at about 2am UK (15 Dec 2026, 23:5x).
+PER-PAGE-DEPS. Cloud lane, Shared tier (ci-deps.py and merge-pr.py are Gate files): stop at Gate green for Project Claude's review in docs/queue/decisions.md. After NEW-LOOK-REST. From Project Claude, 16 Dec 2026; Jon approved the item, 16 Dec 09:05.
 
-TASK: Make a pull request spin up only the content jobs its change selects, make a push to main check what that merge changed instead of everything, and move the full run from weekly to nightly; one PR, Shared tier: stop at Gate green for Project Claude's review and Jon's "merge".
+TASK: Let a check declare that it judges each page by itself, and let merge-pr.py's (a'') count another game's or room's own files as unread by such a check, so one game's merge no longer makes every other game's PR stale.
 
-ROOT CAUSE: The selection is already right; the jobs are not. #1068 (8 docs files) selected 4 verifiers (its Plan log: check-canon-rooms, check-context-size, merge-pr and one more), yet its run started all 186 content matrix jobs: scripts/ci-groups.py builds the "content" matrix from every group whatever ci-deps selected, and each empty job still queues for a runner, pulls the image and checks out (20m 29s wall for the run, of which the Plan job 3m 47s). Then the push to main runs everything again (check-site.yml:42 "a push to main ... all run EVERYTHING"; ci-deps.py --all on any non-PR event, check-site.yml:91-96), about 6.4 runner-hours and 4-25 minutes per merge, and every lane's next merge waits on it (merge-pr.py (b')).
+ROOT CAUSE: ci-deps.py's dependency map (dependency_map(), scripts/ci-deps.py:377) records only which files a check reads, not whether its finding on one page can depend on another page. overlap_gate() (scripts/merge-pr.py:698) must therefore treat any shared check that reads both the PR's page and the merge's page as stale. SMART-GUARD's review (16 Dec) refused to assume per-page behaviour inside the guard (_own_game, removed) because the checks had not been audited.
 
-CLASS CHECK: Architectural, by definition: one workflow and the two scripts that plan it serve every PR and every merge from both lanes. The fix is in the plan (ci-deps.py, ci-groups.py, check-site.yml), never per game or per PR.
+CLASS CHECK: Architectural: the fact belongs to each check, declared in its own header and carried by the one map every consumer reads (the Plan and merge-pr.py), not hard-coded in the guard.
 
 EXACT CHANGE:
-1. Content matrix from the selection. The Plan job's groups output holds only the groups that contain at least one selected line (on a PR: ci-deps.py's selection; run_all true: every group). Inside a group only selected lines run (as now). When no line is selected, the content job does not start.
-2. The Gate (check-site.yml gate job) treats content (and pr-budget, if it is affected) as passed when it was skipped BECAUSE the plan selected no line: read a plan output (e.g. selected_count == 0), never a bare "skipped"; a content job skipped or cancelled for any other reason still fails the Gate.
-3. Push to main: select from the push's own change, `ci-deps.py --changed-from HEAD^1` (the squash merge's diff is the PR's change, rebased on main), with every existing rule kept: a CI change (.github/, scripts/ci-*, requirements*) or a path in no known area runs everything; a shared path selects every verifier that depends on it. A merge commit with more than one parent, or a HEAD^1 that cannot be read, runs everything.
-4. Nightly full run (AMENDMENT 1, Jon 15 Dec 2026, 07:35): GitHub runs schedules late (phone-fit-full's 02:23 cron started at 16:15-17:43 UTC on 12-14 Dec), so the full run is started by Project Claude's own scheduled task at 01:47 UK time every night, by workflow_dispatch on main, which already runs everything. Remove check-site.yml's weekly Monday schedule line; add no other schedule. Update the header comment (SELECTIVE RUNS) to say: PRs and pushes to main run what the change selects; the nightly manual run (started at 01:47 UK by Project Claude's scheduled task) runs everything.
-5. A red nightly run must not be missed: merge-pr.py (b') also refuses while main's newest COMPLETED full check-site run (workflow_dispatch or schedule) is a failure and no newer full run on main is green, naming the failed jobs; its own one-time start-up rerun rule applies to that run too. If no full run has completed in the last 36 hours, it prints a warning line (not a refusal) naming the newest one, so a missed night is seen. Selftest cases: nightly red refuses; nightly red then a green dispatch merges; nightly green merges; none for 36 hours warns and merges.
-6. phone-fit-full.yml is unchanged (its "changed" job already selects on push, nightly at 02:23).
-7. Selftests: ci-deps.py: a push of docs-only files selects only the docs verifiers; a push touching .github/ runs everything; a two-parent HEAD runs everything. ci-groups.py: a selection of 0 lines gives an empty groups list; 1 game's lines give only that game's groups. check-site's Gate step: a plant where content is "skipped" with selected_count > 0 fails.
-8. Measure and report in the PR: the run on this PR itself (it changes CI, so it runs everything); then, after merge, the first docs-only PR and the first one-game PR (jobs started, wall time). Expected: a docs-only PR about 5 minutes and no content jobs; a one-game PR its game's groups only.
-9. Canon §7.8 (selective runs) and §12 (a CI-SPEED entry: reason and the numbers above); AGENTS.md only if a rule every task needs changes (300 bytes max).
+1. A new "# ci-deps:" token, per-page (beside any-page, scripts/ci-deps.py:74), parsed by ci-groups' header reader; dependency_map() adds "per_page": True|False to each entry. The token only narrows merge staleness; selection by the Plan is unchanged.
+2. Audit every check that reads more than one game or room page (the selective verifiers a game page selects, and the always-run checks), by reading its code. Declare per-page only where its finding on page X provably uses nothing from another game's or room's own files (no counts across pages, no uniqueness, no comparison, no totals, no listing). Anything doubtful stays undeclared. Write the audit as a table in the PR body: check, per-page yes/no, the line that decides it.
+3. merge-pr.py overlap_gate(): for a check with per_page True, a merged file under games/<slug>/ or escape-rooms/<room>/ (not escape-rooms/assets/) counts only when that slug or room is one the PR itself changes. Everything else in SMART-GUARD stands: shared assets, CI files, unknown paths, run_all, unreadable reads, phone-fit.
+4. Selftest: ci-deps: the token parsed, an undeclared script is per_page False. merge-pr smart_cases: a one-game PR and a merge to another game's page, all shared checks per-page: the Gate stands; the same with one shared check not per-page: stale, naming it; a per-page check and a merge to the PR's own game: stale; a per-page check and a shared asset: stale. Plants, each caught: the per_page flag ignored (always strict is not a plant; always lenient is: every check treated as per-page); a cross-page check (check-meta's duplicate-title test, scripts/check-meta.py:351-354, or the one the audit finds) wrongly declared per-page is caught by a case.
+5. Canon §7.8.3 one sentence and §12 PER-PAGE-DEPS (the reason, the audit's counts); AGENTS.md unchanged unless its MERGE-GUARD line becomes untrue.
 
 DO NOT TOUCH:
-- What any verifier checks, its ci-line header, group or timeout; ci-deps.py's dependency rules other than adding the push mode;
-- merge-pr.py's MERGE-GUARD (a''), its queue rule (#1072) and its start-up rerun (#1067), except the nightly refusal in step 5;
-- phone-fit-full.yml, ci-image.yml, the container image and requirements-ci.txt;
-- any game, shared asset, canon §0, docs/queue/ (Project Claude's), the other lane's branches.
+- What any check tests or how the Plan selects verifiers; phone-fit's rule; the nightly run; games, shared assets, canon §0, docs/queue/.
 
 SUCCESS CONDITION:
-- On this PR's merge: main's push run selects from the merge's diff (its Plan log shows the changed files and the selection);
-- A later docs-only PR starts no content job and its Gate is green; a one-game PR starts only that game's groups;
-- check-site.yml has no schedule; a workflow_dispatch on main runs everything; merge-pr.py refuses on a red nightly and clears on a newer green full run, and warns after 36 hours without one (selftest);
-- Every selftest passes; the Gate on this PR is green.
+- The audit table lists every check named in 2, with yes/no and the deciding line;
+- after merge, a one-game PR whose Gate started before another game's merge merges without re-running when every shared check it ran is per-page, and the log names the merge passed over;
+- the selftests pass with their plants; the Gate on this PR is green.
 
 STOP IF:
-- GitHub Actions cannot skip a matrix job cleanly from an empty matrix without the Gate seeing a failure, and step 2's rule cannot tell the two apart: report what you found and the option you would take;
-- the push-mode selection would run less than the PR's Gate ran for the same change (any rule that exists for PRs but not for pushes): stop and list it;
+- a check's per-page status cannot be settled by reading it: leave it undeclared and list it; stop only if that leaves fewer than half of the 21 shared verifiers declared (then report the list for a decision);
+- the rule would pass a PR whose checks compare pages (any declared check found to read across pages);
 - a check still fails after your second fix (the standing rule);
 - a push is refused (never force).
 ```
 
-## LAPTOP-START-FOUR: Start on screen on a laptop for four games (lane: cloud; tier: Small)
+## LAPTOP-START-FOUR: Start on screen on a laptop for three games (lane: cloud; tier: Small)
 
-What: factor-race, like-terms-collector, formula-forge and free-daily-pizza each have their start picture above Start, so Start sits below the fold at 1280x720 or 1366x768 (docs/todo.md rows LAPTOP-START-*). Move each picture below Start as the other games do (canon §7.5.4), one game a commit, one PR; drop each game's laptop known-failure entry as it passes.
+What: (free-daily-pizza is already off the laptop known-failures in scripts/phone-fit-state.json, Project Claude 16 Dec: its row LAPTOP-START-FREE-DAILY-PIZZA moves to done in TODO-S1-TIDY.) factor-race, like-terms-collector and formula-forge each have their start picture above Start, so Start sits below the fold at 1280x720 or 1366x768 (docs/todo.md rows LAPTOP-START-*). Move each picture below Start as the other games do (canon §7.5.4), one game a commit, one PR; drop each game's laptop known-failure entry as it passes.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
@@ -183,17 +132,9 @@ What: docs/todo.md row 3.17. Jon ruled (14 Dec 2026): a Foundation level with nu
 
 What: docs/todo.md row MONEY-THOUSANDS. Jon ruled (14 Dec 2026): the number asked for is unchanged, and the unit shows at the box: '£ [ ] k' for thousands, '£ [ ] ×100' or the game's own '(£100s)' wording beside it for hundreds, '[ ] p' for pence. The games and items are listed in the row; the escape rooms (shared engine.js) are the home lane's: write decisions.md for those.
 
-## LEVEL-VALUES: only real levels in the level field (lane: either; tier: Small)
-
-What: docs/todo.md row LEVEL-VALUES. Jon ruled (14 Dec 2026): 'level' carries only the site's levels; deck, difficulty or tier ('main-easy', 'main-hard', 'higher') go in 'mode'. 'all' stays where R10 allows it (the game's boards list 'all'). Survey with grep, fix each game, and add the rule to .claude/rules/analytics.md with a check if scripts/check-level-logged.py can carry it.
-
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
-
-## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
-
-What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
 
 ## ANSWER-AUDIT-WIDEN: the answer audit on the remaining listed games (lane: home; tier: Medium)
 
@@ -202,6 +143,18 @@ What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-a
 ## SIX-SEVENS-GOLD: the lit cells on Six Sevens, Bruv's grid pop again (lane: cloud; tier: Small)
 
 What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
+
+## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
+
+What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
+
+## PHONE-OVERFLOW-TWO: Trig Wars and the spec map stop scrolling sideways on a 320px phone (lane: either; tier: Small)
+
+What: todo 1.34, the two oldest live faults on listed pages and in no lane's list (Project Claude, 16 Dec 2026). scripts/checker-allowlist.json tier1_phone_overflow: games/trig-wars/index.html at load and start, 711px wide (div.top-bar; canvas#battlefield; div.game-ui), and spec-map/index.html at load, 540px (span.spec-board; table). Fix each page's own layout so it fits 320px (the canvas scaled to its container with its aspect ratio kept, the spec map's table able to wrap or scroll inside its own box, never the page), remove each allowlist entry in the PR that fixes it (Tier 1 fails a stale entry), and rewrite todo 1.34 (TODO-TRIM). Trig Wars must stay playable: the angle and power controls reachable and the shot visible at 320x568. One PR per page or one for both. A /updates/ line for each.
+
+## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
+
+What: Jon, 16 Dec 2026, 09:28: rebuild it, but only "when we're bored and have literally nothing to do"; it matters from September 2027. Unlisted since 6 Oct 2026 (todo 1.71) with 13 open findings in docs/audits/findings/glorious-gantt.yml (1 CRITICAL: node-time keys contradict the drawn network in Level 4 mode A; 7 HIGH) and no verifier; the page carries its correction notice. Before building, write "GANTT-REBUILD starting" in decisions.md: Project Claude writes the spec (generated networks whose times, critical path and floats are computed, never typed) and the seven-field contract first. Relisting stays Jon's (the 1.71 checklist).
 
 ## When a lane's list is empty
 

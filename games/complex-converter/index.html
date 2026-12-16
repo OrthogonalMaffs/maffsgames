@@ -177,7 +177,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
 .a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0d9488}
+.a11y-toggle.active,.a11y-toggle:hover{background:#0f766e}
+.top-row{display:flex;align-items:center;justify-content:space-between;padding-right:16px}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 
@@ -207,7 +208,10 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
+<div class="top-row">
 <a href="../../" class="back-link">&larr; Back to Games</a>
+<button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
+</div>
 
 <!-- MENU SCREEN -->
 <div id="menuScreen">
@@ -953,7 +957,7 @@ function rouletteAnswer(btn, q, val) {
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endRoulette = MaffsLock.finishOnce(function () {
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:rScore,questions_answered:rQuestions.length,accuracy:Math.round(rCorrect/rQuestions.length*100)});
+  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:rScore,questions_answered:rQuestions.length,questions_correct:rCorrect});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('complex-converter',LEVEL,rScore,rQuestions.length).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('complex-converter',LEVEL,rScore);}}
   showScreen('endScreen');
   document.getElementById('endTitle').textContent = 'Form Roulette Complete';
@@ -1200,7 +1204,7 @@ function checkTriple() {
 const endTriples = MaffsLock.finishOnce(function () {
   clearInterval(tTimerId2);
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:tScore,questions_answered:tRound*5,accuracy:tRound>0?Math.round(((tRound*5-tWrong)/(tRound*5))*100):0});
+  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:tScore,questions_answered:tRound*5,questions_correct:tRound*5-tWrong});
   const totalTime = ((Date.now() - tStartTime2)/1000).toFixed(1);
   showScreen('endScreen');
   document.getElementById('endTitle').textContent = 'Matching Triples Complete';
@@ -1322,7 +1326,7 @@ const endSniper = MaffsLock.finishOnce(function () {
 
   const hits = sShots.filter(s=>s.pts>0).length;
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:sScore2,questions_answered:sShots.length,accuracy:sShots.length>0?Math.round(hits/sShots.length*100):0});
+  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:sScore2,questions_answered:sShots.length,questions_correct:hits});
 
   showScreen('endScreen');
   document.getElementById('endTitle').textContent = 'Argand Sniper Complete';
@@ -1380,6 +1384,7 @@ const endSniper = MaffsLock.finishOnce(function () {
 // init
 showMenu();
 </script>
+<script>(function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();</script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'complex-converter');</script>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>

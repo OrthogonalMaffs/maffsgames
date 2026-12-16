@@ -67,7 +67,7 @@ duplicated `.game-card` elements.
 - Multi-mode games MUST include `mode` on all events
 - Do not add any additional data collection without explicit approval from Jon
 
-- **The `level` parameter is the resolved level (R10, 13 Oct 2026).** In every `mfg(...)` call it is the variable that holds `MaffsLevel.resolve`'s result, never a string literal; the one literal allowed is `'all'`, and only where the game's declaration lists `'all'` in `boards`. `scripts/check-level-logged.py` fails CI on any other literal. **GA4/Sheets level data from before this merge is unreliable for every game the check fixed** (they logged one fixed level whatever was played): see `docs/handover/home.md`, LEVEL-LOGGED.
+- **The `level` parameter is the resolved level (R10, 13 Oct 2026).** In every `mfg(...)` call it is the variable that holds `MaffsLevel.resolve`'s result, never a string literal; the one literal allowed is `'all'`, and only where the game's declaration lists `'all'` in `boards`. `level` carries only the site's levels (LEVEL-VALUES, Jon, 14 Dec 2026): a deck, difficulty or tier (`main-easy`, `higher`) goes in `mode`, and the check refuses a resolved variable whose declared levels are not site levels. `scripts/check-level-logged.py` fails CI on any other literal. **GA4/Sheets level data from before this merge is unreliable for every game the check fixed** (they logged one fixed level whatever was played): see `docs/handover/home.md`, LEVEL-LOGGED.
 
 ## One question_answered per question (Jon's rulings, 13-14 Nov 2026)
 - A game sends one `question_answered` per question. `correct` is true only when the question was right at the first try; `attempts` is the number of tries. A game that lets the player retry still sends one event, not one per try.
