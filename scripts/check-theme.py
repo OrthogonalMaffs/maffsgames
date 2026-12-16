@@ -177,11 +177,12 @@ MIGRATED = [
     "stat-attack",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "force-resolver",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "moments-master",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "suvat",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
-    "suvat", "curling-friction", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
+    "curling-friction", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "characteristic-quest", "eigenvalue-extractor",
         
