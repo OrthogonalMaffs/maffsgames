@@ -130,15 +130,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .play-again:hover{opacity:0.9}
 
 /* Accessibility toggle */
-.a11y-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px;line-height:1;transition:all 0.15s}
-.a11y-btn:hover{border-color:var(--teal);color:var(--text)}
-.a11y-btn.active{border-color:var(--teal);color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
 
-/* Dyslexia-friendly overrides */
-body.dyslexia .screen{font-size:18px;line-height:1.8;letter-spacing:0.12em;word-spacing:0.16em}
-body.dyslexia .question-card{font-size:18px;line-height:1.8;letter-spacing:0.05em;word-spacing:0.12em}
-body.dyslexia .option-btn{font-size:16px;letter-spacing:0.05em}
-body.dyslexia .start-title,body.dyslexia .results-pct{color:var(--teal)}
 
 /* Reduced motion */
 @media(prefers-reduced-motion:reduce){
@@ -187,7 +179,6 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="header-right">
     <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 
-    <button class="a11y-btn" id="a11yBtn" title="Accessibility: dyslexia-friendly mode">Aa</button>
     <span class="level-pill" id="levelPill"></span>
   </div>
 </div>
@@ -509,16 +500,6 @@ function init() {
   $('settingsBtn').addEventListener('click', openTopicModal);
   $('modalClose').addEventListener('click', closeTopicModal);
   modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeTopicModal(); });
-
-  // Accessibility toggle
-  const a11yBtn = $('a11yBtn');
-  if (localStorage.getItem('mfg_dyslexia') === '1') { document.body.classList.add('dyslexia'); a11yBtn.classList.add('active'); }
-  a11yBtn.addEventListener('click', () => {
-    document.body.classList.toggle('dyslexia');
-    const on = document.body.classList.contains('dyslexia');
-    localStorage.setItem('mfg_dyslexia', on ? '1' : '0');
-    a11yBtn.classList.toggle('active', on);
-  });
 
   // Default level from URL param or gcse
   const initLevel = MaffsLevel.resolve({slug:'word-problem-decoder',levels:['ks3','gcse'],fallback:'gcse'});
