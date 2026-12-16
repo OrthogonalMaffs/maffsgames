@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,12 +14,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>SOH CAH TOA Game – GCSE/A-Level Maths | MaffsGames</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
-  :root{--bg:#12101a;--navy:#edf2f4;--pink:#ed529f;--yellow:#fbbf24;--green:#4ade80;--red:#f43f5e;--sky:#87ceeb;--ground:#4a7c59;--white:#1e1b2e;--text:#edf2f4;--muted:#9aa3b2;--border:#332d4d;--header:#1a1726;}
+  :root{--pink:#be185d;--on-pink:#fffdfa;--yellow:var(--hint);--green:var(--correct);--red:var(--wrong);--on-correct:#fffdfa;--on-wrong:#fffdfa;--white:var(--surface);--navy:var(--text);--header:var(--surface);--cah:#1d4ed8;--toa:#c2410c;
+  --scene-sky:#87ceeb;--scene-sky2:#c8e6f7;--scene-ground:#4a7c59;--scene-hill:#3d6b4a;--scene-worm:#6bcb77;--scene-worm-edge:#2d8a3e;--scene-eye:#ffffff;--scene-ink:#333333;--scene-barrel:#555555;--scene-halo:rgba(12,16,28,0.9);--scene-shade:rgba(0,0,0,0.5);--scene-tri:rgba(236,72,153,0.1);--scene-navy:#1a1a4e;--scene-lbl-h:#ff6b8a;--scene-lbl-o:#60a5fa;--scene-lbl-a:#fbbf24;--scene-pink:#ec4899;--scene-gold:#8b6914;--scene-gold2:#a0790f;--scene-red:#ef4444;--scene-boom:#ffd93d;--scene-miss:#ff6b6b;--scene-glow:rgba(255,200,0,0.3);--scene-fire:rgba(255,100,0,0.8);--scene-puff:rgba(100,100,200,0.4);}
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;}
+  body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;}
   .header{width:100%;background:var(--header);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;gap:16px;}
   .back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}
   .back:hover{color:var(--text);}
@@ -28,7 +29,7 @@
   .scorebar{display:flex;justify-content:space-between;width:100%;background:var(--white);border-radius:12px;padding:12px 20px;box-shadow:0 4px 14px rgba(0,0,0,0.07);}
   .score-item{text-align:center;}
   .score-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;}
-  .score-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--navy);margin-top:3px;}
+  .score-val{font-family:var(--font-num);font-size:20px;font-weight:700;color:var(--navy);margin-top:3px;}
 
   /* Game canvas area */
   .canvas-wrap{width:100%;background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.1);position:relative;}
@@ -51,19 +52,19 @@
     .q-panel:has(.maffs-next) .maffs-ref-fits { display: block; }
     .q-panel:has(.maffs-next) .maffs-ref-phone { display: none; }
   }
-  .trig-chip{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;border:2px solid;text-align:center;}
-  .trig-chip.soh{border-color:var(--pink);color:var(--pink);background:rgba(236,72,153,0.08);}
-  .trig-chip.cah{border-color:#3b82f6;color:#498bf7;background:rgba(59,130,246,0.08);}
-  .trig-chip.toa{border-color:#f97316;color:#f97316;background:rgba(249,115,22,0.08);}
+  .trig-chip{font-family:var(--font-num);font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;border:2px solid;text-align:center;}
+  .trig-chip.soh{border-color:var(--pink);color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,var(--surface));}
+  .trig-chip.cah{border-color:var(--cah);color:var(--cah);background:color-mix(in srgb,var(--cah) 8%,var(--surface));}
+  .trig-chip.toa{border-color:var(--toa);color:var(--toa);background:color-mix(in srgb,var(--toa) 8%,var(--surface));}
 
   /* Answer row */
   .answer-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap;}
   .choices-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;}
-  .choice-btn{font-family:'JetBrains Mono',monospace;font-size:clamp(13px,2.5vw,15px);font-weight:700;padding:14px 8px;border:2px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);border-radius:10px;cursor:pointer;transition:all 0.15s;line-height:1.5;}
-  .choice-btn:hover{background:rgba(236,72,153,0.08);transform:scale(1.02);}
+  .choice-btn{font-family:var(--font-num);font-size:clamp(13px,2.5vw,15px);font-weight:700;padding:14px 8px;border:2px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;cursor:pointer;transition:all 0.15s;line-height:1.5;}
+  .choice-btn:hover{background:color-mix(in srgb,var(--pink) 8%,var(--surface));transform:scale(1.02);}
   .choice-btn:active{transform:scale(0.97);}
-  .choice-btn.correct{background:var(--green);border-color:var(--green);color:white;}
-  .choice-btn.wrong{background:var(--red);border-color:var(--red);color:white;}
+  .choice-btn.correct{background:var(--green);border-color:var(--green);color:var(--on-correct);}
+  .choice-btn.wrong{background:var(--red);border-color:var(--red);color:var(--on-wrong);}
 
   .feedback{font-size:15px;font-weight:700;min-height:22px;text-align:center;margin-top:8px;}
   .feedback.correct{color:var(--green);}
@@ -72,10 +73,10 @@
 
   /* Level indicator */
   .level-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
-  .level-dot{width:16px;height:16px;border-radius:50%;background:#ddd;transition:background 0.3s;}
+  .level-dot{width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--border) 45%,var(--surface));transition:background 0.3s;}
   .level-dot.done{background:var(--green);}
   .level-dot.current{background:var(--pink);animation:pulse 0.8s ease infinite alternate;}
-  @keyframes pulse{from{box-shadow:0 0 0 0 rgba(236,72,153,0.4)}to{box-shadow:0 0 0 6px rgba(236,72,153,0)}}
+  @keyframes pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--pink) 40%,transparent)}to{box-shadow:0 0 0 6px color-mix(in srgb,var(--pink) 0%,transparent)}}
 
   .start-screen,.game-over{width:100%;background:var(--white);border-radius:16px;padding:28px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,0.07);}
   .game-over{display:none;}
@@ -84,21 +85,21 @@
   .start-title{font-size:22px;font-weight:700;color:var(--navy);margin-bottom:12px;line-height:1.6;}
   .start-desc{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
   .how-to{background:var(--bg);border-radius:10px;padding:14px;margin-bottom:16px;text-align:left;}
-  .how-to p{font-size:12px;color:#7e7e7e;margin-bottom:5px;padding-left:8px;}
+  .how-to p{font-size:12px;color:var(--muted);margin-bottom:5px;padding-left:8px;}
   .how-to p::before{content:'▶ ';}
   .go-title{font-size:22px;font-weight:700;color:var(--navy);margin-bottom:8px;}
-  .go-score{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:700;color:var(--pink);margin:14px 0;}
+  .go-score{font-family:var(--font-num);font-size:38px;font-weight:700;color:var(--pink);margin:14px 0;}
   .go-detail{font-size:14px;color:var(--muted);margin-bottom:16px;}
-  .btn{font-family:'Outfit',sans-serif;font-weight:900;font-size:15px;padding:12px 28px;border:none;border-radius:12px;cursor:pointer;}
-  .btn-primary{background:var(--pink);color:var(--bg);}
+  .btn{font-family:var(--font-text);font-weight:900;font-size:15px;padding:12px 28px;border:none;border-radius:12px;cursor:pointer;}
+  .btn-primary{background:var(--pink);color:var(--on-pink);}
   .main-game{display:none;flex-direction:column;align-items:center;gap:12px;width:100%;}
   .main-game.visible{display:flex;}
   .leaderboard{width:100%;background:var(--white);border-radius:14px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,0.07);}
   .lb-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--navy);margin-bottom:10px;text-align:center;}
   .lb-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;}
   .lb-row:last-child{border-bottom:none;}
-  .lb-score{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--navy);}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+  .lb-score{font-family:var(--font-num);font-size:14px;font-weight:700;color:var(--navy);}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -194,9 +195,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     <div class="go-title">🐛 GAME OVER!</div>
     <div class="go-score" id="finalScore">0</div>
     <div class="go-detail" id="goDetail"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--pink);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="btn btn-primary" onclick="startGame()">PLAY AGAIN</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
   </div>
 
@@ -333,14 +334,18 @@ function generateQuestion(difficulty){
 // --- Canvas rendering ---
 
 /* Draw a label with a dark halo behind it. The scene has a light sky AND a mid-green
-   ground, so no single flat colour reads everywhere: A= was #059669 green sitting on
-   #4a7c59 grass, a contrast ratio of 1.29:1. The halo makes the text read against
+   ground, so no single flat colour reads everywhere: A= was a mid green sitting on
+   the dark grass, a contrast ratio of 1.29:1. The halo makes the text read against
    whatever is behind it, which lets O/A/H keep three distinct identity colours. */
+// Every colour the scene draws is a token of the page (:root), read once; the scene keeps its own sky, grass and worm.
+const _cs=getComputedStyle(document.documentElement);
+const TK=n=>_cs.getPropertyValue('--'+n).trim();
+const K={};['sky','sky2','ground','hill','worm','worm-edge','eye','ink','barrel','halo','shade','tri','navy','lbl-h','lbl-o','lbl-a','pink','gold','gold2','red','boom','miss','glow','fire','puff'].forEach(n=>{K[n]=TK('scene-'+n)});
 function labelText(text,x,y,colour){
   ctx.save();
   ctx.lineJoin='round';
   ctx.lineWidth=3.5;
-  ctx.strokeStyle='rgba(12,16,28,0.9)';
+  ctx.strokeStyle=K.halo;
   ctx.strokeText(text,x,y);
   ctx.fillStyle=colour;
   ctx.fillText(text,x,y);
@@ -355,17 +360,17 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
 
   // Sky gradient
   const sky=ctx.createLinearGradient(0,0,0,H*0.75);
-  sky.addColorStop(0,'#87ceeb');
-  sky.addColorStop(1,'#c8e6f7');
+  sky.addColorStop(0,K.sky);
+  sky.addColorStop(1,K.sky2);
   ctx.fillStyle=sky;
   ctx.fillRect(0,0,W,H*0.75);
 
   // Ground
-  ctx.fillStyle='#4a7c59';
+  ctx.fillStyle=K.ground;
   ctx.fillRect(0,H*0.75,W,H*0.25);
 
   // Hills
-  ctx.fillStyle='#3d6b4a';
+  ctx.fillStyle=K.hill;
   ctx.beginPath();
   ctx.ellipse(W*0.3,H*0.75,120,40,0,Math.PI,0);
   ctx.fill();
@@ -377,19 +382,19 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
   const wormX=80, wormY=H*0.75-20;
 
   // Worm body
-  ctx.fillStyle='#6bcb77';
+  ctx.fillStyle=K.worm;
   for(let i=0;i<4;i++){
     ctx.beginPath();
     ctx.arc(wormX-i*14, wormY, 12-i*0.5, 0, Math.PI*2);
     ctx.fill();
-    ctx.strokeStyle='#2d8a3e';
+    ctx.strokeStyle=K['worm-edge'];
     ctx.lineWidth=2;
     ctx.stroke();
   }
   // Worm face
-  ctx.fillStyle='#fff';
+  ctx.fillStyle=K.eye;
   ctx.beginPath();ctx.arc(wormX+8,wormY-5,4,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#333';
+  ctx.fillStyle=K.ink;
   ctx.beginPath();ctx.arc(wormX+9,wormY-5,2,0,Math.PI*2);ctx.fill();
 
   // Cannon barrel
@@ -398,9 +403,9 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
   ctx.save();
   ctx.translate(wormX,wormY-8);
   ctx.rotate(-rad);
-  ctx.fillStyle='#555';
+  ctx.fillStyle=K.barrel;
   ctx.fillRect(0,-8,barrelLen,16);
-  ctx.fillStyle='#333';
+  ctx.fillStyle=K.ink;
   ctx.fillRect(barrelLen-4,-9,10,18);
   ctx.restore();
 
@@ -419,19 +424,19 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
   ctx.lineTo(triX+triAdj,triY);
   ctx.lineTo(triX+triAdj,triY-triOpp);
   ctx.closePath();
-  ctx.strokeStyle='rgba(0,0,0,0.5)';
+  ctx.strokeStyle=K.shade;
   ctx.lineWidth=2;
   ctx.stroke();
-  ctx.fillStyle='rgba(236,72,153,0.1)';
+  ctx.fillStyle=K.tri;
   ctx.fill();
 
   // Right angle marker
-  ctx.strokeStyle='#333';
+  ctx.strokeStyle=K.ink;
   ctx.lineWidth=1.5;
   ctx.strokeRect(triX+triAdj-10,triY-10,10,10);
 
   // Labels
-  ctx.fillStyle='#1a1a4e';
+  ctx.fillStyle=K.navy;
   ctx.font='bold 12px Outfit';
   // Hypotenuse label
   const midHX=triX+triAdj/2-10, midHY=triY-triOpp/2;
@@ -440,19 +445,19 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
   ctx.translate(midHX,midHY);
   ctx.rotate(hAngle);
   ctx.font='bold 13px Outfit';
-  if(q.labels.H) labelText(q.labels.H,5,-6,'#ff6b8a');
+  if(q.labels.H) labelText(q.labels.H,5,-6,K['lbl-h']);
   ctx.restore();
 
   // Opposite label
   ctx.font='bold 13px Outfit';
-  if(q.labels.O) labelText(q.labels.O,triX+triAdj+5,triY-triOpp/2,'#60a5fa');
+  if(q.labels.O) labelText(q.labels.O,triX+triAdj+5,triY-triOpp/2,K['lbl-o']);
 
   // Adjacent label
   ctx.font='bold 13px Outfit';
-  if(q.labels.A) labelText(q.labels.A,triX+triAdj/2-10,triY+16,'#fbbf24');
+  if(q.labels.A) labelText(q.labels.A,triX+triAdj/2-10,triY+16,K['lbl-a']);
 
   // Angle arc and theta
-  ctx.strokeStyle='#ec4899';
+  ctx.strokeStyle=K.pink;
   ctx.lineWidth=2;
   ctx.beginPath();
   // hAngle = atan2(-triOpp, triAdj) is already NEGATIVE (canvas y grows downward, so the
@@ -460,24 +465,24 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
   // mirrored the wedge below the ground line. Sweep hAngle -> 0 instead: hypotenuse to adjacent.
   ctx.arc(triX,triY,arcR,hAngle,0,false);
   ctx.stroke();
-  ctx.fillStyle='#ec4899';
+  ctx.fillStyle=K.pink;
   ctx.font='bold 16px Outfit, sans-serif';
   // beside the arc; where the adjacent side is too short to hold it, outside the vertex, never at the right-angle corner
   ctx.fillText('θ',triAdj>=40?triX+24:triX-16,triY-6);
 
   // Target (castle)
   const targetX=W-80, targetY=H*0.75-10;
-  ctx.fillStyle='#8b6914';
+  ctx.fillStyle=K.gold;
   ctx.fillRect(targetX-20,targetY-40,40,40);
-  ctx.fillStyle='#a0790f';
+  ctx.fillStyle=K.gold2;
   ctx.fillRect(targetX-24,targetY-50,12,14);
   ctx.fillRect(targetX-4,targetY-50,12,14);
   ctx.fillRect(targetX+12,targetY-50,12,14);
   // Flag
-  ctx.strokeStyle='#ef4444';
+  ctx.strokeStyle=K.red;
   ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(targetX,targetY-50);ctx.lineTo(targetX,targetY-70);ctx.stroke();
-  ctx.fillStyle='#ef4444';
+  ctx.fillStyle=K.red;
   ctx.beginPath();ctx.moveTo(targetX,targetY-70);ctx.lineTo(targetX+20,targetY-62);ctx.lineTo(targetX,targetY-54);ctx.fill();
 
   // Shot animation
@@ -489,28 +494,28 @@ function drawScene(q, shotProgress=0, hit=false, miss=false){
     const t=shotProgress;
     const bx=startX+(endX-startX)*t;
     const by=startY+(endY-startY)*t - (hit?60:30)*Math.sin(Math.PI*t);
-    ctx.fillStyle=hit?'#ffd93d':'#ff6b6b';
+    ctx.fillStyle=hit?K.boom:K.miss;
     ctx.beginPath();ctx.arc(bx,by,8,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,200,0,0.3)';
+    ctx.fillStyle=K.glow;
     ctx.beginPath();ctx.arc(bx,by,14,0,Math.PI*2);ctx.fill();
   }
 
   // Hit explosion
   if(hit&&shotProgress>=1){
-    ctx.fillStyle='rgba(255,100,0,0.8)';
+    ctx.fillStyle=K.fire;
     for(let i=0;i<8;i++){
       const ex=targetX+Math.cos(i*Math.PI/4)*30;
       const ey=targetY-25+Math.sin(i*Math.PI/4)*30;
       ctx.beginPath();ctx.arc(ex,ey,8,0,Math.PI*2);ctx.fill();
     }
-    ctx.fillStyle='#ffd93d';
+    ctx.fillStyle=K.boom;
     ctx.font='bold 24px Outfit';
     ctx.fillText('💥',targetX-16,targetY-40);
   }
 
   // Miss
   if(miss&&shotProgress>=1){
-    ctx.fillStyle='rgba(100,100,200,0.4)';
+    ctx.fillStyle=K.puff;
     ctx.beginPath();ctx.arc(W+20,targetY-25,20,0,Math.PI*2);ctx.fill();
   }
 }
