@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by PHONE-OVERFLOW-TWO, 16 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: `spec-map` and `trig-wars` no longer scroll sideways at 320px, and their `tier1_phone_overflow` entries are removed.
+
+| 1.34 | **Two pages still scroll sideways on a 320px phone, from their own content: `spec-map` 540 and `trig-wars` 711.** Each keeps its entry in `tier1_phone_overflow` (`scripts/checker-allowlist.json`); main's Tier 1 fails a stale entry, so each fixing PR removes its entry. | phone-fit batch, or its own |
+
 ## Moved by TODO-S1-TIDY, 16 Dec 2026
 
 The rows as they stood in `docs/todo.md` section 1, word for word. Done: LAPTOP-START-FREE-DAILY-PIZZA (free-daily-pizza is gone from the laptop known-failures in `scripts/phone-fit-state.json`) and LOCAL-BROWSER-PIN (AGENTS.md and `scripts/local_browser.py` exist, and the helper says to rely on the PR's phone-fit when the pinned browser cannot be downloaded). 1.26 and 1.71 were rewritten in `docs/todo.md`; their earlier form is kept here, and 1.71's relist checklist is the one to use when Glorious Gantt is relisted.
