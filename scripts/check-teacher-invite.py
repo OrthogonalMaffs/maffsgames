@@ -1,3 +1,4 @@
+# ci-deps: per-page
 """Is the teacher feedback line on every game's results screen, mounted for itself, in Jon's exact words?
 
 The line (schools/assets/teacher-invite.js, `MaffsInvite.mount(el, slug)`; contract 4 Oct 2026) links to

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Dash before a number (no em dash or spaced en dash directly before a number, a variable or a minus sign in student-facing text; planted faults) | --selftest && --check
 # ci-deps: games/ the-6-ps/ escape-rooms/ schools/assets/
+# ci-deps: per-page
 """DASH-MINUS (contract, Jon, 3 Nov 2026; canon §7.1): a dash directly before a number, a variable or a minus sign reads
 as a minus. "Victor is wrong — x = 625" (Terrible Advice) reads as "−x = 625". Jon's rule: never put a dash directly
 before a number, a variable or a minus sign in text students read; use a colon or rephrase.

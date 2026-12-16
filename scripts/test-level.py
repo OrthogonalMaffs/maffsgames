@@ -2,6 +2,7 @@
 # ci-line: Shared level reader (schools/assets/level.js, MaffsLevel in Chromium: constructor, __proto__, toString, empty, mixed-case, unknown and valid keys; the leaderboard refuses an undeclared key; a property-lookup reader planted and caught) | --selftest && --run
 # ci-shards: lock | Level resolver in play (every migrated game loads at its default for constructor, __proto__ and nonsense, and at each declared level, with no page error) | --games | 2
 # ci-deps: schools/assets/level.js schools/assets/firebase-leaderboard.js scripts/check-levels.py games/
+# ci-deps: per-page
 """Browser test for MaffsLevel (contract LEVEL-RESOLVER, 12 Oct 2026; canon section 4.5).
 
     python scripts/test-level.py --run         # the cases below, in headless Chromium
