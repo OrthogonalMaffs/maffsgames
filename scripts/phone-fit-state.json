@@ -281,17 +281,9 @@
         "1366x768 next",
         "1280x720 next"
       ],
-      "factor-race": [
-        "1366x768 start",
-        "1280x720 start"
-      ],
       "fermi-lab": [
         "1366x768 option",
         "1280x720 option"
-      ],
-      "formula-forge": [
-        "1366x768 start",
-        "1280x720 start"
       ],
       "formula-plug-in": [
         "1366x768 next",
@@ -301,10 +293,6 @@
       ],
       "gradient-hunter": [
         "1280x720 option"
-      ],
-      "like-terms-collector": [
-        "1366x768 start",
-        "1280x720 start"
       ],
       "matrix-crunch": [
         "1280x720 next"
