@@ -750,6 +750,17 @@ def selftest(dmap=None):
         if not ok:
             fails.append(name)
 
+    # PLAN-SPEED: the per-file cache gives what a cold read gives (bank_common.py is the module about 200 verifiers import;
+    # analytics.js is the page with the most readers),.
+    for probe in ("scripts/bank_common.py", "scripts/verify-split-it.py"):
+        warm = script_deps(probe)
+        _FACTS.clear()
+        cold = script_deps(probe)
+        check("cache: script_deps(%s) is the same cold and warm" % probe, warm[0] == cold[0] and sorted(map(str, warm[1])) == sorted(map(str, cold[1])), "")
+    warm = page_deps("games/split-it/index.html")
+    _FACTS.clear()
+    check("cache: page_deps(games/split-it/index.html) is the same cold and warm", warm == page_deps("games/split-it/index.html"), "")
+
     always = {s for s, i in sel.items() if i["always"]}
     anyp = {s for s, i in sel.items() if i.get("any_page")}       # selected by every page or shared-asset change
     # Assertions that do not lean on the always-set (each (a)-(b) check below is "expected | always", so it
