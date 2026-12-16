@@ -115,13 +115,6 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .play-again{font-family:var(--font-text);font-size:16px;font-weight:600;padding:14px 40px;border:none;border-radius:10px;background:var(--teal);color:var(--bg);cursor:pointer;width:100%}
 .play-again:hover{opacity:0.9}
 /* Accessibility toggle */
-.a11y-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px;line-height:1;transition:all 0.15s}
-.a11y-btn:hover{border-color:var(--teal);color:var(--text)}
-.a11y-btn.active{border-color:var(--teal);color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
-body.dyslexia .screen{font-size:18px;line-height:1.8;letter-spacing:0.12em;word-spacing:0.16em}
-body.dyslexia .question-card,body.dyslexia .phrase-zone{font-size:18px;line-height:1.8;letter-spacing:0.05em;word-spacing:0.12em}
-body.dyslexia .step-card{font-size:14px;letter-spacing:0.04em}
-body.dyslexia .start-title,body.dyslexia .results-pct{color:var(--teal)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .fade-out{opacity:0;transition:opacity 0.2s}
@@ -130,6 +123,7 @@ body.dyslexia .start-title,body.dyslexia .results-pct{color:var(--teal)}
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
+body.accessible{--aa-lh:1.6}   /* the page keeps its own 1.6 for blocks without a rule of their own: more fails the phone fit at 375x667 */
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
@@ -178,7 +172,6 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="header-right">
     <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 
-    <button class="a11y-btn" id="a11yBtn" title="Accessibility: dyslexia-friendly mode">Aa</button>
     <span class="level-pill" id="levelPill"></span>
   </div>
 </div>
@@ -402,10 +395,6 @@ function init(){
   }));
   $('startBtn').addEventListener('click',startGame);
   $('playAgain').addEventListener('click',()=>showScreen('start'));
-  // Accessibility toggle
-  const a11yBtn=$('a11yBtn');
-  if(localStorage.getItem('mfg_dyslexia')==='1'){document.body.classList.add('dyslexia');a11yBtn.classList.add('active');}
-  a11yBtn.addEventListener('click',()=>{document.body.classList.toggle('dyslexia');const on=document.body.classList.contains('dyslexia');localStorage.setItem('mfg_dyslexia',on?'1':'0');a11yBtn.classList.toggle('active',on);});
 }
 
 function showScreen(name){

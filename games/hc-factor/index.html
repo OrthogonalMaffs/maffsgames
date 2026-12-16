@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- UNLISTED (contract HC-FACTOR, 27 Oct 2026): live at its URL for Jon to play; off the portal, the sitemap and the leaderboard hub until he lists it. -->
-<meta name="description" content="Expand brackets and factorise, from one bracket to x² + bx + c with the sign grid, typing the answer into bracket-shaped boxes. For GCSE. Free, no sign-up.">
+<meta name="description" content="Expand brackets and factorise, from one bracket to x² + bx + c with the sign grid, typing each answer as you would write it. For GCSE. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/hc-factor/">
 <meta property="og:title" content="Expanding and Factorising Game – GCSE Maths | MaffsGames">
-<meta property="og:description" content="Expand brackets and factorise, from one bracket to x² + bx + c with the sign grid, typing the answer into bracket-shaped boxes. For GCSE. Free, no sign-up.">
+<meta property="og:description" content="Expand brackets and factorise, from one bracket to x² + bx + c with the sign grid, typing each answer as you would write it. For GCSE. Free, no sign-up.">
 <meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <meta property="og:url" content="https://maffsgames.co.uk/games/hc-factor/">
 <meta property="og:type" content="website">
@@ -80,22 +80,12 @@ a.back-link:hover{color:var(--text)}
 .ask-line h2{font-size:.92rem;font-weight:700}
 .msg{font-size:.85rem;font-weight:700;color:var(--muted);text-align:right}
 
-/* The bracket-shaped answer: literals and typed-number boxes, each box with a plus/minus toggle where a sign is needed. */
-.ans-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem;font-family:var(--font-num);font-size:1.25rem;font-weight:700;padding:.2rem 0}
-.lit{white-space:pre}
-.nb{display:inline-flex;align-items:center;gap:.2rem}
-.nb input{width:46px;height:46px;text-align:center;font:inherit;font-size:1.15rem;border:2px solid var(--border);border-radius:9px;background:var(--surface-alt);color:var(--text)}
-.nb input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
-.sgn{width:44px;height:46px;border-radius:9px;border:2px solid var(--accent);background:var(--accent-dim);color:var(--accent);font:inherit;font-size:1.2rem;font-weight:700;cursor:pointer}
-.sgn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-@media (max-width:360px){.ans-row{font-size:1.05rem;gap:.15rem}.nb input{width:40px}.sgn{width:40px}}
+/* The typed answer is MaffsExpr's (schools/assets/expr-input.js): one box, its read-back and, on a touch screen, the keypad. */
 .sign-opts{display:flex;flex-direction:column;gap:.45rem}
 .sign-opts .btn{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;text-align:left;font-weight:500;color:var(--text);border-color:var(--border);background:var(--surface-alt);padding:.3rem .8rem}
 .sign-opts .btn:hover{border-color:var(--accent)}
 .sign-opts .br{font-family:var(--font-num);font-size:1.1rem;font-weight:700;white-space:pre}
 .sign-opts .nm{font-size:.82rem;color:var(--muted)}
-.actions{display:flex;justify-content:center}
-.actions .btn{min-width:10rem}
 
 .fb{border-radius:12px;padding:.7rem .8rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.5rem}
 .fb.wrong{border-color:var(--wrong)}
@@ -130,7 +120,7 @@ table.grid th{background:var(--surface);color:var(--muted)}
 @media (max-height:620px){.fb-next{order:1}.fb>.worked-h,.fb>table.grid,.fb>.worked{order:2}}
 @media (max-height:620px){.judge{height:26px}.qtext{font-size:.94rem}.fb{padding:.5rem .6rem;gap:.35rem}.worked{font-size:.84rem}}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
-body.accessible .hud-label,body.accessible .hud-val,body.accessible .ans-row{letter-spacing:0}
+body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
 body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;max-width:65ch}
 body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
@@ -146,7 +136,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="The HC Factor"></script>
 <script src="../../schools/assets/stage-exit.js" data-label="← Rounds"></script>
-<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' fills the boxes (or taps a sign option) with i = 0 the right answer, i >= 1 a wrong one (named, then Next).
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' types the answer into the box (or taps a sign option) with i = 0 the right answer, i >= 1 a wrong one (named, then Next).
 {
   "start": "HCF.ui.start(1)",
   "ready": "!!window.HCF && HCF.ui.state() === 'asking'",
@@ -155,9 +145,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   ]
 }
 -->
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/expr-input.js"></script>
 <script src="../../schools/assets/hc-factor-gen.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="422" data-need-aa="489" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -174,7 +168,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <rect class="card" x="100" y="86" width="40" height="22" rx="4"/><rect class="card" x="150" y="86" width="40" height="22" rx="4"/><rect class="card-d" x="200" y="86" width="40" height="22" rx="4"/>
     </svg>
     <div class="panel menu-info">
-      <p>Expanding and factorising, one round at a time. Type each answer into the brackets: the boxes are laid out the way the answer is written. The panel of three judges lights up a <strong>yes</strong> for every right answer.</p>
+      <p>Expanding and factorising, one round at a time. Type each answer the way you would write it, with x² and brackets on the phone keypad. What you type is read back under the box, so you can see how it will be marked. The panel of three judges lights up a <strong>yes</strong> for every right answer.</p>
       <p>Start at Round 1, or go straight to the one you need. From Round 5 the signs get their own mark: that is the sign grid.</p>
       <div class="stages" id="stageList"></div>
       <p class="hud-label" style="text-align:center;margin-top:.7rem">6 questions a round</p>
@@ -218,11 +212,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script>
 (function () {
   'use strict';
-  var M = window.MaffsHCFactor, SLUG = 'hc-factor', PER_ROUND = 6, LAST = 6, MINUS = '−';
+  var M = window.MaffsHCFactor, SLUG = 'hc-factor', PER_ROUND = 6, LAST = 6;
   // One level of content, GCSE (the lowest tier served); the rounds are boards, not levels, each its own analytics mode.
-  // Round 6 has no board: its key would need a label in firebase-leaderboard.js (a shared file), so it keeps a personal best only.
   var level = MaffsLevel.resolve({ slug: 'hc-factor', levels: ['gcse'], fallback: 'gcse',
-    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'] });
+    boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'] });
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -249,7 +242,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     document.body.classList.toggle('playing', id === 'game');
     MaffsLock.screen($(id));
   }
-  function boardOf(n) { return n <= 5 ? 'stage-' + n : null; }
+  function boardOf(n) { return 'stage-' + n; }
 
   /* ---------- the menu ---------- */
   (function () {
@@ -301,47 +294,33 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('instr').textContent = step.kind === 'signs' ? 'Choose the signs' : 'Type your answer';
     $('msg').textContent = Q.steps.length > 1 ? 'Part ' + (si + 1) + ' of ' + Q.steps.length : '';
     judges($('judges'), false);
-    if (step.kind === 'signs') buildSigns(); else buildBoxes();
+    if (step.kind === 'signs') buildSigns(); else buildExpr();
     MaffsLock.fresh($('answer'));
     window.scrollTo(0, 0);
   }
 
   function buildSigns() {
-    var br = ['(x + □)(x + □)', '(x ' + MINUS + ' □)(x ' + MINUS + ' □)', '(x + □)(x ' + MINUS + ' □)'];
+    var br = ['(x + \\square)(x + \\square)', '(x - \\square)(x - \\square)', '(x + \\square)(x - \\square)'];
     $('answer').innerHTML = '<div class="sign-opts" role="group" aria-label="Signs for the brackets">' + step.options.map(function (o, i) {
-      return '<button class="btn" type="button" data-opt="' + i + '"><span class="br">' + br[i] + '</span><span class="nm">' + esc(o) + '</span></button>';
+      return '<button class="btn" type="button" data-opt="' + i + '"><span class="br">' + tex(br[i]) + '</span><span class="nm">' + esc(o) + '</span></button>';
     }).join('') + '</div>';
   }
-  function buildBoxes() {
-    var n = 0, h = '<div class="ans-row" role="group" aria-label="Your answer">';
-    step.layout.forEach(function (tk) {
-      if (tk.lit) { h += '<span class="lit">' + esc(tk.lit) + '</span>'; return; }
-      n++;
-      h += '<span class="nb">' + (tk.sign ? '<button class="sgn" type="button" aria-pressed="false" aria-label="Sign of number ' + n + ': plus" data-n="' + n + '">+</button>' : '') +
-        '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Number ' + n + '" data-n="' + n + '"></span>';
-    });
-    h += '</div><div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
-    $('answer').innerHTML = h;
-    if (window.matchMedia && matchMedia('(pointer:fine)').matches) { var f = $('answer').querySelector('input'); if (f) f.focus(); }
+  var expr = null;
+  function buildExpr() {
+    $('answer').innerHTML = '<div id="exprHost"></div>';
+    expr = MaffsExpr.mount($('exprHost'), { keypad: true, label: 'Your answer', onSubmit: submitTyped, button: { label: 'Check', id: 'checkBtn' } });
+    if (window.matchMedia && matchMedia('(pointer:fine)').matches) expr.focus();
   }
-  function boxValues() {
-    var out = [], ok = true;
-    var rows = $('answer').querySelectorAll('.nb');
-    for (var i = 0; i < rows.length; i++) {
-      var inp = rows[i].querySelector('input'), sg = rows[i].querySelector('.sgn');
-      if (inp.value === '') { ok = false; out.push(null); continue; }
-      var v = parseInt(inp.value, 10);
-      out.push(sg && sg.getAttribute('aria-pressed') === 'true' ? -v : v);
-    }
-    return ok ? out : null;
-  }
-  function refreshCheck() { var b = $('checkBtn'); if (b) b.disabled = !boxValues(); }
+  // An answer that cannot be read is never marked and never counts as an attempt: Check waits for one that can.
+  function submitTyped() { var p = expr && expr.parse(); if (p && p.ok) mark(p); }
 
   // One step marked: the judges, one line of feedback, the worked answer on a miss, then Next.
   function mark(input) {
     if (state !== 'asking') return;
+    var r = M.mark(step, input);
+    if (r.kind === 'none') return;                 // unreadable: nothing is marked, nothing counts as an attempt
     if (!MaffsLock.lock($('answer'))) return;
-    var r = M.mark(step, input), ok = r.kind === 'right';
+    var ok = r.kind === 'right';
     answered++; if (ok) { rightCount++; marks++; }
     $('hudScore').textContent = marks;
     ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, correct: ok });
@@ -394,7 +373,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     judges($('resJudges'), through);
     $('resStats').innerHTML = '<b>' + rightCount + '</b> right out of <b>' + answered + '</b> answers' + (pb ? '<br>New personal best' : '') +
       (through || stage >= LAST ? '' : '<br>The worked answers are there to learn from. Have another go, or move on.') +
-      (board ? '' : '<br>This round has no leaderboard yet.');
+      '';
     $('nextRoundBtn').hidden = stage >= LAST;
     $('nextRoundBtn').textContent = 'Round ' + (stage + 1);
     show('results');
@@ -408,24 +387,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   $('answer').addEventListener('click', function (e) {
     var o = e.target.closest('[data-opt]');
     if (o) { mark(parseInt(o.dataset.opt, 10)); return; }
-    var s = e.target.closest('.sgn');
-    if (s) {
-      var neg = s.getAttribute('aria-pressed') !== 'true';
-      s.setAttribute('aria-pressed', String(neg)); s.textContent = neg ? MINUS : '+';
-      s.setAttribute('aria-label', 'Sign of number ' + s.dataset.n + ': ' + (neg ? 'minus' : 'plus'));
-      return;
-    }
-    if (e.target.closest('#checkBtn')) { var v = boxValues(); if (v) mark(v); }
-  });
-  $('answer').addEventListener('input', function (e) {
-    if (e.target.tagName === 'INPUT') { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); refreshCheck(); }
-  });
-  $('answer').addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
-    var v = boxValues();
-    if (v) { e.preventDefault(); mark(v); return; }
-    var inputs = Array.prototype.slice.call($('answer').querySelectorAll('input')), nx = inputs.filter(function (i) { return i.value === ''; })[0];
-    if (nx) { e.preventDefault(); nx.focus(); }
+    if (e.target.closest('#checkBtn')) submitTyped();
   });
   $('feedback').addEventListener('click', function (e) { if (e.target.closest('#nextBtn') && state === 'done') advance(); });
   (function () {
@@ -446,20 +408,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       stepIndex: function () { return si; },
       score: function () { return marks; },
       start: function (n) { startStage(n); },
-      // Answer the step on screen: the right answer, or a wrong one (every number one more, or the next sign option).
+      // Answer the step on screen: the right answer typed in, or a wrong one (its last number 7 more, or the next sign option).
       answer: function (right) {
         if (step.kind === 'signs') {
           var pick = right ? step.correct : (step.correct + 1) % 3;
           var b = $('answer').querySelector('[data-opt="' + pick + '"]'); if (b) b.click(); return;
         }
-        var vals = step.sol.slice(), ins = $('answer').querySelectorAll('.nb');
+        var vals = step.sol.slice();
         if (!right) vals[vals.length - 1] += 7;
-        for (var i = 0; i < ins.length; i++) {
-          var sg = ins[i].querySelector('.sgn'), inp = ins[i].querySelector('input');
-          if (sg && (vals[i] < 0) !== (sg.getAttribute('aria-pressed') === 'true')) sg.click();
-          inp.value = String(Math.abs(vals[i]));
-        }
-        refreshCheck();
+        expr.input.value = M.solText(step, vals);
+        expr.input.dispatchEvent(new Event('input', { bubbles: true }));
         $('checkBtn').click();
       }
     }

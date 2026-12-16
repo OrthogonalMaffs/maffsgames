@@ -677,7 +677,7 @@ PLANTS = [
      "        if (a !== 'other' && b !== 'other' && (a === 'r' || b === 'r')) hits.push('r_part');\n",
      "        if (a !== 'right' || b !== 'right') hits.push('r_part');\n"),
     ('back link', 'the back link fixed over the title',
-     '.back-link{display:inline-block;margin:8px 16px 4px;', '.back-link{position:fixed;top:16px;left:16px;z-index:200;margin:0;'),
+     '.back-link{display:inline-block;margin:8px 16px 4px;', '.back-link{position:fixed;top:56px;left:16px;z-index:200;margin:0;'),
 ]
 
 

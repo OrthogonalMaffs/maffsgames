@@ -992,13 +992,22 @@ function updateScore() {
   document.getElementById('scoreNum').textContent = score;
 }
 
+// The question's own id: its place, its numbers or its sum, never its position in the shuffled round (QUESTION-ID-BUILD).
+function questionId() {
+  const q = questions[qIndex], d = q.data;
+  if (q.type === 'place') return 'place:' + d;
+  if (q.type === 'order') return 'order:' + d.nums.join(',');
+  return 'calc:' + d.start + ',' + d.op + ',' + d.val;
+}
+
 function fireAnswerEvent(correct) {
   if (typeof mfg === 'function') {
     mfg('question_answered', {
       game_slug: GAME_SLUG,
       level: LEVEL,
       question_index: qIndex + 1,
-      correct: correct
+      correct: correct,
+      question_id: questionId()
     });
   }
 }

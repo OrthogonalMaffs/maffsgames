@@ -985,7 +985,7 @@ function guess(val, q, btn, div){
   clearInterval(timerInt);
   const seconds = (Date.now()-timerStart)/1000;
   const correct = val === q.correct;
-  mfg('question_answered',{game_slug:'integration-duel',level:currentLevel,correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'integration-duel',level:currentLevel,correct:correct,question_index:qNum,question_text:[q.rule,q.q].filter(Boolean).join(' | ')});
   const fb = document.getElementById('feedback');
   document.getElementById('explanation').textContent = q.exp;
   if(correct){

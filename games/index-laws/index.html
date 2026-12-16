@@ -774,7 +774,7 @@ function guess(val,q,btn,div){
   const correct=val===q.correct;
   const fb=document.getElementById('feedback');
   document.getElementById('explanation').textContent=q.exp;
-  mfg('question_answered',{game_slug:'index-laws',level:resolvedLevel,correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'index-laws',level:resolvedLevel,correct:correct,question_index:qNum,question_text:[q.rule,q.q,q.ask].filter(Boolean).join(' | ')});
   if(correct){
     _ggCorrectCount++;
     score+=10+streak*3;streak++;

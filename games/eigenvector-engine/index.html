@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,8 +14,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Eigenvectors Game – Level 4/Further Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
@@ -27,10 +25,11 @@
 {}
 -->
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#08060e;--surface:#12101a;--border:#221e30;--primary:#9063f6;--accent:#c084fc;--wrong:#f43f5e;--correct:#22c55e;--text:#e8e4f0;--muted:#847b9c;--gold:#fbbf24}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--primary:#6d28d9;--on-primary:#fffdfa;--accent:#7e22ce;--gold:#854d0e;--teal:#0f766e}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .5rem}
@@ -41,32 +40,33 @@ a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decorati
 .example{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin:1rem 0;text-align:left;line-height:1.8}
 .example h2{color:var(--accent);font-size:1rem;margin-bottom:.8rem}
 .example .ex-step{margin-bottom:.6rem;padding-left:.8rem;border-left:3px solid var(--primary);font-size:.88rem}
-.example .ex-note{font-size:.8rem;color:var(--gold);margin-top:.5rem;padding:.5rem;background:rgba(251,191,36,.06);border-radius:8px}
-.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
+.example .ex-note{font-size:.8rem;color:var(--gold);margin-top:.5rem;padding:.5rem;background:color-mix(in srgb,var(--gold) 8%,transparent);border-radius:8px}
+.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:.6rem;flex-wrap:wrap;gap:.2rem}
-.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:700}
+.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:.9rem;font-weight:700}
 .q-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:.8rem;text-align:center}
 .q-card .prompt{font-size:.9rem;color:var(--accent);font-weight:600;margin-top:.5rem}
 .q-card .sub-info{font-size:.82rem;color:var(--muted);margin-top:.3rem}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.6rem}
 .opt-btn{padding:.7rem .4rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:.82rem;cursor:pointer;transition:all .12s;text-align:center;min-height:50px;display:flex;align-items:center;justify-content:center}
 .opt-btn:hover{border-color:var(--primary)}
-.opt-btn.correct{border-color:var(--correct);background:rgba(34,197,94,.08)}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(244,63,94,.08)}
+.opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 10%,transparent)}
+.opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 8%,transparent)}
 .opt-btn.disabled{pointer-events:none;opacity:.5}
 .solution{display:none;background:var(--surface);border:1px solid var(--primary);border-radius:12px;padding:1rem;margin-bottom:.6rem;text-align:left;font-size:.85rem;line-height:1.7}
 .solution.show{display:block;animation:fadeIn .3s}
 .solution h3{color:var(--accent);font-size:.85rem;margin-bottom:.4rem}
 .solution .step{margin-bottom:.4rem;padding-left:.7rem;border-left:2px solid var(--border)}
-.solution .misconception{margin-top:.5rem;padding:.5rem .7rem;background:rgba(251,191,36,.08);border-radius:8px;border-left:3px solid var(--gold);font-size:.78rem;color:var(--gold)}
-.solution .next-btn{display:inline-block;margin-top:.5rem;padding:.4rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
+.solution .misconception{margin-top:.5rem;padding:.5rem .7rem;background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:8px;border-left:3px solid var(--gold);font-size:.78rem;color:var(--gold)}
+.solution .next-btn{display:inline-block;margin-top:.5rem;padding:.4rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.5rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
+.results .final-score{font-family:var(--font-num);font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.2rem;line-height:1.8;font-size:.85rem}
-.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+body.accessible .ex-note{line-height:2}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -84,7 +84,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <div id="menu" class="screen active">
 <div class="header"><h1>Eigenvector Engine</h1><div class="sub">Find the eigenvector for a given eigenvalue</div><div class="series">Igands Gonna Get You — Part 3 of 3</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
 <div class="example" id="workedExample"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
 <button class="start-btn" onclick="startGame()">I've got it — let's go</button>
   <img class="start-art" src="/docs/art/covers/eigenvector-engine-600.webp" srcset="/docs/art/covers/eigenvector-engine-600.webp 600w, /docs/art/covers/eigenvector-engine.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
@@ -172,7 +172,7 @@ function showExplain(q){const sol=document.getElementById('solution');let html='
   MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:closeSol,label:'Got it — next'})}
 function closeSol(){document.getElementById('solution').className='solution';nextQ()}
 function updateHUD(){document.getElementById('score').textContent=score;document.getElementById('correctCount').textContent=correctN}
-const endGame=MaffsLock.finishOnce(function(){const pct=total>0?Math.round(correctN/total*100):0;let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').innerHTML='Eigenvector Engine<br>Igands Gonna Get You — Part 3<br>'+correctN+'/'+total+' correct ('+pct+'%)';window._ggAbandoned=false;mfg('game_completed',{game_slug:'eigenvector-engine',level:resolvedLevel,score:score,questions_answered:total,accuracy:pct});
+const endGame=MaffsLock.finishOnce(function(){const pct=total>0?Math.round(correctN/total*100):0;let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').innerHTML='Eigenvector Engine<br>Igands Gonna Get You — Part 3<br>'+correctN+'/'+total+' correct ('+pct+'%)';window._ggAbandoned=false;mfg('game_completed',{game_slug:'eigenvector-engine',level:resolvedLevel,score:score,questions_answered:total,questions_correct:correctN});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('eigenvector-engine','further',score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('eigenvector-engine','further',score);}}var _pbKey='eve_best';var _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');if(score>_pbOld){mfg('personal_best_set',{game_slug:'eigenvector-engine',level:resolvedLevel,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score)}show('results')});
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
 </script>

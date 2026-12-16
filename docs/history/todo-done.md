@@ -3,6 +3,17 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by PLAN-SPEED, 16 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: the dependency map built once per process from files read once (190 s to 6 s; the worst-case test's own build is cheap with it); the row now lists what is still owed.
+
+45. **PLAN-MAP-ONCE** (cloud lane). Still owed: Plan's limit back to 5 in `.github/workflows/check-site.yml` (10 under Jon's freeze exception of 29 Oct 2026). The self-test and the selection share one map since #979 (3 Dec 2026), and a PR's diff starts at its trial merge's first parent (`ci-deps.py` `diff_base()`). Left: on a gate PR (`ci-groups.py` GATE_PREFIXES) `ci-groups.py --worst-case` loads ci-deps.py and builds its own map (152 s on #977); measured on 29 Plan runs of 1-2 Dec, a typical Plan is now ~3 min (median 188 s, 139-251 s) and a gate PR ~5.5 min, so 5 would cancel every gate PR. Give the worst-case test the Plan step's map, then 5. Owner: cloud lane (gate files).
+
+## Moved by FREE-TEXT, 15 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: MaffsExpr and The HC Factor rebuilt on it (contract FREE-TEXT); the row now lists what is still owed.
+
+| FREE-TEXT | **Typed answers over multiple choice: a priority for the near future** (Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess"). First: a shared expression input in schools/assets/ (typed algebra read into terms; marked by value and by form, so "factorise" does not accept an expanded answer; the bank's named slips still matched; keypad keys for x, x², brackets, + and -; the typed answer shown back in KaTeX; an unreadable entry is said so, never marked wrong), with The HC Factor (`hc-factor`) rebuilt on it: its answer boxes give the answer's shape away, the x between them is plain text, not KaTeX (games/hc-factor/index.html:318), it loads no keypad, and it is not on the large-screen layer (check-large-screen.py NOT_YET). Then multiple-choice games, priority audience first. Related: D-BY-DX-TYPED, SIX-PS-EXPAND-FACTORISE. Spec by Project Claude first. | Project Claude (spec) |
 ## Moved by MODULAR-BATTLE-PRESS-ALL, 15 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: verify-modular-battle.py presses each option by value; the other two scripts named do not have the shape.
@@ -5052,6 +5063,24 @@ Moved by MOST-PLAYED-28D, 15 Dec 2026 (the row as it stood, before the build):
 
 | MOST-PLAYED-28D | **The home page's Most played uses all-time counts; make it the last 28 days.** The counts Apps Script (`docs/apps-script-endpoint.js`) must return recent per-game counts as well as the all-time ones, and the page must read the 28-day figure with the all-time as fallback. **Jon redeploys the Apps Script** after the PR merges; until then the page keeps the all-time list. | Jon (redeploy) |
 
+| FERMI-RESULTS-FOLD | **`fermi-lab` results Next is below the phone fold** (1012, 928, 825 px at 320x568, 375x667, 390x844; Jon, 1 Oct 2026: above it). | cloud lane |
+
+Done on 15 Dec 2026 (FERMI-RESULTS-FOLD, home lane at Jon's direction): the results screen shows the estimate, the accepted answer, the "within factor" rating and Next first; the chain calculation and the comparison table follow. Next now ends at 452, 392 and 392 px at 320x568, 375x667 and 390x844 (folds 528, 627, 804).
 | CALC-CLEAR-ON-RIGHT | **A right answer clears the shared calculator (CALC-IMPLIED-MULT Amendment 2, Jon 20 Nov 2026): stopped at its STOP IF, nothing built.** `growth-and-decay` CM2 marks sub-question 3 (find k) correct before sub-question 1 uses that k, so a clear there would wipe working still needed. Jon to rule: build it as written (CM2's k then retyped from the feedback), exempt multi-part scenarios, or change CM2. The design (a `maffs:answered` event from mfg before the production gate; every mounted calculator clears on correct:true only) and its tests are in the saved contract, `docs/history/contracts/2026-11-20-calc-implied-mult.md` once merged. | **Jon** (ruling); then home lane |
 
 Done on 15 Dec 2026 (Jon's ruling of 14 Dec: clear on a right answer, not between parts of one question): mfg() announces `maffs:answered` {correct, more} before its production gate (the local stub does the same); every mounted calculator clears on a right answer unless `more`; Growth and Decay passes `more` on every sub-question but the last. See canon §4.4.
+
+Moved by QUESTION-ID-BUILD batch 1, 15 Dec 2026 (the row as it stood):
+
+| QUESTION-ID-BUILD | **A question id on every `question_answered`** (from `docs/audits/question-id-survey-2026-12-04.md` §5). `question_id` at the call site where a page already holds an item id (41 games and The 6 P's); a marked stem (`data-maffs-stem`) read by `analytics.js` for the rest; start with the 12 high-volume pages (§5.2: 46% of answers); a longer window per id in the report (§4.3). | Project Claude to propose; **Jon** decides |
+
+Moved by ANALYTICS-FIELDS batch 1, 15 Dec 2026 (the row as it stood):
+
+| ANALYTICS-FIELDS | **`game_completed`'s fields differ from `.claude/rules/analytics.md:21` site-wide: fix the games or the rule?** The rule lists `score`, `questions_answered`, `questions_correct`. Counted on main 3f0975b (14 Nov 2026): of 109 game pages that send `game_completed`, 52 omit `questions_correct`, and 54 send an `accuracy` the rule does not name. `accuracy` means different things: first-time correctness in Chart Interrogator (Phase 1 questions right first time over Phase 1 questions, since CI-PHASE2-LOGGING; a constant 100 before it), progress in Prime Sprint (`games/prime-factorisation/index.html:462`, numbers reached over the session's length). The Sheets endpoint writes a fixed column list, so which of these reach the sheet is part of the question. To rule: the fields every game sends and what each means, then whether the games change or the rule does. Not changed by CI-PHASE2-LOGGING (no `questions_correct` added to Chart Interrogator). | Jon to rule |
+Moved by LEVEL-VALUES, 15 Dec 2026 (the row as it stood):
+
+| LEVEL-VALUES | **`game_started`'s `level` carries values outside the site's level set** (Dashboard, last 7 days, 4 Dec 2026): "all" (77 starts), "main-easy" (8), "main-hard" (12), "higher" (1). Pages that send such values include `games/bearing-blitz`, `games/maffscards`, `games/equatle` and `games/prime-or-composite` (grep). Decide whether these are modes (and belong in a mode field) or levels, and document the set. | Project Claude to survey |
+
+Moved by QUESTION-ID-BUILD batch 2, 16 Dec 2026 (the row as it stood):
+
+| QUESTION-ID-BUILD | **A question id on every `question_answered`** (from `docs/audits/question-id-survey-2026-12-04.md` §5). Batch 1 done 15 Dec 2026: the 12 busiest pages (11 moved, Four Quadrant Explorer already had its ids). Still owed: the rest, in batches, off `scripts/question-id-warn.json` (91 pages): `question_id` at the call site where a page holds an item id, `question_text` (hashed) where it holds the stem, a marked stem (`data-maffs-stem`) read by `analytics.js` only where neither is reachable (not built yet: no page so far needed it); a longer window per id in the report (§4.3). | home lane (batches); **Jon** for the report window |
