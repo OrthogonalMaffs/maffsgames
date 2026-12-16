@@ -5,7 +5,7 @@
  * separate code path (polynomial multiplication) and plays random answers through mark() to compare.
  *
  *   MaffsHCFactor.STAGES                six stages, easiest first (name, what it drills, marks a question)
- *   MaffsHCFactor.bank(stage)           at least 40 distinct questions per stage, fixed seed, the same every load
+ *   MaffsHCFactor.bank(stage)           every distinct question the stage can make (round 3: 300), fixed seed, the same every load
  *   MaffsHCFactor.session(stage, seed)  six questions of the bank, the kinds of the stage taken in turn
  *   MaffsHCFactor.mark(step, input)     {kind: 'right' | 'format' | 'slip' | 'wrong' | 'none', why}. For a 'boxes' step the input is
  *                                       what MaffsExpr.parse (schools/assets/expr-input.js) read from the typed answer (FREE-TEXT,
@@ -154,7 +154,7 @@
   }
 
   var SIGN_RULE = 'Same signs when c is positive (both the sign of b). Different signs when c is negative.';
-  var SIGN_OPTIONS = ['Both +', 'Both −', 'One of each'];
+  var SIGN_OPTIONS = ['Both positive', 'Both negative', 'One of each'];
   // The sign grid: b and c decide the signs of the two brackets.
   function signsStep(b, c) {
     var correct = c < 0 ? 2 : (b > 0 ? 0 : 1);
@@ -162,7 +162,7 @@
     var whys = [], named = [false, false, false];
     var reason = c < 0
       ? 'c is ' + cs + ', negative, so the signs are different.'
-      : 'c is ' + cs + ', positive, so the signs are the same, and b is ' + bs + ', ' + (b > 0 ? 'positive, so both +.' : 'negative, so both −.');
+      : 'c is ' + cs + ', positive, so the signs are the same, and b is ' + bs + ', ' + (b > 0 ? 'positive, so both positive.' : 'negative, so both negative.');
     for (var o = 0; o < 3; o++) {
       if (o === correct) { whys.push(reason); continue; }
       if (c < 0) {
@@ -172,9 +172,9 @@
         whys.push('Different signs multiply to a negative. c is ' + cs + ', positive, so the signs are the same.');
       } else if (o === 0) {
         named[o] = true;     // both + chosen when b is negative
-        whys.push('Two + signs would make b positive. b is ' + bs + ', negative, so both signs are −.');
+        whys.push('Two positive signs would make b positive. b is ' + bs + ', negative, so both signs are negative.');
       } else {
-        whys.push('Two − signs would make b negative. b is ' + bs + ', positive, so both signs are +.');
+        whys.push('Two negative signs would make b negative. b is ' + bs + ', positive, so both signs are positive.');
       }
     }
     return { kind: 'signs', correct: correct, options: SIGN_OPTIONS, whys: whys, named: named, rule: reason + ' ' + SIGN_RULE };
@@ -186,8 +186,8 @@
     2: { n: 2, name: 'Minus signs and x outside', blurb: 'A minus outside the bracket, and an x outside the bracket.', subs: ['neg', 'xout', 'kxout'], marks: 1 },
     3: { n: 3, name: 'Factorise fully', blurb: 'Take the highest common factor out of the front.', subs: ['num', 'x'], marks: 1 },
     4: { n: 4, name: 'Double brackets', blurb: 'Expand (x + a)(x + b) with the grid.', subs: ['dbl'], marks: 1 },
-    5: { n: 5, name: 'The sign grid', blurb: 'Choose the signs of the two brackets from b and c.', subs: ['signs'], marks: 1 },
-    6: { n: 6, name: 'Factorise x² + bx + c', blurb: 'The signs first, then the two numbers.', subs: ['fac'], marks: 2 }
+    5: { n: 5, name: 'The sign grid', blurb: 'Choose the signs of the two brackets from b and c.', subs: ['pos', 'neg', 'mix'], marks: 1 },
+    6: { n: 6, name: 'Factorise x² + bx + c', blurb: 'The signs first, then the two numbers.', subs: ['pos', 'neg', 'mix'], marks: 2 }
   };
 
   function gen(stage, sub, rng) {
@@ -272,7 +272,11 @@
         'The four pieces: ' + T(add(['x^2', lin(b), lin(a), String(a * b)])) + '.',
         'Collect the x terms: ' + T(add([lin(a), lin(b)]) + ' = ' + lin(a + b)) + '. So ' + T(polyTex(tgt)) + '.'];
     } else {
-      do { p = nonzero(rng, 9); r = nonzero(rng, 9); } while (p + r === 0);
+      // The sign case is the kind: 'pos' both numbers positive, 'neg' both negative, 'mix' one of each.
+      do {
+        p = int(rng, 1, 9); r = int(rng, 1, 9);
+        if (sub === 'neg') { p = -p; r = -r; } else if (sub === 'mix') { r = -r; if (rng() < 0.5) { var sw = p; p = r; r = sw; } }
+      } while (p + r === 0);
       var lo = Math.min(p, r), hi = Math.max(p, r), B = p + r, C = p * r;
       q.key = 'fac:' + lo + ',' + hi;
       var quad = T(polyTex([1, B, C]));
@@ -291,6 +295,13 @@
         'Factor pairs of ' + T(String(Math.abs(C))) + ': ' + pairs(Math.abs(C)) + '.',
         'Two numbers that multiply to ' + T(String(C)) + ' and add to ' + T(String(B)) + ': ' + T(String(lo)) + ' and ' + T(String(hi)) + '.' + (C < 0 ? ' The bigger one takes the sign of b.' : ''),
         'So ' + T(bk(lo) + bk(hi)) + '.'];
+      // The one-apart trick (round 6): a 1 or -1 among the numbers means b and c are one apart, and the numbers are 1 and |c|.
+      // It is shown only then. The converse is not true (b = 5, c = 6 are one apart but the numbers are 2 and 3), so being
+      // one apart is not the trigger: a 1 or -1 among the numbers is.
+      if (stage === 6 && (lo === 1 || hi === 1 || lo === -1 || hi === -1)) {
+        q.spot = 'Spot it: b and c are one apart (' + T(String(Math.abs(B))) + ' and ' + T(String(Math.abs(C))) + '), so the numbers are ' + T('1') + ' and ' + T(String(Math.abs(C))) + '.';
+        q.worked.lines.unshift(q.spot);
+      }
     }
     q.instr = q.steps[0].kind === 'signs' ? 'Choose the signs' : 'Type your answer';
     return q;
@@ -302,14 +313,48 @@
   }
 
   /* ---------- the banks ---------- */
-  var BANK_SIZE = 40, cache = {};
+  // Every round's bank is the whole set of distinct questions its generator can make, enumerated by key and found
+  // with a fixed seed, the same every load (HC-FACTOR-SIGNS, Jon 16 Dec 2026: replayable). Round 3's set is larger
+  // than 500, so it holds 300 (150 of each kind). Sizes: round 1 144, round 2 306, round 3 300, round 4 171, rounds 5 and 6 162.
+  var cache = {};
+  function nz() { var o = []; for (var v = 1; v <= 9; v++) { o.push(v); o.push(-v); } return o; }
+  function expectKeys(stage) {
+    var ex = {}, k, a, b, p, r, vals = nz();
+    if (stage === 1) {
+      ex.one = [];
+      for (k = 2; k <= 9; k++) vals.forEach(function (v) { ex.one.push('one:' + k + ',' + v); });
+    } else if (stage === 2) {
+      ex.neg = []; ex.xout = []; ex.kxout = [];
+      vals.forEach(function (v) {
+        ex.xout.push('xout:' + v);
+        for (k = 2; k <= 9; k++) { ex.neg.push('neg:' + k + ',' + v); ex.kxout.push('kxout:' + k + ',' + v); }
+      });
+    } else if (stage === 4) {
+      var seen = {}; ex.dbl = [];
+      vals.forEach(function (x) { vals.forEach(function (y) {
+        var key = 'dbl:' + Math.min(x, y) + ',' + Math.max(x, y);
+        if (!seen[key]) { seen[key] = true; ex.dbl.push(key); }
+      }); });
+    } else if (stage === 5 || stage === 6) {
+      ex.pos = []; ex.neg = []; ex.mix = [];
+      for (p = 1; p <= 9; p++) for (r = p; r <= 9; r++) { ex.pos.push('fac:' + p + ',' + r); ex.neg.push('fac:' + (-r) + ',' + (-p)); }
+      for (p = 1; p <= 9; p++) for (r = 1; r <= 9; r++) if (p !== r) ex.mix.push('fac:' + (-r) + ',' + p);
+    } else {
+      ex.num = new Array(150); ex.x = new Array(150);   // round 3: counts only
+    }
+    return ex;
+  }
   function bank(stage) {
     if (cache[stage]) return cache[stage];
-    var rng = makeRng(20261027 + stage * 7919), subs = STAGES[stage].subs, out = [], seen = {}, tries = 0;
-    while (out.length < BANK_SIZE && tries++ < 20000) {
-      var q = gen(stage, subs[out.length % subs.length], rng);
+    var rng = makeRng(20261027 + stage * 7919), subs = STAGES[stage].subs, ex = expectKeys(stage), out = [], seen = {}, count = {}, tries = 0, turn = 0;
+    subs.forEach(function (s) { count[s] = 0; });
+    var open = function () { return subs.some(function (s) { return count[s] < ex[s].length; }); };
+    while (open() && tries++ < 400000) {
+      var sub = subs[turn++ % subs.length];
+      if (count[sub] >= ex[sub].length) continue;
+      var q = gen(stage, sub, rng);
       if (seen[q.key]) continue;
-      seen[q.key] = true;
+      seen[q.key] = true; count[sub]++;
       out.push(q);
     }
     cache[stage] = out;
