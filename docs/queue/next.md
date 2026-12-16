@@ -21,7 +21,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
 
-What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed, Fermi Lab first (DAILY-FERMI waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
+What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed (Fermi Lab is already migrated, check-theme.py:157, and DAILY-FERMI merged in #1086: nothing waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
 Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
 
 ## PER-PAGE-DEPS: a merge to one game stops sending every other game's PR back (lane: cloud; tier: Shared; after NEW-LOOK-REST)
@@ -61,9 +61,9 @@ STOP IF:
 - a push is refused (never force).
 ```
 
-## LAPTOP-START-FOUR: Start on screen on a laptop for four games (lane: cloud; tier: Small)
+## LAPTOP-START-FOUR: Start on screen on a laptop for three games (lane: cloud; tier: Small)
 
-What: factor-race, like-terms-collector, formula-forge and free-daily-pizza each have their start picture above Start, so Start sits below the fold at 1280x720 or 1366x768 (docs/todo.md rows LAPTOP-START-*). Move each picture below Start as the other games do (canon §7.5.4), one game a commit, one PR; drop each game's laptop known-failure entry as it passes.
+What: (free-daily-pizza is already off the laptop known-failures in scripts/phone-fit-state.json, Project Claude 16 Dec: its row LAPTOP-START-FREE-DAILY-PIZZA moves to done in TODO-S1-TIDY.) factor-race, like-terms-collector and formula-forge each have their start picture above Start, so Start sits below the fold at 1280x720 or 1366x768 (docs/todo.md rows LAPTOP-START-*). Move each picture below Start as the other games do (canon §7.5.4), one game a commit, one PR; drop each game's laptop known-failure entry as it passes.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
@@ -135,6 +135,25 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
+
+## TODO-S1-TIDY: docs/todo.md section 1 holds only real live faults (lane: home; tier: Small)
+
+What: Jon, 16 Dec 2026, 09:20-09:28, after Project Claude checked all 20 rows of section 1 against main (4fe3825): "lets ensure we are giving correct information". Section 1 is "Live bugs and false claims" but holds done work, polish and internal work. In one PR (TODO-TRIM rules: finished parts word for word to docs/history/todo-done.md):
+- To done: LAPTOP-START-FREE-DAILY-PIZZA (gone from phone-fit-state.json's laptop known-failures); LOCAL-BROWSER-PIN (AGENTS.md:57 and scripts/local_browser.py exist; confirm the helper says what to do when the pinned browser cannot be downloaded, else leave that part as a section 4 row).
+- 1.26 rewritten: Jon ruled 14 Dec 2026 (regenerate the data); the work is queue item REGRESSION-RUMBLE-DATA. The "never reports a wrong answer" note under the table moves into that row (the rebuild logs every attempt).
+- To section 4 (prevention and quality): ANALYTICS-FIELDS, ANALYTICS-SILENT-QUESTIONS, CI-DEPS-RUNTIME, 1.36 (its only known case is the unlisted graph-sketcher), PRIME-OR-COMPOSITE-START, GOLF-START-ART, D-BY-DX-AA-MEASURE, SLIM-START.
+- To section 6 (Jon): 1.14.
+- 1.71 Glorious Gantt rewritten to point at queue item GANTT-REBUILD (Jon, 16 Dec 2026: relevant from Sept 2027).
+- Stay in section 1: 1.34, GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART, LAPTOP-START-FACTOR-RACE, -LIKE-TERMS-COLLECTOR, -FORMULA-FORGE.
+Done when: every section 1 row is a fault a student or teacher can meet on a listed page today. Docs only, no game changes.
+
+## PHONE-OVERFLOW-TWO: Trig Wars and the spec map stop scrolling sideways on a 320px phone (lane: either; tier: Small)
+
+What: todo 1.34, the two oldest live faults on listed pages and in no lane's list (Project Claude, 16 Dec 2026). scripts/checker-allowlist.json tier1_phone_overflow: games/trig-wars/index.html at load and start, 711px wide (div.top-bar; canvas#battlefield; div.game-ui), and spec-map/index.html at load, 540px (span.spec-board; table). Fix each page's own layout so it fits 320px (the canvas scaled to its container with its aspect ratio kept, the spec map's table able to wrap or scroll inside its own box, never the page), remove each allowlist entry in the PR that fixes it (Tier 1 fails a stale entry), and rewrite todo 1.34 (TODO-TRIM). Trig Wars must stay playable: the angle and power controls reachable and the shot visible at 320x568. One PR per page or one for both. A /updates/ line for each.
+
+## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
+
+What: Jon, 16 Dec 2026, 09:28: rebuild it, but only "when we're bored and have literally nothing to do"; it matters from September 2027. Unlisted since 6 Oct 2026 (todo 1.71) with 13 open findings in docs/audits/findings/glorious-gantt.yml (1 CRITICAL: node-time keys contradict the drawn network in Level 4 mode A; 7 HIGH) and no verifier; the page carries its correction notice. Before building, write "GANTT-REBUILD starting" in decisions.md: Project Claude writes the spec (generated networks whose times, critical path and floats are computed, never typed) and the seven-field contract first. Relisting stays Jon's (the 1.71 checklist).
 
 ## When a lane's list is empty
 

@@ -156,11 +156,12 @@ MIGRATED = [
     "spot-the-error",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "fermi-lab",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "probability-pioneer",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "proof-builder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "expected-damage",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
-    "expected-damage",
-    
+        
     "new-shapes", 
         "trig-worms", "modular-battle",
     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
@@ -170,8 +171,7 @@ NOT_YET = [
     "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "suvat", "curling-friction", "force-resolver",
-    "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
-    "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
+    "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
     "eigenvector-engine",
