@@ -12,18 +12,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 What: Project Claude, 16 Dec 2026; Jon agreed 16:40. op/index.html:474 states as fact "The biggest predictor of a student struggling in Year 7 maths isn't which primary school they attended - it's a small number of specific gaps arriving from Year 6." with no source; a teacher can't check it (the platform's "the maths must be right" covers claims too). Reword it as a plain statement of what the page does, no claim about predictors, e.g. "Year 7 builds on a few things from Year 6: negative numbers, the first steps of algebra, substituting into formulae and decimals. These games practise exactly those." Also op/index.html:337 starts "&#128197; Starting secondary in September?": remove the decorative calendar emoji (canon §7.5, no decorative emoji on the portal). Check the rest of /op/ for any other unsourced claim or emoji and fix them the same way. A /updates/ line. Done when: the page makes no claim it can't back and shows no emoji.
 
-## TODO-S1-TIDY: docs/todo.md section 1 holds only real live faults (lane: home; tier: Small)
-
-What: Jon, 16 Dec 2026, 09:20-09:28, after Project Claude checked all 20 rows of section 1 against main (4fe3825): "lets ensure we are giving correct information". Section 1 is "Live bugs and false claims" but holds done work, polish and internal work. In one PR (TODO-TRIM rules: finished parts word for word to docs/history/todo-done.md):
-- To done: LAPTOP-START-FREE-DAILY-PIZZA (gone from phone-fit-state.json's laptop known-failures); LOCAL-BROWSER-PIN (AGENTS.md:57 and scripts/local_browser.py exist; confirm the helper says what to do when the pinned browser cannot be downloaded, else leave that part as a section 4 row).
-- 1.26 rewritten: Jon ruled 14 Dec 2026 (regenerate the data); the work is queue item REGRESSION-RUMBLE-DATA. The "never reports a wrong answer" note under the table moves into that row (the rebuild logs every attempt).
-- To section 4 (prevention and quality): ANALYTICS-FIELDS, ANALYTICS-SILENT-QUESTIONS, CI-DEPS-RUNTIME, 1.36 (its only known case is the unlisted graph-sketcher), PRIME-OR-COMPOSITE-START, GOLF-START-ART, D-BY-DX-AA-MEASURE, SLIM-START.
-- To section 6 (Jon): 1.14.
-- 1.71 Glorious Gantt rewritten to point at queue item GANTT-REBUILD (Jon, 16 Dec 2026: relevant from Sept 2027).
-- Stay in section 1: 1.34, GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART, LAPTOP-START-FACTOR-RACE, -LIKE-TERMS-COLLECTOR, -FORMULA-FORGE.
-Done when: every section 1 row is a fault a student or teacher can meet on a listed page today. Docs only, no game changes.
-
-
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
