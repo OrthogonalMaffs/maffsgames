@@ -185,9 +185,14 @@ MIGRATED = [
     "moments-master",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "suvat",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "test-the-claim",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "binomial-blaster",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "dimension-checker",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "log-laws",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "normal-navigator",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "partial-fractions-duel",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "graph-sketcher", "curling-friction", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
+    "graph-sketcher", "curling-friction", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "characteristic-quest", "eigenvalue-extractor",
         

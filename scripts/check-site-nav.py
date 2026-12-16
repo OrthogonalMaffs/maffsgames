@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Site navigation (back link to the hub the student came from, kept on reload and level switch, as written otherwise; stage-exit's row and HUD agree; the class page's name carried there and back; the margin logo only where it fits; planted faults caught) | --selftest && --check
-# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/dimension-checker/index.html games/suvat/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
+# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/suvat/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
 """Site navigation (contract SITE-NAV, Jon 21 Nov 2026; canon §7.5.8): schools/assets/site-nav.js.
 
     python scripts/check-site-nav.py --static     # the static rule (check-site.py runs this in its site-wide part)
@@ -116,7 +116,10 @@ STAGE_HUB = 'essentials/index.html'
 FULL_WIDTH = 'games/chart-interrogator/index.html'   # its header bar runs the full width: no margin
 OWN_LOGO_GAME = 'games/52dle/index.html'
 TITLE_GOES = 'games/scale-factor-scaling/index.html'   # But It's Only Half the Size!: its <h1> is in the start screen (light)
-TITLE_GOES_DARK = 'games/dimension-checker/index.html'  # the same on a dark page (the check holds its background to dark)
+# The same on a dark page. No game stays dark as games move to the cream look (NEW-LOOK-REST), so the dark case is the
+# light fixture with a dark body painted over it, not a real game that would rot the day it migrates.
+TITLE_GOES_DARK = TITLE_GOES
+DARK_BODY_CSS = 'body{background:#0b1220 !important;color:#e5e7eb !important}'
 NO_BACK_LINK_GAME = 'games/suvat/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
 PHONE = (360, 640)                             # the small phone every hub label must fit on one line at
 CLASS_PAGE = '/class/'                         # the class page (contract CLASS-PAGE): the documented example is #Example
@@ -640,9 +643,11 @@ def browser_faults(swap=None, only=None, js_swap=None):
                         if res['link'] or res['hidden'] != 'true':
                             faults.append('name: on %s the label is a link or is not aria-hidden' % where)
 
-                for rel in (TITLE_GOES, TITLE_GOES_DARK):
+                for rel, want_dark in ((TITLE_GOES, False), (TITLE_GOES_DARK, True)):
                     slug = game_slug(rel)
                     ctx, page = game(rel, (1280, 720))
+                    if want_dark:
+                        page.add_style_tag(content=DARK_BODY_CSS)
                     judge('%s at 1280x720, start screen' % rel, page.evaluate(LABEL_JS), 'hidden')
                     if not to_first_question(page, slug):
                         faults.append('name: %s could not be started, so its label during play is unchecked' % rel)
@@ -651,9 +656,9 @@ def browser_faults(swap=None, only=None, js_swap=None):
                         res = page.evaluate(LABEL_JS)
                         judge('%s at 1280x720, in play' % rel, res, 'shown', names.get(slug))
                         dark = res.get('bgLum') is not None and res['bgLum'] < 0.2
-                        if res['label'] and dark != (rel == TITLE_GOES_DARK):
+                        if res['label'] and dark != want_dark:
                             faults.append('name: %s is no longer a %s page (background luminance %s): pick another game for this check'
-                                          % (rel, 'dark' if rel == TITLE_GOES_DARK else 'light', res['bgLum']))
+                                          % (rel, 'dark' if want_dark else 'light', res['bgLum']))
                     ctx.close()
                 ctx, page = game(STAGE_GAME, (1280, 720))
                 judge('%s at 1280x720, start screen' % STAGE_GAME, page.evaluate(LABEL_JS), 'hidden')
