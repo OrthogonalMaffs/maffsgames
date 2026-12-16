@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,17 +14,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Normal Distribution Game – Core Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#070b14;--surface:#0e1424;--border:#1a2440;--primary:#6063f1;--accent:#06b6d4;--wrong:#f43f5e;--correct:#22c55e;--text:#e4e8f0;--muted:#718198;--shade:rgba(99,102,241,.25);--curve:#6366f1}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{
+  --primary:#4338ca;--accent:#0e7490;--on-primary:#fff;--on-accent:#fff;--shade:color-mix(in srgb,var(--primary) 25%,transparent);--curve:#4338ca;
+}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoration:none;font-size:.85rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.5rem 0 .8rem}
@@ -32,15 +33,15 @@ a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoratio
 .header .sub{font-size:.85rem;color:var(--muted);margin-top:.3rem}
 .screen{display:none}.screen.active{display:block}
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.6;margin:1rem 0;max-width:560px;margin-left:auto;margin-right:auto}
-.start-btn{display:block;margin:1.5rem auto;padding:.8rem 2.5rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
+.start-btn{display:block;margin:1.5rem auto;padding:.8rem 2.5rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
 .start-btn:hover{transform:scale(1.05)}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.8rem;flex-wrap:wrap;gap:.3rem}
-.hud-item{text-align:center;min-width:55px}.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700}
+.hud-item{text-align:center;min-width:55px}.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:1rem;font-weight:700}
 
 /* Bell curve */
 .bell-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.8rem;text-align:center}
 .bell-wrap svg{display:block;margin:0 auto;max-width:100%}
-.bell-info{display:flex;justify-content:center;gap:1.5rem;margin-top:.5rem;font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.bell-info{display:flex;justify-content:center;gap:1.5rem;margin-top:.5rem;font-size:.75rem;color:var(--muted);font-family:var(--font-num)}
 
 .q-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:.8rem;text-align:center}
 .q-card .context{font-size:.88rem;color:var(--muted);line-height:1.5;margin-bottom:.4rem}
@@ -48,10 +49,10 @@ a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoratio
 .q-card .katex{font-size:1.1em!important}
 
 .options{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem}
-.opt-btn{padding:.75rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.88rem;cursor:pointer;transition:all .15s;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}
-.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 14px rgba(99,102,241,.15)}
-.opt-btn.correct{border-color:var(--correct);background:rgba(34,197,94,.1);animation:pop .3s}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(244,63,94,.1);animation:shake .3s}
+.opt-btn{padding:.75rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:.88rem;cursor:pointer;transition:all .15s;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}
+.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 14px color-mix(in srgb,var(--primary) 14%,transparent)}
+.opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 10%,transparent);animation:pop .3s}
+.opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 10%,transparent);animation:shake .3s}
 .opt-btn.disabled{pointer-events:none;opacity:.5}
 @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -60,17 +61,17 @@ a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoratio
 .solution.show{display:block;animation:fadeIn .3s}
 .solution h3{color:var(--accent);font-size:.9rem;margin-bottom:.6rem;font-weight:600}
 .solution .step{margin-bottom:.5rem;padding-left:.8rem;border-left:2px solid var(--border)}
-.solution .misconception{margin-top:.8rem;padding:.6rem .8rem;background:rgba(99,102,241,.08);border-radius:8px;border-left:3px solid var(--primary);font-size:.82rem;color:var(--primary)}
-.solution .next-btn{display:inline-block;margin-top:.8rem;padding:.5rem 1.5rem;border:none;border-radius:8px;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer}
+.solution .misconception{margin-top:.8rem;padding:.6rem .8rem;background:color-mix(in srgb,var(--primary) 8%,transparent);border-radius:8px;border-left:3px solid var(--primary);font-size:.82rem;color:var(--primary)}
+.solution .next-btn{display:inline-block;margin-top:.8rem;padding:.5rem 1.5rem;border:none;border-radius:8px;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.88rem;font-weight:600;cursor:pointer}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.6rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:1rem 0}
+.results .final-score{font-family:var(--font-num);font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:1rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.5rem;line-height:1.8}
-.play-again{padding:.8rem 2rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
+.play-again{padding:.8rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
 .play-again:hover{transform:scale(1.05)}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -103,7 +104,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <strong>You will need your calculator</strong> for Φ(z) values and inverse normal lookups.<br><br>
       47 questions covering standardisation, probability calculations, inverse normal problems, and contextual applications. The bell curve shades the region you're calculating — building the geometric intuition behind the numbers.
     </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--accent);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="start-btn" onclick="startGame()">Start</button>
     <img class="start-art" src="/docs/art/covers/normal-navigator-600.webp" srcset="/docs/art/covers/normal-navigator-600.webp 600w, /docs/art/covers/normal-navigator.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
@@ -174,7 +175,7 @@ function drawBell(mu,sigma,regions,hideTicks){
       shadePath+='L'+xToSvg(x).toFixed(1)+','+yToSvg(yNorm(x)).toFixed(1);
     }
     shadePath+='L'+xToSvg(sR).toFixed(1)+','+yToSvg(0).toFixed(1)+'Z';
-    shadeSvg+=`<path class="shade" d="${shadePath}" fill="rgba(99,102,241,0.25)" stroke="none"/>`;
+    shadeSvg+=`<path class="shade" d="${shadePath}" fill="var(--shade)" stroke="none"/>`;
   });
 
   // Axis labels
@@ -182,16 +183,16 @@ function drawBell(mu,sigma,regions,hideTicks){
   let ticksSvg='';
   if(!hideTicks)ticks.forEach(t=>{
     const sx=xToSvg(t);
-    ticksSvg+=`<line x1="${sx}" y1="${H-PAD}" x2="${sx}" y2="${H-PAD+5}" stroke="#3a4560" stroke-width="1"/>`;
+    ticksSvg+=`<line x1="${sx}" y1="${H-PAD}" x2="${sx}" y2="${H-PAD+5}" stroke="var(--border)" stroke-width="1"/>`;
     const label=t===mu?'μ':(t<mu?'μ−'+(Math.round((mu-t)/sigma))+'σ':'μ+'+(Math.round((t-mu)/sigma))+'σ');
-    ticksSvg+=`<text x="${sx}" y="${H-PAD+16}" text-anchor="middle" fill="#718198" font-size="9" font-family="JetBrains Mono">${label}</text>`;
+    ticksSvg+=`<text x="${sx}" y="${H-PAD+16}" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="JetBrains Mono">${label}</text>`;
   });
 
   svg.innerHTML=`
-    <line x1="${PAD}" y1="${H-PAD}" x2="${W-PAD}" y2="${H-PAD}" stroke="#1a2440" stroke-width="1"/>
+    <line x1="${PAD}" y1="${H-PAD}" x2="${W-PAD}" y2="${H-PAD}" stroke="var(--border)" stroke-width="1"/>
     ${ticksSvg}
     ${shadeSvg}
-    <path d="${curvePath}" fill="none" stroke="#6366f1" stroke-width="2.5"/>
+    <path d="${curvePath}" fill="none" stroke="var(--curve)" stroke-width="2.5"/>
   `;
 
   showParams(mu,sigma,false);
@@ -214,7 +215,7 @@ function boundaryAnswer(q){
 // A question about two distributions (noCurve) has no single curve to draw:
 // drawing one of them would be half the picture, so it draws none and names both.
 function drawNoCurve(note){
-  document.getElementById('bellSvg').innerHTML='<text x="250" y="105" text-anchor="middle" fill="#718198" font-size="13" font-family="JetBrains Mono">Two distributions: compare them below</text>';
+  document.getElementById('bellSvg').innerHTML='<text x="250" y="105" text-anchor="middle" fill="var(--muted)" font-size="13" font-family="JetBrains Mono">Two distributions: compare them below</text>';
   document.getElementById('bellInfo').innerHTML=note.split(' · ').map(s=>'<span>'+s+'</span>').join('');
 }
 
