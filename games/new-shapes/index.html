@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,31 +15,31 @@
 <title>Area and Volume Game – KS3 Maths | MaffsGames</title>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root{
---bg:#0f1117;--surface:#1a1d27;--surface-alt:#1e2235;--border:#2a2f45;
---text:#e8eaf0;--muted:#868b9a;
---accent:#9193f5;--accent-dim:rgba(99,102,241,0.25);
---green:#22c55e;--green-dim:rgba(34,197,94,0.12);
---red:#f15656;--red-dim:rgba(239,68,68,0.12);
---shape-fill:rgba(99,102,241,0.12);--shape-stroke:#6366f1;
+--accent:#4f46e5;--on-accent:#fffdfa;--accent-dim:color-mix(in srgb,var(--accent) 14%,var(--surface));
+--green:var(--correct);--green-dim:color-mix(in srgb,var(--correct) 12%,var(--surface));
+--red:var(--wrong);--red-dim:color-mix(in srgb,var(--wrong) 12%,var(--surface));
+--shape-fill:color-mix(in srgb,var(--accent) 12%,transparent);--shape-stroke:var(--accent);
+--shape-front:color-mix(in srgb,var(--accent) 20%,transparent);--shape-back:color-mix(in srgb,var(--accent) 5%,transparent);--shape-back-edge:color-mix(in srgb,var(--accent) 40%,transparent);
+--dim-line:var(--muted);--navy:#1a2744;--on-navy:#fffdfa;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
 .back-link{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500}
 .back-link:hover{color:var(--text)}
-.header-div{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.header-div{width:1px;height:18px;background:var(--border)}
 .header-title{font-size:17px;font-weight:700}
 .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .score-display{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
 .score-display span span{color:var(--accent)}
-.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--accent-dim);color:var(--accent);border:1px solid rgba(99,102,241,0.3)}
+.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:var(--accent-dim);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 .mode-pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:12px;background:var(--surface-alt);color:var(--muted);border:1px solid var(--border)}
 
 .screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
@@ -50,7 +50,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.7;font-size:15px}
 .session-label{font-size:14px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.04em}
 .session-btns{display:flex;gap:12px;justify-content:center;margin-bottom:28px}
-.session-btn{padding:14px 28px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.15s}
+.session-btn{padding:14px 28px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:16px;font-weight:700;cursor:pointer;transition:all 0.15s}
 .session-btn:hover,.session-btn.selected{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
 
 .section-cards{display:flex;flex-direction:column;gap:16px;margin-bottom:28px}
@@ -61,7 +61,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 .pb-display{text-align:center;margin-bottom:20px;font-size:14px;color:var(--muted)}
 .pb-display span{color:var(--accent);font-weight:700}
-.start-btn,.reveal-continue{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.start-btn,.reveal-continue{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .start-btn:hover,.reveal-continue:hover{opacity:0.9}
 .reveal-continue{max-width:320px;margin:32px auto 0}
 
@@ -69,12 +69,12 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .formula-card{background:var(--surface);border-radius:16px;padding:32px 24px;margin:20px 0;text-align:center}
 .formula-card .formula-name{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.04em}
 .formula-card .formula-katex{font-size:1.5rem;margin-bottom:20px}
-.formula-card .vars-line{font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--accent);margin-bottom:16px;line-height:1.8}
+.formula-card .vars-line{font-family:var(--font-num);font-size:16px;color:var(--accent);margin-bottom:16px;line-height:1.8}
 .formula-card .question-prompt{font-size:16px;font-weight:600;color:var(--text)}
 
 /* Shape diagrams */
 .shape-container{position:relative;width:260px;height:160px;margin:0 auto 20px}
-.shape-label{position:absolute;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);background:var(--bg);padding:0 4px;white-space:nowrap}
+.shape-label{position:absolute;font-family:var(--font-num);font-size:13px;font-weight:600;color:var(--accent);background:var(--bg);padding:0 4px;white-space:nowrap}
 
 /* Parallelogram */
 .parallelogram-shape{position:absolute;top:20px;left:30px;width:180px;height:100px;background:var(--shape-fill);border:2px solid var(--shape-stroke);transform:skewX(-20deg)}
@@ -94,14 +94,14 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 /* Prism */
 .prism-front{position:absolute;top:40px;left:30px;width:100px;height:80px;background:var(--shape-fill);border:2px solid var(--shape-stroke)}
-.prism-back{position:absolute;top:16px;left:66px;width:100px;height:80px;background:rgba(99,102,241,0.06);border:2px solid rgba(99,102,241,0.4)}
+.prism-back{position:absolute;top:16px;left:66px;width:100px;height:80px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 .prism-edge{position:absolute;stroke:var(--shape-stroke);stroke-width:2}
 .prism-edges{position:absolute;top:0;left:0;width:100%;height:100%}
 .prism-edges svg{width:100%;height:100%}
-.prism-cross{position:absolute;top:40px;left:30px;width:100px;height:80px;background:rgba(99,102,241,0.18);border:2px solid var(--accent)}
+.prism-cross{position:absolute;top:40px;left:30px;width:100px;height:80px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:2px solid var(--accent)}
 
 /* Answer input display */
-.answer-display{background:var(--surface-alt);border:2px solid var(--border);border-radius:12px;padding:16px 20px;margin:16px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:border-color 0.15s}
+.answer-display{background:var(--surface-alt);border:2px solid var(--border);border-radius:12px;padding:16px 20px;margin:16px 0;text-align:center;font-family:var(--font-num);font-size:28px;font-weight:600;min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--text);transition:border-color 0.15s}
 .answer-display.correct{border-color:var(--green);color:var(--green)}
 .answer-display.incorrect{border-color:var(--red);color:var(--red)}
 .answer-display .cursor{display:inline-block;width:2px;height:28px;background:var(--accent);margin-left:2px;animation:blink 1s step-end infinite;vertical-align:middle}
@@ -109,10 +109,10 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 /* Number pad */
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:16px auto}
-.numpad-btn{padding:18px 8px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;cursor:pointer;transition:all 0.12s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.numpad-btn{padding:18px 8px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:22px;font-weight:600;cursor:pointer;transition:all 0.12s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .numpad-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
 .numpad-btn:active{transform:scale(0.95)}
-.numpad-btn.enter{background:var(--accent);color:var(--bg);border-color:var(--accent);font-family:'Outfit',sans-serif;font-size:16px;font-weight:700}
+.numpad-btn.enter{background:var(--accent);color:var(--bg);border-color:var(--accent);font-family:var(--font-text);font-size:16px;font-weight:700}
 .numpad-btn.enter:hover{opacity:0.9}
 .numpad-btn.backspace{font-size:18px}
 .numpad-btn:disabled{opacity:0.35;cursor:default;transform:none}
@@ -125,13 +125,13 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .feedback-indicator{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .feedback-indicator.correct{color:var(--green)}
 .feedback-indicator.incorrect{color:var(--red)}
-.working-steps{background:#141620;border-left:3px solid var(--accent);border-radius:4px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#cbd5e1;line-height:2}
+.working-steps{background:var(--surface-alt);border-left:3px solid var(--accent);border-radius:4px;padding:14px 18px;font-family:var(--font-num);font-size:14px;color:var(--text);line-height:2}
 
 /* Reveal screen */
 .reveal-screen{display:none;max-width:680px;margin:0 auto;padding:60px 20px;text-align:center}
 .reveal-screen.active{display:block}
 .reveal-icon{font-size:48px;margin-bottom:20px}
-.reveal-message{font-size:18px;font-weight:500;line-height:1.8;color:#cbd5e1;max-width:540px;margin:0 auto}
+.reveal-message{font-size:18px;font-weight:500;line-height:1.8;color:var(--text);max-width:540px;margin:0 auto}
 .reveal-message strong{color:var(--accent);font-weight:700}
 
 /* Results screen */
@@ -142,7 +142,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .result-card .score{font-size:32px;font-weight:800;color:var(--accent)}
 .result-card .sub{font-size:13px;color:var(--muted);margin-top:4px}
 .pb-badge{background:var(--accent-dim);color:var(--accent);font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;display:inline-block;margin-bottom:16px}
-.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--bg);font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
+.play-again-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent);color:var(--on-accent);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:8px;transition:opacity 0.15s}
 .play-again-btn:hover{opacity:0.9}
 
 @media(prefers-reduced-motion:reduce){
@@ -228,8 +228,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' \2713';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' \2717';font-size:0.85em;opacity:0.8}
 </style>
@@ -354,9 +354,9 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
   </div>
   <div class="sub" id="pbLine" style="text-align:center;margin-bottom:16px;color:var(--muted)"></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--accent);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
   <button class="play-again-btn" onclick="resetToStart()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
 </div>
 
@@ -609,8 +609,8 @@ function renderTrapezium(container, a, b, h) {
   // Trapezium polygon — top shorter, bottom longer
   const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
   poly.setAttribute('points', '75,10 185,10 240,120 20,120');
-  poly.setAttribute('fill', 'rgba(99,102,241,0.12)');
-  poly.setAttribute('stroke', '#6366f1');
+  poly.setAttribute('fill', 'color-mix(in srgb,var(--accent) 12%,transparent)');
+  poly.setAttribute('stroke', 'var(--shape-stroke)');
   poly.setAttribute('stroke-width', '2');
   svg.appendChild(poly);
 
@@ -620,7 +620,7 @@ function renderTrapezium(container, a, b, h) {
   hLine.setAttribute('y1', '10');
   hLine.setAttribute('x2', '185');
   hLine.setAttribute('y2', '120');
-  hLine.setAttribute('stroke', '#7a7f90');
+  hLine.setAttribute('stroke', 'var(--dim-line)');
   hLine.setAttribute('stroke-width', '2');
   hLine.setAttribute('stroke-dasharray', '6,4');
   svg.appendChild(hLine);
@@ -632,7 +632,7 @@ function renderTrapezium(container, a, b, h) {
     tick.setAttribute('y1', String(y));
     tick.setAttribute('x2', '189');
     tick.setAttribute('y2', String(y));
-    tick.setAttribute('stroke', '#7a7f90');
+    tick.setAttribute('stroke', 'var(--dim-line)');
     tick.setAttribute('stroke-width', '2');
     svg.appendChild(tick);
   });
@@ -692,8 +692,8 @@ function renderPrism(container, A, l) {
   front.setAttribute('y', '40');
   front.setAttribute('width', '90');
   front.setAttribute('height', '90');
-  front.setAttribute('fill', 'rgba(99,102,241,0.2)');
-  front.setAttribute('stroke', '#6366f1');
+  front.setAttribute('fill', 'color-mix(in srgb,var(--accent) 20%,transparent)');
+  front.setAttribute('stroke', 'var(--shape-stroke)');
   front.setAttribute('stroke-width', '2.5');
   svg.appendChild(front);
 
@@ -703,8 +703,8 @@ function renderPrism(container, A, l) {
   back.setAttribute('y', '10');
   back.setAttribute('width', '90');
   back.setAttribute('height', '90');
-  back.setAttribute('fill', 'rgba(99,102,241,0.05)');
-  back.setAttribute('stroke', 'rgba(99,102,241,0.4)');
+  back.setAttribute('fill', 'color-mix(in srgb,var(--accent) 5%,transparent)');
+  back.setAttribute('stroke', 'color-mix(in srgb,var(--accent) 40%,transparent)');
   back.setAttribute('stroke-width', '1.5');
   svg.appendChild(back);
 
@@ -721,7 +721,7 @@ function renderPrism(container, A, l) {
     line.setAttribute('y1', String(e[1]));
     line.setAttribute('x2', String(e[2]));
     line.setAttribute('y2', String(e[3]));
-    line.setAttribute('stroke', '#6366f1');
+    line.setAttribute('stroke', 'var(--shape-stroke)');
     line.setAttribute('stroke-width', '1.5');
     svg.appendChild(line);
   });
@@ -731,7 +731,7 @@ function renderPrism(container, A, l) {
   aText.setAttribute('x', '65');
   aText.setAttribute('y', '92');
   aText.setAttribute('text-anchor', 'middle');
-  aText.setAttribute('fill', '#6366f1');
+  aText.setAttribute('fill', 'var(--shape-stroke)');
   aText.setAttribute('font-family', 'JetBrains Mono, monospace');
   aText.setAttribute('font-size', '16');
   aText.setAttribute('font-weight', '600');
@@ -748,7 +748,7 @@ function renderPrism(container, A, l) {
   lenLine.setAttribute('y1', String(p0[1]));
   lenLine.setAttribute('x2', String(p1[0]));
   lenLine.setAttribute('y2', String(p1[1]));
-  lenLine.setAttribute('stroke', '#7a7f90');
+  lenLine.setAttribute('stroke', 'var(--dim-line)');
   lenLine.setAttribute('stroke-width', '1.5');
   lenLine.setAttribute('data-dim', 'l');
   svg.appendChild(lenLine);
@@ -760,7 +760,7 @@ function renderPrism(container, A, l) {
     head.setAttribute('points', (bx + n[0] * WING) + ',' + (by + n[1] * WING) + ' ' + arr.p[0] + ',' + arr.p[1] + ' ' +
       (bx - n[0] * WING) + ',' + (by - n[1] * WING));
     head.setAttribute('fill', 'none');
-    head.setAttribute('stroke', '#7a7f90');
+    head.setAttribute('stroke', 'var(--dim-line)');
     head.setAttribute('stroke-width', '1.5');
     head.setAttribute('data-dim', 'l-head');
     svg.appendChild(head);
