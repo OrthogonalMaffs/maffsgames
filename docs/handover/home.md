@@ -18,6 +18,13 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-16 (home): QUESTION-ID-BUILD batch 2 (branch claude/question-id-build-2, Medium tier)
+
+- 12 more pages off `scripts/question-id-warn.json` (now 79): binomial-blaster, curling-friction, force-resolver, moments-master, proportion-blaster, standard-form-blitz, surd-simplifier, trig-identity-duel, partial-fractions-duel, index-laws, integration-duel, coordinate-geometry-dash. Each sends `question_text` built from the fields the page shows (ctx, rule, q, ask joined with " | ", as Sequence Solver does); analytics.js hashes it, so the text is never sent.
+- Checks per game: answer-lock and its own verifier PASS (all 12); check-question-id --check (40 sites now name their question), check-warn-lists PASS.
+- EXIT-CONTROL attempted and not shipped (finding for the next try): stage-exit.js on the menu-and-timer template (binomial-blaster, curling-friction, force-resolver, circle-theorem-spotter) passes verify-stage-exit once KaTeX is served from the pinned copy and a `startGame` start is allowed, but its two extra HUD controls make every one of them scroll sideways in Aa at 320-390 px (phone-fit HARD FAIL; circle-theorem-spotter also leaves stale known-failure entries). It needs the HUD laid out for the extra controls first, or the header-row mode; nothing was changed. end-task refused the empty branch (no PR), so claude/exit-control-1 and ~/mg-ec are left in place for Jon or Project Claude.
+- Record: PR (this branch).
+
 ## 2026-12-15 (home): LEVEL-VALUES (branch claude/level-values, Small tier, from docs/queue/next.md)
 
 - Survey (all MaffsLevel declarations, then every mfg/ev level): the values outside the site's levels came from two games. Maffscards logged its board ('main-easy', 'main-hard', ...) as `level` (through `ev(`, which the level check does not read); Quadratic Factoriser logged its own tiers 'higher' and 'formula'. 'all' is left where R10 allows it.

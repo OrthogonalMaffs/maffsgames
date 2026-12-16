@@ -5071,3 +5071,7 @@ Moved by QUESTION-ID-BUILD batch 1, 15 Dec 2026 (the row as it stood):
 Moved by LEVEL-VALUES, 15 Dec 2026 (the row as it stood):
 
 | LEVEL-VALUES | **`game_started`'s `level` carries values outside the site's level set** (Dashboard, last 7 days, 4 Dec 2026): "all" (77 starts), "main-easy" (8), "main-hard" (12), "higher" (1). Pages that send such values include `games/bearing-blitz`, `games/maffscards`, `games/equatle` and `games/prime-or-composite` (grep). Decide whether these are modes (and belong in a mode field) or levels, and document the set. | Project Claude to survey |
+
+Moved by QUESTION-ID-BUILD batch 2, 16 Dec 2026 (the row as it stood):
+
+| QUESTION-ID-BUILD | **A question id on every `question_answered`** (from `docs/audits/question-id-survey-2026-12-04.md` §5). Batch 1 done 15 Dec 2026: the 12 busiest pages (11 moved, Four Quadrant Explorer already had its ids). Still owed: the rest, in batches, off `scripts/question-id-warn.json` (91 pages): `question_id` at the call site where a page holds an item id, `question_text` (hashed) where it holds the stem, a marked stem (`data-maffs-stem`) read by `analytics.js` only where neither is reachable (not built yet: no page so far needed it); a longer window per id in the report (§4.3). | home lane (batches); **Jon** for the report window |

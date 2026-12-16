@@ -292,7 +292,7 @@ function handle(btn,q){
   if(!MaffsLock.lock(document.getElementById('options')))return;
   const s=(Date.now()-qStartTime)/1000;const ok=btn.dataset.val===q.correct;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'curling-friction',level:level,correct:ok,question_index:qIdx+1});
+  mfg('question_answered',{game_slug:'curling-friction',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ctx,q.q,q.ask].filter(Boolean).join(' | ')});
   animateStone(q,ok);
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done');
     document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;MaffsLock.timer(adv,1800)}

@@ -443,7 +443,7 @@ function handleAnswer(btn){
   const correctVal=q.correct_override||q.correct;
   const ok=btn.dataset.val===correctVal;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===correctVal)b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'coordinate-geometry-dash',level:level,correct:ok,question_index:total});
+  mfg('question_answered',{game_slug:'coordinate-geometry-dash',level:level,correct:ok,question_index:total,question_text:[q.ctx,q.q].filter(Boolean).join(' | ')});
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));correctN++}
   else{btn.classList.add('wrong')}
   updateHUD();showExplain(q,ok);
