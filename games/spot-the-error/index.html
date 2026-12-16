@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,31 +15,31 @@
 <title>Errors in Word Problems Game – GCSE Maths | MaffsGames</title>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 :root{
---bg:#0f1117;--surface:#1a1d27;--surface-alt:#1e2235;--border:#2a2f45;
---text:#e8eaf0;--muted:#868b9a;
---teal:#0d968a;--teal-dim:rgba(13,148,136,0.15);
---green:#22c55e;--green-bg:#14532d;--green-dim:rgba(34,197,94,0.15);
---red:#ef4444;--red-bg:#450a0a;--red-dim:rgba(239,68,68,0.15);
---amber:#f59e0b;
---ks3:#22c55e;--gcse:#3b82f6;--l4:#ef4444;
+--teal:#0f766e;--teal-dim:color-mix(in srgb,var(--teal) 14%,var(--surface));
+--green:var(--correct);--green-bg:color-mix(in srgb,var(--correct) 10%,var(--surface));--green-dim:color-mix(in srgb,var(--correct) 12%,var(--surface));
+--red:var(--wrong);--red-bg:color-mix(in srgb,var(--wrong) 8%,var(--surface));--red-dim:color-mix(in srgb,var(--wrong) 10%,var(--surface));
+--amber:#a16207;
+--ks3:var(--correct);--gcse:#1d4ed8;--l4:var(--wrong);--blue:#1d4ed8;
+--hover-bg:var(--surface-alt);--hover-edge:var(--border);
+--primary:var(--teal);--on-primary:#fffdfa;--on-teal:#fffdfa
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
 
 .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px}
 .back-link{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500}.back-link:hover{color:var(--text)}
-.header-div{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.header-div{width:1px;height:18px;background:var(--border)}
 .header-title{font-size:17px;font-weight:700}
-.header-right{margin-left:auto}.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;color:#fff;text-transform:uppercase;letter-spacing:0.04em}
-.level-pill.ks3{background:rgba(34,197,94,0.15);color:var(--ks3);border:1px solid rgba(34,197,94,0.3)}
-.level-pill.gcse{background:rgba(59,130,246,0.15);color:var(--gcse);border:1px solid rgba(59,130,246,0.3)}
-.level-pill.l4{background:rgba(239,68,68,0.15);color:var(--l4);border:1px solid rgba(239,68,68,0.3)}
+.header-right{margin-left:auto}.level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;color:var(--text);text-transform:uppercase;letter-spacing:0.04em}
+.level-pill.ks3{background:color-mix(in srgb,var(--correct) 14%,transparent);color:var(--ks3);border:1px solid color-mix(in srgb,var(--correct) 14%,transparent)}
+.level-pill.gcse{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--gcse);border:1px solid color-mix(in srgb,var(--blue) 14%,transparent)}
+.level-pill.l4{background:color-mix(in srgb,var(--wrong) 14%,transparent);color:var(--l4);border:1px solid color-mix(in srgb,var(--wrong) 14%,transparent)}
 
 .hud{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 24px;align-items:center;justify-content:space-between;gap:16px}
 .hud.visible{display:flex}
@@ -53,30 +53,30 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.5}
 .section-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
 .level-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:28px}
-.level-btn{font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;padding:16px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:all 0.15s;text-align:left}
+.level-btn{font-family:var(--font-text);font-size:14px;font-weight:600;padding:16px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:all 0.15s;text-align:left}
 .level-btn:hover{border-color:var(--teal)}
-.level-btn.active.ks3{border-color:var(--ks3);background:rgba(34,197,94,0.08);color:var(--ks3)}
-.level-btn.active.gcse{border-color:var(--gcse);background:rgba(59,130,246,0.08);color:var(--gcse)}
-.level-btn.active.l4{border-color:var(--l4);background:rgba(239,68,68,0.08);color:var(--l4)}
+.level-btn.active.ks3{border-color:var(--ks3);background:color-mix(in srgb,var(--correct) 8%,transparent);color:var(--ks3)}
+.level-btn.active.gcse{border-color:var(--gcse);background:color-mix(in srgb,var(--blue) 8%,transparent);color:var(--gcse)}
+.level-btn.active.l4{border-color:var(--l4);background:color-mix(in srgb,var(--wrong) 8%,transparent);color:var(--l4)}
 .level-btn .btn-sub{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;display:block}
 .session-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:28px}
-.session-btn{font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;padding:14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:all 0.15s;text-align:center}
+.session-btn{font-family:var(--font-text);font-size:15px;font-weight:600;padding:14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:all 0.15s;text-align:center}
 .session-btn:hover{border-color:var(--teal)}
-.session-btn.active{border-color:var(--teal);background:rgba(13,148,136,0.1);color:var(--teal)}
+.session-btn.active{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent);color:var(--teal)}
 .session-btn .btn-sub{font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;display:block}
-.start-go{font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;padding:14px 40px;border:none;border-radius:10px;background:var(--teal);color:var(--bg);cursor:pointer;width:100%}
+.start-go{font-family:var(--font-text);font-size:16px;font-weight:600;padding:14px 40px;border:none;border-radius:10px;background:var(--teal);color:var(--bg);cursor:pointer;width:100%}
 .start-go:hover{opacity:0.9}.start-go:disabled{opacity:0.4;cursor:default}
 
 /* Game */
 .stage-pill{display:inline-block;font-size:12px;font-weight:600;padding:4px 12px;border-radius:8px;margin-bottom:16px}
-.stage-pill.s1{color:var(--teal);background:rgba(13,148,136,0.1);border:1px solid rgba(13,148,136,0.2)}
-.stage-pill.s2{color:var(--amber);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)}
+.stage-pill.s1{color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent);border:1px solid color-mix(in srgb,var(--teal) 14%,transparent)}
+.stage-pill.s2{color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 14%,transparent)}
 .question-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;line-height:1.7;font-size:16px}
 
 /* Steps */
 .steps-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.step-card{font-family:'JetBrains Mono',monospace;font-size:14px;padding:14px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;transition:all 0.15s;display:flex;gap:10px;align-items:flex-start;min-height:48px}
-.step-card:hover{background:#252a3d;border-color:#3a3f55}
+.step-card{font-family:var(--font-num);font-size:14px;padding:14px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;transition:all 0.15s;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.step-card:hover{background:var(--hover-bg);border-color:var(--hover-edge)}
 .step-card.correct-pick{background:var(--green-bg);border-color:var(--green);color:var(--green)}
 .step-card.correct-pick::after{content:' \2713';font-weight:800;margin-left:8px}
 .step-card.incorrect-pick{background:var(--red-bg);border-color:var(--red);color:var(--red);animation:shake 0.3s}
@@ -101,7 +101,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 
 /* Explanation */
 .explanation{background:var(--surface-alt);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 18px;margin-top:16px;font-size:14px;line-height:1.6;animation:slideUp 0.2s}
-.dismiss-btn{display:block;margin:10px auto 0;padding:5px 16px;border:1.5px solid var(--amber);border-radius:6px;background:transparent;color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;opacity:0;animation:fadeBtn .3s ease forwards}.dismiss-btn:hover{background:rgba(255,255,255,.08)}@keyframes fadeBtn{to{opacity:1}}
+.dismiss-btn{display:block;margin:10px auto 0;padding:5px 16px;border:1.5px solid var(--amber);border-radius:6px;background:transparent;color:var(--text);font-family:var(--font-text);font-size:12px;font-weight:600;cursor:pointer;opacity:0;animation:fadeBtn .3s ease forwards}.dismiss-btn:hover{background:rgba(255,255,255,.08)}@keyframes fadeBtn{to{opacity:1}}
 @keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 /* Results */
@@ -111,18 +111,10 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .results-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px}
 .stat-box{background:var(--surface-alt);border-radius:10px;padding:16px}
 .stat-val{font-size:22px;font-weight:700}.stat-label{font-size:11px;color:var(--muted);margin-top:2px}
-.pb-banner{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:var(--amber);border-radius:10px;padding:12px;font-weight:600;margin-bottom:16px;font-size:14px}
-.play-again{font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;padding:14px 40px;border:none;border-radius:10px;background:var(--teal);color:var(--bg);cursor:pointer;width:100%}
+.pb-banner{background:color-mix(in srgb,var(--amber) 10%,transparent);border:1px solid color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);border-radius:10px;padding:12px;font-weight:600;margin-bottom:16px;font-size:14px}
+.play-again{font-family:var(--font-text);font-size:16px;font-weight:600;padding:14px 40px;border:none;border-radius:10px;background:var(--teal);color:var(--bg);cursor:pointer;width:100%}
 .play-again:hover{opacity:0.9}
 /* Accessibility toggle */
-.a11y-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px;line-height:1;transition:all 0.15s}
-.a11y-btn:hover{border-color:var(--teal);color:var(--text)}
-.a11y-btn.active{border-color:var(--teal);color:var(--teal);background:rgba(13,148,136,0.1)}
-body.dyslexia{background:#fdf6e3;color:#2d2006;--bg:#fdf6e3;--surface:#fff8ec;--surface-alt:#fef3d8;--border:#9a8654;--text:#2d2006;--muted:#6b5c3e;--teal:#087568;--teal-dim:rgba(8,117,104,0.18);--green:#15803d;--green-bg:rgba(21,128,61,0.15);--green-dim:rgba(21,128,61,0.12);--red:#b91c1c;--red-bg:rgba(185,28,28,0.1);--red-dim:rgba(185,28,28,0.08);--amber:#b45309;--ks3:#15803d;--gcse:#1d4ed8;--l4:#b91c1c}
-body.dyslexia .screen{font-size:18px;line-height:1.8;letter-spacing:0.12em;word-spacing:0.16em}
-body.dyslexia .question-card,body.dyslexia .phrase-zone{font-size:18px;line-height:1.8;letter-spacing:0.05em;word-spacing:0.12em}
-body.dyslexia .step-card{font-size:14px;letter-spacing:0.04em}
-body.dyslexia .start-title,body.dyslexia .results-pct{color:var(--teal)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .fade-out{opacity:0;transition:opacity 0.2s}
@@ -131,8 +123,9 @@ body.dyslexia .start-title,body.dyslexia .results-pct{color:var(--teal)}
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+body.accessible{--aa-lh:1.6}   /* the page keeps its own 1.6 for blocks without a rule of their own: more fails the phone fit at 375x667 */
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
@@ -179,7 +172,6 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="header-right">
     <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 
-    <button class="a11y-btn" id="a11yBtn" title="Accessibility: dyslexia-friendly mode">Aa</button>
     <span class="level-pill" id="levelPill"></span>
   </div>
 </div>
@@ -226,9 +218,9 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       <div class="stat-box"><div class="stat-val" id="resMax">0</div><div class="stat-label">Max possible</div></div>
       <div class="stat-box"><div class="stat-val" id="resFull">0</div><div class="stat-label">Full marks</div></div>
     </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="play-again" id="playAgain">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
   </div>
 </div>
@@ -403,10 +395,6 @@ function init(){
   }));
   $('startBtn').addEventListener('click',startGame);
   $('playAgain').addEventListener('click',()=>showScreen('start'));
-  // Accessibility toggle
-  const a11yBtn=$('a11yBtn');
-  if(localStorage.getItem('mfg_dyslexia')==='1'){document.body.classList.add('dyslexia');a11yBtn.classList.add('active');}
-  a11yBtn.addEventListener('click',()=>{document.body.classList.toggle('dyslexia');const on=document.body.classList.contains('dyslexia');localStorage.setItem('mfg_dyslexia',on?'1':'0');a11yBtn.classList.toggle('active',on);});
 }
 
 function showScreen(name){

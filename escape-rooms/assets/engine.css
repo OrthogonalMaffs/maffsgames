@@ -12,7 +12,8 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.6;padding-bottom:40px}
-body.accessible{font-family:'Outfit',Verdana,sans-serif;letter-spacing:.02em;line-height:1.85}
+/* AA-EVERYWHERE (Jon, 15 Dec 2026): Aa is OpenDyslexic (schools/assets/opendyslexic.css, linked before this file) with the same wider spacing as before */
+body.accessible{font-family:'OpenDyslexic',Verdana,sans-serif;letter-spacing:.02em;line-height:1.85;--aa-lh:1.85}
 body.accessible .readout{letter-spacing:.04em}
 .wrap{max-width:1040px;margin:0 auto;padding:14px 16px 40px}
 a{color:var(--accent-ink)}

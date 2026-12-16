@@ -124,7 +124,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
       <button class="topic-btn" data-topic="proportion" aria-pressed="false">Proportion</button>
       <button class="topic-btn active" data-topic="mix" aria-pressed="true">Mix</button>
     </div>
-    <p style="text-align:center;color:var(--muted);font-size:0.82rem;margin:0.8rem 0;line-height:1.5">
+    <p style="text-align:center;color:var(--muted);font-size:0.82rem;margin:0.8rem 0;line-height:var(--aa-lh,1.5)">
       <strong>GCSE:</strong> y &prop; x, y &prop; x&sup2;, y &prop; 1/x: find k, find missing values<br>
       <strong>A-Level:</strong> adds y &prop; &radic;x, y &prop; x&sup3;, combined proportion, forming equations<br>
       Mix adds sharing in a ratio and percentage change.
@@ -340,7 +340,7 @@ function handle(btn,q){
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}
   else{btn.classList.add('wrong');streak=0;pip('fail')}
-  mfg('question_answered',{game_slug:'proportion-blaster',level:level,correct:ok,question_index:qIdx+1});
+  mfg('question_answered',{game_slug:'proportion-blaster',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ctx,q.q,q.ask].filter(Boolean).join(' | ')});
   document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
   // canon 7.6: correct advances briskly, wrong waits for the student (the right option is shown).
   if(ok){MaffsLock.timer(adv,1000)}else{MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv})}

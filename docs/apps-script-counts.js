@@ -32,6 +32,12 @@
 //  short plain label is counted as "other" (the Sheet's endpoint accepts any text from anyone, and these labels are
 //  published). The answer counts are not touched by any of this.
 //
+//  RECENT (MOST-PLAYED-28D, Jon, 14 Dec 2026): the same pass also tallies question_answered rows per UK date and game_slug,
+//  kept for the same 35 UK dates (one script property per date, "a:<date>"), and the payload gains an optional
+//  `recent`: {days: 28, from, to, games}, the answers per game over the 28 complete UK dates ending the day before as_of.
+//  The home page's Most played reads it, and falls back to the all-time `games` when it is missing. A slug that is not a
+//  short plain label, a test slug, and any slug past the 170th of a date are left out of the per-date tallies only.
+//
 //  SAFE TALLIES (contract COUNTS-SAFE-TALLY, 14 Nov 2026): a game_slug or level is whatever was posted, by anyone, and
 //  it becomes a key. In a plain object a key such as "constructor" or "__proto__" reads a built-in member, so a count
 //  started from a function and became text, or was dropped. Every object keyed by event data is therefore a map with
@@ -62,10 +68,14 @@ const STATS_HIDE_BELOW = 10;                  // a count from 1 to 9 is publishe
 const STATS_GA4_TAB = 'GA4 country daily';
 const STATS_GA4_COLUMNS = ['date', 'country', 'activeUsers', 'sessions', 'engagedSessions', 'eventCount'];
 const STATS_GA4_LAG_DAYS = 3;                 // the tab's newest date may be this far behind the last complete day
+const RECENT_DAYS = 28;                       // the window of payload.recent, in complete UK dates (it fits the 35 kept)
+const RECENT_MAX_SLUGS = 170;                 // distinct game slugs kept per date (a property holds 9 KB)
+const RECENT_SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;   // a slug worth keeping per date; anything else is left out of it
+const ANS_PREFIX = 'a:';                      // one property per UK date: a:2026-12-13 -> {slug: answers}
 const DAY_PREFIX = 'd:';                      // one property per UK date: d:2026-11-13 -> {n, l:{level: n}, h:[24]}
 
 // Bump when this file is redeployed; <exec URL>?version=1 then says which code is live.
-const SCRIPT_VERSION = '2026-11-14-b';
+const SCRIPT_VERSION = '2026-12-15-a';
 
 // ============================================================
 //  GET — the figures, from a 60-second cache
@@ -161,13 +171,13 @@ function updateCounts_(budgetMs, lockWaitMs) {
     // start tallies do not cover exactly the rows read (statsRow is written with lastRow on every save): state from
     // before the stats existed, or a row read by an older version of this script that tallied no starts.
     var moved = st.lastRow > 1 && st.lastTs && String(readCell_(st.lastRow, cols.arrival)) !== st.lastTs;
-    var unTallied = st.statsRow !== st.lastRow;
+    var unTallied = st.statsRow !== st.lastRow || st.recentRow !== st.lastRow;   // recentRow: the per-date answer tallies (MOST-PLAYED-28D)
     if (st.since !== sinceStr || moved || unTallied) {
       // Read from whichever is earlier, the school year or the oldest date kept for the stats (they differ only in
       // September and early October). The answer counts still take nothing from before 1 September: tally_ checks.
       var readFrom = keepFromDate < sinceDate ? keepFromDate : sinceDate;
-      st = { since: sinceStr, lastRow: startRow_(cols, readFrom, meta) - 1, lastTs: '', counts: map_(), starts: map_(),
-             stored: st.stored, asOf: null };
+      st = { since: sinceStr, lastRow: startRow_(cols, readFrom, meta) - 1, lastTs: '', counts: map_(), starts: map_(), answers: map_(),
+             stored: st.stored, storedAns: st.storedAns, asOf: null };
       console.log('period start ' + sinceStr + ': reading from row ' + (st.lastRow + 1));
     }
     st.keepFrom = keepFrom;
@@ -180,6 +190,7 @@ function updateCounts_(budgetMs, lockWaitMs) {
       var rows = readRows_(from, to, cols.width);
       tally_(rows, cols, sinceDate, meta.tz, st.counts);
       tallyStarts_(rows, cols, keepFromDate, meta.tz, st.starts);
+      tallyAnswers_(rows, cols, keepFromDate, meta.tz, st.answers);
       if (rows.length) {
         st.lastRow = from + rows.length - 1;
         st.lastTs = String(rows[rows.length - 1][cols.arrival]);
@@ -234,6 +245,25 @@ function tallyStarts_(vals, cols, fromDate, tz, starts) {
     d.h[hour] += 1;
     if (!hasOwn_(d.l, level) && Object.keys(d.l).length >= STATS_MAX_LEVELS) level = 'other';
     d.l[level] = (hasOwn_(d.l, level) ? d.l[level] : 0) + 1;
+  }
+}
+
+// Adds the question_answered rows of one chunk into `answers` (pure: no Sheet, no clock), keyed by the UK date of the
+// event: {date: {slug: answers}}. Rows before `fromDate`, test slugs, slugs that are not a short plain label and any
+// slug past RECENT_MAX_SLUGS of a date are left out. The all-time counts (tally_) are not touched by any of this.
+function tallyAnswers_(vals, cols, fromDate, tz, answers) {
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    if (r[cols.event] !== COUNTED_EVENT) continue;
+    var slug = String(r[cols.slug] || '').trim();
+    if (!RECENT_SLUG.test(slug) || STATS_TEST.test(slug)) continue;
+    var t = eventTime_(r[cols.arrival], r[cols.clientTs], tz);
+    if (!t || t < fromDate) continue;
+    var date = Utilities.formatDate(t, TIMEZONE, 'yyyy-MM-dd HH:mm:ss').slice(0, 10);
+    if (!hasOwn_(answers, date)) answers[date] = map_();
+    var d = answers[date];
+    if (!hasOwn_(d, slug) && Object.keys(d).length >= RECENT_MAX_SLUGS) continue;
+    d[slug] = count_(d, slug) + 1;
   }
 }
 
@@ -382,6 +412,10 @@ function loadState_() {
     day.l = mapFrom_(day.l);                                      // keyed by level: a map again, as tallyStarts_ made it
     starts[k.slice(DAY_PREFIX.length)] = day;
   });
+  var answers = map_();
+  Object.keys(p).forEach(function (k) {
+    if (k.indexOf(ANS_PREFIX) === 0) answers[k.slice(ANS_PREFIX.length)] = mapFrom_(JSON.parse(p[k]));
+  });
   return {
     since: p.since || '',
     lastRow: p.lastRow ? Number(p.lastRow) : 0,
@@ -390,6 +424,9 @@ function loadState_() {
     starts: starts,
     stored: Object.keys(starts),                                  // the dates that have a property now
     statsRow: p.statsRow === undefined ? -1 : Number(p.statsRow), // the last row the start tallies cover
+    answers: answers,
+    storedAns: Object.keys(answers),
+    recentRow: p.recentRow === undefined ? -1 : Number(p.recentRow), // the last row the per-date answer tallies cover
     asOf: p.asOf || null
   };
 }
@@ -398,11 +435,16 @@ function saveState_(st) {
   var counts = JSON.stringify(st.counts);
   if (counts.length > PROP_LIMIT) throw new Error('counts are ' + counts.length + ' characters; split them across properties');
   var p = { since: st.since, lastRow: String(st.lastRow), lastTs: String(st.lastTs || ''), counts: counts,
-            statsRow: String(st.lastRow) };
+            statsRow: String(st.lastRow), recentRow: String(st.lastRow) };
   if (st.asOf) p.asOf = st.asOf;
   // The start tallies: one property per UK date, so no value nears the limit however long the script runs. Dates
   // older than the 35 kept are pruned here, and their properties deleted below.
-  if (st.keepFrom) pruneStarts_(st.starts, st.keepFrom);
+  if (st.keepFrom) { pruneStarts_(st.starts, st.keepFrom); pruneStarts_(st.answers, st.keepFrom); }
+  Object.keys(st.answers).forEach(function (date) {
+    var a = JSON.stringify(st.answers[date]);
+    if (a.length > PROP_LIMIT) throw new Error('the answer tallies for ' + date + ' are ' + a.length + ' characters');
+    p[ANS_PREFIX + date] = a;
+  });
   Object.keys(st.starts).forEach(function (date) {
     var v = JSON.stringify(st.starts[date]);
     if (v.length > PROP_LIMIT) throw new Error('the start tallies for ' + date + ' are ' + v.length + ' characters');
@@ -414,7 +456,11 @@ function saveState_(st) {
   (st.stored || []).forEach(function (date) {
     if (!hasOwn_(st.starts, date)) props.deleteProperty(DAY_PREFIX + date);
   });
+  (st.storedAns || []).forEach(function (date) {
+    if (!hasOwn_(st.answers, date)) props.deleteProperty(ANS_PREFIX + date);
+  });
   st.stored = Object.keys(st.starts);
+  st.storedAns = Object.keys(st.answers);
 }
 
 // Drops every date before `keepFrom` ('yyyy-MM-dd') from the start tallies (pure).
@@ -422,13 +468,29 @@ function pruneStarts_(starts, keepFrom) {
   Object.keys(starts).forEach(function (date) { if (date < keepFrom) delete starts[date]; });
 }
 
-// {as_of, since, total, games}. as_of is null until a run has read every row (the first full count in progress),
-// which the site treats as "not available": it shows nothing rather than a part-count.
+// {as_of, since, total, games[, recent]}. as_of is null until a run has read every row (the first full count in
+// progress), which the site treats as "not available": it shows nothing rather than a part-count. recent (once a run
+// has read every row) is the answers per game over the RECENT_DAYS complete UK dates ending the day before as_of:
+// {days, from, to, games}; the home page's Most played reads it and falls back to `games` without it.
 function payload_(st, now) {
   var games = map_();
   var total = 0;
   Object.keys(st.counts).sort().forEach(function (k) { games[k] = st.counts[k]; total += st.counts[k]; });
-  return { as_of: st.asOf, since: st.since || sinceString_(now), total: total, games: games };
+  var out = { as_of: st.asOf, since: st.since || sinceString_(now), total: total, games: games };
+  if (st.asOf) out.recent = recent_(st);
+  return out;
+}
+
+function recent_(st) {
+  var to = addDays_(st.asOf.slice(0, 10), -1), from = addDays_(to, -(RECENT_DAYS - 1));
+  var by = map_();
+  Object.keys(st.answers || {}).forEach(function (date) {
+    if (date < from || date > to) return;
+    Object.keys(st.answers[date]).forEach(function (slug) { by[slug] = count_(by, slug) + st.answers[date][slug]; });
+  });
+  var games = map_();
+  Object.keys(by).sort().forEach(function (k) { games[k] = by[k]; });
+  return { days: RECENT_DAYS, from: from, to: to, games: games };
 }
 
 // ============================================================

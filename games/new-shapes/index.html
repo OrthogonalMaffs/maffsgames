@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Area of parallelograms and trapezia, and volume of prisms. Free, no sign-up.">
+<meta name="description" content="Area of parallelograms and trapezia, and volume of prisms. For KS3. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/new-shapes/">
-<meta property="og:title" content="Area and Volume Maths Game | MaffsGames">
-<meta property="og:description" content="Area of parallelograms and trapezia, and volume of prisms. Free, no sign-up.">
+<meta property="og:title" content="Area and Volume Game – KS3 Maths | MaffsGames">
+<meta property="og:description" content="Area of parallelograms and trapezia, and volume of prisms. For KS3. Free, no sign-up.">
 <meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <meta property="og:url" content="https://maffsgames.co.uk/games/new-shapes/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
-<title>Area and Volume Maths Game | MaffsGames</title>
+<title>Area and Volume Game – KS3 Maths | MaffsGames</title>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -503,7 +503,7 @@ const ALL_QUESTIONS = [...PARALLELOGRAM, ...TRAPEZIUM, ...PRISM];
 //  STATE
 // ============================================================
 const GAME_SLUG = 'new-shapes';
-const LEVEL = MaffsLevel.resolve({slug:'new-shapes',levels:['year6'],fallback:'year6'});
+const LEVEL = MaffsLevel.resolve({slug:'new-shapes',levels:['year6','ks3'],fallback:'year6'});
 const PB_KEY = 'mfg_pb_new_shapes_year6';
 
 let sessionLength = 20;
@@ -1083,7 +1083,7 @@ const showResults = MaffsLock.finishOnce(function () {
       questions_answered: total,
       questions_correct: correctCount
     });
-  if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('new-shapes',LEVEL,correctCount,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('new-shapes',LEVEL,correctCount);}}
+  if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('new-shapes','year6',correctCount,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('new-shapes','year6',correctCount);}}
   }
 });
 

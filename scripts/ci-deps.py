@@ -4,7 +4,8 @@
     python scripts/ci-deps.py --explain                    # every verifier and what it depends on
     python scripts/ci-deps.py --files games/split-it/index.html schools/assets/answer.js
     python scripts/ci-deps.py --changed-from origin/main   # the files changed since a commit (git diff)
-    python scripts/ci-deps.py --all                        # select everything (push to main, schedule)
+    python scripts/ci-deps.py --all                        # select everything (a manual run)
+    python scripts/ci-deps.py --push [BEFORE]              # a push to main: the merge's own change (CI-SPEED, 15 Dec 2026)
     python scripts/ci-deps.py --selftest                   # the selection proofs (CI runs this first)
     python scripts/ci-deps.py --selftest --changed-from BASE --github-output F   # CI's Plan job: the proofs, then the
                                                            # selection, on one dependency map (PLAN-MAP-ONCE)
@@ -12,8 +13,9 @@
 CI (canon §7.8, 4 Oct 2026). The site-wide checks are listed in .github/workflows/check-site.yml; the
 "Content verifiers" groups are built from each script's own "# ci-line:" header by scripts/ci-groups.py
 (contract V, 7 Oct 2026). Content groups are per-game: on a pull request each of their lines runs only when
-this script selects it. Every other group, and the leaderboard-coverage job, always runs (site-wide checks). On a push to
-main, the weekly schedule and a manual run, everything runs.
+this script selects it. Every other group, and the leaderboard-coverage job, always runs (site-wide checks). A push to main
+selects from its own change (--push: the diff from HEAD^1, or from the event's `before` commit when the push carried several); a
+two-parent HEAD, an unreadable parent, a forced push or no base runs everything, and a manual run (the nightly) runs everything.
 
 A verifier's dependencies, derived from its source and the pages it tests:
   - the script itself and every local module it imports (recursively), or names as a file, except CI's own modules
@@ -178,6 +180,33 @@ def declares_no_literals(text):
     return False
 
 
+_FACTS = {}            # (ROOT, path, size, mtime_ns) -> what one file says, read once per process (PLAN-SPEED)
+
+
+def _stamp(path):
+    st = os.stat(os.path.join(ROOT, path))
+    return (ROOT, path, st.st_size, st.st_mtime_ns)
+
+
+def _script_facts(script):
+    """(text, string literals, imported top-level modules) of a script. Parsing a script is the map's cost: bank_common.py
+    is imported by about 200 verifiers and was parsed and walked once per verifier (3,787 parses, 190 s). The facts are a
+    pure function of the file, keyed by its size and modification time, so a test that rewrites the file sees the change."""
+    key = ("py",) + _stamp(script)
+    hit = _FACTS.get(key)
+    if hit is None:
+        text = open(os.path.join(ROOT, script), encoding="utf-8").read()
+        tree = ast.parse(text)
+        mods = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                mods |= {a.name.split(".")[0] for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                mods.add(node.module.split(".")[0])
+        hit = _FACTS[key] = (text, py_literals(tree), frozenset(mods))
+    return hit
+
+
 def script_deps(script, seen=None, origin=OWN, files_only=False, no_literals=declares_no_literals):
     """(paths, [(text, is_join, origin)]) for a script and, recursively, the local modules it imports. files_only:
     below a site-wide check, or in a module that declares "# ci-deps-literals: none" (no_literals reads that from its
@@ -186,18 +215,11 @@ def script_deps(script, seen=None, origin=OWN, files_only=False, no_literals=dec
     if (script, files_only) in seen or not exists(script):
         return set(), []
     seen.add((script, files_only))
-    text = open(os.path.join(ROOT, script), encoding="utf-8").read()
-    tree = ast.parse(text)
+    text, own, imported = _script_facts(script)
     files_only = files_only or no_literals(text)
     paths = {script}
-    own = py_literals(tree)
     lits = [] if files_only else [(t, j, origin) for t, j in own]
-    mods = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            mods |= {a.name.split(".")[0] for a in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            mods.add(node.module.split(".")[0])
+    mods = set(imported)
     for t, _ in own:                                 # importlib by file: spec_from_file_location("x", ".../x.py")
         if t.endswith(".py") and exists("scripts/" + os.path.basename(t)):
             mods.add(os.path.basename(t)[:-3])
@@ -302,13 +324,14 @@ def src_hazard(text):
     return False
 
 
-def page_deps(page, seen=None, hazards=None):
-    """Local files a page (or a JS/CSS file) loads, transitively; hazards = computed-path loads found."""
-    seen = set() if seen is None else seen
-    hazards = [] if hazards is None else hazards
-    if page in seen or not exists(page):
-        return seen, hazards
-    seen.add(page)
+def _page_ops(page):
+    """What one page (or JS/CSS file) asks for, in the order it asks: [("load", path) | ("hazard", text)]. A pure function
+    of the file (read and scanned once per process, keyed like _script_facts); page_deps replays it."""
+    key = ("page",) + _stamp(page)
+    hit = _FACTS.get(key)
+    if hit is not None:
+        return hit
+    ops = []
     text = open(os.path.join(ROOT, page), encoding="utf-8", errors="replace").read()
     base = os.path.dirname(page)
     for m in REF.finditer(text):
@@ -316,21 +339,37 @@ def page_deps(page, seen=None, hazards=None):
         p = resolve(ref, base)
         if p and (p.endswith(ASSET_EXT) or p.endswith(".html")) and not p.endswith("/index.html") or p == page:
             if p and p.endswith(ASSET_EXT):
-                page_deps(p, seen, hazards)
+                ops.append(("load", p))
     for m in DYNAMIC.finditer(text):
         if m.group(0).startswith("createElement"):
             # A script element: fine when every .src it is given in this file is a literal (src_hazard).
             if src_hazard(text):
-                hazards.append("%s: a script element with a computed src" % page)
+                ops.append(("hazard", "%s: a script element with a computed src" % page))
             continue
         arg = m.group(2).strip()
         lit = re.search(r"\b%s\s*=\s*['\"`]([^'\"`]+)" % re.escape(arg), text) if re.match(r"^[A-Za-z_$][\w$]*$", arg) else None
         if lit and re.match(r"^https?://", lit.group(1)):
             continue                                 # a constant external endpoint (analytics)
         if lit and resolve(lit.group(1), base):
-            page_deps(resolve(lit.group(1), base), seen, hazards)
+            ops.append(("load", resolve(lit.group(1), base)))
             continue
-        hazards.append("%s: %s(%s) loads a computed path" % (page, m.group(1), arg[:40]))
+        ops.append(("hazard", "%s: %s(%s) loads a computed path" % (page, m.group(1), arg[:40])))
+    _FACTS[key] = tuple(ops)
+    return _FACTS[key]
+
+
+def page_deps(page, seen=None, hazards=None):
+    """Local files a page (or a JS/CSS file) loads, transitively; hazards = computed-path loads found."""
+    seen = set() if seen is None else seen
+    hazards = [] if hazards is None else hazards
+    if page in seen or not exists(page):
+        return seen, hazards
+    seen.add(page)
+    for kind, what in _page_ops(page):
+        if kind == "load":
+            page_deps(what, seen, hazards)
+        else:
+            hazards.append(what)
     return seen, hazards
 
 
@@ -628,6 +667,73 @@ def changed_since(base, env=None, parents=None):
     return [l for l in out.stdout.splitlines() if l.strip()]
 
 
+ZERO_SHA = "0" * 40
+
+
+def _git_ok(*args):
+    return subprocess.run(["git"] + list(args), cwd=ROOT, capture_output=True, text=True).returncode == 0
+
+
+def push_base(before=None, parents=None, ancestor=None):
+    """(base commit, how) for a push to main, or (None, why): None means the push selects EVERYTHING (CI-SPEED, 15 Dec 2026).
+    A squash merge has one parent and its diff from it is the pull request's own change, so that is the base. A HEAD with
+    more than one parent (a merge commit), or whose parents cannot be read, runs everything. `before` is the push event's
+    own "before" commit: when it is an ancestor of HEAD and not the parent, the push carried several commits and the diff
+    starts there, so no commit of the push goes unchecked; a `before` that is not an ancestor (a forced push) or cannot
+    be read runs everything; none, or all zeros (a new branch), uses the parent. `parents` and `ancestor(before)` are
+    injectable for the self-test."""
+    try:
+        ps = head_parents() if parents is None else list(parents)
+    except (subprocess.CalledProcessError, OSError, IndexError):
+        return None, "HEAD's parents could not be read: everything runs"
+    if len(ps) != 1:
+        return None, "HEAD has %d parent(s), not one squash commit: everything runs" % len(ps)
+    before = (before or "").strip().lower()
+    if not before or before == ZERO_SHA or before == ps[0].lower():
+        return ps[0], "diff from HEAD^1 %s (this push's merge)" % ps[0][:10]
+    ok = ancestor(before) if ancestor else _git_ok("merge-base", "--is-ancestor", before, "HEAD")
+    if not ok:
+        return None, "the push's before commit %s is not an ancestor of HEAD (or cannot be read): everything runs" % before[:10]
+    return before, "diff from the push's before commit %s (the push carried more than one commit)" % before[:10]
+
+
+def push_proofs(check, dm):
+    """CI-SPEED (15 Dec 2026): what a push to main selects. The squash merge's own diff; everything on a merge commit, an
+    unreadable parent, a forced push or a CI change; a docs-only push only the docs verifiers."""
+    m, h, b = "a" * 40, "b" * 40, "c" * 40
+    check("push: one parent, no before: diff from the parent", push_base(None, [m]) == (m, "diff from HEAD^1 %s (this push's merge)" % m[:10]),
+          str(push_base(None, [m])))
+    check("push: before equal to the parent: diff from the parent", push_base(m, [m])[0] == m, "")
+    check("push: all-zero before (a new branch): diff from the parent", push_base(ZERO_SHA, [m])[0] == m, "")
+    got, how = push_base(b, [m], ancestor=lambda x: True)
+    check("push: several commits (before is an ancestor): diff from before", got == b and "more than one commit" in how, how)
+    got, how = push_base(b, [m], ancestor=lambda x: False)
+    check("push: before not an ancestor (forced push): everything", got is None and "everything runs" in how, how)
+    got, how = push_base(None, [m, h])
+    check("push: a merge commit (two parents): everything", got is None and "2 parent" in how, how)
+    got, how = push_base(None, [])
+    check("push: no parent (a root commit): everything", got is None and "0 parent" in how, how)
+
+    def boom():
+        raise subprocess.CalledProcessError(128, "git")
+    real = globals()["head_parents"]
+    globals()["head_parents"] = boom
+    try:
+        got, how = push_base(None)
+    finally:
+        globals()["head_parents"] = real
+    check("push: HEAD's parents unreadable: everything", got is None and "could not be read" in how, how)
+    # the selection a docs-only push makes: no game's verifier; a CI change, everything
+    run_all, _, picked = select(["docs/queue/next.md", "docs/handover/cloud.md"], dm)
+    games = [s for s in picked if os.path.basename(s).startswith("verify-") and dm[s]["games"] and not dm[s]["always"]]
+    check("push: docs-only files select no per-game verifier", not run_all and not games,
+          "%d selected, %d per-game" % (len(picked), len(games)))
+    run_all, _, _ = select([".github/workflows/check-site.yml"], dm)
+    check("push: a change under .github/ selects everything", run_all, "")
+    run_all, _, _ = select(["scripts/ci-groups.py"], dm)
+    check("push: a change to scripts/ci-* selects everything", run_all, "")
+
+
 # ---------------------------------------------------------------- the selection proofs
 ALWAYS_BUDGET = 12          # selective verifiers that may run on every change; past it, selection has stopped working
 
@@ -643,6 +749,16 @@ def selftest(dmap=None):
         print("  %s  %-62s %s" % ("PASS" if ok else "FAIL", name, detail))
         if not ok:
             fails.append(name)
+
+    # PLAN-SPEED: the per-file cache gives what a cold read gives (bank_common.py is the module about 200 verifiers import).
+    for probe in ("scripts/bank_common.py", "scripts/verify-split-it.py"):
+        warm = script_deps(probe)
+        _FACTS.clear()
+        cold = script_deps(probe)
+        check("cache: script_deps(%s) is the same cold and warm" % probe, warm[0] == cold[0] and sorted(map(str, warm[1])) == sorted(map(str, cold[1])), "")
+    warm = page_deps("games/split-it/index.html")
+    _FACTS.clear()
+    check("cache: page_deps(games/split-it/index.html) is the same cold and warm", warm == page_deps("games/split-it/index.html"), "")
 
     always = {s for s, i in sel.items() if i["always"]}
     anyp = {s for s, i in sel.items() if i.get("any_page")}       # selected by every page or shared-asset change
@@ -758,6 +874,7 @@ def selftest(dmap=None):
     literals_proofs(check)
     map_once_proofs(check, dmap)
     diff_base_proofs(check)
+    push_proofs(check, dmap)
     check("schools/assets/theme.css is shared (measured_pages leaves it to is_shared)", is_shared("schools/assets/theme.css"), "")
     print("selftest: %s" % ("FAILED: " + ", ".join(fails) if fails else "PASS"))
     return 1 if fails else 0
@@ -962,6 +1079,8 @@ def main(argv=None):
     ap.add_argument("--files", nargs="*")
     ap.add_argument("--changed-from")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--push", nargs="?", const="", metavar="BEFORE",
+                    help="a push to main (CI-SPEED): select from the push's own change; BEFORE is the event's before commit")
     ap.add_argument("--explain", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--github-output", help="write run_all and selected (JSON list of scripts) here")
@@ -970,7 +1089,7 @@ def main(argv=None):
     dmap = dependency_map()
     if a.selftest:
         rc = selftest(dmap)
-        if rc or not (a.all or a.explain or a.files is not None or a.changed_from):
+        if rc or not (a.all or a.explain or a.files is not None or a.changed_from or a.push is not None):
             return rc
     if a.explain:
         for s, i in dmap.items():
@@ -982,6 +1101,25 @@ def main(argv=None):
         return 0
     if a.all:
         run_all, reasons, picked = True, ["full run requested"], {}
+    elif a.push is not None:
+        base, how = push_base(a.push)
+        if base is None:
+            run_all, reasons, picked = True, [how], {}
+        else:
+            print(how)
+            try:
+                out = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], cwd=ROOT, capture_output=True, text=True,
+                                     check=True)
+                changed = [l for l in out.stdout.splitlines() if l.strip()]
+            except (subprocess.CalledProcessError, OSError):
+                changed = None
+            if changed is None:
+                run_all, reasons, picked = True, ["the push's changed files could not be listed: everything runs"], {}
+            else:
+                print("changed: %d file(s)" % len(changed))
+                for c in changed[:40]:
+                    print("  " + c)
+                run_all, reasons, picked = select(changed, dmap)
     else:
         changed = a.files if a.files is not None else changed_since(a.changed_from or "origin/main")
         print("changed: %d file(s)" % len(changed))

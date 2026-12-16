@@ -63,21 +63,33 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .game-area{max-width:680px;margin:0 auto;padding:20px 20px 32px}
 .prompt-bar{background:var(--surface);border-radius:12px;padding:16px 20px;margin-bottom:16px;text-align:center;font-size:16px;font-weight:600;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px}
 .prompt-coord{font-family:var(--font-num);color:var(--indigo);font-size:18px;font-weight:600}
-.canvas-wrap{position:relative;width:100%;max-width:560px;margin:0 auto 16px}
+.canvas-wrap{position:relative;width:100%;max-width:560px;margin:0 auto}
 canvas{display:block;width:100%;border-radius:12px;background:var(--surface);cursor:crosshair;touch-action:none}
-.options-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:0 auto 16px}
-.option-btn{padding:14px;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center}
+/* One panel over the grid (FQE-PANEL): the read answers, then the feedback and Next. Its edge is chosen in placePanel() so it does not cover the answer. */
+.answer-panel{position:absolute;left:6px;right:6px;z-index:2;display:none;background:color-mix(in srgb,var(--surface) 96%,transparent);border:1px solid var(--border);border-radius:10px;padding:8px;box-shadow:0 2px 10px color-mix(in srgb,var(--text) 22%,transparent)}
+.answer-panel.show{display:block}
+.answer-panel.top{top:6px}
+.answer-panel.bottom{bottom:6px}
+.answer-panel.below{top:100%;margin-top:6px}
+.answer-panel.inline .panel-foot{display:flex;align-items:center;gap:8px}
+.answer-panel.inline .feedback-bar{flex:1;margin:0;text-align:left}
+.answer-panel.inline .next-btn{width:auto;flex:none;padding:9px 16px}
+.answer-panel.passive{pointer-events:none}
+.options-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 6px}
+.option-btn{padding:9px 0;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;letter-spacing:0;white-space:nowrap}
 .option-btn:hover:not(:disabled){border-color:var(--indigo);background:var(--indigo-dim)}
 .option-btn:disabled{cursor:default;opacity:0.6}
 .option-btn.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
 .option-btn.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red)}
 
-.feedback-bar{text-align:center;font-size:15px;font-weight:600;min-height:28px;margin-bottom:12px;transition:opacity 0.2s}
+.feedback-bar{text-align:center;font-size:14px;line-height:1.35;font-weight:600;margin:0 0 6px;transition:opacity 0.2s}
+.feedback-bar:empty{display:none}
 .feedback-bar.correct{color:var(--green)}
 .feedback-bar.incorrect{color:var(--red)}
-.next-btn{display:none;width:100%;max-width:560px;margin:0 auto;padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:15px;font-weight:600;cursor:pointer;transition:border-color 0.15s}
+.next-btn{display:none;width:100%;margin:0;min-height:40px;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:15px;font-weight:600;cursor:pointer;transition:border-color 0.15s}
 .next-btn:hover{border-color:var(--indigo)}
 .next-btn.visible{display:block}
+.next-btn.reserve{display:block;visibility:hidden}
 
 /* Results screen */
 .results-title{font-size:28px;font-weight:800;text-align:center;margin-bottom:24px}
@@ -98,15 +110,23 @@ canvas{display:block;width:100%;border-radius:12px;background:var(--surface);cur
 @media(prefers-reduced-motion:reduce){
 .feedback-bar{transition:none}
 }
+@media(max-height:800px){
+.header{padding:8px 14px}
+.game-area{padding:10px 12px 14px}
+.prompt-bar{padding:8px 12px;min-height:44px;margin-bottom:8px;font-size:15px}
+}
 @media(max-width:480px){
 .start-title{font-size:26px}
 .session-row{flex-direction:column}
 .type-row{flex-direction:column;align-items:center}
-.options-row{grid-template-columns:1fr 1fr}
 }
 
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
+body.accessible .answer-panel{letter-spacing:0.02em;word-spacing:0.06em}
+body.accessible .answer-panel .feedback-bar{font-size:13px;line-height:1.3}
+body.accessible .answer-panel .option-btn{padding:6px 0;line-height:1.3}
+body.accessible .answer-panel .next-btn{min-height:38px;padding:6px;line-height:1.3}
 body.accessible p,body.accessible .prompt-bar,body.accessible .confidence-text,body.accessible .reveal-message{line-height:2.0;max-width:65ch}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
@@ -184,12 +204,16 @@ body.accessible p,body.accessible .prompt-bar,body.accessible .confidence-text,b
 <div id="gameScreen" style="display:none">
   <div class="game-area" id="gameArea">
     <div class="prompt-bar" id="promptBar"></div>
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" id="canvasWrap">
       <canvas id="gridCanvas" width="560" height="560"></canvas>
+      <div class="answer-panel" id="answerPanel">
+        <div class="options-row" id="optionsRow" style="display:none"></div>
+        <div class="panel-foot">
+          <div class="feedback-bar" id="feedbackBar"></div>
+          <button class="next-btn" id="nextBtn" data-maffs-lock-skip onclick="nextQuestion()">Next</button>
+        </div>
+      </div>
     </div>
-    <div class="options-row" id="optionsRow" style="display:none"></div>
-    <div class="feedback-bar" id="feedbackBar"></div>
-    <button class="next-btn" id="nextBtn" data-maffs-lock-skip onclick="nextQuestion()">Next</button>
   </div>
 </div>
 
@@ -277,6 +301,7 @@ let shapeAttempt = 0; // track first attempt for shape
 // Canvas state
 let canvas, ctx;
 let canvasW, canvasH, gridSpacing, canvasCentreX, canvasCentreY;
+let lastPanel = null, lastInline = false;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ============================================================
@@ -344,8 +369,16 @@ function initCanvas() {
   canvas = document.getElementById('gridCanvas');
   ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
+  // The grid is sized to the screen's height as well as its width (never under 260 px), so the panel and the grid fit together.
+  const wrap = document.getElementById('canvasWrap');
+  wrap.style.width = '';
+  canvas.style.width = '100%';
+  canvas.style.height = '';
   const rect = canvas.getBoundingClientRect();
-  const size = Math.min(rect.width, 560);
+  const top = wrap.getBoundingClientRect().top + (window.pageYOffset || 0);
+  const availH = window.innerHeight - top - 12;
+  const size = Math.max(260, Math.min(rect.width, 560, availH));
+  wrap.style.width = size + 'px';
   canvas.width = size * dpr;
   canvas.height = size * dpr;
   canvas.style.width = size + 'px';
@@ -357,6 +390,44 @@ function initCanvas() {
   gridSpacing = (size - margin * 2) / 10;
   canvasCentreX = margin + 5 * gridSpacing;
   canvasCentreY = margin + 5 * gridSpacing;
+}
+
+// The panel's edge: bottom if both are clear of the points it must not cover, otherwise the edge that covers least.
+// pts: the answer first, then any tap; the answer counts four times as much.
+function placePanel(pts, passive) {
+  const panel = document.getElementById('answerPanel');
+  panel.classList.remove('top', 'bottom', 'below');
+  panel.classList.add('show', 'bottom');
+  panel.classList.toggle('passive', !!passive);
+  panel.classList.toggle('inline', !!lastInline);
+  const h = panel.offsetHeight + 6;
+  const r = 11;
+  // [how far the answer is covered, how far the tap is]; the answer first.
+  function cost(edge) {
+    const over = pt => Math.max(0, edge === 'top' ? h - (toCanvasY(pt.y) - r) : (toCanvasY(pt.y) + r) - (canvasH - h));
+    return [over(pts[0]), pts.slice(1).reduce((t, pt) => t + over(pt), 0)];
+  }
+  const cb = cost('bottom'), ct = cost('top');
+  let edge = (cb[0] < ct[0] || (cb[0] === ct[0] && cb[1] <= ct[1])) ? 'bottom' : 'top';
+  // The answer is covered either way (a small grid on a short phone): sit just under the grid when that is still on screen.
+  if (cost(edge)[0] > 0 && document.getElementById('canvasWrap').getBoundingClientRect().bottom + h <= window.innerHeight - 4) edge = 'below';
+  panel.classList.remove('top', 'bottom');
+  panel.classList.add(edge);
+  lastPanel = { pts: pts, passive: !!passive };
+}
+function hidePanel() {
+  const panel = document.getElementById('answerPanel');
+  panel.classList.remove('show', 'passive', 'top', 'bottom', 'below');
+  lastPanel = null;
+}
+
+// A wrong plot says which slip it probably was (Jon's wording, 14 Dec 2026): the first line that matches.
+function slipLine(q, a, b) {
+  if (a === q.y && b === q.x) return 'You went up before you went along. x comes first: along the corridor, then up the stairs.';
+  if (q.x !== 0 && q.y !== 0 && a === -q.x && b === -q.y) return 'Both signs flipped. Negative x is left of 0, negative y is below it.';
+  if (q.x !== 0 && a === -q.x && b === q.y) return 'Right distance, wrong way along. Negative x is left of 0, positive x is right.';
+  if (q.y !== 0 && a === q.x && b === -q.y) return 'Right distance, wrong way up. Negative y is below 0, positive y is above.';
+  return 'Start at (0, 0): go along to x first, then up or down to y.';
 }
 
 function toCanvasX(graphX) { return canvasCentreX + graphX * gridSpacing; }
@@ -486,6 +557,12 @@ function startGame() {
   showQuestion();
 }
 
+function promptHTML(q) {
+  if (q.type === 'plot') return 'Tap the position of <span class="prompt-coord">(' + q.x + ', ' + q.y + ')</span>';
+  if (q.type === 'read') return 'What are the coordinates of this point?';
+  return 'Tap where the fourth corner of the rectangle goes';
+}
+
 function showQuestion() {
   // A new question: input on it is ignored for MaffsLock.FRESH_MS, so the second click of a double-click on
   // Start, Play Again or Next cannot answer it (four-quadrant-explorer-t3-001).
@@ -499,10 +576,14 @@ function showQuestion() {
 
   feedbackBar.textContent = '';
   feedbackBar.className = 'feedback-bar';
-  nextBtn.classList.remove('visible');
+  feedbackBar.style.visibility = '';
+  nextBtn.classList.remove('visible', 'reserve');
   nextBtn.style.display = 'none';
   optionsRow.style.display = 'none';
   optionsRow.innerHTML = '';
+  hidePanel();
+  lastInline = false;
+  promptBar.innerHTML = promptHTML(q);   // before the grid is sized: the prompt's height is part of what is left for it
 
   initCanvas();
   drawGrid();
@@ -530,6 +611,13 @@ function showQuestion() {
       btn.onclick = () => handleReadAnswer(btn, i === q.correct);
       optionsRow.appendChild(btn);
     });
+    // The panel holds the answers from the start; its feedback line and Next are laid out, unseen, so it never grows over the point.
+    feedbackBar.textContent = '\u2717 The correct answer was ' + q.opts[q.correct];
+    feedbackBar.style.visibility = 'hidden';
+    nextBtn.classList.add('reserve');
+    nextBtn.style.display = 'block';
+    lastInline = true;
+    placePanel([{x:q.x, y:q.y}], false);
   } else if (q.type === 'shape') {
     document.getElementById('typePill').textContent = 'Complete Shape';
     promptBar.innerHTML = 'Tap where the fourth corner of the rectangle goes';
@@ -603,11 +691,12 @@ function processPlotAnswer(cx, cy) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.fillText('(' + q.x + ', ' + q.y + ')', toCanvasX(q.x) + 10, toCanvasY(q.y) - 4);
-    showFeedback(false, 'The correct position was (' + q.x + ', ' + q.y + ')');
+    showFeedback(false, 'The correct position was (' + q.x + ', ' + q.y + '). ' + slipLine(q, snapped.x, snapped.y));
   }
 
-  mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: correct });
-  showNextBtn();
+  mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: correct,
+    question_id: 'plot:' + q.x + ',' + q.y, detail: 'tap:' + snapped.x + ',' + snapped.y });
+  showNextBtn([{x:q.x, y:q.y}, {x:snapped.x, y:snapped.y}]);
 }
 
 // ============================================================
@@ -633,8 +722,9 @@ function handleReadAnswer(btn, correct) {
     showFeedback(false, 'The correct answer was ' + questions[currentQ].opts[questions[currentQ].correct]);
   }
 
-  mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: correct });
-  showNextBtn();
+  mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: correct,
+    question_id: 'read:' + questions[currentQ].x + ',' + questions[currentQ].y, detail: 'pick:' + btn.textContent });
+  showNextBtn(null);
 }
 
 // ============================================================
@@ -678,8 +768,9 @@ function processShapeAnswer(cx, cy) {
     } else {
       showFeedback(true, 'Got it! (No point — not first attempt)');
     }
-    mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: shapeAttempt === 1 });
-    showNextBtn();
+    mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: shapeAttempt === 1,
+      question_id: 'shape:' + q.answer.x + ',' + q.answer.y, detail: 'tap:' + snapped.x + ',' + snapped.y });
+    showNextBtn([{x:q.answer.x, y:q.answer.y}]);
   } else {
     // Wrong — show their tap briefly, let them try again on first miss; show answer on second
     drawPoint(snapped.x, snapped.y, cv('--cv-wrong'), 5);
@@ -697,10 +788,12 @@ function processShapeAnswer(cx, cy) {
       ctx.textBaseline = 'bottom';
       ctx.fillText('(' + q.answer.x + ', ' + q.answer.y + ')', toCanvasX(q.answer.x) + 10, toCanvasY(q.answer.y) - 4);
       showFeedback(false, 'The fourth corner was (' + q.answer.x + ', ' + q.answer.y + ')');
-      mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: false });
-      showNextBtn();
+      mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: false,
+        question_id: 'shape:' + q.answer.x + ',' + q.answer.y, detail: 'tap:' + snapped.x + ',' + snapped.y });
+      showNextBtn([{x:q.answer.x, y:q.answer.y}, {x:snapped.x, y:snapped.y}]);
     } else {
       showFeedback(false, 'Not quite — try once more');
+      placePanel([{x:snapped.x, y:snapped.y}], true);   // a message only: taps pass through to the grid
     }
   }
 }
@@ -712,14 +805,18 @@ function showFeedback(correct, msg) {
   const bar = document.getElementById('feedbackBar');
   bar.textContent = (correct ? '\u2713 ' : '\u2717 ') + msg;
   bar.className = 'feedback-bar ' + (correct ? 'correct' : 'incorrect');
+  bar.style.visibility = '';
   updateScoreDisplay();
 }
 
-function showNextBtn() {
+function showNextBtn(pts) {
   const btn = document.getElementById('nextBtn');
   btn.textContent = (currentQ >= questions.length - 1) ? 'See Results' : 'Next';
+  btn.classList.remove('reserve');
   btn.classList.add('visible');
   btn.style.display = 'block';
+  // Plot and shape: the panel appears now, on the edge that covers neither the answer nor the tap. Read: it is already there.
+  if (pts) placePanel(pts, false);
 }
 
 function nextQuestion() {
@@ -794,6 +891,7 @@ window.addEventListener('resize', () => {
       q.verts.forEach(v => drawPoint(v.x, v.y, cv('--cv-point'), 7));
       drawRectOutline(q.verts, cv('--cv-outline'));
     }
+    if (lastPanel) placePanel(lastPanel.pts, lastPanel.passive);
   }
 });
 </script>
