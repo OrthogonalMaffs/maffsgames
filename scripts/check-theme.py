@@ -180,12 +180,14 @@ MIGRATED = [
     "expectation-station",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "screening-room",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "stat-attack",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "force-resolver",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "glorious-gantt",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "moments-master",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "suvat",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "test-the-claim",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "graph-sketcher", "glorious-gantt",
-    "test-the-claim",
-    "suvat", "curling-friction", "force-resolver",
-    "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
+    "graph-sketcher", "curling-friction", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "characteristic-quest", "eigenvalue-extractor",
         
