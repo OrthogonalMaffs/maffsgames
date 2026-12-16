@@ -445,7 +445,7 @@ function handle(btn,q){
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}
   else{btn.classList.add('wrong');streak=0;pip('fail')}
-  mfg('question_answered',{game_slug:'surd-simplifier',level:level,correct:ok,question_index:qIdx+1});
+  mfg('question_answered',{game_slug:'surd-simplifier',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ask,q.q].filter(Boolean).join(' | ')});
   document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
   // A right answer moves on; a wrong one waits on Next, the right option shown with its working (canon 7.6)
   if(ok){MaffsLock.timer(adv,1000)}else{showWorking(q);MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard})}
