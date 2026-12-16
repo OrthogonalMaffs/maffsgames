@@ -7,9 +7,14 @@
  *   MaffsHCFactor.STAGES                six stages, easiest first (name, what it drills, marks a question)
  *   MaffsHCFactor.bank(stage)           at least 40 distinct questions per stage, fixed seed, the same every load
  *   MaffsHCFactor.session(stage, seed)  six questions of the bank, the kinds of the stage taken in turn
- *   MaffsHCFactor.mark(step, vals)      {kind: 'right' | 'format' | 'slip' | 'wrong', why}; vals are the typed numbers in
- *                                       the step's layout order (a sign box gives a signed number), or, for a sign-grid
- *                                       step, the index of the option chosen
+ *   MaffsHCFactor.mark(step, input)     {kind: 'right' | 'format' | 'slip' | 'wrong' | 'none', why}. For a 'boxes' step the input is
+ *                                       what MaffsExpr.parse (schools/assets/expr-input.js) read from the typed answer (FREE-TEXT,
+ *                                       15 Dec 2026): marked by value and by the step's form (step.mform). 'none' is an unreadable
+ *                                       entry: it is never a mark and never an attempt. An array of numbers (the step's layout
+ *                                       order, a sign box giving a signed number) is still marked as before, for
+ *                                       scripts/verify-hc-factor.py, which probes the numbers. For a sign-grid step the input is
+ *                                       the index of the option chosen
+ *   MaffsHCFactor.solText(step, vals)   the answer as a student would type it ("2x(2x + 3)"); vals defaults to the step's solution
  *
  * A polynomial is [c2, c1, c0]: c2 x^2 + c1 x + c0. A box answer is marked by VALUE: whatever the boxes multiply out to
  * is compared with the target, so the two brackets of a factorisation may come in either order. Stage 3 is the one place
@@ -18,7 +23,8 @@
  *
  * A question: { key, stage, sub, stem, instr, steps: [step...], worked: { lines, grid }, marks }.
  * A step is one of
- *   { kind: 'boxes', form, layout, target, canon?, slips: [{poly, why}], generic, formatWhy? }
+ *   { kind: 'boxes', form, mform, layout, target, canon?, slips: [{poly, why}], generic, formatWhy? }
+ * mform is the MaffsExpr form the typed answer is marked in: 'expanded', 'expanded-simplified', 'factorised' or 'fully-factorised'.
  *   { kind: 'signs', correct, options, whys: [text per option], named: [bool per option], rule }
  * layout is a list of tokens: { lit: 'x²' } text, or { num: true, sign: bool } a typed-number box (sign: true gives it a
  * plus/minus toggle in front, so the typed value is signed).
@@ -97,7 +103,26 @@
 
   /* ---------- marking ---------- */
   var FORMAT_WHY = "That multiplies out correctly, but it isn't fully factorised yet. Take out the biggest factor you can, so nothing is left to share inside the bracket.";
+  // The MaffsExpr form each layout is marked in: Stages 1 and 2 expand, Stage 4 expands and simplifies, Stage 3 factorises fully,
+  // Stage 6 factorises (its sign-grid step comes first).
+  var MFORM = { lin2: 'expanded', lin2neg: 'expanded', quad3: 'expanded', quad3lead1: 'expanded-simplified',
+                hcfnum: 'fully-factorised', hcfx: 'fully-factorised', brackets: 'factorised' };
+  function solText(step, vals) {
+    var v = vals || step.sol;
+    switch (step.form) {
+      case 'lin2': case 'lin2neg': return polyTex([0, v[0], v[1]]);
+      case 'quad3': return polyTex([v[0], v[1], v[2]]);
+      case 'quad3lead1': return polyTex([1, v[0], v[1]]);
+      case 'hcfnum': return v[0] + '(' + inner(v[1], v[2]) + ')';
+      case 'hcfx': return (v[0] === 1 ? '' : v[0]) + 'x(' + inner(v[1], v[2]) + ')';
+      case 'brackets': return bk(v[0]) + bk(v[1]);
+    }
+    return '';
+  }
   function mark(step, vals) {
+    if (step.kind !== 'signs' && vals && !Array.isArray(vals) && typeof vals === 'object') {
+      return root.MaffsExpr.mark(vals, { target: step.target, form: step.mform, slips: step.slips, generic: step.generic, formatWhy: FORMAT_WHY });
+    }
     if (step.kind === 'signs') {
       var c = vals;
       if (c === step.correct) return { kind: 'right', why: step.rule };
@@ -122,7 +147,7 @@
     slips.forEach(function (s) {            // a slip that is the right answer, or a repeat, is not a slip
       if (seen.indexOf(s.poly.join()) === -1) { seen.push(s.poly.join()); keep.push(s); }
     });
-    var st = { kind: 'boxes', form: form, layout: LAYOUTS[form], target: target, slips: keep, generic: generic };
+    var st = { kind: 'boxes', form: form, mform: MFORM[form], layout: LAYOUTS[form], target: target, slips: keep, generic: generic };
     if (canon) st.canon = canon;
     st.sol = sol || canon;
     return st;
@@ -303,5 +328,5 @@
     return out;
   }
 
-  root.MaffsHCFactor = { STAGES: STAGES, bank: bank, session: session, mark: mark, makeRng: makeRng, SIGN_RULE: SIGN_RULE, FORMAT_WHY: FORMAT_WHY };
+  root.MaffsHCFactor = { STAGES: STAGES, bank: bank, session: session, mark: mark, solText: solText, makeRng: makeRng, SIGN_RULE: SIGN_RULE, FORMAT_WHY: FORMAT_WHY };
 })(typeof window !== 'undefined' ? window : globalThis);

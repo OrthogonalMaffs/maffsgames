@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Modular Battle (all 408 questions the generator can draw, each driven through the game's own generator: key, options, dot grid and feedback figures recomputed; every option pressed in Chromium) |
+# ci-shards: Modular Battle | | 3
 """Modular Battle: "a mod b = ?", 90 seconds, multiple choice, with a dot-grid scaffold that withdraws and returns.
 
 Generated, not banked: `generateQ()` draws a from 10..60 and b from 2..9 with `randInt`, so there are 51 x 8 = 408 questions.
@@ -22,7 +22,7 @@ No analytics or leaderboard request leaves the stub server (every other request 
 Not asserted (open findings, left open): the start text and button say 60 seconds (modular-battle-t4-001); the portal card and spec
 map (t4-002, t4-003, outside the game's folder); the scaffold's label and red dots show the answer while it is on (t4-004, a design call).
 
-    python scripts/verify-modular-battle.py [--no-selftest] [--against FILE]
+    python scripts/verify-modular-battle.py [--no-selftest] [--against FILE] [--shard I/K] [--list-units]
 """
 import argparse
 import os
@@ -51,15 +51,23 @@ ONE_JS = r"""([a, b, k]) => {
   score = 0; scaffoldOn = true; scaffoldCorrect = 0; scaffoldWrongStreak = 0;
   window.__steer = [pick(10, 60, a), pick(2, 9, b)];
   loadQuestion();
+  // k >= 0 is the VALUE to press, not a position: generateChoices re-shuffles on every loadQuestion (Math.random, which the
+  // steer does not fix), so a position is a different answer on each deal. Deal again until the value is offered.
+  let btns = [...document.querySelectorAll('#answerRow .choice-btn')];
+  for (let t = 0; k >= 0 && t < 200 && !btns.some(b => +b.textContent === k); t++) {
+    window.__steer = [pick(10, 60, a), pick(2, 9, b)];
+    loadQuestion();
+    btns = [...document.querySelectorAll('#answerRow .choice-btn')];
+  }
   const q = document.getElementById('qText').textContent;
-  const btns = [...document.querySelectorAll('#answerRow .choice-btn')];
   const grid = document.getElementById('dotGrid');
   const groups = [...grid.querySelectorAll('.dot-group')].map(g => ({left: g.classList.contains('leftover'),
     n: g.querySelectorAll('.dot').length, red: g.querySelectorAll('.dot.remainder').length}));
   const info = {q: q, cur: [currentA, currentB, currentAns], opts: btns.map(b => b.textContent), shown: grid.style.display,
                 groups: groups, label: document.getElementById('dotLabel').textContent};
   if (k < 0) return info;
-  const target = btns[k];
+  const target = btns.find(b => +b.textContent === k);
+  if (!target) return Object.assign(info, {notOffered: k});
   target.click();
   info.pressed = target.textContent;
   info.cls = target.className;
@@ -184,8 +192,12 @@ def play(fails, html):
                     info = page.evaluate(ONE_JS, [a, b, -1])
                     if not check_one(fails, a, b, info, -1):
                         continue
-                    for k in range(len(info['opts'])):
-                        check_one(fails, a, b, page.evaluate(ONE_JS, [a, b, k]), k)
+                    for v in sorted(int(o) for o in info['opts']):     # press by value: every option of the deal read above, once
+                        got = page.evaluate(ONE_JS, [a, b, v])
+                        if 'notOffered' in got:
+                            fails.append('press: %d mod %d never offered the option %d in 200 deals' % (a, b, v))
+                            continue
+                        check_one(fails, a, b, got, v)
                     n += 1
             plan = [True, True, False, False, True, True]
             sc = page.evaluate(SCAFFOLD_JS, [plan, DRIVE_PAIRS])
@@ -249,17 +261,28 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
     ap.add_argument('--against', help='serve this file as the game page')
+    bc.shard_args(ap)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding='utf-8')
+    # The units: the base run on the real page, then each plant (dropped by --no-selftest or --against, as before).
+    units = ['base run']
+    if not args.no_selftest and not args.against:
+        units += ['plant: ' + what for what, _, _ in PLANTS]
+    shard = bc.Shard(__file__, args)
+    mine = shard.pick(units)
     html = open(args.against or GAME, encoding='utf-8').read()
     fails = []
-    st = play(fails, html)
-    print('%s: %d of 408 questions driven through the game\'s generator, each key, option set, dot grid and feedback recomputed and '
-          'every option pressed in Chromium; %d free draws; the scaffold and a 90-second session checked' % (SLUG, st.get('pairs', 0), FREE_DRAWS))
-    print('  not asserted (open): the 60-second wording (t4-001), portal and spec map (t4-002, t4-003), the scaffold showing the answer (t4-004)')
     ok = True
-    if not args.no_selftest and not args.against:
-        for what, tag, edits in PLANTS:
+    if 'base run' in mine:
+        with shard.unit('base run'):
+            st = play(fails, html)
+            print('%s: %d of 408 questions driven through the game\'s generator, each key, option set, dot grid and feedback recomputed and '
+                  'every option pressed in Chromium; %d free draws; the scaffold and a 90-second session checked' % (SLUG, st.get('pairs', 0), FREE_DRAWS))
+            print('  not asserted (open): the 60-second wording (t4-001), portal and spec map (t4-002, t4-003), the scaffold showing the answer (t4-004)')
+    for what, tag, edits in PLANTS:
+        if 'plant: ' + what not in mine:
+            continue
+        with shard.unit('plant: ' + what):
             bad = [o for o, n in edits if html.count(o) != 1]
             if bad:
                 print('  self-test %-58s *** CANNOT PLANT (%r) ***' % (what, bad[0][:60]))

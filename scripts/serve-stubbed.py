@@ -13,7 +13,9 @@ writes junk rows into the data Jon actually makes decisions from. That happened
 once (2026-08-26, ~5 rows).
 
 This server rewrites the response for analytics.js so `mfg()`, `fetch` and
-`sendBeacon` all become no-ops that log to the console instead. Nothing leaves
+`sendBeacon` all become no-ops that log to the console instead. (mfg still announces a question_answered to the page as
+the window event `maffs:answered`, as the real one does before its production gate: the calculator clears on it,
+CALC-CLEAR-ON-RIGHT, and the game verifiers must see the same page the student does.) Nothing leaves
 the machine, and index.html and the game files stay untouched, so you are
 render-testing exactly the bytes that would ship.
 
@@ -94,7 +96,9 @@ COMMITTED_ENV = "MAFFS_STUB_COMMITTED"
 
 STUB = (
     b"// STUBBED FOR LOCAL RENDER TESTING - no network writes\n"
-    b"window.mfg = function(){ console.log('[stub] mfg', arguments); };\n"
+    b"window.mfg = function(n, p){ console.log('[stub] mfg', arguments);\n"
+    b"  if (n === 'question_answered') { p = p || {}; try { window.dispatchEvent(new CustomEvent('maffs:answered',"
+    b" { detail: { correct: !!p.correct, more: p.more === true } })); } catch (e) {} } };\n"
     b"window.fetch = function(){ console.log('[stub] fetch blocked', arguments[0]);"
     b" return Promise.reject(new Error('stubbed')); };\n"
     b"if (navigator.sendBeacon) navigator.sendBeacon = function(u){"

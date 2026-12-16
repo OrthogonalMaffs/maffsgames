@@ -164,8 +164,12 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Jon's start-screen illustration (assets/start.webp, contract ESSENTIALS-ART): the card's width and corners. */
 .start-art{display:block;width:100%;max-width:620px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
+/* Laptops and projectors (wider than a phone): never taller than 30vh, cropped from the centre, so Start stays above the fold at 1366 x 768 and 1280 x 720 (UK-DAY, 14 Dec 2026). */
+.start-art{max-height:30vh;object-fit:cover;object-position:center}body.accessible .start-art{max-height:14vh}
+/* Phones (600 px wide or less) keep the picture as it was: no cap. */
+@media (max-width:600px){.start-art,body.accessible .start-art{max-height:none}}
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
-@media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+@media (max-height:600px){.start-art,body.accessible .start-art{max-height:120px;object-fit:cover;object-position:center}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -177,6 +181,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/options.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/uk-day.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Free Daily Pizza"></script>
 <script src="../../schools/assets/stage-exit.js" data-label="← Menu"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. i = 0 presses the first option; i >= 1 presses the first option that is not the key (FDP.ui.question()).
@@ -775,16 +780,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   };
 
   /* ---------- the UK date and the daily pizza ---------- */
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  FDP.ukDate = function (d) {
-    try {
-      var o = {};
-      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' })
-        .formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-      if (o.year && o.month && o.day) return o.year + '-' + o.month + '-' + o.day;
-    } catch (e) { /* no time-zone support: fall back to the device's own date */ }
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  };
+  FDP.ukDate = function (d) { return MaffsDay.ukDate(d); };
   /* Take `k` from a shuffled list, skipping any whose family (same value, same stage) is already
      taken. One pass over a finite list: it always ends, and every stage has more families than k. */
   function takeDistinct(list, k) {
@@ -988,7 +984,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 
   /* ---------- menu ---------- */
   function renderMenu() {
-    var today = FDP.ukDate(new Date());
+    var today = MaffsDay.ukDate();
     $('dailyDate').textContent = longDate(today);
     showTarget(today);
     var btns = $('stageList').querySelectorAll('.stage-btn');
@@ -1015,7 +1011,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       MaffsLeaderboard.standing(SLUG, 'daily-' + date).then(function (s) {
         if (s && typeof s.allTimeBest === 'number') {
           targets[date] = s.allTimeBest;
-          if (state === 'menu' && FDP.ukDate(new Date()) === date) showTarget(date);
+          if (state === 'menu' && MaffsDay.ukDate() === date) showTarget(date);
         }
       }, function () {});
     } catch (e) { /* no target */ }
@@ -1025,7 +1021,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   function begin(newMode) {
     mode = newMode;
     if (mode === 'daily') {
-      playDate = FDP.ukDate(new Date());
+      playDate = MaffsDay.ukDate();
       ids = FDP.dailySet(playDate);
     } else {
       playDate = null;

@@ -2,6 +2,10 @@
 # Microsoft's Playwright image: playwright MUST equal the image tag in the workflow
 # (mcr.microsoft.com/playwright/python:v<version>-noble), because the image's baked-in browsers
 # are built for exactly that version. Bump both together, after a green run.
+# The jobs run a COPY of that image on GitHub's registry, pinned by digest (contract CI-IMAGE, 14 Dec 2026):
+# ghcr.io/orthogonalmaffs/playwright-python, made by .github/workflows/ci-image.yml. When the Playwright pin
+# changes, refresh the copy first: edit SRC_TAG and SRC_DIGEST in ci-image.yml, run it, then put the new digest in
+# check-site.yml and phone-fit-full.yml.
 playwright==1.63.0
 esprima==4.0.1
 sympy==1.14.0

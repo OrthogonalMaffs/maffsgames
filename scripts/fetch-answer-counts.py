@@ -37,6 +37,7 @@ BASE = pathlib.Path(__file__).resolve().parent.parent
 OUT = BASE / "schools" / "assets" / "answer-counts.json"
 ENDPOINT = "https://script.google.com/macros/s/AKfycbxvtM7Y5jtL7flZozfFUEoZZalNHieP44vK6rB4juUG5yPgQf5hfb8tOlgetoEtogZl8w/exec"
 KEYS = {"as_of", "since", "total", "games"}
+OPTIONAL_KEYS = {"recent"}         # MOST-PLAYED-28D (15 Dec 2026): {days, from, to, games}, absent until the Apps Script is redeployed
 STATS_OUT = BASE / "schools" / "assets" / "ugh-stats.json"
 STATS_KEYS = {"as_of", "daily", "levels", "hours", "countries"}
 STATS_DAYS = 30
@@ -112,8 +113,18 @@ def validate(obj, now_utc=None, require_today=True, prev=None):
     if not isinstance(obj, dict):
         return ["the payload is not an object"]
     f = []
-    if set(obj) != KEYS:
-        f.append("keys are %s, want exactly %s" % (sorted(obj), sorted(KEYS)))
+    if not (KEYS <= set(obj) <= KEYS | OPTIONAL_KEYS):
+        f.append("keys are %s, want exactly %s (and optionally %s)" % (sorted(obj), sorted(KEYS), sorted(OPTIONAL_KEYS)))
+    if "recent" in obj:
+        r = obj["recent"]
+        rg = r.get("games") if isinstance(r, dict) else None
+        if not (isinstance(r, dict) and set(r) == {"days", "from", "to", "games"} and r["days"] == 28 and isinstance(rg, dict)
+                and isinstance(r["from"], str) and isinstance(r["to"], str) and r["from"] <= r["to"]):
+            f.append("recent is not {days: 28, from, to, games}")
+        else:
+            bad = sorted(k for k, v in rg.items() if not is_whole(v))
+            if bad:
+                f.append("recent counts that are not whole numbers >= 0: %s" % ", ".join(bad))
     as_of = obj.get("as_of")
     m = AS_OF.match(as_of) if isinstance(as_of, str) else None
     if not m:
@@ -293,7 +304,7 @@ def fetch_stats(url, pauses, out=STATS_OUT):
         print("FAIL ugh stats:", str(exc).replace("the counts", "the stats"))
         print("ugh stats: NOT written (the file on main is unchanged)")
         return 1
-    if isinstance(obj, dict) and set(obj) == KEYS:
+    if isinstance(obj, dict) and KEYS <= set(obj) <= KEYS | OPTIONAL_KEYS:
         print("ugh stats: stats endpoint not deployed yet (?stats=1 answered the counts payload); no ugh-stats.json written")
         return 0
     if isinstance(obj, dict) and set(obj) == {"error"}:

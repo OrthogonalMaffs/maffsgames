@@ -856,7 +856,7 @@ function submitAnswer() {
   let strokes = band.strokes + (hintUsed[hole] ? 1 : 0);
   strokes = Math.min(strokes, 8); // cap at 8
   scores[hole] = strokes;
-  mfg('question_answered',{game_slug:'estimation-golf',level:level,correct:band.strokes<=3,question_index:hole+1});
+  mfg('question_answered',{game_slug:'estimation-golf',level:level,correct:band.strokes<=3,question_index:hole+1,question_text:currentQ.q});
 
   const vsPar = strokes - HOLES_META[hole].par;
   const vpStr = vsPar === 0 ? 'E' : (vsPar > 0 ? `+${vsPar}` : `${vsPar}`);
