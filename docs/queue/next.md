@@ -253,9 +253,11 @@ Each game: add the classes to its own feedback picture, spare options and second
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
 
-## GOLF-HEADER: Estimation Golf's header, scorecard and a start screen (lane: cloud; tier: Small)
+## GOLF-HEADER: Estimation Golf's ball goes in the hole, and its header, scorecard and a start screen (lane: cloud; tier: Small; the ball first: a live game's picture contradicts its score)
 
 What: docs/todo.md rows GOLF-HEADER and GOLF-START-ART: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Jon ruled GOLF-START-ART (14 Dec 2026): Golf gets a start screen holding its unused assets/start.webp, then comes out of PARKED in scripts/apply-start-art.py. Equatle and Factor Theorem stay as they are (live boards, no cover): take them off that row.
+
+Added 16 Dec 2026 (Jon, 19:28, playing it: "hole in one, but the ball stays outside the hole? makes no sense, this is like curling friction all over again"). The ball can never reach the cup: line 876 sets its distance as 0.12 + proximity * 0.82 (at most 94% of the way, even at 0% error), and moveBall() (line 921) stops the ball's left edge at 50px from the fairway's right end while the cup (.hole-cup, about line 380) sits 22-37px from it; the ball also rides 6px above the ground (.ball bottom:6px) while the cup is at ground level. Fix (local to this page): read the cup's position from the DOM; give each scoring band (BANDS, line 730) its own resting distance from the cup, monotonic: Hole in One sinks into the cup (the ball ends centred on it and drops in), Eagle on the lip, Birdie just short, then Par, Bogey, Double, Triple each further back; never past the cup. The picture must agree with the score on every band, on a phone, a laptop and a large screen. A check that plays one shot per band and asserts the ball's final position against the cup (in the game's verifier or the play-through). A /updates/ line.
 
 ## BETTER-VALUE-AA-SIDEWAYS: Better Value scrolls sideways in Aa at 320x568 (lane: either; tier: Small)
 
