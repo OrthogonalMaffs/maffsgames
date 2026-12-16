@@ -227,6 +227,26 @@
   .fact-share-btn.copied{border-color:var(--teal);color:var(--teal)}
   /* The Ugh, stats card (UGH-STATS-HOME): the fact card's look, shown only with the Statistics topic. */
   .topic-card[hidden]{display:none}
+  .daily-tile{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:4px 4px 0 var(--ink);color:var(--ink);text-decoration:none;transition:transform 0.12s ease,box-shadow 0.12s ease}
+  .daily-tile:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+  .daily-tile:hover .play-btn{background:var(--teal);color:var(--white)}
+  .daily-tile:hover .play-btn::after{transform:translateX(3px)}
+  .daily-tile[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){.daily-tile{transition:none}.daily-tile:hover{transform:none}}
+  /* The Daily view: tiles two columns wide of six, so five tiles read as three over two, the two centred, not as a gap; a
+     sixth (DAILY-TWO) fills the row with no change. On a tablet, four columns: two a row, the odd last one centred. */
+  .games-grid.daily-view{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .games-grid.daily-view>a{grid-column:span 2}
+  .games-grid.daily-view>a.dg-start2{grid-column:2/span 2}
+  @media (max-width:960px){
+    .games-grid.daily-view{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .games-grid.daily-view>a.dg-start2{grid-column:span 2}
+    .games-grid.daily-view>a.dg-mid{grid-column:2/span 2}
+  }
+  @media (max-width:600px){
+    .games-grid.daily-view{grid-template-columns:1fr}
+    .games-grid.daily-view>a,.games-grid.daily-view>a.dg-start2,.games-grid.daily-view>a.dg-mid{grid-column:auto}
+  }
   .topic-card .fact-accent{background:var(--teal)}
   .topic-card .fact-title{margin:0 0 6px}
   .topic-card .fact-hook{margin:0 0 12px}
@@ -552,17 +572,6 @@
     <h2 class="fact-title">Ugh, stats.</h2>
     <p class="fact-hook">Real numbers from this site, the decisions we made with them, and questions for your class.</p>
     <a class="fact-game-btn" href="/ugh-stats/" data-mfg-item="topic-ugh-stats">Read the cases &rarr;</a>
-  </div>
-</div>
-
-<!-- DAILY FERMI CARD (DAILY-FERMI): the sixth tile of the Daily view only (applyFilters). Not a .game-card: it is a mode of
-     Fermi Lab, which has its own card, so the game count, search and the badges never see it. -->
-<div class="fact-card topic-card" id="dailyFermiCard" data-mfg-section="daily-fermi" hidden>
-  <div class="fact-accent"></div>
-  <div class="fact-body">
-    <h2 class="fact-title">Daily Fermi</h2>
-    <p class="fact-hook">One Core Maths estimation question a day, the same for everyone, with its follow-up. Ranked by how close your estimate is.</p>
-    <a class="fact-game-btn" href="games/fermi-lab/?daily=1" data-mfg-item="daily-fermi">Play today&rsquo;s question &rarr;</a>
   </div>
 </div>
 
@@ -2681,6 +2690,21 @@
     </div>
   </a>
 
+  <!-- DAILY FERMI TILE (DAILY-GRID): the Daily view's fifth tile, built to look like a game card and sit in the same grid.
+       Deliberately not a.game-card (it is a mode of Fermi Lab, which has its own card): allCards, search, counts and the
+       badges never see it. applyFilters() shows it in the Daily view only and keeps it last. -->
+  <a href="games/fermi-lab/?daily=1" class="daily-tile" id="dailyFermiCard" data-mfg-section="daily-fermi" data-mfg-item="daily-fermi" hidden>
+    <img class="card-cover" src="/docs/art/covers/fermi-lab-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
+    <div class="card-accent" style="background:var(--core)"></div>
+    <div class="card-content">
+      <div class="card-title">Daily Fermi</div>
+      <div class="card-desc">One Core Maths estimation question a day, the same for everyone, with its follow-up. Ranked by how close your estimate is.</div>
+      <div class="card-footer">
+        <div class="play-btn">Play</div>
+      </div>
+    </div>
+  </a>
+
 </div>
 
 <!-- Outside every .games-grid: applyFilters() hides a grid with no card showing, and it hid this message with it
@@ -2978,8 +3002,16 @@ function applyFilters() {
   // above counts, searches or badges it.
   var ughCard = document.getElementById('ughStatsCard');
   if (ughCard) ughCard.hidden = activeTopics.indexOf('statistics') === -1;
-  var dfCard = document.getElementById('dailyFermiCard');
-  if (dfCard) dfCard.hidden = filtering || view !== 'daily';
+  var dfCard = document.getElementById('dailyFermiCard');   // DAILY-GRID: a tile in the Daily grid, last
+  var inDaily = !filtering && view === 'daily';
+  if (dfCard) { dfCard.hidden = !inDaily; if (inDaily) main.appendChild(dfCard); }
+  main.classList.toggle('daily-view', inDaily);
+  // Five tiles centre the last two (desktop); an odd count centres the last one (tablet). The hidden cards sit in the grid
+  // too, so this is counted here, not by :nth-child.
+  var tiles = inDaily ? list.concat(dfCard ? [dfCard] : []) : [];
+  allCards.concat(dfCard ? [dfCard] : []).forEach(function(c) { c.classList.remove('dg-start2', 'dg-mid'); });
+  if (tiles.length % 3 === 2) tiles[tiles.length - 2].classList.add('dg-start2');
+  if (tiles.length % 2 === 1) tiles[tiles.length - 1].classList.add('dg-mid');
 }
 
 // Most played: the games with the most answers (the last 28 days, else all time) in the daily counts file, highest first, ties by title. Trusted on
