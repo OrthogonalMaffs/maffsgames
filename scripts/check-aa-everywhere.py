@@ -37,7 +37,7 @@ ROSTER = ROOT / '.claude' / 'rules' / 'game-roster.md'
 ANALYTICS = ROOT / 'schools' / 'assets' / 'analytics.js'
 ROW = re.compile(r'^\|\s*(\d+)\s*\|[^|]*\|\s*`([^`]+)`\s*\|', re.M)
 PLANT_PAGE = 'games/split-it'
-FONT_PLANT_PAGE = 'games/complex-converter'
+FONT_PLANT_PAGE = PLANT_PAGE   # a cream page takes its Aa font from theme.css, so the plant overrides the tokens; no game's own rule to strip (NEW-LOOK-REST)
 
 PROBE_JS = r"""([sel, mark]) => {
   const vis = (e) => { const r = e.getClientRects(); if (!r.length) return false; const s = getComputedStyle(e);
@@ -152,9 +152,11 @@ def plants():
     """(name, page, page rewrite, shared-css rewrite) on one real game page: each must produce a fault."""
     page_rule = r"body\.accessible\{[^}]*\}"
     def no_font(h):
-        out = h.replace("font-family:'OpenDyslexic',sans-serif !important;", '', 1)
+        # the Aa font rule gone: Aa no longer switches the font tokens to OpenDyslexic (they are theme.css's, on every cream page)
+        h = re.sub(r"font-family:'OpenDyslexic',sans-serif ?!important;", '', h)   # a page's own copy of the rule, where it keeps one
+        out = h.replace('</head>', '<style>body.accessible{--font-text:Arial,sans-serif !important;--font-num:Arial,sans-serif !important}</style></head>', 1)
         if out == h:
-            raise SystemExit('plant anchor missing: the page font rule')
+            raise SystemExit('plant anchor missing: </head>')
         return out
 
     def no_spacing_page(h):
@@ -172,7 +174,7 @@ def plants():
     return [
         ('a second Aa button', PLANT_PAGE, lambda h: h.replace('<body>', '<body><button class="a11y-toggle" type="button">Aa</button>', 1), None),
         ('the toggle removed', PLANT_PAGE, lambda h: re.sub(r'<button[^>]*id="a11yToggle"[^>]*>.*?</button>', '', h, count=1, flags=re.S), None),
-        ('the font rule gone', FONT_PLANT_PAGE, no_font, None),   # a page not yet on the cream look: theme.css gives those their font
+        ('the font rule gone', FONT_PLANT_PAGE, no_font, None),
         ('the spacing rules gone (page and shared)', PLANT_PAGE, no_spacing_page, no_spacing_css),
     ]
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,21 +19,19 @@
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
-  --bg:#0f172a;--panel:#1e293b;--border:#334155;
-  --text:#e2e8f0;--muted:#a4b1c3;--accent:#0ea295;
-  --correct:#22c55e;--wrong:#ef4444;--orange:#f97316;
-  --l4:#ef4444;--further:#8b5cf6;
+  --accent:#0f766e;--on-accent:#fff;--orange:#c2410c;
+  --l4:#b91c1c;--further:#6d28d9;--grid:#d9ccaa;
 }
-body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:15px;line-height:1.5;}
+body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5;}
 /* The back link sits in the page's flow above every screen, as the other games' do; it used to be fixed at the top left,
    over each mode's title (contract COMPLEX-CONVERTER-WHY, Jon 21 Nov 2026). */
-.back-link{display:inline-block;margin:8px 16px 4px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;opacity:0.7;transition:opacity .2s;}
-.back-link:hover{opacity:1;color:var(--accent);}
+.back-link{display:inline-block;margin:8px 16px 4px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;transition:color .2s;}
+.back-link:hover{color:var(--accent);}
 
 /* MENU */
 #menuScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px;text-align:center;}
@@ -43,19 +41,19 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .level-pill.l4{background:var(--l4);}
 .level-pill.further{background:var(--further);}
 .mode-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:1100px;}
-.mode-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:28px 24px;width:260px;cursor:pointer;transition:all .2s;text-align:left;}
-.mode-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 24px;width:260px;cursor:pointer;transition:all .2s;text-align:left;}
+.mode-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px color-mix(in srgb,var(--text) 20%,transparent);}
 .mode-card h3{font-size:17px;font-weight:700;margin-bottom:8px;color:var(--accent);}
 .mode-card p{font-size:13px;color:var(--muted);line-height:1.6;}
 
 /* GAME HEADER */
-.game-header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--border);}
+.game-header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border);}
 .game-header .title{font-size:15px;font-weight:700;}
 .game-header .info{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--muted);}
 .game-header .score-val{color:var(--accent);font-weight:700;}
 
 /* TIMER DISPLAY */
-.timer-bar-wrap{height:28px;background:var(--panel);width:100%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em;border-bottom:1px solid var(--border);}
+.timer-bar-wrap{height:28px;background:var(--surface);width:100%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em;border-bottom:1px solid var(--border);}
 
 /* FORM ROULETTE */
 #rouletteScreen{display:none;}
@@ -63,14 +61,14 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .argand-col{flex:0 0 380px;}
 .question-col{flex:1;display:flex;flex-direction:column;gap:16px;}
 .conversion-label{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
-.given-display{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;}
+.given-display{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;}
 .given-display .katex{font-size:1.6em;}
 .target-label{font-size:14px;color:var(--orange);font-weight:600;margin-top:4px;}
 .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.opt-btn{background:var(--panel);border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;}
+.opt-btn{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;}
 .opt-btn:hover{border-color:var(--accent);}
-.opt-btn.correct{border-color:var(--correct);background:rgba(34,197,94,.12);}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(239,68,68,.12);}
+.opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 12%,transparent);}
+.opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 12%,transparent);}
 .opt-btn.disabled{pointer-events:none;opacity:.6;}
 .opt-btn .katex{font-size:1.15em;}
 .context-line{font-size:12px;color:var(--muted);font-style:italic;margin-top:4px;}
@@ -80,11 +78,11 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .triples-area{padding:24px;}
 .triples-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
 .col-header{text-align:center;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:12px;}
-.triple-card{background:var(--panel);border:2px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;margin-bottom:10px;transition:all .15s;min-height:52px;display:flex;align-items:center;justify-content:center;}
+.triple-card{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;margin-bottom:10px;transition:all .15s;min-height:52px;display:flex;align-items:center;justify-content:center;}
 .triple-card:hover{border-color:var(--accent);}
-.triple-card.selected{border-color:var(--accent);background:rgba(13,148,136,.12);}
-.triple-card.matched{border-color:var(--correct);background:rgba(34,197,94,.12);pointer-events:none;opacity:.4;}
-.triple-card.wrong-flash{border-color:var(--wrong);background:rgba(239,68,68,.15);}
+.triple-card.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);}
+.triple-card.matched{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 12%,transparent);pointer-events:none;opacity:.4;}
+.triple-card.wrong-flash{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 15%,transparent);}
 .triple-card .katex{font-size:1em;}
 .triples-status{text-align:center;padding:16px;font-size:14px;color:var(--muted);}
 
@@ -93,14 +91,14 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .sniper-main{display:flex;gap:24px;padding:24px;min-height:calc(100vh - 56px);align-items:flex-start;}
 .sniper-diagram{flex:0 0 480px;position:relative;}
 .sniper-question{flex:1;display:flex;flex-direction:column;gap:16px;}
-.sniper-prompt{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:24px;text-align:center;}
+.sniper-prompt{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;text-align:center;}
 .sniper-prompt .katex{font-size:1.8em;}
-.sniper-feedback{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;min-height:60px;}
+.sniper-feedback{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;min-height:60px;}
 .sniper-btn{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:12px 28px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;}
 .sniper-btn:hover{opacity:.9;}
 
 /* ARGAND SVG */
-.argand-svg{background:var(--panel);border-radius:10px;border:1px solid var(--border);display:block;width:100%;height:auto;}
+.argand-svg{background:var(--surface);border-radius:10px;border:1px solid var(--border);display:block;width:100%;height:auto;}
 
 /* END SCREEN */
 #endScreen{display:none;}
@@ -108,31 +106,31 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 .end-title{font-size:28px;font-weight:700;margin-bottom:6px;}
 .end-score{font-size:48px;font-weight:700;color:var(--accent);margin:12px 0;}
 .end-stats{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:24px 0;}
-.end-stat{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 24px;min-width:120px;}
+.end-stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 24px;min-width:120px;}
 .end-stat .val{font-size:22px;font-weight:700;color:var(--accent);}
 .end-stat .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;}
-.end-breakdown{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px;margin:16px 0;text-align:left;max-width:500px;width:100%;}
+.end-breakdown{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin:16px 0;text-align:left;max-width:500px;width:100%;}
 .end-breakdown h4{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;}
 .bd-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border);}
 .bd-row:last-child{border:none;}
 .end-btns{display:flex;gap:12px;margin-top:24px;}
 .end-btn{padding:12px 32px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;}
 .end-btn.primary{background:var(--accent);color:var(--bg);}
-.end-btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--border);}
+.end-btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}
 
 /* CALCULATOR HINT */
 .calc-btn-wrap{text-align:center;margin-top:12px}
-.calc-btn{padding:8px 20px;background:var(--panel);color:var(--muted);border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.calc-btn{padding:8px 20px;background:var(--surface);color:var(--muted);border:1.5px solid var(--border);border-radius:8px;font-family:var(--font-text);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
 .calc-btn:hover{border-color:var(--orange);color:var(--orange)}
 .calc-btn.used{opacity:.4;pointer-events:none}
-.calc-panel{display:none;margin-top:12px;background:#0f172a;border:1.5px solid var(--border);border-radius:10px;padding:16px}
+.calc-panel{display:none;margin-top:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:16px}
 .calc-panel.open{display:block;animation:fadeIn .2s}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 .calc-mode-badge{font-size:11px;color:var(--orange);font-weight:700;text-align:right;margin-bottom:8px;letter-spacing:.06em}
 .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.calc-opt{background:var(--panel);border:1.5px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;min-height:48px;display:flex;align-items:center;justify-content:center}
+.calc-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;min-height:48px;display:flex;align-items:center;justify-content:center}
 .calc-opt:hover{border-color:var(--orange)}
-.calc-opt.selected{border-color:var(--orange);background:rgba(249,115,22,.1);pointer-events:none}
+.calc-opt.selected{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 10%,transparent);pointer-events:none}
 .calc-opt.not-selected{opacity:.4;pointer-events:none}
 .calc-opt .katex{font-size:.95em}
 .calc-result{margin-top:12px;text-align:center;font-size:20px;font-weight:700;color:var(--orange);min-height:28px}
@@ -141,7 +139,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
    7.6.2; contract COMPLEX-CONVERTER-WHY), built as Circle Theorem Spotter's. Two copies (schools/assets/fold.css):
    .maffs-ref-fits open, .maffs-ref-phone collapsed beside Next; nothing shows until a wrong answer (.shown). The open
    copy shows only where every item's Next stays above the fold with it open. */
-.why-row .maffs-ref{--ref-bg:var(--panel);--ref-edge:var(--accent);--hint:var(--accent);text-align:left}
+.why-row .maffs-ref{--ref-bg:var(--surface);--ref-edge:var(--accent);text-align:left}
 .why-row:not(.shown) > .maffs-ref{display:none}
 .why-row.shown > .maffs-ref-fits{display:none}
 .why-row.shown > .maffs-ref-phone{display:block}
@@ -176,8 +174,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:'Outfit',system-ui,san
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0f766e}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .top-row{display:flex;align-items:center;justify-content:space-between;padding-right:16px}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
@@ -334,8 +332,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="end-breakdown" id="endBreakdown" style="display:none;"></div>
     <div class="heatmap-wrap" id="heatmapWrap" style="display:none;"></div>
     <div class="end-btns">
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <div style="text-align:center;color:var(--accent);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
       <button class="end-btn primary" onclick="playAgain()">Play Again</button>
       <button class="end-btn secondary" onclick="showMenu()">Menu</button>
     </div>
@@ -465,28 +463,28 @@ function drawArgand(svgEl, re, im, size, opts={}) {
   // grid
   for(let v = -range; v <= range; v += gridStep) {
     if(v === 0) continue;
-    svg += `<line x1="${pad}" y1="${toY(v)}" x2="${s-pad}" y2="${toY(v)}" stroke="#334155" stroke-width="0.5"/>`;
-    svg += `<line x1="${toX(v)}" y1="${pad}" x2="${toX(v)}" y2="${s-pad}" stroke="#334155" stroke-width="0.5"/>`;
+    svg += `<line x1="${pad}" y1="${toY(v)}" x2="${s-pad}" y2="${toY(v)}" stroke="var(--grid)" stroke-width="0.5"/>`;
+    svg += `<line x1="${toX(v)}" y1="${pad}" x2="${toX(v)}" y2="${s-pad}" stroke="var(--grid)" stroke-width="0.5"/>`;
   }
   // axes
-  svg += `<line x1="${pad}" y1="${cy}" x2="${s-pad}" y2="${cy}" stroke="#94a3b8" stroke-width="1.5"/>`;
-  svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${s-pad}" stroke="#94a3b8" stroke-width="1.5"/>`;
+  svg += `<line x1="${pad}" y1="${cy}" x2="${s-pad}" y2="${cy}" stroke="var(--muted)" stroke-width="1.5"/>`;
+  svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${s-pad}" stroke="var(--muted)" stroke-width="1.5"/>`;
   // axis labels
   const rLabel = useJ ? 'Real' : 'Re';
   const iLabel = useJ ? 'Imaginary' : 'Im';
-  svg += `<text x="${s-pad+4}" y="${cy+4}" fill="#94a3b8" font-size="11" font-family="Outfit">${rLabel}</text>`;
-  svg += `<text x="${cx+6}" y="${pad-6}" fill="#94a3b8" font-size="11" font-family="Outfit">${iLabel}</text>`;
+  svg += `<text x="${s-pad+4}" y="${cy+4}" fill="var(--muted)" font-size="11" font-family="Outfit">${rLabel}</text>`;
+  svg += `<text x="${cx+6}" y="${pad-6}" fill="var(--muted)" font-size="11" font-family="Outfit">${iLabel}</text>`;
   // tick labels
   for(let v = -range; v <= range; v += gridStep) {
     if(v === 0) continue;
     const label = Number.isInteger(v) ? v : v.toFixed(1);
-    svg += `<text x="${toX(v)}" y="${cy+14}" fill="#8492a6" font-size="9" text-anchor="middle" font-family="Outfit">${label}</text>`;
-    svg += `<text x="${cx-10}" y="${toY(v)+3}" fill="#8492a6" font-size="9" text-anchor="end" font-family="Outfit">${label}</text>`;
+    svg += `<text x="${toX(v)}" y="${cy+14}" fill="var(--muted)" font-size="9" text-anchor="middle" font-family="Outfit">${label}</text>`;
+    svg += `<text x="${cx-10}" y="${toY(v)+3}" fill="var(--muted)" font-size="9" text-anchor="end" font-family="Outfit">${label}</text>`;
   }
 
   if(!opts.hidePoint) {
     // modulus line (dashed)
-    svg += `<line x1="${cx}" y1="${cy}" x2="${toX(re)}" y2="${toY(im)}" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="6,3"/>`;
+    svg += `<line x1="${cx}" y1="${cy}" x2="${toX(re)}" y2="${toY(im)}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6,3"/>`;
     // argument arc
     const r2 = Math.min(30, Math.sqrt(re*re+im*im)*scale*0.3);
     if(r2 > 5) {
@@ -499,10 +497,10 @@ function drawArgand(svgEl, re, im, size, opts={}) {
       const arcEndY = cy - r2 * Math.sin(endAng);
       const largeArc = Math.abs(endAng - startAng) > Math.PI ? 1 : 0;
       const sweepFlag = endAng > 0 ? 0 : 1;
-      svg += `<path d="M${arcStartX},${arcStartY} A${r2},${r2} 0 ${largeArc},${sweepFlag} ${arcEndX},${arcEndY}" fill="none" stroke="#f97316" stroke-width="1.5"/>`;
+      svg += `<path d="M${arcStartX},${arcStartY} A${r2},${r2} 0 ${largeArc},${sweepFlag} ${arcEndX},${arcEndY}" fill="none" stroke="var(--orange)" stroke-width="1.5"/>`;
     }
     // point
-    svg += `<circle cx="${toX(re)}" cy="${toY(im)}" r="6" fill="#0d9488"/>`;
+    svg += `<circle cx="${toX(re)}" cy="${toY(im)}" r="6" fill="var(--accent)"/>`;
   }
 
   svgEl.innerHTML = svg;
@@ -1286,27 +1284,27 @@ function sniperClick(e) {
 
   // correct point (crosshair)
   let extra = '';
-  extra += `<circle cx="${toX(q.re)}" cy="${toY(q.im)}" r="8" fill="none" stroke="#22c55e" stroke-width="2"/>`;
-  extra += `<line x1="${toX(q.re)-12}" y1="${toY(q.im)}" x2="${toX(q.re)+12}" y2="${toY(q.im)}" stroke="#22c55e" stroke-width="1.5"/>`;
-  extra += `<line x1="${toX(q.re)}" y1="${toY(q.im)-12}" x2="${toX(q.re)}" y2="${toY(q.im)+12}" stroke="#22c55e" stroke-width="1.5"/>`;
+  extra += `<circle cx="${toX(q.re)}" cy="${toY(q.im)}" r="8" fill="none" stroke="var(--correct)" stroke-width="2"/>`;
+  extra += `<line x1="${toX(q.re)-12}" y1="${toY(q.im)}" x2="${toX(q.re)+12}" y2="${toY(q.im)}" stroke="var(--correct)" stroke-width="1.5"/>`;
+  extra += `<line x1="${toX(q.re)}" y1="${toY(q.im)-12}" x2="${toX(q.re)}" y2="${toY(q.im)+12}" stroke="var(--correct)" stroke-width="1.5"/>`;
 
   // player tap
-  extra += `<circle cx="${toX(clickRe)}" cy="${toY(clickIm)}" r="5" fill="${pts > 0 ? '#0d9488' : '#ef4444'}"/>`;
+  extra += `<circle cx="${toX(clickRe)}" cy="${toY(clickIm)}" r="5" fill="${pts > 0 ? 'var(--accent)' : 'var(--wrong)'}"/>`;
 
   // line between
-  extra += `<line x1="${toX(q.re)}" y1="${toY(q.im)}" x2="${toX(clickRe)}" y2="${toY(clickIm)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>`;
+  extra += `<line x1="${toX(q.re)}" y1="${toY(q.im)}" x2="${toX(clickRe)}" y2="${toY(clickIm)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4,3"/>`;
 
   // distance label
   const midX = (toX(q.re) + toX(clickRe))/2;
   const midY = (toY(q.im) + toY(clickIm))/2;
-  extra += `<text x="${midX}" y="${midY-8}" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Outfit">${dist.toFixed(2)}</text>`;
+  extra += `<text x="${midX}" y="${midY-8}" fill="var(--text)" font-size="12" text-anchor="middle" font-family="Outfit">${dist.toFixed(2)}</text>`;
 
   svg.innerHTML += extra;
 
   document.getElementById('sScore').textContent = sScore2;
   document.getElementById('sFeedback').innerHTML = pts > 0
-    ? `<span style="color:#22c55e">+${pts} points</span> — distance: ${dist.toFixed(2)}`
-    : `<span style="color:#ef4444">Miss</span> — distance: ${dist.toFixed(2)}`;
+    ? `<span style="color:var(--correct)">+${pts} points</span> — distance: ${dist.toFixed(2)}`
+    : `<span style="color:var(--wrong)">Miss</span> — distance: ${dist.toFixed(2)}`;
   // A hit moves on from its own Next; a miss waits on Next (canon 7.6)
   if(pts > 0) document.getElementById('sNextBtn').style.display = '';
   else MaffsNext.wrong({mount: document.getElementById('sNextMount'), onAdvance: () => { sIndex++; showSniperQ(); }});
@@ -1363,17 +1361,17 @@ const endSniper = MaffsLock.finishOnce(function () {
   // grid
   for(let v=-range;v<=range;v+=gridStep){
     if(v===0)continue;
-    hsvg+=`<line x1="${hPad}" y1="${htY(v)}" x2="${hSize-hPad}" y2="${htY(v)}" stroke="#334155" stroke-width="0.5"/>`;
-    hsvg+=`<line x1="${htX(v)}" y1="${hPad}" x2="${htX(v)}" y2="${hSize-hPad}" stroke="#334155" stroke-width="0.5"/>`;
+    hsvg+=`<line x1="${hPad}" y1="${htY(v)}" x2="${hSize-hPad}" y2="${htY(v)}" stroke="var(--grid)" stroke-width="0.5"/>`;
+    hsvg+=`<line x1="${htX(v)}" y1="${hPad}" x2="${htX(v)}" y2="${hSize-hPad}" stroke="var(--grid)" stroke-width="0.5"/>`;
   }
-  hsvg+=`<line x1="${hPad}" y1="${hcy}" x2="${hSize-hPad}" y2="${hcy}" stroke="#94a3b8" stroke-width="1"/>`;
-  hsvg+=`<line x1="${hcx}" y1="${hPad}" x2="${hcx}" y2="${hSize-hPad}" stroke="#94a3b8" stroke-width="1"/>`;
+  hsvg+=`<line x1="${hPad}" y1="${hcy}" x2="${hSize-hPad}" y2="${hcy}" stroke="var(--muted)" stroke-width="1"/>`;
+  hsvg+=`<line x1="${hcx}" y1="${hPad}" x2="${hcx}" y2="${hSize-hPad}" stroke="var(--muted)" stroke-width="1"/>`;
 
   sShots.forEach(s => {
     // correct crosshair
-    hsvg+=`<circle cx="${htX(s.re)}" cy="${htY(s.im)}" r="4" fill="none" stroke="#22c55e" stroke-width="1"/>`;
+    hsvg+=`<circle cx="${htX(s.re)}" cy="${htY(s.im)}" r="4" fill="none" stroke="var(--correct)" stroke-width="1"/>`;
     // player tap
-    const col = s.pts > 50 ? '#22c55e' : s.pts > 0 ? '#f97316' : '#ef4444';
+    const col = s.pts > 50 ? 'var(--correct)' : s.pts > 0 ? 'var(--orange)' : 'var(--wrong)';
     hsvg+=`<circle cx="${htX(s.clickRe)}" cy="${htY(s.clickIm)}" r="3" fill="${col}"/>`;
     hsvg+=`<line x1="${htX(s.re)}" y1="${htY(s.im)}" x2="${htX(s.clickRe)}" y2="${htY(s.clickIm)}" stroke="${col}" stroke-width="0.5" opacity="0.5"/>`;
   });

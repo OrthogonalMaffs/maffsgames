@@ -74,3 +74,5 @@ STOP IF, whole task (report and wait):
 - anything in docs/history/contracts/2026-10-27-standing-stop-rules.md applies.
 
 Thank you very much.
+
+Closed: 16 Dec 2026, batches #1114, #1117, #1118, #1119, #1121 and batch 6 (cloud lane); graph-sketcher and curling-friction stay on NOT_YET by exception.

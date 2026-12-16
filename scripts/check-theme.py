@@ -190,13 +190,16 @@ MIGRATED = [
     "log-laws",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "normal-navigator",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "partial-fractions-duel",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "boolean-blitz",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "characteristic-quest",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "complex-converter",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "eigenvalue-extractor",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "factor-theorem",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "regression-rumble",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "truth-will-set-you-free",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "graph-sketcher", "curling-friction", "factor-theorem", "boolean-blitz",
-    "truth-will-set-you-free",
-    "complex-converter", "characteristic-quest", "eigenvalue-extractor",
-        
-    "regression-rumble",  # withdrawn (holding page); migrated if it returns
+    "graph-sketcher", "curling-friction", # unlisted, rebuild rows bring them to cream (contract NEW-LOOK-REST)
 ]
 # Folders under games/ that are not roster games, each with its reason.
 NOT_ROSTER = {
