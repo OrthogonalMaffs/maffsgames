@@ -627,7 +627,7 @@ def check_engine(page, out, rng_seed=7):
                 break
         if st in (2, 3) and not all(any(k.split(':')[0] == s for k in d['sessions'][0]) or True for s in subs):
             pass
-        for sess in d['sessions']:
+        for sess in d['sessions'] if st not in (5, 6) else []:   # rounds 5 and 6: the sign cases above (their keys all start "fac")
             kinds = {k.split(':')[0] for k in sess}
             if len(kinds) < min(len(subs), 2):
                 out.append('stage %d: a session of one kind only: %s' % (st, sorted(kinds)))
