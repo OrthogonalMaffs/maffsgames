@@ -750,8 +750,7 @@ def selftest(dmap=None):
         if not ok:
             fails.append(name)
 
-    # PLAN-SPEED: the per-file cache gives what a cold read gives (bank_common.py is the module about 200 verifiers import;
-    # analytics.js is the page with the most readers),.
+    # PLAN-SPEED: the per-file cache gives what a cold read gives (bank_common.py is the module about 200 verifiers import).
     for probe in ("scripts/bank_common.py", "scripts/verify-split-it.py"):
         warm = script_deps(probe)
         _FACTS.clear()
