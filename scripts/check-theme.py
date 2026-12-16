@@ -159,6 +159,7 @@ MIGRATED = [
     "proof-builder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "expected-damage",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "growth-and-decay",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "core-maths-paper2a",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
@@ -168,7 +169,7 @@ NOT_YET = [
     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "screening-room", 
-    "core-maths-paper2a", "core-maths-paper2c",
+    "core-maths-paper2c",
     "stat-attack", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "suvat", "curling-friction", "force-resolver",
