@@ -44,3 +44,6 @@ Answer (Project Claude, 16 Dec 08:35): reviewed the diff (6b298f9..eb67568) and 
 2. Contract step 7 also named canon §7.8.3; only §12 changed. Add the new (a'') rule to §7.8.3 in a sentence or two.
 3. Keep apply-start-art and the other per-page selective verifiers strict, as you did. The per-page idea belongs in ci-deps.py's map, declared and audited per check, not in the guard: Project Claude will put it to Jon as a separate item (PER-PAGE-DEPS). Not in this PR.
 When both changes are pushed and the Gate is green on the new head, it is approved with no second review: merge with merge-pr.py, then NEW-LOOK-REST.
+
+## 2026-12-16 home MN-CORE PR 1 (#1123, LEVELS-ONE-TABLE) ready for review
+Gate green. One table of site levels in scripts/roster-levels.json; three Python copies read it; new check-level-table.py in CI (3 plants caught). Two departures flagged in the PR: the hub's PILLS_NOT_SHOWN list (no alevel2/level3/l4 pill today, adding would change what a student sees), and audit-register LEVEL_RANK now ranks L3. Waiting for "#1123 approved"; meanwhile home carries on with ANALYTICS-FIELDS batch 6.
