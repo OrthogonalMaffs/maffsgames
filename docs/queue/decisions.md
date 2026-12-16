@@ -47,3 +47,7 @@ When both changes are pushed and the Gate is green on the new head, it is approv
 
 ## 2026-12-16 home MN-CORE PR 1 (#1123, LEVELS-ONE-TABLE) ready for review
 Gate green. One table of site levels in scripts/roster-levels.json; three Python copies read it; new check-level-table.py in CI (3 plants caught). Two departures flagged in the PR: the hub's PILLS_NOT_SHOWN list (no alevel2/level3/l4 pill today, adding would change what a student sees), and audit-register LEVEL_RANK now ranks L3. Waiting for "#1123 approved"; meanwhile home carries on with ANALYTICS-FIELDS batch 6.
+
+## 2026-12-16 cloud #1124 ready for review
+
+#1124 PER-PAGE-DEPS ready for review: Gate green on f846c35. `# ci-deps: per-page` is read by the map and used by merge-pr.py (a''); 17 of the 23 checks that read two games' pages are declared, after reading each (audit table in the PR body: 4 compare pages, 2 doubtful, left out). One limit beyond the contract, for your review: a PR that also changes a shared file a check reads stays strict (otherwise the new shared file meets another game's new version nowhere). Selftests: 6 cases, 4 plants.
