@@ -616,7 +616,7 @@ const QUESTIONS = [
     $('finalScore').textContent = score;
     $('statsLine').innerHTML = '<b>' + correctN + '/' + total + '</b> correct (' + pct + '%)<br>Correlation is not causation. Always ask: what could cause this?';
     window._ggAbandoned = false;
-    mfg('game_completed', { game_slug: SLUG, level: LEVEL, score: score, questions_answered: total, accuracy: pct });
+    mfg('game_completed', { game_slug: SLUG, level: LEVEL, score: score, questions_answered: total, questions_correct: correctN });
     if (window.MaffsLeaderboard) { MaffsLeaderboard.submitScore(SLUG, LEVEL, score, total).catch(function () {}); if (window.MaffsScoreHistory) { MaffsScoreHistory.record(SLUG, LEVEL, score); } }
     showS('results');
   });
