@@ -166,9 +166,10 @@ MIGRATED = [
     "matrix-crunch",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "better-value",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "constructions-lab",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "equation-builder",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "equation-builder",     "gradient-hunter", 
+    "gradient-hunter", 
         
     "new-shapes", 
         "trig-worms",     "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station",     "screening-room", 
