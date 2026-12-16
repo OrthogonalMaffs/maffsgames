@@ -138,20 +138,31 @@ def main():
     return 0
 
 
-# Two real pages for the self-test: one off the theme that links calculator.css itself, one on the theme that gets it
-# through theme.css's import. Each must load calculator.js; the self-test refuses to run if either stops fitting.
-DIRECT = "games/better-value/index.html"
-VIA_THEME = "games/scale-factor-scaling/index.html"
+# Two synthetic pages for the self-test, written into its temp copy: one off the theme that links calculator.css itself,
+# one on the theme that gets it through theme.css's import. They were two real games once; migrating a game to the theme
+# (NEW-LOOK-REST, 16 Dec 2026) made that fixture stale each time, so they no longer depend on any game's look.
+DIRECT = "games/fixture-direct/index.html"
+VIA_THEME = "games/fixture-via-theme/index.html"
+FIXTURES = {
+    DIRECT: '<!DOCTYPE html><html><head><link rel="stylesheet" href="../../schools/assets/calculator.css">\n'
+            '<script src="../../schools/assets/calculator.js"></script></head><body></body></html>\n',
+    VIA_THEME: '<!DOCTYPE html><html><head><link rel="stylesheet" href="/schools/assets/theme.css">\n'
+               '<script src="../../schools/assets/calculator.js"></script></head><body></body></html>\n',
+}
 
 
 def selftest():
     calc, css = "schools/assets/calculator.js", "schools/assets/calculator.css"
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
-        files = ["_config.yml", DIRECT, VIA_THEME, THEME] + sorted(set(SCRIPT_STYLES) | set(SCRIPT_STYLES.values()))
+        files = ["_config.yml", THEME] + sorted(set(SCRIPT_STYLES) | set(SCRIPT_STYLES.values()))
         for rel in files:
             os.makedirs(os.path.dirname(os.path.join(tmp, rel)) or tmp, exist_ok=True)
             shutil.copyfile(os.path.join(ROOT, rel), os.path.join(tmp, rel))
+        for rel, html in FIXTURES.items():
+            os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+            with open(os.path.join(tmp, rel), "w", encoding="utf-8", newline="") as f:
+                f.write(html)
         pages = published(tmp, [DIRECT, VIA_THEME])
 
         def read(rel):
