@@ -35,3 +35,6 @@ STOP IF:
 - a push is refused (never force).
 ```
 
+
+
+Closed: merged 16 Dec 2026 as 10419c0 (#1096), by merge-pr.py --watch, on Project Claude's approval after two changes (_own_game removed; the rule added to canon 7.8.3); main's run 49753409786 success.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,21 +14,20 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Constructions and Loci Game – KS3/GCSE Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#f8fafc;--surface:#ffffff;--border:#e2e8f0;--primary:#1a2744;--accent:#0a776d;--wrong:#d21212;--correct:#22c55e;--text:#1e293b;--muted:#64748b;--compass:#0b61ee;--ruler:#f97316;--arc:rgba(59,130,246,.3)}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{--primary:#1a2744;--accent:#0a776d;--on-accent:#fffdfa;--on-primary:#fffdfa;--compass:#0b61ee;--ruler:#c2410c;--arc:color-mix(in srgb,var(--compass) 30%,transparent);--grid:color-mix(in srgb,var(--border) 45%,var(--surface))}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1rem 0 .5rem}
 .header h1{font-size:1.8rem;font-weight:700;color:var(--primary)}
 .header .sub{font-size:.82rem;color:var(--muted);margin-top:.2rem}
-.header .tool-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.65rem;font-weight:600;background:rgba(13,148,136,.1);color:var(--accent);margin-top:.4rem;text-transform:uppercase;letter-spacing:.08em}
+.header .tool-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.65rem;font-weight:600;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);margin-top:.4rem;text-transform:uppercase;letter-spacing:.08em}
 .screen{display:none}.screen.active{display:block}
 
 /* Menu */
@@ -37,14 +36,14 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 .task-card:hover{border-color:var(--accent);transform:translateX(3px)}
 .task-card h3{font-size:.88rem;font-weight:600;color:var(--primary)}
 .task-card .difficulty{font-size:.65rem;padding:2px 8px;border-radius:8px;font-weight:600}
-.diff-easy{background:rgba(34,197,94,.1);color:#11803a}
-.diff-med{background:rgba(245,158,11,.1);color:#a85c05}
-.diff-hard{background:rgba(239,68,68,.1);color:#dc2626}
+.diff-easy{background:color-mix(in srgb,var(--correct) 10%,var(--surface));color:var(--correct)}
+.diff-med{background:color-mix(in srgb,var(--hint) 10%,var(--surface));color:var(--hint)}
+.diff-hard{background:color-mix(in srgb,var(--wrong) 10%,var(--surface));color:var(--wrong)}
 .section-title{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:1rem 0 .3rem;padding-left:.3rem}
 
 /* Tutorial button */
-.tutorial-btn{display:block;margin:.8rem auto;padding:.5rem 1.5rem;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
-.tutorial-btn:hover{background:var(--accent);color:#fff}
+.tutorial-btn{display:block;margin:.8rem auto;padding:.5rem 1.5rem;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer}
+.tutorial-btn:hover{background:var(--accent);color:var(--on-accent)}
 
 /* Canvas area */
 .canvas-area{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:.5rem;position:relative}
@@ -52,45 +51,45 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair}
 
 /* Tool bar */
 .toolbar{display:flex;gap:.4rem;justify-content:center;margin-bottom:.5rem;flex-wrap:wrap}
-.tool-btn{padding:.4rem .8rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .12s}
+.tool-btn{padding:.4rem .8rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .12s}
 .tool-btn:hover{border-color:var(--primary)}
-.tool-btn.active{border-color:var(--compass);background:rgba(59,130,246,.08);color:var(--compass)}
-.tool-btn.active.ruler-active{border-color:var(--ruler);background:rgba(249,115,22,.08);color:var(--ruler)}
+.tool-btn.active{border-color:var(--compass);background:color-mix(in srgb,var(--compass) 8%,var(--surface));color:var(--compass)}
+.tool-btn.active.ruler-active{border-color:var(--ruler);background:color-mix(in srgb,var(--ruler) 8%,var(--surface));color:var(--ruler)}
 
 /* Instructions panel */
 .instructions{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-bottom:.5rem}
 .instructions h3{font-size:.82rem;color:var(--accent);margin-bottom:.3rem}
 .instructions .step-list{font-size:.78rem;color:var(--muted);line-height:1.6}
 .instructions .step-list .current{color:var(--primary);font-weight:600}
-.instructions .video-link{display:inline-block;margin-top:.4rem;padding:.3rem .8rem;border-radius:6px;background:rgba(239,68,68,.08);color:var(--wrong);font-size:.72rem;font-weight:600;text-decoration:none;border:1px solid rgba(239,68,68,.2)}
-.instructions .video-link:hover{background:rgba(239,68,68,.15)}
+.instructions .video-link{display:inline-block;margin-top:.4rem;padding:.3rem .8rem;border-radius:6px;background:color-mix(in srgb,var(--wrong) 8%,var(--surface));color:var(--wrong);font-size:.72rem;font-weight:600;text-decoration:none;border:1px solid color-mix(in srgb,var(--wrong) 30%,var(--surface))}
+.instructions .video-link:hover{background:color-mix(in srgb,var(--wrong) 15%,var(--surface))}
 
 /* Controls */
 .controls{display:flex;gap:.4rem;justify-content:center;margin-bottom:.5rem}
-.ctrl-btn{padding:.35rem .8rem;border-radius:6px;border:none;font-family:'Outfit',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer}
-.ctrl-undo{background:var(--border);color:var(--text)}.ctrl-undo:hover{background:#cbd5e1}
-.ctrl-clear{background:rgba(239,68,68,.1);color:var(--wrong)}.ctrl-clear:hover{background:rgba(239,68,68,.2)}
-.ctrl-check{background:var(--accent);color:#fff}.ctrl-check:hover{opacity:.9}
+.ctrl-btn{padding:.35rem .8rem;border-radius:6px;border:none;font-family:var(--font-text);font-size:.75rem;font-weight:600;cursor:pointer}
+.ctrl-undo{background:var(--surface-alt);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}.ctrl-undo:hover{background:color-mix(in srgb,var(--surface-alt) 85%,var(--text))}
+.ctrl-clear{background:color-mix(in srgb,var(--wrong) 10%,var(--surface));color:var(--wrong)}.ctrl-clear:hover{background:color-mix(in srgb,var(--wrong) 20%,var(--surface))}
+.ctrl-check{background:var(--accent);color:var(--on-accent)}.ctrl-check:hover{opacity:.9}
 
 .feedback{text-align:center;padding:.5rem;margin-bottom:.5rem;border-radius:8px;font-size:.82rem;font-weight:600;display:none}
 .feedback.show{display:block}
-.feedback.pass{background:rgba(34,197,94,.1);border:1px solid var(--correct);color:var(--correct)}
-.feedback.fail{background:rgba(239,68,68,.1);border:1px solid var(--wrong);color:var(--wrong)}
+.feedback.pass{background:color-mix(in srgb,var(--correct) 10%,var(--surface));border:1px solid var(--correct);color:var(--correct)}
+.feedback.fail{background:color-mix(in srgb,var(--wrong) 10%,var(--surface));border:1px solid var(--wrong);color:var(--wrong)}
 
 /* Tutorial modal */
-.tutorial-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center}
+.tutorial-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--text) 50%,transparent);z-index:100;align-items:center;justify-content:center}
 .tutorial-overlay.show{display:flex}
 .tutorial-box{background:var(--surface);border-radius:14px;padding:1.5rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto}
 .tutorial-box h2{font-size:1.1rem;color:var(--primary);margin-bottom:.8rem}
 .tutorial-box .tut-step{margin-bottom:.8rem;padding:.6rem;background:var(--bg);border-radius:8px;font-size:.82rem;line-height:1.6}
 .tutorial-box .tut-step strong{color:var(--accent)}
-.tutorial-box .close-btn{display:block;margin:1rem auto 0;padding:.4rem 1.5rem;border:none;border-radius:8px;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
+.tutorial-box .close-btn{display:block;margin:1rem auto 0;padding:.4rem 1.5rem;border:none;border-radius:8px;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer}
 
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
-.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background 0.15s}
-.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
@@ -175,6 +174,11 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 const canvas=document.getElementById('cCanvas');
 const ctx=canvas.getContext('2d');
 const W=700,H=600;
+// Every colour the canvas draws is a token of the page (theme.css and :root), read once.
+const _cs=getComputedStyle(document.documentElement);
+const TK=n=>_cs.getPropertyValue('--'+n).trim();
+const K={paper:TK('surface'),grid:TK('grid'),ink:TK('text'),label:TK('muted'),point:TK('wrong'),given:TK('compass'),compass:TK('compass'),ruler:TK('ruler'),arc:TK('arc')};
+const KM=(t,pct)=>'color-mix(in srgb,'+TK(t)+' '+pct+'%,transparent)';
 let tool='compass',currentTask=null;
 let elements=[]; // All drawn elements: {type:'arc',cx,cy,r} or {type:'line',x1,y1,x2,y2} or {type:'point',x,y}
 let clickState=0,firstClick=null; // For two-click tools
@@ -201,19 +205,19 @@ const TASKS=[
  steps:['Set compass to more than half the distance AB','Place compass at A, draw an arc above and below the line','Without changing the compass width, place at B and draw another arc','Mark where the arcs intersect (above and below)','Use the ruler to draw a line through both intersection points','This line is the perpendicular bisector of AB'],
  video:''},
 {name:'Angle Bisector',
- setup:c=>{c.strokeStyle='#1e293b';c.lineWidth=2;c.beginPath();c.moveTo(150,350);c.lineTo(350,150);c.stroke();c.beginPath();c.moveTo(150,350);c.lineTo(550,350);c.stroke();drawLabel(c,345,145,'B');drawLabel(c,555,350,'C');drawLabel(c,135,365,'A')},
+ setup:c=>{c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();c.moveTo(150,350);c.lineTo(350,150);c.stroke();c.beginPath();c.moveTo(150,350);c.lineTo(550,350);c.stroke();drawLabel(c,345,145,'B');drawLabel(c,555,350,'C');drawLabel(c,135,365,'A')},
  steps:['Place compass at A (the vertex of the angle)','Draw an arc that crosses both lines of the angle','Mark where the arc crosses each line (call them P and Q)','Place compass at P, draw an arc in the interior of the angle','Same compass width, place at Q, draw another arc','Mark where these two arcs intersect','Draw a line from A through this intersection point — this bisects the angle'],
  video:''},
 {name:'Perpendicular from a Point to a Line',
- setup:c=>{drawLineAB(c,100,350,600,350);drawDot(c,350,150,'#ef4444',6);drawLabel(c,355,140,'P')},
+ setup:c=>{drawLineAB(c,100,350,600,350);drawDot(c,350,150,K.point,6);drawLabel(c,355,140,'P')},
  steps:['Place compass at P with a radius that reaches the line','Draw an arc that crosses the line in two places (call them X and Y)','Now construct the perpendicular bisector of XY:','Place compass at X, draw an arc below the line','Same width, place at Y, draw another arc below','Mark the intersection of these arcs','Draw a line from P through this intersection — this is perpendicular to the line'],
  video:''},
 {name:'Perpendicular at a Point on a Line',
- setup:c=>{drawLineAB(c,100,300,600,300);drawDot(c,350,300,'#ef4444',6);drawLabel(c,355,320,'P')},
+ setup:c=>{drawLineAB(c,100,300,600,300);drawDot(c,350,300,K.point,6);drawLabel(c,355,320,'P')},
  steps:['Place compass at P on the line','Draw an arc that crosses the line on both sides of P (call them X and Y)','Now construct the perpendicular bisector of XY:','Place compass at X, draw a large arc above the line','Same width, place at Y, draw another arc above','Mark where these arcs intersect','Draw a line from P through this intersection — perpendicular at P'],
  video:''},
 {name:'60° Angle',
- setup:c=>{drawLineAB(c,150,350,550,350);drawDot(c,150,350,'#ef4444',6);drawLabel(c,140,370,'A')},
+ setup:c=>{drawLineAB(c,150,350,550,350);drawDot(c,150,350,K.point,6);drawLabel(c,140,370,'A')},
  steps:['Place compass at A','Draw an arc that crosses the line (call it B)','Without changing width, place compass at B','Draw an arc that crosses the first arc (call it C)','Draw a line from A through C','Angle BAC = 60° (equilateral triangle property)'],
  video:''},
 {name:'Equilateral Triangle',
@@ -221,15 +225,15 @@ const TASKS=[
  steps:['Set compass width to the length AB','Place compass at A, draw an arc above the line','Without changing width, place at B, draw another arc','Mark where the arcs intersect (call it C)','Draw lines AC and BC','Triangle ABC is equilateral — all sides equal, all angles 60°'],
  video:''},
 {name:'Locus: Fixed Distance from a Point',
- setup:c=>{drawDot(c,350,250,'#ef4444',6);drawLabel(c,360,245,'P');drawLabel(c,250,420,'Draw the locus of points 120px from P')},
+ setup:c=>{drawDot(c,350,250,K.point,6);drawLabel(c,360,245,'P');drawLabel(c,250,420,'Draw the locus of points 120px from P')},
  steps:['Place compass at P','Set the radius to 120 pixels (use the grid lines as a guide)','Draw a full circle','This circle IS the locus — every point on it is exactly 120px from P'],
  video:''},
 {name:'Locus: Equidistant from Two Points',
- setup:c=>{drawDot(c,200,250,'#3b82f6',6);drawDot(c,500,250,'#3b82f6',6);drawLabel(c,190,270,'A');drawLabel(c,505,270,'B')},
+ setup:c=>{drawDot(c,200,250,K.given,6);drawDot(c,500,250,K.given,6);drawLabel(c,190,270,'A');drawLabel(c,505,270,'B')},
  steps:['This is the perpendicular bisector of AB','Set compass to more than half of AB','Draw arcs from A (above and below)','Same width, draw arcs from B','Mark intersections, draw the line through them','Every point on this line is equidistant from A and B'],
  video:''},
 {name:'Locus: Equidistant from Two Lines',
- setup:c=>{c.strokeStyle='#1e293b';c.lineWidth=2;c.beginPath();c.moveTo(150,350);c.lineTo(550,150);c.stroke();c.beginPath();c.moveTo(150,350);c.lineTo(550,350);c.stroke();drawLabel(c,135,365,'V')},
+ setup:c=>{c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();c.moveTo(150,350);c.lineTo(550,150);c.stroke();c.beginPath();c.moveTo(150,350);c.lineTo(550,350);c.stroke();drawLabel(c,135,365,'V')},
  steps:['This is the angle bisector','Place compass at V (where the lines meet)','Draw an arc crossing both lines','From each crossing point, draw equal arcs into the angle','Mark their intersection','The line from V through this point is the locus inside this angle','Every point on this line is equidistant from both lines'],
  video:''},
 {name:'Locus: Fixed Distance from a Line',
@@ -242,14 +246,14 @@ const TASKS=[
 //  DRAWING HELPERS
 // ============================================================
 function drawBackground(){
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=K.paper;ctx.fillRect(0,0,W,H);
   // Grid dots
-  ctx.fillStyle='#e8ecf0';
+  ctx.fillStyle=K.grid;
   for(let x=50;x<W;x+=50)for(let y=50;y<H;y+=50){ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill()}
 }
 
 function drawLineAB(c,x1,y1,x2,y2){
-  c.strokeStyle='#1e293b';c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  c.strokeStyle=K.ink;c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
 }
 
 function drawDot(c,x,y,color,r){
@@ -257,7 +261,7 @@ function drawDot(c,x,y,color,r){
 }
 
 function drawLabel(c,x,y,text){
-  c.fillStyle='#475569';c.font='bold 14px Outfit';c.textAlign='left';c.fillText(text,x,y);
+  c.fillStyle=K.label;c.font='bold 14px Outfit';c.textAlign='left';c.fillText(text,x,y);
 }
 
 function redraw(){
@@ -266,12 +270,12 @@ function redraw(){
   // Draw all user elements
   elements.forEach(el=>{
     if(el.type==='arc'){
-      ctx.strokeStyle='rgba(59,130,246,0.4)';ctx.lineWidth=1.5;
+      ctx.strokeStyle=KM('compass',40);ctx.lineWidth=1.5;
       ctx.beginPath();ctx.arc(el.cx,el.cy,el.r,0,Math.PI*2);ctx.stroke();
       // Centre dot
-      ctx.fillStyle='rgba(59,130,246,0.6)';ctx.beginPath();ctx.arc(el.cx,el.cy,3,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=KM('compass',60);ctx.beginPath();ctx.arc(el.cx,el.cy,3,0,Math.PI*2);ctx.fill();
     } else if(el.type==='line'){
-      ctx.strokeStyle='#f97316';ctx.lineWidth=1.5;
+      ctx.strokeStyle=K.ruler;ctx.lineWidth=1.5;
       // Extend line beyond click points
       const dx=el.x2-el.x1,dy=el.y2-el.y1;
       const len=Math.sqrt(dx*dx+dy*dy);
@@ -281,24 +285,24 @@ function redraw(){
         ctx.beginPath();ctx.moveTo(el.x1-ux*ext,el.y1-uy*ext);ctx.lineTo(el.x2+ux*ext,el.y2+uy*ext);ctx.stroke();
       }
     } else if(el.type==='point'){
-      ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(el.x,el.y,4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=K.ink;ctx.beginPath();ctx.arc(el.x,el.y,4,0,Math.PI*2);ctx.fill();
     }
   });
   // Draw pending first click indicator
   if(clickState===1&&firstClick){
     if(tool==='compass'){
-      ctx.fillStyle='rgba(59,130,246,0.8)';ctx.beginPath();ctx.arc(firstClick.x,firstClick.y,4,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='rgba(59,130,246,0.5)';ctx.font='11px Outfit';ctx.textAlign='left';
+      ctx.fillStyle=KM('compass',80);ctx.beginPath();ctx.arc(firstClick.x,firstClick.y,4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=KM('compass',50);ctx.font='11px Outfit';ctx.textAlign='left';
       ctx.fillText('Centre set — click to set radius',firstClick.x+8,firstClick.y-8);
     } else if(tool==='ruler'){
-      ctx.fillStyle='rgba(249,115,22,0.8)';ctx.beginPath();ctx.arc(firstClick.x,firstClick.y,4,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='rgba(249,115,22,0.5)';ctx.font='11px Outfit';ctx.textAlign='left';
+      ctx.fillStyle=KM('ruler',80);ctx.beginPath();ctx.arc(firstClick.x,firstClick.y,4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=KM('ruler',50);ctx.font='11px Outfit';ctx.textAlign='left';
       ctx.fillText('Start set — click end point',firstClick.x+8,firstClick.y-8);
     }
   }
   // Locked radius indicator
   if(lockedRadius!==null&&tool==='compass'&&hoverPos){
-    ctx.strokeStyle='rgba(59,130,246,0.25)';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.strokeStyle=KM('compass',25);ctx.lineWidth=1;ctx.setLineDash([6,4]);
     ctx.beginPath();ctx.arc(hoverPos.x,hoverPos.y,lockedRadius,0,Math.PI*2);ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -329,7 +333,7 @@ function toggleLockRadius(){
     const lastArc=[...elements].reverse().find(e=>e.type==='arc');
     if(!lastArc){
       // No arc drawn yet — flash the button to indicate nothing to lock
-      lockBtn.style.background='rgba(239,68,68,.15)';
+      lockBtn.style.background=KM('wrong',15);
       setTimeout(()=>{lockBtn.style.background='';},400);
       return;
     }
