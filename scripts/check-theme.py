@@ -162,13 +162,13 @@ MIGRATED = [
     "core-maths-paper2a",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "eigenvector-engine",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "angle-ace",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "modular-battle",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
         
     "new-shapes", 
-        "trig-worms", "modular-battle",
-    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
+        "trig-worms",     "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "screening-room", 
     "core-maths-paper2c",
     "stat-attack", "graph-sketcher", "glorious-gantt",
