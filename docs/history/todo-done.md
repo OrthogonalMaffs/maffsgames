@@ -5116,3 +5116,9 @@ Moved by LEVEL-VALUES, 15 Dec 2026 (the row as it stood):
 Moved by QUESTION-ID-BUILD batch 2, 16 Dec 2026 (the row as it stood):
 
 | QUESTION-ID-BUILD | **A question id on every `question_answered`** (from `docs/audits/question-id-survey-2026-12-04.md` §5). Batch 1 done 15 Dec 2026: the 12 busiest pages (11 moved, Four Quadrant Explorer already had its ids). Still owed: the rest, in batches, off `scripts/question-id-warn.json` (91 pages): `question_id` at the call site where a page holds an item id, `question_text` (hashed) where it holds the stem, a marked stem (`data-maffs-stem`) read by `analytics.js` only where neither is reachable (not built yet: no page so far needed it); a longer window per id in the report (§4.3). | home lane (batches); **Jon** for the report window |
+
+Moved by LAPTOP-START-FOUR, 16 Dec 2026 (the rows as they stood):
+
+| LAPTOP-START-FACTOR-RACE | **`factor-race`: its own start art pushes Start below the fold on a laptop** (known-failures.laptop, `<size> start`). Start ends at 855px served, 469px with the picture hidden; fold 728 and 680 (draft, Chromium 158). Move the picture below Start, then drop the entry. | cloud lane, after the switch-over |
+| LAPTOP-START-LIKE-TERMS-COLLECTOR | **`like-terms-collector`: its own start art pushes Start below the fold on a laptop** (known-failures.laptop, `<size> start`). Start ends at 951px served, 595px with the picture hidden; fold 728 and 680 (draft, Chromium 158). Move the picture below Start, then drop the entry. | cloud lane, after the switch-over |
+| LAPTOP-START-FORMULA-FORGE | **`formula-forge`: its own start art pushes Start below the fold on a laptop** (known-failures.laptop, `<size> start`). Start ends at 929px served, 639px with the picture hidden; fold 728 and 680 (draft, Chromium 158). Move the picture below Start, then drop the entry. | cloud lane, after the switch-over |
