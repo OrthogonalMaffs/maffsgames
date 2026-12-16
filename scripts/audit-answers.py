@@ -109,7 +109,8 @@ CHARS_PER_TOKEN = 3.0
 
 # ── The per-game knowledge, in one place ─────────────────────────────────────────────────────────────────────
 # text:    the fields that make the question, in the order the student reads them (a string field, an HTML
-#          field, a table dict, or a fermi chain); "label: field" puts a label before it.
+#          field, a table dict, or a fermi chain); "label: field" puts a label before it; "=words" is the
+#          game's own fixed prompt, sent as written (it is a line the game prints for every question).
 # kind:    'mc_plus'   options = [key] + the distractor field, shuffled (the game shuffles them too);
 #          'mc_list'   options = the options field; the key is one of its values; accept = other values the
 #                      game also accepts;
@@ -174,6 +175,20 @@ FIELD_MAP = {
                                figure=[]),
     'truth-buster': dict(text=['statement'], kind='truefalse', key='answer',
                          strip=['revealTitle', 'revealText', 'counterexample'], figure=[]),
+    # ANSWER-AUDIT-WIDEN batch 3 (Jon, 14 Dec 2026): five Further Maths games. The worked steps ("s", "steps")
+    # are never sent. The matrix is shown as the game shows it (a 2x2 as rows), with the game's own prompt line.
+    'characteristic-quest': dict(text=['Matrix A: m', '=Find the characteristic equation'], kind='mc_plus', options='d',
+                                 key='c', strip=['s'], figure=[]),
+    'eigenvalue-extractor': dict(text=['Characteristic equation: eq', '=Find the eigenvalues'], kind='mc_plus',
+                                 options='d', key='c', strip=['s'], figure=[]),
+    'eigenvector-engine': dict(text=['Matrix A: m', 'Eigenvalue: lam',
+                                     '=Find the eigenvector for this eigenvalue. Select the simplest integer eigenvector'],
+                               kind='mc_plus', options='d', key='c', strip=['s'], figure=[]),
+    'dimension-checker': dict(text=['ctx', 'p'], kind='mc_plus', options='d', key='c', strip=['s'], figure=[]),
+    # matrix-crunch's Cramer's-rule questions keep their equations in "sys" and a line of context in "ctx"; the first
+    # run sent neither, so seven came back DISAGREE for a missing system, not a wrong key (the re-run sends them).
+    'matrix-crunch': dict(text=['ctx', 'Matrix A: m', 'System of equations: sys', 'ask'], kind='mc_plus', options='d', key='correct', strip=['steps'],
+                          figure=[]),
 }
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
@@ -228,6 +243,8 @@ def chain_text(chain):
 
 
 def field_text(q, spec, entry):
+    if spec.startswith('='):
+        return spec[1:]
     label, _, name = spec.rpartition(': ')
     v = q.get(name)
     if v in (None, '', [], {}):
@@ -236,6 +253,8 @@ def field_text(q, spec, entry):
         s = chain_text(v)
     elif isinstance(v, dict):
         s = table_text(v)
+    elif isinstance(v, list) and v and all(isinstance(x, str) for x in v):
+        s = '\n'.join(plain(x) for x in v)  # a list of lines (a system of equations), one to a line
     else:
         s = plain(v)
         if name == 'q' and entry.get('q_suffix'):
