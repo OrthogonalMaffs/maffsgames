@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by PLAN-SPEED, 16 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: the dependency map built once per process from files read once (190 s to 6 s; the worst-case test's own build is cheap with it); the row now lists what is still owed.
+
+45. **PLAN-MAP-ONCE** (cloud lane). Still owed: Plan's limit back to 5 in `.github/workflows/check-site.yml` (10 under Jon's freeze exception of 29 Oct 2026). The self-test and the selection share one map since #979 (3 Dec 2026), and a PR's diff starts at its trial merge's first parent (`ci-deps.py` `diff_base()`). Left: on a gate PR (`ci-groups.py` GATE_PREFIXES) `ci-groups.py --worst-case` loads ci-deps.py and builds its own map (152 s on #977); measured on 29 Plan runs of 1-2 Dec, a typical Plan is now ~3 min (median 188 s, 139-251 s) and a gate PR ~5.5 min, so 5 would cancel every gate PR. Give the worst-case test the Plan step's map, then 5. Owner: cloud lane (gate files).
+
 ## Moved by FREE-TEXT, 15 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: MaffsExpr and The HC Factor rebuilt on it (contract FREE-TEXT); the row now lists what is still owed.
