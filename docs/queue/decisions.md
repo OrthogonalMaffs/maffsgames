@@ -34,3 +34,7 @@ The page and the file check are ready; the counts script now writes `recent` (la
 
 #1088 ready for re-review: the approvals covered earlier diffs. It now also changes `.github/workflows/check-site.yml` twice: the Plan's `timeout-minutes` 10 to 15 and the PR budget job's 5 to 10, both temporary (a gate PR builds the dependency map three times; PLAN-SPEED removes the repeats). I tried a ci-deps.py change to skip the map for CI paths and reverted it, as asked: the diff against the approved one is the two timeouts only. Merging when its Gate is green unless Project Claude says otherwise.
 - #1095 PLAN-SPEED approved, 16 Dec 07:00: the map build memoised per file (keyed on size and mtime, cold/warm self-test, identical map for all 257 scripts), Plan 49 s on a gate PR; the PR budget judged at the median within 1.35x (p95 of 16,617 runs). The logic/data split of the self-tests (contract steps 2, 3, 6) is dropped: not worth 12 s and a rule about what reaches main unchecked. Merge on green.
+
+## 2026-12-16 cloud #1096 ready for review
+
+#1096 SMART-GUARD ready for review: Gate green on eb675687. merge-pr.py (a'') now refuses only when a merge since the run began touches what the PR's checks read (or anything is unreadable); 16 new self-test cases and two planted faults. For your review in the PR body: the one assumption beyond the contract (another game's or room's own files are independent for the always-run site checks), and that apply-start-art.py, which the map says reads every game page, is kept strict. Shared tier: I merge only on your approval here.
