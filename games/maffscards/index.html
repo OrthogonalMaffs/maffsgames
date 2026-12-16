@@ -193,6 +193,9 @@ a.back-link:hover{color:var(--text)}
   .mc-dotbox{height:22px;margin:.1rem 0 .1rem}
   .mc-num{font-size:1.8rem}
 }
+body.accessible{--aa-ls:.02em;--aa-ws:.04em}   /* its Aa screens are fitted to a 320 px fold: a lighter spacing than the shared 0.03em and 0.06em, and none in the daily panel, which has no room */
+body.accessible .dd{letter-spacing:0;word-spacing:0}
+body.accessible .menu-info,body.accessible .sub{line-height:1.4}   /* these hold game panels here, not intro text: keep their fitted height */
 body.accessible p{line-height:1.6}
 body.accessible .say,body.accessible .quip{line-height:1.45}
 body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem}
