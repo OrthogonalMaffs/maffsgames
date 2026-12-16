@@ -957,7 +957,7 @@ function rouletteAnswer(btn, q, val) {
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endRoulette = MaffsLock.finishOnce(function () {
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:rScore,questions_answered:rQuestions.length,accuracy:Math.round(rCorrect/rQuestions.length*100)});
+  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:rScore,questions_answered:rQuestions.length,questions_correct:rCorrect});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('complex-converter',LEVEL,rScore,rQuestions.length).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('complex-converter',LEVEL,rScore);}}
   showScreen('endScreen');
   document.getElementById('endTitle').textContent = 'Form Roulette Complete';
@@ -1204,7 +1204,7 @@ function checkTriple() {
 const endTriples = MaffsLock.finishOnce(function () {
   clearInterval(tTimerId2);
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:tScore,questions_answered:tRound*5,accuracy:tRound>0?Math.round(((tRound*5-tWrong)/(tRound*5))*100):0});
+  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:tScore,questions_answered:tRound*5,questions_correct:tRound*5-tWrong});
   const totalTime = ((Date.now() - tStartTime2)/1000).toFixed(1);
   showScreen('endScreen');
   document.getElementById('endTitle').textContent = 'Matching Triples Complete';
@@ -1326,7 +1326,7 @@ const endSniper = MaffsLock.finishOnce(function () {
 
   const hits = sShots.filter(s=>s.pts>0).length;
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:sScore2,questions_answered:sShots.length,accuracy:sShots.length>0?Math.round(hits/sShots.length*100):0});
+  mfg('game_completed',{game_slug:'complex-converter',level:LEVEL,score:sScore2,questions_answered:sShots.length,questions_correct:hits});
 
   showScreen('endScreen');
   document.getElementById('endTitle').textContent = 'Argand Sniper Complete';
