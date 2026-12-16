@@ -191,9 +191,10 @@ MIGRATED = [
     "truth-will-set-you-free",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "factor-theorem",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "complex-converter",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "regression-rumble",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "curling-friction", "regression-rumble",  # withdrawn (holding page); migrated if it returns
+    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "curling-friction", # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.
 NOT_ROSTER = {
