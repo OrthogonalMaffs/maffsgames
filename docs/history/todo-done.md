@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by NEW-LOOK-REST, 16 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: every game on `NOT_YET` except the two the contract excepted (`graph-sketcher`, `curling-friction`; their rebuild rows bring them to cream) is on `MIGRATED`; nothing is owed, so the whole row moves.
+
+| NEW-LOOK-REST | **The games still on `NOT_YET` in `scripts/check-theme.py`: migrate each onto `theme.css` in the cream look, one game per PR, never by sweep, in order of answers played** (as NEW-LOOK-D1 to D3 did: the game's own colours deepened within their hue until text is 4.5:1 and meaningful graphics 3:1 on cream, phone fit re-measured in normal and Aa mode, wording changes quoted for Jon). **70 games were on NOT_YET and 49 MIGRATED when the switch-over was prepared, after D3 (11 Dec 2026)**; the script's two lists are the count. The order is the answers-played ranking in `answer-counts.json`. This row replaces §3.12's order for the games it names; §3.12 stays for the wording and phone-fit rules. A new game goes straight into MIGRATED. | cloud lane (games), after Jon's "merge" of PR #1034 |
+
 ## Moved by PHONE-OVERFLOW-TWO, 16 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: `spec-map` and `trig-wars` no longer scroll sideways at 320px, and their `tier1_phone_overflow` entries are removed.
