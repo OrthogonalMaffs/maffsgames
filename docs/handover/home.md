@@ -18,6 +18,14 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-16 (home): PHONE-OVERFLOW-TWO (branch claude/phone-overflow-two, Small tier, from docs/queue/next.md)
+
+- Trig Wars (todo 1.34): the battlefield canvas scales to its container (`max-width:100%; height:auto`, its drawing size unchanged), the game-ui grid is no wider than the screen and stacks to one column at 700px and under, and the top bar wraps. Measured at 320x568: scrollWidth 320 at load and after the briefing; angle, power and Fire are reachable and the shot area is visible.
+- Spec map: at 768px and under the heading and the table cells wrap (`overflow-wrap:anywhere`, the fixed ref and topic widths released); scrollWidth 320.
+- Removed the three `tier1_phone_overflow` entries (trig-wars load and start, spec-map load). Todo 1.34 moved word for word to docs/history/todo-done.md. Two /updates/ lines.
+- Per Jon (16 Dec), the Gate runs the verifiers; I measured only the two pages' width with one local browser load each.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-16 (home): TODO-S1-TIDY (branch claude/todo-s1-tidy, Small tier, docs only, from docs/queue/next.md)
 
 - docs/todo.md section 1 now holds only faults a student or teacher can meet on a listed page: 1.26 (rewritten to point at REGRESSION-RUMBLE-DATA, with the wrong-answer note folded in), 1.34, 1.71 (rewritten to point at GANTT-REBUILD), GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART and the three remaining LAPTOP-START rows.

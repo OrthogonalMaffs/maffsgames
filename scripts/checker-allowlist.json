@@ -1680,27 +1680,6 @@
       "width": 484,
       "todo": "§3.9 batch 10",
       "where": "div.input-panel; div.payslip-panel"
-    },
-    {
-      "path": "games/trig-wars/index.html",
-      "at": "load",
-      "width": 711,
-      "todo": "§3.9 batch 19",
-      "where": "div.top-bar; canvas#battlefield; div.game-ui"
-    },
-    {
-      "path": "games/trig-wars/index.html",
-      "at": "start",
-      "width": 711,
-      "todo": "§3.9 batch 19",
-      "where": "div.top-bar; canvas#battlefield; div.game-ui"
-    },
-    {
-      "path": "spec-map/index.html",
-      "at": "load",
-      "width": 540,
-      "todo": "§1.34",
-      "where": "span.spec-board; table; span.spec-board"
     }
   ]
 }
