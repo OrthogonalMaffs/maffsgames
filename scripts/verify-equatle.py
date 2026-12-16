@@ -81,7 +81,7 @@ import os
 import random
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -458,10 +458,10 @@ STATE_JS = """() => ({free: PREFS.free, target: G.target, guesses: G.guesses.sli
   next: (() => { const b = document.getElementById('nxtbtn'); return !!b && b.getClientRects().length > 0; })()})"""
 
 
-def open_page(browser, base, html, size=(390, 844), aa=False, prefs=None):
+def open_page(browser, base, html, size=(390, 844), aa=False, prefs=None, tz=None):
     """The page, served from `html`, on a controlled clock, with every request off the stub server aborted."""
     page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
-    ctx = browser.new_context(viewport={'width': size[0], 'height': size[1]})
+    ctx = browser.new_context(viewport={'width': size[0], 'height': size[1]}, **({'timezone_id': tz} if tz else {}))
     ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
     ctx.add_init_script(CONFIRM_INIT)
     if aa:
@@ -820,6 +820,64 @@ def enter_run(fails, html):
         proc.wait()
 
 
+# The UK day (contract UK-DAY, 14 Dec 2026): the daily puzzle, its number and its save key come from the UK date, so a
+# device in any time zone shows what a UK device shows at the same instant. UTC instants, chosen round UK midnight and
+# either side of both 2027 clock changes (28 Mar forward at 01:00 UTC, 31 Oct back at 01:00 UTC).
+UK_ZONES = ['Europe/London', 'Pacific/Auckland', 'America/Toronto']
+UK_INSTANTS = [
+    ('noon UK, a GMT day', datetime(2027, 1, 15, 12, 0, tzinfo=timezone.utc)),
+    ('noon UK, a BST day', datetime(2027, 7, 15, 11, 0, tzinfo=timezone.utc)),
+    ('23:30 UK, a BST day', datetime(2027, 7, 15, 22, 30, tzinfo=timezone.utc)),
+    ('00:30 UK, the next BST day', datetime(2027, 7, 15, 23, 30, tzinfo=timezone.utc)),
+    ('before the March change (00:30 GMT)', datetime(2027, 3, 28, 0, 30, tzinfo=timezone.utc)),
+    ('after the March change (02:30 BST)', datetime(2027, 3, 28, 1, 30, tzinfo=timezone.utc)),
+    ('23:30 GMT the evening before the March change', datetime(2027, 3, 27, 23, 30, tzinfo=timezone.utc)),
+    ('00:30 BST the evening after it', datetime(2027, 3, 28, 23, 30, tzinfo=timezone.utc)),
+    ('before the October change (01:30 BST)', datetime(2027, 10, 31, 0, 30, tzinfo=timezone.utc)),
+    ('after the October change (01:30 GMT)', datetime(2027, 10, 31, 1, 30, tzinfo=timezone.utc)),
+    ('00:30 BST, the night before the October change', datetime(2027, 10, 30, 23, 30, tzinfo=timezone.utc)),
+    ('23:30 GMT, the night of the October change', datetime(2027, 10, 31, 23, 30, tzinfo=timezone.utc)),
+]
+
+
+def uk_day_run(fails, html):
+    """The same puzzle, puzzle number and eq_d_ key in London, Auckland and Toronto at each instant; and the key turns over
+    between 23:30 and 00:30 UK on a BST day; and the daily leaderboard's date label is the UK day, in all three (EQUATLE-LB-DATE)."""
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    seen = {}
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for tz in UK_ZONES:
+                page, errors = open_page(browser, base, html, size=(1280, 720), tz=tz)
+                for what, when in UK_INSTANTS:
+                    page.clock.set_system_time(when)
+                    seen[(tz, what)] = page.evaluate('() => { renderLB(); return {target: dailyTarget(), num: pnum(), key: DSK(), '
+                                                     'lbd: document.getElementById("lbd").textContent, day: MaffsDay.ukParts().d}; }')
+                    lbd = seen[(tz, what)]['lbd']
+                    if not lbd.startswith('%d ' % seen[(tz, what)]['day']):
+                        fails.append('uk day: %s, a device in %s labels the daily leaderboard %r, not the UK day %d' % (
+                            what, tz, lbd, seen[(tz, what)]['day']))
+                if errors:
+                    fails.append('page errors (uk day, %s): %s' % (tz, '; '.join(errors[:3])))
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+    for what, _ in UK_INSTANTS:
+        ref = seen.get((UK_ZONES[0], what))
+        for tz in UK_ZONES[1:]:
+            got = seen.get((tz, what))
+            if got != ref:
+                fails.append('uk day: %s, a device in %s shows %r, one in %s shows %r; the same instant must give the same '
+                             'puzzle, number, key and leaderboard date' % (what, tz, got, UK_ZONES[0], ref))
+    a, b = seen.get((UK_ZONES[0], '23:30 UK, a BST day')), seen.get((UK_ZONES[0], '00:30 UK, the next BST day'))
+    if a and b and (a['key'] == b['key'] or a['num'] == b['num']):
+        fails.append('uk day: the key and the puzzle number must both turn over at UK midnight, but 23:30 and 00:30 UK on a BST '
+                     'day give %r and %r' % (a, b))
+
+
 def play(fails, html):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
@@ -1008,7 +1066,7 @@ PLANTS = [
     ('the keyboard keeps the weakest colour', "key '",
      [("const PRIO=['correct','present','absent'];", "const PRIO=['absent','present','correct'];")]),
     ('the daily pick uses the wrong month', 'daily:',
-     [("seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();", "seed=d.getFullYear()*10000+(d.getMonth())*100+d.getDate();")]),
+     [("seed=p.y*10000+p.m*100+p.d;", "seed=p.y*10000+(p.m-1)*100+p.d;")]),
     ('the daily pick uniform over the whole bank again', 'daily:',
      [("  const pool=rng()<LZ_RATE?sp.lz:sp.plain;\n  return pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];",
        "  const bank=getBank();\n  return bank[Math.floor(rng()*bank.length)];")]),
@@ -1042,6 +1100,15 @@ ENTER_PLANTS = [
     ('Enter with an on-screen key in focus presses that key too', 'enter:',
      [("e.target.closest('.mode,#kbd button')", "e.target.closest('.mode')")]),
 ]
+UK_PLANTS = [
+    ("the daily leaderboard's date from the device", 'uk day:',
+     [("const up=MaffsDay.ukParts(), d=new Date(Date.UTC(up.y,up.m-1,up.d,12));",
+       "const d=new Date();"),
+      ("d.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric'", "d.toLocaleDateString('en-GB',{day:'numeric'")]),
+    ("dailyTarget on the device's own date", 'uk day:',
+     [("const p=MaffsDay.ukParts(), seed=p.y*10000+p.m*100+p.d;",
+       "const d=new Date(), seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();")]),
+]
 
 
 def main():
@@ -1054,10 +1121,10 @@ def main():
     # The units: the base run and the modes at each size on the real page, then each plant (dropped by --no-selftest or
     # --against, as before). A base-run plant replays play(); a modes plant replays the modes at 320x568, normal.
     size_units = [('modes: %dx%d' % s, s) for s in SIZES]
-    units = ['base run'] + [u for u, _ in size_units] + ['enter after an on-screen key']
+    units = ['base run'] + [u for u, _ in size_units] + ['enter after an on-screen key', 'uk day across time zones']
     selftest = not args.no_selftest and not args.against
     if selftest:
-        units += ['plant: ' + what for what, _, _ in PLANTS + MODE_PLANTS + ENTER_PLANTS]
+        units += ['plant: ' + what for what, _, _ in PLANTS + MODE_PLANTS + ENTER_PLANTS + UK_PLANTS]
     shard = bc.Shard(__file__, args)
     mine = shard.pick(units)
     html = open(args.against or GAME, encoding='utf-8').read()
@@ -1089,8 +1156,14 @@ def main():
             enter_run(fails, html)
             print('%s: Enter after an on-screen key, Space on it, Enter on another button: %s' % (
                 SLUG, 'as they should be' if len(fails) == before else '%d fault(s)' % (len(fails) - before)))
+    if 'uk day across time zones' in mine:
+        with shard.unit('uk day across time zones'):
+            before = len(fails)
+            uk_day_run(fails, html)
+            print('%s: the daily puzzle, its number and its key at %d instants (UK midnight, both 2027 clock changes) in %s: %s' % (
+                SLUG, len(UK_INSTANTS), ', '.join(UK_ZONES), 'the same everywhere' if len(fails) == before else '%d fault(s)' % (len(fails) - before)))
     ok = True
-    for what, tag, edits in (PLANTS + MODE_PLANTS + ENTER_PLANTS if selftest else []):
+    for what, tag, edits in (PLANTS + MODE_PLANTS + ENTER_PLANTS + UK_PLANTS if selftest else []):
         if 'plant: ' + what not in mine:
             continue
         with shard.unit('plant: ' + what):
@@ -1105,6 +1178,8 @@ def main():
             rep = []
             if (what, tag, edits) in ENTER_PLANTS:
                 enter_run(rep, planted)
+            elif (what, tag, edits) in UK_PLANTS:
+                uk_day_run(rep, planted)
             elif (what, tag, edits) in MODE_PLANTS:
                 modes_run(rep, planted, [(SIZES[0], False)])
             else:

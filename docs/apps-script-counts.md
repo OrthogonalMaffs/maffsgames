@@ -184,3 +184,9 @@ No reset and no backfill: the stored counts are read as they are, and the next r
 13. Open `<exec URL>?stats=1`. It shows the stats as before, beginning `{"as_of":"…","daily":[`.
 
 The "Stats" section's check above names the earlier version, `2026-11-14-a`; after this redeploy the live one is `-b`.
+
+## 15 Dec 2026: the last 28 days (MOST-PLAYED-28D)
+
+The payload gains an optional `recent`: `{"days":28,"from":"yyyy-mm-dd","to":"yyyy-mm-dd","games":{slug: answers}}`, the answers per game over the 28 complete UK dates ending the day before `as_of`. The home page's Most played ranks by it and falls back to the all-time `games` when `recent` is missing or empty, so nothing changes until the script is redeployed. The same pass tallies `question_answered` per UK date and slug (one script property per date, `a:<date>`, the last 35 dates; test slugs, slugs that are not a short plain label and any slug past the 170th of a date are left out of these tallies only). The all-time counts are untouched.
+
+Redeploy (Jon): paste `docs/apps-script-counts.js` over Code.gs, then Deploy > Manage deployments > edit the deployment > New version. The first run after it reads the Sheet again from the oldest date kept (the saved tallies do not cover `recent` yet), so run `backfill()` until the log says `caught up: true`. Check: `<exec URL>?version=1` shows `2026-12-15-a`, and `<exec URL>` ends with `"recent":{"days":28,...}`.

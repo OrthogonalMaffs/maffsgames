@@ -818,6 +818,10 @@ function sqUnmarked(r,raw,fb){
   return true;
 }
 
+// A later sub-question of this scenario is still to come: the calculator keeps the working it needs (CALC-CLEAR-ON-RIGHT,
+// Jon, 14 Dec 2026; CM2 finds k in one part and uses it in another). The last one clears it, as any right answer does.
+function sqMore(q){return G.sqIdx<q.sq_order.filter(n=>n<=3||(n===4&&G.level!=='core')).length-1;}
+
 function checkNumSQ(sqNum){
   const q=G.questions[G.qIdx],sq=q['sq'+sqNum];
   const raw=$('sqInput').value;if(!raw.trim())return;
@@ -829,7 +833,7 @@ function checkNumSQ(sqNum){
   if(r.res==='correct'){
     G.correctSQs++;
     fb.innerHTML=`<div class="feedback correct">Correct! ${sqShow(sq,r.key)}</div>`;
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_index:G.totalSQs});
     MaffsLock.timer(()=>{G.sqIdx++;loadSQ(q);},1000);
   } else {
     G.qPenalties++;G.penalties++;G.sqWrongAttempts++;
@@ -849,7 +853,7 @@ function checkMCQ(idx,correct){
   if(correct){
     G.correctSQs++;$('mcq'+idx).classList.add('correct');
     fb.innerHTML='<div class="feedback correct">Correct interpretation!</div>';
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_index:G.totalSQs});
   } else {
     G.qPenalties++;G.penalties++;$('mcq'+idx).classList.add('wrong');
     const opts=$('qPanel')._opts;
@@ -873,6 +877,7 @@ function checkSQ4(){
   if(r.res==='correct'){
     G.correctSQs++;
     fb.innerHTML=`<div class="feedback correct">Correct! Answer: ${r.key}</div>`;
+    window.dispatchEvent(new CustomEvent('maffs:answered',{detail:{correct:true,more:sqMore(q)}}));   // part 4 logs no answer of its own: say so here
     MaffsLock.timer(()=>{G.sqIdx++;loadSQ(q);},1000);
   } else {
     G.qPenalties++;G.penalties++;G.totalSQs--;G.sqWrongAttempts++; // Don't double-count retries

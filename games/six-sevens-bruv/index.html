@@ -839,7 +839,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     state = ok ? 'right' : 'wrong';
     $('keypad').classList.add('locked');
     SSB.sessionAnswer(S, ok);
-    ev('question_answered', { game_slug: SLUG, level: 'all', mode: board, question_index: S.served, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: 'all', mode: board, question_index: S.served, correct: ok, question_id: q.key });
     if (ok) renderQuestion('correct'); else renderQuestion('reveal', given);
     if (ok) {
       correctCount++;

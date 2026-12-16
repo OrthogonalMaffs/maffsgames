@@ -100,6 +100,18 @@
   window.mfg = function(eventName, params) {
     params = params || {};
 
+    // ── A right answer clears the calculator (CALC-CLEAR-ON-RIGHT; Jon, 20 Nov and 14 Dec 2026) ──
+    // Every answer announces itself to the page, here, BEFORE the production gate below, so it fires locally and in
+    // tests too. calculator.js listens: on correct it clears, so the next question starts on a blank display; a wrong
+    // answer never clears. `more: true` says a later part of the SAME question is still to come (Growth and Decay's
+    // sub-questions), so the working it needs stays; the question's last part, sent without it, clears. `more` is
+    // read here and never sent anywhere: no new field is collected.
+    if (eventName === 'question_answered') {
+      var more = params.more === true;
+      if (params.more !== undefined) { params = Object.assign({}, params); delete params.more; }
+      try { window.dispatchEvent(new CustomEvent('maffs:answered', { detail: { correct: !!params.correct, more: more } })); } catch (e) {}
+    }
+
     // ── Production only ──────────────────────────────────────────────
     // Local test runs (python -m http.server on 127.0.0.1) load this same
     // file and wrote straight into the production GA4 property and Events

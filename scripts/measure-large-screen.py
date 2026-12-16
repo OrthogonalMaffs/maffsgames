@@ -50,6 +50,8 @@ import pathlib
 import sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE / "scripts"))
+import local_browser  # noqa: E402
 _spec = importlib.util.spec_from_file_location("check_large_screen", BASE / "scripts" / "check-large-screen.py")
 cl = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cl)
@@ -159,6 +161,7 @@ def main():
     ap.add_argument("--only", help="pages whose path holds this text; the other entries are kept as they are")
     ap.add_argument("--workers", type=int, default=3)
     args = ap.parse_args()
+    print(local_browser.line(), flush=True)
     pages = [p for p in cl.MIGRATED if not args.only or args.only in p]
     if not pages:
         print("no MIGRATED page matches %r" % args.only)
