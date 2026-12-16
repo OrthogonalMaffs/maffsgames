@@ -22,8 +22,18 @@ parameters or functions:
   Marking      the module's mark() against an independent marker on probe answers (the solution, each number nudged, swapped,
                negated, the slips, every partial factorisation, random numbers): same verdict for every one, so both orders of
                the brackets are accepted, and a partial factorisation gets 'format', never 'right' and never 'wrong'.
-  Variety      at least 30 distinct questions a stage, the same bank on every load (fixed seed), sessions of six distinct
-               questions that take the kinds of the stage in turn.
+  Variety      each bank is the whole set of distinct questions its generator can make (144, 306, 300, 171, 162, 162: round 3
+               holds 300 of its more than 500), the same on every load (fixed seed), the size of every bank stated; sessions of
+               six distinct questions that take the kinds of the stage in turn. In rounds 5 and 6 the kind is the sign case,
+               read from the printed roots (45 both positive, 45 both negative, 72 one of each), and every session has exactly
+               two of each.
+  Words        the sign options and every reason say positive and negative, never + or - as the name of a case.
+  One apart    round 6: a question shows "Spot it: c is negative and b is one less than c (8 and 9, ignoring the signs), so the
+               numbers are 1 and 9" (c < 0) or "Spot it: b is one more than c (10 and 9), so the numbers are 1 and 9" (c > 0) as
+               the first worked line if and only if a 1 or -1 is one of its numbers, and the stated relation holds. The 5, 6
+               questions (x^2 + 5x + 6 and x^2 - 5x + 6, numbers 2 and 3) show Jon's warning instead, first, and exactly those
+               questions do ("Careful: 5 and 6 are one apart, but here the numbers are 2 and 3, not 1 and 6. Check: ..."); no
+               question of another round shows either line.
   Page         every stage played at five sizes; the answer boxes, the question and Next above the fold, no sideways scroll;
                a mark only for a right step; the sign grid its own mark; one submission a round, to its own board (round 6 has one too, FREE-TEXT).
 
@@ -49,6 +59,12 @@ SLUG = 'hc-factor'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 MODULE = os.path.join(ROOT, 'schools', 'assets', 'hc-factor-gen.js')
 MIN_DISTINCT = 30
+# HC-FACTOR-SIGNS (Jon, 16 Dec 2026): each round's bank is every distinct question its generator can make (round 3 has more
+# than 500, so it holds 300). Rounds 5 and 6: 45 both positive + 45 both negative + 72 one of each.
+EXPECTED_BANK = {1: 144, 2: 306, 3: 300, 4: 171, 5: 162, 6: 162}
+CASE_COUNTS = {0: 45, 1: 45, 2: 72}
+CASE_SUB = {0: 'pos', 1: 'neg', 2: 'mix'}
+SIGN_WORDS = ['Both positive', 'Both negative', 'One of each']
 SIZES = [(375, 667), (360, 640), (320, 568), (1280, 720), (1366, 768)]
 MARKS = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2}
 SHAPES = {   # the box layouts the contract asks for, written out: □ a number box, ± with a sign toggle
@@ -269,6 +285,8 @@ def check_question(q):
         return ['stem %r could not be read: %s' % (q.get('stem'), e)]
     tgt = vec(poly)
     tag = '%s' % printed
+    if st < 6 and q.get('spot'):
+        errs.append('%s: shows the one-apart trick outside round 6' % tag)
     if q['marks'] != MARKS[st] or len(q['steps']) != MARKS[st]:
         errs.append('%s: %d marks in %d steps, the stage has %d' % (tag, q['marks'], len(q['steps']), MARKS[st]))
     if not q['worked']['lines'] or len(q['worked']['lines']) < 2 or any(not l for l in q['worked']['lines']):
@@ -337,6 +355,38 @@ def check_question(q):
         named_want = [(c < 0 and o in (0, 1)) or (c > 0 and b < 0 and o == 0 and g['correct'] == 1) for o in range(3)]
         if g['named'] != named_want:
             errs.append('%s: named slips %s, the contract names %s' % (tag, g['named'], named_want))
+        if g['options'] != SIGN_WORDS:
+            errs.append('%s: the sign options are %s, not %s' % (tag, g['options'], SIGN_WORDS))
+        if re.search(r'\b(?:both|are|Two)\s+[+\u2212-](?=[\s.,]|$)', ' '.join(g['whys']) + ' ' + g['rule'], re.I):
+            errs.append('%s: a reason names a sign case with + or - instead of the words' % tag)
+        roots = solve_roots(b, c)
+        one = roots is not None and 1 in [abs(x) for x in roots]
+        spot = q.get('spot')
+        if st == 6 and one:
+            if c < 0:
+                want_spot = 'Spot it: c is negative and b is one less than c (\u00a7%d\u00a7 and \u00a7%d\u00a7, ignoring the signs), so the numbers are \u00a71\u00a7 and \u00a7%d\u00a7.' % (abs(b), abs(c), abs(c))
+                if abs(b) != abs(c) - 1:
+                    errs.append('%s: c negative with a 1 among the numbers but |b| is not one less than |c|' % tag)
+            else:
+                want_spot = 'Spot it: b is one more than c (\u00a7%d\u00a7 and \u00a7%d\u00a7), so the numbers are \u00a71\u00a7 and \u00a7%d\u00a7.' % (abs(b), abs(c), abs(c))
+                if abs(b) != abs(c) + 1:
+                    errs.append('%s: c positive with a 1 among the numbers but |b| is not one more than |c|' % tag)
+            if spot != want_spot:
+                errs.append('%s: the one-apart line is %r, wanted %r' % (tag, spot, want_spot))
+            if q['worked']['lines'][0] != want_spot:
+                errs.append('%s: the one-apart line is not the first worked line' % tag)
+        elif spot or (q['worked']['lines'] and q['worked']['lines'][0].startswith('Spot it')):
+            errs.append('%s: shows the one-apart trick without a 1 or -1 among its numbers' % tag)
+        warn = q.get('warn')
+        if st == 6 and c == 6 and abs(b) == 5:
+            chk = '\u00a72 \\times 3 = 6\u00a7 and \u00a72 + 3 = 5\u00a7' if b > 0 else '\u00a7(-2) \\times (-3) = 6\u00a7 and \u00a7(-2) + (-3) = -5\u00a7'
+            want_warn = ('Careful: \u00a75\u00a7 and \u00a76\u00a7 are one apart, but here the numbers are \u00a72\u00a7 and \u00a73\u00a7, not \u00a71\u00a7 and \u00a76\u00a7. Check: ' + chk + '.')
+            if warn != want_warn or q['worked']['lines'][0] != want_warn:
+                errs.append('%s: the warning is %r (first worked line %r), wanted %r first' % (tag, warn, q['worked']['lines'][0], want_warn))
+            if spot:
+                errs.append('%s: shows the one-apart trick on the 5, 6 question' % tag)
+        elif warn or (q['worked']['lines'] and q['worked']['lines'][0].startswith('Careful')):
+            errs.append('%s: shows the 5 and 6 warning on a question that is not x^2 +- 5x + 6' % tag)
         if not any('multiply to' in l and 'add to' in l for l in q['worked']['lines']):
             errs.append('%s: the worked lines do not say "two numbers that multiply to c and add to b"' % tag)
         if not any(('same signs' in l or 'signs are the same' in l) if c > 0 else ('different' in l) for l in q['worked']['lines']):
@@ -531,6 +581,33 @@ def check_engine(page, out, rng_seed=7):
         info[st] = len(keys)
         if len(keys) < MIN_DISTINCT or len(stems) < MIN_DISTINCT:
             out.append('stage %d: only %d distinct questions (need %d)' % (st, min(len(keys), len(stems)), MIN_DISTINCT))
+        if len(bank) != EXPECTED_BANK[st] or len(keys) != len(bank) or len(stems) != len(bank):
+            out.append('stage %d: the bank has %d questions, %d distinct keys, %d distinct stems; it should be the whole set of %d'
+                       % (st, len(bank), len(keys), len(stems), EXPECTED_BANK[st]))
+        print('  stage %d bank: %d questions' % (st, len(bank)))
+        if st in (5, 6):
+            by_key, cases = {}, {0: 0, 1: 0, 2: 0}
+            for q in bank:
+                try:
+                    pp, _ = question_poly(q)
+                    cs = signs_expected(vec(pp)[1], vec(pp)[2])
+                except (AssertionError, IndexError, KeyError, ValueError):
+                    cs = None
+                if cs is None:
+                    continue
+                by_key[q['key']] = cs
+                cases[cs] += 1
+                if q['sub'] != CASE_SUB[cs]:
+                    out.append('stage %d: %s is kind %r but its roots give the case %r' % (st, q['key'], q['sub'], CASE_SUB[cs]))
+            if cases != CASE_COUNTS:
+                out.append('stage %d: sign cases %s, should be %s' % (st, cases, CASE_COUNTS))
+            for sess in d['sessions']:
+                cnt = {0: 0, 1: 0, 2: 0}
+                for k in sess:
+                    cnt[by_key.get(k, 2)] += 1
+                if cnt != {0: 2, 1: 2, 2: 2}:
+                    out.append('stage %d: a session of six has the sign cases %s, not two of each' % (st, cnt))
+                    break
         if not d['again']:
             out.append('stage %d: the bank is not the same on every load (fixed seed)' % st)
         if any(q['stage'] != st for q in bank):
@@ -550,7 +627,7 @@ def check_engine(page, out, rng_seed=7):
                 break
         if st in (2, 3) and not all(any(k.split(':')[0] == s for k in d['sessions'][0]) or True for s in subs):
             pass
-        for sess in d['sessions']:
+        for sess in d['sessions'] if st not in (5, 6) else []:   # rounds 5 and 6: the sign cases above (their keys all start "fac")
             kinds = {k.split(':')[0] for k in sess}
             if len(kinds) < min(len(subs), 2):
                 out.append('stage %d: a session of one kind only: %s' % (st, sorted(kinds)))
@@ -786,6 +863,21 @@ PLANTS = [
     ('an order-dependent bracket answer (only the typed order accepted)', 'module',
      [("case 'brackets': return [1, v[0] + v[1], v[0] * v[1]];", "case 'brackets': return [1, v[0] + v[1], v[0] * v[1] + (v[0] > v[1] ? 1 : 0)];")], 'engine',
      r'(mark\(\) said|target)'),
+    ('a sign option named with + and - instead of the words', 'module',
+     [("var SIGN_OPTIONS = ['Both positive', 'Both negative', 'One of each'];", "var SIGN_OPTIONS = ['Both +', 'Both \u2212', 'One of each'];")], 'engine',
+     r'the sign options are'),
+    ('the one-apart trick shown when b and c are one apart but no number is 1 (b = 5, c = 6)', 'module',
+     [("if (stage === 6 && (lo === 1 || hi === 1 || lo === -1 || hi === -1)) {", "if (stage === 6 && Math.abs(Math.abs(B) - Math.abs(C)) === 1) {")], 'engine',
+     r'(one-apart|Spot it)'),
+    ('the 5 and 6 warning shown on every question with |b| = 5 (not only c = 6)', 'module',
+     [("} else if (stage === 6 && C === 6 && Math.abs(B) === 5) {", "} else if (stage === 6 && Math.abs(B) === 5) {")], 'engine',
+     r'(warning|shows the 5 and 6)'),
+    ('the one-apart line stating the wrong direction (c negative: b one more than c)', 'module',
+     [("'Spot it: c is negative and b is one less than c (", "'Spot it: c is negative and b is one more than c (")], 'engine',
+     r'(the one-apart line is|Spot it)'),
+    ('an unbalanced round 6 (every question made one of each)', 'module',
+     [("if (sub === 'neg') { p = -p; r = -r; } else if (sub === 'mix') {", "if (sub === 'neg') { p = -p; r = -r; } else if (sub !== 'zzz') {")], 'engine',
+     r'(sign cases|kind|the bank has)'),
     ('a wrong step counted as a mark (the page)', 'page',
      [("answered++; if (ok) { rightCount++; marks++; }", "answered++; marks++; if (ok) { rightCount++; }")], 'play',
      r'(marks show|the leaderboard got|game_completed says)'),
