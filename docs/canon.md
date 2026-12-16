@@ -3684,6 +3684,24 @@ other lane last changed. Jon reviews the trial after a few days.
 Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess". 14 Dec, 23:56: build the shared input now, with The HC Factor as the test, unlisted until he plays it. 15 Dec, 09:04: "expand" accepts uncollected terms, "expand and simplify" does not. 15 Dec, 09:07: spec approved.
 The reason: The HC Factor faked typed algebra with bracket-shaped number boxes, which give the answer's shape away, with its x and brackets as plain text and no keypad; every game that should take a typed expression had the same gap. So the parser and marker live in one shared file (§7.1.7), and the game is its first adopter, not the place the parser lives. Stage 6 gets its leaderboard with this build.
 
+## SMART-GUARD (Jon, 16 Dec 2026)
+
+`merge-pr.py` (a'') refused a PR whenever main gained any merge after the PR's Gate or phone-fit run began. With a ~35-minute
+phone-fit run and the home lane merging docs, that refused #1078 five times on 15 Dec 2026, each time for a merge that touched
+nothing the PR's checks read. (a'') now judges the merges: it lists the commits on main the branch lacks (compare, skipping
+the queue-only skip-marker commits `newest_merge` already passes over), and for each stale run reads only those from that
+run's creation on. The run stands unless (a) a merge changed a file a check of this PR reads (the ci-deps map for the
+verifiers the Gate selected) or a file the PR changes, (b) a merge changed a CI file or a path in no known area, (c) the PR ran
+every verifier and main changed anything, or (d) anything could not be read: a failed or truncated compare, more than 300
+files, a checkout that is not at the PR's head. Phone-fit goes stale when a merge changed a shared path or a game the run
+measured; a PR that measured nothing never does. The log line is "main gained N merge(s) since this PR's checks began; none
+touches what its checks read".
+
+Two assumptions beyond ci-deps.py's map, for review. The always-run site checks (check-theme, check-meta ...) read every page,
+so a merge to another game's page would make every PR stale; they look at one page at a time, so another game's or room's own
+files are treated as independent, while shared assets and the PR's own game are not. A selective verifier that names many games (apply-start-art.py) stays strict: a merge to another game's page makes a game PR's Gate stale until the map says that verifier reads one page at a time (a follow-up, not assumed here). And a verifier that every PR runs
+("always runs") is not counted as a reason on the merge's side. `--override` still never waives (a'').
+
 ## CI-SPEED (Jon, 14 and 15 Dec 2026)
 
 The reason for §7.8's selective runs. #1068 (eight docs files) selected four verifiers, yet its run started all 186 content jobs:

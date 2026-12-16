@@ -38,3 +38,6 @@ STOP IF:
 - a check still fails after your second fix (the standing rule);
 - a push is refused (never force).
 ```
+
+
+Closed: merged 16 Dec 2026 as 39b037e (#1095), by merge-pr.py --watch (its Gate re-run once for a dropped connection in the Expected Damage play-through, and main merged into the branch twice); main's run 49745416695 queued at the time of writing.
