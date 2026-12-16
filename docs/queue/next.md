@@ -33,6 +33,107 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed (Fermi Lab is already migrated, check-theme.py:157, and DAILY-FERMI merged in #1086: nothing waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
 Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
 
+## MN-CORE: the level table, three new levels, shared voice and shared rekenrek (lane: home; tier: Shared; next for home, before ANSWER-AUDIT-WIDEN)
+
+What: Jon, 16 Dec 2026, 16:27-17:49: a new strand for Reception to Year 2 (the NCETM's Mastering Number, at Iona's school), on a classroom touch screen; this builds its shared base. Four PRs, each reviewed by Project Claude.
+
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+MN-CORE. Home lane, Shared tier (shared assets, level infrastructure): four PRs in order, each stopping at Gate green for Project Claude's review in docs/queue/decisions.md ("#N approved"), then merged with merge-pr.py. From Project Claude, 16 Dec 2026; Jon approved the work 17:49 ("go for it please"). Spec: Jon's decisions for the Mastering Number strand (Reception to Year 2), first game "Lend Me a Fiver?" (contract LEND-ME-A-FIVER, cloud lane, after this merges).
+Model: Sonnet, effort high (shared infrastructure; four PRs).
+Main at drafting: fff59c5. Save this contract verbatim in docs/handover/contracts/ in the first commit.
+
+TASK: Build the shared base for a Reception-to-Year-2 strand: one table of the site's levels with the three new levels reception, year1, year2; one shared on-device voice (MaffsSpeak) that Sums in Disguise and Some Thingies move onto; and one shared on-screen rekenrek (MaffsRekenrek).
+
+ROOT CAUSE: (1) The site's level vocabulary is kept in at least eight separate copies (scripts/roster-levels.json; scripts/check-level-logged.py:42 SITE_LEVELS; scripts/check-theme.py:47-48 LIGHT_LEVELS/DARK_LEVELS; scripts/audit-register.py:103 LEVEL_RANK; scripts/check-meta.py:80; schools/assets/firebase-leaderboard.js:119 LEVEL_NAMES; leaderboards/index.html:539 allLevels), so adding a level means editing each by hand and a missed copy fails silently. (2) The read-aloud code is duplicated, identical, in games/sums-in-disguise/index.html (about lines 1133-1180) and games/some-thingies/index.html (about lines 1521-1570). (3) No shared rekenrek exists; every game in the new strand would need one.
+
+CLASS CHECK: All three are architectural. (1) The same vocabulary repeated across many files is a bug class: fix it with one table and a check that every remaining copy agrees, then add the levels once. (2) The same code in two games: extract it to schools/assets/ and move both games onto it, behaviour unchanged. (3) A component every strand game will use goes in schools/assets/ from the start.
+
+EXACT CHANGE:
+PR 1, LEVELS-ONE-TABLE (no behaviour change):
+a. scripts/roster-levels.json gains a "levels" object: for each site level key (year6, ks3, gcse, alevel, alevel2, core, further, level3, level4, plus the alias l4 marked as an alias of level4), its display label as the site shows it today, its order (youngest first) and its palette ("light" for every level: Jon's 11 Dec 2026 ruling that every game is light). Its _comment says it is the one table of site levels.
+b. The Python copies that mean "the site's levels" read the table instead of keeping their own: check-level-logged.py SITE_LEVELS (plus 'all'), check-theme.py LIGHT_LEVELS/DARK_LEVELS (by roster label), audit-register.py LEVEL_RANK. Read each file first: a map whose meaning differs (check-resit-page.py's Essentials labels "Starter"/"Foundation"; check-ugh-stats.py's 'higher'; check-meta.py's meta-description strings where they differ from display labels) stays as it is and is listed in the PR with the reason.
+c. Runtime copies that cannot read JSON stay, and a new check, scripts/check-level-table.py (in CI, --selftest with a planted missing key and a planted wrong label, both caught), fails when any of them lacks a table level or names it differently: firebase-leaderboard.js LEVEL_NAMES (its board keys such as q20 are ignored), leaderboards/index.html allLevels. firebase-leaderboard.js LEVEL_LABELS (about line 199) is frozen history ("as it stood when levelKey was added") and is NOT changed or checked.
+d. Canon §12 LEVELS-ONE-TABLE (reason, the copies found and which now read the table); AGENTS.md unchanged.
+PR 2, THREE LEVELS:
+e. The table gains reception ("Reception"), year1 ("Year 1"), year2 ("Year 2"), youngest first, palette light; roster-levels.json "labels" gains "reception", "year 1", "year 2". The runtime copies in c gain them (the check now enforces it). No filter chips on index.html and no games yet: chips come with the first listed game (Jon's call at listing).
+f. Canon §3.1 (Level Filter System) gives each a level colour that passes AA on the cream page (measured, as site.css's table); canon §4.5 (MaffsLevel) names them where it lists levels.
+PR 3, MAFFSSPEAK:
+g. schools/assets/speak.js, MaffsSpeak, extracted from the two games' code with its rules unchanged: only a voice whose localService is true (made on the device; nothing sent or stored); en-GB first, then any English, then any local voice; re-picked on voiceschanged; hushed on pagehide. API: MaffsSpeak.init({button}) shows the button only when a voice exists; MaffsSpeak.available(); MaffsSpeak.onChange(fn) (called when the answer to available() changes); MaffsSpeak.say(text); MaffsSpeak.hush().
+h. games/sums-in-disguise and games/some-thingies load it and lose their copies; every toRead() and each speaker button keeps its behaviour exactly.
+PR 4, MAFFSREKENREK:
+i. schools/assets/rekenrek.js (+ rekenrek.css), MaffsRekenrek, inline SVG, no dependencies: two rows of ten beads, each row beads 1-5 red, 6-10 white (colours from site.css tokens, AA against the frame), rows clearly separated; the frame scales to its container (the game gives it the space between header and footer).
+j. State: each row has a value v (0-10) meaning beads 1..v are on the left; beads start on the right (v = 0). Tap (or drag ending on) bead i of a row: if i > v then v = i, else v = i - 1. One push, never one bead at a time. Bead moves animate (under 300 ms; none with prefers-reduced-motion).
+k. Every bead's tap area is at least 44 px tall and as wide as the bead pitch allows (extended vertically on narrow screens). Works with touch, mouse and pen.
+l. API: create(el, {rows: 1|2, interactive}); set(top, bottom); get() -> {top, bottom, total}; onChange(fn); cover(row, from, to) and uncover() (a cloth over beads, for "how many are hiding?"); flash(top, bottom, ms) (show then hide, for subitising); lock()/unlock(); pairs(n) (show n as pairs: top ceil(n/2), bottom floor(n/2)).
+m. scripts/verify-rekenrek.py (in CI): drives the component in the site's pinned Playwright browser on a fixture page under scripts/fixtures/ (not a public page): every tap from every state gives the rule in j; set/get round-trip 0..20; tap areas at least 44 px at 1920x1080, 1366x768 and 375x667; --selftest with a planted fault (a tap that moves one bead) caught.
+n. Each PR adds its own canon §12 entry; none adds a /updates/ line (nothing a student sees changes, except that PR 3 must not change what they see).
+
+DO NOT TOUCH:
+- firebase-leaderboard.js LEVEL_LABELS and anything stored in Firebase; any leaderboard board key.
+- index.html filter chips; the roster's game rows; games other than sums-in-disguise and some-thingies (and those only for PR 3).
+- What any check tests beyond reading the table; canon §0; docs/queue/ beyond the lane's own claim, ready-for-review and delete lines; the cloud lane's in-flight work.
+
+SUCCESS CONDITION:
+- One table of site levels; check-level-table.py in CI with its plants caught; the three new levels in it and in every runtime copy.
+- Sums in Disguise and Some Thingies speak exactly as before (same voice rule; button hidden with no local voice), from schools/assets/speak.js.
+- MaffsRekenrek and verify-rekenrek.py merged with the tap rule proved; each PR approved by Project Claude and merged on green.
+
+STOP IF:
+- A copy of the level list turns out to be stored data or a board key (changing it would move scores or analytics): leave it, list it, ask in decisions.md.
+- Moving a game onto MaffsSpeak would change what it says or when its button shows.
+- A check still fails after your second fix (the standing rule); a push is refused (never force).
+```
+
+## LEND-ME-A-FIVER: the first Mastering Number game, merged unlisted (lane: cloud; tier: Medium; as soon as MN-CORE has merged, before the next NEW-LOOK-REST batch)
+
+What: Jon, 16 Dec 2026: "it directly impacts my daughter's education so we're doing it". Waits for MN-CORE's four PRs; then the cloud lane takes it between NEW-LOOK-REST batches.
+
+The contract (save it verbatim in docs/handover/contracts/ in the first commit):
+
+```
+LEND-ME-A-FIVER. Cloud lane, Medium tier (a new game, merged UNLISTED for Jon to play; listing stays Jon's). Send after MN-CORE's four PRs have merged (it uses MaffsRekenrek, MaffsSpeak and the levels reception, year1, year2). From Project Claude, 16 Dec 2026; Jon approved the work 17:49.
+Model: Sonnet, effort high (new game; correctness of a generated bank).
+Save this contract verbatim in docs/handover/contracts/ in the first commit.
+
+TASK: Build "Lend Me a Fiver?", the first game of the Mastering Number strand (Reception, Year 1, Year 2): number composition, bonds and bridging through 10 on the shared rekenrek, questions spoken, played mainly on a classroom interactive touch screen with the whole class and then at home; merged unlisted.
+
+ROOT CAUSE: Iona's school teaches number through the NCETM's Mastering Number programme (Reception to Year 2) on a rekenrek; MaffsGames has nothing below Year 6. Jon (16 Dec 2026) chose a new strand, a digital rekenrek, spoken questions, and this game first.
+
+CLASS CHECK: Local: a new game page on shared components (MaffsRekenrek, MaffsSpeak, MaffsLevel, analytics) that MN-CORE built; nothing shared is changed here. If a shared component lacks something this game needs, STOP (below): it goes into the component, not into this page.
+
+EXACT CHANGE:
+1. games/lend-me-a-fiver/index.html, one page, light theme, the standard site header and footer. The rekenrek fills the space between them (16:9 landscape is the main layout; it must read from the back of a classroom: very large beads and numerals). Everything a child taps (bead rows, number track, buttons) sits in the lower two-thirds of the screen; the top holds the question picture and the stars. On a portrait phone a small turn-sideways picture shows (no words) and the game stays playable.
+2. Start screen: the title "Lend Me a Fiver?"; three big level buttons (Reception, Year 1, Year 2) each with a small rekenrek picture; then that level's stages as big buttons. The line "Follows the progression of the NCETM's Mastering Number programme." and, for teachers, "Use it on the classroom screen during the session, or for practice at home." No other claim about the programme; the game never calls itself Mastering Number.
+3. Voice through MaffsSpeak only (local device voices, nothing sent). Every question and every feedback line is spoken; a big speaker button (picture, no words) says it again. If MaffsSpeak.available() is false, the start screen tells the adult: "This device can't read the questions aloud. Each question will appear in large text for you to read to your child, or try another device." In play the question shows in large text and the speaker button shows a cross. Nothing the child must read.
+4. Answers: (A) set the rekenrek (MaffsRekenrek's one-push rule) then a big tick button; (B) tap a big numeral on a number track (0-5, 0-10 or 0-20 as the stage needs), never a keypad. Answers are matched by value (dataset.val), never by text. A teacher's "Show me" button (small, top corner) lays out the right arrangement without scoring, for class discussion.
+5. Runs: 5 questions a run, drawn from the stage's items with no repeat until all are used; easiest first within a run. A right first try earns a star: the unicorn star picture (below), five slots along the top, earned ones in colour, the rest greyed (CSS filter, same image). No lives, no clock shown, logged or scored, no leaderboard and no board key. After 5: the stars, "Play again" and "Next stage".
+6. Wrong answer: no buzzer, no red cross. The rekenrek moves to the right arrangement while the voice says the structure (lines below), then Next. The same item is not re-asked in that run.
+7. The items, generated by tools/lend-me-a-fiver/bank.py into games/lend-me-a-fiver/bank.json (committed); every item is listed exhaustively, so each stage's bank is the complete set:
+   (Stage keys, used as mode: reception r1..r6, Year 1 y1s1..y1s6, Year 2 y2s1..y2s5, in the order below.)
+   RECEPTION (72): R1 Show me n, n=1..10, (A) one row for 1..10: 10. R2 How many are hiding? whole w=2..5, hidden h=1..w (the whole is said and shown, a cloth covers h beads at the right of the pushed group), answer h on track 0-5: 14. R3 How many? subitise: n=1..5 on one row, and n=2..5 split a+b across the rows with a,b>=1 (10 splits), flashed 2 s, answer on track 0-5: 15. R4 One more / one less: one more than n for n=1..9, one less than n for n=2..10, (A): 18. R5 Doubles: a and a, a=1..5, one row each, "How many altogether?" on track 0-10: 5. R6 Odd or even: n=1..10 shown with pairs(n), two picture buttons (beads all in pairs / one bead on its own): 10.
+   YEAR 1 (131): y1s1 Five and a bit, ten and a bit: show me n for n=6..9 (one row) and 11..19 (top row full): 13. y1s2 Make 10: the top row shows p (p=0..10); push the rest of the row and tap how many you pushed (A then B): 11. y1s3 How many are hiding? w=6..10, h=1..w, track 0-10: 40. y1s4 Odd or even, n=1..20 with pairs(n): 20. y1s5 Two more, two less (the next or previous number of the same kind): two more than n, n=1..18; two less than n, n=3..20; (A): 36. y1s6 Odd and even parts: even w in {4,6,8,10}, make w with two even parts, and with two odd parts; odd w in {5,7,9}, make w with one odd and one even part; top row one part, bottom row the other, any correct split accepted: 11.
+   YEAR 2 (140): y2s1 Bonds to 10: "p and what make 10?" p=0..10, track 0-10: 11. y2s2 Bonds to 20: p=0..20, track 0-20: 21. (y2s1 and y2s2 are separate stage buttons: Jon, Year 2 has the option of bonds to 10 or 20.) y2s3 Bridging, adding a+b with a,b in 2..9 and a+b>=11: the rekenrek shows a; push to fill the top row, then the rest on the bottom row; tap the total on track 0-20 (A then B): 36. y2s4 Bridging, taking away c-b, the inverses of y2s3 (c=a+b, answer a): take beads back to 10, then the rest: 36. y2s5 Missing number a+?=c for the y2s3 pairs, answer b on track 0-20: 36. (Totals: Reception 72, Year 1 131, Year 2 140; all above the 40-question rule; no exemption: Jon, 17:26.)
+8. Spoken lines (maths only; Jon writes any character lines later, none now). Questions: "Show me N." "How many are hiding?" (after "Here are W.") "How many?" "Show me one more than N." "Show me one less than N." "How many altogether?" "Is N odd or even?" "Show me two more than N." "Make W with two even parts." / "with two odd parts" / "with an odd part and an even part" "P and what make 10?" (or 20) "A add B." "C take away B." "A and what make C?". Feedback (right or wrong, after the beads show the answer): for 6..9 "N is five and K more."; for 11..19 "N is ten and K more."; doubles "A and A make 2A."; odd/even "N is even: every bead has a partner." / "N is odd: one bead is on its own."; bonds "P and Q make 10." (or 20); bridging "A and B: A and K make ten, and R more make C." with K and R the bridging parts; taking away "C take away B: take R to get to ten, then K more, leaves A."; otherwise "That's N." Right first try adds "Well done!" before the line.
+9. Analytics via mfg(): the four standard events; game_slug 'lend-me-a-fiver'; level = MaffsLevel.resolve({slug:'lend-me-a-fiver', levels:['reception','year1','year2'], fallback:'reception'}); mode = the stage key (r1..r6, y1s1..y1s6, y2s1..y2s5); one question_answered per question (correct = right first try, attempts); game_completed at the end of a run (score = stars). No new data.
+10. The unicorn star: take docs/art/lend-me-a-fiver/unicorn-star.png from branch origin/art/lend-me-a-fiver (commit 0326ee5; git checkout origin/art/lend-me-a-fiver -- docs/art/lend-me-a-fiver/unicorn-star.png), keep it as the source, and add games/lend-me-a-fiver/assets/star-256.webp and star-96.webp (transparent). No start picture or cover yet: add the slug to PARKED in scripts/apply-start-art.py (line 57) with the reason "start picture to come (Jon)".
+11. scripts/verify-lend-me-a-fiver.py (in CI): regenerates the bank and compares it with bank.json; recomputes every item's answer from the bead model (counts per stage as in 7; every hidden count within the whole; every bonds pair sums to 10 or 20; every bridging item crosses 10 with the stated parts; every pairs(n) odd/even right); drives the page in the pinned browser for one run per stage (right and wrong answers, stars counted); --selftest with planted faults (a wrong bond, a bridging item that does not cross 10, a miscounted star) each caught.
+12. Roster: a row in the Unlisted section (Levels "Reception, Year 1, Year 2"; Topics Number; calculator "not allowed"; description in the roster's style, with the counts and "Unlisted (contract LEND-ME-A-FIVER)"). Timer policy: the No Timer list. Help audit: the start-screen line. canon §4.3 or the coverage check's NOT_ON_HUB as unlisted games need. No /updates/ line (unlisted). docs/handover/cloud.md entry.
+
+DO NOT TOUCH:
+- schools/assets/ (MaffsRekenrek, MaffsSpeak and the level table are MN-CORE's; a missing feature is a STOP, not a local patch); index.html, /class/, the portal and the sitemap (the game stays unlisted; listing and the filter chips are Jon's call later); any leaderboard file; other games; canon §0.
+
+SUCCESS CONDITION:
+- Merged unlisted at /games/lend-me-a-fiver/; bank.json with Reception 72, Year 1 131, Year 2 140 items, every answer recomputed by the verifier in CI with its plants caught; the Gate (phone-fit included) green.
+- Jon can play every stage of every level on a large landscape screen, a laptop and a phone; with no device voice the large-text path shows.
+
+STOP IF:
+- MaffsRekenrek or MaffsSpeak lacks something this game needs: write it in decisions.md for a change to the shared component; do not work around it in the page.
+- Any wording beyond the maths lines in 8 is needed (Jon's voice); any item's maths is unclear.
+- A check still fails after your second fix (the standing rule); a push is refused (never force).
+```
+
 ## PER-PAGE-DEPS: a merge to one game stops sending every other game's PR back (lane: cloud; tier: Shared; after NEW-LOOK-REST)
 
 What: Jon, 16 Dec 2026, 09:05, after SMART-GUARD (#1096). SMART-GUARD passes a PR over docs and queue merges, but any game merge still sends every other game's PR back: about 21 selective verifiers read every game page (fermi-lab vs equatle share 21 on ci-deps at eb67568), and most look at each page by itself. Declare, per check and audited by reading it, which ones judge each page alone, and let merge-pr.py's (a'') ignore another page's change for those only.
