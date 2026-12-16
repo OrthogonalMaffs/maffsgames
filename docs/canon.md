@@ -2085,6 +2085,8 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
   are each covered; with the red-main check removed, or the run-only `check_main()` planted, the selftest fails.
 - Branch protection on GitHub is Jon's and is not changed by this script.
 
+**(a'') freshness, SMART-GUARD (16 Dec 2026).** A Gate or phone-fit run older than main's newest merge stands unless a merge made since that run began changed a file a check of the PR reads (the ci-deps map for the verifiers its Gate selected, plus the PR's own files), a CI file or a path in no known area, or anything at all when the PR ran every verifier; phone-fit goes stale on a shared path or a game it measured. Anything unreadable (compare failed or truncated, over 300 files, a checkout not at the PR's head) is stale. `--override` never waives it. Reason and detail: section 12, SMART-GUARD.
+
 ### 7.8.4 The gate: warn, then enforce (Jon, 27 Oct 2026, contract GATE-WARN-THEN-ENFORCE)
 
 Six stalls on 27 Oct 2026 had two causes. New gate rules failed from the day they came in, before existing code met them:
@@ -3697,10 +3699,7 @@ files, a checkout that is not at the PR's head. Phone-fit goes stale when a merg
 measured; a PR that measured nothing never does. The log line is "main gained N merge(s) since this PR's checks began; none
 touches what its checks read".
 
-Two assumptions beyond ci-deps.py's map, for review. The always-run site checks (check-theme, check-meta ...) read every page,
-so a merge to another game's page would make every PR stale; they look at one page at a time, so another game's or room's own
-files are treated as independent, while shared assets and the PR's own game are not. A selective verifier that names many games (apply-start-art.py) stays strict: a merge to another game's page makes a game PR's Gate stale until the map says that verifier reads one page at a time (a follow-up, not assumed here). And a verifier that every PR runs
-("always runs") is not counted as a reason on the merge's side. `--override` still never waives (a'').
+One reading, kept strict on review (Project Claude, 16 Dec 2026): the always-run site checks (check-theme, check-meta ...) and the selective verifiers that name many games (apply-start-art.py) count another game's or room's own files like any other read, so a merge to another game's page makes a game PR's Gate stale. Judging them page by page would be an assumption beyond ci-deps.py's map; it is a follow-up there, not here. An "always runs" selection is not a reason on its own: a verifier counts only where it reads a file of the PR and a file of main. `--override` still never waives (a'').
 
 ## CI-SPEED (Jon, 14 and 15 Dec 2026)
 

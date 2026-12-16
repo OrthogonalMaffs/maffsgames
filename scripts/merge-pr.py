@@ -695,17 +695,6 @@ def pr_files(api, pr):
     return _file_names(got, "the PR") if got else set()
 
 
-def _own_game(path, mine, game_slugs):
-    """False for a file that is one other game's or room's own: the site checks that run on every PR (check-theme,
-    check-meta ...) look at each page by itself, so a merge that changed another game's page cannot change what they find
-    on this PR's. The one assumption beyond ci-deps.py's map (SMART-GUARD, canon section 12); shared assets are not covered
-    by it, and neither is any game this PR touches."""
-    m = re.match(r"(games|escape-rooms)/([^/]+)/", path)
-    if not m or (m.group(1) == "escape-rooms" and m.group(2) == "assets") or (m.group(1) == "games" and m.group(2) not in game_slugs):
-        return True
-    return (m.group(1), m.group(2)) in mine
-
-
 def overlap_gate(deps, dmap, P, M):
     """None when nothing in M (the files main's merges changed since the Gate's run began) is read by a check the PR's
     Gate ran, else the reason. P: the paths the PR changes. Pure, apart from deps' own reads."""
@@ -723,12 +712,10 @@ def overlap_gate(deps, dmap, P, M):
         mine_p = [x for x in picked_p[s] if not x.startswith("always runs: ")]
         if real and mine_p:   # a check can only find something new where it reads a file of the PR and a file of main
             return "%s ran in this Gate and reads %s" % (s.replace("scripts/", ""), ", ".join(real[:3]))
-    slugs = set(deps.game_slugs())
-    mine = {(m.group(1), m.group(2)) for m in (re.match(r"(games|escape-rooms)/([^/]+)/", p) for p in P) if m}
     for s, info in sorted(dmap.items()):
         if info["selective"] or not any(deps.in_deps(p, info["deps"]) for p in P):
             continue
-        hit = [f for f in sorted(M) if deps.in_deps(f, info["deps"]) and _own_game(f, mine, slugs)]
+        hit = [f for f in sorted(M) if deps.in_deps(f, info["deps"])]
         if hit:
             return "%s runs on every PR and reads %s" % (s.replace("scripts/", ""), ", ".join(hit[:3]))
     return None
