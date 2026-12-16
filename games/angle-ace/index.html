@@ -855,7 +855,7 @@ const finishGame=MaffsLock.finishOnce(function(){
   }
   document.getElementById('statsLine').innerHTML=statsHTML;
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'angle-ace',level:currentLevel,score:score,questions_answered:total,accuracy:pct});
+  mfg('game_completed',{game_slug:'angle-ace',level:currentLevel,score:score,questions_answered:total,questions_correct:fullMarks});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('angle-ace',currentLevel,score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('angle-ace',currentLevel,score);}}
   show('results');
 });

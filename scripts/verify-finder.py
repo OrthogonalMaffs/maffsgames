@@ -101,7 +101,13 @@ def counts_for(cards, age_days=0):
 
 
 def most_played(cards, counts):
-    return [c['slug'] for c in sorted(cards, key=lambda c: (-counts['games'][c['slug']], title_key(c)))][:12]
+    use = counts['recent']['games'] if counts.get('recent') and any(counts['recent']['games'].values()) else counts['games']
+    return [c['slug'] for c in sorted(cards, key=lambda c: (-use.get(c['slug'], 0), title_key(c)))][:12]
+
+
+def with_recent(counts, games):
+    """The counts file as the redeployed Apps Script writes it: the same all-time figures plus the last 28 days."""
+    return dict(counts, recent={'days': 28, 'from': '2026-11-17', 'to': '2026-12-14', 'games': games})
 
 
 def open_page(browser, base, src, counts, tail='', size=(1280, 900)):
@@ -148,6 +154,28 @@ def view_faults(browser, base, src, cards):
             out.append('%s: shows %d games %s, expected %d %s' % (where, len(got), got[:12], len(want[view]), want[view][:12]))
         if current_tab(page) != [view]:
             out.append('%s: the tab marked current is %s' % (where, current_tab(page)))
+        # DAILY-FERMI: the Daily Fermi card is the Daily view's sixth tile and shows nowhere else.
+        card_on = page.locator('#dailyFermiCard').is_visible()
+        if card_on != (view == 'daily'):
+            out.append('%s: the Daily Fermi card is %s' % (where, 'showing' if card_on else 'missing'))
+        if view == 'daily' and card_on:
+            # DAILY-GRID: a tile in the Daily grid, the same size and look as the game cards beside it.
+            g = page.evaluate("""() => {
+              const t = document.getElementById('dailyFermiCard'), c = document.querySelector('a.game-card:not(.hidden)');
+              const tr = t.getBoundingClientRect(), cr = c.getBoundingClientRect();
+              return {inGrid: t.parentElement.id === 'gameGrid' && t === t.parentElement.lastElementChild, dw: Math.abs(tr.width - cr.width), cover: !!t.querySelector('.card-cover'),
+                      title: (t.querySelector('.card-title') || {}).textContent, play: !!t.querySelector('.play-btn'),
+                      border: getComputedStyle(t).borderTopWidth === getComputedStyle(c).borderTopWidth,
+                      shadow: getComputedStyle(t).boxShadow === getComputedStyle(c).boxShadow,
+                      inside: tr.left >= document.getElementById('gameGrid').getBoundingClientRect().left - 1 && tr.right <= document.getElementById('gameGrid').getBoundingClientRect().right + 1,
+                      asGameCard: t.matches('a.game-card')};
+            }""")
+            if not g['inGrid'] or not g['cover'] or g['title'] != 'Daily Fermi' or not g['play'] or not g['border'] or not g['shadow'] or not g['inside']:
+                out.append('%s: the Daily Fermi tile does not match the game cards: %s' % (where, g))
+            if g['asGameCard']:
+                out.append('%s: the Daily Fermi tile is a .game-card (search and counts would see it)' % where)
+            if g['dw'] > 2:
+                out.append('%s: the Daily Fermi tile is %.0f px off the width of a game card' % (where, g['dw']))
 
     # By load, by hash and by tab.
     for tail, view in [('', 'most-played'), ('#finder', 'most-played')] + [('#' + v, v) for v in VIEWS]:
@@ -169,6 +197,19 @@ def view_faults(browser, base, src, cards):
     compare(page, 'daily', 'the header Daily link')
     out += errors
     ctx.close()
+
+    # MOST-PLAYED-28D: the last 28 days rule when the file has them, in an order that differs from all time; with none, all time.
+    flipped = {c['slug']: (len(cards) - i) * 3 for i, c in enumerate(cards)}
+    for label, c in [('recent counts', with_recent(counts, flipped)), ('recent counts all zero', with_recent(counts, {}))]:
+        want_now = most_played(cards, c)
+        ctx, page, errors = open_page(browser, base, src, c)
+        got = shown(page)
+        if got != want_now:
+            out.append('%s: Most played shows %s, expected %s' % (label, got[:12], want_now[:12]))
+        if label == 'recent counts' and want_now == most_played(cards, counts):
+            out.append('%s: the test data does not tell the 28 days from all time' % label)
+        out += errors
+        ctx.close()
 
     # Counts the page cannot trust: All games, quietly.
     for label, bad in [('8 days old', counts_for(cards, 8)), ('missing', None), ('unreadable', '{not json')]:
@@ -371,6 +412,8 @@ def main():
                 plants = [
                     ('Most played lowest first', 'return b.n - a.n ||', 'return a.n - b.n ||',
                      lambda s: view_faults(browser, base, s, cards)),
+                    ('Most played ignores the last 28 days', "if (src && src.recent && typeof src.recent === 'object')", "if (false)",
+                     lambda s: view_faults(browser, base, s, cards)),
                     ('a fifth daily game', "'52dle', 'maffscards'];", "'52dle', 'maffscards', 'split-it'];",
                      lambda s: view_faults(browser, base, s, cards)),
                     ('a tile that finds nothing', 'data-q="area"', 'data-q="zzqx"',
@@ -379,6 +422,11 @@ def main():
                      '.js .site-header .site-nav{display:flex;}', lambda s: header_faults(browser, base, s, cards)),
                     ('the total left under the search box on a phone', '.answer-total-link{order:2;}',
                      '.answer-total-link{order:4;}', lambda s: header_faults(browser, base, s, cards)),
+                    ('the Daily Fermi tile drawn without the cards\' border', '.daily-tile{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--white);border:2px solid var(--ink)',
+                     '.daily-tile{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--white);border:0',
+                     lambda s: view_faults(browser, base, s, cards)),
+                    ('the Daily Fermi tile left outside the grid', "if (inDaily) main.appendChild(dfCard);", "",
+                     lambda s: view_faults(browser, base, s, cards)),
                     ('Level 4 sent as l4', "? 'level4' : level;", "? 'l4' : level;",
                      lambda s: filter_faults(browser, base, s, cards, decls)),
                 ]

@@ -686,7 +686,8 @@ function submitAnswer() {
       game_slug: 'think-of-a-number',
       level: resolvedLevel,
       question_index: currentIndex + 1,
-      correct: isCorrect
+      correct: isCorrect,
+      question_id: q.id
     });
   }
 }

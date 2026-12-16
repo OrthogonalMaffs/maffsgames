@@ -367,6 +367,47 @@ BOXES_JS = """() => {
 }"""
 
 
+# CALC-CLEAR-ON-RIGHT (Jon, 14 Dec 2026): a right answer clears the calculator, but not between the parts of one scenario
+# (CM2 finds k in sub-question 3 and uses it in sub-question 1): every right part but the last leaves the working, the last
+# clears it, a wrong answer never does. Played on every scenario, right answers typed as the bank holds them.
+CALC_JS = """() => {
+  const realTimeout = window.setTimeout; window.setTimeout = () => 0;
+  const out = [], seen = [];
+  try {
+    MaffsLock.FRESH_MS = 0;
+    const show = () => calc.display().result;
+    const prime = () => { calc.press('C'); ['2', '+', '3', '='].forEach(k => calc.press(k)); };
+    for (const [lv, items] of Object.entries(Q)) for (const q of items) {
+      G.questions = [q]; G.qIdx = 0; G.level = lv; G.sqIdx = 0; loadSQ(q);
+      const order = q.sq_order.filter(n => n <= 3 || (n === 4 && lv !== 'core'));
+      prime();
+      for (let i = 0; i < order.length; i++) {
+        const n = order[i], sq = q['sq' + n], last = i === order.length - 1;
+        document.getElementById('sqFb').innerHTML = '';
+        if (n === 2) {
+          const b = document.getElementById('sqInput');
+          const wrong = [...document.querySelectorAll('.mcq-btn')].findIndex((x, k) => k !== 0);
+          checkMCQ(0, true);
+        } else {
+          document.getElementById('sqInput').value = String(sq.answer);
+          if (n === 4) checkSQ4(); else checkNumSQ(n);
+        }
+        const want = last ? '0' : '5';
+        if (show() !== want) out.push(q.id + ' part ' + (i + 1) + ' of ' + order.length + ' (sq' + n + '): the calculator shows ' + show() + ', expected ' + want);
+        G.sqIdx++; if (!last) loadSQ(q);
+      }
+      seen.push(q.id);
+    }
+    // a wrong answer never clears
+    const q = Object.values(Q)[0][0];
+    G.questions = [q]; G.qIdx = 0; G.level = Object.keys(Q)[0]; G.sqIdx = q.sq_order.indexOf(1); loadSQ(q); prime();
+    document.getElementById('sqInput').value = '999999'; checkNumSQ(1);
+    if (show() !== '5') out.push(q.id + ': a wrong answer cleared the calculator');
+  } finally { window.setTimeout = realTimeout; }
+  return out.concat(seen.length ? [] : ['no scenario was played']);
+}"""
+
+
 def load(patch_js=None, play=True):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
@@ -383,6 +424,7 @@ def load(patch_js=None, play=True):
             bank = page.evaluate('JSON.parse(JSON.stringify(Q))')
             graphs, played = {}, {}
             played['__boxes__'] = page.evaluate(BOXES_JS)
+            played['__calc__'] = page.evaluate(CALC_JS)
             for lvl, items in bank.items():
                 for s in items:
                     if not play:
@@ -489,6 +531,13 @@ def selftest(bank, graphs, played):
     caught = bool(nb.get('__boxes__'))
     ok = ok and caught
     lines.append('  self-test %-34s %s' % ('ANSWER-BOX-TEXT: the box back to type=number', ('caught: ' + nb['__boxes__'][0][:90]) if caught else '*** MISSED ***'))
+    # CALC-CLEAR-ON-RIGHT: every part clearing, and the last part never clearing, must each fail the calculator test
+    for name, patch in (('CALC: every right part clears (no `more`)', "sqMore = function () { return false; };"),
+                        ('CALC: the last part keeps the working', "sqMore = function () { return true; };")):
+        _, _, cm = load("(() => { %s })()" % patch, play=False)
+        caught = bool(cm.get('__calc__'))
+        ok = ok and caught
+        lines.append('  self-test %-34s %s' % (name, ('caught: ' + cm['__calc__'][0][:90]) if caught else '*** MISSED ***'))
     scen = [s for lvl in bank.values() for s in lvl]
     for name, sid, tag in (('old sq1 band (CM1 735, 736 accepted)', 'CM1', 'marking (sq1 up)'),
                            ('old sq4 band (L4_1, 0 accepted)', 'L4_1', 'marking (sq4 zero)')):
@@ -516,6 +565,8 @@ def main():
     check_played(rep, scenarios, played)
     for f in played.get('__boxes__', []):
         rep.fail('BOX', 'answer box', f)
+    for f in played.get('__calc__', []):
+        rep.fail('CALC', 'calculator clears on a right answer', f)
     for f in rep.fails:
         print('FAIL ' + f)
     ok = not rep.fails

@@ -19,7 +19,7 @@ definition.
      Pages that never send game_started (the parents' guides, the hubs) can never carry aa and are only counted.
   2. In Chromium, with the real analytics.js served as https://maffsgames.co.uk (a Playwright route: nothing leaves the
      machine; the Sheet is read from the posts to the endpoint, GA4 from window.dataLayer), on one game per class name
-     and the game with no toggle: a start with the font off carries aa = false, and stays false when storage says on;
+     and a planted copy of a page with no toggle: a start with the font off carries aa = false, and stays false when storage says on;
      after a click on the page's own toggle the next start carries aa = true, and stays true when storage says off;
      the no-toggle game's start carries no aa; no other event carries aa. GA4 and the Sheet alike.
 
@@ -46,11 +46,21 @@ ANALYTICS = 'schools/assets/analytics.js'
 ORIGIN = 'https://maffsgames.co.uk'
 ENDPOINT_HOST = 'script.google.com'
 NOT_SERVED = ('docs/', 'scripts/', 'tools/')
-# The Chromium sample: one game per class name, and the one listed game with no toggle, each with the button that
-# switches that class (None: the first AA_TOGGLE match). spot-the-error and word-problem-decoder show two Aa buttons:
-# the shared #a11yToggle (accessible) and their older #a11yBtn (dyslexia, its own key); the second is clicked here.
+# The Chromium sample: one game per class name, and a page with no toggle, each with the button that switches that class
+# (None: the first AA_TOGGLE match). Every listed game has a toggle now (AA-EVERYWHERE, 15 Dec 2026: scripts/check-aa-everywhere.py
+# holds that), so the no-toggle case is a planted copy of Complex Converter with its toggle removed (no_toggle_copy()).
+NO_TOGGLE_PAGE = 'games/complex-converter/index.html'
 SAMPLE = (('split-it', 'accessible', None), ('boolean-blitz', 'accessible-mode', None),
-          ('spot-the-error', 'dyslexia', '#a11yBtn'), ('complex-converter', None, None))
+          ('spot-the-error', 'accessible', None), ('complex-converter', None, None))
+
+
+def no_toggle_copy():
+    """{repo path: text}: the page of SAMPLE's no-toggle case, the real page with its Aa button taken out."""
+    html = (ROOT / NO_TOGGLE_PAGE).read_text(encoding='utf-8')
+    out = re.sub(r'<button\b[^>]*\bid="a11yToggle"[^>]*>.*?</button>', '', html, count=1, flags=re.S)
+    if out == html:
+        raise ValueError('%s: no #a11yToggle button to take out for the no-toggle case' % NO_TOGGLE_PAGE)
+    return {NO_TOGGLE_PAGE: out}
 STORAGE_KEY = 'mfg_accessible'   # the games' own key; set here only to make storage and the class disagree
 
 SCRIPT_SRC = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["']([^"']+\.m?js)(?:\?[^"']*)?["']""", re.I)
@@ -274,7 +284,7 @@ def selftest():
     return false;""", """    var v = null;
     try { v = localStorage.getItem('mfg_accessible'); } catch (e) {}
     return v === 'true' || v === '1';""", name='the flag read from localStorage')
-    fails = judge(browse({ANALYTICS: storage}, toggle), aa_classes)
+    fails = judge(browse(dict(no_toggle_copy(), **{ANALYTICS: storage}), toggle), aa_classes)
     report('PLANT: an analytics.js that reads the flag from localStorage is caught (storage and the class disagree)',
            pc.is_caught([f for f in fails if 'the body says' in f]), fails[:3])
     print('Aa flag selftest: %d/%d passed' % (total - failed, total))
@@ -298,7 +308,7 @@ def main():
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print('FAIL: cannot check the Aa flag: %s' % exc)
         return 1
-    res = browse({}, toggle)
+    res = browse(no_toggle_copy(), toggle)
     errors += judge(res, aa_classes)
     for line in summary(res):
         print(line)

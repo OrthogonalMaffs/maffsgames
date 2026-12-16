@@ -783,7 +783,7 @@ def check_play(page, game, marvin, out, info):
     names = [e[0] for e in ev]
     if names != ['game_started', 'game_completed']:
         out.append('play vs %s: analytics sent %r, expected game_started and game_completed only' % (marvin, names))
-    elif ev[1][1] != 'main-' + marvin or ev[1][2] != gm['round'] or ev[1][3] != (gm['result']['winner'] == 'you'):
+    elif ev[1][1] != 'ks3' or ev[1][2] != gm['round'] or ev[1][3] != (gm['result']['winner'] == 'you'):
         out.append('play vs %s: game_completed %r' % (marvin, ev[1]))
     else:
         winner = 'you' if tally['you'] == 10 else 'marvin' if tally['marvin'] == 10 else 'draw'
@@ -1898,10 +1898,10 @@ def check_daily(br, base, html, game, out, info):
             out.append('daily board: the leaderboard note reads %r, expected %r' % (g['lbNote'], NO_BOARD))
         sent = [(e[0], e[1].get('mode'), e[1].get('challenge')) for e in g['ev']]
         detail = 'you 10 · Marvin 3 · ties 0 · win · ten · challenge · daily'
-        if sent != [('game_started', 'daily', True), ('game_completed', 'daily', True)]:
-            out.append("daily analytics: a daily game sent %r, expected game_started and game_completed with mode 'daily' and challenge true" % sent)
-        elif g['ev'][1][1].get('detail') != detail or g['ev'][1][1].get('level') != 'main-hard':
-            out.append('daily analytics: game_completed detail %r on level %r, expected %r on main-hard' % (g['ev'][1][1].get('detail'), g['ev'][1][1].get('level'), detail))
+        if sent != [('game_started', 'daily:main-hard', True), ('game_completed', 'daily:main-hard', True)]:
+            out.append("daily analytics: a daily game sent %r, expected game_started and game_completed with mode 'daily:main-hard' and challenge true" % sent)
+        elif g['ev'][1][1].get('detail') != detail or g['ev'][1][1].get('level') != 'ks3':
+            out.append('daily analytics: game_completed detail %r on level %r, expected %r on ks3' % (g['ev'][1][1].get('detail'), g['ev'][1][1].get('level'), detail))
         dumped = json.dumps(g['ev'], ensure_ascii=False)
         for what, secret in (('the code', g['code'] or '?'), ('the date', day), ("Jon's line", 'Zebra'), ("Jon's rounds", '77')):
             if secret in dumped:
@@ -1910,14 +1910,14 @@ def check_daily(br, base, html, game, out, info):
         page.evaluate('window.__ev = []; window.__sub = []')
         page.click('#againBtn')
         n = page.evaluate("[MC.ui.state(), MC.ui.game().challenge, MC.daily.playing(), MC.ui.game().you, window.__ev.map(e => [e[0], e[1].mode, e[1].challenge])]")
-        if n[0] not in ('choosing', 'marvin') or n[1] != py_day_code(day) or not n[2] or n[3] != g['you'] or n[4] != [['game_started', 'daily', True]]:
+        if n[0] not in ('choosing', 'marvin') or n[1] != py_day_code(day) or not n[2] or n[3] != g['you'] or n[4] != [['game_started', 'daily:main-hard', True]]:
             out.append("daily, Play again: %r, expected today's deal again (%s, the same piles, mode 'daily')" % (n, py_day_code(day)))
         # and a normal game afterwards is a normal game: its own modes, challenge false, on the board
         page.evaluate("MC.ui.next(); window.__ev = []; window.__sub = []; MC.ui.set('deck', 'main'); MC.ui.set('length', 'ten'); MC.ui.set('marvin', 'easy'); MC.ui.start();"
                       " MC.ui.rig([64, 1], [2, 7], 13, {you: 9, marvin: 3}, 0); MC.ui.tap('sof'); MC.ui.tap('sof'); MC.ui.next()")
         n = page.evaluate("[MC.daily.playing(), window.__sub, window.__ev.map(e => [e[0], e[1].mode, e[1].challenge, e[1].detail || null])]")
-        if n != [False, [['maffscards', 'main-easy', 13, 13]], [['game_started', 'first-to-10', False, None],
-                                                              ['game_completed', 'first-to-10', False, 'you 10 · Marvin 3 · ties 0 · win · ten']]]:
+        if n != [False, [['maffscards', 'main-easy', 13, 13]], [['game_started', 'first-to-10:main-easy', False, None],
+                                                              ['game_completed', 'first-to-10:main-easy', False, 'you 10 · Marvin 3 · ties 0 · win · ten']]]:
             out.append('daily, a normal game afterwards: %r, expected a first-to-10 game with challenge false and its score submitted' % n)
         out.extend('page error (%s): %s' % (tag, e) for e in errs if 'production host' not in e)
         ctx.close()

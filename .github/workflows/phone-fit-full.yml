@@ -112,12 +112,20 @@ jobs:
       || needs.changed.outputs.shared == 'true' || needs.changed.outputs.games != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read               # the container image is a ghcr.io package (CI-IMAGE)
     strategy:
       fail-fast: false             # every mode runs to the end even after one fails, so one run reports every failure
       matrix:
         mode: [normal, aa, laptop, contrast-normal, contrast-aa]
     container:
-      image: mcr.microsoft.com/playwright/python:v1.63.0-noble   # check-site.yml's; requirements-ci.txt pins the same version
+      # check-site.yml's image: GitHub's copy (ci-image.yml) of mcr.microsoft.com/playwright/python:v1.63.0-noble, by digest;
+      # requirements-ci.txt pins the same Playwright version (CI-IMAGE, 14 Dec 2026)
+      image: ghcr.io/orthogonalmaffs/playwright-python@sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
       options: >-
         --ipc=host
         --add-host=script.google.com:0.0.0.0

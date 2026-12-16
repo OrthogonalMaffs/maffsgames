@@ -74,6 +74,7 @@ canvas{display:block;width:100%;height:auto}
 .results .stats{color:var(--muted);margin-bottom:1.2rem;line-height:1.8;font-size:.88rem}
 .play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+body.accessible{--aa-lh:1.7}   /* blocks without a rule of their own: 1.7 (1.8 fails the phone fit at 375x667 by 1 px) */
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -443,7 +444,7 @@ function handleAnswer(btn){
   const correctVal=q.correct_override||q.correct;
   const ok=btn.dataset.val===correctVal;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===correctVal)b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'coordinate-geometry-dash',level:level,correct:ok,question_index:total});
+  mfg('question_answered',{game_slug:'coordinate-geometry-dash',level:level,correct:ok,question_index:total,question_text:[q.ctx,q.q].filter(Boolean).join(' | ')});
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));correctN++}
   else{btn.classList.add('wrong')}
   updateHUD();showExplain(q,ok);
@@ -472,7 +473,7 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('finalScore').textContent=score;
   document.getElementById('statsLine').innerHTML='Coordinate Geometry Dash<br>'+correctN+'/'+total+' correct ('+pct+'%)<br>'+(level==='gcse'?'GCSE':'A-Level');
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'coordinate-geometry-dash',level:level,score:score,questions_answered:total,accuracy:pct});
+  mfg('game_completed',{game_slug:'coordinate-geometry-dash',level:level,score:score,questions_answered:total,questions_correct:correctN});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('coordinate-geometry-dash',level,score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('coordinate-geometry-dash',level,score);}}
   show('results');
 });

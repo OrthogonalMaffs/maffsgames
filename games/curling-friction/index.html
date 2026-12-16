@@ -292,7 +292,7 @@ function handle(btn,q){
   if(!MaffsLock.lock(document.getElementById('options')))return;
   const s=(Date.now()-qStartTime)/1000;const ok=btn.dataset.val===q.correct;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'curling-friction',level:level,correct:ok,question_index:qIdx+1});
+  mfg('question_answered',{game_slug:'curling-friction',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ctx,q.q,q.ask].filter(Boolean).join(' | ')});
   animateStone(q,ok);
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done');
     document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;MaffsLock.timer(adv,1800)}
@@ -327,7 +327,7 @@ function closeSolution(){
   adv();
 }
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
-const end=MaffsLock.finishOnce(function(){const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'curling-friction',level:level,score:score,questions_answered:totalQ,accuracy:pct});
+const end=MaffsLock.finishOnce(function(){const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'curling-friction',level:level,score:score,questions_answered:totalQ,questions_correct:correctCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('curling-friction',level,score,totalQ).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('curling-friction',level,score);}}show('results');MaffsLock.screen(document.getElementById('results'))});
 function showMenu(){show('menu')}
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();

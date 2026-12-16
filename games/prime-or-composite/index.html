@@ -405,7 +405,7 @@ function markResult(wasCorrect,timedOut){
   const q=questions[qIdx];
   const elapsed=(Date.now()-timerStart)/1000;
   total++;
-  mfg('question_answered',{game_slug:'prime-or-composite',level:'all',question_index:total,correct:wasCorrect});
+  mfg('question_answered',{game_slug:'prime-or-composite',level:'all',question_index:total,correct:wasCorrect,question_id:'n'+q.n});
 
   if(wasCorrect){
     correct++;

@@ -149,6 +149,8 @@ MIGRATED = [
     "games/as-you-can-see/index.html",
     # Contract Y-SO-STEEP-REDESIGN (2 Dec 2026): a rebuilt game joins in its own build (canon 7.5.9).
     "games/y-so-steep/index.html",
+    # Contract FREE-TEXT (15 Dec 2026): The HC Factor joins in the build that gave it a typed answer box (canon 7.5.9).
+    "games/hc-factor/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -165,7 +167,7 @@ curling-friction decimal-detective differentiation-duel dimension-checker distin
 eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
 factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
 fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
-hc-factor how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
+how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
