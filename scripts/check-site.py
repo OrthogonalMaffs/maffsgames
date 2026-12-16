@@ -521,19 +521,16 @@ def scan_source(src, relpath):
 #   function whose parameter reaches a sink (free-daily-pizza's dailySet(date) -> seedOf -> mulberry32).
 # A finding is allowed only by CLOCK_SEED_ALLOW, which names file, functions and reason; it is allowed
 # when one of the entry's functions lies on its chain (where the finding is, the sinks it reaches, the
-# helpers its value came through). An entry whose function no longer exists in its file fails (stale).
+# helpers its value came through). An entry whose function no longer exists in its file fails (stale), and
+# so does an entry that allows no finding (unused exception).
+# No daily game has an entry (contract UK-DAY, Jon, 14 Dec 2026): the day reaches a daily seed only through
+# schools/assets/uk-day.js (MaffsDay, canon 7.1.6), which the scan does not read because it lies outside
+# games/ and escape-rooms/. A daily page that reads the clock for itself is a finding like any other.
 
 CLOCK_READ = re.compile(r"\bDate\s*\.\s*now\s*\(|\bnew\s+Date\s*\(\s*\)|\bperformance\s*\.\s*now\s*\(")
 GENERATOR_NAME = re.compile(r"^(?:mulberry32|srng|seededRng|seededRandom|makeRng|rng|sfc32|xorshift\w*|splitmix\w*)$")
 SEED_NAME = re.compile(r"seed", re.IGNORECASE)
-CLOCK_SEED_ALLOW = [
-    {"file": "games/equatle/index.html", "functions": ["dailyTarget"],
-     "reason": "daily puzzle, the same for everyone all day by design (Jon, option A, 12 Nov 2026)"},
-    {"file": "games/free-daily-pizza/index.html", "functions": ["dailySet", "ukDate"],
-     "reason": "daily pizza set, the same all day by design (Jon, option A, 12 Nov 2026)"},
-    {"file": "games/maffscards/index.html", "functions": ["dayCode"],
-     "reason": "today's deal, the same for everyone all UK day by design (Jon, 25 Nov 2026; contract DAILY-DEAL)"},
-]
+CLOCK_SEED_ALLOW = []   # {"file", "functions", "reason"}; none for a daily game (contract UK-DAY)
 JS_WORDS = {"var", "let", "const", "function", "return", "if", "else", "for", "while", "do", "switch", "case",
             "break", "continue", "new", "typeof", "instanceof", "in", "of", "this", "null", "true", "false",
             "undefined", "void", "delete", "try", "catch", "finally", "throw", "async", "await", "yield",
@@ -812,14 +809,15 @@ def clock_seed_targets():
 
 
 def clock_seed_check(texts, allow):
-    """(failures, allowed) over {relpath: raw text}: findings no entry allows, and stale entries."""
-    failures, allowed, defined = [], [], {}
+    """(failures, allowed) over {relpath: raw text}: findings no entry allows, stale entries and unused ones."""
+    failures, allowed, defined, used = [], [], {}, set()
     for rel, raw in sorted(texts.items()):
         js = extract_inline_scripts(raw) if rel.endswith(".html") else raw
         found, defined[rel] = clock_seed_scan(strip_js_noise(js), rel)
         for h in found:
             entry = next((e for e in allow if e["file"] == rel and set(e["functions"]) & set(h["chain"])), None)
             if entry:
+                used.add(id(entry))
                 h["reason"] = entry["reason"]
                 allowed.append(h)
             else:
@@ -830,6 +828,10 @@ def clock_seed_check(texts, allow):
             failures.append({"file": e["file"], "line": 0, "function": ", ".join(gone), "chain": [],
                              "detail": "stale exception: CLOCK_SEED_ALLOW names %s, which %s no longer defines"
                                        % (", ".join(gone), e["file"])})
+        elif id(e) not in used:
+            failures.append({"file": e["file"], "line": 0, "function": ", ".join(e["functions"]), "chain": [],
+                             "detail": "unused exception: CLOCK_SEED_ALLOW entry for %s allows no finding"
+                                       % ", ".join(e["functions"])})
     return failures, allowed
 
 
@@ -856,6 +858,11 @@ CLOCK_SEED_PLANTS = [
        "    var today = new Date(); qs = session(n, dayNumber(today));")]),
     ("an allow-list entry whose function no longer exists", "games/equatle/index.html",
      {"file": "games/equatle/index.html", "functions": ["dailyTargetGone"], "reason": "plant"}, []),
+    ("equatle's dailyTarget seed read from the device's clock again, in a scratch copy", "games/equatle/index.html", None,
+     [("const p=MaffsDay.ukParts(), seed=p.y*10000+p.m*100+p.d;",
+       "const d=new Date(), seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();")]),
+    ("an allow-list entry that allows nothing", "games/equatle/index.html",
+     {"file": "games/equatle/index.html", "functions": ["dailyTarget"], "reason": "plant"}, []),
 ]
 
 

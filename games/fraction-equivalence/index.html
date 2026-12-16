@@ -390,7 +390,7 @@ function guess(val){
   if(!MaffsLock.lock(ynRow))return;
   clearInterval(timerInt);
   const correct=val===cur.equiv;
-  mfg('question_answered',{game_slug:'fraction-equivalence',level:gameLevel,correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'fraction-equivalence',level:gameLevel,correct:correct,question_index:qNum,question_id:cur.n1+'/'+cur.d1+'v'+cur.n2+'/'+cur.d2});
   const fb=document.getElementById('feedback');
   if(correct){window._feCorrect=(window._feCorrect||0)+1;
     score+=10+streak*2;streak++;

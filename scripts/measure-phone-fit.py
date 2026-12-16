@@ -84,6 +84,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import local_browser  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("check_site", os.path.join(HERE, "check-site.py"))
 cs = importlib.util.module_from_spec(_spec)
@@ -1755,6 +1756,7 @@ def main():
                     help="WxH,WxH,... (report mode: measured, judged against nothing, never exits 1), e.g. 1366x768,1280x720")
     ap.add_argument("--json", help="also write every raw measurement to this file")
     args = ap.parse_args()
+    print(local_browser.line(), flush=True)
     if args.laptop:
         if args.aa:
             sys.exit("--laptop judges normal mode only (ruling R2); drop --aa")

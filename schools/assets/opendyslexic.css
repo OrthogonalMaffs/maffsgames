@@ -1,3 +1,13 @@
 @font-face{font-family:'OpenDyslexic';src:url('fonts/opendyslexic/OpenDyslexic-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'OpenDyslexic';src:url('fonts/opendyslexic/OpenDyslexic-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:'OpenDyslexic';src:url('fonts/opendyslexic/OpenDyslexic-Italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+
+/* AA-EVERYWHERE (Jon, 15 Dec 2026): Aa is one thing on every page: the OpenDyslexic font (each page's own rule) and page-wide
+   spacing, set here so a page that has no rule of its own gets it too. A page's own, later rule on the same selector wins;
+   pills and tags that set letter-spacing:0 for themselves keep it. scripts/check-aa-everywhere.py measures it on every game
+   and escape room. */
+body.accessible,body.accessible-mode{letter-spacing:var(--aa-ls,.03em);word-spacing:var(--aa-ws,.06em);--aa-lh:1.8}
+/* A page's own rule for a block (its options, cards, feedback, paragraphs) always wins, so it keeps the fold it was fitted to: this rule has no specificity, and nothing here is inherited. The letter and word spacing (0.03em, 0.06em; a page sets --aa-ls and --aa-ws to change it) is small on purpose: games' fold checks (Aa on a 320 px phone) fail when text wraps more. An inline style="line-height:1.5" beats any rule here: write it line-height:var(--aa-lh,1.5), 1.5 with Aa off and 1.8 with it on. */
+:where(body.accessible,body.accessible-mode) :where(p,li,dd,blockquote,figcaption){line-height:var(--aa-lh)}
+/* The intro and start-screen text blocks are not fitted to a fold, so they take the wider line height even where a page sets its own. */
+body.accessible :is(.start-sub,.start-desc,.menu-info,.menu-sub,.mode-info,.correction-notice,.unlisted,.story,.lede,.sub,.intro-foot),body.accessible-mode :is(.start-sub,.start-desc,.menu-info,.menu-sub,.mode-info,.correction-notice,.unlisted,.story,.lede,.sub,.intro-foot){line-height:var(--aa-lh)}

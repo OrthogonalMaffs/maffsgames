@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: End-of-task helper (end-task.py: a squash-merged branch is removed; an unmerged branch, an extra local commit and a dirty worktree each refuse; gh stubbed; costly ignored outputs kept before removal) | --selftest
+# ci-line: End-of-task helper (end-task.py: a squash-merged branch is removed; a branch closed and replaced by a merged PR is removed; an unmerged or unreplaced branch, an extra local commit and a dirty worktree each refuse; gh stubbed; costly ignored outputs kept before removal) | --selftest
 # ci-deps: scripts/bg.py
 """Remove a finished task's worktree and local branch, only when that is safe (RULINGS-12OCT, 12 Oct 2026).
 
@@ -8,7 +8,9 @@
 
 This repo squash-merges every PR, so a merged branch's tip is never an ancestor of main and `git branch -d`
 refuses. This helper checks instead, then deletes. It deletes only when ALL hold:
-  1. the branch's PR is MERGED (REST: gh api repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=all; no GraphQL);
+  1. the branch's PR is MERGED (REST: gh api repos/{owner}/{repo}/pulls?head=<owner>:<branch>&state=all; no GraphQL),
+     or CLOSED with a MERGED PR named as its replacement on a line of its body or a comment that has a word like
+     "superseded" or "replaced" (END-TASK-CLOSED); a closed PR with no merged replacement still refuses;
   2. the local tip equals the PR's headRefOid (nothing local that was not in the PR);
   3. the branch's worktree, if it has one, is clean (git status --porcelain is empty).
 Then, first, it stops what the session registered through scripts/bg.py (<worktree>/.claude/pids.json: each process
@@ -24,7 +26,7 @@ results, from paid API batches) and dist-packs/ (the built printable packs), to 
 see them; on 29 Nov 2026 an end-task deleted the raw results of an answer-audit run that way. A copy that fails
 refuses, and nothing is deleted. data/banks/ is not kept: scripts/extract-banks.py rebuilds it free.
 """
-import contextlib, datetime, io, json, os, shutil, signal, subprocess, sys, tempfile, time
+import contextlib, datetime, io, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 
 
 def run(args, cwd=None):
@@ -231,6 +233,46 @@ def gh_pr(branch, cwd=None):
         return None
 
 
+REPLACED_WORDS = re.compile(r"supersed|replac|redone|rebuilt|carried (?:in)?to|moved to|instead", re.I)
+
+
+def replacement_from(texts, own, is_merged):
+    """The number of a merged PR that a closed PR's body or comments name as its replacement, or None.
+    Only a line with a replacement word ("Superseded by #1068", "replaced by #12") counts, so a PR the text merely
+    mentions ("built on #1064") never does. is_merged(n) says whether PR n is merged."""
+    for text in texts:
+        for line in str(text or "").splitlines():
+            if REPLACED_WORDS.search(line):
+                for m in re.findall(r"(?<![\w/])#(\d+)", line):
+                    n = int(m)
+                    if n != own and is_merged(n):
+                        return n
+    return None
+
+
+def gh_merged_replacement(branch, cwd=None):
+    """The merged PR that replaced the branch's closed PR, read through the REST API, or None."""
+    def api(path):
+        r = run(["gh", "api", path], cwd)
+        try:
+            return json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            return None
+    pulls = api("repos/{owner}/{repo}/pulls?head={owner}:%s&state=all&per_page=30" % branch)
+    nums = [x["number"] for x in pulls if isinstance(x, dict) and isinstance(x.get("number"), int)] if isinstance(pulls, list) else []
+    if not nums:
+        return None
+    own = max(nums)
+    pr = api("repos/{owner}/{repo}/pulls/%d" % own) or {}
+    comments = api("repos/{owner}/{repo}/issues/%d/comments" % own)
+    texts = [pr.get("body")] + [c.get("body") for c in (comments if isinstance(comments, list) else []) if isinstance(c, dict)]
+
+    def is_merged(n):
+        other = api("repos/{owner}/{repo}/pulls/%d" % n)
+        return bool(isinstance(other, dict) and other.get("merged_at"))
+    return replacement_from(texts, own, is_merged)
+
+
 def worktrees(repo):
     """[(path, branch or None)] from git worktree list --porcelain; the first is the primary checkout."""
     out, cur = [], None
@@ -243,7 +285,7 @@ def worktrees(repo):
     return [tuple(w) for w in out]
 
 
-def plan(branch, repo, gh=gh_pr, cwd=None):
+def plan(branch, repo, gh=gh_pr, cwd=None, replaced=gh_merged_replacement):
     """(None, worktree path or None) if safe to remove, else (the failed condition, None)."""
     tip = run(["git", "rev-parse", "--verify", "-q", "refs/heads/" + branch], repo)
     if tip.returncode != 0:
@@ -252,7 +294,12 @@ def plan(branch, repo, gh=gh_pr, cwd=None):
     pr = gh(branch)
     if not pr or "state" not in pr or "headRefOid" not in pr:
         return "gh cannot report a PR for %s (state and headRefOid)" % branch, None
-    if pr["state"] != "MERGED":
+    if pr["state"] == "CLOSED":                # closed unmerged: fine only if a merged PR is named as its replacement
+        n = replaced(branch)
+        if not n:
+            return "the PR for %s is CLOSED, not MERGED, and no merged PR is named as its replacement" % branch, None
+        print("the PR for %s was closed and replaced by merged PR #%d" % (branch, n))
+    elif pr["state"] != "MERGED":
         return "the PR for %s is %s, not MERGED" % (branch, pr["state"]), None
     if pr["headRefOid"] != tip:
         return ("the local tip %s is not the PR's head %s: there is a local commit the PR does not have"
@@ -271,8 +318,8 @@ def plan(branch, repo, gh=gh_pr, cwd=None):
     return None, wt
 
 
-def end_task(branch, repo, gh=gh_pr, cwd=None, keep_root=None):
-    fail, wt = plan(branch, repo, gh, cwd)
+def end_task(branch, repo, gh=gh_pr, cwd=None, keep_root=None, replaced=gh_merged_replacement):
+    fail, wt = plan(branch, repo, gh, cwd, replaced)
     if fail:
         print("REFUSED: %s\nNothing was deleted." % fail)
         return 1
@@ -416,6 +463,29 @@ def selftest():
         wt, tip = make("open-pr")
         check("PR not merged: refuses, nothing deleted",
               end_task("open-pr", repo, stub("OPEN", tip), cwd=td) == 1 and exists("open-pr") and os.path.isdir(wt))
+
+        wt, tip = make("closed-replaced")
+        check("closed, replaced by a merged PR: cleaned up",
+              end_task("closed-replaced", repo, stub("CLOSED", tip), cwd=td, replaced=lambda b: 1068) == 0
+              and not exists("closed-replaced") and not os.path.exists(wt))
+        wt, tip = make("closed-alone")
+        check("closed, no replacement: refuses, nothing deleted",
+              end_task("closed-alone", repo, stub("CLOSED", tip), cwd=td, replaced=lambda b: None) == 1
+              and exists("closed-alone") and os.path.isdir(wt))
+        wt, tip = make("closed-extra")
+        open(os.path.join(wt, "more.txt"), "w", newline='').write("m\n")
+        g("add", ".", cwd=wt), g("commit", "-qm", "local only", cwd=wt)
+        check("closed and replaced but with an extra local commit: still refuses",
+              end_task("closed-extra", repo, stub("CLOSED", tip), cwd=td, replaced=lambda b: 1068) == 1 and exists("closed-extra"))
+        isz = lambda n: n == 1068
+        check("replacement text: 'Superseded by #1068' with #1068 merged names it",
+              replacement_from(["Superseded by #1068, redone from fresh origin/main."], 1066, isz) == 1068)
+        check("replacement text: a merely mentioned merged PR is not a replacement",
+              replacement_from(["Built on #1068, as the plan says."], 1066, isz) is None)
+        check("replacement text: an unmerged or own-number replacement does not count",
+              replacement_from(["replaced by #1069"], 1066, isz) is None and replacement_from(["replaced by #1068"], 1068, isz) is None)
+        check("replacement text: found in a later comment; empty and None texts are fine",
+              replacement_from([None, "", "nothing here", "Replaced by #1068"], 1066, isz) == 1068)
 
         wt, tip = make("extra")
         open(os.path.join(wt, "more.txt"), "w", newline='').write("m\n")
