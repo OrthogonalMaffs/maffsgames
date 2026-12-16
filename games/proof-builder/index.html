@@ -646,7 +646,7 @@ const endGame=MaffsLock.finishOnce(function(){
   window._ggAbandoned=false;
   cancelAnimationFrame(timerRAF);
   const pct=totalAnswered>0?Math.round(correctCount/totalAnswered*100):0;
-  mfg('game_completed',{game_slug:'proof-builder',level:level,score:score,questions_answered:totalAnswered,accuracy:pct});
+  mfg('game_completed',{game_slug:'proof-builder',level:level,score:score,questions_answered:totalAnswered,questions_correct:correctCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('proof-builder',level,score,totalAnswered).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('proof-builder',level,score);}}
   let t='Keep Practising!';
   if(pct>=90)t='Outstanding!';
