@@ -157,11 +157,11 @@ MIGRATED = [
     "fermi-lab",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "probability-pioneer",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "proof-builder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "expected-damage",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
-    "expected-damage",
-    
+        
     "new-shapes", 
         "trig-worms", "modular-battle",
     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
