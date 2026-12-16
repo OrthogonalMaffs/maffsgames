@@ -8,6 +8,11 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## PHONE-OVERFLOW-TWO: Trig Wars and the spec map stop scrolling sideways on a 320px phone (lane: either; tier: Small)
+
+What: todo 1.34, the two oldest live faults on listed pages and in no lane's list (Project Claude, 16 Dec 2026). scripts/checker-allowlist.json tier1_phone_overflow: games/trig-wars/index.html at load and start, 711px wide (div.top-bar; canvas#battlefield; div.game-ui), and spec-map/index.html at load, 540px (span.spec-board; table). Fix each page's own layout so it fits 320px (the canvas scaled to its container with its aspect ratio kept, the spec map's table able to wrap or scroll inside its own box, never the page), remove each allowlist entry in the PR that fixes it (Tier 1 fails a stale entry), and rewrite todo 1.34 (TODO-TRIM). Trig Wars must stay playable: the angle and power controls reachable and the shot visible at 320x568. One PR per page or one for both. A /updates/ line for each.
+
+
 ## OP-CLAIM: OP for Secondary stops making an unsourced claim and loses its emoji (lane: either; tier: Small)
 
 What: Project Claude, 16 Dec 2026; Jon agreed 16:40. op/index.html:474 states as fact "The biggest predictor of a student struggling in Year 7 maths isn't which primary school they attended - it's a small number of specific gaps arriving from Year 6." with no source; a teacher can't check it (the platform's "the maths must be right" covers claims too). Reword it as a plain statement of what the page does, no claim about predictors, e.g. "Year 7 builds on a few things from Year 6: negative numbers, the first steps of algebra, substituting into formulae and decimals. These games practise exactly those." Also op/index.html:337 starts "&#128197; Starting secondary in September?": remove the decorative calendar emoji (canon §7.5, no decorative emoji on the portal). Check the rest of /op/ for any other unsourced claim or emoji and fix them the same way. A /updates/ line. Done when: the page makes no claim it can't back and shows no emoji.
@@ -139,10 +144,6 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
-
-## PHONE-OVERFLOW-TWO: Trig Wars and the spec map stop scrolling sideways on a 320px phone (lane: either; tier: Small)
-
-What: todo 1.34, the two oldest live faults on listed pages and in no lane's list (Project Claude, 16 Dec 2026). scripts/checker-allowlist.json tier1_phone_overflow: games/trig-wars/index.html at load and start, 711px wide (div.top-bar; canvas#battlefield; div.game-ui), and spec-map/index.html at load, 540px (span.spec-board; table). Fix each page's own layout so it fits 320px (the canvas scaled to its container with its aspect ratio kept, the spec map's table able to wrap or scroll inside its own box, never the page), remove each allowlist entry in the PR that fixes it (Tier 1 fails a stale entry), and rewrite todo 1.34 (TODO-TRIM). Trig Wars must stay playable: the angle and power controls reachable and the shot visible at 320x568. One PR per page or one for both. A /updates/ line for each.
 
 ## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
 
