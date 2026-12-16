@@ -73,10 +73,12 @@ jobs:
   plan:
     name: Plan (which content verifiers this change needs)
     runs-on: ubuntu-24.04          # pinned: see the coverage job
-    # 10, not 5: the map is built once for the self-test and the selection (PLAN-MAP-ONCE, 3 Dec 2026: a typical Plan ~3 min,
-    # 29 runs of 1-2 Dec less the second build), but ci-groups.py --worst-case builds its own on a gate PR (~2.5-3.5 min
-    # more; todo PLAN-MAP-ONCE). Jon's freeze exception, 29 Oct 2026.
-    timeout-minutes: 15            # a gate PR's Plan took 12+ min on 15 Dec 2026 (select 3.5, groups 3.4, worst-case 4+): cancelled at 10; CI-SPEED/PLAN-SPEED bring it back to 10
+    # 10 (PLAN-SPEED, 16 Dec 2026). The dependency map was the Plan's cost, not the proofs: ci-deps.py parsed and walked
+    # every imported module once per verifier (bank_common.py about 200 times: 3,787 parses, 95,230 page scans), 190 s a build,
+    # and a gate PR built it several times (12+ min, cancelled at 10, then given 15). It is built once per process from each
+    # file read once, 6 s, the same map for all 257 scripts. Measured on a local run and the CI step times of 49679406490 and 49695981487: ordinary one-game PR about 40 s
+    # of work (checkout 11, pip 5, selection and its proofs 11, groups 3); a gate PR adds the worst-case test, about 10 s.
+    timeout-minutes: 10
     outputs:
       run_all: ${{ steps.select.outputs.run_all }}
       selected: ${{ steps.select.outputs.selected }}
@@ -153,7 +155,7 @@ jobs:
     needs: content
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 10            # temporary, like the Plan's 15: on a gate PR it rebuilds the dependency map (~4-5 min); PLAN-SPEED removes the repeated builds
+    timeout-minutes: 5             # PLAN-SPEED, 16 Dec 2026: back to 5; it builds the dependency map (6 s) only when a line grew or is over the limit
     permissions:
       contents: read
       actions: read                # download-artifact from this run

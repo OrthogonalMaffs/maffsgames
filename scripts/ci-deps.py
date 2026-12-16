@@ -180,6 +180,33 @@ def declares_no_literals(text):
     return False
 
 
+_FACTS = {}            # (ROOT, path, size, mtime_ns) -> what one file says, read once per process (PLAN-SPEED)
+
+
+def _stamp(path):
+    st = os.stat(os.path.join(ROOT, path))
+    return (ROOT, path, st.st_size, st.st_mtime_ns)
+
+
+def _script_facts(script):
+    """(text, string literals, imported top-level modules) of a script. Parsing a script is the map's cost: bank_common.py
+    is imported by about 200 verifiers and was parsed and walked once per verifier (3,787 parses, 190 s). The facts are a
+    pure function of the file, keyed by its size and modification time, so a test that rewrites the file sees the change."""
+    key = ("py",) + _stamp(script)
+    hit = _FACTS.get(key)
+    if hit is None:
+        text = open(os.path.join(ROOT, script), encoding="utf-8").read()
+        tree = ast.parse(text)
+        mods = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                mods |= {a.name.split(".")[0] for a in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                mods.add(node.module.split(".")[0])
+        hit = _FACTS[key] = (text, py_literals(tree), frozenset(mods))
+    return hit
+
+
 def script_deps(script, seen=None, origin=OWN, files_only=False, no_literals=declares_no_literals):
     """(paths, [(text, is_join, origin)]) for a script and, recursively, the local modules it imports. files_only:
     below a site-wide check, or in a module that declares "# ci-deps-literals: none" (no_literals reads that from its
@@ -188,18 +215,11 @@ def script_deps(script, seen=None, origin=OWN, files_only=False, no_literals=dec
     if (script, files_only) in seen or not exists(script):
         return set(), []
     seen.add((script, files_only))
-    text = open(os.path.join(ROOT, script), encoding="utf-8").read()
-    tree = ast.parse(text)
+    text, own, imported = _script_facts(script)
     files_only = files_only or no_literals(text)
     paths = {script}
-    own = py_literals(tree)
     lits = [] if files_only else [(t, j, origin) for t, j in own]
-    mods = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            mods |= {a.name.split(".")[0] for a in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            mods.add(node.module.split(".")[0])
+    mods = set(imported)
     for t, _ in own:                                 # importlib by file: spec_from_file_location("x", ".../x.py")
         if t.endswith(".py") and exists("scripts/" + os.path.basename(t)):
             mods.add(os.path.basename(t)[:-3])
@@ -304,13 +324,14 @@ def src_hazard(text):
     return False
 
 
-def page_deps(page, seen=None, hazards=None):
-    """Local files a page (or a JS/CSS file) loads, transitively; hazards = computed-path loads found."""
-    seen = set() if seen is None else seen
-    hazards = [] if hazards is None else hazards
-    if page in seen or not exists(page):
-        return seen, hazards
-    seen.add(page)
+def _page_ops(page):
+    """What one page (or JS/CSS file) asks for, in the order it asks: [("load", path) | ("hazard", text)]. A pure function
+    of the file (read and scanned once per process, keyed like _script_facts); page_deps replays it."""
+    key = ("page",) + _stamp(page)
+    hit = _FACTS.get(key)
+    if hit is not None:
+        return hit
+    ops = []
     text = open(os.path.join(ROOT, page), encoding="utf-8", errors="replace").read()
     base = os.path.dirname(page)
     for m in REF.finditer(text):
@@ -318,21 +339,37 @@ def page_deps(page, seen=None, hazards=None):
         p = resolve(ref, base)
         if p and (p.endswith(ASSET_EXT) or p.endswith(".html")) and not p.endswith("/index.html") or p == page:
             if p and p.endswith(ASSET_EXT):
-                page_deps(p, seen, hazards)
+                ops.append(("load", p))
     for m in DYNAMIC.finditer(text):
         if m.group(0).startswith("createElement"):
             # A script element: fine when every .src it is given in this file is a literal (src_hazard).
             if src_hazard(text):
-                hazards.append("%s: a script element with a computed src" % page)
+                ops.append(("hazard", "%s: a script element with a computed src" % page))
             continue
         arg = m.group(2).strip()
         lit = re.search(r"\b%s\s*=\s*['\"`]([^'\"`]+)" % re.escape(arg), text) if re.match(r"^[A-Za-z_$][\w$]*$", arg) else None
         if lit and re.match(r"^https?://", lit.group(1)):
             continue                                 # a constant external endpoint (analytics)
         if lit and resolve(lit.group(1), base):
-            page_deps(resolve(lit.group(1), base), seen, hazards)
+            ops.append(("load", resolve(lit.group(1), base)))
             continue
-        hazards.append("%s: %s(%s) loads a computed path" % (page, m.group(1), arg[:40]))
+        ops.append(("hazard", "%s: %s(%s) loads a computed path" % (page, m.group(1), arg[:40])))
+    _FACTS[key] = tuple(ops)
+    return _FACTS[key]
+
+
+def page_deps(page, seen=None, hazards=None):
+    """Local files a page (or a JS/CSS file) loads, transitively; hazards = computed-path loads found."""
+    seen = set() if seen is None else seen
+    hazards = [] if hazards is None else hazards
+    if page in seen or not exists(page):
+        return seen, hazards
+    seen.add(page)
+    for kind, what in _page_ops(page):
+        if kind == "load":
+            page_deps(what, seen, hazards)
+        else:
+            hazards.append(what)
     return seen, hazards
 
 
@@ -712,6 +749,16 @@ def selftest(dmap=None):
         print("  %s  %-62s %s" % ("PASS" if ok else "FAIL", name, detail))
         if not ok:
             fails.append(name)
+
+    # PLAN-SPEED: the per-file cache gives what a cold read gives (bank_common.py is the module about 200 verifiers import).
+    for probe in ("scripts/bank_common.py", "scripts/verify-split-it.py"):
+        warm = script_deps(probe)
+        _FACTS.clear()
+        cold = script_deps(probe)
+        check("cache: script_deps(%s) is the same cold and warm" % probe, warm[0] == cold[0] and sorted(map(str, warm[1])) == sorted(map(str, cold[1])), "")
+    warm = page_deps("games/split-it/index.html")
+    _FACTS.clear()
+    check("cache: page_deps(games/split-it/index.html) is the same cold and warm", warm == page_deps("games/split-it/index.html"), "")
 
     always = {s for s, i in sel.items() if i["always"]}
     anyp = {s for s, i in sel.items() if i.get("any_page")}       # selected by every page or shared-asset change
