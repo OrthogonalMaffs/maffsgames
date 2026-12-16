@@ -160,6 +160,7 @@ MIGRATED = [
     "expected-damage",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "growth-and-decay",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "core-maths-paper2a",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "eigenvector-engine",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "constructions-lab", "equation-builder",     "gradient-hunter", 
@@ -176,8 +177,7 @@ NOT_YET = [
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
-    "eigenvector-engine",
-    
+        
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.
