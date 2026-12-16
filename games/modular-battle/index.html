@@ -357,7 +357,7 @@ const finishGame = MaffsLock.finishOnce(function () {
   document.getElementById('finalScore').textContent = score;
   document.getElementById('goDetail').textContent = `${Math.round(score/10)} correct ${Math.round(score/10) === 1 ? 'answer' : 'answers'}`;
   const _acc = _ggQCount > 0 ? Math.round(_ggCorrectCount / _ggQCount * 100) : 0;
-  mfg('game_completed',{game_slug:'modular-battle',level:resolvedLevel,score:score,questions_answered:_ggQCount,accuracy:_acc});
+  mfg('game_completed',{game_slug:'modular-battle',level:resolvedLevel,score:score,questions_answered:_ggQCount,questions_correct:_ggCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('modular-battle','gcse',score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('modular-battle','gcse',score,_ggQCount).catch(function(){});}
   saveBest(score); renderLB();
 });

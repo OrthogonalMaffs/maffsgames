@@ -1022,7 +1022,7 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('finalScore').textContent = score;
   document.getElementById('goDetail').textContent = `${questions.length} integrals attempted`;
   const _acc=questions.length>0?Math.round(_ggCorrectCount/questions.length*100):0;
-  mfg('game_completed',{game_slug:'integration-duel',level:currentLevel,score:score,questions_answered:questions.length,accuracy:_acc});
+  mfg('game_completed',{game_slug:'integration-duel',level:currentLevel,score:score,questions_answered:questions.length,questions_correct:_ggCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('integration-duel',currentLevel,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('integration-duel',currentLevel,score,questions.length).catch(function(){});}
   saveBest(score); renderLB();
 });
