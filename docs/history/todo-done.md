@@ -3,6 +3,26 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by TODO-S1-TIDY, 16 Dec 2026
+
+The rows as they stood in `docs/todo.md` section 1, word for word. Done: LAPTOP-START-FREE-DAILY-PIZZA (free-daily-pizza is gone from the laptop known-failures in `scripts/phone-fit-state.json`) and LOCAL-BROWSER-PIN (AGENTS.md and `scripts/local_browser.py` exist, and the helper says to rely on the PR's phone-fit when the pinned browser cannot be downloaded). 1.26 and 1.71 were rewritten in `docs/todo.md`; their earlier form is kept here, and 1.71's relist checklist is the one to use when Glorious Gantt is relisted.
+
+| LAPTOP-START-FREE-DAILY-PIZZA | **`free-daily-pizza`: its own start art pushes Start below the fold on a laptop** (known-failures.laptop, `<size> start`). Start ends at 728px served, 383px with the picture hidden; fold 680 (draft, Chromium 158). Move the picture below Start, then drop the entry. | cloud lane, after the switch-over |
+
+| LOCAL-BROWSER-PIN | **Layout measurements a lane runs locally (fold, phone-fit, large-screen) must use the Playwright version pinned in `requirements-ci.txt`; add the rule to AGENTS.md and a helper that checks the installed version.** Found when Surd Simplifier's 944px fold failure couldn't be reproduced in Chromium 158 against CI's 153 (11 Dec 2026; the prompt of `alevel[16]` wrapped to a fourth line in 153 and not in 158). From this session: the pinned 1.63.0's own Chromium could not be downloaded (cdn.playwright.dev is refused by the cloud session's network), so the helper must also say what to do then (rely on the Gate). | home lane (AGENTS.md), cloud lane (the helper) |
+
+| 1.26 | **`regression-rumble`'s data needs Jon's ruling before it can be fixed**: the last of the four games in §1.14's class. `scripts/verify-regression-rumble.py` (NOT in CI until the data is ruled) ends `FAILED: 62 FAIL(s) across 37 of 40 scenarios`: Level 4 sums that are impossible or disagree with the stated r, scatters that contradict their stated r, and the regression line drawn before it is asked on all 14 Level 4 scenarios. Fixing it is new data (and a scatter generator whose r is the stated r), which is Jon's content call. The game is withdrawn (holding page). Full findings, and two notes for Jon on the done games (core-maths-paper2a Q14; maths-court mc_core_009): `docs/history/todo-done.md` under 1.26. | **Jon** — rule on regression-rumble's data; then **CC** fixes it and wires its verifier into CI |
+
+| 1.71 | **RELIST checklist: Glorious Gantt Game (`glorious-gantt`), unlisted 6 Oct 2026** for the tranche 4 audit's faults (Jon's rulings of 20:30, canon SR-20). Relist when this game's verifier merges and its register entries are fixed, in that PR, every item: [ ] roster row back to the Core Maths section (was #72); [ ] portal card in `index.html` (`games/glorious-gantt/?mode=a&level=core`); [ ] `sitemap.xml`; [ ] spec-map rows LO2, §3.8: "(being fixed)" text back to links, removed links restored; [ ] leaderboard hub row `['glorious-gantt','Glorious Gantt',['core','level4']]` in `leaderboards/index.html`, and its entry removed from `NOT_ON_HUB`; [ ] canon §6.1's §3.8 row and note back to Covered; [ ] every entry in `docs/audits/findings/glorious-gantt.yml` fixed, with its PR. Jon, 6 Oct 2026 20:30. | open |
+
+The note that stood under the §1 table, word for word (now in the 1.26 row above):
+
+**Not yet reproduced or resolved:**
+- **regression-rumble never reports a wrong answer.** `_rrQAnswered`/`_rrCorrectCount` rise
+  together and only on a correct answer (it will not advance otherwise), so `accuracy` is always
+  100% and GA4/Sheets never see a wrong attempt. No leaderboard effect. Not part of this session's
+  fix list; carried forward here because it has nowhere else to live.
+
 ## Moved by PLAN-SPEED, 16 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: the dependency map built once per process from files read once (190 s to 6 s; the worst-case test's own build is cheap with it); the row now lists what is still owed.
