@@ -172,10 +172,10 @@ MIGRATED = [
     "trig-worms",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "component-crusher",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "expectation-station",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "screening-room",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "screening-room", 
-    "core-maths-paper2c",
+    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "core-maths-paper2c",
     "stat-attack", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "suvat", "curling-friction", "force-resolver",
