@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,8 +13,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Vectors Game – GCSE/A-Level/Level 4 Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
@@ -23,20 +21,17 @@
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
 <!-- The shared phone keypad's styles (MaffsKeypad, for answers that can be negative; contract ANSWER-BOX-TEXT). -->
 <link rel="stylesheet" href="../../schools/assets/calculator.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#070b14;--surface:#0e1424;--surface2:#131b2e;--border:#1a2440;
-  --primary:#3b82f6;--primary-dim:rgba(59,130,246,.15);--primary-glow:rgba(59,130,246,.25);
-  --accent:#60a5fa;--teal:#14b8a6;--orange:#f97316;--red:#ef4444;
-  --correct:#22c55e;--correct-dim:rgba(34,197,94,.12);
-  --wrong:#f43f5e;--wrong-dim:rgba(244,63,94,.12);
-  --text:#e4e8f0;--muted:#718198;--hint:#94a3b8;
-  /* for the shared phone keypad (calculator.css, tokens only; contract ANSWER-BOX-TEXT) */
-  --surface-alt:var(--surface2);--font-text:'Outfit',sans-serif;--font-num:'JetBrains Mono',monospace;--on-accent:#000;
+  --primary:#1d4ed8;--primary-dim:color-mix(in srgb,var(--primary) 15%,transparent);--primary-glow:color-mix(in srgb,var(--primary) 25%,transparent);
+  --accent:#1e40af;--on-primary:#fff;--on-accent:#fff;
+  --correct-dim:color-mix(in srgb,var(--correct) 12%,transparent);--wrong-dim:color-mix(in srgb,var(--wrong) 12%,transparent);
+  --grid:#d9ccaa;--vec-a:#0f766e;--vec-b:#c2410c;--vec-c:#6d28d9;--vec-d:#1e40af;--lvl-gcse:#1d4ed8;--lvl-alevel:#c2410c;--lvl-level4:#b91c1c;
 }
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.mono{font-family:'JetBrains Mono',monospace}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.mono{font-family:var(--font-num)}
 .container{max-width:1100px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1rem 0 .4rem}
@@ -46,16 +41,16 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7;margin:.6rem auto;max-width:540px}
 .level-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;max-width:500px;margin:1rem auto}
-.level-btn{padding:.8rem;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s;text-align:center}
+.level-btn{padding:.8rem;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s;text-align:center}
 .level-btn:hover{border-color:var(--primary)}.level-btn.selected{border-color:var(--primary);background:var(--primary-dim)}
 .level-btn .lsub{font-size:.64rem;color:var(--muted);font-weight:400;margin-top:.15rem;display:block}
-.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2.2rem;border-radius:12px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;opacity:.4;pointer-events:none}
+.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2.2rem;border-radius:12px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:700;cursor:pointer;opacity:.4;pointer-events:none}
 .start-btn.ready{opacity:1;pointer-events:auto}.start-btn.ready:hover{transform:scale(1.04)}
 
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.5rem;flex-wrap:wrap;gap:.2rem}
 .hud-item{text-align:center;min-width:48px}
 .hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.hud-val{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:700}
+.hud-val{font-family:var(--font-num);font-size:.88rem;font-weight:700}
 
 .game-layout{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;align-items:start}
 @media(max-width:780px){.game-layout{grid-template-columns:1fr}}
@@ -76,17 +71,17 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 .sq-prompt .katex{font-size:.9em!important}
 
 .input-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem}
-.vec-input{width:65px;padding:.45rem .5rem;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:500;text-align:center}
+.vec-input{width:65px;padding:.45rem .5rem;border-radius:6px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--accent);font-family:var(--font-num);font-size:.85rem;font-weight:500;text-align:center}
 .vec-input:focus{outline:none;border-color:var(--primary)}
 .vec-input.correct{border-color:var(--correct);background:var(--correct-dim)}
 .vec-input.wrong{border-color:var(--wrong);background:var(--wrong-dim)}
 .vec-label{font-size:.78rem;color:var(--muted);font-weight:600}
 
-.check-btn{padding:.45rem 1.2rem;border-radius:8px;border:none;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;margin-top:.3rem}
+.check-btn{padding:.45rem 1.2rem;border-radius:8px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.78rem;font-weight:700;cursor:pointer;margin-top:.3rem}
 .check-btn:hover{transform:scale(1.03)}
 
 .mcq-grid{display:grid;gap:.3rem;margin-bottom:.4rem}
-.mcq-btn{padding:.45rem .6rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:'Outfit',sans-serif;font-size:.76rem;cursor:pointer;text-align:left;transition:all .12s;line-height:1.3}
+.mcq-btn{padding:.45rem .6rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);font-family:var(--font-text);font-size:.76rem;cursor:pointer;text-align:left;transition:all .12s;line-height:1.3}
 .mcq-btn:hover{border-color:var(--primary)}
 .mcq-btn.correct{border-color:var(--correct);background:var(--correct-dim)}
 .mcq-btn.wrong{border-color:var(--wrong);background:var(--wrong-dim)}
@@ -96,17 +91,17 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 .feedback.correct{background:var(--correct-dim);border:1px solid var(--correct);color:var(--correct)}
 .feedback.wrong{background:var(--wrong-dim);border:1px solid var(--wrong);color:var(--wrong)}
 
-.next-btn{display:block;margin:.6rem auto 0;padding:.5rem 1.8rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer}
+.next-btn{display:block;margin:.6rem auto 0;padding:.5rem 1.8rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.85rem;font-weight:700;cursor:pointer}
 
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.4rem;margin-bottom:.3rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:2.6rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.7rem 0}
+.results .final-score{font-family:var(--font-num);font-size:2.6rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.7rem 0}
 .results .stats{color:var(--muted);margin-bottom:1rem;line-height:1.9;font-size:.83rem}
 .results .pb-line{color:var(--correct);font-weight:600;font-size:.88rem;margin-bottom:1rem}
-.play-again{padding:.6rem 1.8rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer}
+.play-again{padding:.6rem 1.8rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.9rem;font-weight:700;cursor:pointer}
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -153,7 +148,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     <button class="level-btn" data-level="alevel" onclick="selLevel(this)">A-Level<span class="lsub">i j notation, scalar product</span></button>
     <button class="level-btn" data-level="level4" onclick="selLevel(this)">Level 4<span class="lsub">3D vectors, engineering</span></button>
   </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--accent);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
   <button class="start-btn" id="startBtn" onclick="startGame()">Start</button>
   <img class="start-art" src="/docs/art/covers/component-crusher-600.webp" srcset="/docs/art/covers/component-crusher-600.webp 600w, /docs/art/covers/component-crusher.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
@@ -194,7 +189,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 const SCENARIOS={
 gcse:[
   {id:'G1',desc:'Two vectors from the origin',
-   vectors:[{from:[0,0],to:[3,4],label:'a',color:'#14b8a6'},{from:[0,0],to:[-2,5],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[3,4],label:'a',color:'a'},{from:[0,0],to:[-2,5],label:'b',color:'b'}],
    grid:{x:[-4,6],y:[-2,8]},
    sqs:[
      {type:'vec2',prompt:'Write down vector \\(\\mathbf{a}\\) as a column vector.',answers:[3,4],labels:['x','y']},
@@ -203,7 +198,7 @@ gcse:[
      {type:'vec2',prompt:'Find \\(2\\mathbf{a} - \\mathbf{b}\\).',answers:[8,3],labels:['x','y']}
    ]},
   {id:'G2',desc:'Axis-aligned vectors',
-   vectors:[{from:[0,0],to:[5,0],label:'a',color:'#14b8a6'},{from:[0,0],to:[0,-3],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[5,0],label:'a',color:'a'},{from:[0,0],to:[0,-3],label:'b',color:'b'}],
    grid:{x:[-2,7],y:[-5,3]},
    sqs:[
      {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[5,-3],labels:['x','y']},
@@ -211,7 +206,7 @@ gcse:[
      {type:'vec2',prompt:'Find \\(3\\mathbf{b}\\).',answers:[0,-9],labels:['x','y']}
    ]},
   {id:'G3',desc:'Collinearity test',
-   vectors:[{from:[1,1],to:[4,3],label:'AB',color:'#14b8a6'},{from:[4,3],to:[7,5],label:'BC',color:'#f97316'}],
+   vectors:[{from:[1,1],to:[4,3],label:'AB',color:'a'},{from:[4,3],to:[7,5],label:'BC',color:'b'}],
    points:[{c:[1,1],l:'A'},{c:[4,3],l:'B'},{c:[7,5],l:'C'}],
    grid:{x:[-1,9],y:[-1,7]},
    sqs:[
@@ -220,14 +215,14 @@ gcse:[
      {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes: BC = AB so parallel and share point B',wrong:['No: A, B and C form a triangle, so they are not collinear','Only if |AB| = |BC|','Cannot tell from vectors']}
    ]},
   {id:'G4',desc:'Magnitude and scalar multiple',
-   vectors:[{from:[0,0],to:[-4,3],label:'a',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[-4,3],label:'a',color:'a'}],
    grid:{x:[-6,2],y:[-2,5]},
    sqs:[
      {type:'num',prompt:'Find \\(|\\mathbf{a}|\\).',answer:5},
      {type:'vec2',prompt:'Find \\(-2\\mathbf{a}\\).',answers:[8,-6],labels:['x','y']}
    ]},
   {id:'G5',desc:'Parallel vectors',
-   vectors:[{from:[0,0],to:[6,8],label:'a',color:'#14b8a6'},{from:[0,0],to:[-3,-4],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[6,8],label:'a',color:'a'},{from:[0,0],to:[-3,-4],label:'b',color:'b'}],
    grid:{x:[-5,8],y:[-6,10]},
    sqs:[
      {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[3,4],labels:['x','y']},
@@ -235,14 +230,14 @@ gcse:[
      {type:'mcq',prompt:'Is \\(\\mathbf{b} = -\\frac{1}{2}\\mathbf{a}\\)?',correct:'Yes: b is parallel to a and half the length in opposite direction',wrong:['No: b is perpendicular to a, so it is not a multiple of a','Only if |a| = |b|','Cannot determine from diagram']}
    ]},
   {id:'G6',desc:'Translation vector',
-   vectors:[{from:[1,3],to:[5,1],label:'',color:'#60a5fa'}],
+   vectors:[{from:[1,3],to:[5,1],label:'',color:'d'}],
    grid:{x:[-1,7],y:[-1,5]},
    sqs:[
      {type:'vec2',prompt:'Write down the column vector of the translation shown.',answers:[4,-2],labels:['x','y']},
      {type:'vec2',prompt:'The arrow shows a translation. What translation takes the arrowhead back to the start?',answers:[-4,2],labels:['x','y']}
    ]},
   {id:'G7',desc:'Linear combination',
-   vectors:[{from:[0,0],to:[2,5],label:'a',color:'#14b8a6'},{from:[0,0],to:[4,-1],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[2,5],label:'a',color:'a'},{from:[0,0],to:[4,-1],label:'b',color:'b'}],
    grid:{x:[-2,7],y:[-3,7]},
    sqs:[
      {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[6,4],labels:['x','y']},
@@ -250,7 +245,7 @@ gcse:[
      {type:'num',prompt:'Find \\(|\\mathbf{a}|\\). Give to 2 d.p.',answer:5.39,dp:2}
    ]},
   {id:'G8',desc:'Position vectors',
-   vectors:[{from:[0,0],to:[3,1],label:'a=OA',color:'#14b8a6'},{from:[0,0],to:[1,4],label:'b=OB',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[3,1],label:'a=OA',color:'a'},{from:[0,0],to:[1,4],label:'b=OB',color:'b'}],
    points:[{c:[0,0],l:'O'},{c:[3,1],l:'A'},{c:[1,4],l:'B'}],
    grid:{x:[-2,5],y:[-2,6]},
    sqs:[
@@ -258,14 +253,14 @@ gcse:[
      {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give to 2 d.p.',answer:3.61,dp:2}
    ]},
   {id:'G9',desc:'Pythagorean triple',
-   vectors:[{from:[0,0],to:[5,12],label:'p',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[5,12],label:'p',color:'a'}],
    grid:{x:[-2,7],y:[-2,14]},
    sqs:[
      {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:13},
      {type:'vec2',prompt:'Find \\(\\frac{1}{2}\\mathbf{p}\\).',answers:[2.5,6],labels:['x','y']}
    ]},
   {id:'G10',desc:'Scalar multiple test',
-   vectors:[{from:[0,0],to:[-3,4],label:'m',color:'#14b8a6'},{from:[0,0],to:[6,-8],label:'n',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[-3,4],label:'m',color:'a'},{from:[0,0],to:[6,-8],label:'n',color:'b'}],
    grid:{x:[-5,8],y:[-10,6]},
    sqs:[
      {type:'mcq',prompt:'Show that \\(\\mathbf{n} = -2\\mathbf{m}\\).',correct:'n = (6,-8) = -2(-3,4) = -2m ✓ Collinear',wrong:['n = 2m','They are perpendicular','Cannot be expressed as a scalar multiple']},
@@ -273,7 +268,7 @@ gcse:[
      {type:'num',prompt:'Find \\(|\\mathbf{m} + \\mathbf{n}|\\).',answer:5}
    ]},
   {id:'G11',desc:'Two combinations',
-   vectors:[{from:[0,0],to:[1,2],label:'a',color:'#14b8a6'},{from:[0,0],to:[3,1],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[1,2],label:'a',color:'a'},{from:[0,0],to:[3,1],label:'b',color:'b'}],
    grid:{x:[-6,5],y:[-2,6]},
    sqs:[
      {type:'vec2',prompt:'Find \\(2\\mathbf{a} + \\mathbf{b}\\).',answers:[5,5],labels:['x','y']},
@@ -281,7 +276,7 @@ gcse:[
      {type:'num',prompt:'Find \\(|\\mathbf{a} - 2\\mathbf{b}|\\).',answer:5}
    ]},
   {id:'G12',desc:'Midpoint via vectors',
-   vectors:[{from:[2,3],to:[8,7],label:'AB',color:'#14b8a6'}],
+   vectors:[{from:[2,3],to:[8,7],label:'AB',color:'a'}],
    points:[{c:[2,3],l:'A'},{c:[8,7],l:'B'},{c:[5,5],l:'M'}],
    grid:{x:[0,10],y:[0,9]},
    sqs:[
@@ -290,20 +285,20 @@ gcse:[
      {type:'vec2',prompt:'State the position of M.',answers:[5,5],labels:['x','y']}
    ]},
   {id:'G13',desc:'Another Pythagorean triple',
-   vectors:[{from:[0,0],to:[8,15],label:'v',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[8,15],label:'v',color:'a'}],
    grid:{x:[-2,10],y:[-2,17]},
    sqs:[
      {type:'num',prompt:'Find \\(|\\mathbf{v}|\\).',answer:17}
    ]},
   {id:'G14',desc:'Two operations',
-   vectors:[{from:[0,0],to:[2,-3],label:'a',color:'#14b8a6'},{from:[0,0],to:[-1,4],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[2,-3],label:'a',color:'a'},{from:[0,0],to:[-1,4],label:'b',color:'b'}],
    grid:{x:[-4,5],y:[-5,6]},
    sqs:[
      {type:'vec2',prompt:'Find \\(\\mathbf{a} + 2\\mathbf{b}\\).',answers:[0,5],labels:['x','y']},
      {type:'vec2',prompt:'Find \\(3\\mathbf{a} - \\mathbf{b}\\).',answers:[7,-13],labels:['x','y']}
    ]},
   {id:'G15',desc:'Path cancellation',
-   vectors:[{from:[0,0],to:[3,2],label:'a',color:'#14b8a6'},{from:[3,2],to:[2,6],label:'b',color:'#f97316'},{from:[2,6],to:[-1,4],label:'-a',color:'#a78bfa'}],
+   vectors:[{from:[0,0],to:[3,2],label:'a',color:'a'},{from:[3,2],to:[2,6],label:'b',color:'b'},{from:[2,6],to:[-1,4],label:'-a',color:'c'}],
    grid:{x:[-3,5],y:[-1,8]},
    sqs:[
      {type:'vec2',prompt:'Total displacement \\(= \\mathbf{a} + \\mathbf{b} + (-\\mathbf{a})\\). Calculate.',answers:[-1,4],labels:['x','y']},
@@ -312,7 +307,7 @@ gcse:[
 ],
 alevel:[
   {id:'AL1',desc:'Scalar product and angle',
-   vectors:[{from:[0,0],to:[3,4],label:'a',color:'#14b8a6'},{from:[0,0],to:[1,-2],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[3,4],label:'a',color:'a'},{from:[0,0],to:[1,-2],label:'b',color:'b'}],
    grid:{x:[-2,5],y:[-4,6]},
    sqs:[
      {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-5,working:'3(1)+4(-2) = 3-8 = -5'},
@@ -320,7 +315,7 @@ alevel:[
      {type:'vec2',prompt:'Find the unit vector in the direction of \\(\\mathbf{a}\\).',answers:[0.6,0.8],labels:['i','j']}
    ]},
   {id:'AL2',desc:'Midpoint test',
-   vectors:[{from:[0,0],to:[2,3],label:'A',color:'#14b8a6'},{from:[0,0],to:[6,7],label:'B',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[2,3],label:'A',color:'a'},{from:[0,0],to:[6,7],label:'B',color:'b'}],
    points:[{c:[2,3],l:'A'},{c:[6,7],l:'B'},{c:[4,5],l:'C'}],
    grid:{x:[-1,8],y:[-1,9]},
    sqs:[
@@ -329,7 +324,7 @@ alevel:[
      {type:'mcq',prompt:'\\(\\overrightarrow{AC} = \\frac{1}{2}\\overrightarrow{AB}\\). What does this tell us?',correct:'C is the midpoint of AB',wrong:['C divides AB in the ratio 1 : 2','A, B, C form an equilateral triangle','AC is perpendicular to AB']}
    ]},
   {id:'AL3',desc:'Line equation',
-   vectors:[{from:[2,1],to:[5,0],label:'d',color:'#14b8a6'}],
+   vectors:[{from:[2,1],to:[5,0],label:'d',color:'a'}],
    points:[{c:[2,1],l:'A'}],
    grid:{x:[-1,9],y:[-3,4]},
    sqs:[
@@ -339,14 +334,14 @@ alevel:[
      {type:'vec2',prompt:'Find the point on the line when \\(t = 3\\).',answers:[11,-2],labels:['i','j']}
    ]},
   {id:'AL4',desc:'Scalar product',
-   vectors:[{from:[0,0],to:[2,1],label:'a',color:'#14b8a6'},{from:[0,0],to:[-1,3],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[2,1],label:'a',color:'a'},{from:[0,0],to:[-1,3],label:'b',color:'b'}],
    grid:{x:[-3,4],y:[-1,5]},
    sqs:[
      {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:1},
      {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:81.9,dp:1}
    ]},
   {id:'AL5',desc:'Line through two points',
-   vectors:[{from:[1,4],to:[5,2],label:'AB',color:'#14b8a6'}],
+   vectors:[{from:[1,4],to:[5,2],label:'AB',color:'a'}],
    points:[{c:[1,4],l:'A'},{c:[5,2],l:'B'}],
    grid:{x:[-1,7],y:[-1,6]},
    sqs:[
@@ -354,21 +349,21 @@ alevel:[
      {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give your answer to 2 d.p.',answer:4.47,dp:2}
    ]},
   {id:'AL6',desc:'Large magnitude',
-   vectors:[{from:[0,0],to:[5,-12],label:'p',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[5,-12],label:'p',color:'a'}],
    grid:{x:[-2,7],y:[-14,2]},
    sqs:[
      {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:13},
      {type:'num',prompt:'Find \\(\\mathbf{p} \\cdot (2\\mathbf{i}+\\mathbf{j})\\).',answer:-2}
    ]},
   {id:'AL7',desc:'Perpendicularity test',
-   vectors:[{from:[0,0],to:[1,2],label:'a',color:'#14b8a6'},{from:[0,0],to:[3,-1],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[1,2],label:'a',color:'a'},{from:[0,0],to:[3,-1],label:'b',color:'b'}],
    grid:{x:[-2,5],y:[-3,4]},
    sqs:[
      {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:1},
      {type:'mcq',prompt:'Are \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) perpendicular?',correct:'No: a·b = 1 ≠ 0',wrong:['Yes: they look perpendicular','Only if |a| = |b|','Cannot tell from dot product']}
    ]},
   {id:'AL8',desc:'Parallel vectors',
-   vectors:[{from:[0,0],to:[4,3],label:'a',color:'#14b8a6'},{from:[0,0],to:[-8,-6],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[4,3],label:'a',color:'a'},{from:[0,0],to:[-8,-6],label:'b',color:'b'}],
    grid:{x:[-10,6],y:[-8,5]},
    sqs:[
      {type:'mcq',prompt:'Show \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) are parallel.',correct:'b = −2a → parallel (antiparallel)',wrong:['They are perpendicular to each other, not parallel','a·b = 0','Cannot determine']},
@@ -376,49 +371,49 @@ alevel:[
      {type:'num',prompt:'Find \\(|\\mathbf{b}|\\).',answer:10}
    ]},
   {id:'AL9',desc:'Force resultant (Mechanics)',
-   vectors:[{from:[0,0],to:[3,4],label:'F₁',color:'#14b8a6'},{from:[0,0],to:[-1,2],label:'F₂',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[3,4],label:'F₁',color:'a'},{from:[0,0],to:[-1,2],label:'F₂',color:'b'}],
    grid:{x:[-3,5],y:[-1,8]},
    sqs:[
      {type:'vec2',prompt:'Find the resultant \\(R = F₁ + F₂\\).',answers:[2,6],labels:['i','j']},
      {type:'num',prompt:'Find |R| to 2 d.p.',answer:6.32,dp:2}
    ]},
   {id:'AL10',desc:'Resolve a force (Mechanics)',
-   vectors:[{from:[0,0],to:[8.66,5],label:'10N at 30°',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[8.66,5],label:'10N at 30°',color:'a'}],
    grid:{x:[-2,11],y:[-2,7]},
    sqs:[
      {type:'num',prompt:'Find the horizontal component of 10N at 30° to the horizontal, to 2 d.p.',answer:8.66,dp:2},
      {type:'num',prompt:'Find the vertical component.',answer:5}
    ]},
   {id:'AL11',desc:'Velocity and bearing (Mechanics)',
-   vectors:[{from:[0,0],to:[4,-3],label:'v',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[4,-3],label:'v',color:'a'}],
    grid:{x:[-2,6],y:[-5,2]},
    sqs:[
      {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:5},
      {type:'num',prompt:'Taking \\(\\mathbf{i}\\) due east and \\(\\mathbf{j}\\) due north, find the bearing of the motion, in degrees to 1 d.p.',answer:126.9,dp:1}
    ]},
   {id:'AL12',desc:'Position with velocity (Mechanics)',
-   vectors:[{from:[2,3],to:[3,5],label:'v',color:'#14b8a6'}],
+   vectors:[{from:[2,3],to:[3,5],label:'v',color:'a'}],
    points:[{c:[2,3],l:'Start'}],
    grid:{x:[-1,9],y:[-1,8]},
    sqs:[
      {type:'vec2',prompt:'\\(r₀ = (2i+3j), v = (i+2j)\\). Position after \\(t = 5\\)?',answers:[7,13],labels:['i','j']}
    ]},
   {id:'AL13',desc:'Equilibrium (Mechanics)',
-   vectors:[{from:[0,0],to:[5,2],label:'F₁',color:'#14b8a6'},{from:[0,0],to:[-3,1],label:'F₂',color:'#f97316'},{from:[0,0],to:[-2,-3],label:'F₃',color:'#a78bfa'}],
+   vectors:[{from:[0,0],to:[5,2],label:'F₁',color:'a'},{from:[0,0],to:[-3,1],label:'F₂',color:'b'},{from:[0,0],to:[-2,-3],label:'F₃',color:'c'}],
    grid:{x:[-5,7],y:[-5,4]},
    sqs:[
      {type:'vec2',prompt:'Find R = F₁ + F₂ + F₃.',answers:[0,0],labels:['i','j']},
      {type:'mcq',prompt:'The resultant is zero. What does this mean?',correct:'The system is in equilibrium — no net force',wrong:['The forces cancel out in the i direction only','All forces are equal','The object accelerates']}
    ]},
   {id:'AL14',desc:'Velocity from bearing (Mechanics)',
-   vectors:[{from:[0,0],to:[12.99,7.5],label:'15 m/s on 060°',color:'#14b8a6'}],
+   vectors:[{from:[0,0],to:[12.99,7.5],label:'15 m/s on 060°',color:'a'}],
    grid:{x:[-2,15],y:[-2,10]},
    sqs:[
      {type:'num',prompt:'i-component (east) of 15 m/s on bearing 060°, to 2 d.p.',answer:12.99,dp:2},
      {type:'num',prompt:'j-component (north).',answer:7.5}
    ]},
   {id:'AL15',desc:'SUVAT with vectors (Mechanics)',
-   vectors:[{from:[0,0],to:[3,4],label:'u',color:'#14b8a6'},{from:[0,0],to:[0,-10],label:'a',color:'#f97316'}],
+   vectors:[{from:[0,0],to:[3,4],label:'u',color:'a'},{from:[0,0],to:[0,-10],label:'a',color:'b'}],
    grid:{x:[-2,5],y:[-22,6]},
    sqs:[
      {type:'vec2',prompt:'\\(u = (3i+4j), a = (0i-10j)\\). Find \\(v = u+at\\) at \\(t = 2\\).',answers:[3,-16],labels:['i','j']},
@@ -428,7 +423,7 @@ alevel:[
 level4:[
   {id:'L1',desc:'3D displacement',
    given:{A:[1,2,3],B:[4,6,7]},
-   vectors:[{from:[1,2,3],to:[4,6,7],label:'AB',color:'#14b8a6'}],
+   vectors:[{from:[1,2,3],to:[4,6,7],label:'AB',color:'a'}],
    points:[{c:[1,2,3],l:'A'},{c:[4,6,7],l:'B'}],
    grid3d:true,
    sqs:[
@@ -437,7 +432,7 @@ level4:[
    ]},
   {id:'L2',desc:'3D scalar product',
    given:{a:[2,1,-2],b:[3,-2,1]},
-   vectors:[{from:[0,0,0],to:[2,1,-2],label:'a',color:'#14b8a6'},{from:[0,0,0],to:[3,-2,1],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0,0],to:[2,1,-2],label:'a',color:'a'},{from:[0,0,0],to:[3,-2,1],label:'b',color:'b'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:2},
@@ -445,7 +440,7 @@ level4:[
    ]},
   {id:'L3',desc:'Force resultant (3D)',
    given:{'F_1':[4,2,-1],'F_2':[-2,3,5],'F_3':[1,-1,2]},
-   vectors:[{from:[0,0,0],to:[4,2,-1],label:'F₁',color:'#14b8a6'},{from:[0,0,0],to:[-2,3,5],label:'F₂',color:'#f97316'},{from:[0,0,0],to:[1,-1,2],label:'F₃',color:'#a78bfa'}],
+   vectors:[{from:[0,0,0],to:[4,2,-1],label:'F₁',color:'a'},{from:[0,0,0],to:[-2,3,5],label:'F₂',color:'b'},{from:[0,0,0],to:[1,-1,2],label:'F₃',color:'c'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'Find the resultant \\(R = F₁ + F₂ + F₃\\).',answers:[3,4,6],labels:['i','j','k']},
@@ -453,7 +448,7 @@ level4:[
    ]},
   {id:'L4',desc:'Robot arm: the gripper moves from Start to End',
    given:{'Start':[2,3,1],'End':[5,-1,4]},
-   vectors:[{from:[2,3,1],to:[5,-1,4],label:'displacement',color:'#14b8a6'}],
+   vectors:[{from:[2,3,1],to:[5,-1,4],label:'displacement',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'Find the displacement vector.',answers:[3,-4,3],labels:['i','j','k']},
@@ -461,7 +456,7 @@ level4:[
    ]},
   {id:'L5',desc:'Speed from 3D velocity',
    given:{v:[3,-4,12]},
-   vectors:[{from:[0,0,0],to:[3,-4,12],label:'v',color:'#14b8a6'}],
+   vectors:[{from:[0,0,0],to:[3,-4,12],label:'v',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:13},
@@ -469,7 +464,7 @@ level4:[
    ]},
   {id:'L6',desc:'Collinearity in 3D',
    given:{A:[0,1,2],B:[3,3,6],C:[6,5,10]},
-   vectors:[{from:[0,1,2],to:[3,3,6],label:'AB',color:'#14b8a6'},{from:[3,3,6],to:[6,5,10],label:'BC',color:'#f97316'}],
+   vectors:[{from:[0,1,2],to:[3,3,6],label:'AB',color:'a'},{from:[3,3,6],to:[6,5,10],label:'BC',color:'b'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[3,2,4],labels:['i','j','k']},
@@ -477,7 +472,7 @@ level4:[
      {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes — BC = AB, so parallel and share B',wrong:['No — different magnitudes','Only in 2D','Cannot determine collinearity in 3D from the vectors']}
    ]},
   {id:'L7',desc:'Force at angle in xz-plane',
-   vectors:[{from:[0,0,0],to:[7.07,0,7.07],label:'10N at 45°',color:'#14b8a6'}],
+   vectors:[{from:[0,0,0],to:[7.07,0,7.07],label:'10N at 45°',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'i-component of 10N at 45° to the x-axis in the xz-plane, to 2 d.p.',answer:7.07,dp:2},
@@ -485,7 +480,7 @@ level4:[
    ]},
   {id:'L8',desc:'Angle between 3D vectors',
    given:{a:[1,2,2],b:[2,-1,2]},
-   vectors:[{from:[0,0,0],to:[1,2,2],label:'a',color:'#14b8a6'},{from:[0,0,0],to:[2,-1,2],label:'b',color:'#f97316'}],
+   vectors:[{from:[0,0,0],to:[1,2,2],label:'a',color:'a'},{from:[0,0,0],to:[2,-1,2],label:'b',color:'b'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:4},
@@ -494,14 +489,14 @@ level4:[
      {type:'num',prompt:'Angle between them to 1 d.p.',answer:63.6,dp:1}
    ]},
   {id:'L9',desc:'Parametric position',
-   vectors:[{from:[1,3,2],to:[3,2,5],label:'d',color:'#14b8a6'}],
+   vectors:[{from:[1,3,2],to:[3,2,5],label:'d',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'\\(r = (1+2t)i + (3-t)j + (2+3t)k\\). Position at \\(t = 2\\).',answers:[5,1,8],labels:['i','j','k']},
      {type:'vec3',prompt:'Direction vector of the line.',answers:[2,-1,3],labels:['i','j','k'],anyMultiple:true}
    ]},
   {id:'L10',desc:'Cable tension',
-   vectors:[{from:[0,0,0],to:[3,4,0],label:'T direction',color:'#14b8a6'}],
+   vectors:[{from:[0,0,0],to:[3,4,0],label:'T direction',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'T = 500N along \\(3\\mathbf{i}+4\\mathbf{j}\\). Find the i-component.',answer:300},
@@ -509,7 +504,7 @@ level4:[
    ]},
   {id:'L11',desc:'Mast equilibrium',
    given:{'F_1':[2,0,6],'F_2':[-3,4,6],'F_3':[1,-4,6]},
-   vectors:[{from:[0,0,0],to:[2,0,6],label:'F₁',color:'#14b8a6'},{from:[0,0,0],to:[-3,4,6],label:'F₂',color:'#f97316'},{from:[0,0,0],to:[1,-4,6],label:'F₃',color:'#a78bfa'}],
+   vectors:[{from:[0,0,0],to:[2,0,6],label:'F₁',color:'a'},{from:[0,0,0],to:[-3,4,6],label:'F₂',color:'b'},{from:[0,0,0],to:[1,-4,6],label:'F₃',color:'c'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'Find the resultant of \\(F₁ + F₂ + F₃\\).',answers:[0,0,18],labels:['i','j','k']},
@@ -517,14 +512,14 @@ level4:[
    ]},
   {id:'L12',desc:'Displacement magnitude',
    given:{s:[4,-3,12]},
-   vectors:[{from:[0,0,0],to:[4,-3,12],label:'s',color:'#14b8a6'}],
+   vectors:[{from:[0,0,0],to:[4,-3,12],label:'s',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'Find \\(|\\mathbf{s}|\\).',answer:13},
      {type:'num',prompt:'Find \\(\\mathbf{s} \\cdot (\\mathbf{i}+\\mathbf{j}+\\mathbf{k})\\).',answer:13}
    ]},
   {id:'L13',desc:'Velocity under acceleration',
-   vectors:[{from:[0,0,0],to:[2,3,1],label:'u',color:'#14b8a6'},{from:[0,0,0],to:[1,-1,2],label:'a',color:'#f97316'}],
+   vectors:[{from:[0,0,0],to:[2,3,1],label:'u',color:'a'},{from:[0,0,0],to:[1,-1,2],label:'a',color:'b'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'\\(u = (2i+3j+k), a = (i-j+2k)\\). Find \\(v = u+at\\) at \\(t = 3\\).',answers:[5,0,7],labels:['i','j','k']},
@@ -532,7 +527,7 @@ level4:[
    ]},
   {id:'L14',desc:'Collinearity check',
    given:{P:[1,0,1],Q:[3,2,5],R:[5,4,9]},
-   vectors:[{from:[1,0,1],to:[3,2,5],label:'PQ',color:'#14b8a6'},{from:[3,2,5],to:[5,4,9],label:'QR',color:'#f97316'}],
+   vectors:[{from:[1,0,1],to:[3,2,5],label:'PQ',color:'a'},{from:[3,2,5],to:[5,4,9],label:'QR',color:'b'}],
    grid3d:true,
    sqs:[
      {type:'vec3',prompt:'Find \\(\\overrightarrow{PQ}\\).',answers:[2,2,4],labels:['i','j','k']},
@@ -540,7 +535,7 @@ level4:[
      {type:'mcq',prompt:'Collinear?',correct:'Yes — QR = PQ',wrong:['No','Only if magnitudes differ','Insufficient information']}
    ]},
   {id:'L15',desc:'Find unknown components',
-   vectors:[{from:[0,0,0],to:[5,1,2],label:'R',color:'#14b8a6'}],
+   vectors:[{from:[0,0,0],to:[5,1,2],label:'R',color:'a'}],
    grid3d:true,
    sqs:[
      {type:'num',prompt:'F₁ = (ai+2j-k), F₂ = (3i-j+bk). Resultant = (5i+j+2k). Find a.',answer:2},
@@ -585,8 +580,8 @@ function selLevel(btn){
   document.querySelectorAll('.level-btn').forEach(b=>b.classList.remove('selected'));
   btn.classList.add('selected');G.level=btn.dataset.level;$('startBtn').classList.add('ready');
   // Update accent
-  const colors={gcse:'#3b82f6',alevel:'#f97316',level4:'#ef4444'};
-  document.documentElement.style.setProperty('--primary',colors[G.level]||'#3b82f6');
+  const colors={gcse:'var(--lvl-gcse)',alevel:'var(--lvl-alevel)',level4:'var(--lvl-level4)'};
+  document.documentElement.style.setProperty('--primary',colors[G.level]||'var(--lvl-gcse)');
 }
 function parseURL(){const l=MaffsLevel.resolve({slug:'component-crusher',levels:['gcse','alevel','level4'],fallback:'gcse'});if(MaffsLevel.declared('component-crusher').fromUrl){const b=document.querySelector(`.level-btn[data-level="${l}"]`);if(b)selLevel(b);}}
 
@@ -630,6 +625,7 @@ function loadScenario(){
 // ============================================================
 //  CANVAS — VECTOR DIAGRAM
 // ============================================================
+const CV=(()=>{const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();return{grid:g('--grid'),axis:g('--border'),label:g('--muted'),text:g('--text'),vec:{a:g('--vec-a'),b:g('--vec-b'),c:g('--vec-c'),d:g('--vec-d')}}})();
 function drawVectors(q){
   const c=$('vecCanvas');
   const rect=c.parentElement.getBoundingClientRect();
@@ -655,20 +651,20 @@ function drawVectors(q){
   // Grid
   const xStep=niceStep(xMax-xMin,8),yStep=niceStep(yMax-yMin,6);
   // A line at every whole unit, so integer endpoints sit on lines (audit t4-013); numbers at the nice step.
-  ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=.6;
+  ctx.strokeStyle=CV.grid;ctx.lineWidth=.6;
   if(!q.grid3d){for(let x=Math.ceil(xMin);x<=xMax;x++){ctx.beginPath();ctx.moveTo(tx(x),pad.t);ctx.lineTo(tx(x),pad.t+ph);ctx.stroke();}
     for(let y=Math.ceil(yMin);y<=yMax;y++){ctx.beginPath();ctx.moveTo(pad.l,ty(y));ctx.lineTo(pad.l+pw,ty(y));ctx.stroke();}}
   for(let x=Math.ceil(xMin/xStep)*xStep;x<=xMax;x+=xStep){
-    ctx.fillStyle='#4a5568';ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillStyle=CV.label;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
     ctx.fillText(Math.round(x*10)/10,tx(x),h-pad.b+14);
   }
   for(let y=Math.ceil(yMin/yStep)*yStep;y<=yMax;y+=yStep){
-    ctx.fillStyle='#4a5568';ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+    ctx.fillStyle=CV.label;ctx.font='9px JetBrains Mono';ctx.textAlign='right';
     ctx.fillText(Math.round(y*10)/10,pad.l-5,ty(y)+3);
   }
 
   // Axes
-  ctx.strokeStyle='#fff';ctx.lineWidth=1;
+  ctx.strokeStyle=CV.axis;ctx.lineWidth=1;
   if(yMin<=0&&yMax>=0){ctx.beginPath();ctx.moveTo(pad.l,ty(0));ctx.lineTo(pad.l+pw,ty(0));ctx.stroke();}
   if(xMin<=0&&xMax>=0){ctx.beginPath();ctx.moveTo(tx(0),pad.t);ctx.lineTo(tx(0),pad.t+ph);ctx.stroke();}
 
@@ -688,12 +684,12 @@ function drawVectors(q){
     const sx=tx(fx),sy=ty(fy),dx=tx(ex),dy=ty(ey);
     const angle=Math.atan2(dy-sy,dx-sx);
 
-    ctx.strokeStyle=v.color;ctx.lineWidth=2.5;
+    ctx.strokeStyle=CV.vec[v.color];ctx.lineWidth=2.5;
     ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(dx,dy);ctx.stroke();
 
     // Arrowhead
     const aLen=10,aAng=0.45;
-    ctx.fillStyle=v.color;ctx.beginPath();
+    ctx.fillStyle=CV.vec[v.color];ctx.beginPath();
     ctx.moveTo(dx,dy);
     ctx.lineTo(dx-aLen*Math.cos(angle-aAng),dy-aLen*Math.sin(angle-aAng));
     ctx.lineTo(dx-aLen*Math.cos(angle+aAng),dy-aLen*Math.sin(angle+aAng));
@@ -703,7 +699,7 @@ function drawVectors(q){
     if(v.label){
       const mx=(sx+dx)/2,my=(sy+dy)/2;
       const offX=-Math.sin(angle)*14,offY=Math.cos(angle)*14;
-      ctx.fillStyle=v.color;ctx.font='bold 12px Outfit';ctx.textAlign='center';
+      ctx.fillStyle=CV.vec[v.color];ctx.font='bold 12px Outfit';ctx.textAlign='center';
       ctx.fillText(v.label,mx+offX,my+offY);
     }
   });
@@ -714,8 +710,8 @@ function drawVectors(q){
       let px,py;
       if(q.grid3d){const s=0.8;px=p.c[0]+(p.c[2]||0)*s*Math.cos(Math.PI/6);py=p.c[1]+(p.c[2]||0)*s*Math.sin(Math.PI/6);}
       else{px=p.c[0];py=p.c[1];}
-      ctx.beginPath();ctx.arc(tx(px),ty(py),4,0,Math.PI*2);ctx.fillStyle='#e4e8f0';ctx.fill();
-      ctx.fillStyle='#e4e8f0';ctx.font='bold 11px Outfit';ctx.textAlign='left';
+      ctx.beginPath();ctx.arc(tx(px),ty(py),4,0,Math.PI*2);ctx.fillStyle=CV.text;ctx.fill();
+      ctx.fillStyle=CV.text;ctx.font='bold 11px Outfit';ctx.textAlign='left';
       ctx.fillText(p.l,tx(px)+6,ty(py)-6);
     });
   }
