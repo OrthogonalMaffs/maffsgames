@@ -8,6 +8,10 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## OP-CLAIM: OP for Secondary stops making an unsourced claim and loses its emoji (lane: either; tier: Small)
+
+What: Project Claude, 16 Dec 2026; Jon agreed 16:40. op/index.html:474 states as fact "The biggest predictor of a student struggling in Year 7 maths isn't which primary school they attended - it's a small number of specific gaps arriving from Year 6." with no source; a teacher can't check it (the platform's "the maths must be right" covers claims too). Reword it as a plain statement of what the page does, no claim about predictors, e.g. "Year 7 builds on a few things from Year 6: negative numbers, the first steps of algebra, substituting into formulae and decimals. These games practise exactly those." Also op/index.html:337 starts "&#128197; Starting secondary in September?": remove the decorative calendar emoji (canon §7.5, no decorative emoji on the portal). Check the rest of /op/ for any other unsourced claim or emoji and fix them the same way. A /updates/ line. Done when: the page makes no claim it can't back and shows no emoji.
+
 ## TODO-S1-TIDY: docs/todo.md section 1 holds only real live faults (lane: home; tier: Small)
 
 What: Jon, 16 Dec 2026, 09:20-09:28, after Project Claude checked all 20 rows of section 1 against main (4fe3825): "lets ensure we are giving correct information". Section 1 is "Live bugs and false claims" but holds done work, polish and internal work. In one PR (TODO-TRIM rules: finished parts word for word to docs/history/todo-done.md):
