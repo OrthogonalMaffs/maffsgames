@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,30 +36,23 @@
 }
 -->
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --ink: #0f1117;
-  --surface: #1a1d27;
-  --card: #22263a;
-  --border: #2e3348;
-  --text: #e2e4ed;
-  --muted: #8b90a5;
-  --accent: #ef4a4a;
-  --accent-dim: rgba(239,68,68,0.15);
-  --correct: #22c55e;
-  --correct-dim: rgba(34,197,94,0.15);
-  --incorrect: #ef4444;
-  --incorrect-dim: rgba(239,68,68,0.15);
-  --gold: #f59e0b;
+  --accent: #b91c1c;
+  --accent-dim: color-mix(in srgb,var(--accent) 15%,transparent);
+  --on-accent: #fff;
+  --correct-dim: color-mix(in srgb,var(--correct) 15%,transparent);
+  --incorrect-dim: color-mix(in srgb,var(--wrong) 15%,transparent);
+  --gold: #92400e;
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
 
 body {
-  font-family: 'Outfit', sans-serif;
-  background: var(--ink);
+  font-family:var(--font-text);
+  background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   line-height: 1.6;
@@ -72,7 +65,6 @@ body {
   word-spacing: 0.1em;
 }
 .accessible-mode * { font-family: inherit !important; }
-.accessible-mode .surface, .accessible-mode .card { background: #1e2235 !important; }
 
 /* ── Header ──────────────────────────────────────── */
 .header {
@@ -83,13 +75,13 @@ body {
 }
 .header h1 {
   font-size: 1.3rem; font-weight: 700; color: var(--accent);
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font-num);
 }
 .header-right { display: flex; gap: 0.5rem; align-items: center; }
 .aa-btn, .home-btn {
-  background: var(--card); border: 1px solid var(--border); color: var(--muted);
+  background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted);
   padding: 0.4rem 0.7rem; border-radius: 6px; cursor: pointer;
-  font-size: 0.8rem; font-family: 'Outfit', sans-serif; transition: all 0.2s;
+  font-size: 0.8rem; font-family:var(--font-text); transition: all 0.2s;
 }
 .aa-btn:hover, .home-btn:hover { border-color: var(--accent); color: var(--text); }
 .aa-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
@@ -115,23 +107,23 @@ body {
 }
 .start-screen h2 {
   font-size: 2.5rem; color: var(--accent);
-  font-family: 'JetBrains Mono', monospace; margin-bottom: 0.5rem;
+  font-family:var(--font-num); margin-bottom: 0.5rem;
 }
 .start-screen p { color: var(--muted); font-size: 1.05rem; max-width: 500px; margin-bottom: 2rem; }
 .start-btn {
-  background: var(--accent); color: var(--ink); border: none;
+  background: var(--accent); color: var(--on-accent); border: none;
   padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 600;
-  border-radius: 8px; cursor: pointer; font-family: 'Outfit', sans-serif;
+  border-radius: 8px; cursor: pointer; font-family:var(--font-text);
   transition: all 0.2s;
 }
-.start-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(239,68,68,0.4); }
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px color-mix(in srgb,var(--accent) 40%,transparent); }
 
 /* ── Question Area ───────────────────────────────── */
 .question-area {
   display: none; flex-direction: column; gap: 1rem;
 }
 .progress-bar {
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font-num);
   font-size: 0.8rem; color: var(--muted);
   display: flex; justify-content: space-between; align-items: center;
 }
@@ -149,7 +141,7 @@ body {
 
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .opt-btn {
-  background: var(--card); border: 2px solid var(--border);
+  background: var(--surface-alt); border: 2px solid var(--border);
   border-radius: 8px; padding: 1rem; cursor: pointer;
   font-size: 1.1rem; color: var(--text); transition: all 0.2s;
   display: flex; align-items: center; justify-content: center;
@@ -157,10 +149,10 @@ body {
 }
 .opt-btn:hover:not(.answered) { border-color: var(--accent); background: var(--accent-dim); }
 .opt-btn.correct { border-color: var(--correct); background: var(--correct-dim); }
-.opt-btn.incorrect { border-color: var(--incorrect); background: var(--incorrect-dim); }
+.opt-btn.incorrect { border-color: var(--wrong); background: var(--incorrect-dim); }
 .opt-btn .tick, .opt-btn .cross { position: absolute; top: 6px; right: 8px; font-size: 0.8rem; font-weight: 700; }
 .opt-btn .tick { color: var(--correct); }
-.opt-btn .cross { color: var(--incorrect); }
+.opt-btn .cross { color: var(--wrong); }
 .opt-btn.answered { pointer-events: none; }
 
 /* ── Walkthrough ─────────────────────────────────── */
@@ -177,20 +169,20 @@ body {
 .step {
   display: grid; grid-template-columns: auto 1fr auto;
   gap: 0.5rem; align-items: center; padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(46,51,72,0.5);
+  border-bottom: 1px solid color-mix(in srgb,var(--border) 50%,transparent);
 }
 .step:last-child { border-bottom: none; }
-.step-num { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent); min-width: 2rem; }
+.step-num { font-family:var(--font-num); font-size: 0.75rem; color: var(--accent); min-width: 2rem; }
 .step-expr { font-size: 0.95rem; }
-.step-law { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gold); text-align: right; font-weight: 600; }
+.step-law { font-family:var(--font-num); font-size: 0.7rem; color: var(--gold); text-align: right; font-weight: 600; }
 
 .next-btn {
-  display: block; margin: 1.5rem auto 0; background: var(--accent); color: var(--ink);
+  display: block; margin: 1.5rem auto 0; background: var(--accent); color: var(--on-accent);
   border: none; padding: 0.75rem 2rem; font-size: 1rem; font-weight: 600;
-  border-radius: 8px; cursor: pointer; font-family: 'Outfit', sans-serif;
+  border-radius: 8px; cursor: pointer; font-family:var(--font-text);
   transition: all 0.2s;
 }
-.next-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+.next-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent); }
 
 /* ── Cheat Sheet ─────────────────────────────────── */
 .cheat-sheet {
@@ -200,13 +192,13 @@ body {
   position: sticky; top: 1rem;
 }
 .cheat-sheet h3 {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+  font-family:var(--font-num); font-size: 0.85rem;
   color: var(--accent); margin-bottom: 0.75rem;
   text-transform: uppercase; letter-spacing: 0.1em;
 }
 .law-group { margin-bottom: 0.75rem; }
 .law-name {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  font-family:var(--font-num); font-size: 0.7rem;
   color: var(--gold); font-weight: 600; margin-bottom: 0.25rem;
 }
 .law-eqs { font-size: 0.8rem; color: var(--muted); padding-left: 0.5rem; }
@@ -228,15 +220,15 @@ body {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; padding: 1.25rem;
 }
-.result-card .val { font-size: 2rem; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.result-card .val { font-size: 2rem; font-weight: 700; color: var(--accent); font-family:var(--font-num); }
 .result-card .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.25rem; }
 
 /* ── Mobile toggle ───────────────────────────────── */
 .cheat-toggle {
   display: none; position: fixed; bottom: calc(40px + 1rem); right: 1rem; /* above the site footer */
-  background: var(--accent); color: var(--ink); border: none;
+  background: var(--accent); color: var(--on-accent); border: none;
   width: 48px; height: 48px; border-radius: 50%; font-size: 1.2rem;
-  cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 100;
+  cursor: pointer; box-shadow: 0 4px 12px color-mix(in srgb,var(--text) 25%,transparent); z-index: 100;
 }
 
 /* ── Mobile ──────────────────────────────────────── */
@@ -245,7 +237,7 @@ body {
   .cheat-sheet {
     display: none; position: fixed; bottom: 0; left: 0; right: 0;
     max-height: 60vh; border-radius: 12px 12px 0 0; z-index: 99;
-    box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+    box-shadow: 0 -4px 20px color-mix(in srgb,var(--text) 30%,transparent);
   }
   .cheat-sheet.mobile-open { display: block; }
   .cheat-toggle { display: block; }
