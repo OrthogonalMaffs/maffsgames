@@ -8,24 +8,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
-
-What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
-
-
-## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
-
-What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
-
-## In progress (cloud)
-
-## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
-
-Added 16 Dec 2026 (Jon, GAME-WIDTH): once GAME-WIDTH's PR 1 has merged (the shared width rule in theme.css), each game you migrate drops its own .container/.panel width override and takes the shared rule, in the same commit.
-
-What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed (Fermi Lab is already migrated, check-theme.py:157, and DAILY-FERMI merged in #1086: nothing waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
-Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
-
 ## MN-CORE: the level table, three new levels, shared voice and shared rekenrek (lane: home; tier: Shared; after HC-FACTOR-SIGNS, before ANSWER-AUDIT-WIDEN)
 
 What: Jon, 16 Dec 2026, 16:27-17:49: a new strand for Reception to Year 2 (the NCETM's Mastering Number, at Iona's school), on a classroom touch screen; this builds its shared base. Four PRs, each reviewed by Project Claude.
@@ -78,6 +60,25 @@ STOP IF:
 - Moving a game onto MaffsSpeak would change what it says or when its button shows.
 - A check still fails after your second fix (the standing rule); a push is refused (never force).
 ```
+
+
+## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
+
+What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
+
+
+## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
+
+What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
+
+## In progress (cloud)
+
+## NEW-LOOK-REST: the remaining games on the cream look, in batches (lane: cloud; tier: Medium)
+
+Added 16 Dec 2026 (Jon, GAME-WIDTH): once GAME-WIDTH's PR 1 has merged (the shared width rule in theme.css), each game you migrate drops its own .container/.panel width override and takes the shared rule, in the same commit.
+
+What: carry on NEW-LOOK-REST from where it paused (game 21 of 63, probability-pioneer). Open PRs first for the branches already pushed (Fermi Lab is already migrated, check-theme.py:157, and DAILY-FERMI merged in #1086: nothing waits on it), then the rest 4-5 games to a PR, still one game a commit. Check each game on the phone and laptop sizes as the contract says, and let phone-fit on the PR judge it.
+Done when: every game listed under NOT_YET in scripts/check-theme.py is migrated, or listed in decisions.md with why not.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
