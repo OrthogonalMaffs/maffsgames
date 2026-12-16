@@ -143,6 +143,11 @@ FIELD_MAP = {
                        strip=['exp'], figure=[]),
     'integration-duel': dict(text=['Rule: rule', 'q'], kind='mc_plus', options='wrong', key='correct', strip=['exp'],
                              figure=[]),
+    # ANSWER-AUDIT-WIDEN batch 2 (15 Dec 2026). Sequence Solver shows the sequence, the question and the ask line; Scale Factor
+    # Scaling and Unit Converter show the prompt "p" (the section "sec" is only a heading, the "mc" line a hint that gives the answer away).
+    'sequence-solver': dict(text=['seq', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=['worked'], figure=[]),
+    'scale-factor-scaling': dict(text=['Section: sec', 'p'], kind='mc_plus', options='d', key='c', strip=['s', 'mc'], figure=[]),
+    'unit-converter': dict(text=['Section: sec', 'p'], kind='mc_plus', options='d', key='c', strip=['s', 'mc'], figure=[]),
     'fermi-lab': dict(text=['question', 'chain'], kind='fermi', key='acceptedAnswer',
                       strip=['answerNote', 'answerFig', 'answerFigScale', 'eval_question', 'eval_answer'], figure=[]),
     'force-resolver': dict(text=['ctx', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=[], figure=[]),
@@ -660,6 +665,10 @@ def cell(s, n=600):
 def write_report(rows, figure, shape, games, field_map, usage1, usage2, reports, run_dir):
     os.makedirs(reports, exist_ok=True)
     path = os.path.join(reports, 'answer-audit-%s.md' % datetime.date.today().isoformat())
+    k = 1
+    while os.path.exists(path):   # a second run the same day must not overwrite the first's report (15 Dec 2026)
+        k += 1
+        path = os.path.join(reports, 'answer-audit-%s-run%d.md' % (datetime.date.today().isoformat(), k))
     S = ('AGREE', 'RESOLVED', 'DISAGREE', 'UNCLEAR', 'ERROR')
     L = ['# Answer audit, pilot (%s)' % datetime.date.today().isoformat(), '',
          'Made by `scripts/audit-answers.py` (contract ANSWER-AUDIT-PILOT). Pass 1 %s, pass 2 %s on pass 1\'s '
