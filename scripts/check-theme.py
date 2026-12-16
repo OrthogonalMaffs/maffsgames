@@ -183,9 +183,10 @@ MIGRATED = [
     "binomial-blaster",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "partial-fractions-duel",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "dimension-checker",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "log-laws",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "curling-friction", "log-laws", "normal-navigator", "factor-theorem", "boolean-blitz",
+    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "curling-friction", "normal-navigator", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "characteristic-quest", "eigenvalue-extractor",
         
