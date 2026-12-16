@@ -170,14 +170,19 @@ MIGRATED = [
     "gradient-hunter",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "new-shapes",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "trig-worms",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "proportion-blaster",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "trig-identity-duel",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "probability-paradox",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "coordinate-geometry-dash",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "chart-interrogator",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "component-crusher",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "core-maths-paper2c",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "expectation-station",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "screening-room",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
-    "core-maths-paper2c",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "stat-attack",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "glorious-gantt",
+    "graph-sketcher", "glorious-gantt",
     "test-the-claim",
     "suvat", "curling-friction", "force-resolver",
     "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
