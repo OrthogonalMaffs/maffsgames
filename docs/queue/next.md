@@ -6,8 +6,6 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## MERGE HOLD (15 Dec 2026, 23:05, Project Claude): no merge to main by anyone except #1089 (AA-EVERYWHERE, cloud) until #1089 has merged. Keep building and opening PRs; do not run merge-pr.py for anything else; check again every 5 minutes. The cloud lane deletes this section in a docs-only [skip ci] commit when #1089 merges.
-
 ## In progress (home)
 
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
