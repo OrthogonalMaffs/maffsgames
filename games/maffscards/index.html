@@ -193,6 +193,9 @@ a.back-link:hover{color:var(--text)}
   .mc-dotbox{height:22px;margin:.1rem 0 .1rem}
   .mc-num{font-size:1.8rem}
 }
+body.accessible{--aa-ls:.02em;--aa-ws:.04em}   /* its Aa screens are fitted to a 320 px fold: a lighter spacing than the shared 0.03em and 0.06em, and none in the daily panel, which has no room */
+body.accessible .dd{letter-spacing:0;word-spacing:0}
+body.accessible .menu-info,body.accessible .sub{line-height:1.4}   /* these hold game panels here, not intro text: keep their fitted height */
 body.accessible p{line-height:1.6}
 body.accessible .say,body.accessible .quip{line-height:1.45}
 body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem}
@@ -237,6 +240,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
 <script src="../../schools/assets/level.js"></script>
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/uk-day.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <!-- Marvin's lines, verbatim from the contract (MAFFSCARDS-GAME parts 3 and 4, approved by Jon, 19 Nov 2026).
      scripts/verify-maffscards.py checks every line against docs/handover/contracts/2026-11-20-maffscards-game.md. -->
@@ -492,18 +496,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
      played again. It changes at UK midnight. */
   var DAILY_SET = { deck: 'main', length: 'ten', marvin: 'hard' }, DAILY_LINE_MAX = 240;
   var dayHook = null;                              // a date for scripts/verify-maffscards.py (MC.daily.setToday); never set here
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  // The UK calendar day at an instant, whatever the device's own time zone.
-  function ukDate(when) {
-    try {
-      var o = {};
-      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' })
-        .formatToParts(when).forEach(function (p) { o[p.type] = p.value; });
-      if (/^\d{4}$/.test(o.year) && /^\d{2}$/.test(o.month) && /^\d{2}$/.test(o.day)) return o.year + '-' + o.month + '-' + o.day;
-    } catch (e) {}
-    return when.getUTCFullYear() + '-' + pad2(when.getUTCMonth() + 1) + '-' + pad2(when.getUTCDate());   // no time zones here: the UTC day
-  }
-  function ukToday() { return dayHook || ukDate(new Date()); }
+  function ukToday() { return dayHook || MaffsDay.ukDate(); }
   // The day's seed: the date's characters chained through mix32, reduced to a seed that takes every setting.
   function daySeed(date) { var h = 0; for (var i = 0; i < date.length; i++) h = mix32(h + date.charCodeAt(i) | 0); return h % CH_SEEDS; }
   function dayCode(date) { return chEncode(daySeed(date), DAILY_SET); }
@@ -600,7 +593,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
           challenge: ch ? ch.code : null, seed: ch ? ch.seed : null, chosen: {}, daily: !!(ch && daily) };
     cards.forEach(function (c, i) { (i % 2 === 0 ? G.you : G.mar).push(c); });   // dealt one each, face down
     show('game');
-    ev('game_started', { game_slug: SLUG, level: board(), mode: modeOf(), challenge: !!G.challenge });
+    ev('game_started', { game_slug: SLUG, level: level, mode: modeOf() + ':' + board(), challenge: !!G.challenge });
     beginRound();
   }
 
@@ -765,7 +758,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
     // The Sheet keeps fixed columns and drops 'won' (MARVIN-LOG, Jon 25 Nov 2026): the result rides in correct,
     // the tally in questions_answered (rounds played) and questions_correct (rounds won), the score line in detail.
     var outcome = res.winner === 'you' ? 'win' : res.winner === 'marvin' ? 'loss' : 'draw';
-    ev('game_completed', { game_slug: SLUG, level: board(), mode: modeOf(), score: G.round, won: res.winner === 'you',
+    ev('game_completed', { game_slug: SLUG, level: level, mode: modeOf() + ':' + board(), score: G.round, won: res.winner === 'you',
       correct: res.winner === 'you', questions_answered: G.round, questions_correct: G.wins.you,
       detail: 'you ' + G.wins.you + ' · Marvin ' + G.wins.marvin + ' · ties ' + G.ties + ' · ' + outcome + ' · ' + res.why + (G.challenge ? ' · challenge' : '') + (G.daily ? ' · daily' : ''),
       challenge: !!G.challenge });                 // true or false, never the code, the date or Jon's result
@@ -1040,7 +1033,7 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
     daily: {
       ready: dailyReady, LINE_MAX: DAILY_LINE_MAX,
       today: function () { return ukToday(); },
-      at: function (ms) { return ukDate(new Date(ms)); },
+      at: function (ms) { return MaffsDay.ukDate(ms); },
       setToday: function (date) { dayHook = date; renderDaily(); },
       seed: function (date) { return daySeed(date); },
       code: function (date) { return dayCode(date); },

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,37 +14,38 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Integration Game – A-Level/Level 4 Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
   :root {
-    --bg:        #f8fafc;
-    --white:     #ffffff;
-    --navy:      #1a2744;
-    --navy-mid:  #253563;
-    --teal:      #0d9488;
-    --accent:    #0b8076;
-    --accent-on-header: #10b1a2;
-    --accent-lt: #f0fdfa;
-    --green:     #15803d;
-    --green-lt:  #dcfce7;
-    --red:       #dc2626;
-    --red-lt:    #fee2e2;
-    --text:      #1e293b;
-    --muted:     #64748b;
-    --border:    #e2e8f0;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.09), 0 2px 4px rgba(0,0,0,0.05);
+    --white:     var(--surface);
+    --navy:      var(--text);
+    --navy-mid:  var(--surface-alt);
+    --navy-fill: #1e3a5f;
+    --on-navy:   #fffdfa;
+    --navy-fill-hover: color-mix(in srgb, var(--navy-fill) 85%, var(--surface));
+    --teal:      #0f766e;
+    --accent:    #0f766e;
+    --accent-lt: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    --accent-edge: color-mix(in srgb, var(--accent) 35%, var(--surface));
+    --orange:    #c2410c;
+    --on-orange: #fffdfa;
+    --green:     var(--correct);
+    --green-lt:  color-mix(in srgb, var(--correct) 10%, var(--surface));
+    --red:       var(--wrong);
+    --red-lt:    color-mix(in srgb, var(--wrong) 8%, var(--surface));
+    --shadow-sm: 0 1px 3px color-mix(in srgb, var(--text) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent);
+    --shadow-md: 0 4px 16px color-mix(in srgb, var(--text) 12%, transparent), 0 2px 4px color-mix(in srgb, var(--text) 6%, transparent);
   }
+
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     background: var(--bg);
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family:var(--font-text);
     color: var(--text);
     min-height: 100vh;
     display: flex;
@@ -55,7 +56,8 @@
   /* ── Header ── */
   .header {
     width: 100%;
-    background: var(--navy);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
     padding: 14px 24px;
     display: flex;
     align-items: center;
@@ -63,7 +65,7 @@
   }
 
   .back {
-    color: rgba(255,255,255,0.6);
+    color: var(--muted);
     text-decoration: none;
     font-size: 13px;
     font-weight: 500;
@@ -72,18 +74,18 @@
     gap: 4px;
     transition: color 0.15s;
   }
-  .back:hover { color: #fff; }
+  .back:hover { color: var(--text); }
 
   .header-divider {
     width: 1px;
     height: 18px;
-    background: rgba(255,255,255,0.15);
+    background: var(--border);
   }
 
   .header-title {
     font-size: 15px;
     font-weight: 700;
-    color: #fff;
+    color: var(--text);
     letter-spacing: -0.01em;
   }
 
@@ -91,9 +93,9 @@
     margin-left: auto;
     font-size: 11px;
     font-weight: 600;
-    color: var(--accent-on-header);
-    background: rgba(13,148,136,0.15);
-    border: 1px solid rgba(13,148,136,0.3);
+    color: var(--accent);
+    background: var(--accent-lt);
+    border: 1px solid var(--accent-edge);
     padding: 3px 10px;
     border-radius: 100px;
     letter-spacing: 0.04em;
@@ -208,7 +210,7 @@
     font-weight: 700;
     color: var(--accent);
     background: var(--accent-lt);
-    border: 1px solid rgba(13,148,136,0.2);
+    border: 1px solid var(--accent-edge);
     padding: 3px 12px;
     border-radius: 100px;
     text-transform: uppercase;
@@ -252,7 +254,7 @@
   }
 
   .choice {
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family:var(--font-text);
     font-size: clamp(13px, 2.5vw, 15px);
     font-weight: 600;
     padding: 16px 10px;
@@ -273,7 +275,7 @@
     border-color: var(--accent);
     background: var(--accent-lt);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(13,148,136,0.12);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
   .choice.correct {
@@ -291,7 +293,7 @@
   .choice.reveal {
     background: var(--bg);
     border-color: var(--border);
-    color: #94a3b8;
+    color: var(--muted);
     cursor: default;
   }
 
@@ -299,7 +301,7 @@
 
   .choice.correct .katex { color: var(--green); }
   .choice.wrong .katex { color: var(--red); }
-  .choice.reveal .katex { color: #94a3b8; }
+  .choice.reveal .katex { color: var(--muted); }
 
   /* ── Feedback ── */
   .feedback {
@@ -341,7 +343,7 @@
     opacity: 0.08;
     line-height: 1;
     margin-bottom: -8px;
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     letter-spacing: -0.05em;
   }
 
@@ -405,7 +407,7 @@
   }
 
   .level-btn {
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-size: 13px;
     font-weight: 600;
     padding: 8px 20px;
@@ -418,23 +420,23 @@
   }
 
   .level-btn.alevel {
-    border-color: #ea580c;
-    color: #ea580c;
+    border-color: var(--orange);
+    color: var(--orange);
   }
   .level-btn.alevel.active,
   .level-btn.alevel:hover {
-    background: #ca4c0a;
-    color: white;
+    background: var(--orange);
+    color: var(--on-orange);
   }
 
   .level-btn.l4 {
-    border-color: #dc2626;
-    color: #dc2626;
+    border-color: var(--wrong);
+    color: var(--wrong);
   }
   .level-btn.l4.active,
   .level-btn.l4:hover {
-    background: #dc2626;
-    color: white;
+    background: var(--wrong);
+    color: var(--on-orange);
   }
 
   /* ── Game over ── */
@@ -480,7 +482,7 @@
 
   /* ── Button ── */
   .btn {
-    font-family: 'Outfit', sans-serif;
+    font-family:var(--font-text);
     font-weight: 700;
     font-size: 15px;
     padding: 12px 32px;
@@ -490,13 +492,13 @@
     transition: all 0.14s ease;
   }
   .btn-primary {
-    background: var(--navy);
-    color: #fff;
+    background: var(--navy-fill);
+    color: var(--on-navy);
   }
   .btn-primary:hover {
-    background: var(--navy-mid);
+    background: var(--navy-fill-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(26,39,68,0.2);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--navy-fill) 20%, transparent);
   }
 
   /* ── Leaderboard ── */
@@ -544,11 +546,13 @@
 /* === OpenDyslexic font === */
 body.accessible { font-family: 'OpenDyslexic', sans-serif !important; letter-spacing: 0.12em; word-spacing: 0.16em; }
 body.accessible p, body.accessible .question-text, body.accessible .step-text, body.accessible .option-label, body.accessible .card-text { line-height: 2.0; max-width: 65ch; }
-body.accessible { background-color: #12141f !important; }
-body.accessible.light-theme { background-color: #fdf6e3 !important; color: #2d2d2d !important; }
 body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em; }
-.a11y-toggle { background: #1a2744; color: #ffffff; border: 1px solid #2a3a5c; border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.15s; }
-.a11y-toggle.active, .a11y-toggle:hover { background: #0c8378; }
+.a11y-toggle { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 6px; width: 36px; height: 36px; font-size: 12px; font-weight: 700; cursor: pointer; font-family:var(--font-text); transition: background 0.15s; }
+.a11y-toggle.active, .a11y-toggle:hover { background: var(--accent); color: var(--on-navy); border-color: var(--accent); }
+body.accessible .header { gap: 8px; padding: 12px 12px; }
+body.accessible .header-level { padding: 3px 6px; letter-spacing: 0; font-size: 10px; }
+body.accessible .header-title { font-size: 13px; }
+body.accessible .a11y-toggle { flex-shrink: 0; }
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 </style>
@@ -633,10 +637,10 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     <div class="go-label">Game Over</div>
     <div class="go-score" id="finalScore">0</div>
     <div class="go-detail" id="goDetail"></div>
-    <div class="result-stat" style="margin:12px 0;font-size:14px;color:#64748b;"><span class="stat-label">Time taken: </span><span class="stat-value" id="timeStat">—</span></div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+    <div class="result-stat" style="margin:12px 0;font-size:14px;color:var(--muted);"><span class="stat-label">Time taken: </span><span class="stat-value" id="timeStat">—</span></div>
+  <div style="text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="btn btn-primary" onclick="startGame()">Play Again</button>
-  <a href="/" style="display:block;text-align:center;color:#7a7f90;font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:'Outfit',sans-serif">← Back to Games</a>
+  <a href="/" style="display:block;text-align:center;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;margin-top:12px;font-family:var(--font-text)">← Back to Games</a>
   <p id="teacherInvite"></p>
   </div>
 
@@ -981,7 +985,7 @@ function guess(val, q, btn, div){
   clearInterval(timerInt);
   const seconds = (Date.now()-timerStart)/1000;
   const correct = val === q.correct;
-  mfg('question_answered',{game_slug:'integration-duel',level:currentLevel,correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'integration-duel',level:currentLevel,correct:correct,question_index:qNum,question_text:[q.rule,q.q].filter(Boolean).join(' | ')});
   const fb = document.getElementById('feedback');
   document.getElementById('explanation').textContent = q.exp;
   if(correct){

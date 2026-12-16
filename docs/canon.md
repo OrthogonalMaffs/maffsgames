@@ -598,6 +598,12 @@ styled in `theme.css` (`.maffs-calc*`, tokens only; a game's `--accent` colours 
   267 ÷ 2π = 42.49...; the rule SR-28 states for algebraic terms; contract CALC-IMPLIED-MULT, Jon 20 Nov 2026);
   missing closing brackets are closed on =, extra ones are an error. After =,
   an operator carries the answer on as "Ans"; a digit starts afresh.
+- **A right answer clears it (CALC-CLEAR-ON-RIGHT, Jon, 20 Nov and 14 Dec 2026).** `mfg('question_answered')` (analytics.js)
+  announces every answer as the window event `maffs:answered` {correct, more} BEFORE its production gate, so it fires in
+  tests; every mounted calculator clears on `correct: true` and never on a wrong answer. A question with several parts
+  passes `more: true` on every part but the last (Growth and Decay's sub-questions: CM2 finds k in one part and uses it
+  in another), so the working stays until the whole question is finished. `more` is read there and never sent to GA4
+  or the Sheet. A game with no `more` clears on each right answer. Tested in `scripts/test-calculator-js.py`.
 - **Display:** 10 significant figures, trailing zeros dropped, so 0.1 + 0.2 shows 0.3, never
   0.30000000000000004; 10^10 and over, or under 10^−6, as a×10^n. Divide by 0, √ of a negative,
   unbalanced brackets and 1.2.3 show "Error", never NaN. The engine is a parser, never `eval()`.
@@ -1105,6 +1111,35 @@ sufficient condition.**
   "only" (better-value-s1-001).
 - **Checked in CI:** `verify-better-value-claims.py` reads every crossover claim as a switch point;
   `verify-better-value.py`'s BREAK_EVEN check fails a sufficient-condition option that is true as written.
+
+### 7.1.6 The UK day
+
+Ruled by Jon, 14 Dec 2026 (contract UK-DAY).
+
+**A daily mode's content and its day turn over at midnight in Europe/London for everyone, whatever the
+device's own time zone or clock says.**
+
+- A daily mode reads the day only through `schools/assets/uk-day.js` (`MaffsDay`: `ukDate`, `ukParts`,
+  `addDays`, `daysBetween`, `msToNextDay`), loaded before the page's own script. A page does not work out a UK
+  date, a "yesterday", a puzzle number or a countdown to midnight from the device's own calendar.
+- The clock-seed scan (`check-site.py`, Tier 2) has no per-game exceptions for daily games: a daily page that reads
+  the clock for its seed fails the Gate, and an exception that allows nothing fails too (unused exception).
+- A stored key format (a save key, a board name) keeps its existing form; the day inside it is the UK day.
+- Checked in CI: `check-site.py`'s clock-seed scan and its plants; `verify-equatle.py`'s check that London, Auckland
+  and Toronto devices show the same puzzle, number and key.
+- Reason: Equatle's daily puzzle followed the device's own date, so a student abroad or with a wrong clock got another
+  puzzle, save key and streak; three other daily games each kept their own copy of the UK-date code.
+
+### 7.1.7 Typed algebra answers: MaffsExpr
+
+Built under contract FREE-TEXT (Jon approved the spec 15 Dec 2026); The HC Factor is the first adopter and stays unlisted until Jon plays it.
+
+**A game that asks for an expression takes it typed, in one box, through `schools/assets/expr-input.js` (`MaffsExpr`), never from bracket-shaped number boxes.**
+
+- `MaffsExpr.mount(host, {keypad, button, onSubmit})` draws the box, a live read-back in KaTeX built from the parsed tree (never from the raw text) and, on a touch screen, `MaffsKeypad` with `{algebra: true}`. `parse(text)` reads whole-number coefficients, one letter, + and -, times as `*`, `×`, `·` or implied, round brackets, powers up to x³, unary minus; anything else is refused with a short plain reason.
+- `mark(parsed, {target, form, slips, generic, formatWhy})` marks by value first, then by form: `expanded`, `expanded-simplified`, `factorised`, `fully-factorised`. "Expand" accepts uncollected terms; "expand and simplify" does not (Jon, 15 Dec 2026). A right value in the wrong form is `format`, never wrong; a bank's named slips are matched by polynomial.
+- An unreadable entry is `none`: it shows its reason, is never marked and never counts as an attempt; the Check button waits for an entry that reads. Nothing typed is ever sent.
+- Checked in CI: `scripts/test-expr-input.py` (every answer of The HC Factor's bank typed several ways, every form and reason, five planted faults) and `scripts/check-keypad.py` (the algebra keys).
 
 ## 7.2 KaTeX Reference — Common Patterns
 
@@ -1663,8 +1698,8 @@ failed answer-counts runs of 25 and 26 Oct each sent one: they were buried among
 A schedule GitHub never starts sends nothing, so `.github/workflows/scheduled-watch.yml` runs daily at 07:50 UTC and fails, with a plain
 reason (`as_of 2026-10-25T10:00:00Z is 30.0 hours old (limit 24): the daily answer-counts job has not committed a figure since`), when the
 committed `schools/assets/answer-counts.json` is over 24 hours old (`fetch-answer-counts.py --check --fresh`; its selftest plants stale files in every offset form). That failed run is
-its own alert. The weekly check-site holds the file to 24 hours too (`--check` enforces it only in a scheduled run, so a push or a pull
-request never goes red because the daily job is behind).
+its own alert. The check-site's `--check` enforces the 24 hours only in a scheduled run (`GITHUB_EVENT_NAME == schedule`), so a push or a pull
+request never goes red because the daily job is behind; the nightly schedule (01:47 UTC) enforces it daily.
 
 **The homepage remembers its last live figure for the session** (Jon, 26 Oct 2026, option b). After the live figure is shown it is stored in
 `sessionStorage` (`maffsAnswerCount`: the figure and its `since`, on the viewer's own device, never sent). On load the count starts from it
@@ -1795,11 +1830,15 @@ the wall-clock time a PR waits. Every PR used to run every content verifier (Jus
 about 9 minutes) whatever it touched, and the full suite was run again locally on Windows first. The cost
 grew with the number of games, not with the size of the change.
 
+**The CI image (CI-IMAGE, 14 Dec 2026).** Check jobs run `ghcr.io/orthogonalmaffs/playwright-python`, GitHub's copy of
+`mcr.microsoft.com/playwright/python:v1.63.0-noble` made by `.github/workflows/ci-image.yml`, pinned by index digest
+`sha256:72bd171a9ffc2b4b59532aaa6210e21014d07093120dc25528870c0b840da1f0` (Microsoft's registry stalled jobs in "Initialize containers" on 14 Dec).
+
 | **Run** | **What runs** |
 | --- | --- |
 | Pull request | Every site-wide check (tiers 1-2 in four shards, links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator; tier 4 bank extraction and lint; the shared-asset tests; leaderboard coverage), plus the content verifiers `scripts/ci-deps.py` selects for the files the PR changes |
-| Push to main (every merge) | **Everything**, every verifier: the safety net |
-| Weekly (Mondays 05:17 UTC) and manual (`workflow_dispatch`) | **Everything** |
+| Push to main (every merge) | What the merge's own change selects (CI-SPEED, 15 Dec 2026): `ci-deps.py --push`, the same rules as a PR, from the merge's diff against its parent (or the push's `before` commit when a push carried several). A change to CI, a path in no known area, a merge commit with two parents, an unreadable parent or a forced push runs **everything** |
+| Nightly (`schedule`, 01:47 UTC) and manual (`workflow_dispatch`) | **Everything**. GitHub starts schedules late (hours, 14 Dec), so Project Claude's scheduled task may also start a dispatch on main at 01:47 UK; both count as full runs for merge-pr.py (b'') |
 
 - **The selection is derived, never kept by hand.** `scripts/ci-deps.py` reads the checks (the site-wide
   jobs from `check-site.yml`, the "Content verifiers" groups from each script's `# ci-line:` header, §7.8.2;
@@ -1842,7 +1881,7 @@ for 9m41s, and group B for 8 minutes. Nothing a check checks changed; only where
 | Site-wide checks | links, footer, theme, publish scope, verifier coverage, spec map, public claims, tax year, /essentials/, student labels, calculator, content safety, teacher line, search titles, findings register, quoted figures |
 | Tier 4 layer A | bank extraction and its lint (together: the lint reads what the extraction wrote) |
 | Shared asset tests | Next control, section clicks, answer.js, calculator, keypad |
-| Content verifiers 1..n and Answer lock L1..Ln (the `content` job) | the per-game verifiers and the answer-lock parts, selected on a PR (above); since contract V the matrix is built in the plan job from each script's `# ci-line:` header (§7.8.2), not listed in the workflow, and since CI-BALANCE (9 Oct 2026) packed from measured times (below), not named by hand: the A, B1-B4, C1-C4, D1-D2, E and E2 groups this row described are gone, though their scripts' parts are as described here. C1-C4 are Just Pythag It, Bruv's `--part 1` .. `4`, dealt by measured cost; each first runs `--part-selftest` (the parts are exactly the unsplit task list, nothing twice, and CI runs every part). D1-D2 are Equation Builder's `--part 1/2` and `2/2`: each classifies every second candidate arrangement of every question (one question is 60% of the time, so it is split by candidate, not by question); the whole-question checks and the planted-fault self-test run in D1, and the self-test proves the two parts together fail exactly where the whole run does. B1-B4 were group B cut by the slowest time each line had taken (runners vary up to 1.8x). |
+| Content verifiers 1..n and Answer lock L1..Ln (the `content` job) | the per-game verifiers, selected on a PR (above), and the answer-lock parts, which always run (CI-SPEED, 15 Dec 2026: ci-deps cannot derive their dependency, because `check-answer-lock.py` reads the roster at run time; todo CI-DEPS-RUNTIME); since contract V the matrix is built in the plan job from each script's `# ci-line:` header (§7.8.2), not listed in the workflow, and since CI-BALANCE (9 Oct 2026) packed from measured times (below), not named by hand: the A, B1-B4, C1-C4, D1-D2, E and E2 groups this row described are gone, though their scripts' parts are as described here. C1-C4 are Just Pythag It, Bruv's `--part 1` .. `4`, dealt by measured cost; each first runs `--part-selftest` (the parts are exactly the unsplit task list, nothing twice, and CI runs every part). D1-D2 are Equation Builder's `--part 1/2` and `2/2`: each classifies every second candidate arrangement of every question (one question is 60% of the time, so it is split by candidate, not by question); the whole-question checks and the planted-fault self-test run in D1, and the self-test proves the two parts together fail exactly where the whole run does. B1-B4 were group B cut by the slowest time each line had taken (runners vary up to 1.8x). |
 | Regenerate REGISTER.md | push to main only, after the Gate (§0.4) |
 
 **Timings** (GitHub-hosted `ubuntu-24.04`, 4 CPUs):
@@ -2026,7 +2065,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - **(a)** the PR is open, aimed at main, and its `Gate (every job passed)` is a completed success on the PR's head commit
   (the newest Gate check on that commit wins, so a rerun that passed counts).
 - **(b)** of main's `check-site` runs, counting only `push` to main and `workflow_dispatch` on main (the API's `event` field
-  separates them from pull-request runs, which are selective, and from the Monday schedule), none is queued or in progress,
+  separates them from pull-request runs, which are selective, and from the nightly manual run's own, which is a full run), none is queued or in progress,
   and the newest completed one is a success **and every job of that run has finished and none failed** (read from
   `actions/runs/<id>/jobs`, all pages: success, skipped and neutral pass; failure, cancelled, timed_out, action_required are red;
   no jobs, or a jobs call that errors, refuses). A run or job still going is NOT green: `--wait <seconds>` polls for it and is the
@@ -2035,12 +2074,18 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - On success it squash-merges, pinned to the head commit (a) judged, and prints main's head and the run it judged. The merging
   session then waits for main's run on that commit and reports it (above); `end-task.py` runs after, unchanged.
 - `--watch` (CLOUD-LEAN, 3 Nov 2026) then watches main's run on the squash commit, up to `--wait`, as (b) reads and judges it, and prints one line last: `GREEN`, `RED: <failed jobs>`, `NOT FINISHED after <n>s` or `NO RUN FOUND`, exit 0 only for green; `--watch-main [<sha>]` (default: the newest merge, (b')) watches without merging.
+- **The one rerun, by the script (CI-IMAGE, 14 Dec 2026).** When the run it waits on (a PR's Gate or phone-fit run, or main's run after a merge)
+  ends red and every failed or cancelled job died in `Set up job`, `Initialize containers` or the pinned pip install (no check step started)
+  on `run_attempt` 1, `merge-pr.py` re-runs the failed jobs once, prints `flake: re-ran <jobs> on run <id> (died in <step>)` and keeps waiting.
+  Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
 - `--override "<Jon's ruling and date>"` waives (b) only, writes the ruling and the run it overrode as a PR comment before
   merging, and still requires (a). An empty ruling is refused. Only Jon's ruling is a reason to use it.
 - `--selftest` replays recorded API shapes: green and green merges; red, cancelled, in-progress or absent main refuses; red Gate
   refuses even with `--override`; the override comment is written; jobs still open, failed, empty, unreadable or over two pages
   are each covered; with the red-main check removed, or the run-only `check_main()` planted, the selftest fails.
 - Branch protection on GitHub is Jon's and is not changed by this script.
+
+**(a'') freshness, SMART-GUARD (16 Dec 2026).** A Gate or phone-fit run older than main's newest merge stands unless a merge made since that run began changed a file a check of the PR reads (the ci-deps map for the verifiers its Gate selected, plus the PR's own files), a CI file or a path in no known area, or anything at all when the PR ran every verifier; phone-fit goes stale on a shared path or a game it measured. Anything unreadable (compare failed or truncated, over 300 files, a checkout not at the PR's head) is stale. `--override` never waives it. Reason and detail: section 12, SMART-GUARD.
 
 ### 7.8.4 The gate: warn, then enforce (Jon, 27 Oct 2026, contract GATE-WARN-THEN-ENFORCE)
 
@@ -3619,3 +3664,81 @@ list deletes it and its warn code, and `scripts/check-warn-lists.py` fails any e
 is caught (Jon, 9 Dec: "Rule plus a check"). The Gate's per-line list, `scripts/ci-warn-list.json`, is empty too but lives
 in the Gate's own files, so it is exempt by name until its own contract removes it (todo row WARN-LIST-CI); the exemption
 fails once it is stale, and the exemption list is shrink-only.
+
+## LANE-FLOW: briefs, queue folder and lane latitude (Jon, 14 Dec 2026; a trial)
+
+The reason for AGENTS.md's brief, latitude and lane-ownership entries and for `docs/queue/`. On 14 Dec Jon relayed about 14 lane
+reports to Project Claude; about 3 needed his judgement. About 6 were infrastructure, about 3 were lanes stopping because a
+contract's DO NOT TOUCH or STOP IF forbade a fix they knew (the home lane stopped on Free Daily Pizza's fold), and about 2 were
+Project Claude's own contract errors. "Before every task" required all seven fields and stopped on any missing one, "any other
+unexpected event" was a stop, and no written channel ran from a lane to Project Claude, so every question went through Jon.
+Jon (19:29-19:32): lanes are Claude too and should fix their own problems; problems go to a central place Project Claude reads;
+plain-English briefs instead of seven-field contracts; "we run a trial for a few days and see how it goes."
+The trial: `docs/queue/` (README, next.md, decisions.md) on main, which Project Claude and both lanes may commit to directly with
+`[skip ci]`; a plain-English brief for Small and Medium work, the seven-field contract for Shared tier only; the lane fixes its
+own change's faults, small faults in files its task touches and understood check failures, and stops (writing decisions.md)
+only for content or maths, Jon's voice, data, money or new collection, uncovered shared files or in-flight work of the other
+lane, or a failure that survives two genuine fixes; start-up failures are re-run; a lane may fix a small fault in a game the
+other lane last changed. Jon reviews the trial after a few days.
+
+## FREE-TEXT: typed algebra answers (Jon, 10-15 Dec 2026)
+
+Jon, 10 Dec 2026: "we definitely want more games to have free text entry rather than multiple guess". 14 Dec, 23:56: build the shared input now, with The HC Factor as the test, unlisted until he plays it. 15 Dec, 09:04: "expand" accepts uncollected terms, "expand and simplify" does not. 15 Dec, 09:07: spec approved.
+The reason: The HC Factor faked typed algebra with bracket-shaped number boxes, which give the answer's shape away, with its x and brackets as plain text and no keypad; every game that should take a typed expression had the same gap. So the parser and marker live in one shared file (§7.1.7), and the game is its first adopter, not the place the parser lives. Stage 6 gets its leaderboard with this build.
+
+## SMART-GUARD (Jon, 16 Dec 2026)
+
+`merge-pr.py` (a'') refused a PR whenever main gained any merge after the PR's Gate or phone-fit run began. With a ~35-minute
+phone-fit run and the home lane merging docs, that refused #1078 five times on 15 Dec 2026, each time for a merge that touched
+nothing the PR's checks read. (a'') now judges the merges: it lists the commits on main the branch lacks (compare, skipping
+the queue-only skip-marker commits `newest_merge` already passes over), and for each stale run reads only those from that
+run's creation on. The run stands unless (a) a merge changed a file a check of this PR reads (the ci-deps map for the
+verifiers the Gate selected) or a file the PR changes, (b) a merge changed a CI file or a path in no known area, (c) the PR ran
+every verifier and main changed anything, or (d) anything could not be read: a failed or truncated compare, more than 300
+files, a checkout that is not at the PR's head. Phone-fit goes stale when a merge changed a shared path or a game the run
+measured; a PR that measured nothing never does. The log line is "main gained N merge(s) since this PR's checks began; none
+touches what its checks read".
+
+One reading, kept strict on review (Project Claude, 16 Dec 2026): the always-run site checks (check-theme, check-meta ...) and the selective verifiers that name many games (apply-start-art.py) count another game's or room's own files like any other read, so a merge to another game's page makes a game PR's Gate stale. Judging them page by page would be an assumption beyond ci-deps.py's map; it is a follow-up there, not here. An "always runs" selection is not a reason on its own: a verifier counts only where it reads a file of the PR and a file of main. `--override` still never waives (a'').
+
+## CI-SPEED (Jon, 14 and 15 Dec 2026)
+
+The reason for §7.8's selective runs. #1068 (eight docs files) selected four verifiers, yet its run started all 186 content jobs:
+`ci-groups.py` built the matrix from every group whatever `ci-deps.py` selected, and each empty job still queued for a runner, pulled
+the image and checked out (20 min 29 s wall, 3 min 47 s of it the Plan job). Every push to main then ran everything again, about
+6.4 runner-hours and 4 to 25 minutes a merge, and each lane's next merge waited on it. Jon, 14 Dec: a daily overnight check is an
+acceptable compromise, one day of a fault is not the end of the world. Now: `ci-groups.py` keeps only groups holding a selected line
+and writes `selected_count`; with none the content job does not start (`if: selected_count != '0'`); the Gate (`scripts/ci-gate.py`)
+excuses that skip only when `selected_count` is 0, so a content job skipped or cancelled for any other reason still fails it. A push
+selects from its own change (`ci-deps.py --push`; a CI change, an unknown path, a two-parent HEAD, an unreadable parent or a forced
+push runs everything; a push carrying several commits diffs from the event's `before`, a superset of HEAD^1). The full run is the
+nightly: a `schedule` (01:47 UTC), which GitHub may start late, plus an optional manual `workflow_dispatch` on main (Project Claude's scheduled task); both count as full runs;
+`merge-pr.py` (b'') refuses while main's newest completed full run is red and warns after 36 hours without one. The Plan job builds ci-deps' dependency map once now: `ci-groups.py --check` is given the Select step's selection (`--run-all`, `--selected`) instead of building its own (about 5 minutes on 15 Dec, which with the self-test and the worst-case test took a PR's Plan past its 10-minute limit and got it cancelled). Side effects: the
+the Answer lock groups still run on every change (Jon, 15 Dec 2026): a first version selected them like the content groups, but
+`ci-deps.py --files games/split-it/index.html` did not select `check-answer-lock.py` (nor 3-gon-line-up or 52dle), because it
+reads the roster at run time and so has no per-game dependency to derive; `selected_matrix` always keeps them and counts their
+lines in `selected_count`, so a docs-only PR starts the ten lock jobs (todo CI-DEPS-RUNTIME); the timings job records only a run that ran every line, so the nightly (scheduled or manual) commits timings; the
+nightly schedule enforces the answer-counts freshness check (`--check` in a scheduled run only) again daily.
+
+## LOCAL-BROWSER-PIN: local layout figures need CI's Playwright (15 Dec 2026)
+
+CI measures layout in Microsoft's Playwright image at the version pinned in `requirements-ci.txt`. A different Playwright brings a different Chromium and text can wrap differently: on 11 Dec 2026 Surd Simplifier's 944 px fold failure could not be reproduced in Chromium 158 against CI's 153 (the prompt of `alevel[16]` wrapped to a fourth line in 153 only). `scripts/local_browser.py` compares the installed Playwright with the pin and prints "matches", "differs" (local fold figures are a guide only) or, where the pinned Chromium cannot be downloaded (as in the cloud session, where cdn.playwright.dev is refused), says so and points to the Gate. `measure-phone-fit.py` and `measure-large-screen.py` print its line once at their start. It reports and never fails a run; the PR's phone-fit stays the judge.
+
+## AA-EVERYWHERE (Jon, 15 Dec 2026)
+
+Why: the Aa button was not the same thing on every page. Complex Converter had none, the escape rooms and The Perfect Prank used Verdana, and Spot the Error and Word Problem Decoder carried a second, older button (`#a11yBtn`, class `dyslexia`) beside the shared one. Now: every listed game, every live escape room (and its teacher page) and The Perfect Prank has exactly one Aa toggle, and with it on the body text is OpenDyslexic, with wider letter, word and line spacing than with it off. The shared layer is `schools/assets/opendyslexic.css`: under `body.accessible` and `body.accessible-mode` it sets letter and word spacing (0.03em and 0.06em, from `--aa-ls` and `--aa-ws`) and the line height `--aa-lh` (1.8). The line height reaches only paragraphs and list items (at no specificity: any page rule wins) and the intro blocks (`.start-sub`, `.start-desc`, `.menu-info`, `.lede` and the like, which are not fitted to a fold); a block with a line height of its own keeps it, because many games' Aa screens are fitted to a 320 px fold and a first version that set 1.8 on every block failed fourteen games' own fold checks. A page with a tight fold sets `--aa-ls`/`--aa-ws` (Cast Away, MaffsCards) or `--aa-lh` on its own container, never a loose `line-height` on a block. An inline `style="line-height:..."` must read `var(--aa-lh, <its own>)` or it defeats Aa. Escape rooms keep their own wider spacing (engine.css, `--aa-lh:1.85`). A page whose Aa phone-fit would worsen sets a smaller `--aa-lh` in its own rule: a known-failure entry that gets worse is a fault to fix, never a list entry. `scripts/check-aa-everywhere.py` (CI, four shards) measures all of this in Chromium on every page and plants four faults to prove it catches them (a second button, no button, no font rule, no spacing). Not covered: the root `the-6-ps/index.html` (not in the roster, no toggle: it is the one `check-aa-flag.py` reports); `analytics.js` still lists the old `dyslexia` class.
+
+## SHARED-APPROVAL: Shared tier no longer waits for Jon's "merge" (Jon, 15 Dec 2026)
+
+Jon, 15 Dec 2026, 16:47-16:48: the wait for his "merge" on Shared-tier PRs held a lane for hours for what Project Claude's review already
+settles. Now a Shared PR stops at Gate green, Project Claude reviews the diff and writes "#N approved" in docs/queue/decisions.md, and the
+lane merges (merge-pr.py as for every tier). Jon is still the gate for listing or unlisting a game, new data collection, deleting data and
+spending money. The rule is in AGENTS.md (Checks) and docs/agent-workflow.md §2-3; docs/queue/README.md carried it first.
+
+## PLAN-SPEED (Jon, 15 Dec 2026; cloud lane, 16 Dec 2026)
+
+Why: an ordinary pull request's Plan job took about 4 minutes (a gate PR 12 or more, cancelled at 10, then given 15), and Jon: "we're leaving no wiggle room, and it's slowing all merges down." The brief blamed the checking system's own self-tests. Measured, they were not the cost: on 16 Dec 2026 the whole selection self-test took 20 s and the other self-tests 2 s, against a dependency map of 190 s (CI: the selection step was 218 s, 175-221 s over four runs). `ci-deps.py` parsed and walked every imported module once per verifier (`bank_common.py` is imported by about 200: 3,787 parses of 690 files) and scanned each page once per verifier that loaded it (95,230 scans). Now the map reads each file once per process (`_script_facts`, `_page_ops`: pure functions of the file, keyed by its size and modification time, so a test that rewrites a file sees it) and replays what it found: 190 s to 6 s, byte-for-byte the same map for all 257 scripts (compared on 16 Dec 2026, before and after), no selection rule touched. The same fix serves the worst-case test (it loads ci-deps.py) and the PR-budget job. The Plan's limit is back to 10 and the PR-budget job's to 5.
+
+An ordinary one-game PR's Plan is now about 40 s of work (checkout 11, pip 5, selection with its proofs 11, groups 3), and a gate PR adds the worst-case test, about 10 s. The proofs still run on every change: skipping them for non-CI changes would save about 12 s of 40 and add a rule that decides which faults reach main unchecked, so the contract's split of proofs into logic and data kinds was not built (PR body; Project Claude decides).
+
+The PR-budget job judges a selected line at the larger of main's median and this run's time. A runner's noise tipped Growth and Decay (135 s on a 126 s median, #1086) over the per-line limit. Measured on `scripts/ci-timings-regions.json` (16,617 timed runs of lines of 30 s or more, run time over main's median): p50 1.01, p75 1.08, p90 1.23, p95 1.34, p99 1.50. `VARIANCE` (ci-groups.py) is 1.35: a run time within 1.35 times the median is judged at the median; beyond it, at the run's time, as before. A real slowdown of more than a third still fails on its PR.

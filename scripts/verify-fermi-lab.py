@@ -121,6 +121,7 @@ PLAY = """async ([tier, id, values]) => {
   window.__raw('game');
   const lights = [];
   for (let i = 0; i < values.length; i++) {
+    if (q.chain[i].given) { lights.push('given'); continue; }   // FERMI-GIVENS: a locked Given row has no box to type in
     const input = document.getElementById('input-' + i);
     input.value = values[i];
     document.getElementById('submitBtn-' + i).click();
@@ -287,6 +288,31 @@ def item_line(src, iid):
     return m.group(0) if m else ''
 
 
+def check_givens(data, rep):
+    """FERMI-GIVENS (15 Dec 2026): every Core step is a real estimate. A question may give ONE starting number, shown as a
+    locked Given row first in the chain (no hint, no tolerance, no input); no other step may say "The question tells you";
+    the Given's value is in the question's own words."""
+    for q in data['items']:
+        if q['tier'] != 'core':
+            continue
+        iid, chain = q['id'], q['chain']
+        gs = [i for i, s in enumerate(chain) if s.get('given')]
+        if len(gs) > 1:
+            rep[('given', iid)].append(f'{len(gs)} Given rows (at most one)')
+        if gs and gs[0] != 0:
+            rep[('given', iid)].append('the Given row is not first in the chain')
+        for i, s in enumerate(chain):
+            if s.get('given'):
+                if 'hint' in s or 'tolerance' in s:
+                    rep[('given', iid)].append(f'step {i}: a Given carries no hint and no tolerance')
+                if not prompt_states(s['reference'], q['question']):
+                    rep[('given', iid)].append(f'step {i}: the Given value {s["reference"]} is not in the question text')
+            elif 'the question tells you' in s.get('hint', '').lower():
+                rep[('given', iid)].append(f'step {i} ({s["label"]}): hint says the question tells you; make it an estimate or the Given')
+            elif not s.get('hint'):
+                rep[('given', iid)].append(f'step {i} ({s["label"]}): no hint')
+
+
 def check_data(data, src, rep):
     fig = data['fig']
     used = set()
@@ -344,7 +370,7 @@ def check_data(data, src, rep):
                         rep[('source figure', iid)].append(f'the source figure {v} ({name}) is not Brilliant '
                                                            f'against the key {q["acceptedAnswer"]}')
         # built words: stated in the hint or note, never typed on the item's line
-        words = ' '.join([s['hint'] for s in q['chain']] + [q.get('answerNote', '')])
+        words = ' '.join([s.get('hint', '') for s in q['chain']] + [q.get('answerNote', '')])
         line = item_line(src, iid)
         for name, scale in named:
             if name not in fig:
@@ -374,7 +400,7 @@ def play(page, data, rep, counts):
         values = [js_num(s['reference']) for s in q['chain']]
         r = page.evaluate(PLAY, [q['tier'], q['id'], values])
         counts['played'] += 1
-        if any(l != 'green' for l in r['lights']):
+        if any(l not in ('green', 'given') for l in r['lights']):
             rep[('chromium', q['id'])].append(f'references typed in: lights {r["lights"]}')
         if not r['rating'] or not r['rating'].startswith('Brilliant'):
             rep[('chromium', q['id'])].append(f'references typed in: rated {r["rating"]!r}, not Brilliant')
@@ -445,6 +471,34 @@ def probe_raw(page, data, rep):
     collect_raw(page, rep)
 
 
+# FERMI-RESULTS-FOLD (Jon, 1 Oct 2026; built 15 Dec 2026): on the results screen, Next ends above the fold at each phone size
+# whatever the chain's length, with the estimate and the "within factor" rating still on the screen.
+RESULTS_NEXT = """() => { const r = e => Math.round(e.getBoundingClientRect().bottom + scrollY);
+  return {next: r(document.getElementById('nextBtn')), rating: document.getElementById('cascadeRating').textContent,
+          estimate: document.getElementById('cascadeEstimate').textContent, vis: getComputedStyle(document.getElementById('cascadeFinal')).opacity}; }"""
+
+
+def results_fold(page, data, rep, counts, limit=None):
+    items = data['items'][:limit] if limit else data['items']
+    worst = {}
+    for (w, h) in FOLD_SIZES:
+        page.set_viewport_size({'width': w, 'height': h})
+        for q in items:
+            page.evaluate(PLAY, [q['tier'], q['id'], [js_num(s['reference']) for s in q['chain']]])
+            r = page.evaluate(RESULTS_NEXT)
+            counts['results fold readings'] += 1
+            if r['next'] > worst.get((w, h), (0, ''))[0]:
+                worst[(w, h)] = (r['next'], q['id'])
+            where = ('chromium results fold', q['id'])
+            if r['next'] > h - FOLD_FOOTER:
+                rep[where].append(f'results Next ends at {r["next"]} at {w}x{h}; the fold is {h - FOLD_FOOTER}')
+            if not r['rating'].startswith('Brilliant') or 'within factor of' not in r['rating'] or not r['estimate'].startswith('Your estimate') or r['vis'] != '1':
+                rep[where].append(f'at {w}x{h} the estimate or the within-factor rating is missing: {r}')
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    for (w, h), (b, iid) in sorted(worst.items()):
+        print(f'  results Next worst at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
+
+
 def fold(page, data, rep, counts, limit=None):
     """FOLD: every Core item, each step, each phone size, after a wrong answer. Prints the worst bottoms."""
     core = [q for q in data['items'] if q['tier'] == 'core' and isinstance(q.get('followUp'), dict)][:limit]
@@ -480,6 +534,65 @@ def fold(page, data, rep, counts, limit=None):
         print(f'  fold worst, step {step} at {w}x{h}: {iid} ends {b} (fold {h - FOLD_FOOTER})')
 
 
+# DAILY-FERMI: the day's question, the board number and the first-attempt rule. A date picks a Core question; the number
+# ranks a closer estimate, then more follow-up marks, higher; a second play on the same day submits nothing.
+DAILY = """async () => {
+  const out = {};
+  const days = []; for (let i = 0; i < 50; i++) days.push(MaffsDay.addDays('2026-12-15', i));
+  const ids = days.map(d => dailyQuestion(d).id);
+  out.distinct = new Set(ids).size;
+  out.stable = dailyQuestion('2026-12-15').id === dailyQuestion('2026-12-15').id;
+  out.core = ids.every(id => QUESTIONS.core.some(q => q.id === id) && !!QUESTIONS.core.find(q => q.id === id).followUp);
+  out.order = [dailyScore(1.2, 0), dailyScore(1.2, 10), dailyScore(1.5, 10), dailyScore(1.5, 5), dailyScore(40, 10)];
+  localStorage.clear();
+  const subs = [];
+  MaffsLeaderboard.submitScore = function () { subs.push(Array.prototype.slice.call(arguments)); return Promise.resolve(); };
+  async function playDay() {
+    startDaily();
+    out.today = MaffsDay.ukDate();
+    const q = currentQ, chain = q.chain;
+    out.pickedToday = q.id === dailyQuestion(out.today).id;
+    for (let i = 0; i < chain.length; i++) {
+      if (chain[i].given) continue;
+      document.getElementById('input-' + i).value = chain[i].reference;
+      document.getElementById('submitBtn-' + i).click();
+    }
+    document.getElementById('chainSubmitBtn').click();
+    document.getElementById('nextBtn').click();
+    document.querySelector('#fuDirBtns [data-val="' + followDirection(q).answer + '"]').click();
+    document.getElementById('fuContBtn').click();
+    document.querySelector('#fuExpBtns [data-val="right"]').click();
+    document.getElementById('fuNextBtn').click();
+    return document.getElementById('dailyNote').textContent;
+  }
+  out.note1 = await playDay();
+  out.subs1 = subs.length ? subs[0] : null;
+  window.MaffsLock && MaffsLock.newSession();
+  out.note2 = await playDay();
+  out.subs2 = subs.length;
+  return out;
+}"""
+
+
+def check_daily(page, rep):
+    where = ('chromium daily', 'daily-fermi')
+    page.goto(page.url.split('?')[0])
+    page.evaluate(RAWJS)
+    r = page.evaluate(DAILY)
+    if not r['stable'] or r['distinct'] != 50 or not r['core']:
+        rep[where].append(f'the day pick: stable {r["stable"]}, {r["distinct"]} distinct in 50 days, all marked Core {r["core"]}')
+    o = r['order']
+    if not (o[1] > o[0] > o[2] > o[3] > o[4]):
+        rep[where].append(f'the board numbers do not rank closer then more marks higher: {o}')
+    if not r['pickedToday']:
+        rep[where].append('startDaily did not load the question for today')
+    s1 = r['subs1']
+    if not s1 or s1[0] != 'fermi-lab' or s1[1] != 'day-' + r['today'] or s1[2] != 999900:
+        rep[where].append(f'the first attempt submitted {s1}, not fermi-lab / day-{r["today"]} / 999900')
+    if r['subs2'] != 1 or 'not ranked' not in r['note2']:
+        rep[where].append(f'a second attempt the same day submitted ({r["subs2"]} in all) or did not say so: {r["note2"]!r}')
+
+
 def run(path, browser_play=True, fold_limit=0, raw_probe=False):
     from playwright.sync_api import sync_playwright
     rep = defaultdict(list)
@@ -503,12 +616,16 @@ def run(path, browser_play=True, fold_limit=0, raw_probe=False):
             counts['figures'] = len(data['fig'])
             check_data(data, src, rep)
             check_followups(data, rep)
+            check_givens(data, rep)
             if browser_play:
                 play(page, data, rep, counts)
             if raw_probe:
                 probe_raw(page, data, rep)
             if browser_play or fold_limit:
                 fold(page, data, rep, counts, fold_limit or None)
+                results_fold(page, data, rep, counts, fold_limit or None)
+            if browser_play or fold_limit:
+                check_daily(page, rep)
             browser.close()
             for e in errors:
                 rep[('page', 'script error')].append(e)
@@ -552,6 +669,11 @@ def selftest():
          lambda s: plant(s, 'acceptedAnswer:110,answerNote:"30 ', 'acceptedAnswer:112.5,answerNote:"30 ')),
         ('an eval_question left in', 'eq_canteen',
          lambda s: plant(s, 'followUp:{step:0,value:800,', 'eval_question:"x",followUp:{step:0,value:800,')),
+        ('a Core step that only types back a number the question gives', 'eq_kettle_boils',
+         lambda s: plant(s, 'chain:[{label:"People in a household",hint:"The UK average is between 2 and 3.",unit:"people",reference:2.4,tolerance:{green:1.3,amber:1.6}},{label:"Boils per person per day"',
+                         'chain:[{label:"People in a household",hint:"The question tells you.",unit:"people",reference:2.4,tolerance:{green:1.3,amber:1.6}},{label:"Boils per person per day"')),
+        ('a Given whose number is not in the question', 'eq_bin_lorries',
+         lambda s: plant(s, '{label:"People",given:true,unit:"people",reference:85000}', '{label:"People",given:true,unit:"people",reference:95000}')),
         ('a stored figure with no source URL', 'ukPowerPerPerson',
          lambda s: plant(s, 'url:"https://www.gov.uk/government/statistics/energy-consumption-in-the-uk-2025/energy-consumption-in-the-uk-ecuk-2025"}},\npackedLunchShare',
                          'url:""}},\npackedLunchShare')),
@@ -590,6 +712,30 @@ def selftest():
     hit = any(k == 'raw escape' for (k, _) in rep)
     print(f'  {"caught" if hit else "MISSED"}: a raw backslash-u2192 shown on a button')
     failed += not hit
+    with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+        t_.write(plant(src, '    <button class="next-btn" id="nextBtn" onclick="resultsContinue()">Next Question</button>\n    <div class="cascade-container"',
+                       '    <div style="height:900px"></div><button class="next-btn" id="nextBtn" onclick="resultsContinue()">Next Question</button>\n    <div class="cascade-container"'))
+        tmp = t_.name
+    try:
+        rep, _ = run(tmp, browser_play=False, fold_limit=3)
+    finally:
+        os.unlink(tmp)
+    hit = any(k == 'chromium results fold' for (k, _) in rep)
+    print(f'  {"caught" if hit else "MISSED"}: results Next pushed below the fold')
+    failed += not hit
+    for label, old, new in (
+            ('a second attempt the same day still ranked (first-attempt rule removed)', 'counts: !localStorage.getItem(dailyKey(date))', 'counts: true'),
+            ('a board number that ranks a worse estimate higher', 'return DAILY_TOP - (t * 10', 'return DAILY_TOP + (t * 10')):
+        with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t_:
+            t_.write(plant(src, old, new))
+            tmp = t_.name
+        try:
+            rep, _ = run(tmp, browser_play=False, fold_limit=3)
+        finally:
+            os.unlink(tmp)
+        hit = any(k == 'chromium daily' for (k, _) in rep)
+        print(f'  {"caught" if hit else "MISSED"}: {label}')
+        failed += not hit
     for label, where, mutate in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
@@ -601,7 +747,7 @@ def selftest():
         hit = any(w == where for (_, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    print(f'self-test: {len(cases) + 3 - failed}/{len(cases) + 3} planted faults caught')
+    print(f'self-test: {len(cases) + 6 - failed}/{len(cases) + 6} planted faults caught')
     return 1 if failed else 0
 
 
