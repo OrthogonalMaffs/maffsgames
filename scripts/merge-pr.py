@@ -511,6 +511,11 @@ def _when(stamp):
         return None
 
 
+def _iso(seconds):
+    """_when()'s inverse: seconds since the epoch as GitHub's UTC stamp."""
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(seconds))
+
+
 def in_branch(api, base, head):
     """True if commit `base` is `head` or an ancestor of it: compare base...head reads "ahead" or "identical"."""
     if base == head:
@@ -537,11 +542,13 @@ def gate_run_created(api, sha, gate):
     return own[0]["id"], own[0].get("created_at")
 
 
-def check_fresh(api, pr, waived=False, merge_of=newest_merge, inside=in_branch, gate_when=gate_run_created):
+def check_fresh(api, pr, waived=False, merge_of=newest_merge, inside=in_branch, gate_when=gate_run_created, overlap=None):
     """(a'') -> (ok, why). The runs (a) and (a') judge tested main's newest merge M: M is in the PR's branch, or each run
     was created after M's committer date. Red when it fails, never "not finished". A run that does not exist yet is
     (a)'s or (a')'s to wait for; one that exists is judged whether or not it has finished. `waived`: (b) is waived by
-    --override, so an unreadable M, which (b') would refuse, is refused here. A Transient read is raised, not judged."""
+    --override, so an unreadable M, which (b') would refuse, is refused here. A Transient read is raised, not judged.
+    SMART-GUARD (16 Dec 2026): `overlap` (check_overlap in production) is asked about a run that began before M, and the
+    run stands unless a merge since it began changed something its checks read. None: the strict rule, any later merge."""
     sha = pr["head"]["sha"]
     m, why = merge_of(api)
     if m is None:
@@ -576,10 +583,269 @@ def check_fresh(api, pr, waived=False, merge_of=newest_merge, inside=in_branch, 
         return False, ("cannot tell whether this PR's checks ran against main's newest merge %s: %s. Not guessed: merge main "
                        "into the branch and let the checks re-run (AGENTS.md:58)" % (m[:7], e))
     stale = [(what, t) for what, t in judged if _when(t) <= _when(at)]
+    if stale and overlap is not None:
+        return overlap(api, pr, stale)
     if stale:
         return False, ("main gained %s (%s) at %s after this PR's %s: merge main into the branch and let the checks re-run "
                        "(AGENTS.md:58)" % (m[:7], title, at, " and ".join("%s started at %s" % x for x in stale)))
     return True, "the PR's runs were created after main's newest merge %s" % m[:7]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# SMART-GUARD (16 Dec 2026): (a'') refused a PR whenever main gained any merge after its checks began, so two lanes merging
+# sent each other's PRs back for a full re-run (#1078 five times on 15 Dec 2026). A check's result changes only if a file
+# it reads changed. So a run that began before a merge stands unless that merge, or any since, changed (a) a file the PR
+# itself changes, (b) a CI file or a path in no known area, (c) anything at all when the PR's Gate ran everything, or (d) a
+# file a check the PR ran reads (ci-deps.py's dependency map: the verifiers its Gate selected, and the site checks that
+# run on every PR). A phone-fit run stands unless a merge changed a path the whole library's phone fit reads or a game it
+# measured. Unreadable anything is stale, as before. ci-deps.py's rules are read here, never changed.
+
+MAX_SINCE = 100          # main commits the branch lacks that are judged one by one: GitHub's page, and more is not "a few merges"
+MAX_FILES = 300          # a file list GitHub cuts off at this is not a list
+_CI_DEPS = None
+
+
+def ci_deps():
+    """scripts/ci-deps.py, loaded from beside this script (the checkout being merged from), once."""
+    global _CI_DEPS
+    if _CI_DEPS is None:
+        import importlib.util
+        import os
+        spec = importlib.util.spec_from_file_location("ci_deps", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci-deps.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _CI_DEPS = mod
+    return _CI_DEPS
+
+
+def git_head():
+    """`git rev-parse HEAD` of the checkout this script is in, or None."""
+    try:
+        import os
+        out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8",
+                             cwd=os.path.dirname(os.path.abspath(__file__)))
+        return out.stdout.strip().lower() if out.returncode == 0 and out.stdout.strip() else None
+    except OSError:
+        return None
+
+
+def _file_names(files, what):
+    """The paths a GitHub files list names (a rename names both), or Refused for a list it cut off or did not give."""
+    if not isinstance(files, list) or not files or len(files) >= MAX_FILES:
+        raise Refused("%s lists %s" % (what, "no files" if not files else "%d files, as many as GitHub lists" % len(files)
+                                       if isinstance(files, list) else "no file list"))
+    out = set()
+    for f in files:
+        out.add(str(f.get("filename") or ""))
+        if f.get("previous_filename"):
+            out.add(str(f["previous_filename"]))
+    return out - {""}
+
+
+def main_since(api, head):
+    """[{sha, title, at, files}], main's commits that the branch at `head` lacks, newest first, skip-marker commits that
+    newest_merge() passes over left out. Refused: a compare that cannot be read, or that gives fewer commits than main has
+    beyond the branch; a commit whose file list is cut off. A Transient read is raised."""
+    try:
+        cmp_ = api("GET", "%s/compare/%s...main?per_page=%d" % (R, head, MAX_SINCE))
+    except Transient:
+        raise
+    except Refused as e:
+        raise Refused("main's commits since the head could not be read (%s)" % e)
+    commits = cmp_.get("commits")
+    total = cmp_.get("total_commits", len(commits) if isinstance(commits, list) else None)
+    if not isinstance(commits, list) or total is None or total > len(commits) or total > MAX_SINCE:
+        raise Refused("main has %s commit(s) the branch lacks and the compare listed %s: too many to judge one by one"
+                      % (total, len(commits) if isinstance(commits, list) else "none"))
+    out = []
+    for c in reversed(commits):
+        login = (c.get("author") or {}).get("login") or ""
+        name = ((c.get("commit") or {}).get("author") or {}).get("name") or ""
+        if has_skip_marker((c.get("commit") or {}).get("message")) and (BOT in (login, name) or queue_only(api, c["sha"])):
+            continue
+        at = ((c.get("commit") or {}).get("committer") or {}).get("date")
+        if _when(at) is None:
+            raise Refused("main's commit %s has no readable date (%r)" % (c["sha"][:7], at))
+        try:
+            files = api("GET", "%s/commits/%s" % (R, c["sha"])).get("files")
+        except Transient:
+            raise
+        except Refused as e:
+            raise Refused("commit %s could not be read (%s)" % (c["sha"][:7], e))
+        out.append({"sha": c["sha"], "title": ((c.get("commit") or {}).get("message") or "").split("\n")[0][:60],
+                    "at": _when(at), "files": _file_names(files, "commit %s" % c["sha"][:7])})
+    return out
+
+
+def pr_files(api, pr):
+    """The paths the PR changes, as GitHub lists them against its base (a rename names both)."""
+    number, got, page = pr.get("number"), [], 1
+    if not number:
+        raise Refused("the PR record names no number")
+    while True:
+        part = api("GET", "%s/pulls/%d/files?per_page=100&page=%d" % (R, number, page))
+        if not isinstance(part, list):
+            raise Refused("the PR's file list could not be read")
+        got += part
+        if len(part) < 100:
+            break
+        page += 1
+        if page * 100 > MAX_FILES:
+            raise Refused("the PR changes %d or more files: too many to judge" % MAX_FILES)
+    return _file_names(got, "the PR") if got else set()
+
+
+def overlap_gate(deps, dmap, P, M):
+    """None when nothing in M (the files main's merges changed since the Gate's run began) is read by a check the PR's
+    Gate ran, else the reason. P: the paths the PR changes. Pure, apart from deps' own reads."""
+    both = sorted(set(P) & set(M))
+    if both:
+        return "both change %s" % ", ".join(both[:3])
+    run_all_p, _, picked_p = deps.select(sorted(P), dmap)
+    if run_all_p:
+        return "this PR's Gate ran every verifier and main changed %s" % ", ".join(sorted(M)[:3])
+    run_all_m, why_m, picked_m = deps.select(sorted(M), dmap)
+    if run_all_m:
+        return (why_m or ["a CI file or a path in no known area changed"])[0]
+    for s in sorted(set(picked_p) & set(picked_m)):
+        real = [x for x in picked_m[s] if not x.startswith("always runs: ")]
+        mine_p = [x for x in picked_p[s] if not x.startswith("always runs: ")]
+        if real and mine_p:   # a check can only find something new where it reads a file of the PR and a file of main
+            return "%s ran in this Gate and reads %s" % (s.replace("scripts/", ""), ", ".join(real[:3]))
+    for s, info in sorted(dmap.items()):
+        if info["selective"] or not any(deps.in_deps(p, info["deps"]) for p in P):
+            continue
+        hit = [f for f in sorted(M) if deps.in_deps(f, info["deps"])]
+        if hit:
+            return "%s runs on every PR and reads %s" % (s.replace("scripts/", ""), ", ".join(hit[:3]))
+    return None
+
+
+def overlap_phone(deps, P, M):
+    """None when nothing in M changes what the PR's phone-fit run measured, else the reason."""
+    shared_p = any(deps.is_shared(p) for p in P)
+    measured = set(deps.phone_fit_games()) if shared_p else set(deps.measured_pages(sorted(P)))
+    if not measured:
+        return None
+    shared_m = [f for f in sorted(M) if deps.is_shared(f)]
+    if shared_m:
+        return "the whole library's phone fit reads %s" % ", ".join(shared_m[:3])
+    for f in sorted(M):
+        parts = f.split("/")
+        if len(parts) >= 3 and parts[0] == "games" and parts[1] in measured:
+            return "its run measured %s and main changed %s" % (parts[1], f)
+    return None
+
+
+def check_overlap(api, pr, stale, deps=None, since=None, files_of=None, head_now=None, dmap=None):
+    """(ok, why) for the runs (a'') found older than main's newest merge: they stand unless a merge since each began
+    changed something that run's checks read. `stale` is [(what, created_at)], what "Gate" or "phone-fit run". The
+    checkout must be at the PR's head (its ci-deps map is the one the Plan used). Anything unreadable is stale."""
+    sha = pr["head"]["sha"]
+    try:
+        deps = ci_deps() if deps is None else deps
+        here = (git_head if head_now is None else head_now)()
+        if here != sha.lower():
+            raise Refused("this checkout is at %s, not the PR's head %s, so what the Gate's checks read cannot be recomputed"
+                          % ((here or "?")[:7], sha[:7]))
+        commits = (main_since if since is None else since)(api, sha)
+        P = (pr_files if files_of is None else files_of)(api, pr)
+        dmap = deps.dependency_map() if dmap is None else dmap
+        for what, t in stale:
+            mine = [c for c in commits if c["at"] >= _when(t)]
+            M = sorted({f for c in mine for f in c["files"]})
+            if not mine:
+                continue
+            why = overlap_gate(deps, dmap, P, M) if what == "Gate" else overlap_phone(deps, P, M)
+            if why:
+                judge = (lambda F: overlap_gate(deps, dmap, P, F)) if what == "Gate" else (lambda F: overlap_phone(deps, P, F))
+                culprits = [c for c in mine if judge(sorted(c["files"]))] or mine
+                names = ", ".join("%s (%s)" % (c["sha"][:7], c["title"]) for c in culprits[:3])
+                return False, ("main gained %s after this PR's %s started, and %s: merge main into the branch and let the "
+                               "checks re-run (AGENTS.md:58)" % (names, what, why))
+    except Transient:
+        raise
+    except Refused as e:
+        return False, ("cannot tell whether main's newer merges touch what this PR's checks read: %s. Not guessed: merge main "
+                       "into the branch and let the checks re-run (AGENTS.md:58)" % e)
+    n = len({c["sha"] for c in commits})
+    return True, ("main gained %d merge(s) since this PR's checks began (%s); none touches what its checks read"
+                  % (n, ", ".join(c["sha"][:7] for c in commits[:5])))
+
+
+_SMART_MEMO = {}
+
+
+def smart_cases(newest_only=False):
+    """SMART-GUARD: -> list of (name, ok, detail, plants). Real ci-deps map, injected merges and PR files, so the verdicts are
+    the ones production gives. `newest_only` is the planted fault: only main's newest merge is read."""
+    out, deps = [], ci_deps()
+    if "dmap" not in _SMART_MEMO:   # the map is the slow part: built once for the cases and both plants
+        _SMART_MEMO["dmap"] = deps.dependency_map()
+    dmap = _SMART_MEMO["dmap"]
+    T0, T1 = 1000.0, 2000.0
+    pr = {"number": 1, "head": {"sha": "a" * 40}}
+
+    def case(name, ok, detail, *plants):
+        out.append((name, bool(ok), detail, set(plants)))
+
+    def commit(sha, *files, at=T1):
+        return {"sha": sha * 40, "title": "merge " + sha, "at": at, "files": list(files)}
+
+    def run(P, merges, stale=(("Gate", T0),), head="a" * 40, since=None):
+        def got(api, h):
+            if since is not None:
+                raise since
+            return merges[:1] if newest_only else merges
+        return check_overlap(None, pr, [(w, _iso(t)) for w, t in stale], deps=deps, since=got,
+                             files_of=lambda api, p: set(P), head_now=lambda: head, dmap=dmap)
+
+    # Built at run time: ci-deps.py reads a path written in a script as that script's input, and this script must not
+    # become a verifier that every PR touching these games has to run.
+    g1, g2 = sorted(g for g in deps.game_slugs() if "/" not in g)[:2]
+    game, other = "/".join(("games", g1, "index.html")), "/".join(("games", g2, "index.html"))
+    docs, shared = "/".join(("docs", "canon.md")), "/".join(("schools", "assets", "theme.css"))
+    ok, why = run([game], [commit("b", docs)])
+    case("(SMART-GUARD) a one-game PR and a docs-only merge: the Gate stands, the log line says none touches what it read",
+         ok and "none touches what its checks read" in why, why)
+    ok, why = run([game], [commit("b", other)])
+    case("(SMART-GUARD) a one-game PR and a merge to another game's page: stale, as a verifier that reads every game page (the map "
+         "says apply-start-art does) reads both; kept strict, not assumed per-page", not ok and "apply-start-art" in why, why, "overlap")
+    ok, why = run([game], [commit("b", "/".join(("games", g1, "questions.js")))])
+    case("(SMART-GUARD) two PRs on the same game: stale", not ok and g1 in why, why, "overlap")
+    ok, why = run([game], [commit("b", shared)])
+    case("(SMART-GUARD) a shared asset the PR's checks read: stale", not ok, why, "overlap")
+    ok, why = run([game], [commit("b", ".github/workflows/check-site.yml")])
+    case("(SMART-GUARD) a CI file: stale", not ok, why, "overlap")
+    ok, why = run([game], [commit("b", "scripts/ci-deps.py")])
+    case("(SMART-GUARD) scripts/ci-*: stale", not ok, why, "overlap")
+    ok, why = run([game], [commit("b", "no-such-area/whatever.bin")])
+    case("(SMART-GUARD) a path in no known area: stale", not ok, why, "overlap")
+    ok, why = run([".github/workflows/check-site.yml"], [commit("b", docs)])
+    case("(SMART-GUARD) the PR ran everything and main changed anything: stale", not ok, why, "overlap")
+    ok, why = run([game], [commit("b", docs), commit("c", docs), commit("d", other), commit("e", game)])
+    case("(SMART-GUARD) four merges, the oldest one overlapping: stale, naming it",
+         not ok and ("e" * 7) in why, why, "newest")
+    ok, why = run([game], [commit("b", docs), commit("c", docs)], since=Refused("compare failed"))
+    case("(SMART-GUARD) a compare that cannot be read: stale", not ok and "cannot tell" in why, why)
+    ok, why = run([game], [commit("b", docs)], head="c" * 40)
+    case("(SMART-GUARD) a checkout that is not at the PR's head: stale", not ok and "not the PR's head" in why, why)
+    ok, why = run([game], [commit("b", game, at=T0 - 50), commit("c", docs)])
+    case("(SMART-GUARD) a merge older than the Gate's run is not counted against it", ok, why)
+    ok, why = run([game], [commit("b", docs)], stale=(("Gate", T0), ("phone-fit run", T0)))
+    case("(SMART-GUARD) docs only: the phone-fit run stands too", ok, why)
+    ok, why = run([game], [commit("b", other)], stale=(("phone-fit run", T0),))
+    case("(SMART-GUARD) phone-fit: another game's page is not measured by this run", ok, why)
+    ok, why = run([game], [commit("b", "/".join(("games", g1, "questions.js")))], stale=(("phone-fit run", T0),))
+    case("(SMART-GUARD) phone-fit: a game the run measured changed: stale", not ok, why, "overlap")
+    ok, why = run([game], [commit("b", shared)], stale=(("phone-fit run", T0),))
+    case("(SMART-GUARD) phone-fit: a shared path changed: stale", not ok, why, "overlap")
+    return out
+
+
+def smart_fresh(api, pr, waived=False):
+    """(a'') as the guard judges it: check_fresh() with SMART-GUARD's overlap rule."""
+    return check_fresh(api, pr, waived, overlap=check_overlap)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -695,7 +961,7 @@ def git_local(ref):
 
 
 def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.sleep, log=print, clean=disarm,
-          head=None, local=no_local, clock=time.time, phone_check=check_phone_fit, fresh_check=check_fresh,
+          head=None, local=no_local, clock=time.time, phone_check=check_phone_fit, fresh_check=smart_fresh,
           conflict_check=check_conflict, rerun=None, nightly_check=check_nightly):
     """Merge or raise Refused. Returns (merge_response, judged_run).
 
@@ -740,6 +1006,8 @@ def guard(api, number, override=None, wait=0, main_check=check_main, sleep=time.
                 if not ok_n:
                     ok_b, why_b, nightly_red = False, why_n, n_run
             ok_f, why_f = fresh_check(api, pr, waived=override is not None)   # (a''), never waived, never waited on
+            if ok_f and "none touches what its checks read" in why_f:
+                log(why_f)       # SMART-GUARD: the merges passed over, named in the merge log
         except Transient as e:
             what = "GitHub %s reading %s" % (e.status, e.what)
             if clock() >= deadline:
@@ -1991,7 +2259,8 @@ def direct_cases(conflict=check_conflict):
     def go(fake, number=473, wait=0, **kw):
         c, logs = Clock(), []
         try:
-            guard(fake, number, wait=wait, sleep=c.sleep, clock=c, log=logs.append, conflict_check=conflict, **kw)
+            guard(fake, number, wait=wait, sleep=c.sleep, clock=c, log=logs.append, conflict_check=conflict,
+                  fresh_check=kw.pop('fresh_check', check_fresh), **kw)
             return None, c, logs
         except Refused as e:
             return str(e), c, logs
@@ -2503,6 +2772,27 @@ def selftest():
     for key, label, planted in plants:
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in fresh_cases(fresh=planted) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
+    # SMART-GUARD: the cases pass, and each planted fault is caught
+    for name, ok, detail, _ in smart_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want, real_gate, real_phone = smart_cases(), overlap_gate, overlap_phone
+    for key, label in (("overlap", "an overlap ignored (the judge always lets a merge through)"),
+                       ("newest", "only main's newest merge read")):
+        if key == "overlap":
+            globals()["overlap_gate"] = lambda *a, **k: None
+            globals()["overlap_phone"] = lambda *a, **k: None
+        try:
+            got = smart_cases(newest_only=(key == "newest"))
+        finally:
+            globals()["overlap_gate"], globals()["overlap_phone"] = real_gate, real_phone
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in got if not ok}
         missed = [n for n in must if n not in failed]
         print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
