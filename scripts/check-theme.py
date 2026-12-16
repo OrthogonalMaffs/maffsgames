@@ -185,13 +185,13 @@ MIGRATED = [
     "dimension-checker",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "log-laws",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
     "normal-navigator",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "characteristic-quest",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
+    "eigenvalue-extractor",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
     "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "graph-sketcher", "curling-friction", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
-    "complex-converter", "characteristic-quest", "eigenvalue-extractor",
-        
-    "regression-rumble",  # withdrawn (holding page); migrated if it returns
+    "complex-converter", "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.
 NOT_ROSTER = {
