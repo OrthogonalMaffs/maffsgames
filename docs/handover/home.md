@@ -48,6 +48,13 @@
 - Still owed: the other listed games (matrix-crunch needs its matrix shown, formula-forge/formula-unlocked need their wording read, percentage-flip is typed).
 - Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
+## 2026-12-16 (home): ANALYTICS-FIELDS batch 4 (branch claude/analytics-fields-4, Small tier, from docs/queue/next.md)
+
+- Seven more games' `game_completed` send `questions_correct` in place of `accuracy`: graph-transformer (solved), index-laws, integration-duel, log-laws and modular-battle (_ggCorrectCount), linear-equation-solver (cleanN), moments-master (correctCount). NOT_YET 33 to 26.
+- Left on NOT_YET: higher-power. Its higher-or-lower mode scores a streak and sends no question count at all, so it needs a rule for what questions_answered and questions_correct mean there (Project Claude).
+- Per Jon (16 Dec), the per-game verifiers are left to the Gate. check-analytics-fields --check and --selftest pass.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-16 (home): ANALYTICS-FIELDS batch 3 (branch claude/analytics-fields-3, Small tier, from docs/queue/next.md)
 
 - Seven more games' `game_completed` send `questions_correct` in place of `accuracy`: eigenvector-engine, formula-forge and formula-unlocked (correctN), equatle (1 if won, else 0), estimation-golf (holes at or under 3), factor-race (`_frCorrect`), fraction-equivalence (`_feCorrect`). NOT_YET 40 to 33.

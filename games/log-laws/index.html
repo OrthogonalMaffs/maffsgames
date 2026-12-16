@@ -1103,7 +1103,7 @@ const endGame = MaffsLock.finishOnce(function () {
   document.getElementById('finalScore').textContent = score;
   document.getElementById('goDetail').textContent   = TOTAL + ' questions completed';
   const _acc=TOTAL>0?Math.round(_ggCorrectCount/TOTAL*100):0;
-  mfg('game_completed',{game_slug:'log-laws',level:LEVEL,mode:'laws',score:score,questions_answered:TOTAL,accuracy:_acc});
+  mfg('game_completed',{game_slug:'log-laws',level:LEVEL,mode:'laws',score:score,questions_answered:TOTAL,questions_correct:_ggCorrectCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('log-laws',LEVEL,score,TOTAL).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('log-laws',LEVEL,score);}}
   saveBest(score);
   renderLB();

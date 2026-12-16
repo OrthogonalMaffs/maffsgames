@@ -804,7 +804,7 @@ const finishGame=MaffsLock.finishOnce(function(){
   document.getElementById('finalScore').textContent=score;
   document.getElementById('goDetail').textContent=`${TOTAL} questions completed`;
   const _acc=TOTAL>0?Math.round(_ggCorrectCount/TOTAL*100):0;
-  mfg('game_completed',{game_slug:'index-laws',level:resolvedLevel,score:score,questions_answered:TOTAL,accuracy:_acc});
+  mfg('game_completed',{game_slug:'index-laws',level:resolvedLevel,score:score,questions_answered:TOTAL,questions_correct:_ggCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('index-laws','gcse',score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('index-laws','gcse',score,TOTAL).catch(function(){});}
   saveBest(score);renderLB();
 });

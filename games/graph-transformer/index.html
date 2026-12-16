@@ -870,7 +870,7 @@ const finishGame=MaffsLock.finishOnce(function(){
     solved+'/'+puzzles.length+' puzzles solved<br>'+
     'Total moves: '+totalMoves+' (par: '+totalPar+')<br>'+
     (level==='gcse'?'GCSE':'A-Level')+' mode';
-  window._ggAbandoned=false;mfg('game_completed',{game_slug:'graph-transformer',level:level,score:score,questions_answered:puzzles.length,accuracy:pct});
+  window._ggAbandoned=false;mfg('game_completed',{game_slug:'graph-transformer',level:level,score:score,questions_answered:puzzles.length,questions_correct:solved});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('graph-transformer',level,score,puzzles.length).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('graph-transformer',level,score);}}
   var _pbKey='gt_best_'+level;var _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');if(score>_pbOld){mfg('personal_best_set',{game_slug:'graph-transformer',level:level,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score);}
   show('results');
