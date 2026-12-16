@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,17 +14,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
 <title>Coordinate Geometry Game – GCSE/A-Level Maths | MaffsGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="/schools/assets/theme.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#080a10;--surface:#0e1220;--border:#192038;--primary:#f97316;--accent:#06b6d4;--wrong:#f43f5e;--correct:#22c55e;--text:#e6eaf2;--muted:#718198;--grid:#121a2a;--point:#fbbf24}
-body{padding-bottom:44px;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+:root{
+  --primary:#c2410c;--accent:#0e7490;--on-primary:#fff;--on-accent:#fff;--grid:#d9ccaa;--point:#92400e;--curve-a:#1d4ed8;--curve-b:#0e7490;--curve-c:#c2410c;
+}
+body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{max-width:760px;width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.8rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .6rem}
@@ -33,15 +34,15 @@ a.back-link{display:inline-block;margin:.8rem 0;color:var(--muted);text-decorati
 .screen{display:none}.screen.active{display:block}
 
 .level-row{display:flex;gap:.5rem;justify-content:center;margin:.8rem 0}
-.level-btn{padding:.45rem 1.1rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.level-btn{padding:.45rem 1.1rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
 .level-btn:hover{border-color:var(--primary)}
-.level-btn.active{border-color:var(--primary);background:var(--primary);color:var(--bg)}
-.level-btn[data-level="alevel"].active{background:#f97316;border-color:#f97316}
-.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--bg);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
+.level-btn.active{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.level-btn[data-level="alevel"].active{background:var(--primary);border-color:var(--primary)}
+.start-btn{display:block;margin:1.2rem auto;padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.6;margin:.8rem auto;max-width:540px}
 
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.6rem .8rem;background:var(--surface);border-radius:8px;border:1px solid var(--border);margin-bottom:.5rem;flex-wrap:wrap;gap:.2rem}
-.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700}
+.hud-item{text-align:center;min-width:50px}.hud-label{font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:.95rem;font-weight:700}
 
 /* Canvas */
 .graph-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:.5rem}
@@ -53,27 +54,28 @@ canvas{display:block;width:100%;height:auto}
 .q-card .katex{font-size:1.1em!important}
 
 .options{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem}
-.opt-btn{padding:.7rem .4rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.82rem;cursor:pointer;transition:all .15s;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}
-.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 12px rgba(249,115,22,.15)}
-.opt-btn.correct{border-color:var(--correct);background:rgba(34,197,94,.08)}
-.opt-btn.wrong{border-color:var(--wrong);background:rgba(244,63,94,.08)}
+.opt-btn{padding:.7rem .4rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-num);font-size:.82rem;cursor:pointer;transition:all .15s;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}
+.opt-btn:hover{border-color:var(--primary);box-shadow:0 0 12px color-mix(in srgb,var(--primary) 14%,transparent)}
+.opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 8%,transparent)}
+.opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 8%,transparent)}
 .opt-btn.disabled{pointer-events:none;opacity:.5}
 .opt-btn .katex{font-size:.9em!important}
+body.accessible .hud-val,body.accessible .hud-label{line-height:1}
 
 .solution{display:none;background:var(--surface);border:1px solid var(--primary);border-radius:12px;padding:1.1rem;margin-bottom:.8rem;text-align:left;font-size:.85rem;line-height:1.7}
 .solution.show{display:block;animation:fadeIn .3s}
 .solution h3{color:var(--accent);font-size:.88rem;margin-bottom:.5rem;font-weight:600}
 .solution .step{margin-bottom:.4rem;padding-left:.7rem;border-left:2px solid var(--border)}
-.solution .misconception{margin-top:.6rem;padding:.5rem .7rem;background:rgba(249,115,22,.08);border-radius:8px;border-left:3px solid var(--primary);font-size:.8rem;color:var(--primary)}
-.solution .next-btn{display:inline-block;margin-top:.6rem;padding:.45rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer}
+.solution .misconception{margin-top:.6rem;padding:.5rem .7rem;background:color-mix(in srgb,var(--primary) 8%,transparent);border-radius:8px;border-left:3px solid var(--primary);font-size:.8rem;color:var(--primary)}
+.solution .next-btn{display:inline-block;margin-top:.6rem;padding:.45rem 1.2rem;border:none;border-radius:8px;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.85rem;font-weight:600;cursor:pointer}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 .results{text-align:center;padding:2rem 1rem}
 .results h2{font-size:1.5rem;margin-bottom:.5rem}
-.results .final-score{font-family:'JetBrains Mono',monospace;font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
+.results .final-score{font-family:var(--font-num);font-size:2.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.8rem 0}
 .results .stats{color:var(--muted);margin-bottom:1.2rem;line-height:1.8;font-size:.88rem}
-.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:#fff;font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
-body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible{background-color:#12141f!important}body.accessible.light-theme{background-color:#fdf6e3!important;color:#2d2d2d!important}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:#1a2744;color:#fff;border:1px solid #2a3a5c;border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:#0c8378}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
+body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 body.accessible{--aa-lh:1.7}   /* blocks without a rule of their own: 1.7 (1.8 fails the phone fit at 375x667 by 1 px) */
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 </style>
@@ -111,7 +113,7 @@ body.accessible{--aa-lh:1.7}   /* blocks without a rule of their own: 1.7 (1.8 f
       <strong>GCSE:</strong> Midpoints, gradients, y = mx + c, parallel/perpendicular lines, distance between points.<br>
       <strong>A-Level:</strong> Circles (equation, centre, radius, tangent/normal), parametric equations, and intersection problems.
     </div>
-  <div style="text-align:center;color:#0d9488;font-size:13px;margin:12px 0;font-family:'Outfit',sans-serif"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
+  <div style="text-align:center;color:var(--accent);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="start-btn" onclick="startGame()">Start</button>
     <img class="start-art" src="/docs/art/covers/coordinate-geometry-dash-600.webp" srcset="/docs/art/covers/coordinate-geometry-dash-600.webp 600w, /docs/art/covers/coordinate-geometry-dash.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
@@ -146,6 +148,7 @@ function showMenu(){show('menu')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 {const lv=MaffsLevel.resolve({slug:'coordinate-geometry-dash',levels:['gcse','alevel'],fallback:'gcse'});if(lv!==level){level=lv;document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',b.dataset.level===level))}}
 
+const K=(()=>{const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();return{grid:g('--grid'),axis:g('--border'),label:g('--muted'),pt:g('--point'),a:g('--curve-a'),b:g('--curve-b'),c:g('--curve-c')}})();
 // ============================================================
 //  GRAPH DRAWING
 // ============================================================
@@ -156,46 +159,46 @@ function ty(y){return H-(y-GY1)/(GY2-GY1)*H}
 
 function drawGrid(){
   ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle='#121a2a';ctx.lineWidth=0.5;
+  ctx.strokeStyle=K.grid;ctx.lineWidth=0.5;
   for(let x=Math.ceil(GX1);x<=GX2;x++){ctx.beginPath();ctx.moveTo(tx(x),0);ctx.lineTo(tx(x),H);ctx.stroke()}
   for(let y=Math.ceil(GY1);y<=GY2;y++){ctx.beginPath();ctx.moveTo(0,ty(y));ctx.lineTo(W,ty(y));ctx.stroke()}
-  ctx.strokeStyle='#2a3a50';ctx.lineWidth=1.5;
+  ctx.strokeStyle=K.axis;ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(tx(GX1),ty(0));ctx.lineTo(tx(GX2),ty(0));ctx.stroke();
   ctx.beginPath();ctx.moveTo(tx(0),ty(GY1));ctx.lineTo(tx(0),ty(GY2));ctx.stroke();
-  ctx.fillStyle='#4a5a70';ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillStyle=K.label;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
   for(let x=Math.ceil(GX1);x<=GX2;x++){if(x!==0)ctx.fillText(x,tx(x),ty(0)+12)}
   ctx.textAlign='right';
   for(let y=Math.ceil(GY1);y<=GY2;y++){if(y!==0)ctx.fillText(y,tx(0)-5,ty(y)+3)}
 }
 
-function drawPoint(x,y,color='#fbbf24',r=5){
+function drawPoint(x,y,color=K.pt,r=5){
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(tx(x),ty(y),r,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fbbf24';ctx.font='bold 10px JetBrains Mono';ctx.textAlign='left';
+  ctx.fillStyle=K.pt;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='left';
   ctx.fillText('('+x+','+y+')',tx(x)+8,ty(y)-8);
 }
 
-function drawLine(m,c,color='#3b82f6',w=2){
+function drawLine(m,c,color=K.a,w=2){
   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
   const y1=m*GX1+c,y2=m*GX2+c;
   ctx.moveTo(tx(GX1),ty(y1));ctx.lineTo(tx(GX2),ty(y2));ctx.stroke();
 }
 
-function drawVertLine(x,color='#3b82f6',w=2){
+function drawVertLine(x,color=K.a,w=2){
   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
   ctx.moveTo(tx(x),ty(GY1));ctx.lineTo(tx(x),ty(GY2));ctx.stroke();
 }
 
-function drawCircle(cx,cy,r,color='#3b82f6',w=2){
+function drawCircle(cx,cy,r,color=K.a,w=2){
   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();
   ctx.arc(tx(cx),ty(cy),r/(GX2-GX1)*W,0,Math.PI*2);ctx.stroke();
 }
 
-function drawSegment(x1,y1,x2,y2,color='#06b6d4',w=2,dash=[]){
+function drawSegment(x1,y1,x2,y2,color=K.b,w=2,dash=[]){
   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.beginPath();
   ctx.moveTo(tx(x1),ty(y1));ctx.lineTo(tx(x2),ty(y2));ctx.stroke();ctx.setLineDash([]);
 }
 
-function drawParaCurve(xfn,yfn,tMin,tMax,color='#3b82f6',w=2){
+function drawParaCurve(xfn,yfn,tMin,tMax,color=K.a,w=2){
   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();let started=false;
   for(let i=0;i<=200;i++){
     const t=tMin+(tMax-tMin)*i/200;
@@ -232,72 +235,72 @@ ctx:"A = (1, 3) and B = (5, 3)",q:"Gradient of AB?",opts:["0","Undefined","1","3
 ctx:"Line through (1, 1) with gradient 2",q:"Find the equation",opts:["y = 2x − 1","y = 2x + 1","y = x + 1","y = 2x − 3"],correct:"y = 2x − 1",steps:["y − y₁ = m(x − x₁)","y − 1 = 2(x − 1)","y = 2x − 2 + 1 = 2x − 1"]},
 {draw:q=>{setView(-6,8,-4,8);drawGrid();drawLine(-1,5);drawPoint(2,3)},
 ctx:"Line through (2, 3) with gradient −1",q:"Find the equation",opts:["y = −x + 5","y = −x + 3","y = x + 5","y = −x − 1"],correct:"y = −x + 5",steps:["y − 3 = −1(x − 2)","y = −x + 2 + 3 = −x + 5"]},
-{draw:q=>{setView(-4,8,-2,10);drawGrid();drawPoint(1,2);drawPoint(3,8);drawSegment(1,2,3,8,'#3b82f6',2)},
+{draw:q=>{setView(-4,8,-2,10);drawGrid();drawPoint(1,2);drawPoint(3,8);drawSegment(1,2,3,8,K.a,2)},
 ctx:"Find the equation of the line through (1, 2) and (3, 8)",q:"y = ?",opts:["y = 3x − 1","y = 3x + 2","y = 5x − 3","y = 3x + 5"],correct:"y = 3x − 1",steps:["m = (8−2)/(3−1) = 6/2 = 3","y − 2 = 3(x − 1)","y = 3x − 1"]},
 // PARALLEL AND PERPENDICULAR
-{draw:q=>{setView(-6,8,-4,8);drawGrid();drawLine(2,1,'#3b82f6');drawLine(2,-3,'#06b6d4',1.5)},
+{draw:q=>{setView(-6,8,-4,8);drawGrid();drawLine(2,1,K.a);drawLine(2,-3,K.b,1.5)},
 ctx:"Line A: y = 2x + 1. Line B: y = 2x − 3",q:"What is the relationship?",opts:["Parallel","Perpendicular","Neither","Same line"],correct:"Parallel",steps:["Both have gradient 2","Equal gradients → parallel"],misconception:"Parallel lines have the same gradient. They never meet."},
-{draw:q=>{setView(-6,8,-6,8);drawGrid();drawLine(2,0,'#3b82f6');drawLine(-0.5,3,'#06b6d4',1.5)},
+{draw:q=>{setView(-6,8,-6,8);drawGrid();drawLine(2,0,K.a);drawLine(-0.5,3,K.b,1.5)},
 ctx:"Line A has gradient 2. Line B has gradient −½.",q:"What is the relationship?",opts:["Perpendicular","Parallel","Neither","Need more info"],correct:"Perpendicular",steps:["m₁ × m₂ = 2 × (−½) = −1","Product of gradients = −1 → perpendicular"],misconception:"Perpendicular gradients multiply to give −1. The negative reciprocal of 2 is −½."},
-{draw:q=>{setView(-4,8,-4,8);drawGrid();drawLine(3,1,'#3b82f6');drawPoint(2,5)},
+{draw:q=>{setView(-4,8,-4,8);drawGrid();drawLine(3,1,K.a);drawPoint(2,5)},
 ctx:"Line L: y = 3x + 1. Find the line perpendicular to L through (2, 5).",q:"Equation?",opts:["y = −⅓x + 17/3","y = −⅓x + 5","y = 3x − 1","y = −3x + 11"],correct:"y = −⅓x + 17/3",steps:["Perpendicular gradient = −1/3","y − 5 = −⅓(x − 2)","y = −⅓x + 2/3 + 5 = −⅓x + 17/3"]},
 // DISTANCE
-{draw:q=>{setView(-2,8,-2,8);drawGrid();drawPoint(1,2);drawPoint(4,6);drawSegment(1,2,4,6,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-2,8,-2,8);drawGrid();drawPoint(1,2);drawPoint(4,6);drawSegment(1,2,4,6,K.b,1.5,[4,4])},
 ctx:"A = (1, 2) and B = (4, 6)",q:"Find the distance AB",opts:["5","7","√7","25"],correct:"5",steps:["d = √((4−1)² + (6−2)²)","= √(9 + 16) = √25 = 5"]},
-{draw:q=>{setView(-6,6,-6,6);drawGrid();drawPoint(-3,1);drawPoint(1,4);drawSegment(-3,1,1,4,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-6,6,-6,6);drawGrid();drawPoint(-3,1);drawPoint(1,4);drawSegment(-3,1,1,4,K.b,1.5,[4,4])},
 ctx:"A = (−3, 1) and B = (1, 4)",q:"Distance AB?",opts:["5","7","√5","25"],correct:"5",steps:["d = √((1−(−3))² + (4−1)²)","= √(16 + 9) = √25 = 5"]},
-{draw:q=>{setView(-2,10,-2,8);drawGrid();drawPoint(0,0);drawPoint(5,5);drawSegment(0,0,5,5,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-2,10,-2,8);drawGrid();drawPoint(0,0);drawPoint(5,5);drawSegment(0,0,5,5,K.b,1.5,[4,4])},
 ctx:"A = (0, 0) and B = (5, 5)",q:"Distance AB?",opts:["5√2","10","5","50"],correct:"5√2",steps:["d = √(25 + 25) = √50 = 5√2","Note: 5√2 and √50 are the same, and 5√2 is the simplified form"]},
 // MORE EQUATIONS
-{draw:q=>{setView(-6,8,-4,8);drawGrid();drawLine(0.5,2,'#3b82f6')},
+{draw:q=>{setView(-6,8,-4,8);drawGrid();drawLine(0.5,2,K.a)},
 ctx:"Which line is shown?",q:"The line passes through (0, 2) and (4, 4)",opts:["y = ½x + 2","y = 2x + 2","y = ½x + 4","y = x + 2"],correct:"y = ½x + 2",steps:["m = (4−2)/(4−0) = 2/4 = ½","y-intercept = 2","y = ½x + 2"]},
-{draw:q=>{setView(-4,8,-8,4);drawGrid();drawLine(-2,3,'#3b82f6')},
+{draw:q=>{setView(-4,8,-8,4);drawGrid();drawLine(-2,3,K.a)},
 ctx:"A line has equation y = −2x + 3",q:"Find the x-intercept",opts:["(3/2, 0)","(3, 0)","(−3/2, 0)","(0, 3)"],correct:"(3/2, 0)",steps:["Set y = 0: 0 = −2x + 3","2x = 3","x = 3/2","x-intercept is (3/2, 0)"]},
 // COLLINEAR
 {draw:q=>{setView(-2,10,-2,8);drawGrid();drawPoint(1,2);drawPoint(3,4);drawPoint(5,6)},
 ctx:"A = (1, 2), B = (3, 4), C = (5, 6)",q:"Are A, B, C collinear?",opts:["Yes — all on y = x + 1","No — different gradients","Only A and B","Cannot determine"],correct:"Yes — all on y = x + 1",steps:["m(AB) = (4−2)/(3−1) = 1","m(BC) = (6−4)/(5−3) = 1","Same gradient AND share point B → collinear","All satisfy y = x + 1"]},
 // INTERSECTIONS
-{draw:q=>{setView(-4,8,-4,8);drawGrid();drawLine(1,1,'#3b82f6');drawLine(-1,5,'#f97316')},
+{draw:q=>{setView(-4,8,-4,8);drawGrid();drawLine(1,1,K.a);drawLine(-1,5,K.c)},
 ctx:"Line 1: y = x + 1. Line 2: y = −x + 5",q:"Find the intersection point",opts:["(2, 3)","(3, 2)","(1, 2)","(4, 5)"],correct:"(2, 3)",steps:["x + 1 = −x + 5","2x = 4 → x = 2","y = 2 + 1 = 3","Intersection: (2, 3)"]},
-{draw:q=>{setView(-4,8,-2,10);drawGrid();drawLine(2,-1,'#3b82f6');drawLine(0.5,2,'#f97316')},
+{draw:q=>{setView(-4,8,-2,10);drawGrid();drawLine(2,-1,K.a);drawLine(0.5,2,K.c)},
 ctx:"Line 1: y = 2x − 1. Line 2: y = ½x + 2",q:"Intersection?",opts:["(2, 3)","(3, 5)","(1, 1)","(4, 7)"],correct:"(2, 3)",steps:["2x − 1 = ½x + 2","3/2 x = 3 → x = 2","y = 2(2) − 1 = 3"]},
 // HARDER GCSE
-{draw:q=>{setView(-6,8,-6,8);drawGrid();drawPoint(4,2);drawLine(2,0,'#3b82f6',1.5)},
+{draw:q=>{setView(-6,8,-6,8);drawGrid();drawPoint(4,2);drawLine(2,0,K.a,1.5)},
 ctx:"Line L has gradient 2. It passes through the origin. A second line, through (4, 2), is perpendicular to L.",q:"Perpendicular gradient?",opts:["−½","½","−2","2"],correct:"−½",steps:["Negative reciprocal of 2","= −1/2"]},
-{draw:q=>{setView(-2,8,-2,8);drawGrid();drawPoint(1,1);drawPoint(5,1);drawPoint(5,4);drawSegment(1,1,5,1,'#3b82f6');drawSegment(5,1,5,4,'#3b82f6');drawSegment(1,1,5,4,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-2,8,-2,8);drawGrid();drawPoint(1,1);drawPoint(5,1);drawPoint(5,4);drawSegment(1,1,5,1,K.a);drawSegment(5,1,5,4,K.a);drawSegment(1,1,5,4,K.b,1.5,[4,4])},
 ctx:"Right triangle with vertices (1,1), (5,1), (5,4)",q:"Find the length of the hypotenuse",opts:["5","√7","7","25"],correct:"5",steps:["Horizontal: 5−1 = 4","Vertical: 4−1 = 3","Hypotenuse = √(16+9) = √25 = 5","This is a 3-4-5 triangle"]},
 // BANKS-40 (25 Nov 2026)
 {draw:q=>{setView(-6,4,-7,3);drawGrid();drawPoint(-4,1);drawPoint(2,-5)},
 ctx:"A = (−4, 1) and B = (2, −5)",q:"Find the midpoint of AB",opts:["(−1, −2)","(3, −3)","(−2, −4)","(1, 2)"],correct:"(−1, −2)",steps:["Midpoint = ((x₁+x₂)/2, (y₁+y₂)/2)","= ((−4+2)/2, (1+(−5))/2)","= (−2/2, −4/2) = (−1, −2)"]},
-{draw:q=>{setView(-2,8,-2,9);drawGrid();drawPoint(1,1);drawPoint(3,4,'#06b6d4')},
+{draw:q=>{setView(-2,8,-2,9);drawGrid();drawPoint(1,1);drawPoint(3,4,K.b)},
 ctx:"M = (3, 4) is the midpoint of AB, and A = (1, 1).",q:"Find B",opts:["(5, 7)","(2, 2.5)","(4, 5)","(2, 3)"],correct:"(5, 7)",steps:["M is halfway, so B is as far past M as M is past A","A to M: +2 across, +3 up","B = (3 + 2, 4 + 3) = (5, 7)"]},
 {draw:q=>{setView(-4,6,-5,7);drawGrid();drawPoint(-1,5);drawPoint(3,-3)},
 ctx:"A = (−1, 5) and B = (3, −3)",q:"Gradient of AB?",opts:["−2","2","−½","8"],correct:"−2",steps:["m = (y₂−y₁)/(x₂−x₁)","= (−3−5)/(3−(−1)) = −8/4 = −2","The line falls from left to right, so the gradient is negative"]},
 {draw:q=>{setView(-4,4,-4,8);drawGrid();drawLine(3,2)},
 ctx:"A line has equation 2y = 6x + 4",q:"Gradient of the line?",opts:["3","6","2","4"],correct:"3",steps:["Make y the subject: divide every term by 2","y = 3x + 2","The gradient is the coefficient of x: 3"]},
-{draw:q=>{setView(-3,5,-3,7);drawGrid();drawPoint(0,-1);drawPoint(2,5);drawSegment(0,-1,2,5,'#3b82f6',2)},
+{draw:q=>{setView(-3,5,-3,7);drawGrid();drawPoint(0,-1);drawPoint(2,5);drawSegment(0,-1,2,5,K.a,2)},
 ctx:"Find the equation of the line through (0, −1) and (2, 5)",q:"y = ?",opts:["y = 3x − 1","y = 3x + 1","y = ⅓x − 1","y = 6x − 1"],correct:"y = 3x − 1",steps:["m = (5−(−1))/(2−0) = 6/2 = 3","It crosses the y-axis at (0, −1), so c = −1","y = 3x − 1"]},
 {draw:q=>{setView(-6,6,-2,8);drawGrid();drawLine(0.5,4);drawPoint(-2,3)},
 ctx:"Line through (−2, 3) with gradient ½",q:"Find the equation",opts:["y = ½x + 4","y = ½x + 3","y = ½x + 2","y = 2x + 7"],correct:"y = ½x + 4",steps:["y − y₁ = m(x − x₁)","y − 3 = ½(x + 2)","y = ½x + 1 + 3 = ½x + 4"]},
 {draw:q=>{setView(-2,8,-2,8);drawGrid();drawLine(-1.5,6)},
 ctx:"A line has equation 3x + 2y = 12",q:"Where does it cross the y-axis?",opts:["(0, 6)","(0, 12)","(4, 0)","(0, 4)"],correct:"(0, 6)",steps:["On the y-axis, x = 0","2y = 12, so y = 6","It crosses at (0, 6)"]},
-{draw:q=>{setView(0,10,-3,9);drawGrid();drawPoint(2,-1);drawPoint(8,7);drawSegment(2,-1,8,7,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(0,10,-3,9);drawGrid();drawPoint(2,-1);drawPoint(8,7);drawSegment(2,-1,8,7,K.b,1.5,[4,4])},
 ctx:"A = (2, −1) and B = (8, 7)",q:"Find the distance AB",opts:["10","14","100","8"],correct:"10",steps:["d = √((x₂−x₁)² + (y₂−y₁)²)","= √(6² + 8²) = √(36 + 64)","= √100 = 10"]},
-{draw:q=>{setView(-1,7,-1,9);drawGrid();drawPoint(1,1);drawPoint(4,7);drawSegment(1,1,4,7,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-1,7,-1,9);drawGrid();drawPoint(1,1);drawPoint(4,7);drawSegment(1,1,4,7,K.b,1.5,[4,4])},
 ctx:"A = (1, 1) and B = (4, 7)",q:"Distance AB, as a simplified surd?",opts:["3√5","5√3","9","45"],correct:"3√5",steps:["d = √(3² + 6²) = √(9 + 36) = √45","45 = 9 × 5, so √45 = √9 × √5","= 3√5"]},
-{draw:q=>{setView(-4,6,-4,12);drawGrid();drawLine(4,-3,'#3b82f6');drawPoint(1,6)},
+{draw:q=>{setView(-4,6,-4,12);drawGrid();drawLine(4,-3,K.a);drawPoint(1,6)},
 ctx:"Find the line parallel to y = 4x − 3 that passes through (1, 6).",q:"Equation?",opts:["y = 4x + 2","y = 4x + 6","y = −x/4 + 25/4","y = 4x − 3"],correct:"y = 4x + 2",steps:["Parallel lines have the same gradient: m = 4","Substitute (1, 6): 6 = 4(1) + c, so c = 2","y = 4x + 2"]},
-{draw:q=>{setView(-6,6,-6,6);drawGrid();drawLine(-2/3,0,'#3b82f6')},
+{draw:q=>{setView(-6,6,-6,6);drawGrid();drawLine(-2/3,0,K.a)},
 ctx:"Line A has gradient −2/3. Line B is perpendicular to line A.",q:"Gradient of line B?",opts:["3/2","−3/2","2/3","−2/3"],correct:"3/2",steps:["Perpendicular gradients multiply to −1","Flip the fraction and change the sign: −2/3 → 3/2","Check: −2/3 × 3/2 = −1"]},
-{draw:q=>{setView(-4,8,-6,8);drawGrid();drawLine(-2,1,'#3b82f6');drawPoint(4,3)},
+{draw:q=>{setView(-4,8,-6,8);drawGrid();drawLine(-2,1,K.a);drawPoint(4,3)},
 ctx:"Line L: y = −2x + 1. Find the line perpendicular to L through (4, 3).",q:"Equation?",opts:["y = ½x + 1","y = ½x + 3","y = −2x + 11","y = 2x − 5"],correct:"y = ½x + 1",steps:["Perpendicular gradient = −1 ÷ (−2) = ½","Substitute (4, 3): 3 = ½(4) + c, so c = 1","y = ½x + 1"]},
-{draw:q=>{setView(-2,6,-4,10);drawGrid();drawLine(3,-2,'#3b82f6');drawLine(1,4,'#f97316')},
+{draw:q=>{setView(-2,6,-4,10);drawGrid();drawLine(3,-2,K.a);drawLine(1,4,K.c)},
 ctx:"Line 1: y = 3x − 2. Line 2: y = x + 4",q:"Find the intersection point",opts:["(3, 7)","(7, 3)","(1, 5)","(−3, 1)"],correct:"(3, 7)",steps:["Set them equal: 3x − 2 = x + 4","2x = 6, so x = 3","y = 3 + 4 = 7. Intersection: (3, 7)"]},
-{draw:q=>{setView(-2,8,-2,9);drawGrid();drawLine(2,1,'#3b82f6');drawLine(-1,7,'#f97316')},
+{draw:q=>{setView(-2,8,-2,9);drawGrid();drawLine(2,1,K.a);drawLine(-1,7,K.c)},
 ctx:"Line 1: y = 2x + 1. Line 2: x + y = 7",q:"Intersection?",opts:["(2, 5)","(5, 2)","(3, 4)","(2, 3)"],correct:"(2, 5)",steps:["Substitute y = 2x + 1 into x + y = 7","x + 2x + 1 = 7, so 3x = 6 and x = 2","y = 2(2) + 1 = 5. Intersection: (2, 5)"]},
 {draw:q=>{setView(-5,9,-4,6);drawGrid();drawPoint(-3,-2);drawPoint(7,4)},
 ctx:"A = (−3, −2) and B = (7, 4)",q:"Find the midpoint",opts:["(2, 1)","(5, 3)","(4, 2)","(10, 6)"],correct:"(2, 1)",steps:["((−3+7)/2, (−2+4)/2)","= (4/2, 2/2)","= (2, 1)"]},
-{draw:q=>{setView(-2,8,-2,6);drawGrid();drawPoint(0,4);drawPoint(6,0);drawSegment(0,4,6,0,'#3b82f6',2)},
+{draw:q=>{setView(-2,8,-2,6);drawGrid();drawPoint(0,4);drawPoint(6,0);drawSegment(0,4,6,0,K.a,2)},
 ctx:"A line passes through (0, 4) and (6, 0)",q:"Gradient of the line?",opts:["−2/3","2/3","−3/2","3/2"],correct:"−2/3",steps:["m = (0−4)/(6−0) = −4/6","= −2/3","Rise over run: down 4 for every 6 across"]},
 ];
 
@@ -314,16 +317,16 @@ ctx:"x² + y² − 6x − 4y = 0",q:"Find the centre and radius",opts:["(3, 2), 
 {draw:q=>{setView(-6,10,-6,10);drawGrid();drawCircle(1,-2,5);drawPoint(1,-2)},
 ctx:"x² + y² − 2x + 4y − 20 = 0",q:"Centre and radius?",opts:["(1, −2), r = 5","(−1, 2), r = 5","(2, −4), r = √20","(1, −2), r = 25"],correct:"(1, −2), r = 5",steps:["(x²−2x) + (y²+4y) = 20","(x−1)² + (y+2)² = 20 + 1 + 4 = 25","Centre (1, −2), r = 5"]},
 // TANGENT TO CIRCLE
-{draw:q=>{setView(-4,10,-4,10);drawGrid();drawCircle(3,4,3);drawPoint(6,4);drawSegment(3,4,6,4,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-4,10,-4,10);drawGrid();drawCircle(3,4,3);drawPoint(6,4);drawSegment(3,4,6,4,K.b,1.5,[4,4])},
 ctx:"Circle centre (3, 4). Point P = (6, 4) is on the circle.",q:"Find the gradient of the tangent at P",opts:["Undefined (vertical)","0","−1","1"],correct:"Undefined (vertical)",steps:["Radius gradient = (4−4)/(6−3) = 0 (horizontal)","Tangent ⊥ radius → tangent is vertical","Tangent: x = 6"],misconception:"The tangent to a circle is always perpendicular to the radius at the point of contact."},
 {draw:q=>{setView(-4,10,-4,10);drawGrid();drawCircle(2,3,Math.sqrt(10));drawPoint(5,4)},
 ctx:"Circle centre (2, 3). Point P = (5, 4) on the circle.",q:"Gradient of the tangent at P?",opts:["−3","1/3","3","−1/3"],correct:"−3",steps:["Radius gradient = (4−3)/(5−2) = 1/3","Tangent ⊥ radius: m_tangent = −3"]},
 {draw:q=>{setView(-6,8,-6,8);drawGrid();drawCircle(0,0,5);drawPoint(3,4)},
 ctx:"x² + y² = 25. Find the tangent at (3, 4).",q:"Equation of the tangent?",opts:["3x + 4y = 25","4x + 3y = 25","3x − 4y = 25","y − 4 = ¾(x − 3)"],correct:"3x + 4y = 25",steps:["Radius gradient = 4/3","Tangent gradient = −3/4","y − 4 = −¾(x − 3)","4y − 16 = −3x + 9","3x + 4y = 25"]},
 // LINE MEETS CIRCLE
-{draw:q=>{setView(-4,10,-4,8);drawGrid();drawCircle(2,2,Math.sqrt(8));drawLine(1,0,'#f97316',1.5)},
+{draw:q=>{setView(-4,10,-4,8);drawGrid();drawCircle(2,2,Math.sqrt(8));drawLine(1,0,K.c,1.5)},
 ctx:"Circle: (x−2)² + (y−2)² = 8. Line: y = x",q:"How many intersection points?",opts:["2","1 (tangent)","0","Cannot determine"],correct:"2",steps:["Substitute y = x: (x−2)² + (x−2)² = 8","2(x−2)² = 8 → (x−2)² = 4","x − 2 = ±2 → x = 0 or x = 4","Two intersections: (0,0) and (4,4)"]},
-{draw:q=>{setView(-4,10,-4,10);drawGrid();drawCircle(3,3,3);drawLine(0,9,'#f97316',1.5)},
+{draw:q=>{setView(-4,10,-4,10);drawGrid();drawCircle(3,3,3);drawLine(0,9,K.c,1.5)},
 ctx:"Circle: (x−3)² + (y−3)² = 9. Line: y = 9",q:"Does the line intersect the circle?",opts:["No: line is above the circle","Yes: 2 points","Yes: tangent","Passes through centre"],correct:"No: line is above the circle",steps:["Centre (3,3), radius 3","Highest point of circle: y = 3 + 3 = 6","Line y = 9 is above the circle","No intersection"]},
 // PARAMETRIC
 {draw:q=>{setView(-4,8,-2,10);drawGrid();drawParaCurve(t=>t,t=>t*t,-3,3)},
@@ -332,7 +335,7 @@ ctx:"A curve is defined parametrically: x = t, y = t²",q:"What is the Cartesian
 ctx:"x = 2cos t, y = 2sin t",q:"Cartesian equation?",opts:["x² + y² = 4","y = 2x","x + y = 2","x² − y² = 4"],correct:"x² + y² = 4",steps:["cos t = x/2, sin t = y/2","cos²t + sin²t = 1","x²/4 + y²/4 = 1 → x² + y² = 4","Circle, centre origin, radius 2"]},
 {draw:q=>{setView(-2,8,-2,12);drawGrid();drawParaCurve(t=>t+1,t=>t*t-2,-3,4)},
 ctx:"x = t + 1, y = t² − 2",q:"Express y in terms of x",opts:["y = (x−1)² − 2","y = x² − 2","y = (x+1)² − 2","y = x² − 3"],correct:"y = (x−1)² − 2",steps:["x = t + 1 → t = x − 1","y = t² − 2 = (x−1)² − 2"]},
-{draw:q=>{setView(-2,12,-2,10);drawGrid();drawParaCurve(t=>3*t,t=>4/t,0.3,6,'#3b82f6')},
+{draw:q=>{setView(-2,12,-2,10);drawGrid();drawParaCurve(t=>3*t,t=>4/t,0.3,6,K.a)},
 ctx:"x = 3t, y = 4/t, t > 0",q:"Cartesian equation?",opts:["xy = 12","xy = 7","y = 12x","x = 3y/4"],correct:"xy = 12",steps:["x = 3t → t = x/3","y = 4/t = 4/(x/3) = 12/x","So xy = 12, or equivalently y = 12/x"]},
 // dy/dx for parametric
 {draw:q=>{setView(-4,8,-2,20);drawGrid();drawParaCurve(t=>t,t=>t*t*t,-2,3)},
@@ -345,23 +348,23 @@ ctx:"Centre (1, 2), point (4, 6) on the circle",q:"Find the equation",opts:["(x�
 {draw:q=>{setView(-2,8,-4,6);drawGrid();drawPoint(1,0);drawPoint(5,4)},
 ctx:"A and B are ends of a diameter. A = (1, 0), B = (5, 4)",q:"Find the equation of the circle",opts:["(x−3)²+(y−2)²=8","(x−3)²+(y−2)²=4","(x−2)²+(y−3)²=8","x²+y²=8"],correct:"(x−3)²+(y−2)²=8",steps:["Centre = midpoint = (3, 2)","r² = (5−3)² + (4−2)² = 4+4 = 8","(x−3)² + (y−2)² = 8"]},
 // HARDER COORD GEOM
-{draw:q=>{setView(-4,8,-4,8);drawGrid();drawLine(2,-1,'#3b82f6');drawCircle(2,3,Math.sqrt(5),'#f97316')},
+{draw:q=>{setView(-4,8,-4,8);drawGrid();drawLine(2,-1,K.a);drawCircle(2,3,Math.sqrt(5),K.c)},
 ctx:"Line: y = 2x − 1. Circle: (x−2)² + (y−3)² = 5",q:"What does the discriminant tell you about where the line meets the circle?",opts:["0 (tangent)","Positive (2 points)","Negative (no intersection)","Cannot determine"],correct:"Positive (2 points)",steps:["Substitute y = 2x − 1: (x − 2)² + (2x − 4)² = 5","x² − 4x + 4 + 4x² − 16x + 16 = 5","5x² − 20x + 15 = 0, so x² − 4x + 3 = 0","Discriminant = (−4)² − 4(1)(3) = 4 > 0","Positive discriminant: the line meets the circle at 2 points (x = 1 and x = 3)"]},
 {draw:q=>{setView(-6,8,-6,8);drawGrid();drawPoint(-2,3);drawPoint(4,-1)},
 ctx:"Find the equation of the perpendicular bisector of AB where A = (−2, 3) and B = (4, −1)",q:"Equation?",opts:["y = 3/2 x − ½","y = −2/3 x + 1","y = 3/2 x + 1","y = −3/2 x + ½"],correct:"y = 3/2 x − ½",steps:["Midpoint = (1, 1)","Gradient AB = (−1−3)/(4−(−2)) = −4/6 = −2/3","Perpendicular gradient = 3/2","y − 1 = 3/2(x − 1)","y = 3/2 x − 3/2 + 1 = 3/2 x − 1/2"]},
 // Area
-{draw:q=>{setView(-2,8,-2,8);drawGrid();drawPoint(0,0);drawPoint(6,0);drawPoint(3,5);drawSegment(0,0,6,0,'#3b82f6');drawSegment(6,0,3,5,'#3b82f6');drawSegment(3,5,0,0,'#3b82f6')},
+{draw:q=>{setView(-2,8,-2,8);drawGrid();drawPoint(0,0);drawPoint(6,0);drawPoint(3,5);drawSegment(0,0,6,0,K.a);drawSegment(6,0,3,5,K.a);drawSegment(3,5,0,0,K.a)},
 ctx:"Triangle with vertices (0,0), (6,0), (3,5)",q:"Area?",opts:["15","30","12","18"],correct:"15",steps:["Base = 6 (along x-axis)","Height = 5 (perpendicular from (3,5) to x-axis)","Area = ½ × 6 × 5 = 15"]},
 // BANKS-40 (25 Nov 2026)
 {draw:q=>{setView(-8,4,-1,11);drawGrid();drawCircle(-2,5,4);drawPoint(-2,5)},
 ctx:"Circle with centre (−2, 5) and radius 4",q:"Write the equation",opts:["(x+2)² + (y−5)² = 16","(x−2)² + (y+5)² = 16","(x+2)² + (y−5)² = 4","(x+2)² + (y−5)² = 8"],correct:"(x+2)² + (y−5)² = 16",steps:["(x−a)² + (y−b)² = r² with centre (a, b)","a = −2, so (x+2)²; b = 5, so (y−5)²","r² = 4² = 16"]},
 {draw:q=>{setView(-11,3,-4,10);drawGrid();drawCircle(-4,3,5)},
 ctx:"x² + y² + 8x − 6y = 0",q:"Find the centre and radius",opts:["(−4, 3), r = 5","(4, −3), r = 5","(−4, 3), r = 25","(−8, 6), r = 10"],correct:"(−4, 3), r = 5",steps:["Complete the square: (x² + 8x) + (y² − 6y) = 0","(x+4)² − 16 + (y−3)² − 9 = 0","(x+4)² + (y−3)² = 25: centre (−4, 3), r = 5"]},
-{draw:q=>{setView(-6,8,-9,5);drawGrid();drawCircle(1,-2,5);drawPoint(1,-2);drawPoint(4,1,'#f97316')},
+{draw:q=>{setView(-6,8,-9,5);drawGrid();drawCircle(1,-2,5);drawPoint(1,-2);drawPoint(4,1,K.c)},
 ctx:"(x−1)² + (y+2)² = 25",q:"Does the point (4, 1) lie on, inside, or outside the circle?",opts:["Inside","On the circle","Outside","At the centre"],correct:"Inside",steps:["Substitute: (4−1)² + (1+2)² = 9 + 9 = 18","18 < 25 = r²","So the point is inside the circle"]},
 {draw:q=>{setView(-4,6,-1,9);drawGrid();drawPoint(-1,2);drawPoint(3,6)},
 ctx:"A and B are ends of a diameter. A = (−1, 2), B = (3, 6)",q:"Find the equation of the circle",opts:["(x−1)² + (y−4)² = 8","(x−1)² + (y−4)² = 32","(x+1)² + (y+4)² = 8","(x−1)² + (y−4)² = 16"],correct:"(x−1)² + (y−4)² = 8",steps:["Centre = midpoint of AB = ((−1+3)/2, (2+6)/2) = (1, 4)","Diameter² = 4² + 4² = 32, so r² = 32 ÷ 4 = 8","(x−1)² + (y−4)² = 8"]},
-{draw:q=>{setView(-6,8,-4,8);drawGrid();drawCircle(1,2,5);drawPoint(4,6);drawSegment(1,2,4,6,'#06b6d4',1.5,[4,4])},
+{draw:q=>{setView(-6,8,-4,8);drawGrid();drawCircle(1,2,5);drawPoint(4,6);drawSegment(1,2,4,6,K.b,1.5,[4,4])},
 ctx:"Circle centre (1, 2). Point P = (4, 6) on the circle.",q:"Gradient of the tangent at P?",opts:["−3/4","4/3","3/4","−4/3"],correct:"−3/4",steps:["Radius gradient = (6−2)/(4−1) = 4/3","The tangent is perpendicular to the radius","m_tangent = −1 ÷ 4/3 = −3/4"]},
 {draw:q=>{setView(-5,5,-5,5);drawGrid();drawCircle(0,0,Math.sqrt(10));drawPoint(1,3)},
 ctx:"x² + y² = 10. Find the tangent at (1, 3).",q:"Equation of the tangent?",opts:["x + 3y = 10","3x + y = 10","y = 3x","x − 3y = −8"],correct:"x + 3y = 10",steps:["Radius gradient = 3/1 = 3","Tangent gradient = −1/3","y − 3 = −⅓(x − 1), so 3y − 9 = −x + 1 and x + 3y = 10"]},
@@ -369,13 +372,13 @@ ctx:"x² + y² = 10. Find the tangent at (1, 3).",q:"Equation of the tangent?",o
 ctx:"Circle centre (2, −1). Point P = (5, 3) on the circle.",q:"Equation of the normal at P?",opts:["4x − 3y = 11","3x + 4y = 27","4x + 3y = 29","3x − 4y = 3"],correct:"4x − 3y = 11",steps:["The normal at P passes through the centre","Gradient = (3−(−1))/(5−2) = 4/3","y − 3 = 4/3(x − 5), so 3y − 9 = 4x − 20 and 4x − 3y = 11"]},
 {draw:q=>{setView(-2,8,-3,6);drawGrid();drawCircle(3,1,Math.sqrt(10));drawPoint(4,4)},
 ctx:"(x−3)² + (y−1)² = 10. Find the tangent at (4, 4).",q:"Equation of the tangent?",opts:["x + 3y = 16","3x + y = 16","y = 3x − 8","x − 3y = −8"],correct:"x + 3y = 16",steps:["Radius gradient = (4−1)/(4−3) = 3","Tangent gradient = −1/3","y − 4 = −⅓(x − 4), so 3y − 12 = −x + 4 and x + 3y = 16"]},
-{draw:q=>{setView(-6,6,-6,6);drawGrid();drawCircle(0,0,Math.sqrt(20));drawLine(2,0,'#f97316',1.5)},
+{draw:q=>{setView(-6,6,-6,6);drawGrid();drawCircle(0,0,Math.sqrt(20));drawLine(2,0,K.c,1.5)},
 ctx:"Circle: x² + y² = 20. Line: y = 2x",q:"How many intersection points?",opts:["2","1 (tangent)","0","Cannot determine"],correct:"2",steps:["Substitute y = 2x: x² + 4x² = 20","5x² = 20, so x² = 4 and x = ±2","Two points: (2, 4) and (−2, −4)"]},
-{draw:q=>{setView(-3,5,-3,5);drawGrid();drawCircle(1,1,2);drawLine(0,3,'#f97316',1.5)},
+{draw:q=>{setView(-3,5,-3,5);drawGrid();drawCircle(1,1,2);drawLine(0,3,K.c,1.5)},
 ctx:"Circle: (x−1)² + (y−1)² = 4. Line: y = 3",q:"How many intersection points?",opts:["1 (tangent)","2","0","Cannot determine"],correct:"1 (tangent)",steps:["Substitute y = 3: (x−1)² + 4 = 4","(x−1)² = 0, so x = 1 only","One point, (1, 3): the line is a tangent"]},
-{draw:q=>{setView(-5,5,-5,5);drawGrid();drawCircle(0,0,Math.sqrt(13));drawLine(1,1,'#f97316',1.5)},
+{draw:q=>{setView(-5,5,-5,5);drawGrid();drawCircle(0,0,Math.sqrt(13));drawLine(1,1,K.c,1.5)},
 ctx:"Line: y = x + 1. Circle: x² + y² = 13",q:"Find the x-coordinates where they meet",opts:["x = 2 and x = −3","x = −2 and x = 3","x = 2 only","x = √13 and x = −√13"],correct:"x = 2 and x = −3",steps:["Substitute: x² + (x + 1)² = 13","2x² + 2x + 1 = 13, so x² + x − 6 = 0","(x − 2)(x + 3) = 0: x = 2 or x = −3"]},
-{draw:q=>{setView(-7,4,-4,7);drawGrid();drawCircle(0,0,2);drawLine(1,6,'#f97316',1.5)},
+{draw:q=>{setView(-7,4,-4,7);drawGrid();drawCircle(0,0,2);drawLine(1,6,K.c,1.5)},
 ctx:"Line: y = x + 6. Circle: x² + y² = 4",q:"What does the discriminant tell you about where the line meets the circle?",opts:["Negative (no intersection)","0 (tangent)","Positive (2 points)","Cannot determine"],correct:"Negative (no intersection)",steps:["Substitute: x² + (x + 6)² = 4","2x² + 12x + 32 = 0","b² − 4ac = 144 − 256 = −112 < 0: no intersection"]},
 {draw:q=>{setView(-7,7,-1,11);drawGrid();drawParaCurve(t=>2*t,t=>t*t+1,-3,3)},
 ctx:"x = 2t, y = t² + 1",q:"Cartesian equation?",opts:["y = x²/4 + 1","y = x² + 1","y = 4x² + 1","y = x²/2 + 1"],correct:"y = x²/4 + 1",steps:["x = 2t, so t = x/2","y = (x/2)² + 1","y = x²/4 + 1"]},
