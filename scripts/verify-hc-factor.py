@@ -28,9 +28,12 @@ parameters or functions:
                read from the printed roots (45 both positive, 45 both negative, 72 one of each), and every session has exactly
                two of each.
   Words        the sign options and every reason say positive and negative, never + or - as the name of a case.
-  One apart    round 6: a question shows "Spot it: b and c are one apart (8 and 9), so the numbers are 1 and 9" as the first
-               worked line if and only if a 1 or -1 is one of its numbers (b = 5, c = 6 are one apart with numbers 2 and 3, so
-               it is not shown there); no question of another round shows it.
+  One apart    round 6: a question shows "Spot it: c is negative and b is one less than c (8 and 9, ignoring the signs), so the
+               numbers are 1 and 9" (c < 0) or "Spot it: b is one more than c (10 and 9), so the numbers are 1 and 9" (c > 0) as
+               the first worked line if and only if a 1 or -1 is one of its numbers, and the stated relation holds. The 5, 6
+               questions (x^2 + 5x + 6 and x^2 - 5x + 6, numbers 2 and 3) show Jon's warning instead, first, and exactly those
+               questions do ("Careful: 5 and 6 are one apart, but here the numbers are 2 and 3, not 1 and 6. Check: ..."); no
+               question of another round shows either line.
   Page         every stage played at five sizes; the answer boxes, the question and Next above the fold, no sideways scroll;
                a mark only for a right step; the sign grid its own mark; one submission a round, to its own board (round 6 has one too, FREE-TEXT).
 
@@ -360,15 +363,30 @@ def check_question(q):
         one = roots is not None and 1 in [abs(x) for x in roots]
         spot = q.get('spot')
         if st == 6 and one:
-            want_spot = 'Spot it: b and c are one apart (\u00a7%d\u00a7 and \u00a7%d\u00a7), so the numbers are \u00a71\u00a7 and \u00a7%d\u00a7.' % (abs(b), abs(c), abs(c))
-            if abs(abs(b) - abs(c)) != 1:
-                errs.append('%s: a 1 among the numbers but b and c are not one apart' % tag)
+            if c < 0:
+                want_spot = 'Spot it: c is negative and b is one less than c (\u00a7%d\u00a7 and \u00a7%d\u00a7, ignoring the signs), so the numbers are \u00a71\u00a7 and \u00a7%d\u00a7.' % (abs(b), abs(c), abs(c))
+                if abs(b) != abs(c) - 1:
+                    errs.append('%s: c negative with a 1 among the numbers but |b| is not one less than |c|' % tag)
+            else:
+                want_spot = 'Spot it: b is one more than c (\u00a7%d\u00a7 and \u00a7%d\u00a7), so the numbers are \u00a71\u00a7 and \u00a7%d\u00a7.' % (abs(b), abs(c), abs(c))
+                if abs(b) != abs(c) + 1:
+                    errs.append('%s: c positive with a 1 among the numbers but |b| is not one more than |c|' % tag)
             if spot != want_spot:
                 errs.append('%s: the one-apart line is %r, wanted %r' % (tag, spot, want_spot))
             if q['worked']['lines'][0] != want_spot:
                 errs.append('%s: the one-apart line is not the first worked line' % tag)
         elif spot or (q['worked']['lines'] and q['worked']['lines'][0].startswith('Spot it')):
             errs.append('%s: shows the one-apart trick without a 1 or -1 among its numbers' % tag)
+        warn = q.get('warn')
+        if st == 6 and c == 6 and abs(b) == 5:
+            chk = '\u00a72 \\times 3 = 6\u00a7 and \u00a72 + 3 = 5\u00a7' if b > 0 else '\u00a7(-2) \\times (-3) = 6\u00a7 and \u00a7(-2) + (-3) = -5\u00a7'
+            want_warn = ('Careful: \u00a75\u00a7 and \u00a76\u00a7 are one apart, but here the numbers are \u00a72\u00a7 and \u00a73\u00a7, not \u00a71\u00a7 and \u00a76\u00a7. Check: ' + chk + '.')
+            if warn != want_warn or q['worked']['lines'][0] != want_warn:
+                errs.append('%s: the warning is %r (first worked line %r), wanted %r first' % (tag, warn, q['worked']['lines'][0], want_warn))
+            if spot:
+                errs.append('%s: shows the one-apart trick on the 5, 6 question' % tag)
+        elif warn or (q['worked']['lines'] and q['worked']['lines'][0].startswith('Careful')):
+            errs.append('%s: shows the 5 and 6 warning on a question that is not x^2 +- 5x + 6' % tag)
         if not any('multiply to' in l and 'add to' in l for l in q['worked']['lines']):
             errs.append('%s: the worked lines do not say "two numbers that multiply to c and add to b"' % tag)
         if not any(('same signs' in l or 'signs are the same' in l) if c > 0 else ('different' in l) for l in q['worked']['lines']):
@@ -851,6 +869,12 @@ PLANTS = [
     ('the one-apart trick shown when b and c are one apart but no number is 1 (b = 5, c = 6)', 'module',
      [("if (stage === 6 && (lo === 1 || hi === 1 || lo === -1 || hi === -1)) {", "if (stage === 6 && Math.abs(Math.abs(B) - Math.abs(C)) === 1) {")], 'engine',
      r'(one-apart|Spot it)'),
+    ('the 5 and 6 warning shown on every question with |b| = 5 (not only c = 6)', 'module',
+     [("} else if (stage === 6 && C === 6 && Math.abs(B) === 5) {", "} else if (stage === 6 && Math.abs(B) === 5) {")], 'engine',
+     r'(warning|shows the 5 and 6)'),
+    ('the one-apart line stating the wrong direction (c negative: b one more than c)', 'module',
+     [("'Spot it: c is negative and b is one less than c (", "'Spot it: c is negative and b is one more than c (")], 'engine',
+     r'(the one-apart line is|Spot it)'),
     ('an unbalanced round 6 (every question made one of each)', 'module',
      [("if (sub === 'neg') { p = -p; r = -r; } else if (sub === 'mix') {", "if (sub === 'neg') { p = -p; r = -r; } else if (sub !== 'zzz') {")], 'engine',
      r'(sign cases|kind|the bank has)'),

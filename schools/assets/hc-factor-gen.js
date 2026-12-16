@@ -295,12 +295,18 @@
         'Factor pairs of ' + T(String(Math.abs(C))) + ': ' + pairs(Math.abs(C)) + '.',
         'Two numbers that multiply to ' + T(String(C)) + ' and add to ' + T(String(B)) + ': ' + T(String(lo)) + ' and ' + T(String(hi)) + '.' + (C < 0 ? ' The bigger one takes the sign of b.' : ''),
         'So ' + T(bk(lo) + bk(hi)) + '.'];
-      // The one-apart trick (round 6): a 1 or -1 among the numbers means b and c are one apart, and the numbers are 1 and |c|.
-      // It is shown only then. The converse is not true (b = 5, c = 6 are one apart but the numbers are 2 and 3), so being
-      // one apart is not the trigger: a 1 or -1 among the numbers is.
+      // The one-apart trick (round 6), shown only when a 1 or -1 is one of the numbers (Project Claude and Jon, 16 Dec 2026).
+      // The true rule: c negative and |b| one LESS than |c|, or c positive and |b| one MORE than |c|, means the numbers are 1 and |c|.
+      // Being one apart is not the trigger (b = 5, c = 6 are one apart, numbers 2 and 3): those two questions get a warning instead.
       if (stage === 6 && (lo === 1 || hi === 1 || lo === -1 || hi === -1)) {
-        q.spot = 'Spot it: b and c are one apart (' + T(String(Math.abs(B))) + ' and ' + T(String(Math.abs(C))) + '), so the numbers are ' + T('1') + ' and ' + T(String(Math.abs(C))) + '.';
+        q.spot = C < 0
+          ? 'Spot it: c is negative and b is one less than c (' + T(String(Math.abs(B))) + ' and ' + T(String(Math.abs(C))) + ', ignoring the signs), so the numbers are ' + T('1') + ' and ' + T(String(Math.abs(C))) + '.'
+          : 'Spot it: b is one more than c (' + T(String(Math.abs(B))) + ' and ' + T(String(Math.abs(C))) + '), so the numbers are ' + T('1') + ' and ' + T(String(Math.abs(C))) + '.';
         q.worked.lines.unshift(q.spot);
+      } else if (stage === 6 && C === 6 && Math.abs(B) === 5) {
+        q.warn = 'Careful: ' + T('5') + ' and ' + T('6') + ' are one apart, but here the numbers are ' + T('2') + ' and ' + T('3') + ', not ' + T('1') + ' and ' + T('6') + '. Check: ' +
+          (B > 0 ? T('2 \\times 3 = 6') + ' and ' + T('2 + 3 = 5') : T('(-2) \\times (-3) = 6') + ' and ' + T('(-2) + (-3) = -5')) + '.';
+        q.worked.lines.unshift(q.warn);
       }
     }
     q.instr = q.steps[0].kind === 'signs' ? 'Choose the signs' : 'Type your answer';
