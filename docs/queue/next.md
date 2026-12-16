@@ -8,6 +8,18 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
+## TODO-S1-TIDY: docs/todo.md section 1 holds only real live faults (lane: home; tier: Small)
+
+What: Jon, 16 Dec 2026, 09:20-09:28, after Project Claude checked all 20 rows of section 1 against main (4fe3825): "lets ensure we are giving correct information". Section 1 is "Live bugs and false claims" but holds done work, polish and internal work. In one PR (TODO-TRIM rules: finished parts word for word to docs/history/todo-done.md):
+- To done: LAPTOP-START-FREE-DAILY-PIZZA (gone from phone-fit-state.json's laptop known-failures); LOCAL-BROWSER-PIN (AGENTS.md:57 and scripts/local_browser.py exist; confirm the helper says what to do when the pinned browser cannot be downloaded, else leave that part as a section 4 row).
+- 1.26 rewritten: Jon ruled 14 Dec 2026 (regenerate the data); the work is queue item REGRESSION-RUMBLE-DATA. The "never reports a wrong answer" note under the table moves into that row (the rebuild logs every attempt).
+- To section 4 (prevention and quality): ANALYTICS-FIELDS, ANALYTICS-SILENT-QUESTIONS, CI-DEPS-RUNTIME, 1.36 (its only known case is the unlisted graph-sketcher), PRIME-OR-COMPOSITE-START, GOLF-START-ART, D-BY-DX-AA-MEASURE, SLIM-START.
+- To section 6 (Jon): 1.14.
+- 1.71 Glorious Gantt rewritten to point at queue item GANTT-REBUILD (Jon, 16 Dec 2026: relevant from Sept 2027).
+- Stay in section 1: 1.34, GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART, LAPTOP-START-FACTOR-RACE, -LIKE-TERMS-COLLECTOR, -FORMULA-FORGE.
+Done when: every section 1 row is a fault a student or teacher can meet on a listed page today. Docs only, no game changes.
+
+
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
@@ -135,17 +147,6 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
-
-## TODO-S1-TIDY: docs/todo.md section 1 holds only real live faults (lane: home; tier: Small)
-
-What: Jon, 16 Dec 2026, 09:20-09:28, after Project Claude checked all 20 rows of section 1 against main (4fe3825): "lets ensure we are giving correct information". Section 1 is "Live bugs and false claims" but holds done work, polish and internal work. In one PR (TODO-TRIM rules: finished parts word for word to docs/history/todo-done.md):
-- To done: LAPTOP-START-FREE-DAILY-PIZZA (gone from phone-fit-state.json's laptop known-failures); LOCAL-BROWSER-PIN (AGENTS.md:57 and scripts/local_browser.py exist; confirm the helper says what to do when the pinned browser cannot be downloaded, else leave that part as a section 4 row).
-- 1.26 rewritten: Jon ruled 14 Dec 2026 (regenerate the data); the work is queue item REGRESSION-RUMBLE-DATA. The "never reports a wrong answer" note under the table moves into that row (the rebuild logs every attempt).
-- To section 4 (prevention and quality): ANALYTICS-FIELDS, ANALYTICS-SILENT-QUESTIONS, CI-DEPS-RUNTIME, 1.36 (its only known case is the unlisted graph-sketcher), PRIME-OR-COMPOSITE-START, GOLF-START-ART, D-BY-DX-AA-MEASURE, SLIM-START.
-- To section 6 (Jon): 1.14.
-- 1.71 Glorious Gantt rewritten to point at queue item GANTT-REBUILD (Jon, 16 Dec 2026: relevant from Sept 2027).
-- Stay in section 1: 1.34, GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART, LAPTOP-START-FACTOR-RACE, -LIKE-TERMS-COLLECTOR, -FORMULA-FORGE.
-Done when: every section 1 row is a fault a student or teacher can meet on a listed page today. Docs only, no game changes.
 
 ## PHONE-OVERFLOW-TWO: Trig Wars and the spec map stop scrolling sideways on a 320px phone (lane: either; tier: Small)
 
