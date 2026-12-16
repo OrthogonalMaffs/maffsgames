@@ -8,11 +8,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## DAILY-GRID: the Daily view as one 3x2 grid of matching tiles (lane: home; tier: Small; after FERMI-GIVENS)
-
-What: Jon, 15 Dec 2026, 23:05: the Daily view should be a 3x2 grid of tiles that look alike; Daily Fermi landed as a separate fact-style block (#dailyFermiCard, index.html:558-567) outside the grid, so it reads as an afterthought. Make Daily Fermi a tile inside the Daily grid, the same size and look as the four game cards (Fermi Lab's cover picture, the title "Daily Fermi", one line, the play link to games/fermi-lab/?daily=1), still not a .game-card (so search, counts and badges never see it, as DAILY-FERMI decided). Leave the sixth slot ready for the daily brain teaser (DAILY-TWO, its 60 teasers to come from Project Claude): until then the grid shows five tiles without a gap that looks broken, on phone and desktop. Phone fit and the large-screen layer for the home page; a line on /updates/ for Daily Fermi on the home page if none exists.
-
-
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
