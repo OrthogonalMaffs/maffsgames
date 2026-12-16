@@ -328,7 +328,7 @@ const finishGame=MaffsLock.finishOnce(function(){
     'Accuracy: '+accuracy+'%<br>'+
     (livesLeft>0?'Survived with '+livesLeft+(livesLeft===1?' life':' lives'):'Lost all lives — the surface ships found you');
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'bearing-blitz',level:'all',score:score,questions_answered:totalShots,accuracy:accuracy});
+  mfg('game_completed',{game_slug:'bearing-blitz',level:'all',score:score,questions_answered:totalShots,questions_correct:sunkCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('bearing-blitz','all',score,totalShots).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('bearing-blitz','all',score);}}
   show('results');
 });
