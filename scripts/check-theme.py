@@ -148,27 +148,36 @@ MIGRATED = [
     "wrong-on-the-internet",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "quadratic-factoriser",  # migrated 12 Dec 2026 (contract NEW-LOOK-REST)
     "bearing-blitz",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "integration-duel",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "differentiation-duel",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "shape-shifter",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "word-problem-decoder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "spot-the-muppet",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "spot-the-error",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "fermi-lab",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "probability-pioneer",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "proof-builder",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "expected-damage",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "growth-and-decay",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "core-maths-paper2a",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "eigenvector-engine",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "angle-ace",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "modular-battle",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "constructions-lab", "word-problem-decoder", "equation-builder", "spot-the-error",
-    "gradient-hunter", "spot-the-muppet", 
-    "expected-damage",
-    
-    "probability-pioneer", "shape-shifter", "new-shapes", 
-        "trig-worms",     "proportion-blaster", "trig-identity-duel",     "probability-paradox", "angle-ace",
-    "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
+    "constructions-lab", "equation-builder",     "gradient-hunter", 
+        
+    "new-shapes", 
+        "trig-worms",     "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station", "better-value",
     "screening-room", 
-    "core-maths-paper2a", "core-maths-paper2c",
-    "stat-attack", "growth-and-decay", "graph-sketcher", "glorious-gantt",
+    "core-maths-paper2c",
+    "stat-attack", "graph-sketcher", "glorious-gantt",
     "test-the-claim",
-    "differentiation-duel", "integration-duel", "suvat", "curling-friction", "force-resolver",
-    "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel", "proof-builder",
-    "normal-navigator", "fermi-lab", "dimension-checker", "factor-theorem", "boolean-blitz",
+    "suvat", "curling-friction", "force-resolver",
+    "moments-master", "log-laws", "binomial-blaster", "partial-fractions-duel",     "normal-navigator", "dimension-checker", "factor-theorem", "boolean-blitz",
     "truth-will-set-you-free",
     "complex-converter", "matrix-crunch", "characteristic-quest", "eigenvalue-extractor",
-    "eigenvector-engine",
-    
+        
     "regression-rumble",  # withdrawn (holding page); migrated if it returns
 ]
 # Folders under games/ that are not roster games, each with its reason.

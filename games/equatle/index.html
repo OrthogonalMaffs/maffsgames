@@ -238,6 +238,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/uk-day.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {
   "ready": "!!document.getElementById('t00')",
@@ -611,8 +612,8 @@ function lzSplit(){
   return _lzSplit={lz,plain};
 }
 
-function dstr(){const d=new Date();return`${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`}
-function pnum(){return Math.floor((new Date()-new Date('2025-01-01'))/86400000)+1}
+function dstr(){const p=MaffsDay.ukParts();return`${p.y}_${p.m-1}_${p.d}`}
+function pnum(){return MaffsDay.daysBetween('2025-01-01',MaffsDay.ukDate())+1}
 function srng(seed){let n=seed;return()=>{n=(n*1664525+1013904223)&0xffffffff;return(n>>>0)/0xffffffff}}
 
 const STSK='eq_stats', PRFK='eq_prefs', LBK=()=>'eq_lb_'+dstr();
@@ -631,7 +632,7 @@ function llb(){try{return JSON.parse(localStorage.getItem(LBK()))||[];}catch{ret
 function slb(a){localStorage.setItem(LBK(),JSON.stringify(a))}
 
 function dailyTarget(){
-  const d=new Date(), seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  const p=MaffsDay.ukParts(), seed=p.y*10000+p.m*100+p.d;
   const rng=srng(seed), sp=lzSplit();
   rng(); // the first draw rises almost linearly with the date, so it would pick the pool a month at a time (Amendment 1)
   const pool=rng()<LZ_RATE?sp.lz:sp.plain;
@@ -837,7 +838,7 @@ function toast(m,d=1800){clearTimeout(_tt);const t=document.getElementById('toas
 // ═══════════════════════════════════════════════════════════════════════════════
 //  STATS
 // ═══════════════════════════════════════════════════════════════════════════════
-function ystr(){const d=new Date();d.setDate(d.getDate()-1);return`${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`}
+function ystr(){const q=MaffsDay.addDays(MaffsDay.ukDate(),-1).split('-');return`${+q[0]}_${+q[1]-1}_${+q[2]}`}
 function recStats(won,guesses){
   if(PREFS.free) return;
   const s=lstats(); s.played=(s.played||0)+1; s.dist=s.dist||[0,0,0,0,0,0];
@@ -894,7 +895,7 @@ function showEnd(){
 let _cdi;
 function startCD(){
   clearInterval(_cdi);
-  const tick=()=>{const now=new Date(),nxt=new Date(now);nxt.setHours(24,0,0,0);const d=nxt-now,h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);document.getElementById('cdtxt').textContent=`Next Equatle in ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;};
+  const tick=()=>{const d=MaffsDay.msToNextDay(),h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);document.getElementById('cdtxt').textContent=`Next Equatle in ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;};
   tick(); _cdi=setInterval(tick,1000);
 }
 
@@ -1025,7 +1026,8 @@ function submitLB(){
 function renderLB(){
   const lb=llb(), rows=document.getElementById('lbrows');
   if(!rows) return;
-  const d=new Date(); document.getElementById('lbd').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const up=MaffsDay.ukParts(), d=new Date(Date.UTC(up.y,up.m-1,up.d,12));   // the UK day, as the puzzle is (UK-DAY), not the device's date
+  document.getElementById('lbd').textContent=d.toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
   if(!lb.length){rows.innerHTML='<div class="lbempty">No scores yet today.</div>';return;}
   rows.innerHTML=lb.slice(0,20).map((e,i)=>{
     return`<div class="lbr"><span class="rk">${i+1}</span><span class="wa">${escHtml(e.n||'Anon')}</span><span class="gu">${e.g===7?'X/6':e.g+'/6'}</span><span class="st">🔥${e.s}</span><span class="ti">${e.t<999?fmt(e.t):'—'}</span></div>`;

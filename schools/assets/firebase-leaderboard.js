@@ -165,6 +165,11 @@
       var mon = MONTHS[parseInt(m[2], 10) - 1], day = parseInt(m[3], 10);
       return (mon && day >= 1 && day <= 31) ? 'Daily pizza ' + day + ' ' + mon : null;
     }],
+    // Daily Fermi: one board per UK day, 'day-YYYY-MM-DD' under the 'daily-fermi' slug (DAILY-FERMI).
+    [/^day-(\d{4})-(\d{2})-(\d{2})$/, function(m) {
+      var mon = MONTHS[parseInt(m[2], 10) - 1], day = parseInt(m[3], 10);
+      return (mon && day >= 1 && day <= 31) ? 'Daily Fermi ' + day + ' ' + mon : null;
+    }],
     // Free Daily Pizza single-stage practice: score history and personal best only,
     // never a board (Jon, 30 Sep 2026). 'stage-s1-q20' -> 'Stage 1 · 20'.
     [/^stage-s(\d+)-q(\d+)$/, function(m) {
@@ -281,7 +286,18 @@
    * Show arcade-style initials overlay
    * Returns a Promise that resolves with the 3-letter string or '' if skipped
    */
-  function askInitials(score) {
+  // DAILY-FERMI: the daily board's number is DAILY_TOP minus (the factor in tenths, then 10 minus the follow-up marks);
+  // Jon (15 Dec 2026): it is never shown raw. DAILY_TOP is the same figure as in games/fermi-lab (dailyScore).
+  var DAILY_FERMI_TOP = 1000000;
+  function shownScore(gameSlug, level, score) {
+    if (gameSlug === 'fermi-lab' && /^day-\d{4}-\d{2}-\d{2}$/.test(String(level)) && typeof score === 'number') {
+      var t = DAILY_FERMI_TOP - score;
+      if (t >= 0 && t === Math.floor(t)) return 'within \u00d7' + (Math.floor(t / 10) / 10).toFixed(1) + ' \u00b7 follow-up ' + (10 - (t % 10)) + '/10';
+    }
+    return String(score);
+  }
+
+  function askInitials(score, shown) {
     return new Promise(function(resolve) {
       // Remove any existing overlay
       var existing = document.getElementById('mfg-initials-overlay');
@@ -292,7 +308,7 @@
       overlay.innerHTML =
         '<div class="mfg-ini-box">' +
           '<div class="mfg-ini-title">ENTER YOUR INITIALS</div>' +
-          '<div class="mfg-ini-score">Score: ' + score + '</div>' +
+          '<div class="mfg-ini-score">Score: ' + String(shown === undefined ? score : shown).replace(/[<>&]/g, '') + '</div>' +
           '<div class="mfg-ini-inputs">' +
             '<input type="text" maxlength="1" class="mfg-ini-char" data-idx="0" autocomplete="off" autocapitalize="characters">' +
             '<input type="text" maxlength="1" class="mfg-ini-char" data-idx="1" autocomplete="off" autocapitalize="characters">' +
@@ -478,7 +494,7 @@
     if (label === null) label = level;
 
     // Ask for initials first, then submit
-    return askInitials(score).then(function(initials) {
+    return askInitials(score, shownScore(gameSlug, level, score)).then(function(initials) {
 
       // ── Production only ──────────────────────────────────────────────
       // A game finished on a local server posted to the live leaderboard
@@ -714,6 +730,7 @@
     rankScore: rankScore,
     standing: standing,
     levelLabel: levelLabel,
+    shownScore: shownScore,
     levelKeyFromLabel: levelKeyFromLabel,
     LOWER_IS_BETTER: LOWER_IS_BETTER,
     MIXED_UNRELIABLE: MIXED_UNRELIABLE,

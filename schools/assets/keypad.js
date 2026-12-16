@@ -13,6 +13,10 @@
  *       el          where the keys are drawn (shown on touch screens only)
  *       targets     one or more <input> elements, in order; the first is active to begin with
  *       keys        {minus: true} adds a minus key (off by default): it types "-" into an empty target.
+ *                   {algebra: true} (FREE-TEXT, MaffsExpr's keys; off by default) adds a row of x, x², (, ) and +, makes the minus
+ *                   key type "-" anywhere, draws no "." key (the minus takes its place), and lets a target hold letters,
+ *                   brackets and signs: for an expression box. x² types the two characters "x²". Without it nothing
+ *                   changes: no key, and every rule below stands.
  *                   {fraction: true} adds a "/" key (off by default, the fraction variant): it types "/" once, into
  *                   a target that already holds a digit, no "/" and no point, never first; no point is typed after
  *                   it; the zero is then one key wide (the slash takes the fifth place of the bottom row). Read the
@@ -58,12 +62,20 @@
     ['1', 'in', '1'], ['2', 'in', '2'], ['3', 'in', '3'], ['0', 'in', '0', null, 'wide'], ['/', 'frac', '/', 'Fraction slash', 'op']
   ];
 
+  // The algebra row (keys {algebra: true}): the key's label, its type, what it types, its spoken name.
+  var ALG = [
+    ['x', 'alg', 'x', 'Letter x', 'op'], ['x\u00b2', 'alg', 'x\u00b2', 'x squared', 'op'], ['(', 'alg', '(', 'Open bracket', 'op'],
+    [')', 'alg', ')', 'Close bracket', 'op'], ['+', 'alg', '+', 'Plus', 'op']
+  ];
   // Type one key into an input: digits and the point up to the length limit, DEL, C, and a minus into
   // an empty box. With frac (the fraction variant): a slash once, after a digit, into a box with no slash
   // and no point; and no point after a slash. Returns whether anything changed.
-  function typeInto(t, act, val, max, frac) {
+  function typeInto(t, act, val, max, frac, alg) {
     var v = t.value;
-    if (act === 'clear') v = '';
+    if (alg && act === 'alg') { if (v.length + val.length > max) return false; v += val; }
+    else if (alg && act === 'minus') { if (v.length >= max) return false; v += '-'; }
+    else if (alg && act === 'in' && /^[0-9]$/.test(val)) { if (v.length >= max) return false; v += val; }
+    else if (act === 'clear') v = '';
     else if (act === 'del') v = v.slice(0, -1);
     else if (act === 'minus' && t.maffsFraction && t.maffsFraction.toggleSign) t.maffsFraction.toggleSign();
     else if (act === 'minus') { if (v !== '') return false; v = '-'; }
@@ -92,6 +104,7 @@
     var prefix = opts.prefix || 'maffs-keypad';
     var max = opts.maxLength || MAX;
     var frac = !!(opts.keys && opts.keys.fraction);
+    var alg = !!(opts.keys && opts.keys.algebra);
     var noPoint = targets.length > 0 && targets.every(function (t) { return !!t.maffsFraction; });
     // The "/" key is drawn for {fraction: true}, but never over fraction boxes alone when none of them can split.
     var slash = frac && !(noPoint && !targets.some(function (t) { return !!t.maffsFraction.split; }));
@@ -111,16 +124,16 @@
 
     var panel = null;
     if (el) {
-      var minus = !!(opts.keys && opts.keys.minus);
+      var minus = alg || !!(opts.keys && opts.keys.minus);
       var h = '<div class="maffs-keypad-panel" role="group" aria-label="Keypad"><div class="maffs-keypad-keys">';
-      KEYS.forEach(function (k) {
+      (alg ? KEYS.concat(ALG) : KEYS).forEach(function (k) {
         if (k[1] === 'minus' && !minus) return;
         if (k[1] === 'frac' && !slash) return;          // slash: {fraction: true}, and not over boxes that cannot split
-        if (k[0] === '.' && noPoint) return;
+        if (k[0] === '.' && (noPoint || alg)) return;
         var cls = (k[4] ? ' ' + k[4] : '') + (k[0] === '.' && !minus ? ' wide' : ''), place = '';
         if (k[0] === '0' && slash) cls = '';          // the slash takes the fifth place, so the zero is one key wide
         // No point key: the minus takes its place too; without a minus, the zero (and the slash) reach up into it.
-        if (noPoint && minus && k[1] === 'minus') cls += ' wide';
+        if ((noPoint || alg) && minus && k[1] === 'minus') cls += ' wide';
         if (noPoint && !minus && k[0] === '0') place = slash ? '2/4/4/5' : '2/4/4/6';
         if (noPoint && !minus && k[1] === 'frac') place = '2/5/4/6';
         h += '<button type="button" class="maffs-keypad-key' + cls + '"' + (place ? ' style="grid-area:' + place + '"' : '') + ' data-act="' + k[1] + '" data-val="' + k[2] + '"' +
@@ -144,7 +157,7 @@
         if (to && targets.indexOf(to) >= 0) select(targets.indexOf(to));
         return !!to;
       }
-      var done = typeInto(t, act, val, max, frac);
+      var done = typeInto(t, act, val, max, frac, alg);
       // DEL (or C) in an empty bottom box joined its group back into one box: the keys go to the box before it.
       if (mf && t.hidden && active > 0) select(active - 1);
       return done;
@@ -238,11 +251,11 @@
       together: keepTogether,
       // For tests: press a key by its label ('7', '.', 'DEL', 'C', '−', '/').
       press: function (label) {
-        var k = KEYS.filter(function (x) { return x[0] === label; })[0];
+        var k = (alg ? KEYS.concat(ALG) : KEYS).filter(function (x) { return x[0] === label; })[0];
         return k ? type(k[1], k[2]) : false;
       }
     };
   }
 
-  window.MaffsKeypad = { mount: mount, together: together, CONFIG: CONFIG, KEYS: KEYS, MAX: MAX };
+  window.MaffsKeypad = { mount: mount, together: together, CONFIG: CONFIG, KEYS: KEYS, ALG: ALG, MAX: MAX };
 })();
