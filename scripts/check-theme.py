@@ -165,9 +165,10 @@ MIGRATED = [
     "modular-battle",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "matrix-crunch",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
     "better-value",  # migrated 14 Dec 2026 (contract NEW-LOOK-REST)
+    "constructions-lab",  # migrated 16 Dec 2026 (contract NEW-LOOK-REST)
 ]
 NOT_YET = [
-    "constructions-lab", "equation-builder",     "gradient-hunter", 
+    "equation-builder",     "gradient-hunter", 
         
     "new-shapes", 
         "trig-worms",     "proportion-blaster", "trig-identity-duel",     "probability-paradox",     "coordinate-geometry-dash",         "chart-interrogator", "component-crusher", "expectation-station",     "screening-room", 
