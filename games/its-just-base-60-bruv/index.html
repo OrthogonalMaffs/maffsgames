@@ -146,6 +146,8 @@ a.back-link:hover{color:var(--text)}
   .container{max-width:clamp(720px,60vw,900px)}
   .ask{font-size:clamp(1.05rem,2.6vh,1.4rem)}
 }
+body.accessible{--aa-ls:0;--aa-ws:0}   /* its question screens are fitted to a 320 px fold to the pixel: no extra spacing there */
+body.accessible #menu{letter-spacing:.03em;word-spacing:.06em}   /* the start screen has room */
 body.accessible p,body.accessible .fb-err,body.accessible .fb-ans,body.accessible .worked,body.accessible li{line-height:1.7}
 @media (max-width:420px){
   body.accessible .hud-label,body.accessible .stage-row{display:none}
