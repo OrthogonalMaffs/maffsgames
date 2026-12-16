@@ -96,7 +96,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <button class="level-btn active" data-level="alevel">A-Level Year 1</button>
       <button class="level-btn" data-level="alevel2">A-Level Year 2</button>
     </div>
-    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin:.8rem 0;line-height:1.5">
+    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin:.8rem 0;line-height:var(--aa-lh,1.5)">
       <strong>Year 1:</strong> (a + b)ⁿ for positive integer n, Pascal's triangle, ⁿCᵣ, find specific terms<br>
       <strong>Year 2:</strong> (1 + x)ⁿ for negative and fractional n, validity, approximations
     </p>
@@ -256,7 +256,7 @@ function handle(btn,q){if(!MaffsLock.lock(document.getElementById('options')))re
 function showAnswer(q){const fb=document.getElementById('fb');fb.innerHTML='<span class="fb-lbl">The answer:</span>';const k=document.createElement('span');const v=q.correct;if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(k,v)}else{k.textContent=v}fb.appendChild(k);MaffsNext.wrong({mount:document.getElementById('after'),onAdvance:adv,keep:fb})}
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}
-const end=MaffsLock.finishOnce(function(){clearInterval(timerInterval);const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'binomial-blaster',level:level,score:score,questions_answered:totalQ,accuracy:pct});
+const end=MaffsLock.finishOnce(function(){clearInterval(timerInterval);const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'binomial-blaster',level:level,score:score,questions_answered:totalQ,questions_correct:correctCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('binomial-blaster',level,score,totalQ).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('binomial-blaster',level,score);}}show('results')})
 function showMenu(){show('menu')}
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();

@@ -232,6 +232,50 @@ What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on th
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
+## FERMI-GIVENS: no Core question asks the student to "estimate" a number it gives them (lane: home; tier: Medium; after the #1089 hold lifts, before DAILY-GRID)
+
+What: Jon, 15 Dec 2026, 23:06-23:08: 25 of the 50 Core items in games/fermi-lab/index.html (40 steps) have steps whose hint is "The question tells you.", so the student types back a number from the question (bin lorries: "Houses", 25,000). Jon: rewrite each question so every step is a real estimate, e.g. a town of 85,000 people and the student estimates people per household; "not just write off one of the answers". Rewrites below are Project Claude's (content); Jon reviews by playing.
+
+Rules for the whole Core bank:
+1. A question may give ONE starting number (a population, a count of fans, a distance). It is shown at the top of the chain as a locked "Given" row: no input box, no score, no hint. Every other step has an input and is scored.
+2. No other step may have the hint "The question tells you." Add a check to scripts/verify-fermi-lab.py: no Core step has that hint, at most one Given row, and the Given's value appears in the question text.
+3. New estimate steps (marked NEW below) get tolerance green 1.5 / amber 2, except "People per household" green 1.3 / amber 1.6. Each gets a one-line hint as written below.
+4. Re-derive each model answer and every follow-up from the new chain (the verifier recomputes them); where steps shift, the follow-up's step index moves with its step (shown below). Follow-up wording ("Suppose you had assumed ...") is unchanged unless it quoted a removed given.
+5. Daily Fermi, the leaderboard encoding and all other tiers unchanged.
+
+The 25 items (G = the one locked Given; NEW = was given, now estimated):
+- eq_kettle_boils: "Estimate how many times the kettle is boiled in a year in one household." NEW People in a household (2.4; hint "The UK average is between 2 and 3."). Follow-up step 1, unchanged.
+- eq_dog_walks: "Estimate the total distance, in kilometres, a pet dog walks in its lifetime." NEW Walks per day (2; "Most dogs go out morning and evening."); NEW Years a dog lives (12; "Most pet dogs live 10 to 14 years."). Follow-up step 1.
+- eq_driving_instructors: "A town has 60,000 people. Estimate how many full-time driving instructors the town needs." G Population 60,000. NEW Fraction of the town learning to drive each year (0.0125, multiply; "Most people learn once, at about 17, in a life of about 80 years."). Follow-up step 3.
+- eq_toilet_water: "Estimate how much water, in cubic metres, one household flushes down the toilet in a year." NEW People in a household (2.4). Follow-up step 2.
+- eq_sleep_childhood: "Estimate the number of hours a person has slept by the time they sit their GCSEs." NEW Age at GCSEs (16; "Year 11."). Follow-up step 0.
+- eq_stairs_flat: unchanged question; G Floors to climb 4. Follow-up step 2.
+- eq_supermarket_tills: "A supermarket has about 3,000 customers on a Saturday. Estimate how many tills need to be open, on average, to serve them." G Customers 3,000. NEW Opening hours on a Saturday (12; "Think of when your local one opens and shuts."). Follow-up step 2.
+- eq_pizza_deliveries: "A town has 100,000 people. Estimate how many takeaway pizzas are delivered in the town in one week." G People 100,000. NEW People per household (2.5, divide). Follow-up step 1 -> 2.
+- eq_roof_rain: unchanged; G Rain in a year 1 m (the roof area stays the first estimate; the Given row goes first). Follow-up refers to the roof area: keep it on that step.
+- eq_office_paper: "An office has 25 people. Estimate how many packs of printer paper it uses in a year." G People 25. NEW Sheets per person per day (20; "Emails, forms, the odd document."). NEW Sheets in a pack of printer paper (500, divide; "A pack is about 5 cm thick and one sheet about 0.1 mm."). Follow-up step 2.
+- eq_bus_fares: "A bus route carries about 800 passengers a day. Estimate the total fare money taken in one year." G Passengers 800. NEW Average fare (£) (2; "A single bus fare in England is capped at a few pounds."). Follow-up step 2.
+- eq_stadium_toilets: "30,000 fans are at a football match. Estimate how many toilets the stadium needs so that the fans who want one at half-time can use one." G Fans 30,000. NEW Fraction who use a toilet at half-time (0.33; "Not everyone goes."). NEW Length of half-time in minutes (15, divide; "Football."). Follow-up step 2.
+- eq_window_cleaners: "A town has 50,000 people. Estimate how many full-time window cleaners the town needs." G People 50,000. NEW People per household (2.5, divide). NEW Cleans per year for each customer (12; "Every few weeks."). Follow-up step 3 -> 4.
+- eq_lift_journeys: "A block of flats has 10 floors. Estimate how many lift journeys are made in one day." G Floors 10. NEW Flats per floor (6; "A corridor with a few front doors."). Follow-up step 3.
+- eq_save_phone: "A student with a weekend job is saving for a new phone. Estimate how many weeks it takes." NEW Cost of a new phone (£) (600; "A mid-range smartphone."). NEW Fraction of pay saved (0.5; "They still want to spend some."). Follow-up step 2.
+- eq_park_leaves: unchanged; G Trees 300. Follow-up step 1.
+- eq_paint_bedroom: "Estimate how many tins of paint are needed to paint the walls of a bedroom." NEW Coats of paint (2; "One coat rarely covers."). Follow-up step 3.
+- eq_kitchen_tiles: "Estimate how many 30 cm square tiles are needed to cover a kitchen floor." NEW Length of the floor (m) (4); NEW Width of the floor (m) (3) ("Pace it out at home."). Follow-up step 2.
+- eq_cafe_eggs: unchanged; G Customers per day 120. Follow-up step 1.
+- eq_phone_lifetime_days: "Estimate the number of whole days a person spends on their phone in their lifetime, from getting their first phone." NEW Years with a phone (67; "From about 12 to a life of about 80."). Follow-up step 0.
+- eq_family_milk: "Estimate how many litres of milk one household drinks in a year." NEW People in a household (2.4). Follow-up step 1.
+- eq_mowing_pitch: "Estimate how long, in minutes, it takes to mow a football pitch with a walk-behind mower." NEW Length of a pitch (m) (100; "About a hundred big strides."); NEW Width of a pitch (m) (65); NEW Width of the strip one pass cuts (m) (0.5; "About a stride."). Follow-up step 3.
+- eq_christmas_cards: "A town has 75,000 people. Estimate how many Christmas cards are posted in the town each year." G People 75,000. NEW People per household (2.5, divide). Follow-up step 1 -> 2.
+- eq_bin_lorries (Jon's example): "A town has 85,000 people and every household's bin is emptied once a week. Estimate how many bin lorries the council needs." G People 85,000. NEW People per household (2.4, divide; the answer becomes about 35,000 houses). NEW Working days per week (5, divide; "Bin lorries don't usually run at weekends."). Follow-up (bins one lorry empties) step 1 -> 2.
+- eq_walk_lands_end: unchanged; G Distance 1,400 km. Follow-up step 2.
+
+Done when: verify-fermi-lab.py's new check passes (no "The question tells you." step in Core, at most one Given, its value in the question), every model answer and follow-up recomputed by the verifier, phone fit for fermi-lab, a line on /updates/ ("Fermi Lab's Core questions: every step is now something to estimate; the number the question gives is shown, not asked for."), then Jon plays a few including the bin lorries.
+
+## DAILY-GRID: the Daily view as one 3x2 grid of matching tiles (lane: home; tier: Small; after the #1089 hold lifts)
+
+What: Jon, 15 Dec 2026, 23:05: the Daily view should be a 3x2 grid of tiles that look alike; Daily Fermi landed as a separate fact-style block (#dailyFermiCard, index.html:558-567) outside the grid, so it reads as an afterthought. Make Daily Fermi a tile inside the Daily grid, the same size and look as the four game cards (Fermi Lab's cover picture, the title "Daily Fermi", one line, the play link to games/fermi-lab/?daily=1), still not a .game-card (so search, counts and badges never see it, as DAILY-FERMI decided). Leave the sixth slot ready for the daily brain teaser (DAILY-TWO, its 60 teasers to come from Project Claude): until then the grid shows five tiles without a gap that looks broken, on phone and desktop. Phone fit and the large-screen layer for the home page; a line on /updates/ for Daily Fermi on the home page if none exists.
+
 ## When a lane's list is empty
 
 Take the first "either" item not in progress. If none is left, write one line in decisions.md ("<lane> list empty") and stop: Project Claude refills the list.

@@ -99,7 +99,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <button class="level-btn" data-level="level4">Level 4</button>
     </div>
     <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
-    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin:.8rem 0;line-height:1.6">
+    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin:.8rem 0;line-height:var(--aa-lh,1.6)">
       Resolve forces into components, find resultants, solve inclined plane problems,<br>
       and determine equilibrium conditions.
     </p>
@@ -244,7 +244,7 @@ function showAnswer(q){const fb=document.getElementById('fb');fb.innerHTML='<div
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
-const end=MaffsLock.finishOnce(function(){const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'force-resolver',level:level,score:score,questions_answered:totalQ,accuracy:pct});
+const end=MaffsLock.finishOnce(function(){const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'force-resolver',level:level,score:score,questions_answered:totalQ,questions_correct:correctCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('force-resolver',level,score,totalQ).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('force-resolver',level,score);}}var _pbKey='fr_best_'+level;var _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');if(score>_pbOld){mfg('personal_best_set',{game_slug:'force-resolver',level:level,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score)}show('results');MaffsLock.screen(document.getElementById('results'))});
 function showMenu(){show('menu')}
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
