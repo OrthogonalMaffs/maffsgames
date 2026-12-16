@@ -170,6 +170,7 @@ SETUP = 25                         # seconds before a group's first line, when t
 HISTORY = 5                        # main runs kept in ci-timings.json; the estimates are their medians
 REGION_KEEP = 10                   # times kept per line per region in ci-timings-regions.json (REGION-HISTORY, 15 Oct 2026)
 REGION_RUNS = 20                   # run ids remembered there, so the same run recorded twice is counted once
+VARIANCE = 1.35                    # PLAN-SPEED 4b: a run time within 1.35x of main's median is runner noise, judged at the median (p95 of 16,617 timed runs of lines of 30 s or more: 1.34; p90 1.23, p99 1.50)
 SHARD_TARGET = 0.75                # of the per-line limit (TARGET of the budget): a sharded verifier's parts fit it (SHARD)
 OVERHEAD = 10                      # seconds a part spends outside its units (start-up), until a run has recorded it
 # The hand-made group ids before CI-BALANCE: still accepted in a header, as their tier only.
@@ -1246,7 +1247,7 @@ def measured_timings(timings, rec, selected, hdrs=None):
         if med is None:
             secs[label] = t
         elif selected is True or script.get(label) in selected:
-            secs[label] = max(med, t)
+            secs[label] = max(med, t) if t > med * VARIANCE else med
         else:
             continue
         meas[label] = {"median": med, "run": t}
@@ -1259,11 +1260,11 @@ def measured_timings(timings, rec, selected, hdrs=None):
             med = units.get(s, {}).get(uid)
             if med is None:
                 units.setdefault(s, {})[uid] = t
-            elif sel:
+            elif sel and t > med * VARIANCE:
                 units[s][uid] = max(med, t)
         if s in rec.get("overhead", {}):
             o, med = rec["overhead"][s], over.get(s)
-            over[s] = o if med is None else max(med, o) if sel else med
+            over[s] = o if med is None else max(med, o) if sel and o > med * VARIANCE else med
     if units:
         out["units"], out["overhead"] = units, over
     return out
@@ -1626,6 +1627,12 @@ def selftest():
     fl = budget_faults(groups(hs, mt, {}), mt, X)
     check("PLANT (2) #525's shape: a selected line, median 100 s, measured 200 s: a fault naming both figures: %s" % (fl[:1],),
           mt["lines"]["a"] == 200 and bool(fl) and any("main median 100s, this run 200s" in x for x in fl))
+    mt = measured_timings(t, run({"a": 130}), X, hs)
+    check("PLANT (4b) a selected line 30%% over its median is runner noise (Growth and Decay, 135 s on a 126 s median, #1086): "
+          "judged at the median (%ss), no fault" % mt["lines"]["a"], mt["lines"]["a"] == 100 and not budget_faults(groups(hs, mt, {}), mt, X))
+    mt = measured_timings(t, run({"a": 140}), X, hs)
+    check("PLANT (4b) a selected line 40%% over its median is a real slowdown: judged at this run's time (%ss)" % mt["lines"]["a"],
+          mt["lines"]["a"] == 140)
     mt = measured_timings(t, run({"a": 200}), (), hs)
     check("PLANT (3) an unselected line measured slow on a run-all PR keeps its median (%ss): no fault" % mt["lines"]["a"],
           mt["lines"]["a"] == 100 and not budget_faults(groups(hs, mt, {}), mt, ()))
