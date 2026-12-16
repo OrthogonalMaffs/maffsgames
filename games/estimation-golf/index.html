@@ -962,8 +962,8 @@ const showSummary = MaffsLock.finishOnce(function () {
   document.getElementById('summaryCard').classList.add('show');
   MaffsLock.screen(document.getElementById('summaryCard'));
   window._ggAbandoned=false;
-  var _egAcc=Math.round((scores.filter(s=>s<=3).length/9)*100);
-  mfg('game_completed',{game_slug:'estimation-golf',level:level,score:total,questions_answered:9,accuracy:_egAcc});
+  var _egOk=scores.filter(s=>s<=3).length;
+  mfg('game_completed',{game_slug:'estimation-golf',level:level,score:total,questions_answered:9,questions_correct:_egOk});
   // LEADERBOARD HELD - this game is lower-is-better. It submits the stroke total, and the boards
   // rank high score first, so publishing would put the WORST round on top. Held until scoring
   // modes exist: docs/next-contract-leaderboard-modes.md, to-do item 0. Flip the flag to true
