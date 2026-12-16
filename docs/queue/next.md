@@ -8,23 +8,10 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## HC-FACTOR-SIGNS: The HC Factor's sign step says the words, the words lead, and every game is balanced across the three sign cases (lane: either; tier: Small)
-
-What: Jon played The HC Factor round 6, 16 Dec 2026, 19:22-19:23. (A) "we use words. Both positive, both negative, one of each, the words need to take the focus more than the brackets." (B) "first 3 questions have all be negative C questions ... first 4 questions now": measured by Project Claude, round 6's bank (schools/assets/hc-factor-gen.js bank(6)) holds 23 one-of-each (c < 0), 9 both positive, 8 both negative; round 5's 22, 12, 6; rounds 5 and 6 have one kind each (STAGES, lines 189-190), so session() (line 319), which takes the kinds in turn, cannot balance them: the first three of a game are all c < 0 in 17% of games (20,000 simulated). Root cause of (B): the sign case is not a kind. Class: the shared generator, rounds 5 and 6 together.
-1. hc-factor-gen.js: rounds 5 and 6 get three kinds, 'pos' (both positive), 'neg' (both negative), 'mix' (one of each); gen() makes a question of the asked case (choose the signs of p and r to fit, magnitudes random as now); the bank keeps at least 13 distinct of each (40 or more per round); session() then gives two of each in six, in a shuffled order. Board keys and marks unchanged.
-2. Words: SIGN_OPTIONS (line 157) becomes ['Both positive', 'Both negative', 'One of each']; the reasons say the words (line 165 "so both +." / "so both −." become "so both positive." / "so both negative."; lines 175 and 177 "Two + signs ... both signs are −." / "Two − signs ... both signs are +." become "Two positive signs ... so both signs are negative." / "Two negative signs ... so both signs are positive.").
-3. games/hc-factor/index.html: in each sign button the words come first and lead (bold, about 1.2rem, var(--text)); the bracket form follows, smaller and muted (lines 85-88; buildSigns about line 302 puts the name before the brackets).
-4. scripts/verify-hc-factor.py: every bank meets 1's counts; every session of rounds 5 and 6 over many seeds has exactly two of each case; a planted unbalanced session is caught; strings it reads updated. The answer-lock play still taps by index.
-Its width comes with GAME-WIDTH, not here. Unlisted: no /updates/ line.
-
 ## OP-CLAIM: OP for Secondary stops making an unsourced claim and loses its emoji (lane: either; tier: Small)
 
 What: Project Claude, 16 Dec 2026; Jon agreed 16:40. op/index.html:474 states as fact "The biggest predictor of a student struggling in Year 7 maths isn't which primary school they attended - it's a small number of specific gaps arriving from Year 6." with no source; a teacher can't check it (the platform's "the maths must be right" covers claims too). Reword it as a plain statement of what the page does, no claim about predictors, e.g. "Year 7 builds on a few things from Year 6: negative numbers, the first steps of algebra, substituting into formulae and decimals. These games practise exactly those." Also op/index.html:337 starts "&#128197; Starting secondary in September?": remove the decorative calendar emoji (canon §7.5, no decorative emoji on the portal). Check the rest of /op/ for any other unsourced claim or emoji and fix them the same way. A /updates/ line. Done when: the page makes no claim it can't back and shows no emoji.
 
-
-## PHONE-OVERFLOW-THREE: Tax Theft, Component Crusher and Gradient Hunter stop scrolling sideways on a 320px phone (lane: cloud; tier: Small)
-
-What: Jon, 16 Dec 2026, 18:28; the same shape as PHONE-OVERFLOW-TWO (#1112). Three LISTED games still overflow 320px at their start screens (scripts/checker-allowlist.json tier1_phone_overflow): tax-theft 484px (div.input-panel; div.payslip-panel), component-crusher 334px (div.canvas-panel; div.right-panel), gradient-hunter 327px (canvas#graphCanvas). Fix each page's own layout (panels stack, canvas scales to its container keeping its aspect ratio), keep every control reachable and the drawing readable at 320x568, remove each allowlist entry and its phone-fit-state entries in the PR that fixes it, and rewrite todo §3.9 (TODO-TRIM). Cloud lane because component-crusher and gradient-hunter are still in NOT_YET: fix those two inside their NEW-LOOK-REST batch (one PR, no second touch of the page); tax-theft (already migrated) can go any time. A /updates/ line for each. glorious-gantt's entry stays (unlisted; GANTT-REBUILD).
 
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
@@ -96,6 +83,15 @@ STOP IF:
 - Moving a game onto MaffsSpeak would change what it says or when its button shows.
 - A check still fails after your second fix (the standing rule); a push is refused (never force).
 ```
+
+## HC-FACTOR-SIGNS: The HC Factor's sign step says the words, the words lead, and every game is balanced across the three sign cases (lane: either; tier: Small)
+
+What: Jon played The HC Factor round 6, 16 Dec 2026, 19:22-19:23. (A) "we use words. Both positive, both negative, one of each, the words need to take the focus more than the brackets." (B) "first 3 questions have all be negative C questions ... first 4 questions now": measured by Project Claude, round 6's bank (schools/assets/hc-factor-gen.js bank(6)) holds 23 one-of-each (c < 0), 9 both positive, 8 both negative; round 5's 22, 12, 6; rounds 5 and 6 have one kind each (STAGES, lines 189-190), so session() (line 319), which takes the kinds in turn, cannot balance them: the first three of a game are all c < 0 in 17% of games (20,000 simulated). Root cause of (B): the sign case is not a kind. Class: the shared generator, rounds 5 and 6 together.
+1. hc-factor-gen.js: rounds 5 and 6 get three kinds, 'pos' (both positive), 'neg' (both negative), 'mix' (one of each); gen() makes a question of the asked case (choose the signs of p and r to fit, magnitudes random as now); the bank keeps at least 13 distinct of each (40 or more per round); session() then gives two of each in six, in a shuffled order. Board keys and marks unchanged.
+2. Words: SIGN_OPTIONS (line 157) becomes ['Both positive', 'Both negative', 'One of each']; the reasons say the words (line 165 "so both +." / "so both −." become "so both positive." / "so both negative."; lines 175 and 177 "Two + signs ... both signs are −." / "Two − signs ... both signs are +." become "Two positive signs ... so both signs are negative." / "Two negative signs ... so both signs are positive.").
+3. games/hc-factor/index.html: in each sign button the words come first and lead (bold, about 1.2rem, var(--text)); the bracket form follows, smaller and muted (lines 85-88; buildSigns about line 302 puts the name before the brackets).
+4. scripts/verify-hc-factor.py: every bank meets 1's counts; every session of rounds 5 and 6 over many seeds has exactly two of each case; a planted unbalanced session is caught; strings it reads updated. The answer-lock play still taps by index.
+Its width comes with GAME-WIDTH, not here. Unlisted: no /updates/ line.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -172,6 +168,10 @@ STOP IF:
 - Any wording beyond the maths lines in 8 is needed (Jon's voice: the Rekencorn's LINES stay empty until Jon supplies them); any item's maths is unclear.
 - A check still fails after your second fix (the standing rule); a push is refused (never force).
 ```
+
+## PHONE-OVERFLOW-THREE: Tax Theft, Component Crusher and Gradient Hunter stop scrolling sideways on a 320px phone (lane: cloud; tier: Small)
+
+What: Jon, 16 Dec 2026, 18:28; the same shape as PHONE-OVERFLOW-TWO (#1112). Three LISTED games still overflow 320px at their start screens (scripts/checker-allowlist.json tier1_phone_overflow): tax-theft 484px (div.input-panel; div.payslip-panel), component-crusher 334px (div.canvas-panel; div.right-panel), gradient-hunter 327px (canvas#graphCanvas). Fix each page's own layout (panels stack, canvas scales to its container keeping its aspect ratio), keep every control reachable and the drawing readable at 320x568, remove each allowlist entry and its phone-fit-state entries in the PR that fixes it, and rewrite todo §3.9 (TODO-TRIM). Cloud lane because component-crusher and gradient-hunter are still in NOT_YET: fix those two inside their NEW-LOOK-REST batch (one PR, no second touch of the page); tax-theft (already migrated) can go any time. A /updates/ line for each. glorious-gantt's entry stays (unlisted; GANTT-REBUILD).
 
 ## FLAKE-UPLOAD: merge-pr.py re-runs an artifact-upload timeout once by itself (lane: cloud; tier: Shared; next small item between NEW-LOOK-REST batches)
 
