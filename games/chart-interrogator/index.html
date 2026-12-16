@@ -380,7 +380,7 @@ function nounSubject(s){
 var selectedType=null,selectedLevel=null;
 var currentScenario=null,currentPhase=1,currentQIndex=0;
 var qWrongTries=0;   // wrong tries on the current Phase 1 question, or wrong submissions of the Phase 2 comparison: question_answered's correct and attempts (ANSWER-LOGGING-WRONG, CI-PHASE2-LOGGING)
-var qFirstTry=0;     // Phase 1 questions right first time this game: game_completed's accuracy (CI-PHASE2-LOGGING)
+var qFirstTry=0;     // Phase 1 questions right first time this game: game_completed's questions_correct (CI-PHASE2-LOGGING)
 var phase1Questions=[],phase2Dropdowns=[];
 var sessionAnswers={};
 var timerInterval=null,startTime=0,elapsed=0;
@@ -1279,7 +1279,7 @@ var multiplier = 1;
   var score=Math.max(1,Math.round(BASE*multiplier));
 
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'chart-interrogator',level:selectedLevel,score:score,questions_answered:window._ciQAnswered||0,accuracy:window._ciQAnswered?Math.round(qFirstTry/window._ciQAnswered*100):0});
+  mfg('game_completed',{game_slug:'chart-interrogator',level:selectedLevel,score:score,questions_answered:window._ciQAnswered||0,questions_correct:qFirstTry});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('chart-interrogator',selectedLevel,score,window._ciQAnswered||0).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('chart-interrogator',selectedLevel,score);}}
 
   var pbKey='ci_pb_'+selectedType+'_'+selectedLevel;

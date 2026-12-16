@@ -993,7 +993,7 @@ const endGame=MaffsLock.finishOnce(function(){
   window._ggAbandoned=false;
   const _ddPrevBest=getBest();
   saveBest(score);
-  mfg('game_completed',{game_slug:'differentiation-duel',level:LEVEL,score:score,questions_answered:TOTAL,accuracy:Math.round((window._ddCorrect||0)/TOTAL*100)});
+  mfg('game_completed',{game_slug:'differentiation-duel',level:LEVEL,score:score,questions_answered:TOTAL,questions_correct:window._ddCorrect||0});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('differentiation-duel',LEVEL,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('differentiation-duel',LEVEL,score,TOTAL).catch(function(){});}
   renderLB();
   if(score>_ddPrevBest){mfg('personal_best_set',{game_slug:'differentiation-duel',level:LEVEL,score:score,previous_best:_ddPrevBest});}
