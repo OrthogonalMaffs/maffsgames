@@ -621,6 +621,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -631,6 +633,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/answer.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. A wrong amount gets a hint and the same step again; i = 0 types the key, i >= 1 an amount that is never it.
 {
   "start": "startGame('easy')",
@@ -662,6 +666,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <div class="difficulty-screen" id="diffScreen">
   <h2>Choose Your Salary Band</h2>
   <p>Work out income tax, National Insurance, and monthly take-home pay &mdash; step by step.</p>
+  <div class="badges"><span class="calc-badge" data-calc="required">Calculator required</span></div>
   <div class="diff-buttons">
     <button class="diff-btn" onclick="startGame('easy')">
       <span class="diff-label">Easy</span>
@@ -707,6 +712,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
         </div>
         <div class="feedback" id="feedback"></div>
       </div>
+      <div class="cm-calc" id="calc"></div>
 
       <!-- The tax and NI tables as a reference card (canon §7.6.2, §7.5.7): collapsed below the step's answer box, so
            they never push it down the screen; the student opens them when needed, and they stay open across steps. -->
@@ -1264,6 +1270,7 @@ document.getElementById('stepInput').addEventListener('keydown', function(e) {
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'tax-theft');</script>
+<script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.step-area')});</script>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>

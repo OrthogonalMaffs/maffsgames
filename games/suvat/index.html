@@ -113,6 +113,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 .a11y-toggle.active, .a11y-toggle:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -150,6 +152,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
      last step of a projectile question can be negative (ALEVEL[34]: v_y = -0.32) and a phone's decimal pad (iOS) has none. -->
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/site-nav.js" data-game-name="SUVAT Selector"></script>
@@ -180,6 +183,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
       <span class="svar">t = time</span>
     </div>
     <div class="start-desc" id="startDesc">You'll be given a scenario with 3 known values. First pick the right equation, then calculate the answer.</div>
+    <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
     <button class="btn btn-primary" onclick="startGame()">START GAME</button>
     <img class="start-art" src="/docs/art/covers/suvat-600.webp" srcset="/docs/art/covers/suvat-600.webp 600w, /docs/art/covers/suvat.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
@@ -231,6 +235,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
       <div class="feedback" id="fb2"></div>
       <div class="explanation" id="exp2"></div>
     </div>
+    <div class="cm-calc" id="calc"></div>
 
     <!-- The reference card (canon §7.6.2, §7.5.7): the five equations, collapsed below every phase's options. One card
          serves all three phases, whose Next controls mount inside their own boxes, so in the feedback it sits below Next
@@ -608,6 +613,7 @@ if (window.MaffsKeypad) {
 }
 
 /* ── Level detection ── */
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.vars-box'),keys:'scientific'});
 const level = MaffsLevel.resolve({slug:'suvat',levels:['alevel','level4'],fallback:'level4'});
 const isALevel = level === 'alevel';
 const POOL = isALevel ? QUESTIONS_ALEVEL : QUESTIONS_LEVEL4;
