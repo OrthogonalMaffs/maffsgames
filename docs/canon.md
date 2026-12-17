@@ -2085,7 +2085,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
   are each covered; with the red-main check removed, or the run-only `check_main()` planted, the selftest fails.
 - Branch protection on GitHub is Jon's and is not changed by this script.
 
-**(a'') freshness, SMART-GUARD (16 Dec 2026).** A Gate or phone-fit run older than main's newest merge stands unless a merge made since that run began changed a file a check of the PR reads (the ci-deps map for the verifiers its Gate selected, plus the PR's own files), a CI file or a path in no known area, or anything at all when the PR ran every verifier; phone-fit goes stale on a shared path or a game it measured. Anything unreadable (compare failed or truncated, over 300 files, a checkout not at the PR's head) is stale. `--override` never waives it. Reason and detail: section 12, SMART-GUARD.
+**(a'') freshness, SMART-GUARD (16 Dec 2026).** A Gate or phone-fit run older than main's newest merge stands unless a merge made since that run began changed a file a check of the PR reads (the ci-deps map for the verifiers its Gate selected, plus the PR's own files), a CI file or a path in no known area, or anything at all when the PR ran every verifier; phone-fit goes stale on a shared path or a game it measured. A check whose header declares `# ci-deps: per-page` (it judges each game's or room's page by itself) ignores another game's or room's own files, but only while every file of the PR that it reads is also in a game's or room's own folder (PER-PAGE-DEPS, 16 Dec 2026). Anything unreadable (compare failed or truncated, over 300 files, a checkout not at the PR's head) is stale. `--override` never waives it. Reason and detail: section 12, SMART-GUARD and PER-PAGE-DEPS.
 
 ### 7.8.4 The gate: warn, then enforce (Jon, 27 Oct 2026, contract GATE-WARN-THEN-ENFORCE)
 
@@ -3700,6 +3700,23 @@ measured; a PR that measured nothing never does. The log line is "main gained N 
 touches what its checks read".
 
 One reading, kept strict on review (Project Claude, 16 Dec 2026): the always-run site checks (check-theme, check-meta ...) and the selective verifiers that name many games (apply-start-art.py) count another game's or room's own files like any other read, so a merge to another game's page makes a game PR's Gate stale. Judging them page by page would be an assumption beyond ci-deps.py's map; it is a follow-up there, not here. An "always runs" selection is not a reason on its own: a verifier counts only where it reads a file of the PR and a file of main. `--override` still never waives (a'').
+
+## PER-PAGE-DEPS (Jon, 16 Dec 2026)
+
+SMART-GUARD kept the page checks strict, so any game's merge still sent every other game's PR back: 20 selective verifiers and 3
+always-run checks read both pages (fermi-lab against equatle). Most judge each page alone, but the map could not say so. A check
+now declares it in its own header, `# ci-deps: per-page`, carried by ci-deps.py's map (`per_page`); it selects nothing and adds no
+input. `overlap_gate()` then drops another game's or room's own files for that check, with one limit added to the contract's:
+only while every file of the PR that the check reads is also in a game's or room's own folder. A PR that changes a shared file
+(theme.css) the check reads stays strict, because the new shared file would otherwise meet the other page's new version nowhere.
+The log line names the merges passed over. Audited by reading the 23 checks (17 declared): declared apply-start-art,
+check-aa-everywhere, check-analytics-fields, check-answer-inputs, check-answer-logging, check-dash-minus, check-fraction-input,
+check-level-logged, check-name-inputs, check-page-bar, check-scroll-reveal, check-start-back-link, check-start-mount,
+check-teacher-invite, check-theme, test-initials-overlay, test-level. Left undeclared: check-levels (a game's verdict reads other
+pages' links and cards), check-question-id (a shrink-only warn list and a global bank decode), check-ugh-stats (a launch-date
+table over every game), check-download-labels (the plant page is chosen from other pages), and, doubtful, check-aa-flag (its
+page's script may load another game's) and check-webkit (a known-failure state file). The audit table with deciding lines is in
+the PR body.
 
 ## CI-SPEED (Jon, 14 and 15 Dec 2026)
 

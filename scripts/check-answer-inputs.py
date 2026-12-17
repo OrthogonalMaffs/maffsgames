@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Answer boxes are text boxes (no <input type="number"> in any game page or shared game script, in markup, in an HTML string a script builds, or set by .type / setAttribute; comments, CSS and prose are not inputs; planted faults caught: a box in markup, one in a script string, one after a URL on the same line, one set by .type, one by setAttribute, a stale exemption; controls pass) | --selftest && --check
 # ci-deps: games/ schools/assets/
+# ci-deps: per-page
 """Is every typed answer box a text box, never type="number"? (contract ANSWER-BOX-TEXT, Jon 15 Nov 2026)
 
     python scripts/check-answer-inputs.py --check       # every file under games/ and schools/assets/

@@ -156,6 +156,7 @@ body {
   gap: 28px;
   align-items: start;
 }
+.game-layout > * { min-width: 0; }
 
 /* LEFT PANEL — Input */
 .input-panel {
@@ -313,6 +314,7 @@ body {
 
 .step-input {
   flex: 1;
+  min-width: 0;
   font-family: var(--font-text);
   font-size: 18px;
   font-weight: 600;
@@ -326,6 +328,9 @@ body {
 }
 
 .step-input:focus { border-color: var(--accent); }
+/* MaffsAnswer.moneyInput wraps the box in a flex item of its own: let that wrapper and the box shrink below the box's default width */
+.input-row .maffs-money { min-width: 0; }
+.input-row .maffs-money .step-input { min-width: 0; width: 100%; }
 
 .submit-btn {
   font-family: var(--font-text);
@@ -589,9 +594,19 @@ body {
 .completion-btn.primary:hover { opacity: 0.9; }
 
 /* RESPONSIVE */
+/* Aa on a phone: the wider face makes the salary card and the step text tall; trim them so the answer box stays above the fold */
+@media (max-width: 480px) {
+  body.accessible .game-container { padding-top: 12px; }
+  body.accessible .salary-display { padding: 12px 16px; }
+  body.accessible .salary-amount { font-size: 24px; }
+  body.accessible .step-area { padding: 14px; }
+  body.accessible .step-header { margin-bottom: 8px; }
+  body.accessible .step-instruction { font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
+}
+
 @media (max-width: 768px) {
   .game-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .payslip-panel { position: static; }
   .header { padding: 16px 20px; }

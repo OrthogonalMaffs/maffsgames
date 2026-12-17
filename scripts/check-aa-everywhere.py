@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-shards: Aa everywhere (every game in the roster, every escape room and its teacher page: exactly one Aa toggle; in Chromium switching it on sets the body text to OpenDyslexic and widens its letter spacing and line height; planted faults caught) | | 4
 # ci-deps: schools/assets/analytics.js schools/assets/opendyslexic.css games/ escape-rooms/ .claude/rules/game-roster.md
+# ci-deps: per-page
 """AA-EVERYWHERE (Jon, 15 Dec 2026, MEDEA): one Aa on every game and every escape room, and it does one thing.
 
 Every game in .claude/rules/game-roster.md (a numbered row: listed and unlisted, not the withdrawn one), every escape

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Page bar (every non-game site page carries the one canonical top bar, first in <body>, and links the one stylesheet; no hand-copied nav.nav, no bar CSS outside it; planted faults caught) | --selftest
 # ci-deps: any-page scripts/apply-page-bar.py scripts/build-uses.py scripts/check-footer.py
+# ci-deps: per-page
 """Every non-game site page carries the one page bar: the canonical markup and the shared stylesheet.
 
     python scripts/check-page-bar.py              # the check
