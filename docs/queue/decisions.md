@@ -78,3 +78,6 @@ What would fix asking is a compact question screen in Aa on a phone (as I did fo
 
 Options: (a) I do the near ones (the ~10 within about 120 px at 375) with per-page Aa trims, 3 to 5 a PR, and the rest stay on the list with their lower figures; (b) the rule changes: in Aa on a phone the asking state may scroll to the last option, and only Next must be reachable above the fold (a canon §7.6.1 change, Jon's); (c) leave the item. I recommend (a) for the near ones and Jon's decision on (b) for the long ones. I carry on with the smaller items below meanwhile.
 
+
+## 2026-12-17 home MN-CORE PR 2 (#1136, THREE LEVELS) ready for review
+Gate green (one Tier 3 shard re-run after an unrelated network drop in expected-damage). reception/year1/year2 are in the one table, the roster labels and firebase-leaderboard.js LEVEL_NAMES; check-level-table.py lists them in PILLS_NOT_SHOWN (no chip or pill until the first listed game). Colours measured, in canon 3.1 and site.css: Reception #be185d (white 6.04, paper 5.65), Year 1 #0f766e (5.47, 5.13), Year 2 #a16207 (4.92, 4.61). Canon 4.5 names the levels; section 12 THREE-LEVELS. Waiting for "#1136 approved". Note: main's home.md still carries stray conflict markers (mine); #1128 clears them and #1136 takes main after it.
