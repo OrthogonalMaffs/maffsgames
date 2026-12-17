@@ -50,7 +50,7 @@ PAGE = "essentials/index.html"
 # objective AO3, not a topic; it covers a growing range of GCSE topics; also pinned as a featured card.
 SUITE = [
     ("number", "Number", ["six-sevens-bruv", "free-daily-pizza", "how-many-parts", "negative-number-line",
-        "decimal-detective", "think-of-a-number", "factor-race", "prime-factorisation", "venn-diagrams-again",
+        "decimal-detective", "think-of-a-number", "factor-race", "prime-factorisation", "prime-or-composite", "venn-diagrams-again",
         "estimation-engine", "estimation-golf", "unit-converter", "its-just-base-60-bruv"]),  # its-just-base-60-bruv added 26 Nov 2026
     # (Jon approved listing, 26 Nov 2026, 13:36; contract BASE-60-LIST): Number, after unit-converter (both N13); it picks a stage, never a level, so "One level".
     # venn-diagrams-again added 2 Dec 2026 (Jon approved listing, 2 Dec 2026, 19:42; contract VENN-LIST, Jon's exception for this
@@ -71,10 +71,10 @@ SUITE = [
     # 2 Dec 2026, 18:50; contract AS-YOU-CAN-SEE-FIX-LIST): Statistics, after who-ate-all-the-pies; it picks a stage, never a level, so "One level".
     ("technique", "Exam technique", ["i-found-a-mark"]),
 ]
-# Jon, 3 Oct 2026: never on the page. prime-or-composite runs to 9,973 (todo: needs a
-# Foundation-range option to join); bearings are out as a topic.
-EXCLUDED = {"prime-or-composite": "numbers up to 9,973; needs a Foundation-range option to join",
-            "bearing-blitz": "bearings are out as a topic"}
+# Jon, 3 Oct 2026: never on the page. Bearings are out as a topic. prime-or-composite joined 17 Dec 2026 (Jon, 14 Dec 2026;
+# contract PRIME-OR-COMPOSITE-FOUNDATION): its Foundation level is 2 to 100, so its card is "Opens at: Foundation", after
+# prime-factorisation (both N4).
+EXCLUDED = {"bearing-blitz": "bearings are out as a topic"}
 # Jon, 4 Oct 2026: withdrawn from the page pending a rebuild (resit correctness audit, PR #35). Each
 # stays live on the portal; it returns by moving it back into SUITE in the rebuild's PR.
 # equation-builder relisted 5 Oct 2026: marking rebuilt on scripts/verify-equation-builder.py's ACCEPTED lists (SR-13).
@@ -248,7 +248,7 @@ def selftest(page, portal, refs, game_src):
         return []   # the real run reports them
     first = re.search(r'<a class="card" href="/games/([a-z0-9-]+)/', page).group(1)
     faults = {
-        "an excluded game added": page.replace("</main>", '<a href="/games/prime-or-composite/">x</a></main>'),
+        "an excluded game added": page.replace("</main>", '<a href="/games/bearing-blitz/">x</a></main>'),
         "a card removed": re.sub(r'<a class="card" href="/games/%s/.*?</a>' % first, "", page, count=1, flags=re.S),
         "a Starter card relabelled": page.replace('data-label="Starter" data-key="year6"', 'data-label="Year 6" data-key="year6"', 1),
         "a spec line edited": page.replace("GCSE spec: N4", "GCSE spec: N5", 1),
