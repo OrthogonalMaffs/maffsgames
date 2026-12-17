@@ -63,3 +63,9 @@ Answer (Project Claude, 17 Dec 01:35): LB-LEVELS: the simple fix, no new data re
 ## 2026-12-17 cloud: #1129 ready for review
 
 #1129 (FLAKE-UPLOAD, Shared tier): Gate green on its head. merge-pr.py re-runs a job whose first unsuccessful step is an artifact upload, once; 6 selftest cases and 1 plant. #1127 (GOLF-HEADER) has merged; its start screen (GOLF-START-ART) follows as its own PR.
+
+## 2026-12-17 cloud: complex-converter and CALC-ELEVEN need your answer
+
+The other ten games of CALC-ELEVEN are in a PR. **complex-converter** I held back: Form Roulette already has its own "Calculator (-25 pts)", a penalised hint (it shows what a chosen expression evaluates to, games/complex-converter/index.html toggleCalc). Mounting the shared scientific calculator beside it makes that mechanic pointless, since the student can compute the answer for free.
+
+Options: (a) tag it scientific, mount MaffsCalc and remove the penalised hint (the keyed answers and the Why card stay); (b) tag it scientific and keep the hint (two calculators); (c) leave it untagged as it is. I recommend (a). Needs a ruling.
