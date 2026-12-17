@@ -61,6 +61,9 @@ CANONICAL = '<footer class="site-footer">' + canonical_links() + '</footer>'
 # Pages that carry no footer, each with its reason. A key ending in "/" covers a folder.
 # kind "redirect": the page must still redirect, or the exemption no longer holds.
 EXEMPT = {
+    "scripts/fixtures/": ("fixture",
+        "Test fixtures for the scripts' own checks, never published (canon 7.7): not site pages. The whole folder, so a new "
+        "fixture needs no entry."),
     "escape-rooms/": ("room",
         "Escape rooms and their teacher pages: a fixed bar over the room engine needs its own "
         "layout check. The 29 Sep ruling (a feedback link in the rooms) is open in to-do §6."),
@@ -81,19 +84,12 @@ FOOTER = re.compile(r'<footer\b[^>]*>.*?</footer>', re.S | re.I)
 STYLE = re.compile(r'<style\b[^>]*>(.*?)</style>', re.S | re.I)
 REDIRECT = re.compile(r'http-equiv\s*=\s*["\']refresh|location\.replace\(', re.I)
 SKIP_DIRS = {".git", "node_modules"}
-# Test fixtures are not site pages (_config.yml leaves scripts/ out of the site): the whole folder is skipped, so a new
-# fixture page needs no entry here.
-SKIP_PREFIXES = ("scripts/fixtures/",)
-
-
-def skipped(rel):
-    return bool(set(rel.split("/")[:-1]) & SKIP_DIRS) or rel.startswith(SKIP_PREFIXES)
 
 
 def pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root).as_posix()
-        if not skipped(rel):
+        if not (set(rel.split("/")[:-1]) & SKIP_DIRS):
             yield rel
 
 
@@ -136,7 +132,7 @@ def problems(root):
                 break
     for p in sorted(root.rglob("*.css")):
         rel = p.relative_to(root).as_posix()
-        if skipped(rel) or rel == STYLESHEET_PATH:
+        if set(rel.split("/")[:-1]) & SKIP_DIRS or rel == STYLESHEET_PATH:
             continue
         if ".site-footer" in p.read_text(encoding="utf-8"):
             out.append((rel, "stylesheet styles .site-footer (only %s may)" % STYLESHEET_PATH))
