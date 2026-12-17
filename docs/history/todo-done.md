@@ -5126,3 +5126,7 @@ Moved by LAPTOP-START-FOUR, 16 Dec 2026 (the rows as they stood):
 Moved by GOLF-HEADER, 17 Dec 2026 (the row as it stood; GOLF-START-ART stays in todo):
 
 | GOLF-HEADER | **`estimation-golf`: the spaced-capitals header block takes about a sixth of a phone screen, and the scorecard footer has 5 cells under a 4-column header** (found in the new-look build, NEW-LOOK-D1, 11 Dec 2026). Fix both in Golf's own PR: a compact header on a phone (fold.css's compact header, canon §7.5.7), and the footer's cells matched to the header's columns; phone fit re-measured in normal and Aa mode. | cloud lane |
+
+Moved by BETTER-VALUE-AA-SIDEWAYS, 17 Dec 2026 (the row as it stood; traced: the one-line header's OpenDyslexic letter-spacing was 8px too wide at 320 on the asking screen):
+
+| BETTER-VALUE-AA-SIDEWAYS | **Better Value scrolls sideways at 320 × 568 in Aa mode on a question screen** (`scripts/phone-fit-state.json` sideways/aa, unchanged since 27 Oct). Found, not traced, by ESSENTIALS-PHONE-FIT-PAIR PR 1 (15 Nov 2026): its start screen no longer scrolls (the shared session-row wrap), and a scripted pass over all 70 questions, asking and wrong-answer screens, in Aa at 320 found no overflow, so the gate's reading comes from a state that pass does not reach. Trace it with the gate's own driver. | cloud lane |
