@@ -644,8 +644,10 @@ const endGame=MaffsLock.finishOnce(function(){
   if(score>_twOldBest){mfg('personal_best_set',{game_slug:'trig-worms',level:resolvedLevel,score:score,previous_best:_twOldBest});}
   renderLB();
 });
-function getBest(){return parseInt(localStorage.getItem('tw_best')||'0');}
-function saveBest(s){if(s>getBest())localStorage.setItem('tw_best',s);document.getElementById('best').textContent=getBest();}
+// One best per level (BEST-KEY-PER-LEVEL): the old shared tw_best is carried once to the default level, GCSE, and left alone.
+function bestKey(){var k='tw_best_'+resolvedLevel;try{if(localStorage.getItem(k)===null&&resolvedLevel==='gcse'&&localStorage.getItem('tw_best')!==null)localStorage.setItem(k,localStorage.getItem('tw_best'));}catch(e){}return k;}
+function getBest(){return parseInt(localStorage.getItem(bestKey())||'0');}
+function saveBest(s){if(s>getBest())localStorage.setItem(bestKey(),s);document.getElementById('best').textContent=getBest();}
 function renderLB() {
   if (window.MaffsScoreHistory) MaffsScoreHistory.renderTop(document.getElementById('lbList'), 'trig-worms', 'gcse', 5);
 }

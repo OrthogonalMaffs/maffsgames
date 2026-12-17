@@ -73,9 +73,9 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-## D-BY-DX-AA-MEASURE: d by dx? Why?'s large-screen measurement finishes, so it gets its start picture (lane: either; tier: Small)
+## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
 
-What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
+What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -206,9 +206,9 @@ SUCCESS CONDITION: selftest passes with its plant caught; a PR whose only failur
 STOP IF: the upload step names cannot be read reliably from the run's jobs API; a check still fails after your second fix; a push is refused.
 ```
 
-## CALC-ELEVEN: eleven games get the calculator they need (lane: cloud; tier: Small; between NEW-LOOK-REST batches, after GOLF-HEADER)
+## CALC-ELEVEN: complex-converter's calculator (lane: cloud; tier: Small; waits on Jon's answer in decisions.md)
 
-What: Jon, 16 Dec 2026, 21:41-21:42, playing SUVAT Selector: "why on earth does this game not have a calc?". 58 of 112 listed games are still "untagged" in the roster's Calculator column (canon §4.4), so they load no calculator. Jon approved these tags: scientific for suvat, normal-navigator, test-the-claim, binomial-blaster, core-maths-paper1, core-maths-paper2a, core-maths-paper2b, trig-worms, component-crusher, complex-converter; required for tax-theft. For each: the roster cell, the start-screen badge and calculator.js + keypad.js loaded and mounted (keys: 'scientific' where scientific), placed where the student needs it while answering (under the answer box, as Just Pythag It, Bruv), as scripts/check-calculator.py requires; phone-fit in normal and Aa with the calculator open. normal-navigator, binomial-blaster and complex-converter are still in NOT_YET: do those three inside their NEW-LOOK-REST batch (one touch of each page). One /updates/ line naming the games. The other 47 untagged games wait for Jon's approval of Project Claude's proposals (a later item).
+What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: complex-converter, which has its own penalised "Calculator (-25 pts)" hint. Decisions.md (17 Dec) holds the question; recommended: remove the hint and tag it scientific. Do nothing until Jon or Project Claude answers there.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
@@ -221,21 +221,9 @@ Each game: add the classes to its own feedback picture, spare options and second
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
 
-## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
-
-What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
-
 ## TRUTH-BUSTER-LEVELS: Truth Buster gets a level picker (lane: cloud; tier: Medium)
 
 What: Jon ruled (14 Dec 2026): sessions by level, KS3/GCSE, A-Level and Beyond the curriculum, each with its own leaderboard, and a Mixed option kept (today's session, logged as level 'all' as now). Each statement's tier is in its bank; a level's session draws only its tier. Logged level is the resolved level (R10).
-
-## BEST-KEY-PER-LEVEL: one personal best per level in six games (lane: cloud; tier: Small)
-
-What: docs/todo.md row BEST-KEY-PER-LEVEL (percentage-flip, prime-factorisation, factor-race, index-laws, log-laws, trig-worms). Jon ruled (14 Dec 2026): a best per level ('<key>_' + level, fraction-equivalence's pattern), and a student's existing shared best is carried over once to the level they last played (if the game stores it; else the game's default level), then the old key is left alone. One PR, one game a commit.
-
-## PRIME-OR-COMPOSITE-FOUNDATION: a Foundation level, 2 to 100, then Essentials (lane: cloud; tier: Medium; with PRIME-OR-COMPOSITE-START)
-
-What: docs/todo.md row 3.17. Jon ruled (14 Dec 2026): a Foundation level with numbers 2 to 100; then add the game to SUITE in scripts/check-resit-page.py and a card on /essentials/ in the same PR. Own leaderboard for the new level. Do it with PRIME-OR-COMPOSITE-START.
 
 ## MONEY-UNITS: show the money unit at the answer box (lane: cloud; tier: Small)
 
@@ -248,10 +236,6 @@ What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11
 ## ANSWER-AUDIT-WIDEN: the answer audit on the remaining listed games (lane: home; tier: Medium)
 
 What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-audit-2026-11-29.md, its method and scripts) on the remaining listed games with banks, a few games a PR. Any disagreement or unclear answer goes in decisions.md for Project Claude first; nothing in a bank changes in these PRs.
-
-## SIX-SEVENS-GOLD: the lit cells on Six Sevens, Bruv's grid pop again (lane: cloud; tier: Small)
-
-What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 

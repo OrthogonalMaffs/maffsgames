@@ -32,6 +32,9 @@ PILLS_NOT_SHOWN = {
     'alevel2': 'no pill today (A-Level Year 2 games also carry alevel); a pill is the hub\'s choice, not a drift',
     'level3': 'no pill today (Level 3 has its own boards on the games); a pill is the hub\'s choice, not a drift',
     'l4': "alias of level4: the pill is 'level4'",
+    'reception': 'no pill until the first listed game of the strand (Jon\'s call at listing, MN-CORE)',
+    'year1': 'no pill until the first listed game of the strand (Jon\'s call at listing, MN-CORE)',
+    'year2': 'no pill until the first listed game of the strand (Jon\'s call at listing, MN-CORE)',
 }
 
 
