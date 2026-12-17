@@ -1654,32 +1654,11 @@
   ],
   "tier1_phone_overflow": [
     {
-      "path": "games/component-crusher/index.html",
-      "at": "start",
-      "width": 334,
-      "todo": "§3.9, in no batch yet",
-      "where": "div.canvas-panel; div.right-panel"
-    },
-    {
       "path": "games/glorious-gantt/index.html",
       "at": "start",
       "width": 354,
       "todo": "§3.9, in no batch yet",
       "where": "div; div.right-panel"
-    },
-    {
-      "path": "games/gradient-hunter/index.html",
-      "at": "start",
-      "width": 327,
-      "todo": "§3.9, in no batch yet",
-      "where": "canvas#graphCanvas"
-    },
-    {
-      "path": "games/tax-theft/index.html",
-      "at": "start",
-      "width": 484,
-      "todo": "§3.9 batch 10",
-      "where": "div.input-panel; div.payslip-panel"
     }
   ]
 }

@@ -740,8 +740,9 @@ function drawGraph(q, opts) {
   opts = opts || {};
   _q = q;
   const c = $('graphCanvas');
-  const rect = c.parentElement.getBoundingClientRect();
-  const w = Math.min(800, Math.max(300, rect.width - 14));
+  const wrap = c.parentElement, wcs = getComputedStyle(wrap);
+  const room = wrap.clientWidth - parseFloat(wcs.paddingLeft) - parseFloat(wcs.paddingRight);   // the wrapper's own content width
+  const w = Math.min(800, Math.max(200, Math.floor(room)));
   const h = Math.round(w * 0.75);
   _cw = w; _ch = h; _plotW = _cw - 2 * _pad; _plotH = _ch - 2 * _pad;
   const dpr = window.devicePixelRatio || 1;
