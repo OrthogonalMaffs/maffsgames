@@ -658,8 +658,8 @@
    }
   },
   "games/d-by-dx-why/index.html": {
-   "need": 617,
-   "need_aa": 682,
+   "need": 620,
+   "need_aa": 718,
    "thresholds": [
     [
      "height",
@@ -680,6 +680,11 @@
      "height",
      "le",
      660.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
     ],
     [
      "width",
@@ -718,12 +723,13 @@
     ]
    ],
    "measured": {
-    "how": "the page's lock-hint",
+    "how": "ROUTES in check-large-screen.py",
     "widths": [
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -731,7 +737,8 @@
      3
     ],
     "levels": [
-     "level3"
+     "level3",
+     "alevel"
     ],
     "starts": [
      "DDX.ui.start('stage-1')",
@@ -739,45 +746,53 @@
      "DDX.ui.start('stage-3')",
      "DDX.ui.start('stage-4')",
      "DDX.ui.start('stage-5')",
+     "DDX.ui.start('stage-6')",
+     "DDX.ui.start('stage-7')",
+     "DDX.ui.start('stage-8')",
+     "DDX.ui.start('stage-9')",
      "DDX.ui.start('pro-stage-1')",
      "DDX.ui.start('pro-stage-2')",
      "DDX.ui.start('pro-stage-3')",
      "DDX.ui.start('pro-stage-4')",
-     "DDX.ui.start('pro-stage-5')"
+     "DDX.ui.start('pro-stage-5')",
+     "DDX.ui.start('pro-stage-6')",
+     "DDX.ui.start('pro-stage-7')",
+     "DDX.ui.start('pro-stage-8')",
+     "DDX.ui.start('pro-stage-9')"
     ],
     "variants": [],
-    "sessions": 30,
-    "questions": 240,
-    "answers": 240,
-    "wrong_answers": 240,
+    "sessions": 216,
+    "questions": 1728,
+    "answers": 1728,
+    "wrong_answers": 1728,
     "tallest": {
      "what": "Next after an answer",
      "question": 7,
      "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "level3",
      "variant": null,
      "start": "DDX.ui.start('pro-stage-2')"
     },
     "aa": {
-     "sessions": 30,
-     "questions": 240,
-     "answers": 240,
-     "wrong_answers": 240,
+     "sessions": 216,
+     "questions": 1728,
+     "answers": 1728,
+     "wrong_answers": 1728,
      "tallest": {
       "what": "Next after an answer",
-      "question": 3,
-      "seed": 1,
+      "question": 4,
+      "seed": 3,
       "window": [
        1280,
-       720
+       801
       ],
       "level": "level3",
       "variant": null,
-      "start": "DDX.ui.start('stage-2')"
+      "start": "DDX.ui.start('pro-stage-2')"
      },
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
