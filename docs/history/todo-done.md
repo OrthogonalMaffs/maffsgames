@@ -5126,3 +5126,7 @@ Moved by LAPTOP-START-FOUR, 16 Dec 2026 (the rows as they stood):
 Moved by GOLF-HEADER, 17 Dec 2026 (the row as it stood; GOLF-START-ART stays in todo):
 
 | GOLF-HEADER | **`estimation-golf`: the spaced-capitals header block takes about a sixth of a phone screen, and the scorecard footer has 5 cells under a 4-column header** (found in the new-look build, NEW-LOOK-D1, 11 Dec 2026). Fix both in Golf's own PR: a compact header on a phone (fold.css's compact header, canon §7.5.7), and the footer's cells matched to the header's columns; phone fit re-measured in normal and Aa mode. | cloud lane |
+
+Moved by GOLF-START-ART, 17 Dec 2026 (the row as it stood; Jon ruled 14 Dec 2026: Golf gets a start screen holding start.webp; Equatle and Factor Theorem stay as they are, live boards with no cover):
+
+| GOLF-START-ART | **`estimation-golf`: its own `assets/start.webp` is in the folder and used nowhere, and the page has no start screen to hold a picture** (found in START-PICTURES, 11 Dec 2026). The course is live at load, so `scripts/apply-start-art.py` parks it (`PARKED`). Decide with GOLF-HEADER: add a start screen that holds `start.webp`, or wire the picture into the header, then take the game out of `PARKED`; the same applies to `equatle` and `factor-theorem`, which also open on a live board. | cloud lane, with GOLF-HEADER |

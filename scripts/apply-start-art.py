@@ -57,7 +57,6 @@ CONTAINERS = {
 # Pages with no start screen: the board is live at load, so there is nowhere to put a start picture without new markup.
 PARKED = {
     "equatle": "the daily board is live at load; no start screen",
-    "estimation-golf": "the course is live at load; its own start.webp is not wired in (home lane, todo GOLF-HEADER)",
     "factor-theorem": "opens on the Learn tab, no start screen",
     "d-by-dx-why": "its large-screen measurement cannot finish (measure-large-screen.py: pro-stage-9 in Aa, 1280x801, the answer is not marked), so its stale entry cannot be refreshed; todo row to follow",
     "prime-or-composite": "no start container wraps its Start Game button: the mount sits in #intro-box, Start Game after it (index.html:198-221); a picture before the mount would sit above Start",
