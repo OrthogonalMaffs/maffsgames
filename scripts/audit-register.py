@@ -100,7 +100,16 @@ PARTIAL = {'verify-better-value-tax.py': 'better-value', 'verify-core-maths-pape
 NOT_A_GAME = {'verify-parent-guides.py'}
 
 # Audience, for ordering open CRITICAL/HIGH: the roster's lowest level first (Year 6/KS3/GCSE/Core first).
-LEVEL_RANK = [('year 6', 0), ('ks3', 1), ('gcse', 2), ('core', 3), ('a-level', 4), ('further', 5), ('l4', 6)]
+def _level_rank():
+    # (roster label, rank) from the one table of site levels (scripts/roster-levels.json: labels -> key, levels -> order,
+    # youngest first; MN-CORE LEVELS-ONE-TABLE). The rank is the level's order.
+    import json as _json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'roster-levels.json'), encoding='utf-8') as fh:
+        t = _json.load(fh)
+    return [(label, t['levels'][key]['order']) for label, key in t['labels'].items()]
+
+
+LEVEL_RANK = _level_rank()
 
 
 def read(root, rel):
