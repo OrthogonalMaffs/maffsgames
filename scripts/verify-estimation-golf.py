@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium) |
+# ci-shards: Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium) | | 3
 """Estimation Golf: every key recomputed from its own question; every key typed scores a Hole in One in Chromium.
 
 The game (56 items: year6 20, ks3 9, gcse 9, alevel 9, level4 9) asks for an estimate and scores it by how close
@@ -303,20 +303,81 @@ def play(fails, html):
         proc.terminate()
         proc.wait()
 
+# GOLF-HEADER (Jon, 16 Dec 2026: "hole in one, but the ball stays outside the hole"): the ball's resting place must agree with the
+# score. One shot per band, each off the exact key (error 0, 0.5, 3, 8, 15, 30, 60 per cent), on a phone, a laptop and a large screen.
+BAND_ERR = [0, 0.005, 0.03, 0.08, 0.15, 0.30, 0.60]
+BALL_JS = """() => { const b = document.getElementById('ball').getBoundingClientRect(), c = document.querySelector('#fairwayWrap .hole-cup').getBoundingClientRect(),
+  w = document.getElementById('fairwayWrap').getBoundingClientRect();
+  return {ball: (b.left + b.right) / 2, bw: b.width, cup: (c.left + c.right) / 2, cw: c.width, right: w.right, left: w.left,
+          sunk: document.getElementById('ball').classList.contains('sunk')}; }"""
 
-def run(html):
+
+def ball_check(fails, html):
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for vw, vh in ((390, 844), (1280, 720), (1920, 1080)):
+                ctx = browser.new_context(viewport={'width': vw, 'height': vh})
+                ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+                page_url = re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG)
+                ctx.route(lambda url: not url.startswith(base), lambda route: route.abort())
+                ctx.route(lambda url: bool(page_url.search(url)), lambda route: route.fulfill(
+                    status=200, content_type='text/html; charset=utf-8', body=html))
+                page = ctx.new_page()
+                page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
+                page.wait_for_function('typeof startGame === "function"', timeout=15000)
+                page.evaluate('() => startGame()')
+                seen = []
+                for i, err in enumerate(BAND_ERR):
+                    typed = page.evaluate("""(err) => { const a = currentQ.answer; const g = a === 0 ? err : a * (1 + err);
+                        const t = String(Number(g.toPrecision(10))); document.getElementById('answerInput').value = t; submitAnswer(); return t; }""", err)
+                    page.wait_for_timeout(1700)
+                    r = page.evaluate(BALL_JS)
+                    d = r['cup'] - r['ball']     # distance short of the cup's centre (positive: short of it)
+                    seen.append(d)
+                    where = 'ball: %dx%d, band %d (error %s%%)' % (vw, vh, i, err * 100)
+                    if r['ball'] > r['cup'] + 1.5:
+                        fails.append('%s: the ball ends %.0fpx past the cup' % (where, -d))
+                    if i == 0 and (abs(d) > 2 or not r['sunk']):
+                        fails.append('%s: a Hole in One must end centred on the cup and sunk (off by %.1fpx, sunk=%s)' % (where, d, r['sunk']))
+                    if i == 1 and not (0 < d <= (r['cw'] + r['bw']) / 2):
+                        fails.append('%s: an Eagle must rest on the cup\'s lip (%.1fpx short)' % (where, d))
+                    if i >= 2 and (d <= seen[i - 1] + 0.5):
+                        fails.append('%s: rests %.1fpx short, no farther than the band before (%.1fpx)' % (where, d, seen[i - 1]))
+                    if r['ball'] < r['left'] or r['ball'] > r['right']:
+                        fails.append('%s: the ball leaves the fairway' % where)
+                    page.evaluate('() => nextHole()')
+                ctx.close()
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+
+
+def run(html, ball=True, rest=True):
+    # ball / rest pick the work: a plant is judged by the half that can see it (the ball check is the slow half)
     fails = []
+    if not rest:
+        ball_check(fails, html)
+        return fails, 0
     # R2 (SWEEP-1 estimation-golf-s1-001): the start screen says how an answer is scored and that no method is set
     if 'Each answer is scored by how close it is to the exact value. There is no set method' not in html:
         fails.append('start screen (estimation-golf-s1-001): it must say how answers are scored and that there is no set method')
     bank = play(fails, html)
     if bank is not None:
         check_bank(fails, bank)
+    if ball:
+        ball_check(fails, html)
     run.box_strings = check_answer_box(fails, html)
     return fails, sum(len(bank[k]) for k in COUNTS) if bank else 0
 
 
 PLANTS = [
+    ('ball: 390x844, band 0', 'GOLF-BALL: a Hole in One that stops short of the cup', "const back = bandIndex === 0 ? 0 :", "const back = bandIndex === 0 ? 40 :"),
+    ('ball: 390x844, band 3', 'GOLF-BALL: Par no farther back than Birdie', "const REST_BACK = [0, 0, 0.06, 0.14, 0.28, 0.46, 0.7];", "const REST_BACK = [0, 0.015, 0.06, 0.06, 0.28, 0.46, 0.7];"),
+    ('ball: 390x844, band 6', 'GOLF-BALL: a ball past the cup', "centre = cupCentre - Math.min(back, run);", "centre = cupCentre + 20;"),
     ('start screen', 'R2: the scoring convention unstated', '<p class="subtitle">Each answer is scored by how close it is to the exact value. There is no set method: the closer, the better.</p>', ''),
     ('alevel[3]', 'R3: a topic label back on the hole', '<span class="hole-num" id="holeNum">1</span>', '<span class="hole-num" id="holeNum">1</span><span class="hole-topic" id="holeTopic">Rounding</span>'),
     ('alevel[3]', 'R3: ln(10) shown as 2.3', "Actual answer: <strong>${keyText(answer, currentQ.q)}${unitStr}</strong>",
@@ -336,20 +397,38 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
     ap.add_argument('--against', help='check this file as the game page')
+    bc.shard_args(ap)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding='utf-8')
+    selftest = not args.no_selftest and not args.against
+    units = ['base run: bank and answer box', 'base run: ball']
+    if selftest:
+        units += ['plant: ' + what for _, what, _, _ in PLANTS]
+    shard = bc.Shard(__file__, args)
+    mine = shard.pick(units)
     html = open(args.against or GAME, encoding='utf-8').read()
-    fails, count = run(html)
-    print('%s: %d items, every key recomputed, every key typed in Chromium; answer box: %d typed strings marked as on the old number box, junk refused'
-          % (SLUG, count, getattr(run, 'box_strings', 0)))
+    fails = []
     ok = True
-    if not args.no_selftest and not args.against:
-        for tag, what, old, new in PLANTS:
+    if 'base run: bank and answer box' in mine:
+        with shard.unit('base run: bank and answer box'):
+            f, count = run(html, ball=False)
+            fails += f
+            print('%s: %d items, every key recomputed, every key typed in Chromium; answer box: %d typed strings marked as on the old number box, junk refused'
+                  % (SLUG, count, getattr(run, 'box_strings', 0)))
+    if 'base run: ball' in mine:
+        with shard.unit('base run: ball'):
+            f, _ = run(html, rest=False)
+            fails += f
+            print('%s: the ball rests by band at 390x844, 1280x720 and 1920x1080' % SLUG)
+    for tag, what, old, new in PLANTS:
+        if 'plant: ' + what not in mine:
+            continue
+        with shard.unit('plant: ' + what):
             if html.count(old) != 1:
                 print('  self-test %-44s *** CANNOT PLANT (%d) ***' % (what, html.count(old)))
                 ok = False
                 continue
-            rep, _ = run(html.replace(old, new))
+            rep, _ = run(html.replace(old, new), ball=tag.startswith('ball:'), rest=not tag.startswith('ball:'))
             hit = [f for f in rep if f.startswith(tag)]
             ok = ok and bool(hit)
             print('  self-test %-44s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
