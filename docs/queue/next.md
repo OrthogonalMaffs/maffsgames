@@ -73,6 +73,10 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+## D-BY-DX-AA-MEASURE: d by dx? Why?'s large-screen measurement finishes, so it gets its start picture (lane: either; tier: Small)
+
+What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -202,12 +206,6 @@ SUCCESS CONDITION: selftest passes with its plant caught; a PR whose only failur
 STOP IF: the upload step names cannot be read reliably from the run's jobs API; a check still fails after your second fix; a push is refused.
 ```
 
-## GOLF-HEADER: Estimation Golf's ball goes in the hole, and its header, scorecard and a start screen (lane: cloud; tier: Small; take it between NEW-LOOK-REST batches, right after FLAKE-UPLOAD: a live game's picture contradicts its score)
-
-What: docs/todo.md rows GOLF-HEADER and GOLF-START-ART: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Jon ruled GOLF-START-ART (14 Dec 2026): Golf gets a start screen holding its unused assets/start.webp, then comes out of PARKED in scripts/apply-start-art.py. Equatle and Factor Theorem stay as they are (live boards, no cover): take them off that row.
-
-Added 16 Dec 2026 (Jon, 19:28, playing it: "hole in one, but the ball stays outside the hole? makes no sense, this is like curling friction all over again"). The ball can never reach the cup: line 876 sets its distance as 0.12 + proximity * 0.82 (at most 94% of the way, even at 0% error), and moveBall() (line 921) stops the ball's left edge at 50px from the fairway's right end while the cup (.hole-cup, about line 380) sits 22-37px from it; the ball also rides 6px above the ground (.ball bottom:6px) while the cup is at ground level. Fix (local to this page): read the cup's position from the DOM; give each scoring band (BANDS, line 730) its own resting distance from the cup, monotonic: Hole in One sinks into the cup (the ball ends centred on it and drops in), Eagle on the lip, Birdie just short, then Par, Bogey, Double, Triple each further back; never past the cup. The picture must agree with the score on every band, on a phone, a laptop and a large screen. A check that plays one shot per band and asserts the ball's final position against the cup (in the game's verifier or the play-through). A /updates/ line.
-
 ## CALC-ELEVEN: eleven games get the calculator they need (lane: cloud; tier: Small; between NEW-LOOK-REST batches, after GOLF-HEADER)
 
 What: Jon, 16 Dec 2026, 21:41-21:42, playing SUVAT Selector: "why on earth does this game not have a calc?". 58 of 112 listed games are still "untagged" in the roster's Calculator column (canon §4.4), so they load no calculator. Jon approved these tags: scientific for suvat, normal-navigator, test-the-claim, binomial-blaster, core-maths-paper1, core-maths-paper2a, core-maths-paper2b, trig-worms, component-crusher, complex-converter; required for tax-theft. For each: the roster cell, the start-screen badge and calculator.js + keypad.js loaded and mounted (keys: 'scientific' where scientific), placed where the student needs it while answering (under the answer box, as Just Pythag It, Bruv), as scripts/check-calculator.py requires; phone-fit in normal and Aa with the calculator open. normal-navigator, binomial-blaster and complex-converter are still in NOT_YET: do those three inside their NEW-LOOK-REST batch (one touch of each page). One /updates/ line naming the games. The other 47 untagged games wait for Jon's approval of Project Claude's proposals (a later item).
@@ -216,32 +214,12 @@ What: Jon, 16 Dec 2026, 21:41-21:42, playing SUVAT Selector: "why on earth does 
 
 What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART).
 
-## LB-LEVELS: level tags on the leaderboard hub for every game (lane: cloud; tier: Small)
-
-What: the hub shows no level tags for probability-paradox and bearing-blitz. Find where the hub reads a game's levels and why these two come out empty; fix it at that source so every game is read the same way, and add the case to scripts/check-leaderboard-coverage.js (docs/todo.md row LB-LEVELS). If the fix is in a shared file under schools/assets/, it is the home lane's: write decisions.md.
-
 ## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
 
 What: canon §7.6.1 and docs/history/contracts/2026-12-10-aa-phone-fold.md: fold.css has an opt-in component (`maffs-fb-pic`, `maffs-spare` in `maffs-fb-open`, `maffs-fb-more`) that folds feedback away in Aa on a phone; It's Just Base 60, Bruv is its first adopter and the pattern. Adopt it in the 30 games on scripts/phone-fit-state.json known-failures "aa", Year 6, KS3 and GCSE games first (think-of-a-number, negative-number-line, better-value, terrible-advice, spot-the-muppet, wrong-on-the-internet, maths-court, equation-builder, word-problem-decoder, circle-theorem-spotter, quadratic-factoriser, probability-paradox, ...), 3-5 games a PR, one game a commit.
 Each game: add the classes to its own feedback picture, spare options and secondary working; never hide the reason line or the answer; remove the game's Aa known-failure entries that now pass (lists only shrink); where an entry still fails, keep it with its new, lower figure from CI and say why in the PR.
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
-
-## BETTER-VALUE-AA-SIDEWAYS: Better Value scrolls sideways in Aa at 320x568 (lane: either; tier: Small)
-
-What: docs/todo.md row BETTER-VALUE-AA-SIDEWAYS. Trace it with phone-fit's own driver (the state a scripted pass doesn't reach), fix the overflow in the game, and take its entry off phone-fit-state.json's sideways/aa.
-
-## D-BY-DX-AA-MEASURE: d by dx? Why?'s large-screen measurement finishes, so it gets its start picture (lane: either; tier: Small)
-
-What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
-
-## PRIME-OR-COMPOSITE-START: Prime or Composite gets a start container and its cover (lane: cloud; tier: Small; once it is on the new look)
-
-What: docs/todo.md row PRIME-OR-COMPOSITE-START, as written there. It is the most-played game with no identity (SR38-GAPS: 2,251), so its cover matters.
-
-## FEEDBACK-FIND: a type-to-find box on the feedback page's game list (lane: cloud; tier: Small)
-
-What: docs/todo.md row FEEDBACK-FIND: use schools/assets/search.js's matching and SYNONYMS as they are (never a second copy); the list filters as you type and says when nothing matches. If search.js needs a change to be reused, that is the home lane's: write decisions.md.
 
 ## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
 
