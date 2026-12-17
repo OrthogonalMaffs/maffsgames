@@ -661,6 +661,7 @@ function startGame(){
   mfg('game_started',{game_slug:'suvat',level:level});
   window._ggAbandoned=true;
   if(!window._ggBeforeUnloadSet){window._ggBeforeUnloadSet=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'suvat',level:level,questions_answered:qNum})});}
+  MaffsLock.screen(document.getElementById('mainGame'));   // the calculator and the question are one screen: a double-click on Play again cannot reach either
   loadQ();
 }
 

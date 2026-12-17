@@ -539,6 +539,7 @@ function startGame(){
   window._ggAbandoned=true;
   if(!window._ggBeforeUnloadSet){window._ggBeforeUnloadSet=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'trig-worms',level:resolvedLevel,questions_answered:qNum})});}
   buildLevelBar();
+  MaffsLock.screen(document.getElementById('mainGame'));   // the calculator and the question are one screen: a double-click on Play again cannot reach either
   loadQ();
 }
 var _twCorrectCount=0;
