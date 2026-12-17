@@ -71,6 +71,12 @@ def roster_level_keys():
         return json.load(fh)["labels"]
 
 
+def site_levels():
+    """{level key: {label, order, palette, alias_of?}}: the one table of the site's levels (roster-levels.json "levels")."""
+    with open(ROSTER_LEVELS_PATH, "r", encoding="utf-8") as fh:
+        return json.load(fh)["levels"]
+
+
 def roster_levels():
     """({slug: [level key, ...]}, [slug, ...] in roster order), from game-roster.md.
 
