@@ -220,6 +220,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/speak.js"></script>
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
@@ -1134,28 +1135,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // A voice whose localService is true is made on the device; a voice that is not local is never used. With no
   // speechSynthesis, or no local voice (checked again when the voices arrive), the speaker is not shown.
   // Nothing about it is sent or stored.
-  var voice = null;
-  var canSpeak = typeof window.speechSynthesis === 'object' && window.speechSynthesis !== null && typeof window.SpeechSynthesisUtterance === 'function';
-  function pickVoice() {
-    voice = null;
-    try {
-      var all = window.speechSynthesis.getVoices() || [], local = [];
-      for (var i = 0; i < all.length; i++) if (all[i] && all[i].localService === true) local.push(all[i]);
-      var pref = local.filter(function (v) { return /^en[-_]GB/i.test(v.lang || ''); })
-        .concat(local.filter(function (v) { return /^en/i.test(v.lang || ''); }), local);
-      voice = pref[0] || null;
-    } catch (e) { voice = null; }
-    $('speakBtn').hidden = !voice;
-  }
-  function hush() { try { if (canSpeak) window.speechSynthesis.cancel(); } catch (e) {} }
-  function speak(text) {
-    if (!canSpeak || !voice || voice.localService !== true || !text) return;
-    hush();
-    var u = new window.SpeechSynthesisUtterance(text);
-    u.voice = voice;
-    u.lang = voice.lang;
-    window.speechSynthesis.speak(u);
-  }
+  // The voice is MaffsSpeak's (schools/assets/speak.js): the same rules as before, in one place.
+  function hush() { MaffsSpeak.hush(); }
+  function speak(text) { MaffsSpeak.say(text); }
   // What the speaker reads now, built from the item.
   function toRead() {
     if (!Q) return '';
@@ -1172,11 +1154,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (state === 'done' || state === 'wrong') return lastLine + ' ' + spokenWorking(Q);
     return '';
   }
-  if (canSpeak) {
-    pickVoice();
-    try { window.speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {}
-  }
-  window.addEventListener('pagehide', hush);
+  MaffsSpeak.init({ button: $('speakBtn') });
 
   /* ---------- the start screen ---------- */
   $('titleLine').textContent = L.title;

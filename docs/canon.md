@@ -3772,6 +3772,10 @@ Copies found, and what happens to each. They read the table: `scripts/check-leve
 
 Adding a level is now one row in the table, the roster label in `labels`, and whatever `check-level-table.py` then names.
 
+## MAFFSSPEAK: one on-device read-aloud voice (17 Dec 2026)
+
+Reason. Sums in Disguise and Some Thingies each kept an identical copy of the read-aloud code, and every game of the Reception to Year 2 strand would have added another. `schools/assets/speak.js` is now the one copy, `MaffsSpeak`, with its rules unchanged: only a voice whose `localService` is true is used (made on the device; nothing is sent or stored); en-GB first, then any English, then any local voice; the voice is picked again on `voiceschanged`; speech is hushed on `pagehide`; with no speech or no local voice the speaker button is not shown. API: `MaffsSpeak.init({button})` (shows the button only when a voice exists, and keeps it right when voices arrive), `available()`, `onChange(fn)` (called when the answer to `available()` changes), `say(text)`, `hush()`. A game loads `speak.js`, calls `init`, and keeps its own `toRead()`. Both games moved onto it with the same wording and the same button behaviour; no student-visible change.
+
 ## THREE-LEVELS: reception, year1, year2 join the table (17 Dec 2026)
 
 MN-CORE PR 2. `scripts/roster-levels.json` gains reception ("Reception"), year1 ("Year 1") and year2 ("Year 2") in `levels`, youngest first (so every older level's order moved up by three), palette light, and `labels` gains "reception", "year 1" and "year 2". `schools/assets/firebase-leaderboard.js` LEVEL_NAMES names them, and `scripts/check-level-table.py` lists them in PILLS_NOT_SHOWN (no leaderboard pill, and no index.html filter chip, until the first listed game: Jon's call at listing). Their colours (§3.1, `schools/assets/site.css` --rec, --yr1, --yr2) were measured against white text and the cream page. No game declares them yet and nothing a student sees changes.
