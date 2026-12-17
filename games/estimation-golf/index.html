@@ -510,6 +510,14 @@ table.holes tr.done-row td { color: var(--muted); }
   body.accessible .lvl-btn { padding: 3px 5px; letter-spacing: 0; font-size: 0.6rem; }
   body.accessible .hole-card { padding: 14px 16px; }
 }
+@media (max-width: 360px) {
+  h1 { font-size: min(2rem, 8vw); }
+  .subtitle { font-size: 0.6rem; letter-spacing: 0.03em; }
+  .level-bar { gap: 1px; padding: 3px 4px; }
+  .lvl-btn { padding: 4px 3px; font-size: 0.58rem; letter-spacing: 0.02em; }
+  body.accessible .lvl-btn { padding: 3px 2px; font-size: 0.52rem; }
+  body.accessible .level-bar { gap: 1px; padding: 3px 3px; }
+}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--green);color:var(--on-dark);border-color:var(--green)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 </style>
 <!-- Google Analytics -->
