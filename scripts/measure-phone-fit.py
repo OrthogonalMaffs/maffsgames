@@ -610,7 +610,14 @@ async def measure_one(browser, base, slug, size, opts):
 
         await ev("window.scrollTo(0, 0)")
         ask = await ev("window.__pfAsking()")
-        on_start = out.get("start") and out["start"].get("picker") and ask["n"] and ask.get("top") == out["start"]["picker"]["top"]
+        async def still_on_start():
+            # The question's controls sit where the level picker sat, AND the page's Start control (if it had one) is still
+            # there. A picker that stays on screen through play (Estimation Golf's level bar) is not the start screen.
+            st = out.get("start")
+            if not (st and st.get("picker") and ask["n"] and ask.get("top") == st["picker"]["top"]):
+                return False
+            return not (st.get("start") and not await ev("window.__mfgHasStart()"))
+        on_start = await still_on_start()
         hint = declared_start(slug)
         if (not ask["n"] or not (await ev("window.__mfgStats()"))["started"] or on_start) and hint:
             # The generic route reached no question; the page's own declared start (its maffs-lock-hint, canon 7.6.0).
@@ -622,7 +629,7 @@ async def measure_one(browser, base, slug, size, opts):
             await ev("window.scrollTo(0, 0)")
             ask = await ev("window.__pfAsking()")
             out["route"] = "declared start"
-            on_start = out.get("start") and out["start"].get("picker") and ask["n"] and ask.get("top") == out["start"]["picker"]["top"]
+            on_start = await still_on_start()
         out["inAside"], out["asides"] = ask["inAside"], ask["asides"]
         if ask["inAside"]:
             # The guard fails this row (classify): nothing further is pressed, least of all a control in the region.
