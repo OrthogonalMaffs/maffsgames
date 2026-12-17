@@ -1298,6 +1298,11 @@
      600.0
     ],
     [
+     "height",
+     "le",
+     800.0
+    ],
+    [
      "width",
      "le",
      480.0
@@ -1319,7 +1324,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -1334,10 +1340,10 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 396,
-    "answers": 396,
-    "wrong_answers": 396,
+    "sessions": 12,
+    "questions": 792,
+    "answers": 792,
+    "wrong_answers": 792,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
@@ -1351,10 +1357,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 396,
-     "answers": 396,
-     "wrong_answers": 396,
+     "sessions": 12,
+     "questions": 792,
+     "answers": 792,
+     "wrong_answers": 792,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
