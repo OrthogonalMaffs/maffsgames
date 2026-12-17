@@ -413,6 +413,9 @@ games.json entry in the PR that adds it, or `check-meta.py` fails.
 | Level 4 | #b91c1c red | --l4: #b91c1c | HNC/HND/BTEC Level 4 | 6.47 | 6.06 |
 | Core Maths | #0369a1 sky blue | --core: #0369a1 | AQA Core Maths (1350) | 5.93 | 5.56 |
 | Year 6 | #4338ca indigo | --y6: #4338ca | Year 6 tag | 7.90 | n/a |
+| Reception | #be185d magenta | --rec: #be185d | Reception, ages 4–5 (MN-CORE, 17 Dec 2026) | 6.04 | 5.65 |
+| Year 1 | #0f766e teal | --yr1: #0f766e | Year 1, ages 5–6 | 5.47 | 5.13 |
+| Year 2 | #a16207 amber | --yr2: #a16207 | Year 2, ages 6–7 | 4.92 | 4.61 |
 
 The values are `schools/assets/site.css`'s (the new look, NEW-LOOK-A, 10 Dec 2026), which holds the
 measurements. Each is the darker shade of its old hue (green #22c55e, blue #3b82f6, orange #f97316,
@@ -734,6 +737,7 @@ var level = MaffsLevel.resolve({ slug: 'index-laws', levels: ['gcse', 'alevel'],
 - The `?level=` value is used only if it is a member of the `levels` array (an `indexOf`, never a property lookup, exact case). Otherwise the fallback is returned and, if a level parameter was present, the URL's `level` is replaced with the fallback (`history.replaceState`; other parameters and the hash are kept). Nothing is shown to the student. A page with no level parameter is left alone.
 - `MaffsLevel.declared(slug)` returns the declaration. `MaffsLeaderboard.submitScore` refuses (with a `console.warn`) any level a declaring page has not declared as a level or a board; a page with no declaration behaves as before.
 - Use the returned key for everything: questions, analytics, leaderboard, personal best.
+- The site's level keys are the table in `scripts/roster-levels.json` (§12 LEVELS-ONE-TABLE): year6, ks3, gcse, core, alevel, alevel2, further, level3, level4 (alias l4), and, from 17 Dec 2026, **reception, year1, year2** for the Reception to Year 2 strand (MN-CORE). A game declares them like any other level; none does yet, and index.html has no filter chip for them until the first listed game.
 - `scripts/check-levels.py` (CI, every PR) requires: a migrated game's declaration equals its roster levels; the page loads `level.js` and reads `?level` no other way; every internal `?level=` link, sitemap entry and portal card names a level its game serves (a Year 6-only game's card may also list `ks3`, because the portal has no Year 6 filter); `NOT_YET` (games not yet migrated) is reported and may only shrink. `scripts/test-level.py` exercises the module in Chromium (`constructor`, `__proto__`, `toString`, empty, mixed-case, unknown and valid keys; the leaderboard guard).
 - A listing that names a level the game does not serve is corrected to match the game; content is never added to make a listing true.
 
@@ -3767,3 +3771,7 @@ Reason. The site's level vocabulary was kept in at least eight separate copies, 
 Copies found, and what happens to each. They read the table: `scripts/check-level-logged.py` SITE_LEVELS, `scripts/check-theme.py` LIGHT_LEVELS and DARK_LEVELS (by roster label, lower-cased), `scripts/audit-register.py` LEVEL_RANK (the order; L3-only entries now rank after Further, where they ranked as unknown before). They stay, because the map means something else: `scripts/check-meta.py` LEVEL_WORDS and ORDER (teacher search words, where "A-Level Year 2" is "A-Level" and Year 6 is never shown), `scripts/check-resit-page.py` (the Essentials labels Starter and Foundation) and `scripts/check-ugh-stats.py` ('higher'). They cannot read JSON, so `scripts/check-level-table.py` (CI) reads them as text and fails when they lack a table level or name it differently: `schools/assets/firebase-leaderboard.js` LEVEL_NAMES (its board keys such as q20 are ignored) and the leaderboard hub's `allLevels` pill list in `leaderboards/index.html`. The hub shows no pill for alevel2, level3 and the alias l4, so the check lists them in PILLS_NOT_SHOWN with the reason; a level in the table with neither a pill nor an entry there fails. LEVEL_LABELS in firebase-leaderboard.js is frozen history ("as it stood when levelKey was added") and is neither changed nor checked.
 
 Adding a level is now one row in the table, the roster label in `labels`, and whatever `check-level-table.py` then names.
+
+## THREE-LEVELS: reception, year1, year2 join the table (17 Dec 2026)
+
+MN-CORE PR 2. `scripts/roster-levels.json` gains reception ("Reception"), year1 ("Year 1") and year2 ("Year 2") in `levels`, youngest first (so every older level's order moved up by three), palette light, and `labels` gains "reception", "year 1" and "year 2". `schools/assets/firebase-leaderboard.js` LEVEL_NAMES names them, and `scripts/check-level-table.py` lists them in PILLS_NOT_SHOWN (no leaderboard pill, and no index.html filter chip, until the first listed game: Jon's call at listing). Their colours (§3.1, `schools/assets/site.css` --rec, --yr1, --yr2) were measured against white text and the cream page. No game declares them yet and nothing a student sees changes.
