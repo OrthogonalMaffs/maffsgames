@@ -57,7 +57,6 @@ CONTAINERS = {
 PARKED = {
     "equatle": "the daily board is live at load; no start screen",
     "factor-theorem": "opens on the Learn tab, no start screen",
-    "d-by-dx-why": "its large-screen measurement cannot finish (measure-large-screen.py: pro-stage-9 in Aa, 1280x801, the answer is not marked), so its stale entry cannot be refreshed; todo row to follow",
     "how-many-parts": "its verifier forbids an image file in the page (verify-how-many-parts.py); an owner decision, not this script's",
 }
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
