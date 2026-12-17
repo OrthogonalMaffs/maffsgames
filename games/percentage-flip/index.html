@@ -537,7 +537,7 @@ const endGame = MaffsLock.finishOnce(function () {
   document.getElementById('finalScore').textContent = score;
   document.getElementById('goDetail').textContent = `${correct}/10 correct`;
   const _acc=10>0?Math.round(correct/10*100):0;
-  mfg('game_completed',{game_slug:'percentage-flip',level:gameLevel,score:score,questions_answered:10,accuracy:_acc});
+  mfg('game_completed',{game_slug:'percentage-flip',level:gameLevel,score:score,questions_answered:10,questions_correct:correct});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('percentage-flip',gameLevel,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('percentage-flip',gameLevel,score,10).catch(function(){});}
   saveBest(score); renderLB();
 });

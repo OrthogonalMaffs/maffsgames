@@ -635,7 +635,7 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('goDetail').textContent=`${TOTAL} shots fired • ${score/10} hits`;
   window._ggAbandoned=false;
   var _twPct=TOTAL>0?Math.round(_twCorrectCount/TOTAL*100):0;
-  mfg('game_completed',{game_slug:'trig-worms',level:resolvedLevel,score:score,questions_answered:TOTAL,accuracy:_twPct});
+  mfg('game_completed',{game_slug:'trig-worms',level:resolvedLevel,score:score,questions_answered:TOTAL,questions_correct:_twCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('trig-worms','gcse',score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('trig-worms','gcse',score,TOTAL).catch(function(){});}
   var _twOldBest=getBest();
   saveBest(score);
