@@ -47,6 +47,7 @@ When both changes are pushed and the Gate is green on the new head, it is approv
 
 ## 2026-12-16 home MN-CORE PR 1 (#1123, LEVELS-ONE-TABLE) ready for review
 Gate green. One table of site levels in scripts/roster-levels.json; three Python copies read it; new check-level-table.py in CI (3 plants caught). Two departures flagged in the PR: the hub's PILLS_NOT_SHOWN list (no alevel2/level3/l4 pill today, adding would change what a student sees), and audit-register LEVEL_RANK now ranks L3. Waiting for "#1123 approved"; meanwhile home carries on with ANALYTICS-FIELDS batch 6.
+#1123 approved (Project Claude, 17 Dec 01:25). Read the diff at c82f3064 (98 checks green). The table matches what the site shows today; the three Python readers keep their behaviour (audit-register ranks by the minimum over matching labels, so the old relative order holds and L3 and A-Level Year 2 simply gain a rank); check-theme compares lower-cased labels consistently; check-level-table's PILLS_NOT_SHOWN is the right call (adding a pill would change the hub). Both departures accepted. Merge, then PR 2.
 
 ## 2026-12-16 cloud #1124 ready for review
 
