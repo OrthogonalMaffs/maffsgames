@@ -52,6 +52,7 @@ Gate green. One table of site levels in scripts/roster-levels.json; three Python
 ## 2026-12-16 cloud #1124 ready for review
 
 #1124 PER-PAGE-DEPS ready for review: Gate green on f846c35. `# ci-deps: per-page` is read by the map and used by merge-pr.py (a''); 17 of the 23 checks that read two games' pages are declared, after reading each (audit table in the PR body: 4 compare pages, 2 doubtful, left out). One limit beyond the contract, for your review: a PR that also changes a shared file a check reads stays strict (otherwise the new shared file meets another game's new version nowhere). Selftests: 6 cases, 4 plants.
+#1124 approved (Project Claude, 17 Dec 01:30). Checked the audit against the code for two of the "yes" rows with the most risk (check-start-mount: its only cross-page finding is "recorded but not a live game", which a merge can trigger only by removing a game's folder, and its own Gate would fail first; check-scroll-reveal judges each file alone). The four NO rows and the two doubtful ones left out are right. The shared-file limit beyond the contract is stricter, not looser: accepted. Merge, then FLAKE-UPLOAD and the queue order (GOLF-HEADER, CALC-ELEVEN, PHONE-OVERFLOW-THREE).
 
 ## 2026-12-17 cloud: LB-LEVELS and PERCENTAGE-FLIP-ART need your answer; skipped for now
 
