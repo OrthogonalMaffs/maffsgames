@@ -24,6 +24,9 @@
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <script src="../../schools/assets/options.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Core Maths Paper 1 Practice"></script>
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitPaper" data-confirm="second-tap" data-label="← Exit paper"></script>
@@ -164,6 +167,8 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
   .option-btn{padding:12px}
   .results-card{padding:20px}
 }
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
@@ -186,6 +191,7 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
       <p class="start-desc">
         36 exam-style questions covering <strong>§3.1 Analysis of Data</strong> (Q1–18) and <strong>§3.2 Maths for Personal Finance</strong> (Q19–36). Written in AQA Core Maths style. No timer — work at your own pace.
       </p>
+      <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
       <button class="start-btn" onclick="startGame()">Begin Practice</button>
     </div>
     <img class="start-art" src="/docs/art/covers/core-maths-paper1-600.webp" srcset="/docs/art/covers/core-maths-paper1-600.webp 600w, /docs/art/covers/core-maths-paper1.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
@@ -212,6 +218,7 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
         <div class="working-note" id="workingNote"></div>
         <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
       </div>
+      <div class="cm-calc" id="calc"></div>
       <div class="fermi-signpost">For §3.3 Estimation & Fermi problems &#8594; <a href="../fermi-lab/?level=core">Play Fermi Lab</a></div>
     </div>
   </div>
@@ -251,6 +258,7 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
 </div>
 
 <script>
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('#questionArea .q-card'),keys:'scientific'});
 // ── SOURCED REAL-WORLD FIGURES ──
 // Every real-year figure a question states, stored once with its source (quoted-statistics audit,
 // docs/audits/quoted-statistics-2026-10.md). Stems and working read the value from here.

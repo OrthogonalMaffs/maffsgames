@@ -169,6 +169,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -183,6 +185,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/answer.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Binomial, one-tailed, 5%. A test is marked once, at Step 6: the answer works Steps 1-5 right (each Check waits for the next step to render), then i = 0 gives the right conclusion and i >= 1 a wrong context.
 {
   "start": "selectMode(document.querySelector('.mode-btn[data-mode=binomial]')); selectPill(document.querySelector('.pill[data-tail=one]'), 'tail'); selectPill(document.querySelector('.pill[data-sig=\"5\"]'), 'sig'); startGame();",
@@ -236,6 +239,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="sub">State your hypotheses. Show your working. Draw your conclusion.</div>
     <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 </div>
+  <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
   <div class="menu-info">
     Guided six-step hypothesis testing. Each question presents a real-world claim and data.
     Work through each step — hypotheses, distribution, critical region, comparison, decision, conclusion.
@@ -295,6 +299,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="scenario-panel" id="scenarioPanel"></div>
     <div class="step-panel" id="stepPanel"></div>
   </div>
+    <div class="cm-calc" id="calc"></div>
 </div>
 
 <!-- RESULTS SCREEN -->
@@ -1311,6 +1316,7 @@ function parseURL() {
 // ============================================================
 //  GAME START
 // ============================================================
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.step-panel'),keys:'scientific'});
 function startGame() {
   if (!state.mode || !state.tail || !state.sig) return;
   MaffsLock.newSession();
