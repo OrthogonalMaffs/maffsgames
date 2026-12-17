@@ -35,7 +35,7 @@ CONTAINERS = {
     "correlation-or-coincidence": "#menu", "curling-friction": "#menu", "decimal-detective": "#startScreen",
     "differentiation-duel": "#startScreen", "dimension-checker": "#menu", "distinctly-average": "#startScreen",
     "eigenvalue-extractor": "#menu", "eigenvector-engine": "#menu", "equation-builder": "#startScreen",
-    "estimation-engine": "#menu", "expectation-station": "#startScreen", "expected-damage": "#startScreen",
+    "estimation-engine": "#menu", "estimation-golf": "#menu", "expectation-station": "#startScreen", "expected-damage": "#startScreen",
     "factor-race": "#startScreen", "fermi-lab": "#startScreen", "force-resolver": "#menu",
     "formula-forge": "#menu", "formula-plug-in": "#startScreen", "formula-unlocked": "#menu",
     "four-quadrant-explorer": "#startScreen", "fraction-equivalence": "#startScreen",
@@ -63,7 +63,6 @@ CONTAINERS = {
 
 NO_START = {
     "equatle": "one puzzle, open at load: the first guess starts the game",
-    "estimation-golf": "calls startGame() at load; the level bar stays on screen during play",
     "factor-theorem": "opens on a Learn / Practice / Test Yourself tab bar, with no start control",
 }
 
