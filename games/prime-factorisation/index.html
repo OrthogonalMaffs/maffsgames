@@ -469,10 +469,12 @@ var endGame = MaffsLock.finishOnce(function (completed) {
   renderLB();
 });
 
-function getBest() { return parseInt(localStorage.getItem('ps_best') || '0'); }
+// One best per level (BEST-KEY-PER-LEVEL): the game plays Year 6 or the one set for KS3 and GCSE ('all'); the old shared ps_best is carried once to 'all' and left alone.
+function bestKey(){var k='ps_best_'+gameLevel;try{if(localStorage.getItem(k)===null&&gameLevel==='all'&&localStorage.getItem('ps_best')!==null)localStorage.setItem(k,localStorage.getItem('ps_best'));}catch(e){}return k;}
+function getBest() { return parseInt(localStorage.getItem(bestKey()) || '0'); }
 function saveBest(s) {
   var prev = getBest();
-  if (s > prev) { localStorage.setItem('ps_best', String(s)); mfg('personal_best_set',{game_slug:'prime-factorisation',level:gameLevel,score:s,previous_best:prev}); }
+  if (s > prev) { localStorage.setItem(bestKey(), String(s)); mfg('personal_best_set',{game_slug:'prime-factorisation',level:gameLevel,score:s,previous_best:prev}); }
 }
 function renderLB() {
   if (window.MaffsScoreHistory) MaffsScoreHistory.renderTop(document.getElementById('lbList'), 'prime-factorisation', gameLevel, 5);

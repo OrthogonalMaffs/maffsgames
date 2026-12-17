@@ -413,6 +413,9 @@ games.json entry in the PR that adds it, or `check-meta.py` fails.
 | Level 4 | #b91c1c red | --l4: #b91c1c | HNC/HND/BTEC Level 4 | 6.47 | 6.06 |
 | Core Maths | #0369a1 sky blue | --core: #0369a1 | AQA Core Maths (1350) | 5.93 | 5.56 |
 | Year 6 | #4338ca indigo | --y6: #4338ca | Year 6 tag | 7.90 | n/a |
+| Reception | #be185d magenta | --rec: #be185d | Reception, ages 4–5 (MN-CORE, 17 Dec 2026) | 6.04 | 5.65 |
+| Year 1 | #0f766e teal | --yr1: #0f766e | Year 1, ages 5–6 | 5.47 | 5.13 |
+| Year 2 | #a16207 amber | --yr2: #a16207 | Year 2, ages 6–7 | 4.92 | 4.61 |
 
 The values are `schools/assets/site.css`'s (the new look, NEW-LOOK-A, 10 Dec 2026), which holds the
 measurements. Each is the darker shade of its old hue (green #22c55e, blue #3b82f6, orange #f97316,
@@ -734,6 +737,7 @@ var level = MaffsLevel.resolve({ slug: 'index-laws', levels: ['gcse', 'alevel'],
 - The `?level=` value is used only if it is a member of the `levels` array (an `indexOf`, never a property lookup, exact case). Otherwise the fallback is returned and, if a level parameter was present, the URL's `level` is replaced with the fallback (`history.replaceState`; other parameters and the hash are kept). Nothing is shown to the student. A page with no level parameter is left alone.
 - `MaffsLevel.declared(slug)` returns the declaration. `MaffsLeaderboard.submitScore` refuses (with a `console.warn`) any level a declaring page has not declared as a level or a board; a page with no declaration behaves as before.
 - Use the returned key for everything: questions, analytics, leaderboard, personal best.
+- The site's level keys are the table in `scripts/roster-levels.json` (§12 LEVELS-ONE-TABLE): year6, ks3, gcse, core, alevel, alevel2, further, level3, level4 (alias l4), and, from 17 Dec 2026, **reception, year1, year2** for the Reception to Year 2 strand (MN-CORE). A game declares them like any other level; none does yet, and index.html has no filter chip for them until the first listed game.
 - `scripts/check-levels.py` (CI, every PR) requires: a migrated game's declaration equals its roster levels; the page loads `level.js` and reads `?level` no other way; every internal `?level=` link, sitemap entry and portal card names a level its game serves (a Year 6-only game's card may also list `ks3`, because the portal has no Year 6 filter); `NOT_YET` (games not yet migrated) is reported and may only shrink. `scripts/test-level.py` exercises the module in Chromium (`constructor`, `__proto__`, `toString`, empty, mixed-case, unknown and valid keys; the leaderboard guard).
 - A listing that names a level the game does not serve is corrected to match the game; content is never added to make a listing true.
 
@@ -3777,3 +3781,11 @@ The tap rule. Each row has a value v (0 to 10): beads 1..v sit on the left, the 
 API. `create(el, {rows: 1|2, interactive})` returns `set(top, bottom)`, `get()` ({top, bottom, total}), `onChange(fn)` (a person's taps and drags only, never `set()`), `cover(row, from, to)` and `uncover()` (a cloth over beads, for "how many are hiding?"), `flash(top, bottom, ms)` (show, then clear to 0; locked meanwhile; returns a Promise), `lock()` and `unlock()`, `pairs(n)` (top ceil(n/2), bottom floor(n/2)).
 
 Proof. `scripts/verify-rekenrek.py` (CI) drives the component on `scripts/fixtures/rekenrek.html` (not a public page) at 1920x1080, 1366x768 and 375x667: every tap from every state in both rows with the other row untouched, a drag, a pen tap, set/get for every pair and `pairs(0..20)`, tap areas, bead colours, motion, `onChange`, cover, flash, lock; `--selftest` plants a tap that moves one bead, a tap area too short, values not kept to 0..10, a tap that does not step back, and a slow slide, and all five are caught.
+
+## MAFFSSPEAK: one on-device read-aloud voice (17 Dec 2026)
+
+Reason. Sums in Disguise and Some Thingies each kept an identical copy of the read-aloud code, and every game of the Reception to Year 2 strand would have added another. `schools/assets/speak.js` is now the one copy, `MaffsSpeak`, with its rules unchanged: only a voice whose `localService` is true is used (made on the device; nothing is sent or stored); en-GB first, then any English, then any local voice; the voice is picked again on `voiceschanged`; speech is hushed on `pagehide`; with no speech or no local voice the speaker button is not shown. API: `MaffsSpeak.init({button})` (shows the button only when a voice exists, and keeps it right when voices arrive), `available()`, `onChange(fn)` (called when the answer to `available()` changes), `say(text)`, `hush()`. A game loads `speak.js`, calls `init`, and keeps its own `toRead()`. Both games moved onto it with the same wording and the same button behaviour; no student-visible change.
+
+## THREE-LEVELS: reception, year1, year2 join the table (17 Dec 2026)
+
+MN-CORE PR 2. `scripts/roster-levels.json` gains reception ("Reception"), year1 ("Year 1") and year2 ("Year 2") in `levels`, youngest first (so every older level's order moved up by three), palette light, and `labels` gains "reception", "year 1" and "year 2". `schools/assets/firebase-leaderboard.js` LEVEL_NAMES names them, and `scripts/check-level-table.py` lists them in PILLS_NOT_SHOWN (no leaderboard pill, and no index.html filter chip, until the first listed game: Jon's call at listing). Their colours (§3.1, `schools/assets/site.css` --rec, --yr1, --yr2) were measured against white text and the cream page. No game declares them yet and nothing a student sees changes.

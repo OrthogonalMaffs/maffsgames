@@ -598,8 +598,13 @@ ROUTES = {
     },
     # Nine stages, each with the table and in Pro (no table): the lock-hint starts the first; the measurement plays all
     # eighteen (stages 6-9 added by contract D-BY-DX-CHECK-FIX, 8 Dec 2026).
+    # An integration item (stages 6-9) is not finished by its answer: the check step comes first and Next only after it
+    # (state 'checking'), so the answer is pressed, the check opened and answered right, and the wait is the Next floor
+    # (MaffsNext.FLOOR_MS, 3 s from the mark) so the driver finds Next (the generic press left question 2 unmarked).
     "games/d-by-dx-why/index.html": {
         "starts": ["DDX.ui.start('%sstage-%d')" % (p, n) for p in ("", "pro-") for n in range(1, 10)],
+        "answer": "return (async () => { DDX.ui.answer(i === 0); if (DDX.ui.state() === 'checking') {"
+                  " DDX.ui.openCheck(); DDX.ui.check('right'); await new Promise(r => setTimeout(r, 3300)); } })();",
     },
     # The first batch of contract LARGE-SCREEN-RULE (1 Dec 2026): each staged game's stages, by its own ui.start.
     # Five stages, the worked example skipped (true), as the lock-hint starts the first.
