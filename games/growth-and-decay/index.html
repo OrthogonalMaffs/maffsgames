@@ -942,7 +942,7 @@ const endGame=MaffsLock.finishOnce(function(){
     if(prev>0){$('pbLine').textContent=`New personal best! (Previous: ${prev})`;$('pbLine').style.display='block';}}
   else if(prev>0){$('pbLine').textContent=`Personal best: ${prev}`;$('pbLine').style.display='block';}
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'growth-and-decay',level:G.level,score:G.score,questions_answered:G.totalSQs,accuracy:pct});
+  mfg('game_completed',{game_slug:'growth-and-decay',level:G.level,score:G.score,questions_answered:G.totalSQs,questions_correct:G.correctSQs});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('growth-and-decay',G.level,G.score,G.totalSQs).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('growth-and-decay',G.level,G.score);}}
 });
 
