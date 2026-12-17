@@ -28,9 +28,9 @@ real game_started, on every game_abandoned, in mfg() and nowhere else; no other 
   room-leave  (above) the page is left about 4 s after Start: elapsed_s within 2 s of the measured time.
   room-engine The Rightful King: Start, about 2.5 s, then a beforeunload with no pagehide, so the abandon is the
               engine's own call (engine.js begin()'s beforeunload listener): elapsed_s within 2 s of the wait.
-  golf-switch estimation-golf, which starts on load and starts again from its level buttons: about 4 s, then
+  golf-switch estimation-golf, which starts at its Start button and starts again from its level buttons: about 4 s, then
               Starter with nothing answered (a level_selected, not a new start), about 1.5 s, then the page is
-              left: elapsed_s within 2 s of the whole time since load, so the switch did not reset the clock.
+              left: elapsed_s within 2 s of the whole time since Start, so the switch did not reset the clock.
   Every scenario: no event other than game_abandoned carries elapsed_s, and it is a whole number.
 
 The Sheet is read from the posts to the Apps Script endpoint (beacons included); GA4 from what gtag()
@@ -240,10 +240,12 @@ async def run(served, only=None):
             return await page.evaluate(GA4)
 
         async def golf_switch(page):
-            # estimation-golf starts on load and again from each level button: a switch with nothing answered is a
+            # estimation-golf starts at Start and again from each level button: a switch with nothing answered is a
             # level_selected, and must not reset the start that elapsed_s counts from.
-            t0 = time.monotonic()
             await page.goto(ORIGIN + "/games/estimation-golf/", wait_until="load")
+            await page.wait_for_selector("#startBtn", state="visible", timeout=15000)
+            t0 = time.monotonic()
+            await page.click("#startBtn")
             await page.wait_for_timeout(4000)
             await page.click("[onclick=\"setLevel('year6')\"]")
             await page.wait_for_timeout(1500)
