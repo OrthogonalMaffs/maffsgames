@@ -156,6 +156,7 @@ body {
   gap: 28px;
   align-items: start;
 }
+.game-layout > * { min-width: 0; }
 
 /* LEFT PANEL — Input */
 .input-panel {
@@ -313,6 +314,7 @@ body {
 
 .step-input {
   flex: 1;
+  min-width: 0;
   font-family: var(--font-text);
   font-size: 18px;
   font-weight: 600;
@@ -326,6 +328,9 @@ body {
 }
 
 .step-input:focus { border-color: var(--accent); }
+/* MaffsAnswer.moneyInput wraps the box in a flex item of its own: let that wrapper and the box shrink below the box's default width */
+.input-row .maffs-money { min-width: 0; }
+.input-row .maffs-money .step-input { min-width: 0; width: 100%; }
 
 .submit-btn {
   font-family: var(--font-text);
@@ -591,7 +596,7 @@ body {
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .game-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .payslip-panel { position: static; }
   .header { padding: 16px 20px; }
