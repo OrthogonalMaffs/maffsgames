@@ -2,6 +2,7 @@
 # ci-line: Name inputs (every box a student names themselves in takes three-letter initials under MaffsInitials, never a typed name; three plants) | --selftest && --check
 # ci-line: Name inputs, stored names (Equatle, 52-dle and Prime or Composite in Chromium: a 20-character name and past days' lists seeded, the page loaded; past days gone, the name shown as ---, its score kept, other keys untouched; a long name typed keeps three letters, a blocked one refused, saved initials pre-filled) | --pages
 # ci-deps: games/ escape-rooms/ schools/assets/ index.html
+# ci-deps: per-page
 """Is every box a student names themselves in a three-letter initials box under the shared rule?
 (contract INITIALS-STANDARD, Jon, 27 Nov 2026: "make the 3 letters the standard accross the site please").
 

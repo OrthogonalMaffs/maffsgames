@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ci-deps: per-page
 """Every game in one adult register: the shared theme, the palette its roster levels give it.
 
     python scripts/check-theme.py              # CI: fails only on a MIGRATED game, or on the rule itself
@@ -34,7 +35,7 @@ Report only, for Jon to rule on: age-specific wording (a year group, a key stage
 "secondary school", "your teacher") in each game's static page text, which is its start screen
 and anything else written in the HTML. Text a script builds as the game runs is not read.
 """
-import argparse, pathlib, re, sys
+import argparse, json, pathlib, re, sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 ROSTER = ".claude/rules/game-roster.md"
@@ -43,9 +44,20 @@ THEME_LINK = '<link rel="stylesheet" href="/schools/assets/theme.css">'
 
 # ── The palette rule (canon §7.5). The only copy. ───────────────────────────────────────────
 # The dark palette was retired (Jon, 11 Dec 2026): every game is light. The two sets below are
-# kept as the list of KNOWN levels, so a new label is still an error, not a silent default.
-LIGHT_LEVELS = {"Year 6", "KS3", "GCSE"}
-DARK_LEVELS = {"A-Level", "A-Level Year 2", "Further", "Core", "L3", "L4"}  # post-16: light too
+# kept as the list of KNOWN levels, so a new label is still an error, not a silent default. They now come from the one
+# table of site levels (scripts/roster-levels.json).
+def _label_palettes():
+    """{lower-cased roster label: palette}: each roster label's level key is in scripts/roster-levels.json "labels", its
+    palette in "levels" (the one table of site levels, MN-CORE LEVELS-ONE-TABLE). Compared lower-cased."""
+    path = BASE / "scripts" / "roster-levels.json"
+    with open(path, encoding="utf-8") as fh:
+        t = json.load(fh)
+    return {label: t["levels"][key]["palette"] for label, key in t["labels"].items()}
+
+
+LABEL_PALETTE = _label_palettes()
+LIGHT_LEVELS = {l for l, p in LABEL_PALETTE.items() if p == "light"}
+DARK_LEVELS = {l for l, p in LABEL_PALETTE.items() if p == "dark"}   # none: every game is light
 
 
 class UnknownLevel(Exception):
@@ -54,7 +66,7 @@ class UnknownLevel(Exception):
 
 def palette(levels):
     """Every game is light (Jon, 11 Dec 2026); an unknown level is an error."""
-    unknown = [l for l in levels if l not in LIGHT_LEVELS | DARK_LEVELS]
+    unknown = [l for l in levels if l.lower() not in LABEL_PALETTE]
     if unknown or not levels:
         raise UnknownLevel(", ".join(unknown) or "(no levels)")
     return "light"
@@ -64,7 +76,7 @@ def palette_unit():
     """The palette unit: every known level, alone and mixed, gives light (a post-16-only game
     included), and an unknown level or no levels raises. Returns the failures."""
     bad = []
-    for lv in sorted(LIGHT_LEVELS | DARK_LEVELS):
+    for lv in sorted(LABEL_PALETTE):
         if palette([lv]) != "light":
             bad.append("palette([%r]) is not light" % lv)
     if palette(["A-Level", "L4"]) != "light" or palette(["Core"]) != "light":

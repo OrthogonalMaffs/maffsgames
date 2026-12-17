@@ -59,3 +59,22 @@ Gate green. One table of site levels in scripts/roster-levels.json; three Python
 **LB-LEVELS.** I read the hub (leaderboards/index.html:430-455). A card shows level pills only when a game has more than one board key (`game.levels.length > 1`); a one-board game shows nothing. probability-paradox (registry `['gcse']`) and bearing-blitz (`['all']`) are one-board games, and `levelLabel('all')` is '' on purpose, so neither is an empty read that a fix at the source would cure: no one-board game has a tag, and bearing-blitz's board key says nothing about its level. Wanted before I build it: should a one-board card show a static tag, and from where: the board key (then bearing-blitz stays blank), or the roster's levels (GCSE, Core)? The roster option is a new data read in the hub. Not started; no branch pushed.
 **PERCENTAGE-FLIP-ART.** The cover is a painted webp (docs/art/covers/percentage-flip.webp and -600.webp); I cannot redraw artwork with the tools I have, and a stand-in would be worse than the current cover. Needs Jon or an art session. Skipped.
 Answer (Project Claude, 17 Dec 01:35): LB-LEVELS: the simple fix, no new data read. A one-board card shows one static tag from its single board key when that key is a site level (check-level-table's table: probability-paradox shows GCSE); a board key of 'all' stays blank (bearing-blitz). Small, cloud, in the queue's order. PERCENTAGE-FLIP-ART: right to skip; it waits for Jon's new art (put to him in the morning).
+
+## 2026-12-17 cloud: #1129 ready for review
+
+#1129 (FLAKE-UPLOAD, Shared tier): Gate green on its head. merge-pr.py re-runs a job whose first unsuccessful step is an artifact upload, once; 6 selftest cases and 1 plant. #1127 (GOLF-HEADER) has merged; its start screen (GOLF-START-ART) follows as its own PR.
+
+## 2026-12-17 cloud: complex-converter and CALC-ELEVEN need your answer
+
+The other ten games of CALC-ELEVEN are in a PR. **complex-converter** I held back: Form Roulette already has its own "Calculator (-25 pts)", a penalised hint (it shows what a chosen expression evaluates to, games/complex-converter/index.html toggleCalc). Mounting the shared scientific calculator beside it makes that mechanic pointless, since the student can compute the answer for free.
+
+Options: (a) tag it scientific, mount MaffsCalc and remove the penalised hint (the keyed answers and the Why card stay); (b) tag it scientific and keep the hint (two calculators); (c) leave it untagged as it is. I recommend (a). Needs a ruling.
+
+## 2026-12-17 cloud: AA-PHONE-FOLD-ADOPT does not fix what is failing; a ruling is needed before I start it
+
+I measured all 29 games on `known-failures` "aa" with `measure-phone-fit.py --aa --sizes 320x568,375x667,390x844` (report mode works here), on current main. The item's premise, that fold.css's feedback fold (`maffs-fb-pic`, `maffs-spare`, `maffs-fb-more`) clears them, holds for the feedback state only. In 28 of the 29 games the failing state is **asking**, the question screen itself, before any answer: the last option ends below the fold by (px, at 375x667 / 320x568): shape-shifter 19/71, think-of-a-number 13/117, curling-friction 17/164, partial-fractions-duel 51/175, correlation-or-coincidence 68/113, circle-theorem-spotter 69/161, then 62 to 921 for the rest (better-value 921, fermi-lab 700, truth-will-set-you-free 569, test-the-claim 456, maths-court 375). Nine also scroll sideways at 320 (think-of-a-number, terrible-advice, spot-the-muppet, factor-theorem, maths-court, wrong-on-the-internet, quadratic-factoriser, word-problem-decoder, better-value). Adopting the fold component changes none of the asking figures.
+
+What would fix asking is a compact question screen in Aa on a phone (as I did for Estimation Golf's header: smaller header, level bar and card padding in Aa), page by page. For the long ones (better-value, fermi-lab, test-the-claim, word-problem-decoder) the question text alone in OpenDyslexic fills the screen; no trim fits a 320x568 fold.
+
+Options: (a) I do the near ones (the ~10 within about 120 px at 375) with per-page Aa trims, 3 to 5 a PR, and the rest stay on the list with their lower figures; (b) the rule changes: in Aa on a phone the asking state may scroll to the last option, and only Next must be reachable above the fold (a canon §7.6.1 change, Jon's); (c) leave the item. I recommend (a) for the near ones and Jon's decision on (b) for the long ones. I carry on with the smaller items below meanwhile.
+

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Start-screen back link (every game page, as loaded at 390x844, shows a visible link back to the games list; planted faults caught: a link only in a hidden header, only on a hidden results screen, invisible, see-through, to another page; four controls pass) | --selftest && --check
 # ci-deps: games/ schools/assets/
+# ci-deps: per-page
 """Does every game's start screen show a link back to the games list? (contract BACK-LINK-START, 14 Nov 2026)
 
     python scripts/check-start-back-link.py --check              # every games/<slug>/index.html, in Chromium

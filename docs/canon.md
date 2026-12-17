@@ -2085,7 +2085,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
   are each covered; with the red-main check removed, or the run-only `check_main()` planted, the selftest fails.
 - Branch protection on GitHub is Jon's and is not changed by this script.
 
-**(a'') freshness, SMART-GUARD (16 Dec 2026).** A Gate or phone-fit run older than main's newest merge stands unless a merge made since that run began changed a file a check of the PR reads (the ci-deps map for the verifiers its Gate selected, plus the PR's own files), a CI file or a path in no known area, or anything at all when the PR ran every verifier; phone-fit goes stale on a shared path or a game it measured. Anything unreadable (compare failed or truncated, over 300 files, a checkout not at the PR's head) is stale. `--override` never waives it. Reason and detail: section 12, SMART-GUARD.
+**(a'') freshness, SMART-GUARD (16 Dec 2026).** A Gate or phone-fit run older than main's newest merge stands unless a merge made since that run began changed a file a check of the PR reads (the ci-deps map for the verifiers its Gate selected, plus the PR's own files), a CI file or a path in no known area, or anything at all when the PR ran every verifier; phone-fit goes stale on a shared path or a game it measured. A check whose header declares `# ci-deps: per-page` (it judges each game's or room's page by itself) ignores another game's or room's own files, but only while every file of the PR that it reads is also in a game's or room's own folder (PER-PAGE-DEPS, 16 Dec 2026). Anything unreadable (compare failed or truncated, over 300 files, a checkout not at the PR's head) is stale. `--override` never waives it. Reason and detail: section 12, SMART-GUARD and PER-PAGE-DEPS.
 
 ### 7.8.4 The gate: warn, then enforce (Jon, 27 Oct 2026, contract GATE-WARN-THEN-ENFORCE)
 
@@ -3701,6 +3701,23 @@ touches what its checks read".
 
 One reading, kept strict on review (Project Claude, 16 Dec 2026): the always-run site checks (check-theme, check-meta ...) and the selective verifiers that name many games (apply-start-art.py) count another game's or room's own files like any other read, so a merge to another game's page makes a game PR's Gate stale. Judging them page by page would be an assumption beyond ci-deps.py's map; it is a follow-up there, not here. An "always runs" selection is not a reason on its own: a verifier counts only where it reads a file of the PR and a file of main. `--override` still never waives (a'').
 
+## PER-PAGE-DEPS (Jon, 16 Dec 2026)
+
+SMART-GUARD kept the page checks strict, so any game's merge still sent every other game's PR back: 20 selective verifiers and 3
+always-run checks read both pages (fermi-lab against equatle). Most judge each page alone, but the map could not say so. A check
+now declares it in its own header, `# ci-deps: per-page`, carried by ci-deps.py's map (`per_page`); it selects nothing and adds no
+input. `overlap_gate()` then drops another game's or room's own files for that check, with one limit added to the contract's:
+only while every file of the PR that the check reads is also in a game's or room's own folder. A PR that changes a shared file
+(theme.css) the check reads stays strict, because the new shared file would otherwise meet the other page's new version nowhere.
+The log line names the merges passed over. Audited by reading the 23 checks (17 declared): declared apply-start-art,
+check-aa-everywhere, check-analytics-fields, check-answer-inputs, check-answer-logging, check-dash-minus, check-fraction-input,
+check-level-logged, check-name-inputs, check-page-bar, check-scroll-reveal, check-start-back-link, check-start-mount,
+check-teacher-invite, check-theme, test-initials-overlay, test-level. Left undeclared: check-levels (a game's verdict reads other
+pages' links and cards), check-question-id (a shrink-only warn list and a global bank decode), check-ugh-stats (a launch-date
+table over every game), check-download-labels (the plant page is chosen from other pages), and, doubtful, check-aa-flag (its
+page's script may load another game's) and check-webkit (a known-failure state file). The audit table with deciding lines is in
+the PR body.
+
 ## CI-SPEED (Jon, 14 and 15 Dec 2026)
 
 The reason for §7.8's selective runs. #1068 (eight docs files) selected four verifiers, yet its run started all 186 content jobs:
@@ -3742,3 +3759,11 @@ Why: an ordinary pull request's Plan job took about 4 minutes (a gate PR 12 or m
 An ordinary one-game PR's Plan is now about 40 s of work (checkout 11, pip 5, selection with its proofs 11, groups 3), and a gate PR adds the worst-case test, about 10 s. The proofs still run on every change: skipping them for non-CI changes would save about 12 s of 40 and add a rule that decides which faults reach main unchecked, so the contract's split of proofs into logic and data kinds was not built (PR body; Project Claude decides).
 
 The PR-budget job judges a selected line at the larger of main's median and this run's time. A runner's noise tipped Growth and Decay (135 s on a 126 s median, #1086) over the per-line limit. Measured on `scripts/ci-timings-regions.json` (16,617 timed runs of lines of 30 s or more, run time over main's median): p50 1.01, p75 1.08, p90 1.23, p95 1.34, p99 1.50. `VARIANCE` (ci-groups.py) is 1.35: a run time within 1.35 times the median is judged at the median; beyond it, at the run's time, as before. A real slowdown of more than a third still fails on its PR.
+
+## LEVELS-ONE-TABLE: the site's levels live in one table (16 Dec 2026)
+
+Reason. The site's level vocabulary was kept in at least eight separate copies, so adding a level meant editing each by hand and a missed copy failed silently. `scripts/roster-levels.json` now has a `levels` object, the one table: for each level key (year6, ks3, gcse, core, alevel, alevel2, further, level3, level4, and the alias l4) its display label as the site shows it, its order (youngest first) and its palette (light for every level, Jon, 11 Dec 2026). `scripts/bank_common.py` `site_levels()` reads it.
+
+Copies found, and what happens to each. They read the table: `scripts/check-level-logged.py` SITE_LEVELS, `scripts/check-theme.py` LIGHT_LEVELS and DARK_LEVELS (by roster label, lower-cased), `scripts/audit-register.py` LEVEL_RANK (the order; L3-only entries now rank after Further, where they ranked as unknown before). They stay, because the map means something else: `scripts/check-meta.py` LEVEL_WORDS and ORDER (teacher search words, where "A-Level Year 2" is "A-Level" and Year 6 is never shown), `scripts/check-resit-page.py` (the Essentials labels Starter and Foundation) and `scripts/check-ugh-stats.py` ('higher'). They cannot read JSON, so `scripts/check-level-table.py` (CI) reads them as text and fails when they lack a table level or name it differently: `schools/assets/firebase-leaderboard.js` LEVEL_NAMES (its board keys such as q20 are ignored) and the leaderboard hub's `allLevels` pill list in `leaderboards/index.html`. The hub shows no pill for alevel2, level3 and the alias l4, so the check lists them in PILLS_NOT_SHOWN with the reason; a level in the table with neither a pill nor an entry there fails. LEVEL_LABELS in firebase-leaderboard.js is frozen history ("as it stood when levelKey was added") and is neither changed nor checked.
+
+Adding a level is now one row in the table, the roster label in `labels`, and whatever `check-level-table.py` then names.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Level logged (every mfg event carries the level the game resolved through MaffsLevel, never a string literal; 'all' only where the declaration lists it in boards; one plant) | --selftest && --check
 # ci-deps: games/ escape-rooms/ schools/assets/level.js
+# ci-deps: per-page
 """Does every analytics event log the level the game actually resolved?
 (contract LEVEL-LOGGED, Jon, 13 Oct 2026; triage rule R10; SWEEP-1 findings eigenvector-engine-s1-004,
 normal-navigator-s1-007).
@@ -25,6 +26,7 @@ shrink: a game on it that no longer has a literal fails ("remove it from NOT_YET
 literal fails.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -39,7 +41,14 @@ NOT_YET = {'characteristic-quest'}
 # LEVEL-VALUES (Jon, 14 Dec 2026): `level` carries only the site's levels; a deck, difficulty or tier goes in `mode`.
 # 'all' stays where R10 allows it. A game whose MaffsLevel declaration lists anything else (its own tiers, kept for
 # its boards) must not log the resolved variable as `level`.
-SITE_LEVELS = {'ks3', 'gcse', 'alevel', 'alevel2', 'further', 'level3', 'level4', 'l4', 'core', 'year6', 'all'}
+def _site_levels():
+    # The site's level keys, from the one table (scripts/roster-levels.json "levels"; MN-CORE LEVELS-ONE-TABLE), plus 'all'.
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'roster-levels.json')
+    with open(path, encoding='utf-8') as fh:
+        return set(json.load(fh)['levels']) | {'all'}
+
+
+SITE_LEVELS = _site_levels()
 LEVELS_KEY = re.compile(r'levels\s*:\s*\[([^\]]*)\]')
 RESOLVED_VAR = re.compile(r'(\w+)\s*=\s*MaffsLevel\.resolve\s*\(')
 
