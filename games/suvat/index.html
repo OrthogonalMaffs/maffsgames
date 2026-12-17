@@ -1006,7 +1006,7 @@ var endGame = MaffsLock.finishOnce(function(){
   document.getElementById('goDetail').textContent = GAME_SIZE + ' kinematics problems';
   window._ggAbandoned=false;
   var _svPct=GAME_SIZE>0?Math.round(_svCorrectCount/GAME_SIZE*100):0;
-  mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:GAME_SIZE,accuracy:_svPct});
+  mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:GAME_SIZE,questions_correct:_svCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('suvat',level,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('suvat',level,score,GAME_SIZE).catch(function(){});}
   var _svOldBest=getBest();
   saveBest(score);
