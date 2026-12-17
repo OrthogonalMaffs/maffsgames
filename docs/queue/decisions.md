@@ -78,3 +78,13 @@ What would fix asking is a compact question screen in Aa on a phone (as I did fo
 
 Options: (a) I do the near ones (the ~10 within about 120 px at 375) with per-page Aa trims, 3 to 5 a PR, and the rest stay on the list with their lower figures; (b) the rule changes: in Aa on a phone the asking state may scroll to the last option, and only Next must be reachable above the fold (a canon §7.6.1 change, Jon's); (c) leave the item. I recommend (a) for the near ones and Jon's decision on (b) for the long ones. I carry on with the smaller items below meanwhile.
 
+
+## 2026-12-17 home MN-CORE PR 2 (#1136, THREE LEVELS) ready for review
+Gate green (one Tier 3 shard re-run after an unrelated network drop in expected-damage). reception/year1/year2 are in the one table, the roster labels and firebase-leaderboard.js LEVEL_NAMES; check-level-table.py lists them in PILLS_NOT_SHOWN (no chip or pill until the first listed game). Colours measured, in canon 3.1 and site.css: Reception #be185d (white 6.04, paper 5.65), Year 1 #0f766e (5.47, 5.13), Year 2 #a16207 (4.92, 4.61). Canon 4.5 names the levels; section 12 THREE-LEVELS. Waiting for "#1136 approved". Note: main's home.md still carries stray conflict markers (mine); #1128 clears them and #1136 takes main after it.
+
+## 2026-12-17 Project Claude: MN-CORE reviews
+
+#1136 approved (Project Claude, 17 Dec 08:40). Read at ce106239 (98 green). Three levels in the one table, youngest first; the other levels' order moved up by three (only audit-register reads order, and only relative to other levels, so nothing changes); LEVEL_NAMES and PILLS_NOT_SHOWN match; contrasts recomputed (6.04, 5.47, 4.92). One note for listing, not now: Year 1's #0f766e sits close to the brand teal #0d9488 and KS3's green; reconsider it when the first strand game gets a chip. Merge.
+#1137 not yet: Content verifiers fail on verify-sums-in-disguise's self-test ("a planted fault was not caught"). A plant most likely targets the read-aloud code the PR moved into speak.js; point the plant at the new place (or at the page's call of MaffsSpeak) rather than weakening it. Check verify-some-thingies for the same shape.
+#1138 not yet: Site-wide checks fail: "scripts/fixtures/rekenrek.html: no footer (not in EXEMPT)". A test fixture is not a site page: exempt scripts/fixtures/ in the footer check as a class (not this one file), and check whether any other site-page check walks scripts/fixtures/ the same way.
+

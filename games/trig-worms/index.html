@@ -100,6 +100,8 @@
   .lb-row:last-child{border-bottom:none;}
   .lb-score{font-family:var(--font-num);font-size:14px;font-weight:700;color:var(--navy);}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -113,6 +115,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {
   "start_sel": "#startScreen [onclick=\"startGame()\"]",
@@ -153,6 +158,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <div class="trig-chip cah">CAH<br>cos=A/H</div>
       <div class="trig-chip toa">TOA<br>tan=O/A</div>
     </div>
+  <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
     <button class="btn btn-primary" onclick="startGame()">FIRE! 💥</button>
     <img class="start-art" src="/docs/art/covers/trig-worms-600.webp" srcset="/docs/art/covers/trig-worms-600.webp 600w, /docs/art/covers/trig-worms.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
@@ -189,6 +195,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
         </div></div>
       </details>
     </div>
+    <div class="cm-calc" id="calc"></div>
   </div>
 
   <div class="game-over" id="gameOver">
@@ -208,6 +215,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 </div>
 
 <script>
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.q-panel'),keys:'scientific'});
 const TOTAL = 10;
 let score=0, qNum=0, questions=[], shotAnimating=false;
 let cannonAngle=45, currentQ=null;
@@ -532,6 +540,7 @@ function startGame(){
   window._ggAbandoned=true;
   if(!window._ggBeforeUnloadSet){window._ggBeforeUnloadSet=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'trig-worms',level:resolvedLevel,questions_answered:qNum})});}
   buildLevelBar();
+  MaffsLock.screen(document.getElementById('mainGame'));   // the calculator and the question are one screen: a double-click on Play again cannot reach either
   loadQ();
 }
 var _twCorrectCount=0;
@@ -628,7 +637,7 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('goDetail').textContent=`${TOTAL} shots fired • ${score/10} hits`;
   window._ggAbandoned=false;
   var _twPct=TOTAL>0?Math.round(_twCorrectCount/TOTAL*100):0;
-  mfg('game_completed',{game_slug:'trig-worms',level:resolvedLevel,score:score,questions_answered:TOTAL,accuracy:_twPct});
+  mfg('game_completed',{game_slug:'trig-worms',level:resolvedLevel,score:score,questions_answered:TOTAL,questions_correct:_twCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('trig-worms','gcse',score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('trig-worms','gcse',score,TOTAL).catch(function(){});}
   var _twOldBest=getBest();
   saveBest(score);

@@ -19,6 +19,9 @@
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {}
@@ -77,6 +80,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 /* The answer after a wrong one (canon 7.6): beside Next (above it when the row is too narrow), which waits for the student */
 #after{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:.75rem}#after .maffs-next-wrap{width:auto}#after .maffs-next{margin:4px 0}.options:has(+ #after .fb:not(:empty)){margin-bottom:.5rem}.fb{text-align:center;font-size:.95rem;color:var(--text);margin:0}.fb:empty{display:none}.fb .fb-lbl{color:var(--muted);font-weight:600;margin-right:.35rem}.fb .katex{font-size:1.1em!important}
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -97,6 +102,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <button class="level-btn active" data-level="alevel">A-Level Year 1</button>
       <button class="level-btn" data-level="alevel2">A-Level Year 2</button>
     </div>
+  <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
     <p style="text-align:center;color:var(--muted);font-size:.82rem;margin:.8rem 0;line-height:var(--aa-lh,1.5)">
       <strong>Year 1:</strong> (a + b)ⁿ for positive integer n, Pascal's triangle, ⁿCᵣ, find specific terms<br>
       <strong>Year 2:</strong> (1 + x)ⁿ for negative and fractional n, validity, approximations
@@ -129,11 +135,13 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     <div class="q-card"><div id="question"></div><div class="prompt" id="prompt"></div></div>
     <div class="options" id="options"></div>
     <div id="after"><div class="fb" id="fb" aria-live="polite"></div></div>
+    <div class="cm-calc" id="calc"></div>
   </div>
   <div id="results" class="screen"><div class="results"><h2 id="resultTitle"></h2><div class="final-score" id="finalScore">0</div><div class="stats" id="statsLine"></div><button class="play-again" onclick="showMenu()">Play Again</button>
   <p id="teacherInvite"></p></div></div>
 </div>
 <script>
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.q-card'),keys:'scientific'});
 const QUESTIONS={
 alevel:[
   {q:'\\binom{5}{2}',ask:'Evaluate',correct:'10',d:['5','20','15']},
