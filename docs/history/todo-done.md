@@ -5150,3 +5150,6 @@ Moved by D-BY-DX-AA-MEASURE, 17 Dec 2026 (the row as it stood; its fix: the driv
 Moved by PRIME-OR-COMPOSITE-FOUNDATION, 17 Dec 2026 (the row as it stood):
 
 | 3.17 | **`prime-or-composite` needs a Foundation-range option to join /resit/** (Jon, 3 Oct 2026: held out of the resit suite because its numbers run to 9,973). A level or mode with Foundation-range numbers, then add it to `SUITE` in `check-resit-page.py` and a card on the page in the same PR. | **Jon** — scope; then CC |
+Moved by BEST-KEY-PER-LEVEL, 17 Dec 2026 (the row as it stood):
+
+| BEST-KEY-PER-LEVEL | **One personal best shared by every level** (19 Nov 2026, FRACTION-SNAP-REBUILD's class check; report only). Read on main 4df5235: one fixed key across more than one level in `percentage-flip` (`pf_best`; year6, ks3, gcse), `prime-factorisation` (`ps_best`; year6, ks3, gcse), `factor-race` (`fr_best`; year6, ks3), `index-laws` (`il_best`; gcse, alevel), `log-laws` (`ll_best` and `ll_best_solve`, one a mode; alevel, level3, level4) and `trig-worms` (`tw_best`; gcse, alevel). `modular-battle` (`mb_best`) serves gcse only; `quadratic-factoriser` already keeps `qf_best_<level>`. Fix each in its own game PR (fraction-equivalence's pattern: `'<key>_' + level`). | cloud lane |
