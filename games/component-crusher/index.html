@@ -104,6 +104,8 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -114,6 +116,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/answer.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
@@ -144,6 +147,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <div id="menuScreen" class="screen active">
   <div class="header"><h1>Component Crusher</h1><div class="sub">Break it into components — then put it back together.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
   <div class="menu-info">Vectors from column notation to 3D scalar products. Read diagrams, calculate magnitudes, add vectors, find angles.</div>
+  <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
   <div class="level-grid">
     <button class="level-btn" data-level="gcse" onclick="selLevel(this)">GCSE<span class="lsub">Column vectors, magnitude</span></button>
     <button class="level-btn" data-level="alevel" onclick="selLevel(this)">A-Level<span class="lsub">i j notation, scalar product</span></button>
@@ -167,6 +171,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     <div class="right-panel">
       <div class="scenario-box" id="scenarioBox"></div>
       <div class="q-box" id="qBox"></div>
+    <div class="cm-calc" id="calc"></div>
     </div>
   </div>
 </div>
@@ -184,6 +189,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 </div>
 
 <script>
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.right-panel'),keys:'scientific'});
 // ============================================================
 //  SCENARIOS
 // ============================================================

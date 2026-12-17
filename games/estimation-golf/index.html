@@ -116,6 +116,12 @@ h1 {
 }
 .lvl-btn:hover { color: var(--text); border-color: var(--border); }
 .lvl-btn.active { background: var(--gold); color: var(--text); border-color: var(--gold); font-weight: 700; }
+.start-screen { max-width: 640px; margin: 0 auto; padding: 0 20px 16px; text-align: center; }
+.start-screen[hidden], .game-wrap[hidden] { display: none; }
+.start-lede { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 4px 0 12px; }
+.start-btn { background: var(--gold); color: var(--text); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 28px; font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+.start-art { display: block; width: 100%; max-width: 100%; height: auto; margin: 14px auto 8px; border-radius: 14px; }
+@media (max-height: 600px) { .start-art { max-height: 120px; object-fit: cover; object-position: center; } }
 
 /* ── MAIN LAYOUT ── */
 .game-wrap {
@@ -522,6 +528,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
+<script src="../../schools/assets/answer-count.js" defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -568,7 +575,14 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   <button class="lvl-btn" onclick="setLevel('level4')">Level 4</button>
 </div>
 
-<div class="game-wrap">
+<div id="menu" class="start-screen">
+  <p class="start-lede">Pick your level above, then start the round. Nine holes, one estimate each: the closer you are, the nearer the ball finishes to the cup.</p>
+  <button class="start-btn" id="startBtn" onclick="startGame()">Start the round</button>
+  <img class="start-art" src="assets/start.webp" width="1600" height="873" alt="A driving range at sunset: flags and distance signs for 100 yards, 200 yards and about 300 yards across a striped fairway, a bag of clubs and a basket of balls in the foreground" decoding="async">
+  <div class="maffs-start-note" data-maffs-start-note></div>
+</div>
+
+<div class="game-wrap" id="gameWrap" hidden>
 
   <!-- SCORECARD -->
   <div class="scorecard">
@@ -789,12 +803,16 @@ function setLevel(l) {
   level = l;
   document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
   document.querySelector(`[onclick="setLevel('${l}')"]`).classList.add('active');
-  startGame();
+  if (started) startGame();   // before the first tee-off the level only chooses the round
 }
 
 const holeEl = document.getElementById('holeCard');   // MaffsLock's container (canon 7.6.0)
 
+let started = false;
 function startGame() {
+  started = true;
+  document.getElementById('menu').hidden = true;
+  document.getElementById('gameWrap').hidden = false;
   hole = 0; scores = []; hintUsed = Array(9).fill(false);
   MaffsLock.newSession();
   // For banks with more than 9 questions, shuffle and pick 9
@@ -1018,7 +1036,6 @@ if (level !== 'ks3') {
   const btn = document.querySelector(`[onclick="setLevel('${level}')"]`);
   if (btn) btn.classList.add('active');
 }
-startGame();
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
