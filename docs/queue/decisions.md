@@ -51,3 +51,8 @@ Gate green. One table of site levels in scripts/roster-levels.json; three Python
 ## 2026-12-16 cloud #1124 ready for review
 
 #1124 PER-PAGE-DEPS ready for review: Gate green on f846c35. `# ci-deps: per-page` is read by the map and used by merge-pr.py (a''); 17 of the 23 checks that read two games' pages are declared, after reading each (audit table in the PR body: 4 compare pages, 2 doubtful, left out). One limit beyond the contract, for your review: a PR that also changes a shared file a check reads stays strict (otherwise the new shared file meets another game's new version nowhere). Selftests: 6 cases, 4 plants.
+
+## 2026-12-17 cloud: LB-LEVELS and PERCENTAGE-FLIP-ART need your answer; skipped for now
+
+**LB-LEVELS.** I read the hub (leaderboards/index.html:430-455). A card shows level pills only when a game has more than one board key (`game.levels.length > 1`); a one-board game shows nothing. probability-paradox (registry `['gcse']`) and bearing-blitz (`['all']`) are one-board games, and `levelLabel('all')` is '' on purpose, so neither is an empty read that a fix at the source would cure: no one-board game has a tag, and bearing-blitz's board key says nothing about its level. Wanted before I build it: should a one-board card show a static tag, and from where: the board key (then bearing-blitz stays blank), or the roster's levels (GCSE, Core)? The roster option is a new data read in the hub. Not started; no branch pushed.
+**PERCENTAGE-FLIP-ART.** The cover is a painted webp (docs/art/covers/percentage-flip.webp and -600.webp); I cannot redraw artwork with the tools I have, and a stand-in would be worse than the current cover. Needs Jon or an art session. Skipped.
