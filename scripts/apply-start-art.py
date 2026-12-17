@@ -51,7 +51,6 @@ IDS = ("menu", "startScreen", "menuScreen", "start-screen")
 CONTAINERS = {
     "chart-interrogator": "#selector",     # the type/level chooser, shown at load
     "tax-theft": "#diffScreen",            # the salary-band chooser, shown at load
-    "prime-or-composite": "#intro-box",    # the 6/7 intro panel, hidden when the game starts (no wrapper around the start)
     "trig-wars": ".briefing",              # the Mission Briefing dialog, open on a first visit
 }
 # Pages with no start screen: the board is live at load, so there is nowhere to put a start picture without new markup.
@@ -59,7 +58,6 @@ PARKED = {
     "equatle": "the daily board is live at load; no start screen",
     "factor-theorem": "opens on the Learn tab, no start screen",
     "d-by-dx-why": "its large-screen measurement cannot finish (measure-large-screen.py: pro-stage-9 in Aa, 1280x801, the answer is not marked), so its stale entry cannot be refreshed; todo row to follow",
-    "prime-or-composite": "no start container wraps its Start Game button: the mount sits in #intro-box, Start Game after it (index.html:198-221); a picture before the mount would sit above Start",
     "how-many-parts": "its verifier forbids an image file in the page (verify-how-many-parts.py); an owner decision, not this script's",
 }
 # Pages with start art that this script's own-art test cannot see (an <img> without class start-art or assets/start.*).
