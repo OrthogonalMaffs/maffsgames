@@ -26,9 +26,6 @@
         "375x667",
         "390x844"
       ],
-      "component-crusher": [
-        "320x568"
-      ],
       "constructions-lab": [
         "320x568",
         "375x667"
@@ -281,17 +278,9 @@
         "1366x768 next",
         "1280x720 next"
       ],
-      "factor-race": [
-        "1366x768 start",
-        "1280x720 start"
-      ],
       "fermi-lab": [
         "1366x768 option",
         "1280x720 option"
-      ],
-      "formula-forge": [
-        "1366x768 start",
-        "1280x720 start"
       ],
       "formula-plug-in": [
         "1366x768 next",
@@ -301,10 +290,6 @@
       ],
       "gradient-hunter": [
         "1280x720 option"
-      ],
-      "like-terms-collector": [
-        "1366x768 start",
-        "1280x720 start"
       ],
       "matrix-crunch": [
         "1280x720 next"
@@ -374,23 +359,9 @@
   },
   "sideways": {
     "normal": {
-      "component-crusher": [
-        "320x568"
-      ],
-      "gradient-hunter": [
-        "320x568"
-      ],
-      "tax-theft": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ]
     },
     "aa": {
       "better-value": [
-        "320x568"
-      ],
-      "component-crusher": [
         "320x568"
       ],
       "differentiation-duel": [
@@ -409,9 +380,6 @@
         "375x667",
         "390x844"
       ],
-      "gradient-hunter": [
-        "320x568"
-      ],
       "maths-court": [
         "320x568",
         "375x667",
@@ -425,11 +393,6 @@
       ],
       "spot-the-muppet": [
         "320x568"
-      ],
-      "tax-theft": [
-        "320x568",
-        "375x667",
-        "390x844"
       ],
       "terrible-advice": [
         "320x568",

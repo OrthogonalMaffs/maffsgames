@@ -53,7 +53,8 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 .hud-val{font-family:var(--font-num);font-size:.88rem;font-weight:700}
 
 .game-layout{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;align-items:start}
-@media(max-width:780px){.game-layout{grid-template-columns:1fr}}
+@media(max-width:780px){.game-layout{grid-template-columns:minmax(0,1fr)}}
+.game-layout>*{min-width:0}
 
 .canvas-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.5rem}
 .canvas-panel canvas{display:block;width:100%;border-radius:8px}
@@ -628,8 +629,8 @@ function loadScenario(){
 const CV=(()=>{const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();return{grid:g('--grid'),axis:g('--border'),label:g('--muted'),text:g('--text'),vec:{a:g('--vec-a'),b:g('--vec-b'),c:g('--vec-c'),d:g('--vec-d')}}})();
 function drawVectors(q){
   const c=$('vecCanvas');
-  const rect=c.parentElement.getBoundingClientRect();
-  const w=Math.max(300,rect.width-12),h=Math.round(w*0.67);
+  const wrap=c.parentElement,wcs=getComputedStyle(wrap);
+  const w=Math.max(200,Math.floor(wrap.clientWidth-parseFloat(wcs.paddingLeft)-parseFloat(wcs.paddingRight))),h=Math.round(w*0.67);   // the panel's own content width
   c.width=w*2;c.height=h*2;c.style.width=w+'px';c.style.height=h+'px';
   const ctx=c.getContext('2d');ctx.scale(2,2);
   ctx.clearRect(0,0,w,h);

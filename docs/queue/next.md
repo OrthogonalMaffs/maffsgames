@@ -217,10 +217,6 @@ STOP IF:
 - A check still fails after your second fix (the standing rule); a push is refused (never force).
 ```
 
-## PHONE-OVERFLOW-THREE: Tax Theft, Component Crusher and Gradient Hunter stop scrolling sideways on a 320px phone (lane: cloud; tier: Small)
-
-What: Jon, 16 Dec 2026, 18:28; the same shape as PHONE-OVERFLOW-TWO (#1112). Three LISTED games still overflow 320px at their start screens (scripts/checker-allowlist.json tier1_phone_overflow): tax-theft 484px (div.input-panel; div.payslip-panel), component-crusher 334px (div.canvas-panel; div.right-panel), gradient-hunter 327px (canvas#graphCanvas). Fix each page's own layout (panels stack, canvas scales to its container keeping its aspect ratio), keep every control reachable and the drawing readable at 320x568, remove each allowlist entry and its phone-fit-state entries in the PR that fixes it, and rewrite todo §3.9 (TODO-TRIM). Cloud lane because component-crusher and gradient-hunter are still in NOT_YET: fix those two inside their NEW-LOOK-REST batch (one PR, no second touch of the page); tax-theft (already migrated) can go any time. A /updates/ line for each. glorious-gantt's entry stays (unlisted; GANTT-REBUILD).
-
 ## FLAKE-UPLOAD: merge-pr.py re-runs an artifact-upload timeout once by itself (lane: cloud; tier: Shared; next small item between NEW-LOOK-REST batches)
 
 What: Jon's review, 16 Dec 2026: #1109's Gate failed only because a Tier 3 shard's artifact upload timed out (its play-through passed, 36 PASS, 0 FAIL); merge-pr.py's one automatic rerun covers only start-up steps, so the home lane re-ran by hand, which AGENTS.md does not allow.
@@ -252,10 +248,6 @@ Added 16 Dec 2026 (Jon, 19:28, playing it: "hole in one, but the ball stays outs
 ## CALC-ELEVEN: eleven games get the calculator they need (lane: cloud; tier: Small; between NEW-LOOK-REST batches, after GOLF-HEADER)
 
 What: Jon, 16 Dec 2026, 21:41-21:42, playing SUVAT Selector: "why on earth does this game not have a calc?". 58 of 112 listed games are still "untagged" in the roster's Calculator column (canon §4.4), so they load no calculator. Jon approved these tags: scientific for suvat, normal-navigator, test-the-claim, binomial-blaster, core-maths-paper1, core-maths-paper2a, core-maths-paper2b, trig-worms, component-crusher, complex-converter; required for tax-theft. For each: the roster cell, the start-screen badge and calculator.js + keypad.js loaded and mounted (keys: 'scientific' where scientific), placed where the student needs it while answering (under the answer box, as Just Pythag It, Bruv), as scripts/check-calculator.py requires; phone-fit in normal and Aa with the calculator open. normal-navigator, binomial-blaster and complex-converter are still in NOT_YET: do those three inside their NEW-LOOK-REST batch (one touch of each page). One /updates/ line naming the games. The other 47 untagged games wait for Jon's approval of Project Claude's proposals (a later item).
-
-## LAPTOP-START-FOUR: Start on screen on a laptop for three games (lane: cloud; tier: Small)
-
-What: (free-daily-pizza is already off the laptop known-failures in scripts/phone-fit-state.json, Project Claude 16 Dec: its row LAPTOP-START-FREE-DAILY-PIZZA moves to done in TODO-S1-TIDY.) factor-race, like-terms-collector and formula-forge each have their start picture above Start, so Start sits below the fold at 1280x720 or 1366x768 (docs/todo.md rows LAPTOP-START-*). Move each picture below Start as the other games do (canon §7.5.4), one game a commit, one PR; drop each game's laptop known-failure entry as it passes.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
