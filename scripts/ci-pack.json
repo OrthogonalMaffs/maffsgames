@@ -75,7 +75,8 @@
   "Escape-room token minus sign (formatToken in rating.js and format_token in escape_set_checks.py print a fixed table identically, negatives with U+2212; a hyphen-printing JS rule and a hyphen-printing Python rule planted and caught)": "87",
   "Essentials filter (the shared card filter on /essentials/, played in Chromium: every card's data-topic is its section (including Exam technique) and its data-calc is the roster's Calculator field read separately with the named CALC_ACROSS_PAPERS exception, each topic chip shows its section alone, the likely-calculator chips, search across sections, the empty message, the URL read on load and written on change, filter_applied and game_card_clicked events in the portal's v1 format with page=essentials, the sticky bar at 320x568, 360x640, 375x667, 390x844 and 1280x720; planted faults, each caught), part 1 of 1": "69",
   "Estimation Engine (SR-12: every rounding and estimate recomputed; marked by exact match in Chromium; a decimal divisor only 0.5 or 0.2, its method line shown; phone keypad fit)": "42",
-  "Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium)": "68",
+  "Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium), part 1 of 2": "70",
+  "Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium), part 2 of 2": "189",
   "Expectation Station (every table, E(X) and explanation figure exact; all 480 Stage 3 cards reviewed against the distribution; Stage 1 has exactly one completion; every stage played in Chromium)": "7",
   "Expected Damage (every E(X) recomputed exactly, no ties, shown probabilities read back)": "61",
   "Factor Race (every pair's key and factor counts recomputed, the KS3 pair table rebuilt and compared, every pair answered both ways in Chromium)": "51",
@@ -187,6 +188,7 @@
   "Leaderboard percentile ranking rules (submitScore's percentile and tier follow standing()'s rankRules: lower-is-better ranked the right way round, unrankable boards get none, higher-is-better ties as before, tiers exact at the thresholds; planted faults caught)": "72",
   "Level logged (every mfg event carries the level the game resolved through MaffsLevel, never a string literal; 'all' only where the declaration lists it in boards; one plant)": "35",
   "Level resolver (MaffsLevel declarations equal the roster; every internal ?level= link and portal card names a level its game serves; no migrated game reads ?level itself; three planted faults)": "35",
+  "Level table (scripts/roster-levels.json \"levels\" is the one table of site levels; the runtime copies that cannot read it, firebase-leaderboard.js LEVEL_NAMES and the leaderboard hub's pill list, must name every table level the same way; two plants)": "191",
   "Like Terms Collector (all 45 keys recomputed, SymPy; typed answers marked as exact whole numbers in Chromium at 390px; Stage 1-2 boxes and feedback read as a sum, 9a + 7b)": "87",
   "Linear Equation Solver (every move's class re-derived with SymPy, every option clicked in Chromium)": "94",
   "Local browser pin (local_browser.py: the installed Playwright is compared with requirements-ci.txt's pin and one line says \"matches\" or \"differs\"; a missing package or browser says so and points to the Gate; planted versions, a missing pin and a missing browser)": "168",
@@ -472,6 +474,12 @@
    "how": "kept from the pack (2 needed)",
    "label": "Equatle (every bank equation recomputed exactly; every valid 8-character equation accepted; the colour rule, hard mode and the daily pick checked against independent versions; the leading-zero rate checked (1 target in 10, daily and Free Play); played in Chromium; the two mode buttons, the fold and the 12 px text floor at 320x568, 375x667 and 1280x720, normal and Aa; daily guesses kept across a switch; no confirm(); Enter after an on-screen key; Next puzzle on Free Play's results; fault-injection self-test)",
    "parts": 3,
+   "tier": "content"
+  },
+  "verify-estimation-golf.py": {
+   "how": "chosen from 14 timed unit(s)",
+   "label": "Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium)",
+   "parts": 2,
    "tier": "content"
   },
   "verify-feedback-teaches-charts.py": {

@@ -72,6 +72,8 @@ a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoratio
 .play-again{padding:.8rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
 .play-again:hover{transform:scale(1.05)}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
+.cm-calc{width:100%;max-width:420px;margin:0 auto}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -81,6 +83,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. i = 0 picks the first option; i >= 1 the first that is not the key.
 {
   "answer": [
@@ -100,6 +105,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   <a href="../../" class="back-link">← Back to Games</a>
   <div id="menu" class="screen active">
     <div class="header"><h1>Normal Navigator</h1><div class="sub">Standardise. Look up. Shade the curve. Master the normal distribution.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
     <div class="menu-info">
       <strong>You will need your calculator</strong> for Φ(z) values and inverse normal lookups.<br><br>
       47 questions covering standardisation, probability calculations, inverse normal problems, and contextual applications. The bell curve shades the region you're calculating — building the geometric intuition behind the numbers.
@@ -123,6 +129,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     </div>
     <div class="q-card"><div class="context" id="context"></div><div class="prompt" id="prompt"></div></div>
     <div class="options" id="options"></div>
+    <div class="cm-calc" id="calc"></div>
     <div class="solution" id="solution"></div>
   </div>
 
@@ -396,6 +403,7 @@ function showExplain(q,ok){
 // Only from a shown solution: a double-click's second click (or a second Enter) cannot skip a question.
 function closeSol(){const sol=document.getElementById('solution');if(!sol.classList.contains('show'))return;sol.className='solution';nextQ()}
 function updateHUD(){document.getElementById('score').textContent=score;document.getElementById('correctCount').textContent=correctN}
+if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.q-card'),keys:'scientific'});
 
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endGame=MaffsLock.finishOnce(function(){
