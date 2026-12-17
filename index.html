@@ -25,6 +25,8 @@
 <script src="schools/assets/search.js"></script>
 <script src="schools/assets/answer-count.js" defer></script>
 <style>
+/* The hero's count line (HERO-COUNT) and, under it, the range: two short lines, never one that wraps to an orphan. */
+.hero-range{display:block;margin-top:2px;font-size:.82em;font-weight:500}
   :root{--text-muted:var(--muted);}   /* the topic bar's inline label reads it */
   /* The home page's own rules: what no other page has. Tokens and the shared components (header, hero, trust line,
      panel, strip, section heading, game card with cover, buttons, link list) are schools/assets/site.css
@@ -418,7 +420,7 @@
 <section class="hero header">
   <div class="hero-main">
     <h1 class="hero-title">Maths games <span class="hero-mark">worth playing.</span></h1>
-    <p class="hero-sub">Year 6 to Year 13, GCSE and apprenticeships.</p>
+    <p class="hero-sub">112 games and 14 escape rooms.<span class="hero-range">Year 6 to Year 13, GCSE and apprenticeships.</span></p>
     <p class="trust-line">Free <span class="sep">&middot;</span> No sign-up <span class="sep">&middot;</span> No ads <span class="sep">&middot;</span> <a href="/privacy/">No personal data</a> <span class="sep">&middot;</span> <a href="/spec-map/">Curriculum aligned</a> (AQA, Edexcel, OCR, BTEC)</p>
   </div>
   <div class="hero-side">
