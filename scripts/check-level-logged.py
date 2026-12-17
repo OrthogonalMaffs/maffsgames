@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Level logged (every mfg event carries the level the game resolved through MaffsLevel, never a string literal; 'all' only where the declaration lists it in boards; one plant) | --selftest && --check
 # ci-deps: games/ escape-rooms/ schools/assets/level.js
+# ci-deps: per-page
 """Does every analytics event log the level the game actually resolved?
 (contract LEVEL-LOGGED, Jon, 13 Oct 2026; triage rule R10; SWEEP-1 findings eigenvector-engine-s1-004,
 normal-navigator-s1-007).

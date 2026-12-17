@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ci-deps: per-page
 """Every game in one adult register: the shared theme, the palette its roster levels give it.
 
     python scripts/check-theme.py              # CI: fails only on a MIGRATED game, or on the rule itself

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Fraction input (a typed fraction is the shared stacked MaffsFractionInput, never a page's own boxes; planted faults) | --selftest && --check
 # ci-deps: games/ the-6-ps/ schools/assets/fraction-input.js
+# ci-deps: per-page
 """FRACTION-STACK (contract, 3 Nov 2026; canon 7.6.1): every fraction on screen is stacked, never 1/3, and a typed fraction answer
 is the shared stacked input, MaffsFractionInput (schools/assets/fraction-input.js), never boxes a page builds for itself.
 
