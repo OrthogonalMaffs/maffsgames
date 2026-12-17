@@ -125,3 +125,8 @@ MONEY-UNITS: (a). The cloud lane adds MaffsAnswer.unitAfter(input, text) to scho
 
 ## 2026-12-17 (cloud): #1149 UNIT-AFTER, Shared tier, stops at Gate green
 `MaffsAnswer.unitAfter(input, text, words)` in schools/assets/answer.js (MONEY-UNITS step 1, ruling (a)). Same wrapper and hooks as moneyInput; test-answer-js.py plants caught. No watch is running on it: please write "#1149 approved" once its Gate is green. The Small PR moving the five games follows the merge.
+
+## 2026-12-17 Project Claude: #1149 UNIT-AFTER
+
+#1149 approved after one fix (Project Claude, 17 Dec 21:10). Read at 337f92c (Gate green). One wrapper for sign and unit, one label builder, layout and hidden state shared: right. The fault: the money set-up (type text, inputmode decimal, autocomplete off) runs only when moneyInput() creates the wrapper. If a game calls unitAfter() first and moneyInput() second on the same box, the wrapper already exists and that set-up is skipped, so '£ [ ] k' made in that order gets the wrong keyboard on a phone. Fix: in moneyInput(), apply the three settings whenever a currency is set, whether or not the wrapper exists (or move them into a helper both paths call); add a test-answer-js case that calls unitAfter then moneyInput and checks inputmode. Push it; when that Gate is green, merge (this approval covers that head if the only change is this fix and its test).
+
