@@ -542,8 +542,10 @@ const endGame = MaffsLock.finishOnce(function () {
   saveBest(score); renderLB();
 });
 
-function getBest() { return parseInt(localStorage.getItem('pf_best') || '0'); }
-function saveBest(s) { const prev=getBest();if(s > prev){localStorage.setItem('pf_best', s);mfg('personal_best_set',{game_slug:'percentage-flip',level:gameLevel,score:s,previous_best:prev});} document.getElementById('best').textContent = getBest(); }
+// One best per level (BEST-KEY-PER-LEVEL): the old shared pf_best is carried once to the default level, KS3, and left alone.
+function bestKey(){var k='pf_best_'+gameLevel;try{if(localStorage.getItem(k)===null&&gameLevel==='ks3'&&localStorage.getItem('pf_best')!==null)localStorage.setItem(k,localStorage.getItem('pf_best'));}catch(e){}return k;}
+function getBest() { return parseInt(localStorage.getItem(bestKey()) || '0'); }
+function saveBest(s) { const prev=getBest();if(s > prev){localStorage.setItem(bestKey(), s);mfg('personal_best_set',{game_slug:'percentage-flip',level:gameLevel,score:s,previous_best:prev});} document.getElementById('best').textContent = getBest(); }
 function renderLB() {
   if (window.MaffsScoreHistory) MaffsScoreHistory.renderTop(document.getElementById('lbList'), 'percentage-flip', gameLevel, 5);
 }
