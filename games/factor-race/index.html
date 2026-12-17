@@ -453,8 +453,10 @@ const endGame = MaffsLock.finishOnce(function () {
   renderLB();
 });
 
-function getBest() { return parseInt(localStorage.getItem('fr_best') || '0'); }
-function saveBest(s) { if(s > getBest()) localStorage.setItem('fr_best', s); }
+// One best per level (BEST-KEY-PER-LEVEL): the old shared fr_best is carried once to the default level, KS3, and left alone.
+function bestKey(){var k='fr_best_'+gameLevel;try{if(localStorage.getItem(k)===null&&gameLevel==='ks3'&&localStorage.getItem('fr_best')!==null)localStorage.setItem(k,localStorage.getItem('fr_best'));}catch(e){}return k;}
+function getBest() { return parseInt(localStorage.getItem(bestKey()) || '0'); }
+function saveBest(s) { if(s > getBest()) localStorage.setItem(bestKey(), s); }
 
 function renderLB() {
   if (window.MaffsScoreHistory) MaffsScoreHistory.renderTop(document.getElementById('lbList'), 'factor-race', gameLevel, 5);
