@@ -1215,7 +1215,7 @@ function showCompletion() { finishGame(); }
 const finishGame = MaffsLock.finishOnce(function () {
   window._ggAbandoned=false;
   var _ttPct=_ttStepCount>0?Math.round(_ttCorrectCount/_ttStepCount*100):0;
-  mfg('game_completed',{game_slug:'tax-theft',level:resolvedLevel,score:_ttCorrectCount,questions_answered:_ttStepCount,accuracy:_ttPct});
+  mfg('game_completed',{game_slug:'tax-theft',level:resolvedLevel,score:_ttCorrectCount,questions_answered:_ttStepCount,questions_correct:_ttCorrectCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('tax-theft','core',_ttCorrectCount,_ttStepCount).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('tax-theft','core',_ttCorrectCount);}}
   var _ttPbKey='tax-theft_best_core';var _ttOldBest=parseInt(localStorage.getItem(_ttPbKey)||'0');
   if(_ttCorrectCount>_ttOldBest){mfg('personal_best_set',{game_slug:'tax-theft',level:resolvedLevel,score:_ttCorrectCount,previous_best:_ttOldBest});localStorage.setItem(_ttPbKey,_ttCorrectCount);}

@@ -23,19 +23,13 @@ ROOT = os.path.dirname(HERE)
 NOT_YET = set([
     'fermi-lab',
     'glorious-gantt',
-    'graph-sketcher',
-    'growth-and-decay',
     'higher-power',
-    'percentage-flip',
     'prime-factorisation',
     'quadratic-factoriser',
     'regression-rumble',
     'stat-attack',
-    'suvat',
-    'tax-theft',
     'test-the-claim',
     'trig-wars',
-    'trig-worms',
 ])
 
 CALL = re.compile(r'''(?<![\w$.])(?:mfg|ev)\s*\(\s*['"]game_completed['"]\s*,\s*\{''')
