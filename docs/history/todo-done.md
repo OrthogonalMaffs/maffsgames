@@ -5146,3 +5146,7 @@ Moved by LB-LEVELS, 17 Dec 2026 (the row as it stood; Project Claude ruled it 17
 Moved by D-BY-DX-AA-MEASURE, 17 Dec 2026 (the row as it stood; its fix: the driver's route answers the check step, so the measurement finishes):
 
 | D-BY-DX-AA-MEASURE | **`d-by-dx-why`: its large-screen measurement cannot finish, so the game has no start picture** (found in START-PICTURES, 11 Dec 2026). `measure-large-screen.py --only games/d-by-dx-why/` ends `NOT MEASURED TO THE END: 1280x801 seed 3 level alevel variant None start DDX.ui.start('pro-stage-9') (Aa): question 2: the answer was not marked` and writes nothing, so the page's data/large-screen.json entry goes stale the moment its breakpoints change. Find why the answer is not marked in Aa at that stage (the driver or the game), fix it, then take `d-by-dx-why` out of `PARKED` in `scripts/apply-start-art.py` and run the write, the re-measure and `apply-large-screen.py`. | cloud lane |
+
+Moved by EXIT-CONTROL (first batch), 17 Dec 2026 (the row as it stood):
+
+| IN-PLAY-EXIT-GAP | **89 games have no in-play way back to their own start** (CORE-PAPER-EXIT, 17 Nov 2026; listed only). The list, method and exclusions: `docs/audits/in-play-exit-gap-2026-11.md`. | Project Claude to prioritise; Jon rules |
