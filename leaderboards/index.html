@@ -78,6 +78,7 @@
   .gc-name:hover{color:var(--teal);}
   .gc-levels{display:flex;gap:5px;flex-wrap:wrap;}
   .gc-level-pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:12px;background:var(--paper);color:var(--muted);border:1px solid var(--line-strong);cursor:pointer;font-family:inherit;}
+  .gc-level-tag{cursor:default;}
   .gc-level-pill.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
   /* Level tags take site.css's level colours; the chosen one has an ink ring. */
   .gc-level-pill[data-level="year6"]{--lv:var(--y6);}
@@ -431,6 +432,13 @@ function renderCardBody(card, slug, level){
   });
 }
 
+/* The tag a one-board card shows (LB-LEVELS, 17 Dec 2026): its single board's level name, so a game with one level says which
+   (GCSE, Year 6); a game whose one board is 'all' says nothing (levelName('all') is ''). A game with several boards shows pills
+   instead. nameOf is levelName; scripts/check-leaderboard-coverage.js runs this function over every registry row. */
+function cardLevelTag(levels, nameOf){
+  return levels.length === 1 ? (nameOf(levels[0]) || '') : '';
+}
+
 function buildCard(game){
   var card = document.createElement('div');
   card.className = 'game-card';
@@ -448,12 +456,13 @@ function buildCard(game){
     '<div class="gc-head">' +
       '<a class="gc-name" href="../games/' + game.slug + '/">' + game.name + '</a>' +
     '</div>' +
-    (game.levels.length > 1 ? '<div class="gc-levels">' + levelPillsHTML + '</div>' : '') +
+    (game.levels.length > 1 ? '<div class="gc-levels">' + levelPillsHTML + '</div>'
+      : (cardLevelTag(game.levels, levelName) ? '<div class="gc-levels"><span class="gc-level-pill gc-level-tag" data-level="' + game.levels[0] + '">' + cardLevelTag(game.levels, levelName) + '</span></div>' : '')) +
     '<div class="gc-ath" style="display:none"></div>' +
     '<div class="gc-week-label">Last 7 days</div>' +
     '<div class="gc-rows"><div class="gc-loading">&nbsp;</div></div>';
 
-  card.querySelectorAll('.gc-level-pill').forEach(function(pill){
+  card.querySelectorAll('button.gc-level-pill').forEach(function(pill){
     pill.addEventListener('click', function(){
       card.querySelectorAll('.gc-level-pill').forEach(function(p){ p.classList.remove('active'); });
       pill.classList.add('active');
