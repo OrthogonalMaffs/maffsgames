@@ -73,6 +73,13 @@
  *                                      takes it off (a box the game shares between money and other
  *                                      questions). Returns the input. Every game that marks with money()
  *                                      calls it (scripts/check-banks.py).
+ *   MaffsAnswer.unitAfter(input, text, words)  the unit the number is typed in, drawn inside the box's right edge
+ *                                      in its own font and colour (UNIT-AFTER, 17 Dec 2026): 'k' for thousands of
+ *                                      pounds, 'p' for pence, '\u00d7100'. `words` is what a screen reader hears
+ *                                      (default the text) and is added to the aria-label; the typing keeps clear of
+ *                                      it. The same wrapper as moneyInput() (so '\u00a3 [ ] k' is both calls), with its
+ *                                      layout, hidden state and re-measure hooks. A falsy text takes it off (a box shared
+ *                                      between questions). Returns the input. It marks nothing: the key is unchanged.
  *   MaffsAnswer.message(result, raw, opts)  the words to show for 'format' / 'unreadable';
  *                                      opts.currency ('£' or '€') for money, opts.dp for decimal,
  *                                      opts.sf when the question states significant figures (the
@@ -252,7 +259,9 @@
     '.maffs-money[hidden]{display:none!important}' +
     '.maffs-money-sign{position:absolute;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;' +
     'user-select:none;-webkit-user-select:none;line-height:1}' +
-    '.maffs-money-off>.maffs-money-sign{display:none}';
+    '.maffs-money-off>.maffs-money-sign{display:none}' +
+    '.maffs-unit{position:absolute;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;' +
+    'user-select:none;-webkit-user-select:none;line-height:1}';
   var WORDS = { '£': 'in pounds', '€': 'in euros' };
   var boxes = [];
 
@@ -302,15 +311,75 @@
     var m = input.maffsMoney;
     if (!input.isConnected) return;
     moneyLayout(input);
-    var was = input.style.paddingLeft;
+    var wasL = input.style.paddingLeft, wasR = input.style.paddingRight;
     input.style.paddingLeft = '';
-    if (!m.currency) return;
-    var cs = getComputedStyle(input), s = m.sign.style, pad = parseFloat(cs.paddingLeft) || 0;
-    s.fontFamily = cs.fontFamily; s.fontSize = cs.fontSize; s.fontWeight = cs.fontWeight; s.color = cs.color;
-    s.left = (parseFloat(cs.borderLeftWidth) || 0) + pad + 'px';
-    var sw = m.sign.offsetWidth;
-    if (!sw) { input.style.paddingLeft = was; return; }   // not shown just now: measured again once it is
-    input.style.paddingLeft = pad + sw + 0.15 * (parseFloat(cs.fontSize) || 16) + 'px';
+    input.style.paddingRight = '';
+    if (!m.currency && !m.unitText) return;
+    var cs = getComputedStyle(input), fs = parseFloat(cs.fontSize) || 16;
+    function face(el) { var s = el.style; s.fontFamily = cs.fontFamily; s.fontSize = cs.fontSize; s.fontWeight = cs.fontWeight; s.color = cs.color; }
+    if (m.currency) {
+      var pad = parseFloat(cs.paddingLeft) || 0;
+      face(m.sign);
+      m.sign.style.left = (parseFloat(cs.borderLeftWidth) || 0) + pad + 'px';
+      var sw = m.sign.offsetWidth;
+      if (!sw) input.style.paddingLeft = wasL;   // not shown just now: measured again once it is
+      else input.style.paddingLeft = pad + sw + 0.15 * fs + 'px';
+    }
+    if (m.unitText) {
+      var padR = parseFloat(cs.paddingRight) || 0;
+      face(m.unit);
+      m.unit.style.right = (parseFloat(cs.borderRightWidth) || 0) + padR + 'px';
+      var uw = m.unit.offsetWidth;
+      if (!uw) input.style.paddingRight = wasR;
+      else input.style.paddingRight = padR + uw + 0.25 * fs + 'px';
+    }
+  }
+
+  // The box the game made, in its wrapper, with a place for the sign before it and the unit after it. One layer for
+  // both, so the layout, the hidden state and the re-measure hooks are the same (UNIT-AFTER, 17 Dec 2026).
+  function box(input) {
+    var m = input.maffsMoney;
+    if (m) return m;
+    moneyStyles();
+    var display = input.isConnected ? getComputedStyle(input).display : '';
+    var wrap = document.createElement('span'), sign = document.createElement('span'), unit = document.createElement('span');
+    wrap.className = 'maffs-money';
+    sign.className = 'maffs-money-sign';
+    sign.setAttribute('aria-hidden', 'true');
+    unit.className = 'maffs-unit';
+    unit.setAttribute('aria-hidden', 'true');
+    if (input.parentNode) input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(sign);
+    wrap.appendChild(input);
+    wrap.appendChild(unit);
+    // A keypad's or calculator's "typing here" tag already beside the box (mounted first) moves in with it.
+    while (wrap.nextElementSibling && /-cue-answer/.test(wrap.nextElementSibling.className)) wrap.appendChild(wrap.nextElementSibling);
+    wrap.hidden = input.hidden;
+    m = input.maffsMoney = { wrap: wrap, sign: sign, unit: unit, label: input.getAttribute('aria-label'), currency: null,
+                             unitText: '', unitWords: '', display: display, laid: false };
+    if (window.MutationObserver) {
+      new MutationObserver(function () { wrap.hidden = input.hidden; moneySync(input); })
+        .observe(input, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    input.addEventListener('focus', function () { moneySync(input); });
+    boxes.push(input);
+    // A box made off the page (built, then added): placed on the next frame, once it is in.
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { moneySync(input); });
+    return m;
+  }
+
+  // The label: the game's own, then the currency's words, then the unit's.
+  function boxLabel(input) {
+    var m = input.maffsMoney, ph = input.getAttribute('placeholder'), words = WORDS[m.currency];
+    var base = m.label || (ph && /[a-z]/i.test(ph) ? ph : 'Your answer');   // a placeholder in words ("Enter amount"), not "?"
+    if (!m.currency && !m.unitText) {
+      if (m.label === null) input.removeAttribute('aria-label'); else input.setAttribute('aria-label', m.label);
+      return;
+    }
+    var out = base;
+    if (words && out.indexOf(words) < 0) out += ' ' + words;
+    if (m.unitText && out.indexOf(m.unitWords) < 0) out += ', ' + m.unitWords;
+    input.setAttribute('aria-label', out);
   }
 
   function moneyInput(input, currency) {
@@ -318,48 +387,40 @@
     var m = input.maffsMoney;
     if (!m) {
       if (!currency) return input;
-      moneyStyles();
-      var display = input.isConnected ? getComputedStyle(input).display : '';
       input.type = 'text';
       if (input.getAttribute('inputmode') !== 'none') input.setAttribute('inputmode', 'decimal');
       input.setAttribute('autocomplete', 'off');
-      var wrap = document.createElement('span'), sign = document.createElement('span');
-      wrap.className = 'maffs-money';
-      sign.className = 'maffs-money-sign';
-      sign.setAttribute('aria-hidden', 'true');
-      if (input.parentNode) input.parentNode.insertBefore(wrap, input);
-      wrap.appendChild(sign);
-      wrap.appendChild(input);
-      // A keypad's or calculator's "typing here" tag already beside the box (mounted first) moves in with it.
-      while (wrap.nextElementSibling && /-cue-answer/.test(wrap.nextElementSibling.className)) wrap.appendChild(wrap.nextElementSibling);
-      wrap.hidden = input.hidden;
-      m = input.maffsMoney = { wrap: wrap, sign: sign, label: input.getAttribute('aria-label'), currency: null,
-                               display: display, laid: false };
-      if (window.MutationObserver) {
-        new MutationObserver(function () { wrap.hidden = input.hidden; moneySync(input); })
-          .observe(input, { attributes: true, attributeFilter: ['hidden'] });
-      }
-      input.addEventListener('focus', function () { moneySync(input); });
-      boxes.push(input);
-      // A box made off the page (built, then added): placed on the next frame, once it is in.
-      if (window.requestAnimationFrame) requestAnimationFrame(function () { moneySync(input); });
+      m = box(input);
     }
     if (m.currency === currency) { moneySync(input); return input; }   // nothing changes; measured again if shown since
     m.currency = currency;
     m.sign.textContent = currency || '';
     m.wrap.classList.toggle('maffs-money-off', !currency);
-    var ph = input.getAttribute('placeholder'), words = WORDS[currency];
-    var base = m.label || (ph && /[a-z]/i.test(ph) ? ph : 'Your answer');   // a placeholder in words ("Enter amount"), not "?"
-    if (!currency) {
-      if (m.label === null) input.removeAttribute('aria-label'); else input.setAttribute('aria-label', m.label);
-    } else {
-      input.setAttribute('aria-label', !words || base.indexOf(words) >= 0 ? base : base + ' ' + words);
+    boxLabel(input);
+    moneySync(input);
+    return input;
+  }
+
+  // unitAfter(input, text, words): the unit the number is in, drawn inside the box's right edge in the box's own font
+  // and colour ("k" for thousands of pounds, "p" for pence, "×100"). `words` is what a screen reader hears (default
+  // the text). A falsy text takes it off. The box keeps its place, its width and its keypad (UNIT-AFTER).
+  function unitAfter(input, text, words) {
+    text = text || '';
+    var m = input.maffsMoney;
+    if (!m) {
+      if (!text) return input;
+      m = box(input);
     }
+    words = text ? (words || text) : '';
+    if (m.unitText === text && m.unitWords === words) { moneySync(input); return input; }
+    m.unitText = text; m.unitWords = words;
+    m.unit.textContent = text;
+    boxLabel(input);
     moneySync(input);
     return input;
   }
 
   window.MaffsAnswer = { money: money, decimal: decimal, exact: exact, fraction: fraction,
     fractionOrDecimal: fractionOrDecimal, fractionForm: fractionForm, parse: parse, message: message,
-    moneyInput: moneyInput };
+    moneyInput: moneyInput, unitAfter: unitAfter };
 })();
