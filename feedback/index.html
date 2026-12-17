@@ -42,6 +42,7 @@ h1{font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem}
 
 .field select,
 .field input[type="email"],
+.field input[type="search"],
 .field textarea{
   width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--line-strong);border-radius:8px;
   font-family:var(--font-text);font-size:0.92rem;color:var(--ink);
@@ -49,7 +50,9 @@ h1{font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem}
 }
 .field select:focus,
 .field input[type="email"]:focus,
+.field input[type="search"]:focus,
 .field textarea:focus{outline:none;border-color:var(--teal)}
+.field input[type="search"]{margin-bottom:0.5rem}
 .field textarea{min-height:140px}
 .field textarea::placeholder{color:var(--muted);opacity:1}
 
@@ -78,6 +81,7 @@ h1{font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem}
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/page-bar.css">
+<script src="/schools/assets/search.js"></script>
 <script src="/schools/assets/site-nav.js"></script>
 </head>
 <body>
@@ -121,6 +125,8 @@ h1{font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem}
 
       <div class="field">
         <label for="game">Which game or escape room? (optional)</label>
+        <input type="search" id="gameFind" autocomplete="off" placeholder="Type to find a game&hellip;" aria-label="Type to find a game or escape room" hidden>
+        <div class="hint" id="gameFindNote" role="status" aria-live="polite" hidden></div>
         <select id="game" name="game">
           <option value="" selected>Not specific to a game</option>
         </select>
@@ -165,6 +171,42 @@ h1{font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem}
 // menu keeps only "Not specific to a game" and the form still sends.
 // scripts/check-feedback-options.py fails if the selectors below stop
 // matching the portal or hub markup.
+// Fill the menu with the entries a query finds (all of them for an empty query). The chosen option always stays, so what
+// the student picked is what the form sends. Returns {shown, fuzzy}.
+function renderMenu(select, entries, query) {
+  const keep = select.value;
+  let shown = entries, fuzzy = false;
+  if (query.trim() && window.MaffsSearch) {
+    const r = MaffsSearch.filter(entries.map(e => e.card).filter(Boolean), query);
+    const found = new Set(r.cards);
+    fuzzy = r.fuzzy;
+    shown = entries.filter(e => found.has(e.card));
+  }
+  select.querySelectorAll('optgroup').forEach(g => g.remove());
+  ['Games', 'Escape rooms'].forEach(label => {
+    const g = document.createElement('optgroup');
+    g.label = label;
+    entries.filter(e => e.group === label && (shown.includes(e) || e.value === keep))
+      .forEach(e => g.appendChild(new Option(e.title, e.value)));
+    if (g.children.length) select.appendChild(g);
+  });
+  select.value = keep;
+  return { shown, fuzzy };
+}
+
+function wireFind(select, entries) {
+  const box = document.getElementById('gameFind'), note = document.getElementById('gameFindNote');
+  if (!box || !window.MaffsSearch) return;   // no search rule loaded: the plain menu, as before
+  box.hidden = false;
+  box.addEventListener('input', () => {
+    const { shown, fuzzy } = renderMenu(select, entries, box.value);
+    const asked = box.value.trim() !== '';
+    note.hidden = !asked || (shown.length > 0 && !fuzzy);
+    note.textContent = !asked ? '' : shown.length === 0 ? 'No game or escape room matches that. Try another word.'
+      : fuzzy ? 'Did you mean one of these?' : '';
+  });
+}
+
 async function buildGameMenu() {
   const select = document.getElementById('game');
   try {
@@ -178,28 +220,27 @@ async function buildGameMenu() {
     portal.querySelectorAll('.game-card').forEach(card => {
       const title = card.querySelector('.card-title');
       const m = new URL(card.getAttribute('href'), location.origin + '/').pathname.match(/^\/games\/([^/]+)\/$/);
-      if (m && title && !games.has(m[1])) games.set(m[1], title.textContent.trim());
+      if (m && title && !games.has(m[1])) games.set(m[1], { title: title.textContent.trim(), card });
     });
 
     const rooms = new Map();
     hub.querySelectorAll('.room-card').forEach(card => {
       const title = card.querySelector('h3');
       const m = new URL(card.getAttribute('href'), location.origin + '/escape-rooms/').pathname.match(/^\/escape-rooms\/([^/]+)\/$/);
-      if (m && title && !rooms.has(m[1])) rooms.set(m[1], title.textContent.trim());
+      if (m && title && !rooms.has(m[1])) rooms.set(m[1], { title: title.textContent.trim(), card });
     });
 
     if (!games.size || !rooms.size) throw new Error('no cards found');
 
-    const group = (label, entries, prefix) => {
-      const g = document.createElement('optgroup');
-      g.label = label;
-      [...entries].sort((a, b) => a[1].localeCompare(b[1])).forEach(([slug, title]) => {
-        g.appendChild(new Option(title, prefix + slug));
-      });
-      return g;
-    };
-    select.appendChild(group('Games', games, ''));
-    select.appendChild(group('Escape rooms', rooms, 'escape-room:'));
+    // The type-to-find box (FEEDBACK-FIND, Jon, 11 Dec 2026) filters this list with MaffsSearch, the portal's own rule
+    // (schools/assets/search.js: its matching and its synonym groups, never a second copy), over the cards just read, so a name
+    // found on the portal is found here. The box has no name, so it is never sent with the form.
+    const entries = [];
+    games.forEach(({ title, card }, slug) => entries.push({ value: slug, title, group: 'Games', card }));
+    rooms.forEach(({ title, card }, slug) => entries.push({ value: 'escape-room:' + slug, title, group: 'Escape rooms', card }));
+    entries.sort((a, b) => a.title.localeCompare(b.title));
+    renderMenu(select, entries, '');
+    wireFind(select, entries);
   } catch (err) {
     return; // leave only the default option
   }
