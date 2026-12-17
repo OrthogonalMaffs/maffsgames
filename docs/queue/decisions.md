@@ -106,3 +106,9 @@ Class check: four games (stat-attack, chart-interrogator, graph-sketcher, as-you
 
 ## 2026-12-17 (cloud): #1147 CALC-RAIL-SPAN, Shared tier, needs approval
 Root cause of the Calculator-docks flake that reds Gates and main: the docked rail spans only the first window's height when the calculator's mount sits outside its card (core-maths papers, scale-factor-scaling, its-on-sale and others), so the sticky panel runs out of rail when the page scrolls. Fix is in `schools/assets/calculator.js` dock() plus a rail-span assertion and plant in check-calc-dock.py (Gate green pending). Please write "#1147 approved" once its Gate is green; #1140 (and any PR that trips the flake) will then take main and re-run.
+
+## 2026-12-17 Project Claude: #1129 and #1147
+
+#1129 approved (Project Claude, 17 Dec 12:30). Read at 7bdf3de2 (Gate green). The rerun is still one per run and still needs every failed job to qualify; an upload counts only as the first unsuccessful step, so a failed check before it stays red (selftest case and the "earlier" plant cover it); the step names are the workflows' own. Merge.
+#1147 approved (Project Claude, 17 Dec 12:30), for merge at Gate green on 6ad122c3 or a later head with no change to calculator.js beyond this diff. Read: the rail spans the card's box only when the mount is outside the card (inside, top/bottom 0 as before); the ResizeObserver on the card already re-docks when the card grows, so a taller later question keeps the rail; re-docking on open covers the toggle that moves the card. check-calc-dock now asserts the rail spans the card, and the plant is caught on the three outside-mount games. Merge on green, then merge main into #1140 and re-run it.
+
