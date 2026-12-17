@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Scroll reveal (feedback and Next scroll through MaffsScroll.reveal, never a direct scrollIntoView / scrollBy; every page that calls it or loads keypad.js loads scroll.js; faults planted and caught) | --selftest && --check
 # ci-deps: games/ the-6-ps/index.html schools/assets/ escape-rooms/assets/engine.js
+# ci-deps: per-page
 """Feedback and Next are brought into view by one shared helper, schools/assets/scroll.js (SCROLL-REVEAL, 27 Oct 2026).
 
 The fault (#566): a page scrolled its feedback into view once, before the maths font arrived; the working grew and

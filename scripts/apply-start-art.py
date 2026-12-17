@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Start pictures (every listed game opens with its own start art or its cover from docs/art/covers/, written once into its start container; the file present, one picture, the shared stylesheet linked; planted faults caught) | --selftest && --check
 # ci-deps: games/ docs/art/covers/ schools/assets/start-art.css .claude/rules/game-roster.md scripts/check-meta.py
+# ci-deps: per-page
 """Write every game's start-screen cover, and check them (contract START-PICTURES, 11 Dec 2026).
 
     python scripts/apply-start-art.py              # write

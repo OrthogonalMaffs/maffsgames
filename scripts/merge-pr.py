@@ -695,9 +695,30 @@ def pr_files(api, pr):
     return _file_names(got, "the PR") if got else set()
 
 
-def overlap_gate(deps, dmap, P, M):
+def own_page(path):
+    """('games', slug) or ('escape-rooms', room) for a file in that game's or room's own folder, else None (a shared asset,
+    escape-rooms/assets, a file directly under games/, a doc, a CI file)."""
+    parts = path.split("/")
+    if len(parts) >= 3 and parts[0] in ("games", "escape-rooms") and parts[1] != "assets":
+        return parts[0], parts[1]
+    return None
+
+
+def _other_pages_dropped(real, mine_p):
+    """PER-PAGE-DEPS: for a check that judges each page by itself, main's files (`real`) left after dropping those in another
+    game's or room's own folder, provided every file of the PR that the check reads (`mine_p`) is itself in a game's or
+    room's own folder. A PR that also changes a shared file the check reads stays strict: the new shared file meets
+    the other page's new version nowhere else."""
+    pages = {own_page(f) for f in mine_p}
+    if None in pages:
+        return list(real)
+    return [f for f in real if own_page(f) is None or own_page(f) in pages]
+
+
+def overlap_gate(deps, dmap, P, M, strict=False):
     """None when nothing in M (the files main's merges changed since the Gate's run began) is read by a check the PR's
-    Gate ran, else the reason. P: the paths the PR changes. Pure, apart from deps' own reads."""
+    Gate ran, else the reason. P: the paths the PR changes. Pure, apart from deps' own reads. A check whose header declares
+    "# ci-deps: per-page" ignores another game's or room's own files (PER-PAGE-DEPS); `strict` turns that off."""
     both = sorted(set(P) & set(M))
     if both:
         return "both change %s" % ", ".join(both[:3])
@@ -710,12 +731,17 @@ def overlap_gate(deps, dmap, P, M):
     for s in sorted(set(picked_p) & set(picked_m)):
         real = [x for x in picked_m[s] if not x.startswith("always runs: ")]
         mine_p = [x for x in picked_p[s] if not x.startswith("always runs: ")]
+        if real and mine_p and dmap[s].get("per_page") and not strict:
+            real = _other_pages_dropped(real, mine_p)
         if real and mine_p:   # a check can only find something new where it reads a file of the PR and a file of main
             return "%s ran in this Gate and reads %s" % (s.replace("scripts/", ""), ", ".join(real[:3]))
     for s, info in sorted(dmap.items()):
-        if info["selective"] or not any(deps.in_deps(p, info["deps"]) for p in P):
+        mine_p = [p for p in P if deps.in_deps(p, info["deps"])]
+        if info["selective"] or not mine_p:
             continue
         hit = [f for f in sorted(M) if deps.in_deps(f, info["deps"])]
+        if hit and info.get("per_page") and not strict:
+            hit = _other_pages_dropped(hit, mine_p)
         if hit:
             return "%s runs on every PR and reads %s" % (s.replace("scripts/", ""), ", ".join(hit[:3]))
     return None
@@ -769,16 +795,25 @@ def check_overlap(api, pr, stale, deps=None, since=None, files_of=None, head_now
         return False, ("cannot tell whether main's newer merges touch what this PR's checks read: %s. Not guessed: merge main "
                        "into the branch and let the checks re-run (AGENTS.md:58)" % e)
     n = len({c["sha"] for c in commits})
-    return True, ("main gained %d merge(s) since this PR's checks began (%s); none touches what its checks read"
-                  % (n, ", ".join(c["sha"][:7] for c in commits[:5])))
+    passed = []
+    for what, t in stale:
+        if what == "Gate":
+            passed += [c for c in commits if c["at"] >= _when(t) and overlap_gate(deps, dmap, P, sorted(c["files"]), strict=True)]
+    note = ""
+    if passed:
+        note = ("; passed over because every check that reads them judges each page by itself (PER-PAGE-DEPS): %s"
+                % ", ".join("%s (%s)" % (c["sha"][:7], c["title"]) for c in passed[:5]))
+    return True, ("main gained %d merge(s) since this PR's checks began (%s); none touches what its checks read%s"
+                  % (n, ", ".join(c["sha"][:7] for c in commits[:5]), note))
 
 
 _SMART_MEMO = {}
 
 
-def smart_cases(newest_only=False):
+def smart_cases(newest_only=False, cross_declared=False):
     """SMART-GUARD: -> list of (name, ok, detail, plants). Real ci-deps map, injected merges and PR files, so the verdicts are
-    the ones production gives. `newest_only` is the planted fault: only main's newest merge is read."""
+    the ones production gives. `newest_only` is the planted fault: only main's newest merge is read; `cross_declared` is the
+    planted fault of a check that compares pages (check-levels) wrongly declared per-page."""
     out, deps = [], ci_deps()
     if "dmap" not in _SMART_MEMO:   # the map is the slow part: built once for the cases and both plants
         _SMART_MEMO["dmap"] = deps.dependency_map()
@@ -792,13 +827,13 @@ def smart_cases(newest_only=False):
     def commit(sha, *files, at=T1):
         return {"sha": sha * 40, "title": "merge " + sha, "at": at, "files": list(files)}
 
-    def run(P, merges, stale=(("Gate", T0),), head="a" * 40, since=None):
+    def run(P, merges, stale=(("Gate", T0),), head="a" * 40, since=None, dm=None):
         def got(api, h):
             if since is not None:
                 raise since
             return merges[:1] if newest_only else merges
         return check_overlap(None, pr, [(w, _iso(t)) for w, t in stale], deps=deps, since=got,
-                             files_of=lambda api, p: set(P), head_now=lambda: head, dmap=dmap)
+                             files_of=lambda api, p: set(P), head_now=lambda: head, dmap=dm or dmap)
 
     # Built at run time: ci-deps.py reads a path written in a script as that script's input, and this script must not
     # become a verifier that every PR touching these games has to run.
@@ -809,8 +844,25 @@ def smart_cases(newest_only=False):
     case("(SMART-GUARD) a one-game PR and a docs-only merge: the Gate stands, the log line says none touches what it read",
          ok and "none touches what its checks read" in why, why)
     ok, why = run([game], [commit("b", other)])
-    case("(SMART-GUARD) a one-game PR and a merge to another game's page: stale, as a verifier that reads every game page (the map "
-         "says apply-start-art does) reads both; kept strict, not assumed per-page", not ok and "apply-start-art" in why, why, "overlap")
+    case("(PER-PAGE-DEPS) a one-game PR and a merge to another game's page: stale while any shared check that reads both is "
+         "not declared per-page (the real map's check-levels, check-question-id and others compare pages)",
+         not ok and "ran in this Gate and reads" in why, why, "perpage")
+    allpp = {k: dict(v, per_page=True) for k, v in dmap.items()}
+    ok, why = run([game], [commit("b", other)], dm=allpp)
+    case("(PER-PAGE-DEPS) every check per-page: another game's page does not stale the Gate, and the log names the merge passed over",
+         ok and ("b" * 7) in why and "judges each page by itself" in why, why)
+    cross = "scripts/check-levels.py"
+    one_cross = dict(allpp, **{cross: dict(dmap[cross], per_page=cross_declared)})
+    ok, why = run([game], [commit("b", other)], dm=one_cross)
+    case("(PER-PAGE-DEPS) every check per-page but check-levels, which compares pages: stale, naming it",
+         not ok and "check-levels" in why, why, "cross")
+    ok, why = run([game], [commit("b", game)], dm=allpp)
+    case("(PER-PAGE-DEPS) every check per-page and a merge to the PR's own game: stale", not ok, why, "overlap")
+    ok, why = run([game], [commit("b", shared)], dm=allpp)
+    case("(PER-PAGE-DEPS) every check per-page and a shared asset: stale", not ok, why, "overlap")
+    ok, why = run([game, shared], [commit("b", other)], dm=allpp)
+    case("(PER-PAGE-DEPS) a PR that also changes a shared file its checks read stays strict against another game's page: stale",
+         not ok, why, "sharedpr")
     ok, why = run([game], [commit("b", "/".join(("games", g1, "questions.js")))])
     case("(SMART-GUARD) two PRs on the same game: stale", not ok and g1 in why, why, "overlap")
     ok, why = run([game], [commit("b", shared)])
@@ -2781,16 +2833,26 @@ def selftest():
     for name, ok, detail, _ in smart_cases():
         print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
         bad += not ok
-    want, real_gate, real_phone = smart_cases(), overlap_gate, overlap_phone
+    want, real_gate, real_phone, real_drop = smart_cases(), overlap_gate, overlap_phone, _other_pages_dropped
     for key, label in (("overlap", "an overlap ignored (the judge always lets a merge through)"),
-                       ("newest", "only main's newest merge read")):
+                       ("newest", "only main's newest merge read"),
+                       ("perpage", "every check treated as per-page (the flag ignored the lenient way)"),
+                       ("cross", "check-levels, which compares pages, declared per-page"),
+                       ("sharedpr", "a PR's shared-file change not keeping the check strict")):
         if key == "overlap":
             globals()["overlap_gate"] = lambda *a, **k: None
             globals()["overlap_phone"] = lambda *a, **k: None
+        if key == "perpage":
+            globals()["overlap_gate"] = lambda deps, dmap, P, M, strict=False: real_gate(
+                deps, {k: dict(v, per_page=True) for k, v in dmap.items()}, P, M, strict)
+        if key == "sharedpr":
+            globals()["_other_pages_dropped"] = lambda real, mine_p: [
+                f for f in real if own_page(f) is None or own_page(f) in {own_page(m) for m in mine_p}]
         try:
-            got = smart_cases(newest_only=(key == "newest"))
+            got = smart_cases(newest_only=(key == "newest"), cross_declared=(key == "cross"))
         finally:
             globals()["overlap_gate"], globals()["overlap_phone"] = real_gate, real_phone
+            globals()["_other_pages_dropped"] = real_drop
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in got if not ok}
         missed = [n for n in must if n not in failed]

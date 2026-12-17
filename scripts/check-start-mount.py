@@ -1,3 +1,4 @@
+# ci-deps: per-page
 """Does every game carry the one standard start-screen mount, in its start screen, and only there?
 
 Canon 7.5.4. Site-wide start-screen notes (the first: the answer counts) mount on `<div class="maffs-start-note"

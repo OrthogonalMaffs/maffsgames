@@ -37,6 +37,10 @@ A verifier's dependencies, derived from its source and the pages it tests:
   - every path its own "# ci-deps:" header names (a dependency the derivation cannot see; a games/<slug>/
     folder there counts as a game it names; a pattern with "*", such as docs/lock-bank-batch*.txt, matches as a
     glob, so a file added later is covered). No central per-verifier rule: a verifier declares its own.
+  - "# ci-deps: per-page" (PER-PAGE-DEPS, 16 Dec 2026): the check judges each game's or room's page by itself, so its
+    finding on one page uses nothing from another's own files. It only narrows merge-pr.py's staleness test (another
+    game's merge no longer sends this PR back); it selects nothing and counts as no declared input. Declared only after
+    the check's code was read for a count, a uniqueness test, a comparison or a total across pages.
   - "# ci-deps: any-page" (CI-DEPS-ANY-PAGE, 21 Nov 2026), for a site-wide page scanner: selected by a change to a
     served page (an .html outside docs/, scripts/ and tools/), to anything under schools/assets/, escape-rooms/assets/
     or data/, or to any other file a served page loads (page_deps: parents/guide.css, a room's room.js); never by a
@@ -72,6 +76,7 @@ WIDE = {"", ".", "..", "games", "schools", "schools/assets", "docs", "data", "sc
         # contract folders: a verifier that reads a contract declares that file in # ci-deps (VERIFIER-SPLIT)
         "docs/handover/contracts", "docs/history/contracts"}
 ANY_PAGE = "any-page"       # the "# ci-deps:" token for a site-wide page scanner
+PER_PAGE = "per-page"       # the "# ci-deps:" token for a check that judges each game's or room's page by itself (PER-PAGE-DEPS)
 ANY_PAGE_PREFIXES = ("schools/assets/", "escape-rooms/assets/", "data/")
 NOT_SERVED = ("docs/", "scripts/", "tools/")
 ASSET_EXT = (".js", ".css", ".json", ".csv", ".txt", ".svg", ".png", ".webp", ".jpg", ".woff2", ".woff", ".mjs")
@@ -390,6 +395,8 @@ def dependency_map():
         paths, lits = script_deps(s)
         games = named_games(lits, slugs)
         extra = declared.get(s, set())               # its own '# ci-deps:' header
+        per_page = PER_PAGE in extra                 # a merge-staleness fact only: it selects nothing and declares no input
+        extra = extra - {PER_PAGE}
         games |= {m.group(1) for m in (re.match(r"games/([a-z0-9-]+)/?$", d) for d in extra) if m and m.group(1) in slugs}
         deps = set(paths) | literal_paths(lits) | extra
         hazards = []
@@ -407,7 +414,8 @@ def dependency_map():
         any_page = ANY_PAGE in extra
         deps.discard(ANY_PAGE)
         always = always_reason(hazards, games, pages, s in libs and "--selftest" in cmd, extra)
-        out[s] = {"deps": deps, "games": games, "always": always, "selective": sel, "label": label, "any_page": any_page}
+        out[s] = {"deps": deps, "games": games, "always": always, "selective": sel, "label": label, "any_page": any_page,
+                  "per_page": per_page}
     return out
 
 
@@ -1072,6 +1080,15 @@ def check_header_kinds(check, dmap, sel, always, anyp):
         check("%s %s by %s" % (os.path.basename(s), "selected" if want else "not selected", path),
               s in sel and (s in picked) == want, "")
     check("check-download-labels.py is any-page, not always", dl in anyp and dl not in always, "")
+    # PER-PAGE-DEPS: the token is read, selects nothing, adds no input, and an undeclared check is not per-page
+    pp = {s for s, i in sel.items() if i.get("per_page")}
+    ct, lv = "scripts/check-theme.py", "scripts/check-levels.py"
+    check("per-page: check-theme.py declares it, check-levels.py (compares pages) does not", ct in dmap and dmap[ct]["per_page"]
+          and not dmap[lv]["per_page"], "")
+    check("per-page: the token is no dependency and no declared input (check-theme.py still always runs)",
+          PER_PAGE not in dmap[ct]["deps"] and (dmap[ct]["always"] or ct in always or not dmap[ct]["selective"]), "")
+    check("per-page: a script that declares nothing is per_page False", all(i.get("per_page") is False
+          for s, i in dmap.items() if s not in pp and s in dmap and PER_PAGE not in declared_deps().get(s, ())), "")
 
 
 def main(argv=None):
