@@ -209,6 +209,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
       <span class="intro-txt"><strong>Prime.</strong> Nothing divides it but 1 and itself.</span>
     </div>
     <div class="intro-foot">That's the entire game. Sort them before the timer runs out, and don't break your streak.</div>
+    <div class="calc-row"><span class="calc-badge" data-calc="not-allowed">Non-calculator</span></div>
     <div class="intro-level" id="intro-level">Numbers: <a href="?level=ks3" data-lvl="ks3">2 to 100</a> · <a href="?level=gcse" data-lvl="gcse">up to 9,973</a></div>
   </div>
 
@@ -344,7 +345,7 @@ function dayStr(){const d=new Date();return`${d.getFullYear()}_${d.getMonth()}_$
 function seededRng(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff}}
 function shuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-const LKEY=()=>'poc_lb_'+(gameLevel==='ks3'?'ks3_':'')+dayStr();
+const LKEY=()=>'poc_lb_'+(gameLevel==='ks3'?'':'gcse_')+dayStr();
 // Foundation has its own leaderboard (key ks3); the full set keeps the board it has always had ('all').
 const boardKey=()=>gameLevel==='ks3'?'ks3':'all';
 const TIME_PER_Q=30000;
@@ -575,12 +576,13 @@ function iniCheck(raw){
 // Names stored before initials: past days' lists are removed; in today's list a name that is not initials shows as ---.
 function cleanLists(){
   try{
-    const today=LKEY(), gone=[];
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('poc_lb_')===0&&k.slice(-dayStr().length)!==dayStr())gone.push(k);}
+    const day=dayStr(), gone=[], mine=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('poc_lb_')===0){(k.slice(-day.length)===day?mine:gone).push(k);}}
     gone.forEach(k=>localStorage.removeItem(k));
-    const MI=window.MaffsInitials, arr=loadLB(); let changed=false;
-    arr.forEach(e=>{if(e&&e.name!==ANON&&e.name!=='---'&&!(/^[A-Z]{3}$/.test(e.name)&&!(MI&&MI.isBlocked(e.name)))){e.name='---';changed=true;}});
-    if(changed) localStorage.setItem(today,JSON.stringify(arr));
+    const MI=window.MaffsInitials;
+    mine.forEach(k=>{let arr;try{arr=JSON.parse(localStorage.getItem(k))||[];}catch(e){return;}let changed=false;
+      arr.forEach(e=>{if(e&&e.name!==ANON&&e.name!=='---'&&!(/^[A-Z]{3}$/.test(e.name)&&!(MI&&MI.isBlocked(e.name)))){e.name='---';changed=true;}});
+      if(changed) localStorage.setItem(k,JSON.stringify(arr));});
   }catch(e){}
 }
 function initIniBox(){
