@@ -1101,11 +1101,14 @@ const endGame = MaffsLock.finishOnce(function () {
 });
 
 // ── Persistence ───────────────────────────────────────────────────────────
-function getBest() { return parseInt(localStorage.getItem('ll_best') || '0'); }
+// One best per level (BEST-KEY-PER-LEVEL), for each mode: the old shared ll_best and ll_best_solve are carried once to the default level, A-Level, and left alone.
+function bestKey(){var k='ll_best_'+LEVEL;try{if(localStorage.getItem(k)===null&&LEVEL==='alevel'&&localStorage.getItem('ll_best')!==null)localStorage.setItem(k,localStorage.getItem('ll_best'));}catch(e){}return k;}
+function solveBestKey(){var k='ll_best_solve_'+LEVEL;try{if(localStorage.getItem(k)===null&&LEVEL==='alevel'&&localStorage.getItem('ll_best_solve')!==null)localStorage.setItem(k,localStorage.getItem('ll_best_solve'));}catch(e){}return k;}
+function getBest() { return parseInt(localStorage.getItem(bestKey()) || '0'); }
 
 function saveBest(s) {
   const prev=getBest();
-  if (s > prev){localStorage.setItem('ll_best', s);mfg('personal_best_set',{game_slug:'log-laws',level:LEVEL,mode:'laws',score:s,previous_best:prev});}
+  if (s > prev){localStorage.setItem(bestKey(), s);mfg('personal_best_set',{game_slug:'log-laws',level:LEVEL,mode:'laws',score:s,previous_best:prev});}
   const arr = JSON.parse(localStorage.getItem('ll_scores') || '[]');
   arr.push({ score: s, date: new Date().toLocaleDateString('en-GB') });
   arr.sort((a, b) => b.score - a.score);
@@ -1690,11 +1693,11 @@ waitForKaTeX(buildRefPanels);
   let sStage = 1, sLen = 10, sQueue = [], sIdx = 0, sAnswered = 0, sScore = 0, sStreak = 0, sCorrect = 0;
   let cur = null, curState = 0, wrongMoves = 0, lawsSkip = false, unloadBound = false;
 
-  function getSolveBest() { try { return parseInt(localStorage.getItem('ll_best_solve') || '0', 10); } catch (e) { return 0; } }
+  function getSolveBest() { try { return parseInt(localStorage.getItem(solveBestKey()) || '0', 10); } catch (e) { return 0; } }
   function saveSolveBest(s) {
     const prev = getSolveBest();
     try {
-      if (s > prev) { localStorage.setItem('ll_best_solve', s); mfg('personal_best_set', { game_slug: 'log-laws', level: LEVEL, mode: 'solve', score: s, previous_best: prev }); }
+      if (s > prev) { localStorage.setItem(solveBestKey(), s); mfg('personal_best_set', { game_slug: 'log-laws', level: LEVEL, mode: 'solve', score: s, previous_best: prev }); }
       const arr = JSON.parse(localStorage.getItem('ll_scores_solve') || '[]');
       arr.push({ score: s, date: new Date().toLocaleDateString('en-GB') });
       arr.sort((a, b) => b.score - a.score);
