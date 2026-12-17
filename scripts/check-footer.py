@@ -81,12 +81,19 @@ FOOTER = re.compile(r'<footer\b[^>]*>.*?</footer>', re.S | re.I)
 STYLE = re.compile(r'<style\b[^>]*>(.*?)</style>', re.S | re.I)
 REDIRECT = re.compile(r'http-equiv\s*=\s*["\']refresh|location\.replace\(', re.I)
 SKIP_DIRS = {".git", "node_modules"}
+# Test fixtures are not site pages (_config.yml leaves scripts/ out of the site): the whole folder is skipped, so a new
+# fixture page needs no entry here.
+SKIP_PREFIXES = ("scripts/fixtures/",)
+
+
+def skipped(rel):
+    return bool(set(rel.split("/")[:-1]) & SKIP_DIRS) or rel.startswith(SKIP_PREFIXES)
 
 
 def pages(root):
     for p in sorted(root.rglob("*.html")):
         rel = p.relative_to(root).as_posix()
-        if not (set(rel.split("/")[:-1]) & SKIP_DIRS):
+        if not skipped(rel):
             yield rel
 
 
@@ -129,7 +136,7 @@ def problems(root):
                 break
     for p in sorted(root.rglob("*.css")):
         rel = p.relative_to(root).as_posix()
-        if set(rel.split("/")[:-1]) & SKIP_DIRS or rel == STYLESHEET_PATH:
+        if skipped(rel) or rel == STYLESHEET_PATH:
             continue
         if ".site-footer" in p.read_text(encoding="utf-8"):
             out.append((rel, "stylesheet styles .site-footer (only %s may)" % STYLESHEET_PATH))
