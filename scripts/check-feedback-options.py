@@ -11,6 +11,8 @@ escape-rooms/index.html or the feedback page. It fails if:
   * the escape-rooms hub has no a.room-card with an href and an <h3> inside it,
     or any room card has lost its <h3>
   * the feedback page's script no longer references those selectors
+  * the feedback page's type-to-find box (FEEDBACK-FIND) stops using the shared search rule: it must load
+    /schools/assets/search.js and call MaffsSearch.filter(), and must not carry a synonym list or matching of its own
 
 Paths can be overridden for testing against a temporary copy:
     python scripts/check-feedback-options.py --portal tmp/index.html
@@ -49,12 +51,46 @@ def cards(path, card_class, is_title):
     return p.cards
 
 
+FIND_NEEDLES = ['/schools/assets/search.js', 'MaffsSearch.filter(', 'id="gameFind"']
+
+
+def find_problems(page, where):
+    """The type-to-find box reads the portal's search rule (schools/assets/search.js) and has no second copy of it."""
+    out = [f"{where}: the type-to-find box no longer has {n!r}" for n in FIND_NEEDLES if n not in page]
+    for own in ("SYNONYMS", "levenshtein", "function distance"):
+        if own in page:
+            out.append(f"{where}: carries its own copy of the search rule ({own!r}); use MaffsSearch")
+    return out
+
+
+def selftest(page):
+    plants = [
+        ("search.js not loaded", page.replace('<script src="/schools/assets/search.js"></script>', ''), "/schools/assets/search.js"),
+        ("filter not called", page.replace('MaffsSearch.filter(', 'myFilter('), "MaffsSearch.filter("),
+        ("a second synonym list", page.replace('async function buildGameMenu', 'const SYNONYMS = [];\nasync function buildGameMenu'), "own copy"),
+    ]
+    bad = []
+    if find_problems(page, "page"):
+        bad.append("the unplanted page already fails")
+    for name, planted, expect in plants:
+        got = find_problems(planted, "page")
+        if planted == page or not any(expect in g for g in got):
+            bad.append(f"plant {name!r} not caught ({got})")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--portal", default=BASE / "index.html", type=pathlib.Path)
     ap.add_argument("--hub", default=BASE / "escape-rooms" / "index.html", type=pathlib.Path)
     ap.add_argument("--feedback", default=BASE / "feedback" / "index.html", type=pathlib.Path)
     args = ap.parse_args()
+
+    if args.selftest:
+        bad = selftest(args.feedback.read_text(encoding="utf-8"))
+        print("selftest: " + ("FAIL " + "; ".join(bad) if bad else "PASS (3 plants caught)"))
+        sys.exit(1 if bad else 0)
 
     problems = []
 
@@ -80,6 +116,8 @@ def main():
     for needle in ["'.game-card'", "'.card-title'", "'.room-card'", "'h3'"]:
         if needle not in page:
             problems.append(f"{args.feedback}: script no longer references {needle}")
+
+    problems += find_problems(page, str(args.feedback))
 
     print(f"portal: {len(games)} game cards, {len(slugs)} unique games; "
           f"hub: {len(good_rooms)} escape rooms")
