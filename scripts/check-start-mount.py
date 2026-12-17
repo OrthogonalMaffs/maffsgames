@@ -47,7 +47,7 @@ CONTAINERS = {
     "maths-court": "#startScreen", "matrix-crunch": "#menu", "modular-battle": "#startScreen",
     "moments-master": "#menu", "negative-number-line": "#startScreen", "new-shapes": "#startScreen",
     "normal-navigator": "#menu", "partial-fractions-duel": "#menu", "percentage-flip": "#startScreen",
-    "prime-factorisation": "#startScreen", "prime-or-composite": "#intro-box", "prisoners-dilemma": "#menu",
+    "prime-factorisation": "#startScreen", "prime-or-composite": "#menu", "prisoners-dilemma": "#menu",
     "probability-paradox": "#menu", "probability-pioneer": "#startScreen", "proof-builder": "#menu",
     "proportion-blaster": "#menu", "quadratic-factoriser": "#startScreen", "scale-factor-scaling": "#menu",
     "screening-room": "#startScreen", "sequence-solver": "#menu", "seven-bridges": "#startScreen",

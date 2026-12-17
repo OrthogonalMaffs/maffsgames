@@ -170,6 +170,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prime or Composite"></script>
+<link rel="stylesheet" href="/schools/assets/start-art.css">
 <script src="/schools/assets/large-screen.js" data-need="644" data-need-aa="751" data-pointer="none"></script>
 </head>
 <body>
@@ -194,6 +195,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
     <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
   </div>
 
+  <div id="menu">
   <div class="intro-box" id="intro-box">
     <div class="intro-row">
       <span class="intro-n n-comp">6</span>
@@ -204,7 +206,12 @@ driver did, so the tap-through still meets right and wrong answers. -->
       <span class="intro-txt"><strong>Prime.</strong> Nothing divides it but 1 and itself.</span>
     </div>
     <div class="intro-foot">That's the entire game. Sort them before the timer runs out, and don't break your streak.</div>
-    <div class="maffs-start-note" data-maffs-start-note></div>
+  </div>
+
+  <button class="btn btn-accent" id="start-btn" onclick="startGame()">Start Game</button>
+
+  <img class="start-art" src="/docs/art/covers/prime-or-composite-600.webp" srcset="/docs/art/covers/prime-or-composite-600.webp 600w, /docs/art/covers/prime-or-composite.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
+  <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
 
   <div class="streak-bar" id="streak-bar"></div>
@@ -215,8 +222,6 @@ driver did, so the tap-through still meets right and wrong answers. -->
   </div>
 
   <div class="explain-box" id="explain-box"></div>
-
-  <button class="btn btn-accent" id="start-btn" onclick="startGame()">Start Game</button>
 
   <div class="lb-section">
     <div class="lb-header"><span class="lb-title">Today's Leaderboard</span></div>
@@ -344,6 +349,7 @@ function startGame(){
   qIdx=0;score=0;streak=0;maxStreak=0;correct=0;total=0;
   gameActive=true;
   MaffsLock.newSession();
+  document.getElementById('menu').style.display='none';
   document.getElementById('start-btn').style.display='none';
   document.getElementById('explain-box').style.display='none';
   const introBox=document.getElementById('intro-box');
@@ -508,6 +514,7 @@ function showModal(){
 
 function closeModal(){
   document.getElementById('modal').classList.add('hidden');
+  document.getElementById('menu').style.display='';
   document.getElementById('start-btn').style.display='block';
   document.getElementById('start-btn').textContent='Play Again';
   document.getElementById('big-number').textContent='?';
@@ -574,6 +581,7 @@ function submitToLB(){
   if(v.ini){try{localStorage.setItem('mfg_initials',v.ini);}catch(e){}}
   document.getElementById('modal').classList.add('hidden');
   renderLB(name);
+  document.getElementById('menu').style.display='';
   document.getElementById('start-btn').style.display='block';
   document.getElementById('start-btn').textContent='Play Again';
 }

@@ -5126,3 +5126,7 @@ Moved by LAPTOP-START-FOUR, 16 Dec 2026 (the rows as they stood):
 Moved by GOLF-HEADER, 17 Dec 2026 (the row as it stood; GOLF-START-ART stays in todo):
 
 | GOLF-HEADER | **`estimation-golf`: the spaced-capitals header block takes about a sixth of a phone screen, and the scorecard footer has 5 cells under a 4-column header** (found in the new-look build, NEW-LOOK-D1, 11 Dec 2026). Fix both in Golf's own PR: a compact header on a phone (fold.css's compact header, canon §7.5.7), and the footer's cells matched to the header's columns; phone fit re-measured in normal and Aa mode. | cloud lane |
+
+Moved by PRIME-OR-COMPOSITE-START, 17 Dec 2026 (the row as it stood; the Start Game button moved up under the intro, both inside a new #menu, which carries the cover and the mount):
+
+| PRIME-OR-COMPOSITE-START | **`prime-or-composite`: no start container wraps its Start Game button, so it has no cover** (found in START-LAPTOP-3, 12 Dec 2026). The mount sits in `#intro-box` and Start Game comes after it (`index.html:198-221`), so a picture before the mount would sit above Start; `scripts/apply-start-art.py` parks it (`PARKED`). Give the page a start container that wraps the intro box and Start Game and is hidden when play begins, move its mount to that container's last child, update `CONTAINERS` in `scripts/apply-start-art.py` and `scripts/check-start-mount.py`, then take it off `PARKED` so it gets its cover and its large-screen entry is re-measured. | cloud lane, after the switch-over to the new look |
