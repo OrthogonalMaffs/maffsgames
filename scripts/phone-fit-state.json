@@ -26,9 +26,6 @@
         "375x667",
         "390x844"
       ],
-      "component-crusher": [
-        "320x568"
-      ],
       "constructions-lab": [
         "320x568",
         "375x667"
@@ -362,23 +359,9 @@
   },
   "sideways": {
     "normal": {
-      "component-crusher": [
-        "320x568"
-      ],
-      "gradient-hunter": [
-        "320x568"
-      ],
-      "tax-theft": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ]
     },
     "aa": {
       "better-value": [
-        "320x568"
-      ],
-      "component-crusher": [
         "320x568"
       ],
       "differentiation-duel": [
@@ -397,9 +380,6 @@
         "375x667",
         "390x844"
       ],
-      "gradient-hunter": [
-        "320x568"
-      ],
       "maths-court": [
         "320x568",
         "375x667",
@@ -413,11 +393,6 @@
       ],
       "spot-the-muppet": [
         "320x568"
-      ],
-      "tax-theft": [
-        "320x568",
-        "375x667",
-        "390x844"
       ],
       "terrible-advice": [
         "320x568",
