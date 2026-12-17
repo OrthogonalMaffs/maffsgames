@@ -206,14 +206,6 @@ SUCCESS CONDITION: selftest passes with its plant caught; a PR whose only failur
 STOP IF: the upload step names cannot be read reliably from the run's jobs API; a check still fails after your second fix; a push is refused.
 ```
 
-## HERO-COUNT: the home page's hero line says how many games and escape rooms there are (lane: cloud; tier: Small; next, before CALC-ELEVEN)
-
-What: Jon, 17 Dec 2026, 08:37: "yes on the hero line please, we need that number showing, particularly as we don't show them all on the front page any more." Today no total shows anywhere on the home page: #gameCount (index.html:563) appears only while a filter or search is active (:2997), and the default view is Most played. On main, 17 Dec: 112 listed games (the roster's listed sections; 113 .game-card elements, one of them The 6 P's, which is not a game) and 15 escape rooms (escape-rooms/, assets excluded).
-Why: a teacher landing on the page sees a dozen cards and no sign of the library's size.
-Done when: the hero subline (index.html:421) reads "112 games and 15 escape rooms · Year 6 to Year 13, GCSE and apprenticeships." (or the same facts in one line that fits a phone at 375 px without wrapping awkwardly; show Jon a screenshot at 375 and 1366 in the PR). The numbers are written into the HTML (so search engines and no-JS readers see them) and a check fails CI when either differs from the truth: games = the roster's listed rows (bank_common's roster reader, not a recount by hand), escape rooms = the live rooms by the same source the escape-rooms index uses. Put the check in an existing site check if one already reads the roster and escape-rooms (check-site.py is the likely home), not a new script, unless none fits. The 6 P's is not counted. A /updates/ line: "The home page now says how many games and escape rooms there are."
-Limits: no change to the filters, the results bar or the view tabs; no counting in the browser that could disagree with the written number; unlisted and withdrawn games are not counted.
-Why the check: a typed number goes stale at the next listing; the check makes the listing PR update it.
-
 ## CALC-ELEVEN: complex-converter's calculator (lane: cloud; tier: Small; waits on Jon's answer in decisions.md)
 
 What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: complex-converter, which has its own penalised "Calculator (-25 pts)" hint. Decisions.md (17 Dec) holds the question; recommended: remove the hint and tag it scientific. Do nothing until Jon or Project Claude answers there.
