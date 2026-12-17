@@ -77,6 +77,10 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
 
+## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
+
+What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -206,9 +210,17 @@ SUCCESS CONDITION: selftest passes with its plant caught; a PR whose only failur
 STOP IF: the upload step names cannot be read reliably from the run's jobs API; a check still fails after your second fix; a push is refused.
 ```
 
-## CALC-ELEVEN: eleven games get the calculator they need (lane: cloud; tier: Small; between NEW-LOOK-REST batches, after GOLF-HEADER)
+## HERO-COUNT: the home page's hero line says how many games and escape rooms there are (lane: cloud; tier: Small; next, before CALC-ELEVEN)
 
-What: Jon, 16 Dec 2026, 21:41-21:42, playing SUVAT Selector: "why on earth does this game not have a calc?". 58 of 112 listed games are still "untagged" in the roster's Calculator column (canon §4.4), so they load no calculator. Jon approved these tags: scientific for suvat, normal-navigator, test-the-claim, binomial-blaster, core-maths-paper1, core-maths-paper2a, core-maths-paper2b, trig-worms, component-crusher, complex-converter; required for tax-theft. For each: the roster cell, the start-screen badge and calculator.js + keypad.js loaded and mounted (keys: 'scientific' where scientific), placed where the student needs it while answering (under the answer box, as Just Pythag It, Bruv), as scripts/check-calculator.py requires; phone-fit in normal and Aa with the calculator open. normal-navigator, binomial-blaster and complex-converter are still in NOT_YET: do those three inside their NEW-LOOK-REST batch (one touch of each page). One /updates/ line naming the games. The other 47 untagged games wait for Jon's approval of Project Claude's proposals (a later item).
+What: Jon, 17 Dec 2026, 08:37: "yes on the hero line please, we need that number showing, particularly as we don't show them all on the front page any more." Today no total shows anywhere on the home page: #gameCount (index.html:563) appears only while a filter or search is active (:2997), and the default view is Most played. On main, 17 Dec: 112 listed games (the roster's listed sections; 113 .game-card elements, one of them The 6 P's, which is not a game) and 15 escape rooms (escape-rooms/, assets excluded).
+Why: a teacher landing on the page sees a dozen cards and no sign of the library's size.
+Done when: the hero subline (index.html:421) reads "112 games and 15 escape rooms · Year 6 to Year 13, GCSE and apprenticeships." (or the same facts in one line that fits a phone at 375 px without wrapping awkwardly; show Jon a screenshot at 375 and 1366 in the PR). The numbers are written into the HTML (so search engines and no-JS readers see them) and a check fails CI when either differs from the truth: games = the roster's listed rows (bank_common's roster reader, not a recount by hand), escape rooms = the live rooms by the same source the escape-rooms index uses. Put the check in an existing site check if one already reads the roster and escape-rooms (check-site.py is the likely home), not a new script, unless none fits. The 6 P's is not counted. A /updates/ line: "The home page now says how many games and escape rooms there are."
+Limits: no change to the filters, the results bar or the view tabs; no counting in the browser that could disagree with the written number; unlisted and withdrawn games are not counted.
+Why the check: a typed number goes stale at the next listing; the check makes the listing PR update it.
+
+## CALC-ELEVEN: complex-converter's calculator (lane: cloud; tier: Small; waits on Jon's answer in decisions.md)
+
+What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: complex-converter, which has its own penalised "Calculator (-25 pts)" hint. Decisions.md (17 Dec) holds the question; recommended: remove the hint and tag it scientific. Do nothing until Jon or Project Claude answers there.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
@@ -220,10 +232,6 @@ What: canon §7.6.1 and docs/history/contracts/2026-12-10-aa-phone-fold.md: fold
 Each game: add the classes to its own feedback picture, spare options and secondary working; never hide the reason line or the answer; remove the game's Aa known-failure entries that now pass (lists only shrink); where an entry still fails, keep it with its new, lower figure from CI and say why in the PR.
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
-
-## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
-
-What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
 
 ## TRUTH-BUSTER-LEVELS: Truth Buster gets a level picker (lane: cloud; tier: Medium)
 

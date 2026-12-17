@@ -88,3 +88,6 @@ Gate green (one Tier 3 shard re-run after an unrelated network drop in expected-
 #1137 not yet: Content verifiers fail on verify-sums-in-disguise's self-test ("a planted fault was not caught"). A plant most likely targets the read-aloud code the PR moved into speak.js; point the plant at the new place (or at the page's call of MaffsSpeak) rather than weakening it. Check verify-some-thingies for the same shape.
 #1138 not yet: Site-wide checks fail: "scripts/fixtures/rekenrek.html: no footer (not in EXEMPT)". A test fixture is not a site page: exempt scripts/fixtures/ in the footer check as a class (not this one file), and check whether any other site-page check walks scripts/fixtures/ the same way.
 
+
+## 2026-12-17 home MN-CORE PR 3 (#1137, MAFFSSPEAK) ready for review again
+Gate green on the fixed head. The failure was mine: verify-sums-in-disguise's two read-aloud plants (a non-local voice used; speech on load) edited the page's own voice code, which moved to schools/assets/speak.js. They now plant the same two faults in speak.js, inlined in place of the page's script tag; nothing weakened. verify-some-thingies has no read-aloud plant, so it needed nothing. Waiting for "#1137 approved". Do not merge before #1136 (merging now).
