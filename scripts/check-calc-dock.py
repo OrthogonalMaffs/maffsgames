@@ -31,7 +31,8 @@ the docked panel landed about zoom times too far right, off the window. Both lap
 threshold, so no zoomed page was ever tested. Every calculator game whose page is on scripts/check-large-screen.py's
 MIGRATED (read from that script, never a typed list; a page on its OPT_OUT is never zoomed) is therefore also tested at
 1920x955 and 2560x1310, the layer served: MaffsLargeScreen.zoom() must be over 1 there (or the test would prove
-nothing), then the same requirements, and the page must not scroll sideways once the calculator is open.
+nothing), then the same requirements, and the page must not scroll sideways once the calculator is open. A window shorter
+than the page's need (data/large-screen.json) is skipped for that page: the layer rightly serves it at zoom 1 there.
 
 CI. A site-wide line of .github/workflows/check-site.yml, so it runs on every pull request whatever changed: a page
 that joins MIGRATED is tested zoomed in the PR that adds it, with no dependency to declare.
@@ -69,6 +70,16 @@ def on_layer(slug):
     """Is this game's page on the large-screen layer (the large-screen check's MIGRATED, less its OPT_OUT)?"""
     rel = "games/%s/index.html" % slug
     return rel in LS.MIGRATED and rel not in LS.OPT_OUT
+
+
+def layer_zooms_at(slug, height):
+    """Does the large-screen layer zoom this page in a window `height` px tall? It zooms only a page whose need (the
+    height its answer controls and Next need, data/large-screen.json) is under the window's: a page needing more
+    (core-maths-paper1's 1122 px) is served at zoom 1 there, so the zoomed dock cannot be tested at that size."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "large-screen.json"), encoding="utf-8") as fh:
+        entry = json.load(fh)["pages"].get("games/%s/index.html" % slug) or {}
+    need = entry.get("need")
+    return need is None or need < height
 
 
 def calc_games(root, only=None):
@@ -216,7 +227,8 @@ def check(root, only=None, workers=4, timeout_ms=20000):
                 async with sem:
                     return await _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed)
             jobs = [one(g, s, w, h) for g, s in sorted(games.items()) for w, h in SIZES]
-            jobs += [one(g, s, w, h, True) for g, s in sorted(games.items()) if on_layer(g) for w, h in ZOOMED_SIZES]
+            jobs += [one(g, s, w, h, True) for g, s in sorted(games.items()) if on_layer(g) for w, h in ZOOMED_SIZES
+                     if layer_zooms_at(g, h)]
             out = await asyncio.gather(*jobs)
             await browser.close()
             return [f for fs in out for f in fs], len(games)
@@ -233,8 +245,10 @@ TO_PAGE = "function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLa
 
 
 def layer_game():
-    """A calculator game on the large-screen layer, for the zoomed plant: the first by name, from the lists themselves."""
-    return next((g for g in sorted(calc_games(BASE)) if on_layer(g)), None)
+    """A calculator game on the large-screen layer, for the zoomed plant: the first by name that the layer zooms in
+    both zoomed windows, from the lists themselves."""
+    return next((g for g in sorted(calc_games(BASE)) if on_layer(g)
+                 and all(layer_zooms_at(g, h) for _, h in ZOOMED_SIZES)), None)
 
 
 def selftest():
