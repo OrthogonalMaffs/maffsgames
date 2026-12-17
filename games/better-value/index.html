@@ -173,6 +173,12 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 #gameScreen.show-working .explanation-label{margin-bottom:4px}
 #gameScreen.show-working .explanation-text{line-height:1.5}
 }
+@media (max-width:360px){
+/* Aa at 320: OpenDyslexic's letter-spacing made the one-line header 8px too wide (BETTER-VALUE-AA-SIDEWAYS); a narrower gap and a tighter title give it back */
+.header{padding:6px 8px;gap:6px}
+.header-right{gap:6px}
+body.accessible .header-title{font-size:14px;letter-spacing:.04em;word-spacing:.08em}
+}
 
 /* Method modal */
 .method-btn{display:block;margin:1rem auto;padding:.5rem 1.2rem;border-radius:8px;border:2px solid var(--border);background:var(--surface);color:var(--muted);font-family:var(--font-text);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s}.method-btn:hover{border-color:var(--teal);color:var(--text)}
