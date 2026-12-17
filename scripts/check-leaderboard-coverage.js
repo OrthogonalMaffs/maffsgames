@@ -622,6 +622,54 @@ if (unnamed.length) {
   console.log(`\nLevel names: all ${n} submitted level keys, and ${h} literal or declared score-history keys, are named by levelLabel().`);
 }
 
+// ---------------------------------------------------------------------------
+// The level tag on a one-board card (LB-LEVELS, 17 Dec 2026): the hub's cardLevelTag() is run over every registry row. A game
+// with one board shows that board's level name; a game whose one board is 'all' shows none; a game with several shows pills, not a tag.
+// ---------------------------------------------------------------------------
+
+function tagProblems(hubHtml, registryLevels, nameOf) {
+  const m = /function cardLevelTag\(levels, nameOf\)\{[\s\S]*?\n\}/.exec(hubHtml);
+  if (!m) return ['the hub has no cardLevelTag(levels, nameOf): a one-board game shows no level'];
+  let fn;
+  try { fn = vm.runInNewContext('(' + m[0].replace(/^function cardLevelTag/, 'function') + ')'); } catch (e) { return ['cardLevelTag() does not load: ' + e.message]; }
+  if (!/cardLevelTag\(game\.levels, levelName\)/.test(hubHtml)) return ['buildCard() does not call cardLevelTag(game.levels, levelName)'];
+  const out = [];
+  for (const slug of Object.keys(registryLevels).sort()) {
+    const lv = registryLevels[slug];
+    const got = fn(lv, nameOf);
+    const want = lv.length === 1 ? (nameOf(lv[0]) || '') : '';
+    if (got !== want) out.push(`${slug}: its card shows the level tag "${got}", not "${want}" (boards: ${lv.join(', ')})`);
+  }
+  if (!out.length && !Object.keys(registryLevels).some(slug => registryLevels[slug].length === 1 && nameOf(registryLevels[slug][0]))) {
+    out.push('no one-board game on the hub has a named level: the tag rule is not exercised');
+  }
+  return out;
+}
+
+const tagFails = [];
+if (!unnamed.length) {
+  const nameOf = k => { const n = levelLabel(k); return n === null ? k : n; };
+  tagProblems(HUB_HTML, registry.levels, nameOf).forEach(p => tagFails.push(p));
+  const fnSrc = /function cardLevelTag\(levels, nameOf\)\{[\s\S]*?\n\}/.exec(HUB_HTML);
+  const planted = [
+    ['a tag never shown', fnSrc && HUB_HTML.replace(fnSrc[0], 'function cardLevelTag(levels, nameOf){\n  return "";\n}'), 'probability-paradox: its card shows the level tag ""'],
+    ['a tag on a game with several boards', fnSrc && HUB_HTML.replace(fnSrc[0], 'function cardLevelTag(levels, nameOf){\n  return nameOf(levels[0]) || "";\n}'), 'its card shows the level tag'],
+    ['buildCard() not using it', HUB_HTML.split('cardLevelTag(game.levels, levelName)').join('levelName(game.levels[0])'), 'buildCard() does not call cardLevelTag'],
+  ];
+  for (const [name, html, expect] of planted) {
+    if (!html || html === HUB_HTML) { tagFails.push(`tag selftest: plant "${name}" changed nothing`); continue; }
+    const got = tagProblems(html, registry.levels, nameOf);
+    if (!got.some(p => p.includes(expect))) tagFails.push(`tag selftest: plant "${name}" was not caught (got: ${got.join(' | ') || 'nothing'})`);
+  }
+}
+if (tagFails.length) {
+  console.log(`\nLevel tag on a one-board hub card failed in ${tagFails.length} place(s):`);
+  tagFails.forEach(p => console.log('  - ' + p));
+  failed = true;
+} else if (!unnamed.length) {
+  console.log('\nLevel tag: every one-board hub card shows its board\'s level name, none for \'all\'; three plants caught.');
+}
+
 if (failed) process.exit(1);
 
 if (heldCount) {

@@ -5126,3 +5126,10 @@ Moved by LAPTOP-START-FOUR, 16 Dec 2026 (the rows as they stood):
 Moved by GOLF-HEADER, 17 Dec 2026 (the row as it stood; GOLF-START-ART stays in todo):
 
 | GOLF-HEADER | **`estimation-golf`: the spaced-capitals header block takes about a sixth of a phone screen, and the scorecard footer has 5 cells under a 4-column header** (found in the new-look build, NEW-LOOK-D1, 11 Dec 2026). Fix both in Golf's own PR: a compact header on a phone (fold.css's compact header, canon §7.5.7), and the footer's cells matched to the header's columns; phone fit re-measured in normal and Aa mode. | cloud lane |
+
+Moved by FEEDBACK-FIND, 17 Dec 2026 (the row as it stood):
+
+| FEEDBACK-FIND | **A type-to-find box on the feedback page's game list, using the shared search rule** (Jon, 11 Dec 2026): `schools/assets/search.js`'s matching and SYNONYMS, never a second copy, so a name found on the portal is found here. The box filters the list as the student types and says when nothing matches. | cloud lane |
+Moved by LB-LEVELS, 17 Dec 2026 (the row as it stood; Project Claude ruled it 17 Dec 01:35: one static tag from a one-board game's single board key, none for 'all'):
+
+| LB-LEVELS | **The leaderboards hub shows no level tags for `probability-paradox` and `bearing-blitz`** (found in the new-look build, 11 Dec 2026). Find where the hub reads each game's levels (the label each game declares once, canon §7.5, or the hub's own map) and why these two come out empty; fix at that source so every game is read the same way, and add the missing case to `scripts/check-leaderboard-coverage.js`. | cloud lane |
