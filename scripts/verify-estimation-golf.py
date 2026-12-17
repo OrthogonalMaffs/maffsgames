@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium) |
+# ci-shards: Estimation Golf (every key recomputed from its question, exactly, at its own precision; every key scores a Hole in One in Chromium) | | 3
 """Estimation Golf: every key recomputed from its own question; every key typed scores a Hole in One in Chromium.
 
 The game (56 items: year6 20, ks3 9, gcse 9, alevel 9, level4 9) asks for an estimate and scores it by how close
@@ -356,15 +356,20 @@ def ball_check(fails, html):
         proc.wait()
 
 
-def run(html):
+def run(html, ball=True, rest=True):
+    # ball / rest pick the work: a plant is judged by the half that can see it (the ball check is the slow half)
     fails = []
+    if not rest:
+        ball_check(fails, html)
+        return fails, 0
     # R2 (SWEEP-1 estimation-golf-s1-001): the start screen says how an answer is scored and that no method is set
     if 'Each answer is scored by how close it is to the exact value. There is no set method' not in html:
         fails.append('start screen (estimation-golf-s1-001): it must say how answers are scored and that there is no set method')
     bank = play(fails, html)
     if bank is not None:
         check_bank(fails, bank)
-    ball_check(fails, html)
+    if ball:
+        ball_check(fails, html)
     run.box_strings = check_answer_box(fails, html)
     return fails, sum(len(bank[k]) for k in COUNTS) if bank else 0
 
@@ -392,20 +397,38 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
     ap.add_argument('--against', help='check this file as the game page')
+    bc.shard_args(ap)
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding='utf-8')
+    selftest = not args.no_selftest and not args.against
+    units = ['base run: bank and answer box', 'base run: ball']
+    if selftest:
+        units += ['plant: ' + what for _, what, _, _ in PLANTS]
+    shard = bc.Shard(__file__, args)
+    mine = shard.pick(units)
     html = open(args.against or GAME, encoding='utf-8').read()
-    fails, count = run(html)
-    print('%s: %d items, every key recomputed, every key typed in Chromium; answer box: %d typed strings marked as on the old number box, junk refused'
-          % (SLUG, count, getattr(run, 'box_strings', 0)))
+    fails = []
     ok = True
-    if not args.no_selftest and not args.against:
-        for tag, what, old, new in PLANTS:
+    if 'base run: bank and answer box' in mine:
+        with shard.unit('base run: bank and answer box'):
+            f, count = run(html, ball=False)
+            fails += f
+            print('%s: %d items, every key recomputed, every key typed in Chromium; answer box: %d typed strings marked as on the old number box, junk refused'
+                  % (SLUG, count, getattr(run, 'box_strings', 0)))
+    if 'base run: ball' in mine:
+        with shard.unit('base run: ball'):
+            f, _ = run(html, rest=False)
+            fails += f
+            print('%s: the ball rests by band at 390x844, 1280x720 and 1920x1080' % SLUG)
+    for tag, what, old, new in PLANTS:
+        if 'plant: ' + what not in mine:
+            continue
+        with shard.unit('plant: ' + what):
             if html.count(old) != 1:
                 print('  self-test %-44s *** CANNOT PLANT (%d) ***' % (what, html.count(old)))
                 ok = False
                 continue
-            rep, _ = run(html.replace(old, new))
+            rep, _ = run(html.replace(old, new), ball=tag.startswith('ball:'), rest=not tag.startswith('ball:'))
             hit = [f for f in rep if f.startswith(tag)]
             ok = ok and bool(hit)
             print('  self-test %-44s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
