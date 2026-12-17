@@ -33,6 +33,9 @@
      white     #ffffff       --l4      #b91c1c          6.47   4.5
      white     #ffffff       --core    #0369a1          5.93   4.5
      white     #ffffff       --y6      #4338ca          7.90   4.5    Year 6 tag (was #6366f1 on a 15% tint, 3.65:1)
+     white     #ffffff       --rec     #be185d          6.04   4.5    Reception tag (MN-CORE, 17 Dec 2026)
+     white     #ffffff       --yr1     #0f766e          5.47   4.5    Year 1 tag
+     white     #ffffff       --yr2     #a16207          4.92   4.5    Year 2 tag
      --ks3     #15803d       --paper  #fff7e3           4.70   4.5    filter button text before it is chosen
      --gcse    #1d4ed8       --paper  #fff7e3           6.28   4.5
      --alevel  #c2410c       --paper  #fff7e3           4.85   4.5
@@ -73,6 +76,9 @@
   --l4: #b91c1c;
   --core: #0369a1;
   --y6: #4338ca;
+  --rec: #be185d;   /* Reception: white 6.04, on paper 5.65 (MN-CORE, 17 Dec 2026) */
+  --yr1: #0f766e;   /* Year 1: white 5.47, on paper 5.13 */
+  --yr2: #a16207;   /* Year 2: white 4.92, on paper 4.61 */
   /* Footer colours, for task B to wire site-footer.css to (it carries its own navy until then). */
   --footer-bg: var(--ink);
   --footer-fg: var(--paper);

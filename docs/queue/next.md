@@ -73,42 +73,9 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-## PER-PAGE-DEPS: a merge to one game stops sending every other game's PR back (lane: cloud; tier: Shared; after NEW-LOOK-REST)
+## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
 
-What: Jon, 16 Dec 2026, 09:05, after SMART-GUARD (#1096). SMART-GUARD passes a PR over docs and queue merges, but any game merge still sends every other game's PR back: about 21 selective verifiers read every game page (fermi-lab vs equatle share 21 on ci-deps at eb67568), and most look at each page by itself. Declare, per check and audited by reading it, which ones judge each page alone, and let merge-pr.py's (a'') ignore another page's change for those only.
-
-The contract (save it verbatim in docs/handover/contracts/ in the first commit):
-
-```
-PER-PAGE-DEPS. Cloud lane, Shared tier (ci-deps.py and merge-pr.py are Gate files): stop at Gate green for Project Claude's review in docs/queue/decisions.md. After NEW-LOOK-REST. From Project Claude, 16 Dec 2026; Jon approved the item, 16 Dec 09:05.
-
-TASK: Let a check declare that it judges each page by itself, and let merge-pr.py's (a'') count another game's or room's own files as unread by such a check, so one game's merge no longer makes every other game's PR stale.
-
-ROOT CAUSE: ci-deps.py's dependency map (dependency_map(), scripts/ci-deps.py:377) records only which files a check reads, not whether its finding on one page can depend on another page. overlap_gate() (scripts/merge-pr.py:698) must therefore treat any shared check that reads both the PR's page and the merge's page as stale. SMART-GUARD's review (16 Dec) refused to assume per-page behaviour inside the guard (_own_game, removed) because the checks had not been audited.
-
-CLASS CHECK: Architectural: the fact belongs to each check, declared in its own header and carried by the one map every consumer reads (the Plan and merge-pr.py), not hard-coded in the guard.
-
-EXACT CHANGE:
-1. A new "# ci-deps:" token, per-page (beside any-page, scripts/ci-deps.py:74), parsed by ci-groups' header reader; dependency_map() adds "per_page": True|False to each entry. The token only narrows merge staleness; selection by the Plan is unchanged.
-2. Audit every check that reads more than one game or room page (the selective verifiers a game page selects, and the always-run checks), by reading its code. Declare per-page only where its finding on page X provably uses nothing from another game's or room's own files (no counts across pages, no uniqueness, no comparison, no totals, no listing). Anything doubtful stays undeclared. Write the audit as a table in the PR body: check, per-page yes/no, the line that decides it.
-3. merge-pr.py overlap_gate(): for a check with per_page True, a merged file under games/<slug>/ or escape-rooms/<room>/ (not escape-rooms/assets/) counts only when that slug or room is one the PR itself changes. Everything else in SMART-GUARD stands: shared assets, CI files, unknown paths, run_all, unreadable reads, phone-fit.
-4. Selftest: ci-deps: the token parsed, an undeclared script is per_page False. merge-pr smart_cases: a one-game PR and a merge to another game's page, all shared checks per-page: the Gate stands; the same with one shared check not per-page: stale, naming it; a per-page check and a merge to the PR's own game: stale; a per-page check and a shared asset: stale. Plants, each caught: the per_page flag ignored (always strict is not a plant; always lenient is: every check treated as per-page); a cross-page check (check-meta's duplicate-title test, scripts/check-meta.py:351-354, or the one the audit finds) wrongly declared per-page is caught by a case.
-5. Canon §7.8.3 one sentence and §12 PER-PAGE-DEPS (the reason, the audit's counts); AGENTS.md unchanged unless its MERGE-GUARD line becomes untrue.
-
-DO NOT TOUCH:
-- What any check tests or how the Plan selects verifiers; phone-fit's rule; the nightly run; games, shared assets, canon §0, docs/queue/.
-
-SUCCESS CONDITION:
-- The audit table lists every check named in 2, with yes/no and the deciding line;
-- after merge, a one-game PR whose Gate started before another game's merge merges without re-running when every shared check it ran is per-page, and the log names the merge passed over;
-- the selftests pass with their plants; the Gate on this PR is green.
-
-STOP IF:
-- a check's per-page status cannot be settled by reading it: leave it undeclared and list it; stop only if that leaves fewer than half of the 21 shared verifiers declared (then report the list for a decision);
-- the rule would pass a PR whose checks compare pages (any declared check found to read across pages);
-- a check still fails after your second fix (the standing rule);
-- a push is refused (never force).
-```
+What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -239,23 +206,13 @@ SUCCESS CONDITION: selftest passes with its plant caught; a PR whose only failur
 STOP IF: the upload step names cannot be read reliably from the run's jobs API; a check still fails after your second fix; a push is refused.
 ```
 
-## GOLF-HEADER: Estimation Golf's ball goes in the hole, and its header, scorecard and a start screen (lane: cloud; tier: Small; take it between NEW-LOOK-REST batches, right after FLAKE-UPLOAD: a live game's picture contradicts its score)
+## CALC-ELEVEN: complex-converter's calculator (lane: cloud; tier: Small; waits on Jon's answer in decisions.md)
 
-What: docs/todo.md rows GOLF-HEADER and GOLF-START-ART: the compact header on a phone (fold.css's compact header, canon §7.5.7) and the scorecard footer's cells matched to its header's columns; phone fit in normal and Aa. Jon ruled GOLF-START-ART (14 Dec 2026): Golf gets a start screen holding its unused assets/start.webp, then comes out of PARKED in scripts/apply-start-art.py. Equatle and Factor Theorem stay as they are (live boards, no cover): take them off that row.
-
-Added 16 Dec 2026 (Jon, 19:28, playing it: "hole in one, but the ball stays outside the hole? makes no sense, this is like curling friction all over again"). The ball can never reach the cup: line 876 sets its distance as 0.12 + proximity * 0.82 (at most 94% of the way, even at 0% error), and moveBall() (line 921) stops the ball's left edge at 50px from the fairway's right end while the cup (.hole-cup, about line 380) sits 22-37px from it; the ball also rides 6px above the ground (.ball bottom:6px) while the cup is at ground level. Fix (local to this page): read the cup's position from the DOM; give each scoring band (BANDS, line 730) its own resting distance from the cup, monotonic: Hole in One sinks into the cup (the ball ends centred on it and drops in), Eagle on the lip, Birdie just short, then Par, Bogey, Double, Triple each further back; never past the cup. The picture must agree with the score on every band, on a phone, a laptop and a large screen. A check that plays one shot per band and asserts the ball's final position against the cup (in the game's verifier or the play-through). A /updates/ line.
-
-## CALC-ELEVEN: eleven games get the calculator they need (lane: cloud; tier: Small; between NEW-LOOK-REST batches, after GOLF-HEADER)
-
-What: Jon, 16 Dec 2026, 21:41-21:42, playing SUVAT Selector: "why on earth does this game not have a calc?". 58 of 112 listed games are still "untagged" in the roster's Calculator column (canon §4.4), so they load no calculator. Jon approved these tags: scientific for suvat, normal-navigator, test-the-claim, binomial-blaster, core-maths-paper1, core-maths-paper2a, core-maths-paper2b, trig-worms, component-crusher, complex-converter; required for tax-theft. For each: the roster cell, the start-screen badge and calculator.js + keypad.js loaded and mounted (keys: 'scientific' where scientific), placed where the student needs it while answering (under the answer box, as Just Pythag It, Bruv), as scripts/check-calculator.py requires; phone-fit in normal and Aa with the calculator open. normal-navigator, binomial-blaster and complex-converter are still in NOT_YET: do those three inside their NEW-LOOK-REST batch (one touch of each page). One /updates/ line naming the games. The other 47 untagged games wait for Jon's approval of Project Claude's proposals (a later item).
+What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: complex-converter, which has its own penalised "Calculator (-25 pts)" hint. Decisions.md (17 Dec) holds the question; recommended: remove the hint and tag it scientific. Do nothing until Jon or Project Claude answers there.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
 What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART).
-
-## LB-LEVELS: level tags on the leaderboard hub for every game (lane: cloud; tier: Small)
-
-What: the hub shows no level tags for probability-paradox and bearing-blitz. Find where the hub reads a game's levels and why these two come out empty; fix it at that source so every game is read the same way, and add the case to scripts/check-leaderboard-coverage.js (docs/todo.md row LB-LEVELS). If the fix is in a shared file under schools/assets/, it is the home lane's: write decisions.md.
 
 ## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
 
@@ -264,37 +221,9 @@ Each game: add the classes to its own feedback picture, spare options and second
 Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
 Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
 
-## BETTER-VALUE-AA-SIDEWAYS: Better Value scrolls sideways in Aa at 320x568 (lane: either; tier: Small)
-
-What: docs/todo.md row BETTER-VALUE-AA-SIDEWAYS. Trace it with phone-fit's own driver (the state a scripted pass doesn't reach), fix the overflow in the game, and take its entry off phone-fit-state.json's sideways/aa.
-
-## D-BY-DX-AA-MEASURE: d by dx? Why?'s large-screen measurement finishes, so it gets its start picture (lane: either; tier: Small)
-
-What: docs/todo.md row D-BY-DX-AA-MEASURE. Find why question 2 of pro-stage-9 in Aa at 1280x801 is "not marked" (the driver or the game), fix it, take the game off PARKED in scripts/apply-start-art.py, and run the write, the re-measure and apply-large-screen.py. If the game's marking is at fault, that is a correctness fix: say so first in the PR.
-
-## PRIME-OR-COMPOSITE-START: Prime or Composite gets a start container and its cover (lane: cloud; tier: Small; once it is on the new look)
-
-What: docs/todo.md row PRIME-OR-COMPOSITE-START, as written there. It is the most-played game with no identity (SR38-GAPS: 2,251), so its cover matters.
-
-## FEEDBACK-FIND: a type-to-find box on the feedback page's game list (lane: cloud; tier: Small)
-
-What: docs/todo.md row FEEDBACK-FIND: use schools/assets/search.js's matching and SYNONYMS as they are (never a second copy); the list filters as you type and says when nothing matches. If search.js needs a change to be reused, that is the home lane's: write decisions.md.
-
-## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
-
-What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
-
 ## TRUTH-BUSTER-LEVELS: Truth Buster gets a level picker (lane: cloud; tier: Medium)
 
 What: Jon ruled (14 Dec 2026): sessions by level, KS3/GCSE, A-Level and Beyond the curriculum, each with its own leaderboard, and a Mixed option kept (today's session, logged as level 'all' as now). Each statement's tier is in its bank; a level's session draws only its tier. Logged level is the resolved level (R10).
-
-## BEST-KEY-PER-LEVEL: one personal best per level in six games (lane: cloud; tier: Small)
-
-What: docs/todo.md row BEST-KEY-PER-LEVEL (percentage-flip, prime-factorisation, factor-race, index-laws, log-laws, trig-worms). Jon ruled (14 Dec 2026): a best per level ('<key>_' + level, fraction-equivalence's pattern), and a student's existing shared best is carried over once to the level they last played (if the game stores it; else the game's default level), then the old key is left alone. One PR, one game a commit.
-
-## PRIME-OR-COMPOSITE-FOUNDATION: a Foundation level, 2 to 100, then Essentials (lane: cloud; tier: Medium; with PRIME-OR-COMPOSITE-START)
-
-What: docs/todo.md row 3.17. Jon ruled (14 Dec 2026): a Foundation level with numbers 2 to 100; then add the game to SUITE in scripts/check-resit-page.py and a card on /essentials/ in the same PR. Own leaderboard for the new level. Do it with PRIME-OR-COMPOSITE-START.
 
 ## MONEY-UNITS: show the money unit at the answer box (lane: cloud; tier: Small)
 
@@ -307,10 +236,6 @@ What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11
 ## ANSWER-AUDIT-WIDEN: the answer audit on the remaining listed games (lane: home; tier: Medium)
 
 What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-audit-2026-11-29.md, its method and scripts) on the remaining listed games with banks, a few games a PR. Any disagreement or unclear answer goes in decisions.md for Project Claude first; nothing in a bank changes in these PRs.
-
-## SIX-SEVENS-GOLD: the lit cells on Six Sevens, Bruv's grid pop again (lane: cloud; tier: Small)
-
-What: Jon, 15 Dec 2026: "gold on cream doesn't give us the pop we once had on the grid". games/six-sevens-bruv/index.html:70 lights a learned fact with --gold-soft (a 14% tint), which nearly vanishes on cream. Make a lit cell a solid fill: background var(--gold-hi) (#e8b84b), text var(--on-gold), border var(--gold-ink); keep the flash keyframes (:72) ending on the new fill, not the tint. Check contrast with check-contrast.py --only six-sevens-bruv (text at 4.5:1, the cell edge against cream at 3:1) and phone fit as usual. Nothing else in the game changes. Then send Jon the link to look.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 

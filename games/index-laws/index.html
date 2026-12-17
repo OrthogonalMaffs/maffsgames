@@ -809,8 +809,10 @@ const finishGame=MaffsLock.finishOnce(function(){
   saveBest(score);renderLB();
 });
 
-function getBest(){return parseInt(localStorage.getItem('il_best')||'0');}
-function saveBest(s){const prev=getBest();if(s>prev){localStorage.setItem('il_best',s);mfg('personal_best_set',{game_slug:'index-laws',level:resolvedLevel,score:s,previous_best:prev});}document.getElementById('best').textContent=getBest();}
+// One best per level (BEST-KEY-PER-LEVEL): the old shared il_best is carried once to the default level, GCSE, and left alone.
+function bestKey(){var k='il_best_'+resolvedLevel;try{if(localStorage.getItem(k)===null&&resolvedLevel==='gcse'&&localStorage.getItem('il_best')!==null)localStorage.setItem(k,localStorage.getItem('il_best'));}catch(e){}return k;}
+function getBest(){return parseInt(localStorage.getItem(bestKey())||'0');}
+function saveBest(s){const prev=getBest();if(s>prev){localStorage.setItem(bestKey(),s);mfg('personal_best_set',{game_slug:'index-laws',level:resolvedLevel,score:s,previous_best:prev});}document.getElementById('best').textContent=getBest();}
 function renderLB() {
   if (window.MaffsScoreHistory) MaffsScoreHistory.renderTop(document.getElementById('lbList'), 'index-laws', 'gcse', 5);
 }
