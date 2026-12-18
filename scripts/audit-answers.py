@@ -69,7 +69,7 @@ per question, so the next dry run can use real figures. max_tokens caps each rep
 
 OUTPUT
 ------
-docs/audits/answer-audit-<date>.md (not committed by this task): per game the counts (sent, excluded for a
+docs/audits/answer-audit-<date>[-<tag>].md (--tag; not committed by this task): per game the counts (sent, excluded for a
 figure, agree, resolved, disagree, unclear, error), then every DISAGREE and UNCLEAR with slug, level, index (into
 the bank's array), the question as sent, the game's key, both models' answers and Opus's working; then each pass's
 tokens and cost. Raw requests and results: data/audit/<run>/ (gitignored).
@@ -99,6 +99,7 @@ BANKS = os.path.join(REPO, 'data', 'banks')
 AUDIT = os.path.join(REPO, 'data', 'audit')
 REPORTS = os.path.join(REPO, 'docs', 'audits')
 DEFAULT_KEY_FILE = os.path.join('~', '.config', 'maffs', 'anthropic-audit-key')
+REPORT_TAG = ''   # --tag b5: the report is answer-audit-<date>-b5.md, so a batch's PR never shares a file with another (Jon, 18 Dec 2026)
 
 PASS1_MODEL, PASS2_MODEL = 'claude-sonnet-5-5', 'claude-opus-5-5'
 # Batch prices, US dollars per million tokens (half the standard rate).
@@ -697,11 +698,12 @@ def cell(s, n=600):
 
 def write_report(rows, figure, shape, games, field_map, usage1, usage2, reports, run_dir):
     os.makedirs(reports, exist_ok=True)
-    path = os.path.join(reports, 'answer-audit-%s.md' % datetime.date.today().isoformat())
+    stem = 'answer-audit-%s%s' % (datetime.date.today().isoformat(), '-' + REPORT_TAG if REPORT_TAG else '')
+    path = os.path.join(reports, stem + '.md')
     k = 1
     while os.path.exists(path):   # a second run the same day must not overwrite the first's report (15 Dec 2026)
         k += 1
-        path = os.path.join(reports, 'answer-audit-%s-run%d.md' % (datetime.date.today().isoformat(), k))
+        path = os.path.join(reports, '%s-run%d.md' % (stem, k))
     S = ('AGREE', 'RESOLVED', 'DISAGREE', 'UNCLEAR', 'ERROR')
     L = ['# Answer audit, pilot (%s)' % datetime.date.today().isoformat(), '',
          'Made by `scripts/audit-answers.py` (contract ANSWER-AUDIT-PILOT). Pass 1 %s, pass 2 %s on pass 1\'s '
@@ -959,8 +961,11 @@ def main():
     ap.add_argument('--pass2-batch-id', help='resume pass 2 from this batch')
     ap.add_argument('--assume-out1', type=int, default=2000, help='assumed output tokens a pass 1 reply (estimate only)')
     ap.add_argument('--assume-out2', type=int, default=4000, help='assumed output tokens a pass 2 reply (estimate only)')
+    ap.add_argument('--tag', default='', help='put this in the report file name: answer-audit-<date>-<tag>.md (one file a batch)')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
+    global REPORT_TAG
+    REPORT_TAG = re.sub(r'[^A-Za-z0-9]', '', a.tag)
     sys.stdout.reconfigure(encoding='utf-8')
     if a.selftest:
         return selftest()

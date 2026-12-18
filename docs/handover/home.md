@@ -90,7 +90,7 @@
 
 ## 2026-12-18 (home): ANSWER-AUDIT-WIDEN batch 5 (branch claude/answer-audit-widen-5, Medium tier)
 
-- `scripts/audit-answers.py` gains the `mc_obj` kind (options are objects with a true/false flag; texts shuffled, the key is every option whose flag is true) and FIELD_MAP entries for spot-the-muppet and terrible-advice (the advice and a fixed "which option judges it correctly" line; the explanation is never sent). Self-test passes. 170 questions (120 + 50), Sonnet agreed on all 170, no pass 2. Report docs/audits/answer-audit-2026-12-18.md (this PR's run; batch 4's run, PR 1157, wrote its own file under the same date, so the two reports meet at merge: keep both tables). Cost $0.22; audits so far about $1.5 of the $60 cap. Nothing in any bank changes.
+- `scripts/audit-answers.py` gains the `mc_obj` kind (options are objects with a true/false flag; texts shuffled, the key is every option whose flag is true) and FIELD_MAP entries for spot-the-muppet and terrible-advice (the advice and a fixed "which option judges it correctly" line; the explanation is never sent). Self-test passes. 170 questions (120 + 50), Sonnet agreed on all 170, no pass 2. Report docs/audits/answer-audit-2026-12-18-b5.md (Jon, 18 Dec: each batch writes its own report file, so batch PRs never conflict; the new `--tag` option names it). Cost $0.22; audits so far about $1.5 of the $60 cap. Nothing in any bank changes.
 
 ## 2026-12-16 (home): PHONE-OVERFLOW-TWO (branch claude/phone-overflow-two, Small tier, from docs/queue/next.md)
 
