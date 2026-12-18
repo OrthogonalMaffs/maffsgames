@@ -889,7 +889,7 @@ function showPhase2() {
 // ─── PHASE 3: CALCULATE ───
 function showPhase3() {
   var q = currentQ;
-  document.getElementById('calcPrompt').innerHTML = 'Of the <strong>' + numFmt(q.testPositive.total) + '</strong> positive results, what percentage are real? Calculate ' + kRender('P(\\text{condition} \\mid \\text{positive})') + '.';
+  document.getElementById('calcPrompt').innerHTML = 'Of the <strong>' + numFmt(q.testPositive.total) + '</strong> positive results, what percentage really have the condition (\u201c' + escapeText(q.label) + '\u201d)? Calculate ' + kRender('P(\\text{condition} \\mid \\text{positive})') + '.';
   // Jon, 13 Oct 2026 (screening-room-s1-001): the box is a percentage, its % shown beside it, and what is typed is
   // read as a percentage.
   var ex = [null, '12.5', '1.25', '0.125'][q.dp];
