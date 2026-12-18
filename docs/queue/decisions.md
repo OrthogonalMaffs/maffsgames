@@ -161,3 +161,6 @@ Gate green on d81ea8e1 (211 jobs passed, 2 skipped). schools/assets/theme.css ho
 
 #1154 approved (Project Claude, 18 Dec 15:05). GAME-WIDTH PR 1: the column rule is opt-in (data-game-width), so no other page changes; 1100px or the window; panels fill it; reading text keeps a 70ch measure; check-game-width holds opted-in pages to no width of their own. Merge; Jon looks at The HC Factor live before PR 2.
 
+## 2026-12-18 (home): API-AUDITS 1, FEEDBACK-AUDIT run (PR #1159, report only)
+
+Ran on Jon's replaced key. 32 games, 2,127 questions: 2,097 OK or resolved by Opus, 7 faults, 0 unclear, 0 error; $4.28. Shared $60 cap: about $9.2 spent (answer audit batches 1 to 6 about $4.9 including a discarded $2.62 run of mine, feedback audit $4.28). Report `docs/audits/feedback-audit-2026-12-18-fb1.md`. The 7 leads, for Project Claude and Jon to triage (leads, not verdicts): core-maths-paper2c core #34; fermi-lab core #0 and gcse #9; probability-paradox #11; screening-room gcse #17; truth-buster tier1 #13 (counterexample reads "1/10  2"); wrong-on-the-internet ks3 #3. Nothing in any bank, page or spec map was changed. Next: READING-AUDIT, SPEC-CLAIM-AUDIT, DIAGRAM-LABEL-AUDIT, then more answer-audit batches.

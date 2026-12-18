@@ -47,10 +47,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
-
-What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
-
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
 What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
@@ -169,6 +165,13 @@ Build:
 4. verify-lend-me-a-fiver: every string the bank and LINES can speak has a manifest entry and an existing file; the manifest's text matches exactly; no orphan files.
 Done when: Jon has played Reception and heard the voice on his PC and his phone; the checks pass; the dry run's figures and the real run's spend are in the PR.
 Limits: nothing is sent from a player's device (files are static, served with the page); no new data collected; the key never leaves Jon's PC; no change to the wording of any line or question. Stop if the API refuses the key or the model id, or the dry run's estimate exceeds GBP 3.
+
+## BRACKET-FACTOR: The HC Factor is renamed The Bracket Factor, slug bracket-factor (lane: cloud; tier: Medium; before the game is listed)
+
+What: Jon, 18 Dec 2026, 15:05: rename The HC Factor to "The Bracket Factor" (it keeps the X Factor joke and says what the game covers; "HC" read as highest common factor and covered only rounds 1-3). The game is unlisted, so the URL changes now, before anyone links to it.
+Change: games/hc-factor/ moves to games/bracket-factor/ (git mv); every name, title, heading, meta description and og tag says "The Bracket Factor", with "expanding and factorising brackets" in the title and description (search: teachers look for those words); game_slug in every mfg() call becomes bracket-factor; every registry, list and check that names the slug follows (data/games.json, launch-dates, answer-counts, large-screen.json, the check scripts' lists, verify-hc-factor.py renamed verify-bracket-factor.py, the roster row, todo rows). games/hc-factor/index.html becomes a small noindex page that sends the visitor to /games/bracket-factor/ (meta refresh and a link), so any link Jon has shared still works. Its leaderboards: boards are keyed by slug; the game has had test plays only, so the new slug starts empty (say in the PR how many scores the old boards hold). schools/assets/hc-factor-gen.js keeps its name (The 6 P's also uses it): no rename of the shared generator. Analytics: rows before the rename stay as hc-factor; say so in the PR. No /updates/ line (unlisted).
+Done when: /games/bracket-factor/ plays all six rounds as before, the old URL forwards, every check passes, and no live file except the forwarding page and the generator's file name says hc-factor or "HC Factor".
+Limits: no change to the rounds, questions, judges or marking.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
