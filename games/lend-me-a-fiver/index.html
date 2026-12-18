@@ -304,7 +304,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     var all = byMode[m], pool = all.filter(function (i) { return !used[m] || !used[m][i.id]; });
     if (pool.length < RUN) { used[m] = {}; pool = all.slice(); }
     var pick = [];
-    while (pick.length < RUN) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    for (var n = 0; n < RUN && pool.length; n++) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     pick.forEach(function (i) { (used[m] = used[m] || {})[i.id] = true; });
     pick.sort(function (a, b) { return a.order - b.order; });
     return pick;
@@ -446,7 +446,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     $('nextRow').hidden = false; MaffsLock.fresh($('nextRow')); fitDecor();
   }
   function qi_log(ok) {
-    ev('question_answered', { game_slug: SLUG, level: level, mode: mode, question_index: qi + 1, correct: ok, attempts: 1 });
+    ev('question_answered', { game_slug: SLUG, level: level, mode: mode, question_index: qi + 1, question_id: item.id, correct: ok, attempts: 1 });
   }
 
   // The teacher's Show me: lays out the right arrangement, scores nothing, logs nothing.
@@ -580,5 +580,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'lend-me-a-fiver');</script>
+<footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>
