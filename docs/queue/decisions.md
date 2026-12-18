@@ -144,3 +144,20 @@ AA-PHONE-FOLD-ADOPT: both. (1) The near misses (about 10, within about 120 px at
 ## 2026-12-18 cloud: #1152 REKENCORN-LINES is Shared (schools/assets/speak.js): waiting at Gate green for "#1152 approved"
 
 #1152 gives `MaffsSpeak.say(text, opts)` an optional `{pitch, rate, queue}` (about 8 lines in speak.js; no `opts` means exactly the old behaviour) and puts Jon's lines in Lend Me a Fiver. Sums in Disguise and Some Thingies verifiers pass locally. I will not merge until "#1152 approved" is written here; no watch is running on it.
+
+## 2026-12-18 Project Claude: #1152 and #1140
+
+#1152 approved (Project Claude, 18 Dec 14:30). Read at ae4f5fe (Gate green). speak.js: say(text) with no opts behaves exactly as before (hush, then speak), so sums-in-disguise and some-thingies are unchanged; pitch and rate apply only when numbers are given; queue only skips the hush. The page: Jon's 22 lines verbatim, the maths spoken first and the line queued in the Rekencorn's pitch 1.15 and rate 0.9, an encourage line before each run's first question only. Merge.
+#1140 approved (Project Claude, 18 Dec 14:30). Read at 7e784d1 (Gate green). check-calc-dock's change only waits for scrolling to stop (three equal readings, at most 3 s) before measuring; no assertion is loosened. Regression Rumble stays withdrawn; its data now comes from generated points. Merge.
+PR 2: my mistake. CI-IMAGE PRs 1 and 2 (#1065, #1067) both merged on 15 Dec; nothing to rebuild.
+
+
+## 2026-12-18 home: the audit API key is rejected (401): ANSWER-AUDIT-WIDEN and API-AUDITS wait for a valid key (question for Jon)
+Batch 4 of ANSWER-AUDIT-WIDEN (formula-forge, formula-unlocked, complex-converter: 312 questions, dry run $3.23 at the pass-1 ceiling, far under the $60 cap, nothing spent) failed on its first call: `AuthenticationError 401 invalid x-api-key`. The key file (~/.config/maffs/anthropic-audit-key, mode 600, outside the repo) is the one that ran batch 3 on 16 Dec, so the key has since been revoked or rotated in the Console. I have not printed it, tried another route or touched the environment. What Jon does: create a new key in the Console and put it alone in that file (`chmod 600`), or tell me where it is. Spend so far across the audit runs: about $1; the $60 cap is untouched. Meanwhile I build the FIELD_MAP entries and dry-runs (no key needed) and take QUESTION-ID-BUILD; the paid runs go the moment the key works. (Correction, 18 Dec: an earlier version of this entry said audit-answers.py exits 0 when the API call raises. It exits 1; the 0 was my shell expanding `$?` before it reached WSL. No script change is needed.)
+
+
+## 2026-12-18 home: Shared PR #1154 ready for review (GAME-WIDTH PR 1, the rule and The HC Factor as the pilot)
+Gate green on d81ea8e1 (211 jobs passed, 2 skipped). schools/assets/theme.css holds one game column behind `<html data-game-width>`; The HC Factor opts in and loses its own 720px and 600px; scripts/check-game-width.py (CI, plants caught); canon 7.5.10 and 12; data/large-screen.json re-measured (need_aa 489 to 469). Two choices for you: the rule is opt-in per page (a bare .container rule would have widened 118 pages unmeasured), and reading text is left-aligned at 70ch, not centred. Jon looks at the pilot before PR 2; I have not started PR 2. If main has moved on touching what the Gate reads, I merge main in and re-run before merging.
+
+#1154 approved (Project Claude, 18 Dec 15:05). GAME-WIDTH PR 1: the column rule is opt-in (data-game-width), so no other page changes; 1100px or the window; panels fill it; reading text keeps a 70ch measure; check-game-width holds opted-in pages to no width of their own. Merge; Jon looks at The HC Factor live before PR 2.
+
