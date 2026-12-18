@@ -426,7 +426,19 @@
         rail.hidden = false;
         rail.style.left = '0px';
         rail.style.left = (toPage(host.getBoundingClientRect().right - rail.getBoundingClientRect().left) + D.gap) + 'px';
+        // A rail inside the card spans it by top:0 / bottom:0. A mount outside the card (a scratch pad under it)
+        // has the page for its containing block, so the rail would span the first window's height only and the
+        // sticky panel would run out of rail when the page scrolls: span the card's own box instead.
+        rail.style.top = rail.style.height = rail.style.bottom = '';
+        if (!host.contains(rail)) {
+          rail.style.top = '0px'; rail.style.bottom = 'auto'; rail.style.height = '0px';
+          var hr = host.getBoundingClientRect();
+          rail.style.top = toPage(hr.top - rail.getBoundingClientRect().top) + 'px';
+          rail.style.height = toPage(hr.height) + 'px';
+        }
         rail.hidden = hidden;
+      } else {
+        rail.style.top = rail.style.height = rail.style.bottom = '';
       }
       return on;
     }
@@ -470,6 +482,7 @@
       toggle.classList.toggle('open', on);
       if (!on) select('calc');
       if (opts.onToggle) opts.onToggle(on);
+      if (on) dock();     // opening can move the card (a toggle that changes its row): span it where it now is
       if (on && !compact()) { try { panel.focus({ preventScroll: true }); } catch (e) {} }
       if (on && compact()) together();
     }

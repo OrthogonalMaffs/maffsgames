@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rekenrek test fixture</title>
+  <style>*, *::before, *::after { box-sizing: border-box; } html, body { margin: 0; } body { background: #fff7e3; }
+    #host { width: 100%; max-width: 900px; height: calc(100vh - 80px); margin: 0 auto; padding: 8px; }
+    #one { width: 100%; max-width: 900px; height: 200px; margin: 0 auto; padding: 8px; }</style>
+  <link rel="stylesheet" href="/schools/assets/site.css">
+  <link rel="stylesheet" href="/schools/assets/rekenrek.css">
+</head>
+<body>
+  <div id="host"></div>
+  <div id="one"></div>
+  <script src="/schools/assets/rekenrek.js"></script>
+  <script>
+    window.rk = MaffsRekenrek.create(document.getElementById('host'), { rows: 2, interactive: true });
+    window.rk1 = MaffsRekenrek.create(document.getElementById('one'), { rows: 1, interactive: true });
+    window.changes = []; rk.onChange(function (s) { changes.push(s); });
+  </script>
+</body>
+</html>
