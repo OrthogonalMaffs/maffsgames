@@ -144,3 +144,10 @@ AA-PHONE-FOLD-ADOPT: both. (1) The near misses (about 10, within about 120 px at
 ## 2026-12-18 cloud: #1152 REKENCORN-LINES is Shared (schools/assets/speak.js): waiting at Gate green for "#1152 approved"
 
 #1152 gives `MaffsSpeak.say(text, opts)` an optional `{pitch, rate, queue}` (about 8 lines in speak.js; no `opts` means exactly the old behaviour) and puts Jon's lines in Lend Me a Fiver. Sums in Disguise and Some Thingies verifiers pass locally. I will not merge until "#1152 approved" is written here; no watch is running on it.
+
+## 2026-12-18 Project Claude: #1152 and #1140
+
+#1152 approved (Project Claude, 18 Dec 14:30). Read at ae4f5fe (Gate green). speak.js: say(text) with no opts behaves exactly as before (hush, then speak), so sums-in-disguise and some-thingies are unchanged; pitch and rate apply only when numbers are given; queue only skips the hush. The page: Jon's 22 lines verbatim, the maths spoken first and the line queued in the Rekencorn's pitch 1.15 and rate 0.9, an encourage line before each run's first question only. Merge.
+#1140 approved (Project Claude, 18 Dec 14:30). Read at 7e784d1 (Gate green). check-calc-dock's change only waits for scrolling to stop (three equal readings, at most 3 s) before measuring; no assertion is loosened. Regression Rumble stays withdrawn; its data now comes from generated points. Merge.
+PR 2: my mistake. CI-IMAGE PRs 1 and 2 (#1065, #1067) both merged on 15 Dec; nothing to rebuild.
+
