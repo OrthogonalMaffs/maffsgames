@@ -22,7 +22,9 @@ Checks, independent of the game's code:
     answers the number right (the streak dot is a hit, the streak is 1, accuracy 100%) and the other button
     answers it wrong (a miss, streak 0, accuracy 0%). The marking reads the game's own buttons and status; no
     rendered text is compared for the mark.
-  Deal: startGame() five times: each deal holds every number in the bank exactly once, with 6 then 7 first.
+  Deal: startGame() five times at each level. GCSE (the full set): each deal holds every number in the bank exactly once, with
+    6 then 7 first. Foundation (level ks3, contract PRIME-OR-COMPOSITE-FOUNDATION): its set is every whole number from 2 to 100
+    (hints included, recomputed and marked like the rest), and each deal is 40 different numbers from it, 6 then 7 first.
 No analytics or leaderboard request leaves the stub server (every other request is aborted).
 
 A self-test plants faults in a copy of the page and each must FAIL: a wrong key (91 taken as prime), a wrong
@@ -152,6 +154,7 @@ DEAL_JS = r"""() => {
     gameActive = false; MaffsLock.clearTimers(); }
   return [out, QUESTIONS.map(q => q.n)];
 }""" % DEALS
+POOLS_JS = r"""() => [typeof FOUNDATION === 'undefined' ? null : JSON.parse(JSON.stringify(FOUNDATION)), gameLevel]"""
 
 
 def play(fails, html):
@@ -170,26 +173,40 @@ def play(fails, html):
             page = ctx.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
-            page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
-            page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof startGame === "function"', timeout=15000)
-            bank = page.evaluate('() => JSON.parse(JSON.stringify(QUESTIONS))')
-            check_bank(fails, bank)
-            for q in bank:
-                n, key = q['n'], is_prime(q['n'])
-                for press in (True, False):
-                    right = press == key
-                    got = page.evaluate(MARK_JS, [n, q['hint'], press])
-                    where = 'n=%d, %s pressed' % (n, 'PRIME' if press else 'COMPOSITE')
-                    if right and not ('hit' in got['dot'] and got['streak'] == '1' and got['acc'] == '100%'):
-                        fails.append('%s: the right answer was not marked right (%r)' % (where, got))
-                    if not right and not ('miss' in got['dot'] and got['streak'] == '0' and got['acc'] == '0%'):
-                        fails.append('%s: the wrong answer was not marked wrong (%r)' % (where, got))
-                    if got['box'].removesuffix('Next \u2192') != explanation(n, right):  # a wrong answer adds the Next button
-                        fails.append('%s: explanation %r, recomputed %r' % (where, got['box'], explanation(n, right)))
-            deals, served = page.evaluate(DEAL_JS)
-            for d in deals:
-                if sorted(d) != sorted(served) or d[:2] != [6, 7]:
-                    fails.append('a deal is not the whole bank once each, 6 then 7 first: %r' % d[:6])
+            for level in ('gcse', 'ks3'):
+                page.goto(base + '/games/%s/?level=%s&cb=verify' % (SLUG, level), wait_until='load', timeout=20000)
+                page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof startGame === "function"', timeout=15000)
+                full = page.evaluate('() => JSON.parse(JSON.stringify(QUESTIONS))')
+                found, resolved = page.evaluate(POOLS_JS)
+                if resolved != level:
+                    fails.append('?level=%s resolved to %r' % (level, resolved))
+                if level == 'gcse':
+                    bank = full
+                if found is None:
+                    fails.append('no Foundation set (FOUNDATION)')
+                    continue
+                if [q['n'] for q in found] != list(range(2, 101)):
+                    fails.append('the Foundation set is not every whole number from 2 to 100 once, in order')
+                pool = full if level == 'gcse' else found
+                check_bank(fails, pool)
+                for q in pool:
+                    n, key = q['n'], is_prime(q['n'])
+                    for press in (True, False):
+                        right = press == key
+                        got = page.evaluate(MARK_JS, [n, q['hint'], press])
+                        where = '%s, n=%d, %s pressed' % (level, n, 'PRIME' if press else 'COMPOSITE')
+                        if right and not ('hit' in got['dot'] and got['streak'] == '1' and got['acc'] == '100%'):
+                            fails.append('%s: the right answer was not marked right (%r)' % (where, got))
+                        if not right and not ('miss' in got['dot'] and got['streak'] == '0' and got['acc'] == '0%'):
+                            fails.append('%s: the wrong answer was not marked wrong (%r)' % (where, got))
+                        if got['box'].removesuffix('Next \u2192') != explanation(n, right):  # a wrong answer adds the Next button
+                            fails.append('%s: explanation %r, recomputed %r' % (where, got['box'], explanation(n, right)))
+                deals, served = page.evaluate(DEAL_JS)
+                for d in deals:
+                    if level == 'gcse' and (sorted(d) != sorted(served) or d[:2] != [6, 7]):
+                        fails.append('a GCSE deal is not the whole bank once each, 6 then 7 first: %r' % d[:6])
+                    if level == 'ks3' and (len(d) != 40 or len(set(d)) != 40 or min(d) < 2 or max(d) > 100 or d[:2] != [6, 7]):
+                        fails.append('a Foundation deal is not 40 different numbers from 2 to 100, 6 then 7 first: %r' % d[:6])
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
@@ -208,6 +225,10 @@ PLANTS = [
      'hint:"7 × 13 = ?"', 'hint:"7 × 11 = ?"'),
     ('a wrong worked divisor (first one dropped)', 'explanation',
      'f.slice(0,3).join', 'f.slice(1,4).join'),
+    ('a Foundation deal that repeats a number', 'Foundation deal',
+     '.slice(0,gameLevel===\'ks3\'?FOUNDATION_DEAL:pool.length)', '.slice(0,gameLevel===\'ks3\'?FOUNDATION_DEAL:pool.length).map((q,i,a)=>i===5?a[4]:q)'),
+    ('a false Foundation hint (55 as divisible by 7)', 'hint',
+     "if(n%5===0)return 'Divisible by 5?';", "if(n%5===0)return 'Divisible by 7?';"),
     ('a false hint class (Mersenne on 131)', 'hint',
      '{n:131,  hint:"Three digits"}', '{n:131,  hint:"Mersenne prime"}'),
 ]

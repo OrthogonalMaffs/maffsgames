@@ -1025,6 +1025,9 @@ separately, and a wrong form is never a mark.**
   is `type="text" inputmode="decimal"`, because a `type="number"` input silently empties on a typed £.
 - **The currency sign is shown in the box** (Jon, 9 Nov 2026): every money input shows a fixed £ or € inside
   its left edge, made by `MaffsAnswer.moneyInput()`, and a £ typed as well is still accepted.
+- **A unit the number is typed in is shown after the box** (Jon, 14 Dec 2026; UNIT-AFTER, 17 Dec 2026): `k` for
+  thousands of pounds, `p` for pence, `×100`, drawn inside the box's right edge by `MaffsAnswer.unitAfter(input, text, words)`,
+  the same wrapper as the £ (so `£ [ ] k` is both calls). It marks nothing; the key is unchanged.
 - **Implementation, REQUIRED for every typed numeric answer:** `MaffsAnswer` in
   `schools/assets/answer.js` (3 Oct 2026). No game marks a typed number with its own code or a
   tolerance band. It reads the raw typed string, never a number the game parsed (114.4 and 114.40 are
