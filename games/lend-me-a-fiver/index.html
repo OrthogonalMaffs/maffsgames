@@ -213,10 +213,40 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   var STAGE_NAMES = { r1: 'Show me', r2: 'How many are hiding?', r3: 'How many?', r4: 'One more, one less', r5: 'Doubles', r6: 'Odd or even',
     y1s1: 'Five and a bit, ten and a bit', y1s2: 'Make 10', y1s3: 'How many are hiding?', y1s4: 'Odd or even', y1s5: 'Two more, two less',
     y1s6: 'Odd and even parts', y2s1: 'Bonds to 10', y2s2: 'Bonds to 20', y2s3: 'Bridging: adding', y2s4: 'Bridging: taking away', y2s5: 'Missing number' };
-  // The Rekencorn's own lines (praise, encouragement, a soft line after a wrong answer): empty until Jon writes or approves
-  // them. A line from here is spoken AFTER the maths line, never instead of it (Jon, 14 Dec 2026). Filling this in needs no
-  // other change: each list is chosen from in turn.
-  var LINES = { praise: [], encourage: [], soft: [] };
+  // The Rekencorn's own lines, Jon's, written and approved 18 Dec 2026 (REKENCORN-LINES): the wording is final, spoken by the
+  // device voice, never shown. A line from here is spoken AFTER the maths line, never instead of it (Jon, 14 Dec 2026);
+  // each list is chosen from in turn, and `encourage` is one line, in order, as each run starts.
+  var LINES = {
+  praise: [
+    "High five! I have hooves, so it's more of a high clonk.",
+    "Extra sparkles for that answer. Well counted!",
+    "My horn just went glittery. That was brilliant.",
+    "Five red beads. Five white beads. One clever you.",
+    "That's right! I'm doing a happy hop.",
+    "You counted that like a champion unicorn.",
+    "Spot on. That's going in my sparkle jar.",
+    "Yes! You know your fives. Fives are my favourite number.",
+    "Correct! Even my tail is impressed.",
+    "That's right! Can I borrow a fiver now? No? Fair enough.",
+    "Brilliant. Give me five. Give me ten!",
+    "You're a bead-counting superstar."
+  ],
+  soft: [
+    "Nearly! Let's count the beads together.",
+    "Not quite. Count the red beads first.",
+    "Let's look again. Five red, then count on.",
+    "Close! Find the five, then count the rest.",
+    "That's OK. I once counted my own hooves by mistake.",
+    "Not this time. The beads will help us."
+  ],
+  encourage: [
+    "Ready? Let's count some beads.",
+    "Here comes another one. You've got this.",
+    "Take your time. Unicorns are never in a hurry.",
+    "Slower but correct wins over fast and wrong, every time."
+  ]
+  };
+  var VOICE = { pitch: 1.15, rate: 0.9 };
   var RUN = 5, STARS = 5;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -231,12 +261,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   // ---------- speech: MaffsSpeak only; a cross on the speaker and the question in large text without a voice ----------
   MaffsSpeak.init({});
   function voice() { return MaffsSpeak.available(); }
+  // The maths first, then (when there is one) the Rekencorn's line as its own utterance in her pitch and rate.
   function say(text, extra) {
-    var t = text;
-    if (extra) t += ' ' + extra;
-    if (voice()) MaffsSpeak.say(t);
+    if (!voice()) return;
+    MaffsSpeak.say(text);
+    if (extra) MaffsSpeak.say(extra, { pitch: VOICE.pitch, rate: VOICE.rate, queue: true });
+  }
+  // Before a run's first question: her encouraging line, then the question, as separate utterances.
+  function sayFirst(line1, text) {
+    if (!voice()) return;
+    MaffsSpeak.say(line1, { pitch: VOICE.pitch, rate: VOICE.rate });
+    MaffsSpeak.say(text, { queue: true });
   }
   function line(list) { if (!list.length) return ''; return list[lineN++ % list.length]; }
+  var encN = 0, qDoneOnce = false;
   function syncVoice() {
     $('voiceNote').hidden = voice();
     $('speakBtn').classList.toggle('mute', !voice());
@@ -314,7 +352,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     MaffsLock.newSession();
     mode = m;
     level = bank.items.filter(function (i) { return i.mode === m; })[0].level;
-    run = deal(m); qi = 0; stars = 0; scored = 0; rights = 0;
+    qDoneOnce = false; run = deal(m); qi = 0; stars = 0; scored = 0; rights = 0;
     paintStars($('stars'), 0);
     screen('gameScreen');
     ev('game_started', { game_slug: SLUG, level: level, mode: mode });
@@ -377,7 +415,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     $('showMe').disabled = false;
     if (item.mark) rk.unlock();
     MaffsLock.fresh($('tickRow')); MaffsLock.fresh($('track')); MaffsLock.fresh($('oe')); MaffsLock.fresh($('nextRow'));
-    say(item.say);
+    if (qi === 0 && !qDoneOnce) { qDoneOnce = true; sayFirst(LINES.encourage[encN++ % LINES.encourage.length], item.say); } else say(item.say);
     if (!item.mark) openStepB(rk);
     syncVoice(); fitDecor();
   }
