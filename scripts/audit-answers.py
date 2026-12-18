@@ -118,9 +118,14 @@ CHARS_PER_TOKEN = 3.0
 #          'mc_index'  options = the options field, in its order; the key is an index; accept = more indices;
 #          'mc_obj'    options = a list of {text, <key>: bool}: the option texts, shuffled; the key is each one whose flag is true
 #                      (Spot the Muppet and Terrible Advice: "Beverley is wrong, it's 24");
+#          'number'    a typed number, in the form the question asks for: agreement is within half a unit of the key's last
+#                      decimal place (an integer key must match exactly);
 #          'truefalse' the key is a boolean;
 #          'percent_dp' a typed percentage to the question's dp; the game's accepted keys are integers of 10^-dp %;
 #          'fermi'     a Fermi estimate; agreement is within the game's own "Good" band (a factor of 5).
+# need:    fields an item must hold to be a question the page shows in words; one without (a drawn question, a worked
+#          example) is listed as "not audited", never sent.
+# Dotted names ("ans.opts", "post.text") reach into a nested field. opt_text names the text field of an mc_obj option (default "text").
 # strip:   fields that give the answer away; never sent, and the leak check proves their text is absent.
 # figure:  fields that hold a figure or diagram; a question carrying one is never sent.
 FIELD_MAP = {
@@ -148,6 +153,25 @@ FIELD_MAP = {
                             options='options', key='correct', strip=['explanation'], figure=[]),
     'terrible-advice': dict(text=['=Someone gives this advice. Which option judges it correctly?', 'advice'], kind='mc_obj',
                             options='options', key='correct', strip=['explanation'], figure=[]),
+    # ANSWER-AUDIT-WIDEN batch 6 (18 Dec 2026). Fixed prompt lines ("=...") say what the page asks where the bank has no
+    # prompt field. Each game's working, hints and explanation give the answer away and are never sent.
+    'its-just-base-60-bruv': dict(text=['prompt'], kind='mc_plus', options='decoys', key='answer', strip=['working'], figure=[]),
+    'maths-court': dict(text=['=Which of these arguments reaches the correct conclusion?', 'problem'], kind='mc_obj',
+                        options='arguments', key='correct', opt_text='conclusion', strip=['judgesSummary'], figure=[]),
+    'linear-equation-solver': dict(text=['=Solve for x.', 'eq'], kind='mc_list', options='ans.opts', key='ans.correct',
+                                   strip=['sol', 'ops'], figure=[]),
+    'wrong-on-the-internet': dict(text=['=A social media post works out an answer. What is the correct answer?', 'post.text'],
+                                  kind='mc_list', options='stage1Options', key='stage1CorrectAnswer',
+                                  strip=['explanation', 'stage2Options'], figure=[]),
+    'its-a-sine': dict(text=['prompt', 'Given: given'], kind='number', key='answer', need=['prompt'], strip=[], figure=[]),
+    'think-of-a-number': dict(text=['=I think of a number, then:', 'steps', 'The result is: result',
+                                    '=What number did I think of?'], kind='number', key='answer', strip=['undoSteps'], figure=[]),
+    'formula-plug-in': dict(text=['formulaName', 'formulaKatex', 'Values: variables', 'Find: resultVar'],
+                            kind='number', key='answer', strip=['workingSteps'], figure=[]),
+    'new-shapes': dict(text=['formulaName', 'formulaKatex', 'Values: variables', 'Find: resultVar'],
+                       kind='number', key='answer', strip=['workingSteps'], figure=[]),
+    'some-thingies': dict(text=['=How many in total?', 'say'], kind='mc_plus', options='decoys', key='answer', need=['say'],
+                          strip=[], figure=[]),
     'differentiation-duel': dict(text=['Rule: rule', 'q'], kind='mc_plus', options='wrong', key='correct',
                                  strip=['exp', 'note'], figure=[]),
     'index-laws': dict(text=['Rule: rule', 'q', 'ask'], q_suffix=' = ?', kind='mc_plus', options='wrong', key='correct',
@@ -261,8 +285,14 @@ def field_text(q, spec, entry):
         return ''
     if name == 'chain':
         s = chain_text(v)
+    elif isinstance(v, dict) and v and all(isinstance(x, (str, int, float)) and not isinstance(x, bool) for x in v.values()):
+        s = '\n'.join('%s = %s' % (k, plain(x)) for k, x in v.items())   # a flat set of givens (A = 40, B = 65, a = 8)
     elif isinstance(v, dict):
         s = table_text(v)
+    elif isinstance(v, list) and v and all(isinstance(x, dict) and 'name' in x and 'value' in x for x in v):
+        s = '\n'.join('%s = %s' % (x['name'], plain(x['value'])) for x in v)   # a formula's variables
+    elif isinstance(v, list) and v and all(isinstance(x, dict) and 'display' in x for x in v):
+        s = '\n'.join(plain(x['display']) for x in v)                           # a game's steps, as it words them
     elif isinstance(v, list) and v and all(isinstance(x, str) for x in v):
         s = '\n'.join(plain(x) for x in v)  # a list of lines (a system of equations), one to a line
     else:
@@ -296,7 +326,16 @@ def flat_strings(v):
             yield from flat_strings(x)
 
 
+def dotted(q, path):
+    for part in path.split('.'):
+        q = q[part]
+    return q
+
+
 def make_item(slug, entry, level, index, q, all_levels):
+    names = [spec.rpartition(': ')[2] for spec in entry['text']] + [entry.get('options'), entry['key'], entry.get('accept')]
+    names += list(entry['strip'])
+    q = dict(q, **{n: dotted(q, n) for n in names if n and '.' in n and not n.startswith('=')})
     shown = {spec.rpartition(': ')[2] for spec in entry['text']} | {entry.get('options'), entry['key']}
     if shown & set(entry['strip']):
         raise AuditError('%s: field %s is both shown and stripped' % (slug, ', '.join(sorted(shown & set(entry['strip'])))))
@@ -307,7 +346,7 @@ def make_item(slug, entry, level, index, q, all_levels):
     item = dict(slug=slug, level=level, index=index, kind=kind, key_id=seed, levels=all_levels, text=text,
                 options=None, accept=None, key_display='')
     if kind == 'mc_plus':
-        d = list(q.get(entry['options']) or [])[:entry.get('max_d', 99)]
+        d = [x['val'] if isinstance(x, dict) and 'val' in x else x for x in (q.get(entry['options']) or [])][:entry.get('max_d', 99)]
         opts = shuffled([q[entry['key']]] + d, seed)
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if norm(o) == norm(q[entry['key']])],
                     key_display=str(q[entry['key']]))
@@ -322,9 +361,14 @@ def make_item(slug, entry, level, index, q, all_levels):
         item.update(options=opts, accept=acc, key_display='%s) %s' % (LETTERS[acc[0]], opts[acc[0]]))
     elif kind == 'mc_obj':
         objs = list(q[entry['options']])
-        opts = shuffled([o['text'] for o in objs], seed)
-        good = [o['text'] for o in objs if o.get(entry['key'])]
+        tf = entry.get('opt_text', 'text')
+        opts = shuffled([o[tf] for o in objs], seed)
+        good = [o[tf] for o in objs if o.get(entry['key'])]
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if o in good], key_display=' / '.join(good))
+    elif kind == 'number':
+        raw = q[entry['key']]
+        txt = str(raw)
+        item.update(key=float(raw), dp=len(txt.split('.')[1]) if '.' in txt else 0, key_display=txt)
     elif kind == 'truefalse':
         item.update(key=bool(q[entry['key']]), key_display='TRUE' if q[entry['key']] else 'FALSE')
     elif kind == 'percent_dp':
@@ -381,7 +425,8 @@ def load_items(games, field_map=None, banks=BANKS):
             label = group_label(variable, path, lvs, multi_var)
             for i, q in enumerate(g['questions']):
                 where = dict(slug=slug, level=label, index=i)
-                if any(q.get(f) not in (None, '', False, [], {}) for f in entry['figure']):
+                if any(q.get(f) not in (None, '', False, [], {}) for f in entry['figure']) or \
+                        any(q.get(f) in (None, '', [], {}) for f in entry.get('need', [])):
                     figure.append(dict(where, text=plain(next((q[f] for f in entry['text'] if isinstance(q.get(f), str) and q.get(f)), ''))[:160]))
                     continue
                 try:
@@ -497,6 +542,9 @@ def classify(item, text):
     v = number(a)
     if v is None:
         return 'UNCLEAR', a
+    if item['kind'] == 'number':
+        tol = 0.5 * 10 ** -item['dp'] if item['dp'] else 1e-6 * max(1.0, abs(item['key']))
+        return ('AGREE' if abs(v - item['key']) <= tol + 1e-9 else 'DISAGREE'), a
     if item['kind'] == 'percent_dp':
         scaled = int(v * 10 ** item['dp'] + 0.5 + 1e-9)          # half up at the question's stated precision
         return ('AGREE' if scaled in item['keys'] else 'DISAGREE'), a
