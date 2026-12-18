@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by MONEY-UNITS, 18 Dec 2026
+
+The games' part of the row MONEY-THOUSANDS as it stood in `docs/todo.md`, word for word. Done: each of these boxes now shows its unit at the box through `MaffsAnswer.unitAfter` (Jon's ruling of 14 Dec 2026); the escape rooms' part stays on the row.
+
+**£k (thousands of pounds):** `stat-attack` CM1 'Annual salaries (£k)' and CM4 'House prices (£k)' (mean, midpoints, fx, standard deviation typed; the unit shows only in the table's class label, 'Salary (£k)', 'Price (£k)'); `chart-interrogator` B4, B5 (box plots) and CF4, CF6 (cumulative frequency) (Phase 1 readings typed in thousands; the unit shows in the context title and axis, '(£k)', and Phase 2's text writes £28k); `graph-sketcher` CM2 and CM13 (table values and reads of P, axis 'P (£k)'). **£100s:** `as-you-can-see` Stage 4's 'Value (£100s)' scatter (the estimate of y and the outlier's value, axis 'Value (£100s)'). **Pence:** `estimation-golf` 'If 8 pencils cost 96p, what does 1 pencil cost in pence?' (unit 'p', shown after the box).
+
 ## Moved by NEW-LOOK-REST, 16 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: every game on `NOT_YET` except the two the contract excepted (`graph-sketcher`, `curling-friction`; their rebuild rows bring them to cream) is on `MIGRATED`; nothing is owed, so the whole row moves.
