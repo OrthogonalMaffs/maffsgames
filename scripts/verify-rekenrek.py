@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+# ci-line: MaffsRekenrek (the shared on-screen rekenrek: every tap from every state gives the rule, set/get round-trip 0 to 20, tap areas at least 44 px at 1920x1080, 1366x768 and 375x667, bead colours AA against the frame, cover/flash/lock/pairs/onChange; planted faults caught) | --selftest && --check
+# ci-deps: schools/assets/rekenrek.js schools/assets/rekenrek.css scripts/fixtures/rekenrek.html schools/assets/site.css
+"""MN-CORE PR 4 (17 Dec 2026): drives the real MaffsRekenrek component on scripts/fixtures/rekenrek.html (not a public
+page) in the site's pinned Playwright browser.
+
+    python scripts/verify-rekenrek.py --check       # the component, at three screen sizes
+    python scripts/verify-rekenrek.py --selftest    # planted faults are caught
+
+THE RULE (fixed here independently of the component): each row has a value v from 0 to 10; tapping bead i makes v = i if
+i > v, else i - 1. Checked for every tap from every state, in each row, with the other row's value untouched (taps by mouse
+at 1920x1080 and 1366x768, by touch at 375x667), plus a drag that ends on another bead, a pen tap, a tap on a covered bead,
+a tap while locked or flashing, and a one-row rekenrek. Also: set/get round-trip for every pair 0..10 and for pairs(n) 0..20;
+every bead's tap area is at least 44 px tall and as wide as the bead pitch, with no overlap between rows; beads 1-5 are red
+and 6-10 white, each at least 4.5:1 against the frame; beads move in under 300 ms, and not at all under reduced motion;
+onChange fires for a person's taps and not for set(); cover/uncover, flash, lock/unlock and interactive:false.
+"""
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+import bank_common as bc
+import plant_common as pc
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / 'schools/assets/rekenrek.js'
+PATH = '/scripts/fixtures/rekenrek.html'
+SIZES = [(1920, 1080, False), (1366, 768, False), (375, 667, True)]   # width, height, touch
+
+PLANTS = [
+    ('a tap that moves one bead', "nv = i > v ? i : i - 1;", "nv = i > v ? v + 1 : v - 1;"),
+    ('a tap area too short for a finger', "var h = s > 0 ? Math.min(Math.max(BAND, MIN_HIT / s), BAND + GAP) : BAND;", "var h = 90;"),
+    ('values not kept to 0..10', "return v > 0 ? (v < BEADS ? v : BEADS) : 0;", "return v > 0 ? (v < 9 ? v : 9) : 0;"),
+    ('a tap on a bead already left of v not stepping back', "nv = i > v ? i : i - 1;", "nv = i > v ? i : i;"),
+    ('beads sliding for longer than 300 ms', None, None),   # CSS: handled in plants_css
+]
+CSS_PLANT = ('beads sliding for longer than 300 ms', '.mrk-bead { transition: transform .22s ease-out; }', '.mrk-bead { transition: transform .6s ease-out; }')
+
+
+def lum(rgb):
+    def f(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = rgb
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contrast(a, b):
+    x, y = sorted((lum(a), lum(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+
+
+def rgb_of(s):
+    import re
+    m = re.match(r'rgba?\((\d+),\s*(\d+),\s*(\d+)', s or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def rule(v, i):
+    return i if i > v else i - 1
+
+
+def centre(page, which, row, i):
+    return page.evaluate("""([w, r, i]) => { const el = document.querySelector((w === 1 ? '#one' : '#host') + ' .mrk-hit[data-row="' + r + '"][data-bead="' + i + '"]');
+      el.scrollIntoView({block: 'center'}); const b = el.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }""", [which, row, i])
+
+
+def tap(page, touch, x, y):
+    if touch:
+        page.touchscreen.tap(x, y)
+    else:
+        page.mouse.click(x, y)
+
+
+def check(base, source=None, css=None, quick=False):
+    """Findings (a list of strings). quick: stop at the first finding, for the planted runs."""
+    errs = []
+    def bad(msg):
+        errs.append(msg)
+        return quick
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        for (w, h, touch) in SIZES:
+            tag = '%dx%d' % (w, h)
+            ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, reduced_motion='reduce')
+            page = ctx.new_page()
+            if source is not None:
+                page.route('**/schools/assets/rekenrek.js', lambda route: route.fulfill(body=source, content_type='application/javascript'))
+            if css is not None:
+                page.route('**/schools/assets/rekenrek.css', lambda route: route.fulfill(body=css, content_type='text/css'))
+            page.goto(base + PATH + '?cb=rk')
+            page.wait_for_function('window.rk && window.rk1')
+            # tap areas, every bead
+            geo = page.evaluate("""() => { const out = []; const svg = document.querySelector('#host .mrk'); const s = svg.getScreenCTM().a;
+              document.querySelectorAll('#host .mrk-hit').forEach(e => { const b = e.getBoundingClientRect();
+                out.push({r: +e.dataset.row, i: +e.dataset.bead, w: b.width, h: b.height, y: b.y, y2: b.y + b.height}); });
+              return {s, hits: out}; }""")
+            pitch = 76 * geo['s']
+            for hh in geo['hits']:
+                if hh['h'] < 43.5 or hh['w'] < pitch - 0.6:
+                    if bad('%s: bead %d of row %d has a tap area %.1f x %.1f px (needs at least 44 tall and %.1f wide)' % (tag, hh['i'], hh['r'], hh['w'], hh['h'], pitch)): return errs
+                    break
+            top = [x for x in geo['hits'] if x['r'] == 0]; bot = [x for x in geo['hits'] if x['r'] == 1]
+            if max(x['y2'] for x in top) > min(x['y'] for x in bot) + 0.6:
+                if bad('%s: the rows\' tap areas overlap' % tag): return errs
+            # every tap from every state, both rows, the other row untouched
+            for row in (0, 1):
+                for v in range(11):
+                    for i in range(1, 11):
+                        other = 3
+                        page.evaluate('([r, v, o]) => rk.set(r === 0 ? v : o, r === 1 ? v : o)', [row, v, other])
+                        x, y = centre(page, 2, row, i)
+                        tap(page, touch, x, y)
+                        got = page.evaluate('() => rk.get()')
+                        want = rule(v, i)
+                        mine, theirs = (got['top'], got['bottom']) if row == 0 else (got['bottom'], got['top'])
+                        if mine != want or theirs != other or got['total'] != want + other:
+                            if bad('%s: row %d from %d, tap bead %d: got %r, the rule says %d (other row %d)' % (tag, row, v, i, got, want, other)): return errs
+                            break
+            # one row
+            if w == 1920:
+                for v in range(11):
+                    for i in range(1, 11):
+                        page.evaluate('(v) => rk1.set(v, 7)', v)
+                        x, y = centre(page, 1, 0, i)
+                        page.mouse.click(x, y)
+                        got = page.evaluate('() => rk1.get()')
+                        if got['top'] != rule(v, i) or got['bottom'] != 0 or got['total'] != rule(v, i):
+                            if bad('%s: one row from %d, tap bead %d: got %r, the rule says %d' % (tag, v, i, got, rule(v, i))): return errs
+                            break
+            if quick:
+                ctx.close(); continue
+            # set/get round trip
+            bad_rt = page.evaluate("""() => { const e = []; for (let t = 0; t <= 10; t++) for (let b = 0; b <= 10; b++) { rk.set(t, b); const g = rk.get(); if (g.top !== t || g.bottom !== b || g.total !== t + b) e.push([t, b, g]); }
+              for (let n = 0; n <= 20; n++) { rk.pairs(n); const g = rk.get(); if (g.total !== n || g.top !== Math.ceil(n / 2) || g.bottom !== Math.floor(n / 2)) e.push(['pairs', n, g]); }
+              rk.set(14, -3); const c = rk.get(); if (c.top !== 10 || c.bottom !== 0) e.push(['clamp', c]); return e; }""")
+            if bad_rt: bad('%s: set/get round trip: %r' % (tag, bad_rt[:2]))
+            # positions: v beads on the left, the rest on the right, in order
+            pos = page.evaluate("""() => { const out = []; for (let v = 0; v <= 10; v++) { rk.set(v, 10 - v); const xs = []; document.querySelectorAll('#host .mrk-hit[data-row="0"]').forEach(e => xs.push(e.getBoundingClientRect().x)); out.push(xs); } return out; }""")
+            for v, xs in enumerate(pos):
+                if any(xs[k] >= xs[k + 1] for k in range(9)): bad('%s: top row beads out of order at v=%d' % (tag, v))
+                if 0 < v < 10 and not (xs[v] - xs[v - 1] > 1.5 * pitch):
+                    bad('%s: no gap between the pushed and the waiting beads at v=%d' % (tag, v))
+            # colours: beads 1-5 red, 6-10 white, AA against the frame
+            col = page.evaluate("""() => { const f = getComputedStyle(document.querySelector('#host .mrk-frame')).fill;
+              const c = i => getComputedStyle(document.querySelectorAll('#host .mrk-bead ellipse')[i]).fill;
+              return {frame: f, beads: Array.from({length: 10}, (_, i) => c(i))}; }""")
+            fr = rgb_of(col['frame'])
+            for i, cc in enumerate(col['beads']):
+                c = rgb_of(cc)
+                if (i < 5 and c[0] < 200 or i >= 5 and min(c) < 240) or contrast(c, fr) < 4.5:
+                    bad('%s: bead %d colour %s against the frame %s (%.2f:1; beads 1-5 red, 6-10 white, 4.5:1)' % (tag, i + 1, cc, col['frame'], contrast(c, fr)))
+                    break
+            # onChange: taps, not set()
+            page.evaluate("() => { changes.length = 0; rk.set(2, 2); }")
+            if page.evaluate('() => changes.length') != 0: bad('%s: set() fired onChange' % tag)
+            x, y = centre(page, 2, 0, 6); tap(page, touch, x, y)
+            ch = page.evaluate('() => changes')
+            if len(ch) != 1 or ch[0] != {'top': 6, 'bottom': 2, 'total': 8}: bad('%s: onChange after one tap: %r' % (tag, ch))
+            # lock / unlock, flash, cover
+            page.evaluate("() => { rk.set(0, 0); rk.lock(); }")
+            x, y = centre(page, 2, 0, 4); tap(page, touch, x, y)
+            if page.evaluate('() => rk.get().total') != 0: bad('%s: a tap moved a bead while locked' % tag)
+            page.evaluate("() => rk.unlock()")
+            tap(page, touch, x, y)
+            if page.evaluate('() => rk.get().top') != 4: bad('%s: unlock did not take taps again' % tag)
+            fl = page.evaluate("""async () => { rk.set(0, 0); const p = rk.flash(3, 4, 150); const during = rk.get(); const t = document.querySelector('#host .mrk-hit[data-row="0"][data-bead="9"]');
+              await p; return {during, after: rk.get()}; }""")
+            if fl['during'] != {'top': 3, 'bottom': 4, 'total': 7} or fl['after']['total'] != 0: bad('%s: flash: %r' % (tag, fl))
+            cv = page.evaluate("""() => { rk.set(0, 0); rk.cover(1, 3, 6); const n = document.querySelectorAll('#host .mrk-cloth').length; const bb = document.querySelector('#host .mrk-cloth').getBoundingClientRect();
+              const a = document.querySelector('#host .mrk-hit[data-row="1"][data-bead="3"]').getBoundingClientRect(), z = document.querySelector('#host .mrk-hit[data-row="1"][data-bead="6"]').getBoundingClientRect();
+              rk.uncover(); return {n, covers: bb.x <= a.x + 1 && bb.right >= z.right - 1, after: document.querySelectorAll('#host .mrk-cloth').length}; }""")
+            if cv['n'] != 1 or not cv['covers'] or cv['after'] != 0: bad('%s: cover/uncover: %r' % (tag, cv))
+            ni = page.evaluate("""() => { const d = document.createElement('div'); d.style.cssText = 'width:300px;height:120px'; document.body.appendChild(d);
+              const k = MaffsRekenrek.create(d, {rows: 1, interactive: false}); const t = d.querySelector('.mrk-hit[data-bead="4"]'); const b = t.getBoundingClientRect();
+              t.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, isPrimary: true, clientX: b.x + 3, clientY: b.y + 3})); t.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, isPrimary: true, clientX: b.x + 3, clientY: b.y + 3}));
+              return k.get().total; }""")
+            if ni != 0: bad('%s: an interactive:false rekenrek took a tap' % tag)
+            # a drag that ends on another bead, a drag across rows, a pen tap
+            if not touch:
+                page.evaluate('() => rk.set(0, 0)')
+                x1, y1 = centre(page, 2, 0, 2); x2, y2 = centre(page, 2, 0, 7)
+                page.mouse.move(x1, y1); page.mouse.down(); page.mouse.move((x1 + x2) / 2, y1); page.mouse.move(x2, y2); page.mouse.up()
+                if page.evaluate('() => rk.get().top') != 7: bad('%s: a drag ending on bead 7 gave %r' % (tag, page.evaluate('() => rk.get()')))
+                page.evaluate('() => rk.set(0, 0)')
+                x3, y3 = centre(page, 2, 1, 5)
+                page.mouse.move(x1, y1); page.mouse.down(); page.mouse.move(x3, y3); page.mouse.up()
+                if page.evaluate('() => rk.get().total') != 0: bad('%s: a drag from one row to the other moved beads' % tag)
+                page.evaluate('() => rk.set(0, 0)')
+                pen = page.evaluate("""([x, y]) => { const el = document.elementFromPoint(x, y); const o = {bubbles: true, isPrimary: true, pointerType: 'pen', clientX: x, clientY: y};
+                  el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); return rk.get(); }""", [x1, y1])
+                if pen['top'] != 2: bad('%s: a pen tap on bead 2 gave %r' % (tag, pen))
+            ctx.close()
+            # motion: slides in under 300 ms, none when reduced
+            if w == 1366:
+                for reduced, label in (('no-preference', 'normal'), ('reduce', 'reduced')):
+                    c2 = browser.new_context(viewport={'width': w, 'height': h}, reduced_motion=reduced)
+                    p2 = c2.new_page()
+                    if css is not None:
+                        p2.route('**/schools/assets/rekenrek.css', lambda route: route.fulfill(body=css, content_type='text/css'))
+                    p2.goto(base + PATH + '?cb=rk2'); p2.wait_for_function('window.rk')
+                    d = p2.evaluate("() => { const s = getComputedStyle(document.querySelector('#host .mrk-bead')); return [s.transitionDuration, s.transitionProperty]; }")
+                    secs = max(float(x.replace('s', '')) for x in d[0].split(','))
+                    if label == 'normal' and not (0 < secs <= 0.3): bad('motion: beads slide for %s (needs under 300 ms)' % d[0])
+                    if label == 'reduced' and secs != 0: bad('motion: beads still slide under prefers-reduced-motion (%s)' % d[0])
+                    c2.close()
+        browser.close()
+    return errs
+
+
+def main():
+    args = sys.argv[1:]
+    want_check = '--check' in args or '--selftest' not in args
+    want_self = '--selftest' in args or '--check' not in args
+    source = SOURCE.read_text(encoding='utf-8')
+    css = (ROOT / 'schools/assets/rekenrek.css').read_text(encoding='utf-8')
+    proc, base = bc.start_stub_server()
+    failed = False
+    try:
+        if want_check:
+            errs = check(base)
+            for e in errs: print('FAIL: ' + e)
+            print('PASS: the rule from every state (both rows, mouse and touch, three sizes), tap areas, colours, motion, API' if not errs else 'FAILED')
+            failed = failed or bool(errs)
+        if want_self:
+            for name, before, after in PLANTS:
+                if before is None:
+                    planted_css = pc.apply_plant(css, CSS_PLANT[1], CSS_PLANT[2], name=name)
+                    found = check(base, css=planted_css)
+                else:
+                    found = check(base, source=pc.apply_plant(source, before, after, name=name), quick=True)
+                print('PLANT %s: %s' % (name, 'CAUGHT (%s)' % found[0][:110] if found else 'MISSED'))
+                if not found:
+                    print('FAIL: plant missed: ' + name); failed = True
+    finally:
+        proc.terminate(); proc.wait(timeout=10)
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

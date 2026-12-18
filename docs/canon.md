@@ -3783,6 +3783,16 @@ Copies found, and what happens to each. They read the table: `scripts/check-leve
 
 Adding a level is now one row in the table, the roster label in `labels`, and whatever `check-level-table.py` then names.
 
+## MAFFSREKENREK: one on-screen rekenrek (17 Dec 2026)
+
+Reason. Every game of the Reception to Year 2 strand (NCETM Mastering Number, on a classroom touch screen) needs a rekenrek, so the component is shared from the start: `schools/assets/rekenrek.js` and `rekenrek.css`, `MaffsRekenrek`, inline SVG, no dependencies. Two rows of ten beads (one row if asked), beads 1 to 5 red and 6 to 10 white, in site.css's tokens (`--tomato` and `--white` on the `--ink` frame; red against the frame 4.94:1, white 16.62:1), rows clearly separated, the frame filling the container the game gives it.
+
+The tap rule. Each row has a value v (0 to 10): beads 1..v sit on the left, the rest on the right, starting at v = 0. Tapping (or dragging, ending on) bead i of a row makes v = i if i > v, else v = i - 1: one push, never one bead at a time. Beads slide in 220 ms, and not at all under `prefers-reduced-motion`. Every bead's tap area is at least 44 px tall and as wide as the bead pitch (taller on narrow screens, never into the next row's), for touch, mouse and pen.
+
+API. `create(el, {rows: 1|2, interactive})` returns `set(top, bottom)`, `get()` ({top, bottom, total}), `onChange(fn)` (a person's taps and drags only, never `set()`), `cover(row, from, to)` and `uncover()` (a cloth over beads, for "how many are hiding?"), `flash(top, bottom, ms)` (show, then clear to 0; locked meanwhile; returns a Promise), `lock()` and `unlock()`, `pairs(n)` (top ceil(n/2), bottom floor(n/2)).
+
+Proof. `scripts/verify-rekenrek.py` (CI) drives the component on `scripts/fixtures/rekenrek.html` (not a public page) at 1920x1080, 1366x768 and 375x667: every tap from every state in both rows with the other row untouched, a drag, a pen tap, set/get for every pair and `pairs(0..20)`, tap areas, bead colours, motion, `onChange`, cover, flash, lock; `--selftest` plants a tap that moves one bead, a tap area too short, values not kept to 0..10, a tap that does not step back, and a slow slide, and all five are caught.
+
 ## MAFFSSPEAK: one on-device read-aloud voice (17 Dec 2026)
 
 Reason. Sums in Disguise and Some Thingies each kept an identical copy of the read-aloud code, and every game of the Reception to Year 2 strand would have added another. `schools/assets/speak.js` is now the one copy, `MaffsSpeak`, with its rules unchanged: only a voice whose `localService` is true is used (made on the device; nothing is sent or stored); en-GB first, then any English, then any local voice; the voice is picked again on `voiceschanged`; speech is hushed on `pagehide`; with no speech or no local voice the speaker button is not shown. API: `MaffsSpeak.init({button})` (shows the button only when a voice exists, and keeps it right when voices arrive), `available()`, `onChange(fn)` (called when the answer to `available()` changes), `say(text)`, `hush()`. A game loads `speak.js`, calls `init`, and keeps its own `toRead()`. Both games moved onto it with the same wording and the same button behaviour; no student-visible change.
