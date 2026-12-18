@@ -1257,6 +1257,20 @@ def edit(old, new):
     return lambda html, what: pc.apply_plant(html, old, new, name=what)
 
 
+SPEAK_TAG = '<script src="../../schools/assets/speak.js"></script>'
+
+
+def edit_speak(*pairs):
+    """A plant in schools/assets/speak.js (MaffsSpeak, which the page now loads): the file's text with each (old, new)
+    planted, put inline in place of the page's script tag, so the page runs the planted copy."""
+    def go(html, what):
+        src = open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8', newline='').read()
+        for old, new in pairs:
+            src = pc.apply_plant(src, old, new, name=what)
+        return pc.apply_plant(html, SPEAK_TAG, '<script>' + src + '</script>', name=what)
+    return go
+
+
 PLANTS = [
     ('an answer 1 out',
      edit('{"id":"s1_001","stage":1,"type":"ones","big":[56,3],"little":[6,3],"little_answer":9,"answer":59,',
@@ -1300,12 +1314,11 @@ PLANTS = [
      edit('end: "All sums unmasked!"', 'end: "All of the sums are now unmasked!"'),
      'marking grown', r'LINES\.kids\.end has 7 words'),
     ('a non-local voice used',
-     lambda html, what: pc.apply_plant(pc.apply_plant(html,
-         "if (all[i] && all[i].localService === true) local.push(all[i]);", "if (all[i]) local.push(all[i]);", name=what),
-         "if (!canSpeak || !voice || voice.localService !== true || !text) return;", "if (!canSpeak || !voice || !text) return;", name=what),
+     edit_speak(("if (all[i] && all[i].localService === true) local.push(all[i]);", "if (all[i]) local.push(all[i]);"),
+                ("if (!synth || !voice || voice.localService !== true || !text) return;", "if (!synth || !voice || !text) return;")),
      'read aloud', r'a voice that is not local was passed to speak\(\)|the speaker shows with only a voice that is not local'),
     ('speech on load without a tap',
-     edit("    $('speakBtn').hidden = !voice;\n", "    $('speakBtn').hidden = !voice;\n    if (voice) speak(L.title);\n"),
+     edit_speak(("    if (button) button.hidden = !voice;\n", "    if (button) button.hidden = !voice;\n    if (voice) say('Sums in Disguise');\n")),
      'read aloud', r'spoke .* before any tap'),
     ('a working number typed rather than taken from the item',
      edit("var row1 = [[a + ' + ' + b, false], [' = ', false], [String(c), false]];",

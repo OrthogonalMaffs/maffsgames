@@ -117,7 +117,7 @@ PROBE = """(() => {
   const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
   return { toggle: !!t, hosts: document.querySelectorAll('.maffs-calc-host').length, card: R(host),
     docked: !!(calc && calc.classList.contains('docked')), open: !!(t && t.getAttribute('aria-expanded') === 'true'),
-    panel: R(calc && calc.querySelector('.maffs-calc-panel')), cw: document.documentElement.clientWidth, vh: innerHeight,
+    panel: R(calc && calc.querySelector('.maffs-calc-panel')), rail: R(calc && calc.querySelector('.maffs-calc-rail')), cw: document.documentElement.clientWidth, vh: innerHeight,
     sw: document.documentElement.scrollWidth, zoom: window.MaffsLargeScreen ? MaffsLargeScreen.zoom() : null };
 })()"""
 
@@ -208,6 +208,12 @@ async def _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed=False):
             P, C = after["panel"], after["card"]
             if P[0] < C[2] or P[2] > after["cw"] or P[1] < 0 or P[1] >= after["vh"]:
                 out.append("%s: the docked panel %r is not inside the window right of the card %r" % (at, P, C))
+            # The rail the panel sticks in spans the card's own box, wherever the mount sits (a mount under the card has
+            # the page for its containing block, and a rail the window's height long lets the panel run off on scroll).
+            Rl = after["rail"]
+            if Rl and (abs(Rl[1] - C[1]) > 1.5 or abs(Rl[3] - C[3]) > 1.5):
+                out.append("%s: the docked rail %r does not span the card %r, so the panel leaves the window when the page scrolls"
+                           % (at, Rl, C))
         if zoomed and after["sw"] > after["cw"] + 1:
             out.append("%s: the page scrolls sideways with the calculator open (%d px wide in a %d px window, zoom %s)"
                        % (at, after["sw"], after["cw"], after["zoom"]))
@@ -251,6 +257,7 @@ def check(root, only=None, workers=4, timeout_ms=20000):
 # ------------------------------------------------------------------------------------------------ self-test
 # Two games: one that docks only because its column makes room (its 1000px column), and one 720px game.
 WIDE, NARROW = "i-dropped-my-ice-cream", "scale-factor-scaling"
+OUTSIDE = "core-maths-paper2c"      # its calculator is a scratch pad under the card, outside it (the rail has the page for its containing block)
 TO_PAGE = "function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }"
 
 
@@ -274,6 +281,8 @@ def selftest():
             shutil.copy(BASE / "games" / slug / "index.html", d / "games" / slug / "index.html")
         if ZOOMED:
             shutil.copytree(BASE / "games" / ZOOMED, d / "games" / ZOOMED)
+        if not (d / "games" / OUTSIDE).exists():
+            shutil.copytree(BASE / "games" / OUTSIDE, d / "games" / OUTSIDE)
         return d
 
     def edit(path, old, new):
@@ -294,6 +303,9 @@ def selftest():
         ("a dock element removed (%s)" % NARROW,
          lambda d: edit(d / "games" / NARROW / "index.html", "{dock:document.getElementById('qcard')}", "{}"),
          NARROW + " "),
+        ("the rail no longer spans a card its mount sits outside (%s)" % OUTSIDE,
+         lambda d: edit(d / "schools" / "assets" / "calculator.js", "if (!host.contains(rail)) {", "if (false) {"),
+         (OUTSIDE + " ", ZOOMED + " ", NARROW + " ")),   # their calculators sit outside the card too
         ("DOCK.colMin raised above %s's column" % WIDE,
          lambda d: edit(d / "schools" / "assets" / "calculator.js", "colMin: 640 }", "colMin: 5000 }"),
          WIDE + " "),
@@ -304,11 +316,14 @@ def selftest():
         try:
             if plant:
                 plant(d)
-            got, _ = check(d, only={WIDE, NARROW, ZOOMED}, workers=2)
+            got, _ = check(d, only={WIDE, NARROW, ZOOMED, OUTSIDE}, workers=2)
         finally:
             shutil.rmtree(d, ignore_errors=True)
         ok = (not got) if want is None else bool(got) and all(f.startswith(want) for f in got)
         print("  %s  %-48s %s" % ("PASS" if ok else "FAIL", name, got[0] if got else "(no failures)"))
+        if not ok:
+            for f in got[1:]:
+                print("        also: " + f[:200])
         if not ok:
             bad.append(name)
     print("selftest: %s (%d cases)" % ("FAILED: " + ", ".join(bad) if bad else "PASS", len(cases)))
