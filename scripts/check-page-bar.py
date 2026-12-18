@@ -48,11 +48,11 @@ STYLESHEET = '<link rel="stylesheet" href="/schools/assets/page-bar.css">'
 # Pages under these folders are site pages the footer covers but are not this bar's: each has its own.
 NOT_SITE = ("games/", "escape-rooms/")
 
+# (scripts/fixtures/ is not here: check-footer.py's EXEMPT lists it as a folder, and this check skips every page that is.)
 # Site pages that carry no bar, each with its reason. A key ending in "/" covers a folder.
 OPT_OUT = {
     "index.html": "The portal is home: its own header is the way in, and a bar whose every link goes to the page "
                   "itself would be no way out.",
-    "scripts/fixtures/": "Test fixtures for scripts' own checks, never published (canon 7.7).",
 }
 
 # A section's pages link up to the section's own hub. (href, long label, short label below 480 px.) The hub itself
