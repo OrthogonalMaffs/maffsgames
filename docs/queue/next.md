@@ -158,16 +158,6 @@ Build:
 Done when: Jon has played Reception and heard the voice on his PC and his phone; the checks pass; the dry run's figures and the real run's spend are in the PR.
 Limits: nothing is sent from a player's device (files are static, served with the page); no new data collected; the key never leaves Jon's PC; no change to the wording of any line or question. Stop if the API refuses the key or the model id, or the dry run's estimate exceeds GBP 3.
 
-## FEEDBACK-FIXES-1: four wrong explanations found by the feedback audit (lane: cloud; tier: Small; correctness, ahead of other Small work)
-
-What: the feedback audit (#1159, docs/audits/feedback-audit-2026-12-18-fb1.md) found four explanations that teach something false; Project Claude checked each against the page (decisions.md, 18 Dec). Wording below is Project Claude's, plain explanation text (not Jon's jokes); change only these lines.
-1. fermi-lab, core item 0 (getting ready for school), answerNote: replace "An estimate is a whole number, never a decimal." with "The 45 minutes is only a guess, so round to a sensible size: about 110 hours."
-2. fermi-lab, gcse item 9 (M25): the area must follow the hint (a circle about 60 km across). Make the note "A circle 60 km across has radius 30 km, so its area is about π × 30² ≈ 2,800 km². 1,000,000 m² ÷ 7,000 m² ≈ 143 pitches per km², and 2,800 × 143 ≈ 400,000 pitches." and the marked answer 400,000 (keep the game's own estimate tolerance as it is for this item). If a verifier pins 357,000, update it.
-3. screening-room: the shared prompt (index.html:892) "what percentage are real?" becomes "what percentage really have the condition?" with each scenario's condition word where the bank has one (spam item: "what percentage really are spam?"); a class fix in the one prompt line, not per item. Check every scenario reads the right way round.
-4. wrong-on-the-internet ks3 index 3: "The rule \"two negatives make a positive\" applies to multiplication only." becomes "The rule \"two negatives make a positive\" is for multiplying and dividing, not adding."
-Done when: the four lines read as above, each game's verifier passes, a /updates/ line ("Corrected four explanations in Fermi Lab, Screening Room and Wrong on the Internet.").
-Limits: no other wording; no change to marking except item 2's answer.
-
 ## API-AUDITS-2: what the first audits could not reach (lane: home; tier: Medium, one PR each; after API-AUDITS)
 
 What: Jon, 18 Dec 2026, 16:45-16:50 ("every tool given to those struggling students to succeed without dumbing down the maths"). Same machinery, rules and shared $90 cap as API-AUDITS; report-only; findings to decisions.md for Project Claude. First fix the two audit-script faults found on 18 Dec (decisions.md: send every accepted answer; never strip plain text as HTML).
