@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by MONEY-UNITS, 18 Dec 2026
+
+The games' part of the row MONEY-THOUSANDS as it stood in `docs/todo.md`, word for word. Done: each of these boxes now shows its unit at the box through `MaffsAnswer.unitAfter` (Jon's ruling of 14 Dec 2026); the escape rooms' part stays on the row.
+
+**£k (thousands of pounds):** `stat-attack` CM1 'Annual salaries (£k)' and CM4 'House prices (£k)' (mean, midpoints, fx, standard deviation typed; the unit shows only in the table's class label, 'Salary (£k)', 'Price (£k)'); `chart-interrogator` B4, B5 (box plots) and CF4, CF6 (cumulative frequency) (Phase 1 readings typed in thousands; the unit shows in the context title and axis, '(£k)', and Phase 2's text writes £28k); `graph-sketcher` CM2 and CM13 (table values and reads of P, axis 'P (£k)'). **£100s:** `as-you-can-see` Stage 4's 'Value (£100s)' scatter (the estimate of y and the outlier's value, axis 'Value (£100s)'). **Pence:** `estimation-golf` 'If 8 pencils cost 96p, what does 1 pencil cost in pence?' (unit 'p', shown after the box).
+
 ## Moved by NEW-LOOK-REST, 16 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: every game on `NOT_YET` except the two the contract excepted (`graph-sketcher`, `curling-friction`; their rebuild rows bring them to cream) is on `MIGRATED`; nothing is owed, so the whole row moves.
@@ -5150,6 +5156,9 @@ Moved by D-BY-DX-AA-MEASURE, 17 Dec 2026 (the row as it stood; its fix: the driv
 
 | D-BY-DX-AA-MEASURE | **`d-by-dx-why`: its large-screen measurement cannot finish, so the game has no start picture** (found in START-PICTURES, 11 Dec 2026). `measure-large-screen.py --only games/d-by-dx-why/` ends `NOT MEASURED TO THE END: 1280x801 seed 3 level alevel variant None start DDX.ui.start('pro-stage-9') (Aa): question 2: the answer was not marked` and writes nothing, so the page's data/large-screen.json entry goes stale the moment its breakpoints change. Find why the answer is not marked in Aa at that stage (the driver or the game), fix it, then take `d-by-dx-why` out of `PARKED` in `scripts/apply-start-art.py` and run the write, the re-measure and `apply-large-screen.py`. | cloud lane |
 
+Moved by EXIT-CONTROL (first batch), 17 Dec 2026 (the row as it stood):
+
+| IN-PLAY-EXIT-GAP | **89 games have no in-play way back to their own start** (CORE-PAPER-EXIT, 17 Nov 2026; listed only). The list, method and exclusions: `docs/audits/in-play-exit-gap-2026-11.md`. | Project Claude to prioritise; Jon rules |
 Moved by PRIME-OR-COMPOSITE-FOUNDATION, 17 Dec 2026 (the row as it stood):
 
 | 3.17 | **`prime-or-composite` needs a Foundation-range option to join /resit/** (Jon, 3 Oct 2026: held out of the resit suite because its numbers run to 9,973). A level or mode with Foundation-range numbers, then add it to `SUITE` in `check-resit-page.py` and a card on the page in the same PR. | **Jon** — scope; then CC |

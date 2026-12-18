@@ -1,0 +1,8648 @@
+{
+ "items": [
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "r1-n1",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 1
+   },
+   "mode": "r1",
+   "order": 1,
+   "rows": 1,
+   "say": "Show me 1.",
+   "show": [
+    1,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r1-n2",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 2
+   },
+   "mode": "r1",
+   "order": 2,
+   "rows": 1,
+   "say": "Show me 2.",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "r1-n3",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 3
+   },
+   "mode": "r1",
+   "order": 3,
+   "rows": 1,
+   "say": "Show me 3.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "r1-n4",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 4
+   },
+   "mode": "r1",
+   "order": 4,
+   "rows": 1,
+   "say": "Show me 4.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "r1-n5",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 5
+   },
+   "mode": "r1",
+   "order": 5,
+   "rows": 1,
+   "say": "Show me 5.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "r1-n6",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 6
+   },
+   "mode": "r1",
+   "order": 6,
+   "rows": 1,
+   "say": "Show me 6.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "r1-n7",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 7
+   },
+   "mode": "r1",
+   "order": 7,
+   "rows": 1,
+   "say": "Show me 7.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "r1-n8",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 8
+   },
+   "mode": "r1",
+   "order": 8,
+   "rows": 1,
+   "say": "Show me 8.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "r1-n9",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 9
+   },
+   "mode": "r1",
+   "order": 9,
+   "rows": 1,
+   "say": "Show me 9.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "r1-n10",
+   "kind": "show",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "r1",
+   "order": 10,
+   "rows": 1,
+   "say": "Show me 10.",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    2,
+    2
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "r2-w2h1",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 21,
+   "rows": 1,
+   "say": "Here are 2. How many are hiding?",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    1,
+    2
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r2-w2h2",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 22,
+   "rows": 1,
+   "say": "Here are 2. How many are hiding?",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    3,
+    3
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "r2-w3h1",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 31,
+   "rows": 1,
+   "say": "Here are 3. How many are hiding?",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    2,
+    3
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r2-w3h2",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 32,
+   "rows": 1,
+   "say": "Here are 3. How many are hiding?",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    1,
+    3
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "r2-w3h3",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 33,
+   "rows": 1,
+   "say": "Here are 3. How many are hiding?",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    4,
+    4
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "r2-w4h1",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 41,
+   "rows": 1,
+   "say": "Here are 4. How many are hiding?",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    3,
+    4
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r2-w4h2",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 42,
+   "rows": 1,
+   "say": "Here are 4. How many are hiding?",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    2,
+    4
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "r2-w4h3",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 43,
+   "rows": 1,
+   "say": "Here are 4. How many are hiding?",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    1,
+    4
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "r2-w4h4",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 44,
+   "rows": 1,
+   "say": "Here are 4. How many are hiding?",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    5,
+    5
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "r2-w5h1",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 51,
+   "rows": 1,
+   "say": "Here are 5. How many are hiding?",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    4,
+    5
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r2-w5h2",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 52,
+   "rows": 1,
+   "say": "Here are 5. How many are hiding?",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    3,
+    5
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "r2-w5h3",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 53,
+   "rows": 1,
+   "say": "Here are 5. How many are hiding?",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    2,
+    5
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "r2-w5h4",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 54,
+   "rows": 1,
+   "say": "Here are 5. How many are hiding?",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 5,
+   "cover": [
+    0,
+    1,
+    5
+   ],
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "r2-w5h5",
+   "kind": "hidden",
+   "level": "reception",
+   "mark": null,
+   "mode": "r2",
+   "order": 55,
+   "rows": 1,
+   "say": "Here are 5. How many are hiding?",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 1,
+   "cover": null,
+   "fb": "That's 1.",
+   "flash": true,
+   "id": "r3-n1",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 10,
+   "rows": 1,
+   "say": "How many?",
+   "show": [
+    1,
+    0
+   ],
+   "start": [
+    1,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "That's 2.",
+   "flash": true,
+   "id": "r3-n2",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 20,
+   "rows": 1,
+   "say": "How many?",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": true,
+   "id": "r3-n3",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 30,
+   "rows": 1,
+   "say": "How many?",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": true,
+   "id": "r3-n4",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 40,
+   "rows": 1,
+   "say": "How many?",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": true,
+   "id": "r3-n5",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 50,
+   "rows": 1,
+   "say": "How many?",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 5
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "That's 2.",
+   "flash": true,
+   "id": "r3-n2a1b1",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 22,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    1,
+    1
+   ],
+   "start": [
+    1,
+    1
+   ],
+   "track": 5
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": true,
+   "id": "r3-n3a1b2",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 32,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    1,
+    2
+   ],
+   "start": [
+    1,
+    2
+   ],
+   "track": 5
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": true,
+   "id": "r3-n3a2b1",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 33,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    2,
+    1
+   ],
+   "start": [
+    2,
+    1
+   ],
+   "track": 5
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": true,
+   "id": "r3-n4a1b3",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 42,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    1,
+    3
+   ],
+   "start": [
+    1,
+    3
+   ],
+   "track": 5
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": true,
+   "id": "r3-n4a2b2",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 43,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    2,
+    2
+   ],
+   "start": [
+    2,
+    2
+   ],
+   "track": 5
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": true,
+   "id": "r3-n4a3b1",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 44,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    3,
+    1
+   ],
+   "start": [
+    3,
+    1
+   ],
+   "track": 5
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": true,
+   "id": "r3-n5a1b4",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 52,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    1,
+    4
+   ],
+   "start": [
+    1,
+    4
+   ],
+   "track": 5
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": true,
+   "id": "r3-n5a2b3",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 53,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    2,
+    3
+   ],
+   "start": [
+    2,
+    3
+   ],
+   "track": 5
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": true,
+   "id": "r3-n5a3b2",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 54,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    3,
+    2
+   ],
+   "start": [
+    3,
+    2
+   ],
+   "track": 5
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": true,
+   "id": "r3-n5a4b1",
+   "kind": "subitise",
+   "level": "reception",
+   "mark": null,
+   "mode": "r3",
+   "order": 55,
+   "rows": 2,
+   "say": "How many?",
+   "show": [
+    4,
+    1
+   ],
+   "start": [
+    4,
+    1
+   ],
+   "track": 5
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r4-more1",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 2
+   },
+   "mode": "r4",
+   "order": 1,
+   "rows": 1,
+   "say": "Show me one more than 1.",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "r4-more2",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 3
+   },
+   "mode": "r4",
+   "order": 2,
+   "rows": 1,
+   "say": "Show me one more than 2.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "r4-more3",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 4
+   },
+   "mode": "r4",
+   "order": 3,
+   "rows": 1,
+   "say": "Show me one more than 3.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "r4-more4",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 5
+   },
+   "mode": "r4",
+   "order": 4,
+   "rows": 1,
+   "say": "Show me one more than 4.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "r4-more5",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 6
+   },
+   "mode": "r4",
+   "order": 5,
+   "rows": 1,
+   "say": "Show me one more than 5.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "r4-more6",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 7
+   },
+   "mode": "r4",
+   "order": 6,
+   "rows": 1,
+   "say": "Show me one more than 6.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "r4-more7",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 8
+   },
+   "mode": "r4",
+   "order": 7,
+   "rows": 1,
+   "say": "Show me one more than 7.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "r4-more8",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 9
+   },
+   "mode": "r4",
+   "order": 8,
+   "rows": 1,
+   "say": "Show me one more than 8.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "r4-more9",
+   "kind": "more",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "r4",
+   "order": 9,
+   "rows": 1,
+   "say": "Show me one more than 9.",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "r4-less2",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 1
+   },
+   "mode": "r4",
+   "order": 12,
+   "rows": 1,
+   "say": "Show me one less than 2.",
+   "show": [
+    1,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "r4-less3",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 2
+   },
+   "mode": "r4",
+   "order": 13,
+   "rows": 1,
+   "say": "Show me one less than 3.",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "r4-less4",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 3
+   },
+   "mode": "r4",
+   "order": 14,
+   "rows": 1,
+   "say": "Show me one less than 4.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "r4-less5",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 4
+   },
+   "mode": "r4",
+   "order": 15,
+   "rows": 1,
+   "say": "Show me one less than 5.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "r4-less6",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 5
+   },
+   "mode": "r4",
+   "order": 16,
+   "rows": 1,
+   "say": "Show me one less than 6.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "r4-less7",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 6
+   },
+   "mode": "r4",
+   "order": 17,
+   "rows": 1,
+   "say": "Show me one less than 7.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "r4-less8",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 7
+   },
+   "mode": "r4",
+   "order": 18,
+   "rows": 1,
+   "say": "Show me one less than 8.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "r4-less9",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 8
+   },
+   "mode": "r4",
+   "order": 19,
+   "rows": 1,
+   "say": "Show me one less than 9.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "r4-less10",
+   "kind": "less",
+   "level": "reception",
+   "mark": {
+    "topFull": false,
+    "total": 9
+   },
+   "mode": "r4",
+   "order": 20,
+   "rows": 1,
+   "say": "Show me one less than 10.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "1 and 1 make 2.",
+   "flash": false,
+   "id": "r5-a1",
+   "kind": "double",
+   "level": "reception",
+   "mark": null,
+   "mode": "r5",
+   "order": 1,
+   "rows": 2,
+   "say": "How many altogether?",
+   "show": [
+    1,
+    1
+   ],
+   "start": [
+    1,
+    1
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "2 and 2 make 4.",
+   "flash": false,
+   "id": "r5-a2",
+   "kind": "double",
+   "level": "reception",
+   "mark": null,
+   "mode": "r5",
+   "order": 2,
+   "rows": 2,
+   "say": "How many altogether?",
+   "show": [
+    2,
+    2
+   ],
+   "start": [
+    2,
+    2
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "3 and 3 make 6.",
+   "flash": false,
+   "id": "r5-a3",
+   "kind": "double",
+   "level": "reception",
+   "mark": null,
+   "mode": "r5",
+   "order": 3,
+   "rows": 2,
+   "say": "How many altogether?",
+   "show": [
+    3,
+    3
+   ],
+   "start": [
+    3,
+    3
+   ],
+   "track": 10
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "4 and 4 make 8.",
+   "flash": false,
+   "id": "r5-a4",
+   "kind": "double",
+   "level": "reception",
+   "mark": null,
+   "mode": "r5",
+   "order": 4,
+   "rows": 2,
+   "say": "How many altogether?",
+   "show": [
+    4,
+    4
+   ],
+   "start": [
+    4,
+    4
+   ],
+   "track": 10
+  },
+  {
+   "answer": 10,
+   "cover": null,
+   "fb": "5 and 5 make 10.",
+   "flash": false,
+   "id": "r5-a5",
+   "kind": "double",
+   "level": "reception",
+   "mark": null,
+   "mode": "r5",
+   "order": 5,
+   "rows": 2,
+   "say": "How many altogether?",
+   "show": [
+    5,
+    5
+   ],
+   "start": [
+    5,
+    5
+   ],
+   "track": 10
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "1 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "r6-n1",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 1,
+   "rows": 2,
+   "say": "Is 1 odd or even?",
+   "show": [
+    1,
+    0
+   ],
+   "start": [
+    1,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "2 is even: every bead has a partner.",
+   "flash": false,
+   "id": "r6-n2",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 2,
+   "rows": 2,
+   "say": "Is 2 odd or even?",
+   "show": [
+    1,
+    1
+   ],
+   "start": [
+    1,
+    1
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "3 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "r6-n3",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 3,
+   "rows": 2,
+   "say": "Is 3 odd or even?",
+   "show": [
+    2,
+    1
+   ],
+   "start": [
+    2,
+    1
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "4 is even: every bead has a partner.",
+   "flash": false,
+   "id": "r6-n4",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 4,
+   "rows": 2,
+   "say": "Is 4 odd or even?",
+   "show": [
+    2,
+    2
+   ],
+   "start": [
+    2,
+    2
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "5 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "r6-n5",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 5,
+   "rows": 2,
+   "say": "Is 5 odd or even?",
+   "show": [
+    3,
+    2
+   ],
+   "start": [
+    3,
+    2
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "6 is even: every bead has a partner.",
+   "flash": false,
+   "id": "r6-n6",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 6,
+   "rows": 2,
+   "say": "Is 6 odd or even?",
+   "show": [
+    3,
+    3
+   ],
+   "start": [
+    3,
+    3
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "7 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "r6-n7",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 7,
+   "rows": 2,
+   "say": "Is 7 odd or even?",
+   "show": [
+    4,
+    3
+   ],
+   "start": [
+    4,
+    3
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "8 is even: every bead has a partner.",
+   "flash": false,
+   "id": "r6-n8",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 8,
+   "rows": 2,
+   "say": "Is 8 odd or even?",
+   "show": [
+    4,
+    4
+   ],
+   "start": [
+    4,
+    4
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "9 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "r6-n9",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 9,
+   "rows": 2,
+   "say": "Is 9 odd or even?",
+   "show": [
+    5,
+    4
+   ],
+   "start": [
+    5,
+    4
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "10 is even: every bead has a partner.",
+   "flash": false,
+   "id": "r6-n10",
+   "kind": "oddeven",
+   "level": "reception",
+   "mark": null,
+   "mode": "r6",
+   "order": 10,
+   "rows": 2,
+   "say": "Is 10 odd or even?",
+   "show": [
+    5,
+    5
+   ],
+   "start": [
+    5,
+    5
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "6 is five and 1 more.",
+   "flash": false,
+   "id": "y1s1-n6",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 6
+   },
+   "mode": "y1s1",
+   "order": 6,
+   "rows": 1,
+   "say": "Show me 6.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "7 is five and 2 more.",
+   "flash": false,
+   "id": "y1s1-n7",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 7
+   },
+   "mode": "y1s1",
+   "order": 7,
+   "rows": 1,
+   "say": "Show me 7.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "8 is five and 3 more.",
+   "flash": false,
+   "id": "y1s1-n8",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 8
+   },
+   "mode": "y1s1",
+   "order": 8,
+   "rows": 1,
+   "say": "Show me 8.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "9 is five and 4 more.",
+   "flash": false,
+   "id": "y1s1-n9",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 9
+   },
+   "mode": "y1s1",
+   "order": 9,
+   "rows": 1,
+   "say": "Show me 9.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "11 is ten and 1 more.",
+   "flash": false,
+   "id": "y1s1-n11",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 11
+   },
+   "mode": "y1s1",
+   "order": 11,
+   "rows": 2,
+   "say": "Show me 11.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "12 is ten and 2 more.",
+   "flash": false,
+   "id": "y1s1-n12",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 12
+   },
+   "mode": "y1s1",
+   "order": 12,
+   "rows": 2,
+   "say": "Show me 12.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "13 is ten and 3 more.",
+   "flash": false,
+   "id": "y1s1-n13",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 13
+   },
+   "mode": "y1s1",
+   "order": 13,
+   "rows": 2,
+   "say": "Show me 13.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "14 is ten and 4 more.",
+   "flash": false,
+   "id": "y1s1-n14",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 14
+   },
+   "mode": "y1s1",
+   "order": 14,
+   "rows": 2,
+   "say": "Show me 14.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "15 is ten and 5 more.",
+   "flash": false,
+   "id": "y1s1-n15",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 15
+   },
+   "mode": "y1s1",
+   "order": 15,
+   "rows": 2,
+   "say": "Show me 15.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "16 is ten and 6 more.",
+   "flash": false,
+   "id": "y1s1-n16",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 16
+   },
+   "mode": "y1s1",
+   "order": 16,
+   "rows": 2,
+   "say": "Show me 16.",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "17 is ten and 7 more.",
+   "flash": false,
+   "id": "y1s1-n17",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 17
+   },
+   "mode": "y1s1",
+   "order": 17,
+   "rows": 2,
+   "say": "Show me 17.",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "18 is ten and 8 more.",
+   "flash": false,
+   "id": "y1s1-n18",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 18
+   },
+   "mode": "y1s1",
+   "order": 18,
+   "rows": 2,
+   "say": "Show me 18.",
+   "show": [
+    10,
+    8
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "19 is ten and 9 more.",
+   "flash": false,
+   "id": "y1s1-n19",
+   "kind": "show",
+   "level": "year1",
+   "mark": {
+    "topFull": true,
+    "total": 19
+   },
+   "mode": "y1s1",
+   "order": 19,
+   "rows": 2,
+   "say": "Show me 19.",
+   "show": [
+    10,
+    9
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": 10,
+   "cover": null,
+   "fb": "0 and 10 make 10.",
+   "flash": false,
+   "id": "y1s2-p0",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 10,
+   "rows": 1,
+   "say": "0 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "1 and 9 make 10.",
+   "flash": false,
+   "id": "y1s2-p1",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 9,
+   "rows": 1,
+   "say": "1 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    1,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "2 and 8 make 10.",
+   "flash": false,
+   "id": "y1s2-p2",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 8,
+   "rows": 1,
+   "say": "2 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "3 and 7 make 10.",
+   "flash": false,
+   "id": "y1s2-p3",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 7,
+   "rows": 1,
+   "say": "3 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "4 and 6 make 10.",
+   "flash": false,
+   "id": "y1s2-p4",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 6,
+   "rows": 1,
+   "say": "4 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "5 and 5 make 10.",
+   "flash": false,
+   "id": "y1s2-p5",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 5,
+   "rows": 1,
+   "say": "5 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "6 and 4 make 10.",
+   "flash": false,
+   "id": "y1s2-p6",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 4,
+   "rows": 1,
+   "say": "6 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "7 and 3 make 10.",
+   "flash": false,
+   "id": "y1s2-p7",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 3,
+   "rows": 1,
+   "say": "7 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "8 and 2 make 10.",
+   "flash": false,
+   "id": "y1s2-p8",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 2,
+   "rows": 1,
+   "say": "8 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": null,
+   "fb": "9 and 1 make 10.",
+   "flash": false,
+   "id": "y1s2-p9",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 1,
+   "rows": 1,
+   "say": "9 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 0,
+   "cover": null,
+   "fb": "10 and 0 make 10.",
+   "flash": false,
+   "id": "y1s2-p10",
+   "kind": "maketen",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s2",
+   "order": 0,
+   "rows": 1,
+   "say": "10 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    6,
+    6
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "y1s3-w6h1",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 601,
+   "rows": 1,
+   "say": "Here are 6. How many are hiding?",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    5,
+    6
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "y1s3-w6h2",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 602,
+   "rows": 1,
+   "say": "Here are 6. How many are hiding?",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    4,
+    6
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s3-w6h3",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 603,
+   "rows": 1,
+   "say": "Here are 6. How many are hiding?",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    3,
+    6
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s3-w6h4",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 604,
+   "rows": 1,
+   "say": "Here are 6. How many are hiding?",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": [
+    0,
+    2,
+    6
+   ],
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s3-w6h5",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 605,
+   "rows": 1,
+   "say": "Here are 6. How many are hiding?",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": [
+    0,
+    1,
+    6
+   ],
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s3-w6h6",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 606,
+   "rows": 1,
+   "say": "Here are 6. How many are hiding?",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    7,
+    7
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "y1s3-w7h1",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 701,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    6,
+    7
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "y1s3-w7h2",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 702,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    5,
+    7
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s3-w7h3",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 703,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    4,
+    7
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s3-w7h4",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 704,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": [
+    0,
+    3,
+    7
+   ],
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s3-w7h5",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 705,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": [
+    0,
+    2,
+    7
+   ],
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s3-w7h6",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 706,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 7,
+   "cover": [
+    0,
+    1,
+    7
+   ],
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s3-w7h7",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 707,
+   "rows": 1,
+   "say": "Here are 7. How many are hiding?",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    8,
+    8
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "y1s3-w8h1",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 801,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    7,
+    8
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "y1s3-w8h2",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 802,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    6,
+    8
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s3-w8h3",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 803,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    5,
+    8
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s3-w8h4",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 804,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": [
+    0,
+    4,
+    8
+   ],
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s3-w8h5",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 805,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": [
+    0,
+    3,
+    8
+   ],
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s3-w8h6",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 806,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 7,
+   "cover": [
+    0,
+    2,
+    8
+   ],
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s3-w8h7",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 807,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 8,
+   "cover": [
+    0,
+    1,
+    8
+   ],
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s3-w8h8",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 808,
+   "rows": 1,
+   "say": "Here are 8. How many are hiding?",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    9,
+    9
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "y1s3-w9h1",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 901,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    8,
+    9
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "y1s3-w9h2",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 902,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    7,
+    9
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s3-w9h3",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 903,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    6,
+    9
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s3-w9h4",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 904,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": [
+    0,
+    5,
+    9
+   ],
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s3-w9h5",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 905,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": [
+    0,
+    4,
+    9
+   ],
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s3-w9h6",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 906,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 7,
+   "cover": [
+    0,
+    3,
+    9
+   ],
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s3-w9h7",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 907,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 8,
+   "cover": [
+    0,
+    2,
+    9
+   ],
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s3-w9h8",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 908,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 9,
+   "cover": [
+    0,
+    1,
+    9
+   ],
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "y1s3-w9h9",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 909,
+   "rows": 1,
+   "say": "Here are 9. How many are hiding?",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": [
+    0,
+    10,
+    10
+   ],
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "y1s3-w10h1",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1001,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": [
+    0,
+    9,
+    10
+   ],
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "y1s3-w10h2",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1002,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": [
+    0,
+    8,
+    10
+   ],
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s3-w10h3",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1003,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": [
+    0,
+    7,
+    10
+   ],
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s3-w10h4",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1004,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": [
+    0,
+    6,
+    10
+   ],
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s3-w10h5",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1005,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": [
+    0,
+    5,
+    10
+   ],
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s3-w10h6",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1006,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 7,
+   "cover": [
+    0,
+    4,
+    10
+   ],
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s3-w10h7",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1007,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 8,
+   "cover": [
+    0,
+    3,
+    10
+   ],
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s3-w10h8",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1008,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 9,
+   "cover": [
+    0,
+    2,
+    10
+   ],
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "y1s3-w10h9",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1009,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 10,
+   "cover": [
+    0,
+    1,
+    10
+   ],
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "y1s3-w10h10",
+   "kind": "hidden",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s3",
+   "order": 1010,
+   "rows": 1,
+   "say": "Here are 10. How many are hiding?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "1 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n1",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 1,
+   "rows": 2,
+   "say": "Is 1 odd or even?",
+   "show": [
+    1,
+    0
+   ],
+   "start": [
+    1,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "2 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n2",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 2,
+   "rows": 2,
+   "say": "Is 2 odd or even?",
+   "show": [
+    1,
+    1
+   ],
+   "start": [
+    1,
+    1
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "3 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n3",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 3,
+   "rows": 2,
+   "say": "Is 3 odd or even?",
+   "show": [
+    2,
+    1
+   ],
+   "start": [
+    2,
+    1
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "4 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n4",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 4,
+   "rows": 2,
+   "say": "Is 4 odd or even?",
+   "show": [
+    2,
+    2
+   ],
+   "start": [
+    2,
+    2
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "5 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n5",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 5,
+   "rows": 2,
+   "say": "Is 5 odd or even?",
+   "show": [
+    3,
+    2
+   ],
+   "start": [
+    3,
+    2
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "6 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n6",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 6,
+   "rows": 2,
+   "say": "Is 6 odd or even?",
+   "show": [
+    3,
+    3
+   ],
+   "start": [
+    3,
+    3
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "7 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n7",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 7,
+   "rows": 2,
+   "say": "Is 7 odd or even?",
+   "show": [
+    4,
+    3
+   ],
+   "start": [
+    4,
+    3
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "8 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n8",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 8,
+   "rows": 2,
+   "say": "Is 8 odd or even?",
+   "show": [
+    4,
+    4
+   ],
+   "start": [
+    4,
+    4
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "9 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n9",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 9,
+   "rows": 2,
+   "say": "Is 9 odd or even?",
+   "show": [
+    5,
+    4
+   ],
+   "start": [
+    5,
+    4
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "10 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n10",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 10,
+   "rows": 2,
+   "say": "Is 10 odd or even?",
+   "show": [
+    5,
+    5
+   ],
+   "start": [
+    5,
+    5
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "11 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n11",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 11,
+   "rows": 2,
+   "say": "Is 11 odd or even?",
+   "show": [
+    6,
+    5
+   ],
+   "start": [
+    6,
+    5
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "12 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n12",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 12,
+   "rows": 2,
+   "say": "Is 12 odd or even?",
+   "show": [
+    6,
+    6
+   ],
+   "start": [
+    6,
+    6
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "13 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n13",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 13,
+   "rows": 2,
+   "say": "Is 13 odd or even?",
+   "show": [
+    7,
+    6
+   ],
+   "start": [
+    7,
+    6
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "14 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n14",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 14,
+   "rows": 2,
+   "say": "Is 14 odd or even?",
+   "show": [
+    7,
+    7
+   ],
+   "start": [
+    7,
+    7
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "15 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n15",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 15,
+   "rows": 2,
+   "say": "Is 15 odd or even?",
+   "show": [
+    8,
+    7
+   ],
+   "start": [
+    8,
+    7
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "16 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n16",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 16,
+   "rows": 2,
+   "say": "Is 16 odd or even?",
+   "show": [
+    8,
+    8
+   ],
+   "start": [
+    8,
+    8
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "17 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n17",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 17,
+   "rows": 2,
+   "say": "Is 17 odd or even?",
+   "show": [
+    9,
+    8
+   ],
+   "start": [
+    9,
+    8
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "18 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n18",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 18,
+   "rows": 2,
+   "say": "Is 18 odd or even?",
+   "show": [
+    9,
+    9
+   ],
+   "start": [
+    9,
+    9
+   ],
+   "track": null
+  },
+  {
+   "answer": "odd",
+   "cover": null,
+   "fb": "19 is odd: one bead is on its own.",
+   "flash": false,
+   "id": "y1s4-n19",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 19,
+   "rows": 2,
+   "say": "Is 19 odd or even?",
+   "show": [
+    10,
+    9
+   ],
+   "start": [
+    10,
+    9
+   ],
+   "track": null
+  },
+  {
+   "answer": "even",
+   "cover": null,
+   "fb": "20 is even: every bead has a partner.",
+   "flash": false,
+   "id": "y1s4-n20",
+   "kind": "oddeven",
+   "level": "year1",
+   "mark": null,
+   "mode": "y1s4",
+   "order": 20,
+   "rows": 2,
+   "say": "Is 20 odd or even?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    10
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s5-more1",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 3
+   },
+   "mode": "y1s5",
+   "order": 1,
+   "rows": 2,
+   "say": "Show me two more than 1.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s5-more2",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 4
+   },
+   "mode": "y1s5",
+   "order": 2,
+   "rows": 2,
+   "say": "Show me two more than 2.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s5-more3",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 5
+   },
+   "mode": "y1s5",
+   "order": 3,
+   "rows": 2,
+   "say": "Show me two more than 3.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s5-more4",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 6
+   },
+   "mode": "y1s5",
+   "order": 4,
+   "rows": 2,
+   "say": "Show me two more than 4.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s5-more5",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 7
+   },
+   "mode": "y1s5",
+   "order": 5,
+   "rows": 2,
+   "say": "Show me two more than 5.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s5-more6",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 8
+   },
+   "mode": "y1s5",
+   "order": 6,
+   "rows": 2,
+   "say": "Show me two more than 6.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "y1s5-more7",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 9
+   },
+   "mode": "y1s5",
+   "order": 7,
+   "rows": 2,
+   "say": "Show me two more than 7.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "y1s5-more8",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s5",
+   "order": 8,
+   "rows": 2,
+   "say": "Show me two more than 8.",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 11.",
+   "flash": false,
+   "id": "y1s5-more9",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 11
+   },
+   "mode": "y1s5",
+   "order": 9,
+   "rows": 2,
+   "say": "Show me two more than 9.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 12.",
+   "flash": false,
+   "id": "y1s5-more10",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 12
+   },
+   "mode": "y1s5",
+   "order": 10,
+   "rows": 2,
+   "say": "Show me two more than 10.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 13.",
+   "flash": false,
+   "id": "y1s5-more11",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 13
+   },
+   "mode": "y1s5",
+   "order": 11,
+   "rows": 2,
+   "say": "Show me two more than 11.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 14.",
+   "flash": false,
+   "id": "y1s5-more12",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 14
+   },
+   "mode": "y1s5",
+   "order": 12,
+   "rows": 2,
+   "say": "Show me two more than 12.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 15.",
+   "flash": false,
+   "id": "y1s5-more13",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 15
+   },
+   "mode": "y1s5",
+   "order": 13,
+   "rows": 2,
+   "say": "Show me two more than 13.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 16.",
+   "flash": false,
+   "id": "y1s5-more14",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 16
+   },
+   "mode": "y1s5",
+   "order": 14,
+   "rows": 2,
+   "say": "Show me two more than 14.",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 17.",
+   "flash": false,
+   "id": "y1s5-more15",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 17
+   },
+   "mode": "y1s5",
+   "order": 15,
+   "rows": 2,
+   "say": "Show me two more than 15.",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 18.",
+   "flash": false,
+   "id": "y1s5-more16",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 18
+   },
+   "mode": "y1s5",
+   "order": 16,
+   "rows": 2,
+   "say": "Show me two more than 16.",
+   "show": [
+    10,
+    8
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 19.",
+   "flash": false,
+   "id": "y1s5-more17",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 19
+   },
+   "mode": "y1s5",
+   "order": 17,
+   "rows": 2,
+   "say": "Show me two more than 17.",
+   "show": [
+    10,
+    9
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 20.",
+   "flash": false,
+   "id": "y1s5-more18",
+   "kind": "more2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 20
+   },
+   "mode": "y1s5",
+   "order": 18,
+   "rows": 2,
+   "say": "Show me two more than 18.",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 1.",
+   "flash": false,
+   "id": "y1s5-less3",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 1
+   },
+   "mode": "y1s5",
+   "order": 103,
+   "rows": 2,
+   "say": "Show me two less than 3.",
+   "show": [
+    1,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 2.",
+   "flash": false,
+   "id": "y1s5-less4",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 2
+   },
+   "mode": "y1s5",
+   "order": 104,
+   "rows": 2,
+   "say": "Show me two less than 4.",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 3.",
+   "flash": false,
+   "id": "y1s5-less5",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 3
+   },
+   "mode": "y1s5",
+   "order": 105,
+   "rows": 2,
+   "say": "Show me two less than 5.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s5-less6",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 4
+   },
+   "mode": "y1s5",
+   "order": 106,
+   "rows": 2,
+   "say": "Show me two less than 6.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s5-less7",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 5
+   },
+   "mode": "y1s5",
+   "order": 107,
+   "rows": 2,
+   "say": "Show me two less than 7.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s5-less8",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 6
+   },
+   "mode": "y1s5",
+   "order": 108,
+   "rows": 2,
+   "say": "Show me two less than 8.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s5-less9",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 7
+   },
+   "mode": "y1s5",
+   "order": 109,
+   "rows": 2,
+   "say": "Show me two less than 9.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s5-less10",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 8
+   },
+   "mode": "y1s5",
+   "order": 110,
+   "rows": 2,
+   "say": "Show me two less than 10.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "y1s5-less11",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 9
+   },
+   "mode": "y1s5",
+   "order": 111,
+   "rows": 2,
+   "say": "Show me two less than 11.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "y1s5-less12",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 10
+   },
+   "mode": "y1s5",
+   "order": 112,
+   "rows": 2,
+   "say": "Show me two less than 12.",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 11.",
+   "flash": false,
+   "id": "y1s5-less13",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 11
+   },
+   "mode": "y1s5",
+   "order": 113,
+   "rows": 2,
+   "say": "Show me two less than 13.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 12.",
+   "flash": false,
+   "id": "y1s5-less14",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 12
+   },
+   "mode": "y1s5",
+   "order": 114,
+   "rows": 2,
+   "say": "Show me two less than 14.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 13.",
+   "flash": false,
+   "id": "y1s5-less15",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 13
+   },
+   "mode": "y1s5",
+   "order": 115,
+   "rows": 2,
+   "say": "Show me two less than 15.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 14.",
+   "flash": false,
+   "id": "y1s5-less16",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 14
+   },
+   "mode": "y1s5",
+   "order": 116,
+   "rows": 2,
+   "say": "Show me two less than 16.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 15.",
+   "flash": false,
+   "id": "y1s5-less17",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 15
+   },
+   "mode": "y1s5",
+   "order": 117,
+   "rows": 2,
+   "say": "Show me two less than 17.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 16.",
+   "flash": false,
+   "id": "y1s5-less18",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 16
+   },
+   "mode": "y1s5",
+   "order": 118,
+   "rows": 2,
+   "say": "Show me two less than 18.",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 17.",
+   "flash": false,
+   "id": "y1s5-less19",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 17
+   },
+   "mode": "y1s5",
+   "order": 119,
+   "rows": 2,
+   "say": "Show me two less than 19.",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 18.",
+   "flash": false,
+   "id": "y1s5-less20",
+   "kind": "less2",
+   "level": "year1",
+   "mark": {
+    "topFull": false,
+    "total": 18
+   },
+   "mode": "y1s5",
+   "order": 120,
+   "rows": 2,
+   "say": "Show me two less than 20.",
+   "show": [
+    10,
+    8
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s6-even4",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "even",
+    "total": 4
+   },
+   "mode": "y1s6",
+   "order": 4,
+   "rows": 2,
+   "say": "Make 4 with two even parts.",
+   "show": [
+    2,
+    2
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 4.",
+   "flash": false,
+   "id": "y1s6-odd4",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "odd",
+    "total": 4
+   },
+   "mode": "y1s6",
+   "order": 5,
+   "rows": 2,
+   "say": "Make 4 with two odd parts.",
+   "show": [
+    1,
+    3
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s6-even6",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "even",
+    "total": 6
+   },
+   "mode": "y1s6",
+   "order": 6,
+   "rows": 2,
+   "say": "Make 6 with two even parts.",
+   "show": [
+    2,
+    4
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 6.",
+   "flash": false,
+   "id": "y1s6-odd6",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "odd",
+    "total": 6
+   },
+   "mode": "y1s6",
+   "order": 7,
+   "rows": 2,
+   "say": "Make 6 with two odd parts.",
+   "show": [
+    1,
+    5
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s6-even8",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "even",
+    "total": 8
+   },
+   "mode": "y1s6",
+   "order": 8,
+   "rows": 2,
+   "say": "Make 8 with two even parts.",
+   "show": [
+    2,
+    6
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 8.",
+   "flash": false,
+   "id": "y1s6-odd8",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "odd",
+    "total": 8
+   },
+   "mode": "y1s6",
+   "order": 9,
+   "rows": 2,
+   "say": "Make 8 with two odd parts.",
+   "show": [
+    1,
+    7
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "y1s6-even10",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "even",
+    "total": 10
+   },
+   "mode": "y1s6",
+   "order": 10,
+   "rows": 2,
+   "say": "Make 10 with two even parts.",
+   "show": [
+    2,
+    8
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 10.",
+   "flash": false,
+   "id": "y1s6-odd10",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "odd",
+    "total": 10
+   },
+   "mode": "y1s6",
+   "order": 11,
+   "rows": 2,
+   "say": "Make 10 with two odd parts.",
+   "show": [
+    1,
+    9
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 5.",
+   "flash": false,
+   "id": "y1s6-mixed5",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "mixed",
+    "total": 5
+   },
+   "mode": "y1s6",
+   "order": 7,
+   "rows": 2,
+   "say": "Make 5 with an odd part and an even part.",
+   "show": [
+    1,
+    4
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 7.",
+   "flash": false,
+   "id": "y1s6-mixed7",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "mixed",
+    "total": 7
+   },
+   "mode": "y1s6",
+   "order": 9,
+   "rows": 2,
+   "say": "Make 7 with an odd part and an even part.",
+   "show": [
+    1,
+    6
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": null,
+   "cover": null,
+   "fb": "That's 9.",
+   "flash": false,
+   "id": "y1s6-mixed9",
+   "kind": "parts",
+   "level": "year1",
+   "mark": {
+    "parts": "mixed",
+    "total": 9
+   },
+   "mode": "y1s6",
+   "order": 11,
+   "rows": 2,
+   "say": "Make 9 with an odd part and an even part.",
+   "show": [
+    1,
+    8
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": null
+  },
+  {
+   "answer": 10,
+   "cover": null,
+   "fb": "0 and 10 make 10.",
+   "flash": false,
+   "id": "y2s1-p0",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 0,
+   "rows": 1,
+   "say": "0 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "1 and 9 make 10.",
+   "flash": false,
+   "id": "y2s1-p1",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 1,
+   "rows": 1,
+   "say": "1 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    1,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "2 and 8 make 10.",
+   "flash": false,
+   "id": "y2s1-p2",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 2,
+   "rows": 1,
+   "say": "2 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "3 and 7 make 10.",
+   "flash": false,
+   "id": "y2s1-p3",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 3,
+   "rows": 1,
+   "say": "3 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "4 and 6 make 10.",
+   "flash": false,
+   "id": "y2s1-p4",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 4,
+   "rows": 1,
+   "say": "4 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "5 and 5 make 10.",
+   "flash": false,
+   "id": "y2s1-p5",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 5,
+   "rows": 1,
+   "say": "5 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "6 and 4 make 10.",
+   "flash": false,
+   "id": "y2s1-p6",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 6,
+   "rows": 1,
+   "say": "6 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "7 and 3 make 10.",
+   "flash": false,
+   "id": "y2s1-p7",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 7,
+   "rows": 1,
+   "say": "7 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "8 and 2 make 10.",
+   "flash": false,
+   "id": "y2s1-p8",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 8,
+   "rows": 1,
+   "say": "8 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 1,
+   "cover": null,
+   "fb": "9 and 1 make 10.",
+   "flash": false,
+   "id": "y2s1-p9",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 9,
+   "rows": 1,
+   "say": "9 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 0,
+   "cover": null,
+   "fb": "10 and 0 make 10.",
+   "flash": false,
+   "id": "y2s1-p10",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s1",
+   "order": 10,
+   "rows": 1,
+   "say": "10 and what make 10?",
+   "show": [
+    10,
+    0
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 10
+  },
+  {
+   "answer": 20,
+   "cover": null,
+   "fb": "0 and 20 make 20.",
+   "flash": false,
+   "id": "y2s2-p0",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 0,
+   "rows": 2,
+   "say": "0 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    0,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 19,
+   "cover": null,
+   "fb": "1 and 19 make 20.",
+   "flash": false,
+   "id": "y2s2-p1",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 1,
+   "rows": 2,
+   "say": "1 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    1,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 18,
+   "cover": null,
+   "fb": "2 and 18 make 20.",
+   "flash": false,
+   "id": "y2s2-p2",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 2,
+   "rows": 2,
+   "say": "2 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 17,
+   "cover": null,
+   "fb": "3 and 17 make 20.",
+   "flash": false,
+   "id": "y2s2-p3",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 3,
+   "rows": 2,
+   "say": "3 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 16,
+   "cover": null,
+   "fb": "4 and 16 make 20.",
+   "flash": false,
+   "id": "y2s2-p4",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 4,
+   "rows": 2,
+   "say": "4 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 15,
+   "cover": null,
+   "fb": "5 and 15 make 20.",
+   "flash": false,
+   "id": "y2s2-p5",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 5,
+   "rows": 2,
+   "say": "5 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 14,
+   "cover": null,
+   "fb": "6 and 14 make 20.",
+   "flash": false,
+   "id": "y2s2-p6",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 6,
+   "rows": 2,
+   "say": "6 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "7 and 13 make 20.",
+   "flash": false,
+   "id": "y2s2-p7",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 7,
+   "rows": 2,
+   "say": "7 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "8 and 12 make 20.",
+   "flash": false,
+   "id": "y2s2-p8",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 8,
+   "rows": 2,
+   "say": "8 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "9 and 11 make 20.",
+   "flash": false,
+   "id": "y2s2-p9",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 9,
+   "rows": 2,
+   "say": "9 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 10,
+   "cover": null,
+   "fb": "10 and 10 make 20.",
+   "flash": false,
+   "id": "y2s2-p10",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 10,
+   "rows": 2,
+   "say": "10 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "11 and 9 make 20.",
+   "flash": false,
+   "id": "y2s2-p11",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 11,
+   "rows": 2,
+   "say": "11 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "12 and 8 make 20.",
+   "flash": false,
+   "id": "y2s2-p12",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 12,
+   "rows": 2,
+   "say": "12 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "13 and 7 make 20.",
+   "flash": false,
+   "id": "y2s2-p13",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 13,
+   "rows": 2,
+   "say": "13 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "14 and 6 make 20.",
+   "flash": false,
+   "id": "y2s2-p14",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 14,
+   "rows": 2,
+   "say": "14 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    4
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "15 and 5 make 20.",
+   "flash": false,
+   "id": "y2s2-p15",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 15,
+   "rows": 2,
+   "say": "15 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    5
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "16 and 4 make 20.",
+   "flash": false,
+   "id": "y2s2-p16",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 16,
+   "rows": 2,
+   "say": "16 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    6
+   ],
+   "track": 20
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "17 and 3 make 20.",
+   "flash": false,
+   "id": "y2s2-p17",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 17,
+   "rows": 2,
+   "say": "17 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    7
+   ],
+   "track": 20
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "18 and 2 make 20.",
+   "flash": false,
+   "id": "y2s2-p18",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 18,
+   "rows": 2,
+   "say": "18 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    8
+   ],
+   "track": 20
+  },
+  {
+   "answer": 1,
+   "cover": null,
+   "fb": "19 and 1 make 20.",
+   "flash": false,
+   "id": "y2s2-p19",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 19,
+   "rows": 2,
+   "say": "19 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    9
+   ],
+   "track": 20
+  },
+  {
+   "answer": 0,
+   "cover": null,
+   "fb": "20 and 0 make 20.",
+   "flash": false,
+   "id": "y2s2-p20",
+   "kind": "bond",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s2",
+   "order": 20,
+   "rows": 2,
+   "say": "20 and what make 20?",
+   "show": [
+    10,
+    10
+   ],
+   "start": [
+    10,
+    10
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "2 and 9: 2 and 8 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a2b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 112,
+   "rows": 2,
+   "say": "2 add 9.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "3 and 8: 3 and 7 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a3b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 113,
+   "rows": 2,
+   "say": "3 add 8.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "3 and 9: 3 and 7 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a3b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 123,
+   "rows": 2,
+   "say": "3 add 9.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "4 and 7: 4 and 6 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a4b7",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 114,
+   "rows": 2,
+   "say": "4 add 7.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "4 and 8: 4 and 6 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a4b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 124,
+   "rows": 2,
+   "say": "4 add 8.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "4 and 9: 4 and 6 make ten, and 3 more make 13.",
+   "flash": false,
+   "id": "y2s3-a4b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 3,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 134,
+   "rows": 2,
+   "say": "4 add 9.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "5 and 6: 5 and 5 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a5b6",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 115,
+   "rows": 2,
+   "say": "5 add 6.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "5 and 7: 5 and 5 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a5b7",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 125,
+   "rows": 2,
+   "say": "5 add 7.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "5 and 8: 5 and 5 make ten, and 3 more make 13.",
+   "flash": false,
+   "id": "y2s3-a5b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 3,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 135,
+   "rows": 2,
+   "say": "5 add 8.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 14,
+   "cover": null,
+   "fb": "5 and 9: 5 and 5 make ten, and 4 more make 14.",
+   "flash": false,
+   "id": "y2s3-a5b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 4,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 145,
+   "rows": 2,
+   "say": "5 add 9.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "6 and 5: 6 and 4 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a6b5",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 116,
+   "rows": 2,
+   "say": "6 add 5.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "6 and 6: 6 and 4 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a6b6",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 126,
+   "rows": 2,
+   "say": "6 add 6.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "6 and 7: 6 and 4 make ten, and 3 more make 13.",
+   "flash": false,
+   "id": "y2s3-a6b7",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 3,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 136,
+   "rows": 2,
+   "say": "6 add 7.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 14,
+   "cover": null,
+   "fb": "6 and 8: 6 and 4 make ten, and 4 more make 14.",
+   "flash": false,
+   "id": "y2s3-a6b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 4,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 146,
+   "rows": 2,
+   "say": "6 add 8.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 15,
+   "cover": null,
+   "fb": "6 and 9: 6 and 4 make ten, and 5 more make 15.",
+   "flash": false,
+   "id": "y2s3-a6b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 5,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 156,
+   "rows": 2,
+   "say": "6 add 9.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "7 and 4: 7 and 3 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a7b4",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 117,
+   "rows": 2,
+   "say": "7 add 4.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "7 and 5: 7 and 3 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a7b5",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 127,
+   "rows": 2,
+   "say": "7 add 5.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "7 and 6: 7 and 3 make ten, and 3 more make 13.",
+   "flash": false,
+   "id": "y2s3-a7b6",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 3,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 137,
+   "rows": 2,
+   "say": "7 add 6.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 14,
+   "cover": null,
+   "fb": "7 and 7: 7 and 3 make ten, and 4 more make 14.",
+   "flash": false,
+   "id": "y2s3-a7b7",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 4,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 147,
+   "rows": 2,
+   "say": "7 add 7.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 15,
+   "cover": null,
+   "fb": "7 and 8: 7 and 3 make ten, and 5 more make 15.",
+   "flash": false,
+   "id": "y2s3-a7b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 5,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 157,
+   "rows": 2,
+   "say": "7 add 8.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 16,
+   "cover": null,
+   "fb": "7 and 9: 7 and 3 make ten, and 6 more make 16.",
+   "flash": false,
+   "id": "y2s3-a7b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 6,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 167,
+   "rows": 2,
+   "say": "7 add 9.",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "8 and 3: 8 and 2 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a8b3",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 118,
+   "rows": 2,
+   "say": "8 add 3.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "8 and 4: 8 and 2 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a8b4",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 128,
+   "rows": 2,
+   "say": "8 add 4.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "8 and 5: 8 and 2 make ten, and 3 more make 13.",
+   "flash": false,
+   "id": "y2s3-a8b5",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 3,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 138,
+   "rows": 2,
+   "say": "8 add 5.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 14,
+   "cover": null,
+   "fb": "8 and 6: 8 and 2 make ten, and 4 more make 14.",
+   "flash": false,
+   "id": "y2s3-a8b6",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 4,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 148,
+   "rows": 2,
+   "say": "8 add 6.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 15,
+   "cover": null,
+   "fb": "8 and 7: 8 and 2 make ten, and 5 more make 15.",
+   "flash": false,
+   "id": "y2s3-a8b7",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 5,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 158,
+   "rows": 2,
+   "say": "8 add 7.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 16,
+   "cover": null,
+   "fb": "8 and 8: 8 and 2 make ten, and 6 more make 16.",
+   "flash": false,
+   "id": "y2s3-a8b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 6,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 168,
+   "rows": 2,
+   "say": "8 add 8.",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 17,
+   "cover": null,
+   "fb": "8 and 9: 8 and 2 make ten, and 7 more make 17.",
+   "flash": false,
+   "id": "y2s3-a8b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 7,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 178,
+   "rows": 2,
+   "say": "8 add 9.",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 11,
+   "cover": null,
+   "fb": "9 and 2: 9 and 1 make ten, and 1 more make 11.",
+   "flash": false,
+   "id": "y2s3-a9b2",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 1,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 119,
+   "rows": 2,
+   "say": "9 add 2.",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 12,
+   "cover": null,
+   "fb": "9 and 3: 9 and 1 make ten, and 2 more make 12.",
+   "flash": false,
+   "id": "y2s3-a9b3",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 2,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 129,
+   "rows": 2,
+   "say": "9 add 3.",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 13,
+   "cover": null,
+   "fb": "9 and 4: 9 and 1 make ten, and 3 more make 13.",
+   "flash": false,
+   "id": "y2s3-a9b4",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 3,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 139,
+   "rows": 2,
+   "say": "9 add 4.",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 14,
+   "cover": null,
+   "fb": "9 and 5: 9 and 1 make ten, and 4 more make 14.",
+   "flash": false,
+   "id": "y2s3-a9b5",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 4,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 149,
+   "rows": 2,
+   "say": "9 add 5.",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 15,
+   "cover": null,
+   "fb": "9 and 6: 9 and 1 make ten, and 5 more make 15.",
+   "flash": false,
+   "id": "y2s3-a9b6",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 5,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 159,
+   "rows": 2,
+   "say": "9 add 6.",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 16,
+   "cover": null,
+   "fb": "9 and 7: 9 and 1 make ten, and 6 more make 16.",
+   "flash": false,
+   "id": "y2s3-a9b7",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 6,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 169,
+   "rows": 2,
+   "say": "9 add 7.",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 17,
+   "cover": null,
+   "fb": "9 and 8: 9 and 1 make ten, and 7 more make 17.",
+   "flash": false,
+   "id": "y2s3-a9b8",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 7,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 179,
+   "rows": 2,
+   "say": "9 add 8.",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 18,
+   "cover": null,
+   "fb": "9 and 9: 9 and 1 make ten, and 8 more make 18.",
+   "flash": false,
+   "id": "y2s3-a9b9",
+   "kind": "bridge",
+   "level": "year2",
+   "mark": {
+    "bottom": 8,
+    "top": 10
+   },
+   "mode": "y2s3",
+   "order": 189,
+   "rows": 2,
+   "say": "9 add 9.",
+   "show": [
+    10,
+    8
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "11 take away 9: take 1 to get to ten, then 8 more, leaves 2.",
+   "flash": false,
+   "id": "y2s4-c11b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 2
+   },
+   "mode": "y2s4",
+   "order": 119,
+   "rows": 2,
+   "say": "11 take away 9.",
+   "show": [
+    2,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "11 take away 8: take 1 to get to ten, then 7 more, leaves 3.",
+   "flash": false,
+   "id": "y2s4-c11b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 3
+   },
+   "mode": "y2s4",
+   "order": 118,
+   "rows": 2,
+   "say": "11 take away 8.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "12 take away 9: take 2 to get to ten, then 7 more, leaves 3.",
+   "flash": false,
+   "id": "y2s4-c12b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 3
+   },
+   "mode": "y2s4",
+   "order": 129,
+   "rows": 2,
+   "say": "12 take away 9.",
+   "show": [
+    3,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "11 take away 7: take 1 to get to ten, then 6 more, leaves 4.",
+   "flash": false,
+   "id": "y2s4-c11b7",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 4
+   },
+   "mode": "y2s4",
+   "order": 117,
+   "rows": 2,
+   "say": "11 take away 7.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "12 take away 8: take 2 to get to ten, then 6 more, leaves 4.",
+   "flash": false,
+   "id": "y2s4-c12b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 4
+   },
+   "mode": "y2s4",
+   "order": 128,
+   "rows": 2,
+   "say": "12 take away 8.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "13 take away 9: take 3 to get to ten, then 6 more, leaves 4.",
+   "flash": false,
+   "id": "y2s4-c13b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 4
+   },
+   "mode": "y2s4",
+   "order": 139,
+   "rows": 2,
+   "say": "13 take away 9.",
+   "show": [
+    4,
+    0
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "11 take away 6: take 1 to get to ten, then 5 more, leaves 5.",
+   "flash": false,
+   "id": "y2s4-c11b6",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 5
+   },
+   "mode": "y2s4",
+   "order": 116,
+   "rows": 2,
+   "say": "11 take away 6.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "12 take away 7: take 2 to get to ten, then 5 more, leaves 5.",
+   "flash": false,
+   "id": "y2s4-c12b7",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 5
+   },
+   "mode": "y2s4",
+   "order": 127,
+   "rows": 2,
+   "say": "12 take away 7.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "13 take away 8: take 3 to get to ten, then 5 more, leaves 5.",
+   "flash": false,
+   "id": "y2s4-c13b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 5
+   },
+   "mode": "y2s4",
+   "order": 138,
+   "rows": 2,
+   "say": "13 take away 8.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "14 take away 9: take 4 to get to ten, then 5 more, leaves 5.",
+   "flash": false,
+   "id": "y2s4-c14b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 5
+   },
+   "mode": "y2s4",
+   "order": 149,
+   "rows": 2,
+   "say": "14 take away 9.",
+   "show": [
+    5,
+    0
+   ],
+   "start": [
+    10,
+    4
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "11 take away 5: take 1 to get to ten, then 4 more, leaves 6.",
+   "flash": false,
+   "id": "y2s4-c11b5",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 6
+   },
+   "mode": "y2s4",
+   "order": 115,
+   "rows": 2,
+   "say": "11 take away 5.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "12 take away 6: take 2 to get to ten, then 4 more, leaves 6.",
+   "flash": false,
+   "id": "y2s4-c12b6",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 6
+   },
+   "mode": "y2s4",
+   "order": 126,
+   "rows": 2,
+   "say": "12 take away 6.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "13 take away 7: take 3 to get to ten, then 4 more, leaves 6.",
+   "flash": false,
+   "id": "y2s4-c13b7",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 6
+   },
+   "mode": "y2s4",
+   "order": 137,
+   "rows": 2,
+   "say": "13 take away 7.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "14 take away 8: take 4 to get to ten, then 4 more, leaves 6.",
+   "flash": false,
+   "id": "y2s4-c14b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 6
+   },
+   "mode": "y2s4",
+   "order": 148,
+   "rows": 2,
+   "say": "14 take away 8.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    10,
+    4
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "15 take away 9: take 5 to get to ten, then 4 more, leaves 6.",
+   "flash": false,
+   "id": "y2s4-c15b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 6
+   },
+   "mode": "y2s4",
+   "order": 159,
+   "rows": 2,
+   "say": "15 take away 9.",
+   "show": [
+    6,
+    0
+   ],
+   "start": [
+    10,
+    5
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "11 take away 4: take 1 to get to ten, then 3 more, leaves 7.",
+   "flash": false,
+   "id": "y2s4-c11b4",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 7
+   },
+   "mode": "y2s4",
+   "order": 114,
+   "rows": 2,
+   "say": "11 take away 4.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "12 take away 5: take 2 to get to ten, then 3 more, leaves 7.",
+   "flash": false,
+   "id": "y2s4-c12b5",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 7
+   },
+   "mode": "y2s4",
+   "order": 125,
+   "rows": 2,
+   "say": "12 take away 5.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "13 take away 6: take 3 to get to ten, then 3 more, leaves 7.",
+   "flash": false,
+   "id": "y2s4-c13b6",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 7
+   },
+   "mode": "y2s4",
+   "order": 136,
+   "rows": 2,
+   "say": "13 take away 6.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "14 take away 7: take 4 to get to ten, then 3 more, leaves 7.",
+   "flash": false,
+   "id": "y2s4-c14b7",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 7
+   },
+   "mode": "y2s4",
+   "order": 147,
+   "rows": 2,
+   "say": "14 take away 7.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    10,
+    4
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "15 take away 8: take 5 to get to ten, then 3 more, leaves 7.",
+   "flash": false,
+   "id": "y2s4-c15b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 7
+   },
+   "mode": "y2s4",
+   "order": 158,
+   "rows": 2,
+   "say": "15 take away 8.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    10,
+    5
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "16 take away 9: take 6 to get to ten, then 3 more, leaves 7.",
+   "flash": false,
+   "id": "y2s4-c16b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 7
+   },
+   "mode": "y2s4",
+   "order": 169,
+   "rows": 2,
+   "say": "16 take away 9.",
+   "show": [
+    7,
+    0
+   ],
+   "start": [
+    10,
+    6
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "11 take away 3: take 1 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c11b3",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 113,
+   "rows": 2,
+   "say": "11 take away 3.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "12 take away 4: take 2 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c12b4",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 124,
+   "rows": 2,
+   "say": "12 take away 4.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "13 take away 5: take 3 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c13b5",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 135,
+   "rows": 2,
+   "say": "13 take away 5.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "14 take away 6: take 4 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c14b6",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 146,
+   "rows": 2,
+   "say": "14 take away 6.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    4
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "15 take away 7: take 5 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c15b7",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 157,
+   "rows": 2,
+   "say": "15 take away 7.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    5
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "16 take away 8: take 6 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c16b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 168,
+   "rows": 2,
+   "say": "16 take away 8.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    6
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "17 take away 9: take 7 to get to ten, then 2 more, leaves 8.",
+   "flash": false,
+   "id": "y2s4-c17b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 8
+   },
+   "mode": "y2s4",
+   "order": 179,
+   "rows": 2,
+   "say": "17 take away 9.",
+   "show": [
+    8,
+    0
+   ],
+   "start": [
+    10,
+    7
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "11 take away 2: take 1 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c11b2",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 112,
+   "rows": 2,
+   "say": "11 take away 2.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    1
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "12 take away 3: take 2 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c12b3",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 123,
+   "rows": 2,
+   "say": "12 take away 3.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    2
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "13 take away 4: take 3 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c13b4",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 134,
+   "rows": 2,
+   "say": "13 take away 4.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    3
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "14 take away 5: take 4 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c14b5",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 145,
+   "rows": 2,
+   "say": "14 take away 5.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    4
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "15 take away 6: take 5 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c15b6",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 156,
+   "rows": 2,
+   "say": "15 take away 6.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    5
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "16 take away 7: take 6 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c16b7",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 167,
+   "rows": 2,
+   "say": "16 take away 7.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    6
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "17 take away 8: take 7 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c17b8",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 178,
+   "rows": 2,
+   "say": "17 take away 8.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    7
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "18 take away 9: take 8 to get to ten, then 1 more, leaves 9.",
+   "flash": false,
+   "id": "y2s4-c18b9",
+   "kind": "takeaway",
+   "level": "year2",
+   "mark": {
+    "bottom": 0,
+    "top": 9
+   },
+   "mode": "y2s4",
+   "order": 189,
+   "rows": 2,
+   "say": "18 take away 9.",
+   "show": [
+    9,
+    0
+   ],
+   "start": [
+    10,
+    8
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "2 and 9 make 11.",
+   "flash": false,
+   "id": "y2s5-a2c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 112,
+   "rows": 2,
+   "say": "2 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    2,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "3 and 8 make 11.",
+   "flash": false,
+   "id": "y2s5-a3c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 113,
+   "rows": 2,
+   "say": "3 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "3 and 9 make 12.",
+   "flash": false,
+   "id": "y2s5-a3c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 123,
+   "rows": 2,
+   "say": "3 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    3,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "4 and 7 make 11.",
+   "flash": false,
+   "id": "y2s5-a4c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 114,
+   "rows": 2,
+   "say": "4 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "4 and 8 make 12.",
+   "flash": false,
+   "id": "y2s5-a4c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 124,
+   "rows": 2,
+   "say": "4 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "4 and 9 make 13.",
+   "flash": false,
+   "id": "y2s5-a4c13",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 134,
+   "rows": 2,
+   "say": "4 and what make 13?",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    4,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "5 and 6 make 11.",
+   "flash": false,
+   "id": "y2s5-a5c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 115,
+   "rows": 2,
+   "say": "5 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "5 and 7 make 12.",
+   "flash": false,
+   "id": "y2s5-a5c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 125,
+   "rows": 2,
+   "say": "5 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "5 and 8 make 13.",
+   "flash": false,
+   "id": "y2s5-a5c13",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 135,
+   "rows": 2,
+   "say": "5 and what make 13?",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "5 and 9 make 14.",
+   "flash": false,
+   "id": "y2s5-a5c14",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 145,
+   "rows": 2,
+   "say": "5 and what make 14?",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    5,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "6 and 5 make 11.",
+   "flash": false,
+   "id": "y2s5-a6c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 116,
+   "rows": 2,
+   "say": "6 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "6 and 6 make 12.",
+   "flash": false,
+   "id": "y2s5-a6c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 126,
+   "rows": 2,
+   "say": "6 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "6 and 7 make 13.",
+   "flash": false,
+   "id": "y2s5-a6c13",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 136,
+   "rows": 2,
+   "say": "6 and what make 13?",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "6 and 8 make 14.",
+   "flash": false,
+   "id": "y2s5-a6c14",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 146,
+   "rows": 2,
+   "say": "6 and what make 14?",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "6 and 9 make 15.",
+   "flash": false,
+   "id": "y2s5-a6c15",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 156,
+   "rows": 2,
+   "say": "6 and what make 15?",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    6,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "7 and 4 make 11.",
+   "flash": false,
+   "id": "y2s5-a7c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 117,
+   "rows": 2,
+   "say": "7 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "7 and 5 make 12.",
+   "flash": false,
+   "id": "y2s5-a7c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 127,
+   "rows": 2,
+   "say": "7 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "7 and 6 make 13.",
+   "flash": false,
+   "id": "y2s5-a7c13",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 137,
+   "rows": 2,
+   "say": "7 and what make 13?",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "7 and 7 make 14.",
+   "flash": false,
+   "id": "y2s5-a7c14",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 147,
+   "rows": 2,
+   "say": "7 and what make 14?",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "7 and 8 make 15.",
+   "flash": false,
+   "id": "y2s5-a7c15",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 157,
+   "rows": 2,
+   "say": "7 and what make 15?",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "7 and 9 make 16.",
+   "flash": false,
+   "id": "y2s5-a7c16",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 167,
+   "rows": 2,
+   "say": "7 and what make 16?",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    7,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "8 and 3 make 11.",
+   "flash": false,
+   "id": "y2s5-a8c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 118,
+   "rows": 2,
+   "say": "8 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "8 and 4 make 12.",
+   "flash": false,
+   "id": "y2s5-a8c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 128,
+   "rows": 2,
+   "say": "8 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "8 and 5 make 13.",
+   "flash": false,
+   "id": "y2s5-a8c13",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 138,
+   "rows": 2,
+   "say": "8 and what make 13?",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "8 and 6 make 14.",
+   "flash": false,
+   "id": "y2s5-a8c14",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 148,
+   "rows": 2,
+   "say": "8 and what make 14?",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "8 and 7 make 15.",
+   "flash": false,
+   "id": "y2s5-a8c15",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 158,
+   "rows": 2,
+   "say": "8 and what make 15?",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "8 and 8 make 16.",
+   "flash": false,
+   "id": "y2s5-a8c16",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 168,
+   "rows": 2,
+   "say": "8 and what make 16?",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "8 and 9 make 17.",
+   "flash": false,
+   "id": "y2s5-a8c17",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 178,
+   "rows": 2,
+   "say": "8 and what make 17?",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    8,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 2,
+   "cover": null,
+   "fb": "9 and 2 make 11.",
+   "flash": false,
+   "id": "y2s5-a9c11",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 119,
+   "rows": 2,
+   "say": "9 and what make 11?",
+   "show": [
+    10,
+    1
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 3,
+   "cover": null,
+   "fb": "9 and 3 make 12.",
+   "flash": false,
+   "id": "y2s5-a9c12",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 129,
+   "rows": 2,
+   "say": "9 and what make 12?",
+   "show": [
+    10,
+    2
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 4,
+   "cover": null,
+   "fb": "9 and 4 make 13.",
+   "flash": false,
+   "id": "y2s5-a9c13",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 139,
+   "rows": 2,
+   "say": "9 and what make 13?",
+   "show": [
+    10,
+    3
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 5,
+   "cover": null,
+   "fb": "9 and 5 make 14.",
+   "flash": false,
+   "id": "y2s5-a9c14",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 149,
+   "rows": 2,
+   "say": "9 and what make 14?",
+   "show": [
+    10,
+    4
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 6,
+   "cover": null,
+   "fb": "9 and 6 make 15.",
+   "flash": false,
+   "id": "y2s5-a9c15",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 159,
+   "rows": 2,
+   "say": "9 and what make 15?",
+   "show": [
+    10,
+    5
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 7,
+   "cover": null,
+   "fb": "9 and 7 make 16.",
+   "flash": false,
+   "id": "y2s5-a9c16",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 169,
+   "rows": 2,
+   "say": "9 and what make 16?",
+   "show": [
+    10,
+    6
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 8,
+   "cover": null,
+   "fb": "9 and 8 make 17.",
+   "flash": false,
+   "id": "y2s5-a9c17",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 179,
+   "rows": 2,
+   "say": "9 and what make 17?",
+   "show": [
+    10,
+    7
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  },
+  {
+   "answer": 9,
+   "cover": null,
+   "fb": "9 and 9 make 18.",
+   "flash": false,
+   "id": "y2s5-a9c18",
+   "kind": "missing",
+   "level": "year2",
+   "mark": null,
+   "mode": "y2s5",
+   "order": 189,
+   "rows": 2,
+   "say": "9 and what make 18?",
+   "show": [
+    10,
+    8
+   ],
+   "start": [
+    9,
+    0
+   ],
+   "track": 20
+  }
+ ],
+ "slug": "lend-me-a-fiver",
+ "stages": {
+  "reception": [
+   "r1",
+   "r2",
+   "r3",
+   "r4",
+   "r5",
+   "r6"
+  ],
+  "year1": [
+   "y1s1",
+   "y1s2",
+   "y1s3",
+   "y1s4",
+   "y1s5",
+   "y1s6"
+  ],
+  "year2": [
+   "y2s1",
+   "y2s2",
+   "y2s3",
+   "y2s4",
+   "y2s5"
+  ]
+ }
+}

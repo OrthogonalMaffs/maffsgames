@@ -151,6 +151,8 @@ MIGRATED = [
     "games/y-so-steep/index.html",
     # Contract FREE-TEXT (15 Dec 2026): The HC Factor joins in the build that gave it a typed answer box (canon 7.5.9).
     "games/hc-factor/index.html",
+    # Contract LEND-ME-A-FIVER (18 Dec 2026): a new game joins the layer in the PR that adds it (canon 7.5.9).
+    "games/lend-me-a-fiver/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -581,6 +583,14 @@ KIDS = {"hash": "kids"}
 # and min_height, the smallest window it is offered at).
 AA_TOGGLE = "#a11yToggle"
 ROUTES = {
+    # Six stages at most per level (Reception 6, Year 1 6, Year 2 5): nth(k) starts the k-th stage of the level in the URL.
+    # A question is the bead rows and a tick, then numerals or odd/even buttons, so the controls are named (contract LEND-ME-A-FIVER).
+    "games/lend-me-a-fiver/index.html": {
+        "starts": ["LMF.ui.nth(%d)" % k for k in range(6)],
+        "controls": "#tickBtn, #track .num, #oe button",
+        "next": "#nextBtn",
+        "done": "document.getElementById('results').classList.contains('active')",
+    },
     # A card game: no question_answered, no option group (phone-fit's unmeasurable list says the same).
     "games/maffscards/index.html": {
         "start": "MC.ui.start()",

@@ -277,7 +277,7 @@ CASES = [
     ("message('format', '333.33', {dp: 1, fraction: true})",
      'Right value, but the question asks for 1 decimal place. In the exam, 333.33 loses the mark. Fix it and resubmit.'),
     ("typeof fractionForm + ' ' + Object.keys(MaffsAnswer).sort().join()",
-     'function decimal,exact,fraction,fractionForm,fractionOrDecimal,message,money,moneyInput,parse'),
+     'function decimal,exact,fraction,fractionForm,fractionOrDecimal,message,money,moneyInput,parse,unitAfter'),
     # parse
     ("String(parse('£12.34'))", '12.34'),
     ("String(parse('2.5'))", '2.5'),
@@ -412,6 +412,7 @@ async def run():
         unread = await page.evaluate(
             "raws => raws.filter(r => MaffsAnswer.money(r, 1) === 'unreadable')", raws)
         fails += await money_input_fails(browser)
+        fails += await unit_after_fails(browser)
         await browser.close()
     for u in unread:
         fails.append(f'money({u!r}) is unreadable, but a type="number" input can pass it')
@@ -483,6 +484,100 @@ async def money_input_fails(browser):
     await page.close()
     return fails
 
+# unitAfter() (UNIT-AFTER, 17 Dec 2026): the unit drawn inside the box's right edge, in its font and colour, the typing
+# clear of it, the label naming it, the box's width kept, hidden with the box, and put back when taken off.
+UNIT_PAGE = '''<!doctype html><title>t</title>
+<style>body{font:16px sans-serif}
+.box{font:600 20px monospace;color:rgb(0,90,0);padding:4px 6px;border:2px solid #888;box-sizing:border-box}
+.row{display:flex;width:400px}#uflex{flex:1}#ufull{width:100%}</style>
+<div class="row"><input id="uflex" class="box" type="text" aria-label="Mean"></div>
+<div style="width:300px;display:flex"><input id="ufull" class="box" type="text" aria-label="Estimate"></div>
+<div><input id="unum" class="box" type="number" aria-label="Salary"></div>
+<div><input id="unum2" class="box" type="number" aria-label="Value"></div>
+<div><input id="unum3" class="box" type="number" aria-label="Pay"></div>
+<div><input id="ushared" class="box" type="text" aria-label="Your answer"></div>'''
+
+UNIT_JS = '''() => {
+  const $ = id => document.getElementById(id), out = {};
+  const w0 = { uflex: $('uflex').offsetWidth, ufull: $('ufull').offsetWidth };
+  MaffsAnswer.unitAfter($('uflex'), 'k', 'thousands of pounds');
+  MaffsAnswer.unitAfter($('ufull'), 'p', 'pence');
+  MaffsAnswer.moneyInput($('unum'), '\u00a3');
+  MaffsAnswer.unitAfter($('unum'), 'k', 'thousands of pounds');
+  const look = id => {
+    const inp = $(id), wrap = inp.parentElement, u = wrap.querySelector('.maffs-unit'), cs = getComputedStyle(inp);
+    const uc = getComputedStyle(u), ir = inp.getBoundingClientRect(), ur = u.getBoundingClientRect();
+    return { text: u.textContent, label: inp.getAttribute('aria-label'), aria: u.getAttribute('aria-hidden'),
+      inside: ur.width > 0 && ur.right <= ir.right - parseFloat(cs.borderRightWidth) + 0.5
+              && ur.left >= ir.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - 0.5,
+      font: uc.fontFamily === cs.fontFamily && uc.fontSize === cs.fontSize && uc.fontWeight === cs.fontWeight,
+      colour: uc.color === cs.color, width: inp.offsetWidth, padL: cs.paddingLeft, type: inp.type };
+  };
+  ['uflex', 'ufull', 'unum'].forEach(id => { out[id] = look(id); });
+  out.w0 = w0;
+  MaffsAnswer.unitAfter($('unum2'), 'p', 'pence'); out.num2type = $('unum2').type;
+  // unitAfter first, moneyInput second: the money keyboard is still set (a box wrapped before it was money)
+  MaffsAnswer.unitAfter($('unum3'), 'k', 'thousands of pounds'); MaffsAnswer.moneyInput($('unum3'), '\u00a3');
+  out.order = { type: $('unum3').type, im: $('unum3').getAttribute('inputmode'), ac: $('unum3').getAttribute('autocomplete'),
+                wraps: document.querySelectorAll('#unum3').length === 1 && $('unum3').parentElement.querySelectorAll('.maffs-unit').length === 1 };
+  const sign = $('unum').parentElement.querySelector('.maffs-money-sign');
+  out.both = { sign: sign.textContent, signShown: sign.offsetWidth > 0 };
+  const sh = $('ushared'), padR0 = getComputedStyle(sh).paddingRight;
+  MaffsAnswer.unitAfter(sh, '', '');
+  out.offFirst = !sh.parentElement.classList.contains('maffs-money');
+  MaffsAnswer.unitAfter(sh, '\u00d7100');
+  const on = look('ushared');
+  MaffsAnswer.unitAfter(sh, null);
+  out.shared = { on: on.inside && on.label === 'Your answer, \u00d7100', type: sh.type,
+                 off: sh.getAttribute('aria-label') === 'Your answer' && sh.style.paddingRight === ''
+                      && getComputedStyle(sh).paddingRight === padR0 && sh.parentElement.querySelector('.maffs-unit').offsetWidth === 0 };
+  MaffsAnswer.unitAfter(sh, 'p', 'pence');
+  sh.hidden = true;
+  return new Promise(r => setTimeout(() => { out.hidden = sh.parentElement.hidden && sh.parentElement.offsetWidth === 0; r(out); }, 0));
+}'''
+
+
+async def unit_after_fails(browser):
+    fails = []
+    page = await browser.new_page()
+    await page.set_content(UNIT_PAGE)
+    await page.add_script_tag(path=ANSWER_JS)
+    got = await page.evaluate(UNIT_JS)
+    want = {'uflex': ('k', 'Mean, thousands of pounds'), 'ufull': ('p', 'Estimate, pence'),
+            'unum': ('k', 'Salary in pounds, thousands of pounds')}
+    for box, (text, label) in want.items():
+        g = got[box]
+        if g['text'] != text:
+            fails.append('unitAfter #%s: the unit reads %r, want %r' % (box, g['text'], text))
+        if not g['inside']:
+            fails.append('unitAfter #%s: the unit is not drawn inside the box, in its right padding' % box)
+        if g['aria'] != 'true':
+            fails.append('unitAfter #%s: the unit is read out (aria-hidden %r); the label carries it' % (box, g['aria']))
+        if not (g['font'] and g['colour']):
+            fails.append("unitAfter #%s: the unit is not in the box's font and colour" % box)
+        if g['label'] != label:
+            fails.append('unitAfter #%s: aria-label %r, want %r' % (box, g['label'], label))
+    for box in ('uflex', 'ufull'):
+        if abs(got[box]['width'] - got['w0'][box]) > 1:
+            fails.append('unitAfter #%s: the box was %dpx wide and is %dpx in its wrapper' % (box, got['w0'][box], got[box]['width']))
+    if got['num2type'] != 'number':
+        fails.append('unitAfter changed a type="number" box to %r (only moneyInput does)' % got['num2type'])
+    if got['both']['sign'] != '\u00a3' or not got['both']['signShown']:
+        fails.append('a box with both moneyInput and unitAfter lost its sign')
+    o = got['order']
+    if (o['type'], o['im'], o['ac']) != ('text', 'decimal', 'off') or not o['wraps']:
+        fails.append('unitAfter then moneyInput on one box: type %r, inputmode %r, autocomplete %r (want text, decimal, off)' % (o['type'], o['im'], o['ac']))
+    if not got['offFirst']:
+        fails.append('unitAfter(input, "") on a plain box wrapped it')
+    if not got['shared']['on']:
+        fails.append('unitAfter: a shared box switched to a unit shows none, or no label')
+    if not got['shared']['off']:
+        fails.append('unitAfter(input, null): the unit, the label or the padding is not put back')
+    if not got['hidden']:
+        fails.append('unitAfter: a hidden box leaves its wrapper (and unit) showing')
+    await page.close()
+    return fails
+
 
 def main():
     try:
@@ -495,7 +590,7 @@ def main():
     if fails:
         print(f'\nFAILED: {len(fails)} problem(s)')
         return 1
-    print(f'PASS: {ncases} outcome cases; moneyInput() on 7 boxes (type, inputmode, sign, label, width, a second '
+    print(f'PASS: {ncases} outcome cases; unitAfter() on 5 boxes (unit inside the box, font, label, width, taken off, hidden); moneyInput() on 7 boxes (type, inputmode, sign, label, width, a second '
           f'call, sign off, hidden, focus kept, "£12.50" and "12.50" typed); money() equals the old moneyResult() on {nequiv} '
           f'(type="number" string, key) pairs')
     return 0

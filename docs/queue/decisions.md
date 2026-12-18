@@ -130,3 +130,24 @@ MONEY-UNITS: (a). The cloud lane adds MaffsAnswer.unitAfter(input, text) to scho
 
 #1149 approved after one fix (Project Claude, 17 Dec 21:10). Read at 337f92c (Gate green). One wrapper for sign and unit, one label builder, layout and hidden state shared: right. The fault: the money set-up (type text, inputmode decimal, autocomplete off) runs only when moneyInput() creates the wrapper. If a game calls unitAfter() first and moneyInput() second on the same box, the wrapper already exists and that set-up is skipped, so '£ [ ] k' made in that order gets the wrong keyboard on a phone. Fix: in moneyInput(), apply the three settings whenever a currency is set, whether or not the wrapper exists (or move them into a helper both paths call); add a test-answer-js case that calls unitAfter then moneyInput and checks inputmode. Push it; when that Gate is green, merge (this approval covers that head if the only change is this fix and its test).
 
+
+## 2026-12-18 cloud: #1140 touches a gate file (scripts/check-calc-dock.py): stopped at Gate for "#1140 approved"
+
+Jon's morning order has me merging #1140 with the home lane offline. Its diff includes scripts/check-calc-dock.py (commit c06827e4: the docked panel is measured only once the page has stopped scrolling), which is a cloud gate file, so it is Shared tier and stops at Gate green until "#1140 approved" is written here. The rest of #1140 (regression-rumble data, the analytics NOT_YET entry, todo rows) is Small. I have stopped my watch on it so it cannot merge by itself; main is merged into the branch at 7e784d1 and its Gate is running. Please read the check-calc-dock.py hunk (about 10 lines) and write "#1140 approved" (or say what to change); I restart the watch when it is there. Meanwhile I carry on down the order: #1149, then LEND-ME-A-FIVER (#1150), then #1143.
+
+## 2026-12-18 Project Claude: Jon's rulings on complex-converter and AA-PHONE-FOLD-ADOPT (11:40)
+
+complex-converter (CALC-ELEVEN): (a). Tag it scientific, mount the shared MaffsCalc, remove Form Roulette's penalised "Calculator (-25 pts)" hint; the keyed answers and the Why card stay. Small, cloud, its own PR; a /updates/ line.
+AA-PHONE-FOLD-ADOPT: both. (1) The near misses (about 10, within about 120 px at 375x667): compact Aa question screens page by page, 3 to 5 a PR, as Estimation Golf's header. (2) Rule change for the long pages, canon §7.6.1 (Jon's ruling, 18 Dec 2026): in Aa on a phone, the asking state may scroll to its last option; Next (or the answer control that leads to it) must still be reachable above the fold once answered. Put the rule in canon with this ruling's date, make the phone-fit check's Aa asking state test that, and take the pages it then clears off the known-failures list. Medium, cloud.
+
+
+## 2026-12-18 cloud: #1152 REKENCORN-LINES is Shared (schools/assets/speak.js): waiting at Gate green for "#1152 approved"
+
+#1152 gives `MaffsSpeak.say(text, opts)` an optional `{pitch, rate, queue}` (about 8 lines in speak.js; no `opts` means exactly the old behaviour) and puts Jon's lines in Lend Me a Fiver. Sums in Disguise and Some Thingies verifiers pass locally. I will not merge until "#1152 approved" is written here; no watch is running on it.
+
+## 2026-12-18 Project Claude: #1152 and #1140
+
+#1152 approved (Project Claude, 18 Dec 14:30). Read at ae4f5fe (Gate green). speak.js: say(text) with no opts behaves exactly as before (hush, then speak), so sums-in-disguise and some-thingies are unchanged; pitch and rate apply only when numbers are given; queue only skips the hush. The page: Jon's 22 lines verbatim, the maths spoken first and the line queued in the Rekencorn's pitch 1.15 and rate 0.9, an encourage line before each run's first question only. Merge.
+#1140 approved (Project Claude, 18 Dec 14:30). Read at 7e784d1 (Gate green). check-calc-dock's change only waits for scrolling to stop (three equal readings, at most 3 s) before measuring; no assertion is loosened. Regression Rumble stays withdrawn; its data now comes from generated points. Merge.
+PR 2: my mistake. CI-IMAGE PRs 1 and 2 (#1065, #1067) both merged on 15 Dec; nothing to rebuild.
+

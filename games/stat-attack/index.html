@@ -964,9 +964,10 @@ function _exactCol(id,vals,cur){
 
 // Money answers (MONEY-ANSWERS, 11 Nov 2026): in a £ scenario the mean, the standard deviation, the midpoints and
 // fx are amounts of money, so their boxes show the £ inside (MaffsAnswer.moneyInput) and their markers take one
-// leading £. x², fx² and the variance are in £², so they are not. '£k' scenarios are left as they are (MONEY-THOUSANDS).
-function saCur(q){return q.unit==='£'?'£':null;}
-function saMoney(q,area,sel){const c=saCur(q);if(c)area.querySelectorAll(sel).forEach(el=>MaffsAnswer.moneyInput(el,c));}
+// leading £. x², fx² and the variance are in £², so they are not. A '£k' scenario's boxes read '£ [ ] k': the amount is
+// typed in thousands and the unit shows at the box (MONEY-UNITS, MaffsAnswer.unitAfter); the key is unchanged.
+function saCur(q){return q.unit==='£'||q.unit==='£k'?'£':null;}
+function saMoney(q,area,sel){const c=saCur(q);if(c)area.querySelectorAll(sel).forEach(el=>{MaffsAnswer.moneyInput(el,c);if(q.unit==='£k')MaffsAnswer.unitAfter(el,'k','thousand pounds');});}
 
 // ============================================================
 //  RENDER QUESTION
