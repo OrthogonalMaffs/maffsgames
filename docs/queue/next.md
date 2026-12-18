@@ -47,6 +47,30 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+## EXPR-KEYS: the algebra keys under MaffsExpr's box on every device, not only touch (lane: either; tier: Shared; before The Bracket Factor is listed, ahead of MAFFSEXPR-V2)
+
+What: Jon, 18 Dec 2026, 19:51, playing The Bracket Factor round 4 on a laptop: "how is the student supposed to know that you press shift 6 to get a power?" On a non-touch screen schools/assets/expr-input.js shows no keys, so a power needs the hidden ^ (Shift+6). A class fix in the shared component.
+Change (expr-input.js only, plus its test and canon):
+1. A short key row under the box on every device: x (the game's variable), x², (, ). A key inserts at the cursor and keeps focus in the box; x² inserts "x²" (the parser already reads ², line 92). On touch screens the existing MaffsKeypad keys stay as they are (no second row there).
+2. A hint line under the box, shown only when the question's target has a power of 2 or more: "For x squared, press x² or type x^2." (the variable's letter in place of x).
+3. "x2" stays unaccepted (not standard notation); no other parser change.
+Done when: scripts/test-expr-input.py covers the keys (insert at cursor, focus kept, x² parses as x^2) and the hint's show and hide; the row fits a phone at 375 px and the large-screen layer; The Bracket Factor's checks pass; canon's MaffsExpr entry says the keys show everywhere.
+Limits: MaffsExpr's grammar and marking unchanged; no page changes beyond what the component draws.
+
+## BRACKET-JUDGES: the three judges speak in The Bracket Factor (lane: either; tier: Small; before listing)
+
+What: Jon approved the judges and their lines, 18 Dec 2026, 19:55. Today the three cards say "JUDGE" and nobody speaks.
+Change (games/bracket-factor only):
+1. The cards read BRENDA, DAVE and CALC.
+2. After each answer one judge speaks: their card lights (as now, on a right answer) and their line appears in a small speech bubble under the panel, in place of the plain "Correct" or "Not quite" line; the worked line and the question stay where they are. Picked at random among that judge's lines for the case, never the same line twice in a row. On a wrong answer the bubble comes from the judge whose card stays dark.
+3. Lines, verbatim (Jon's approval):
+   Right: Brenda "I'm not crying. You're crying." / "Your nan would be so proud." Dave "That's a yes from me." / "Smashed it, mate." CALC "BEEP. CORRECT." / "THIS UNIT APPROVES."
+   Wrong: Brenda "Oh love. Nearly." Dave "It's a no. For now." CALC "DOES NOT COMPUTE."
+4. The results screen gives the round's verdict: all right "THREE YESES. You're going to the live shows!"; most right (more than half) "Two yeses. You're through to the next round."; otherwise "The judges have spoken: have another go. The public loves a comeback."
+5. The bubble is in the page's live region, so a screen reader reads it with the marking.
+Done when: the lines appear exactly as above, the bubble fits a phone at 375 px in Aa without pushing Next below the fold (phone-fit passes), the verifier checks every line is one of these, verbatim.
+Limits: no change to questions, marking, rounds or the start screen.
+
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
 What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
@@ -103,45 +127,13 @@ What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-a
 
 ## API-AUDITS: four more audits on the API credit, after ANSWER-AUDIT-WIDEN (lane: home; tier: Medium, one PR each)
 
-What: Jon, 17 Dec 2026, 16:40: "do them all if we have the credits we might as well use them please". The Console shows $98.84 of API credit, auto-reload off, a new $100 on 4 Jan 2027. Run on the same machinery as scripts/audit-answers.py (its key handling, its raw-results folder under data/audit/, its report under docs/audits/), Sonnet first and Opus only on what Sonnet flags, through the Batch API where the script can (half price). One shared cap for ANSWER-AUDIT-WIDEN and all four: $60 in total; print the estimate before each run and stop and report in decisions.md if the next run would pass the cap. Every audit is report-only: findings go in its docs/audits/ report and a summary in decisions.md for Project Claude; nothing in a bank, a page or the spec map changes in these PRs. A finding is a lead, not a verdict. Order:
+What: Jon, 17 Dec 2026, 16:40: "do them all if we have the credits we might as well use them please". The Console shows $98.84 of API credit, auto-reload off, a new $100 on 4 Jan 2027. Run on the same machinery as scripts/audit-answers.py (its key handling, its raw-results folder under data/audit/, its report under docs/audits/), Sonnet first and Opus only on what Sonnet flags, through the Batch API where the script can (half price). One shared cap for ANSWER-AUDIT-WIDEN, these four and API-AUDITS-2: $90 in total (raised from $60, Jon, 18 Dec 2026); print the estimate before each run and stop and report in decisions.md if the next run would pass the cap. Every audit is report-only: findings go in its docs/audits/ report and a summary in decisions.md for Project Claude; nothing in a bank, a page or the spec map changes in these PRs. A finding is a lead, not a verdict. Order:
 1. FEEDBACK-AUDIT: for every listed game with a bank, check that each item's worked working, named-slip lines and Why text agree with the marked answer and with each other (a right answer beside a wrong explanation is the fault sought). Same game list and field map as the answer audit.
 2. READING-AUDIT: for the Essentials and resit-strand games and the Year 6 games, every question and feedback line: flag sentences above roughly a Year 6 reading age, rare words, and long setups that hide the maths; suggest a shorter wording for each (Jon approves wording; nothing is changed).
 3. SPEC-CLAIM-AUDIT: for each listed game, compare the specification points the site claims for it (the spec map and the game's own page) with its questions, and list over-claims (a point claimed with no question that tests it) and clear omissions.
 4. DIAGRAM-LABEL-AUDIT: every drawn diagram (SVG) in listed games: does it have an accessible label, and does the label say what the picture shows? Static pages read directly; generated diagrams sampled from the bank or generator.
 Done when: each audit has its report and decisions.md summary, the total spend is recorded in each report, and the cap held.
 Limits: the key never printed, logged or committed; no new data collection (the audits read the repo only); no paid run beyond the cap without Jon.
-
-## REKENCORN-LINES: the Rekencorn's lines and voice in Lend Me a Fiver? (lane: cloud; tier: Shared, for the speak.js part; after #1150 merges)
-
-What: Jon wrote and approved the lines (18 Dec 2026, 11:01-11:06). Put them in games/lend-me-a-fiver's LINES exactly as below (spoken by the device voice, so the wording is final: no changes to punctuation). Use `encourage` too: one line, in order, as each run of the game starts (before its first question). The Rekencorn speaks in a character voice: give MaffsSpeak.say an optional second argument {pitch, rate} (schools/assets/speak.js; defaults unchanged, so sums-in-disguise and some-thingies sound the same) and speak every LINES line at pitch 1.15, rate 0.9, the question and the working as now. Say the maths first, then the line, as two utterances so the voices change between them.
-praise:
-- High five! I have hooves, so it's more of a high clonk.
-- Extra sparkles for that answer. Well counted!
-- My horn just went glittery. That was brilliant.
-- Five red beads. Five white beads. One clever you.
-- That's right! I'm doing a happy hop.
-- You counted that like a champion unicorn.
-- Spot on. That's going in my sparkle jar.
-- Yes! You know your fives. Fives are my favourite number.
-- Correct! Even my tail is impressed.
-- That's right! Can I borrow a fiver now? No? Fair enough.
-- Brilliant. Give me five. Give me ten!
-- You're a bead-counting superstar.
-soft:
-- Nearly! Let's count the beads together.
-- Not quite. Count the red beads first.
-- Let's look again. Five red, then count on.
-- Close! Find the five, then count the rest.
-- That's OK. I once counted my own hooves by mistake.
-- Not this time. The beads will help us.
-encourage:
-- Ready? Let's count some beads.
-- Here comes another one. You've got this.
-- Take your time. Unicorns are never in a hurry.
-- Slower but correct wins over fast and wrong, every time.
-Note: the page says "Well done! " before the working on a right answer; keep it (no praise line repeats it). With no voice on the device, the lines are not shown (the start screen's note covers that), as now.
-Done when: the lines are in, encourage plays at each run's start, the Rekencorn's lines use pitch 1.15 and rate 0.9 on a voice that supports them, speak.js's other callers are unchanged (their verifiers pass), and verify-lend-me-a-fiver checks that every LINES line is one of the above, verbatim.
-Limits: no other wording changes; nothing sent or stored; still unlisted.
 
 ## EMAIL-ANSWERS-SPLIT: the daily email's "Questions answered" matches the Dashboard (lane: either; tier: Small)
 
@@ -166,12 +158,31 @@ Build:
 Done when: Jon has played Reception and heard the voice on his PC and his phone; the checks pass; the dry run's figures and the real run's spend are in the PR.
 Limits: nothing is sent from a player's device (files are static, served with the page); no new data collected; the key never leaves Jon's PC; no change to the wording of any line or question. Stop if the API refuses the key or the model id, or the dry run's estimate exceeds GBP 3.
 
-## BRACKET-FACTOR: The HC Factor is renamed The Bracket Factor, slug bracket-factor (lane: cloud; tier: Medium; before the game is listed)
+## FEEDBACK-FIXES-1: four wrong explanations found by the feedback audit (lane: cloud; tier: Small; correctness, ahead of other Small work)
 
-What: Jon, 18 Dec 2026, 15:05: rename The HC Factor to "The Bracket Factor" (it keeps the X Factor joke and says what the game covers; "HC" read as highest common factor and covered only rounds 1-3). The game is unlisted, so the URL changes now, before anyone links to it.
-Change: games/hc-factor/ moves to games/bracket-factor/ (git mv); every name, title, heading, meta description and og tag says "The Bracket Factor", with "expanding and factorising brackets" in the title and description (search: teachers look for those words); game_slug in every mfg() call becomes bracket-factor; every registry, list and check that names the slug follows (data/games.json, launch-dates, answer-counts, large-screen.json, the check scripts' lists, verify-hc-factor.py renamed verify-bracket-factor.py, the roster row, todo rows). games/hc-factor/index.html becomes a small noindex page that sends the visitor to /games/bracket-factor/ (meta refresh and a link), so any link Jon has shared still works. Its leaderboards: boards are keyed by slug; the game has had test plays only, so the new slug starts empty (say in the PR how many scores the old boards hold). schools/assets/hc-factor-gen.js keeps its name (The 6 P's also uses it): no rename of the shared generator. Analytics: rows before the rename stay as hc-factor; say so in the PR. No /updates/ line (unlisted).
-Done when: /games/bracket-factor/ plays all six rounds as before, the old URL forwards, every check passes, and no live file except the forwarding page and the generator's file name says hc-factor or "HC Factor".
-Limits: no change to the rounds, questions, judges or marking.
+What: the feedback audit (#1159, docs/audits/feedback-audit-2026-12-18-fb1.md) found four explanations that teach something false; Project Claude checked each against the page (decisions.md, 18 Dec). Wording below is Project Claude's, plain explanation text (not Jon's jokes); change only these lines.
+1. fermi-lab, core item 0 (getting ready for school), answerNote: replace "An estimate is a whole number, never a decimal." with "The 45 minutes is only a guess, so round to a sensible size: about 110 hours."
+2. fermi-lab, gcse item 9 (M25): the area must follow the hint (a circle about 60 km across). Make the note "A circle 60 km across has radius 30 km, so its area is about π × 30² ≈ 2,800 km². 1,000,000 m² ÷ 7,000 m² ≈ 143 pitches per km², and 2,800 × 143 ≈ 400,000 pitches." and the marked answer 400,000 (keep the game's own estimate tolerance as it is for this item). If a verifier pins 357,000, update it.
+3. screening-room: the shared prompt (index.html:892) "what percentage are real?" becomes "what percentage really have the condition?" with each scenario's condition word where the bank has one (spam item: "what percentage really are spam?"); a class fix in the one prompt line, not per item. Check every scenario reads the right way round.
+4. wrong-on-the-internet ks3 index 3: "The rule \"two negatives make a positive\" applies to multiplication only." becomes "The rule \"two negatives make a positive\" is for multiplying and dividing, not adding."
+Done when: the four lines read as above, each game's verifier passes, a /updates/ line ("Corrected four explanations in Fermi Lab, Screening Room and Wrong on the Internet.").
+Limits: no other wording; no change to marking except item 2's answer.
+
+## API-AUDITS-2: what the first audits could not reach (lane: home; tier: Medium, one PR each; after API-AUDITS)
+
+What: Jon, 18 Dec 2026, 16:45-16:50 ("every tool given to those struggling students to succeed without dumbing down the maths"). Same machinery, rules and shared $90 cap as API-AUDITS; report-only; findings to decisions.md for Project Claude. First fix the two audit-script faults found on 18 Dec (decisions.md: send every accepted answer; never strip plain text as HTML).
+1. GENERATOR-AUDIT: the ~30 games whose questions are generated in the page (no bank). Run each generator (node, its own seed handling) to capture about 100 questions per game with answer, options and working, and send them through the answer audit and the feedback audit. Say per game how the sample was drawn.
+2. DRAWING-AUDIT: the questions skipped for drawings (137 so far, plus the generators' drawings): render each question's picture with the page's own drawing code, headless, and send image and text: does the picture match the question's numbers, are labels on the right parts, is it drawn to the stated sizes where the page claims to be.
+3. DISTRACTOR-AUDIT: for every multiple-choice item, is any option marked wrong also correct, or correct on a reasonable reading? (The answer audit checks the marked answer only.)
+4. DIAGRAM-LABELS-DRAFT: for each diagram the DIAGRAM-LABEL-AUDIT finds unlabelled or wrongly labelled, draft the accessible label (what the picture shows, in plain words, never the answer); drafts go in the report for review, not into pages.
+
+## SCREEN-READER: every game usable with a screen reader and a keyboard (lane: cloud; tier: Shared for the check, Small batches for fixes)
+
+What: Jon, 18 Dec 2026, 16:50. Visually impaired students use their own screen readers (VoiceOver, TalkBack, NVDA, JAWS); the site must work with them, not add its own voice. On 18 Dec only 45 of 121 game pages had an aria-live region, so on the rest a screen-reader user hears nothing when an answer is marked.
+1. A new check, scripts/check-screen-reader.py (in CI, with a warn-list of pages not yet fixed that only shrinks): each game page has (a) a polite live region that receives the marking feedback ("Correct", "Not quite" and the reason), (b) an accessible name on every button and input, (c) every answer control reachable and usable by keyboard (a real button or input, or role plus tabindex plus Enter/Space handling), (d) KaTeX left on its default output, so MathML is present (no output:'html'). Selftest plants for each.
+2. Fix in batches of 5-8 games a Small PR, easiest first, removing each from the warn list. Where games share the shape, fix the shared asset once.
+3. canon §7.6 gains the rule with this date.
+Limits: no spoken audio added for this; no visual change except focus outlines where missing; the maths is never simplified.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 

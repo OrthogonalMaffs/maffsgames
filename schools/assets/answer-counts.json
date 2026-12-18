@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18T11:36:29Z",
+ "as_of": "2026-12-18T16:55:13Z",
  "games": {
   "3-gon-line-up": 46,
   "52dle": 58,
@@ -29,13 +29,13 @@
   "eigenvalue-extractor": 2,
   "eigenvector-engine": 62,
   "equation-builder": 27,
-  "equatle": 195,
-  "escape-big-school-begins": 1296,
+  "equatle": 199,
+  "escape-big-school-begins": 1300,
   "escape-canteen-hack": 244,
   "escape-car-trap": 201,
   "escape-christmas-tree-fiasco": 59,
   "escape-comic-caper": 923,
-  "escape-hamster-heist": 949,
+  "escape-hamster-heist": 950,
   "escape-heatwave-mutiny": 221,
   "escape-it-vengeance": 23,
   "escape-kiln-disaster": 1005,
@@ -49,7 +49,7 @@
   "estimation-golf": 846,
   "expectation-station": 2,
   "expected-damage": 83,
-  "factor-race": 2399,
+  "factor-race": 2409,
   "factor-theorem": 9,
   "fermi-lab": 134,
   "force-resolver": 32,
@@ -63,7 +63,7 @@
   "gradient-hunter": 1,
   "graph-transformer": 198,
   "growth-and-decay": 69,
-  "hc-factor": 17,
+  "hc-factor": 24,
   "higher-power": 211,
   "how-many-parts": 93,
   "i-dropped-my-ice-cream": 125,
@@ -74,6 +74,7 @@
   "its-just-base-60-bruv": 133,
   "its-on-sale": 59,
   "just-pythag-it-bruv": 57,
+  "lend-me-a-fiver": 13,
   "like-terms-collector": 3823,
   "linear-equation-solver": 166,
   "log-laws": 23,
@@ -130,5 +131,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44118
+ "total": 44157
 }

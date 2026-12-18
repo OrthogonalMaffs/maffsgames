@@ -12,7 +12,10 @@
      MaffsSpeak.init({button})  hides or shows the button by whether a voice exists, and keeps it right when voices arrive
      MaffsSpeak.available()     true when a local voice is picked
      MaffsSpeak.onChange(fn)    fn(available) is called when the answer to available() changes
-     MaffsSpeak.say(text)       speaks text (cancelling anything already spoken); does nothing without a local voice
+     MaffsSpeak.say(text, opts) speaks text (cancelling anything already spoken); does nothing without a local voice.
+                                opts is optional: {pitch, rate} set that utterance's pitch and rate (a character voice),
+                                and {queue: true} adds it after what is being spoken instead of cancelling it.
+                                With no opts the call is exactly as before.
      MaffsSpeak.hush()          stops speaking
 */
 (function (root) {
@@ -39,12 +42,14 @@
 
   function hush() { try { if (synth) synth.cancel(); } catch (e) {} }
 
-  function say(text) {
+  function say(text, opts) {
     if (!synth || !voice || voice.localService !== true || !text) return;
-    hush();
+    if (!(opts && opts.queue === true)) hush();
     var u = new root.SpeechSynthesisUtterance(text);
     u.voice = voice;
     u.lang = voice.lang;
+    if (opts && typeof opts.pitch === 'number') u.pitch = opts.pitch;
+    if (opts && typeof opts.rate === 'number') u.rate = opts.rate;
     synth.speak(u);
   }
 
