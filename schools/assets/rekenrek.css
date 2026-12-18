@@ -1,0 +1,13 @@
+/* MaffsRekenrek (schools/assets/rekenrek.js). Colours are site.css's tokens, with the same values as fallbacks.
+   Red beads --tomato #ef5843 and white beads --white #fffdfa on the --ink #211c19 frame: red against the frame 4.94:1,
+   white 16.62:1 (site.css's table). The frame fills the container the game gives it. */
+.mrk { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.mrk-frame { fill: var(--ink, #211c19); }
+.mrk-sep { fill: var(--muted, #5e5347); }
+.mrk-wire { stroke: var(--paper, #fff7e3); stroke-width: 6; stroke-linecap: round; opacity: .55; }
+.mrk-red { fill: var(--tomato, #ef5843); stroke: var(--paper, #fff7e3); stroke-width: 3; }
+.mrk-white { fill: var(--white, #fffdfa); stroke: var(--paper, #fff7e3); stroke-width: 3; }
+.mrk-bead { transition: transform .22s ease-out; }
+.mrk-hit { fill: transparent; cursor: pointer; }
+.mrk-cloth { fill: var(--teal, #075c56); stroke: var(--paper, #fff7e3); stroke-width: 3; pointer-events: all; }
+@media (prefers-reduced-motion: reduce) { .mrk-bead { transition: none; } }
