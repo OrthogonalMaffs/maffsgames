@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +29,8 @@
   --card:#e9e4f3;--card-ink:#3a3150;--judge:#2a1f45;--judge-edge:#5b4b82;--judge-ink:#a99cc9;--yes:#e2a812;--yes-edge:#8a6200;--yes-ink:#2f2000}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:720px;width:100%;padding:1rem}
+/* The column's width is the shared game column's (theme.css, canon §7.5.10): no max-width here. */
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:.4rem 0}
@@ -38,7 +39,7 @@ a.back-link:hover{color:var(--text)}
 @media (max-width:420px){.header h1{font-size:1.5rem}}
 .screen{display:none}.screen.active{display:block}
 [hidden]{display:none!important}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto;max-width:600px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto}
 .menu-info{color:var(--text);font-size:.95rem;line-height:1.65}
 .menu-info p+p{margin-top:.6rem}
 .btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
@@ -152,7 +153,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/hc-factor-gen.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="422" data-need-aa="489" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="422" data-need-aa="469" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">

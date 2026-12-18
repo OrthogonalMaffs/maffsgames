@@ -2141,7 +2141,7 @@
   },
   "games/hc-factor/index.html": {
    "need": 422,
-   "need_aa": 489,
+   "need_aa": 469,
    "thresholds": [
     [
      "height",
@@ -2218,7 +2218,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
-      "seed": 2,
+      "seed": 1,
       "window": [
        1280,
        720
