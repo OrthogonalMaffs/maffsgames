@@ -5165,3 +5165,7 @@ Moved by PRIME-OR-COMPOSITE-FOUNDATION, 17 Dec 2026 (the row as it stood):
 Moved by BEST-KEY-PER-LEVEL, 17 Dec 2026 (the row as it stood):
 
 | BEST-KEY-PER-LEVEL | **One personal best shared by every level** (19 Nov 2026, FRACTION-SNAP-REBUILD's class check; report only). Read on main 4df5235: one fixed key across more than one level in `percentage-flip` (`pf_best`; year6, ks3, gcse), `prime-factorisation` (`ps_best`; year6, ks3, gcse), `factor-race` (`fr_best`; year6, ks3), `index-laws` (`il_best`; gcse, alevel), `log-laws` (`ll_best` and `ll_best_solve`, one a mode; alevel, level3, level4) and `trig-worms` (`tw_best`; gcse, alevel). `modular-battle` (`mb_best`) serves gcse only; `quadratic-factoriser` already keeps `qf_best_<level>`. Fix each in its own game PR (fraction-equivalence's pattern: `'<key>_' + level`). | cloud lane |
+
+Moved by EXIT-CONTROL (second batch), 18 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: formula-plug-in, better-value, new-shapes, shape-shifter (18 Dec 2026); the shared stage-exit control with data-game, data-leave and data-confirm. | cloud lane |

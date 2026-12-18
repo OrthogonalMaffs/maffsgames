@@ -139,6 +139,13 @@ body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:
 body.accessible .instruction-bar,body.accessible .reveal-text,body.accessible .start-sub{line-height:2.0;max-width:65ch}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent)}
+/* One header row in play (EXIT-CONTROL): the exit button, the back link, Aa, the level and the score; the title is on the start screen.
+   It wraps rather than overflows (decimal-detective's rule). */
+@media(max-width:480px){
+.header{flex-wrap:wrap;row-gap:2px}
+.header-div,.header-title{display:none}
+.header-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -164,6 +171,8 @@ body.accessible .instruction-bar,body.accessible .reveal-text,body.accessible .s
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Shape Shifter"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -589,6 +598,13 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('gameHeader').style.display = (id === 'startScreen') ? 'none' : 'flex';
+}
+
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 18 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame() {
+  MaffsLock.clearTimers();
+  showScreen('startScreen');
 }
 
 // ── START ──
