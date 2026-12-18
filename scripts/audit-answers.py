@@ -115,6 +115,8 @@ CHARS_PER_TOKEN = 3.0
 #          'mc_list'   options = the options field; the key is one of its values; accept = other values the
 #                      game also accepts;
 #          'mc_index'  options = the options field, in its order; the key is an index; accept = more indices;
+#          'mc_obj'    options = a list of {text, <key>: bool}: the option texts, shuffled; the key is each one whose flag is true
+#                      (Spot the Muppet and Terrible Advice: "Beverley is wrong, it's 24");
 #          'truefalse' the key is a boolean;
 #          'percent_dp' a typed percentage to the question's dp; the game's accepted keys are integers of 10^-dp %;
 #          'fermi'     a Fermi estimate; agreement is within the game's own "Good" band (a factor of 5).
@@ -138,6 +140,13 @@ FIELD_MAP = {
                              figure=[]),
     # ANSWER-AUDIT-WIDEN batch 1 (Jon, 14 Dec 2026): the game shows the rule's name, then the expression (index-laws adds " = ?", then its "ask" line),
     # then the key and its distractors in the bank's "wrong" field.
+    # ANSWER-AUDIT-WIDEN batch 5 (18 Dec 2026): two games whose question is a character's piece of advice and four
+    # options judging it. The page shows the character's name and title as well; the option texts name the character, so the
+    # solver can say who is speaking. The explanation gives the answer away and is never sent.
+    'spot-the-muppet': dict(text=['=Someone gives this advice. Which option judges it correctly?', 'advice'], kind='mc_obj',
+                            options='options', key='correct', strip=['explanation'], figure=[]),
+    'terrible-advice': dict(text=['=Someone gives this advice. Which option judges it correctly?', 'advice'], kind='mc_obj',
+                            options='options', key='correct', strip=['explanation'], figure=[]),
     'differentiation-duel': dict(text=['Rule: rule', 'q'], kind='mc_plus', options='wrong', key='correct',
                                  strip=['exp', 'note'], figure=[]),
     'index-laws': dict(text=['Rule: rule', 'q', 'ask'], q_suffix=' = ?', kind='mc_plus', options='wrong', key='correct',
@@ -310,6 +319,11 @@ def make_item(slug, entry, level, index, q, all_levels):
         opts = list(q[entry['options']])
         acc = sorted(set([int(q[entry['key']])] + [int(a) for a in (q.get(entry.get('accept') or '') or [])]))
         item.update(options=opts, accept=acc, key_display='%s) %s' % (LETTERS[acc[0]], opts[acc[0]]))
+    elif kind == 'mc_obj':
+        objs = list(q[entry['options']])
+        opts = shuffled([o['text'] for o in objs], seed)
+        good = [o['text'] for o in objs if o.get(entry['key'])]
+        item.update(options=opts, accept=[i for i, o in enumerate(opts) if o in good], key_display=' / '.join(good))
     elif kind == 'truefalse':
         item.update(key=bool(q[entry['key']]), key_display='TRUE' if q[entry['key']] else 'FALSE')
     elif kind == 'percent_dp':
