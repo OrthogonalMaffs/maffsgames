@@ -1929,6 +1929,23 @@
    ]
   },
   {
+   "slug": "lend-me-a-fiver",
+   "search_phrase": "Number bonds on a rekenrek",
+   "description": "Number bonds to 10 and 20 on a rekenrek, read aloud: show a number, one more and one less, doubles, odd and even, and bridging ten.",
+   "keywords": [
+    "number bonds",
+    "bonds to 10",
+    "bonds to 20",
+    "rekenrek",
+    "doubles",
+    "odd and even",
+    "bridging ten",
+    "reception",
+    "year 1",
+    "year 2"
+   ]
+  },
+  {
    "slug": "sums-in-disguise",
    "kids": true,
    "search_phrase": "Adding with known facts",
