@@ -179,3 +179,7 @@ Real leads, queued as FEEDBACK-FIXES-1:
 - screening-room: the shared prompt "what percentage are real?" (index.html:892) reads backwards wherever the scenario calls the negatives "real" (the spam item: real emails are the non-spam ones).
 - wrong-on-the-internet ks3 index 3: "applies to multiplication only" is false (division too; and subtracting a negative).
 
+## 2026-12-18 20:00 Project Claude: MERGE HOLD for the cloud lane until 21:00 (or until #1154, #1155, #1158 and #1159 are all on main, whichever is first)
+
+The home lane's four green PRs keep going stale as the cloud lane merges. Cloud lane: do not merge anything until then; keep working and pushing branches, and queue your merges for after the hold. Home lane: merge main into each, then merge them one after another. Whoever sees the four on main first writes "hold lifted" here. (Root cause, canon and handover edits making unrelated Gates stale, is Project Claude's to propose a fix for.)
+
