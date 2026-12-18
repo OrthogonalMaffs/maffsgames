@@ -247,6 +247,38 @@ What: Jon, 17 Dec 2026, 16:40: "do them all if we have the credits we might as w
 Done when: each audit has its report and decisions.md summary, the total spend is recorded in each report, and the cap held.
 Limits: the key never printed, logged or committed; no new data collection (the audits read the repo only); no paid run beyond the cap without Jon.
 
+## REKENCORN-LINES: the Rekencorn's lines and voice in Lend Me a Fiver? (lane: cloud; tier: Shared, for the speak.js part; after #1150 merges)
+
+What: Jon wrote and approved the lines (18 Dec 2026, 11:01-11:06). Put them in games/lend-me-a-fiver's LINES exactly as below (spoken by the device voice, so the wording is final: no changes to punctuation). Use `encourage` too: one line, in order, as each run of the game starts (before its first question). The Rekencorn speaks in a character voice: give MaffsSpeak.say an optional second argument {pitch, rate} (schools/assets/speak.js; defaults unchanged, so sums-in-disguise and some-thingies sound the same) and speak every LINES line at pitch 1.15, rate 0.9, the question and the working as now. Say the maths first, then the line, as two utterances so the voices change between them.
+praise:
+- High five! I have hooves, so it's more of a high clonk.
+- Extra sparkles for that answer. Well counted!
+- My horn just went glittery. That was brilliant.
+- Five red beads. Five white beads. One clever you.
+- That's right! I'm doing a happy hop.
+- You counted that like a champion unicorn.
+- Spot on. That's going in my sparkle jar.
+- Yes! You know your fives. Fives are my favourite number.
+- Correct! Even my tail is impressed.
+- That's right! Can I borrow a fiver now? No? Fair enough.
+- Brilliant. Give me five. Give me ten!
+- You're a bead-counting superstar.
+soft:
+- Nearly! Let's count the beads together.
+- Not quite. Count the red beads first.
+- Let's look again. Five red, then count on.
+- Close! Find the five, then count the rest.
+- That's OK. I once counted my own hooves by mistake.
+- Not this time. The beads will help us.
+encourage:
+- Ready? Let's count some beads.
+- Here comes another one. You've got this.
+- Take your time. Unicorns are never in a hurry.
+- Slower but correct wins over fast and wrong, every time.
+Note: the page says "Well done! " before the working on a right answer; keep it (no praise line repeats it). With no voice on the device, the lines are not shown (the start screen's note covers that), as now.
+Done when: the lines are in, encourage plays at each run's start, the Rekencorn's lines use pitch 1.15 and rate 0.9 on a voice that supports them, speak.js's other callers are unchanged (their verifiers pass), and verify-lend-me-a-fiver checks that every LINES line is one of the above, verbatim.
+Limits: no other wording changes; nothing sent or stored; still unlisted.
+
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
