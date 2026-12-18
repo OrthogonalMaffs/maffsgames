@@ -864,9 +864,9 @@ def selftest():
         {'q': '\\sqrt{50}', 'ask': 'Simplify', 'correct': '5\\sqrt{2}', 'd': ['2\\sqrt{5}', '25\\sqrt{2}', '10']},   # unparseable
     ])])
     bank('fake-pct', [('gcse', [
-        {'context': 'Test A', 'scenarioText': 'Of 1000 people, 10 are ill ...', 'testPositive': {'total': 59},
+        {'context': 'Test A', 'scenarioText': 'Of 1000 people, 10 are ill ...', 'testPositive': {'total': 59}, 'label': 'ill',
          'dp': 1, 'keys': [169], 'answerText': '16.9%', 'explanationText': 'Only 10 of the 59 positives are real here.'},
-        {'context': 'Test B', 'scenarioText': 'Of 2000 people, 40 are ill ...', 'testPositive': {'total': 236},
+        {'context': 'Test B', 'scenarioText': 'Of 2000 people, 40 are ill ...', 'testPositive': {'total': 236}, 'label': 'ill',
          'dp': 1, 'keys': [153], 'answerText': '15.3%', 'explanationText': 'Only 36 of the 236 positives are real here.'},
     ])])
     bank('fake-unmapped', [('gcse', [{'q': 'x', 'correct': 'y', 'd': ['z']}])])
