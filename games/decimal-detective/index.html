@@ -229,6 +229,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/number-line.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Decimal Detective"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -456,6 +458,16 @@ function showPB() {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+}
+
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 17 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame() {
+  MaffsLock.clearTimers();
+  document.getElementById('revealOverlay').classList.remove('active');
+  document.getElementById('gameHeader').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'none';
+  showScreen('startScreen');
 }
 
 function startGame() {
