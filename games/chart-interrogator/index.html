@@ -954,6 +954,7 @@ function showCurrentQuestion(){
 
     var inp=document.getElementById('qInput');
     if(inp&&moneyReading())MaffsAnswer.moneyInput(inp,'£');   // a reading in pounds: the £ inside its box (MONEY-ANSWERS)
+    if(inp&&thousandsReading()){MaffsAnswer.moneyInput(inp,'£');MaffsAnswer.unitAfter(inp,'k','thousand pounds');}   // in £k: '£ [ ] k' (MONEY-UNITS)
     if(inp){inp.focus();inp.addEventListener('keydown',function(e){if(e.key==='Enter')submitPhase1();});}
   }
 }
@@ -1058,8 +1059,10 @@ function filled(val){return '<span class="filled">'+val+'</span>';}
 var EQUAL_SPREADS='neither, the spreads are equal';
 
 // Phase 1's typed readings are amounts of money when the scenario's unit is '£' (a stem-and-leaf, box plot or
-// cumulative frequency of pounds); a histogram's are counts and a percentage. '£k' is left as it is (MONEY-THOUSANDS).
+// cumulative frequency of pounds); a histogram's are counts and a percentage. A '£k' scenario's readings are in thousands of
+// pounds and read '£ [ ] k' (MONEY-UNITS).
 function moneyReading(){return selectedType!=='histogram'&&unitOf(currentScenario)==='£';}
+function thousandsReading(){return selectedType!=='histogram'&&unitOf(currentScenario)==='£k';}
 
 // Box-plot scenarios carry s.unit. Stem-and-leaf ones only state it in context, as
 // 'Heights of Year 10 students (cm)'; '(out of 60)' is a maximum, not a unit.
