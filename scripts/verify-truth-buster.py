@@ -461,6 +461,31 @@ LOCK_JS = r"""() => {
 }"""
 
 
+# The picks (contract TRUTH-BUSTER-LEVELS): each plays its own tier, logs its own level and mode, and submits to its own board.
+PICKS_JS = r"""() => {
+  if (window.MaffsLock) MaffsLock.FRESH_MS = 0;
+  const out = {}, ev = [], sub = [];
+  window.mfg = (n, p) => ev.push([n, p]);
+  window.MaffsLeaderboard = { submitScore: (...a) => { sub.push(a); return Promise.resolve(); } };
+  for (const pick of ['foundation', 'alevel', 'beyond', 'all']) {
+    ev.length = 0; sub.length = 0;
+    startGame(pick);
+    const ids = S.session.map(q => q.id.split('_')[1]);
+    const n = pick === 'all' ? 3 : S.len;           // Mixed crosses tier boundaries on a timer: its first questions are enough
+    for (let i = 0; i < n; i++) {
+      const q = S.session[S.qIdx];
+      document.getElementById(q.answer ? 'btnTrue' : 'btnFalse').click();
+      S.revealTime = Date.now() - 4000;
+      nextQuestion();
+    }
+    out[pick] = { len: S.len, tiers: [...new Set(ids)], n: ids.length, distinct: new Set(S.session.map(q => q.id)).size,
+      levels: [...new Set(ev.map(e => e[1].level))], modes: [...new Set(ev.filter(e => e[0] === 'question_answered').map(e => e[1].mode))],
+      boards: sub.map(a => a[1]), outOf: sub.map(a => a[3]), score: sub.map(a => a[2]), answered: ev.filter(e => e[0] === 'question_answered').length };
+  }
+  return out;
+}"""
+
+
 def fit(fails, html, sizes=((390, 844),), strict=True):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
@@ -529,6 +554,26 @@ def play(fails, html):
             for r in page.evaluate(SWEEP_JS):
                 for p in r['problems']:
                     fails.append('%s in Chromium: %s' % (where(r['id']), p))
+            page.reload(wait_until='load')
+            page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof renderQuestion === "function"', timeout=8000)
+            got = page.evaluate(PICKS_JS)
+            want = {'foundation': (['t1'], 'ks3', 'tier1', 'foundation'), 'alevel': (['t2'], 'alevel', 'tier2', 'alevel'),
+                    'beyond': (['t3'], 'alevel', 'beyond', 'beyond'), 'all': (['t1', 't2', 't3'], 'all', None, 'all')}
+            for pick, (tiers, level, mode, board) in want.items():
+                g = got[pick]
+                if sorted(g['tiers']) != tiers:
+                    fails.append('pick %s draws tiers %s, want %s' % (pick, g['tiers'], tiers))
+                if g['n'] != g['len'] or g['distinct'] != g['len'] or g['len'] != (20 if pick == 'all' else 10):
+                    fails.append('pick %s: %d questions (%d distinct), want %d' % (pick, g['n'], g['distinct'], 20 if pick == 'all' else 10))
+                if g['levels'] != [level]:
+                    fails.append('pick %s logs level %s, want %s' % (pick, g['levels'], level))
+                if mode and g['modes'] != [mode]:
+                    fails.append('pick %s answers log mode %s, want %s' % (pick, g['modes'], mode))
+                if pick != 'all':
+                    if g['boards'] != [board] or g['outOf'] != [10]:
+                        fails.append('pick %s submits to board %s out of %s, want %s out of 10' % (pick, g['boards'], g['outOf'], board))
+                    if g['score'] != [10] or g['answered'] != 10:
+                        fails.append('pick %s: score %s, %d answers logged (every answer was right)' % (pick, g['score'], g['answered']))
             browser.close()
             game_errors = [e for e in errors if 'firebase' not in e.lower()]
             if game_errors:

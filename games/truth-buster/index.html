@@ -50,6 +50,9 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .start-title{font-size:32px;font-weight:800;text-align:center;margin-bottom:8px}
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.7;font-size:15px}
 .tier-preview{background:var(--surface);border-radius:12px;padding:20px;margin-bottom:16px}
+.pick{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);min-height:44px}
+.pick:hover,.pick:focus-visible{border-color:var(--text)}
+.pick.start-btn{border-left:3px solid var(--teal);background:var(--surface);color:inherit}
 .tier-preview h3{font-size:15px;font-weight:700;margin-bottom:4px}
 .tier-preview p{font-size:13px;color:var(--muted);line-height:1.5}
 .start-btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;background:var(--teal);color:var(--on-teal);font-family:var(--font-text);font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;transition:opacity 0.15s}
@@ -133,7 +136,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
-<script>MaffsLevel.resolve({slug:'truth-buster',levels:['ks3','gcse','alevel'],fallback:'ks3',boards:['all']});</script>
+<script>var gameLevel=MaffsLevel.resolve({slug:'truth-buster',levels:['ks3','gcse','alevel'],fallback:'ks3',boards:['all']});</script>
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
@@ -168,19 +171,24 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <a href="../../" class="back-link">← Back to Games</a>
   <div class="start-title">Truth Buster</div>
   <div class="start-sub">A mathematical statement is shown. You decide: always true, or not always true?<br>Then the reveal — confirming why, or showing where it breaks down.</div>
-  <div class="tier-preview" style="border-left:3px solid var(--green)">
-    <h3 style="color:var(--green)">Tier 1 — Seems Obvious</h3>
-    <p>KS3 and GCSE level. Calibrates your confidence. 7 questions.</p>
+  <div class="picks" role="group" aria-label="Choose your session">
+    <button class="tier-preview pick" style="border-left:3px solid var(--green)" onclick="startGame('foundation')" data-pick="foundation">
+      <h3 style="color:var(--green)">Foundation: KS3 and GCSE</h3>
+      <p>Seems Obvious. Calibrates your confidence. 10 questions.</p>
+    </button>
+    <button class="tier-preview pick" style="border-left:3px solid var(--orange)" onclick="startGame('alevel')" data-pick="alevel">
+      <h3 style="color:var(--orange)">A-Level</h3>
+      <p>Think Carefully. Tests depth. 10 questions.</p>
+    </button>
+    <button class="tier-preview pick" style="border-left:3px solid var(--purple)" onclick="startGame('beyond')" data-pick="beyond">
+      <h3 style="color:var(--purple)">Beyond the Curriculum</h3>
+      <p>University level and beyond. Pure wonder. 10 questions.</p>
+    </button>
+    <button class="tier-preview pick start-btn" onclick="startGame('all')" data-pick="all">
+      <h3>Mixed</h3>
+      <p>All three in one session: 7, 7 and 6 questions.</p>
+    </button>
   </div>
-  <div class="tier-preview" style="border-left:3px solid var(--orange)">
-    <h3 style="color:var(--orange)">Tier 2 — Think Carefully</h3>
-    <p>A-Level level. Tests depth. 7 questions.</p>
-  </div>
-  <div class="tier-preview" style="border-left:3px solid var(--purple)">
-    <h3 style="color:var(--purple)">Tier 3 — Beyond the Curriculum</h3>
-    <p>University level and beyond. Pure wonder. 6 questions.</p>
-  </div>
-  <button class="start-btn" onclick="startGame()">Start</button>
   <img class="start-art" src="/docs/art/covers/truth-buster-600.webp" srcset="/docs/art/covers/truth-buster-600.webp 600w, /docs/art/covers/truth-buster.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
 </div>
@@ -317,11 +325,28 @@ const S = {
   correct: 0,
   tierScores: [0,0,0],
   tierCounts: [7,7,6],
+  pick: 'all',   // foundation | alevel | beyond | all (Mixed)
+  len: 20,       // questions this session
+  level: 'all',  // the level the events log (R10)
+  mode: null,    // tier1 / tier2 / beyond, or null for Mixed (each event then carries its tier)
+  board: 'all',  // the leaderboard board: names the pick, not the logged level
   answered: false,
   revealTime: 0
 };
 
-const PB_KEY = 'mfg_tb_pb';
+// Each pick has its own personal best; Mixed keeps the key it always had.
+const PB_BASE = 'mfg_tb_pb';
+function pbKey() { return S.pick === 'all' ? PB_BASE : PB_BASE + '_' + S.pick; }
+
+// The picks (contract TRUTH-BUSTER-LEVELS; Jon's ruling, 14 Dec 2026). Foundation logs the level the student arrived with
+// (ks3, or gcse from a GCSE filter); A-Level and Beyond log alevel; Mixed logs 'all'. Beyond is not Further content.
+const PICKS = {
+  foundation: { tiers: [1], mode: 'tier1', board: 'foundation' },
+  alevel:     { tiers: [2], mode: 'tier2', board: 'alevel' },
+  beyond:     { tiers: [3], mode: 'beyond', board: 'beyond' },
+  all:        { tiers: [1, 2, 3], mode: null, board: 'all' }
+};
+function pickLevel(pick) { return pick === 'foundation' ? gameLevel : pick === 'all' ? 'all' : 'alevel'; }
 
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -332,6 +357,7 @@ function shuffle(arr) {
 }
 
 function tierOf(idx) {
+  if (S.pick !== 'all') return PICKS[S.pick].tiers[0];
   if (idx < 7) return 1;
   if (idx < 14) return 2;
   return 3;
@@ -343,13 +369,24 @@ function tierName(t) { return t === 1 ? 'Tier 1: Seems Obvious' : t === 2 ? 'Tie
 // ============================================================
 //  GAME FLOW
 // ============================================================
-function startGame() {
+function startGame(pick) {
   MaffsLock.newSession();
-  // Pick 7 from tier1, 7 from tier2, 6 from tier3
-  const t1 = shuffle([...QUESTIONS.tier1]).slice(0, 7);
-  const t2 = shuffle([...QUESTIONS.tier2]).slice(0, 7);
-  const t3 = shuffle([...QUESTIONS.tier3]).slice(0, 6);
-  S.session = [...t1, ...t2, ...t3];
+  if (typeof pick === 'string' && PICKS[pick]) S.pick = pick;      // Play Again keeps the last pick; no argument means Mixed on a first start
+  else if (typeof pick !== 'string' && !S.started) S.pick = 'all';
+  S.started = true;
+  const P = PICKS[S.pick];
+  S.level = pickLevel(S.pick); S.mode = P.mode; S.board = P.board;
+  if (S.pick === 'all') {
+    // Pick 7 from tier1, 7 from tier2, 6 from tier3
+    const t1 = shuffle([...QUESTIONS.tier1]).slice(0, 7);
+    const t2 = shuffle([...QUESTIONS.tier2]).slice(0, 7);
+    const t3 = shuffle([...QUESTIONS.tier3]).slice(0, 6);
+    S.session = [...t1, ...t2, ...t3];
+  } else {
+    S.session = shuffle([...QUESTIONS['tier' + P.tiers[0]]]).slice(0, 10);
+  }
+  S.len = S.session.length;
+  document.querySelector('.tier-row').style.display = S.pick === 'all' ? '' : 'none';
   S.qIdx = 0;
   S.correct = 0;
   S.tierScores = [0, 0, 0];
@@ -358,7 +395,7 @@ function startGame() {
   document.getElementById('resultsScreen').classList.remove('active');
   document.getElementById('gameHeader').style.display = 'flex'; MaffsLock.fresh(document.getElementById('gameHeader'));
 
-  mfg('game_started', { game_slug: 'truth-buster', level: 'all' });
+  mfg('game_started', { game_slug: 'truth-buster', level: S.level, mode: S.mode || 'all' });
 
   showQuestion();
 }
@@ -472,10 +509,10 @@ function answer(playerSaidTrue) {
   // Analytics
   mfg('question_answered', {
     game_slug: 'truth-buster',
-    level: 'all',
+    level: S.level,
     question_index: S.qIdx + 1,
     correct: isCorrect,
-    mode: 'tier' + tier
+    mode: S.mode || 'tier' + tier
   });
 
   // Show Next button after 3 seconds
@@ -501,7 +538,7 @@ function nextQuestion() {
   if (!MaffsLock.lock(document.getElementById('revealPanel'))) return;
 
   S.qIdx++;
-  if (S.qIdx >= 20) {
+  if (S.qIdx >= S.len) {
     finishGame();
   } else {
     showQuestion();
@@ -513,24 +550,24 @@ const finishGame = MaffsLock.finishOnce(function () {
   document.getElementById('gameHeader').style.display = 'none';
   document.getElementById('resultsScreen').classList.add('active'); MaffsLock.screen(document.getElementById('resultsScreen'));
 
-  const pct = Math.round((S.correct / 20) * 100);
-  document.getElementById('finalScore').textContent = S.correct + '/20';
+  const pct = Math.round((S.correct / S.len) * 100);
+  document.getElementById('finalScore').textContent = S.correct + '/' + S.len;
   document.getElementById('finalPct').textContent = pct + '%';
   document.getElementById('t1Score').textContent = S.tierScores[0] + '/7';
   document.getElementById('t2Score').textContent = S.tierScores[1] + '/7';
   document.getElementById('t3Score').textContent = S.tierScores[2] + '/6';
 
   // Personal best
-  const prevBest = parseInt(localStorage.getItem(PB_KEY) || '0');
+  const prevBest = parseInt(localStorage.getItem(pbKey()) || '0');
   const pbBadge = document.getElementById('pbBadge');
   const pbLine = document.getElementById('pbLine');
   if (pct > prevBest) {
-    localStorage.setItem(PB_KEY, pct);
+    localStorage.setItem(pbKey(), pct);
     pbBadge.style.display = 'block';
     pbLine.textContent = 'Previous best: ' + (prevBest > 0 ? prevBest + '%' : 'none');
     mfg('personal_best_set', {
       game_slug: 'truth-buster',
-      level: 'all',
+      level: S.level,
       score: pct,
       previous_best: prevBest
     });
@@ -541,14 +578,15 @@ const finishGame = MaffsLock.finishOnce(function () {
 
   mfg('game_completed', {
     game_slug: 'truth-buster',
-    level: 'all',
+    level: S.level,
+    mode: S.mode || 'all',
     score: S.correct,
-    questions_answered: 20,
+    questions_answered: S.len,
     questions_correct: S.correct
   });
 
   if (window.MaffsLeaderboard) {
-    MaffsLeaderboard.submitScore('truth-buster', 'all', S.correct, 20).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('truth-buster','all',S.correct);}
+    MaffsLeaderboard.submitScore('truth-buster', S.board, S.correct, S.len).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('truth-buster',S.board,S.correct);}
   }
 });
 

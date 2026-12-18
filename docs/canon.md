@@ -2084,7 +2084,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - **The one rerun, by the script (CI-IMAGE, 14 Dec 2026).** When the run it waits on (a PR's Gate or phone-fit run, or main's run after a merge)
   ends red and every failed or cancelled job died in `Set up job`, `Initialize containers` or the pinned pip install (no check step started)
   on `run_attempt` 1, `merge-pr.py` re-runs the failed jobs once, prints `flake: re-ran <jobs> on run <id> (died in <step>)` and keeps waiting.
-  Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
+  The same when the first step that did not succeed is an artifact upload (`Save this group's timings`, `Upload the full report`; FLAKE-UPLOAD, 17 Dec 2026): every check before it passed. Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
 - `--override "<Jon's ruling and date>"` waives (b) only, writes the ruling and the run it overrode as a PR comment before
   merging, and still requires (a). An empty ruling is refused. Only Jon's ruling is a reason to use it.
 - `--selftest` replays recorded API shapes: green and green merges; red, cancelled, in-progress or absent main refuses; red Gate
@@ -3766,6 +3766,17 @@ Why: an ordinary pull request's Plan job took about 4 minutes (a gate PR 12 or m
 An ordinary one-game PR's Plan is now about 40 s of work (checkout 11, pip 5, selection with its proofs 11, groups 3), and a gate PR adds the worst-case test, about 10 s. The proofs still run on every change: skipping them for non-CI changes would save about 12 s of 40 and add a rule that decides which faults reach main unchecked, so the contract's split of proofs into logic and data kinds was not built (PR body; Project Claude decides).
 
 The PR-budget job judges a selected line at the larger of main's median and this run's time. A runner's noise tipped Growth and Decay (135 s on a 126 s median, #1086) over the per-line limit. Measured on `scripts/ci-timings-regions.json` (16,617 timed runs of lines of 30 s or more, run time over main's median): p50 1.01, p75 1.08, p90 1.23, p95 1.34, p99 1.50. `VARIANCE` (ci-groups.py) is 1.35: a run time within 1.35 times the median is judged at the median; beyond it, at the run's time, as before. A real slowdown of more than a third still fails on its PR.
+
+## FLAKE-UPLOAD (Jon, 16 Dec 2026)
+
+#1109's Gate failed only because a Tier 3 shard's artifact upload timed out (its play-through had passed, 36 PASS, 0 FAIL). The one
+automatic rerun (CI-IMAGE) covered only start-up steps, so a lane re-ran by hand, which AGENTS.md does not allow. `startup_failure()`
+in merge-pr.py now also accepts a failed job whose first unsuccessful step is one of the workflows' two `actions/upload-artifact`
+steps (`UPLOAD_STEPS`: "Save this group's timings" in check-site.yml, "Upload the full report" in phone-fit-full.yml, by the names
+the jobs API gives them). "First unsuccessful" is the whole test: every step before it, the checks included, passed; an upload that
+failed after a failed check is red, because the check's failure is the real one. The one-rerun limit (run_attempt 1), the
+refused-403 line and the `flake: re-ran ...` line are unchanged, and a second upload failure is red. If a workflow renames either
+step, `UPLOAD_STEPS` must follow it (the rerun then simply does not happen, and the failure reads red as before).
 
 ## LEVELS-ONE-TABLE: the site's levels live in one table (16 Dec 2026)
 
