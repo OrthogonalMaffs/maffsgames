@@ -100,6 +100,21 @@ for (const slug of Object.keys(WITHDRAWN)) {
   }
 }
 
+
+// Games renamed: the old URL is a noindex forwarding page (BRACKET-FACTOR, Jon 18 Dec 2026), old slug -> new slug. The declaration is
+// checked, not trusted: the old index.html must be a noindex page that submits nothing and forwards to the new slug's page, which exists.
+const FORWARDED = {
+  'hc-factor': 'bracket-factor'
+};
+for (const slug of Object.keys(FORWARDED)) {
+  const html = fs.existsSync(path.join(GAMES_DIR, slug, 'index.html')) ? fs.readFileSync(path.join(GAMES_DIR, slug, 'index.html'), 'utf8') : '';
+  const to = FORWARDED[slug];
+  if (!/<meta name="robots" content="noindex/.test(html)) withdrawnProblems.push(`${slug}: declared FORWARDED but index.html is not a noindex page`);
+  if (html.includes('MaffsLeaderboard.submitScore(')) withdrawnProblems.push(`${slug}: declared FORWARDED but index.html submits scores`);
+  if (!html.includes('url=/games/' + to + '/')) withdrawnProblems.push(`${slug}: declared FORWARDED but index.html does not forward to /games/${to}/`);
+  if (!fs.existsSync(path.join(GAMES_DIR, to, 'index.html'))) withdrawnProblems.push(`${slug}: declared FORWARDED to ${to}, which has no page`);
+}
+
 const gameDirs = fs.readdirSync(GAMES_DIR, { withFileTypes: true })
   .filter(d => d.isDirectory())
   .map(d => d.name)
@@ -110,7 +125,7 @@ const heldWithoutGate = [];
 const gatedButUndeclared = [];
 
 for (const slug of gameDirs) {
-  if (EXCLUDED.includes(slug) || WITHDRAWN[slug]) continue;
+  if (EXCLUDED.includes(slug) || WITHDRAWN[slug] || FORWARDED[slug]) continue;
 
   const indexPath = path.join(GAMES_DIR, slug, 'index.html');
   if (!fs.existsSync(indexPath)) continue;
@@ -189,7 +204,7 @@ const LEVEL_OVERRIDES = {
   'how-many-parts':       [['foundation-s1', 'foundation-s2', 'foundation-s3', 'foundation-s4', 'foundation-s5', 'gcse'], "boardKey(): H.FSTAGES[mode].board for Foundation (one board per stage, the level staying ks3), the level 'gcse' for Advanced (one board; contract HMP-LEVELS, 22 Oct 2026)"],
   'take-a-walk':          [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = mode: one board per stage, stage-1..stage-4 (contract TAKE-A-WALK, 23 Oct 2026)"],
   'squared-squirrel':     [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board = mode: one board per stage, stage-1..stage-5 (contract FOOTBALL-PITCHES, 23 Oct 2026)"],
-  'hc-factor':            [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board = boardOf(stage): one board per round, stage-1..stage-5; round 6 submits nothing (its key needs a label in firebase-leaderboard.js; contract HC-FACTOR, 27 Oct 2026)"],
+  'bracket-factor':            [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board = boardOf(stage): one board per round, stage-1..stage-5; round 6 submits nothing (its key needs a label in firebase-leaderboard.js; contract HC-FACTOR, 27 Oct 2026)"],
   'whose-side-are-you-on': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board per stage, stage-1..stage-4 (contract WHOSE-SIDE, 5 Nov 2026)"],
   'y-so-steep':           [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'], "board = boardOf(stage): one board per stage, stage-1..stage-6 (contract Y-SO-STEEP, 27 Oct 2026; stage-6 added by Y-SO-STEEP-FRACTIONS, 3 Dec 2026)"],
   'who-ate-all-the-pies': [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board = boardOf(stage): one board a stage, stage-1..stage-5 (the stage-5 label already exists in firebase-leaderboard.js; contract WHO-ATE-ALL-THE-PIES, 27 Oct 2026)"],
@@ -495,8 +510,8 @@ function hubSelftest(hubHtml) {
       'factor-race: a listed game that calls submitScore() but is not in the hub registry'],
     ['a withdrawn game added', hubHtml.replace(fr, fr + "\n  ['regression-rumble','Regression Rumble',['core','alevel','level4']],"),
       'regression-rumble: on the hub but not in a listed section of the roster (withdrawn)'],
-    ['an unlisted game added', hubHtml.replace(fr, fr + "\n  ['hc-factor','The HC Factor',['stage-1','stage-2','stage-3','stage-4','stage-5']],"),
-      'hc-factor: on the hub but not in a listed section of the roster'],
+    ['an unlisted game added', hubHtml.replace(fr, fr + "\n  ['bracket-factor','The Bracket Factor',['stage-1','stage-2','stage-3','stage-4','stage-5']],"),
+      'bracket-factor: on the hub but not in a listed section of the roster'],
     ['a typed count in the badge', hubHtml.replace(/<span class="hbadge" id="lbCount" hidden><\/span>/, '<span class="hbadge" id="lbCount">105 scoring games</span>'),
       "the hub's count is typed"],
     ["a hub row whose boards differ from the page's", hubHtml.replace(fr, fr.replace(/\[[^\[\]]*\]\],?\s*$/, "['year6']],")),

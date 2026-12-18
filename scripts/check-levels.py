@@ -66,8 +66,8 @@ surd-simplifier suvat tax-theft terrible-advice test-the-claim the-perfect-prank
 trig-identity-duel trig-wars trig-worms truth-buster truth-will-set-you-free unit-converter
 word-problem-decoder wrong-on-the-internet
 '''.split())
-# Games with no script on the page, so nothing reads ?level: withdrawn holding pages. A script added later must be migrated.
-NO_SCRIPT_EXEMPT = frozenset('regression-rumble'.split())
+# Games with no script on the page, so nothing reads ?level: withdrawn holding pages and hc-factor's forwarding page (BRACKET-FACTOR). A script added later must be migrated.
+NO_SCRIPT_EXEMPT = frozenset('regression-rumble hc-factor'.split())
 MIGRATED = frozenset('''
 52dle angle-ace bearing-blitz better-value binomial-blaster boolean-blitz characteristic-quest
 chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
@@ -80,7 +80,7 @@ given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growt
 take-a-walk
 squared-squirrel
 i-found-a-mark
-hc-factor
+bracket-factor
 y-so-steep
 whose-side-are-you-on
 who-ate-all-the-pies

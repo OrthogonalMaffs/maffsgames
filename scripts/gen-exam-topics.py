@@ -104,7 +104,7 @@ COMING_SOON = [
     ("everyday-multi-step", "Everyday multi-step problems", 14.3, 6, None),
     ("scatter-graphs", "Scatter graphs", 6.2, 6, None),
     ("volume-surface-area", "Volume and surface area", 5.5, 6, None),
-    ("expand-factorise", "Expanding and factorising", 5.3, 6, "The HC Factor"),
+    ("expand-factorise", "Expanding and factorising", 5.3, 6, "The Bracket Factor"),
     ("tree-diagrams", "Tree diagrams", 5.3, 5, None),
     ("bar-pictogram-line", "Bar charts, pictograms and line graphs", 5.2, 5, None),
     ("relative-frequency", "Relative frequency", 4.8, 6, None),

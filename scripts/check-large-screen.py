@@ -149,8 +149,8 @@ MIGRATED = [
     "games/as-you-can-see/index.html",
     # Contract Y-SO-STEEP-REDESIGN (2 Dec 2026): a rebuilt game joins in its own build (canon 7.5.9).
     "games/y-so-steep/index.html",
-    # Contract FREE-TEXT (15 Dec 2026): The HC Factor joins in the build that gave it a typed answer box (canon 7.5.9).
-    "games/hc-factor/index.html",
+    # Contract FREE-TEXT (15 Dec 2026): The Bracket Factor joins in the build that gave it a typed answer box (canon 7.5.9).
+    "games/bracket-factor/index.html",
     # Contract LEND-ME-A-FIVER (18 Dec 2026): a new game joins the layer in the PR that adds it (canon 7.5.9).
     "games/lend-me-a-fiver/index.html",
 ]

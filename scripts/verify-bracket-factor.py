@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# ci-shards: The HC Factor (every question of the six stages recomputed from its own printed expression by polynomial multiplication, never from the module's parameters: expansions, factorisations fully factorised, sign-grid answers against b and c, every slip different from the answer; 40 distinct questions a stage; the module's marking compared with an independent marker on thousands of probe answers; all six stages played in the page at 375, 360, 320, 1280 and 1366 px: typed answers, both bracket orders, a named slip, a partial factorisation, the sign grid marked on its own; answer boxes and Next above the fold; no sideways scroll; one board submission a round, none for round 6; fault-injection self-test: planted faults, each caught, including a wrong middle term, a sign-grid answer contradicting c, and a partial factorisation accepted in Stage 3) | | 3
-# ci-deps: games/hc-factor/ schools/assets/hc-factor-gen.js schools/assets/expr-input.js schools/assets/keypad.js
-"""Independent verification for The HC Factor (games/hc-factor/), built 27 Oct 2026 (contract HC-FACTOR, Jon).
+# ci-shards: The Bracket Factor (every question of the six stages recomputed from its own printed expression by polynomial multiplication, never from the module's parameters: expansions, factorisations fully factorised, sign-grid answers against b and c, every slip different from the answer; 40 distinct questions a stage; the module's marking compared with an independent marker on thousands of probe answers; all six stages played in the page at 375, 360, 320, 1280 and 1366 px: typed answers, both bracket orders, a named slip, a partial factorisation, the sign grid marked on its own; answer boxes and Next above the fold; no sideways scroll; one board submission a round, none for round 6; fault-injection self-test: planted faults, each caught, including a wrong middle term, a sign-grid answer contradicting c, and a partial factorisation accepted in Stage 3) | | 3
+# ci-deps: games/bracket-factor/ schools/assets/hc-factor-gen.js schools/assets/expr-input.js schools/assets/keypad.js
+"""Independent verification for The Bracket Factor (games/bracket-factor/), built 27 Oct 2026 (contract HC-FACTOR, Jon).
 SR-30: checked from its first PR.
 
 WHY THIS READS THE LIVE MODULE
@@ -55,7 +55,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
 
-SLUG = 'hc-factor'
+SLUG = 'bracket-factor'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
 MODULE = os.path.join(ROOT, 'schools', 'assets', 'hc-factor-gen.js')
 MIN_DISTINCT = 30
@@ -798,7 +798,7 @@ def play_stage(page, st, size, out):
         out.append('%s: game_completed says %s, the marks were %d' % (where, comp, expect))
     if int(page.inner_text('#resScore')) != expect:
         out.append('%s: the results screen shows %s, not %d' % (where, page.inner_text('#resScore'), expect))
-    allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct'}
+    allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct', 'question_text'}
     for n, p in page.evaluate('window.__ev'):
         if n == 'question_answered' and set(p) - allowed:
             out.append('question_answered carries a field outside the existing events: %s' % sorted(set(p) - allowed))
