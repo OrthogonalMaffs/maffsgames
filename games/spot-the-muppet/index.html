@@ -676,7 +676,8 @@ function handleAnswer(card, opt, q, allOptions) {
         level: currentLevel,
         question_index: currentIndex + 1,
         correct: true,
-        attempts: attempts
+        attempts: attempts,
+        question_text: q.character.name + ' | ' + q.advice
       });
     }
 
@@ -724,7 +725,8 @@ function handleAnswer(card, opt, q, allOptions) {
         level: currentLevel,
         question_index: currentIndex + 1,
         correct: false,
-        attempts: attempts
+        attempts: attempts,
+        question_text: q.character.name + ' | ' + q.advice
       });
     }
 

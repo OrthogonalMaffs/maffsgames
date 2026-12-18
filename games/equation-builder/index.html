@@ -647,7 +647,7 @@ function checkAnswer(){
     document.querySelectorAll('#equationZone .slot.filled').forEach(el=>el.classList.add('correct'));
     $('checkBtn').classList.remove('visible');
     qIndex++;
-    if(typeof mfg==='function')mfg('question_answered',{game_slug:'equation-builder',level:currentLevel,question_index:qIndex,correct:true,attempts:attempts});
+    if(typeof mfg==='function')mfg('question_answered',{game_slug:'equation-builder',level:currentLevel,question_index:qIndex,correct:true,attempts:attempts,question_id:currentQ.id});
     updateHUD();
     MaffsLock.timer(()=>nextQuestion(),asKey?900:2600);
   }else if(attempts>=2){
@@ -657,7 +657,7 @@ function checkAnswer(){
     currentQ.slots.forEach(t=>{const el=document.createElement('div');el.className='slot reveal';renderContent(t,el);zone.appendChild(el);});
     setMsg('The answer: '+displayTokens(currentQ.slots),'no');
     qIndex++;
-    if(typeof mfg==='function')mfg('question_answered',{game_slug:'equation-builder',level:currentLevel,question_index:qIndex,correct:false,attempts:attempts});
+    if(typeof mfg==='function')mfg('question_answered',{game_slug:'equation-builder',level:currentLevel,question_index:qIndex,correct:false,attempts:attempts,question_id:currentQ.id});
     updateHUD();
     // canon 7.6: the key stays up until Next.
     MaffsNext.wrong({mount:$('nextMount'),onAdvance:nextQuestion});
