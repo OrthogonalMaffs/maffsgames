@@ -60,7 +60,8 @@ const ROSTER_PATH = path.join(ROOT, '.claude', 'rules', 'game-roster.md');
 
 // Games deliberately excluded — no numeric score to submit.
 // Keep this list in sync with docs/canon.md §9 "Coverage".
-const EXCLUDED = ['constructions-lab', 'given-that'];
+// lend-me-a-fiver: no score board by contract (LEND-ME-A-FIVER, 18 Dec 2026): a run of five questions for Reception to Year 2, stars only.
+const EXCLUDED = ['constructions-lab', 'given-that', 'lend-me-a-fiver'];
 
 // Games that DO have a score and DO call submitScore(), but whose call is gated
 // off at the call site. Two are lower-is-better and the boards rank high score

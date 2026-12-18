@@ -205,7 +205,7 @@ core-maths-paper2b core-maths-paper2c growth-and-decay normal-navigator log-laws
 characteristic-quest complex-converter
 eigenvalue-extractor matrix-crunch boolean-blitz
 eigenvalue-extractor matrix-crunch boolean-blitz
-unit-converter graph-sketcher how-many-parts take-a-walk squared-squirrel i-found-a-mark hc-factor y-so-steep whose-side-are-you-on who-ate-all-the-pies its-on-sale as-you-can-see possibly-maybe cast-away its-a-sine i-dropped-my-ice-cream sums-in-disguise maffscards some-thingies its-just-base-60-bruv d-by-dx-why 3-gon-line-up venn-diagrams-again
+unit-converter graph-sketcher how-many-parts take-a-walk squared-squirrel i-found-a-mark hc-factor y-so-steep whose-side-are-you-on who-ate-all-the-pies its-on-sale as-you-can-see possibly-maybe cast-away its-a-sine i-dropped-my-ice-cream lend-me-a-fiver sums-in-disguise maffscards some-thingies its-just-base-60-bruv d-by-dx-why 3-gon-line-up venn-diagrams-again
 '''.split())
 NOT_YET = set(NOT_YET_AT_START) - MIGRATED
 
@@ -1017,6 +1017,7 @@ PAUSE_S = 3.0
 PAUSE_ONLY = False     # the self-test's pause plants play the touch phase alone
 # Games whose Next after a wrong answer is their own control, not MaffsNext's: slug -> the one-line reason.
 OWN_NEXT = {
+    'lend-me-a-fiver': 'its own Next arrow (#nextBtn), shown with the rekenrek moved to the right arrangement while the voice says the structure; a Reception child reads no word, so it is a picture with hidden text',
     'estimation-golf': 'its own "Next Hole" button (#nextBtn) under each hole\'s result',
     'spot-the-error': 'its own "Next" (a .dismiss-btn) under the explanation of the error',
     'truth-buster': 'its own Next button (#nextBtn), shown 3 s after the verdict and its reason',

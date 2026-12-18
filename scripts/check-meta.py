@@ -77,7 +77,7 @@ PHRASE_NEEDED = "PHRASE NEEDED"
 # Roster Levels label (lower case) -> the word a teacher searches with. None: never shown (SR-11).
 # A label not listed here is an error, never dropped.
 LEVEL_WORDS = {
-    "year 6": None, "ks3": "KS3", "gcse": "GCSE", "a-level": "A-Level", "a-level year 2": "A-Level",
+    "year 6": None, "reception": None, "year 1": None, "year 2": None, "ks3": "KS3", "gcse": "GCSE", "a-level": "A-Level", "a-level year 2": "A-Level",
     "l3": "Level 3", "l4": "Level 4", "further": "Further Maths", "core": "Core Maths",
 }
 # The order levels are written in.
