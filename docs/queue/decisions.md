@@ -164,3 +164,18 @@ Gate green on d81ea8e1 (211 jobs passed, 2 skipped). schools/assets/theme.css ho
 ## 2026-12-18 (home): API-AUDITS 1, FEEDBACK-AUDIT run (PR #1159, report only)
 
 Ran on Jon's replaced key. 32 games, 2,127 questions: 2,097 OK or resolved by Opus, 7 faults, 0 unclear, 0 error; $4.28. Shared $60 cap: about $9.2 spent (answer audit batches 1 to 6 about $4.9 including a discarded $2.62 run of mine, feedback audit $4.28). Report `docs/audits/feedback-audit-2026-12-18-fb1.md`. The 7 leads, for Project Claude and Jon to triage (leads, not verdicts): core-maths-paper2c core #34; fermi-lab core #0 and gcse #9; probability-paradox #11; screening-room gcse #17; truth-buster tier1 #13 (counterexample reads "1/10  2"); wrong-on-the-internet ks3 #3. Nothing in any bank, page or spec map was changed. Next: READING-AUDIT, SPEC-CLAIM-AUDIT, DIAGRAM-LABEL-AUDIT, then more answer-audit batches.
+
+## 2026-12-18 Project Claude: review of the feedback audit's 7 leads (#1159)
+
+Checked each against the page. Three are the audit script's faults, four are real.
+False leads (fix the script, not the games):
+- core-maths-paper2c index 34: the item has accept:[1,3] (games/core-maths-paper2c/index.html:466); the script sent only `correct`, so "both Yes answers are right" looked wrong. Correct as it stands.
+- probability-paradox Sleeping Beauty: accept lists both 1/3 and 1/2 (games/probability-paradox/index.html, the item's accept); correct as it stands.
+- truth-buster tb_t1_014: the counterexample is '1/10 < 1/2, despite 10 > 2' in the page; the script's tag stripper ate "< 1/2, despite 10 >". Correct as it stands.
+Script fix (in the next audit PR): send every accepted answer (accept / acceptAlso and the like) with the marked one, and never strip text as HTML that is plain text (unescape and strip only real tags).
+Real leads, queued as FEEDBACK-FIXES-1:
+- fermi-lab core 0: "An estimate is a whole number, never a decimal." is false.
+- fermi-lab gcse 9 (M25): the note's 2,500 km² does not follow from its own hint (a 60 km circle is about 2,830 km²).
+- screening-room: the shared prompt "what percentage are real?" (index.html:892) reads backwards wherever the scenario calls the negatives "real" (the spam item: real emails are the non-spam ones).
+- wrong-on-the-internet ks3 index 3: "applies to multiplication only" is false (division too; and subtracting a negative).
+
