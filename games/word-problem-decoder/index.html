@@ -766,6 +766,7 @@ function handleAnswer(btn, chosen, hl) {
   // Disable all
   optionsGrid.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
 
+  const askedText = phraseQueue[phraseIndex].question.text + ' | ' + hl.phrase;   // the question as shown, held before phraseIndex moves on
   const accepted = acceptedTopics(hl);
   const isCorrect = accepted.includes(chosen);
 
@@ -788,7 +789,8 @@ function handleAnswer(btn, chosen, hl) {
       game_slug: 'word-problem-decoder',
       level: currentLevel,
       question_index: phraseIndex,
-      correct: isCorrect
+      correct: isCorrect,
+      question_text: askedText
     });
   }
 
