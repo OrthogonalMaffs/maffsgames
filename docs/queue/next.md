@@ -142,7 +142,7 @@ What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: 
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
-What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART). On hold (18 Dec 2026): a first redraw is on branch art/percentage-flip but Jon did NOT approve it; do not use it. Waits for a better picture.
+What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART). Unblocked 18 Dec 2026, 14:07: Jon approved the new picture (four separate cards on the table, filled a quarter, a half, three-quarters and full). It is on branch art/percentage-flip, sized: docs/art/covers/percentage-flip.webp (1200x630) and -600.webp, source at docs/art/percentage-flip/cover-source.png. Take those three files from the branch's head only (earlier commits on it hold a rejected picture), regenerate anything derived from the cover the way other covers are, and close the todo row.
 
 ## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
 
