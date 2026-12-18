@@ -385,13 +385,15 @@
   function moneyInput(input, currency) {
     currency = currency || null;
     var m = input.maffsMoney;
-    if (!m) {
-      if (!currency) return input;
+    if (!m && !currency) return input;
+    if (currency) {
+      // Whenever a currency is set, not only when the wrapper is made: a box that unitAfter() wrapped first still
+      // needs the money keyboard.
       input.type = 'text';
       if (input.getAttribute('inputmode') !== 'none') input.setAttribute('inputmode', 'decimal');
       input.setAttribute('autocomplete', 'off');
-      m = box(input);
     }
+    if (!m) m = box(input);
     if (m.currency === currency) { moneySync(input); return input; }   // nothing changes; measured again if shown since
     m.currency = currency;
     m.sign.textContent = currency || '';

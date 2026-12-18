@@ -494,6 +494,7 @@ UNIT_PAGE = '''<!doctype html><title>t</title>
 <div style="width:300px;display:flex"><input id="ufull" class="box" type="text" aria-label="Estimate"></div>
 <div><input id="unum" class="box" type="number" aria-label="Salary"></div>
 <div><input id="unum2" class="box" type="number" aria-label="Value"></div>
+<div><input id="unum3" class="box" type="number" aria-label="Pay"></div>
 <div><input id="ushared" class="box" type="text" aria-label="Your answer"></div>'''
 
 UNIT_JS = '''() => {
@@ -515,6 +516,10 @@ UNIT_JS = '''() => {
   ['uflex', 'ufull', 'unum'].forEach(id => { out[id] = look(id); });
   out.w0 = w0;
   MaffsAnswer.unitAfter($('unum2'), 'p', 'pence'); out.num2type = $('unum2').type;
+  // unitAfter first, moneyInput second: the money keyboard is still set (a box wrapped before it was money)
+  MaffsAnswer.unitAfter($('unum3'), 'k', 'thousands of pounds'); MaffsAnswer.moneyInput($('unum3'), '\u00a3');
+  out.order = { type: $('unum3').type, im: $('unum3').getAttribute('inputmode'), ac: $('unum3').getAttribute('autocomplete'),
+                wraps: document.querySelectorAll('#unum3').length === 1 && $('unum3').parentElement.querySelectorAll('.maffs-unit').length === 1 };
   const sign = $('unum').parentElement.querySelector('.maffs-money-sign');
   out.both = { sign: sign.textContent, signShown: sign.offsetWidth > 0 };
   const sh = $('ushared'), padR0 = getComputedStyle(sh).paddingRight;
@@ -559,6 +564,9 @@ async def unit_after_fails(browser):
         fails.append('unitAfter changed a type="number" box to %r (only moneyInput does)' % got['num2type'])
     if got['both']['sign'] != '\u00a3' or not got['both']['signShown']:
         fails.append('a box with both moneyInput and unitAfter lost its sign')
+    o = got['order']
+    if (o['type'], o['im'], o['ac']) != ('text', 'decimal', 'off') or not o['wraps']:
+        fails.append('unitAfter then moneyInput on one box: type %r, inputmode %r, autocomplete %r (want text, decimal, off)' % (o['type'], o['im'], o['ac']))
     if not got['offFirst']:
         fails.append('unitAfter(input, "") on a plain box wrapped it')
     if not got['shared']['on']:
