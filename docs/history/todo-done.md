@@ -5165,4 +5165,4 @@ Moved by BEST-KEY-PER-LEVEL, 17 Dec 2026 (the row as it stood):
 
 Moved by EXIT-CONTROL (second batch), 18 Dec 2026 (the finished part of the row, word for word):
 
-| IN-PLAY-EXIT-GAP | done: formula-plug-in, better-value, new-shapes, given-that, shape-shifter (18 Dec 2026); the shared stage-exit control with data-game, data-leave and data-confirm. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: formula-plug-in, better-value, new-shapes, shape-shifter (18 Dec 2026); the shared stage-exit control with data-game, data-leave and data-confirm. | cloud lane |

@@ -307,13 +307,6 @@ body:not(.accessible) .why-row.shown > .maffs-ref-phone{display:none}
 .why-row > #nextMount{flex:1 1 220px}
 .why-row #nextMount .next-btn{margin-bottom:0}
 .why-row #nextMount .maffs-next-wrap{margin:0}
-/* One header row in play (EXIT-CONTROL): the exit button, the back link, Aa, the level and the score; the title is on the start screen.
-   It wraps rather than overflows (decimal-detective's rule). */
-@media(max-width:480px){
-.header{flex-wrap:wrap;row-gap:2px}
-.header-div,.header-title{display:none}
-.header-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
-}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -336,8 +329,6 @@ body:not(.accessible) .why-row.shown > .maffs-ref-phone{display:none}
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Given That"></script>
-<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
-<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -915,18 +906,6 @@ if(MaffsLevel.declared('given-that').fromUrl&&QUESTIONS[urlLevel]){
   const btn=document.querySelector('.level-btn[data-level="'+urlLevel+'"]');
   if(btn)btn.click();
 }
-
-// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 18 Dec 2026): back to the start screen mid-game. Leaving is not
-// finishing: nothing is sent, submitted or recorded.
-function exitGame() {
-  MaffsLock.clearTimers();
-  hideWhy();
-  gameScreen.classList.remove('active');
-  startScreen.classList.add('active');
-  gameHeader.style.display='none';
-  MaffsLock.screen(startScreen);
-}
-window.exitGame = exitGame;   // the page's code is in an IIFE; stage-exit.js calls data-leave by its global name
 
 /* ---------- START GAME ---------- */
 $('startBtn').addEventListener('click',startGame);
