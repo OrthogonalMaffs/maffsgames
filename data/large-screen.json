@@ -2230,6 +2230,121 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/lend-me-a-fiver/index.html": {
+   "need": 715,
+   "need_aa": 718,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     520.0
+    ],
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     640.0
+    ],
+    [
+     "width",
+     "le",
+     700.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "reception",
+     "year1",
+     "year2"
+    ],
+    "starts": [
+     "LMF.ui.nth(0)",
+     "LMF.ui.nth(1)",
+     "LMF.ui.nth(2)",
+     "LMF.ui.nth(3)",
+     "LMF.ui.nth(4)",
+     "LMF.ui.nth(5)"
+    ],
+    "variants": [],
+    "sessions": 108,
+    "questions": 540,
+    "answers": 540,
+    "wrong_answers": 540,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      801
+     ],
+     "level": "reception",
+     "variant": null,
+     "start": "LMF.ui.nth(0)"
+    },
+    "aa": {
+     "sessions": 108,
+     "questions": 540,
+     "answers": 540,
+     "wrong_answers": 540,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       801
+      ],
+      "level": "reception",
+      "variant": null,
+      "start": "LMF.ui.nth(0)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
