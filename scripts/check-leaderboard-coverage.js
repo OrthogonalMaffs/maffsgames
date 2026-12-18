@@ -177,6 +177,7 @@ const NOT_ON_HUB = {};
 // the true set was read from the game by hand and is declared here, with where it comes
 // from. An override that the default rule would already produce is stale and fails the check.
 const LEVEL_OVERRIDES = {
+  'truth-buster':         [['foundation', 'alevel', 'beyond', 'all'], "board = S.board: one board per pick, named by the pick, not the logged level (contract TRUTH-BUSTER-LEVELS, 17 Dec 2026)"],
   'six-sevens-bruv':      [['q20', 'q40'], "board = 'q' + session length; clear-the-grid submits nothing (Jon, 30 Sep 2026)"],
   'free-daily-pizza':     [['practice-q20', 'practice-q40'], "FDP.boardFor(): mixed practice is 'practice-q' + session length (single-stage practice submits nothing); the daily pizza's keys are in OFF_HUB_LEVEL_PATTERNS"],
   'quadratic-factoriser': [['gcse', 'higher', 'formula'], 'IMPLEMENTED_LEVELS'],
