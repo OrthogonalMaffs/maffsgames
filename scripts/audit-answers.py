@@ -165,7 +165,7 @@ FIELD_MAP = {
     'proportion-blaster': dict(text=['ctx', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=[],
                                figure=[]),
     # Phase 3, the typed answer: the game shows the context and the scenario, then "Of the <N> positive results,
-    # what percentage are real?" and "Give your answer as a percentage to <dp> decimal place(s)" (index.html, the
+    # what percentage really have the condition (<label>)?" and "Give your answer as a percentage to <dp> decimal place(s)" (index.html, the
     # calcPrompt and calcHint lines); N is on screen from phase 2.
     'screening-room': dict(text=['context', 'scenarioText'], kind='percent_dp', key='keys',
                            strip=['explanation', 'explanationText', 'answerText', 'answerTex', 'bayesTex'], figure=[]),
@@ -326,9 +326,9 @@ def make_item(slug, entry, level, index, q, all_levels):
     elif kind == 'percent_dp':
         dp = int(q['dp'])
         ex = [None, '12.5', '1.25', '0.125'][dp] if dp in (1, 2, 3) else '12'
-        item['text'] += ('\n\nOf the %s positive results, what percentage are real? Calculate P(condition | positive).'
+        item['text'] += ('\n\nOf the %s positive results, what percentage really have the condition (\u201c%s\u201d)? Calculate P(condition | positive).'
                          '\nGive your answer as a percentage to %d decimal place%s (e.g. %s).'
-                         % ('{:,}'.format(q['testPositive']['total']), dp, '' if dp == 1 else 's', ex))
+                         % ('{:,}'.format(q['testPositive']['total']), q['label'], dp, '' if dp == 1 else 's', ex))
         keys = [int(k) for k in q[entry['key']]]
         item.update(dp=dp, keys=keys, key_display=' or '.join('%.*f%%' % (dp, k / 10 ** dp) for k in keys))
     elif kind == 'fermi':
