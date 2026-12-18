@@ -189,6 +189,17 @@ FIELD_MAP = {
     # run sent neither, so seven came back DISAGREE for a missing system, not a wrong key (the re-run sends them).
     'matrix-crunch': dict(text=['ctx', 'Matrix A: m', 'System of equations: sys', 'ask'], kind='mc_plus', options='d', key='correct', strip=['steps'],
                           figure=[]),
+    # ANSWER-AUDIT-WIDEN batch 4 (17 Dec 2026): the three formula and complex-number games whose questions are one prompt,
+    # the key and three distractors. Formula Forge and Formula Unlocked show the formula, then "Make <subject> the subject".
+    # Complex Converter shows its context line, the number as given and the form to convert to; the bank's re/im/r/arg fields
+    # and correctLatex (the key again) are never sent.
+    'formula-forge': dict(text=['ctx', 'Formula: formula', 'Make this the subject: subject'], kind='mc_plus', options='distractors',
+                          key='correct', strip=['hint1', 'hint2', 'steps', 'misconception'], figure=[]),
+    'formula-unlocked': dict(text=['ctx', 'Formula: formula', 'Make this the subject: target'], kind='mc_plus', options='d',
+                             key='correct', strip=['hints', 'steps'], figure=[]),
+    'complex-converter': dict(text=['context', 'Given: given', 'Convert to this form: target'], kind='mc_plus',
+                              options='distractors', key='correct',
+                              strip=['correctLatex', 're', 'im', 'r', 'argDeg', 'argRad'], figure=[]),
 }
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
