@@ -160,7 +160,7 @@ What: Jon, 18 Dec 2026, 13:59-14:47: the device voice is "awful, no passion at a
 Voice (Jon's choices): model Gemini 3.1 Flash TTS (the console's name; use the API's matching model id, and say in the PR which id), language en-GB, voice Pulcherrima, one voice in four moods, the mood given as the style prompt:
 - questions, feedback ("That's 3."), "Well done!": "A warm, friendly, patient teacher reading a maths question clearly to a four-year-old" (Jon, 14:47).
 - Rekencorn praise lines: "An excited unicorn, upon receiving a correct answer in a quiz" (Jon, 14:31).
-- Rekencorn soft lines: "A kind, gentle unicorn encouraging a four-year-old who has just got an answer wrong" (Project Claude's draft; Jon to confirm on the first listen).
+- Rekencorn soft lines: "A kind, gentle unicorn encouraging a four-year-old who has just got an answer wrong" (Jon approved after hearing it, 18 Dec 14:50).
 - Rekencorn encourage lines: "A cheerful unicorn getting a four-year-old ready for the next question" (draft; Jon to confirm).
 Build:
 1. tools/voice/generate.py: reads every distinct string the game can speak (bank say and fb, "Well done!", LINES) with its mood, calls the API with the key read only from that file (never printed, logged or committed; refused unless mode 600 and outside the repo, as scripts/audit-answers.py does), writes one compressed audio file per string (Opus or MP3 at speech quality) under games/lend-me-a-fiver/voice/, and a manifest voice/index.json mapping each exact string and mood to its file. --dry-run first: prints the count, characters and estimated cost; Jon sees it before the paid run. Re-running regenerates only strings whose text, mood, voice or model changed (the manifest records them). Keep the files small; report the total size.
