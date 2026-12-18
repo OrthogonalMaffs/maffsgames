@@ -133,6 +133,11 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
 @media(max-width:480px){
+/* One header row in play (EXIT-CONTROL): the exit button, the back link, Aa, the stage and the score; the title is on the start screen.
+   It wraps rather than overflows (decimal-detective's rule). */
+.header{padding:5px 12px;gap:8px;flex-wrap:wrap;row-gap:2px}
+.header-div,.header-title{display:none}
+.header-right{gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .question-text{font-size:1.1rem}
 .mcq-grid{grid-template-columns:1fr}
 .stage-row{flex-direction:column;align-items:center}
@@ -168,7 +173,9 @@ body.accessible p,body.accessible .question-text,body.accessible .feedback-detai
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/answer.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Like Terms Collector"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
 <script src="/schools/assets/large-screen.js" data-need="607" data-need-aa="637" data-pointer="none"></script>
 </head>
 <body>
@@ -359,6 +366,14 @@ function showScreen(id){
   el.style.display='block';
   el.classList.add('active');
   MaffsLock.screen(document.getElementById(id));
+}
+
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 17 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame(){
+  MaffsLock.clearTimers();
+  document.getElementById('gameHeader').style.display='none';
+  showScreen('startScreen');
 }
 
 function startGame(){
