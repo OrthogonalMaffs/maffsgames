@@ -855,6 +855,7 @@ function loadHole() {
   document.getElementById('hintBtn').disabled = false;
   document.getElementById('answerInput').value = '';
   document.getElementById('answerInput').disabled = false;
+  MaffsAnswer.unitAfter(document.getElementById('answerInput'), currentQ.unit === 'p' ? 'p' : '', 'pence');   // pence: '[ ] p' (MONEY-UNITS)
   document.getElementById('submitBtn').disabled = false;
   document.getElementById('resultPanel').classList.remove('show');
   document.getElementById('answerInput').focus();
