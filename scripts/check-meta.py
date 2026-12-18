@@ -143,6 +143,24 @@ def listed_slugs(root):
     return out
 
 
+HERO_SUB = re.compile(r'<p class="hero-sub">\s*(\d+) games and (\d+) escape rooms\b.*?</p>', re.S)
+
+
+def hero_errors(root):
+    """HERO-COUNT (Jon, 17 Dec 2026): the home page's hero line states the library's size, written into the HTML. Games = the
+    roster's listed rows (listed_slugs); escape rooms = live_rooms, the hub's own source. A typed number goes stale at the next
+    listing: this makes the listing PR update it."""
+    m = HERO_SUB.search((root / "index.html").read_text(encoding="utf-8"))
+    if not m:
+        return ['index.html: the hero line (p.hero-sub) does not read "N games and N escape rooms ..."']
+    errors = []
+    for what, said, truth in (("games", int(m.group(1)), len(listed_slugs(root))), ("escape rooms", int(m.group(2)), len(live_rooms(root)))):
+        if said != truth:
+            errors.append("index.html: the hero line says %d %s, the %s are %d (edit p.hero-sub)"
+                          % (said, what, "roster's listed rows" if what == "games" else "live rooms", truth))
+    return errors
+
+
 def carries_noindex(text):
     """A robots meta containing noindex, anywhere on the page and with its attributes in either order."""
     return any("noindex" in tag.lower() for tag in ROBOTS.findall(text))
@@ -592,6 +610,7 @@ def check(root):
         errors += card_errors(path, p.read_text(encoding="utf-8"), cls, kw, known)
     errors += title_assignments(root)
     errors += noindex_errors(root)
+    errors += hero_errors(root)
     reports += ["FALLBACK title for %s: %s" % (v["slug"], v["title"]) for v in exp.values() if v.get("fallback")]
     return errors, reports
 
@@ -753,6 +772,18 @@ def selftest():
              "games/split-it/index.html: carries a robots noindex but is not in"),
             ("a NOINDEX slug in a listed section", lambda: edit(ROSTER, lambda t: t.replace("## Unlisted", "## Relisted", 1)),
              "NOINDEX: graph-sketcher is a listed roster row"),
+        ]
+        # HERO-COUNT: the hero line's two numbers and its shape
+        hero = "index.html"
+        faults += [
+            ("a hero line with a stale game count", lambda: edit(hero, lambda t: HERO_SUB.sub(
+                lambda m: m.group(0).replace(m.group(1) + " games", str(int(m.group(1)) + 1) + " games", 1), t, 1)),
+             "the hero line says"),
+            ("a hero line with a stale room count", lambda: edit(hero, lambda t: HERO_SUB.sub(
+                lambda m: m.group(0).replace(m.group(2) + " escape rooms", str(int(m.group(2)) + 1) + " escape rooms", 1), t, 1)),
+             "the hero line says"),
+            ("a hero line with no count", lambda: edit(hero, lambda t: HERO_SUB.sub('<p class="hero-sub">Year 6 to Year 13.</p>', t, 1)),
+             "does not read"),
         ]
         if pend:
             faults.append(("stale PENDING entry", lambda: (tmp / ("games/%s/index.html" % pend)).write_text(

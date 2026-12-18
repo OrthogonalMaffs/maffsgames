@@ -65,6 +65,9 @@ body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:var(
 .intro-n{font-family:var(--font-num);font-size:30px;font-weight:700;width:40px;text-align:center;flex-shrink:0;line-height:1}
 .intro-txt{font-size:14px;color:var(--muted);line-height:1.5}
 .intro-txt strong{color:var(--text);font-weight:600}
+.intro-level{font-size:13px;color:var(--muted)}
+.intro-level a{color:var(--accent,var(--text));font-weight:600}
+.intro-level [aria-current]{color:var(--text);font-weight:700}
 .intro-foot{font-size:12px;color:var(--muted);font-style:italic;border-top:1px solid var(--border-dim);padding-top:10px}
 
 /* Timer bar */
@@ -145,7 +148,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
-<script>MaffsLevel.resolve({slug:'prime-or-composite',levels:['ks3','gcse'],fallback:'ks3',boards:['all']});</script>
+<script>var gameLevel=MaffsLevel.resolve({slug:'prime-or-composite',levels:['ks3','gcse'],fallback:'ks3',boards:['all']});</script>
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
@@ -206,6 +209,8 @@ driver did, so the tap-through still meets right and wrong answers. -->
       <span class="intro-txt"><strong>Prime.</strong> Nothing divides it but 1 and itself.</span>
     </div>
     <div class="intro-foot">That's the entire game. Sort them before the timer runs out, and don't break your streak.</div>
+    <div class="calc-row"><span class="calc-badge" data-calc="not-allowed">Non-calculator</span></div>
+    <div class="intro-level" id="intro-level">Numbers: <a href="?level=ks3" data-lvl="ks3">2 to 100</a> · <a href="?level=gcse" data-lvl="gcse">up to 9,973</a></div>
   </div>
 
   <button class="btn btn-accent" id="start-btn" onclick="startGame()">Start Game</button>
@@ -323,11 +328,26 @@ const QUESTIONS=[
   {n:9973, hint:"Largest four-digit prime?"},
 ];
 
+// Foundation (level key ks3, contract PRIME-OR-COMPOSITE-FOUNDATION): every whole number from 2 to 100, 40 dealt a game.
+// A number the full set already holds keeps its hint; the rest get one of the same shapes, computed from the number.
+function foundationHint(n){
+  const old=QUESTIONS.find(q=>q.n===n);if(old)return old.hint;
+  if(isPrime(n))return n<10?'Single digit':'Two digits';
+  const r=Math.round(Math.sqrt(n));if(r*r===n)return 'Think: '+r+'²';
+  if(n%2===0)return 'Even number';
+  if(n%3===0)return 'Divisible by 3?';
+  if(n%5===0)return 'Divisible by 5?';
+  let a=3;while(n%a)a+=2;return a+' × '+(n/a)+' = ?';
+}
+const FOUNDATION=Array.from({length:99},(_,i)=>({n:i+2,hint:foundationHint(i+2)}));
+const FOUNDATION_DEAL=40;
 function dayStr(){const d=new Date();return`${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`}
 function seededRng(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff}}
 function shuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-const LKEY=()=>'poc_lb_'+dayStr();
+const LKEY=()=>'poc_lb_'+(gameLevel==='ks3'?'':'gcse_')+dayStr();
+// Foundation has its own leaderboard (key ks3); the full set keeps the board it has always had ('all').
+const boardKey=()=>gameLevel==='ks3'?'ks3':'all';
 const TIME_PER_Q=30000;
 const SCORE_BASE=100;
 
@@ -339,9 +359,10 @@ const ansEl=document.getElementById('answer-btns');   // MaffsLock's container (
 function initQuestions(){
   // 2026/27 opener: lead with 6 then 7 so the mnemonic lands before anything else.
   // Falls back to a plain shuffle if either is ever removed from the bank.
-  const opener=[6,7].map(n=>QUESTIONS.find(q=>q.n===n)).filter(Boolean);
-  const rest=QUESTIONS.filter(q=>!opener.includes(q)).sort(()=>Math.random()-0.5);
-  questions=[...opener,...rest];
+  const pool=gameLevel==='ks3'?FOUNDATION:QUESTIONS;
+  const opener=[6,7].map(n=>pool.find(q=>q.n===n)).filter(Boolean);
+  const rest=pool.filter(q=>!opener.includes(q)).sort(()=>Math.random()-0.5);
+  questions=[...opener,...rest].slice(0,gameLevel==='ks3'?FOUNDATION_DEAL:pool.length);
 }
 
 function startGame(){
@@ -356,9 +377,9 @@ function startGame(){
   if(introBox)introBox.style.display='none';
   buildStreakBar();
   updateStatus();
-  mfg('game_started',{game_slug:'prime-or-composite',level:'all'});
+  mfg('game_started',{game_slug:'prime-or-composite',level:gameLevel});
   window._ggAbandoned=true;
-  if(!window._ggUnloadBound){window._ggUnloadBound=true;window.addEventListener('visibilitychange',function(){if(document.hidden&&window._ggAbandoned)mfg('game_abandoned',{game_slug:'prime-or-composite',level:'all',question_index:total+1});});}
+  if(!window._ggUnloadBound){window._ggUnloadBound=true;window.addEventListener('visibilitychange',function(){if(document.hidden&&window._ggAbandoned)mfg('game_abandoned',{game_slug:'prime-or-composite',level:gameLevel,question_index:total+1});});}
   nextQuestion();
 }
 
@@ -411,7 +432,7 @@ function markResult(wasCorrect,timedOut){
   const q=questions[qIdx];
   const elapsed=(Date.now()-timerStart)/1000;
   total++;
-  mfg('question_answered',{game_slug:'prime-or-composite',level:'all',question_index:total,correct:wasCorrect,question_id:'n'+q.n});
+  mfg('question_answered',{game_slug:'prime-or-composite',level:gameLevel,question_index:total,correct:wasCorrect,question_id:'n'+q.n});
 
   if(wasCorrect){
     correct++;
@@ -486,10 +507,10 @@ const endGame=MaffsLock.finishOnce(function(){
   gameActive=false;
   cancelAnimationFrame(animFrame);MaffsLock.clearTimers();
   const _acc=total>0?Math.round(correct/total*100):0;
-  mfg('game_completed',{game_slug:'prime-or-composite',level:'all',score:score,questions_answered:total,questions_correct:correct});
-  if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('prime-or-composite','all',score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('prime-or-composite','all',score);}}
-  const _pbKey='poc_best';const _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');
-  if(score>_pbOld){mfg('personal_best_set',{game_slug:'prime-or-composite',level:'all',score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score);}
+  mfg('game_completed',{game_slug:'prime-or-composite',level:gameLevel,score:score,questions_answered:total,questions_correct:correct});
+  if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('prime-or-composite',boardKey(),score,total).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('prime-or-composite',boardKey(),score);}}
+  const _pbKey=gameLevel==='ks3'?'poc_best_ks3':'poc_best';const _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');
+  if(score>_pbOld){mfg('personal_best_set',{game_slug:'prime-or-composite',level:gameLevel,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score);}
   document.getElementById('big-number').textContent='✓';
   document.getElementById('big-number').className='big-number flash-correct';
   document.getElementById('round-label').textContent='Complete!';
@@ -555,12 +576,13 @@ function iniCheck(raw){
 // Names stored before initials: past days' lists are removed; in today's list a name that is not initials shows as ---.
 function cleanLists(){
   try{
-    const today=LKEY(), gone=[];
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('poc_lb_')===0&&k!==today)gone.push(k);}
+    const day=dayStr(), gone=[], mine=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('poc_lb_')===0){(k.slice(-day.length)===day?mine:gone).push(k);}}
     gone.forEach(k=>localStorage.removeItem(k));
-    const MI=window.MaffsInitials, arr=loadLB(); let changed=false;
-    arr.forEach(e=>{if(e&&e.name!==ANON&&e.name!=='---'&&!(/^[A-Z]{3}$/.test(e.name)&&!(MI&&MI.isBlocked(e.name)))){e.name='---';changed=true;}});
-    if(changed) localStorage.setItem(today,JSON.stringify(arr));
+    const MI=window.MaffsInitials;
+    mine.forEach(k=>{let arr;try{arr=JSON.parse(localStorage.getItem(k))||[];}catch(e){return;}let changed=false;
+      arr.forEach(e=>{if(e&&e.name!==ANON&&e.name!=='---'&&!(/^[A-Z]{3}$/.test(e.name)&&!(MI&&MI.isBlocked(e.name)))){e.name='---';changed=true;}});
+      if(changed) localStorage.setItem(k,JSON.stringify(arr));});
   }catch(e){}
 }
 function initIniBox(){
@@ -592,6 +614,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='c'||e.key==='C')answer(false);
 });
 
+document.querySelectorAll('#intro-level a').forEach(a=>{if(a.dataset.lvl===gameLevel){const b=document.createElement('span');b.textContent=a.textContent;b.setAttribute('aria-current','true');a.replaceWith(b);}});
 cleanLists(); initIniBox();
 renderLB('');
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
