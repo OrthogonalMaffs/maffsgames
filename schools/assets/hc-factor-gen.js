@@ -1,4 +1,4 @@
-/* The HC Factor: the question bank (contract HC-FACTOR, build lane, 27 Oct 2026; bank-first, canon 8.2.1).
+/* The Bracket Factor: the question bank (contract HC-FACTOR, build lane, 27 Oct 2026; bank-first, canon 8.2.1).
  *
  * One module, pure data, no DOM. games/hc-factor/ imports it, and the 6 P's could later. Every answer is computed from the
  * question's own numbers, so it is correct by construction; scripts/verify-hc-factor.py recomputes each one through a

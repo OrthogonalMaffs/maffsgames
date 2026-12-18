@@ -149,7 +149,7 @@ SNIPPETS = [
 # The six pages' own right-answer lines (contract CORRECT-OPENER): "Yes." put back in each must fail the real page.
 REAL = [
     ('as-you-can-see', '<div class="fb-line">Correct. \' + renderLine(Q.why)'),
-    ('hc-factor', '<div class="fb-line">Correct. \' + renderLine(line)'),
+    ('bracket-factor', '<div class="fb-line">Correct. \' + renderLine(line)'),
     ('its-on-sale', '<div class="fb-line">Correct. \' + renderLine(Q.why)'),
     ('possibly-maybe', '<div class="fb-line">Correct. \' + (eo.tex'),
     ('who-ate-all-the-pies', '<div class="fb-line">Correct. \' + renderLine(Q.why'),

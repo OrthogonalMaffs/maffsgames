@@ -95,6 +95,7 @@ PENDING = {}
 NOINDEX = {
     "graph-sketcher": "unlisted for quality, canon SR-20 exception, Jon 2 Dec 2026",
     "regression-rumble": "withdrawn holding page",
+    "hc-factor": "forwarding page to bracket-factor (BRACKET-FACTOR, Jon 18 Dec 2026)",
 }
 ROBOTS = re.compile(r"""<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>""", re.I)
 NOT_LISTED = ("## Unlisted", "## Withdrawn")

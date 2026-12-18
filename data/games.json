@@ -1805,9 +1805,9 @@
    ]
   },
   {
-   "slug": "hc-factor",
-   "search_phrase": "Expanding and Factorising",
-   "description": "Expand brackets and factorise, from one bracket to x² + bx + c with the sign grid, typing each answer as you would write it.",
+   "slug": "bracket-factor",
+   "search_phrase": "The Bracket Factor",
+   "description": "Expanding and factorising brackets, from one bracket to x² + bx + c with the sign grid, typing each answer.",
    "keywords": [
     "expanding brackets",
     "single brackets",
