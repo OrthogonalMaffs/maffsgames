@@ -8,75 +8,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## MN-CORE: the level table, three new levels, shared voice and shared rekenrek (lane: home; tier: Shared; after HC-FACTOR-SIGNS, before ANSWER-AUDIT-WIDEN)
-
-What: Jon, 16 Dec 2026, 16:27-17:49: a new strand for Reception to Year 2 (the NCETM's Mastering Number, at Iona's school), on a classroom touch screen; this builds its shared base. Four PRs, each reviewed by Project Claude.
-
-The contract (save it verbatim in docs/handover/contracts/ in the first commit):
-
-```
-MN-CORE. Home lane, Shared tier (shared assets, level infrastructure): four PRs in order, each stopping at Gate green for Project Claude's review in docs/queue/decisions.md ("#N approved"), then merged with merge-pr.py. From Project Claude, 16 Dec 2026; Jon approved the work 17:49 ("go for it please"). Spec: Jon's decisions for the Mastering Number strand (Reception to Year 2), first game "Lend Me a Fiver?" (contract LEND-ME-A-FIVER, cloud lane, after this merges).
-Model: Sonnet, effort high (shared infrastructure; four PRs).
-Main at drafting: fff59c5. Save this contract verbatim in docs/handover/contracts/ in the first commit.
-
-TASK: Build the shared base for a Reception-to-Year-2 strand: one table of the site's levels with the three new levels reception, year1, year2; one shared on-device voice (MaffsSpeak) that Sums in Disguise and Some Thingies move onto; and one shared on-screen rekenrek (MaffsRekenrek).
-
-ROOT CAUSE: (1) The site's level vocabulary is kept in at least eight separate copies (scripts/roster-levels.json; scripts/check-level-logged.py:42 SITE_LEVELS; scripts/check-theme.py:47-48 LIGHT_LEVELS/DARK_LEVELS; scripts/audit-register.py:103 LEVEL_RANK; scripts/check-meta.py:80; schools/assets/firebase-leaderboard.js:119 LEVEL_NAMES; leaderboards/index.html:539 allLevels), so adding a level means editing each by hand and a missed copy fails silently. (2) The read-aloud code is duplicated, identical, in games/sums-in-disguise/index.html (about lines 1133-1180) and games/some-thingies/index.html (about lines 1521-1570). (3) No shared rekenrek exists; every game in the new strand would need one.
-
-CLASS CHECK: All three are architectural. (1) The same vocabulary repeated across many files is a bug class: fix it with one table and a check that every remaining copy agrees, then add the levels once. (2) The same code in two games: extract it to schools/assets/ and move both games onto it, behaviour unchanged. (3) A component every strand game will use goes in schools/assets/ from the start.
-
-EXACT CHANGE:
-PR 1, LEVELS-ONE-TABLE (no behaviour change):
-a. scripts/roster-levels.json gains a "levels" object: for each site level key (year6, ks3, gcse, alevel, alevel2, core, further, level3, level4, plus the alias l4 marked as an alias of level4), its display label as the site shows it today, its order (youngest first) and its palette ("light" for every level: Jon's 11 Dec 2026 ruling that every game is light). Its _comment says it is the one table of site levels.
-b. The Python copies that mean "the site's levels" read the table instead of keeping their own: check-level-logged.py SITE_LEVELS (plus 'all'), check-theme.py LIGHT_LEVELS/DARK_LEVELS (by roster label), audit-register.py LEVEL_RANK. Read each file first: a map whose meaning differs (check-resit-page.py's Essentials labels "Starter"/"Foundation"; check-ugh-stats.py's 'higher'; check-meta.py's meta-description strings where they differ from display labels) stays as it is and is listed in the PR with the reason.
-c. Runtime copies that cannot read JSON stay, and a new check, scripts/check-level-table.py (in CI, --selftest with a planted missing key and a planted wrong label, both caught), fails when any of them lacks a table level or names it differently: firebase-leaderboard.js LEVEL_NAMES (its board keys such as q20 are ignored), leaderboards/index.html allLevels. firebase-leaderboard.js LEVEL_LABELS (about line 199) is frozen history ("as it stood when levelKey was added") and is NOT changed or checked.
-d. Canon §12 LEVELS-ONE-TABLE (reason, the copies found and which now read the table); AGENTS.md unchanged.
-PR 2, THREE LEVELS:
-e. The table gains reception ("Reception"), year1 ("Year 1"), year2 ("Year 2"), youngest first, palette light; roster-levels.json "labels" gains "reception", "year 1", "year 2". The runtime copies in c gain them (the check now enforces it). No filter chips on index.html and no games yet: chips come with the first listed game (Jon's call at listing).
-f. Canon §3.1 (Level Filter System) gives each a level colour that passes AA on the cream page (measured, as site.css's table); canon §4.5 (MaffsLevel) names them where it lists levels.
-PR 3, MAFFSSPEAK:
-g. schools/assets/speak.js, MaffsSpeak, extracted from the two games' code with its rules unchanged: only a voice whose localService is true (made on the device; nothing sent or stored); en-GB first, then any English, then any local voice; re-picked on voiceschanged; hushed on pagehide. API: MaffsSpeak.init({button}) shows the button only when a voice exists; MaffsSpeak.available(); MaffsSpeak.onChange(fn) (called when the answer to available() changes); MaffsSpeak.say(text); MaffsSpeak.hush().
-h. games/sums-in-disguise and games/some-thingies load it and lose their copies; every toRead() and each speaker button keeps its behaviour exactly.
-PR 4, MAFFSREKENREK:
-i. schools/assets/rekenrek.js (+ rekenrek.css), MaffsRekenrek, inline SVG, no dependencies: two rows of ten beads, each row beads 1-5 red, 6-10 white (colours from site.css tokens, AA against the frame), rows clearly separated; the frame scales to its container (the game gives it the space between header and footer).
-j. State: each row has a value v (0-10) meaning beads 1..v are on the left; beads start on the right (v = 0). Tap (or drag ending on) bead i of a row: if i > v then v = i, else v = i - 1. One push, never one bead at a time. Bead moves animate (under 300 ms; none with prefers-reduced-motion).
-k. Every bead's tap area is at least 44 px tall and as wide as the bead pitch allows (extended vertically on narrow screens). Works with touch, mouse and pen.
-l. API: create(el, {rows: 1|2, interactive}); set(top, bottom); get() -> {top, bottom, total}; onChange(fn); cover(row, from, to) and uncover() (a cloth over beads, for "how many are hiding?"); flash(top, bottom, ms) (show then hide, for subitising); lock()/unlock(); pairs(n) (show n as pairs: top ceil(n/2), bottom floor(n/2)).
-m. scripts/verify-rekenrek.py (in CI): drives the component in the site's pinned Playwright browser on a fixture page under scripts/fixtures/ (not a public page): every tap from every state gives the rule in j; set/get round-trip 0..20; tap areas at least 44 px at 1920x1080, 1366x768 and 375x667; --selftest with a planted fault (a tap that moves one bead) caught.
-n. Each PR adds its own canon §12 entry; none adds a /updates/ line (nothing a student sees changes, except that PR 3 must not change what they see).
-
-DO NOT TOUCH:
-- firebase-leaderboard.js LEVEL_LABELS and anything stored in Firebase; any leaderboard board key.
-- index.html filter chips; the roster's game rows; games other than sums-in-disguise and some-thingies (and those only for PR 3).
-- What any check tests beyond reading the table; canon §0; docs/queue/ beyond the lane's own claim, ready-for-review and delete lines; the cloud lane's in-flight work.
-
-SUCCESS CONDITION:
-- One table of site levels; check-level-table.py in CI with its plants caught; the three new levels in it and in every runtime copy.
-- Sums in Disguise and Some Thingies speak exactly as before (same voice rule; button hidden with no local voice), from schools/assets/speak.js.
-- MaffsRekenrek and verify-rekenrek.py merged with the tap rule proved; each PR approved by Project Claude and merged on green.
-
-STOP IF:
-- A copy of the level list turns out to be stored data or a board key (changing it would move scores or analytics): leave it, list it, ask in decisions.md.
-- Moving a game onto MaffsSpeak would change what it says or when its button shows.
-- A check still fails after your second fix (the standing rule); a push is refused (never force).
-```
-
-
-## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
-
-What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
-
-
-## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
-
-What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
-
-## In progress (cloud)
-
-## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
-
-What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
-
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -104,6 +35,21 @@ SUCCESS CONDITION: one width rule in theme.css; no migrated game keeps its own w
 
 STOP IF: a page's layout breaks at the wider width in a way its own CSS can't absorb without changing behaviour (list it, leave it on its width); phone-fit or large-screen fails for a reason not understood after a second fix; a push is refused.
 ```
+
+## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
+
+What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
+
+
+## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
+
+What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
+
+## In progress (cloud)
+
+## REGRESSION-RUMBLE-DATA: regenerate its scenarios so r, the sums and the scatter always agree (lane: cloud; tier: Medium)
+
+What: regression-rumble is withdrawn (todo §1.26): its verifier finds 62 faults in 37 of 40 scenarios. Jon ruled (14 Dec 2026): generate each scenario's points (a fixed seed per scenario, keeping its context, n, rough slope and strength), then compute r, the sums, the regression line and every answer from those points, never stored separately. The verifier recomputes everything from the points. It stays withdrawn: relisting is canon SR-21 after this, and Jon plays it first (write decisions.md when it is green).
 
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
@@ -142,7 +88,7 @@ What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: 
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
-What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART). On hold (18 Dec 2026): a first redraw is on branch art/percentage-flip but Jon did NOT approve it; do not use it. Waits for a better picture.
+What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART). Unblocked 18 Dec 2026, 14:07: Jon approved the new picture (four separate cards on the table, filled a quarter, a half, three-quarters and full). It is on branch art/percentage-flip, sized: docs/art/covers/percentage-flip.webp (1200x630) and -600.webp, source at docs/art/percentage-flip/cover-source.png. Take those three files from the branch's head only (earlier commits on it hold a rejected picture), regenerate anything derived from the cover the way other covers are, and close the todo row.
 
 ## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
 
