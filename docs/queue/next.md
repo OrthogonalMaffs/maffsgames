@@ -134,13 +134,6 @@ Build:
 Done when: Jon has played Reception and heard the voice on his PC and his phone; the checks pass; the dry run's figures and the real run's spend are in the PR.
 Limits: nothing is sent from a player's device (files are static, served with the page); no new data collected; the key never leaves Jon's PC; no change to the wording of any line or question. Stop if the API refuses the key or the model id, or the dry run's estimate exceeds GBP 3.
 
-## BRACKET-FACTOR: The HC Factor is renamed The Bracket Factor, slug bracket-factor (lane: cloud; tier: Medium; before the game is listed)
-
-What: Jon, 18 Dec 2026, 15:05: rename The HC Factor to "The Bracket Factor" (it keeps the X Factor joke and says what the game covers; "HC" read as highest common factor and covered only rounds 1-3). The game is unlisted, so the URL changes now, before anyone links to it.
-Change: games/hc-factor/ moves to games/bracket-factor/ (git mv); every name, title, heading, meta description and og tag says "The Bracket Factor", with "expanding and factorising brackets" in the title and description (search: teachers look for those words); game_slug in every mfg() call becomes bracket-factor; every registry, list and check that names the slug follows (data/games.json, launch-dates, answer-counts, large-screen.json, the check scripts' lists, verify-hc-factor.py renamed verify-bracket-factor.py, the roster row, todo rows). games/hc-factor/index.html becomes a small noindex page that sends the visitor to /games/bracket-factor/ (meta refresh and a link), so any link Jon has shared still works. Its leaderboards: boards are keyed by slug; the game has had test plays only, so the new slug starts empty (say in the PR how many scores the old boards hold). schools/assets/hc-factor-gen.js keeps its name (The 6 P's also uses it): no rename of the shared generator. Analytics: rows before the rename stay as hc-factor; say so in the PR. No /updates/ line (unlisted).
-Done when: /games/bracket-factor/ plays all six rounds as before, the old URL forwards, every check passes, and no live file except the forwarding page and the generator's file name says hc-factor or "HC Factor".
-Limits: no change to the rounds, questions, judges or marking.
-
 ## FEEDBACK-FIXES-1: four wrong explanations found by the feedback audit (lane: cloud; tier: Small; correctness, ahead of other Small work)
 
 What: the feedback audit (#1159, docs/audits/feedback-audit-2026-12-18-fb1.md) found four explanations that teach something false; Project Claude checked each against the page (decisions.md, 18 Dec). Wording below is Project Claude's, plain explanation text (not Jon's jokes); change only these lines.
