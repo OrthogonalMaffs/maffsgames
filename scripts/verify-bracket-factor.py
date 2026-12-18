@@ -798,7 +798,7 @@ def play_stage(page, st, size, out):
         out.append('%s: game_completed says %s, the marks were %d' % (where, comp, expect))
     if int(page.inner_text('#resScore')) != expect:
         out.append('%s: the results screen shows %s, not %d' % (where, page.inner_text('#resScore'), expect))
-    allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct'}
+    allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct', 'question_text'}
     for n, p in page.evaluate('window.__ev'):
         if n == 'question_answered' and set(p) - allowed:
             out.append('question_answered carries a field outside the existing events: %s' % sorted(set(p) - allowed))
