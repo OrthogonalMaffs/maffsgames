@@ -2081,7 +2081,7 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 - **The one rerun, by the script (CI-IMAGE, 14 Dec 2026).** When the run it waits on (a PR's Gate or phone-fit run, or main's run after a merge)
   ends red and every failed or cancelled job died in `Set up job`, `Initialize containers` or the pinned pip install (no check step started)
   on `run_attempt` 1, `merge-pr.py` re-runs the failed jobs once, prints `flake: re-ran <jobs> on run <id> (died in <step>)` and keeps waiting.
-  Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
+  The same when the first step that did not succeed is an artifact upload (`Save this group's timings`, `Upload the full report`; FLAKE-UPLOAD, 17 Dec 2026): every check before it passed. Any other failure, or a second start-up failure, is red. If the rerun is refused (403) it prints `needs Jon: click Re-run failed jobs on run <id>`.
 - `--override "<Jon's ruling and date>"` waives (b) only, writes the ruling and the run it overrode as a PR comment before
   merging, and still requires (a). An empty ruling is refused. Only Jon's ruling is a reason to use it.
 - `--selftest` replays recorded API shapes: green and green merges; red, cancelled, in-progress or absent main refuses; red Gate
@@ -3764,6 +3764,17 @@ An ordinary one-game PR's Plan is now about 40 s of work (checkout 11, pip 5, se
 
 The PR-budget job judges a selected line at the larger of main's median and this run's time. A runner's noise tipped Growth and Decay (135 s on a 126 s median, #1086) over the per-line limit. Measured on `scripts/ci-timings-regions.json` (16,617 timed runs of lines of 30 s or more, run time over main's median): p50 1.01, p75 1.08, p90 1.23, p95 1.34, p99 1.50. `VARIANCE` (ci-groups.py) is 1.35: a run time within 1.35 times the median is judged at the median; beyond it, at the run's time, as before. A real slowdown of more than a third still fails on its PR.
 
+## FLAKE-UPLOAD (Jon, 16 Dec 2026)
+
+#1109's Gate failed only because a Tier 3 shard's artifact upload timed out (its play-through had passed, 36 PASS, 0 FAIL). The one
+automatic rerun (CI-IMAGE) covered only start-up steps, so a lane re-ran by hand, which AGENTS.md does not allow. `startup_failure()`
+in merge-pr.py now also accepts a failed job whose first unsuccessful step is one of the workflows' two `actions/upload-artifact`
+steps (`UPLOAD_STEPS`: "Save this group's timings" in check-site.yml, "Upload the full report" in phone-fit-full.yml, by the names
+the jobs API gives them). "First unsuccessful" is the whole test: every step before it, the checks included, passed; an upload that
+failed after a failed check is red, because the check's failure is the real one. The one-rerun limit (run_attempt 1), the
+refused-403 line and the `flake: re-ran ...` line are unchanged, and a second upload failure is red. If a workflow renames either
+step, `UPLOAD_STEPS` must follow it (the rerun then simply does not happen, and the failure reads red as before).
+
 ## LEVELS-ONE-TABLE: the site's levels live in one table (16 Dec 2026)
 
 Reason. The site's level vocabulary was kept in at least eight separate copies, so adding a level meant editing each by hand and a missed copy failed silently. `scripts/roster-levels.json` now has a `levels` object, the one table: for each level key (year6, ks3, gcse, core, alevel, alevel2, further, level3, level4, and the alias l4) its display label as the site shows it, its order (youngest first) and its palette (light for every level, Jon, 11 Dec 2026). `scripts/bank_common.py` `site_levels()` reads it.
@@ -3771,6 +3782,20 @@ Reason. The site's level vocabulary was kept in at least eight separate copies, 
 Copies found, and what happens to each. They read the table: `scripts/check-level-logged.py` SITE_LEVELS, `scripts/check-theme.py` LIGHT_LEVELS and DARK_LEVELS (by roster label, lower-cased), `scripts/audit-register.py` LEVEL_RANK (the order; L3-only entries now rank after Further, where they ranked as unknown before). They stay, because the map means something else: `scripts/check-meta.py` LEVEL_WORDS and ORDER (teacher search words, where "A-Level Year 2" is "A-Level" and Year 6 is never shown), `scripts/check-resit-page.py` (the Essentials labels Starter and Foundation) and `scripts/check-ugh-stats.py` ('higher'). They cannot read JSON, so `scripts/check-level-table.py` (CI) reads them as text and fails when they lack a table level or name it differently: `schools/assets/firebase-leaderboard.js` LEVEL_NAMES (its board keys such as q20 are ignored) and the leaderboard hub's `allLevels` pill list in `leaderboards/index.html`. The hub shows no pill for alevel2, level3 and the alias l4, so the check lists them in PILLS_NOT_SHOWN with the reason; a level in the table with neither a pill nor an entry there fails. LEVEL_LABELS in firebase-leaderboard.js is frozen history ("as it stood when levelKey was added") and is neither changed nor checked.
 
 Adding a level is now one row in the table, the roster label in `labels`, and whatever `check-level-table.py` then names.
+
+## MAFFSREKENREK: one on-screen rekenrek (17 Dec 2026)
+
+Reason. Every game of the Reception to Year 2 strand (NCETM Mastering Number, on a classroom touch screen) needs a rekenrek, so the component is shared from the start: `schools/assets/rekenrek.js` and `rekenrek.css`, `MaffsRekenrek`, inline SVG, no dependencies. Two rows of ten beads (one row if asked), beads 1 to 5 red and 6 to 10 white, in site.css's tokens (`--tomato` and `--white` on the `--ink` frame; red against the frame 4.94:1, white 16.62:1), rows clearly separated, the frame filling the container the game gives it.
+
+The tap rule. Each row has a value v (0 to 10): beads 1..v sit on the left, the rest on the right, starting at v = 0. Tapping (or dragging, ending on) bead i of a row makes v = i if i > v, else v = i - 1: one push, never one bead at a time. Beads slide in 220 ms, and not at all under `prefers-reduced-motion`. Every bead's tap area is at least 44 px tall and as wide as the bead pitch (taller on narrow screens, never into the next row's), for touch, mouse and pen.
+
+API. `create(el, {rows: 1|2, interactive})` returns `set(top, bottom)`, `get()` ({top, bottom, total}), `onChange(fn)` (a person's taps and drags only, never `set()`), `cover(row, from, to)` and `uncover()` (a cloth over beads, for "how many are hiding?"), `flash(top, bottom, ms)` (show, then clear to 0; locked meanwhile; returns a Promise), `lock()` and `unlock()`, `pairs(n)` (top ceil(n/2), bottom floor(n/2)).
+
+Proof. `scripts/verify-rekenrek.py` (CI) drives the component on `scripts/fixtures/rekenrek.html` (not a public page) at 1920x1080, 1366x768 and 375x667: every tap from every state in both rows with the other row untouched, a drag, a pen tap, set/get for every pair and `pairs(0..20)`, tap areas, bead colours, motion, `onChange`, cover, flash, lock; `--selftest` plants a tap that moves one bead, a tap area too short, values not kept to 0..10, a tap that does not step back, and a slow slide, and all five are caught.
+
+## MAFFSSPEAK: one on-device read-aloud voice (17 Dec 2026)
+
+Reason. Sums in Disguise and Some Thingies each kept an identical copy of the read-aloud code, and every game of the Reception to Year 2 strand would have added another. `schools/assets/speak.js` is now the one copy, `MaffsSpeak`, with its rules unchanged: only a voice whose `localService` is true is used (made on the device; nothing is sent or stored); en-GB first, then any English, then any local voice; the voice is picked again on `voiceschanged`; speech is hushed on `pagehide`; with no speech or no local voice the speaker button is not shown. API: `MaffsSpeak.init({button})` (shows the button only when a voice exists, and keeps it right when voices arrive), `available()`, `onChange(fn)` (called when the answer to `available()` changes), `say(text)`, `hush()`. A game loads `speak.js`, calls `init`, and keeps its own `toRead()`. Both games moved onto it with the same wording and the same button behaviour; no student-visible change.
 
 ## THREE-LEVELS: reception, year1, year2 join the table (17 Dec 2026)
 

@@ -84,7 +84,8 @@ The one rerun (CI-IMAGE, 14 Dec 2026): when the run being waited on (a PR's Gate
 red and EVERY failed or cancelled job (the Gate and "Every mode passed" aside) died in "Set up job", "Initialize containers" or the
 pinned pip install (the first step of the job that did not succeed is one of them, so no check step started), and the run is on
 run_attempt 1, the failed jobs are re-run once (POST actions/runs/<id>/rerun-failed-jobs), "flake: re-ran <jobs> on run <id> (died in
-<step>)" is printed, and the wait goes on. Any other failure, or a second start-up failure, is red as before. A refused request (403, the
+<step>)" is printed, and the wait goes on. The same when the first step that did not succeed is an artifact upload ("Save this group's
+timings", "Upload the full report", FLAKE-UPLOAD): every step before it, the checks included, passed. Any other failure, or a second start-up failure, is red as before. A refused request (403, the
 home lane's token) prints "needs Jon: click Re-run failed jobs on run <id>" and stays red. Rerunner and startup_failure() hold it.
 
 --override "<ruling>" waives (b) and only (b): it writes the ruling, with the run and any unfinished or red jobs it
@@ -912,6 +913,11 @@ def smart_fresh(api, pr, waived=False):
 
 PIP_STEP = "Python packages (pinned, requirements-ci.txt)"
 STARTUP_STEPS = ("Set up job", "Initialize containers", PIP_STEP)
+# FLAKE-UPLOAD (16 Dec 2026): the workflows' actions/upload-artifact steps (check-site.yml, phone-fit-full.yml), by the name the
+# workflow gives them. A job whose first unsuccessful step is one of these ran every check before it and passed: its upload
+# timed out, which says nothing about the page, so it is re-run once like a start-up death.
+UPLOAD_STEPS = ("Save this group's timings", "Upload the full report")
+REDO_STEPS = STARTUP_STEPS + UPLOAD_STEPS
 AGGREGATES = (GATE, "Every mode passed")   # the jobs that only report the others; they fail when another job does
 RED_RUN = ("failure", "cancelled", "timed_out")
 RERUN_GRACE_POLLS = 4   # polls to wait for GitHub to show the new attempt before the old result is believed
@@ -919,9 +925,9 @@ _ENDED_RED = re.compile(r" is (failure|cancelled|timed_out|action_required|start
 
 
 def startup_failure(api, run_id, jobs_of=None):
-    """-> (names of the failed jobs, the start-up steps they died in), or None. Only when every failed or cancelled job (the
-    aggregate jobs excepted) has a step list whose first step that did not succeed is one of STARTUP_STEPS: the steps after
-    it did not run, so no check started. A failed job with no step list, or that died in any other step, gives None."""
+    """-> (names of the failed jobs, the steps they died in), or None. Only when every failed or cancelled job (the
+    aggregate jobs excepted) has a step list whose first step that did not succeed is one of STARTUP_STEPS (the steps after
+    it did not run, so no check started) or UPLOAD_STEPS (every step before it, the checks, succeeded). A failed job with no step list, or that died in any other step, gives None."""
     jobs = (jobs_of or run_jobs)(api, run_id)
     failed = [j for j in jobs if j.get("status") == "completed" and j.get("conclusion") not in JOB_OK
               and j.get("name") not in AGGREGATES]
@@ -930,7 +936,7 @@ def startup_failure(api, run_id, jobs_of=None):
     names, steps = [], []
     for j in failed:
         bad = next((st for st in (j.get("steps") or []) if st.get("conclusion") not in JOB_OK), None)
-        if bad is None or bad.get("name") not in STARTUP_STEPS:
+        if bad is None or bad.get("name") not in REDO_STEPS:
             return None
         names.append(j["name"])
         steps.append(bad["name"])
@@ -2463,6 +2469,15 @@ def _sjob(name, died=None, ok=False):
             "steps": steps}
 
 
+def _ujob(name, upload, check_ok=True):
+    """A job that ran its check and then its upload step. `upload` names the upload step (failed); with check_ok False the check
+    step failed first and the upload, which the workflows run if: always(), failed after it."""
+    order = ["Set up job", "Initialize containers", "Run actions/checkout@v4", PIP_STEP, name, upload]
+    concl = {name: "success" if check_ok else "failure", upload: "failure"}
+    steps = [{"number": i, "name": st, "status": "completed", "conclusion": concl.get(st, "success")} for i, st in enumerate(order, 1)]
+    return {"name": name, "status": "completed", "conclusion": "failure", "steps": steps}
+
+
 GATE_JOB = {"name": GATE, "status": "completed", "conclusion": "failure",
             "steps": [{"number": 1, "name": "Set up job", "status": "completed", "conclusion": "success"},
                       {"number": 2, "name": "Check", "status": "completed", "conclusion": "failure"}]}
@@ -2526,6 +2541,24 @@ def rerun_cases(startup=None, first_only=True):
          v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
     v, posts, said = run_decide([_sjob("Plan", "Set up job"), GATE_JOB])
     case("CI-IMAGE: a job that died in Set up job is re-run", v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    up = "Save this group's timings"
+    v, posts, said = run_decide([_ujob("Content verifiers 7", up), GATE_JOB], run=dict(RRUN, conclusion="failure"))
+    case("FLAKE-UPLOAD: a job whose check passed and whose artifact upload failed is re-run once, and waited on",
+         v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    case("FLAKE-UPLOAD: the rerun line names the job, the run and the upload step",
+         said == ["flake: re-ran Content verifiers 7 on run 49305943833 (died in %s)" % up], str(said))
+    v, posts, said = run_decide([_ujob("Phone fit", "Upload the full report"), GATE_JOB], run=dict(RRUN, conclusion="failure"))
+    case("FLAKE-UPLOAD: the phone-fit report's upload is covered too", v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    v, posts, said = run_decide([_ujob("Content verifiers 7", up, check_ok=False), GATE_JOB], run=dict(RRUN, conclusion="failure"))
+    case("FLAKE-UPLOAD: an upload that failed after a failed check is red: the check's failure is the real one",
+         v == [None] and not posts, "%s %s" % (v, posts), ("steps", "earlier"))
+    v, posts, said = run_decide([_ujob("Content verifiers 7", up), _sjob("Content verifiers 9", "Content verifiers 9"), GATE_JOB],
+                                run=dict(RRUN, conclusion="failure"))
+    case("FLAKE-UPLOAD: an upload failure beside a real failure in another job is not re-run",
+         v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
+    v, posts, said = run_decide([_ujob("Content verifiers 7", up), GATE_JOB], run=dict(RRUN, conclusion="failure", run_attempt=2))
+    case("FLAKE-UPLOAD: a second upload failure (run_attempt 2) is red, and nothing is re-run",
+         v == [None] and not posts, "%s %s" % (v, posts), ("attempt",))
     failed_no_steps = [dict(_sjob("Content verifiers 3", "Initialize containers"), steps=[]), GATE_JOB]
     v, posts, said = run_decide(failed_no_steps)
     case("CI-IMAGE: a failed job with no step record is not guessed at: no rerun", v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
@@ -2892,6 +2925,11 @@ def selftest():
     for key, label, kw in (("steps", "a rerun that ignores the failed step (any failed job is re-run)",
                             dict(startup=lambda api, rid, jobs_of=None: (["any"], ["Initialize containers"])
                                  if any(j.get("conclusion") not in JOB_OK for j in (jobs_of or run_jobs)(api, rid)) else None)),
+                           ("earlier", "a rerun that looks only for a failed upload step, whatever failed before it",
+                            dict(startup=lambda api, rid, jobs_of=None: (["any"], ["upload"])
+                                 if any(st.get("name") in UPLOAD_STEPS and st.get("conclusion") not in JOB_OK
+                                        for j in (jobs_of or run_jobs)(api, rid) for st in (j.get("steps") or []))
+                                 else startup_failure(api, rid, jobs_of))),
                            ("attempt", "a rerun that ignores run_attempt (every red run is re-run)", dict(first_only=False))):
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in rerun_cases(**kw) if not ok}

@@ -61,6 +61,9 @@ CANONICAL = '<footer class="site-footer">' + canonical_links() + '</footer>'
 # Pages that carry no footer, each with its reason. A key ending in "/" covers a folder.
 # kind "redirect": the page must still redirect, or the exemption no longer holds.
 EXEMPT = {
+    "scripts/fixtures/": ("fixture",
+        "Test fixtures for the scripts' own checks, never published (canon 7.7): not site pages. The whole folder, so a new "
+        "fixture needs no entry."),
     "escape-rooms/": ("room",
         "Escape rooms and their teacher pages: a fixed bar over the room engine needs its own "
         "layout check. The 29 Sep ruling (a feedback link in the rooms) is open in to-do §6."),
