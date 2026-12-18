@@ -103,7 +103,7 @@ What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-a
 
 ## API-AUDITS: four more audits on the API credit, after ANSWER-AUDIT-WIDEN (lane: home; tier: Medium, one PR each)
 
-What: Jon, 17 Dec 2026, 16:40: "do them all if we have the credits we might as well use them please". The Console shows $98.84 of API credit, auto-reload off, a new $100 on 4 Jan 2027. Run on the same machinery as scripts/audit-answers.py (its key handling, its raw-results folder under data/audit/, its report under docs/audits/), Sonnet first and Opus only on what Sonnet flags, through the Batch API where the script can (half price). One shared cap for ANSWER-AUDIT-WIDEN and all four: $60 in total; print the estimate before each run and stop and report in decisions.md if the next run would pass the cap. Every audit is report-only: findings go in its docs/audits/ report and a summary in decisions.md for Project Claude; nothing in a bank, a page or the spec map changes in these PRs. A finding is a lead, not a verdict. Order:
+What: Jon, 17 Dec 2026, 16:40: "do them all if we have the credits we might as well use them please". The Console shows $98.84 of API credit, auto-reload off, a new $100 on 4 Jan 2027. Run on the same machinery as scripts/audit-answers.py (its key handling, its raw-results folder under data/audit/, its report under docs/audits/), Sonnet first and Opus only on what Sonnet flags, through the Batch API where the script can (half price). One shared cap for ANSWER-AUDIT-WIDEN, these four and API-AUDITS-2: $90 in total (raised from $60, Jon, 18 Dec 2026); print the estimate before each run and stop and report in decisions.md if the next run would pass the cap. Every audit is report-only: findings go in its docs/audits/ report and a summary in decisions.md for Project Claude; nothing in a bank, a page or the spec map changes in these PRs. A finding is a lead, not a verdict. Order:
 1. FEEDBACK-AUDIT: for every listed game with a bank, check that each item's worked working, named-slip lines and Why text agree with the marked answer and with each other (a right answer beside a wrong explanation is the fault sought). Same game list and field map as the answer audit.
 2. READING-AUDIT: for the Essentials and resit-strand games and the Year 6 games, every question and feedback line: flag sentences above roughly a Year 6 reading age, rare words, and long setups that hide the maths; suggest a shorter wording for each (Jon approves wording; nothing is changed).
 3. SPEC-CLAIM-AUDIT: for each listed game, compare the specification points the site claims for it (the spec map and the game's own page) with its questions, and list over-claims (a point claimed with no question that tests it) and clear omissions.
@@ -150,6 +150,22 @@ What: the feedback audit (#1159, docs/audits/feedback-audit-2026-12-18-fb1.md) f
 4. wrong-on-the-internet ks3 index 3: "The rule \"two negatives make a positive\" applies to multiplication only." becomes "The rule \"two negatives make a positive\" is for multiplying and dividing, not adding."
 Done when: the four lines read as above, each game's verifier passes, a /updates/ line ("Corrected four explanations in Fermi Lab, Screening Room and Wrong on the Internet.").
 Limits: no other wording; no change to marking except item 2's answer.
+
+## API-AUDITS-2: what the first audits could not reach (lane: home; tier: Medium, one PR each; after API-AUDITS)
+
+What: Jon, 18 Dec 2026, 16:45-16:50 ("every tool given to those struggling students to succeed without dumbing down the maths"). Same machinery, rules and shared $90 cap as API-AUDITS; report-only; findings to decisions.md for Project Claude. First fix the two audit-script faults found on 18 Dec (decisions.md: send every accepted answer; never strip plain text as HTML).
+1. GENERATOR-AUDIT: the ~30 games whose questions are generated in the page (no bank). Run each generator (node, its own seed handling) to capture about 100 questions per game with answer, options and working, and send them through the answer audit and the feedback audit. Say per game how the sample was drawn.
+2. DRAWING-AUDIT: the questions skipped for drawings (137 so far, plus the generators' drawings): render each question's picture with the page's own drawing code, headless, and send image and text: does the picture match the question's numbers, are labels on the right parts, is it drawn to the stated sizes where the page claims to be.
+3. DISTRACTOR-AUDIT: for every multiple-choice item, is any option marked wrong also correct, or correct on a reasonable reading? (The answer audit checks the marked answer only.)
+4. DIAGRAM-LABELS-DRAFT: for each diagram the DIAGRAM-LABEL-AUDIT finds unlabelled or wrongly labelled, draft the accessible label (what the picture shows, in plain words, never the answer); drafts go in the report for review, not into pages.
+
+## SCREEN-READER: every game usable with a screen reader and a keyboard (lane: cloud; tier: Shared for the check, Small batches for fixes)
+
+What: Jon, 18 Dec 2026, 16:50. Visually impaired students use their own screen readers (VoiceOver, TalkBack, NVDA, JAWS); the site must work with them, not add its own voice. On 18 Dec only 45 of 121 game pages had an aria-live region, so on the rest a screen-reader user hears nothing when an answer is marked.
+1. A new check, scripts/check-screen-reader.py (in CI, with a warn-list of pages not yet fixed that only shrinks): each game page has (a) a polite live region that receives the marking feedback ("Correct", "Not quite" and the reason), (b) an accessible name on every button and input, (c) every answer control reachable and usable by keyboard (a real button or input, or role plus tabindex plus Enter/Space handling), (d) KaTeX left on its default output, so MathML is present (no output:'html'). Selftest plants for each.
+2. Fix in batches of 5-8 games a Small PR, easiest first, removing each from the warn list. Where games share the shape, fix the shared asset once.
+3. canon §7.6 gains the rule with this date.
+Limits: no spoken audio added for this; no visual change except focus outlines where missing; the maths is never simplified.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
