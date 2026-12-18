@@ -52,7 +52,7 @@ CONTAINERS = {
     "proportion-blaster": "#menu", "quadratic-factoriser": "#startScreen", "scale-factor-scaling": "#menu",
     "screening-room": "#startScreen", "sequence-solver": "#menu", "seven-bridges": "#startScreen",
     "shape-shifter": "#startScreen", "simultaneous-solver": "#menu", "six-sevens-bruv": "#menu",
-    "i-found-a-mark": "#menu", "y-so-steep": "#menu", "whose-side-are-you-on": "#menu", "who-ate-all-the-pies": "#menu", "its-on-sale": "#menu", "as-you-can-see": "#menu", "possibly-maybe": "#menu", "cast-away": "#menu", "its-a-sine": "#menu", "maffscards": "#menu", "i-dropped-my-ice-cream": "#menu", "lend-me-a-fiver": "#menu", "52dle": "#menu", "sums-in-disguise": "#menu", "some-thingies": "#menu", "its-just-base-60-bruv": "#menu", "d-by-dx-why": "#menu", "3-gon-line-up": "#menu", "venn-diagrams-again": "#menu", "split-it": "#menuScreen", "hc-factor": "#menu", "squared-squirrel": "#menu", "spot-the-error": "#startScreen", "spot-the-muppet": "#startScreen",
+    "i-found-a-mark": "#menu", "y-so-steep": "#menu", "whose-side-are-you-on": "#menu", "who-ate-all-the-pies": "#menu", "its-on-sale": "#menu", "as-you-can-see": "#menu", "possibly-maybe": "#menu", "cast-away": "#menu", "its-a-sine": "#menu", "maffscards": "#menu", "i-dropped-my-ice-cream": "#menu", "lend-me-a-fiver": "#menu", "52dle": "#menu", "sums-in-disguise": "#menu", "some-thingies": "#menu", "its-just-base-60-bruv": "#menu", "d-by-dx-why": "#menu", "3-gon-line-up": "#menu", "venn-diagrams-again": "#menu", "split-it": "#menuScreen", "bracket-factor": "#menu", "squared-squirrel": "#menu", "spot-the-error": "#startScreen", "spot-the-muppet": "#startScreen",
     "standard-form-blitz": "#menu", "stat-attack": "#menuScreen", "surd-simplifier": "#menu",
     "suvat": "#startScreen", "take-a-walk": "#menu", "tax-theft": "#diffScreen",
     "terrible-advice": "#startScreen", "test-the-claim": "#menuScreen", "the-perfect-prank": "#scrBrief",
@@ -64,6 +64,7 @@ CONTAINERS = {
 NO_START = {
     "equatle": "one puzzle, open at load: the first guess starts the game",
     "factor-theorem": "opens on a Learn / Practice / Test Yourself tab bar, with no start control",
+    "hc-factor": "a forwarding page to bracket-factor (BRACKET-FACTOR, Jon 18 Dec 2026): no game, no start screen",
 }
 
 # Games whose Start control the shared driver does not find (or whose game_started the page's mfg shim never sees):
@@ -72,7 +73,7 @@ START_STEPS = {
     "six-sevens-bruv": ["#newGridBtn", ("#iniInput", "ABC"), "#iniCreate", "#startBtn"],
     "test-the-claim": [".mode-btn", "#tailPills .pill", "#sigPills .pill", "#startBtn"],
     "trig-worms": ["#startScreen .btn-primary"],
-    "hc-factor": ["#stageList .stage-btn"],     # contract HC-FACTOR, 27 Oct 2026: a round is chosen from the menu
+    "bracket-factor": ["#stageList .stage-btn"],     # contract HC-FACTOR, 27 Oct 2026: a round is chosen from the menu
     "whose-side-are-you-on": ["#stageList .stage-btn"],     # contract WHOSE-SIDE, 5 Nov 2026: a stage is chosen from the menu
     "y-so-steep": ["#stageListF .stage-btn"],
     "as-you-can-see": ["#stageList .stage-btn"],     # contract AS-YOU-CAN-SEE, 27 Oct 2026: a stage is chosen from the menu

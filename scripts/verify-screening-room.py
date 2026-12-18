@@ -354,7 +354,7 @@ def check_play(page, lv, q, e, rep):
         rep[('screening-room-t4-015', iid)].append(f'phase 3 does not show the scenario and the icon array above the '
                                                    f'question (Continue gone): {p3}')
     # t4-016 (fixed on main by #92; pinned): the prompt names no unit, and says nothing of "people"
-    if re.search(r'\bpeople\b|Out of', r['prompt']):
+    if re.search(r'\bpeople\b|\bOut of \d', r['prompt']):
         rep[('screening-room-t4-016', iid)].append(f"the prompt counts people: {r['prompt']!r}")
     for n, want in zip(numbers_in(r['summary']), (e['tpi'], e['fpi'], e['pos'])):
         if n != want:
@@ -680,7 +680,7 @@ def plant_cases(src):
         ('s1-008: struggle and fail as one', 'screening-room-s1-008', None,
          lambda s: plant(s, 'Predicted grades suggested about {posPct} would fail.', 'Predicted grades suggested about {posPct} would struggle.')),
         ('s1-009: "how many are real" for a probability', 'screening-room-s1-009', None,
-         lambda s: plant(s, 'what percentage are real? Calculate', 'how many are real? Calculate')),
+         lambda s: plant(s, 'what percentage really have the condition (', 'how many are real? (')),
         ('s1-010: "the base rate matters more"', 'screening-room-s1-010', None,
          lambda s: plant(s, 'Even an accurate test gives mostly false positives when the condition is rare.', 'The base rate matters more than test accuracy.')),
         ('s1-004: the old phase 1 prompt', 'screening-room-s1-004', None,

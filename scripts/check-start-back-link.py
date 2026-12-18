@@ -28,6 +28,7 @@ import argparse
 import asyncio
 import importlib.util
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,9 +77,30 @@ def verdict(links):
         len(links), "; ".join("'%s' (%s)" % (l["text"] or l["href"], l["why"]) for l in links[:3]))
 
 
+FORWARD_RE = re.compile(r'<meta\s+http-equiv="refresh"\s+content="0;\s*url=(/games/[a-z0-9-]+/)"', re.I)
+
+
+def forwards_to(html):
+    """The /games/<slug>/ a retired game's page forwards to, or None. A forwarding page is noindex and refreshes at
+    once to another game's page (a renamed game's old URL, contract BRACKET-FACTOR); it never shows a start screen,
+    so the link-back rule is the target's to meet, not its own."""
+    m = FORWARD_RE.search(html)
+    return m.group(1) if m and re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', html, re.I) else None
+
+
 def game_pages():
     g = os.path.join(ROOT, "games")
-    return sorted(d for d in os.listdir(g) if os.path.isfile(os.path.join(g, d, "index.html")))
+    out = []
+    for d in sorted(os.listdir(g)):
+        f = os.path.join(g, d, "index.html")
+        if not os.path.isfile(f):
+            continue
+        with open(f, encoding="utf-8") as fh:
+            to = forwards_to(fh.read())
+        if to and os.path.isfile(os.path.join(ROOT, to.strip("/"), "index.html")):
+            continue
+        out.append(d)
+    return out
 
 
 def _check_site():
@@ -168,9 +190,26 @@ CASES = [
 ]
 
 
+def selftest_forwards():
+    """The forwarding-page exemption: a noindex refresh to another game's page is skipped, nothing else is."""
+    ref = '<meta http-equiv="refresh" content="0; url=/games/other/">'
+    cases = [("a noindex refresh to a game page is a forwarding page",
+              '<meta name="robots" content="noindex">' + ref, "/games/other/"),
+             ("a refresh on an indexed page is not exempt", ref, None),
+             ("a noindex page with no refresh is not exempt", '<meta name="robots" content="noindex">', None),
+             ("an ordinary page is not exempt", "<title>x</title>", None)]
+    bad = []
+    for name, html, want in cases:
+        got = forwards_to(html)
+        print("  %s  %s" % ("ok  " if got == want else "FAIL", name))
+        if got != want:
+            bad.append(name)
+    return bad
+
+
 def selftest():
     from playwright.sync_api import sync_playwright
-    bad = []
+    bad = selftest_forwards()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         ctx = browser.new_context(viewport={"width": SIZE[0], "height": SIZE[1]})
