@@ -187,6 +187,16 @@ async def _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed=False):
             return ["%s: the large-screen layer has not zoomed the page (zoom %r), so the zoomed dock is untested" % (at, before["zoom"])]
         await page.locator(".maffs-calc-toggle >> visible=true").first.click(timeout=timeout_ms)
         await page.wait_for_timeout(300)
+        # A card taller than the window is scrolled to its toggle by the click (smoothly on some pages): measure the sticky
+        # panel only once the page has stopped moving, or it is read mid-scroll above the window's top edge.
+        still, last = 0, None
+        for _ in range(30):
+            y = await ev("window.scrollY")
+            still = still + 1 if y == last else 0
+            last = y
+            if still >= 3:
+                break
+            await page.wait_for_timeout(100)
         after = await ev(PROBE)
         out = []
         if not after["open"]:

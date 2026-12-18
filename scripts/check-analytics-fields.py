@@ -27,7 +27,6 @@ NOT_YET = set([
     'higher-power',
     'prime-factorisation',
     'quadratic-factoriser',
-    'regression-rumble',
     'stat-attack',
     'test-the-claim',
     'trig-wars',
