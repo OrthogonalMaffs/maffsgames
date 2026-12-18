@@ -128,9 +128,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 <script src="../../schools/assets/answer-lock.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Lend Me a Fiver?"></script>
 <script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="leaveRun" data-confirm="second-tap" data-label="← Exit game"></script>
-<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'start' opens Reception stage 1; 'answer' with i = 0 answers the item on screen right, anything else answers it wrong.
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'start' opens Reception stage 2 (a numeral track on the first screen, which phone-fit's driver can find); 'answer' with i = 0 answers the item on screen right, anything else answers it wrong.
 {
-  "start": "LMF.ui.start('r1');",
+  "start": "LMF.ui.start('r2');",
   "ready": "!!window.LMF && LMF.ui.ready()",
   "answer": [
     "LMF.ui.answer(i === 0);"
@@ -562,7 +562,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     return { top: Math.min(10, tot), bottom: Math.max(0, tot - 10) };
   }
 
-  // XMLHttpRequest, not fetch: the local render and the verifier stub window.fetch (scripts/serve-stubbed.py), and the bank must load there.
+  // XMLHttpRequest, not the Fetch API: the local render and the verifier replace it with a stub (serve-stubbed.py), and the bank must load there.
   function loadBank(done) {
     var x = new XMLHttpRequest();
     x.open('GET', 'bank.json');
