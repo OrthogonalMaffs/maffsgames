@@ -100,6 +100,21 @@ for (const slug of Object.keys(WITHDRAWN)) {
   }
 }
 
+
+// Games renamed: the old URL is a noindex forwarding page (BRACKET-FACTOR, Jon 18 Dec 2026), old slug -> new slug. The declaration is
+// checked, not trusted: the old index.html must be a noindex page that submits nothing and forwards to the new slug's page, which exists.
+const FORWARDED = {
+  'hc-factor': 'bracket-factor'
+};
+for (const slug of Object.keys(FORWARDED)) {
+  const html = fs.existsSync(path.join(GAMES_DIR, slug, 'index.html')) ? fs.readFileSync(path.join(GAMES_DIR, slug, 'index.html'), 'utf8') : '';
+  const to = FORWARDED[slug];
+  if (!/<meta name="robots" content="noindex/.test(html)) withdrawnProblems.push(`${slug}: declared FORWARDED but index.html is not a noindex page`);
+  if (html.includes('MaffsLeaderboard.submitScore(')) withdrawnProblems.push(`${slug}: declared FORWARDED but index.html submits scores`);
+  if (!html.includes('url=/games/' + to + '/')) withdrawnProblems.push(`${slug}: declared FORWARDED but index.html does not forward to /games/${to}/`);
+  if (!fs.existsSync(path.join(GAMES_DIR, to, 'index.html'))) withdrawnProblems.push(`${slug}: declared FORWARDED to ${to}, which has no page`);
+}
+
 const gameDirs = fs.readdirSync(GAMES_DIR, { withFileTypes: true })
   .filter(d => d.isDirectory())
   .map(d => d.name)
@@ -110,7 +125,7 @@ const heldWithoutGate = [];
 const gatedButUndeclared = [];
 
 for (const slug of gameDirs) {
-  if (EXCLUDED.includes(slug) || WITHDRAWN[slug]) continue;
+  if (EXCLUDED.includes(slug) || WITHDRAWN[slug] || FORWARDED[slug]) continue;
 
   const indexPath = path.join(GAMES_DIR, slug, 'index.html');
   if (!fs.existsSync(indexPath)) continue;

@@ -324,7 +324,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var ok = r.kind === 'right';
     answered++; if (ok) { rightCount++; marks++; }
     $('hudScore').textContent = marks;
-    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, question_text: Q.stem + (Q.steps.length > 1 ? ' | part ' + (si + 1) : ''), correct: ok });
     judges($('judges'), ok);
     var last = si + 1 >= Q.steps.length;
     $('qcard').classList.add('fb-open');
