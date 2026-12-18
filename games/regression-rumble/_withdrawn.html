@@ -208,66 +208,114 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 
 <script>
 // ===== SCENARIO DATA =====
-var SCENARIOS = {
-core: [
-{id:'CM1',xLabel:'Hours of revision',yLabel:'Exam score',n:15,r:0.88,equation:{a:32,b:4.2},xRange:[0,20],yRange:[30,100],predictX:12,predictY:82.4,sq4X:25,sq4Type:'extrapolation',seed:101},
-{id:'CM2',xLabel:'Age (years)',yLabel:'Resting heart rate (bpm)',n:18,r:-0.74,equation:{a:95,b:-0.6},xRange:[20,70],yRange:[55,95],predictX:45,predictY:68,sq4X:85,sq4Type:'extrapolation',seed:102},
-{id:'CM3',xLabel:'Distance from city centre (miles)',yLabel:'House price (\\u00a3k)',n:20,r:-0.81,equation:{a:380,b:-12.5},xRange:[0,20],yRange:[80,390],predictX:8,predictY:280,sq4X:5,sq4Type:'interpolation',seed:103},
-{id:'CM4',xLabel:'Temperature (\\u00b0C)',yLabel:'Ice cream sales (\\u00a3)',n:14,r:0.93,equation:{a:-15,b:3.8},xRange:[10,35],yRange:[20,120],predictX:28,predictY:91.4,sq4X:5,sq4Type:'extrapolation',seed:104},
-{id:'CM5',xLabel:'Exercise (hours per week)',yLabel:'BMI',n:16,r:-0.69,equation:{a:32,b:-1.1},xRange:[0,10],yRange:[18,35],predictX:6,predictY:25.4,sq4X:6,sq4Type:'interpolation',seed:105},
-{id:'CM6',xLabel:'Advertising spend (\\u00a3k)',yLabel:'Revenue (\\u00a3k)',n:12,r:0.76,equation:{a:45,b:8.2},xRange:[0,15],yRange:[40,175],predictX:7,predictY:102.4,sq4X:20,sq4Type:'extrapolation',seed:106},
-{id:'CM7',xLabel:'Screen time (hours)',yLabel:'Sleep (hours)',n:20,r:-0.72,equation:{a:9.2,b:-0.35},xRange:[1,10],yRange:[5,9],predictX:6,predictY:7.1,sq4X:6,sq4Type:'interpolation',seed:107},
-{id:'CM8',xLabel:'Rainfall (mm)',yLabel:'Crop yield (t/ha)',n:15,r:0.84,equation:{a:1.2,b:0.045},xRange:[200,800],yRange:[10,38],predictX:500,predictY:23.7,sq4X:500,sq4Type:'interpolation',seed:108},
-{id:'CM9',xLabel:'Class size',yLabel:'Average test score',n:18,r:-0.61,equation:{a:85,b:-0.9},xRange:[15,35],yRange:[50,90],predictX:25,predictY:62.5,sq4X:25,sq4Type:'interpolation',seed:109},
-{id:'CM10',xLabel:'Years of experience',yLabel:'Salary (\\u00a3k)',n:20,r:0.87,equation:{a:18,b:1.84},xRange:[0,20],yRange:[15,60],predictX:8,predictY:32.72,sq4X:25,sq4Type:'extrapolation',seed:110},
-{id:'CM11',xLabel:'Car age (years)',yLabel:'Value (\\u00a3k)',n:14,r:-0.91,equation:{a:22,b:-1.8},xRange:[0,10],yRange:[2,24],predictX:5,predictY:13,sq4X:5,sq4Type:'interpolation',seed:111},
-{id:'CM12',xLabel:'Sunshine (hours per day)',yLabel:'Energy bill (\\u00a3)',n:16,r:-0.78,equation:{a:180,b:-8.5},xRange:[2,12],yRange:[75,170],predictX:7,predictY:120.5,sq4X:7,sq4Type:'interpolation',seed:112}
-],
-alevel: [
-{id:'AL1',xLabel:'Maths grade (UCAS points)',yLabel:'Starting salary (\\u00a3k)',n:20,r:0.71,cv:0.4438,sig:true,equation:{a:12,b:1.6},xRange:[20,40],yRange:[40,80],predictX:32,predictY:63.2,sq4X:32,sq4Type:'interpolation',seed:201},
-{id:'AL2',xLabel:'Reaction time (ms)',yLabel:'Number of errors',n:15,r:0.68,cv:0.5140,sig:true,equation:{a:-2.1,b:0.08},xRange:[200,500],yRange:[10,40],predictX:350,predictY:25.9,sq4X:350,sq4Type:'interpolation',seed:202},
-{id:'AL3',xLabel:'Latitude (\\u00b0N)',yLabel:'Mean July temperature (\\u00b0C)',n:18,r:-0.89,cv:0.4683,sig:true,equation:{a:55,b:-0.7},xRange:[35,65],yRange:[10,32],predictX:52,predictY:18.6,sq4X:52,sq4Type:'interpolation',seed:203},
-{id:'AL4',xLabel:'Sleep (hours)',yLabel:'Cognitive score',n:20,r:0.62,cv:0.4438,sig:true,equation:{a:40,b:5.5},xRange:[4,10],yRange:[55,100],predictX:7.5,predictY:81.25,sq4X:7.5,sq4Type:'interpolation',seed:204},
-{id:'AL5',xLabel:'Unemployment rate (%)',yLabel:'Crime rate (per 1000)',n:15,r:0.58,cv:0.5140,sig:true,equation:{a:12,b:2.4},xRange:[3,15],yRange:[15,50],predictX:8,predictY:31.2,sq4X:8,sq4Type:'interpolation',seed:205},
-{id:'AL6',xLabel:'Population density (per km\\u00b2)',yLabel:'Price index',n:12,r:0.44,cv:0.5760,sig:false,equation:{a:85,b:0.012},xRange:[500,5000],yRange:[90,150],predictX:2000,predictY:109,sq4X:2000,sq4Type:'interpolation',seed:206},
-{id:'AL7',xLabel:'Revision hours',yLabel:'A-Level points',n:20,r:0.79,cv:0.4438,sig:true,equation:{a:60,b:3.2},xRange:[10,40],yRange:[80,200],predictX:25,predictY:140,sq4X:50,sq4Type:'extrapolation',seed:207},
-{id:'AL8',xLabel:'Alcohol units per week',yLabel:'Liver enzyme level (U/L)',n:18,r:0.83,cv:0.4683,sig:true,equation:{a:20,b:1.5},xRange:[0,40],yRange:[18,85],predictX:15,predictY:42.5,sq4X:15,sq4Type:'interpolation',seed:208},
-{id:'AL9',xLabel:'Daily calorie intake',yLabel:'Weight gain (kg)',n:15,r:0.66,cv:0.5140,sig:true,equation:{a:-8,b:0.005},xRange:[1800,3200],yRange:[1,9],predictX:2500,predictY:4.5,sq4X:2500,sq4Type:'interpolation',seed:209},
-{id:'AL10',xLabel:'Internet speed (Mbps)',yLabel:'Quality score',n:12,r:0.35,cv:0.5760,sig:false,equation:{a:55,b:0.8},xRange:[10,100],yRange:[55,140],predictX:50,predictY:95,sq4X:50,sq4Type:'interpolation',seed:210},
-{id:'AL11',xLabel:'Temperature (\\u00b0C)',yLabel:'Gas consumption (m\\u00b3)',n:20,r:-0.92,cv:0.4438,sig:true,equation:{a:120,b:-3.2},xRange:[-5,20],yRange:[35,140],predictX:5,predictY:104,sq4X:5,sq4Type:'interpolation',seed:211},
-{id:'AL12',xLabel:'Gym sessions per month',yLabel:'Resting pulse (bpm)',n:18,r:-0.75,cv:0.4683,sig:true,equation:{a:88,b:-1.2},xRange:[0,20],yRange:[60,92],predictX:12,predictY:73.6,sq4X:12,sq4Type:'interpolation',seed:212},
-{id:'AL13',xLabel:'Years of education',yLabel:'Annual earnings (\\u00a3k)',n:25,r:0.68,cv:0.3961,sig:true,equation:{a:-120,b:28},xRange:[10,22],yRange:[150,520],predictX:16,predictY:328,sq4X:16,sq4Type:'interpolation',seed:213},
-{id:'AL14',xLabel:'Noise level (dB)',yLabel:'Productivity score',n:15,r:-0.55,cv:0.5140,sig:true,equation:{a:95,b:-0.6},xRange:[40,90],yRange:[55,75],predictX:65,predictY:56,sq4X:65,sq4Type:'interpolation',seed:214}
-],
-level4: [
-{id:'L4_1',xLabel:'Temperature (\\u00b0C)',yLabel:'Failure rate (%)',n:10,sumX:850,sumY:142,sumX2:74750,sumY2:2156,sumXY:12840,r:0.89,cv:0.6319,sig:true,xRange:[60,120],yRange:[5,28],predictX:95,predictY:17.3,sq4X:95,sq4Type:'interpolation',seed:301},
-{id:'L4_2',xLabel:'Batch size',yLabel:'Unit cost (\\u00a3)',n:12,sumX:1320,sumY:744,sumX2:158400,sumY2:47952,sumXY:76560,r:-0.83,cv:0.5760,sig:true,xRange:[50,160],yRange:[40,85],predictX:100,predictY:65.96,sq4X:100,sq4Type:'interpolation',seed:302},
-{id:'L4_3',xLabel:'Speed (rpm)',yLabel:'Surface roughness (\\u03bcm)',n:10,sumX:9500,sumY:85,sumX2:9737500,sumY2:779,sumXY:77250,r:-0.76,cv:0.6319,sig:true,xRange:[500,1400],yRange:[5,12],predictX:1000,predictY:8.26,sq4X:1000,sq4Type:'interpolation',seed:303},
-{id:'L4_4',xLabel:'Curing time (hours)',yLabel:'Compressive strength (MPa)',n:12,sumX:288,sumY:4152,sumX2:7488,sumY2:1460736,sumXY:102672,r:0.91,cv:0.5760,sig:true,xRange:[18,30],yRange:[310,400],predictX:24,predictY:346,sq4X:24,sq4Type:'interpolation',seed:304},
-{id:'L4_5',xLabel:'Humidity (%)',yLabel:'Resistance (M\\u03a9)',n:15,sumX:975,sumY:315,sumX2:65325,sumY2:6867,sumXY:19845,r:-0.71,cv:0.5140,sig:true,xRange:[40,90],yRange:[10,32],predictX:65,predictY:20.0,sq4X:65,sq4Type:'interpolation',seed:305},
-{id:'L4_6',xLabel:'Weld current (A)',yLabel:'Joint strength (kN)',n:10,sumX:1800,sumY:245,sumX2:334000,sumY2:6125,sumXY:45300,r:0.85,cv:0.6319,sig:true,xRange:[150,210],yRange:[20,30],predictX:185,predictY:25.1,sq4X:185,sq4Type:'interpolation',seed:306},
-{id:'L4_7',xLabel:'Coolant flow rate (L/min)',yLabel:'Tool temperature (\\u00b0C)',n:12,sumX:180,sumY:3960,sumX2:2916,sumY2:1334400,sumXY:57600,r:-0.88,cv:0.5760,sig:true,xRange:[10,20],yRange:[280,380],predictX:15,predictY:330,sq4X:15,sq4Type:'interpolation',seed:307},
-{id:'L4_8',xLabel:'Component age (months)',yLabel:'Maintenance cost (\\u00a3)',n:18,sumX:1260,sumY:14400,sumX2:96600,sumY2:11808000,sumXY:1072800,r:0.86,cv:0.4683,sig:true,xRange:[50,90],yRange:[600,1000],predictX:72,predictY:815.4,sq4X:72,sq4Type:'interpolation',seed:308},
-{id:'L4_9',xLabel:'Insulation thickness (mm)',yLabel:'Heat loss (W/m\\u00b2)',n:10,sumX:275,sumY:480,sumX2:8125,sumY2:24400,sumXY:12000,r:-0.92,cv:0.6319,sig:true,xRange:[20,35],yRange:[35,65],predictX:28,predictY:47.0,sq4X:28,sq4Type:'interpolation',seed:309},
-{id:'L4_10',xLabel:'Shaft diameter (mm)',yLabel:'Vibration amplitude (\\u03bcm)',n:12,sumX:600,sumY:432,sumX2:30600,sumY2:16200,sumXY:20880,r:-0.78,cv:0.5760,sig:true,xRange:[40,60],yRange:[20,52],predictX:52,predictY:33.6,sq4X:52,sq4Type:'interpolation',seed:310},
-{id:'L4_11',xLabel:'Pressure (bar)',yLabel:'Defect rate (%)',n:15,sumX:1275,sumY:225,sumX2:111375,sumY2:3525,sumXY:18225,r:-0.82,cv:0.5140,sig:true,xRange:[70,100],yRange:[10,25],predictX:85,predictY:15,sq4X:85,sq4Type:'interpolation',seed:311},
-{id:'L4_12',xLabel:'Voltage (V)',yLabel:'Current (mA)',n:10,sumX:275,sumY:330,sumX2:8625,sumY2:12100,sumXY:9900,r:0.74,cv:0.6319,sig:true,xRange:[20,35],yRange:[25,42],predictX:28,predictY:33.4,sq4X:28,sq4Type:'interpolation',seed:312},
-{id:'L4_13',xLabel:'Furnace temperature (\\u00b0C)',yLabel:'Grain size (\\u03bcm)',n:12,sumX:10800,sumY:540,sumX2:9936000,sumY2:25200,sumXY:496800,r:0.93,cv:0.5760,sig:true,xRange:[800,1000],yRange:[38,52],predictX:900,predictY:45,sq4X:900,sq4Type:'interpolation',seed:313},
-{id:'L4_14',xLabel:'Quality checks per batch',yLabel:'Return rate (%)',n:15,sumX:135,sumY:210,sumX2:1305,sumY2:3150,sumXY:1755,r:-0.87,cv:0.5140,sig:true,xRange:[5,14],yRange:[5,20],predictX:10,predictY:12.5,sq4X:10,sq4Type:'interpolation',seed:314}
-]
+var SPECS = {
+  core: [
+    {id:"CM1",xLabel:"Hours of revision",yLabel:"Exam score",n:15,rTarget:0.88,xRange:[0, 20],yRange:[30, 100],predictX:12,sq4X:25,seed:101},
+    {id:"CM2",xLabel:"Age (years)",yLabel:"Resting heart rate (bpm)",n:18,rTarget:-0.74,xRange:[20, 70],yRange:[55, 95],predictX:45,sq4X:85,seed:102},
+    {id:"CM3",xLabel:"Distance from city centre (miles)",yLabel:"House price (£k)",n:20,rTarget:-0.81,xRange:[0, 20],yRange:[80, 390],predictX:8,sq4X:5,seed:103},
+    {id:"CM4",xLabel:"Temperature (°C)",yLabel:"Ice cream sales (£)",n:14,rTarget:0.93,xRange:[10, 35],yRange:[20, 120],predictX:28,sq4X:5,seed:104},
+    {id:"CM5",xLabel:"Exercise (hours per week)",yLabel:"BMI",n:16,rTarget:-0.69,xRange:[0, 10],yRange:[18, 35],predictX:6,sq4X:6,seed:105},
+    {id:"CM6",xLabel:"Advertising spend (£k)",yLabel:"Revenue (£k)",n:12,rTarget:0.76,xRange:[0, 15],yRange:[40, 175],predictX:7,sq4X:20,seed:106},
+    {id:"CM7",xLabel:"Screen time (hours)",yLabel:"Sleep (hours)",n:20,rTarget:-0.72,xRange:[1, 10],yRange:[5, 9],predictX:6,sq4X:6,seed:107},
+    {id:"CM8",xLabel:"Rainfall (mm)",yLabel:"Crop yield (t/ha)",n:15,rTarget:0.84,xRange:[200, 800],yRange:[10, 38],predictX:500,sq4X:500,seed:108},
+    {id:"CM9",xLabel:"Class size",yLabel:"Average test score",n:18,rTarget:-0.61,xRange:[15, 35],yRange:[50, 90],predictX:25,sq4X:25,seed:109},
+    {id:"CM10",xLabel:"Years of experience",yLabel:"Salary (£k)",n:20,rTarget:0.87,xRange:[0, 20],yRange:[15, 60],predictX:8,sq4X:25,seed:110},
+    {id:"CM11",xLabel:"Car age (years)",yLabel:"Value (£k)",n:14,rTarget:-0.91,xRange:[0, 10],yRange:[2, 24],predictX:5,sq4X:5,seed:111},
+    {id:"CM12",xLabel:"Sunshine (hours per day)",yLabel:"Energy bill (£)",n:16,rTarget:-0.78,xRange:[2, 12],yRange:[75, 170],predictX:7,sq4X:7,seed:112}
+  ],
+  alevel: [
+    {id:"AL1",xLabel:"Maths grade (UCAS points)",yLabel:"Starting salary (£k)",n:20,rTarget:0.71,xRange:[20, 40],yRange:[40, 80],predictX:32,sq4X:32,seed:201},
+    {id:"AL2",xLabel:"Reaction time (ms)",yLabel:"Number of errors",n:15,rTarget:0.68,xRange:[200, 500],yRange:[10, 40],predictX:350,sq4X:350,seed:202},
+    {id:"AL3",xLabel:"Latitude (°N)",yLabel:"Mean July temperature (°C)",n:18,rTarget:-0.89,xRange:[35, 65],yRange:[10, 32],predictX:52,sq4X:52,seed:203},
+    {id:"AL4",xLabel:"Sleep (hours)",yLabel:"Cognitive score",n:20,rTarget:0.62,xRange:[4, 10],yRange:[55, 100],predictX:7.5,sq4X:7.5,seed:204},
+    {id:"AL5",xLabel:"Unemployment rate (%)",yLabel:"Crime rate (per 1000)",n:15,rTarget:0.58,xRange:[3, 15],yRange:[15, 50],predictX:8,sq4X:8,seed:205},
+    {id:"AL6",xLabel:"Population density (per km²)",yLabel:"Price index",n:12,rTarget:0.44,xRange:[500, 5000],yRange:[90, 150],predictX:2000,sq4X:2000,seed:206},
+    {id:"AL7",xLabel:"Revision hours",yLabel:"A-Level points",n:20,rTarget:0.79,xRange:[10, 40],yRange:[80, 200],predictX:25,sq4X:50,seed:207},
+    {id:"AL8",xLabel:"Alcohol units per week",yLabel:"Liver enzyme level (U/L)",n:18,rTarget:0.83,xRange:[0, 40],yRange:[18, 85],predictX:15,sq4X:15,seed:208},
+    {id:"AL9",xLabel:"Daily calorie intake",yLabel:"Weight gain (kg)",n:15,rTarget:0.66,xRange:[1800, 3200],yRange:[1, 9],predictX:2500,sq4X:2500,seed:209},
+    {id:"AL10",xLabel:"Internet speed (Mbps)",yLabel:"Quality score",n:12,rTarget:0.35,xRange:[10, 100],yRange:[55, 140],predictX:50,sq4X:50,seed:210},
+    {id:"AL11",xLabel:"Temperature (°C)",yLabel:"Gas consumption (m³)",n:20,rTarget:-0.92,xRange:[-5, 20],yRange:[35, 140],predictX:5,sq4X:5,seed:211},
+    {id:"AL12",xLabel:"Gym sessions per month",yLabel:"Resting pulse (bpm)",n:18,rTarget:-0.75,xRange:[0, 20],yRange:[60, 92],predictX:12,sq4X:12,seed:212},
+    {id:"AL13",xLabel:"Years of education",yLabel:"Annual earnings (£k)",n:25,rTarget:0.68,xRange:[10, 22],yRange:[150, 520],predictX:16,sq4X:16,seed:213},
+    {id:"AL14",xLabel:"Noise level (dB)",yLabel:"Productivity score",n:15,rTarget:-0.55,xRange:[40, 90],yRange:[55, 75],predictX:65,sq4X:65,seed:214}
+  ],
+  level4: [
+    {id:"L4_1",xLabel:"Temperature (°C)",yLabel:"Failure rate (%)",n:10,rTarget:0.89,xRange:[60, 120],yRange:[5, 28],predictX:95,sq4X:95,seed:301},
+    {id:"L4_2",xLabel:"Batch size",yLabel:"Unit cost (£)",n:12,rTarget:-0.83,xRange:[50, 160],yRange:[40, 85],predictX:100,sq4X:100,seed:302},
+    {id:"L4_3",xLabel:"Speed (rpm)",yLabel:"Surface roughness (μm)",n:10,rTarget:-0.76,xRange:[500, 1400],yRange:[5, 12],predictX:1000,sq4X:1000,seed:303},
+    {id:"L4_4",xLabel:"Curing time (hours)",yLabel:"Compressive strength (MPa)",n:12,rTarget:0.91,xRange:[18, 30],yRange:[310, 400],predictX:24,sq4X:24,seed:304},
+    {id:"L4_5",xLabel:"Humidity (%)",yLabel:"Resistance (MΩ)",n:15,rTarget:-0.71,xRange:[40, 90],yRange:[10, 32],predictX:65,sq4X:65,seed:305},
+    {id:"L4_6",xLabel:"Weld current (A)",yLabel:"Joint strength (kN)",n:10,rTarget:0.85,xRange:[150, 210],yRange:[20, 30],predictX:185,sq4X:185,seed:306},
+    {id:"L4_7",xLabel:"Coolant flow rate (L/min)",yLabel:"Tool temperature (°C)",n:12,rTarget:-0.88,xRange:[10, 20],yRange:[280, 380],predictX:15,sq4X:15,seed:307},
+    {id:"L4_8",xLabel:"Component age (months)",yLabel:"Maintenance cost (£)",n:18,rTarget:0.86,xRange:[50, 90],yRange:[600, 1000],predictX:72,sq4X:72,seed:308},
+    {id:"L4_9",xLabel:"Insulation thickness (mm)",yLabel:"Heat loss (W/m²)",n:10,rTarget:-0.92,xRange:[20, 35],yRange:[35, 65],predictX:28,sq4X:28,seed:309},
+    {id:"L4_10",xLabel:"Shaft diameter (mm)",yLabel:"Vibration amplitude (μm)",n:12,rTarget:-0.78,xRange:[40, 60],yRange:[20, 52],predictX:52,sq4X:52,seed:310},
+    {id:"L4_11",xLabel:"Pressure (bar)",yLabel:"Defect rate (%)",n:15,rTarget:-0.82,xRange:[70, 100],yRange:[10, 25],predictX:85,sq4X:85,seed:311},
+    {id:"L4_12",xLabel:"Voltage (V)",yLabel:"Current (mA)",n:10,rTarget:0.74,xRange:[20, 35],yRange:[25, 42],predictX:28,sq4X:28,seed:312},
+    {id:"L4_13",xLabel:"Furnace temperature (°C)",yLabel:"Grain size (μm)",n:12,rTarget:0.93,xRange:[800, 1000],yRange:[38, 52],predictX:900,sq4X:900,seed:313},
+    {id:"L4_14",xLabel:"Quality checks per batch",yLabel:"Return rate (%)",n:15,rTarget:-0.87,xRange:[5, 14],yRange:[5, 20],predictX:10,sq4X:10,seed:314}
+  ]
 };
 
-// Compute b and a from summary stats for L4
-SCENARIOS.level4.forEach(function(s) {
-  var n=s.n, Sx=s.sumX, Sy=s.sumY, Sx2=s.sumX2, Sy2=s.sumY2, Sxy=s.sumXY;
-  s.equation = {
-    b: (n*Sxy - Sx*Sy) / (n*Sx2 - Sx*Sx),
-    a: (Sy/n) - ((n*Sxy - Sx*Sy) / (n*Sx2 - Sx*Sx)) * (Sx/n)
-  };
-});
-
-// Critical value lookup
+// Critical values of the PMCC, 5% two-tailed, by n (the sample sizes the specs use).
 var CV_TABLE = {10:0.6319,12:0.5760,15:0.5140,18:0.4683,20:0.4438,25:0.3961};
+
+// ===== BUILDING A SCENARIO (contract REGRESSION-RUMBLE-DATA, Jon 14 Dec 2026) =====
+// A spec holds only the context, n, the axes, the strength it aims at (rTarget) and a seed. The points are
+// generated from the seed, and everything the page states or marks (the sums, r, the line, the prediction,
+// the critical value and whether r beats it) is computed from those points, never typed beside them.
+// The unit noise is made uncorrelated with x, so the points' r is rTarget by construction (before the
+// rounding of the values to the precision shown); the line's gradient is a rough 70% of the y-axis over the
+// x-axis, shrunk (noise and slope together, so r is unchanged) until every point sits inside the axes.
+function roundTo(v, d) { var f = Math.pow(10, d); return Math.round(v * f) / f; }
+function sig3(v) { return Number(Number(v).toPrecision(3)); }
+function buildScenario(sp) {
+  var rng = seededRandom(sp.seed), n = sp.n, i;
+  var x0 = sp.xRange[0], x1 = sp.xRange[1], y0 = sp.yRange[0], y1 = sp.yRange[1];
+  var xSpan = x1 - x0, ySpan = y1 - y0;
+  var xd = xSpan >= 20 ? 0 : 1, yd = ySpan >= 60 ? 0 : 1;
+  var xs = [], u = [];
+  for (i = 0; i < n; i++) {
+    xs.push(roundTo(x0 + xSpan * 0.04 + xSpan * 0.92 / n * (i + rng() * 0.8), xd));
+    u.push(rng() * 2 - 1);
+  }
+  var xbar = 0, ubar = 0;
+  for (i = 0; i < n; i++) { xbar += xs[i] / n; ubar += u[i] / n; }
+  var Sxx = 0, Sxu = 0, Sww = 0;
+  for (i = 0; i < n; i++) { Sxx += Math.pow(xs[i] - xbar, 2); Sxu += (xs[i] - xbar) * (u[i] - ubar); }
+  var w = [];
+  for (i = 0; i < n; i++) { w.push((u[i] - ubar) - (Sxu / Sxx) * (xs[i] - xbar)); Sww += w[i] * w[i]; }
+  var sgn = sp.rTarget < 0 ? -1 : 1, rt = Math.abs(sp.rTarget);
+  var b0 = sgn * 0.7 * ySpan / xSpan;
+  var sigma = Math.abs(b0) * Math.sqrt(Sxx) * Math.sqrt(1 / (rt * rt) - 1) / Math.sqrt(Sww);
+  var raw = [], dev = 0;
+  for (i = 0; i < n; i++) { raw.push(b0 * (xs[i] - xbar) + sigma * w[i]); dev = Math.max(dev, Math.abs(raw[i])); }
+  var shrink = Math.min(1, 0.44 * ySpan / dev), yMid = (y0 + y1) / 2;
+  var points = [], Sx = 0, Sy = 0, Sx2 = 0, Sy2 = 0, Sxy = 0;
+  for (i = 0; i < n; i++) {
+    var y = roundTo(yMid + shrink * raw[i], yd);
+    points.push({ x: xs[i], y: y });
+    Sx += xs[i]; Sy += y; Sx2 += xs[i] * xs[i]; Sy2 += y * y; Sxy += xs[i] * y;
+  }
+  Sx = roundTo(Sx, 4); Sy = roundTo(Sy, 4); Sx2 = roundTo(Sx2, 4); Sy2 = roundTo(Sy2, 4); Sxy = roundTo(Sxy, 4);
+  var num = n * Sxy - Sx * Sy, dx = n * Sx2 - Sx * Sx, dy = n * Sy2 - Sy * Sy;
+  var rr = num / Math.sqrt(dx * dy), b = num / dx, a = Sy / n - b * Sx / n;
+  var sc = {
+    id: sp.id, xLabel: sp.xLabel, yLabel: sp.yLabel, n: n, xRange: sp.xRange, yRange: sp.yRange, seed: sp.seed,
+    rTarget: sp.rTarget, points: points,
+    sumX: Sx, sumY: Sy, sumX2: Sx2, sumY2: Sy2, sumXY: Sxy,
+    r: round2(rr),
+    fit: { a: a, b: b },                                   // full precision: what Level 4 marks b and a against
+    equation: { a: sig3(a), b: sig3(b) },                  // what is shown, read, predicted from: three significant figures
+    predictX: sp.predictX, sq4X: sp.sq4X
+  };
+  sc.predictY = round2(sc.equation.a + sc.equation.b * sc.predictX);
+  sc.sq4Type = (sp.sq4X >= x0 && sp.sq4X <= x1) ? 'interpolation' : 'extrapolation';
+  if (CV_TABLE[n] !== undefined && sp.id.indexOf('CM') !== 0) { sc.cv = CV_TABLE[n]; sc.sig = Math.abs(sc.r) > sc.cv; }
+  return sc;
+}
+var SCENARIOS = {};
+Object.keys(SPECS).forEach(function(level) { SCENARIOS[level] = SPECS[level].map(buildScenario); });
 
 // ===== GAME STATE =====
 var state = {
@@ -290,20 +338,6 @@ function seededRandom(seed) {
     seed = (seed * 16807 + 0) % 2147483647;
     return (seed - 1) / 2147483646;
   };
-}
-
-function generatePoints(scenario) {
-  var rng = seededRandom(scenario.seed);
-  var points = [];
-  var xStep = (scenario.xRange[1] - scenario.xRange[0]) / scenario.n;
-  for (var i = 0; i < scenario.n; i++) {
-    var x = scenario.xRange[0] + xStep * i + rng() * xStep * 0.8;
-    var yIdeal = scenario.equation.a + scenario.equation.b * x;
-    var scatter = (1 - Math.abs(scenario.r)) * (scenario.yRange[1] - scenario.yRange[0]) * 0.15;
-    var y = yIdeal + (rng() - 0.5) * 2 * scatter;
-    points.push({ x: x, y: Math.max(scenario.yRange[0], Math.min(scenario.yRange[1], y)) });
-  }
-  return points;
 }
 
 // ===== HELPERS =====
@@ -436,7 +470,7 @@ function loadScenario() {
   document.getElementById('hScore').textContent = state.score;
 
   // Draw diagram
-  drawScatter(sc);
+  drawScatter(sc, state.level !== 'level4');
 
   // Build sub-questions
   state.subQuestions = buildSubQuestions(sc);
@@ -446,7 +480,7 @@ function loadScenario() {
 }
 
 // ===== DRAW SCATTER =====
-function drawScatter(sc) {
+function drawScatter(sc, showLine) {
   document.getElementById('diagramTitle').textContent = sc.yLabel + ' vs ' + sc.xLabel;
   document.getElementById('diagramContext').textContent = 'n = ' + sc.n + ' data points';
 
@@ -531,7 +565,7 @@ function drawScatter(sc) {
   ctx.restore();
 
   // Points
-  var points = generatePoints(sc);
+  var points = sc.points;
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
   points.forEach(function(p) {
     var px = mapX(p.x), py = mapY(p.y);
@@ -542,7 +576,8 @@ function drawScatter(sc) {
     }
   });
 
-  // Regression line
+  // Regression line (contract REGRESSION-RUMBLE-DATA: Level 4 asks for b and a first, so the line is drawn after)
+  if (!showLine) return;
   var a = sc.equation.a, b = sc.equation.b;
   var lineY0 = a + b * xMin;
   var lineY1 = a + b * xMax;
@@ -559,7 +594,7 @@ function drawScatter(sc) {
   ctx.font = '12px "JetBrains Mono", monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'bottom';
-  var eqStr = 'y = ' + round2(a) + (b >= 0 ? ' + ' : ' - ') + round2(Math.abs(b)) + 'x';
+  var eqStr = 'y = ' + sig3(a) + (b >= 0 ? ' + ' : ' - ') + sig3(Math.abs(b)) + 'x';
   var eqX = pad.left + 10;
   var eqY = b >= 0 ? pad.top + 20 : pad.top + plotH - 10;
   ctx.fillText(eqStr, eqX, eqY);
@@ -597,17 +632,17 @@ function buildSQ1(sc) {
   var b = sc.equation.b;
   var dir = b > 0 ? 'increases' : 'decreases';
   var xU = sc.xLabel, yU = sc.yLabel;
-  var correct = 'For every additional unit of ' + xU + ', ' + yU + ' ' + dir + ' by approximately ' + round2(absB(sc)) + '.';
+  var correct = 'For every additional unit of ' + xU + ', ' + yU + ' ' + dir + ' by approximately ' + sig3(absB(sc)) + '.';
   var wrongs = [
-    'The ' + yU + ' starts at ' + round2(absB(sc)) + ' when ' + xU + ' is zero.',
-    'For every additional unit of ' + yU + ', ' + xU + ' ' + (b > 0 ? 'decreases' : 'increases') + ' by approximately ' + round2(absB(sc)) + '.',
+    'The ' + yU + ' starts at ' + sig3(absB(sc)) + ' when ' + xU + ' is zero.',
+    'For every additional unit of ' + yU + ', ' + xU + ' ' + (b > 0 ? 'decreases' : 'increases') + ' by approximately ' + sig3(absB(sc)) + '.',
     'There is a ' + (Math.abs(sc.r) > 0.7 ? 'strong' : 'moderate') + ' correlation, so ' + xU + ' causes changes in ' + yU + '.'
   ];
   var options = shuffle([{text:correct,correct:true}].concat(wrongs.map(function(w){return {text:w,correct:false};})));
   return {
     type: 'mc',
     label: 'Interpret the gradient',
-    question: 'The gradient of the regression line is ' + kx('b = ' + round2(b)) + '. Interpret this value in context.',
+    question: 'The gradient of the regression line is ' + kx('b = ' + sig3(b)) + '. Interpret this value in context.',
     options: options,
     hint: 'The gradient tells you the change in y for each unit increase in x. Be careful not to confuse gradient with intercept, or correlation with causation.'
   };
@@ -619,17 +654,17 @@ function buildSQ2(sc) {
   var xU = sc.xLabel, yU = sc.yLabel;
   var xMin = sc.xRange[0];
   var meaningful = xMin <= 0;
-  var correct = 'When ' + xU + ' is zero, the predicted ' + yU + ' is ' + round2(a) + '. This ' + (meaningful ? 'may be meaningful as zero is within the range of the data.' : 'is unlikely to be meaningful as zero is outside the range of the data (extrapolation).');
+  var correct = 'When ' + xU + ' is zero, the predicted ' + yU + ' is ' + sig3(a) + '. This ' + (meaningful ? 'may be meaningful as zero is within the range of the data.' : 'is unlikely to be meaningful as zero is outside the range of the data (extrapolation).');
   var wrongs = [
-    'The intercept of ' + round2(a) + ' represents the average rate of change of ' + yU + '.',
-    'When ' + yU + ' is zero, ' + xU + ' equals ' + round2(a) + '.',
-    'The intercept means there is a ' + corrStrength(sc.r) + ' relationship starting at ' + round2(a) + '.'
+    'The intercept of ' + sig3(a) + ' represents the average rate of change of ' + yU + '.',
+    'When ' + yU + ' is zero, ' + xU + ' equals ' + sig3(a) + '.',
+    'The intercept means there is a ' + corrStrength(sc.r) + ' relationship starting at ' + sig3(a) + '.'
   ];
   var options = shuffle([{text:correct,correct:true}].concat(wrongs.map(function(w){return {text:w,correct:false};})));
   return {
     type: 'mc',
     label: 'Interpret the y-intercept',
-    question: 'The y-intercept of the regression line is ' + kx('a = ' + round2(a)) + '. Interpret this value in context and comment on whether it is meaningful.',
+    question: 'The y-intercept of the regression line is ' + kx('a = ' + sig3(a)) + '. Interpret this value in context and comment on whether it is meaningful.',
     options: options,
     hint: 'The y-intercept is the predicted value of y when x = 0. Consider whether x = 0 falls within the range of the data.'
   };
@@ -639,14 +674,14 @@ function buildSQ2(sc) {
 function buildSQ3(sc) {
   var pX = sc.predictX;
   var pY = sc.equation.a + sc.equation.b * pX;
-  var tol = Math.max(0.5, 0.5 * absB(sc));
+  var tol = Math.max(0.02, 0.005 * Math.abs(pY));   // the equation is shown to 3 s.f., so only rounding along the way is allowed
   return {
     type: 'numerical',
     label: 'Make a prediction',
     question: 'Use the regression line to estimate ' + sc.yLabel + ' when ' + sc.xLabel + ' = ' + pX + '.',
     answer: round2(pY),
     tolerance: tol,
-    hint: 'Substitute x = ' + pX + ' into the equation y = ' + round2(sc.equation.a) + (sc.equation.b >= 0 ? ' + ' : ' \u2212 ') + round2(absB(sc)) + 'x.'
+    hint: 'Substitute x = ' + pX + ' into the equation y = ' + sig3(sc.equation.a) + (sc.equation.b >= 0 ? ' + ' : ' \u2212 ') + sig3(absB(sc)) + 'x.'
   };
 }
 
@@ -764,12 +799,12 @@ function buildSQ7(sc) {
   return {
     type: 'double_numerical',
     label: 'Calculate b and a',
-    question: 'Using the summary statistics below, calculate the gradient ' + kx('b') + ' and intercept ' + kx('a') + ' of the regression line ' + kx('y = a + bx') + '.' + statsHTML + formulaB + formulaA,
-    answer1: round2(bCalc),
-    tolerance1: 0.05,
+    question: 'Using the summary statistics below, calculate the gradient ' + kx('b') + ' and intercept ' + kx('a') + ' of the regression line ' + kx('y = a + bx') + ', each to 3 significant figures.' + statsHTML + formulaB + formulaA,
+    answer1: sig3(bCalc),
+    tolerance1: Math.max(0.0005, 0.01 * Math.abs(bCalc)),
     label1: 'b =',
-    answer2: round2(aCalc),
-    tolerance2: 0.5,
+    answer2: sig3(aCalc),
+    tolerance2: 0.006 * Math.abs(bCalc) * Math.abs(Sx / n) + 0.01 * Math.abs(aCalc) + 0.0005,
     label2: 'a =',
     hint: 'Substitute the values carefully. b = (' + n + ' \u00d7 ' + Sxy + ' \u2212 ' + Sx + ' \u00d7 ' + Sy + ') / (' + n + ' \u00d7 ' + Sx2 + ' \u2212 ' + Sx + '\u00b2). Then a = \u0233 \u2212 b\u0078\u0304.'
   };
@@ -801,6 +836,8 @@ function buildSQ8(sc) {
 function renderSubQuestion() {
   var panel = document.getElementById('questionPanel');
   panel.innerHTML = '';
+  // Level 4: the first question asks for b and a, so the line and its equation are drawn once it is answered.
+  if (state.level === 'level4' && state.currentSubQ >= 1) drawScatter(state.scenarios[state.currentIdx], true);
 
   // Completed sub-questions
   for (var i = 0; i < state.currentSubQ; i++) {
@@ -932,8 +969,7 @@ function handleMC(btn, opt, sq, mcDiv) {
     fb.className = 'q-feedback correct';
     fb.textContent = 'Correct!';
     fb.style.display = 'block';
-    state._rrQAnswered++;state._rrCorrectCount++;
-    mfg('question_answered',{game_slug:'regression-rumble',level:state.level,correct:true,question_index:state._rrQAnswered});
+    logAnswer(sq);
     setTimeout(function() {
       state.currentSubQ++;
       renderSubQuestion();
@@ -941,11 +977,21 @@ function handleMC(btn, opt, sq, mcDiv) {
   } else {
     btn.classList.add('wrong');
     btn.classList.add('disabled');
+    sq.tries = (sq.tries || 0) + 1;
     state.wrongCount++;
     fb.className = 'q-feedback wrong';
     fb.innerHTML = sq.hint;
     fb.style.display = 'block';
   }
+}
+
+// One question_answered per question (Jon's rulings, 13-14 Nov 2026): correct is true only at the first try,
+// attempts counts the tries; a wrong try is counted in sq.tries and logged with the right answer.
+function logAnswer(sq) {
+  var tries = (sq.tries || 0) + 1;
+  state._rrQAnswered++;
+  if (tries === 1) state._rrCorrectCount++;
+  mfg('question_answered',{game_slug:'regression-rumble',level:state.level,question_index:state._rrQAnswered,correct:tries === 1,attempts:tries});
 }
 
 // ===== HANDLE NUMERICAL =====
@@ -964,13 +1010,13 @@ function handleNumerical(input, sq) {
     fb.className = 'q-feedback correct';
     fb.textContent = 'Correct! The answer is ' + round2(sq.answer) + '.';
     fb.style.display = 'block';
-    state._rrQAnswered++;state._rrCorrectCount++;
-    mfg('question_answered',{game_slug:'regression-rumble',level:state.level,correct:true,question_index:state._rrQAnswered});
+    logAnswer(sq);
     setTimeout(function() {
       state.currentSubQ++;
       renderSubQuestion();
     }, 1000);
   } else {
+    sq.tries = (sq.tries || 0) + 1;
     state.wrongCount++;
     fb.className = 'q-feedback wrong';
     fb.innerHTML = sq.hint;
@@ -1000,15 +1046,15 @@ function handleDoubleNumerical(inp1, inp2, sq) {
     inp1.disabled = true;
     inp2.disabled = true;
     fb.className = 'q-feedback correct';
-    fb.textContent = 'Correct! b = ' + round2(sq.answer1) + ', a = ' + round2(sq.answer2) + '.';
+    fb.textContent = 'Correct! b = ' + sig3(sq.answer1) + ', a = ' + sig3(sq.answer2) + '.';
     fb.style.display = 'block';
-    state._rrQAnswered++;state._rrCorrectCount++;
-    mfg('question_answered',{game_slug:'regression-rumble',level:state.level,correct:true,question_index:state._rrQAnswered});
+    logAnswer(sq);
     setTimeout(function() {
       state.currentSubQ++;
       renderSubQuestion();
     }, 1000);
   } else {
+    sq.tries = (sq.tries || 0) + 1;
     state.wrongCount++;
     var msg = '';
     if (!b1ok && !b2ok) msg = 'Both values are incorrect. ';
@@ -1034,7 +1080,7 @@ function showModelAnswer(panel) {
   var reliable = interpExtrap === 'interpolation' && Math.abs(sc.r) >= 0.7;
   var predY = round2(a + b * sc.predictX);
 
-  var text = 'For every additional unit of ' + sc.xLabel + ', ' + sc.yLabel + ' ' + dir + ' by approximately ' + round2(absB(sc)) + '. ';
+  var text = 'For every additional unit of ' + sc.xLabel + ', ' + sc.yLabel + ' ' + dir + ' by approximately ' + sig3(absB(sc)) + '. ';
   text += 'The prediction of ' + predY + ' for ' + sc.xLabel + ' = ' + sc.predictX + ' is likely to be ';
   text += (reliable ? 'reliable' : 'unreliable') + ' as this value ';
   text += (interpExtrap === 'interpolation' ? 'lies within' : 'lies outside') + ' the range of the data ';
@@ -1056,7 +1102,7 @@ function showModelAnswer(panel) {
   }
 
   if (state.level === 'level4' && sc.sumX !== undefined) {
-    text += ' The regression coefficients were calculated as b = ' + round2(sc.equation.b) + ' and a = ' + round2(sc.equation.a) + ' from the summary statistics.';
+    text += ' The regression coefficients were calculated as b = ' + sig3(sc.equation.b) + ' and a = ' + sig3(sc.equation.a) + ' from the summary statistics.';
   }
 
   var maDiv = document.createElement('div');
@@ -1099,7 +1145,7 @@ function showFinal() {
 
   window._ggAbandoned=false;
   var _rrPct=state._rrQAnswered>0?Math.round(state._rrCorrectCount/state._rrQAnswered*100):0;
-  mfg('game_completed',{game_slug:'regression-rumble',level:state.level,score:state.score,questions_answered:state._rrQAnswered,accuracy:_rrPct});
+  mfg('game_completed',{game_slug:'regression-rumble',level:state.level,score:state.score,questions_answered:state._rrQAnswered,questions_correct:state._rrCorrectCount,accuracy:_rrPct});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('regression-rumble',state.level,state.score,state._rrQAnswered).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('regression-rumble',state.level,state.score);}}
 
   var _rrOldBest=getBest();
