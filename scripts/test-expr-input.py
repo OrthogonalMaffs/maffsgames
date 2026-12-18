@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# ci-line: Typed algebra input (schools/assets/expr-input.js, MaffsExpr: every answer of The HC Factor's six stages typed four or more ways reads to the bank's polynomial and marks right in its form; each form's right, format, slip and wrong cases; every reason message; the read-back built from the parsed tree; an unreadable entry never marked; five planted faults caught) |
+# ci-line: Typed algebra input (schools/assets/expr-input.js, MaffsExpr: every answer of The Bracket Factor's six stages typed four or more ways reads to the bank's polynomial and marks right in its form; each form's right, format, slip and wrong cases; every reason message; the read-back built from the parsed tree; an unreadable entry never marked; five planted faults caught) |
 # ci-deps: schools/assets/expr-input.js schools/assets/hc-factor-gen.js
 """Tests for schools/assets/expr-input.js (MaffsExpr, the typed-algebra answer; contract FREE-TEXT, 15 Dec 2026).
 
 Runs the real files in Chromium (no network) and checks:
 
-  Bank      every 'boxes' step of The HC Factor's six stage banks (schools/assets/hc-factor-gen.js), its right answer written at
+  Bank      every 'boxes' step of The Bracket Factor's six stage banks (schools/assets/hc-factor-gen.js), its right answer written at
             least four ways (spacing, x^2 or x², an explicit * or ×, terms or brackets in another order, the factor's
             brackets either way round): each parses to the step's polynomial and marks 'right' in the step's form.
   Forms     'expanded', 'expanded-simplified', 'factorised' and 'fully-factorised', each with right, format, slip and

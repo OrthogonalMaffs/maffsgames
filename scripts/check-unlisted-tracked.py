@@ -34,7 +34,7 @@ def unlisted_slugs(roster):
 
 
 def mentioned(slug, todo):
-    """The slug as a whole word of todo.md: 'hc-factor' is not found inside 'hc-factor-two'."""
+    """The slug as a whole word of todo.md: 'bracket-factor' is not found inside 'bracket-factor-two'."""
     return re.search(r'(?<![a-z0-9-])' + re.escape(slug) + r'(?![a-z0-9-])', todo) is not None
 
 

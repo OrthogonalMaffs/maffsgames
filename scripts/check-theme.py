@@ -98,7 +98,7 @@ MIGRATED = [
     "take-a-walk",  # built to the theme, 23 Oct 2026 (unlisted until Jon approves it)
     "squared-squirrel",  # built to the theme, 23 Oct 2026 (unlisted until Jon approves it)
     "i-found-a-mark",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
-    "hc-factor",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
+    "bracket-factor",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
     "y-so-steep",  # built to the theme, 27 Oct 2026 (contract Y-SO-STEEP); listed 6 Dec 2026 (Jon approved after playing it, 6 Dec 2026, 16:41)
     "whose-side-are-you-on",  # built to the theme, 5 Nov 2026 (unlisted until Jon approves it)
     "who-ate-all-the-pies",  # built to the theme, 27 Oct 2026 (unlisted until Jon approves it)
@@ -218,6 +218,7 @@ NOT_YET = [
 NOT_ROSTER = {
     "the-perfect-prank": "the original prototype, unlisted and off the roster (docs/history/claude-md-archive.md, Escape Rooms); "
                          "its own long-form design, like the escape rooms",
+    "hc-factor": "a forwarding page to bracket-factor (BRACKET-FACTOR, Jon 18 Dec 2026), no game",
 }
 
 BASE_TOKENS = ["bg", "surface", "surface-alt", "text", "muted", "border", "correct", "wrong",

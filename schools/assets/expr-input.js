@@ -1,5 +1,5 @@
 /* MaffsExpr: the typed-algebra answer (contract FREE-TEXT, 15 Dec 2026). One copy, for any game that asks for an expression
- * (The HC Factor first; the 6 P's, Equation Builder, Simultaneous Solver and d by dx? Why? could follow). Stdlib only, no hex
+ * (The Bracket Factor first; the 6 P's, Equation Builder, Simultaneous Solver and d by dx? Why? could follow). Stdlib only, no hex
  * colours: the page's theme tokens. Nothing typed is ever sent anywhere: no analytics event, no storage.
  *
  *   var e = MaffsExpr.mount(host, { variable: 'x', keypad: true, label: 'Your answer', onChange: function (parsed) {},
@@ -21,7 +21,7 @@
  *     entry per non-number factor (x and 2x count; bracket is true for a bracket). brackets: any ( was used. terms: for a
  *     sum, the polys of its terms as typed.
  *   MaffsExpr.mark(parsed, { target, form, slips, generic, formatWhy }) -> { kind: 'right'|'format'|'slip'|'wrong'|'none', why }
- *     target, and each slip's poly, are polynomials highest power first, any length up to 4 (the HC Factor's [c2, c1, c0]).
+ *     target, and each slip's poly, are polynomials highest power first, any length up to 4 (the Bracket Factor's [c2, c1, c0]).
  *     Marked by value first: the same polynomial as the target is right, or format when the form asked for is not the form
  *     typed; a slip's polynomial is a slip with its own words; anything else is wrong with generic. An unreadable entry
  *     (parsed.ok false) is { kind: 'none', why }: it is never marked, so a game never counts it as an attempt.
