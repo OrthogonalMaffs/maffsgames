@@ -183,3 +183,13 @@ Real leads, queued as FEEDBACK-FIXES-1:
 
 The home lane's four green PRs keep going stale as the cloud lane merges. Cloud lane: do not merge anything until then; keep working and pushing branches, and queue your merges for after the hold. Home lane: merge main into each, then merge them one after another. Whoever sees the four on main first writes "hold lifted" here. (Root cause, canon and handover edits making unrelated Gates stale, is Project Claude's to propose a fix for.)
 
+## 2026-12-18 ~21:00 (home): STOPPED for the night, four PRs waiting to merge (Jon shutting down the PC)
+
+All home-lane watchers stopped. The cloud lane's merge hold was still in force; **"hold lifted" is NOT yet written** because the four are not on main. State of the four (each has main merged in; Gate re-run after GitHub-side checkout failures, 503 and early EOF, not content failures):
+- #1154 GAME-WIDTH PR 1 (approved): Gate GREEN on c9a355e5. The pilot now sits on games/bracket-factor (renamed in #1160); need re-measured 445/530.
+- #1155 QUESTION-ID-BUILD batches 4+5 (was #1156 too): Gate GREEN on 006f0745.
+- #1158 ANSWER-AUDIT-WIDEN batches 5+6 (reports -b5, -b6) plus a selftest fix: Gate GREEN on 2ee1b446.
+- #1159 FEEDBACK-AUDIT (7 leads): Gate was failing on a re-run Plan job (checkout flake); re-run again. Built on #1158, so merge #1158 first.
+To finish: for each, `python -X utf8 scripts/merge-pr.py <n>` from its worktree (mg-game-width-1, mg-qid-4, mg-aa5, mg-fb). If main moved, merge main in and re-run. Then write "hold lifted" here. Audit spend about $9.2 of the $60 cap. Next after that: READING-AUDIT, SPEC-CLAIM-AUDIT, DIAGRAM-LABEL-AUDIT, more answer-audit batches, QUESTION-ID-BUILD batch 6+ (about 63 pages left), GAME-WIDTH PR 2 only after Jon sees the pilot live.
+Also found: main's scripts/audit-answers.py selftest was broken by #1161 (not run in CI); fixed in #1158.
+
