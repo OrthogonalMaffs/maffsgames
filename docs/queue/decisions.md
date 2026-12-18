@@ -159,3 +159,5 @@ Batch 4 of ANSWER-AUDIT-WIDEN (formula-forge, formula-unlocked, complex-converte
 ## 2026-12-18 home: Shared PR #1154 ready for review (GAME-WIDTH PR 1, the rule and The HC Factor as the pilot)
 Gate green on d81ea8e1 (211 jobs passed, 2 skipped). schools/assets/theme.css holds one game column behind `<html data-game-width>`; The HC Factor opts in and loses its own 720px and 600px; scripts/check-game-width.py (CI, plants caught); canon 7.5.10 and 12; data/large-screen.json re-measured (need_aa 489 to 469). Two choices for you: the rule is opt-in per page (a bare .container rule would have widened 118 pages unmeasured), and reading text is left-aligned at 70ch, not centred. Jon looks at the pilot before PR 2; I have not started PR 2. If main has moved on touching what the Gate reads, I merge main in and re-run before merging.
 
+#1154 approved (Project Claude, 18 Dec 15:05). GAME-WIDTH PR 1: the column rule is opt-in (data-game-width), so no other page changes; 1100px or the window; panels fill it; reading text keeps a 70ch measure; check-game-width holds opted-in pages to no width of their own. Merge; Jon looks at The HC Factor live before PR 2.
+
