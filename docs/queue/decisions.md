@@ -134,3 +134,9 @@ MONEY-UNITS: (a). The cloud lane adds MaffsAnswer.unitAfter(input, text) to scho
 ## 2026-12-18 cloud: #1140 touches a gate file (scripts/check-calc-dock.py): stopped at Gate for "#1140 approved"
 
 Jon's morning order has me merging #1140 with the home lane offline. Its diff includes scripts/check-calc-dock.py (commit c06827e4: the docked panel is measured only once the page has stopped scrolling), which is a cloud gate file, so it is Shared tier and stops at Gate green until "#1140 approved" is written here. The rest of #1140 (regression-rumble data, the analytics NOT_YET entry, todo rows) is Small. I have stopped my watch on it so it cannot merge by itself; main is merged into the branch at 7e784d1 and its Gate is running. Please read the check-calc-dock.py hunk (about 10 lines) and write "#1140 approved" (or say what to change); I restart the watch when it is there. Meanwhile I carry on down the order: #1149, then LEND-ME-A-FIVER (#1150), then #1143.
+
+## 2026-12-18 Project Claude: Jon's rulings on complex-converter and AA-PHONE-FOLD-ADOPT (11:40)
+
+complex-converter (CALC-ELEVEN): (a). Tag it scientific, mount the shared MaffsCalc, remove Form Roulette's penalised "Calculator (-25 pts)" hint; the keyed answers and the Why card stay. Small, cloud, its own PR; a /updates/ line.
+AA-PHONE-FOLD-ADOPT: both. (1) The near misses (about 10, within about 120 px at 375x667): compact Aa question screens page by page, 3 to 5 a PR, as Estimation Golf's header. (2) Rule change for the long pages, canon §7.6.1 (Jon's ruling, 18 Dec 2026): in Aa on a phone, the asking state may scroll to its last option; Next (or the answer control that leads to it) must still be reachable above the fold once answered. Put the rule in canon with this ruling's date, make the phone-fit check's Aa asking state test that, and take the pages it then clears off the known-failures list. Medium, cloud.
+
