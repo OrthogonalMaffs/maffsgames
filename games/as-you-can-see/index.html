@@ -657,6 +657,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     a.innerHTML = h;
     inputs = Array.prototype.slice.call(a.querySelectorAll('input'));
     if (moneyCur(Q)) A.moneyInput(inputs[0], moneyCur(Q));   // an amount in pounds: the £ inside its box (MONEY-ANSWERS)
+    if (moneyUnit(Q)) A.unitAfter(inputs[0], moneyUnit(Q), 'times one hundred');   // in hundreds of pounds: '£ [ ] ×100' (MONEY-UNITS)
     var holder = $('kpHolder'), k = document.createElement('div');
     holder.innerHTML = ''; holder.hidden = false; holder.appendChild(k);
     kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: inputs, keys: {}, maxLength: 5, keepInView: a, foldInset: FOOTER_PX }) : null;
@@ -664,13 +665,14 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
   }
   // A typed answer is an amount of money when the axis it is read on is in pounds (MONEY-ANSWERS, 11 Nov 2026): a line
   // graph's readings, changes and range (the up axis, 'Savings (£)'), a scatter graph's estimate of x ('Price (£)'). A
-  // '(£100s)' axis is left as it is (MONEY-THOUSANDS). The marking is unchanged: cleanTyped keeps only digits and a point.
+  // '(£100s)' axis reads '£ [ ] ×100' (MONEY-UNITS). The marking is unchanged: cleanTyped keeps only digits and a point.
   var Y_OPS = ['read', 'change', 'range', 'esty', 'outlierY'], X_OPS = ['estx', 'outlierX'];
-  function moneyCur(q) {
-    if (q.type !== 'number' || !q.chart || !q.ask) return null;
-    var axis = Y_OPS.indexOf(q.ask.op) >= 0 ? q.chart.yLabel : X_OPS.indexOf(q.ask.op) >= 0 ? q.chart.xLabel : '';
-    return /\(£\)$/.test(axis || '') ? '£' : null;
+  function axisOf(q) {
+    if (q.type !== 'number' || !q.chart || !q.ask) return '';
+    return (Y_OPS.indexOf(q.ask.op) >= 0 ? q.chart.yLabel : X_OPS.indexOf(q.ask.op) >= 0 ? q.chart.xLabel : '') || '';
   }
+  function moneyCur(q) { return /\(£(100s)?\)$/.test(axisOf(q)) ? '£' : null; }
+  function moneyUnit(q) { return /\(£100s\)$/.test(axisOf(q)) ? '\u00d7100' : ''; }
   // Digits and one decimal point.
   function cleanTyped(v) {
     v = v.replace(/[^0-9.]/g, '');

@@ -282,7 +282,7 @@ core:[
    tableX:[0,1,2,3,4,5],given:{0:0,3:0,5:20},
    answers:{1:4,2:2,4:4},
    iqs:[
-     {type:'read',prompt:'Estimate P when x = 2.5.',answer:0.625,tol:0.3},
+     {type:'read',prompt:'Estimate P when x = 2.5.',answer:0.625,tol:0.3,money:'£',unit:'k'},
      {type:'mcq',prompt:'At what value of x does profit reach its turning point (local minimum)?',correct:'x = 3',wrong:['x = 0','x = 1','x = 5']},
      {type:'mcq',prompt:'Describe one limitation of this model.',correct:'The model predicts profit keeps rising without limit as x increases',wrong:['The model predicts a loss when x = 3, at 300 items sold','The model is linear','x cannot be a whole number']}
    ]},
@@ -377,7 +377,7 @@ core:[
    tableX:[0,1,2,3,4,5,6],given:{0:0,6:12},
    answers:{1:4.5,2:4,3:1.5,4:0,5:2.5},
    iqs:[
-     {type:'read',prompt:'Estimate P when x = 5.5.',answer:6.2,tol:1},
+     {type:'read',prompt:'Estimate P when x = 5.5.',answer:6.2,tol:1,money:'£',unit:'k'},
      {type:'mcq',prompt:'What does x = 4 represent in context?',correct:'The price at which profit is zero (break-even)',wrong:['Maximum profit','Minimum cost','The optimal price, the one giving the maximum profit']}
    ]},
   {id:'CM14',eqLatex:'P = \\frac{100}{V}',context:'Pressure P (kPa) vs volume V (litres). Boyle\'s Law.',
@@ -731,11 +731,13 @@ function buildTable(q){
     };
   }
   const cur=gsCur(q);
-  if(cur)$('tableBox').querySelectorAll('input').forEach(el=>MaffsAnswer.moneyInput(el,cur));   // MONEY-ANSWERS
+  if(cur)$('tableBox').querySelectorAll('input').forEach(el=>{MaffsAnswer.moneyInput(el,cur);if(gsThousands(q))MaffsAnswer.unitAfter(el,'k','thousand pounds');});   // MONEY-ANSWERS, MONEY-UNITS
 }
 // The table's typed values are the y column, so they are amounts of money when y is in pounds ('C (£)', 'A (£)'); a
-// '£k' axis is left as it is (MONEY-THOUSANDS). A typed question in pounds carries money:'£' (MONEY-ANSWERS, 11 Nov 2026).
-function gsCur(q){return /\(£\)$/.test(q.yLabel)?'£':null;}
+// '£k' axis reads '£ [ ] k' (MONEY-UNITS). A typed question in pounds carries money:'£', and in thousands also unit:'k'
+// (MONEY-ANSWERS, 11 Nov 2026).
+function gsCur(q){return /\(£k?\)$/.test(q.yLabel)?'£':null;}
+function gsThousands(q){return /\(£k\)$/.test(q.yLabel);}
 
 function fmtX(v){return Number.isInteger(v)?v:parseFloat(v.toPrecision(4));}
 function fmtV(v){
@@ -1124,6 +1126,7 @@ function loadIQ(q){
     MaffsKeypad.mount(host,{targets:kpIns,keys:{minus:true},keepInView:kpIns[0].parentNode});
   }
   if(iq.money&&$('iqInput'))MaffsAnswer.moneyInput($('iqInput'),iq.money);   // a value in pounds: the £ inside its box
+  if(iq.unit&&$('iqInput'))MaffsAnswer.unitAfter($('iqInput'),iq.unit,'thousand pounds');   // in thousands: '£ [ ] k' (MONEY-UNITS)
   MaffsLock.fresh(box);   // a new question: a double-click on Check cannot answer it
 }
 // A value in pounds is read by MaffsAnswer.parse(), which takes one leading £; the tolerance is unchanged.
