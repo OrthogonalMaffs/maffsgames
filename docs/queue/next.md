@@ -47,6 +47,16 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+## EXPR-KEYS: the algebra keys under MaffsExpr's box on every device, not only touch (lane: either; tier: Shared; before The Bracket Factor is listed, ahead of MAFFSEXPR-V2)
+
+What: Jon, 18 Dec 2026, 19:51, playing The Bracket Factor round 4 on a laptop: "how is the student supposed to know that you press shift 6 to get a power?" On a non-touch screen schools/assets/expr-input.js shows no keys, so a power needs the hidden ^ (Shift+6). A class fix in the shared component.
+Change (expr-input.js only, plus its test and canon):
+1. A short key row under the box on every device: x (the game's variable), x², (, ). A key inserts at the cursor and keeps focus in the box; x² inserts "x²" (the parser already reads ², line 92). On touch screens the existing MaffsKeypad keys stay as they are (no second row there).
+2. A hint line under the box, shown only when the question's target has a power of 2 or more: "For x squared, press x² or type x^2." (the variable's letter in place of x).
+3. "x2" stays unaccepted (not standard notation); no other parser change.
+Done when: scripts/test-expr-input.py covers the keys (insert at cursor, focus kept, x² parses as x^2) and the hint's show and hide; the row fits a phone at 375 px and the large-screen layer; The Bracket Factor's checks pass; canon's MaffsExpr entry says the keys show everywhere.
+Limits: MaffsExpr's grammar and marking unchanged; no page changes beyond what the component draws.
+
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
 What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
