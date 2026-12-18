@@ -212,7 +212,7 @@ What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: 
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
-What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART).
+What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART). On hold (18 Dec 2026): a first redraw is on branch art/percentage-flip but Jon did NOT approve it; do not use it. Waits for a better picture.
 
 ## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
 
@@ -278,6 +278,13 @@ encourage:
 Note: the page says "Well done! " before the working on a right answer; keep it (no praise line repeats it). With no voice on the device, the lines are not shown (the start screen's note covers that), as now.
 Done when: the lines are in, encourage plays at each run's start, the Rekencorn's lines use pitch 1.15 and rate 0.9 on a voice that supports them, speak.js's other callers are unchanged (their verifiers pass), and verify-lend-me-a-fiver checks that every LINES line is one of the above, verbatim.
 Limits: no other wording changes; nothing sent or stored; still unlisted.
+
+## EMAIL-ANSWERS-SPLIT: the daily email's "Questions answered" matches the Dashboard (lane: either; tier: Small)
+
+What: Jon, 18 Dec 2026, 11:42-11:43. The daily email (docs/apps-script-endpoint.js, the OVERVIEW block, "Questions answered: " + answers.length, about line 421) counts every question_answered row, escape-room tries and Trig Wars shots included; the Dashboard's Daily Activity counts only question and puzzle games (rptCountsAnswers, line 165). Jon saw the two disagree on an escape-room-heavy day.
+Change: in the email, "Questions answered" counts only rows whose kind passes rptCountsAnswers (the same rptKind lookup the Dashboard uses; no slug list), and two new lines follow it: "Escape-room attempts: N" (kind room) and, only when non-zero, "Trig Wars shots: N" (kind shot, by kind, not by slug). Nothing else in the email or the Dashboard changes.
+Done when: on the same day's rows, the email's "Questions answered" equals the Dashboard's Daily Activity figure for that date; a test or the script's own self-check (whichever the file already uses) covers the three counts; the PR says that Jon must redeploy the Apps Script for it to take effect (he already owes a redeploy for the answer counts, so one redeploy covers both).
+Limits: no new data collected; no change to doPost or the sheet's columns.
 
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 

@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-17T21:29:16Z",
+ "as_of": "2026-12-18T11:36:31Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 1923
+   "sessions": 1904
   },
   {
    "country": "United States",
-   "sessions": 351
+   "sessions": 396
   },
   {
    "country": "Singapore",
@@ -15,19 +15,19 @@
   },
   {
    "country": "Unknown",
-   "sessions": 98
+   "sessions": 100
   },
   {
    "country": "Canada",
-   "sessions": 94
+   "sessions": 95
   },
   {
    "country": "New Zealand",
-   "sessions": 67
+   "sessions": 65
   },
   {
    "country": "Australia",
-   "sessions": 60
+   "sessions": 59
   },
   {
    "country": "Ireland",
@@ -35,7 +35,7 @@
   },
   {
    "country": "China",
-   "sessions": 40
+   "sessions": 41
   },
   {
    "country": "Argentina",
@@ -46,16 +46,16 @@
    "sessions": 28
   },
   {
+   "country": "France",
+   "sessions": 25
+  },
+  {
    "country": "Hong Kong",
    "sessions": 23
   },
   {
-   "country": "France",
-   "sessions": 22
-  },
-  {
    "country": "Netherlands",
-   "sessions": 20
+   "sessions": 21
   },
   {
    "country": "India",
@@ -66,15 +66,15 @@
    "sessions": 15
   },
   {
+   "country": "Indonesia",
+   "sessions": 10
+  },
+  {
    "country": "Other countries",
-   "sessions": 151
+   "sessions": 147
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-17",
-   "starts": 138
-  },
   {
    "date": "2026-11-18",
    "starts": 153
@@ -190,34 +190,38 @@
   {
    "date": "2026-12-16",
    "starts": 98
+  },
+  {
+   "date": "2026-12-17",
+   "starts": 250
   }
  ],
  "hours": {
   "weekday": [
-   67,
-   116,
+   66,
+   119,
    "<10",
    "<10",
    "<10",
    "<10",
-   38,
-   46,
-   45,
+   40,
+   50,
+   53,
+   150,
+   286,
+   277,
+   188,
+   138,
    149,
-   225,
-   207,
-   216,
-   148,
-   152,
-   111,
-   114,
-   137,
-   199,
+   106,
+   112,
+   149,
+   202,
    185,
-   67,
-   44,
-   39,
-   29
+   66,
+   47,
+   46,
+   28
   ],
   "weekend": [
    0,
@@ -249,42 +253,38 @@
  "levels": [
   {
    "level": "gcse",
-   "starts": 231
+   "starts": 324
   },
   {
    "level": "year6",
-   "starts": 104
+   "starts": 135
   },
   {
    "level": "ks3",
-   "starts": 88
+   "starts": 103
   },
   {
    "level": "core",
-   "starts": 53
-  },
-  {
-   "level": "level3",
-   "starts": 39
+   "starts": 84
   },
   {
    "level": "all",
-   "starts": 32
+   "starts": 43
   },
   {
-   "level": "alevel",
+   "level": "level3",
    "starts": 21
   },
   {
+   "level": "alevel",
+   "starts": 20
+  },
+  {
    "level": "level4",
-   "starts": 11
+   "starts": 12
   },
   {
    "level": "further",
-   "starts": "<10"
-  },
-  {
-   "level": "main-easy",
    "starts": "<10"
   },
   {
