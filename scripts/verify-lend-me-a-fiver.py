@@ -252,6 +252,22 @@ def check_bank(bank, fails, verbose=False):
         print('  bank: %d items, every answer recomputed' % len(items))
 
 
+def check_lines(html, fails):
+    """The page's LINES must be exactly Jon's lines (REKENCORN-LINES), verbatim and in order."""
+    m = re.search(r'var LINES = \{(.*?)\n  \};', html, re.S)
+    if not m:
+        fails.append('LINES: the block is missing from the page')
+        return
+    for key, want in (('praise', PRAISE), ('soft', SOFT), ('encourage', ENCOURAGE)):
+        k = re.search(key + r': (\[.*?\n  \])', m.group(1), re.S)
+        try:
+            got = json.loads(k.group(1)) if k else None
+        except ValueError:
+            got = None
+        if got != want:
+            fails.append('LINES.%s is not Jon\'s lines verbatim (%r)' % (key, got if got is None else [x for x in got if x not in want][:2]))
+
+
 def regenerate(fails):
     out = subprocess.run([sys.executable, '-X', 'utf8', GEN, '--print'], capture_output=True, text=True, encoding='utf-8')
     if out.returncode != 0:
@@ -262,12 +278,25 @@ def regenerate(fails):
             fails.append('games/%s/bank.json is not tools/%s/bank.py\'s output (regenerate it)' % (SLUG, SLUG))
 
 
+# Jon's lines (18 Dec 2026, REKENCORN-LINES), verbatim: the page's LINES must be exactly these, and only these are spoken in her voice.
+PRAISE = ["High five! I have hooves, so it's more of a high clonk.", "Extra sparkles for that answer. Well counted!",
+          "My horn just went glittery. That was brilliant.", "Five red beads. Five white beads. One clever you.",
+          "That's right! I'm doing a happy hop.", "You counted that like a champion unicorn.",
+          "Spot on. That's going in my sparkle jar.", "Yes! You know your fives. Fives are my favourite number.",
+          "Correct! Even my tail is impressed.", "That's right! Can I borrow a fiver now? No? Fair enough.",
+          "Brilliant. Give me five. Give me ten!", "You're a bead-counting superstar."]
+SOFT = ["Nearly! Let's count the beads together.", "Not quite. Count the red beads first.", "Let's look again. Five red, then count on.",
+        "Close! Find the five, then count the rest.", "That's OK. I once counted my own hooves by mistake.", "Not this time. The beads will help us."]
+ENCOURAGE = ["Ready? Let's count some beads.", "Here comes another one. You've got this.",
+             "Take your time. Unicorns are never in a hurry.", "Slower but correct wins over fast and wrong, every time."]
+
+
 # ---------------------------------------------------------------- the page
 VOICE_INIT = """
-window.__said = [];
+window.__said = []; window.__utt = [];
 (function () {
   var voices = [{ name: 'Test', lang: 'en-GB', localService: true }];
-  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: function () { return voices; }, speak: function (u) { window.__said.push(u.text); }, cancel: function () {}, addEventListener: function () {} } });
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: function () { return voices; }, speak: function (u) { window.__said.push(u.text); window.__utt.push({ t: u.text, pitch: u.pitch, rate: u.rate }); }, cancel: function () {}, addEventListener: function () {} } });
   window.SpeechSynthesisUtterance = function (t) { this.text = t; };
 })();
 """
@@ -329,13 +358,16 @@ def new_page(browser, base, vw, vh, voice=True, route=None, html=None):
     return ctx, page, errors
 
 
+ENC_STATE = {'last': None}
+
+
 def settle(page):
     page.wait_for_timeout(340)   # MaffsLock.fresh: input just after a question or step renders is ignored for 300 ms
 
 
 def play_run(page, bank_by_id, stage, mode, fails, said_check=True):
     """One run of 5 in `stage`; mode 'right' or 'alt' (wrong, right, wrong ...). Returns the ids played."""
-    page.evaluate("window.__ev = []; window.__said = []")
+    page.evaluate("window.__ev = []; window.__said = []; window.__utt = []")
     page.evaluate("LMF.ui.start(%s)" % json.dumps(stage))
     ids, expect = [], []
     for q in range(5):
@@ -380,10 +412,29 @@ def play_run(page, bank_by_id, stage, mode, fails, said_check=True):
         said = page.evaluate("window.__said")
         expect.append(right)
         if said_check:
-            tail = said[-1] if said else ''
-            want_line = ('Well done! ' if right else '') + it['fb']
-            if tail != want_line:
-                fails.append('%s (%s): the Rekencorn said %r, want %r' % (sid, 'right' if right else 'wrong', tail, want_line))
+            utt = page.evaluate("window.__utt")
+            if len(utt) < 2:
+                fails.append('%s: want the maths then a line, got %r' % (sid, said))
+            else:
+                maths, ln = utt[-2], utt[-1]
+                want_line = ('Well done! ' if right else '') + it['fb']
+                if maths['t'] != want_line:
+                    fails.append('%s (%s): the Rekencorn said %r, want %r' % (sid, 'right' if right else 'wrong', maths['t'], want_line))
+                if ln['t'] not in (PRAISE if right else SOFT):
+                    fails.append('%s (%s): the line %r is not one of Jon\'s %s lines' % (sid, 'right' if right else 'wrong', ln['t'], 'praise' if right else 'soft'))
+                if ln.get('pitch') != 1.15 or ln.get('rate') != 0.9:
+                    fails.append('%s: the line %r was spoken at pitch %r rate %r, want 1.15 and 0.9' % (sid, ln['t'], ln.get('pitch'), ln.get('rate')))
+                if maths.get('pitch') is not None or maths.get('rate') is not None:
+                    fails.append('%s: the maths was spoken in the character voice (pitch %r)' % (sid, maths.get('pitch')))
+            if q == 0:
+                u0 = page.evaluate("window.__utt")
+                if len(u0) < 2 or u0[0]['t'] not in ENCOURAGE or u0[0].get('pitch') != 1.15 or u0[0].get('rate') != 0.9 or u0[1]['t'] != it['say']:
+                    fails.append('%s: a run must open with one encourage line (pitch 1.15, rate 0.9) then the first question, got %r' % (sid, [u['t'] for u in u0[:2]]))
+                else:
+                    k = ENCOURAGE.index(u0[0]['t'])
+                    if ENC_STATE['last'] is not None and k != (ENC_STATE['last'] + 1) % len(ENCOURAGE):
+                        fails.append('%s: the encourage lines are not in order (%d after %d)' % (sid, k, ENC_STATE['last']))
+                    ENC_STATE['last'] = k
             if it['say'] not in said:
                 fails.append('%s: the question %r was not spoken' % (sid, it['say']))
         st = page.evaluate("LMF.ui.state()")
@@ -434,6 +485,7 @@ def play(base, bank, fails, html=None, bank_route=None, only=None, verbose=False
         for stage in sum(STAGES.values(), []):
             if only and stage not in only:
                 continue
+            ENC_STATE['last'] = None
             first = play_run(page, by_id, stage, 'right', fails)
             second = play_run(page, by_id, stage, 'alt', fails)
             if STAGE_COUNTS[stage] >= 10 and set(first) & set(second):
@@ -513,6 +565,8 @@ def extras(base, bank, fails):
 def run_all(verbose=False, selftest=False):
     fails = []
     regenerate(fails)
+    with open(GAME, encoding='utf-8') as fh:
+        check_lines(fh.read(), fails)
     with open(BANK, encoding='utf-8') as fh:
         bank = json.load(fh)
     check_bank(bank, fails, verbose)
@@ -556,6 +610,11 @@ def plants(base, bank):
     if html.count(old) != 1:
         print('  self-test %-58s *** CANNOT PLANT ***' % 'a miscounted star')
         return False
+    f = []
+    check_lines(html.replace("Nearly! Let's count the beads together.", "Nearly! Let us count the beads together."), f)
+    hit = [x for x in f if x.startswith('LINES.soft')]
+    print('  self-test %-58s %s' % ('a changed line (one word of Jon\'s soft line)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+    ok = ok and bool(hit)
     f = []
     play(base, bank, f, html=html.replace(old, "rights++; stars++; paintStars($('stars'), stars);"), only={'r1'})
     hit = [x for x in f if 'stars' in x]
