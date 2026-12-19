@@ -24,6 +24,15 @@
 - One real lead: boolean-blitz QUESTIONS #24 offers "AB + BC" as a distractor to the key B(A + C), which is the same expression. In decisions.md; no bank changed. Two expectation-station UNCLEARs are only 4/3 and 5/3 against keys 1.33 and 1.67.
 - 67 listed games were unaudited before this batch; 64 remain (large text banks first: d-by-dx-why, equation-builder, factor-theorem, given-that, higher-power, test-the-claim).
 
+## 2026-12-19 (home): FERMI-NO-HINTS (branch claude/fermi-no-hints)
+
+- Contract saved verbatim: docs/handover/contracts/2026-12-19-fermi-no-hints.md. A to H are built.
+- Project Claude, 19 Dec 20:00: the unit-word rule now fails only "<unit> in a/an/1 ..." or "<unit> per <unit>"; eq_phone_charges has a Given of 7 years; kitchen tiles keeps 6.25 and its prompt states it.
+- Title and description (Project Claude): data/games.json "title_level" (check-meta.py holds it to the roster's levels) gives "... – Core Maths"; the description is the generated one.
+- audit-answers.py no longer sends hints and now sends each item's conversion rows.
+- The only "hint" left in the page is the maffs-lock-hint marker, which check-answer-lock.py reads.
+- Next: merge on a green Gate with scripts/merge-pr.py; then ANSWER-AUDIT-WIDEN, API-AUDITS, API-AUDITS-2 (Jon's order, decisions.md).
+
 ## 2026-12-19 (home): VOICE-FILES (branch claude/voice-files, Shared tier)
 
 - 481 recorded lines (10.2 MB) under games/lend-me-a-fiver/voice/ from tools/voice/generate.py; speak.js plays them when a page passes a manifest, device voice otherwise. Canon section 12 VOICE-FILES.

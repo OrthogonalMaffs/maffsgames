@@ -20,6 +20,8 @@ The rules (Jon, 5 Oct 2026):
     keep only "GCSE" if the game serves GCSE, otherwise its lowest level (RANK); still over 60, or
     no levels: "<search_phrase> Maths Game | MaffsGames" (no " Maths" if the phrase already says
     maths or mathematical). The phrase is never shortened.
+    A game's optional "title_level" in games.json is the level kept instead, when the full list is too long; it must
+    be one its roster row lists. (Jon, 18 Dec 2026: Fermi Lab is Core Maths content.)
   - Description: "<description> For <levels>. Free, no sign-up.", at most 155 characters; with no
     levels, "<description> Free, no sign-up."
   - og:title and twitter:title carry the title; og:description and twitter:description carry the
@@ -210,13 +212,13 @@ def fallback_title(phrase):
     return "%s%s Game | MaffsGames" % (phrase, maths)
 
 
-def title_for(phrase, words):
+def title_for(phrase, words, pick=None):
     if words:
         t = _with_levels(phrase, words)
         if len(t) <= TITLE_MAX:
             return t
         if len(words) > 1:
-            one = "GCSE" if "GCSE" in words else min(words, key=RANK.index)
+            one = pick or ("GCSE" if "GCSE" in words else min(words, key=RANK.index))
             t = _with_levels(phrase, [one])
             if len(t) <= TITLE_MAX:
                 return t
@@ -343,8 +345,12 @@ def expected(root):
             errors.append("games.json: %s has no search_phrase or description" % slug)
             continue
         words = level_words(cell)
+        pick = g.get("title_level")
+        if pick is not None and pick not in words:
+            errors.append("games.json: %s title_level %r is not a level its roster row lists (%s)" % (slug, pick, ", ".join(words)))
+            continue
         out["games/%s/index.html" % slug] = {
-            "slug": slug, "title": title_for(phrase, words),
+            "slug": slug, "title": title_for(phrase, words, pick),
             "description": description_for(practises, words),
             "canonical": SITE + "games/%s/" % slug}
     for g in games:
@@ -773,6 +779,15 @@ def selftest():
              "games/split-it/index.html: carries a robots noindex but is not in"),
             ("a NOINDEX slug in a listed section", lambda: edit(ROSTER, lambda t: t.replace("## Unlisted", "## Relisted", 1)),
              "NOINDEX: graph-sketcher is a listed roster row"),
+        ]
+        # title_level (FERMI-NO-HINTS): honoured, and held to the roster's levels
+        def fermi(d):
+            return next(g for g in d["games"] if g["slug"] == "fermi-lab")
+        faults += [
+            ("a title_level the roster row does not list", lambda: data(lambda d: fermi(d).update(title_level="Level 3")),
+             "fermi-lab title_level 'Level 3' is not a level"),
+            ("title_level dropped, the page keeping its title", lambda: data(lambda d: fermi(d).pop("title_level")),
+             "games/fermi-lab/index.html: title is"),
         ]
         # HERO-COUNT: the hero line's two numbers and its shape
         hero = "index.html"
