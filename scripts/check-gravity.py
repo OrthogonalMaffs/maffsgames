@@ -73,10 +73,8 @@ FALLING = re.compile(r'\b(falls?|falling|fell|dropped|drops|thrown|throws|projec
 CLASSIFIED = [
     ('games/estimation-golf/index.html', 'An object falls from rest', 'gravity:level4',
      'the Level 4 bank\'s falling object, v = gt'),
-    ('games/fermi-lab/index.html', 'Weight of 1 m\\u00b3 of water (N)', 'gravity:level4',
-     'the Level 4 bank\'s hydroelectric dam: the weight of a cubic metre of water'),
     ('games/fermi-lab/index.html', 'Q = P/(\\u03c1g\\u03b7h)', 'gravity:level4',
-     'the same item\'s answer note'),
+     'the Level 4 bank\'s hydroelectric dam: its answer note'),
     ('games/higher-power/index.html', 'Pi squared is approximately 9.87', 'other',
      'a fact line on the pi-squared card, naming g as a constant; no question uses it'),
     ('games/higher-power/index.html', 'razor_02', 'other',
