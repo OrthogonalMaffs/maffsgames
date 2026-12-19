@@ -80,3 +80,35 @@ h1, h2, h3, h4, button, input, select, textarea {
 code, kbd, samp, pre {
   font-family: var(--font-num);
 }
+
+/* The game column (canon §7.5.10; Jon, 16 Dec 2026, "needs to use more screen space", contract GAME-WIDTH).
+   One decision about how wide a game is, made here once. A game takes it by carrying data-game-width on <html>
+   (beside data-theme) and by NOT setting a max-width of its own on its container or panel; scripts/check-game-width.py
+   holds every page that opts in to that.
+
+   - --game-width: the column. 1100px on a large window, the whole window on a small one. A page's container is
+     border-box with its own padding, so this is the column's outer width; the content inside is the padding less.
+   - The panel inside the container fills it (a panel had its own 600-620px cap on most pages).
+   - Reading text keeps a comfortable measure, --reading-measure (70ch), on the column's left edge beside its labels
+     and headings (centred text under a left-aligned label reads as two columns): a question, a feedback line, a
+     worked step, a paragraph of a start screen. Answer buttons, option grids, the HUD and tables are not reading
+     text: they take the full column.
+   The large-screen layer (large-screen.js) zooms a window of 1500px or more as before; it never zooms a column
+   that is already as wide as the window, because the column is min(1100px, 100%) of what it is given. */
+:root[data-game-width] {
+  --game-width: min(1100px, 100%);
+  --reading-measure: 70ch;
+}
+:root[data-game-width] .container {
+  max-width: var(--game-width);
+  margin-inline: auto;
+}
+:root[data-game-width] .panel {
+  max-width: none;
+}
+:root[data-game-width] .menu-info p,
+:root[data-game-width] .qtext,
+:root[data-game-width] .fb-line,
+:root[data-game-width] .worked {
+  max-width: var(--reading-measure);
+}
