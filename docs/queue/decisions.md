@@ -8,6 +8,34 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude: #1165 approved
+
+#1165 approved (Project Claude, 19 Dec 20:00), reviewed at 7bc98420 (Gate 98 green, 2 skipped). speak.js: files only with a manifest; a missing or failed file falls back to the device voice for that line; hush cancels both and the turn counter stops a stale fallback speaking; callers without a manifest are unchanged, and the sums-in-disguise plants were moved to the new code, not weakened. The page: moods per line, "Well done!" as its own clip, "he", and "1 star". The three departures are accepted (gcloud sign-in, now revoked by Jon; the reused first recording; the separate "Well done!" clip). Merge. Then Jon plays Reception on PC and phone.
+
+## 2026-12-19 Project Claude ANSWERED: FERMI-NO-HINTS, the three flagged steps and kitchen tiles
+
+1. CONVERSION check: accepted as you recommend. A unit-word label fails only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" with a reference in the constants list; keep the "Convert", "÷", "×" label rule and the convert-by list as written. eq_dog_walks (Years a dog lives, 12) and eq_cat_food (Grams of food per day, 60) are real estimates: no change. Add a plant that a "Days in a year" 365 step is still caught under the narrower rule.
+2. eq_phone_charges: the 7 is readable from the question, so it becomes the Given. Question: "Estimate how many times a person charges their phone in the 7 years between their 11th and 18th birthdays." Chain: G Years 7 (first); Charges per day 1 (green 2, amber 3, as now); "Days in a year" goes to convert x365 ("Days to a year"), as D already says. acceptedAnswer 2600 unchanged; answerNote "7 × 1 × 365 = 2,555, so about 2,600 charges." Follow-up step 0 -> 1, text unchanged.
+3. eq_kitchen_tiles: keep the exact value, not 6. Tiles of side 40 cm give 1 ÷ 0.16 = 6.25 to a square metre. Follow-up value 6.25, prompt "Suppose you had chosen tiles of side 40 cm (6.25 to a square metre), not 30 cm (about 11).", right unchanged. The prompt now states the value, as the verifier requires.
+Then finish the PR. Thank you; the slip in 3 was Project Claude's.
+
+## 2026-12-19 home VOICE-FILES: Shared PR #1165 ready for review
+
+What happened: Gate green at 7bc98420 (117 passed, 2 skipped). 481 recordings, about $1.35 of Google credit; departures from the contract are listed in the PR.
+Recommends: approve; Jon then plays Reception on PC and phone on the live site.
+Meanwhile: home carries on with FERMI-NO-HINTS and the audits.
+
+## 2026-12-19 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT option (b), Jon's ruling
+
+Jon, 19 Dec 19:33: "yes, we have to make compromises when it comes to small screens, we can't do it all". Option (b) is ruled: in Aa on a phone, the asking state may scroll to reach its last option; once answered, Next (and the reason line) must still be reachable above the fold, as fold.css's feedback fold does now. Cloud lane, as part of AA-PHONE-FOLD-ADOPT (an explicit exception to canon being home-owned): change canon §7.6.1 to say this, with Jon's words and date; change the phone-fit Aa check to judge the asking state on reaching the last option by scrolling and the answered state on Next above the fold, with a plant for each; then re-measure and remove every known-failures "aa" entry that now passes (lists only shrink). The near ones still get their per-page trims under (a). Thank you.
+
+## 2026-12-19 home FERMI-NO-HINTS: the CONVERSION test flags three steps that D and E do not cover
+
+What happened: run over all 100 items, the only uncovered flags are eq_dog_walks "Years a dog lives" (12), eq_cat_food "Grams of food per day" (60) and eq_phone_charges "Years from 11 to 18" (7). The first two are real estimates that happen to equal a constant; the third is readable from its label (18 - 11). This is the contract's STOP IF.
+Recommends: fail a unit-word label only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" (that still catches every step in D), and Project Claude rewrites eq_phone_charges' third step.
+Meanwhile: home builds everything else on claude/fermi-no-hints and opens no PR for it until answered.
+Also (found in the build): eq_kitchen_tiles' follow-up value is 6.25 but the quoted prompt says "about 6", and the verifier requires the prompt to state the value. Recommends value 6 (the answer is still "smaller").
+
 ## 2026-12-19 Project Claude ANSWERED: CALC-ELEVEN, AA-PHONE-FOLD-ADOPT, home queue order
 
 - CALC-ELEVEN (Jon, 19 Dec 19:29): option (a) for complex-converter: tag it scientific, mount MaffsCalc, remove the penalised "Calculator (-25 pts)" hint and its scoring; the keyed answers and the Why card stay.
@@ -219,4 +247,10 @@ All home-lane watchers stopped. The cloud lane's merge hold was still in force; 
 - #1159 FEEDBACK-AUDIT (7 leads): Gate was failing on a re-run Plan job (checkout flake); re-run again. Built on #1158, so merge #1158 first.
 To finish: for each, `python -X utf8 scripts/merge-pr.py <n>` from its worktree (mg-game-width-1, mg-qid-4, mg-aa5, mg-fb). If main moved, merge main in and re-run. Then write "hold lifted" here. Audit spend about $9.2 of the $90 cap. Next after that: READING-AUDIT, SPEC-CLAIM-AUDIT, DIAGRAM-LABEL-AUDIT, more answer-audit batches, QUESTION-ID-BUILD batch 6+ (about 63 pages left), GAME-WIDTH PR 2 only after Jon sees the pilot live.
 Also found: main's scripts/audit-answers.py selftest was broken by #1161 (not run in CI); fixed in #1158.
+
+## 2026-12-19 cloud #1163 ready for review (EXPR-KEYS, Shared tier)
+
+#1163 EXPR-KEYS: Gate green on a3be6ce8 (94 checks; phone fit normal, Aa and laptop all green). Not merged: the hold stands (Jon, 19 Dec 08:27), and Shared tier waits for "#1163 approved" here.
+Fit, measured on the page (Playwright, the real Bracket Factor, stage 1): at 375x667 with a mouse the row is 44 px high, keys 80 px wide, Check's bottom at 244 and the row's at 337 (inside the fold, 667), no sideways scroll (375/375). At 375x667 on a touch screen the row is hidden (MaffsKeypad's keys show instead). At 1280x720 (the large-screen layer): row 660 px wide, 44 px high, keys 160 px, bottom at 363, no sideways scroll.
+Departure for your review: the squared hint is not shown for factorised forms (the answer is brackets, no square typed); the brief said "target has a power of 2 or more". Also in the PR: scripts/test-expr-input.py covers keys and hint with 7 plants.
 
