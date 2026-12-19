@@ -74,6 +74,11 @@ a.back-link:hover{color:var(--text)}
 /* The panel: three judges' cards, lit gold for a right answer. */
 .judges{display:flex;gap:.45rem;justify-content:center;background:var(--stage);border-radius:12px;padding:.4rem .6rem;border-bottom:4px solid var(--stage-edge)}
 .judge{flex:1 1 0;max-width:6.5rem;height:30px;border-radius:7px;border:2px solid var(--judge-edge);background:var(--judge);color:var(--judge-ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:.72rem;font-weight:700;letter-spacing:.06em}
+.bubble{align-self:center;max-width:100%;padding:.35rem .7rem;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);font-size:.9rem;line-height:1.35}
+.bubble:empty{display:none}
+.bubble .who{font-family:var(--font-num);font-size:.72rem;font-weight:700;letter-spacing:.06em;margin-right:.35rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.verdict{text-align:center;font-weight:700;margin:.2rem 0 .4rem}
 .judge.lit{background:var(--yes);border-color:var(--yes-edge);color:var(--yes-ink);box-shadow:0 0 12px 2px rgba(255,232,163,.55);animation:flip .4s ease-out both}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
 
@@ -186,7 +191,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudScore">0</div></div>
     </div>
     <div class="qcard" id="qcard">
-      <div class="judges" id="judges" role="img" aria-label="The panel of three judges"><div class="judge">JUDGE</div><div class="judge">JUDGE</div><div class="judge">JUDGE</div></div>
+      <div class="judges" id="judges" role="img" aria-label="The panel of three judges"><div class="judge">BRENDA</div><div class="judge">DAVE</div><div class="judge">CALC</div></div>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
       <div class="qtext" id="qtext"></div>
       <div class="ask-line"><h2 id="instr">Type your answer</h2><div class="msg" id="msg" aria-live="polite"></div></div>
       <div id="answer"></div>
@@ -197,9 +203,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   <div id="results" class="screen">
     <div class="results">
       <h2 id="resTitle">Round done</h2>
+      <p class="verdict" id="resVerdict"></p>
       <div class="final-score" id="resScore">0</div>
       <div class="final-of" id="resOf">marks out of 6</div>
-      <div class="judges res-judges" id="resJudges" aria-hidden="true"><div class="judge">JUDGE</div><div class="judge">JUDGE</div><div class="judge">JUDGE</div></div>
+      <div class="judges res-judges" id="resJudges" aria-hidden="true"><div class="judge">BRENDA</div><div class="judge">DAVE</div><div class="judge">CALC</div></div>
       <div class="stats" id="resStats"></div>
       <div class="res-btns">
         <button class="btn solid" id="nextRoundBtn" type="button">Next round</button>
@@ -258,11 +265,31 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   })();
 
   /* ---------- the judges ---------- */
+  // Jon's lines (18 Dec 2026), verbatim: [judge, line]. One judge speaks after each answer, never the same line twice running.
+  var JUDGE_NAMES = ['BRENDA', 'DAVE', 'CALC'];
+  var SAY = {
+    right: [[0, "I'm not crying. You're crying."], [0, 'Your nan would be so proud.'], [1, "That's a yes from me."], [1, 'Smashed it, mate.'], [2, 'BEEP. CORRECT.'], [2, 'THIS UNIT APPROVES.']],
+    wrong: [[0, 'Oh love. Nearly.'], [1, "It's a no. For now."], [2, 'DOES NOT COMPUTE.']]
+  };
+  var VERDICT = { all: "THREE YESES. You're going to the live shows!", most: "Two yeses. You're through to the next round.", few: 'The judges have spoken: have another go. The public loves a comeback.' };
+  var lastSaid = { right: -1, wrong: -1 };
+  function speak(ok) {
+    var key = ok ? 'right' : 'wrong', set = SAY[key], i;
+    var skip = set.length > 1 && lastSaid[key] >= 0;                 // never the line just said: draw from the rest, no redraw loop
+    i = Math.floor(Math.random() * (set.length - (skip ? 1 : 0)));
+    if (skip && i >= lastSaid[key]) i++;
+    lastSaid[key] = i;
+    var b = $('bubble'), who = document.createElement('span'), sr = document.createElement('span');
+    b.textContent = '';
+    sr.className = 'sr'; sr.textContent = ok ? 'Right. ' : 'Not quite. ';
+    who.className = 'who'; who.textContent = JUDGE_NAMES[set[i][0]];
+    b.appendChild(sr); b.appendChild(who); b.appendChild(document.createTextNode(set[i][1]));
+  }
   function judges(el, lit) {
     var cards = el.querySelectorAll('.judge');
     for (var i = 0; i < cards.length; i++) {
       cards[i].classList.toggle('lit', lit);
-      cards[i].textContent = lit ? 'YES' : 'JUDGE';
+      cards[i].textContent = lit ? 'YES' : JUDGE_NAMES[i];
       cards[i].style.animationDelay = lit && !reducedMotion() ? (i * 0.12) + 's' : '0s';
     }
   }
@@ -296,6 +323,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('instr').textContent = step.kind === 'signs' ? 'Choose the signs' : 'Type your answer';
     $('msg').textContent = Q.steps.length > 1 ? 'Part ' + (si + 1) + ' of ' + Q.steps.length : '';
     judges($('judges'), false);
+    $('bubble').textContent = '';
     if (step.kind === 'signs') buildSigns(); else buildExpr();
     MaffsLock.fresh($('answer'));
     window.scrollTo(0, 0);
@@ -327,6 +355,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('hudScore').textContent = marks;
     ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, question_text: Q.stem + (Q.steps.length > 1 ? ' | part ' + (si + 1) : ''), correct: ok });
     judges($('judges'), ok);
+    speak(ok);
     var last = si + 1 >= Q.steps.length;
     $('qcard').classList.add('fb-open');
     var fb = $('feedback');
@@ -370,7 +399,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var pbKey = 'hcf_best_' + stage, prev = parseInt(lsGet(pbKey) || '0', 10) || 0, pb = score > prev;
     if (pb) { ev('personal_best_set', { game_slug: SLUG, level: level, mode: 'stage-' + stage, score: score, previous_best: prev }); lsSet(pbKey, String(score)); }
     var through = score * 2 >= max;
-    $('resTitle').textContent = stage < LAST ? (through ? "You're through to the next round!" : 'Not quite through this time') : 'That is the final round done';
+    $('resTitle').textContent = stage < LAST ? 'Round ' + stage + ' done' : 'That is the final round done';
+    $('resVerdict').textContent = score === max ? VERDICT.all : score * 2 > max ? VERDICT.most : VERDICT.few;
     $('resScore').textContent = score;
     $('resOf').textContent = 'marks, out of ' + max + ' · Round ' + stage + ': ' + S.name;
     judges($('resJudges'), through);
