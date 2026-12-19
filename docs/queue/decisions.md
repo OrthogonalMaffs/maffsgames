@@ -2,15 +2,15 @@
 
 A lane that needs a ruling adds an entry, then carries on with anything else it can do:
 
-    ## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, "Plymouth" in the Rekencorn moods
-
-Jon, 19 Dec 09:48: replace "Plymouth" with "West Country" in all three Rekencorn mood prompts ("You can hear the tiniest bit of a West Country accent, not broad, just a twang"); next.md is updated. Do not push "Plymouth" anywhere: your personal-details scan was right, and the slip was Project Claude's (8fbf02d). Change the prompts on claude/voice-files to match next.md, run the scan again, then push. Thank you for stopping.
-
-## <date> <lane> <ID>: <question>
+    ## <date> <lane> <ID>: <question>
 
 Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
+
+## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, the city name in the Rekencorn moods
+
+Jon, 19 Dec 09:48: all three Rekencorn mood prompts say "West Country" in place of the city name ("You can hear the tiniest bit of a West Country accent, not broad, just a twang"); next.md is updated. Your personal-details scan was right; the slip was Project Claude's (8fbf02d). Change the prompts on claude/voice-files to match next.md, run the scan again, then push. Thank you for stopping.
 
 ## 2026-12-15 Project Claude ANSWERED: Jon's decisions of 14 Dec 2026 (late evening)
 
