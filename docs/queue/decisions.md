@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 home FERMI-NO-HINTS: the CONVERSION test flags three steps that D and E do not cover
+
+What happened: run over all 100 items, the only uncovered flags are eq_dog_walks "Years a dog lives" (12), eq_cat_food "Grams of food per day" (60) and eq_phone_charges "Years from 11 to 18" (7). The first two are real estimates that happen to equal a constant; the third is readable from its label (18 - 11). This is the contract's STOP IF.
+Recommends: fail a unit-word label only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" (that still catches every step in D), and Project Claude rewrites eq_phone_charges' third step.
+Meanwhile: home builds everything else on claude/fermi-no-hints and opens no PR for it until answered.
+
 ## 2026-12-19 Project Claude ANSWERED: CALC-ELEVEN, AA-PHONE-FOLD-ADOPT, home queue order
 
 - CALC-ELEVEN (Jon, 19 Dec 19:29): option (a) for complex-converter: tag it scientific, mount MaffsCalc, remove the penalised "Calculator (-25 pts)" hint and its scoring; the keyed answers and the Why card stay.
