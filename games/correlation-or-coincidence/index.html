@@ -595,7 +595,7 @@ const QUESTIONS = [
       if (b.dataset.cat === q.cat) b.classList.add('is-key');
       else if (b.dataset.cat === cat) b.classList.add('is-wrong');
     });
-    mfg('question_answered', { game_slug: SLUG, level: LEVEL, correct: ok, question_index: total });
+    mfg('question_answered', { game_slug: SLUG, level: LEVEL, correct: ok, question_index: total, question_id: q.id });
     if (ok) { score += BASE; correctN++; $('score').textContent = score; $('correctCount').textContent = correctN; }
     var fb = $('feedback');
     fb.className = 'feedback fb ' + (ok ? 'right' : 'wrong');

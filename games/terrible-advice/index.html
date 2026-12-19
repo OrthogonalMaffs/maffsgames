@@ -587,7 +587,8 @@ function handleAnswer(btn, isCorrect, q, shuffledOpts) {
         level: currentLevel,
         question_index: currentIndex + 1,
         correct: true,
-        attempts: attempts
+        attempts: attempts,
+        question_text: q.character.name + ' | ' + q.advice
       });
     }
 
@@ -610,7 +611,8 @@ function handleAnswer(btn, isCorrect, q, shuffledOpts) {
         level: currentLevel,
         question_index: currentIndex + 1,
         correct: false,
-        attempts: attempts
+        attempts: attempts,
+        question_text: q.character.name + ' | ' + q.advice
       });
     }
 
