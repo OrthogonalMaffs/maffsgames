@@ -18,7 +18,7 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     (answerFig, answerFigScale) rates Brilliant for each source figure. Every FIG entry is read by some item.
   - READABLE (FERMI-NO-HINTS, 19 Dec 2026): no scored step's reference is written in its label or the question, or is
     the product of two numbers there (or their quotient, in a label). CONVERSION: no scored step is a unit conversion
-    (a label starting with a unit and a conversion constant, or one carrying the working), and every convert entry is
+    (a label "<unit> in a/an/1 ..." or "<unit> per <unit>" with a conversion constant, or one carrying the working), and every convert entry is
     a known constant. NO HINTS: no step in any tier has a hint.
   - BUILT WORDS: an item that names a figure states it in its note (as the value, the scaled value, a
     percentage or "1 in N"), and the item's line in the page source never types it: the words are built
@@ -314,8 +314,10 @@ def check_givens(data, rep):
 
 # FERMI-NO-HINTS (19 Dec 2026): no scored step's answer can be read off the screen, in any tier.
 NUMBER = re.compile(r'\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?')
-UNIT_WORD = re.compile(r'(?i)^(seconds|minutes|hours|days|weeks|months|years|grams|kilograms|millilitres|litres|metres|'
-                       r'kilometres)\b')
+# A label that names a conversion: "<unit> in a/an/1 ..." or "<unit> per <unit>" (Project Claude, 19 Dec 20:00). A real
+# estimate that only happens to equal a constant ("Years a dog lives") is not one.
+UNITS = r'(?:second|minute|hour|day|week|month|year|gram|kilogram|millilitre|litre|metre|kilometre)s?'
+UNIT_WORD = re.compile(r'(?i)^' + UNITS + r' (?:in (?:a|an|1)\b|per ' + UNITS + r'\b)')
 CONSTANTS = (7, 12, 24, 52, 60, 365, 1000, 3600, 8760, 86400, 525600, 31536000)
 
 
