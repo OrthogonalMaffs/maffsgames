@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude ANSWERED: GAME-WIDTH, Jon has seen the pilot
+
+Jon, 19 Dec 08:47, on The Bracket Factor live: "bracket factor looks better with the new width". GAME-WIDTH PR 2 may go ahead.
+
 ## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, the city name in the Rekencorn moods
 
 Jon, 19 Dec 09:48: all three Rekencorn mood prompts say "West Country" in place of the city name ("You can hear the tiniest bit of a West Country accent, not broad, just a twang"); next.md is updated. Your personal-details scan was right; the slip was Project Claude's (8fbf02d). Change the prompts on claude/voice-files to match next.md, run the scan again, then push. Thank you for stopping.
