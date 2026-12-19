@@ -689,6 +689,17 @@ def clean(text):
     return re.sub(r'\s+', ' ', text.replace('§', ''))
 
 
+# Jon's judges' lines (BRACKET-JUDGES, 18 Dec 2026), verbatim and written here again, never read from the page.
+JUDGE_SAYS = {
+    'right': {'BRENDA': ["I'm not crying. You're crying.", 'Your nan would be so proud.'],
+              'DAVE': ["That's a yes from me.", 'Smashed it, mate.'],
+              'CALC': ['BEEP. CORRECT.', 'THIS UNIT APPROVES.']},
+    'wrong': {'BRENDA': ['Oh love. Nearly.'], 'DAVE': ["It's a no. For now."], 'CALC': ['DOES NOT COMPUTE.']},
+}
+VERDICTS = ["THREE YESES. You're going to the live shows!", "Two yeses. You're through to the next round.",
+            'The judges have spoken: have another go. The public loves a comeback.']
+
+
 def play_stage(page, st, size, out):
     w, h = size
     fold = h - 40
@@ -697,6 +708,10 @@ def play_stage(page, st, size, out):
     page.evaluate('HCF.ui.start(%d)' % st)
     expect = 0
     answered = 0
+    last_said = {'right': None, 'wrong': None}
+    names = page.evaluate("[...document.querySelectorAll('#judges .judge')].map(x => x.textContent)")
+    if names != ['BRENDA', 'DAVE', 'CALC']:
+        out.append('%s: the judges\' cards read %s, expected BRENDA, DAVE and CALC' % (where, names))
     for qn in range(6):
         page.wait_for_function("HCF.ui.state() === 'asking'", timeout=8000)
         q = page.evaluate('HCF.ui.question()')
@@ -774,6 +789,19 @@ def play_stage(page, st, size, out):
             fb = page.evaluate("""() => { const n = document.querySelector('.maffs-next, #nextBtn'), l = document.querySelector('.fb-line');
                 return { next: n ? n.getBoundingClientRect().bottom : null, line: l ? l.textContent : '', right: !!document.querySelector('.fb.done'),
                          panel: document.querySelector('.fb') ? document.querySelector('.fb').textContent : '' }; }""")
+            bub = page.evaluate("""() => { const b = document.getElementById('bubble'), r = b.getBoundingClientRect(), w = b.querySelector('.who');
+                return { who: w ? w.textContent : '', text: w ? b.textContent.replace(/^(Right|Not quite)\\. /, '').slice(w.textContent.length) : '',
+                         bottom: r.bottom, live: b.closest('[aria-live]') !== null, shown: r.height > 0, sw: document.documentElement.scrollWidth, iw: innerWidth }; }""")
+            cat = 'right' if ok else 'wrong'
+            if not bub['shown'] or bub['text'] not in JUDGE_SAYS[cat].get(bub['who'], []):
+                out.append('%s q%d (%s): the bubble reads %r by %r, not one of Jon\'s %s lines' % (where, qn, kind, bub['text'], bub['who'], cat))
+            elif bub['text'] == last_said[cat]:
+                out.append('%s q%d: the same %s line twice in a row (%r)' % (where, qn, cat, bub['text']))
+            last_said[cat] = bub['text']
+            if not bub['live']:
+                out.append('%s q%d: the bubble is not in a live region' % (where, qn))
+            if bub['bottom'] > fold + 0.5 or bub['sw'] > bub['iw']:
+                out.append('%s q%d: the bubble ends at %d (fold %d) or the page scrolls sideways' % (where, qn, bub['bottom'], fold))
             if fb['next'] is None or fb['next'] > fold + 0.5:
                 out.append('%s q%d (%s): Next is %s, below the fold (%d)' % (where, qn, kind, fb['next'], fold))
             if fb['right'] != ok:
@@ -796,6 +824,13 @@ def play_stage(page, st, size, out):
         out.append('%s: the leaderboard got %s, the marks were %d on %s' % (where, sub, expect, BOARD_OF[st]))
     if len(comp) != 1 or comp[0].get('score') != expect or comp[0].get('level') != 'gcse':
         out.append('%s: game_completed says %s, the marks were %d' % (where, comp, expect))
+    mm = re.search(r'out of (\d+)', page.inner_text('#resOf'))
+    want_v = None if not mm else (VERDICTS[0] if expect == int(mm.group(1)) else VERDICTS[1] if expect * 2 > int(mm.group(1)) else VERDICTS[2])
+    verdict = page.inner_text('#resVerdict')
+    if verdict not in VERDICTS:
+        out.append('%s: the results verdict reads %r, not one of Jon\'s three' % (where, verdict))
+    elif want_v and verdict != want_v:
+        out.append('%s: the verdict reads %r for %d marks, expected %r' % (where, verdict, expect, want_v))
     if int(page.inner_text('#resScore')) != expect:
         out.append('%s: the results screen shows %s, not %d' % (where, page.inner_text('#resScore'), expect))
     allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct', 'question_text'}
@@ -878,6 +913,10 @@ PLANTS = [
     ('an unbalanced round 6 (every question made one of each)', 'module',
      [("if (sub === 'neg') { p = -p; r = -r; } else if (sub === 'mix') {", "if (sub === 'neg') { p = -p; r = -r; } else if (sub !== 'zzz') {")], 'engine',
      r'(sign cases|kind|the bank has)'),
+    ('a judge line not Jon\'s (the page says "Smashed it, mate" differently)', 'page',
+     [("'Smashed it, mate.'", "'Smashing, mate.'")], 'play', r'not one of Jon'),
+    ('the same line twice in a row allowed (the page)', 'page',
+     [("if (skip && i >= lastSaid[key]) i++;", ""), ("i = Math.floor(Math.random() * (set.length", "i = Math.floor(0 * (set.length")], 'play', r'twice in a row'),
     ('a wrong step counted as a mark (the page)', 'page',
      [("answered++; if (ok) { rightCount++; marks++; }", "answered++; marks++; if (ok) { rightCount++; }")], 'play',
      r'(marks show|the leaderboard got|game_completed says)'),
