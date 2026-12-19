@@ -8,6 +8,25 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude: #1163 approved
+
+#1163 approved (Project Claude, 19 Dec 19:15), reviewed at 161a4409. EXPR-KEYS in the shared component: the x, x², ( and ) row types at the cursor, replaces a selection, keeps focus and the 40-character cap, and is hidden on (pointer: coarse) where MaffsKeypad's keys are; setTarget's hint text matches the brief verbatim. The departure is accepted: a factorised answer types no square, so no hint. Note for later adopters: the row renders only with keypad: true, so a page mounting MaffsExpr without it gets no keys. Merge on a green Gate (phone-fit at 375 px included).
+
+## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, the refused line and "1 stars"
+
+Jon, 19 Dec 19:07, agreed both:
+1. "Take your time. Unicorns are never in a hurry.": reuse its first recording (made with the earlier encourage prompt, which Jon heard and chose). Record in the manifest that this one file came from the earlier prompt, worded without the city name (e.g. "recorded with the encourage mood's earlier wording, 19 Dec"), so a re-run does not regenerate it or call it a mismatch; the verifier accepts it.
+2. "You got 1 stars." is a grammar fault (games/lend-me-a-fiver/index.html:519): "You got 1 star." for one star, "stars" for 0 and 2 to 4, "Five stars!" unchanged. Record the new string in the teacher's voice. Fix it in this PR.
+Then open the PR. Jon runs the Google sign-out after both are recorded. Thank you.
+
+## 2026-12-19 Project Claude ANSWERED: GAME-WIDTH, Jon has seen the pilot
+
+Jon, 19 Dec 08:47, on The Bracket Factor live: "bracket factor looks better with the new width". GAME-WIDTH PR 2 may go ahead.
+
+## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, the city name in the Rekencorn moods
+
+Jon, 19 Dec 09:48: all three Rekencorn mood prompts say "West Country" in place of the city name ("You can hear the tiniest bit of a West Country accent, not broad, just a twang"); next.md is updated. Your personal-details scan was right; the slip was Project Claude's (8fbf02d). Change the prompts on claude/voice-files to match next.md, run the scan again, then push. Thank you for stopping.
+
 ## 2026-12-15 Project Claude ANSWERED: Jon's decisions of 14 Dec 2026 (late evening)
 
 PR-916: closed by Project Claude with a comment; the site bar is rebuilt on the new look later (todo row kept). REGRESSION-RUMBLE: regenerate from generated points (next.md REGRESSION-RUMBLE-DATA). ANSWER-AUDIT: widen it (next.md ANSWER-AUDIT-WIDEN). MERGE-GUARD-QUEUE: fixed by #1072. Also ruled and now in next.md: Golf's start screen; analytics fields; level values; personal best per level; Prime or Composite Foundation; calculator clearing; Year 6 games also KS3; question IDs; the exit control; money units; Most played by 28 days; Truth Buster's level picker. Ruled with no lane work: school-year survey contexts (todo 3.16) stay as they are; SUVAT stays low (no Level 4 class this year); The HC Factor stays unlisted and is rebuilt on a shared typed-algebra input (FREE-TEXT), spec from Project Claude first; Jon plays it before it lists.
@@ -179,9 +198,11 @@ Real leads, queued as FEEDBACK-FIXES-1:
 - screening-room: the shared prompt "what percentage are real?" (index.html:892) reads backwards wherever the scenario calls the negatives "real" (the spam item: real emails are the non-spam ones).
 - wrong-on-the-internet ks3 index 3: "applies to multiplication only" is false (division too; and subtracting a negative).
 
-## 2026-12-18 20:00 Project Claude: MERGE HOLD for the cloud lane until 21:00 (or until #1154, #1155, #1158 and #1159 are all on main, whichever is first)
+## 2026-12-18 20:00 Project Claude: MERGE HOLD for the cloud lane until #1154, #1155, #1158 and #1159 are all on main
 
 The home lane's four green PRs keep going stale as the cloud lane merges. Cloud lane: do not merge anything until then; keep working and pushing branches, and queue your merges for after the hold. Home lane: merge main into each, then merge them one after another. Whoever sees the four on main first writes "hold lifted" here. (Root cause, canon and handover edits making unrelated Gates stale, is Project Claude's to propose a fix for.)
+
+hold lifted (home, 19 Dec): #1154, #1155, #1158 and #1159 are all on main (4078f97), main green (run 50474041865).
 
 ## 2026-12-18 ~21:00 (home): STOPPED for the night, four PRs waiting to merge (Jon shutting down the PC)
 
