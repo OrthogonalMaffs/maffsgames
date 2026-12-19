@@ -275,7 +275,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   var lastSaid = { right: -1, wrong: -1 };
   function speak(ok) {
     var key = ok ? 'right' : 'wrong', set = SAY[key], i;
-    do { i = Math.floor(Math.random() * set.length); } while (set.length > 1 && i === lastSaid[key]);
+    var skip = set.length > 1 && lastSaid[key] >= 0;                 // never the line just said: draw from the rest, no redraw loop
+    i = Math.floor(Math.random() * (set.length - (skip ? 1 : 0)));
+    if (skip && i >= lastSaid[key]) i++;
     lastSaid[key] = i;
     var b = $('bubble'), who = document.createElement('span'), sr = document.createElement('span');
     b.textContent = '';

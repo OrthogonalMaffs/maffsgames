@@ -916,7 +916,7 @@ PLANTS = [
     ('a judge line not Jon\'s (the page says "Smashed it, mate" differently)', 'page',
      [("'Smashed it, mate.'", "'Smashing, mate.'")], 'play', r'not one of Jon'),
     ('the same line twice in a row allowed (the page)', 'page',
-     [("while (set.length > 1 && i === lastSaid[key]);", "while (false);"), ("i = Math.floor(Math.random() * set.length);", "i = 0;")], 'play', r'twice in a row'),
+     [("if (skip && i >= lastSaid[key]) i++;", ""), ("i = Math.floor(Math.random() * (set.length", "i = Math.floor(0 * (set.length")], 'play', r'twice in a row'),
     ('a wrong step counted as a mark (the page)', 'page',
      [("answered++; if (ok) { rightCount++; marks++; }", "answered++; marks++; if (ok) { rightCount++; }")], 'play',
      r'(marks show|the leaderboard got|game_completed says)'),
