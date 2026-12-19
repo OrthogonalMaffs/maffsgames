@@ -1689,7 +1689,8 @@ function pickConclusion(el) {
     level: currentLevel,
     question_index: qIndex + 1,
     correct: isCorrect,
-    mode: q.type
+    mode: q.type,
+    question_text: q.scenario + ' | ' + q.optionA.label + ' | ' + q.optionB.label
   });
 
   // canon §7.6: a right answer moves on briskly; a wrong one shows the working and waits.

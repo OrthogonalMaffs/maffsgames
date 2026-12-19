@@ -932,7 +932,7 @@ function handleAnswer(btn, selected, q) {
 
   document.getElementById('scoreDisplay').textContent = `${points} pts`;
 
-  mfg('question_answered', {game_slug:'boolean-blitz', level:resolvedLevel, question_index: qIndex + 1, correct: correct});
+  mfg('question_answered', {game_slug:'boolean-blitz', level:resolvedLevel, question_index: qIndex + 1, correct: correct, question_text: q.expr});
 
   // Build walkthrough
   const stepsEl = document.getElementById('walkthroughSteps');
