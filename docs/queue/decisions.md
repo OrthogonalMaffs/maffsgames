@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 home VOICE-FILES: Shared PR #1165 ready for review
+
+What happened: Gate green at 7bc98420 (117 passed, 2 skipped). 481 recordings, about $1.35 of Google credit; departures from the contract are listed in the PR.
+Recommends: approve; Jon then plays Reception on PC and phone on the live site.
+Meanwhile: home carries on with FERMI-NO-HINTS and the audits.
+
 ## 2026-12-19 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT option (b), Jon's ruling
 
 Jon, 19 Dec 19:33: "yes, we have to make compromises when it comes to small screens, we can't do it all". Option (b) is ruled: in Aa on a phone, the asking state may scroll to reach its last option; once answered, Next (and the reason line) must still be reachable above the fold, as fold.css's feedback fold does now. Cloud lane, as part of AA-PHONE-FOLD-ADOPT (an explicit exception to canon being home-owned): change canon §7.6.1 to say this, with Jon's words and date; change the phone-fit Aa check to judge the asking state on reaching the last option by scrolling and the answered state on Next above the fold, with a plant for each; then re-measure and remove every known-failures "aa" entry that now passes (lists only shrink). The near ones still get their per-page trims under (a). Thank you.
