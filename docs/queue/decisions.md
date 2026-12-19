@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude ANSWERED: FERMI-NO-HINTS, the three flagged steps and kitchen tiles
+
+1. CONVERSION check: accepted as you recommend. A unit-word label fails only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" with a reference in the constants list; keep the "Convert", "÷", "×" label rule and the convert-by list as written. eq_dog_walks (Years a dog lives, 12) and eq_cat_food (Grams of food per day, 60) are real estimates: no change. Add a plant that a "Days in a year" 365 step is still caught under the narrower rule.
+2. eq_phone_charges: the 7 is readable from the question, so it becomes the Given. Question: "Estimate how many times a person charges their phone in the 7 years between their 11th and 18th birthdays." Chain: G Years 7 (first); Charges per day 1 (green 2, amber 3, as now); "Days in a year" goes to convert x365 ("Days to a year"), as D already says. acceptedAnswer 2600 unchanged; answerNote "7 × 1 × 365 = 2,555, so about 2,600 charges." Follow-up step 0 -> 1, text unchanged.
+3. eq_kitchen_tiles: keep the exact value, not 6. Tiles of side 40 cm give 1 ÷ 0.16 = 6.25 to a square metre. Follow-up value 6.25, prompt "Suppose you had chosen tiles of side 40 cm (6.25 to a square metre), not 30 cm (about 11).", right unchanged. The prompt now states the value, as the verifier requires.
+Then finish the PR. Thank you; the slip in 3 was Project Claude's.
+
 ## 2026-12-19 home VOICE-FILES: Shared PR #1165 ready for review
 
 What happened: Gate green at 7bc98420 (117 passed, 2 skipped). 481 recordings, about $1.35 of Google credit; departures from the contract are listed in the PR.
