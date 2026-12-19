@@ -18,6 +18,14 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-19 (home): FERMI-NO-HINTS (branch claude/fermi-no-hints; NOT in a PR, waits on decisions.md)
+
+- Contract saved verbatim: docs/handover/contracts/2026-12-19-fermi-no-hints.md. A to H are built.
+- verify-fermi-lab.py has four failures, all asked in decisions.md: three CONVERSION flags on steps D and E do not cover (eq_cat_food, eq_dog_walks, eq_phone_charges) and eq_kitchen_tiles' follow-up value 6.25 against its "about 6" prompt. Its self-test catches 21 of 21.
+- audit-answers.py no longer sends hints and now sends each item's conversion rows.
+- The only "hint" left in the page is the maffs-lock-hint marker, which check-answer-lock.py reads.
+- Next: apply the ruling, merge main, scan, push, PR, merge on a green Gate with scripts/merge-pr.py; then ANSWER-AUDIT-WIDEN, API-AUDITS, API-AUDITS-2 (Jon's order, decisions.md).
+
 ## 2026-12-18 (home): GAME-WIDTH PR 1, the rule and The HC Factor as the pilot (branch claude/game-width-1, Shared tier)
 
 - Contract saved verbatim: docs/handover/contracts/2026-12-18-game-width.md. PR 1 of the contract's PRs; it stops at Gate green for Project Claude's "#N approved", and Jon looks at The HC Factor before PR 2.

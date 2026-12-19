@@ -183,7 +183,7 @@ FIELD_MAP = {
     'sequence-solver': dict(text=['seq', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=['worked'], figure=[]),
     'scale-factor-scaling': dict(text=['Section: sec', 'p'], kind='mc_plus', options='d', key='c', strip=['s', 'mc'], figure=[]),
     'unit-converter': dict(text=['Section: sec', 'p'], kind='mc_plus', options='d', key='c', strip=['s', 'mc'], figure=[]),
-    'fermi-lab': dict(text=['question', 'chain'], kind='fermi', key='acceptedAnswer',
+    'fermi-lab': dict(text=['question', 'chain', 'convert'], kind='fermi', key='acceptedAnswer',
                       strip=['answerNote', 'answerFig', 'answerFigScale', 'eval_question', 'eval_answer'], figure=[]),
     'force-resolver': dict(text=['ctx', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=[], figure=[]),
     # The game shows the rule's name above the expression, then "<q> = ?", then the key and its first three
@@ -277,14 +277,18 @@ def table_text(t):
 
 
 def chain_text(chain):
-    """A Fermi chain's steps as the student sees them: label, unit and hint, never the reference or tolerance."""
+    """A Fermi chain's steps as the student sees them: label and unit, never the reference or tolerance."""
     lines = ['Work it out in these steps:']
     for k, st in enumerate(chain or [], 1):
         unit = (' (%s)' % st['unit']) if st.get('unit') else ''
-        hint = (' Hint: %s' % st['hint']) if st.get('hint') else ''
-        lines.append('%d. %s%s.%s' % (k, plain(st.get('label', '')), unit, hint))
+        lines.append('%d. %s%s.' % (k, plain(st.get('label', '')), unit))
     lines.append('Give your final estimate as a single number.')
     return '\n'.join(lines)
+
+
+def convert_text(rows):
+    """The unit conversions Fermi Lab applies itself, which the student is shown."""
+    return ' '.join('The game also applies: %s (%s %s).' % (c['label'], c['op'], '{:,}'.format(c['by'])) for c in rows or [])
 
 
 def field_text(q, spec, entry):
@@ -296,6 +300,8 @@ def field_text(q, spec, entry):
         return ''
     if name == 'chain':
         s = chain_text(v)
+    elif name == 'convert':
+        s = convert_text(v)
     elif isinstance(v, dict) and v and all(isinstance(x, (str, int, float)) and not isinstance(x, bool) for x in v.values()):
         s = '\n'.join('%s = %s' % (k, plain(x)) for k, x in v.items())   # a flat set of givens (A = 40, B = 65, a = 8)
     elif isinstance(v, dict):
