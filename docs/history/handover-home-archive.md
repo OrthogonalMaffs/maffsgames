@@ -1,5 +1,59 @@
 # Handover archive: home lane
 
+## Moved 2026-12-19 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
+## 2026-12-16 (home): ANSWER-AUDIT-WIDEN batch 3 (branch claude/answer-audit-widen-3, Medium tier, from docs/queue/next.md)
+
+- `scripts/audit-answers.py` FIELD_MAP gained five Further Maths games: characteristic-quest, eigenvalue-extractor, eigenvector-engine, dimension-checker, matrix-crunch (the matrix is now shown, as the item asked). New: a "=words" field spec for the game's fixed prompt line, and a list of strings (a system of equations) is sent one to a line. Self-test passes.
+- Run on Jon's key file: 157 questions, Sonnet agreed on all 157; no pass 2. Report docs/audits/answer-audit-2026-12-16.md. $0.18 for the report's run. Nothing in any bank changes.
+- Fault of mine, fixed: the first run did not send matrix-crunch's Cramer's-rule equations (they sit in the bank's "sys" and "ctx" fields), so 7 came back DISAGREE for a missing system, not a wrong key. I fixed the field list and re-ran all five (the first run cost $0.27; both runs about $0.45 in all). The report is the re-run's.
+- Still owed: formula-forge and formula-unlocked need their wording read; percentage-flip is typed; the rest of the listed games with banks (e.g. spot-the-muppet, terrible-advice, wrong-on-the-internet, factor-theorem, suvat, its-a-sine) each need their shape read.
+
+## 2026-12-18 (home): ANSWER-AUDIT-WIDEN batch 6 (same branch and PR as batch 5, claude/answer-audit-widen-5; Jon: more games a batch, one file a batch)
+
+- `scripts/audit-answers.py`: new kind `number` (a typed number, agreement within half a unit of the key's last decimal place, an integer key exact), dotted field names ("ans.opts", "post.text"), `{val}` distractor objects, a configurable `opt_text` for mc_obj, flat given-dicts and variable lists read as lines, and `need` (an item missing a required field is listed as not audited, never sent). Nine games mapped: its-just-base-60-bruv, maths-court, linear-equation-solver, wrong-on-the-internet (stage 1), its-a-sine, think-of-a-number, formula-plug-in, new-shapes, some-thingies.
+- Result (docs/audits/answer-audit-2026-12-18-b6.md): 928 questions sent, 0 disagree, 0 unclear, 0 error; one its-a-sine item resolved by Opus. Excluded: 324 some-thingies items (drawn, no spoken description) and 4 its-a-sine EXAMPLES entries (no question text).
+- Fault of mine, fixed: the first run sent some-thingies items that have no `say` text (pictures) and its-a-sine's EXAMPLES entries, so it reported 126 disagreements and 4 unclear that were a mapping fault, not the games. That run cost $2.62 and its report was discarded; `need` was added and the batch re-run ($0.80). Audits so far about $4.9 of the $60 cap (batches 1 to 6 including the wasted run).
+- Still unmapped, by shape: games with no key ("ungraded": factor-race, higher-power, percentage-flip, fraction-equivalence, prime-or-composite, correlation-or-coincidence), figure-dependent games (chart-interrogator, component-crusher, gradient-hunter, graph-sketcher, growth-and-decay, glorious-gantt, d-by-dx-why, shape-shifter, four-quadrant-explorer, seven-bridges, circle-theorem-spotter) and the generator games (about 30). Left for a later batch if wanted: suvat, i-dropped-my-ice-cream, probability-pioneer, better-value, spot-the-error, stat-attack, expectation-station, given-that.
+
+## 2026-12-18 (home): ANSWER-AUDIT-WIDEN batch 5 (branch claude/answer-audit-widen-5, Medium tier)
+
+- `scripts/audit-answers.py` gains the `mc_obj` kind (options are objects with a true/false flag; texts shuffled, the key is every option whose flag is true) and FIELD_MAP entries for spot-the-muppet and terrible-advice (the advice and a fixed "which option judges it correctly" line; the explanation is never sent). Self-test passes. 170 questions (120 + 50), Sonnet agreed on all 170, no pass 2. Report docs/audits/answer-audit-2026-12-18-b5.md (Jon, 18 Dec: each batch writes its own report file, so batch PRs never conflict; the new `--tag` option names it). Cost $0.22; audits so far about $1.5 of the $60 cap. Nothing in any bank changes.
+
+## 2026-12-16 (home): PHONE-OVERFLOW-TWO (branch claude/phone-overflow-two, Small tier, from docs/queue/next.md)
+
+- Trig Wars (todo 1.34): the battlefield canvas scales to its container (`max-width:100%; height:auto`, its drawing size unchanged), the game-ui grid is no wider than the screen and stacks to one column at 700px and under, and the top bar wraps. The title also shrinks on a phone (in Aa mode, with its wider letters, it was 331px at 320; my first normal-mode measurement missed that and the Aa phone-fit failed it, so I re-measured with the Aa preference set). Measured at 320x568, normal and Aa: scrollWidth 320 at load and after the briefing; angle, power and Fire are reachable and the shot area is visible.
+- Spec map: at 768px and under the heading and the table cells wrap (`overflow-wrap:anywhere`, the fixed ref and topic widths released); scrollWidth 320.
+- Removed the three `tier1_phone_overflow` entries (trig-wars load and start, spec-map load) and trig-wars' two sideways entries in `scripts/phone-fit-state.json` (normal and aa); I missed those first, and the PR's phone-fit failed them as stale (my fault, fixed in the same PR). Todo 1.34 moved word for word to docs/history/todo-done.md. Two /updates/ lines.
+- Per Jon (16 Dec), the Gate runs the verifiers; I measured only the two pages' width with one local browser load each.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## Moved 2026-12-19 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
+## 2026-12-16 (home): TODO-S1-TIDY (branch claude/todo-s1-tidy, Small tier, docs only, from docs/queue/next.md)
+
+- docs/todo.md section 1 now holds only faults a student or teacher can meet on a listed page: 1.26 (rewritten to point at REGRESSION-RUMBLE-DATA, with the wrong-answer note folded in), 1.34, 1.71 (rewritten to point at GANTT-REBUILD), GOLF-HEADER, LB-LEVELS, PERCENTAGE-FLIP-ART and the three remaining LAPTOP-START rows.
+- To docs/history/todo-done.md word for word: LAPTOP-START-FREE-DAILY-PIZZA (gone from the laptop known-failures) and LOCAL-BROWSER-PIN (AGENTS.md and local_browser.py exist; the helper already says to rely on the PR's phone-fit when the browser cannot be downloaded), with the earlier 1.26 and 1.71 text (1.71's relist checklist kept for the relist).
+- To a table at the end of section 4: ANALYTICS-FIELDS, ANALYTICS-SILENT-QUESTIONS, CI-DEPS-RUNTIME, 1.36, PRIME-OR-COMPOSITE-START, GOLF-START-ART, D-BY-DX-AA-MEASURE, SLIM-START. To section 6 (Content to review): 1.14.
+- Docs only; no game or script changes.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-16 (home): DAILY-GRID (branch claude/daily-grid, Small tier, from docs/queue/next.md)
+
+- `index.html`: Daily Fermi is now `a.daily-tile#dailyFermiCard` inside `#gameGrid`, built like a game card (Fermi Lab's cover, title, one line, Play), still not `a.game-card` so search, counts and badges never see it. The CSS for the tile lives in index.html (site.css is shared). `applyFilters` shows it in the Daily view only and keeps it last.
+- The Daily grid is six columns of two-wide tiles: five tiles read as three over two with the last two centred (no gap); a sixth (DAILY-TWO) fills the row with no change. Tablet: four columns, the odd last tile centred; phone: one column. The hidden cards sit in the grid too, so the centring is classed in `applyFilters` (`dg-start2`, `dg-mid`), not by `:nth-child`.
+- `verify-finder.py`: the tile is the grid's last child, matches a game card's width, border and shadow, has a cover, title and Play, and is not a `.game-card`; 2 new plants (drawn without the border, left outside the grid), 12 caught.
+- Line on /updates/.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-16 (home): FERMI-GIVENS (branch claude/fermi-givens, Medium tier, from docs/queue/next.md)
+
+- 25 Core items in `games/fermi-lab/index.html` rewritten as the brief set out (Project Claude's wording, Jon reviews by playing): each keeps at most one locked Given row (`given:true`, first in the chain, no hint, no tolerance, no input, no mark) and every other step is an estimate; the NEW steps carry the brief's hints and bands (green 1.5 / amber 2; people per household 1.3 / 1.6). Model answers, notes and follow-ups recomputed; follow-up steps moved where the chain shifted (pizza, window cleaners, cards, bin lorries). Where an item's wording differed from the brief's description I followed the brief.
+- Engine: a Given renders as a locked row, counts for no points and not in the green-steps total; the results table shows "Given" in its light column; the answer-lock hint skips it and puts the deliberately wrong value on the first typed step.
+- `verify-fermi-lab.py`: `check_givens` (no Core step says "the question tells you", at most one Given and it is first, the Given's value is in the question, every other step has a hint) plus 2 plants (17/17 caught); the page play and Daily play skip the Given.
+- Line on /updates/. Jon plays a few (the bin lorries first). DAILY-GRID follows.
+- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## Moved 2026-12-17 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
 ## 2026-12-16 (home): QUESTION-ID-BUILD batch 2 (branch claude/question-id-build-2, Medium tier)

@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18T16:55:13Z",
+ "as_of": "2026-12-18T21:17:43Z",
  "games": {
   "3-gon-line-up": 46,
   "52dle": 58,
@@ -9,6 +9,7 @@
   "better-value": 40,
   "binomial-blaster": 19,
   "boolean-blitz": 33,
+  "bracket-factor": 8,
   "cast-away": 157,
   "chart-interrogator": 35,
   "circle-theorem-spotter": 634,
@@ -35,7 +36,7 @@
   "escape-car-trap": 201,
   "escape-christmas-tree-fiasco": 59,
   "escape-comic-caper": 923,
-  "escape-hamster-heist": 950,
+  "escape-hamster-heist": 955,
   "escape-heatwave-mutiny": 221,
   "escape-it-vengeance": 23,
   "escape-kiln-disaster": 1005,
@@ -51,7 +52,7 @@
   "expected-damage": 83,
   "factor-race": 2409,
   "factor-theorem": 9,
-  "fermi-lab": 134,
+  "fermi-lab": 135,
   "force-resolver": 32,
   "formula-forge": 394,
   "formula-plug-in": 645,
@@ -74,7 +75,7 @@
   "its-just-base-60-bruv": 133,
   "its-on-sale": 59,
   "just-pythag-it-bruv": 57,
-  "lend-me-a-fiver": 13,
+  "lend-me-a-fiver": 15,
   "like-terms-collector": 3823,
   "linear-equation-solver": 166,
   "log-laws": 23,
@@ -116,7 +117,7 @@
   "test-the-claim": 3,
   "the-6-ps": 677,
   "the-perfect-prank": 12,
-  "think-of-a-number": 1106,
+  "think-of-a-number": 1107,
   "trig-identity-duel": 11,
   "trig-wars": 437,
   "trig-worms": 7,
@@ -131,5 +132,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44157
+ "total": 44174
 }

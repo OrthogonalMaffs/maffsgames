@@ -719,7 +719,7 @@ function showPhrase() {
     const btn = document.createElement('button');
     btn.className = 'option-btn';
     btn.textContent = opt;
-    btn.addEventListener('click', () => handleAnswer(btn, opt, hl));
+    btn.addEventListener('click', () => handleAnswer(btn, opt, hl, q.text + ' | ' + hl.phrase));   // the question as shown, held here so a later click never re-reads the queue
     optionsGrid.appendChild(btn);
   });
   MaffsLock.fresh(optionsGrid);   // a new phrase: a second click or Enter cannot answer it (canon 7.6.0)
@@ -761,7 +761,7 @@ function getDistractors(correctTopic, group) {
 }
 
 // Answer once (canon 7.6.0): the phrase is marked through MaffsLock, never by a CSS class alone.
-function handleAnswer(btn, chosen, hl) {
+function handleAnswer(btn, chosen, hl, askedText) {
   if (!MaffsLock.lock(optionsGrid)) return;
   // Disable all
   optionsGrid.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
@@ -788,7 +788,8 @@ function handleAnswer(btn, chosen, hl) {
       game_slug: 'word-problem-decoder',
       level: currentLevel,
       question_index: phraseIndex,
-      correct: isCorrect
+      correct: isCorrect,
+      question_text: askedText
     });
   }
 

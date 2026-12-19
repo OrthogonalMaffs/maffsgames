@@ -527,7 +527,7 @@ function handleAnswer(btn){
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
   document.querySelectorAll('.hint-btn').forEach(b=>b.classList.add('used'));
 
-  mfg('question_answered',{game_slug:'formula-forge',level:level,correct:ok,question_index:total});
+  mfg('question_answered',{game_slug:'formula-forge',level:level,correct:ok,question_index:total,question_text:(q.ctx||'Stage '+q.stage)+' | '+q.formula+' | '+q.subject});
   if(ok){
     btn.classList.add('correct');
     const penalty=hintsUsed*H_COST;

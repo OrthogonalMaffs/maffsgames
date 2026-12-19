@@ -786,7 +786,7 @@ function handleTap(card, argIdx){
     document.getElementById('scoreTotal').textContent = qIndex + 1;
 
     // Analytics
-    mfg('question_answered',{game_slug:'maths-court',level:currentLevel,question_index:qIndex+1,correct:true,attempts:attempts});
+    mfg('question_answered',{game_slug:'maths-court',level:currentLevel,question_index:qIndex+1,correct:true,attempts:attempts,question_text:q.problem+' | '+q.topic});
 
   } else {
     // Incorrect
@@ -796,7 +796,7 @@ function handleTap(card, argIdx){
     card.classList.add('disabled');
 
     // Analytics
-    mfg('question_answered',{game_slug:'maths-court',level:currentLevel,question_index:qIndex+1,correct:false,attempts:attempts});
+    mfg('question_answered',{game_slug:'maths-court',level:currentLevel,question_index:qIndex+1,correct:false,attempts:attempts,question_text:q.problem+' | '+q.topic});
 
     if(attempts < 2){
       MaffsLock.fresh(row);   // the second attempt: a double-click on the wrong card cannot spend it
