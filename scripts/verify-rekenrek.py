@@ -33,6 +33,8 @@ PLANTS = [
     ('values not kept to 0..10', "return v > 0 ? (v < BEADS ? v : BEADS) : 0;", "return v > 0 ? (v < 9 ? v : 9) : 0;"),
     ('a tap on a bead already left of v not stepping back', "nv = i > v ? i : i - 1;", "nv = i > v ? i : i;"),
     ('beads sliding for longer than 300 ms', None, None),   # CSS: handled in plants_css
+    ('the bead gradients left out (the fill points at nothing)', "root_.appendChild(defs);", ""),
+    ('two rekenreks sharing gradient ids', "var id = 'mrk' + (++uid), defs", "var id = 'mrk1', defs"),
 ]
 CSS_PLANT = ('beads sliding for longer than 300 ms', '.mrk-bead { transition: transform .22s ease-out; }', '.mrk-bead { transition: transform .6s ease-out; }')
 
@@ -128,6 +130,31 @@ def check(base, source=None, css=None, quick=False):
                         if got['top'] != rule(v, i) or got['bottom'] != 0 or got['total'] != rule(v, i):
                             if bad('%s: one row from %d, tap bead %d: got %r, the rule says %d' % (tag, v, i, got, rule(v, i))): return errs
                             break
+            # colours: beads 1-5 red, 6-10 white, AA against the frame
+            col = page.evaluate("""() => { const f = getComputedStyle(document.querySelector('#host .mrk-frame')).fill;
+              // each bead's body is filled with its own gradient: resolve it and read the middle stop (the token colour)
+              const c = i => { const b = document.querySelectorAll('#host .mrk-red, #host .mrk-white')[i], u = (b.getAttribute('fill') || '').match(/^url\\(#(.+)\\)$/);
+                const g = u && document.getElementById(u[1]); const st = g ? g.querySelectorAll('stop') : [];
+                return st.length === 3 && g.tagName === 'radialGradient' ? getComputedStyle(st[1]).stopColor : 'unresolved: ' + b.getAttribute('fill'); };
+              return {frame: f, beads: Array.from({length: 10}, (_, i) => c(i))}; }""")
+            fr = rgb_of(col['frame'])
+            for i, cc in enumerate(col['beads']):
+                c = rgb_of(cc)
+                if c is None:
+                    bad('%s: bead %d fill does not resolve to a gradient with three stops (%s)' % (tag, i + 1, cc))
+                    break
+                if (i < 5 and c[0] < 200 or i >= 5 and min(c) < 240) or contrast(c, fr) < 4.5:
+                    bad('%s: bead %d colour %s against the frame %s (%.2f:1; beads 1-5 red, 6-10 white, 4.5:1)' % (tag, i + 1, cc, col['frame'], contrast(c, fr)))
+                    break
+            # the bead's parts, in order, the new shapes taking no pointer events; ids unique across rekenreks
+            parts = page.evaluate("""() => { const g = document.querySelector('#host .mrk-bead'); const ids = [...document.querySelectorAll('[id^="mrk"]')].map(e => e.id);
+              return {cls: [...g.children].map(e => e.getAttribute('class')), pe: [...g.querySelectorAll('.mrk-shadow,.mrk-band,.mrk-shine')].map(e => getComputedStyle(e).pointerEvents),
+                      dup: ids.length !== new Set(ids).size, filters: document.querySelectorAll('#host filter, #host [filter]').length}; }""")
+            if parts['cls'][0] != 'mrk-shadow' or parts['cls'][1] not in ('mrk-red', 'mrk-white') or parts['cls'][-1] != 'mrk-hit' or 'mrk-band' not in parts['cls'] or 'mrk-shine' not in parts['cls']:
+                bad('%s: a bead is not shadow, body, bands, highlight, hit rect: %r' % (tag, parts['cls']))
+            if any(p != 'none' for p in parts['pe']): bad('%s: a shadow, band or highlight takes pointer events: %r' % (tag, parts['pe']))
+            if parts['dup']: bad('%s: two rekenreks share an id (gradients clash)' % tag)
+            if parts['filters']: bad('%s: an SVG filter on a bead' % tag)
             if quick:
                 ctx.close(); continue
             # set/get round trip
@@ -141,16 +168,6 @@ def check(base, source=None, css=None, quick=False):
                 if any(xs[k] >= xs[k + 1] for k in range(9)): bad('%s: top row beads out of order at v=%d' % (tag, v))
                 if 0 < v < 10 and not (xs[v] - xs[v - 1] > 1.5 * pitch):
                     bad('%s: no gap between the pushed and the waiting beads at v=%d' % (tag, v))
-            # colours: beads 1-5 red, 6-10 white, AA against the frame
-            col = page.evaluate("""() => { const f = getComputedStyle(document.querySelector('#host .mrk-frame')).fill;
-              const c = i => getComputedStyle(document.querySelectorAll('#host .mrk-bead ellipse')[i]).fill;
-              return {frame: f, beads: Array.from({length: 10}, (_, i) => c(i))}; }""")
-            fr = rgb_of(col['frame'])
-            for i, cc in enumerate(col['beads']):
-                c = rgb_of(cc)
-                if (i < 5 and c[0] < 200 or i >= 5 and min(c) < 240) or contrast(c, fr) < 4.5:
-                    bad('%s: bead %d colour %s against the frame %s (%.2f:1; beads 1-5 red, 6-10 white, 4.5:1)' % (tag, i + 1, cc, col['frame'], contrast(c, fr)))
-                    break
             # onChange: taps, not set()
             page.evaluate("() => { changes.length = 0; rk.set(2, 2); }")
             if page.evaluate('() => changes.length') != 0: bad('%s: set() fired onChange' % tag)

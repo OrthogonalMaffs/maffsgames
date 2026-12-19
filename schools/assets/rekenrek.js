@@ -19,13 +19,24 @@
 
    Every bead's tap area is at least 44 CSS px tall and as wide as the bead pitch (extended vertically on narrow screens),
    and works with touch, mouse and pen (pointer events). Beads slide in under 300 ms, and not at all with prefers-reduced-motion.
-   Colours come from site.css's tokens (rekenrek.css): red beads --tomato, white beads --white, on an --ink frame. */
+   Colours come from site.css's tokens (rekenrek.css): red beads --tomato, white beads --white, on an --ink frame.
+
+   THE BEAD (BEAD-SHADING, 19 Dec 2026). Each bead is, in order: a soft shadow (the body's ellipse, 3 units down, dark, .35), the
+   body (class mrk-red / mrk-white, filled with a radial gradient lit from the top left: a lighter tint, the token colour,
+   a darker shade at the rim), a short dark band at each end where the wire enters and leaves, a small white highlight at the
+   top left, and the hit rect, last. Shapes and gradients only, no SVG filters. Each rekenrek has its own <defs>, ids prefixed
+   mrk<N>-, so two on one page never share a gradient. */
 (function (root) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   var VW = 1000, BAND = 150, GAP = 20, PAD = 20;      // viewBox units
   var X0 = 50, X1 = 950, PITCH = 76, BEADS = 10;       // the wire runs X0..X1; a bead is one PITCH wide
   var MIN_HIT = 44;                                     // CSS px
+  var RX = PITCH / 2 - 4, RY = 38;                      // a bead's body
+  var uid = 0;                                          // one per rekenrek: its gradient ids
+  // The tint and shade stops are derived from the tokens: red = --tomato #ef5843 lightened to #ff9d8a and darkened to #b8321f;
+  // white = --white #fffdfa lightened to #ffffff and darkened to the warm grey #cfc6b8. The middle stop is the token itself (CSS var).
+  var GRAD = [['red', '#ff9d8a', 'var(--tomato, #ef5843)', '#b8321f'], ['white', '#ffffff', 'var(--white, #fffdfa)', '#cfc6b8']];
 
   function svg(tag, attrs, cls) {
     var n = document.createElementNS(NS, tag);
@@ -44,6 +55,17 @@
     var VH = PAD * 2 + rows * BAND + (rows - 1) * GAP;
 
     var root_ = svg('svg', { viewBox: '0 0 ' + VW + ' ' + VH, preserveAspectRatio: 'xMidYMid meet', role: 'img' }, 'mrk');
+    var id = 'mrk' + (++uid), defs = svg('defs', {});
+    GRAD.forEach(function (gr) {
+      var g = svg('radialGradient', { id: id + '-' + gr[0], cx: '.35', cy: '.3', r: '.75' });
+      [[0, gr[1]], [.45, gr[2]], [1, gr[3]]].forEach(function (st) {
+        var n = svg('stop', { offset: st[0] });
+        n.style.stopColor = st[1];
+        g.appendChild(n);
+      });
+      defs.appendChild(g);
+    });
+    root_.appendChild(defs);
     root_.appendChild(svg('rect', { x: 0, y: 0, width: VW, height: VH, rx: 28 }, 'mrk-frame'));
     var beads = [[], []], hits = [[], []];
     function cy(r) { return PAD + BAND / 2 + r * (BAND + GAP); }
@@ -52,7 +74,12 @@
       root_.appendChild(svg('line', { x1: X0 - 20, x2: X1 + 20, y1: cy(r), y2: cy(r) }, 'mrk-wire'));
       for (var i = 1; i <= BEADS; i++) {
         var g = svg('g', {}, 'mrk-bead');
-        g.appendChild(svg('ellipse', { cx: 0, cy: 0, rx: PITCH / 2 - 4, ry: 38 }, i <= 5 ? 'mrk-red' : 'mrk-white'));
+        var kind = i <= 5 ? 'red' : 'white';
+        g.appendChild(svg('ellipse', { cx: 0, cy: 3, rx: RX, ry: RY }, 'mrk-shadow'));
+        g.appendChild(svg('ellipse', { cx: 0, cy: 0, rx: RX, ry: RY, fill: 'url(#' + id + '-' + kind + ')' }, 'mrk-' + kind));
+        g.appendChild(svg('rect', { x: -RX + 1, y: -5, width: 11, height: 10 }, 'mrk-band'));
+        g.appendChild(svg('rect', { x: RX - 12, y: -5, width: 11, height: 10 }, 'mrk-band'));
+        g.appendChild(svg('ellipse', { cx: -RX * .38, cy: -RY * .45, rx: RX * .3, ry: RY * .17 }, 'mrk-shine'));
         var h = svg('rect', { x: -PITCH / 2, y: -BAND / 2, width: PITCH, height: BAND }, 'mrk-hit');
         h.setAttribute('data-row', r); h.setAttribute('data-bead', i);
         g.appendChild(h);
