@@ -4,6 +4,27 @@ History only, never loaded by default (contract CTX, 8 Oct 2026). `docs/handover
 and the last three entries; older entries move here, newest first, unchanged.
 
 
+## Moved 2026-12-19 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2026-12-16 (cloud): NEW-LOOK-REST (the rest of NOT_YET onto the cream theme; Medium tier; branches claude/new-look-rest-batch-N)
+Done and merged: 21 games to #1077, then #1099-#1111, batches #1114, #1117, #1118, #1119, #1121, #1122. check-asset-styles' fixtures (#1111), check-site-nav's dark case (#1121) and check-aa-everywhere's font plant (#1122) were made synthetic, because each leaned on a game that went cream. NOT_YET holds only graph-sketcher and curling-friction, excepted by the contract (their rebuild rows). Contracts in docs/history/contracts/. verify-normal-navigator needs esprima (CI only here).
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-16 (cloud): PER-PAGE-DEPS (a merge to one game stops sending other games' PRs back; Shared tier; branch claude/per-page-deps; contract `docs/handover/contracts/2026-12-16-per-page-deps.md`)
+Root cause: ci-deps.py's map said which files a check reads, not whether it judges each page alone. Class check: shared map and guard. Done: `# ci-deps: per-page` token, `per_page` in the map, `overlap_gate()` drops other pages' files for those checks (strict if the PR changes a shared file the check reads), 17 of 23 checks declared after reading them (4 cross-page, 2 doubtful left out), 6 selftest cases and 4 plants, canon §7.8.3 and §12. Next: Gate green, "ready for review" in decisions.md, poll every 5 minutes.
+
+## 2026-12-16 (cloud): PLAN-SPEED (an ordinary PR's Plan job from about 4 minutes to about 40 seconds; Shared tier; branch claude/plan-speed; contract `docs/handover/contracts/2026-12-16-plan-speed.md`)
+Root cause: not the self-tests the brief named but ci-deps.py's dependency map, re-parsing every imported module per verifier (3,787 parses) and re-scanning pages (95,230): 190 s. Class check: shared (every PR, push and the worst-case test use that map), so the fix is in the map. Done: `_script_facts` and `_page_ops` cache each file's facts per process, map 190 s to 6 s and identical for all 257 scripts; Plan timeout 10, PR-budget 5; PR-budget variance (VARIANCE 1.35, from 16,617 timed runs) with two self-test plants; PLAN-MAP-ONCE row rewritten; canon §12 entry; CI-SPEED's contract moved to history. Not built: the contract's logic/data split of the proofs (saves about 12 s; PR body asks). Merged 16 Dec as 39b037e (#1095, merge-pr.py); main's run 49745416695 success.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-16 (cloud): SMART-GUARD (merge-pr.py (a'') refuses only when main's merges since the checks began touch what they read; Shared tier; branch claude/smart-guard; contract `docs/handover/contracts/2026-12-16-smart-guard.md`)
+Root cause: (a'') compared timestamps only, so any merge, a docs edit included, made a 35-minute phone-fit run stale (#1078 refused five times on 15 Dec). Class check: one shared guard; fixed in `check_fresh`'s caller, not per PR. `check_overlap` reads main's commits since the head (compare), the PR's files and the ci-deps map; anything unreadable is stale. Review (Project Claude): `_own_game` removed, so the always-run checks count any game's files; apply-start-art stays strict; the (a'') rule is in canon 7.8.3. Merged 16 Dec as 10419c0 (#1096, merge-pr.py); main's run 49753409786 success. PER-PAGE-DEPS follows NEW-LOOK-REST.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-15 (cloud): AA-EVERYWHERE (one Aa toggle and OpenDyslexic on every game, escape room and teacher page; Small tier; branch claude/aa-everywhere)
+Root cause: the Aa mode was per-page, so some pages had no toggle, two had a second one and the rooms never used OpenDyslexic. Class check: shared layer, so the spacing lives in `schools/assets/opendyslexic.css` (`--aa-lh`) and `scripts/check-aa-everywhere.py` holds it. Done: Complex Converter toggle; rooms and Perfect Prank on OpenDyslexic with their spacing kept; second button removed from Spot the Error and Word Problem Decoder; page-wide spacing; 11 inline line-heights made `var(--aa-lh,..)`; per-page `--aa-lh` on spot-the-muppet, spot-the-error, proof-builder, coordinate-geometry-dash and the three eigen pages; word-problem-decoder's stale sideways entries removed; check-aa-flag.py's no-toggle case is a planted copy. Next: PLAN-SPEED, SMART-GUARD, NEW-LOOK-REST (games touched here may conflict on rebase).
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## Moved 2026-12-18 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
 ## 2026-12-15 (cloud): CI-SPEED (PRs start only the jobs they select, pushes to main check their own change, the full run is the nightly (schedule 01:47 UTC plus an optional dispatch); Shared tier; branch claude/ci-speed; contract `docs/handover/contracts/2026-12-15-ci-speed.md`)

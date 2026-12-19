@@ -26,6 +26,13 @@
 - The only "hint" left in the page is the maffs-lock-hint marker, which check-answer-lock.py reads.
 - Next: merge on a green Gate with scripts/merge-pr.py; then ANSWER-AUDIT-WIDEN, API-AUDITS, API-AUDITS-2 (Jon's order, decisions.md).
 
+## 2026-12-19 (home): VOICE-FILES (branch claude/voice-files, Shared tier)
+
+- 481 recorded lines (10.2 MB) under games/lend-me-a-fiver/voice/ from tools/voice/generate.py; speak.js plays them when a page passes a manifest, device voice otherwise. Canon section 12 VOICE-FILES.
+- Gemini voices refused the API key (403), so the run used Jon's gcloud sign-in (installed at ~/google-cloud-sdk); the sign-in is to be revoked after the run.
+- Jon, 19 Dec 19:07: the encourage line the API refuses ("Take your time. ...") keeps its first recording, noted in the script and manifest; "You got 1 stars." is now "You got 1 star." and recorded.
+- Stops at Gate green for Project Claude's approval. Jon still has to play Reception on PC and phone, and to run the gcloud sign-out.
+
 ## 2026-12-18 (home): GAME-WIDTH PR 1, the rule and The HC Factor as the pilot (branch claude/game-width-1, Shared tier)
 
 - Contract saved verbatim: docs/handover/contracts/2026-12-18-game-width.md. PR 1 of the contract's PRs; it stops at Gate green for Project Claude's "#N approved", and Jon looks at The HC Factor before PR 2.

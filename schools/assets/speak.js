@@ -17,6 +17,13 @@
                                 and {queue: true} adds it after what is being spoken instead of cancelling it.
                                 With no opts the call is exactly as before.
      MaffsSpeak.hush()          stops speaking
+
+   Recorded files (VOICE-FILES, 19 Dec 2026), only for a page that passes init({manifest: url}):
+     The manifest is {files: {mood: {exact text: file name}}}; the files sit beside it. They are plain files served with
+     the page, so nothing is sent from the device. Once the manifest has loaded, available() is true.
+     say(text, {mood}) plays that mood's file for the text; {parts: [..]} names files played one after another in place
+     of one for the whole text. A missing or failed file uses the device voice for that line, silently. queue and hush
+     apply to files as to speech. Without a manifest nothing here changes anything.
 */
 (function (root) {
   'use strict';
@@ -32,25 +39,91 @@
         .concat(local.filter(function (v) { return /^en/i.test(v.lang || ''); }), local);
       voice = pref[0] || null;
     } catch (e) { voice = null; }
-    if (button) button.hidden = !voice;
-    var now = !!voice;
+    if (button) button.hidden = !voice && !files;
+    announce();
+  }
+
+  var files = null, base = '', player = null, pending = [], playing = false, turn = 0;
+
+  function hush() {
+    turn++; pending = []; playing = false;
+    try { if (player) player.pause(); } catch (e) {}
+    try { if (synth) synth.cancel(); } catch (e2) {}
+  }
+
+  function announce() {
+    var now = !!voice || !!files;
     if (now !== last) {
       last = now;
-      for (var j = 0; j < listeners.length; j++) { try { listeners[j](now); } catch (e2) {} }
+      for (var j = 0; j < listeners.length; j++) { try { listeners[j](now); } catch (e) {} }
     }
   }
 
-  function hush() { try { if (synth) synth.cancel(); } catch (e) {} }
+  function load(url) {
+    if (typeof root.XMLHttpRequest !== 'function' || typeof root.Audio !== 'function') return;
+    try {
+      var x = new root.XMLHttpRequest();
+      x.open('GET', url);
+      x.onload = function () {
+        var m = null;
+        try { if (x.status === 200) m = JSON.parse(x.responseText); } catch (e) {}
+        if (!m || !m.files) return;
+        files = m.files;
+        base = url.slice(0, url.lastIndexOf('/') + 1);
+        player = new root.Audio();
+        announce();
+      };
+      x.send();
+    } catch (e) {}
+  }
 
-  function say(text, opts) {
-    if (!synth || !voice || voice.localService !== true || !text) return;
-    if (!(opts && opts.queue === true)) hush();
+  // One line, by the device voice; done() runs when it has been said (at once when there is no voice).
+  function device(text, opts, done) {
+    if (!synth || !voice || voice.localService !== true) { if (done) done(); return; }
     var u = new root.SpeechSynthesisUtterance(text);
     u.voice = voice;
     u.lang = voice.lang;
     if (opts && typeof opts.pitch === 'number') u.pitch = opts.pitch;
     if (opts && typeof opts.rate === 'number') u.rate = opts.rate;
+    if (done) { u.onend = done; u.onerror = done; }
     synth.speak(u);
+  }
+
+  function next() {
+    var job = pending.shift();
+    if (!job) { playing = false; return; }
+    playing = true;
+    var mine = turn, settled = false;
+    function done() { if (mine === turn && !settled) { settled = true; next(); } }
+    function failed() { if (mine === turn && !settled) { settled = true; device(job.text, job.opts, function () { if (mine === turn) next(); }); } }
+    if (!job.file) { failed(); return; }
+    player.onended = done;
+    player.onerror = failed;
+    player.src = base + job.file;
+    var p = player.play();
+    if (p && p.catch) p.catch(failed);
+  }
+
+  function record(text, opts) {
+    var by = files[(opts && opts.mood) || ''] || {};
+    var parts = (opts && opts.parts) || [text];
+    var all = parts.every(function (t) { return Object.prototype.hasOwnProperty.call(by, t); });
+    if (all) parts.forEach(function (t) { pending.push({ text: t, opts: opts, file: by[t] }); });
+    else pending.push({ text: text, opts: opts, file: null });
+    if (!playing) next();
+  }
+
+  function say(text, opts) {
+    if (!text) return;
+    var queue = !!(opts && opts.queue === true);
+    if (files) {
+      if (!queue) hush();
+      record(text, opts);
+      return;
+    }
+    if (!synth || !voice || voice.localService !== true) return;
+    if (!queue) hush();
+    device(text, opts);
   }
 
   function start() {
@@ -69,8 +142,9 @@
       if (button) button.hidden = true;
       start();
       if (synth) pickVoice();
+      if (opts && opts.manifest) load(opts.manifest);
     },
-    available: function () { return !!voice; },
+    available: function () { return !!voice || !!files; },
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     say: say,
     hush: hush
