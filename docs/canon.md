@@ -3821,3 +3821,7 @@ Reason. The device voice was flat (Jon, 18 Dec). Every line the game can speak i
 Making them. Run by hand on Jon's machine only. Gemini voices refuse a plain API key, so the script uses Jon's own `gcloud auth application-default login` token and takes `--project`; revoke the sign-in after a run. A file's name is a hash of model, voice, mood and text, so only new or changed lines are made again, and `verify-lend-me-a-fiver.py` fails a line with no current recording. "Well done!" is one recording played before the explanation.
 
 One kept recording (Jon, 19 Dec). The API refuses "Take your time. Unicorns are never in a hurry." with the current encourage prompt, so that file is the one made with the prompt's earlier wording. `EARLIER` in the script names it, the manifest notes it under `earlier`, and it is never made again. With one star the game says "You got 1 star."
+
+## FERMI-NO-HINTS: nothing in Fermi Lab can be read off the screen (19 Dec 2026)
+
+Reason (Jon, 18 Dec). Hints were free and handed over answers, and conversion factors are not estimates. No step in any tier has a hint. A scored step is never a unit conversion: the item lists it under `convert` and the game applies it in a locked "Converted" row. `chainProduct` in the page and `model_product` in the verifier are the only places a chain is worked out. `verify-fermi-lab.py` tests the property (READABLE, CONVERSION, NO HINTS), not a phrase. A page with no level starts at Core Maths.
