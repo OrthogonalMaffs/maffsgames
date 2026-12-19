@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 home ANSWER-AUDIT-WIDEN batch 7: Boolean Blitz offers a right answer as a wrong one
+
+What happened: QUESTIONS #24 (not-A.B.C + A.B.C + A.B.not-C) is keyed B(A + C) and offers "AB + BC" as a distractor; the two are equal (checked on all 8 rows). The other 401 answers agree (two "unclear" are 4/3 and 5/3 against 1.33 and 1.67).
+Recommends: replace that distractor with "AB + AC" (not equal to the key), in a small fix PR.
+Meanwhile: home carries on with the next audit batch; no bank changed.
+
 ## 2026-12-19 Project Claude ANSWERED: FERMI-NO-HINTS, title and description (#1167)
 
 Option (a), done through the generator, not around it.
