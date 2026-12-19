@@ -17,6 +17,7 @@ Jon, 19 Dec 19:33: "yes, we have to make compromises when it comes to small scre
 What happened: run over all 100 items, the only uncovered flags are eq_dog_walks "Years a dog lives" (12), eq_cat_food "Grams of food per day" (60) and eq_phone_charges "Years from 11 to 18" (7). The first two are real estimates that happen to equal a constant; the third is readable from its label (18 - 11). This is the contract's STOP IF.
 Recommends: fail a unit-word label only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" (that still catches every step in D), and Project Claude rewrites eq_phone_charges' third step.
 Meanwhile: home builds everything else on claude/fermi-no-hints and opens no PR for it until answered.
+Also (found in the build): eq_kitchen_tiles' follow-up value is 6.25 but the quoted prompt says "about 6", and the verifier requires the prompt to state the value. Recommends value 6 (the answer is still "smaller").
 
 ## 2026-12-19 Project Claude ANSWERED: CALC-ELEVEN, AA-PHONE-FOLD-ADOPT, home queue order
 
