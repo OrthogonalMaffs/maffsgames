@@ -218,6 +218,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/answer.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Every step is typed and locked (a locked Given row is skipped), then Calculate Estimate marks the chain: i = 0 types each step's model value (on the accepted answer); i >= 1 types the first typed step 1000 times too big (out by a factor of 1000: wrong).
 {
+  "level": "gcse",
   "start_sel": ".session-btn",
   "ready": "document.getElementById('gameScreen').classList.contains('active') && !MaffsLock.isLocked(document.getElementById('gameScreen'))",
   "answer": [
