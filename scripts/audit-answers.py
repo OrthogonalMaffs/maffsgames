@@ -234,6 +234,22 @@ FIELD_MAP = {
     'complex-converter': dict(text=['context', 'Given: given', 'Convert to this form: target'], kind='mc_plus',
                               options='distractors', key='correct',
                               strip=['correctLatex', 're', 'im', 'r', 'argDeg', 'argRad'], figure=[]),
+    # ANSWER-AUDIT-WIDEN batch 7 (19 Dec 2026). Percentage Flip is a typed number; its worked lines "w" give it away.
+    'percentage-flip': dict(text=['q'], kind='number', key='a', strip=['w'], figure=[]),
+    # Boolean Blitz shows "Simplify fully." over the expression; the law cards in the same bank are not questions.
+    'boolean-blitz': dict(text=['=Simplify fully.', 'expr'], kind='mc_plus', options='distractors', key='answer',
+                          need=['expr'], strip=['steps'], figure=[]),
+    # Expectation Station marks two answers an item: E(X) (stage 2), after the missing cells are filled from the tiles,
+    # and the interpretation (stage 3), which "also" sends as a second question.
+    'expectation-station': dict(text=['context', 'xLabel', 'table', 'Tiles for the cells marked ?: stage1Tiles',
+                                      '=Fill in the table, then calculate E(X).'],
+                                kind='number', key='answer',
+                                strip=['interpretations', 'explanation', 'kExplanation', 'kValue'], figure=[],
+                                also=[('interpret', dict(
+                                    text=['context', 'xLabel', 'table', 'Tiles for the cells marked ?: stage1Tiles',
+                                          '=Which statement correctly interprets E(X)?'],
+                                    kind='mc_obj', options='interpretations', key='correct',
+                                    strip=['explanation', 'kExplanation', 'kValue'], figure=[]))]),
 }
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
@@ -287,6 +303,11 @@ def chain_text(chain):
     return '\n'.join(lines)
 
 
+def probability_table(rows):
+    """Expectation Station's table as the student first sees it: x, and P(x) where it is given, else "?"."""
+    return '\n'.join('x = %s, P(x) = %s' % (r['x'], r['p'] if r['given'] else '?') for r in rows)
+
+
 def field_text(q, spec, entry):
     if spec.startswith('='):
         return spec[1:]
@@ -294,7 +315,9 @@ def field_text(q, spec, entry):
     v = q.get(name)
     if v in (None, '', [], {}):
         return ''
-    if name == 'chain':
+    if name == 'table' and isinstance(v, list) and v and all(isinstance(x, dict) and 'given' in x for x in v):
+        s = probability_table(v)
+    elif name == 'chain':
         s = chain_text(v)
     elif isinstance(v, dict) and v and all(isinstance(x, (str, int, float)) and not isinstance(x, bool) for x in v.values()):
         s = '\n'.join('%s = %s' % (k, plain(x)) for k, x in v.items())   # a flat set of givens (A = 40, B = 65, a = 8)
@@ -446,6 +469,12 @@ def load_items(games, field_map=None, banks=BANKS):
                     items.append(make_item(slug, entry, label, i, q, [label] if path else lvs))
                 except (KeyError, TypeError, ValueError, IndexError) as e:
                     shape.append(dict(where, why='%s: %s' % (type(e).__name__, e)))
+
+                for part, more in entry.get('also', []):   # a second marked answer on the same item
+                    try:
+                        items.append(make_item(slug, more, '%s.%s' % (label, part), i, q, [label] if path else lvs))
+                    except (KeyError, TypeError, ValueError, IndexError) as e:
+                        shape.append(dict(where, why='%s: %s: %s' % (part, type(e).__name__, e)))
     return items, figure, shape, skipped
 
 
