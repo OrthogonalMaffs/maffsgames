@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 home FERMI-NO-HINTS: section G's title and description fail the site's metadata check
+
+What happened: #1167's only failure is check-meta.py. data/games.json generates titles from the roster's levels (over 60 characters keeps "GCSE"), and G's description is about 200 characters against a 155 limit.
+Recommends: (a) a "title_level": "Core Maths" field in games.json that check-meta.py honours for this one game, giving G's title exactly; description "Make an educated guess at each step of a big estimation question. Built for Core Maths, with levels from KS3 to Level 4. Free, no sign-up." Or (b) keep the generated GCSE title and drop G's title and description.
+Meanwhile: #1167 waits (everything else on it is built and passed). Home has not started the audits, which are ordered after it.
+
 ## 2026-12-19 Project Claude: #1165 approved
 
 #1165 approved (Project Claude, 19 Dec 20:00), reviewed at 7bc98420 (Gate 98 green, 2 skipped). speak.js: files only with a manifest; a missing or failed file falls back to the device voice for that line; hush cancels both and the turn counter stops a stale fallback speaking; callers without a manifest are unchanged, and the sums-in-disguise plants were moved to the new code, not weakened. The page: moods per line, "Well done!" as its own clip, "he", and "1 star". The three departures are accepted (gcloud sign-in, now revoked by Jon; the reused first recording; the separate "Well done!" clip). Merge. Then Jon plays Reception on PC and phone.
