@@ -476,7 +476,7 @@
    "Well done!": "97fd59a135a7fc90.mp3",
    "Five stars!": "f2a1d73cc47621d3.mp3",
    "You got 0 stars.": "ffd19bb65f8efb6c.mp3",
-   "You got 1 stars.": "ab7b3c61ef08478c.mp3",
+   "You got 1 star.": "0a61410bd839b111.mp3",
    "You got 2 stars.": "1c41fbb5eb9ae982.mp3",
    "You got 3 stars.": "b0b3af153fa44e80.mp3",
    "You got 4 stars.": "fe7c42bfa04ac213.mp3"
@@ -506,7 +506,13 @@
   "encourage": {
    "Ready? Let's count some beads.": "00dc04484cd12aef.mp3",
    "Here comes another one. You've got this.": "b55828c5996d907a.mp3",
+   "Take your time. Unicorns are never in a hurry.": "a716df853abee89c.mp3",
    "Slower but correct wins over fast and wrong, every time.": "d8bdf9761398faff.mp3"
+  }
+ },
+ "earlier": {
+  "encourage": {
+   "Take your time. Unicorns are never in a hurry.": "recorded with the encourage mood's earlier wording, 19 Dec"
   }
  }
 }

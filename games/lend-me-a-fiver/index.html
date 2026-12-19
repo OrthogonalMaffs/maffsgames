@@ -518,7 +518,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     var ms = bank.stages[level], at = ms.indexOf(mode);
     $('nextStageBtn').hidden = at < 0 || at >= ms.length - 1;
     screen('results');
-    say(stars === STARS ? 'Five stars!' : 'You got ' + stars + ' stars.');
+    say(stars === STARS ? 'Five stars!' : 'You got ' + stars + (stars === 1 ? ' star.' : ' stars.'));
   });
 
   function leaveRun() {   // the way out mid-run: back to the start screen, recording nothing

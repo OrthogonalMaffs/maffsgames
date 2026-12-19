@@ -22,8 +22,8 @@
 
 - 481 recorded lines (10.2 MB) under games/lend-me-a-fiver/voice/ from tools/voice/generate.py; speak.js plays them when a page passes a manifest, device voice otherwise. Canon section 12 VOICE-FILES.
 - Gemini voices refused the API key (403), so the run used Jon's gcloud sign-in (installed at ~/google-cloud-sdk); the sign-in is to be revoked after the run.
-- Open: one encourage line, "Take your time. Unicorns are never in a hurry.", is refused by the API with the West Country prompt (15 tries or more); no recording yet, so verify-lend-me-a-fiver fails until ruled. No PR opened.
-- Open: "You got 1 stars." is existing wording, recorded as it stands. Jon has not yet heard it in the game.
+- Jon, 19 Dec 19:07: the encourage line the API refuses ("Take your time. ...") keeps its first recording, noted in the script and manifest; "You got 1 stars." is now "You got 1 star." and recorded.
+- Stops at Gate green for Project Claude's approval. Jon still has to play Reception on PC and phone, and to run the gcloud sign-out.
 
 ## 2026-12-18 (home): GAME-WIDTH PR 1, the rule and The HC Factor as the pilot (branch claude/game-width-1, Shared tier)
 

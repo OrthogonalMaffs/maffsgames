@@ -382,6 +382,11 @@ def check_voice(fails, manifest=None):
         if missing or stale or extra:
             fails.append('voice %s: %d missing, %d out of date, %d not spoken by the game (first: %r); run '
                          'tools/voice/generate.py' % (mood, len(missing), len(stale), len(extra), (missing + stale + extra)[0]))
+    noted = {}
+    for (mood, text), (_, note) in gen.EARLIER.items():
+        noted.setdefault(mood, {})[text] = note
+    if manifest.get('earlier', {}) != noted:
+        fails.append('voice: the manifest does not record which files came from an earlier prompt')
     named = {f for rows in manifest.get('files', {}).values() for f in rows.values()}
     there = {n for n in os.listdir(folder) if n != 'index.json'}
     if there - named:

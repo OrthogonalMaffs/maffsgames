@@ -60,7 +60,7 @@ def strings():
     found = [('teacher', it['say']) for it in items] + [('teacher', it['fb']) for it in items]
     found.append(('teacher', 'Well done!'))
     found.append(('teacher', 'Five stars!'))
-    found += [('teacher', 'You got %d stars.' % n) for n in range(5)]
+    found += [('teacher', 'You got %d star%s.' % (n, '' if n == 1 else 's')) for n in range(5)]
     block = re.search(r'var LINES = \{(.*?)\n  \};', html, re.S).group(1)
     for mood in ('praise', 'soft', 'encourage'):
         body = re.search(r'\b%s: \[(.*?)\]' % mood, block, re.S).group(1)
@@ -71,7 +71,15 @@ def strings():
     return list(dict.fromkeys(found))
 
 
+# Jon, 19 Dec 19:07: the API refuses this line with the current encourage prompt, so it keeps the recording made with
+# the prompt's earlier wording (which Jon heard and chose). It is never made again; the manifest says where it came from.
+EARLIER = {('encourage', 'Take your time. Unicorns are never in a hurry.'): (
+    'a716df853abee89c.mp3', "recorded with the encourage mood's earlier wording, 19 Dec")}
+
+
 def file_name(mood, text):
+    if (mood, text) in EARLIER:
+        return EARLIER[mood, text][0]
     voice, prompt = MOODS[mood]
     raw = '\x1f'.join((MODEL, LANGUAGE, voice, prompt, text))
     return hashlib.sha1(raw.encode('utf-8')).hexdigest()[:16] + '.mp3'
@@ -131,6 +139,8 @@ def speak(project, mood, text):
 def write_manifest(wanted):
     manifest = {'model': MODEL, 'language': LANGUAGE,
                 'moods': {m: {'voice': v, 'prompt': p} for m, (v, p) in MOODS.items()}, 'files': {}}
+    for (mood, text), (_, note) in EARLIER.items():
+        manifest.setdefault('earlier', {}).setdefault(mood, {})[text] = note
     for mood, text in wanted:
         if os.path.isfile(os.path.join(OUT, file_name(mood, text))):
             manifest['files'].setdefault(mood, {})[text] = file_name(mood, text)
@@ -160,6 +170,9 @@ def main():
     if not args.project:
         sys.exit('give --project')
     os.makedirs(OUT, exist_ok=True)
+    lost = [job for job in todo if job in EARLIER]
+    if lost:
+        sys.exit('STOP: the kept recording is missing; restore it from git: %s' % file_name(*lost[0]))
     access_token()
     refused = []
 
