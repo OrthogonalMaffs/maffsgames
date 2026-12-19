@@ -250,6 +250,14 @@ FIELD_MAP = {
                                           '=Which statement correctly interprets E(X)?'],
                                     kind='mc_obj', options='interpretations', key='correct',
                                     strip=['explanation', 'kExplanation', 'kValue'], figure=[]))]),
+    # ANSWER-AUDIT-WIDEN batch 8 (19 Dec 2026). d/dx Why: the prompt, the answer and its decoys; the working is never sent.
+    'd-by-dx-why': dict(text=['prompt'], kind='mc_plus', options='decoys', key='answer.tex', strip=['working'], figure=[]),
+    # Given That: a two-way table, Venn or tree (sent as text), then two questions on it, each tapped from options or typed.
+    'given-that': dict(text=['context', 'data', 'phase1.question'], kind='mc_or_number', options='phase1.options',
+                       mc_key='phase1.answerDisplay', key='phase1.answer', strip=['phase1.explanation'], figure=[],
+                       also=[('phase2', dict(text=['context', 'data', 'Given that: phase2.condition', 'phase2.question'],
+                                             kind='mc_or_number', options='phase2.options', mc_key='phase2.answerDisplay',
+                                             key='phase2.answer', strip=['phase2.explanation'], figure=[]))]),
 }
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
@@ -312,6 +320,28 @@ def convert_text(rows):
     return ' '.join('The game also applies: %s (%s %s).' % (c['label'], c['op'], '{:,}'.format(c['by'])) for c in rows or [])
 
 
+def data_text(d):
+    """Given That's two-way table, Venn diagram or frequency tree, written out with every number the picture shows."""
+    out = [plain(d.get('title', ''))]
+    if d['type'] == 'table':
+        out.append('Rows: %s. Columns: %s.' % (d.get('rowHeader', ''), d.get('colHeader', '')))
+        out.append(table_text(dict(headers=[''] + d['cols'] + ['Total'],
+                                   rows=[[r] + v + [t] for r, v, t in zip(d['rows'], d['values'], d['rowTotals'])]
+                                   + [['Total'] + d['colTotals'] + [d['grandTotal']]])))
+    elif d['type'] == 'venn':
+        a, b = d['setA']['label'], d['setB']['label']
+        out += ['%s only: %s' % (a, d['onlyA']), '%s and %s: %s' % (a, b, d['intersection']), '%s only: %s' % (b, d['onlyB']),
+                'Neither: %s' % d['neither'], 'Total: %s' % d['total']]
+    elif d['type'] == 'tree':
+        out.append('Total: %s' % d['total'])
+        for br in d['branches']:
+            out.append('%s: %s' % (plain(br['label']), br['value']))
+            out += ['  then %s: %s' % (plain(c['label']), c['value']) for c in br.get('children', [])]
+    else:
+        raise AuditError('unknown data type %r' % d['type'])
+    return '\n'.join(out)
+
+
 def field_text(q, spec, entry):
     if spec.startswith('='):
         return spec[1:]
@@ -321,6 +351,8 @@ def field_text(q, spec, entry):
         return ''
     if name == 'table' and isinstance(v, list) and v and all(isinstance(x, dict) and 'given' in x for x in v):
         s = probability_table(v)
+    elif isinstance(v, dict) and v.get('type') in ('table', 'venn', 'tree') and 'headers' not in v:
+        s = data_text(v)
     elif name == 'chain':
         s = chain_text(v)
     elif name == 'convert':
@@ -373,6 +405,13 @@ def dotted(q, path):
 
 
 def make_item(slug, entry, level, index, q, all_levels):
+    if entry['kind'] == 'mc_or_number':   # tapped where the item has options, typed where it has none
+        first, rest = entry['options'].split('.')
+        if (q.get(first) or {}).get(rest):
+            entry = dict(entry, kind='mc_list', key=entry['mc_key'])
+        else:
+            entry = dict(entry, kind='number', options=None, round_dp=4,   # the prompt asks for 4 places, so the key is held to 4
+                         text=entry['text'] + ['=Give your answer as a decimal (to 4 decimal places if it does not end sooner).'])
     names = [spec.rpartition(': ')[2] for spec in entry['text']] + [entry.get('options'), entry['key'], entry.get('accept')]
     names += list(entry['strip'])
     q = dict(q, **{n: dotted(q, n) for n in names if n and '.' in n and not n.startswith('=')})
@@ -386,7 +425,7 @@ def make_item(slug, entry, level, index, q, all_levels):
     item = dict(slug=slug, level=level, index=index, kind=kind, key_id=seed, levels=all_levels, text=text,
                 options=None, accept=None, key_display='')
     if kind == 'mc_plus':
-        d = [x['val'] if isinstance(x, dict) and 'val' in x else x for x in (q.get(entry['options']) or [])][:entry.get('max_d', 99)]
+        d = [x['val'] if isinstance(x, dict) and 'val' in x else x['tex'] if isinstance(x, dict) and 'tex' in x else x for x in (q.get(entry['options']) or [])][:entry.get('max_d', 99)]
         opts = shuffled([q[entry['key']]] + d, seed)
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if norm(o) == norm(q[entry['key']])],
                     key_display=str(q[entry['key']]))
@@ -407,6 +446,8 @@ def make_item(slug, entry, level, index, q, all_levels):
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if o in good], key_display=' / '.join(good))
     elif kind == 'number':
         raw = q[entry['key']]
+        if 'round_dp' in entry:
+            raw = round(float(raw), entry['round_dp'])
         txt = str(raw)
         item.update(key=float(raw), dp=len(txt.split('.')[1]) if '.' in txt else 0, key_display=txt)
     elif kind == 'truefalse':
