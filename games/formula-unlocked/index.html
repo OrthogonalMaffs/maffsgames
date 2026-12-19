@@ -738,7 +738,7 @@ function handleAnswer(btn){
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===correctVal)b.classList.add('correct')});
   document.getElementById('hintBtn').classList.add('disabled');
 
-  mfg('question_answered',{game_slug:'formula-unlocked',level:level,correct:ok,question_index:total});
+  mfg('question_answered',{game_slug:'formula-unlocked',level:level,correct:ok,question_index:total,question_text:(q.ctx||'')+' | '+q.formula+' | '+q.target});
   if(ok){
     btn.classList.add('correct');
     const penalty=hintsRevealed*H_COST;
