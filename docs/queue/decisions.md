@@ -231,3 +231,9 @@ All home-lane watchers stopped. The cloud lane's merge hold was still in force; 
 To finish: for each, `python -X utf8 scripts/merge-pr.py <n>` from its worktree (mg-game-width-1, mg-qid-4, mg-aa5, mg-fb). If main moved, merge main in and re-run. Then write "hold lifted" here. Audit spend about $9.2 of the $90 cap. Next after that: READING-AUDIT, SPEC-CLAIM-AUDIT, DIAGRAM-LABEL-AUDIT, more answer-audit batches, QUESTION-ID-BUILD batch 6+ (about 63 pages left), GAME-WIDTH PR 2 only after Jon sees the pilot live.
 Also found: main's scripts/audit-answers.py selftest was broken by #1161 (not run in CI); fixed in #1158.
 
+## 2026-12-19 cloud #1163 ready for review (EXPR-KEYS, Shared tier)
+
+#1163 EXPR-KEYS: Gate green on a3be6ce8 (94 checks; phone fit normal, Aa and laptop all green). Not merged: the hold stands (Jon, 19 Dec 08:27), and Shared tier waits for "#1163 approved" here.
+Fit, measured on the page (Playwright, the real Bracket Factor, stage 1): at 375x667 with a mouse the row is 44 px high, keys 80 px wide, Check's bottom at 244 and the row's at 337 (inside the fold, 667), no sideways scroll (375/375). At 375x667 on a touch screen the row is hidden (MaffsKeypad's keys show instead). At 1280x720 (the large-screen layer): row 660 px wide, 44 px high, keys 160 px, bottom at 363, no sideways scroll.
+Departure for your review: the squared hint is not shown for factorised forms (the answer is brackets, no square typed); the brief said "target has a power of 2 or more". Also in the PR: scripts/test-expr-input.py covers keys and hint with 7 plants.
+

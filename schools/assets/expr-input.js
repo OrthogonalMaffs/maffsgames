@@ -9,6 +9,12 @@
 
  *     onSubmit  Enter in the box; button (optional) draws a button beside the box that does the same, disabled while the
  *               entry cannot be read (it keeps room on a short phone: the box and the button share a row)
+ *               On every device a short row of keys sits under the box (EXPR-KEYS, 18 Dec 2026): the variable, its square, ( and ).
+ *               A key types at the cursor and the focus stays in the box. Touch screens have MaffsKeypad's keys instead, so the row
+ *               is hidden there (the same (pointer: coarse) query the keypad uses).
+ *     e.setTarget(poly, form)  tells the box what the question wants (poly highest power first, as mark takes it): when the answer
+ *               has a power of 2 or more and its form is not a factorised one, a hint line shows "For x squared, press x² or
+ *               type x^2."; setTarget(null) hides it. A factorised answer is brackets, so no square is typed and no hint shows.
  *     e.value() the text typed        e.parse() parse(e.value())       e.clear()   e.focus()   e.disable()   e.enable()
  *     e.input   the <input> (for a lock or a test)                     e.read      the read-back element
  *
@@ -366,6 +372,14 @@
     '.mex-read.bad{font-size:.92rem;font-weight:600;border-left-color:var(--hint,var(--accent));color:var(--text)}',
     '.mex-read .katex{font-size:1.15em}',
     '.mex-keys{margin-top:.1rem}',
+    '.mex-qkeys{display:flex;gap:.4rem}',
+    '.mex-qk{flex:1 1 0;min-width:44px;min-height:44px;padding:.2rem .5rem;border-radius:9px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer}',
+    '.mex-qk:hover{border-color:var(--accent)}',
+    '.mex-qk:focus-visible{outline:3px solid var(--accent);outline-offset:1px}',
+    '@media (pointer:coarse){.mex-qkeys{display:none}}',
+    '.mex-tip{font-size:.88rem;color:var(--muted)}',
+    '.mex-tip[hidden]{display:none}',
+    '.mex.off .mex-qkeys{pointer-events:none;opacity:.5}',
     '.mex.off .mex-keys{pointer-events:none;opacity:.5}'
   ].join('\n');
   var cssDone = false;
@@ -379,6 +393,11 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var seq = 0;
+  function QKEYS(v) {
+    return [[v, v, 'Letter ' + v], [v + '\u00b2', v + '\u00b2', v + ' squared'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket']].map(function (k) {
+      return '<button class="mex-qk" type="button" data-type="' + k[1] + '" aria-label="' + k[2] + '">' + k[0] + '</button>';
+    }).join('');
+  }
 
   function mount(host, opts) {
     opts = opts || {};
@@ -388,8 +407,26 @@
       '<div class="mex-row"><input class="mex-in" id="' + id + '" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" aria-describedby="' + id + 'r">' +
       (opts.button ? '<button class="mex-go" type="button"' + (opts.button.id ? ' id="' + esc(opts.button.id) + '"' : '') + ' disabled>' + esc(opts.button.label || 'Check') + '</button>' : '') + '</div>' +
       '<div class="mex-read hint" id="' + id + 'r" aria-live="polite"></div>' +
-      (opts.keypad ? '<div class="mex-keys"></div>' : '') + '</div>';
+      '<div class="mex-tip" id="' + id + 't" hidden></div>' +
+      (opts.keypad ? '<div class="mex-qkeys" role="group" aria-label="Keys for typing">' + QKEYS(v) + '</div><div class="mex-keys"></div>' : '') + '</div>';
     var wrap = host.firstChild, input = wrap.querySelector('input'), go = wrap.querySelector('.mex-go'), read = wrap.querySelector('.mex-read'), keysEl = wrap.querySelector('.mex-keys');
+    var tip = wrap.querySelector('.mex-tip'), qkeys = wrap.querySelector('.mex-qkeys');
+    // The key row: a key types its text at the cursor (the selection is replaced), the cursor lands after it, the focus stays in the box.
+    if (qkeys) {
+      qkeys.addEventListener('mousedown', function (e) { if (e.target.closest('.mex-qk')) e.preventDefault(); });
+      qkeys.addEventListener('click', function (e) {
+        var b = e.target.closest('.mex-qk');
+        if (!b || input.disabled) return;
+        var t = b.getAttribute('data-type'), a = input.selectionStart, z = input.selectionEnd;
+        if (a == null) a = z = input.value.length;
+        var next = input.value.slice(0, a) + t + input.value.slice(z);
+        if (next.length > input.maxLength) return;
+        input.value = next;
+        input.focus();
+        input.setSelectionRange(a + t.length, a + t.length);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
     var keypad = null;
     if (keysEl && window.MaffsKeypad) {
       keypad = MaffsKeypad.mount(keysEl, { targets: [input], keys: { minus: true, algebra: true }, maxLength: 40, keepInView: wrap, plain: null });
@@ -423,7 +460,14 @@
     });
     refresh();
     return {
-      input: input, read: read, keypad: keypad, button: go,
+      input: input, read: read, keypad: keypad, button: go, tip: tip, keys: qkeys,
+      setTarget: function (poly, form) {
+        var deg = 0;
+        if (poly) for (var i = 0; i < poly.length; i++) if (poly[i]) { deg = poly.length - 1 - i; break; }
+        var show = deg >= 2 && form !== 'factorised' && form !== 'fully-factorised';
+        tip.hidden = !show;
+        tip.textContent = show ? 'For ' + v + ' squared, press ' + v + '² or type ' + v + '^2.' : '';
+      },
       value: function () { return input.value; },
       parse: function () { return parse(input.value, v); },
       clear: function () { input.value = ''; refresh(); if (opts.onChange) opts.onChange(parse('', v)); },
