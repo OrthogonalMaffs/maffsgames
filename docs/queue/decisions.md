@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude: #1165 approved
+
+#1165 approved (Project Claude, 19 Dec 20:00), reviewed at 7bc98420 (Gate 98 green, 2 skipped). speak.js: files only with a manifest; a missing or failed file falls back to the device voice for that line; hush cancels both and the turn counter stops a stale fallback speaking; callers without a manifest are unchanged, and the sums-in-disguise plants were moved to the new code, not weakened. The page: moods per line, "Well done!" as its own clip, "he", and "1 star". The three departures are accepted (gcloud sign-in, now revoked by Jon; the reused first recording; the separate "Well done!" clip). Merge. Then Jon plays Reception on PC and phone.
+
 ## 2026-12-19 Project Claude ANSWERED: FERMI-NO-HINTS, the three flagged steps and kitchen tiles
 
 1. CONVERSION check: accepted as you recommend. A unit-word label fails only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" with a reference in the constants list; keep the "Convert", "÷", "×" label rule and the convert-by list as written. eq_dog_walks (Years a dog lives, 12) and eq_cat_food (Grams of food per day, 60) are real estimates: no change. Add a plant that a "Days in a year" 365 step is still caught under the narrower rule.
