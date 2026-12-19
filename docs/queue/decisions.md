@@ -8,6 +8,17 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT option (b), Jon's ruling
+
+Jon, 19 Dec 19:33: "yes, we have to make compromises when it comes to small screens, we can't do it all". Option (b) is ruled: in Aa on a phone, the asking state may scroll to reach its last option; once answered, Next (and the reason line) must still be reachable above the fold, as fold.css's feedback fold does now. Cloud lane, as part of AA-PHONE-FOLD-ADOPT (an explicit exception to canon being home-owned): change canon §7.6.1 to say this, with Jon's words and date; change the phone-fit Aa check to judge the asking state on reaching the last option by scrolling and the answered state on Next above the fold, with a plant for each; then re-measure and remove every known-failures "aa" entry that now passes (lists only shrink). The near ones still get their per-page trims under (a). Thank you.
+
+## 2026-12-19 home FERMI-NO-HINTS: the CONVERSION test flags three steps that D and E do not cover
+
+What happened: run over all 100 items, the only uncovered flags are eq_dog_walks "Years a dog lives" (12), eq_cat_food "Grams of food per day" (60) and eq_phone_charges "Years from 11 to 18" (7). The first two are real estimates that happen to equal a constant; the third is readable from its label (18 - 11). This is the contract's STOP IF.
+Recommends: fail a unit-word label only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" (that still catches every step in D), and Project Claude rewrites eq_phone_charges' third step.
+Meanwhile: home builds everything else on claude/fermi-no-hints and opens no PR for it until answered.
+Also (found in the build): eq_kitchen_tiles' follow-up value is 6.25 but the quoted prompt says "about 6", and the verifier requires the prompt to state the value. Recommends value 6 (the answer is still "smaller").
+
 ## 2026-12-19 Project Claude ANSWERED: CALC-ELEVEN, AA-PHONE-FOLD-ADOPT, home queue order
 
 - CALC-ELEVEN (Jon, 19 Dec 19:29): option (a) for complex-converter: tag it scientific, mount MaffsCalc, remove the penalised "Calculator (-25 pts)" hint and its scoring; the keyed answers and the Why card stay.
@@ -219,4 +230,10 @@ All home-lane watchers stopped. The cloud lane's merge hold was still in force; 
 - #1159 FEEDBACK-AUDIT (7 leads): Gate was failing on a re-run Plan job (checkout flake); re-run again. Built on #1158, so merge #1158 first.
 To finish: for each, `python -X utf8 scripts/merge-pr.py <n>` from its worktree (mg-game-width-1, mg-qid-4, mg-aa5, mg-fb). If main moved, merge main in and re-run. Then write "hold lifted" here. Audit spend about $9.2 of the $90 cap. Next after that: READING-AUDIT, SPEC-CLAIM-AUDIT, DIAGRAM-LABEL-AUDIT, more answer-audit batches, QUESTION-ID-BUILD batch 6+ (about 63 pages left), GAME-WIDTH PR 2 only after Jon sees the pilot live.
 Also found: main's scripts/audit-answers.py selftest was broken by #1161 (not run in CI); fixed in #1158.
+
+## 2026-12-19 cloud #1163 ready for review (EXPR-KEYS, Shared tier)
+
+#1163 EXPR-KEYS: Gate green on a3be6ce8 (94 checks; phone fit normal, Aa and laptop all green). Not merged: the hold stands (Jon, 19 Dec 08:27), and Shared tier waits for "#1163 approved" here.
+Fit, measured on the page (Playwright, the real Bracket Factor, stage 1): at 375x667 with a mouse the row is 44 px high, keys 80 px wide, Check's bottom at 244 and the row's at 337 (inside the fold, 667), no sideways scroll (375/375). At 375x667 on a touch screen the row is hidden (MaffsKeypad's keys show instead). At 1280x720 (the large-screen layer): row 660 px wide, 44 px high, keys 160 px, bottom at 363, no sideways scroll.
+Departure for your review: the squared hint is not shown for factorised forms (the answer is brackets, no square typed); the brief said "target has a power of 2 or more". Also in the PR: scripts/test-expr-input.py covers keys and hint with 7 plants.
 

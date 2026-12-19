@@ -339,6 +339,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function buildExpr() {
     $('answer').innerHTML = '<div id="exprHost"></div>';
     expr = MaffsExpr.mount($('exprHost'), { keypad: true, label: 'Your answer', onSubmit: submitTyped, button: { label: 'Check', id: 'checkBtn' } });
+    expr.setTarget(step.target, step.mform);
     if (window.matchMedia && matchMedia('(pointer:fine)').matches) expr.focus();
   }
   // An answer that cannot be read is never marked and never counts as an attempt: Check waits for one that can.
