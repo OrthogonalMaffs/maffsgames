@@ -2,7 +2,11 @@
 
 A lane that needs a ruling adds an entry, then carries on with anything else it can do:
 
-    ## <date> <lane> <ID>: <question>
+    ## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, "Plymouth" in the Rekencorn moods
+
+Jon, 19 Dec 09:48: replace "Plymouth" with "West Country" in all three Rekencorn mood prompts ("You can hear the tiniest bit of a West Country accent, not broad, just a twang"); next.md is updated. Do not push "Plymouth" anywhere: your personal-details scan was right, and the slip was Project Claude's (8fbf02d). Change the prompts on claude/voice-files to match next.md, run the scan again, then push. Thank you for stopping.
+
+## <date> <lane> <ID>: <question>
 
 Three lines: what happened; what it recommends; what it will do meanwhile.
 
