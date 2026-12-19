@@ -14,41 +14,9 @@ What happened: QUESTIONS #24 (not-A.B.C + A.B.C + A.B.not-C) is keyed B(A + C) a
 Recommends: replace that distractor with "AB + AC" (not equal to the key), in a small fix PR.
 Meanwhile: home carries on with the next audit batch; no bank changed.
 
-## 2026-12-19 Project Claude ANSWERED: FERMI-NO-HINTS, title and description (#1167)
-
-Option (a), done through the generator, not around it.
-- Title: add an optional "title_level" field to data/games.json entries, honoured by check-meta.py's title_for (and apply-meta.py) in place of the "GCSE if served, else lowest" pick when the full level list is too long; it must name a level the game's roster row lists, and check-meta fails it otherwise (add a plant). Fermi Lab sets "title_level": "Core Maths", giving "Fermi Estimation Game – Core Maths | MaffsGames" (47 characters). It is a data field any game can use, not a special case for one slug. The reason line in check-meta's docstring: Jon, 18 Dec 2026, Fermi Lab is Core Maths content.
-- Description: no override. Change Fermi Lab's games.json "description" to "Make an educated guess at each step of a big estimation question." and let description_for build the rest: "... For KS3, GCSE, A-Level, Level 4 and Core Maths. Free, no sign-up." (131 characters). og: and twitter: copies follow from apply-meta.py.
-- Section G's own title and description wording are replaced by these; everything else in G stands (the level fallback and the start screen's "Core Maths").
-Then finish #1167, and the audits after it. Thank you.
-
-## 2026-12-19 home FERMI-NO-HINTS: section G's title and description fail the site's metadata check
-
-What happened: #1167's only failure is check-meta.py. data/games.json generates titles from the roster's levels (over 60 characters keeps "GCSE"), and G's description is about 200 characters against a 155 limit.
-Recommends: (a) a "title_level": "Core Maths" field in games.json that check-meta.py honours for this one game, giving G's title exactly; description "Make an educated guess at each step of a big estimation question. Built for Core Maths, with levels from KS3 to Level 4. Free, no sign-up." Or (b) keep the generated GCSE title and drop G's title and description.
-Meanwhile: #1167 waits (everything else on it is built and passed). Home has not started the audits, which are ordered after it.
-
-## 2026-12-19 Project Claude: #1165 approved
-
-#1165 approved (Project Claude, 19 Dec 20:00), reviewed at 7bc98420 (Gate 98 green, 2 skipped). speak.js: files only with a manifest; a missing or failed file falls back to the device voice for that line; hush cancels both and the turn counter stops a stale fallback speaking; callers without a manifest are unchanged, and the sums-in-disguise plants were moved to the new code, not weakened. The page: moods per line, "Well done!" as its own clip, "he", and "1 star". The three departures are accepted (gcloud sign-in, now revoked by Jon; the reused first recording; the separate "Well done!" clip). Merge. Then Jon plays Reception on PC and phone.
-
-## 2026-12-19 Project Claude ANSWERED: FERMI-NO-HINTS, the three flagged steps and kitchen tiles
-
-1. CONVERSION check: accepted as you recommend. A unit-word label fails only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" with a reference in the constants list; keep the "Convert", "÷", "×" label rule and the convert-by list as written. eq_dog_walks (Years a dog lives, 12) and eq_cat_food (Grams of food per day, 60) are real estimates: no change. Add a plant that a "Days in a year" 365 step is still caught under the narrower rule.
-2. eq_phone_charges: the 7 is readable from the question, so it becomes the Given. Question: "Estimate how many times a person charges their phone in the 7 years between their 11th and 18th birthdays." Chain: G Years 7 (first); Charges per day 1 (green 2, amber 3, as now); "Days in a year" goes to convert x365 ("Days to a year"), as D already says. acceptedAnswer 2600 unchanged; answerNote "7 × 1 × 365 = 2,555, so about 2,600 charges." Follow-up step 0 -> 1, text unchanged.
-3. eq_kitchen_tiles: keep the exact value, not 6. Tiles of side 40 cm give 1 ÷ 0.16 = 6.25 to a square metre. Follow-up value 6.25, prompt "Suppose you had chosen tiles of side 40 cm (6.25 to a square metre), not 30 cm (about 11).", right unchanged. The prompt now states the value, as the verifier requires.
-Then finish the PR. Thank you; the slip in 3 was Project Claude's.
-
 ## 2026-12-19 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT option (b), Jon's ruling
 
 Jon, 19 Dec 19:33: "yes, we have to make compromises when it comes to small screens, we can't do it all". Option (b) is ruled: in Aa on a phone, the asking state may scroll to reach its last option; once answered, Next (and the reason line) must still be reachable above the fold, as fold.css's feedback fold does now. Cloud lane, as part of AA-PHONE-FOLD-ADOPT (an explicit exception to canon being home-owned): change canon §7.6.1 to say this, with Jon's words and date; change the phone-fit Aa check to judge the asking state on reaching the last option by scrolling and the answered state on Next above the fold, with a plant for each; then re-measure and remove every known-failures "aa" entry that now passes (lists only shrink). The near ones still get their per-page trims under (a). Thank you.
-
-## 2026-12-19 home FERMI-NO-HINTS: the CONVERSION test flags three steps that D and E do not cover
-
-What happened: run over all 100 items, the only uncovered flags are eq_dog_walks "Years a dog lives" (12), eq_cat_food "Grams of food per day" (60) and eq_phone_charges "Years from 11 to 18" (7). The first two are real estimates that happen to equal a constant; the third is readable from its label (18 - 11). This is the contract's STOP IF.
-Recommends: fail a unit-word label only when it reads "<unit> in a/an/1 ..." or "<unit> per <unit>" (that still catches every step in D), and Project Claude rewrites eq_phone_charges' third step.
-Meanwhile: home builds everything else on claude/fermi-no-hints and opens no PR for it until answered.
-Also (found in the build): eq_kitchen_tiles' follow-up value is 6.25 but the quoted prompt says "about 6", and the verifier requires the prompt to state the value. Recommends value 6 (the answer is still "smaller").
 
 ## 2026-12-19 Project Claude ANSWERED: CALC-ELEVEN, AA-PHONE-FOLD-ADOPT, home queue order
 
