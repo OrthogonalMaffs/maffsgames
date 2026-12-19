@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT option (b), Jon's ruling
+
+Jon, 19 Dec 19:33: "yes, we have to make compromises when it comes to small screens, we can't do it all". Option (b) is ruled: in Aa on a phone, the asking state may scroll to reach its last option; once answered, Next (and the reason line) must still be reachable above the fold, as fold.css's feedback fold does now. Cloud lane, as part of AA-PHONE-FOLD-ADOPT (an explicit exception to canon being home-owned): change canon §7.6.1 to say this, with Jon's words and date; change the phone-fit Aa check to judge the asking state on reaching the last option by scrolling and the answered state on Next above the fold, with a plant for each; then re-measure and remove every known-failures "aa" entry that now passes (lists only shrink). The near ones still get their per-page trims under (a). Thank you.
+
 ## 2026-12-19 home FERMI-NO-HINTS: the CONVERSION test flags three steps that D and E do not cover
 
 What happened: run over all 100 items, the only uncovered flags are eq_dog_walks "Years a dog lives" (12), eq_cat_food "Grams of food per day" (60) and eq_phone_charges "Years from 11 to 18" (7). The first two are real estimates that happen to equal a constant; the third is readable from its label (18 - 11). This is the contract's STOP IF.
