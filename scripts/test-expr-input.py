@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Typed algebra input (schools/assets/expr-input.js, MaffsExpr: every answer of The Bracket Factor's six stages typed four or more ways reads to the bank's polynomial and marks right in its form; each form's right, format, slip and wrong cases; every reason message; the read-back built from the parsed tree; an unreadable entry never marked; five planted faults caught) |
+# ci-line: Typed algebra input (schools/assets/expr-input.js, MaffsExpr: every answer of The Bracket Factor's six stages typed four or more ways reads to the bank's polynomial and marks right in its form; each form's right, format, slip and wrong cases; every reason message; the read-back built from the parsed tree; the key row and the squared hint; an unreadable entry never marked; seven planted faults caught) |
 # ci-deps: schools/assets/expr-input.js schools/assets/hc-factor-gen.js
 """Tests for schools/assets/expr-input.js (MaffsExpr, the typed-algebra answer; contract FREE-TEXT, 15 Dec 2026).
 
@@ -295,6 +295,59 @@ def checks(pw, expr_src, gen_src, out):
             out.append('box: Check submitted %r, expected one readable submission and none for the unreadable entry' % dom['log'])
         if not dom['label']:
             out.append('box: the label is not tied to the box')
+        # EXPR-KEYS: the key row under the box on every device, and the hint for a squared answer
+        kd = page.evaluate("""() => { const host = document.getElementById('host');
+          const e = MaffsExpr.mount(host, { keypad: true, variable: 'x', button: { label: 'Check', id: 'go2' } });
+          const keys = [...host.querySelectorAll('.mex-qk')], r = {};
+          r.labels = keys.map(k => k.textContent);
+          const press = (i) => keys[i].click();
+          e.input.focus(); e.input.value = '2'; e.input.setSelectionRange(1, 1);
+          press(1); r.sq = e.input.value; r.focus = document.activeElement === e.input; r.caret = e.input.selectionStart;
+          r.parsed = JSON.stringify(e.parse().poly);
+          e.input.value = '2x+3'; e.input.setSelectionRange(0, 0); press(2); r.mid = e.input.value; r.midCaret = e.input.selectionStart;
+          e.input.value = 'abcd'; e.input.setSelectionRange(1, 3); press(0); r.replace = e.input.value;
+          e.input.value = 'x'.repeat(40); e.input.setSelectionRange(40, 40); press(3); r.full = e.input.value.length;
+          e.input.value = ''; e.input.setSelectionRange(0, 0); press(2); press(0); press(3); r.read = e.read.textContent;
+          r.hidden0 = e.tip.hidden;
+          e.setTarget([1, 5, 6], 'factorised'); r.fact = e.tip.hidden;
+          e.setTarget([1, 5, 6], 'expanded'); r.show = [e.tip.hidden, e.tip.textContent];
+          e.setTarget([0, 0, 3, 4], 'expanded-simplified'); r.lin = e.tip.hidden;
+          e.setTarget([0, 3, 4], 'expanded'); r.linear = e.tip.hidden;
+          e.setTarget([2, 0, 0], 'fully-factorised'); r.fully = e.tip.hidden;
+          e.setTarget([1, 0, 0], 'expanded'); e.setTarget(null); r.cleared = e.tip.hidden;
+          e.disable(); e.input.value = ''; press(0); r.off = e.input.value;
+          const h2 = document.createElement('div'); document.body.appendChild(h2);
+          const e2 = MaffsExpr.mount(h2, { keypad: true, variable: 'y' }); e2.setTarget([1, 0, 0], 'expanded');
+          r.y = [[...h2.querySelectorAll('.mex-qk')].map(k => k.textContent), e2.tip.textContent];
+          const h3 = document.createElement('div'); document.body.appendChild(h3);
+          r.nokeys = !MaffsExpr.mount(h3, {}).keys;
+          return r; }""")
+        if kd['labels'] != ['x', 'x\u00b2', '(', ')']:
+            out.append('keys: the row reads %r, expected x, x\u00b2, ( and )' % kd['labels'])
+        if kd['sq'] != '2x\u00b2' or not kd['focus'] or kd['caret'] != 3:
+            out.append('keys: x\u00b2 typed at the cursor gave %r, focus kept %s, caret %s' % (kd['sq'], kd['focus'], kd['caret']))
+        if kd['parsed'] != '[0,2,0,0]':
+            out.append('keys: 2 then x\u00b2 reads as %s, expected 2x^2' % kd['parsed'])
+        if kd['mid'] != '(2x+3' or kd['midCaret'] != 1:
+            out.append('keys: ( typed at the start gave %r, caret %s' % (kd['mid'], kd['midCaret']))
+        if kd['replace'] != 'axd':
+            out.append('keys: a selection was not replaced: %r' % kd['replace'])
+        if kd['full'] != 40:
+            out.append('keys: a key went past the 40-character limit (%s)' % kd['full'])
+        if kd['read'] != '(x)':
+            out.append('keys: ( x ) read back as %r' % kd['read'])
+        if kd['hidden0'] is not True or kd['fact'] is not True:
+            out.append('hint: shown before a target was set, or for a factorised answer')
+        if kd['show'] != [False, 'For x squared, press x\u00b2 or type x^2.']:
+            out.append('hint: for an expanded x\u00b2 answer it reads %r' % (kd['show'],))
+        if kd['lin'] is not True or kd['linear'] is not True or kd['fully'] is not True or kd['cleared'] is not True:
+            out.append('hint: shown for a linear or factorised answer, or not cleared (%r)' % ([kd['lin'], kd['linear'], kd['fully'], kd['cleared']],))
+        if kd['off'] != '':
+            out.append('keys: a key typed into a disabled box')
+        if kd['y'] != [['y', 'y\u00b2', '(', ')'], 'For y squared, press y\u00b2 or type y^2.']:
+            out.append('keys: with variable y the row and hint read %r' % (kd['y'],))
+        if not kd['nokeys']:
+            out.append('keys: a box mounted without keypad drew the key row')
         out.extend('page error: ' + e for e in errors)
     finally:
         br.close()
@@ -314,6 +367,10 @@ PLANTS = [
      "case 'pow': { var b = ev(n.base); return b.map(function (c) { return c * n.e; }); }"),
     ('uncollected terms accepted for "expand and simplify"',
      "if (uncollected(parsed)) return { kind: 'format', why: 'Nearly: collect the like terms.' };", ""),
+    ('the squared hint shown for a factorised answer',
+     "var show = deg >= 2 && form !== 'factorised' && form !== 'fully-factorised';", "var show = deg >= 2;"),
+    ('a key that loses the cursor',
+     "input.setSelectionRange(a + t.length, a + t.length);", ""),
 ]
 
 
