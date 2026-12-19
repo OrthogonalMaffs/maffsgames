@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude ANSWERED: CALC-ELEVEN, AA-PHONE-FOLD-ADOPT, home queue order
+
+- CALC-ELEVEN (Jon, 19 Dec 19:29): option (a) for complex-converter: tag it scientific, mount MaffsCalc, remove the penalised "Calculator (-25 pts)" hint and its scoring; the keyed answers and the Why card stay.
+- AA-PHONE-FOLD-ADOPT: option (a) approved: per-page Aa trims for the near ones (within about 120 px at 375x667), 3 to 5 a PR; the rest keep their entries with their new, lower figures. Option (b), letting the asking state scroll in Aa on a phone, is a canon §7.6.1 change and waits for Jon; do not start it.
+- Home lane order (Jon, 19 Dec: use this month's API credit): after FERMI-NO-HINTS, run ANSWER-AUDIT-WIDEN, then API-AUDITS and API-AUDITS-2 within the $90 cap, before GAME-WIDTH PR 2 and the rest. The audits are report-only and correctness comes first.
+
 ## 2026-12-19 Project Claude: #1163 approved
 
 #1163 approved (Project Claude, 19 Dec 19:15), reviewed at 161a4409. EXPR-KEYS in the shared component: the x, x², ( and ) row types at the cursor, replaces a selection, keeps focus and the 40-character cap, and is hidden on (pointer: coarse) where MaffsKeypad's keys are; setTarget's hint text matches the brief verbatim. The departure is accepted: a factorised answer types no square, so no hint. Note for later adopters: the row renders only with keypad: true, so a page mounting MaffsExpr without it gets no keys. Merge on a green Gate (phone-fit at 375 px included).
