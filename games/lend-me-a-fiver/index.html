@@ -213,8 +213,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   var STAGE_NAMES = { r1: 'Show me', r2: 'How many are hiding?', r3: 'How many?', r4: 'One more, one less', r5: 'Doubles', r6: 'Odd or even',
     y1s1: 'Five and a bit, ten and a bit', y1s2: 'Make 10', y1s3: 'How many are hiding?', y1s4: 'Odd or even', y1s5: 'Two more, two less',
     y1s6: 'Odd and even parts', y2s1: 'Bonds to 10', y2s2: 'Bonds to 20', y2s3: 'Bridging: adding', y2s4: 'Bridging: taking away', y2s5: 'Missing number' };
-  // The Rekencorn's own lines, Jon's, written and approved 18 Dec 2026 (REKENCORN-LINES): the wording is final, spoken by the
-  // device voice, never shown. A line from here is spoken AFTER the maths line, never instead of it (Jon, 14 Dec 2026);
+  // The Rekencorn's own lines, Jon's, written and approved 18 Dec 2026 (REKENCORN-LINES): the wording is final, spoken,
+  // never shown (a recording, or the device voice without one). A line from here is spoken AFTER the maths line, never instead of it (Jon, 14 Dec 2026);
   // each list is chosen from in turn, and `encourage` is one line, in order, as each run starts.
   var LINES = {
   praise: [
@@ -259,19 +259,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   function ev(name, data) { if (window.mfg) mfg(name, data); }
 
   // ---------- speech: MaffsSpeak only; a cross on the speaker and the question in large text without a voice ----------
-  MaffsSpeak.init({});
+  MaffsSpeak.init({ manifest: 'voice/index.json' });
   function voice() { return MaffsSpeak.available(); }
-  // The maths first, then (when there is one) the Rekencorn's line as its own utterance in her pitch and rate.
-  function say(text, extra) {
+  // The maths first, then (when there is one) the Rekencorn's line as its own utterance in his voice. `mood` picks the
+  // recording; pitch and rate shape the device voice when there is no recording. `parts` are the recordings that make
+  // up `text`, so "Well done!" is recorded once and not again with every explanation.
+  function say(text, extra, mood, parts) {
     if (!voice()) return;
-    MaffsSpeak.say(text);
-    if (extra) MaffsSpeak.say(extra, { pitch: VOICE.pitch, rate: VOICE.rate, queue: true });
+    MaffsSpeak.say(text, { mood: 'teacher', parts: parts });
+    if (extra) MaffsSpeak.say(extra, { mood: mood, pitch: VOICE.pitch, rate: VOICE.rate, queue: true });
   }
-  // Before a run's first question: her encouraging line, then the question, as separate utterances.
+  // Before a run's first question: his encouraging line, then the question, as separate utterances.
   function sayFirst(line1, text) {
     if (!voice()) return;
-    MaffsSpeak.say(line1, { pitch: VOICE.pitch, rate: VOICE.rate });
-    MaffsSpeak.say(text, { queue: true });
+    MaffsSpeak.say(line1, { mood: 'encourage', pitch: VOICE.pitch, rate: VOICE.rate });
+    MaffsSpeak.say(text, { mood: 'teacher', queue: true });
   }
   function line(list) { if (!list.length) return ''; return list[lineN++ % list.length]; }
   var encN = 0, qDoneOnce = false;
@@ -480,7 +482,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     if (ok) { rights++; stars++; paintStars($('stars'), stars); }
     qi_log(ok);
     var maths = (ok ? 'Well done! ' : '') + item.fb;
-    say(maths, line(ok ? LINES.praise : LINES.soft));
+    say(maths, line(ok ? LINES.praise : LINES.soft), ok ? 'praise' : 'soft', ok ? ['Well done!', item.fb] : null);
     $('nextRow').hidden = false; MaffsLock.fresh($('nextRow')); fitDecor();
   }
   function qi_log(ok) {
