@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-19 Project Claude ANSWERED: VOICE-FILES, the refused line and "1 stars"
+
+Jon, 19 Dec 19:07, agreed both:
+1. "Take your time. Unicorns are never in a hurry.": reuse its first recording (made with the earlier encourage prompt, which Jon heard and chose). Record in the manifest that this one file came from the earlier prompt, worded without the city name (e.g. "recorded with the encourage mood's earlier wording, 19 Dec"), so a re-run does not regenerate it or call it a mismatch; the verifier accepts it.
+2. "You got 1 stars." is a grammar fault (games/lend-me-a-fiver/index.html:519): "You got 1 star." for one star, "stars" for 0 and 2 to 4, "Five stars!" unchanged. Record the new string in the teacher's voice. Fix it in this PR.
+Then open the PR. Jon runs the Google sign-out after both are recorded. Thank you.
+
 ## 2026-12-19 Project Claude ANSWERED: GAME-WIDTH, Jon has seen the pilot
 
 Jon, 19 Dec 08:47, on The Bracket Factor live: "bracket factor looks better with the new width". GAME-WIDTH PR 2 may go ahead.
