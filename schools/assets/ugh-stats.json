@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-18T21:17:45Z",
+ "as_of": "2026-12-19T10:59:04Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 1904
+   "sessions": 1860
   },
   {
    "country": "United States",
-   "sessions": 396
+   "sessions": 392
   },
   {
    "country": "Singapore",
@@ -15,7 +15,7 @@
   },
   {
    "country": "Unknown",
-   "sessions": 100
+   "sessions": 98
   },
   {
    "country": "Canada",
@@ -31,11 +31,11 @@
   },
   {
    "country": "Ireland",
-   "sessions": 46
+   "sessions": 57
   },
   {
    "country": "China",
-   "sessions": 41
+   "sessions": 43
   },
   {
    "country": "Argentina",
@@ -47,19 +47,19 @@
   },
   {
    "country": "France",
-   "sessions": 25
+   "sessions": 27
   },
   {
    "country": "Hong Kong",
-   "sessions": 23
-  },
-  {
-   "country": "Netherlands",
-   "sessions": 21
+   "sessions": 20
   },
   {
    "country": "India",
-   "sessions": 19
+   "sessions": 20
+  },
+  {
+   "country": "Netherlands",
+   "sessions": 20
   },
   {
    "country": "Brazil",
@@ -71,14 +71,10 @@
   },
   {
    "country": "Other countries",
-   "sessions": 147
+   "sessions": 145
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-18",
-   "starts": 153
-  },
   {
    "date": "2026-11-19",
    "starts": 123
@@ -194,11 +190,15 @@
   {
    "date": "2026-12-17",
    "starts": 250
+  },
+  {
+   "date": "2026-12-18",
+   "starts": 68
   }
  ],
  "hours": {
   "weekday": [
-   66,
+   68,
    119,
    "<10",
    "<10",
@@ -206,22 +206,22 @@
    "<10",
    40,
    50,
-   53,
-   150,
-   286,
+   56,
+   147,
+   296,
    277,
    188,
-   138,
-   149,
-   106,
-   112,
-   149,
-   202,
-   185,
-   66,
-   47,
-   46,
-   28
+   139,
+   146,
+   110,
+   109,
+   146,
+   200,
+   181,
+   67,
+   48,
+   45,
+   26
   ],
   "weekend": [
    0,
@@ -253,31 +253,27 @@
  "levels": [
   {
    "level": "gcse",
-   "starts": 324
+   "starts": 250
   },
   {
    "level": "year6",
-   "starts": 135
+   "starts": 145
   },
   {
    "level": "ks3",
-   "starts": 103
+   "starts": 101
   },
   {
    "level": "core",
-   "starts": 84
+   "starts": 99
   },
   {
    "level": "all",
-   "starts": 43
-  },
-  {
-   "level": "level3",
-   "starts": 21
+   "starts": 44
   },
   {
    "level": "alevel",
-   "starts": 20
+   "starts": 19
   },
   {
    "level": "level4",
@@ -288,7 +284,15 @@
    "starts": "<10"
   },
   {
+   "level": "level3",
+   "starts": "<10"
+  },
+  {
    "level": "main-hard",
+   "starts": "<10"
+  },
+  {
+   "level": "reception",
    "starts": "<10"
   }
  ]

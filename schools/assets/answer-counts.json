@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18T21:17:43Z",
+ "as_of": "2026-12-19T10:59:02Z",
  "games": {
   "3-gon-line-up": 46,
   "52dle": 58,
@@ -9,7 +9,7 @@
   "better-value": 40,
   "binomial-blaster": 19,
   "boolean-blitz": 33,
-  "bracket-factor": 8,
+  "bracket-factor": 9,
   "cast-away": 157,
   "chart-interrogator": 35,
   "circle-theorem-spotter": 634,
@@ -52,7 +52,7 @@
   "expected-damage": 83,
   "factor-race": 2409,
   "factor-theorem": 9,
-  "fermi-lab": 135,
+  "fermi-lab": 136,
   "force-resolver": 32,
   "formula-forge": 394,
   "formula-plug-in": 645,
@@ -75,7 +75,7 @@
   "its-just-base-60-bruv": 133,
   "its-on-sale": 59,
   "just-pythag-it-bruv": 57,
-  "lend-me-a-fiver": 15,
+  "lend-me-a-fiver": 19,
   "like-terms-collector": 3823,
   "linear-equation-solver": 166,
   "log-laws": 23,
@@ -132,5 +132,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44174
+ "total": 44180
 }
