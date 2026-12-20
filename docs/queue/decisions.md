@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 Project Claude: #1191 approved
+
+#1191 approved (Project Claude, 20 Dec 17:55), reviewed at f3d3ee62 (Gate 211 green, 2 skipped) and the 1366 px key screenshot. Start screen: the three judges with Jon's lines verbatim, the "phone keypad" sentence fixed. Keys: x², a power key (Casio's x with a box, types ^), ( and ); the phone keypad keeps x and gains the power key, + beside 0 so every key stays digit-sized (accepted). One Casio style in calculator.css for both; each check has a missing-power-key plant. Merge after XMAS-CARD, as you planned. Then Jon looks once more and decides on listing.
+
 ## 2026-12-20 Project Claude: the answer-path guard covers #1184 too
 
 #1184 (QUESTION-ID-BUILD batch 5) merged before the 13:20 guard ruling. When the shared right-and-wrong-answer check is built, run it over #1181, #1182 and #1184's games as well.
