@@ -980,7 +980,7 @@ function submitAnswer() {
       game_slug: GAME_SLUG,
       level: LEVEL,
       mode: q.section,
-      question_index: currentIndex + 1,
+      question_id: q.id, question_index: currentIndex + 1,
       correct: isCorrect
     });
   }

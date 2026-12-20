@@ -818,7 +818,7 @@ function checkStage1() {
     mfg('question_answered', {
       game_slug: 'expectation-station',
       level: currentLevel,
-      question_index: currentQIndex + 1,
+      question_id: currentQ.id, question_index: currentQIndex + 1,
       correct: allCorrect,
       attempts: stage1Attempts,
       mode: 'stage1'
@@ -1003,7 +1003,7 @@ function checkStage2() {
     mfg('question_answered', {
       game_slug: 'expectation-station',
       level: currentLevel,
-      question_index: currentQIndex + 1,
+      question_id: currentQ.id, question_index: currentQIndex + 1,
       correct: allCorrect,
       attempts: stage2Attempts,
       mode: 'stage2'
@@ -1127,7 +1127,7 @@ function checkStage3() {
     mfg('question_answered', {
       game_slug: 'expectation-station',
       level: currentLevel,
-      question_index: currentQIndex + 1,
+      question_id: currentQ.id, question_index: currentQIndex + 1,
       correct: correct,
       attempts: stage3Attempts,
       mode: 'stage3'
