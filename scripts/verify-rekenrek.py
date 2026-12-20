@@ -204,12 +204,16 @@ def check(base, source=None, css=None, quick=False):
               const ring = getComputedStyle(document.querySelector('#host .mrk-ring')).display;
               const n = document.getAnimations().length; rk.stopNudge(); return {names, ring, n}; }""")
             page.emulate_media(reduced_motion='reduce')
+            page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")   # the emulation is applied before the next step reads layout
             if mv['names'][:3] != ['none'] * 3 or any(n != 'mrk-bob' for n in mv['names'][3:10]) or mv['names'][10:] != ['none'] * 10: bad('%s: with motion allowed the right-hand beads of the top row should bob and no others: %r' % (tag, mv['names']))
             if mv['ring'] != 'none' or mv['n'] < 8: bad('%s: with motion allowed the ring should be hidden and the beads and hand animate (%r)' % (tag, mv))
             # a tap still counts with a nudge showing, and ends it
-            x, y = centre(page, 2, 0, 10); page.evaluate('() => { rk.set(3, 0); rk.nudge(0); }'); tap(page, touch, x, y)
+            page.evaluate('() => { rk.set(3, 0); rk.nudge(0); }')
+            x, y = centre(page, 2, 0, 10)
+            under = page.evaluate('([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.getAttribute("class") || e.tagName) + " row " + e.dataset.row + " bead " + e.dataset.bead : null; }', [x, y])
+            tap(page, touch, x, y)
             tp = page.evaluate('() => [rk.get().top, document.querySelectorAll("#host .mrk-hand, #host .mrk-bob").length]')
-            if tp != [10, 0]: bad('%s: a tap with a nudge showing gave %r (want [10, 0])' % (tag, tp))
+            if tp != [10, 0]: bad('%s: a tap with a nudge showing gave %r (want [10, 0]); the point (%d, %d) was over %s' % (tag, tp, x, y, under))
             if quick:
                 ctx.close(); continue
             # set/get round trip
