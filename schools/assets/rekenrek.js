@@ -16,6 +16,12 @@
      rk.flash(top, bottom, ms)  show the beads, then clear them to 0 after ms (for subitising); locked meanwhile; returns a Promise
      rk.lock() / rk.unlock()    ignore (or take) taps; interactive:false is locked for good
      rk.pairs(n)                show n as pairs: top ceil(n/2), bottom floor(n/2)
+     rk.nudge(row)              (BEAD-NUDGE, 20 Dec 2026) a prompt that the row (0 top, 1 bottom) is there to be pushed: the beads still on the
+                                right of it bob together and a pointing hand rests at the wire's right-hand end, pointing along the wire, never
+                                at one bead. Under prefers-reduced-motion nothing moves: the hand stays and a soft ring marks the row.
+                                It never changes a value (get() is the same) and never fires onChange. It ends by itself on any press on
+                                the rekenrek, and on lock(), set(), cover() and flash().
+     rk.stopNudge()             end it now (a no-op when there is none)
 
    Every bead's tap area is at least 44 CSS px tall and as wide as the bead pitch (extended vertically on narrow screens),
    and works with touch, mouse and pen (pointer events). Beads slide in under 300 ms, and not at all with prefers-reduced-motion.
@@ -89,6 +95,34 @@
     }
     el.appendChild(root_);
 
+    // The nudge: bobbing is a CSS animation of the bead group's own `translate` property (its `transform` places it), so the
+    // bead's structure is untouched; the hand and ring are separate nodes, taking no taps.
+    var nudged = null;
+    function stopNudge() {
+      if (!nudged) return;
+      for (var i = 1; i <= BEADS; i++) beads[nudged.row][i].classList.remove('mrk-bob');
+      if (nudged.hand.parentNode) nudged.hand.parentNode.removeChild(nudged.hand);
+      if (nudged.ring.parentNode) nudged.ring.parentNode.removeChild(nudged.ring);
+      nudged = null;
+    }
+    function nudge(row) {
+      stopNudge();
+      row = row === 1 && rows === 2 ? 1 : 0;
+      for (var i = vals[row] + 1; i <= BEADS; i++) beads[row][i].classList.add('mrk-bob');
+      var ring = svg('rect', { x: 8, y: cy(row) - BAND / 2 + 4, width: VW - 16, height: BAND - 8, rx: 22 }, 'mrk-ring');
+      var hand = svg('g', { transform: 'translate(' + (X1 - 36) + ',' + (cy(row) + 36) + ')', 'aria-hidden': 'true', 'pointer-events': 'none' }, 'mrk-hand');
+      var fg = svg('g', {}, 'mrk-hand-in');
+      fg.appendChild(svg('rect', { x: -44, y: -13, width: 52, height: 15, rx: 7.5 }));
+      fg.appendChild(svg('rect', { x: -2, y: -15, width: 38, height: 34, rx: 11 }));
+      fg.appendChild(svg('rect', { x: -4, y: 4, width: 30, height: 9, rx: 4.5 }));
+      fg.appendChild(svg('rect', { x: -4, y: 13, width: 30, height: 9, rx: 4.5 }));
+      hand.appendChild(fg);
+      ring.setAttribute('pointer-events', 'none');
+      root_.appendChild(ring); root_.appendChild(hand);
+      nudged = { row: row, hand: hand, ring: ring };
+    }
+    root_.addEventListener('pointerdown', stopNudge, true);
+
     function xOf(i, v) { return i <= v ? X0 + (i - 0.5) * PITCH : X1 - (BEADS - i + 0.5) * PITCH; }
     function place(r) {
       for (var i = 1; i <= BEADS; i++) beads[r][i].style.transform = 'translate(' + xOf(i, vals[r]) + 'px,' + cy(r) + 'px)';
@@ -140,10 +174,11 @@
     else root.addEventListener('resize', fit);
 
     var api = {
-      set: function (top, bottom) { vals[0] = clamp(top); vals[1] = rows === 2 ? clamp(bottom) : 0; render(); },
+      set: function (top, bottom) { stopNudge(); vals[0] = clamp(top); vals[1] = rows === 2 ? clamp(bottom) : 0; render(); },
       get: snapshot,
       onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
       cover: function (row, from, to) {
+        stopNudge();
         row = row === 1 && rows === 2 ? 1 : 0;
         from = clamp(from) || 1; to = clamp(to) || from;
         if (to < from) { var t = from; from = to; to = t; }
@@ -154,13 +189,16 @@
       },
       uncover: function () { while (cloths.length) { var k = cloths.pop(); if (k.node.parentNode) k.node.parentNode.removeChild(k.node); } },
       flash: function (top, bottom, ms) {
+        stopNudge();
         if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
         api.set(top, bottom); flashing = true;
         return new Promise(function (resolve) {
           flashTimer = setTimeout(function () { flashTimer = null; flashing = false; api.set(0, 0); resolve(); }, ms > 0 ? ms : 0);
         });
       },
-      lock: function () { locked = true; },
+      lock: function () { stopNudge(); locked = true; },
+      nudge: nudge,
+      stopNudge: stopNudge,
       unlock: function () { locked = !interactive; },
       pairs: function (n) { n = Math.max(0, Math.min(2 * BEADS, Math.round(Number(n)) || 0)); api.set(Math.ceil(n / 2), Math.floor(n / 2)); },
       el: root_
