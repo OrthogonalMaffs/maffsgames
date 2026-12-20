@@ -8,6 +8,24 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home API-AUDITS 2 (READING-AUDIT): 32 lines a weak reader may stumble on
+
+What happened: docs/audits/reading-audit-2026-12-20-rd1.md lists each line with a shorter wording (most in linear-equation-solver 7 and shape-shifter 4). It arrives on main with the audit PR.
+Recommends: Jon reads the list and approves the wordings wanted; home then makes one small fix PR per few games.
+Meanwhile: home carries on with SPEC-CLAIM-AUDIT; nothing changed. (For Jon.)
+
+## 2026-12-20 home API-AUDITS 1 (second run): two wrong explanation lines, and more on Spot the Error
+
+What happened: better-value core #43 says the box saves "£50.01 a month (£359.88 a year)"; £359.88 is the box's yearly cost, the saving is £600.12. higher-power's 2^32 card says "The max 32-bit value"; the maximum is 2^32 - 1. In Spot the Error, 12 more stage 2 explanations support a different phrase from the key (feedback-audit-2026-12-20-fb2.md, Reviewed), for your content ruling.
+Recommends: "(£600.12 a year)" and "The number of different 32-bit values.", in one small fix PR.
+Meanwhile: home carries on with READING-AUDIT; no bank changed.
+
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 16: two Word Problem Decoder phrases where a second topic is fair
+
+What happened: "3 adult tickets and 5 child tickets" and "Isla runs 3 laps and then Jacob runs 4 laps" accept only Simultaneous Equations; the solvers chose Forming Expressions, which describes those words too. The other 112 phrases and all 104 Component Crusher parts agree.
+Recommends: add 'Algebra — Forming Expressions' to each phrase's `also`, in a small fix PR, if you agree.
+Meanwhile: home moves to the API audits (every bank with stored answers is now audited); no bank changed.
+
 ## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 14: Equation Builder refuses the usual sigma order
 
 What happened: eb_l4_023 (sum 1 + 4 + 9 + 16 + 25 in sigma notation) accepts "Σ r² r=1 to 5" (and r=0), but marks "Σ r=1 to 5 r²" wrong, though that is how it is usually written left to right. The other 264 answers agree.
