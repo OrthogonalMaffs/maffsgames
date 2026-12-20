@@ -3765,6 +3765,10 @@ settles. Now a Shared PR stops at Gate green, Project Claude reviews the diff an
 lane merges (merge-pr.py as for every tier). Jon is still the gate for listing or unlisting a game, new data collection, deleting data and
 spending money. The rule is in AGENTS.md (Checks) and docs/agent-workflow.md §2-3; docs/queue/README.md carried it first.
 
+## CLOUD-FOREGROUND: the cloud lane watches its merge in the foreground (Jon, 20 Dec 2026)
+
+Twice the cloud lane's background merge watcher stopped when its session went idle, and a green PR sat unmerged (#1166 lost 11 hours, with BEAD-NUDGE behind it). So the cloud lane runs `merge-pr.py --watch` in the foreground and does not end a turn or go idle with its PR unmerged. The rule is in AGENTS.md.
+
 ## PLAN-SPEED (Jon, 15 Dec 2026; cloud lane, 16 Dec 2026)
 
 Why: an ordinary pull request's Plan job took about 4 minutes (a gate PR 12 or more, cancelled at 10, then given 15), and Jon: "we're leaving no wiggle room, and it's slowing all merges down." The brief blamed the checking system's own self-tests. Measured, they were not the cost: on 16 Dec 2026 the whole selection self-test took 20 s and the other self-tests 2 s, against a dependency map of 190 s (CI: the selection step was 218 s, 175-221 s over four runs). `ci-deps.py` parsed and walked every imported module once per verifier (`bank_common.py` is imported by about 200: 3,787 parses of 690 files) and scanned each page once per verifier that loaded it (95,230 scans). Now the map reads each file once per process (`_script_facts`, `_page_ops`: pure functions of the file, keyed by its size and modification time, so a test that rewrites a file sees it) and replays what it found: 190 s to 6 s, byte-for-byte the same map for all 257 scripts (compared on 16 Dec 2026, before and after), no selection rule touched. The same fix serves the worst-case test (it loads ci-deps.py) and the PR-budget job. The Plan's limit is back to 10 and the PR-budget job's to 5.
