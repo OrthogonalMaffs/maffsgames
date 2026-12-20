@@ -16,7 +16,11 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     names a figure (fig, figScale) has reference = value x figScale, and each source figure x figScale scores
     green at that step (the game's withinFactor with the step's green band); an item whose answer is a figure
     (answerFig, answerFigScale) rates Brilliant for each source figure. Every FIG entry is read by some item.
-  - BUILT WORDS: an item that names a figure states it in its hint or note (as the value, the scaled value, a
+  - READABLE (FERMI-NO-HINTS, 19 Dec 2026): no scored step's reference is written in its label or the question, or is
+    the product of two numbers there (or their quotient, in a label). CONVERSION: no scored step is a unit conversion
+    (a label "<unit> in a/an/1 ..." or "<unit> per <unit>" with a conversion constant, or one carrying the working), and every convert entry is
+    a known constant. NO HINTS: no step in any tier has a hint.
+  - BUILT WORDS: an item that names a figure states it in its note (as the value, the scaled value, a
     percentage or "1 in N"), and the item's line in the page source never types it: the words are built
     from FIG, so changing the figure changes the words.
   - IN CHROMIUM: every item is played on the page: each reference typed into its step and locked (every light
@@ -47,7 +51,7 @@ The page is loaded in Chromium and its QUESTIONS and FIG read back, then:
     python scripts/verify-fermi-lab.py [--file PATH] [--selftest]
 
 --file checks another copy of the page (served in place of the real one). --selftest plants faults in a copy
-(a chain that changes unit, a hint that types its figure, a figure its source no longer supports, a follow-up
+(a chain that changes unit, a note that types its figure, a figure its source no longer supports, a follow-up
 whose right explanation contradicts its direction, a vague one that says "larger", a Core key of 112.5, an
 eval_question left in, both follow-up steps forced onto one view, an explanation hidden before the tap, a raw \\u2192 in a button) and requires each to be caught.
 """
@@ -194,6 +198,8 @@ def model_product(q):
     m = frac(q['chain'][0]['reference'])
     for s in q['chain'][1:]:
         m = m / frac(s['reference']) if s.get('operation') == 'divide' else m * frac(s['reference'])
+    for c in q.get('convert', []):
+        m = m / frac(c['by']) if c['op'] == 'divide' else m * frac(c['by'])
     return m
 
 
@@ -289,12 +295,9 @@ def item_line(src, iid):
 
 
 def check_givens(data, rep):
-    """FERMI-GIVENS (15 Dec 2026): every Core step is a real estimate. A question may give ONE starting number, shown as a
-    locked Given row first in the chain (no hint, no tolerance, no input); no other step may say "The question tells you";
-    the Given's value is in the question's own words."""
+    """FERMI-GIVENS (15 Dec 2026): a question may give ONE starting number, shown as a locked Given row first in the chain
+    (no tolerance, no input). In a Core item the Given's value is in the question's own words."""
     for q in data['items']:
-        if q['tier'] != 'core':
-            continue
         iid, chain = q['id'], q['chain']
         gs = [i for i, s in enumerate(chain) if s.get('given')]
         if len(gs) > 1:
@@ -303,14 +306,62 @@ def check_givens(data, rep):
             rep[('given', iid)].append('the Given row is not first in the chain')
         for i, s in enumerate(chain):
             if s.get('given'):
-                if 'hint' in s or 'tolerance' in s:
-                    rep[('given', iid)].append(f'step {i}: a Given carries no hint and no tolerance')
-                if not prompt_states(s['reference'], q['question']):
+                if 'tolerance' in s:
+                    rep[('given', iid)].append(f'step {i}: a Given carries no tolerance')
+                if q['tier'] == 'core' and not prompt_states(s['reference'], q['question']):
                     rep[('given', iid)].append(f'step {i}: the Given value {s["reference"]} is not in the question text')
-            elif 'the question tells you' in s.get('hint', '').lower():
-                rep[('given', iid)].append(f'step {i} ({s["label"]}): hint says the question tells you; make it an estimate or the Given')
-            elif not s.get('hint'):
-                rep[('given', iid)].append(f'step {i} ({s["label"]}): no hint')
+
+
+# FERMI-NO-HINTS (19 Dec 2026): no scored step's answer can be read off the screen, in any tier.
+NUMBER = re.compile(r'\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?')
+# A label that names a conversion: "<unit> in a/an/1 ..." or "<unit> per <unit>" (Project Claude, 19 Dec 20:00). A real
+# estimate that only happens to equal a constant ("Years a dog lives") is not one.
+UNITS = r'(?:second|minute|hour|day|week|month|year|gram|kilogram|millilitre|litre|metre|kilometre)s?'
+UNIT_WORD = re.compile(r'(?i)^' + UNITS + r' (?:in (?:a|an|1)\b|per ' + UNITS + r'\b)')
+CONSTANTS = (7, 12, 24, 52, 60, 365, 1000, 3600, 8760, 86400, 525600, 31536000)
+
+
+def numbers_in(text):
+    """The numbers written in the text (commas allowed; × and ÷ separate them), and every ordered pair of them."""
+    ns = [frac(float(n.replace(',', ''))) for n in NUMBER.findall(text)]
+    pairs = [(x, y) for i, x in enumerate(ns) for j, y in enumerate(ns) if i != j]
+    return ns, pairs
+
+
+def check_readable(data, rep):
+    for q in data['items']:
+        for i, s in enumerate(q['chain']):
+            if s.get('given'):
+                continue
+            v = frac(s['reference'])
+            ns, pairs = numbers_in(s['label'])
+            if v in ns or any(x * y == v or (y and x / y == v) for x, y in pairs):
+                rep[('readable', q['id'])].append(f'step {i} ({s["label"]}): {s["reference"]} can be read off the label')
+            ns, pairs = numbers_in(q['question'])
+            if v in ns or any(x * y == v for x, y in pairs):
+                rep[('readable', q['id'])].append(f'step {i} ({s["label"]}): {s["reference"]} can be read off the question')
+
+
+def check_conversions(data, rep):
+    for q in data['items']:
+        for i, s in enumerate(q['chain']):
+            if s.get('given'):
+                continue
+            label = s['label']
+            if UNIT_WORD.match(label) and s['reference'] in CONSTANTS:
+                rep[('conversion', q['id'])].append(f'step {i} ({label}): a unit conversion is a scored step')
+            if 'Convert' in label or '÷' in label or '×' in label:
+                rep[('conversion', q['id'])].append(f'step {i} ({label}): the label carries the working')
+        for c in q.get('convert', []):
+            if c.get('op') not in ('multiply', 'divide') or c.get('by') not in CONSTANTS or ' to ' not in c.get('label', ''):
+                rep[('conversion', q['id'])].append(f'convert entry {c} is not a known unit conversion')
+
+
+def check_no_hints(data, rep):
+    for q in data['items']:
+        for i, s in enumerate(q['chain']):
+            if 'hint' in s:
+                rep[('hint', q['id'])].append(f'step {i} ({s["label"]}) has a hint')
 
 
 def check_data(data, src, rep):
@@ -369,8 +420,8 @@ def check_data(data, src, rep):
                     if factor_of(frac(v) * frac(scale), k) > 2:
                         rep[('source figure', iid)].append(f'the source figure {v} ({name}) is not Brilliant '
                                                            f'against the key {q["acceptedAnswer"]}')
-        # built words: stated in the hint or note, never typed on the item's line
-        words = ' '.join([s.get('hint', '') for s in q['chain']] + [q.get('answerNote', '')])
+        # built words: stated in the note, never typed on the item's line
+        words = q.get('answerNote', '')
         line = item_line(src, iid)
         for name, scale in named:
             if name not in fig:
@@ -385,7 +436,7 @@ def check_data(data, src, rep):
                 elif x >= 1e6:
                     forms.add(fig_text(x / 1e6) + ' million')
             if not any(f in words for f in forms):
-                rep[('built words', iid)].append(f'no hint or note states {name} ({sorted(forms)})')
+                rep[('built words', iid)].append(f'the note does not state {name} ({sorted(forms)})')
             for f in forms:
                 if re.search(r'(?<![\d.,])' + re.escape(f) + r'(?![\d,]|\.\d)', line):
                     rep[('built words', iid)].append(f'the page types "{f}" ({name}) instead of building it from FIG')
@@ -617,6 +668,9 @@ def run(path, browser_play=True, fold_limit=0, raw_probe=False):
             check_data(data, src, rep)
             check_followups(data, rep)
             check_givens(data, rep)
+            check_readable(data, rep)
+            check_conversions(data, rep)
+            check_no_hints(data, rep)
             if browser_play:
                 play(page, data, rep, counts)
             if raw_probe:
@@ -653,9 +707,9 @@ def selftest():
     cases = [
         ('a chain that changes unit (household electricity in watts)', 'household-electricity-kwh',
          lambda s: plant(s, 'unit:"kW",reference:0.4,', 'unit:"watts",reference:400,')),
-        ('a hint that types its figure', 'eq_sleep_loss',
-         lambda s: plant(s, 'hint:"About " + figText(FIG.gcseCohortEngland.value) + " students in England sit',
-                         'hint:"About 600,000 students in England sit')),
+        ('a note that types its figure', 'eq_sleep_loss',
+         lambda s: plant(s, 'answerNote:figText(FIG.gcseCohortEngland.value) + " students',
+                         'answerNote:"600,000 students')),
         ('a figure its source does not support (coach fuel 8 L/100 km)', 'eq_school_trip',
          lambda s: plant(s, 'coachFuelPer100km: {value:20,', 'coachFuelPer100km: {value:8,')),
         ('a key that is not the chain (piano tuners keyed 140, the chain gives 82: fermi-lab-s1-003)', 'piano-tuners-london',
@@ -668,10 +722,21 @@ def selftest():
         ('a Core key of 112.5 (a decimal on an estimate)', 'eq_morning_routine',
          lambda s: plant(s, 'acceptedAnswer:110,answerNote:"30 ', 'acceptedAnswer:112.5,answerNote:"30 ')),
         ('an eval_question left in', 'eq_canteen',
-         lambda s: plant(s, 'followUp:{step:0,value:800,', 'eval_question:"x",followUp:{step:0,value:800,')),
-        ('a Core step that only types back a number the question gives', 'eq_kettle_boils',
-         lambda s: plant(s, 'chain:[{label:"People in a household",hint:"The UK average is between 2 and 3.",unit:"people",reference:2.4,tolerance:{green:1.3,amber:1.6}},{label:"Boils per person per day"',
-                         'chain:[{label:"People in a household",hint:"The question tells you.",unit:"people",reference:2.4,tolerance:{green:1.3,amber:1.6}},{label:"Boils per person per day"')),
+         lambda s: plant(s, 'followUp:{step:1,value:800,', 'eval_question:"x",followUp:{step:1,value:800,')),
+        ('a scored step equal to a number in the question', 'eq_wedding_food',
+         lambda s: plant(s, 'question:"Estimate the total cost of the meal for the guests at a wedding."',
+                         'question:"Estimate the total cost of the meal for the 100 guests at a wedding."'), 'readable'),
+        ('a label that carries the working (x 5)', 'eq_wedding_food',
+         lambda s: plant(s, 'label:"Number of guests"', 'label:"Number of guests (20 \u00d7 5)"'), 'conversion'),
+        ('a Days in a year step', 'eq_wedding_food',
+         lambda s: plant(s, 'chain:[{label:"Number of guests"',
+                         'chain:[{label:"Days in a year",unit:"days",reference:365,tolerance:{green:1.1,amber:1.5}},'
+                         '{label:"Number of guests"'), 'conversion'),
+        ('a hint key', 'eq_wedding_food',
+         lambda s: plant(s, 'label:"Number of guests",', 'label:"Number of guests",hint:"x",'), 'hint'),
+        ('a conversion by 61', 'eq_morning_routine',
+         lambda s: plant(s, 'convert:[{op:"divide",by:60,label:"Minutes to hours"}],acceptedAnswer:110',
+                         'convert:[{op:"divide",by:61,label:"Minutes to hours"}],acceptedAnswer:110'), 'conversion'),
         ('a Given whose number is not in the question', 'eq_bin_lorries',
          lambda s: plant(s, '{label:"People",given:true,unit:"people",reference:85000}', '{label:"People",given:true,unit:"people",reference:95000}')),
         ('a stored figure with no source URL', 'ukPowerPerPerson',
@@ -736,7 +801,7 @@ def selftest():
         hit = any(k == 'chromium daily' for (k, _) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
-    for label, where, mutate in cases:
+    for label, where, mutate, *kind in cases:
         with tempfile.NamedTemporaryFile('w', suffix='.html', delete=False, encoding='utf-8', newline='\n') as t:
             t.write(mutate(src))
             tmp = t.name
@@ -744,7 +809,7 @@ def selftest():
             rep, _ = run(tmp, browser_play=False)
         finally:
             os.unlink(tmp)
-        hit = any(w == where for (_, w) in rep)
+        hit = any(w == where and (not kind or k == kind[0]) for (k, w) in rep)
         print(f'  {"caught" if hit else "MISSED"}: {label}')
         failed += not hit
     print(f'self-test: {len(cases) + 6 - failed}/{len(cases) + 6} planted faults caught')

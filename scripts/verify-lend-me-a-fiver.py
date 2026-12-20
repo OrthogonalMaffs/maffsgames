@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Lend Me a Fiver? (every item of all 17 stages regenerated and recomputed from the bead model: 72 Reception, 131 Year 1, 140 Year 2; a run of 5 played in every stage, right and wrong, the beads set by real taps, the stars, events and spoken lines counted; large text without a voice; the layers clear of every tap target; planted faults caught) | --selftest
-# ci-deps: games/lend-me-a-fiver/ tools/lend-me-a-fiver/ schools/assets/rekenrek.js schools/assets/rekenrek.css schools/assets/speak.js
+# ci-deps: games/lend-me-a-fiver/ tools/lend-me-a-fiver/ tools/voice/ schools/assets/rekenrek.js schools/assets/rekenrek.css schools/assets/speak.js
 r"""Independent verification for Lend Me a Fiver? (games/lend-me-a-fiver/), contract LEND-ME-A-FIVER, 16 Dec 2026.
 
 WHAT THIS DOES NOT TRUST
@@ -34,6 +34,7 @@ caught.
     python scripts/verify-lend-me-a-fiver.py [--selftest] [--verbose]
 """
 import argparse
+import importlib.util
 import json
 import math
 import os
@@ -278,7 +279,7 @@ def regenerate(fails):
             fails.append('games/%s/bank.json is not tools/%s/bank.py\'s output (regenerate it)' % (SLUG, SLUG))
 
 
-# Jon's lines (18 Dec 2026, REKENCORN-LINES), verbatim: the page's LINES must be exactly these, and only these are spoken in her voice.
+# Jon's lines (18 Dec 2026, REKENCORN-LINES), verbatim: the page's LINES must be exactly these, and only these are spoken in his voice.
 PRAISE = ["High five! I have hooves, so it's more of a high clonk.", "Extra sparkles for that answer. Well counted!",
           "My horn just went glittery. That was brilliant.", "Five red beads. Five white beads. One clever you.",
           "That's right! I'm doing a happy hop.", "You counted that like a champion unicorn.",
@@ -339,9 +340,109 @@ def target_for(m, right):
     return split(tot)
 
 
-def new_page(browser, base, vw, vh, voice=True, route=None, html=None):
+# A stand-in for the audio element: notes what was asked for and finishes at once. __refuse names a file to fail.
+AUDIO_INIT = """
+window.__played = []; window.__refuse = null;
+window.Audio = function () {
+  var a = this;
+  a.pause = function () {};
+  a.play = function () {
+    var f = a.src.split('/').pop();
+    if (f === window.__refuse) return Promise.reject(new Error('refused'));
+    window.__played.push(f);
+    setTimeout(function () { if (a.onended) a.onended(); }, 0);
+    return Promise.resolve();
+  };
+};
+"""
+
+
+def voice_generator():
+    spec = importlib.util.spec_from_file_location('voice_generate', os.path.join(ROOT, 'tools', 'voice', 'generate.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def check_voice(fails, manifest=None):
+    """VOICE-FILES: every line the game can speak has its recording, under the right name, and nothing is left over."""
+    gen = voice_generator()
+    folder = os.path.join(ROOT, 'games', SLUG, 'voice')
+    if manifest is None:
+        with open(os.path.join(folder, 'index.json'), encoding='utf-8') as fh:
+            manifest = json.load(fh)
+    want = {}
+    for mood, text in gen.strings():
+        want.setdefault(mood, {})[text] = gen.file_name(mood, text)
+    for mood, rows in want.items():
+        got = manifest.get('files', {}).get(mood, {})
+        missing = [x for x in rows if x not in got]
+        stale = [x for x in rows if x in got and got[x] != rows[x]]
+        extra = [x for x in got if x not in rows]
+        if missing or stale or extra:
+            fails.append('voice %s: %d missing, %d out of date, %d not spoken by the game (first: %r); run '
+                         'tools/voice/generate.py' % (mood, len(missing), len(stale), len(extra), (missing + stale + extra)[0]))
+    noted = {}
+    for (mood, text), (_, note) in gen.EARLIER.items():
+        noted.setdefault(mood, {})[text] = note
+    if manifest.get('earlier', {}) != noted:
+        fails.append('voice: the manifest does not record which files came from an earlier prompt')
+    named = {f for rows in manifest.get('files', {}).values() for f in rows.values()}
+    there = {n for n in os.listdir(folder) if n != 'index.json'}
+    if there - named:
+        fails.append('voice: %d files the manifest does not name (%s)' % (len(there - named), sorted(there - named)[0]))
+    empty = [n for n in sorted(named) if n not in there or os.path.getsize(os.path.join(folder, n)) < 1000]
+    if empty:
+        fails.append('voice: %d recordings missing or empty (%s)' % (len(empty), empty[0]))
+
+
+def recorded(base, bank, fails):
+    """With recordings: they are played in order, a failed one falls back to the device voice, and no note shows."""
+    from playwright.sync_api import sync_playwright
+    gen = voice_generator()
+    f = gen.file_name
+    by_id = {i['id']: i for i in bank['items']}
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, recordings=True)
+        page.wait_for_function("MaffsSpeak.available()", timeout=8000)
+        if not page.evaluate("document.getElementById('voiceNote').hidden"):
+            fails.append('recordings, no device voice: the start screen still says it cannot read aloud')
+        page.evaluate("LMF.ui.start('y2s5')")
+        page.wait_for_function("LMF.ui.ready()", timeout=8000)
+        it = by_id[page.evaluate("LMF.ui.state().id")]
+        page.wait_for_function("window.__played.length >= 2", timeout=4000)
+        got = page.evaluate("window.__played")
+        if got[0] not in {f('encourage', x) for x in ENCOURAGE} or got[1] != f('teacher', it['say']):
+            fails.append('recordings: a run must open with an encourage line then the question, played %r' % got[:2])
+        page.evaluate("window.__played = []")
+        page.wait_for_timeout(700)
+        page.wait_for_selector('#track:not([hidden]) .num', timeout=6000)
+        settle(page)
+        page.click('#track .num[data-val="%d"]' % it['answer'])
+        page.wait_for_function("window.__played.length >= 3", timeout=4000)
+        got = page.evaluate("window.__played")
+        if got[:2] != [f('teacher', 'Well done!'), f('teacher', it['fb'])] or got[2] not in {f('praise', x) for x in PRAISE}:
+            fails.append('recordings: after a right answer want "Well done!", the explanation, a praise line; played %r' % got)
+        ctx.close()
+        ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, recordings=True)
+        page.wait_for_function("MaffsSpeak.available()", timeout=8000)
+        page.evaluate("window.__said = []; window.__refuse = %s" % json.dumps(f('teacher', 'Show me 1.')))
+        page.evaluate("MaffsSpeak.say('Show me 1.', {mood: 'teacher'})")
+        page.wait_for_timeout(300)
+        if page.evaluate("window.__said") != ['Show me 1.']:
+            fails.append('recordings: a file that will not play was not said by the device voice')
+        ctx.close()
+        browser.close()
+
+
+def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False):
     ctx = browser.new_context(viewport={'width': vw, 'height': vh})
     ctx.route(lambda url: not url.startswith(base), lambda r: r.abort())
+    if recordings:
+        ctx.add_init_script(AUDIO_INIT)
+    else:   # the device-voice checks: the recordings are kept away
+        ctx.route(re.compile(r'/games/%s/voice/' % SLUG), lambda r: r.abort())
     if html is not None:
         ctx.route(re.compile(r'/games/%s/(\?[^/]*)?$' % SLUG), lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
     if route:
@@ -574,6 +675,8 @@ def run_all(verbose=False, selftest=False):
     try:
         play(base, bank, fails, verbose=verbose)
         extras(base, bank, fails)
+        check_voice(fails)
+        recorded(base, bank, fails)
         if selftest:
             return fails, plants(base, bank)
     finally:
@@ -619,6 +722,14 @@ def plants(base, bank):
     play(base, bank, f, html=html.replace(old, "rights++; stars++; paintStars($('stars'), stars);"), only={'r1'})
     hit = [x for x in f if 'stars' in x]
     print('  self-test %-58s %s' % ('a miscounted star (a wrong answer lights one)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+    ok = ok and bool(hit)
+    with open(os.path.join(ROOT, 'games', SLUG, 'voice', 'index.json'), encoding='utf-8') as fh:
+        manifest = json.load(fh)
+    manifest['files']['teacher'].popitem()
+    f = []
+    check_voice(f, manifest)
+    hit = [x for x in f if '1 missing' in x]
+    print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     return ok and bool(hit)
 
 

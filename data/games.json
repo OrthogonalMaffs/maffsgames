@@ -1454,7 +1454,8 @@
   {
    "slug": "fermi-lab",
    "search_phrase": "Fermi Estimation",
-   "description": "Break a big estimation question into smaller steps and estimate each one.",
+   "title_level": "Core Maths",
+   "description": "Make an educated guess at each step of a big estimation question.",
    "keywords": [
     "fermi estimation",
     "fermi problem",

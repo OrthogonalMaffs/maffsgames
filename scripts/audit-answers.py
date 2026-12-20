@@ -183,7 +183,7 @@ FIELD_MAP = {
     'sequence-solver': dict(text=['seq', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=['worked'], figure=[]),
     'scale-factor-scaling': dict(text=['Section: sec', 'p'], kind='mc_plus', options='d', key='c', strip=['s', 'mc'], figure=[]),
     'unit-converter': dict(text=['Section: sec', 'p'], kind='mc_plus', options='d', key='c', strip=['s', 'mc'], figure=[]),
-    'fermi-lab': dict(text=['question', 'chain'], kind='fermi', key='acceptedAnswer',
+    'fermi-lab': dict(text=['question', 'chain', 'convert'], kind='fermi', key='acceptedAnswer',
                       strip=['answerNote', 'answerFig', 'answerFigScale', 'eval_question', 'eval_answer'], figure=[]),
     'force-resolver': dict(text=['ctx', 'q', 'ask'], kind='mc_plus', options='d', key='correct', strip=[], figure=[]),
     # The game shows the rule's name above the expression, then "<q> = ?", then the key and its first three
@@ -234,7 +234,138 @@ FIELD_MAP = {
     'complex-converter': dict(text=['context', 'Given: given', 'Convert to this form: target'], kind='mc_plus',
                               options='distractors', key='correct',
                               strip=['correctLatex', 're', 'im', 'r', 'argDeg', 'argRad'], figure=[]),
+    # ANSWER-AUDIT-WIDEN batch 7 (19 Dec 2026). Percentage Flip is a typed number; its worked lines "w" give it away.
+    'percentage-flip': dict(text=['q'], kind='number', key='a', strip=['w'], figure=[]),
+    # Boolean Blitz shows "Simplify fully." over the expression; the law cards in the same bank are not questions.
+    'boolean-blitz': dict(text=['=Simplify fully.', 'expr'], kind='mc_plus', options='distractors', key='answer',
+                          need=['expr'], strip=['steps'], figure=[]),
+    # Expectation Station marks two answers an item: E(X) (stage 2), after the missing cells are filled from the tiles,
+    # and the interpretation (stage 3), which "also" sends as a second question.
+    'expectation-station': dict(text=['context', 'xLabel', 'table', 'Tiles for the cells marked ?: stage1Tiles',
+                                      '=Fill in the table, then calculate E(X).'],
+                                kind='number', key='answer',
+                                strip=['interpretations', 'explanation', 'kExplanation', 'kValue'], figure=[],
+                                also=[('interpret', dict(
+                                    text=['context', 'xLabel', 'table', 'Tiles for the cells marked ?: stage1Tiles',
+                                          '=Which statement correctly interprets E(X)?'],
+                                    kind='mc_obj', options='interpretations', key='correct',
+                                    strip=['explanation', 'kExplanation', 'kValue'], figure=[]))]),
+    # ANSWER-AUDIT-WIDEN batch 8 (19 Dec 2026). d/dx Why: the prompt, the answer and its decoys; the working is never sent.
+    'd-by-dx-why': dict(text=['prompt'], kind='mc_plus', options='decoys', key='answer.tex', strip=['working'], figure=[]),
+    # Given That: a two-way table, Venn or tree (sent as text), then two questions on it, each tapped from options or typed.
+    'given-that': dict(text=['context', 'data', 'phase1.question'], kind='mc_or_number', options='phase1.options',
+                       mc_key='phase1.answerDisplay', key='phase1.answer', strip=['phase1.explanation'], figure=[],
+                       also=[('phase2', dict(text=['context', 'data', 'Given that: phase2.condition', 'phase2.question'],
+                                             kind='mc_or_number', options='phase2.options', mc_key='phase2.answerDisplay',
+                                             key='phase2.answer', strip=['phase2.explanation'], figure=[]))]),
 }
+
+# ANSWER-AUDIT-WIDEN batch 9 (20 Dec 2026).
+# Higher Power: each card's value (the game compares two of them). The facts give the value away and are never sent.
+# Only the three level decks: ALL_BANKS repeats them, and the razor pairs are comparisons of the same values.
+FIELD_MAP['higher-power'] = dict(text=['=Give the value of this. If it is not exact, give it to 5 decimal places.', 'display'],
+                                 kind='number', key='value', need=['value'], strip=['fact'], figure=[],
+                                 groups=['KS3_CARDS', 'GCSE_CARDS', 'ALEVEL_CARDS'])
+
+
+def _claim(ask, **kw):
+    """One marked step of a Test the Claim scenario: what the page shows, then the step's own question."""
+    base = dict(text=['scenario', 'Significance level (%): sig', 'Cumulative probabilities: givenCDF', '=' + ask],
+                strip=['crExplanation', 'pValueExpr', 'conclusionContext', 'zFormula'], figure=[])
+    base.update(kw)
+    return base
+
+
+FIELD_MAP['test-the-claim'] = _claim(
+    'Choose the null hypothesis H0.', kind='mc_list', options='h0Distractors', key='h0Correct', by_index=True, shuffle=True,
+    also=[('h1', _claim('Choose the alternative hypothesis H1.', kind='mc_list', options='h1Distractors', key='h1Correct', by_index=True, shuffle=True)),
+          ('dist', _claim('Which distribution or comparison is used for the test?', kind='mc_list', options='distDistractors',
+                          key='distCorrect', by_index=True, shuffle=True)),
+          ('decision', _claim('Carry out the test. Is H0 rejected?', kind='yesno', key='reject', yes='Reject H0', no='Do not reject H0',
+                               text=['scenario', 'Significance level (%): sig', 'Cumulative probabilities: givenCDF',
+                                     'Critical value from the table: criticalValue', '=Carry out the test. Is H0 rejected?'])),
+          ('pvalue', _claim('Give the probability in one tail, from the observed value outwards, to 4 decimal places.', kind='number',
+                             key='pValue', need=['zStat', 'pValue'])),
+          ('z', _claim('Give the value of the test statistic z, to 2 decimal places.', kind='number', key='zStat', need=['zStat'], round_dp=2)),
+          ('cv', _claim('Give the critical value of the product moment correlation coefficient from the table (positive value, 3 decimal places).',
+                        kind='number', key='criticalValue', need=['criticalValue'], round_dp=3)),
+          ('cr', _claim('The critical region is in one tail. Give its boundary value of X (the value nearest the middle of the distribution that is still in the region).',
+                        kind='number', key='crBoundary', need=['crBoundary'], numeric=['crBoundary'])),
+          ('crlow', _claim('The test is two-tailed. Give the largest value of X in the lower part of the critical region (answer -1 if there is none).',
+                           kind='number', key='crBoundaryLower', need=['crBoundaryLower'])),
+          ('crup', _claim('The test is two-tailed. Give the smallest value of X in the upper part of the critical region.',
+                          kind='number', key='crBoundaryUpper', need=['crBoundaryUpper']))])
+
+# ANSWER-AUDIT-WIDEN batch 10 (20 Dec 2026).
+# Growth and Decay: a model and its context, then up to four marked steps. sq4's hint is the worked answer.
+def _growth(n, kind, **kw):
+    # Where the model has an unknown constant the page asks for it first (sq_order starts at 3), so the two
+    # calculations carry that step's data.
+    first = ['Found earlier in this question: sq3.prompt'] if n in (1, 4) else []
+    return dict(text=['context', 'Model: modelLatex'] + first + ['sq%d.prompt' % n], kind=kind, strip=['sq4.hint'] if n == 4 else [],
+                figure=[], need=['sq%d' % n], **kw)
+
+
+FIELD_MAP['growth-and-decay'] = dict(
+    _growth(1, 'number', key='sq1.answer'),
+    also=[('sq2', _growth(2, 'mc_plus', options='sq2.wrong', key='sq2.correct')),
+          ('sq3', _growth(3, 'number', key='sq3.answer')),
+          ('sq4', _growth(4, 'number', key='sq4.answer'))])
+
+# Proof Builder: the counter-example cards and the four induction walkthroughs, one question a stage. The line-sorting
+# proofs are an ordering task and are not audited here. The worked steps give the answer away and are never sent.
+FIELD_MAP['proof-builder'] = dict(figure=[], per_group={
+    'COUNTER': dict(text=['=Which of these is a counter-example to the statement?', 's'], kind='mc_plus', options='d',
+                    key='correct', strip=['steps', 'misconception'], figure=[]),
+    'INDUCTION': dict(text=['=Proof by induction of this proposition:', 'prop', 'prompt'], kind='mc_plus', options='d',
+                      key='correct', strip=['steps'], figure=[], expand='stages')})
+
+# ANSWER-AUDIT-WIDEN batch 12 (20 Dec 2026).
+# SUVAT: the level 4 items ask for one answer; the A-level items are marked a step at a time.
+FIELD_MAP['suvat'] = dict(figure=[], per_group={
+    'QUESTIONS_LEVEL4': dict(text=['scenario', 'Decimal places to give: dp'], kind='number', key='answer', strip=['working'], figure=[]),
+    'QUESTIONS_ALEVEL': dict(text=['scenario', 'prompt', 'Decimal places to give: dp'], kind='number', key='answer', strip=['working'], figure=[],
+                             expand='steps')})
+
+# Probability Pioneer: stage 1 places an event on the 0 to 1 scale, stage 2 is multiple choice, stage 3 true or false.
+FIELD_MAP['probability-pioneer'] = dict(figure=[], per_group={
+    'STAGE1': dict(text=['=What is the probability of this event, from 0 to 1? Give a decimal (to 4 places if it does not end sooner).',
+                         'event'], kind='number', key='answer', round_dp=4, strip=['label'], figure=[]),
+    'STAGE2': dict(text=['q'], kind='mc_list', options='options', key='answer', strip=['why'], figure=[]),
+    'STAGE3': dict(text=['statement'], kind='truefalse', key='answer', strip=['explanation'], figure=[])})
+
+# Spot the Error: which worked step is wrong, then which phrase of the question the mistake misread. The steps'
+# "correct" flags and the explanation are never sent.
+_STE = ['topic', 'text', 'Worked solution: steps']
+FIELD_MAP['spot-the-error'] = dict(
+    text=_STE + ['=Exactly one step contains an error. Give its step number.'], kind='number', key='errorStepId',
+    strip=['explanation'], figure=[],
+    also=[('phrase', dict(text=_STE + ['=Which phrase of the question did the wrong step misread or ignore?'], kind='mc_obj',
+                          options='errorPhrases', key='isError', opt_text='phrase', strip=['explanation'], figure=[]))])
+
+# Correlation or Coincidence: the two axis titles, the correlation shown and three fixed buttons.
+FIELD_MAP['correlation-or-coincidence'] = dict(
+    text=['One variable: x', 'The other: y', 'Correlation direction (1 is positive, -1 is negative): dir',
+          'Strength: str', 'Number of points: n', '=These two move together. Why?'],
+    kind='choice', key='cat', strip=['explain', 'joke', 'lurk'], figure=[],
+    choices={'cause': 'One causes the other', 'both': 'Something else causes both', 'chance': 'Coincidence'})
+
+# ANSWER-AUDIT-WIDEN batch 13 (20 Dec 2026).
+# Factor Theorem: typed answers (a value, a factorised form, a list of roots), compared whatever the order of the
+# factors or the list; a mismatch is read by hand. The exam questions are marked part by part.
+_FT = ('=Give the final answer only, in the simplest form, for example a number, a factorised form such as (x-1)(x+2), or values such '
+       'as a=4, b=1 or x=1, x=-2.')
+FIELD_MAP['factor-theorem'] = dict(figure=[], per_group={
+    'CONTENT.practice': dict(text=['prompt', _FT], kind='mc_or_text', options='options', key='finalAnswer',
+                             strip=['explain'], figure=[]),
+    'CONTENT.test': dict(text=['prompt', 'label', 'Answer as: answerLabel', _FT], kind='mc_or_text', options='options',
+                         key='answer', strip=[], figure=[], expand='parts')})
+
+# Truth Will Set You Free: from the scenario, the Boolean expression for the output (its truth table is checked by
+# computation in audit-computed.py).
+FIELD_MAP['truth-will-set-you-free'] = dict(
+    text=['scenario', 'Inputs: inputDescs', '=Which Boolean expression gives the output?'], kind='mc_plus',
+    options='distractors', key='expr', strip=['logic'], figure=[])
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
@@ -277,14 +408,45 @@ def table_text(t):
 
 
 def chain_text(chain):
-    """A Fermi chain's steps as the student sees them: label, unit and hint, never the reference or tolerance."""
+    """A Fermi chain's steps as the student sees them: label and unit, never the reference or tolerance."""
     lines = ['Work it out in these steps:']
     for k, st in enumerate(chain or [], 1):
         unit = (' (%s)' % st['unit']) if st.get('unit') else ''
-        hint = (' Hint: %s' % st['hint']) if st.get('hint') else ''
-        lines.append('%d. %s%s.%s' % (k, plain(st.get('label', '')), unit, hint))
+        lines.append('%d. %s%s.' % (k, plain(st.get('label', '')), unit))
     lines.append('Give your final estimate as a single number.')
     return '\n'.join(lines)
+
+
+def probability_table(rows):
+    """Expectation Station's table as the student first sees it: x, and P(x) where it is given, else "?"."""
+    return '\n'.join('x = %s, P(x) = %s' % (r['x'], r['p'] if r['given'] else '?') for r in rows)
+
+
+def convert_text(rows):
+    """The unit conversions Fermi Lab applies itself, which the student is shown."""
+    return ' '.join('The game also applies: %s (%s %s).' % (c['label'], c['op'], '{:,}'.format(c['by'])) for c in rows or [])
+
+
+def data_text(d):
+    """Given That's two-way table, Venn diagram or frequency tree, written out with every number the picture shows."""
+    out = [plain(d.get('title', ''))]
+    if d['type'] == 'table':
+        out.append('Rows: %s. Columns: %s.' % (d.get('rowHeader', ''), d.get('colHeader', '')))
+        out.append(table_text(dict(headers=[''] + d['cols'] + ['Total'],
+                                   rows=[[r] + v + [t] for r, v, t in zip(d['rows'], d['values'], d['rowTotals'])]
+                                   + [['Total'] + d['colTotals'] + [d['grandTotal']]])))
+    elif d['type'] == 'venn':
+        a, b = d['setA']['label'], d['setB']['label']
+        out += ['%s only: %s' % (a, d['onlyA']), '%s and %s: %s' % (a, b, d['intersection']), '%s only: %s' % (b, d['onlyB']),
+                'Neither: %s' % d['neither'], 'Total: %s' % d['total']]
+    elif d['type'] == 'tree':
+        out.append('Total: %s' % d['total'])
+        for br in d['branches']:
+            out.append('%s: %s' % (plain(br['label']), br['value']))
+            out += ['  then %s: %s' % (plain(c['label']), c['value']) for c in br.get('children', [])]
+    else:
+        raise AuditError('unknown data type %r' % d['type'])
+    return '\n'.join(out)
 
 
 def field_text(q, spec, entry):
@@ -294,8 +456,20 @@ def field_text(q, spec, entry):
     v = q.get(name)
     if v in (None, '', [], {}):
         return ''
-    if name == 'chain':
+    if name == 'table' and isinstance(v, list) and v and all(isinstance(x, dict) and 'given' in x for x in v):
+        s = probability_table(v)
+    elif isinstance(v, dict) and v.get('type') in ('table', 'venn', 'tree') and 'headers' not in v:
+        s = data_text(v)
+    elif isinstance(v, list) and v and all(isinstance(x, dict) and set(x) == {'label', 'val'} for x in v):
+        s = '\n'.join('%s = %s' % (x['label'], x['val']) for x in v)
+    elif name == 'steps' and isinstance(v, list) and v and all(isinstance(x, dict) and 'content' in x for x in v):
+        s = '\n'.join('Step %s: %s' % (x['id'], plain(x['content'])) for x in v)
+    elif name in ('x', 'y') and isinstance(v, list) and v and isinstance(v[0], str):
+        s = plain(v[0])   # a scatter axis: its title, then the plotted range
+    elif name == 'chain':
         s = chain_text(v)
+    elif name == 'convert':
+        s = convert_text(v)
     elif isinstance(v, dict) and v and all(isinstance(x, (str, int, float)) and not isinstance(x, bool) for x in v.values()):
         s = '\n'.join('%s = %s' % (k, plain(x)) for k, x in v.items())   # a flat set of givens (A = 40, B = 65, a = 8)
     elif isinstance(v, dict):
@@ -344,6 +518,18 @@ def dotted(q, path):
 
 
 def make_item(slug, entry, level, index, q, all_levels):
+    if entry['kind'] == 'mc_or_text':
+        if q.get(entry['options']):
+            entry = dict(entry, kind='mc_list')
+        else:
+            entry = dict(entry, kind='expression', options=None)
+    if entry['kind'] == 'mc_or_number':   # tapped where the item has options, typed where it has none
+        first, rest = entry['options'].split('.')
+        if (q.get(first) or {}).get(rest):
+            entry = dict(entry, kind='mc_list', key=entry['mc_key'])
+        else:
+            entry = dict(entry, kind='number', options=None, round_dp=4,   # the prompt asks for 4 places, so the key is held to 4
+                         text=entry['text'] + ['=Give your answer as a decimal (to 4 decimal places if it does not end sooner).'])
     names = [spec.rpartition(': ')[2] for spec in entry['text']] + [entry.get('options'), entry['key'], entry.get('accept')]
     names += list(entry['strip'])
     q = dict(q, **{n: dotted(q, n) for n in names if n and '.' in n and not n.startswith('=')})
@@ -357,15 +543,18 @@ def make_item(slug, entry, level, index, q, all_levels):
     item = dict(slug=slug, level=level, index=index, kind=kind, key_id=seed, levels=all_levels, text=text,
                 options=None, accept=None, key_display='')
     if kind == 'mc_plus':
-        d = [x['val'] if isinstance(x, dict) and 'val' in x else x for x in (q.get(entry['options']) or [])][:entry.get('max_d', 99)]
+        d = [x['val'] if isinstance(x, dict) and 'val' in x else x['tex'] if isinstance(x, dict) and 'tex' in x else x for x in (q.get(entry['options']) or [])][:entry.get('max_d', 99)]
         opts = shuffled([q[entry['key']]] + d, seed)
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if norm(o) == norm(q[entry['key']])],
                     key_display=str(q[entry['key']]))
     elif kind == 'mc_list':
         opts = list(q[entry['options']])
-        good = [q[entry['key']]] + list(q.get(entry.get('accept') or '', None) or [])
+        key = opts[int(q[entry['key']])] if entry.get('by_index') else q[entry['key']]   # the game marks by position
+        if entry.get('shuffle'):
+            opts = shuffled(opts, seed)
+        good = [key] + list(q.get(entry.get('accept') or '', None) or [])
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if any(norm(o) == norm(g) for g in good)],
-                    key_display=str(q[entry['key']]))
+                    key_display=str(key))
     elif kind == 'mc_index':
         opts = list(q[entry['options']])
         acc = sorted(set([int(q[entry['key']])] + [int(a) for a in (q.get(entry.get('accept') or '') or [])]))
@@ -378,8 +567,20 @@ def make_item(slug, entry, level, index, q, all_levels):
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if o in good], key_display=' / '.join(good))
     elif kind == 'number':
         raw = q[entry['key']]
+        if 'round_dp' in entry:
+            raw = round(float(raw), entry['round_dp'])
         txt = str(raw)
         item.update(key=float(raw), dp=len(txt.split('.')[1]) if '.' in txt else 0, key_display=txt)
+    elif kind == 'yesno':   # two fixed options, the key a boolean
+        opts = [entry['yes'], entry['no']]
+        good = 0 if q[entry['key']] else 1
+        item.update(kind='mc_list', options=opts, accept=[good], key_display=opts[good])
+    elif kind == 'choice':   # the page's own fixed buttons, the key naming one of them
+        names = list(entry['choices'])
+        item.update(kind='mc_list', options=[entry['choices'][n] for n in names], accept=[names.index(q[entry['key']])],
+                    key_display=entry['choices'][q[entry['key']]])
+    elif kind == 'expression':
+        item.update(key=str(q[entry['key']]), key_display=str(q[entry['key']]))
     elif kind == 'truefalse':
         item.update(key=bool(q[entry['key']]), key_display='TRUE' if q[entry['key']] else 'FALSE')
     elif kind == 'percent_dp':
@@ -431,21 +632,41 @@ def load_items(games, field_map=None, banks=BANKS):
                 if k not in groups:
                     groups[k] = [g, []]
                 groups[k][1].append(lv)
+        if entry.get('groups'):
+            groups = {k: v for k, v in groups.items() if k[0] in entry['groups']}
         multi_var = len({v for v, _ in groups}) > 1
         for (variable, path), (g, lvs) in groups.items():
             label = group_label(variable, path, lvs, multi_var)
-            for i, q in enumerate(g['questions']):
+            use = entry
+            if 'per_group' in entry:   # by the bank's variable, or variable.first-path-step
+                use = entry['per_group'].get(variable) or entry['per_group'].get('%s.%s' % (variable, path[0] if path else ''))
+                if use is None:
+                    continue
+            questions = g['questions']
+            if use.get('expand'):   # each stage of a walkthrough is a question, with the walkthrough's own fields
+                questions = [dict({k: v for k, v in q.items() if k != use['expand']}, **st)
+                             for q in questions for st in q[use['expand']]]
+            for i, q in enumerate(questions):
                 where = dict(slug=slug, level=label, index=i)
-                if any(q.get(f) not in (None, '', False, [], {}) for f in entry['figure']) or \
-                        any(q.get(f) in (None, '', [], {}) for f in entry.get('need', [])):
-                    figure.append(dict(where, text=plain(next((q[f] for f in entry['text'] if isinstance(q.get(f), str) and q.get(f)), ''))[:160]))
+                if any(q.get(f) not in (None, '', False, [], {}) for f in use['figure']) or \
+                        any(q.get(f) in (None, '', [], {}) for f in use.get('need', [])):
+                    figure.append(dict(where, text=plain(next((q[f] for f in use['text'] if isinstance(q.get(f), str) and q.get(f)), ''))[:160]))
                     continue
                 try:
                     # The level the student plays it at: the bank's own level where it is keyed by one,
                     # otherwise every level query that serves it.
-                    items.append(make_item(slug, entry, label, i, q, [label] if path else lvs))
+                    items.append(make_item(slug, use, label, i, q, [label] if path else lvs))
                 except (KeyError, TypeError, ValueError, IndexError) as e:
                     shape.append(dict(where, why='%s: %s' % (type(e).__name__, e)))
+
+                for part, more in use.get('also', []):   # a second marked answer on the same item
+                    if any(q.get(f) is None for f in more.get('need', [])) or \
+                            any(isinstance(q.get(f), str) for f in more.get('numeric', [])):
+                        continue   # this item has no such step
+                    try:
+                        items.append(make_item(slug, more, '%s.%s' % (label, part), i, q, [label] if path else lvs))
+                    except (KeyError, TypeError, ValueError, IndexError) as e:
+                        shape.append(dict(where, why='%s: %s: %s' % (part, type(e).__name__, e)))
     return items, figure, shape, skipped
 
 
@@ -531,6 +752,16 @@ def number(s):
     return float(s) if m else None
 
 
+def terms(s):
+    """A typed answer with order ignored: the factors of a product, or the entries of a list of values."""
+    s = norm(str(s)).replace('$', '').replace('\\(', '').replace('\\)', '').replace('\u2212', '-').replace('^{2}', '^2').replace('\u00b2', '^2')
+    s = s.replace('\\omega', '\u03c9').replace('\\theta', '\u03b8')
+    factors = re.findall(r'\([^()]*\)(?:\^\d)?', s)
+    if factors and ''.join(factors) == s:
+        return sorted(factors)
+    return sorted(s.split(','))
+
+
 def classify(item, text):
     """AGREE, DISAGREE or UNCLEAR, and the answer as read. Never agreement on doubt."""
     a = final_answer(text)
@@ -550,6 +781,8 @@ def classify(item, text):
         if a.upper() not in ('TRUE', 'FALSE'):
             return 'UNCLEAR', a
         return ('AGREE' if (a.upper() == 'TRUE') == item['key'] else 'DISAGREE'), a.upper()
+    if item['kind'] == 'expression':
+        return ('AGREE' if terms(a) == terms(item['key']) else 'DISAGREE'), a
     v = number(a)
     if v is None:
         return 'UNCLEAR', a
