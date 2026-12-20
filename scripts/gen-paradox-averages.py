@@ -14,7 +14,9 @@ PAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 
 def fmt(v, unit):
     v = Fraction(v)
-    n = format(float(v), ',.2f').rstrip('0').rstrip('.')
+    n = format(float(v), ',.2f')
+    if v.denominator == 1 or unit[0] != '£':
+        n = n.rstrip('0').rstrip('.')   # money keeps two decimals unless it is a whole number of pounds
     assert Fraction(n.replace(',', '')) == v, v
     pre, post = unit
     return pre + n + post
