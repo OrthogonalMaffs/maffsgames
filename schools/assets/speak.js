@@ -15,6 +15,9 @@
      MaffsSpeak.say(text, opts) speaks text (cancelling anything already spoken); does nothing without a local voice.
                                 opts is optional: {pitch, rate} set that utterance's pitch and rate (a character voice),
                                 and {queue: true} adds it after what is being spoken instead of cancelling it.
+                                {onEnd: fn} runs fn once when that line has been said, by a recording or the device
+                                voice (BEAD-NUDGE, 20 Dec 2026); with nothing to say it runs on the next tick, and it
+                                never runs for a line hushed or replaced before it finished.
                                 With no opts the call is exactly as before.
      MaffsSpeak.hush()          stops speaking
 
@@ -94,8 +97,9 @@
     if (!job) { playing = false; return; }
     playing = true;
     var mine = turn, settled = false;
-    function done() { if (mine === turn && !settled) { settled = true; next(); } }
-    function failed() { if (mine === turn && !settled) { settled = true; device(job.text, job.opts, function () { if (mine === turn) next(); }); } }
+    function over() { if (mine !== turn) return; if (job.onEnd) job.onEnd(); next(); }
+    function done() { if (mine === turn && !settled) { settled = true; over(); } }
+    function failed() { if (mine === turn && !settled) { settled = true; device(job.text, job.opts, over); } }
     if (!job.file) { failed(); return; }
     player.onended = done;
     player.onerror = failed;
@@ -108,22 +112,24 @@
     var by = files[(opts && opts.mood) || ''] || {};
     var parts = (opts && opts.parts) || [text];
     var all = parts.every(function (t) { return Object.prototype.hasOwnProperty.call(by, t); });
-    if (all) parts.forEach(function (t) { pending.push({ text: t, opts: opts, file: by[t] }); });
-    else pending.push({ text: text, opts: opts, file: null });
+    var onEnd = (opts && typeof opts.onEnd === 'function') ? opts.onEnd : null;
+    if (all) parts.forEach(function (t, i) { pending.push({ text: t, opts: opts, file: by[t], onEnd: i === parts.length - 1 ? onEnd : null }); });
+    else pending.push({ text: text, opts: opts, file: null, onEnd: onEnd });
     if (!playing) next();
   }
 
   function say(text, opts) {
-    if (!text) return;
+    var onEnd = (opts && typeof opts.onEnd === 'function') ? opts.onEnd : null;
     var queue = !!(opts && opts.queue === true);
-    if (files) {
-      if (!queue) hush();
-      record(text, opts);
+    // Nothing will be spoken (no text, or no voice and no recordings): onEnd still runs, on the next tick.
+    if (!text || (!files && (!synth || !voice || voice.localService !== true))) {
+      if (onEnd) root.setTimeout(onEnd, 0);
       return;
     }
-    if (!synth || !voice || voice.localService !== true) return;
     if (!queue) hush();
-    device(text, opts);
+    if (files) { record(text, opts); return; }
+    var mine = turn;
+    device(text, opts, onEnd ? function () { if (mine === turn) onEnd(); } : null);
   }
 
   function start() {

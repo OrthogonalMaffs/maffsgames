@@ -34,6 +34,11 @@ PLANTS = [
     ('a tap on a bead already left of v not stepping back', "nv = i > v ? i : i - 1;", "nv = i > v ? i : i;"),
     ('beads sliding for longer than 300 ms', None, None),   # CSS: handled in plants_css
     ('the bead gradients left out (the fill points at nothing)', "root_.appendChild(defs);", ""),
+    ('a nudge that moves a bead', "var ring = svg('rect', { x: 8,", "vals[row] = Math.min(BEADS, vals[row] + 1); var ring = svg('rect', { x: 8,"),
+    ('a nudge hand that takes taps', "root_.appendChild(ring); root_.appendChild(hand);", "root_.appendChild(ring); root_.appendChild(hand); [].forEach.call(hand.querySelectorAll('*'), function (c) { c.style.pointerEvents = 'all'; });"),
+    ('a nudge that outlives set()', "set: function (top, bottom) { stopNudge(); vals[0]", "set: function (top, bottom) { vals[0]"),
+    ('a nudge that outlives a press', "root_.addEventListener('pointerdown', stopNudge, true);", ""),
+    ('a nudge hand that follows the beads', "'translate(' + (X1 - 36) + ',' + (cy(row) + 36) + ')'", "'translate(' + (xOf(vals[row] + 1, vals[row]) - 36) + ',' + (cy(row) + 36) + ')'"),
     ('two rekenreks sharing gradient ids', "var id = 'mrk' + (++uid), defs", "var id = 'mrk1', defs"),
 ]
 CSS_PLANT = ('beads sliding for longer than 300 ms', '.mrk-bead { transition: transform .22s ease-out; }', '.mrk-bead { transition: transform .6s ease-out; }')
@@ -155,6 +160,56 @@ def check(base, source=None, css=None, quick=False):
             if any(p != 'none' for p in parts['pe']): bad('%s: a shadow, band or highlight takes pointer events: %r' % (tag, parts['pe']))
             if parts['dup']: bad('%s: two rekenreks share an id (gradients clash)' % tag)
             if parts['filters']: bad('%s: an SVG filter on a bead' % tag)
+            # the nudge (BEAD-NUDGE): bobbing right-hand beads and a hand that point at the row, change nothing, take no tap, end on every trigger
+            nj = page.evaluate("""() => {
+              const q = s => [...document.querySelectorAll('#host ' + s)], out = {};
+              const tr = e => e.getAttribute('transform');
+              rk.set(3, 2); changes.length = 0; const before = JSON.stringify(rk.get());
+              rk.nudge(0);
+              out.bobRow0 = q('.mrk-bead').filter(g => g.classList.contains('mrk-bob')).map(g => +g.querySelector('.mrk-hit').dataset.bead + (+g.querySelector('.mrk-hit').dataset.row) * 100);
+              out.same = JSON.stringify(rk.get()) === before; out.noChange = changes.length === 0;
+              const hand = q('.mrk-hand')[0]; out.hand = !!hand;
+              out.handHidden = hand && hand.getAttribute('aria-hidden') === 'true';
+              out.handPe = hand ? [hand, ...hand.querySelectorAll('*')].map(e => getComputedStyle(e).pointerEvents) : [];
+              out.ringPe = q('.mrk-ring').map(e => getComputedStyle(e).pointerEvents);
+              out.ringShown = q('.mrk-ring').map(e => getComputedStyle(e).display);
+              out.animsReduced = document.getAnimations().length;
+              const hb = hand.getBoundingClientRect(); const u = document.elementFromPoint(hb.x + hb.width / 2, hb.y + hb.height / 2);
+              out.handOnTop = !!(u && u.closest && u.closest('.mrk-hand'));
+              out.handAt = tr(hand); rk.set(7, 0); rk.nudge(0); out.handAtOther = tr(q('.mrk-hand')[0]); rk.stopNudge();
+              out.afterStop = q('.mrk-hand').length + q('.mrk-bob').length + q('.mrk-ring').length;
+              // ends on set, lock, cover, flash
+              const enders = {};
+              rk.set(1, 0); rk.nudge(0); rk.set(1, 0); enders.set = q('.mrk-hand').length + q('.mrk-bob').length;
+              rk.nudge(0); rk.lock(); enders.lock = q('.mrk-hand').length + q('.mrk-bob').length; rk.unlock();
+              rk.nudge(0); rk.cover(0, 6, 10); enders.cover = q('.mrk-hand').length + q('.mrk-bob').length; rk.uncover();
+              rk.nudge(1); rk.flash(2, 2, 1); enders.flash = q('.mrk-hand').length + q('.mrk-bob').length;
+              out.enders = enders; out.rk1 = (rk1.nudge(0), q('.mrk-hand').length); rk1.stopNudge();
+              rk.set(3, 0); rk.nudge(1); out.bobRow1 = q('.mrk-bob').map(g => +g.querySelector('.mrk-hit').dataset.row); rk.stopNudge();
+              return out; }""")
+            if nj['bobRow0'] != list(range(4, 11)): bad('%s: nudge(0) at v=3 bobs %r, not the right-hand beads 4..10 of the top row' % (tag, nj['bobRow0']))
+            if not nj['same'] or not nj['noChange']: bad('%s: a nudge changed the beads or fired onChange' % tag)
+            if not nj['hand'] or not nj['handHidden']: bad('%s: the nudge hand is missing or not aria-hidden' % tag)
+            if any(p != 'none' for p in nj['handPe'] + nj['ringPe']) or nj['handOnTop']: bad('%s: the nudge hand or ring takes pointer events (%r)' % (tag, nj['handPe']))
+            if nj['ringShown'] != ['block']: bad('%s: under reduced motion the ring is not shown (%r)' % (tag, nj['ringShown']))
+            if nj['animsReduced'] != 0: bad('%s: under reduced motion the nudge still animates (%d animations)' % (tag, nj['animsReduced']))
+            if nj['handAt'] != nj['handAtOther']: bad('%s: the hand moves with the beads (it must point at the row, not a bead)' % tag)
+            if nj['afterStop'] != 0: bad('%s: stopNudge left the hand, ring or bobbing' % tag)
+            for k, v in nj['enders'].items():
+                if v != 0: bad('%s: the nudge did not end on %s()' % (tag, k))
+            if nj['bobRow1'] != [1] * 10 and nj['bobRow1'] != [1] * 7: bad('%s: nudge(1) bobbed the wrong row (%r)' % (tag, nj['bobRow1']))
+            page.emulate_media(reduced_motion='no-preference')
+            mv = page.evaluate("""() => { rk.set(3, 0); rk.nudge(0);
+              const names = [...document.querySelectorAll('#host .mrk-bead')].map(g => getComputedStyle(g).animationName);
+              const ring = getComputedStyle(document.querySelector('#host .mrk-ring')).display;
+              const n = document.getAnimations().length; rk.stopNudge(); return {names, ring, n}; }""")
+            page.emulate_media(reduced_motion='reduce')
+            if mv['names'][:3] != ['none'] * 3 or any(n != 'mrk-bob' for n in mv['names'][3:10]) or mv['names'][10:] != ['none'] * 10: bad('%s: with motion allowed the right-hand beads of the top row should bob and no others: %r' % (tag, mv['names']))
+            if mv['ring'] != 'none' or mv['n'] < 8: bad('%s: with motion allowed the ring should be hidden and the beads and hand animate (%r)' % (tag, mv))
+            # a tap still counts with a nudge showing, and ends it
+            x, y = centre(page, 2, 0, 10); page.evaluate('() => { rk.set(3, 0); rk.nudge(0); }'); tap(page, touch, x, y)
+            tp = page.evaluate('() => [rk.get().top, document.querySelectorAll("#host .mrk-hand, #host .mrk-bob").length]')
+            if tp != [10, 0]: bad('%s: a tap with a nudge showing gave %r (want [10, 0])' % (tag, tp))
             if quick:
                 ctx.close(); continue
             # set/get round trip
