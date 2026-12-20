@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): CLOUD-FOREGROUND (branch claude/cloud-foreground)
+
+- AGENTS.md: the cloud lane watches every merge in the foreground (canon §12).
+
 ## 2026-12-20 (home): SPEC-GAP-QUESTIONS 2 of 6, SUVAT Selector (branch claude/spec-gap-suvat)
 
 - A-Level Q4: 24 "Does SUVAT apply?" items (scripts/gen-suvat-apply.py), 10 a round (5 with a velocity by integration), practice only; verifier integrates each a(t) again. Next: fraction-equivalence.
