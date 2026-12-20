@@ -1186,7 +1186,7 @@ var EqTiles = (function () {
     noKeypad();
     var n = scored(st.steps), ok = P.right === n, fb = $('feedback'), h, o = other(P.letter);
     if (ok) allRight++;
-    mfg('question_answered', { game_slug: SLUG, level: level, mode: mode(), question_index: total, correct: ok });
+    mfg('question_answered', { game_slug: SLUG, level: level, mode: mode(), question_id: q.id, question_index: total, correct: ok });
     if (stageKey === 'stage1') {
       h = '<div class="fb-verdict">' + (ok ? '✓ ' : '') + 'The ' + mathHtml(P.letter) + ' terms match.</div>' +
         '<div class="fb-line">Next they would be ' + (SS.opFor(P.s, P.letter) === 'sub' ? 'subtracted (same signs)' : 'added (different signs)') + ': that is Stage 2.</div>';
@@ -1271,7 +1271,7 @@ var EqTiles = (function () {
     });
     if (ok) { mcScore += MC_BASE; mcCorrect++; } else btn.classList.add('wrong');
     $('mcScore').textContent = mcScore;
-    mfg('question_answered', { game_slug: SLUG, level: level, mode: mode(), question_index: total, correct: ok });
+    mfg('question_answered', { game_slug: SLUG, level: level, mode: mode(), question_id: q.id, question_index: total, correct: ok });
     if (ok) { mcTimer = MaffsLock.timer(nextMC, 900); return; }
     var fb = $('mcFeedback');
     fb.innerHTML = '<div class="fb wrong"><div class="fb-verdict">✗ The answer is ' + mathHtml(mcQ.correct) + '.</div></div>';
@@ -1382,7 +1382,7 @@ var EqTiles = (function () {
     var right = res.filter(function (r) { return r.ok; }).length, ok = right === 2;
     marks += right; $('formMarks').textContent = marks;
     if (ok) allRight++;
-    mfg('question_answered', { game_slug: SLUG, level: level, mode: mode(), question_index: total, correct: ok });
+    mfg('question_answered', { game_slug: SLUG, level: level, mode: mode(), question_id: fq.id, question_index: total, correct: ok });
     var fb = $('formFeedback');
     $('formCard').classList.add('fb-open');
     state = 'formfb';

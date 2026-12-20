@@ -2010,11 +2010,11 @@ function checkStep6() {
   if (aOk && bOk && cOk) {
     state.questionsCorrect++;
     fb.innerHTML = '<div class="feedback correct">Perfect conclusion!</div>';
-    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:true,question_index:state.qIdx+1});
+    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:true,question_id:q.id,question_index:state.qIdx+1});
   } else {
     state.penalties++;
     fb.innerHTML = '<div class="feedback wrong">Not quite — check the model answer below.</div>';
-    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:false,question_index:state.qIdx+1});
+    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:false,question_id:q.id,question_index:state.qIdx+1});
   }
 
   // Calculate score for this question
@@ -2180,7 +2180,7 @@ const endGame = MaffsLock.finishOnce(function () {
   }
 
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'test-the-claim',level:resolvedLevel,score:state.score,questions_answered:state.questionsTotal,accuracy:pct});
+  mfg('game_completed',{game_slug:'test-the-claim',level:resolvedLevel,score:state.score,questions_answered:state.questionsTotal,questions_correct:state.questionsCorrect});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('test-the-claim','alevel',state.score,state.questionsTotal).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('test-the-claim','alevel',state.score);}}
 });
 

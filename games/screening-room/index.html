@@ -712,7 +712,7 @@ function handleGut(btn) {
   }
 
   document.getElementById('scoreDisplay').textContent = totalScore;
-  mfg('question_answered', { game_slug: 'screening-room', level: currentLevel, question_index: qIdx + 1, correct: isCorrect, phase: 1 });
+  mfg('question_answered', { game_slug: 'screening-room', level: currentLevel, question_id: currentQ.id, question_index: qIdx + 1, correct: isCorrect, phase: 1 });
 
   // Move to phase 2 after a brief pause
   MaffsLock.timer(function() { showPhase2(); }, 1200);
@@ -1009,7 +1009,7 @@ function showCalcResult(isCorrect, q) {
   }
   MaffsScroll.reveal(result, { up: true });
 
-  mfg('question_answered', { game_slug: 'screening-room', level: currentLevel, question_index: qIdx + 1, correct: isCorrect, phase: 3 });
+  mfg('question_answered', { game_slug: 'screening-room', level: currentLevel, question_id: currentQ.id, question_index: qIdx + 1, correct: isCorrect, phase: 3 });
 }
 
 // ─── NEXT QUESTION ───

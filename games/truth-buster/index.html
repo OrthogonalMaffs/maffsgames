@@ -510,7 +510,7 @@ function answer(playerSaidTrue) {
   mfg('question_answered', {
     game_slug: 'truth-buster',
     level: S.level,
-    question_index: S.qIdx + 1,
+    question_id:q.id,question_index: S.qIdx + 1,
     correct: isCorrect,
     mode: S.mode || 'tier' + tier
   });

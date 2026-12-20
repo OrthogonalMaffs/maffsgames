@@ -455,7 +455,7 @@ function handleStage1(card,step){
     if(!MaffsLock.lock($('stageContent')))return;   // stage 1 is marked: no further pick counts
     card.classList.add('correct-pick');
     document.querySelectorAll('.step-card').forEach(c=>c.classList.add('disabled'));
-    if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_index:qIndex+1,correct:true,attempts:s1Attempts,mode:'stage1'});
+    if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_id:currentQ.id,question_index:qIndex+1,correct:true,attempts:s1Attempts,mode:'stage1'});
     MaffsLock.timer(()=>showStage2(),600);
   }else{
     card.classList.add('incorrect-pick');
@@ -468,7 +468,7 @@ function handleStage1(card,step){
       document.querySelectorAll('.step-card').forEach(c=>c.classList.add('disabled'));
       const steps=document.querySelectorAll('.step-card');
       currentQ.steps.forEach((s,i)=>{if(s.id===currentQ.errorStepId)steps[i].classList.add('reveal');});
-      if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_index:qIndex+1,correct:false,attempts:s1Attempts,mode:'stage1'});
+      if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_id:currentQ.id,question_index:qIndex+1,correct:false,attempts:s1Attempts,mode:'stage1'});
       // 0 points, skip stage 2
       questionPoints=0;qIndex++;maxPoints+=2;updateHUD();
       showExplanation(()=>nextQuestion());
@@ -508,7 +508,7 @@ function handleStage2(el){
     document.querySelectorAll('.phrase-tap').forEach(p=>p.classList.add('disabled'));
     if(s1Attempts<=1&&s2Attempts<=1){questionPoints=2;fullMarksCount++;}
     else questionPoints=1;
-    if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_index:qIndex+1,correct:true,attempts:s2Attempts,mode:'stage2'});
+    if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_id:currentQ.id,question_index:qIndex+1,correct:true,attempts:s2Attempts,mode:'stage2'});
     qIndex++;maxPoints+=2;totalPoints+=questionPoints;updateHUD();
     showExplanation(()=>nextQuestion());
   }else{
@@ -522,7 +522,7 @@ function handleStage2(el){
         if(p.dataset.error==='true')p.classList.add('reveal');
       });
       questionPoints=s1Attempts<=1?1:0;
-      if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_index:qIndex+1,correct:false,attempts:s2Attempts,mode:'stage2'});
+      if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_id:currentQ.id,question_index:qIndex+1,correct:false,attempts:s2Attempts,mode:'stage2'});
       qIndex++;maxPoints+=2;totalPoints+=questionPoints;updateHUD();
       showExplanation(()=>nextQuestion());
     }
