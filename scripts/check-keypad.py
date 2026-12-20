@@ -36,7 +36,7 @@ answer boxes in a row (the shape of a "round each number" step), and checks:
             the group and moves the keys back; over fraction boxes that cannot split no "/" key is drawn, even with
             {fraction: true}, and the keys are those of the same mount without it. At 320x568 and 390x844, and at
             320x568 with the tag in a wide font.
-  Algebra   a mount with {keys: {algebra: true}} (MaffsExpr's, FREE-TEXT): 18 keys, no point, the algebra row x, x², (, ) and +
+  Algebra   a mount with {keys: {algebra: true}} (MaffsExpr's, FREE-TEXT): 19 keys, no point, the algebra row x, x², ^, (, ), + beside the 0,
             in one row, every key the size of a digit key and in the window at 375x667 and 320x568, normal and Aa; "2x²+3x",
             "(x+2)(x-3)", a minus first and after a letter, DEL, the 12-character limit; nothing sent. A mount without it has no
             algebra key and its minus still types into an empty box only. Five planted faults must fail it.
@@ -135,10 +135,11 @@ KEY_FAULTS = [
 
 # FREE-TEXT: planted in the algebra keys; each must fail algebra_check.
 ALGEBRA_FAULTS = [
-    ("an algebra row without the option", 'src', "(alg ? KEYS.concat(ALG) : KEYS).forEach(", "KEYS.concat(ALG).forEach("),
+    ("an algebra row without the option", 'src', "(alg ? KEYS.concat([PLUS], ALG) : KEYS).forEach(", "KEYS.concat([PLUS], ALG).forEach("),
     ("x squared typing only the x", 'src', "['x\\u00b2', 'alg', 'x\\u00b2',", "['x\\u00b2', 'alg', 'x',"),
     ("a minus refused after a digit with the option", 'src', "else if (alg && act === 'minus') { if (v.length >= max) return false; v += '-'; }", ""),
     ("the point key drawn with the option", 'src', "if (k[0] === '.' && (noPoint || alg)) return;", "if (k[0] === '.' && noPoint) return;"),
+    ("no power key", 'src', "['x<sup class=\"maffs-casio-box\" aria-hidden=\"true\"></sup>', 'alg', '^', 'Power', 'maffs-casio'],", ""),
     ("the length limit ignored for algebra keys", 'src', "if (v.length + val.length > max) return false; v += val;", "v += val;"),
 ]
 
@@ -751,13 +752,13 @@ ALGEBRA_SIZES = [(375, 667), (320, 568)]
 def alg_layout(m, at):
     out = []
     ks = m['keys']
-    if len(ks) != 18:
-        out.append('%s: %d keys drawn, expected 18 (the 13 of a minus keypad with no point, and the algebra row of 5)' % (at, len(ks)))
+    if len(ks) != 19:
+        out.append('%s: %d keys drawn, expected 19 (the 13 of a minus keypad with no point, +, and the algebra row of 5)' % (at, len(ks)))
     if any(k['val'] == '.' for k in ks):
         out.append('%s: a point key is drawn (an expression takes no decimals)' % at)
-    row = sorted([k for k in ks if k['act'] == 'alg'], key=lambda k: k['l'])
-    if [k['val'] for k in row] != ['x', 'x\u00b2', '(', ')', '+'] or max(k['t'] for k in row) - min(k['t'] for k in row) > 1:
-        out.append('%s: the algebra row is %r, expected x, x\u00b2, (, ), + in one row' % (at, [k['val'] for k in row]))
+    row = sorted([k for k in ks if k['act'] == 'alg' and k['val'] != '+'], key=lambda k: k['l'])
+    if [k['val'] for k in row] != ['x', 'x\u00b2', '^', '(', ')'] or max(k['t'] for k in row) - min(k['t'] for k in row) > 1:
+        out.append('%s: the algebra row is %r, expected x, x\u00b2, ^, (, ) in one row' % (at, [k['val'] for k in row]))
     three = [k for k in ks if k['val'] == '3']
     if three:
         small = [k for k in ks if k['w'] < three[0]['w'] - .5 or k['h'] < three[0]['h'] - .5 or k['w'] < 44 or k['h'] < 47.5]

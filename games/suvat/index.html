@@ -148,6 +148,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 }
 -->
 <script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/mathtext.js"></script>
 <!-- The phone keypad for the typed answers (MaffsKeypad, canon 4.4), with a minus key: a vertical component or the
      last step of a projectile question can be negative (ALEVEL[34]: v_y = -0.32) and a phone's decimal pad (iOS) has none. -->
 <script src="../../schools/assets/scroll.js"></script>
@@ -184,7 +185,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     </div>
     <div class="start-desc" id="startDesc">You'll be given a scenario with 3 known values. First pick the right equation, then calculate the answer.</div>
     <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
-    <button class="btn btn-primary" onclick="startGame()">START GAME</button>
+    <button class="btn btn-primary" onclick="startGame('equations')">START GAME</button>
+    <button class="btn btn-primary" id="applyStart" style="margin-top:10px" onclick="startGame('apply')" hidden>DOES SUVAT APPLY? (PRACTICE)</button>
     <img class="start-art" src="/docs/art/covers/suvat-600.webp" srcset="/docs/art/covers/suvat-600.webp 600w, /docs/art/covers/suvat.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
@@ -215,6 +217,14 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
       <div id="p0Keypad"></div>
       <button class="calc-btn" onclick="submitPhase0()">CHECK</button>
       <div class="feedback" id="fb0"></div>
+    </div>
+
+    <!-- "Does SUVAT apply?" (A-Level practice round) -->
+    <div id="phaseA" style="display:none">
+      <div class="phase-label" style="margin-bottom:10px;text-transform:none" id="paLabel"></div>
+      <div class="eq-choices" id="paChoices"></div>
+      <div class="feedback" id="fbA"></div>
+      <div class="explanation" id="expA"></div>
     </div>
 
     <!-- Phase 1 -->
@@ -620,6 +630,37 @@ const POOL = isALevel ? QUESTIONS_ALEVEL : QUESTIONS_LEVEL4;
 const GAME_SIZE = isALevel ? 10 : 8;
 const STORAGE_PREFIX = 'sv_' + level;
 
+// APPLY:BEGIN (scripts/gen-suvat-apply.py)
+const APPLY = [
+  {"scenario": "A stone is dropped from a cliff. Air resistance is ignored.", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. Gravity alone gives a constant 9.8 m s⁻²."},
+  {"scenario": "A car brakes with a constant deceleration of 4 m s⁻².", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. A constant deceleration is a constant acceleration."},
+  {"scenario": "A ball is thrown straight up. Air resistance is ignored.", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. Gravity alone acts, going up and coming down."},
+  {"scenario": "A block slides down a smooth plane held at 20° to the horizontal.", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. The force down the plane does not change."},
+  {"scenario": "A train speeds up uniformly from 5 m s⁻¹ to 25 m s⁻¹.", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. \"Uniformly\" means the acceleration is constant."},
+  {"scenario": "A golf ball is in flight with no air resistance. Think about its vertical motion.", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. Vertically only gravity acts."},
+  {"scenario": "A skydiver falls with air resistance that grows as they speed up.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The resultant force gets smaller."},
+  {"scenario": "A mass on a spring bobs up and down about its rest position.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The spring force depends on where the mass is."},
+  {"scenario": "A car's acceleration gets smaller as it gets faster.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The question says the acceleration changes."},
+  {"scenario": "A rocket has constant thrust while it burns fuel and loses mass.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The same force on a smaller mass gives a bigger acceleration."},
+  {"scenario": "A pendulum bob swings from side to side.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The force along the path changes with the angle."},
+  {"scenario": "A ball rolls down a slide that gets steeper as it goes.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. A steeper slope gives a bigger acceleration."},
+  {"scenario": "A particle has acceleration \\(a = 5\\) m s⁻² at every time \\(t\\).", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. There is no t in the expression for a."},
+  {"scenario": "A particle has acceleration \\(a = -2\\) m s⁻² at every time \\(t\\).", "applies": true, "why": "The acceleration is constant, so the SUVAT equations apply. There is no t in the expression for a."},
+  {"scenario": "A particle has acceleration \\(a = 6t\\) m s⁻². At \\(t = 0\\) its velocity is 5 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 2\\).", "correct": "17 m s⁻¹", "wrong": ["29 m s⁻¹", "12 m s⁻¹", "11 m s⁻¹"], "slips": {"29 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "12 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "11 m s⁻¹": "You differentiated. Velocity is the integral of acceleration."}, "exp": "\\(v = \\int a\\,dt = 3t^{2} + c\\), and \\(c = 5\\) from the initial velocity. At \\(t = 2\\): \\(v = 17\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = 6t - 2\\) m s⁻². At \\(t = 0\\) its velocity is 4 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 3\\).", "correct": "25 m s⁻¹", "wrong": ["52 m s⁻¹", "21 m s⁻¹", "16 m s⁻¹"], "slips": {"52 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "21 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "16 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = 3t^{2} - 2t + c\\), and \\(c = 4\\) from the initial velocity. At \\(t = 3\\): \\(v = 25\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = 4t + 3\\) m s⁻². At \\(t = 0\\) its velocity is 2 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 2\\).", "correct": "16 m s⁻¹", "wrong": ["24 m s⁻¹", "14 m s⁻¹", "11 m s⁻¹"], "slips": {"24 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "14 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "11 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = 2t^{2} + 3t + c\\), and \\(c = 2\\) from the initial velocity. At \\(t = 2\\): \\(v = 16\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = 12t^{2}\\) m s⁻². At \\(t = 0\\) its velocity is 1 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 2\\).", "correct": "33 m s⁻¹", "wrong": ["97 m s⁻¹", "32 m s⁻¹", "48 m s⁻¹"], "slips": {"97 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "32 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "48 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = 4t^{3} + c\\), and \\(c = 1\\) from the initial velocity. At \\(t = 2\\): \\(v = 33\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = 3t^{2} - 4t\\) m s⁻². At \\(t = 0\\) its velocity is 7 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 3\\).", "correct": "16 m s⁻¹", "wrong": ["52 m s⁻¹", "9 m s⁻¹", "15 m s⁻¹"], "slips": {"52 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "9 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "15 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = t^{3} - 2t^{2} + c\\), and \\(c = 7\\) from the initial velocity. At \\(t = 3\\): \\(v = 16\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = -2t + 8\\) m s⁻². At \\(t = 0\\) its velocity is 3 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 4\\).", "correct": "19 m s⁻¹", "wrong": ["3 m s⁻¹", "16 m s⁻¹", "0 m s⁻¹"], "slips": {"3 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "16 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "0 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = -t^{2} + 8t + c\\), and \\(c = 3\\) from the initial velocity. At \\(t = 4\\): \\(v = 19\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = t\\) m s⁻². At \\(t = 0\\) its velocity is 6 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 4\\).", "correct": "14 m s⁻¹", "wrong": ["22 m s⁻¹", "8 m s⁻¹", "4 m s⁻¹"], "slips": {"22 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "8 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "4 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = \\dfrac{t^{2}}{2} + c\\), and \\(c = 6\\) from the initial velocity. At \\(t = 4\\): \\(v = 14\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = 9t^{2} + 2t\\) m s⁻². At \\(t = 0\\) its velocity is 2 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 2\\).", "correct": "30 m s⁻¹", "wrong": ["82 m s⁻¹", "28 m s⁻¹", "40 m s⁻¹"], "slips": {"82 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "28 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "40 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = 3t^{3} + t^{2} + c\\), and \\(c = 2\\) from the initial velocity. At \\(t = 2\\): \\(v = 30\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = -6t + 10\\) m s⁻². At \\(t = 0\\) its velocity is 4 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 3\\).", "correct": "7 m s⁻¹", "wrong": ["-20 m s⁻¹", "3 m s⁻¹", "-8 m s⁻¹"], "slips": {"-20 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "3 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "-8 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = -3t^{2} + 10t + c\\), and \\(c = 4\\) from the initial velocity. At \\(t = 3\\): \\(v = 7\\) m s⁻¹."}},
+  {"scenario": "A particle has acceleration \\(a = 12t^{2} - 6t\\) m s⁻². At \\(t = 0\\) its velocity is 3 m s⁻¹.", "applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\(t = 2\\).", "correct": "23 m s⁻¹", "wrong": ["75 m s⁻¹", "20 m s⁻¹", "36 m s⁻¹"], "slips": {"75 m s⁻¹": "That is v = u + at with the acceleration at one instant. It changes, so integrate.", "20 m s⁻¹": "You left out the initial velocity: it is the constant of integration.", "36 m s⁻¹": "That number is the acceleration at that time, not the velocity."}, "exp": "\\(v = \\int a\\,dt = 4t^{3} - 3t^{2} + c\\), and \\(c = 3\\) from the initial velocity. At \\(t = 2\\): \\(v = 23\\) m s⁻¹."}}
+];
+// APPLY:END
+// 'equations' is the scored round; 'apply' (A-Level) is practice and never reaches the leaderboard or the best score.
+let round = 'equations';
+const APPLY_SIZE = 10;
 let score = 0, qNum = 0, questions = [], currentQ = null, currentStep = 0;
 let timerStart = null, timerInterval = null, elapsedSeconds = 0, sessionStart = null;
 let _svCorrectCount = 0, _svQOk = true;
@@ -644,16 +685,21 @@ function logScore(base, seconds){
 function shuffle(a){ return [...a].sort(() => Math.random() - 0.5); }
 
 /* ── Update start screen for level ── */
+document.getElementById('applyStart').hidden = !isALevel;
 if(isALevel){
   document.getElementById('startDesc').textContent =
     'A-Level SUVAT: straight-line kinematics, horizontal projectiles, and projectiles at an angle. Resolve components, pick the equation, then calculate.';
 }
 
 // The end screen runs once per session (MaffsLock.finishOnce): game_completed and submitScore are never sent twice.
-function startGame(){
+function startGame(kind){
+  if(kind) round = kind;
   MaffsLock.newSession();
   score = 0; qNum = 0; currentStep = 0; _svCorrectCount = 0; sessionStart = Date.now();
-  questions = shuffle(POOL).slice(0, GAME_SIZE);
+  // Half the round asks for a velocity by integration, so both kinds always appear.
+  questions = round === 'apply' ? shuffle(shuffle(APPLY.filter(q => q.follow)).slice(0, APPLY_SIZE / 2)
+      .concat(shuffle(APPLY.filter(q => !q.follow)).slice(0, APPLY_SIZE / 2)))
+    : shuffle(POOL).slice(0, GAME_SIZE);
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
@@ -668,13 +714,15 @@ function startGame(){
 function loadQ(){
   if(qNum >= questions.length){ endGame(); return; }
   currentQ = questions[qNum]; qNum++; currentStep = 0; _svQOk = true;
-  document.getElementById('qcount').textContent = qNum + '/' + GAME_SIZE;
+  document.getElementById('qcount').textContent = qNum + '/' + questions.length;
   document.getElementById('scenario').textContent = currentQ.scenario;
 
   // Hide all phases
   document.getElementById('phase0').style.display = 'none';
   document.getElementById('phase1').style.display = 'none';
   document.getElementById('phase2').style.display = 'none';
+  document.getElementById('phaseA').style.display = 'none';
+  if(round === 'apply'){ showApply(); return; }
 
   // A-Level questions with phase0
   if(isALevel && currentQ.phase0){
@@ -1003,6 +1051,51 @@ function submitCalcL4(){
     MaffsNext.clear(document.getElementById('exp2')); next(); }});
 }
 
+/* ── "Does SUVAT apply?" ── */
+function showApply(){
+  document.getElementById('phaseTitle').textContent = '— DOES SUVAT APPLY? —';
+  _svQOk = true;   // a situation counts as correct when every step of it was
+  document.getElementById('scenario').innerHTML = MaffsText.html(currentQ.scenario);
+  document.getElementById('varsRow').innerHTML = '';
+  applyStep('Can you use the SUVAT equations?', ['Yes: constant acceleration', 'No: it varies'],
+    currentQ.applies ? 'Yes: constant acceleration' : 'No: it varies', {}, currentQ.why, BASE_SCORE_EQ,
+    currentQ.follow ? showFollow : loadQ);
+}
+function showFollow(){
+  const f = currentQ.follow;
+  applyStep(f.prompt, shuffle([f.correct].concat(f.wrong)), f.correct, f.slips, f.exp, BASE_SCORE_CALC, loadQ);
+}
+// One multiple-choice step: a right answer moves on, a wrong one names the slip and waits.
+function applyStep(prompt, options, key, slips, exp, points, next){
+  const box = document.getElementById('phaseA'), list = document.getElementById('paChoices');
+  const fb = document.getElementById('fbA'), ex = document.getElementById('expA');
+  if(window.MaffsNext) MaffsNext.clear(ex);
+  document.getElementById('paLabel').innerHTML = MaffsText.html(prompt);
+  fb.textContent = ''; fb.className = 'feedback'; ex.textContent = '';
+  list.innerHTML = '';
+  options.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'eq-btn'; b.dataset.val = o; b.textContent = o;
+    b.onclick = () => {
+      if(!MaffsLock.lock(box)) return;
+      const correct = o === key;
+      if(!correct) _svQOk = false;
+      if(next === loadQ && _svQOk) _svCorrectCount++;
+      b.classList.add(correct ? 'correct' : 'wrong');
+      [...list.children].forEach(c => { if(c.dataset.val === key) c.classList.add('correct'); });
+      if(correct){ score += points; document.getElementById('score').textContent = score; }
+      fb.textContent = correct ? 'CORRECT!' : 'Not quite'; fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+      ex.innerHTML = MaffsText.html((!correct && slips[o] ? slips[o] + ' ' : '') + exp);
+      mfg('question_answered',{game_slug:'suvat',level:level,correct:correct,question_index:qNum});
+      if(correct) MaffsLock.timer(next, 2200);
+      else MaffsNext.wrong({mount: ex, onAdvance: function(){ MaffsNext.clear(ex); next(); }});
+    };
+    list.appendChild(b);
+  });
+  box.style.display = 'block';
+  MaffsLock.fresh(box);
+}
+
 /* ── End game ── */
 var endGame = MaffsLock.finishOnce(function(){
   var _elapsed=Math.floor((Date.now()-(sessionStart||Date.now()))/1000),_m=Math.floor(_elapsed/60),_s=_elapsed%60;if(document.getElementById('timeStat'))document.getElementById('timeStat').textContent=(_m>0?_m+'m '+_s+'s':_s+'s');
@@ -1010,7 +1103,8 @@ var endGame = MaffsLock.finishOnce(function(){
   document.getElementById('mainGame').classList.remove('visible');
   document.getElementById('gameOver').classList.add('visible');
   document.getElementById('finalScore').textContent = score;
-  document.getElementById('goDetail').textContent = GAME_SIZE + ' kinematics problems';
+  document.getElementById('goDetail').textContent = round === 'apply' ? APPLY_SIZE + ' situations. Practice: not on the leaderboard.' : GAME_SIZE + ' kinematics problems';
+  if(round === 'apply'){ mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:APPLY_SIZE,questions_correct:_svCorrectCount}); renderLB(); return; }
   window._ggAbandoned=false;
   var _svPct=GAME_SIZE>0?Math.round(_svCorrectCount/GAME_SIZE*100):0;
   mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:GAME_SIZE,questions_correct:_svCorrectCount});
