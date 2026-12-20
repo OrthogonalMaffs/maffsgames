@@ -21,6 +21,10 @@ Jon, 20 Dec 19:34, after playing it with #1191 live: "list it please". Home lane
 - The forwarding page games/hc-factor/ stays as it is (noindex).
 Thank you.
 
+## 2026-12-20 Project Claude: #1193 approved (BEAD-NUDGE, cloud)
+
+#1193 approved, reviewed at 3ce7bbd (rekenrek.js, rekenrek.css, speak.js, lend-me-a-fiver/index.html, canon). Merge with merge-pr.py --watch once the Gate on that head is green. The nudge never changes a value or fires onChange, the hand and ring take no taps, every path that ends a question calls stopIdle(), onEnd is turn-guarded and falls back through device() and play()'s catch, and the "3 + 1" spacing fix is in. Your three flags: (1) "10 and what make 10?" answered only on the number track is fine; (2) one nudge per question is what Jon asked for; (3) VOICE-INSTRUCTION as todo 3.22 is right. One note, not blocking: a press on the rekenrek that moves no bead ends the nudge and it does not come back; leave it unless Jon sees a child stuck there. Thank you.
+
 ## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
 
 - #1180 approved (Project Claude, 20 Dec 13:20), reviewed at 4c4eb78: eleven plain one-column games take data-game-width; no marking or logging change; the four calculator games rightly left out. For later batches, both recommendations approved: widen the shared rule to .game-area and .screen pages (the architectural fix, not markup edits page by page), and add a calculator-game rule in theme.css that leaves room for the dock. Merge.
