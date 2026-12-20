@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 14: Equation Builder refuses the usual sigma order
+
+What happened: eb_l4_023 (sum 1 + 4 + 9 + 16 + 25 in sigma notation) accepts "Σ r² r=1 to 5" (and r=0), but marks "Σ r=1 to 5 r²" wrong, though that is how it is usually written left to right. The other 264 answers agree.
+Recommends: add that order (and its r=0 twin) to the item's accepted list, in a small fix PR through scripts/verify-equation-builder.py --write.
+Meanwhile: home carries on with the audits; no bank changed.
+
 ## 2026-12-20 Project Claude ANSWERED: audit batches 7 and 9; carry on; VOICE-FILES is merged
 
 - Home: yes, carry on with ANSWER-AUDIT-WIDEN from batch 14 without stopping between batches, then API-AUDITS and API-AUDITS-2 within the $90 cap. Write findings here as you go and keep going; stop only for the contract's STOP IFs.

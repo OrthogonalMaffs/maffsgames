@@ -709,7 +709,7 @@ poisson: [
   },
   {
     id:'P10',tail:'one',tailDir:'upper',sig:5,
-    scenario:'A GP surgery records an average of 3 no-shows per day. On one day, 8 no-shows occur. Test at 5%.',
+    scenario:'A GP surgery records an average of 3 no-shows per day. On one day, 8 no-shows occur. Test at 5% whether no-shows have increased.',
     lambda0:3,x:8,requiresScaling:false,
     h0Latex:'\\lambda = 3',h1Latex:'\\lambda > 3',
     h0Distractors:['\\lambda = 3','\\lambda < 3','\\lambda \\neq 3','\\mu = 3'],
@@ -827,7 +827,7 @@ normal: [
   },
   {
     id:'N4',tail:'one',tailDir:'lower',sig:1,
-    scenario:'A production line produces components with mean diameter 50mm, σ = 0.8mm. A sample of 16 components has mean 49.4mm. Test at 1%.',
+    scenario:'A production line produces components with mean diameter 50mm, σ = 0.8mm. A sample of 16 components has mean 49.4mm. Test at 1% whether the mean has decreased.',
     mu0:50,sigma:0.8,n:16,xbar:49.4,
     h0Latex:'\\mu = 50',h1Latex:'\\mu < 50',
     h0Distractors:['\\mu = 50','\\mu > 50','\\mu \\neq 50','p = 50'],
@@ -887,7 +887,7 @@ normal: [
   },
   {
     id:'N7',tail:'one',tailDir:'lower',sig:10,
-    scenario:'A cereal box states mean weight 750g, σ = 10g. A consumer group samples 40 boxes and finds mean 747.5g. Test at 10%.',
+    scenario:'A cereal box states mean weight 750g, σ = 10g. A consumer group samples 40 boxes and finds mean 747.5g. Test at 10% whether the boxes are under weight.',
     mu0:750,sigma:10,n:40,xbar:747.5,
     h0Latex:'\\mu = 750',h1Latex:'\\mu < 750',
     h0Distractors:['\\mu = 750','\\mu > 750','\\mu \\neq 750','p = 750'],
@@ -967,7 +967,7 @@ normal: [
   },
   {
     id:'N11',tail:'one',tailDir:'lower',sig:5,
-    scenario:'A fuel efficiency claim states mean 45mpg, σ = 4mpg. A sample of 20 journeys gives mean 43.2mpg. Test at 5%.',
+    scenario:'A fuel efficiency claim states mean 45mpg, σ = 4mpg. A sample of 20 journeys gives mean 43.2mpg. Test at 5% whether the mean is lower than claimed.',
     mu0:45,sigma:4,n:20,xbar:43.2,
     h0Latex:'\\mu = 45',h1Latex:'\\mu < 45',
     h0Distractors:['\\mu = 45','\\mu > 45','\\mu \\neq 45','p = 45'],
