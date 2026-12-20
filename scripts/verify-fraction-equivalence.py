@@ -427,6 +427,86 @@ def play(fails, html):
     return stats
 
 
+FORMS_MIN = 20
+FORMS_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0;
+  const out = [];
+  startGame('forms');
+  FORMS_BANK.forEach(row => {
+    for (const val of [true, false]) {
+      formsDeck = [row]; qNum = 0; nextQ();
+      const shown = document.getElementById('frac2').querySelector('annotation');
+      guess(val);
+      const fb = document.getElementById('feedback');
+      const note = document.querySelector('#hint annotation');
+      out.push({row, val, right: fb.classList.contains('correct'), shown: shown ? shown.textContent : null,
+                working: note ? note.textContent : null, hint: document.getElementById('hint').textContent});
+      if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+    }
+  });
+  return out;
+}"""
+
+
+def value_of(form, text):
+    """The exact value of '0.1(6)' or '12.5' (a percentage), worked out here."""
+    m = re.fullmatch(r'(\d+)(?:\.(\d*)(?:\((\d+)\))?)?', text)
+    whole, fixed, rec = m.group(1), m.group(2) or '', m.group(3) or ''
+    value = Fraction(int(whole + fixed), 10 ** len(fixed))
+    if rec:
+        value += Fraction(int(rec), (10 ** len(rec) - 1) * 10 ** len(fixed))
+    return value / 100 if form == 'p' else value
+
+
+def dotted(text):
+    """'0.(27)' as the game should draw it: dots over the first and last recurring digit."""
+    def dots(m):
+        g = m.group(1)
+        return r'\dot{%s}' % g if len(g) == 1 else r'\dot{%s}%s\dot{%s}' % (g[0], g[1:-1], g[-1])
+    return re.sub(r'\((\d+)\)', dots, text)
+
+
+def play_forms(fails, html):
+    """Every decimal and percentage pair: the key with Fraction, the value drawn, both answers marked, the working."""
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser, page, errors = open_page(pw, base, html, 'gcse')
+            got = page.evaluate(FORMS_JS)
+            if errors:
+                fails.append('forms page errors: %s' % '; '.join(errors[:3]))
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+    rows = {tuple(g['row']) for g in got}
+    yes = sum(1 for n, d, form, text in rows if value_of(form, text) == Fraction(n, d))
+    if len(rows) < FORMS_MIN or not 0.35 <= yes / max(len(rows), 1) <= 0.65:
+        fails.append('forms: %d pairs, %d equal: at least %d, and about half equal' % (len(rows), yes, FORMS_MIN))
+    for g in got:
+        n, d, form, text = g['row']
+        equal = value_of(form, text) == Fraction(n, d)
+        where = 'forms %d/%d vs %s%s, %s' % (n, d, text, '%' if form == 'p' else '', 'YES' if g['val'] else 'NO')
+        if g['right'] != (g['val'] == equal):
+            fails.append('%s: marked %s' % (where, 'right' if g['right'] else 'wrong'))
+        if g['shown'] != dotted(text) + (r'\%' if form == 'p' else ''):
+            fails.append('%s: the value is drawn as %r' % (where, g['shown']))
+        stated = re.match(r'%d\\div%d=([0-9.\\{}dot]+)' % (n, d), g['working'] or '')
+        plain = re.sub(r'\\dot\{(\d)\}', r'\1', stated.group(1)) if stated else ''
+        if not stated or not str(float(Fraction(n, d))).startswith(plain.rstrip('.')[:6]):
+            fails.append('%s: the working does not divide correctly: %r' % (where, g['working']))
+        if ('not equal' in g['hint']) == equal:
+            fails.append('%s: the working concludes the wrong way: %r' % (where, g['hint']))
+    return len(rows)
+
+
+FORMS_PLANTS = [
+    ('forms: 0.3 keyed equal to 1/3', "equiv:n*b===a*d, kind:'forms'", "equiv:n*b===a*d||text==='0.3', kind:'forms'"),
+    ('forms: a recurring decimal drawn without its dot', "text.replace(/\\((\\d+)\\)/,", "text.replace(/NEVER(\\d+)/,"),
+]
+
+
 OLD_NO_RULE = ("const q = (kind === 'yes') ? (gameLevel === 'gcse' ? genGCSE(kind) : genKS3(kind)) : (() => {"
                " const [p,b] = baseFraction(), m = randInt(2,6); return {n1:p, d1:b, n2:p*m, d2:b*m+randInt(1,3)}; })();")
 # (name, tag a catch must contain, [(old, new, allow_multiple)])
@@ -466,6 +546,7 @@ def main():
     html = open(args.against or GAME, encoding='utf-8').read()
     fails = []
     st = play(fails, html)
+    print('forms: %d decimal and percentage pairs' % play_forms(fails, html))
     fmt = lambda c: ', '.join('%s %d' % (k, c.get(k, 0)) for k in KINDS) if c else 'not read'
     print('%s: Year 6 bank %d pairs (%s); KS3 %d draws (%s); GCSE %d draws (%s); every key and working recomputed; '
           'the bank and %d draws a level marked both ways in Chromium' % (
@@ -489,6 +570,20 @@ def main():
             except Exception as e:  # an error is never a catch
                 err = e
             hit = [f for f in rep if tag in f]
+            caught = pc.is_caught(hit, err)
+            ok = ok and caught
+            print('  self-test %-52s %s' % (what, ('caught: ' + hit[0][:110]) if caught else
+                                            '*** MISSED ***' + (' (error: %s)' % err if err else '')))
+        for what, old, new in FORMS_PLANTS:
+            rep = []
+            try:
+                play_forms(rep, pc.apply_plant(html, old, new, name=what))
+                err = None
+            except pc.StalePlant as e:
+                err = e
+            except Exception as e:  # an error is never a catch
+                err = e
+            hit = [f for f in rep if f.startswith('forms')]
             caught = pc.is_caught(hit, err)
             ok = ok and caught
             print('  self-test %-52s %s' % (what, ('caught: ' + hit[0][:110]) if caught else
