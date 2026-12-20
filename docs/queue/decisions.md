@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 9: Test the Claim scenarios that do not say which direction
+
+What happened: normal N4 (50mm, mean 49.4mm, "Test at 1%.") is keyed H1 mu < 50 though nothing says "decreased", and reads exactly like the bank's two-tailed items; Poisson P10 (8 no-shows, "Test at 5%.") has the same gap. Normal N7 and N11 imply "less" only from who is testing, and on N7 a two-tailed reading changes the decision.
+Recommends: one sentence each, keys unchanged: N4 and N7 and N11 "Test at x% whether the mean has decreased." (N7: "whether the boxes are under weight"; N11: "whether the mean is lower than claimed"), P10 "Test at 5% whether no-shows have increased."
+Meanwhile: home carries on with the audits; no bank changed. (412 other answers checked: no fault.)
+
 ## 2026-12-19 home ANSWER-AUDIT-WIDEN batch 7: Boolean Blitz offers a right answer as a wrong one
 
 What happened: QUESTIONS #24 (not-A.B.C + A.B.C + A.B.not-C) is keyed B(A + C) and offers "AB + BC" as a distractor; the two are equal (checked on all 8 rows). The other 401 answers agree (two "unclear" are 4/3 and 5/3 against 1.33 and 1.67).
