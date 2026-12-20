@@ -320,6 +320,36 @@ FIELD_MAP['proof-builder'] = dict(figure=[], per_group={
     'INDUCTION': dict(text=['=Proof by induction of this proposition:', 'prop', 'prompt'], kind='mc_plus', options='d',
                       key='correct', strip=['steps'], figure=[], expand='stages')})
 
+# ANSWER-AUDIT-WIDEN batch 12 (20 Dec 2026).
+# SUVAT: the level 4 items ask for one answer; the A-level items are marked a step at a time.
+FIELD_MAP['suvat'] = dict(figure=[], per_group={
+    'QUESTIONS_LEVEL4': dict(text=['scenario', 'Decimal places to give: dp'], kind='number', key='answer', strip=['working'], figure=[]),
+    'QUESTIONS_ALEVEL': dict(text=['scenario', 'prompt', 'Decimal places to give: dp'], kind='number', key='answer', strip=['working'], figure=[],
+                             expand='steps')})
+
+# Probability Pioneer: stage 1 places an event on the 0 to 1 scale, stage 2 is multiple choice, stage 3 true or false.
+FIELD_MAP['probability-pioneer'] = dict(figure=[], per_group={
+    'STAGE1': dict(text=['=What is the probability of this event, from 0 to 1? Give a decimal (to 4 places if it does not end sooner).',
+                         'event'], kind='number', key='answer', round_dp=4, strip=['label'], figure=[]),
+    'STAGE2': dict(text=['q'], kind='mc_list', options='options', key='answer', strip=['why'], figure=[]),
+    'STAGE3': dict(text=['statement'], kind='truefalse', key='answer', strip=['explanation'], figure=[])})
+
+# Spot the Error: which worked step is wrong, then which phrase of the question the mistake misread. The steps'
+# "correct" flags and the explanation are never sent.
+_STE = ['topic', 'text', 'Worked solution: steps']
+FIELD_MAP['spot-the-error'] = dict(
+    text=_STE + ['=Exactly one step contains an error. Give its step number.'], kind='number', key='errorStepId',
+    strip=['explanation'], figure=[],
+    also=[('phrase', dict(text=_STE + ['=Which phrase of the question did the wrong step misread or ignore?'], kind='mc_obj',
+                          options='errorPhrases', key='isError', opt_text='phrase', strip=['explanation'], figure=[]))])
+
+# Correlation or Coincidence: the two axis titles, the correlation shown and three fixed buttons.
+FIELD_MAP['correlation-or-coincidence'] = dict(
+    text=['One variable: x', 'The other: y', 'Correlation direction (1 is positive, -1 is negative): dir',
+          'Strength: str', 'Number of points: n', '=These two move together. Why?'],
+    kind='choice', key='cat', strip=['explain', 'joke', 'lurk'], figure=[],
+    choices={'cause': 'One causes the other', 'both': 'Something else causes both', 'chance': 'Coincidence'})
+
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
 LaTeX is KaTeX source that the student sees rendered.
@@ -415,6 +445,10 @@ def field_text(q, spec, entry):
         s = data_text(v)
     elif isinstance(v, list) and v and all(isinstance(x, dict) and set(x) == {'label', 'val'} for x in v):
         s = '\n'.join('%s = %s' % (x['label'], x['val']) for x in v)
+    elif name == 'steps' and isinstance(v, list) and v and all(isinstance(x, dict) and 'content' in x for x in v):
+        s = '\n'.join('Step %s: %s' % (x['id'], plain(x['content'])) for x in v)
+    elif name in ('x', 'y') and isinstance(v, list) and v and isinstance(v[0], str):
+        s = plain(v[0])   # a scatter axis: its title, then the plotted range
     elif name == 'chain':
         s = chain_text(v)
     elif name == 'convert':
@@ -519,6 +553,10 @@ def make_item(slug, entry, level, index, q, all_levels):
         opts = [entry['yes'], entry['no']]
         good = 0 if q[entry['key']] else 1
         item.update(kind='mc_list', options=opts, accept=[good], key_display=opts[good])
+    elif kind == 'choice':   # the page's own fixed buttons, the key naming one of them
+        names = list(entry['choices'])
+        item.update(kind='mc_list', options=[entry['choices'][n] for n in names], accept=[names.index(q[entry['key']])],
+                    key_display=entry['choices'][q[entry['key']]])
     elif kind == 'truefalse':
         item.update(key=bool(q[entry['key']]), key_display='TRUE' if q[entry['key']] else 'FALSE')
     elif kind == 'percent_dp':
