@@ -253,12 +253,20 @@ def check_bank(bank, fails, verbose=False):
         print('  bank: %d items, every answer recomputed' % len(items))
 
 
+INSTRUCTION = 'Push the beads, then press the tick.'
+
+
 def check_lines(html, fails):
     """The page's LINES must be exactly Jon's lines (REKENCORN-LINES), verbatim and in order."""
     m = re.search(r'var LINES = \{(.*?)\n  \};', html, re.S)
     if not m:
         fails.append('LINES: the block is missing from the page')
         return
+    # BEAD-NUDGE: the one instruction line is a named constant, verbatim; it has no recording yet (todo VOICE-INSTRUCTION), so the
+    # device voice says it and check_voice's recording list (tools/voice/generate.py) deliberately does not include it.
+    ins = re.search(r"var INSTRUCTION = '(.*?)';", html)
+    if not ins or ins.group(1) != INSTRUCTION:
+        fails.append('INSTRUCTION is not %r (%r)' % (INSTRUCTION, ins.group(1) if ins else None))
     for key, want in (('praise', PRAISE), ('soft', SOFT), ('encourage', ENCOURAGE)):
         k = re.search(key + r': (\[.*?\n  \])', m.group(1), re.S)
         try:
@@ -436,8 +444,19 @@ def recorded(base, bank, fails):
         browser.close()
 
 
-def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False):
-    ctx = browser.new_context(viewport={'width': vw, 'height': vh})
+# A voice whose utterances end only when the test says so (window.__endAll), and never for a line cancelled first.
+ENDING_INIT = """
+(function () {
+  var s = window.speechSynthesis, sp = s.speak; window.__pend = [];
+  s.speak = function (u) { sp.call(s, u); window.__pend.push(u); };
+  s.cancel = function () { window.__pend = []; };
+  window.__endAll = function () { var p = window.__pend; window.__pend = []; p.forEach(function (u) { if (u.onend) u.onend(); }); };
+})();
+"""
+
+
+def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False, ending=False, touch=False, clock=False):
+    ctx = browser.new_context(viewport={'width': vw, 'height': vh}, has_touch=touch)
     ctx.route(lambda url: not url.startswith(base), lambda r: r.abort())
     if recordings:
         ctx.add_init_script(AUDIO_INIT)
@@ -450,7 +469,11 @@ def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recording
     ctx.route(lambda url: bc.is_font_cdn(url), bc.serve_real_font)
     ctx.add_init_script(EVENTS_INIT)
     ctx.add_init_script(VOICE_INIT if voice else VOICE_INIT.replace("localService: true", "localService: false"))
+    if ending:
+        ctx.add_init_script(ENDING_INIT)
     page = ctx.new_page()
+    if clock:
+        page.clock.install()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
@@ -486,10 +509,11 @@ def play_run(page, bank_by_id, stage, mode, fails, said_check=True):
             t = target_for(it['mark'], right)
             set_beads(page, it, t[0], t[1])
             page.click('#tickBtn')
-            if right and page.evaluate("LMF.ui.state().qDone") and it['track']:
+            if right and page.evaluate("LMF.ui.state().qDone") and it['track'] and it['kind'] != 'maketen':
                 fails.append('%s: the right arrangement %r was marked wrong (the rekenrek read %r)' % (sid, t, parse_label(page.evaluate(LABEL_JS), it['rows'])))
                 return ids
-        if (it['track'] or it['kind'] == 'oddeven') and ((not it['mark']) or right):
+        # Make 10 is answered whole by the beads and the tick (BEAD-NUDGE): the number track is the other route, tested in nudge_checks
+        if (it['track'] or it['kind'] == 'oddeven') and ((not it['mark']) or (right and it['kind'] != 'maketen')):
             try:
                 page.wait_for_function("document.querySelector('#track:not([hidden]) .num, #oe:not([hidden]) button')", timeout=6000)
             except Exception:
@@ -663,6 +687,207 @@ def extras(base, bank, fails):
         browser.close()
 
 
+NUDGE_JS = "() => ({hand: document.querySelectorAll('.rkbox.on .mrk-hand').length, bob: document.querySelectorAll('.rkbox.on .mrk-bob').length})"
+TICK_JS = "() => { const b = document.getElementById('tickBtn'); return {disabled: b.disabled, hidden: document.getElementById('tickRow').hidden, opacity: +getComputedStyle(b).opacity}; }"
+
+
+def nudge_checks(base, bank, fails, html=None, only=None):
+    """BEAD-NUDGE: the greyed tick, the instruction line, the idle nudge (5 s after the speech ends) and Make 10's two routes."""
+    from playwright.sync_api import sync_playwright
+    by_id = {i['id']: i for i in bank['items']}
+    want = lambda name: only is None or name in only
+    def adv(page, ms):
+        # The page's clock is jumped forward (Playwright's clock, installed before the page loads and left to run): a 5 s idle wait costs no time.
+        page.clock.fast_forward(ms)
+    def beads_state(page):
+        return parse_label(page.evaluate(LABEL_JS), 1)
+    def fail(msg):
+        fails.append(msg)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        # ---- a bead stage (Show me 6): tick greyed, instruction once, nudge after the speech ends, stopped by a bead
+        if want('idle'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
+            page.evaluate("window.__utt = []; window.__said = []")
+            page.evaluate("LMF.ui.start('y1s1')")
+            page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            utt = page.evaluate("window.__utt")
+            if [u['t'] for u in utt][-1:] != [INSTRUCTION] or sum(1 for u in utt if u['t'] == INSTRUCTION) != 1 or len(utt) != 3:
+                fail('instruction: the first question of a bead stage must be said as encourage line, question, then %r once; said %r' % (INSTRUCTION, [u['t'] for u in utt]))
+            elif utt[-1].get('pitch') is not None or utt[-1].get('rate') is not None:
+                fail('instruction: it must be in the teacher voice, not the Rekencorn\'s (pitch %r)' % utt[-1].get('pitch'))
+            tk = page.evaluate(TICK_JS)
+            if not tk['disabled'] or tk['hidden'] or tk['opacity'] > 0.5:
+                fail('tick: before a bead is pushed it must be shown and visibly greyed (disabled, opacity <= .5): %r' % tk)
+            adv(page, 5600)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('nudge: it started while the speech had not ended (%r)' % page.evaluate(NUDGE_JS))
+            page.evaluate("window.__endAll()")
+            adv(page, 4400)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('nudge: it started less than 5 s after the speech ended (%r)' % page.evaluate(NUDGE_JS))
+            adv(page, 1000)
+            n = page.evaluate(NUDGE_JS)
+            if n != {'hand': 1, 'bob': 10}:
+                fail('nudge: 5 s after the speech ended the beads should bob with the hand pointing (%r)' % n)
+            if beads_state(page) != [0, 0] or page.evaluate(TICK_JS)['disabled'] is not True:
+                fail('nudge: it changed the beads or woke the tick')
+            # a speaker press ends it; it starts again only when that speech has ended
+            page.click('#speakBtn')
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('nudge: the speaker button did not end it')
+            page.evaluate("window.__endAll()"); adv(page, 5600)
+            if page.evaluate(NUDGE_JS)['hand'] != 1: fail('nudge: it did not return after the speaker button\'s speech ended')
+            # a push ends it and wakes the tick
+            tap_row(page, 0, 0, 3)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0} or page.evaluate(TICK_JS)['disabled']:
+                fail('a bead push must end the nudge and wake the tick (%r, %r)' % (page.evaluate(NUDGE_JS), page.evaluate(TICK_JS)))
+            adv(page, 5600)
+            if page.evaluate(NUDGE_JS)['hand'] != 0: fail('nudge: it came back after a bead was pushed')
+            ctx.close()
+            # a bead pushed before the 5 s are up: no nudge at all
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            page.evaluate("window.__endAll()"); adv(page, 2000)
+            tap_row(page, 0, 0, 2); adv(page, 5000)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: it showed after a bead had been pushed')
+            ctx.close()
+            # a bead pushed while the question is still being said: when the speech ends there is nothing to nudge
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            adv(page, 340); tap_row(page, 0, 0, 2)
+            page.evaluate("window.__endAll()"); adv(page, 5800)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: it started after the speech ended although a bead had already been pushed')
+            ctx.close()
+        # ---- a run: the instruction once, not on the second question; Show me and Next end the nudge
+        if want('run'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
+            page.evaluate("window.__utt = []")
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            page.evaluate("window.__endAll()"); adv(page, 5600)
+            if page.evaluate(NUDGE_JS)['hand'] != 1: fail('nudge: not shown in the run test')
+            page.click('#showMe')
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: Show me did not end it')
+            page.evaluate("window.__utt = []")
+            adv(page, 340); page.click('#nextBtn')
+            page.wait_for_function("LMF.ui.state().qi === 1", timeout=3000)
+            u = [x['t'] for x in page.evaluate("window.__utt")]
+            if INSTRUCTION in u or len(u) != 1 or u[0] != by_id[page.evaluate("LMF.ui.state().id")]['say']:
+                fail('instruction: the second question must be said alone, no instruction (%r)' % u)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: Next left it showing or started it before the speech ended')
+            ctx.close()
+        # ---- the question's picture: every sum is "a + b" or "a − b" with a space each side of the sign (Jon, 20 Dec 2026)
+        if want('pic'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, clock=True, html=html)
+            seen = set()
+            for stage, kinds in (('r4', {'more', 'less'}), ('y1s5', {'more2', 'less2'}), ('y2s3', {'bridge'}), ('y2s4', {'takeaway'})):
+                for attempt in range(25):   # a run is 5 of the stage's items: deal again until every kind has been seen
+                    page.evaluate("document.getElementById('menuBtn').click()")
+                    page.evaluate("LMF.ui.start(%s)" % json.dumps(stage))
+                    for q in range(5):
+                        page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                        it = by_id[page.evaluate("LMF.ui.state().id")]
+                        pic = page.evaluate("document.getElementById('qpic').textContent")
+                        if it['kind'] in kinds:
+                            seen.add(it['kind'])
+                            if not re.match(r'^\d+ [+\u2212] \d+$', pic):
+                                fail('picture %s (%s): %r is not "a + b" or "a \u2212 b" with a space each side of the sign' % (it['id'], it['kind'], pic))
+                        adv(page, 700)
+                        page.click('#showMe'); page.wait_for_selector('#nextRow:not([hidden])', timeout=3000); adv(page, 340); page.click('#nextBtn')
+                    if kinds <= seen:
+                        break
+            if seen != {'more', 'less', 'more2', 'less2', 'bridge', 'takeaway'}:
+                fail('picture check: only saw %r' % sorted(seen))
+            ctx.close()
+        # ---- a stage with no bead step: no instruction, no tick, no nudge
+        if want('nobead'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
+            page.evaluate("window.__utt = []")
+            page.evaluate("LMF.ui.start('r2')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            page.evaluate("window.__endAll()"); adv(page, 5600)
+            if INSTRUCTION in [x['t'] for x in page.evaluate("window.__utt")]: fail('instruction: said in a stage with no bead step')
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0} or not page.evaluate(TICK_JS)['hidden']: fail('nudge or tick shown in a stage with no bead step')
+            ctx.close()
+        # ---- no voice: the nudge counts 5 s from the question appearing
+        if want('novoice'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, clock=True, html=html)
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            adv(page, 4200)
+            if page.evaluate(NUDGE_JS)['hand'] != 0: fail('nudge (no voice): shown before 5 s')
+            adv(page, 1500)
+            if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}: fail('nudge (no voice): not shown 5 s after the question appeared (%r)' % page.evaluate(NUDGE_JS))
+            ctx.close()
+        # ---- two-row stages point at the row the next push is on
+        if want('rows'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, clock=True, html=html)
+            for stage, row in (('y2s3', 0), ('y2s4', 1)):
+                page.evaluate("document.getElementById('menuBtn').click()")
+                page.evaluate("LMF.ui.start(%s)" % json.dumps(stage)); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                adv(page, 5600)
+                rows = page.evaluate("[...document.querySelectorAll('.rkbox.on .mrk-bob .mrk-hit')].map(e => +e.dataset.row)")
+                if not rows or set(rows) != {row}: fail('nudge (%s): bobbing in rows %r, the next push is on row %d' % (stage, sorted(set(rows)), row))
+                if page.evaluate("document.getElementById('track').hidden") is not True: fail('%s: the number track must stay shut until the tick' % stage)
+            ctx.close()
+        # ---- Make 10: beads and the number track side by side; the first route locks the other
+        if want('maketen'):
+            def fresh(not_ten=False):
+                # not_ten: a first item whose beads do not already show 10 (the run is dealt again until it is: 10 and what make 10? is dealt in 5 runs of 11)
+                ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, clock=True, html=html)
+                for _ in range(40):
+                    page.evaluate("LMF.ui.start('y1s2')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                    it = by_id[page.evaluate("LMF.ui.state().id")]
+                    if not not_ten or it['start'][0] != 10:
+                        break
+                    page.evaluate("document.getElementById('menuBtn').click()")
+                adv(page, 340)
+                return ctx, page, it
+            ctx, page, it = fresh(not_ten=True)
+            if page.evaluate("document.querySelectorAll('#track:not([hidden]) .num').length") != 11 or page.evaluate(TICK_JS)['hidden']:
+                fail('Make 10: the number track and the tick must both be on screen from the start')
+            set_beads(page, it, 10, 0); page.click('#tickBtn')
+            st = page.evaluate("LMF.ui.state()")
+            if not (st['qDone'] and st['stars'] == 1): fail('Make 10: ten beads and the tick did not conclude right (%r)' % st)
+            ctx.close()
+            ctx, page, it = fresh(not_ten=True)
+            set_beads(page, it, 5 if it['start'][0] != 5 else 4, 0); page.click('#tickBtn')
+            st = page.evaluate("LMF.ui.state()")
+            if not (st['qDone'] and st['stars'] == 0): fail('Make 10: nine beads and the tick did not conclude wrong (%r)' % st)
+            ctx.close()
+            ctx, page, it = fresh(not_ten=True)
+            set_beads(page, it, it['start'][0] - 1 if it['start'][0] else 1, 0)
+            if page.evaluate("[...document.querySelectorAll('#track .num')].every(b => b.disabled)") is not True: fail('Make 10: after a bead was pushed the number track stayed open')
+            page.locator('#track .num[data-val="%d"]' % it['answer']).first.click(force=True)
+            if page.evaluate("LMF.ui.state().qDone"): fail('Make 10: a number was accepted after the beads were taken as the route')
+            ctx.close()
+            ctx, page, it = fresh()
+            page.click('#track .num[data-val="%d"]' % it['answer'])
+            st = page.evaluate("LMF.ui.state()")
+            if not (st['qDone'] and st['stars'] == 1): fail('Make 10: the right number did not conclude right (%r)' % st)
+            ctx.close()
+            ctx, page, it = fresh()
+            page.click('#track .num[data-val="%d"]' % (it['answer'] - 1 if it['answer'] > 0 else 1))
+            st = page.evaluate("LMF.ui.state()")
+            if not (st['qDone'] and st['stars'] == 0): fail('Make 10: a wrong number did not conclude wrong (%r)' % st)
+            before = beads_state(page)
+            page.locator('.rkbox.on .mrk-hit[data-row="0"][data-bead="4"]').first.click(force=True)
+            if beads_state(page) != before: fail('Make 10: the beads moved after the number was chosen')
+            ctx.close()
+        # ---- the fold: every tap target of Make 10 (track, tick, Show me) is on screen
+        if want('fold'):
+            for vw, vh, touch in ((1366, 768, False), (1920, 1080, False), (667, 375, True), (375, 667, True), (390, 844, True)):
+                ctx, page, errors = new_page(browser, base, vw, vh, voice=False, clock=True, html=html, touch=touch)
+                for stage in ('y1s2', 'y1s1', 'y2s3'):
+                    page.evaluate("document.getElementById('menuBtn').click()")
+                    page.evaluate("LMF.ui.start(%s)" % json.dumps(stage)); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                    adv(page, 5600)   # the nudge is showing: its hand must not push anything off screen
+                    low = page.evaluate("""() => [...document.querySelectorAll('#stage .mrk-hit, #stage .num, #stage .big, #stage .speak, #showMe')]
+                      .filter(e => e.getBoundingClientRect().height > 0 && !e.closest('[hidden]') && e.closest('.rkbox:not(.on)') === null)
+                      .map(e => Math.round(e.getBoundingClientRect().bottom)).filter(b => b > innerHeight + 1)""")
+                    if low: fail('fold %dx%d %s: a tap target ends below the screen (%r, height %d)' % (vw, vh, stage, low[:3], vh))
+                ctx.close()
+        browser.close()
+
+
 def run_all(verbose=False, selftest=False):
     fails = []
     regenerate(fails)
@@ -675,6 +900,7 @@ def run_all(verbose=False, selftest=False):
     try:
         play(base, bank, fails, verbose=verbose)
         extras(base, bank, fails)
+        nudge_checks(base, bank, fails)
         check_voice(fails)
         recorded(base, bank, fails)
         if selftest:
@@ -730,7 +956,34 @@ def plants(base, bank):
     check_voice(f, manifest)
     hit = [x for x in f if '1 missing' in x]
     print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    return ok and bool(hit)
+    ok = ok and bool(hit)
+    # BEAD-NUDGE plants: (name, test it must fail, before, after)
+    for name, test, before, after in NUDGE_PLANTS:
+        if html.count(before) != 1:
+            print('  self-test %-58s *** CANNOT PLANT ***' % name)
+            ok = False
+            continue
+        f = []
+        nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
+        hit = [x for x in f]
+        print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+        ok = ok and bool(hit)
+    return ok
+
+
+NUDGE_PLANTS = [
+    ('a tick that is live before any bead is pushed', 'idle', "$('tickBtn').disabled = true;", "$('tickBtn').disabled = false;"),
+    ('a nudge that starts after 1 s, not 5 s', 'idle', "var IDLE_MS = 5000;", "var IDLE_MS = 1000;"),
+    ('a nudge that ignores a bead being pushed', 'idle', "moved = true; stopIdle();", "stopIdle();"),
+    ('a nudge that starts before the speech has ended', 'idle', "var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark;", "var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark; if (arm) arm();"),
+    ('the instruction said on every question', 'run', "instr = first && !!item.mark;", "instr = !!item.mark;"),
+    ('the instruction said in a stage with no bead step', 'nobead', "instr = first && !!item.mark;", "instr = first;"),
+    ('no voice: the nudge never starts', 'novoice', "if (!voice()) { if (arm) arm(); return; }", "if (!voice()) { return; }"),
+    ('Make 10 right by the beads still asking for the number', 'maketen', "if (item.track && item.kind !== 'maketen') openStepB(rk);", "if (item.track) openStepB(rk);"),
+    ('Make 10 with the track left open after a bead', 'maketen', "if (item.kind === 'maketen') document.querySelectorAll('#track .num').forEach(function (b) { b.disabled = true; });", ""),
+    ('a sum written with no space before the 1 (3 +1)', 'pic', "case 'more': return sum(m[0], '+', 1);", "case 'more': return m[0] + ' +1';"),
+    ('a two-row stage nudging the wrong row', 'rows', "return item.kind === 'takeaway' ? (g.bottom !== m.bottom ? 1 : 0) : (g.top !== m.top ? 0 : 1);", "return 0;"),
+]
 
 
 def main():

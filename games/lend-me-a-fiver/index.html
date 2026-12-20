@@ -247,12 +247,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   ]
   };
   var VOICE = { pitch: 1.15, rate: 0.9 };
+  // The one instruction line (BEAD-NUDGE, 20 Dec 2026): the teacher's voice, spoken once per run, after the first question of a stage with
+  // a bead step. It has no recording yet (todo VOICE-INSTRUCTION), so the device voice says it.
+  var INSTRUCTION = 'Push the beads, then press the tick.';
+  var IDLE_MS = 5000;   // a question's beads are nudged when nothing has happened for this long after the speech ends
   var RUN = 5, STARS = 5;
 
   var $ = function (id) { return document.getElementById(id); };
   var bank = null, byMode = {}, mode = null, run = [], qi = 0, stars = 0, scored = 0, rights = 0;
   var used = {}, item = null, phase = 'A', helped = false, qDone = false, lineN = 0, rekMode = null;
   var rks = {};
+  var moved = false, idleId = null;   // moved: a bead has been pushed for this question; idleId: the nudge timer
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: no personal best */ } }
@@ -269,11 +274,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     MaffsSpeak.say(text, { mood: 'teacher', parts: parts });
     if (extra) MaffsSpeak.say(extra, { mood: mood, pitch: VOICE.pitch, rate: VOICE.rate, queue: true });
   }
-  // Before a run's first question: his encouraging line, then the question, as separate utterances.
-  function sayFirst(line1, text) {
-    if (!voice()) return;
-    MaffsSpeak.say(line1, { mood: 'encourage', pitch: VOICE.pitch, rate: VOICE.rate });
-    MaffsSpeak.say(text, { mood: 'teacher', queue: true });
+  // The question on screen. The first of a run is led by his encouraging line (separate utterances); a bead step's first is
+  // followed by the instruction. The nudge timer starts when the last of them has ended (at once with no voice).
+  function sayQuestion(first) {
+    var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark;
+    if (!voice()) { if (arm) arm(); return; }
+    if (first) MaffsSpeak.say(LINES.encourage[encN++ % LINES.encourage.length], { mood: 'encourage', pitch: VOICE.pitch, rate: VOICE.rate });
+    MaffsSpeak.say(item.say, { mood: 'teacher', queue: first, onEnd: instr ? undefined : arm });
+    if (instr) MaffsSpeak.say(INSTRUCTION, { mood: 'teacher', queue: true, onEnd: arm });
   }
   function line(list) { if (!list.length) return ''; return list[lineN++ % list.length]; }
   var encN = 0, qDoneOnce = false;
@@ -287,8 +295,35 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 
   // ---------- the rekenrek, one per shape ----------
   function rekOf(rows) {
-    if (!rks[rows]) rks[rows] = MaffsRekenrek.create($('rk' + rows), { rows: rows, interactive: true });
+    if (!rks[rows]) { rks[rows] = MaffsRekenrek.create($('rk' + rows), { rows: rows, interactive: true }); rks[rows].onChange(beadsMoved); }
     return rks[rows];
+  }
+  // The first push of a question: the tick wakes (it is greyed until then), the nudge is over, and in Make 10 the number track
+  // is put away (the beads are the route chosen).
+  function beadsMoved() {
+    if (!item || qDone || phase !== 'A' || !item.mark) return;
+    moved = true; stopIdle();
+    $('tickBtn').disabled = false;
+    if (item.kind === 'maketen') document.querySelectorAll('#track .num').forEach(function (b) { b.disabled = true; });
+  }
+  // ---------- the nudge: 5 s of nothing after the question has been said, then the beads that wait to be pushed bob and a hand points ----------
+  function stopIdle() {
+    if (idleId !== null) { MaffsLock.cancel(idleId); idleId = null; }
+    Object.keys(rks).forEach(function (k) { rks[k].stopNudge(); });
+  }
+  function nudgeRow() {    // the row the next push is on
+    var m = item.mark, g = rekOf(item.rows).get();
+    if (item.rows !== 2 || m.top === undefined) return 0;
+    return item.kind === 'takeaway' ? (g.bottom !== m.bottom ? 1 : 0) : (g.top !== m.top ? 0 : 1);
+  }
+  function armNudge() {
+    stopIdle();
+    if (!item || qDone || phase !== 'A' || !item.mark || moved) return;
+    idleId = MaffsLock.timer(function () {
+      idleId = null;
+      if (!item || qDone || phase !== 'A' || moved) return;
+      rekOf(item.rows).nudge(nudgeRow());
+    }, IDLE_MS);
   }
   function showRek(rows) { $('rk1').classList.toggle('on', rows === 1); $('rk2').classList.toggle('on', rows === 2); return rekOf(rows); }
 
@@ -362,6 +397,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   }
 
   // ---------- one question ----------
+  function sum(a, sign, b) { return a + ' ' + sign + ' ' + b; }
   function questionPic(it) {
     // The numerals the question is about (no words for the child to read).
     var m = it.say.match(/\d+/g) || [];
@@ -369,15 +405,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
       case 'show': case 'oddeven': return m[0];
       case 'hidden': return '?';
       case 'subitise': return '?';
-      case 'more': return m[0] + ' +1';
-      case 'less': return m[0] + ' \u22121';
-      case 'more2': return m[0] + ' +2';
-      case 'less2': return m[0] + ' \u22122';
+      case 'more': return sum(m[0], '+', 1);     // every sum is "a + b" / "a − b": a space each side of the sign (Jon, 20 Dec 2026)
+      case 'less': return sum(m[0], '\u2212', 1);
+      case 'more2': return sum(m[0], '+', 2);
+      case 'less2': return sum(m[0], '\u2212', 2);
       case 'double': return '?';
       case 'maketen': case 'bond': return m[0] + ' + ? = ' + m[1];
       case 'parts': return m[0];
-      case 'bridge': return m[0] + ' + ' + m[1];
-      case 'takeaway': return m[0] + ' \u2212 ' + m[1];
+      case 'bridge': return sum(m[0], '+', m[1]);
+      case 'takeaway': return sum(m[0], '\u2212', m[1]);
       case 'missing': return m[0] + ' + ? = ' + m[1];
     }
     return '';
@@ -406,7 +442,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 
   function nextItem() {
     if (qi >= run.length) { finishRun(); return; }
-    item = run[qi]; phase = 'A'; helped = false; qDone = false;
+    stopIdle();
+    item = run[qi]; phase = 'A'; helped = false; qDone = false; moved = false;
+    $('tickBtn').disabled = true;
     var rk = showRek(item.rows);
     rk.uncover(); rk.lock(); rk.set(item.start[0], item.start[1]);
     if (item.cover) rk.cover(item.cover[0], item.cover[1], item.cover[2]);
@@ -417,8 +455,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     $('showMe').disabled = false;
     if (item.mark) rk.unlock();
     MaffsLock.fresh($('tickRow')); MaffsLock.fresh($('track')); MaffsLock.fresh($('oe')); MaffsLock.fresh($('nextRow'));
-    if (qi === 0 && !qDoneOnce) { qDoneOnce = true; sayFirst(LINES.encourage[encN++ % LINES.encourage.length], item.say); } else say(item.say);
+    if (qi === 0 && !qDoneOnce) { qDoneOnce = true; sayQuestion(true); } else sayQuestion(false);
     if (!item.mark) openStepB(rk);
+    else if (item.kind === 'maketen') { trackButtons(item.track); $('track').hidden = false; MaffsLock.fresh($('track')); }
     syncVoice(); fitDecor();
   }
 
@@ -449,19 +488,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   function onTick() {
     if (qDone || phase !== 'A' || !item.mark) return;
     if (!MaffsLock.lock($('tickRow'))) return;
+    stopIdle();
     var rk = rekOf(item.rows), g = rk.get();
     rk.lock();
     var ok = markA(g);
     if (!ok) { conclude(false); return; }
     $('tickRow').hidden = true;
-    if (item.track) openStepB(rk);
+    if (item.track && item.kind !== 'maketen') openStepB(rk);   // Make 10 right by the beads is the whole answer
     else conclude(true);
   }
 
   function onTrack(e) {
-    if (qDone || phase !== 'B') return;
+    // Make 10: the number track is open from the start beside the beads. The first route taken shuts the other: a push disables the
+    // numbers (beadsMoved), and an answer by number concludes the question, which hides the tick and locks the beads.
+    var both = item && item.kind === 'maketen' && phase === 'A';
+    if (qDone || (phase !== 'B' && !both)) return;
     var box = $('oe').hidden ? $('track') : $('oe');
     if (!MaffsLock.lock(box)) return;
+    stopIdle();
     var v = e.currentTarget.dataset.val;
     var ok = String(item.answer) === v;
     e.currentTarget.classList.add('is-answer');
@@ -470,7 +514,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 
   // After the answer: the rekenrek moves to the right arrangement while the Rekencorn says the structure. No buzzer.
   function conclude(ok, chosen) {
-    qDone = true;
+    qDone = true; stopIdle();
     var rk = rekOf(item.rows);
     rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]);
     document.querySelectorAll('#track .num, #oe button').forEach(function (b) {
@@ -492,7 +536,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   // The teacher's Show me: lays out the right arrangement, scores nothing, logs nothing.
   function onShowMe() {
     if (qDone || !item) return;
-    qDone = true; helped = true;
+    qDone = true; helped = true; stopIdle();
     var rk = rekOf(item.rows);
     rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]);
     document.querySelectorAll('#track .num, #oe button').forEach(function (b) { b.classList.toggle('is-answer', String(item.answer) === b.dataset.val); });
@@ -522,7 +566,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   });
 
   function leaveRun() {   // the way out mid-run: back to the start screen, recording nothing
-    MaffsLock.clearTimers(); MaffsSpeak.hush();
+    MaffsLock.clearTimers(); MaffsSpeak.hush(); stopIdle();
     Object.keys(rks).forEach(function (k) { rks[k].lock(); });
     buildMenu(); screen('menu');
   }
@@ -553,7 +597,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   $('tickBtn').addEventListener('click', onTick);
   $('nextBtn').addEventListener('click', onNext);
   $('showMe').addEventListener('click', onShowMe);
-  $('speakBtn').addEventListener('click', function () { if (item) say(qDone ? item.fb : item.say); });
+  $('speakBtn').addEventListener('click', function () { if (!item) return; if (qDone) say(item.fb); else { stopIdle(); sayQuestion(false); } });
   $('againBtn').addEventListener('click', function () { startRun(mode); });
   $('nextStageBtn').addEventListener('click', function () { var ms = bank.stages[level], at = ms.indexOf(mode); startRun(ms[at + 1]); });
   $('menuBtn').addEventListener('click', function () { buildMenu(); screen('menu'); });
@@ -580,7 +624,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
       var rk = rekOf(item.rows);
       if (item.mark) {
         var t = targetFor(item.mark, right);
-        rk.unlock(); rk.set(t.top, t.bottom); onTick();
+        rk.unlock(); rk.set(t.top, t.bottom); beadsMoved(); onTick();
         if (!right || qDone) return;
       }
       if (phase === 'B') {
