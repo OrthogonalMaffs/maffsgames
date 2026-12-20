@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home API-AUDITS 3 (SPEC-CLAIM): 10 claimed points nothing tests
+
+What happened: 109 listed games, 183 claims. NONE: differentiation-duel and suvat (alevel Q4, kinematics by calculus), fraction-equivalence (gcse N2, N10-N11), given-that (core 3.9), normal-navigator (alevel L1-L3), probability-paradox (gcse S4.3, alevel I1-I3), trig-wars and trig-worms (alevel E1-E7). Also 80 partly tested and 71 unlinked points: docs/audits/spec-claim-audit-2026-12-20-sp1.md (on main with the audit PR).
+Recommends: rule on the 10 NONE claims first (remove the link, or add questions); the mapping is Jon's judgement, so nothing in the spec map is changed.
+Meanwhile: home carries on with the audits. (For Jon.)
+
 ## 2026-12-20 home API-AUDITS 4 (DIAGRAM-LABEL): 45 diagrams a screen-reader user does not get
 
 What happened: 29 of 46 drawing games: 23 diagrams with no label, 17 vague, 5 hidden; none read as giving an answer away. docs/audits/diagram-label-audit-2026-12-20-dg1.md has a draft label for each (this also covers API-AUDITS-2 item 4), and arrives on main with the audit PR. Read from the drawing code, not heard in a screen reader.
