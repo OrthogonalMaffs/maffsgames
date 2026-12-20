@@ -107,9 +107,9 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 ## A-Level Games (17)
 | # | Game | Slug | Levels | Topics | Description | Calculator |
 |---|------|------|--------|--------|-------------|---|
-| 74 | Differentiation Duel | `differentiation-duel` | A-Level, L4 | Calculus | 45+53 questions Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
+| 74 | Differentiation Duel | `differentiation-duel` | A-Level, L4 | Calculus | 45+53 questions, plus 24 A-Level kinematics (practice round) Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 75 | Integration Duel | `integration-duel` | A-Level, L4 | Calculus | 45+45 questions Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
-| 76 | SUVAT Selector | `suvat` | A-Level, L4 | Mechanics | Three-phase. A-Level (50q) + L4 (8q) Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
+| 76 | SUVAT Selector | `suvat` | A-Level, L4 | Mechanics | Three-phase. A-Level (50q) + L4 (8q), plus 24 "Does SUVAT apply?" (A-Level practice) Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 78 | Force Resolver | `force-resolver` | A-Level, L4 | Mechanics | 52+20 questions Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 79 | Moments Master | `moments-master` | A-Level, L4 | Mechanics | 50+20 questions Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 80 | Log Laws | `log-laws` | A-Level, L3, L4 | Algebra | 45 questions across 7 categories. Solve mode — apply the laws: 501 equations solved step by step in six stages (aˣ = b; a^{kx} and a^{x+k}; base e and capacitor discharge; quotient law; product law with the invalid root rejected; two bases). SymPy-verified (`scripts/verify-log-laws.py`, in CI). L3 = EAL Level 3 Engineering Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |

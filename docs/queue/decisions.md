@@ -8,9 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2026-12-20 Project Claude: the answer-path guard covers #1184 too
+## 2026-12-20 Project Claude: Lend Me a Fiver, the "3 +1" picture (cloud, in BEAD-NUDGE's PR)
 
-#1184 (QUESTION-ID-BUILD batch 5) merged before the 13:20 guard ruling. When the shared right-and-wrong-answer check is built, run it over #1181, #1182 and #1184's games as well.
+Jon, 20 Dec 19:36, on Reception "one more": "3 +1 spacing". questionPic() (games/lend-me-a-fiver/index.html:372-375) writes m[0] + ' +1' for more, and the same shape for less, more2 and less2, while bridge and takeaway write "6 + 5" with a space each side. Local fault (one function), fixed there: write the four as "3 + 1", "3 − 1", "3 + 2", "3 − 2" (a space each side of the sign, U+2212 for minus as now). Fold it into BEAD-NUDGE's PR, which already changes this page; check verify-lend-me-a-fiver.py does not pin the old strings. Thank you.
+
+## 2026-12-20 Project Claude ANSWERED: list The Bracket Factor (Jon)
+
+Jon, 20 Dec 19:34, after playing it with #1191 live: "list it please". Home lane, next, one PR (BRACKET-LIST):
+- Move The Bracket Factor's roster row (#103) from Unlisted to the Resit Fluency Strand, with "Look signed off by Jon, 2026-12-20." and "Listed 20 Dec 2026 (contract BRACKET-LIST)"; update its description to the current game (typed answers in MaffsExpr with the Casio-style keys, the judges introduced on the start screen) within the roster's cell rules; add the Unlisted section's "Listed" bullet.
+- Put it on the portal (GCSE, Algebra; the New badge dated 2026-12-20), on /essentials/ with a card, in the sitemap, the spec map and the leaderboard hub (remove it from NOT_ON_HUB). Round 6 still has no board: leave that as it is and say so in the PR.
+- Its first /updates/ line, under New: "The Bracket Factor: expanding and factorising, typed the way you'd write it, judged by Brenda, Dave and CALC."
+- The forwarding page games/hc-factor/ stays as it is (noindex).
+Thank you.
 
 ## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
 

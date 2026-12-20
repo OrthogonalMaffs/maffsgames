@@ -267,11 +267,75 @@ def check_bank(fails, bank):
                 fails.append('%s: the explanation ends at %s, the derivative is %s' % (w, fv, sp.simplify(target)))
 
 
+KIN_COUNT = 24
+KIN_UNITS = {'v': 'm s}^{-1}', 'a': 'm s}^{-2}'}
+
+
+def kin_poly(text):
+    """'3t^{2} - 12t + 9' as a SymPy expression in t."""
+    return parse(text.replace('{', '(').replace('}', ')').replace('^', '**'), text)
+
+
+def check_kin(fails, items):
+    """Every kinematics answer worked out again from the displayed s(t), and every slip that names a cause checked."""
+    if len(items) != KIN_COUNT:
+        fails.append('kinematics: %d items, expected %d' % (len(items), KIN_COUNT))
+    for i, q in enumerate(items):
+        w = 'kinematics[%d] (%s: %s)' % (i, q['ask'], q['q'])
+        s = kin_poly(q['q'].split('=', 1)[1])
+        v = sp.diff(s, t)
+        a = sp.diff(v, t)
+        opts = [q['correct']] + q['wrong']
+        if len(set(opts)) != 4:
+            fails.append('%s: %d options, not 4 distinct' % (w, len(set(opts))))
+        if sorted(q['slips']) != sorted(q['wrong']) or not all(q['slips'].values()):
+            fails.append('%s: every wrong option names its slip' % w)
+        ask = q['ask']
+        if ask in ('v', 'a'):
+            want = v if ask == 'v' else a
+            vals = [kin_poly(o.split('=', 1)[1]) for o in opts]
+            if any(o.split('=')[0].strip() != ask for o in opts):
+                fails.append('%s: an option is not "%s = ..."' % (w, ask))
+            right = [sp.expand(x - want) == 0 for x in vals]
+            stated = [kin_poly(m) for m in re.findall(r'\\dfrac\{d[sv]\}\{dt\} = (.*?)\\\)', q['exp'])]
+            if not stated or sp.expand(stated[-1] - want) != 0:
+                fails.append('%s: the explanation does not end at %s' % (w, want))
+        elif ask in ('v_at', 'a_at'):
+            at = int(re.search(r't = (\d+)', q['prompt']).group(1))
+            want = (v if ask == 'v_at' else a).subs(t, at)
+            vals = [sp.Rational(o.split('\\text')[0]) for o in opts]
+            if any(KIN_UNITS[ask[0]] not in o for o in opts):
+                fails.append('%s: an option has the wrong unit' % w)
+            right = [x == want for x in vals]
+            if not re.search(r'= %s\\\) m s' % want, q['exp']):
+                fails.append('%s: the explanation does not end at %s' % (w, want))
+        elif ask == 'rest':
+            want = sorted(r for r in sp.solve(v, t) if r.is_real and r >= 0)
+            vals = [sorted(sp.Rational(n) for n in re.findall(r't = ([\d.]+)', o)) for o in opts]
+            right = [x == want for x in vals]
+            for o, x in zip(opts[1:], vals[1:]):
+                slip = q['slips'].get(o, '')
+                for named, f in (('s = 0', s), ('a = 0', a)):
+                    if named in slip and x != sorted(r for r in sp.solve(f, t) if r.is_real and r >= 0):
+                        fails.append('%s: %s is not when %s, but its slip says so' % (w, o, named))
+            if any('t = %s' % r not in q['exp'] for r in want):
+                fails.append('%s: the explanation does not state %s' % (w, want))
+        else:
+            fails.append('%s: unknown question type' % w)
+            continue
+        if not right[0]:
+            fails.append('%s: keyed %s is wrong' % (w, q['correct']))
+        for o, ok in zip(opts[1:], right[1:]):
+            if ok:
+                fails.append('%s: the wrong option %s is also right' % (w, o))
+
+
 SWEEP_JS = r"""() => {
   window.setTimeout = () => 0; window.setInterval = () => 0;
   const out = [];
   const lv = LEVEL;
-  QUESTIONS[lv].forEach((q, i) => {
+  const items = lv === 'alevel' ? QUESTIONS[lv].concat(KINEMATICS) : QUESTIONS[lv];
+  items.forEach((q, i) => {
     for (const pick of [q.correct, ...q.wrong]) {
       questions = [q]; qNum = 0; score = 0; streak = 0; window._ddCorrect = 0;
       nextQ();
@@ -286,6 +350,7 @@ SWEEP_JS = r"""() => {
       const right = b.classList.contains('correct');
       if (right !== (pick === q.correct)) out.push([lv, i, pick, right ? 'marked right' : 'marked wrong']);
       const ex = document.getElementById('explanation');
+      if (q.slips && pick !== q.correct && !ex.textContent.startsWith((q.slips[pick] || "(no slip)").slice(0, 12))) out.push([lv, i, pick, 'slip not shown']);
       if (/\\\(|\\\)/.test(ex.textContent)) out.push([lv, i, pick, 'explanation shows raw delimiters']);
       if (window.MaffsNext) MaffsNext.clear(ex.parentNode);
     }
@@ -319,6 +384,7 @@ def play(fails, html):
                 page.goto(base + '/games/%s/?level=%s&cb=verify' % (SLUG, lv), wait_until='load', timeout=20000)
                 page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
                 banks = page.evaluate('() => QUESTIONS')
+                banks['kinematics'] = page.evaluate('() => KINEMATICS')
                 for lvl, i, pick, what in page.evaluate(SWEEP_JS):
                     fails.append('%s[%d] in Chromium: option %s %s' % (lvl, i, pick, what))
                 if errors:
@@ -336,6 +402,10 @@ PLANTS = [
      "'\\\\dfrac{x^2 e^x + 2xe^x}{x^4}'", "'\\\\dfrac{e^x(x - 2)}{x^3}'"),
     ('level4[45]', 't5-002: 2xe^{-y} as a wrong option', "'2xe^y']", "'2xe^{-y}']"),
     ('level4[2]', 't5-006: 2/x^3 beside 2x^{-3}', "'-2x^{-1}','x^{-3}']", "'-2x^{-1}','\\\\tfrac{2}{x^3}']"),
+    ('kinematics[0]', 'kinematics: a wrong velocity keyed', '"correct": "v = 3t^{2} - 8t + 5"',
+     '"correct": "v = 3t^{2} - 8t"'),
+    ('kinematics[11]', 'kinematics: a value that no longer matches s(t)', '"q": "s = t^{3} - 2t^{2} + 3t + 4"',
+     '"q": "s = t^{3} - 2t^{2} + 5t + 4"'),
 ]
 
 
@@ -352,6 +422,7 @@ def main():
     bank = play(fails, html)
     if bank:
         check_bank(fails, bank)
+        check_kin(fails, bank['kinematics'])
     print('%s: %d items, every key and option differentiated again (SymPy), every option clicked in Chromium'
           % (SLUG, sum(len(bank.get(k, [])) for k in COUNTS) if bank else 0))
     ok = True
@@ -365,6 +436,7 @@ def main():
             planted = play(rep, html.replace(old, new))
             if planted:
                 check_bank(rep, planted)
+                check_kin(rep, planted['kinematics'])
             hit = [f for f in rep if f.startswith(tag)]
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:110]) if hit else '*** MISSED ***'))
