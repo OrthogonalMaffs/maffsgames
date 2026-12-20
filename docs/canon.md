@@ -501,6 +501,8 @@ The mechanism, as built 27 Sep 2026 (copied verbatim from there; the archive kee
 
 Entries are in Jon's voice (§0.3, "Still stops for Jon").
 
+- **An unlisted game gets no line** (Jon, 20 Dec 2026; §12 UPDATES-UNLISTED): its "New" line goes in with the PR that lists it.
+
 - **Writing an entry about a false claim:** describe it, don't quote it (Jon, 8 Oct 2026: quoting a wrong figure
   repeats it). `check-public-claims.py` blocks the literal "No data collected" on /updates/ like any other live page.
   (First written 3 Oct 2026 in a CLAUDE.md handover; contract CTX.)
@@ -3825,3 +3827,7 @@ One kept recording (Jon, 19 Dec). The API refuses "Take your time. Unicorns are 
 ## FERMI-NO-HINTS: nothing in Fermi Lab can be read off the screen (19 Dec 2026)
 
 Reason (Jon, 18 Dec). Hints were free and handed over answers, and conversion factors are not estimates. No step in any tier has a hint. A scored step is never a unit conversion: the item lists it under `convert` and the game applies it in a locked "Converted" row. `chainProduct` in the page and `model_product` in the verifier are the only places a chain is worked out. `verify-fermi-lab.py` tests the property (READABLE, CONVERSION, NO HINTS), not a phrase. A page with no level starts at Core Maths.
+
+## UPDATES-UNLISTED: an unlisted game is not announced (20 Dec 2026)
+
+Jon, 13:56: "an unlisted game is showing on the what's changed, we have not announced this game". The rule that a student-visible change adds an /updates/ line had no exception for unlisted games and nothing checked it; two lines named Lend Me a Fiver? and The Bracket Factor. Both removed. `check-updates-months.py` now fails a line that links or names a game in the roster's Unlisted section, except those listed before (`LISTED_ONCE`).
