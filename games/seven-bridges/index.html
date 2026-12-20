@@ -812,7 +812,7 @@ function logAnswer(correct) {
   mfg('question_answered', {
     game_slug: 'seven-bridges',
     level: S.level,
-    question_index: S.puzzleIdx + 1,
+    question_id: S.puzzle.id, question_index: S.puzzleIdx + 1,
     correct: correct,
     attempts: S.resetCount,
     hints_used: S.hintsUsed,
