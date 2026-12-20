@@ -8,6 +8,7 @@ A finding is a lead for review, not a verdict, and nothing in a bank is changed.
     python -X utf8 scripts/audit-computed.py         # prints a count per game and every finding
 """
 import json
+import math
 import os
 import random
 import re
@@ -279,6 +280,129 @@ def check_stats(q):
 
 
 GAMES.update({'gradient-hunter': check_gradient, 'stat-attack': check_stats})
+
+
+def check_simultaneous(q):
+    if 'e' not in q:
+        return None   # the A-level and word sets are solved by audit-answers.py
+    x, y = q['x'], q['y']
+    bad = ['%dx %+dy is not %d at (%s, %s)' % (a, b, c, x, y) for a, b, c in q['e'] if a * x + b * y != c]
+    (a1, b1, _), (a2, b2, _) = q['e']
+    if a1 * b2 == a2 * b1:
+        bad.append('no unique solution')
+    if 'elim' in q:
+        k = 0 if q['elim'] == 'x' else 1
+        if abs(q['e'][0][k] * q['m'][0]) != abs(q['e'][1][k] * q['m'][1]):
+            bad.append('multipliers %s do not match the %s terms' % (q['m'], q['elim']))
+    for name, k in (('mx', 0), ('my', 1)):
+        if name in q and abs(q['e'][0][k] * q[name][0]) != abs(q['e'][1][k] * q[name][1]):
+            bad.append('multipliers %s do not match' % name)
+    return '; '.join(bad) or None
+
+
+def check_quadrant(q):
+    if 'opts' in q:
+        want = '(%d,%d)' % (q['x'], q['y'])
+        right = q['opts'][q['correct']].replace(' ', '').replace('\u2212', '-')
+        return None if right == want and len(set(q['opts'])) == len(q['opts']) else 'keyed %s for %s' % (right, want)
+    if 'verts' in q:
+        pts = [(v['x'], v['y']) for v in q['verts']]
+        fourth = (q['answer']['x'], q['answer']['y'])
+        xs, ys = {p[0] for p in pts + [fourth]}, {p[1] for p in pts + [fourth]}
+        if len(set(pts + [fourth])) == 4 and len(xs) == 2 and len(ys) == 2:
+            return None
+        return 'the four points are not a rectangle'
+    return None
+
+
+def shape_key(pts):
+    """The squared side and diagonal lengths: equal for congruent polygons of up to four corners."""
+    return sorted((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 for i, a in enumerate(pts) for b in pts[i + 1:])
+
+
+def sides(facts):
+    """The three side lengths a triangle's marks fix, sorted; None where they fix only the shape."""
+    side = {frozenset(f[1:3]): float(f[3]) for f in facts if f[0] == 'side'}
+    angle = {f[1]: math.radians(f[2]) for f in facts if f[0] == 'angle'}
+    pairs = [frozenset(p) for p in ((0, 1), (0, 2), (1, 2))]
+    for _ in range(3):
+        if len(angle) == 2:
+            angle[({0, 1, 2} - set(angle)).pop()] = math.pi - sum(angle.values())
+        for v in range(3):
+            u, w = [x for x in range(3) if x != v]
+            opposite, near = frozenset((u, w)), [frozenset((v, u)), frozenset((v, w))]
+            if v in angle and opposite not in side and all(n in side for n in near):   # SAS
+                b, c = side[near[0]], side[near[1]]
+                side[opposite] = math.sqrt(b * b + c * c - 2 * b * c * math.cos(angle[v]))
+            if v in angle and abs(angle[v] - math.pi / 2) < 1e-9 and opposite in side:   # RHS
+                for one, other in (near, near[::-1]):
+                    if one in side and other not in side:
+                        side[other] = math.sqrt(side[opposite] ** 2 - side[one] ** 2)
+    if len(angle) == 3 and side:   # ASA: every side from one by the sine rule
+        known, length = next(iter(side.items()))
+        k = length / math.sin(angle[({0, 1, 2} - known).pop()])
+        for p in pairs:
+            side.setdefault(p, k * math.sin(angle[({0, 1, 2} - p).pop()]))
+    return sorted(round(side[p], 6) for p in pairs) if all(p in side for p in pairs) else None
+
+
+def check_lineup(q):
+    if q['stage'] == 3:
+        shown = {'AAS': 'ASA', 'AAA': 'NOT_ENOUGH', 'SSA': 'NOT_ENOUGH', 'SAS_right': 'SAS'}.get(q['shown'], q['shown'])
+        return None if q['answer'] == shown else 'answer %s, marks shown %s' % (q['answer'], q['shown'])
+    if q['stage'] == 1:   # drawn on squared paper, to scale
+        keys = {s['n']: shape_key(s['pts']) for s in q['suspects']}
+    else:                 # not to scale: the marks alone fix the triangle
+        keys = {s['n']: sides(s['facts']) for s in q['suspects']}
+    pairs = [[a, b] for a in keys for b in keys if a < b and keys[a] is not None and keys[a] == keys[b]]
+    return None if pairs == [sorted(q['pair'])] else 'congruent pairs %s, keyed %s' % (pairs, q['pair'])
+
+
+def check_shape(q):
+    pts = [tuple(p) for p in q['shape']]
+    if 'angle' in q:
+        turns = (q['angle'] // 90) % 4   # anticlockwise; "clockwise" items are stored as the matching angle
+        def turn(p):
+            x, y = p[0] - q['cx'], p[1] - q['cy']
+            for _ in range(turns):
+                x, y = -y, x
+            return (x + q['cx'], y + q['cy'])
+        want = sorted(turn(p) for p in pts)
+        right = sorted(tuple(p) for p in q['correct'])
+        bad = [] if right == want else ['rotation keyed %s, worked %s' % (right, want)]
+        if any(sorted(tuple(p) for p in w) == want for w in q['wrongs']):
+            bad.append('a wrong option is the answer')
+        return '; '.join(bad) or None
+    return None   # translation, reflection and enlargement answers are worked out by the page itself
+
+
+def project(activities):
+    early, order = {}, list(activities)
+    while order:
+        for a in [a for a in order if all(d in early for d in a['depends'])]:
+            early[a['id']] = max([early[d] for d in a['depends']], default=0) + a['dur']
+            order.remove(a)
+    end = max(early.values())
+    late = {}
+    for a in sorted(activities, key=lambda a: -early[a['id']]):
+        late[a['id']] = min([late[b['id']] - b['dur'] for b in activities if a['id'] in b['depends']], default=end)
+    return end, {a['id']: late[a['id']] - early[a['id']] for a in activities}
+
+
+def check_gantt(q):
+    end, floats = project(q['activities'])
+    bad = []
+    if end != q['projectDur']:
+        bad.append('duration %s, worked %s' % (q['projectDur'], end))
+    if {k: v for k, v in floats.items() if v} != {k: v for k, v in q['floats'].items() if v}:
+        bad.append('floats %s, worked %s' % (q['floats'], floats))
+    if sorted(q['criticalPath']) != sorted(k for k, v in floats.items() if v == 0):
+        bad.append('critical path %s, worked %s' % (q['criticalPath'], sorted(k for k, v in floats.items() if v == 0)))
+    return '; '.join(bad) or None
+
+
+GAMES.update({'simultaneous-solver': check_simultaneous, 'four-quadrant-explorer': check_quadrant,
+              '3-gon-line-up': check_lineup, 'shape-shifter': check_shape, 'glorious-gantt': check_gantt})
 
 
 def main():
