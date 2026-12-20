@@ -2010,11 +2010,11 @@ function checkStep6() {
   if (aOk && bOk && cOk) {
     state.questionsCorrect++;
     fb.innerHTML = '<div class="feedback correct">Perfect conclusion!</div>';
-    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:true,question_index:state.qIdx+1});
+    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:true,question_id:q.id,question_index:state.qIdx+1});
   } else {
     state.penalties++;
     fb.innerHTML = '<div class="feedback wrong">Not quite — check the model answer below.</div>';
-    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:false,question_index:state.qIdx+1});
+    mfg('question_answered',{game_slug:'test-the-claim',level:resolvedLevel,correct:false,question_id:q.id,question_index:state.qIdx+1});
   }
 
   // Calculate score for this question

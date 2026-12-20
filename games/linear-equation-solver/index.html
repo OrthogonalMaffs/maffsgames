@@ -693,7 +693,7 @@ function finishQuestion(){
   score += qScore;
   if(!qMissed){ cleanN++; streak++; } else { streak = 0; }
   updateHUD();
-  mfg('question_answered',{game_slug:SLUG,level:level,correct:!qMissed,question_index:qIdx+1});
+  mfg('question_answered',{game_slug:SLUG,level:level,correct:!qMissed,question_id:currentQ.id,question_index:qIdx+1});
   $('askLine').textContent = '';
   $('options').innerHTML = '';
   if(qMissed) showSolution(); else MaffsLock.timer(nextQuestion, 800);

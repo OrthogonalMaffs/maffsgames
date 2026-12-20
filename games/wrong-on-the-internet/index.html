@@ -1026,7 +1026,7 @@ function handleStage1(btn, chosen, q) {
     document.getElementById('bannerArea').innerHTML = '<div class="banner correct-banner">You\'re right \u2014 they\'re wrong!</div>';
 
     // Analytics
-    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_index: S.questionNum, correct: true, mode: 'stage1' });
+    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: true, mode: 'stage1' });
 
     // Move to stage 2 after brief pause
     MaffsLock.timer(() => renderStage2(), 1200);
@@ -1040,7 +1040,7 @@ function handleStage1(btn, chosen, q) {
     document.getElementById('bannerArea').innerHTML = '<div class="banner incorrect-banner">Not quite \u2014 try again!</div>';
 
     // Analytics
-    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_index: S.questionNum, correct: false, mode: 'stage1' });
+    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: false, mode: 'stage1' });
     waitRetry();
   }
 }
@@ -1108,7 +1108,7 @@ function handleStage2(btn, chosen, q) {
     document.getElementById('scoreNum').textContent = S.score;
 
     // Analytics
-    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_index: S.questionNum, correct: true, mode: 'stage2' });
+    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: true, mode: 'stage2' });
 
     // Show explanation
     showExplanation(q);
@@ -1122,7 +1122,7 @@ function handleStage2(btn, chosen, q) {
     document.getElementById('bannerArea').innerHTML = '<div class="banner incorrect-banner">Not quite \u2014 try again!</div>';
 
     // Analytics
-    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_index: S.questionNum, correct: false, mode: 'stage2' });
+    mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: false, mode: 'stage2' });
     waitRetry();
   }
 }

@@ -486,7 +486,7 @@ body.accessible p,body.accessible .fb{line-height:2;max-width:65ch}
     qMarks[1] = ok;
     if (ok) { marks++; secondRight++; $('marks').textContent = marks; }
     if (qMarks[0] && ok) bothRight++;
-    mfg('question_answered', { game_slug: SLUG, level: LEVEL, question_index: total, correct: qMarks[0] && ok });
+    mfg('question_answered', { game_slug: SLUG, level: LEVEL, question_id:q.id,question_index: total, correct: qMarks[0] && ok });
     state = 'feedback';
     $('estimate').readOnly = true;
     if (kp) kp.select(-1);              // answered: no box is "typing here" any more
