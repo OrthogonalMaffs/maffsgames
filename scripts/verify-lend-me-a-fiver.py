@@ -455,7 +455,7 @@ ENDING_INIT = """
 """
 
 
-def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False, ending=False, touch=False):
+def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False, ending=False, touch=False, clock=False):
     ctx = browser.new_context(viewport={'width': vw, 'height': vh}, has_touch=touch)
     ctx.route(lambda url: not url.startswith(base), lambda r: r.abort())
     if recordings:
@@ -472,6 +472,8 @@ def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recording
     if ending:
         ctx.add_init_script(ENDING_INIT)
     page = ctx.new_page()
+    if clock:
+        page.clock.install()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
@@ -694,6 +696,9 @@ def nudge_checks(base, bank, fails, html=None, only=None):
     from playwright.sync_api import sync_playwright
     by_id = {i['id']: i for i in bank['items']}
     want = lambda name: only is None or name in only
+    def adv(page, ms):
+        # The page's clock is jumped forward (Playwright's clock, installed before the page loads and left to run): a 5 s idle wait costs no time.
+        page.clock.fast_forward(ms)
     def beads_state(page):
         return parse_label(page.evaluate(LABEL_JS), 1)
     def fail(msg):
@@ -702,7 +707,7 @@ def nudge_checks(base, bank, fails, html=None, only=None):
         browser = pw.chromium.launch()
         # ---- a bead stage (Show me 6): tick greyed, instruction once, nudge after the speech ends, stopped by a bead
         if want('idle'):
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
             page.evaluate("window.__utt = []; window.__said = []")
             page.evaluate("LMF.ui.start('y1s1')")
             page.wait_for_function("LMF.ui.ready()", timeout=8000)
@@ -714,14 +719,14 @@ def nudge_checks(base, bank, fails, html=None, only=None):
             tk = page.evaluate(TICK_JS)
             if not tk['disabled'] or tk['hidden'] or tk['opacity'] > 0.5:
                 fail('tick: before a bead is pushed it must be shown and visibly greyed (disabled, opacity <= .5): %r' % tk)
-            page.wait_for_timeout(5600)
+            adv(page, 5600)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
                 fail('nudge: it started while the speech had not ended (%r)' % page.evaluate(NUDGE_JS))
             page.evaluate("window.__endAll()")
-            page.wait_for_timeout(4400)
+            adv(page, 4400)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
                 fail('nudge: it started less than 5 s after the speech ended (%r)' % page.evaluate(NUDGE_JS))
-            page.wait_for_timeout(1000)
+            adv(page, 1000)
             n = page.evaluate(NUDGE_JS)
             if n != {'hand': 1, 'bob': 10}:
                 fail('nudge: 5 s after the speech ended the beads should bob with the hand pointing (%r)' % n)
@@ -731,40 +736,40 @@ def nudge_checks(base, bank, fails, html=None, only=None):
             page.click('#speakBtn')
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
                 fail('nudge: the speaker button did not end it')
-            page.evaluate("window.__endAll()"); page.wait_for_timeout(5600)
+            page.evaluate("window.__endAll()"); adv(page, 5600)
             if page.evaluate(NUDGE_JS)['hand'] != 1: fail('nudge: it did not return after the speaker button\'s speech ended')
             # a push ends it and wakes the tick
             tap_row(page, 0, 0, 3)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0} or page.evaluate(TICK_JS)['disabled']:
                 fail('a bead push must end the nudge and wake the tick (%r, %r)' % (page.evaluate(NUDGE_JS), page.evaluate(TICK_JS)))
-            page.wait_for_timeout(5600)
+            adv(page, 5600)
             if page.evaluate(NUDGE_JS)['hand'] != 0: fail('nudge: it came back after a bead was pushed')
             ctx.close()
             # a bead pushed before the 5 s are up: no nudge at all
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
             page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-            page.evaluate("window.__endAll()"); page.wait_for_timeout(2000)
-            tap_row(page, 0, 0, 2); page.wait_for_timeout(5000)
+            page.evaluate("window.__endAll()"); adv(page, 2000)
+            tap_row(page, 0, 0, 2); adv(page, 5000)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: it showed after a bead had been pushed')
             ctx.close()
             # a bead pushed while the question is still being said: when the speech ends there is nothing to nudge
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
             page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-            settle(page); tap_row(page, 0, 0, 2)
-            page.evaluate("window.__endAll()"); page.wait_for_timeout(5800)
+            adv(page, 340); tap_row(page, 0, 0, 2)
+            page.evaluate("window.__endAll()"); adv(page, 5800)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: it started after the speech ended although a bead had already been pushed')
             ctx.close()
         # ---- a run: the instruction once, not on the second question; Show me and Next end the nudge
         if want('run'):
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
             page.evaluate("window.__utt = []")
             page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-            page.evaluate("window.__endAll()"); page.wait_for_timeout(5600)
+            page.evaluate("window.__endAll()"); adv(page, 5600)
             if page.evaluate(NUDGE_JS)['hand'] != 1: fail('nudge: not shown in the run test')
             page.click('#showMe')
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: Show me did not end it')
             page.evaluate("window.__utt = []")
-            settle(page); page.click('#nextBtn')
+            adv(page, 340); page.click('#nextBtn')
             page.wait_for_function("LMF.ui.state().qi === 1", timeout=3000)
             u = [x['t'] for x in page.evaluate("window.__utt")]
             if INSTRUCTION in u or len(u) != 1 or u[0] != by_id[page.evaluate("LMF.ui.state().id")]['say']:
@@ -773,7 +778,7 @@ def nudge_checks(base, bank, fails, html=None, only=None):
             ctx.close()
         # ---- the question's picture: every sum is "a + b" or "a − b" with a space each side of the sign (Jon, 20 Dec 2026)
         if want('pic'):
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, clock=True, html=html)
             seen = set()
             for stage, kinds in (('r4', {'more', 'less'}), ('y1s5', {'more2', 'less2'}), ('y2s3', {'bridge'}), ('y2s4', {'takeaway'})):
                 for attempt in range(25):   # a run is 5 of the stage's items: deal again until every kind has been seen
@@ -787,8 +792,8 @@ def nudge_checks(base, bank, fails, html=None, only=None):
                             seen.add(it['kind'])
                             if not re.match(r'^\d+ [+\u2212] \d+$', pic):
                                 fail('picture %s (%s): %r is not "a + b" or "a \u2212 b" with a space each side of the sign' % (it['id'], it['kind'], pic))
-                        page.wait_for_timeout(700)
-                        page.click('#showMe'); page.wait_for_selector('#nextRow:not([hidden])', timeout=3000); settle(page); page.click('#nextBtn')
+                        adv(page, 700)
+                        page.click('#showMe'); page.wait_for_selector('#nextRow:not([hidden])', timeout=3000); adv(page, 340); page.click('#nextBtn')
                     if kinds <= seen:
                         break
             if seen != {'more', 'less', 'more2', 'less2', 'bridge', 'takeaway'}:
@@ -796,29 +801,29 @@ def nudge_checks(base, bank, fails, html=None, only=None):
             ctx.close()
         # ---- a stage with no bead step: no instruction, no tick, no nudge
         if want('nobead'):
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
             page.evaluate("window.__utt = []")
             page.evaluate("LMF.ui.start('r2')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-            page.evaluate("window.__endAll()"); page.wait_for_timeout(5600)
+            page.evaluate("window.__endAll()"); adv(page, 5600)
             if INSTRUCTION in [x['t'] for x in page.evaluate("window.__utt")]: fail('instruction: said in a stage with no bead step')
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0} or not page.evaluate(TICK_JS)['hidden']: fail('nudge or tick shown in a stage with no bead step')
             ctx.close()
         # ---- no voice: the nudge counts 5 s from the question appearing
         if want('novoice'):
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, clock=True, html=html)
             page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-            page.wait_for_timeout(4200)
+            adv(page, 4200)
             if page.evaluate(NUDGE_JS)['hand'] != 0: fail('nudge (no voice): shown before 5 s')
-            page.wait_for_timeout(1500)
+            adv(page, 1500)
             if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}: fail('nudge (no voice): not shown 5 s after the question appeared (%r)' % page.evaluate(NUDGE_JS))
             ctx.close()
         # ---- two-row stages point at the row the next push is on
         if want('rows'):
-            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, html=html)
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, clock=True, html=html)
             for stage, row in (('y2s3', 0), ('y2s4', 1)):
                 page.evaluate("document.getElementById('menuBtn').click()")
                 page.evaluate("LMF.ui.start(%s)" % json.dumps(stage)); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-                page.wait_for_timeout(5600)
+                adv(page, 5600)
                 rows = page.evaluate("[...document.querySelectorAll('.rkbox.on .mrk-bob .mrk-hit')].map(e => +e.dataset.row)")
                 if not rows or set(rows) != {row}: fail('nudge (%s): bobbing in rows %r, the next push is on row %d' % (stage, sorted(set(rows)), row))
                 if page.evaluate("document.getElementById('track').hidden") is not True: fail('%s: the number track must stay shut until the tick' % stage)
@@ -827,14 +832,14 @@ def nudge_checks(base, bank, fails, html=None, only=None):
         if want('maketen'):
             def fresh(not_ten=False):
                 # not_ten: a first item whose beads do not already show 10 (the run is dealt again until it is: 10 and what make 10? is dealt in 5 runs of 11)
-                ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, html=html)
+                ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, clock=True, html=html)
                 for _ in range(40):
                     page.evaluate("LMF.ui.start('y1s2')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
                     it = by_id[page.evaluate("LMF.ui.state().id")]
                     if not not_ten or it['start'][0] != 10:
                         break
                     page.evaluate("document.getElementById('menuBtn').click()")
-                settle(page)
+                adv(page, 340)
                 return ctx, page, it
             ctx, page, it = fresh(not_ten=True)
             if page.evaluate("document.querySelectorAll('#track:not([hidden]) .num').length") != 11 or page.evaluate(TICK_JS)['hidden']:
@@ -870,11 +875,11 @@ def nudge_checks(base, bank, fails, html=None, only=None):
         # ---- the fold: every tap target of Make 10 (track, tick, Show me) is on screen
         if want('fold'):
             for vw, vh, touch in ((1366, 768, False), (1920, 1080, False), (667, 375, True), (375, 667, True), (390, 844, True)):
-                ctx, page, errors = new_page(browser, base, vw, vh, voice=False, html=html, touch=touch)
+                ctx, page, errors = new_page(browser, base, vw, vh, voice=False, clock=True, html=html, touch=touch)
                 for stage in ('y1s2', 'y1s1', 'y2s3'):
                     page.evaluate("document.getElementById('menuBtn').click()")
                     page.evaluate("LMF.ui.start(%s)" % json.dumps(stage)); page.wait_for_function("LMF.ui.ready()", timeout=8000)
-                    page.wait_for_timeout(5600)   # the nudge is showing: its hand must not push anything off screen
+                    adv(page, 5600)   # the nudge is showing: its hand must not push anything off screen
                     low = page.evaluate("""() => [...document.querySelectorAll('#stage .mrk-hit, #stage .num, #stage .big, #stage .speak, #showMe')]
                       .filter(e => e.getBoundingClientRect().height > 0 && !e.closest('[hidden]') && e.closest('.rkbox:not(.on)') === null)
                       .map(e => Math.round(e.getBoundingClientRect().bottom)).filter(b => b > innerHeight + 1)""")
