@@ -260,6 +260,42 @@ FIELD_MAP = {
                                              key='phase2.answer', strip=['phase2.explanation'], figure=[]))]),
 }
 
+# ANSWER-AUDIT-WIDEN batch 9 (20 Dec 2026).
+# Higher Power: each card's value (the game compares two of them). The facts give the value away and are never sent.
+# Only the three level decks: ALL_BANKS repeats them, and the razor pairs are comparisons of the same values.
+FIELD_MAP['higher-power'] = dict(text=['=Give the value of this. If it is not exact, give it to 5 decimal places.', 'display'],
+                                 kind='number', key='value', need=['value'], strip=['fact'], figure=[],
+                                 groups=['KS3_CARDS', 'GCSE_CARDS', 'ALEVEL_CARDS'])
+
+
+def _claim(ask, **kw):
+    """One marked step of a Test the Claim scenario: what the page shows, then the step's own question."""
+    base = dict(text=['scenario', 'Significance level (%): sig', 'Cumulative probabilities: givenCDF', '=' + ask],
+                strip=['crExplanation', 'pValueExpr', 'conclusionContext', 'zFormula'], figure=[])
+    base.update(kw)
+    return base
+
+
+FIELD_MAP['test-the-claim'] = _claim(
+    'Choose the null hypothesis H0.', kind='mc_list', options='h0Distractors', key='h0Correct', by_index=True, shuffle=True,
+    also=[('h1', _claim('Choose the alternative hypothesis H1.', kind='mc_list', options='h1Distractors', key='h1Correct', by_index=True, shuffle=True)),
+          ('dist', _claim('Which distribution or comparison is used for the test?', kind='mc_list', options='distDistractors',
+                          key='distCorrect', by_index=True, shuffle=True)),
+          ('decision', _claim('Carry out the test. Is H0 rejected?', kind='yesno', key='reject', yes='Reject H0', no='Do not reject H0',
+                               text=['scenario', 'Significance level (%): sig', 'Cumulative probabilities: givenCDF',
+                                     'Critical value from the table: criticalValue', '=Carry out the test. Is H0 rejected?'])),
+          ('pvalue', _claim('Give the probability in one tail, from the observed value outwards, to 4 decimal places.', kind='number',
+                             key='pValue', need=['zStat', 'pValue'])),
+          ('z', _claim('Give the value of the test statistic z, to 2 decimal places.', kind='number', key='zStat', need=['zStat'], round_dp=2)),
+          ('cv', _claim('Give the critical value of the product moment correlation coefficient from the table (positive value, 3 decimal places).',
+                        kind='number', key='criticalValue', need=['criticalValue'], round_dp=3)),
+          ('cr', _claim('The critical region is in one tail. Give its boundary value of X (the value nearest the middle of the distribution that is still in the region).',
+                        kind='number', key='crBoundary', need=['crBoundary'], numeric=['crBoundary'])),
+          ('crlow', _claim('The test is two-tailed. Give the largest value of X in the lower part of the critical region (answer -1 if there is none).',
+                           kind='number', key='crBoundaryLower', need=['crBoundaryLower'])),
+          ('crup', _claim('The test is two-tailed. Give the smallest value of X in the upper part of the critical region.',
+                          kind='number', key='crBoundaryUpper', need=['crBoundaryUpper']))])
+
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
 LaTeX is KaTeX source that the student sees rendered.
@@ -353,6 +389,8 @@ def field_text(q, spec, entry):
         s = probability_table(v)
     elif isinstance(v, dict) and v.get('type') in ('table', 'venn', 'tree') and 'headers' not in v:
         s = data_text(v)
+    elif isinstance(v, list) and v and all(isinstance(x, dict) and set(x) == {'label', 'val'} for x in v):
+        s = '\n'.join('%s = %s' % (x['label'], x['val']) for x in v)
     elif name == 'chain':
         s = chain_text(v)
     elif name == 'convert':
@@ -431,9 +469,12 @@ def make_item(slug, entry, level, index, q, all_levels):
                     key_display=str(q[entry['key']]))
     elif kind == 'mc_list':
         opts = list(q[entry['options']])
-        good = [q[entry['key']]] + list(q.get(entry.get('accept') or '', None) or [])
+        key = opts[int(q[entry['key']])] if entry.get('by_index') else q[entry['key']]   # the game marks by position
+        if entry.get('shuffle'):
+            opts = shuffled(opts, seed)
+        good = [key] + list(q.get(entry.get('accept') or '', None) or [])
         item.update(options=opts, accept=[i for i, o in enumerate(opts) if any(norm(o) == norm(g) for g in good)],
-                    key_display=str(q[entry['key']]))
+                    key_display=str(key))
     elif kind == 'mc_index':
         opts = list(q[entry['options']])
         acc = sorted(set([int(q[entry['key']])] + [int(a) for a in (q.get(entry.get('accept') or '') or [])]))
@@ -450,6 +491,10 @@ def make_item(slug, entry, level, index, q, all_levels):
             raw = round(float(raw), entry['round_dp'])
         txt = str(raw)
         item.update(key=float(raw), dp=len(txt.split('.')[1]) if '.' in txt else 0, key_display=txt)
+    elif kind == 'yesno':   # two fixed options, the key a boolean
+        opts = [entry['yes'], entry['no']]
+        good = 0 if q[entry['key']] else 1
+        item.update(kind='mc_list', options=opts, accept=[good], key_display=opts[good])
     elif kind == 'truefalse':
         item.update(key=bool(q[entry['key']]), key_display='TRUE' if q[entry['key']] else 'FALSE')
     elif kind == 'percent_dp':
@@ -501,6 +546,8 @@ def load_items(games, field_map=None, banks=BANKS):
                 if k not in groups:
                     groups[k] = [g, []]
                 groups[k][1].append(lv)
+        if entry.get('groups'):
+            groups = {k: v for k, v in groups.items() if k[0] in entry['groups']}
         multi_var = len({v for v, _ in groups}) > 1
         for (variable, path), (g, lvs) in groups.items():
             label = group_label(variable, path, lvs, multi_var)
@@ -518,6 +565,9 @@ def load_items(games, field_map=None, banks=BANKS):
                     shape.append(dict(where, why='%s: %s' % (type(e).__name__, e)))
 
                 for part, more in entry.get('also', []):   # a second marked answer on the same item
+                    if any(q.get(f) is None for f in more.get('need', [])) or \
+                            any(isinstance(q.get(f), str) for f in more.get('numeric', [])):
+                        continue   # this item has no such step
                     try:
                         items.append(make_item(slug, more, '%s.%s' % (label, part), i, q, [label] if path else lvs))
                     except (KeyError, TypeError, ValueError, IndexError) as e:
