@@ -20,7 +20,7 @@
 
 ## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 11 (branch claude/answer-audit-widen-11, Medium tier)
 
-- New scripts/audit-computed.py (no API, no ci-line) reworks six banks by arithmetic: fraction-equivalence, negative-number-line, decimal-detective, estimation-engine, like-terms-collector, seven-bridges. 351 items, no fault. Report docs/audits/answer-audit-2026-12-20-b11.md. Audit spend unchanged, about $11.7.
+- New scripts/audit-computed.py (no API, no ci-line) reworks six banks by arithmetic: fraction-equivalence, negative-number-line, decimal-detective, estimation-engine, like-terms-collector, seven-bridges. 356 items, no fault. Report docs/audits/answer-audit-2026-12-20-b11.md. Audit spend unchanged, about $11.7.
 - prime-or-composite and factor-race store no answer. 49 listed games remain unaudited.
 
 ## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 10 (branch claude/answer-audit-widen-10, Medium tier)
