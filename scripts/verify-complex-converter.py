@@ -18,10 +18,10 @@ number (an angle written with π read in radians) unless checker-allowlist.json 
 (SR-4; B11-CLEAR, 12 Oct 2026: 3∠30° and 3∠π/6 under "(degrees)"). In Chromium (390x844)
 every item is shown through showRouletteQ() and every option clicked through rouletteAnswer(): the key marked
 right, the others wrong, and a polar or exponential question's target line states the range.
-Calculator hints (SWEEP-1, batch 11; complex-converter-t6-005): every CALC_HINTS entry (20 entries, 80 expression/result pairs) has its correct and
-distractor expressions parsed from their own TeX and evaluated (degrees where the argument carries °, arctan in
-the entry's DEG or RAD mode), and each printed result must equal the computed value to its printed decimals, with
-the unit matching the mode. Six hand-typed results had been wrong (6.65 for 6.67, 1.73 for 17.32 ...).
+Calculator (contract CALC-ELEVEN, Jon 19 Dec 2026): the game is tagged scientific. The menu shows the scientific badge, and
+Form Roulette, Triples and Sniper each mount a MaffsCalc (a visible Calculator toggle) with its scientific keys. The old
+penalised "Calculator (-25 pts)" hint is gone: no CALC_HINTS, no hint button or panel, and a first-try Roulette answer
+scores the full 100 base.
 Why (contract COMPLEX-CONVERTER-WHY, Jon 21 Nov 2026): a wrong answer in Form Roulette shows a reference card
 that works the conversion with the item's own numbers and names the slip when the picked option is one slip by
 computation. Every card (55 items, all 165 distractors, built by the page's WHY.card()) is checked: each value shown
@@ -32,7 +32,7 @@ slip gives the option). In Chromium, Jon's q16 (6 + 8j, picked 10e^{j0.644}) sho
 upside-down fraction, in j under Level 4 and i under Further Maths. The back link, in the page's flow since this
 contract (it was fixed over each mode's title), may not touch any title or header on any screen (menu, the three
 modes, end) at 320x568, 390x844 and 1366x768, and reads site-nav's label.
-A self-test plants the audit's item, one item's old positive-angle key and two old hint figures back into a copy
+A self-test plants the audit's item, one item's old positive-angle key back into a copy
 of the page, and three Why faults (arctan of Re over Im, a slip named for an option it does not give, the back link
 fixed over the title); each must FAIL naming its item.
 
@@ -217,50 +217,29 @@ KATEX_DIR = None
 CARDS = []          # the last run's Why cards, for the report
 
 
-def hint_value(tex, mode):
-    """Evaluate a CALC_HINTS expression's TeX (\\arctan, \\cos/\\sin/\\tan, \\dfrac, \\sqrt, \\pi, °)."""
-    t = tex.replace('\\left', '').replace('\\right', '').replace('\\!', '').replace('\\pi', 'pi')
-    t = t.replace('\u00b0', '*pi/180')
-    for _ in range(6):
-        t = re.sub(r'\\dfrac\{([^{}]*)\}\{([^{}]*)\}', r'((\1)/(\2))', t)
-        t = re.sub(r'\\sqrt\{([^{}]*)\}', r'sqrt(\1)', t)
-    t = re.sub(r'\\(arctan|cos|sin|tan)', lambda m: {'arctan': 'atan'}.get(m.group(1), m.group(1)), t)
-    t = re.sub(r'(\d|\))\s*(?=[a-z(])', r'\1*', t)
-    if '\\' in t:
-        raise ValueError('unparsed TeX in %r' % tex)
-    env = {k: getattr(math, k) for k in ('pi', 'sqrt', 'cos', 'sin', 'tan', 'atan')}
-    v = eval(t, {'__builtins__': {}}, env)
-    if 'atan' in t and mode == 'DEG':
-        v = math.degrees(v)
-    return v
+CALC_JS = r"""() => {
+  const out = {badge: !!document.querySelector('#menuScreen .calc-badge[data-calc="scientific"]'),
+               hintGone: typeof CALC_HINTS === 'undefined' && !document.getElementById('calcPanel') && !document.getElementById('calcBtnWrap'),
+               penalty: /-25 pts|rCalcUses/.test(document.documentElement.innerHTML + String(showRouletteQ)),
+               sci: {}};
+  for (const [screen, mount] of [['rouletteScreen', 'calcR'], ['triplesScreen', 'calcT'], ['sniperScreen', 'calcS']]) {
+    const m = document.getElementById(mount);
+    const t = m && m.querySelector('.maffs-calc-toggle');
+    out.sci[screen] = {toggle: !!t, sci: !!(m && m.querySelector('.maffs-calc-sci')), inScreen: !!(m && m.closest('#' + screen))};
+  }
+  return out; }"""
 
 
-def check_hints(fails, hints):
-    if len(hints) != 20:
-        fails.append('CALC_HINTS has %d entries, expected 20' % len(hints))
-    for qid, h in sorted(hints.items(), key=lambda kv: int(kv[0])):
-        exprs = [h['correct']] + list(h['distractors'])
-        results = [h['result']] + list(h['results'])
-        if len(exprs) != len(results):
-            fails.append('CALC_HINTS id %s: %d expressions but %d results' % (qid, len(exprs), len(results)))
-            continue
-        for tex, res in zip(exprs, results):
-            res = res.replace('\u200b', '')
-            m = re.match(r'^(-?\d+(?:\.(\d+))?)(\u00b0|\s+rad)?', res)
-            if not m:
-                fails.append('CALC_HINTS id %s: cannot read result %r' % (qid, res))
-                continue
-            shown, dec, unit = float(m.group(1)), len(m.group(2) or ''), m.group(3)
-            try:
-                got = hint_value(tex, h['mode'])
-            except Exception as e:  # noqa: BLE001
-                fails.append('CALC_HINTS id %s: cannot evaluate %r (%s)' % (qid, tex, e))
-                continue
-            if 'arctan' in tex and (unit or '').strip() != ('\u00b0' if h['mode'] == 'DEG' else 'rad'):
-                fails.append('CALC_HINTS id %s: %r shown as %r in %s mode' % (qid, tex, res, h['mode']))
-            if abs(round(got, dec) - shown) > 1e-9:
-                fails.append('CALC_HINTS id %s: %s = %.*f but the hint shows %s' % (qid, tex, dec + 2, got, res))
-
+def check_calc(fails, got):
+    if not got['badge']:
+        fails.append('calculator: no scientific badge on the menu')
+    if not got['hintGone']:
+        fails.append('calculator: the old CALC_HINTS hint is still on the page')
+    if got['penalty']:
+        fails.append('calculator: the "-25 pts" hint penalty is still on the page')
+    for screen, g in got['sci'].items():
+        if not (g['toggle'] and g['sci'] and g['inScreen']):
+            fails.append('calculator: %s has no scientific Calculator toggle (%s)' % (screen, g))
 
 
 # ---- WHY (contract COMPLEX-CONVERTER-WHY, Jon 21 Nov 2026) ----------------------------------------------------------
@@ -524,7 +503,7 @@ def why_report(bank, cards):
 # The live checks: a wrong answer shows Why before Next, in the level's notation; the back link clear of every header.
 LIVE_JS = r"""([qid, pick]) => {
   const q = QUESTIONS.level4.find(x => x.id === qid);
-  rQuestions = [q, q]; rIndex = 0; rScore = 0; rCorrect = 0; rTimes = []; rDirStats = {}; rCalcUses = 0;
+  rQuestions = [q, q]; rIndex = 0; rScore = 0; rCorrect = 0; rTimes = []; rDirStats = {};
   showScreen('rouletteScreen'); showRouletteQ();
   [...document.querySelectorAll('#rOptions .opt-btn')].find(b => b.dataset.val === pick).click();
   const card = [...document.querySelectorAll('#rWhyRow > .maffs-ref')].filter(d => getComputedStyle(d).display !== 'none');
@@ -632,7 +611,7 @@ def play(fails, html):
             page.goto(base + '/games/%s/?level=level4&cb=verify' % SLUG, wait_until='load', timeout=20000)
             page.wait_for_function('typeof QUESTIONS !== "undefined" && typeof katex !== "undefined"', timeout=15000)
             bank = page.evaluate('() => QUESTIONS.level4')
-            check_hints(fails, page.evaluate('() => CALC_HINTS'))
+            check_calc(fails, page.evaluate(CALC_JS))
             for qid, pick, what in page.evaluate(SWEEP_JS, RANGE_WORDS):
                 fails.append('id %d in Chromium: option %s %s' % (qid, pick, what))
             cards = page.evaluate(CARDS_JS)
@@ -662,10 +641,16 @@ PLANTS = [
     ('id 15 ', 'SR-4: 3∠π/3 (radians) beside 3∠60°, not listed',
      'distractors:["3\\\\angle 60°","3\\\\angle \\\\pi/6","6\\\\angle 30°"]',
      'distractors:["3\\\\angle 60°","3\\\\angle \\\\pi/6","3\\\\angle \\\\pi/3"]'),
-    ('CALC_HINTS id 55', 't6-005: 10tan(4π/3) shown as 1.73, not 17.32',
-     'results:["-8.66","5.00","17.32"]', 'results:["-8.66","5.00","1.73"]'),
-    ('CALC_HINTS id 34', 't6-005: arctan(12/13) shown as 0.747 rad, not 0.745',
-     'results:["0.395 rad","0.745 rad","0.367 rad"]', 'results:["0.395 rad","0.747 rad","0.368 rad"]'),
+    ('calculator: no scientific badge', 'the scientific badge removed',
+     '<span class="calc-badge" data-calc="scientific">Scientific calculator required</span>', ''),
+    ('calculator: triplesScreen', 'the Triples calculator mount removed',
+     "MaffsCalc.mount(document.getElementById('calcT'), {dock: document.querySelector('#triplesScreen .triples-cols'), keys: 'scientific'});",
+     ''),
+    ('calculator: sniperScreen', 'the Sniper calculator on basic keys',
+     "{dock: document.querySelector('#sniperScreen .sniper-question'), keys: 'scientific'}",
+     "{dock: document.querySelector('#sniperScreen .sniper-question')}"),
+    ('calculator: the old CALC_HINTS', 'the hint button wrapper back',
+     '<div class="badges">', '<div id="calcBtnWrap"></div><div class="badges">'),
     ('id 20 ', 'the old positive-angle key 5∠233.13°',
      'correct:"5\\\\angle -126.87°",correctLatex:"5\\\\angle -126.87°"',
      'correct:"5\\\\angle 233.13°",correctLatex:"5\\\\angle 233.13°"'),
