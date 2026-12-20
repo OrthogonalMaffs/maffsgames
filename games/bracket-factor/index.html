@@ -112,6 +112,10 @@ table.grid th{background:var(--surface);color:var(--muted)}
 .final-score{font-family:var(--font-num);font-size:2.6rem;font-weight:700;color:var(--accent);margin:.4rem 0 .1rem}
 .final-of{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
 .res-judges{max-width:20rem;margin:.4rem auto .7rem}
+.intro-judges{display:flex;gap:.45rem;margin:.2rem 0 .7rem}
+.intro-judges>div{flex:1 1 0;min-width:0;text-align:center}
+.intro-judges .judge{max-width:none;margin-bottom:.25rem}
+.intro-judges p{margin:0;font-size:.78rem;line-height:1.3;color:var(--muted)}
 .stats{color:var(--muted);line-height:1.9;font-size:.95rem;margin-bottom:.8rem}
 .stats b{color:var(--text)}
 
@@ -175,8 +179,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <rect class="card" x="100" y="86" width="40" height="22" rx="4"/><rect class="card" x="150" y="86" width="40" height="22" rx="4"/><rect class="card-d" x="200" y="86" width="40" height="22" rx="4"/>
     </svg>
     <div class="panel menu-info">
-      <p>Expanding and factorising, one round at a time. Type each answer the way you would write it, with x² and brackets on the phone keypad. What you type is read back under the box, so you can see how it will be marked. The panel of three judges lights up a <strong>yes</strong> for every right answer.</p>
+      <p>Expanding and factorising, one round at a time. Type each answer the way you would write it, with x², power and bracket keys on screen. What you type is read back under the box, so you can see how it will be marked. The panel of three judges lights up a <strong>yes</strong> for every right answer.</p>
       <p>Start at Round 1, or go straight to the one you need. From Round 5 the signs get their own mark: that is the sign grid.</p>
+      <div class="intro-judges">
+        <div><div class="judge">BRENDA</div><p>Cries at everything. Especially brackets.</p></div>
+        <div><div class="judge">DAVE</div><p>Says 'mate' a lot. Knows his factors.</p></div>
+        <div><div class="judge">CALC</div><p>A calculator. Was told this was a singing contest.</p></div>
+      </div>
       <div class="stages" id="stageList"></div>
       <p class="hud-label" style="text-align:center;margin-top:.7rem">6 questions a round</p>
     </div>
