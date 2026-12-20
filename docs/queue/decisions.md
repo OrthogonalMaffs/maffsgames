@@ -28,11 +28,11 @@ What happened: normal N4 (50mm, mean 49.4mm, "Test at 1%.") is keyed H1 mu < 50 
 Recommends: one sentence each, keys unchanged: N4 and N7 and N11 "Test at x% whether the mean has decreased." (N7: "whether the boxes are under weight"; N11: "whether the mean is lower than claimed"), P10 "Test at 5% whether no-shows have increased."
 Meanwhile: home carries on with the audits; no bank changed. (412 other answers checked: no fault.)
 
-## 2026-12-19 home ANSWER-AUDIT-WIDEN batch 7: Boolean Blitz offers a right answer as a wrong one
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 7: correction, please do not apply the Boolean Blitz #24 change
 
-What happened: QUESTIONS #24 (not-A.B.C + A.B.C + A.B.not-C) is keyed B(A + C) and offers "AB + BC" as a distractor; the two are equal (checked on all 8 rows). The other 401 answers agree (two "unclear" are 4/3 and 5/3 against 1.33 and 1.67).
-Recommends: replace that distractor with "AB + AC" (not equal to the key), in a small fix PR.
-Meanwhile: home carries on with the next audit batch; no bank changed.
+What happened: my finding was wrong. The page marks "AB + BC" right as well as the key B(A + C) (sameAnswer in games/boolean-blitz/index.html), on Jon's 9 Oct ruling (LISTED-HIGH item 11), and scripts/verify-boolean-blitz.py requires that option to be accepted. No student is marked wrong.
+Recommends: leave the bank as it is; replacing the option would undo Jon's ruling and fail the verifier.
+Meanwhile: the fix PR carries only the four Test the Claim wordings.
 
 ## 2026-12-19 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT option (b), Jon's ruling
 
