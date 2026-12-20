@@ -82,6 +82,15 @@
   .answer-total-link:focus .ac-num,.answer-total-link:focus .ac-label,.answer-total-link:focus .answer-updated{text-decoration:underline;}
   .answer-total-link:focus-visible{outline:3px solid var(--ink);outline-offset:4px;}
 
+  /* JON'S CHRISTMAS CARD (XMAS-CARD, until 1 Jan 2027): half the width of the Essentials panel under it, the whole
+     width on a phone, where half is too narrow to read. */
+  .xmas-card{width:50%;align-self:center;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:16px 20px;color:var(--ink);text-align:center;}
+  .xmas-card[hidden]{display:none;}
+  .xmas-card h2{font-size:1.1rem;margin:0 0 8px;}
+  .xmas-card p{margin:0 0 8px;line-height:1.55;font-size:0.95rem;}
+  .xmas-card a{color:var(--teal);font-weight:700;}
+  @media(max-width:600px){.xmas-card{width:100%;}}
+
   /* FEATURES: Essentials, the escape rooms, Free Daily Pizza */
   .features{max-width:var(--wrap);margin:0 auto;padding:8px 32px 36px;display:flex;flex-direction:column;gap:24px;}
 
@@ -438,6 +447,15 @@
 
 <!-- FEATURE PANELS: Essentials, the escape rooms, Free Daily Pizza -->
 <div class="features">
+<section class="xmas-card" id="xmasCard" aria-labelledby="xmasTitle" hidden>
+  <h2 id="xmasTitle">Merry Christmas from MaffsGames</h2>
+  <p>To every teacher who shared us with their department, and every student who answered a question they were dreading: thank you. Get some rest. The maths will still be here in January, and so will we.</p>
+  <p>Jon</p>
+  <a href="/christmas/">The Maths of Christmas &rarr;</a>
+</section>
+<script src="/schools/assets/uk-day.js"></script>
+<script src="/christmas/xmas.js"></script>
+<script>document.getElementById('xmasCard').hidden = !MaffsXmas.live;</script>
 <span data-mfg-section="essentials-link" style="display:contents">
 <section class="panel">
   <img class="panel-pic" src="/docs/art/covers/essentials.webp" width="1200" height="630" alt="A pizza, lattice pie and gold coin sit on a kitchen table below a cuckoo clock, with a red golf flag visible through the window.">
