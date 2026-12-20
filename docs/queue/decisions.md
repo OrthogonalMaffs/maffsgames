@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home API-AUDITS 1 (second run): two wrong explanation lines, and more on Spot the Error
+
+What happened: better-value core #43 says the box saves "£50.01 a month (£359.88 a year)"; £359.88 is the box's yearly cost, the saving is £600.12. higher-power's 2^32 card says "The max 32-bit value"; the maximum is 2^32 - 1. In Spot the Error, 12 more stage 2 explanations support a different phrase from the key (feedback-audit-2026-12-20-fb2.md, Reviewed), for your content ruling.
+Recommends: "(£600.12 a year)" and "The number of different 32-bit values.", in one small fix PR.
+Meanwhile: home carries on with READING-AUDIT; no bank changed.
+
 ## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 16: two Word Problem Decoder phrases where a second topic is fair
 
 What happened: "3 adult tickets and 5 child tickets" and "Isla runs 3 laps and then Jacob runs 4 laps" accept only Simultaneous Equations; the solvers chose Forming Expressions, which describes those words too. The other 112 phrases and all 104 Component Crusher parts agree.
