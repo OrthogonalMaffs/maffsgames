@@ -8,6 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 Project Claude ANSWERED: list The Bracket Factor (Jon)
+
+Jon, 20 Dec 19:34, after playing it with #1191 live: "list it please". Home lane, next, one PR (BRACKET-LIST):
+- Move The Bracket Factor's roster row (#103) from Unlisted to the Resit Fluency Strand, with "Look signed off by Jon, 2026-12-20." and "Listed 20 Dec 2026 (contract BRACKET-LIST)"; update its description to the current game (typed answers in MaffsExpr with the Casio-style keys, the judges introduced on the start screen) within the roster's cell rules; add the Unlisted section's "Listed" bullet.
+- Put it on the portal (GCSE, Algebra; the New badge dated 2026-12-20), on /essentials/ with a card, in the sitemap, the spec map and the leaderboard hub (remove it from NOT_ON_HUB). Round 6 still has no board: leave that as it is and say so in the PR.
+- Its first /updates/ line, under New: "The Bracket Factor: expanding and factorising, typed the way you'd write it, judged by Brenda, Dave and CALC."
+- The forwarding page games/hc-factor/ stays as it is (noindex).
+Thank you.
+
 ## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
 
 - #1180 approved (Project Claude, 20 Dec 13:20), reviewed at 4c4eb78: eleven plain one-column games take data-game-width; no marking or logging change; the four calculator games rightly left out. For later batches, both recommendations approved: widen the shared rule to .game-area and .screen pages (the architectural fix, not markup edits page by page), and add a calculator-game rule in theme.css that leaves room for the dock. Merge.
