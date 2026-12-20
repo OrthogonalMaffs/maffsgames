@@ -94,30 +94,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-## EXPR-KEYS: the algebra keys under MaffsExpr's box on every device, not only touch (lane: either; tier: Shared; before The Bracket Factor is listed, ahead of MAFFSEXPR-V2)
-
-What: Jon, 18 Dec 2026, 19:51, playing The Bracket Factor round 4 on a laptop: "how is the student supposed to know that you press shift 6 to get a power?" On a non-touch screen schools/assets/expr-input.js shows no keys, so a power needs the hidden ^ (Shift+6). A class fix in the shared component.
-Change (expr-input.js only, plus its test and canon):
-1. A short key row under the box on every device: x (the game's variable), x², (, ). A key inserts at the cursor and keeps focus in the box; x² inserts "x²" (the parser already reads ², line 92). On touch screens the existing MaffsKeypad keys stay as they are (no second row there).
-2. A hint line under the box, shown only when the question's target has a power of 2 or more: "For x squared, press x² or type x^2." (the variable's letter in place of x).
-3. "x2" stays unaccepted (not standard notation); no other parser change.
-Done when: scripts/test-expr-input.py covers the keys (insert at cursor, focus kept, x² parses as x^2) and the hint's show and hide; the row fits a phone at 375 px and the large-screen layer; The Bracket Factor's checks pass; canon's MaffsExpr entry says the keys show everywhere.
-Limits: MaffsExpr's grammar and marking unchanged; no page changes beyond what the component draws.
-
-## BRACKET-JUDGES: the three judges speak in The Bracket Factor (lane: either; tier: Small; before listing)
-
-What: Jon approved the judges and their lines, 18 Dec 2026, 19:55. Today the three cards say "JUDGE" and nobody speaks.
-Change (games/bracket-factor only):
-1. The cards read BRENDA, DAVE and CALC.
-2. After each answer one judge speaks: their card lights (as now, on a right answer) and their line appears in a small speech bubble under the panel, in place of the plain "Correct" or "Not quite" line; the worked line and the question stay where they are. Picked at random among that judge's lines for the case, never the same line twice in a row. On a wrong answer the bubble comes from the judge whose card stays dark.
-3. Lines, verbatim (Jon's approval):
-   Right: Brenda "I'm not crying. You're crying." / "Your nan would be so proud." Dave "That's a yes from me." / "Smashed it, mate." CALC "BEEP. CORRECT." / "THIS UNIT APPROVES."
-   Wrong: Brenda "Oh love. Nearly." Dave "It's a no. For now." CALC "DOES NOT COMPUTE."
-4. The results screen gives the round's verdict: all right "THREE YESES. You're going to the live shows!"; most right (more than half) "Two yeses. You're through to the next round."; otherwise "The judges have spoken: have another go. The public loves a comeback."
-5. The bubble is in the page's live region, so a screen reader reads it with the marking.
-Done when: the lines appear exactly as above, the bubble fits a phone at 375 px in Aa without pushing Next below the fold (phone-fit passes), the verifier checks every line is one of these, verbatim.
-Limits: no change to questions, marking, rounds or the start screen.
-
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
 What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
