@@ -490,7 +490,9 @@ function showScreen(id) {
   ['menuScreen','rouletteScreen','triplesScreen','sniperScreen','endScreen'].forEach(s => {
     document.getElementById(s).style.display = 'none';
   });
-  document.getElementById(id).style.display = id === 'menuScreen' ? 'flex' : 'block';
+  var el = document.getElementById(id);
+  el.style.display = id === 'menuScreen' ? 'flex' : 'block';
+  MaffsLock.screen(el);   // a screen change opens a fresh window: a second click never lands on its controls (PLAY-AGAIN-SCREEN)
 }
 function showMenu() { showScreen('menuScreen'); }
 
