@@ -384,6 +384,7 @@ const MC = {
   value_not_mean: 'That is one of the values in the data set, not the mean of all of them.',
   sum_not_divided: 'That is the total of all the values — you still need to divide by how many values there are.',
   wrong_n: 'You multiplied the mean by the wrong number of values.',
+  wrong_n_div: 'You divided by the wrong number of values.',
   range_as_max: 'That is the largest value — the range is the largest value MINUS the smallest.',
   range_as_min: 'That is the smallest value — the range is the largest value minus the smallest.',
   mean_not_range: 'That is the mean of the data — the range measures the spread (largest minus smallest), not the average.',
@@ -1477,7 +1478,7 @@ function checkAnswer(selectedVal, btnEl) {
     feedback.textContent = 'WRONG';
     feedback.className = 'feedback wrong';
     const misId = currentDistMap[selectedVal];
-    explainBox.innerHTML = explainHTML(currentItem) + (misId ? '<div class="mc-box">' + MC[misId] + '</div>' : '');
+    explainBox.innerHTML = explainHTML(currentItem) + (misId ? '<div class="mc-box">' + MC[misId === 'wrong_n' && currentItem.cat !== 'missing' ? 'wrong_n_div' : misId] + '</div>' : '');
     if (isMedianCat(currentItem.cat)) {   // the median card moves into the feedback, just before Next
       document.getElementById('scaffoldArea').innerHTML = '';
       document.getElementById('nextMount').insertAdjacentHTML('beforebegin',

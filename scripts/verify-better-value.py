@@ -170,7 +170,7 @@ REVIEW = dict([
     r('bv_core_043', [], [F(16, 30), F(16, 30) * F('4.55'), F('3.76'), F('3.76') + 5, 22 * (F('3.76') + 5),
                           F(16, 30) * F('4.55') * F('1.55'), 193], 'bus pass is better value', 'lt'),
     # BV-CRITERIA (15 Oct 2026): she wants what she uses for the least money, so the key is a verdict: £29.99 vs £80
-    r('bv_core_044', [F('29.99'), 80], [80 - F('29.99')], 'subscription box is better value', 'lt'),
+    r('bv_core_044', [F('29.99'), 80], [80 - F('29.99'), 12 * (80 - F('29.99'))], 'subscription box is better value', 'lt'),
     r('bv_core_045', [3600 * F('0.26'), 1800 * F('0.29') + 1800 * F('0.33')], [1800, 1800 * F('0.29'), 1800 * F('0.33'), 180],
       'fixed tariff saves money', 'lt'),
     r('bv_core_046', [F(28000 * 5, 6 * 12) - 650, F(34000 * 5, 6 * 12) - 1200],
