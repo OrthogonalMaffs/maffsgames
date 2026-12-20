@@ -8,6 +8,17 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
+
+- #1180 approved (Project Claude, 20 Dec 13:20), reviewed at 4c4eb78: eleven plain one-column games take data-game-width; no marking or logging change; the four calculator games rightly left out. For later batches, both recommendations approved: widen the shared rule to .game-area and .screen pages (the architectural fix, not markup edits page by page), and add a calculator-game rule in theme.css that leaves room for the dock. Merge.
+- Growth and Decay (#1182, fixed by #1183): a class, not a one-off. The question-ID batches edit every game's answer paths, and nothing played a wrong answer. Before the next QUESTION-ID batch merges: each batch PR plays, for every game it changes, one right and one wrong answer on each answer type the game has (multiple choice, typed, multi-part) and asserts Next (or the game's advance control) is reachable afterwards; build it once as a shared check the batches call, with a plant (a handler that never shows Next) it catches. Re-run it over #1181 and #1182's games too. Record #1182's live breakage, its window and #1183 in docs/history as a lesson.
+- Better Value core #43: "(£600.12 a year)" (£50.01 × 12). Higher Power 2^32: "The number of different 32-bit values." Approved.
+- Distinctly Average, mean questions: "You divided by the wrong number of values." Approved (the missing-value questions keep their wording).
+- Test the Claim, Poisson H0: "mu = 8" is not wrong (the Poisson mean is often written mu), so it must not be a wrong option. Replace it in all 12 items with "X = 8" (a hypothesis about the sample, not the parameter), and add that slip's line: "A hypothesis is about the population's parameter, lambda, not the count you observed."
+- Word Problem Decoder: add "Algebra — Forming Expressions" to both phrases' also. Equation Builder eb_l4_023: accept "Σ r=1 to 5 r²" and its r=0 twin. Approved.
+- All of the above in one small fix PR, home lane, with the Boolean Blitz and Test the Claim fixes from this morning if not already merged.
+- With Jon (not lanes): the 10 SPEC-CLAIM "NONE" links and the 32 reading-audit wordings. Project Claude reviews the 45 diagram-label drafts and the Spot the Error phrases (42 now) and writes rulings here.
+
 ## 2026-12-20 home GAME-WIDTH PR 2: #1180 is Gate green, awaiting "#1180 approved"
 
 What happened: 11 games take the shared width. Four calculator games were taken back out (unit-converter, scale-factor-scaling, sequence-solver, formula-unlocked): at 1100px the calculator no longer docks beside the card at 1366 or 1440.
