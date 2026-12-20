@@ -371,6 +371,117 @@ def play(fails, html):
     return bank
 
 
+# The described situations, judged here independently of the page: is the acceleration constant?
+STORY_WORDS = {True: ('dropped', 'constant deceleration', 'thrown straight up', 'smooth plane', 'uniformly', 'golf ball'),
+               False: ('skydiver', 'spring', 'gets smaller', 'loses mass', 'pendulum', 'steeper')}
+APPLY_COUNT = 24
+
+
+def check_apply(fails, items):
+    """Yes/no checked against a(t) or the list above; every velocity integrated again from the a(t) shown."""
+    t = sp.symbols('t')
+    if len(items) != APPLY_COUNT:
+        fails.append('apply: %d items, expected %d' % (len(items), APPLY_COUNT))
+    for i, q in enumerate(items):
+        w = 'apply[%d]' % i
+        m = re.search(r'\\\(a = (.*?)\\\)', q['scenario'])
+        if m:
+            text = re.sub(r'\^\{(\d+)\}', r'**\1', m.group(1))
+            a = sp.sympify(re.sub(r'(\d)t', r'\1*t', text), locals={'t': t})
+            constant = t not in a.free_symbols
+        else:
+            hits = [k for k, words in STORY_WORDS.items() if any(x in q['scenario'] for x in words)]
+            if len(hits) != 1:
+                fails.append('%s: the situation is not on the verifier\'s list: %s' % (w, q['scenario']))
+                continue
+            constant = hits[0]
+        if q['applies'] is not constant:
+            fails.append('%s: keyed applies=%s, the acceleration is %s' % (w, q['applies'], 'constant' if constant else 'not'))
+        if not q['why']:
+            fails.append('%s: no explanation' % w)
+        f = q.get('follow')
+        if not f:
+            if m and not constant:
+                fails.append('%s: a varying a(t) with no velocity step' % w)
+            continue
+        u = int(re.search(r'velocity is (-?\d+) m', q['scenario']).group(1))
+        at = int(re.search(r't = (\d+)', f['prompt']).group(1))
+        v = u + sp.integrate(a, (t, 0, at))
+        opts = [f['correct']] + f['wrong']
+        vals = [sp.Rational(o.split(' m s')[0]) for o in opts]
+        if len(set(vals)) != 4:
+            fails.append('%s: %d distinct values, not 4' % (w, len(set(vals))))
+        if vals[0] != v:
+            fails.append('%s: keyed %s, the velocity is %s' % (w, f['correct'], v))
+        for o, x in zip(opts[1:], vals[1:]):
+            if x == v:
+                fails.append('%s: the wrong option %s is also right' % (w, o))
+        if sorted(f['slips']) != sorted(f['wrong']):
+            fails.append('%s: every wrong option names its slip' % w)
+        if not re.search(r'v = %s\\\)' % v, f['exp']):
+            fails.append('%s: the explanation does not end at %s' % (w, v))
+
+
+APPLY_JS = r"""() => {
+  window.setTimeout = () => 0; window.setInterval = () => 0;
+  const out = [], list = () => [...document.querySelectorAll('#paChoices .eq-btn')];
+  document.getElementById('mainGame').classList.add('visible');
+  APPLY.forEach((q, i) => {
+    const step = (show, key, name) => {
+      const n = list.length;
+      currentQ = q; round = 'apply'; show();
+      const opts = list().map(b => b.dataset.val);
+      for (const pick of opts) {
+        show();
+        const b = list().find(x => x.dataset.val === pick);
+        b.click();
+        const right = b.classList.contains('correct') && !b.classList.contains('wrong');
+        if (right !== (pick === key)) out.push('apply[' + i + '] ' + name + ': ' + pick + ' marked ' + (right ? 'right' : 'wrong'));
+        if (window.MaffsNext) MaffsNext.clear(document.getElementById('expA'));
+      }
+      if (!opts.includes(key)) out.push('apply[' + i + '] ' + name + ': the key is not offered');
+    };
+    step(showApply, q.applies ? 'Yes: constant acceleration' : 'No: it varies', 'yes/no');
+    if (q.follow) step(showFollow, q.follow.correct, 'velocity');
+  });
+  return out;
+}"""
+
+
+def play_apply(fails, html):
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            bc.offline(ctx, base)
+            ctx.route(lambda url: bool(re.search(r'/games/suvat/(\?[^/]*)?$', url)), lambda route: route.fulfill(
+                status=200, content_type='text/html; charset=utf-8', body=html))
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(base + '/games/suvat/?level=alevel&cb=verify', wait_until='load', timeout=20000)
+            page.wait_for_function('typeof APPLY !== "undefined" && typeof MaffsText !== "undefined"', timeout=15000)
+            items = page.evaluate('APPLY')
+            fails.extend(page.evaluate(APPLY_JS))
+            if errors:
+                fails.append('apply: page errors: %s' % '; '.join(errors[:3]))
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+    check_apply(fails, items)
+
+
+APPLY_PLANTS = [
+    ('a varying a(t) keyed as SUVAT', '"applies": false, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\\\(t = 2\\\\).", "correct": "17 m s',
+     '"applies": true, "why": "The acceleration changes, so SUVAT does not apply: use calculus. The acceleration depends on t.", "follow": {"prompt": "Find its velocity when \\\\(t = 2\\\\).", "correct": "17 m s'),
+    ('a velocity that forgot u', '"correct": "17 m s', '"correct": "16 m s'),
+]
+
+
 PLANTS = [
     ('suvat-s1-005', 's1-005: a table 5 m high', 'from a wall 5 m high.', 'from a table 5 m high.'),
     ('ALEVEL[34] step 1', 't5-002: v_y keyed +0.32', 'answer:-0.32,dp:2', 'answer:0.32,dp:2'),
@@ -400,6 +511,7 @@ def main():
     bank = play(fails, html)
     if bank:
         check_bank(fails, bank)
+    play_apply(fails, html)
     print('%s: every key from the data both ways, at its stated precision; marking through MaffsAnswer in Chromium'
           % SLUG)
     ok = True
@@ -416,6 +528,18 @@ def main():
             if planted:
                 check_bank(rep, planted)
             hit = [f for f in rep if f.startswith(prefix)]
+            ok = ok and pc.is_caught(hit)
+            print('  self-test %-44s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
+        for what, old, new in APPLY_PLANTS:
+            try:
+                src = pc.apply_plant(html, old, new, name=what)
+            except pc.StalePlant as e:
+                print('  %s' % e)
+                ok = False
+                continue
+            rep = []
+            play_apply(rep, src)
+            hit = [f for f in rep if f.startswith('apply[')]
             ok = ok and pc.is_caught(hit)
             print('  self-test %-44s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
     for f in fails:
