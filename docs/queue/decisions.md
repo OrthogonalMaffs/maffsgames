@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 12: Spot the Error's "misread phrase" stage is often arguable
+
+What happened: all 125 wrong-step answers agree, but on 30 of 125 problems two solvers chose a different "misread phrase" from the one keyed (report answer-audit-2026-12-20-b12.md lists all 30). The key usually marks the task words where the error is in the method. Clear cases: #20 used the diameter as the radius and no phrase offered contains "diameter"; #73 ignored "width 10" but the key is "frequency".
+Recommends: Project Claude reads the 30 and either rewrites the phrases (a content PR, home can build it) or accepts more than one phrase where both are fair.
+Meanwhile: home carries on with the audits; no bank changed.
+
 ## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 9: Test the Claim scenarios that do not say which direction
 
 What happened: normal N4 (50mm, mean 49.4mm, "Test at 1%.") is keyed H1 mu < 50 though nothing says "decreased", and reads exactly like the bank's two-tailed items; Poisson P10 (8 no-shows, "Test at 5%.") has the same gap. Normal N7 and N11 imply "less" only from who is testing, and on N7 a two-tailed reading changes the decision.
