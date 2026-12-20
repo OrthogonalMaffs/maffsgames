@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 14
+
+- better-value 90, circle-theorem-spotter 55, equation-builder 120 solved; gradient-hunter 45 and stat-attack 36 by computation. $0.43.
+- One lead (Equation Builder's sigma order), in decisions.md. No bank changed.
+
 ## 2026-12-20 (home): Test the Claim direction wording; Boolean Blitz lead withdrawn
 
 - N4, N7, N11 and P10 now state the direction, in Project Claude's words; keys unchanged.

@@ -366,6 +366,23 @@ FIELD_MAP['factor-theorem'] = dict(figure=[], per_group={
 FIELD_MAP['truth-will-set-you-free'] = dict(
     text=['scenario', 'Inputs: inputDescs', '=Which Boolean expression gives the output?'], kind='mc_plus',
     options='distractors', key='expr', strip=['logic'], figure=[])
+# ANSWER-AUDIT-WIDEN batch 14 (20 Dec 2026).
+def _tiles(q):
+    """Equation Builder: the empty and prefilled slots, and the tile bank in an order that does not follow the key."""
+    pre = q.get('prefilled') or []
+    pattern = '  '.join(t if i in pre else '[ ]' for i, t in enumerate(q['slots']))
+    bank = '  |  '.join(shuffled(q['tiles'], q['id']))
+    return dict(puzzle='Fill every box, one tile to a box: %s\nTiles: %s' % (pattern, bank), formula=' '.join(q['slots']))
+
+
+FIELD_MAP['better-value'] = dict(text=['scenario', 'optionA', 'optionB', '=Which conclusion is right?'], kind='mc_obj',
+                                 options='conclusions', key='correct', strip=['explanation'], figure=[])
+FIELD_MAP['circle-theorem-spotter'] = dict(text=['fig', 'ctx', 'ask'], kind='mc_plus', options='d', key='correct',
+                                           strip=[], figure=[])
+FIELD_MAP['equation-builder'] = dict(
+    text=['text', 'puzzle', '=End with the whole completed formula, the tiles and fixed parts in order with a space between each.'],
+    kind='expression', key='formula', derive=_tiles, strip=[], figure=[])
+
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
@@ -456,7 +473,13 @@ def field_text(q, spec, entry):
     v = q.get(name)
     if v in (None, '', [], {}):
         return ''
-    if name == 'table' and isinstance(v, list) and v and all(isinstance(x, dict) and 'given' in x for x in v):
+    if name in ('optionA', 'optionB') and isinstance(v, dict):   # Better Value's two cards
+        s = '\n'.join([plain(v['label'])] + ['%s: %s' % (plain(d['key']), plain(d['value'])) for d in v['details']])
+    elif name == 'fig':   # a drawn figure: its type and the labels printed on it, never the drawing's own angles
+        s = 'The diagram, described: type %s.' % v['t'] + ''.join(
+            '\n%s: %s' % (k, json.dumps(x, ensure_ascii=False)) for k, x in v.items()
+            if k.endswith('Lab') or k in ('labs', 'names', 'inside'))
+    elif name == 'table' and isinstance(v, list) and v and all(isinstance(x, dict) and 'given' in x for x in v):
         s = probability_table(v)
     elif isinstance(v, dict) and v.get('type') in ('table', 'venn', 'tree') and 'headers' not in v:
         s = data_text(v)
@@ -646,6 +669,8 @@ def load_items(games, field_map=None, banks=BANKS):
             if use.get('expand'):   # each stage of a walkthrough is a question, with the walkthrough's own fields
                 questions = [dict({k: v for k, v in q.items() if k != use['expand']}, **st)
                              for q in questions for st in q[use['expand']]]
+            if use.get('derive'):
+                questions = [dict(q, **use['derive'](q)) for q in questions]
             for i, q in enumerate(questions):
                 where = dict(slug=slug, level=label, index=i)
                 if any(q.get(f) not in (None, '', False, [], {}) for f in use['figure']) or \

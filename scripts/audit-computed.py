@@ -231,6 +231,56 @@ GAMES = {'truth-will-set-you-free': check_truth, 'expected-damage': check_damage
          'estimation-engine': check_estimate, 'like-terms-collector': check_terms, 'seven-bridges': check_bridges}
 
 
+def close(stored, worked):
+    """The stored figure is the worked one to the stored figure's own decimal places."""
+    text = str(stored)
+    places = len(text.split('.')[1]) if '.' in text and not text.endswith('.0') else 0
+    return abs(stored - worked) <= 0.5 * 10 ** -places + 1e-9
+
+
+def check_gradient(q):
+    reading = q['type'] == 'reading'
+    a, b = (q['chordA'], q['chordB']) if reading else (q['pointA'], q['pointB'])
+    stored = q['gradientShown'] if reading else q['gradient']
+    worked = Fraction(str(b['y'] - a['y'])) / Fraction(str(b['x'] - a['x']))
+    bad = []
+    if not close(stored, float(worked)):
+        bad.append('gradient %s, chord gives %.4f' % (stored, float(worked)))
+    at = {x: y for x, y in q['points']}
+    bad += ['point %s is off the plotted curve data' % pt['label'] for pt in (a, b) if pt['x'] in at and at[pt['x']] != pt['y']]
+    right = [o for o in q['interpretations'] if o['correct']]
+    if len(right) != 1:
+        bad.append('%d interpretations marked correct' % len(right))
+    return '; '.join(bad) or None
+
+
+def check_stats(q):
+    f, m, n = q['freqs'], q['midpoints'], sum(q['freqs'])
+    bounds = [[float(x) for x in re.findall(r'\d+(?:\.\d+)?', c)] for c in q['classes']]
+    bad = ['midpoint %s of %s' % (mid, c) for c, (lo, hi), mid in zip(q['classes'], bounds, m) if abs((lo + hi) / 2 - mid) > 1e-9]
+    mean = sum(a * b for a, b in zip(f, m)) / n
+    variance = sum(a * b * b for a, b in zip(f, m)) / n - mean ** 2
+    for name, stored, worked in (('mean', q['mean'], mean), ('variance', q['variance'], variance), ('sd', q['sd'], variance ** 0.5)):
+        if not close(stored, worked):
+            bad.append('%s %s, worked %.4f' % (name, stored, worked))
+    by_f = q['classes'][f.index(max(f))]
+    density = [a / (hi - lo) for a, (lo, hi) in zip(f, bounds)]
+    by_d = q['classes'][density.index(max(density))]
+    if q['modalClass'] != by_d or by_f != by_d or density.count(max(density)) > 1:
+        bad.append('modal class keyed %s; highest frequency %s, highest density %s' % (q['modalClass'], by_f, by_d))
+    running = 0
+    for c, a in zip(q['classes'], f):
+        running += a
+        if running >= n / 2:
+            break
+    if c != q['medianClass']:
+        bad.append('median class keyed %s, worked %s' % (q['medianClass'], c))
+    return '; '.join(bad) or None
+
+
+GAMES.update({'gradient-hunter': check_gradient, 'stat-attack': check_stats})
+
+
 def main():
     findings = 0
     for slug, check in GAMES.items():
