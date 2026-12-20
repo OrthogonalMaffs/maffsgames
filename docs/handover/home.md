@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 15
+
+- simultaneous-solver, i-dropped-my-ice-cream, estimation-golf solved ($0.33); five banks by computation.
+- No new fault. glorious-gantt's open findings (6 Oct, unlisted) confirmed. No bank changed.
+
 ## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 14
 
 - better-value 90, circle-theorem-spotter 55, equation-builder 120 solved; gradient-hunter 45 and stat-attack 36 by computation. $0.43.

@@ -383,6 +383,49 @@ FIELD_MAP['equation-builder'] = dict(
     text=['text', 'puzzle', '=End with the whole completed formula, the tiles and fixed parts in order with a space between each.'],
     kind='expression', key='formula', derive=_tiles, strip=[], figure=[])
 
+# ANSWER-AUDIT-WIDEN batch 15 (20 Dec 2026).
+def _solve_keys(q):
+    """A word problem's two keyed equations, solved for the first letter the question names."""
+    rows, names = [], []
+    for k in q['keys']:
+        left, right = k.replace('\u2212', '-').split('=')
+        row, const = {}, 0.0
+        for side, sign in ((left, 1), (right, -1)):
+            for op, num, letter in re.findall(r'([+-]?)\s*(\d*\.?\d*)\s*([a-z]?)', side):
+                if not (num or letter):
+                    continue
+                value = sign * (-1 if op == '-' else 1) * float(num or 1)
+                if letter:
+                    row[letter] = row.get(letter, 0) + value
+                    if letter not in names:
+                        names.append(letter)
+                else:
+                    const -= value
+        rows.append((row, const))
+    x, y = names[:2]
+    (r1, c1), (r2, c2) = rows
+    det = r1.get(x, 0) * r2.get(y, 0) - r1.get(y, 0) * r2.get(x, 0)
+    value = round((c1 * r2.get(y, 0) - r1.get(y, 0) * c2) / det, 6)
+    return dict(ask='Form two equations, solve them, and give the value of %s.' % x,
+                value=int(value) if value == int(value) else value)
+
+
+FIELD_MAP['simultaneous-solver'] = dict(figure=[], per_group={
+    'ALEVEL': dict(text=['sys', 'ask'], kind='mc_plus', options='distractors', key='correct', strip=[], figure=[]),
+    'WORDS': dict(text=['text', 'let', 'ask'], kind='number', key='value', derive=_solve_keys, strip=[], figure=[])})
+
+
+def _last_answer(q):
+    """I Dropped My Ice Cream: each box is marked; the earlier boxes are stages 1 and 3's own single ones."""
+    name = list(q['answers'])[-1]
+    return dict(value=q['answers'][name], ask='' if len(q['answers']) == 1 else 'Give only the value asked for in part (b).')
+
+
+FIELD_MAP['i-dropped-my-ice-cream'] = dict(text=['prompt', 'ask'], kind='number', key='value', derive=_last_answer,
+                                           strip=['traps'], figure=[])
+FIELD_MAP['estimation-golf'] = dict(text=['=Work this out. Give the value only.', 'q'], kind='number', key='answer',
+                                    need=['answer'], strip=['hint'], figure=[], groups=['QUESTIONS'])
+
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
