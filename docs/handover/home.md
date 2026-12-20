@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 11 (branch claude/answer-audit-widen-11, Medium tier)
+
+- New scripts/audit-computed.py (no API, no ci-line) reworks six banks by arithmetic: fraction-equivalence, negative-number-line, decimal-detective, estimation-engine, like-terms-collector, seven-bridges. 356 items, no fault. Report docs/audits/answer-audit-2026-12-20-b11.md. Audit spend unchanged, about $11.7.
+- prime-or-composite and factor-race store no answer. 49 listed games remain unaudited.
+
 ## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 10 (branch claude/answer-audit-widen-10, Medium tier)
 
 - audit-answers.py gained growth-and-decay and proof-builder (entries can now differ by bank variable, and walkthrough stages are one question each). Report docs/audits/answer-audit-2026-12-20-b10.md: 212 questions, all agree, $0.55; sums-in-disguise's 226 sums checked by arithmetic. Audit spend about $11.7 of the $90 cap.
