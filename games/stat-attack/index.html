@@ -1432,7 +1432,7 @@ const finishGame=MaffsLock.finishOnce(function(){
   }
 
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'stat-attack',level:G.level,score:G.score,questions_answered:G.totalScenarios,accuracy:pct});
+  mfg('game_completed',{game_slug:'stat-attack',level:G.level,score:G.score,questions_answered:G.totalScenarios,questions_correct:G.scenariosCorrect});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('stat-attack',G.level,G.score,G.totalScenarios).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('stat-attack',G.level,G.score);}}
 });
 

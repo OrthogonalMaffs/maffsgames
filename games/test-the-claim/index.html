@@ -2180,7 +2180,7 @@ const endGame = MaffsLock.finishOnce(function () {
   }
 
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'test-the-claim',level:resolvedLevel,score:state.score,questions_answered:state.questionsTotal,accuracy:pct});
+  mfg('game_completed',{game_slug:'test-the-claim',level:resolvedLevel,score:state.score,questions_answered:state.questionsTotal,questions_correct:state.questionsCorrect});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('test-the-claim','alevel',state.score,state.questionsTotal).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('test-the-claim','alevel',state.score);}}
 });
 
