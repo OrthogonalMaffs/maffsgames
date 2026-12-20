@@ -189,6 +189,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 .maffs-keypad-key.op { color: var(--muted); }
+/* Power and algebra keys as a Casio fx-83GT draws them (BRACKET-INTRO-KEYS): charcoal, white label, a raised edge.
+   One style for MaffsKeypad's algebra keys and MaffsExpr's key row. */
+.maffs-casio.maffs-keypad-key, .maffs-casio.mex-qk {
+  background: #34383d; color: #fff; border: 1px solid #1d2024; border-radius: 9px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 3px 0 #16181b;
+}
+.maffs-casio.maffs-keypad-key:active, .maffs-casio.mex-qk:active { background: #24272b; transform: translateY(2px); box-shadow: 0 1px 0 #16181b; }
+.maffs-casio.mex-qk:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.maffs-casio-box { display: inline-block; width: .5em; height: .55em; margin-left: 2px; border: 1.5px solid currentColor; vertical-align: .55em; }
 .maffs-keypad-key.wide { grid-column: span 2; }
 .maffs-keypad-key:active { background: var(--border); }
 .maffs-keypad-key:disabled { opacity: .28; cursor: not-allowed; }

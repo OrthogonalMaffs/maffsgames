@@ -22,6 +22,10 @@
 
 - A-Level Q4: 24 kinematics items (scripts/gen-differentiation-kinematics.py), 14 a round, each wrong option a named slip; verifier reworks them from the displayed s(t). Practice round: no leaderboard or best score. Next: suvat.
 
+## 2026-12-20 (home): BRACKET-INTRO-KEYS (branch claude/bracket-intro-keys), Shared, waits for approval
+
+- Judge cards and Jon's lines on the start screen; MaffsExpr's row is x squared, power, ( and ); keypad gains the power key, + moves beside 0; Casio look (.maffs-casio in calculator.css). The game stays unlisted: no /updates/ line.
+
 ## 2026-12-20 (home): XMAS-CARD (branch claude/xmas-card)
 
 - Card above Essentials and /christmas/ (noindex), both off from 1 Jan 2027 UK date (christmas/xmas.js). XMAS-REMOVE row in todo. Jon to look once on the live site.

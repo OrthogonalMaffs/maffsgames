@@ -9,7 +9,7 @@
 
  *     onSubmit  Enter in the box; button (optional) draws a button beside the box that does the same, disabled while the
  *               entry cannot be read (it keeps room on a short phone: the box and the button share a row)
- *               On every device a short row of keys sits under the box (EXPR-KEYS, 18 Dec 2026): the variable, its square, ( and ).
+ *               On every device a short row of keys sits under the box (EXPR-KEYS, 18 Dec 2026): the variable's square, a power key, ( and ).
  *               A key types at the cursor and the focus stays in the box. Touch screens have MaffsKeypad's keys instead, so the row
  *               is hidden there (the same (pointer: coarse) query the keypad uses).
  *     e.setTarget(poly, form)  tells the box what the question wants (poly highest power first, as mark takes it): when the answer
@@ -373,8 +373,7 @@
     '.mex-read .katex{font-size:1.15em}',
     '.mex-keys{margin-top:.1rem}',
     '.mex-qkeys{display:flex;gap:.4rem}',
-    '.mex-qk{flex:1 1 0;min-width:44px;min-height:44px;padding:.2rem .5rem;border-radius:9px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer}',
-    '.mex-qk:hover{border-color:var(--accent)}',
+    '.mex-qk{flex:1 1 0;min-width:44px;min-height:44px;padding:.2rem .5rem;font:inherit;font-family:var(--font-num);font-size:1.1rem;font-weight:700;cursor:pointer}',
     '.mex-qk:focus-visible{outline:3px solid var(--accent);outline-offset:1px}',
     '@media (pointer:coarse){.mex-qkeys{display:none}}',
     '.mex-tip{font-size:.88rem;color:var(--muted)}',
@@ -393,9 +392,12 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var seq = 0;
+  // [face, what it types, spoken name]. The power key is labelled as a Casio's: x with a small box for the exponent; it
+  // types ^ and leaves the cursor there. No plain letter key: a keyboard types it (contract BRACKET-INTRO-KEYS).
   function QKEYS(v) {
-    return [[v, v, 'Letter ' + v], [v + '\u00b2', v + '\u00b2', v + ' squared'], ['(', '(', 'Open bracket'], [')', ')', 'Close bracket']].map(function (k) {
-      return '<button class="mex-qk" type="button" data-type="' + k[1] + '" aria-label="' + k[2] + '">' + k[0] + '</button>';
+    return [[v + '\u00b2', v + '\u00b2', v + ' squared'], [v + '<sup class="maffs-casio-box" aria-hidden="true"></sup>', '^', 'Power'],
+      ['(', '(', 'Open bracket'], [')', ')', 'Close bracket']].map(function (k) {
+      return '<button class="mex-qk maffs-casio" type="button" data-type="' + k[1] + '" aria-label="' + k[2] + '">' + k[0] + '</button>';
     }).join('');
   }
 
