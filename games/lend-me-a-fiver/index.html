@@ -397,6 +397,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   }
 
   // ---------- one question ----------
+  function sum(a, sign, b) { return a + ' ' + sign + ' ' + b; }
   function questionPic(it) {
     // The numerals the question is about (no words for the child to read).
     var m = it.say.match(/\d+/g) || [];
@@ -404,15 +405,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
       case 'show': case 'oddeven': return m[0];
       case 'hidden': return '?';
       case 'subitise': return '?';
-      case 'more': return m[0] + ' +1';
-      case 'less': return m[0] + ' \u22121';
-      case 'more2': return m[0] + ' +2';
-      case 'less2': return m[0] + ' \u22122';
+      case 'more': return sum(m[0], '+', 1);     // every sum is "a + b" / "a − b": a space each side of the sign (Jon, 20 Dec 2026)
+      case 'less': return sum(m[0], '\u2212', 1);
+      case 'more2': return sum(m[0], '+', 2);
+      case 'less2': return sum(m[0], '\u2212', 2);
       case 'double': return '?';
       case 'maketen': case 'bond': return m[0] + ' + ? = ' + m[1];
       case 'parts': return m[0];
-      case 'bridge': return m[0] + ' + ' + m[1];
-      case 'takeaway': return m[0] + ' \u2212 ' + m[1];
+      case 'bridge': return sum(m[0], '+', m[1]);
+      case 'takeaway': return sum(m[0], '\u2212', m[1]);
       case 'missing': return m[0] + ' + ? = ' + m[1];
     }
     return '';

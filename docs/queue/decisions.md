@@ -8,10 +8,6 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2026-12-20 Project Claude: Lend Me a Fiver, the "3 +1" picture (cloud, in BEAD-NUDGE's PR)
-
-Jon, 20 Dec 19:36, on Reception "one more": "3 +1 spacing". questionPic() (games/lend-me-a-fiver/index.html:372-375) writes m[0] + ' +1' for more, and the same shape for less, more2 and less2, while bridge and takeaway write "6 + 5" with a space each side. Local fault (one function), fixed there: write the four as "3 + 1", "3 − 1", "3 + 2", "3 − 2" (a space each side of the sign, U+2212 for minus as now). Fold it into BEAD-NUDGE's PR, which already changes this page; check verify-lend-me-a-fiver.py does not pin the old strings. Thank you.
-
 ## 2026-12-20 Project Claude ANSWERED: list The Bracket Factor (Jon)
 
 Jon, 20 Dec 19:34, after playing it with #1191 live: "list it please". Home lane, next, one PR (BRACKET-LIST):

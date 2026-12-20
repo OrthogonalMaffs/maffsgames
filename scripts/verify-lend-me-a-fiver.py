@@ -771,6 +771,29 @@ def nudge_checks(base, bank, fails, html=None, only=None):
                 fail('instruction: the second question must be said alone, no instruction (%r)' % u)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: Next left it showing or started it before the speech ended')
             ctx.close()
+        # ---- the question's picture: every sum is "a + b" or "a − b" with a space each side of the sign (Jon, 20 Dec 2026)
+        if want('pic'):
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=False, html=html)
+            seen = set()
+            for stage, kinds in (('r4', {'more', 'less'}), ('y1s5', {'more2', 'less2'}), ('y2s3', {'bridge'}), ('y2s4', {'takeaway'})):
+                for attempt in range(25):   # a run is 5 of the stage's items: deal again until every kind has been seen
+                    page.evaluate("document.getElementById('menuBtn').click()")
+                    page.evaluate("LMF.ui.start(%s)" % json.dumps(stage))
+                    for q in range(5):
+                        page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                        it = by_id[page.evaluate("LMF.ui.state().id")]
+                        pic = page.evaluate("document.getElementById('qpic').textContent")
+                        if it['kind'] in kinds:
+                            seen.add(it['kind'])
+                            if not re.match(r'^\d+ [+\u2212] \d+$', pic):
+                                fail('picture %s (%s): %r is not "a + b" or "a \u2212 b" with a space each side of the sign' % (it['id'], it['kind'], pic))
+                        page.wait_for_timeout(700)
+                        page.click('#showMe'); page.wait_for_selector('#nextRow:not([hidden])', timeout=3000); settle(page); page.click('#nextBtn')
+                    if kinds <= seen:
+                        break
+            if seen != {'more', 'less', 'more2', 'less2', 'bridge', 'takeaway'}:
+                fail('picture check: only saw %r' % sorted(seen))
+            ctx.close()
         # ---- a stage with no bead step: no instruction, no tick, no nudge
         if want('nobead'):
             ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, html=html)
@@ -953,6 +976,7 @@ NUDGE_PLANTS = [
     ('no voice: the nudge never starts', 'novoice', "if (!voice()) { if (arm) arm(); return; }", "if (!voice()) { return; }"),
     ('Make 10 right by the beads still asking for the number', 'maketen', "if (item.track && item.kind !== 'maketen') openStepB(rk);", "if (item.track) openStepB(rk);"),
     ('Make 10 with the track left open after a bead', 'maketen', "if (item.kind === 'maketen') document.querySelectorAll('#track .num').forEach(function (b) { b.disabled = true; });", ""),
+    ('a sum written with no space before the 1 (3 +1)', 'pic', "case 'more': return sum(m[0], '+', 1);", "case 'more': return m[0] + ' +1';"),
     ('a two-row stage nudging the wrong row', 'rows', "return item.kind === 'takeaway' ? (g.bottom !== m.bottom ? 1 : 0) : (g.top !== m.top ? 0 : 1);", "return 0;"),
 ]
 
