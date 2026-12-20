@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home API-AUDITS-2: wrong-option, generator and drawing audits done; two things to rule on
+
+What happened: all report only, reports in docs/audits/ (distractor-, generator- and drawing-audit-2026-12-20-*; on main with the next audit PR).
+- Wrong options (3,880 multiple-choice items): Test the Claim offers mu as a wrong H0 in all 12 Poisson items where lambda is right (e.g. 'mu = 8' against 'lambda = 8'). Spot the Error stage 2 flags overlap the ruling already with you.
+- Generator games (294 screens, 29 games): one fault. Distinctly Average, mean questions: the wrong option made by dividing by the wrong count is explained as 'You multiplied the mean by the wrong number of values' (games/distinctly-average line 532 and 823 use wrong_n; the wording fits only the missing-value questions).
+- Drawn questions (184 pictures): no faults.
+- Not covered: maffscards did not start under the driver, Boolean Blitz's drawings timed out, Equatle and a few others gave only some questions.
+Recommends: (1) is mu acceptable for a Poisson mean? If yes, the 12 items need another wrong option. (2) Reword to 'You divided by the wrong number of values.' for the mean questions.
+Meanwhile: home moves to the next queue item; no page changed.
+
 ## 2026-12-20 home API-AUDITS 3 (SPEC-CLAIM): 10 claimed points nothing tests
 
 What happened: 109 listed games, 183 claims. NONE: differentiation-duel and suvat (alevel Q4, kinematics by calculus), fraction-equivalence (gcse N2, N10-N11), given-that (core 3.9), normal-navigator (alevel L1-L3), probability-paradox (gcse S4.3, alevel I1-I3), trig-wars and trig-worms (alevel E1-E7). Also 80 partly tested and 71 unlinked points: docs/audits/spec-claim-audit-2026-12-20-sp1.md (on main with the audit PR).
