@@ -1054,6 +1054,7 @@ function submitCalcL4(){
 /* ── "Does SUVAT apply?" ── */
 function showApply(){
   document.getElementById('phaseTitle').textContent = '— DOES SUVAT APPLY? —';
+  _svQOk = true;   // a situation counts as correct when every step of it was
   document.getElementById('scenario').innerHTML = MaffsText.html(currentQ.scenario);
   document.getElementById('varsRow').innerHTML = '';
   applyStep('Can you use the SUVAT equations?', ['Yes: constant acceleration', 'No: it varies'],
@@ -1078,6 +1079,8 @@ function applyStep(prompt, options, key, slips, exp, points, next){
     b.onclick = () => {
       if(!MaffsLock.lock(box)) return;
       const correct = o === key;
+      if(!correct) _svQOk = false;
+      if(next === loadQ && _svQOk) _svCorrectCount++;
       b.classList.add(correct ? 'correct' : 'wrong');
       [...list.children].forEach(c => { if(c.dataset.val === key) c.classList.add('correct'); });
       if(correct){ score += points; document.getElementById('score').textContent = score; }
@@ -1101,7 +1104,7 @@ var endGame = MaffsLock.finishOnce(function(){
   document.getElementById('gameOver').classList.add('visible');
   document.getElementById('finalScore').textContent = score;
   document.getElementById('goDetail').textContent = round === 'apply' ? APPLY_SIZE + ' situations. Practice: not on the leaderboard.' : GAME_SIZE + ' kinematics problems';
-  if(round === 'apply'){ mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:APPLY_SIZE}); renderLB(); return; }
+  if(round === 'apply'){ mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:APPLY_SIZE,questions_correct:_svCorrectCount}); renderLB(); return; }
   window._ggAbandoned=false;
   var _svPct=GAME_SIZE>0?Math.round(_svCorrectCount/GAME_SIZE*100):0;
   mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:GAME_SIZE,questions_correct:_svCorrectCount});
