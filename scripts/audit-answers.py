@@ -296,6 +296,30 @@ FIELD_MAP['test-the-claim'] = _claim(
           ('crup', _claim('The test is two-tailed. Give the smallest value of X in the upper part of the critical region.',
                           kind='number', key='crBoundaryUpper', need=['crBoundaryUpper']))])
 
+# ANSWER-AUDIT-WIDEN batch 10 (20 Dec 2026).
+# Growth and Decay: a model and its context, then up to four marked steps. sq4's hint is the worked answer.
+def _growth(n, kind, **kw):
+    # Where the model has an unknown constant the page asks for it first (sq_order starts at 3), so the two
+    # calculations carry that step's data.
+    first = ['Found earlier in this question: sq3.prompt'] if n in (1, 4) else []
+    return dict(text=['context', 'Model: modelLatex'] + first + ['sq%d.prompt' % n], kind=kind, strip=['sq4.hint'] if n == 4 else [],
+                figure=[], need=['sq%d' % n], **kw)
+
+
+FIELD_MAP['growth-and-decay'] = dict(
+    _growth(1, 'number', key='sq1.answer'),
+    also=[('sq2', _growth(2, 'mc_plus', options='sq2.wrong', key='sq2.correct')),
+          ('sq3', _growth(3, 'number', key='sq3.answer')),
+          ('sq4', _growth(4, 'number', key='sq4.answer'))])
+
+# Proof Builder: the counter-example cards and the four induction walkthroughs, one question a stage. The line-sorting
+# proofs are an ordering task and are not audited here. The worked steps give the answer away and are never sent.
+FIELD_MAP['proof-builder'] = dict(figure=[], per_group={
+    'COUNTER': dict(text=['=Which of these is a counter-example to the statement?', 's'], kind='mc_plus', options='d',
+                    key='correct', strip=['steps', 'misconception'], figure=[]),
+    'INDUCTION': dict(text=['=Proof by induction of this proposition:', 'prop', 'prompt'], kind='mc_plus', options='d',
+                      key='correct', strip=['steps'], figure=[], expand='stages')})
+
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
 LaTeX is KaTeX source that the student sees rendered.
@@ -551,20 +575,29 @@ def load_items(games, field_map=None, banks=BANKS):
         multi_var = len({v for v, _ in groups}) > 1
         for (variable, path), (g, lvs) in groups.items():
             label = group_label(variable, path, lvs, multi_var)
-            for i, q in enumerate(g['questions']):
+            use = entry
+            if 'per_group' in entry:
+                use = entry['per_group'].get(variable)
+                if use is None:
+                    continue
+            questions = g['questions']
+            if use.get('expand'):   # each stage of a walkthrough is a question, with the walkthrough's own fields
+                questions = [dict({k: v for k, v in q.items() if k != use['expand']}, **st)
+                             for q in questions for st in q[use['expand']]]
+            for i, q in enumerate(questions):
                 where = dict(slug=slug, level=label, index=i)
-                if any(q.get(f) not in (None, '', False, [], {}) for f in entry['figure']) or \
-                        any(q.get(f) in (None, '', [], {}) for f in entry.get('need', [])):
-                    figure.append(dict(where, text=plain(next((q[f] for f in entry['text'] if isinstance(q.get(f), str) and q.get(f)), ''))[:160]))
+                if any(q.get(f) not in (None, '', False, [], {}) for f in use['figure']) or \
+                        any(q.get(f) in (None, '', [], {}) for f in use.get('need', [])):
+                    figure.append(dict(where, text=plain(next((q[f] for f in use['text'] if isinstance(q.get(f), str) and q.get(f)), ''))[:160]))
                     continue
                 try:
                     # The level the student plays it at: the bank's own level where it is keyed by one,
                     # otherwise every level query that serves it.
-                    items.append(make_item(slug, entry, label, i, q, [label] if path else lvs))
+                    items.append(make_item(slug, use, label, i, q, [label] if path else lvs))
                 except (KeyError, TypeError, ValueError, IndexError) as e:
                     shape.append(dict(where, why='%s: %s' % (type(e).__name__, e)))
 
-                for part, more in entry.get('also', []):   # a second marked answer on the same item
+                for part, more in use.get('also', []):   # a second marked answer on the same item
                     if any(q.get(f) is None for f in more.get('need', [])) or \
                             any(isinstance(q.get(f), str) for f in more.get('numeric', [])):
                         continue   # this item has no such step
