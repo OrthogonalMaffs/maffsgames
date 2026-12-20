@@ -944,7 +944,7 @@ function efStart(){
   gameScreen.classList.add('active'); MaffsLock.screen(gameScreen);
   gameHeader.style.display='none';
   $('dataContainer').style.display='';
-  mfg('game_started',{game_slug:'given-that',level:'core'});
+  mfg('game_started',{game_slug:'given-that',level:urlLevel});
   efNext();
 }
 function efNext(){
@@ -970,7 +970,7 @@ function efNext(){
       b.classList.add(ok?'correct':'wrong');
       if(ok)efRight++;else [...grid.children].forEach(c=>{if(Number(c.dataset.val)===it.key)c.classList.add('reveal-correct')});
       showFeedback(ok,esc((ok?'Correct. ':it.slips[v]+' ')+it.working));
-      mfg('question_answered',{game_slug:'given-that',level:'core',correct:ok,question_index:efNum});
+      mfg('question_answered',{game_slug:'given-that',level:urlLevel,correct:ok,question_index:efNum});
       if(ok)MaffsLock.timer(efNext,2600);
       else MaffsNext.wrong({mount:nextMount,onAdvance:efNext});
     };
@@ -983,7 +983,7 @@ function efEnd(){
   $('dataContainer').style.display='none';
   questionCounter.textContent='Expected frequency: finished';
   questionText.textContent='You got '+efRight+' out of '+EF_SIZE+'. Practice: not on the leaderboard.';
-  mfg('game_completed',{game_slug:'given-that',level:'core',questions_answered:EF_SIZE,questions_correct:efRight});
+  mfg('game_completed',{game_slug:'given-that',level:urlLevel,questions_answered:EF_SIZE,questions_correct:efRight});
   const area=$('answerArea');
   [['Play again',efStart],['Back to start',()=>{
     gameScreen.classList.remove('active');$('dataContainer').style.display='';
