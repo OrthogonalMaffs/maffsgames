@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): SPEC-GAP-QUESTIONS 3 of 6, Fraction Snap (branch claude/spec-gap-frac)
+
+- GCSE N10: 34 fraction against decimal or percentage pairs, recurring shown with dots, near misses (3/8 and 0.38); practice only. Verifier recomputes each with Fraction. Next: given-that.
+
 ## 2026-12-20 (home): SPEC-LINKS (branch claude/spec-links)
 
 - Trig Worms and Trig Wars off A-Level E1–E7, Fraction Snap off GCSE N2, Probability Paradox off A-Level I1–I3, Chart Interrogator (A-Level) added there. schools/spec-map is a forwarding page, so one file. SAMPLING-GAME row in todo.
