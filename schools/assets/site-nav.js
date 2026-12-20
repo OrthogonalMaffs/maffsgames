@@ -42,6 +42,7 @@
     '/escape-rooms/': 'Escape rooms',
     '/leaderboards/': 'Leaderboards',
     '/class/': 'the class page',
+    '/christmas/': 'Christmas',
     // Every parents' guide reads "← Back to the guide": a guide's full name wrapped on a phone (SITE-NAV-GUIDE-LABEL,
     // Jon 21 Nov 2026, "back to guide is fine"). scripts/check-site-nav.py proves each label fits one line at 360 px.
     '/parents/algebra-basics/': 'the guide',
