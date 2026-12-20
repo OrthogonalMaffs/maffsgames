@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home API-AUDITS 2 (READING-AUDIT): 32 lines a weak reader may stumble on
+
+What happened: docs/audits/reading-audit-2026-12-20-rd1.md lists each line with a shorter wording (most in linear-equation-solver 7 and shape-shifter 4). It arrives on main with the audit PR.
+Recommends: Jon reads the list and approves the wordings wanted; home then makes one small fix PR per few games.
+Meanwhile: home carries on with SPEC-CLAIM-AUDIT; nothing changed. (For Jon.)
+
 ## 2026-12-20 home API-AUDITS 1 (second run): two wrong explanation lines, and more on Spot the Error
 
 What happened: better-value core #43 says the box saves "£50.01 a month (£359.88 a year)"; £359.88 is the box's yearly cost, the saving is £600.12. higher-power's 2^32 card says "The max 32-bit value"; the maximum is 2^32 - 1. In Spot the Error, 12 more stage 2 explanations support a different phrase from the key (feedback-audit-2026-12-20-fb2.md, Reviewed), for your content ruling.
