@@ -1870,11 +1870,8 @@ const finishGame = MaffsLock.finishOnce(function () {
   const total = sessionQuestions.length;
   document.getElementById('goDetail').textContent = `${total} quadratics attempted`;
   window._qfAbandoned = false;
-  // correctCount, not score/pointsPerQuestion -- 'gcse' scores 10/correct, 'higher'
-  // scores 15/correct, and inferring the count back from score/10 silently broke for
-  // 'higher' (gave e.g. 150% on an all-correct run). Track the real count instead.
-  const pct = total > 0 ? Math.round(correctCount / total * 100) : 0;
-  mfg('game_completed', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, score: score, questions_answered: total, accuracy: pct });
+  // correctCount is the real count of right answers ('gcse' and 'higher' score differently, so score cannot give it).
+  mfg('game_completed', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel, score: score, questions_answered: total, questions_correct: correctCount });
   if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, currentLevel, score);
   if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, currentLevel, score, total).catch(function () {});
   const oldBest = getBest(currentLevel);

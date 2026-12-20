@@ -259,6 +259,7 @@ var LIFE_BONUS = 50;
 
 var score = 0, qNum = 0, questions = [], currentTarget = 1, product = 1, chosenFactors = [];
 var lives = 3;
+var cleanCount = 0;   // numbers finished with no wrong tap: game_completed's questions_correct
 var wrongTaps = 0;   // wrong taps on the current number: question_answered's correct and attempts (ANSWER-LOGGING-WRONG)
 var primeEl = document.getElementById('primeBtns');   // MaffsLock's container (canon 7.6.0)
 var qStartTime = 0, timerInterval = null, elapsedSeconds = 0;
@@ -266,7 +267,7 @@ var qStartTime = 0, timerInterval = null, elapsedSeconds = 0;
 function shuffle(arr) { return arr.slice().sort(function() { return Math.random() - 0.5; }); }
 
 function startGame() {
-  score = 0; qNum = 0; chosenFactors = []; lives = 3; product = 1;
+  score = 0; qNum = 0; cleanCount = 0; chosenFactors = []; lives = 3; product = 1;
   MaffsLock.newSession();
   questions = shuffle(NUMBERS).slice(0, TOTAL_QS);
   document.getElementById('startScreen').style.display = 'none';
@@ -395,6 +396,7 @@ var multiplier = 1;
     // One event per number: right first time only with no wrong tap on it; attempts = wrong taps + the finishing tap.
     mfg('question_answered',{game_slug:'prime-factorisation',level:gameLevel,correct:wrongTaps===0,attempts:wrongTaps+1,question_index:qNum+1});
 
+    if (wrongTaps === 0) cleanCount++;
     MaffsLock.timer(function() {
       qNum++;
       loadQ();
@@ -462,8 +464,7 @@ var endGame = MaffsLock.finishOnce(function (completed) {
     document.getElementById('goDetail').textContent = qNum + ' of ' + TOTAL_QS + ' completed\nOut of lives!';
   }
 
-  var _acc = TOTAL_QS > 0 ? Math.round(qNum / TOTAL_QS * 100) : 0;
-  mfg('game_completed',{game_slug:'prime-factorisation',level:gameLevel,score:score,questions_answered:qNum,accuracy:_acc});
+  mfg('game_completed',{game_slug:'prime-factorisation',level:gameLevel,score:score,questions_answered:qNum,questions_correct:cleanCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('prime-factorisation',gameLevel,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('prime-factorisation',gameLevel,score,qNum).catch(function(){});}
   saveBest(score);
   renderLB();

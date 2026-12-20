@@ -25,10 +25,6 @@ NOT_YET = set([
     'fermi-lab',
     'glorious-gantt',
     'higher-power',
-    'prime-factorisation',
-    'quadratic-factoriser',
-    'stat-attack',
-    'test-the-claim',
     'trig-wars',
 ])
 
