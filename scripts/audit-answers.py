@@ -350,6 +350,23 @@ FIELD_MAP['correlation-or-coincidence'] = dict(
     kind='choice', key='cat', strip=['explain', 'joke', 'lurk'], figure=[],
     choices={'cause': 'One causes the other', 'both': 'Something else causes both', 'chance': 'Coincidence'})
 
+# ANSWER-AUDIT-WIDEN batch 13 (20 Dec 2026).
+# Factor Theorem: typed answers (a value, a factorised form, a list of roots), compared whatever the order of the
+# factors or the list; a mismatch is read by hand. The exam questions are marked part by part.
+_FT = ('=Give the final answer only, in the simplest form, for example a number, a factorised form such as (x-1)(x+2), or values such '
+       'as a=4, b=1 or x=1, x=-2.')
+FIELD_MAP['factor-theorem'] = dict(figure=[], per_group={
+    'CONTENT.practice': dict(text=['prompt', _FT], kind='mc_or_text', options='options', key='finalAnswer',
+                             strip=['explain'], figure=[]),
+    'CONTENT.test': dict(text=['prompt', 'label', 'Answer as: answerLabel', _FT], kind='mc_or_text', options='options',
+                         key='answer', strip=[], figure=[], expand='parts')})
+
+# Truth Will Set You Free: from the scenario, the Boolean expression for the output (its truth table is checked by
+# computation in audit-computed.py).
+FIELD_MAP['truth-will-set-you-free'] = dict(
+    text=['scenario', 'Inputs: inputDescs', '=Which Boolean expression gives the output?'], kind='mc_plus',
+    options='distractors', key='expr', strip=['logic'], figure=[])
+
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
 LaTeX is KaTeX source that the student sees rendered.
@@ -501,6 +518,11 @@ def dotted(q, path):
 
 
 def make_item(slug, entry, level, index, q, all_levels):
+    if entry['kind'] == 'mc_or_text':
+        if q.get(entry['options']):
+            entry = dict(entry, kind='mc_list')
+        else:
+            entry = dict(entry, kind='expression', options=None)
     if entry['kind'] == 'mc_or_number':   # tapped where the item has options, typed where it has none
         first, rest = entry['options'].split('.')
         if (q.get(first) or {}).get(rest):
@@ -557,6 +579,8 @@ def make_item(slug, entry, level, index, q, all_levels):
         names = list(entry['choices'])
         item.update(kind='mc_list', options=[entry['choices'][n] for n in names], accept=[names.index(q[entry['key']])],
                     key_display=entry['choices'][q[entry['key']]])
+    elif kind == 'expression':
+        item.update(key=str(q[entry['key']]), key_display=str(q[entry['key']]))
     elif kind == 'truefalse':
         item.update(key=bool(q[entry['key']]), key_display='TRUE' if q[entry['key']] else 'FALSE')
     elif kind == 'percent_dp':
@@ -614,8 +638,8 @@ def load_items(games, field_map=None, banks=BANKS):
         for (variable, path), (g, lvs) in groups.items():
             label = group_label(variable, path, lvs, multi_var)
             use = entry
-            if 'per_group' in entry:
-                use = entry['per_group'].get(variable)
+            if 'per_group' in entry:   # by the bank's variable, or variable.first-path-step
+                use = entry['per_group'].get(variable) or entry['per_group'].get('%s.%s' % (variable, path[0] if path else ''))
                 if use is None:
                     continue
             questions = g['questions']
@@ -728,6 +752,16 @@ def number(s):
     return float(s) if m else None
 
 
+def terms(s):
+    """A typed answer with order ignored: the factors of a product, or the entries of a list of values."""
+    s = norm(str(s)).replace('$', '').replace('\\(', '').replace('\\)', '').replace('\u2212', '-').replace('^{2}', '^2').replace('\u00b2', '^2')
+    s = s.replace('\\omega', '\u03c9').replace('\\theta', '\u03b8')
+    factors = re.findall(r'\([^()]*\)(?:\^\d)?', s)
+    if factors and ''.join(factors) == s:
+        return sorted(factors)
+    return sorted(s.split(','))
+
+
 def classify(item, text):
     """AGREE, DISAGREE or UNCLEAR, and the answer as read. Never agreement on doubt."""
     a = final_answer(text)
@@ -747,6 +781,8 @@ def classify(item, text):
         if a.upper() not in ('TRUE', 'FALSE'):
             return 'UNCLEAR', a
         return ('AGREE' if (a.upper() == 'TRUE') == item['key'] else 'DISAGREE'), a.upper()
+    if item['kind'] == 'expression':
+        return ('AGREE' if terms(a) == terms(item['key']) else 'DISAGREE'), a
     v = number(a)
     if v is None:
         return 'UNCLEAR', a

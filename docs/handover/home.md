@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 13 (branch claude/answer-audit-widen-13, Medium tier)
+
+- audit-answers.py gained factor-theorem (a typed "expression" kind, order of factors ignored) and truth-will-set-you-free; audit-computed.py gained truth tables and expected-damage. Report docs/audits/answer-audit-2026-12-20-b13.md: no fault; $0.21, audit spend about $12.7 of the $90 cap.
+- 42 listed games remain unaudited.
+
 ## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 12 (branch claude/answer-audit-widen-12, Medium tier)
 
 - audit-answers.py gained suvat, probability-pioneer, spot-the-error and correlation-or-coincidence. Report docs/audits/answer-audit-2026-12-20-b12.md: 451 questions, $0.80; audit spend about $12.5 of the $90 cap.

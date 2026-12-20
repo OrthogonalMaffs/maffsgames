@@ -183,7 +183,51 @@ def check_bridges(q):
     return '; '.join(faults) or None
 
 
-GAMES = {'fraction-equivalence': check_fraction, 'negative-number-line': check_line, 'decimal-detective': check_decimal,
+def boolean(expr):
+    """The bank's LaTeX Boolean expression as Python over A to H: \\overline, \\cdot, + and \\oplus."""
+    e = expr.replace(' ', '')
+    while '\\overline{' in e:
+        e = re.sub(r'\\overline\{([^{}]*)\}', r'(not(\1))', e)
+    e = e.replace('\\cdot', ' and ').replace('\\oplus', '!=').replace('+', ' or ')
+    if not re.fullmatch(r'(?:not|and|or|!=|[A-H() ])+', e):
+        raise ValueError('expression not understood: %r' % expr)
+    return e
+
+
+def check_truth(q):
+    names = q['inputs']
+    table = lambda expr: [int(bool(eval(boolean(expr), {'__builtins__': {}},
+                                        {n: bool(row >> (len(names) - 1 - i) & 1) for i, n in enumerate(names)})))
+                          for row in range(2 ** len(names))]
+    mine = table(q['expr'])
+    faults = [] if mine == q['outputs'] else ['outputs %s, worked %s' % (q['outputs'], mine)]
+    faults += ['distractor also right: %s' % d for d in q['distractors'] if table(d) == mine]
+    return '; '.join(faults) or None
+
+
+def check_damage(q):
+    if 'optionA' not in q:
+        return None   # an interruption card, not a question
+    faults, ev = [], {}
+    for side in 'AB':
+        option = q['option' + side]
+        outcomes = option['outcomes']
+        total = sum(Fraction(str(o['probability'])) for o in outcomes)
+        short = q['escapeEventPossible']   # then what is missing from 1 is the chance of the escape event
+        if total - 1 > Fraction(1, 10 ** 6) or (not short and 1 - total > Fraction(1, 10 ** 6)):
+            faults.append('track %s probabilities add to %s' % (side, float(total)))
+        ev[side] = sum(o['muppets'] * Fraction(str(o['probability'])) for o in outcomes)
+        if abs(ev[side] - Fraction(str(option['ev']))) > Fraction(1, 100):
+            faults.append('track %s ev %s, worked %.4f' % (side, option['ev'], float(ev[side])))
+    higher = 'A' if ev['A'] > ev['B'] else 'B' if ev['B'] > ev['A'] else 'equal'
+    if str(q['higherEVOption']).lower() != higher.lower():
+        faults.append('higherEVOption %s, worked %s' % (q['higherEVOption'], higher))
+    if abs(abs(ev['A'] - ev['B']) - Fraction(str(q['evDifference']))) > Fraction(1, 100):
+        faults.append('evDifference %s, worked %.4f' % (q['evDifference'], float(abs(ev['A'] - ev['B']))))
+    return '; '.join(faults) or None
+
+
+GAMES = {'truth-will-set-you-free': check_truth, 'expected-damage': check_damage, 'fraction-equivalence': check_fraction, 'negative-number-line': check_line, 'decimal-detective': check_decimal,
          'estimation-engine': check_estimate, 'like-terms-collector': check_terms, 'seven-bridges': check_bridges}
 
 
