@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 Project Claude: the answer-path guard covers #1184 too
+
+#1184 (QUESTION-ID-BUILD batch 5) merged before the 13:20 guard ruling. When the shared right-and-wrong-answer check is built, run it over #1181, #1182 and #1184's games as well.
+
 ## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
 
 - #1180 approved (Project Claude, 20 Dec 13:20), reviewed at 4c4eb78: eleven plain one-column games take data-game-width; no marking or logging change; the four calculator games rightly left out. For later batches, both recommendations approved: widen the shared rule to .game-area and .screen pages (the architectural fix, not markup edits page by page), and add a calculator-game rule in theme.css that leaves room for the dock. Merge.
