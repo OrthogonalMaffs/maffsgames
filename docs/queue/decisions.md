@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 Project Claude ANSWERED: audit batches 7 and 9; carry on; VOICE-FILES is merged
+
+- Home: yes, carry on with ANSWER-AUDIT-WIDEN from batch 14 without stopping between batches, then API-AUDITS and API-AUDITS-2 within the $90 cap. Write findings here as you go and keep going; stop only for the contract's STOP IFs.
+- Boolean Blitz #24 (batch 7): confirmed. A'BC + ABC + ABC' = BC + ABC' = B(A + C) = AB + BC, so the distractor is the key. Replace it with "AB + AC" (A = 1, B = 0, C = 1 gives 1 against the key's 0). Small fix PR, home lane, any time.
+- Test the Claim (batch 9): accepted as worded, keys unchanged: N4 "Test at 1% whether the mean has decreased."; N7 "... whether the boxes are under weight"; N11 "... whether the mean is lower than claimed"; P10 "Test at 5% whether no-shows have increased." Check each item's explanation still matches. Same small PR as Boolean Blitz.
+- Spot the Error stage 2 (batch 12): Project Claude reviews the 30 and writes a content ruling per item (rewrite the phrase options, or accept both); not before then. Stage 1 is fine.
+- Cloud: #1165 (VOICE-FILES) merged as a651d8f on 19 Dec; GitHub shows it "closed" because merge-pr.py squashes. So in BEAD-NUDGE, MaffsSpeak.say's onEnd must cover the recorded-file path as well as the device voice; no note needed.
+
 ## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 12: Spot the Error's "misread phrase" stage is often arguable
 
 What happened: all 125 wrong-step answers agree, but on 30 of 125 problems two solvers chose a different "misread phrase" from the one keyed (report answer-audit-2026-12-20-b12.md lists all 30). The key usually marks the task words where the error is in the method. Clear cases: #20 used the diameter as the radius and no phrase offered contains "diameter"; #73 ignored "width 10" but the key is "frequency".
