@@ -426,6 +426,51 @@ FIELD_MAP['i-dropped-my-ice-cream'] = dict(text=['prompt', 'ask'], kind='number'
 FIELD_MAP['estimation-golf'] = dict(text=['=Work this out. Give the value only.', 'q'], kind='number', key='answer',
                                     need=['answer'], strip=['hint'], figure=[], groups=['QUESTIONS'])
 
+# ANSWER-AUDIT-WIDEN batch 16 (20 Dec 2026).
+def _topics():
+    """Word Problem Decoder's own topic lists, read from the page."""
+    with open(os.path.join(REPO, 'games', 'word-problem-decoder', 'index.html'), encoding='utf-8') as f:
+        page = f.read()
+    def names(const):
+        return re.findall(r"'([^']*)'", re.search(r'const %s = (?:\[|\{)(.*?)(?:\]|\});' % const, page, re.S).group(1))
+    flat = names('DISTRACTOR_MAP')
+    return names('KS3_TOPICS'), names('GCSE_EXTRA_TOPICS'), dict(zip(flat[::2], flat[1::2]))
+
+
+def _phrase(q):
+    """One highlighted phrase: every topic of its group a student of that level could be offered."""
+    ks3, extra, group = _topics()
+    offered = ks3 + ([] if q['level'] == 'ks3' else extra)
+    parent = {'Reverse Percentage': 'Percentages', 'Standard Form': 'Number & Place Value'}.get(q['topic'])
+    good = [t for t in [q['topic']] + list(q.get('also') or []) + [parent] if t in offered]
+    options = [t for t in offered if group[t] == q['distractorGroup'] or t == q['topic']]
+    options += [t for t in good if t not in options]
+    return dict(prompt='Highlighted phrase: "%s"\nWhich one topic does the highlighted phrase call for?' % q['phrase'],
+                options=options, key=q['topic'], good=good)
+
+
+def _sub_question(q):
+    """Component Crusher: the scene's givens and vectors as the student sees them drawn, then one of its questions."""
+    drawn = ['%s: from %s to %s' % (v['label'], v['from'], v['to']) for v in q.get('vectors') or []]
+    drawn += ['point %s at %s' % (p['l'], p['c']) for p in q.get('points') or []]
+    said = ['Earlier part: %s' % p for p in q.get('before') or []]
+    out = dict(scene='\n'.join([q['desc']] + drawn + said), value=q.get('answer'))
+    if q['type'] in ('vec2', 'vec3'):
+        out['vector'] = list(q['answers'])
+        out['ask'] = q['prompt'] + '\nEnd with the components in order, separated by commas (%s).' % ', '.join(q['labels'])
+    else:
+        out['ask'] = q['prompt']
+    return out
+
+
+FIELD_MAP['word-problem-decoder'] = dict(figure=[], per_group={'QUESTIONS': dict(
+    text=['text', 'prompt'], kind='mc_list', options='options', key='key', accept='good', shuffle=True,
+    derive=_phrase, strip=[], figure=[], expand='highlights')})
+_CC = dict(text=['scene', 'ask'], strip=['working'], figure=[])
+FIELD_MAP['component-crusher'] = dict(expand='sqs', derive=_sub_question, figure=[], per_type={
+    'num': dict(_CC, kind='number', key='value'), 'vec2': dict(_CC, kind='vector', key='vector'),
+    'vec3': dict(_CC, kind='vector', key='vector'), 'mcq': dict(_CC, kind='mc_plus', options='wrong', key='correct')})
+
 
 SYSTEM = """You are independently checking the answers in a maths revision game for UK students (KS3 to A-Level, \
 Core Maths and Level 4). Solve the question yourself, carefully, as an expert. Text between $...$ or written as \
@@ -449,10 +494,14 @@ class AuditError(Exception):
 
 
 # ── Building the questions ───────────────────────────────────────────────────────────────────────────────────
+TAGS = 'a|b|br|code|div|em|i|li|mark|ol|p|small|span|strong|sub|sup|svg|table|tbody|td|th|thead|tr|u|ul'
+
+
 def plain(s):
     """HTML as the student reads it: tags dropped, entities decoded; KaTeX source kept as it is."""
     s = re.sub(r'<br\s*/?>', '\n', str(s), flags=re.I)
-    s = re.sub(r'<[^>]+>', '', s)
+    # Only real tags: "1/10 < 1/2, despite 10 > 2" is maths, not markup (feedback audit, 18 Dec 2026).
+    s = re.sub(r'</?(?:%s)(?![A-Za-z0-9])[^<>]*>' % TAGS, '', s, flags=re.I)
     return html.unescape(s).strip()
 
 
@@ -645,6 +694,8 @@ def make_item(slug, entry, level, index, q, all_levels):
         names = list(entry['choices'])
         item.update(kind='mc_list', options=[entry['choices'][n] for n in names], accept=[names.index(q[entry['key']])],
                     key_display=entry['choices'][q[entry['key']]])
+    elif kind == 'vector':   # components in order
+        item.update(key=[float(x) for x in q[entry['key']]], key_display=', '.join(str(x) for x in q[entry['key']]))
     elif kind == 'expression':
         item.update(key=str(q[entry['key']]), key_display=str(q[entry['key']]))
     elif kind == 'truefalse':
@@ -710,8 +761,9 @@ def load_items(games, field_map=None, banks=BANKS):
                     continue
             questions = g['questions']
             if use.get('expand'):   # each stage of a walkthrough is a question, with the walkthrough's own fields
-                questions = [dict({k: v for k, v in q.items() if k != use['expand']}, **st)
-                             for q in questions for st in q[use['expand']]]
+                questions = [dict({k: v for k, v in q.items() if k != use['expand']}, **st,
+                                  before=[p['prompt'] for p in q[use['expand']][:n] if 'prompt' in p])
+                             for q in questions for n, st in enumerate(q[use['expand']])]
             if use.get('derive'):
                 questions = [dict(q, **use['derive'](q)) for q in questions]
             for i, q in enumerate(questions):
@@ -720,10 +772,11 @@ def load_items(games, field_map=None, banks=BANKS):
                         any(q.get(f) in (None, '', [], {}) for f in use.get('need', [])):
                     figure.append(dict(where, text=plain(next((q[f] for f in use['text'] if isinstance(q.get(f), str) and q.get(f)), ''))[:160]))
                     continue
+                of_type = use['per_type'][q['type']] if 'per_type' in use else use
                 try:
                     # The level the student plays it at: the bank's own level where it is keyed by one,
                     # otherwise every level query that serves it.
-                    items.append(make_item(slug, use, label, i, q, [label] if path else lvs))
+                    items.append(make_item(slug, of_type, label, i, q, [label] if path else lvs))
                 except (KeyError, TypeError, ValueError, IndexError) as e:
                     shape.append(dict(where, why='%s: %s' % (type(e).__name__, e)))
 
@@ -849,6 +902,11 @@ def classify(item, text):
         if a.upper() not in ('TRUE', 'FALSE'):
             return 'UNCLEAR', a
         return ('AGREE' if (a.upper() == 'TRUE') == item['key'] else 'DISAGREE'), a.upper()
+    if item['kind'] == 'vector':
+        got = [number(p) for p in a.strip('()[] ').split(',')]
+        if None in got or len(got) != len(item['key']):
+            return 'UNCLEAR', a
+        return ('AGREE' if all(abs(g - k) <= 0.005 for g, k in zip(got, item['key'])) else 'DISAGREE'), a
     if item['kind'] == 'expression':
         return ('AGREE' if terms(a) == terms(item['key']) else 'DISAGREE'), a
     v = number(a)
