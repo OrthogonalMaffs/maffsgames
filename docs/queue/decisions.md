@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 16: two Word Problem Decoder phrases where a second topic is fair
+
+What happened: "3 adult tickets and 5 child tickets" and "Isla runs 3 laps and then Jacob runs 4 laps" accept only Simultaneous Equations; the solvers chose Forming Expressions, which describes those words too. The other 112 phrases and all 104 Component Crusher parts agree.
+Recommends: add 'Algebra — Forming Expressions' to each phrase's `also`, in a small fix PR, if you agree.
+Meanwhile: home moves to the API audits (every bank with stored answers is now audited); no bank changed.
+
 ## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 14: Equation Builder refuses the usual sigma order
 
 What happened: eb_l4_023 (sum 1 + 4 + 9 + 16 + 25 in sigma notation) accepts "Σ r² r=1 to 5" (and r=0), but marks "Σ r=1 to 5 r²" wrong, though that is how it is usually written left to right. The other 264 answers agree.
