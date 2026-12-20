@@ -859,7 +859,7 @@ function checkMCQ(idx,correct){
     const opts=$('qPanel')._opts;
     opts.forEach((o,i)=>{if(o.correct)$('mcq'+i).classList.add('correct');});
     fb.innerHTML='<div class="feedback wrong">Remember: state direction, magnitude, and context.</div>';
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_id:q.id+'-sq'+sqNum,question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_id:q.id+'-mcq',question_index:G.totalSQs});
   }
   // A right option moves on; a wrong one shows the right option and waits on Next (canon 7.6)
   const go=()=>{G.sqIdx++;loadSQ(q);};
