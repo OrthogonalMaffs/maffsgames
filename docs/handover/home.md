@@ -23,6 +23,18 @@
 - `python -X utf8 scripts/play-answer-paths.py --changed` (or `--game SLUG`): run it in every batch PR that edits answer paths, before the next QUESTION-ID batch; `--selftest` plants a missing Next and a throwing handler. Put its NOT REACHED and NOT PLAYED lines in the PR and play those by hand or name the verifier that does.
 - Re-run over #1181, #1182 and #1184's 17 games: all pass. Simultaneous Solver stages 4 and 5 are not driven by it; its verifier passes. Some outcomes were not reached (mostly a right answer in choice games, since options are chosen blind).
 
+## 2026-12-20 (home): SPEC-LINKS (branch claude/spec-links)
+
+- Trig Worms and Trig Wars off A-Level E1–E7, Fraction Snap off GCSE N2, Probability Paradox off A-Level I1–I3, Chart Interrogator (A-Level) added there. schools/spec-map is a forwarding page, so one file. SAMPLING-GAME row in todo.
+
+## 2026-12-20 (home): content rulings from the audits (branch claude/content-rulings)
+
+- Project Claude, 20 Dec: better-value core_044 yearly saving 600.12; higher-power 2^32 wording; distinctly-average divide message for mean questions; test-the-claim 12 Poisson items offer X = n instead of mu = n, with its own slip line; word-problem-decoder two phrases also accept Forming Expressions; equation-builder eb_l4_023 accepts the summand after the limits. Lesson recorded: docs/history/lessons-growth-and-decay-2026-12-20.md.
+
+## 2026-12-20 (home): URGENT, unlisted games off /updates/ (branch claude/updates-unlisted)
+
+- Jon, 13:56. Removed the lines naming Lend Me a Fiver? (19 Dec) and The Bracket Factor (15 Dec). check-updates-months.py fails any line naming a never-listed Unlisted game; AGENTS.md and canon say the line waits for listing.
+
 ## 2026-12-20 (home): GAME-WIDTH PR 2, 11 games on the shared width (branch claude/game-width-2, Shared tier)
 
 - The plainest MIGRATED games (one .container, no canvas, drawings or position reads): correlation-or-coincidence, estimation-engine, simultaneous-solver, surd-simplifier, standard-form-blitz, linear-equation-solver, partial-fractions-duel, characteristic-quest, eigenvalue-extractor, eigenvector-engine, matrix-crunch. Each gains data-game-width and loses its own column width. /updates/ line added; data/large-screen.json remeasured.
