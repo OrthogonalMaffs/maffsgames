@@ -82,6 +82,8 @@ _orig_make_item = aa.make_item
 
 
 def make_item(slug, entry, level, index, q, all_levels):
+    if slug == 'higher-power':   # the game compares two cards: no precision is asked of the student
+        entry = dict(entry, text=['=The card shows this value; the student says which of two cards is higher.', 'display'])
     fb = feedback_text(q, dict(entry, strip=[f.split('.')[0] if '.' in f else f for f in entry['strip']]))
     if not fb:
         raise ValueError('no feedback field on this item')
