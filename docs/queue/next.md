@@ -41,6 +41,29 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
 
 
+## XMAS-CARD: Jon's Christmas card on the home page until 1 January (lane: home; tier: Small; now, before other home items)
+
+What: Jon, 20 Dec 2026, 16:25: "keep that on there until January 1st please. It can be a little card above essentials, not more than half the width of the current essentials one." (1) A small card on the home page (index.html) directly above the Essentials panel (the FEATURE PANELS block, around line 439), at most half the Essentials panel's width at every screen size (full width on a phone is fine only if half would be unreadable; then say so in the PR), in the portal's look (Outfit, white surface, navy and teal; no emoji). The card holds the heading "Merry Christmas from MaffsGames", the personal message and its sign-off, and a link "The Maths of Christmas →" to a new page /christmas/ holding the rest. (2) /christmas/ carries the whole text below, verbatim, in the site's page look, with noindex, and links to /games/fermi-lab/. (3) Both disappear on 1 January 2027 by themselves: the card renders only while the UK date is before 2027-01-01 (one date constant), and /christmas/ then shows one line, "Christmas is over. See you next year." with a link home. Add a docs/todo.md row XMAS-REMOVE (home, January 2027): delete the card, its date code and /christmas/ (dead code goes). No new data collection; no analytics events beyond the page's existing ones. A dated /updates/ line: "20 Dec 2026: a Christmas message on the home page, with the maths of the Twelve Days of Christmas."
+
+Text (Jon's, approved 20 Dec 16:25; "**" marks bold; keep the line breaks):
+
+Card:
+Merry Christmas from MaffsGames
+To every teacher who shared us with their department, and every student who answered a question they were dreading: thank you. Get some rest. The maths will still be here in January, and so will we.
+Jon
+
+/christmas/ page:
+The Maths of Christmas: what did True Love actually send?
+Each verse repeats every gift before it, so by day twelve you've received **364 gifts**, including **184 birds** and **12 pear trees**.
+**What it costs.** An American bank prices the song every year. Buying all 364 gifts in 2026 comes to **$223,602.76**, about **£167,000**. The ten lords a-leaping are the dearest, at around $17,000 a set. They're not cheap to leap.
+**Where you'd keep the birds.** Since 2024, anyone keeping birds in Great Britain must register them with the government's Animal and Plant Health Agency, even a single pet hen. You'd be filling in the form for 50 or more. The legal minimum for a free-range hen is 4 m² of outdoor space each. At that rate the 184 birds need **736 m²**, nearly three tennis courts. The swans would also like a lake.
+**About those swans.** Wild mute swans are protected by law, so you can't just keep them. And the King can claim any unmarked mute swan on open water. Your 42 swans may be his.
+**How heavy is a pear tree?** We couldn't find anyone who has weighed one, so we estimated it: a trunk about 40 cm across and 3 m tall, plus branches and roots, at roughly a tonne per cubic metre of fresh wood. That's **about a tonne a tree**, so **12 tonnes of pear tree** over the twelve days.
+**How did it arrive?** The song was first printed in the 1780s, when a horse and cart might carry a tonne. That's a cart a day just for the trees, with the geese walking behind. Today you'd need a lorry, and a very patient driver.
+How many carts, exactly? That's a Fermi question: break it into steps and estimate each one. [Try one in Fermi Lab →] (link to /games/fermi-lab/)
+
+Done when: the card shows above Essentials at 1366 px and 375 px with screenshots in the PR; a test with the date set to 2027-01-01 shows no card and the closing line on /christmas/; phone fit and the home page checks pass; merged; Jon looks once on the live site.
+
 ## BRACKET-INTRO-KEYS: The Bracket Factor introduces its judges; Casio-style power keys (lane: home; tier: Shared; next, before The Bracket Factor is listed)
 
 What: Jon, 20 Dec 2026, 15:34-15:36, after playing it. (1) The judges are never introduced: on the start screen show the three judge cards (as in play) with one line under each, Jon-approved, verbatim: BRENDA "Cries at everything. Especially brackets."; DAVE "Says 'mate' a lot. Knows his factors."; CALC "A calculator. Was told this was a singing contest." Fix the start text's out-of-date "with x² and brackets on the phone keypad" (the keys now show on every device). (2) The key row under MaffsExpr's box (schools/assets/expr-input.js, QKEYS) becomes x², x^□ (a power key: inserts ^ and leaves the cursor for the exponent, labelled as Casio does, x with a small box), ( and ); the x key goes (a keyboard types x). (3) Every power and algebra key, in that row and in MaffsKeypad's algebra row (schools/assets/keypad.js), looks like a Casio fx-83GT key: charcoal rounded key, white label, a slight raised edge; one shared style in the components, not per page. The phone keypad keeps its x key (it is the only way to type x there) and gains x^□. Update the squared-answer hint to "For x squared, press x² or type x^2." unchanged in meaning, adding the power key only if the hint would mislead.
