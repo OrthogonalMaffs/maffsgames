@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): API-AUDITS 3 and 4, SPEC-CLAIM and DIAGRAM-LABEL (report only)
+
+- New scripts/audit-spec.py and audit-diagrams.py. Spec: 10 claims nothing tests, 80 partly, 71 unlinked points ($3.60). Diagrams: 45 findings in 29 games, each with a draft label ($3.24), which also covers API-AUDITS-2 item 4. In decisions.md; nothing changed.
+
 ## 2026-12-20 (home): API-AUDITS 2, READING-AUDIT (report only)
 
 - New scripts/audit-reading.py: 27 resit, Essentials and Year 6 games, the bank's and the page's own sentences; Sonnet flags, Opus re-reads. 32 lines kept, reading-audit-2026-12-20-rd1.md, $0.44 with a discarded first run. Jon approves any wording; nothing changed.
