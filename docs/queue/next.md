@@ -140,6 +140,22 @@ Limits: no spoken audio added for this; no visual change except focus outlines w
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
+## SPEC-LINKS: the spec map claims only what the games test (lane: home; tier: Small)
+
+What: Jon, 20 Dec 2026, 13:15-13:16, from SPEC-CLAIM-AUDIT (docs/audits/spec-claim-audit-2026-12-20-sp1.md). In both spec-map pages (spec-map/index.html and schools/spec-map/index.html, or their one source if generated), and anywhere else the same claims are stored: remove Trig Worms and Trig Wars from A-Level E1–E7; remove Fraction Snap from GCSE N2; remove Probability Paradox from A-Level I1–I3; add Chart Interrogator (its A-Level level) to A-Level I1–I3. The GCSE G20–G21 links for Trig Worms and Trig Wars stay.
+Done when: check-spec-mapping.py passes; the five changes are live; a /updates/ line ("The spec map now links only games that test each point."). Add a docs/todo.md row SAMPLING-GAME (idea, no lane yet): nothing on the site tests sampling (A-Level I1, also Core Maths); a short game, "how was this sample chosen, and what's wrong with it?", for Jon to consider.
+
+## SPEC-GAP-QUESTIONS: six games gain the questions their spec links claim (lane: home; tier: Medium, one game a PR; after SPEC-LINKS)
+
+What: Jon, 20 Dec 2026, 13:15: "add questions" where the game can carry the topic. Each game gets a new round or mode in its own style, at least 20 questions, every answer computed (fixed bank written by a generator script or generated in the page), checked by the game's verifier (add one where the game has none), wrong options named slips, explanations showing the working, KaTeX notation. Merged as part of the game; Jon plays each before its next listing review.
+1. differentiation-duel (A-Level Q4): kinematics by calculus: given s(t) find v(t) or a(t), v or a at a given t, when the object is at rest; polynomial s(t) only.
+2. suvat (A-Level Q4): "Does SUVAT apply?": constant or varying acceleration from a description or an a(t); when it varies, find v by integrating a(t) with an initial condition.
+3. fraction-equivalence (GCSE N10–N11): the yes/no mechanic across forms: fraction against decimal or percentage (3/8 and 0.375; 2/5 and 40%; recurring 1/3 and 0.3 recurring shown properly), with near-miss pairs (3/8 and 0.38).
+4. given-that (Core §3.9): expected frequency on its frequency trees and two-way tables: "of N people, how many would you expect to ...", whole-number answers.
+5. normal-navigator (A-Level L1–L3): a hypothesis-testing stage for a normal mean: hypotheses (one- or two-tailed, the wording says which), the test statistic or the probability, compare with the significance level, conclusion in context. Calculator as the game has now.
+6. probability-paradox (GCSE S4.3): in Fallacy Spotter, averages that mislead: a mean pulled by an outlier, median against mean, an average of averages; the student names the fallacy and the fairer average.
+Done when: each PR's verifier passes with planted faults; the audit's NONE for that claim would now read FULL or PARTIAL; a /updates/ line per game; roster row question counts updated.
+
 ## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
 
 What: Jon, 16 Dec 2026, 09:28: rebuild it, but only "when we're bored and have literally nothing to do"; it matters from September 2027. Unlisted since 6 Oct 2026 (todo 1.71) with 13 open findings in docs/audits/findings/glorious-gantt.yml (1 CRITICAL: node-time keys contradict the drawn network in Level 4 mode A; 7 HIGH) and no verifier; the page carries its correction notice. Before building, write "GANTT-REBUILD starting" in decisions.md: Project Claude writes the spec (generated networks whose times, critical path and floats are computed, never typed) and the seven-field contract first. Relisting stays Jon's (the 1.71 checklist).
