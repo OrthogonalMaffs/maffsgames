@@ -112,7 +112,7 @@ async def run(games, per_level, shots):
                 got += part
                 if why:
                     notes.append('%s: %s' % (level, why))
-            with open(os.path.join(OUT, slug + '.json'), 'w', encoding='utf-8') as f:
+            with open(os.path.join(OUT, slug + '.json'), 'w', encoding='utf-8', newline='') as f:
                 json.dump(dict(slug=slug, samples=got, notes=notes), f, ensure_ascii=False, indent=1)
             print('%-28s %3d samples  %s' % (slug, len(got), '; '.join(notes)[:110]), flush=True)
     try:
