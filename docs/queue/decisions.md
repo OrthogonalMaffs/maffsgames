@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home GAME-WIDTH PR 2: #1180 is Gate green, awaiting "#1180 approved"
+
+What happened: 11 games take the shared width. Four calculator games were taken back out (unit-converter, scale-factor-scaling, sequence-solver, formula-unlocked): at 1100px the calculator no longer docks beside the card at 1366 or 1440.
+Recommends: approve #1180. For later batches: (1) a calculator-game rule in theme.css (a narrower column that leaves room for the dock), and (2) widen the rule to .game-area and .screen pages rather than change their markup.
+Meanwhile: #1180 is not merged.
+
 ## 2026-12-20 home API-AUDITS-2: wrong-option, generator and drawing audits done; two things to rule on
 
 What happened: all report only, reports in docs/audits/ (distractor-, generator- and drawing-audit-2026-12-20-*; on main with the next audit PR).
