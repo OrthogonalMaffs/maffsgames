@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): SPEC-LINKS (branch claude/spec-links)
+
+- Trig Worms and Trig Wars off A-Level E1–E7, Fraction Snap off GCSE N2, Probability Paradox off A-Level I1–I3, Chart Interrogator (A-Level) added there. schools/spec-map is a forwarding page, so one file. SAMPLING-GAME row in todo.
+
 ## 2026-12-20 (home): GAME-WIDTH PR 2, 11 games on the shared width (branch claude/game-width-2, Shared tier)
 
 - The plainest MIGRATED games (one .container, no canvas, drawings or position reads): correlation-or-coincidence, estimation-engine, simultaneous-solver, surd-simplifier, standard-form-blitz, linear-equation-solver, partial-fractions-duel, characteristic-quest, eigenvalue-extractor, eigenvector-engine, matrix-crunch. Each gains data-game-width and loses its own column width. /updates/ line added; data/large-screen.json remeasured.
