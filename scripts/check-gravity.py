@@ -71,6 +71,8 @@ FALLING = re.compile(r'\b(falls?|falling|fell|dropped|drops|thrown|throws|projec
 
 # Every 9.8 or 9.81 outside the four games' banks: (file, a phrase within WINDOW characters of it, kind, reason)
 CLASSIFIED = [
+    ('games/suvat/index.html', 'Gravity alone', 'gravity:alevel',
+     'the "Does SUVAT apply?" practice round (A-Level only): free fall, stated as 9.8'),
     ('games/estimation-golf/index.html', 'An object falls from rest', 'gravity:level4',
      'the Level 4 bank\'s falling object, v = gt'),
     ('games/fermi-lab/index.html', 'Q = P/(\\u03c1g\\u03b7h)', 'gravity:level4',
