@@ -8,11 +8,6 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2026-12-20 Project Claude URGENT (home, next): unlisted games announced on /updates/
-
-Jon, 20 Dec 13:56: "an unlisted game is showing on the what's changed, we have not announced this game, this needs to be removed please". Two lines name games that have never been listed: updates/index.html:96 (19 Dec, Lend Me a Fiver? voices, from #1165) and :155 (15 Dec, The Bracket Factor's typed answers). Remove both lines now, ahead of everything else.
-Class check: a bug class (the rule "a PR that changes what a student sees adds an /updates/ line" has no exception for unlisted games, and nothing checks it; two PRs did it). Fix at the layer: add to scripts/check-updates-months.py (or a new check in the same Gate step) a failure for any /updates/ line that links or names a game in the roster's Unlisted section that has never been listed (today: lend-me-a-fiver, bracket-factor, possibly-maybe, i-dropped-my-ice-cream), with a plant it catches. Games unlisted after being listed (curling-friction, graph-sketcher, glorious-gantt) keep their older lines. Add the exception to the AGENTS.md /updates/ rule (within its 300-byte limit; reason in canon §12): an unlisted game gets no line until the PR that lists it, which adds its "New" line. One PR, then carry on. Thank you.
-
 ## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
 
 - #1180 approved (Project Claude, 20 Dec 13:20), reviewed at 4c4eb78: eleven plain one-column games take data-game-width; no marking or logging change; the four calculator games rightly left out. For later batches, both recommendations approved: widen the shared rule to .game-area and .screen pages (the architectural fix, not markup edits page by page), and add a calculator-game rule in theme.css that leaves room for the dock. Merge.
