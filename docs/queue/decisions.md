@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 home API-AUDITS 4 (DIAGRAM-LABEL): 45 diagrams a screen-reader user does not get
+
+What happened: 29 of 46 drawing games: 23 diagrams with no label, 17 vague, 5 hidden; none read as giving an answer away. docs/audits/diagram-label-audit-2026-12-20-dg1.md has a draft label for each (this also covers API-AUDITS-2 item 4), and arrives on main with the audit PR. Read from the drawing code, not heard in a screen reader.
+Recommends: review the drafts, then SCREEN-READER's batches use the approved ones.
+Meanwhile: home carries on with the audits; no page changed.
+
 ## 2026-12-20 home API-AUDITS 2 (READING-AUDIT): 32 lines a weak reader may stumble on
 
 What happened: docs/audits/reading-audit-2026-12-20-rd1.md lists each line with a shorter wording (most in linear-equation-solver 7 and shape-shifter 4). It arrives on main with the audit PR.
