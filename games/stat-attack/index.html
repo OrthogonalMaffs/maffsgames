@@ -1364,7 +1364,7 @@ const multiplier = 1;
   G.score+=qScore;
   if(G.qPenalties===0) G.scenariosCorrect++;
   $('hudScore').textContent=G.score;
-  mfg('question_answered',{game_slug:'stat-attack',level:G.level,correct:G.qPenalties===0,question_index:G.qIdx+1});
+  mfg('question_answered',{game_slug:'stat-attack',level:G.level,correct:G.qPenalties===0,question_id:q.id,question_index:G.qIdx+1});
 
   const area=$('qArea');
   area.innerHTML=`
