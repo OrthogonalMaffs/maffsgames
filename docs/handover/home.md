@@ -18,6 +18,92 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-20 (home): BRACKET-INTRO-KEYS (branch claude/bracket-intro-keys), Shared, waits for approval
+
+- Judge cards and Jon's lines on the start screen; MaffsExpr's row is x squared, power, ( and ); keypad gains the power key, + moves beside 0; Casio look (.maffs-casio in calculator.css). The game stays unlisted: no /updates/ line.
+
+## 2026-12-20 (home): XMAS-CARD (branch claude/xmas-card)
+
+- Card above Essentials and /christmas/ (noindex), both off from 1 Jan 2027 UK date (christmas/xmas.js). XMAS-REMOVE row in todo. Jon to look once on the live site.
+
+## 2026-12-20 (home): the answer-path check (branch claude/answer-paths)
+
+- `python -X utf8 scripts/play-answer-paths.py --changed` (or `--game SLUG`): run it in every batch PR that edits answer paths, before the next QUESTION-ID batch; `--selftest` plants a missing Next and a throwing handler. Put its NOT REACHED and NOT PLAYED lines in the PR and play those by hand or name the verifier that does.
+- Re-run over #1181, #1182 and #1184's 17 games: all pass. Simultaneous Solver stages 4 and 5 are not driven by it; its verifier passes. Some outcomes were not reached (mostly a right answer in choice games, since options are chosen blind).
+
+## 2026-12-20 (home): SPEC-LINKS (branch claude/spec-links)
+
+- Trig Worms and Trig Wars off A-Level E1–E7, Fraction Snap off GCSE N2, Probability Paradox off A-Level I1–I3, Chart Interrogator (A-Level) added there. schools/spec-map is a forwarding page, so one file. SAMPLING-GAME row in todo.
+
+## 2026-12-20 (home): content rulings from the audits (branch claude/content-rulings)
+
+- Project Claude, 20 Dec: better-value core_044 yearly saving 600.12; higher-power 2^32 wording; distinctly-average divide message for mean questions; test-the-claim 12 Poisson items offer X = n instead of mu = n, with its own slip line; word-problem-decoder two phrases also accept Forming Expressions; equation-builder eb_l4_023 accepts the summand after the limits. Lesson recorded: docs/history/lessons-growth-and-decay-2026-12-20.md.
+
+## 2026-12-20 (home): URGENT, unlisted games off /updates/ (branch claude/updates-unlisted)
+
+- Jon, 13:56. Removed the lines naming Lend Me a Fiver? (19 Dec) and The Bracket Factor (15 Dec). check-updates-months.py fails any line naming a never-listed Unlisted game; AGENTS.md and canon say the line waits for listing.
+
+## 2026-12-20 (home): GAME-WIDTH PR 2, 11 games on the shared width (branch claude/game-width-2, Shared tier)
+
+- The plainest MIGRATED games (one .container, no canvas, drawings or position reads): correlation-or-coincidence, estimation-engine, simultaneous-solver, surd-simplifier, standard-form-blitz, linear-equation-solver, partial-fractions-duel, characteristic-quest, eigenvalue-extractor, eigenvector-engine, matrix-crunch. Each gains data-game-width and loses its own column width. /updates/ line added; data/large-screen.json remeasured.
+- Left on their own width (contract's STOP IF): unit-converter, scale-factor-scaling, sequence-solver, formula-unlocked. At 1100px the calculator can no longer dock beside the card at 1366 or 1440 (Gate, "Calculator docks"). Calculator games need their own rule in theme.css before they can join.
+- Stops at Gate green for Project Claude's "#N approved". Later batches: game-area and screen pages need the rule to cover those classes, a choice for review.
+
+## 2026-12-20 (home): QUESTION-ID-BUILD batch 5, six games (branch claude/question-id-5)
+
+- component-crusher (item id and sub-question), seven-bridges, simultaneous-solver (stage 5 holds its item in fq; its verifier caught q.id there), expectation-station, new-shapes, screening-room. Every name in each call checked to be in scope. Off the warn list; nothing a student sees.
+
+## 2026-12-20 (home): Growth and Decay stuck after a wrong multiple-choice answer (branch claude/growth-decay-mcq)
+
+- My fault in #1182: checkMCQ's wrong-answer question_id named sqNum, which that function does not have, so it threw before MaffsNext mounted. Fixed to q.id+'-mcq'; reproduced before and after. The verifier never takes that path. Rule for the question_id batches: play a right and a wrong answer at every edited call site, not only run the verifiers.
+
+## 2026-12-20 (home): QUESTION-ID-BUILD batch 4, nine games (branch claude/question-id-4)
+
+- question_id at the call site, from the bank's own item id: estimation-engine, linear-equation-solver, stat-attack, test-the-claim, gradient-hunter, growth-and-decay (the sub-question added), wrong-on-the-internet, truth-buster, spot-the-error. Off scripts/question-id-warn.json. No new field, nothing a student sees. chart-interrogator left: its comparison question has no item id.
+
+## 2026-12-20 (home): ANALYTICS-FIELDS batch 7 (branch claude/analytics-fields-7)
+
+- prime-factorisation (new cleanCount: numbers with no wrong tap), quadratic-factoriser, stat-attack and test-the-claim send questions_correct; accuracy dropped. NOT_YET is 4: fermi-lab, higher-power and trig-wars need a ruling on what "correct" counts; glorious-gantt (unlisted) logs several answers a question and waits for GANTT-REBUILD.
+
+## 2026-12-20 (home): API-AUDITS-2, DISTRACTOR, GENERATOR and DRAWING (report only)
+
+- New scripts/audit-distractors.py, capture-generators.py and audit-generators.py. Two things for a ruling, in decisions.md (mu/lambda in Test the Claim; a Distinctly Average feedback line). Spend on all of today's audits about $38 of the $90.
+- Traps: data/banks is a local copy and goes stale after a page change (rerun extract-banks first); a screen scrape must say which item a right/wrong mark belongs to (a bare mark gave five false faults).
+
+## 2026-12-20 (home): API-AUDITS 3 and 4, SPEC-CLAIM and DIAGRAM-LABEL (report only)
+
+- New scripts/audit-spec.py and audit-diagrams.py. Spec: 10 claims nothing tests, 80 partly, 71 unlinked points ($3.60). Diagrams: 45 findings in 29 games, each with a draft label ($3.24), which also covers API-AUDITS-2 item 4. In decisions.md; nothing changed.
+
+## 2026-12-20 (home): API-AUDITS 2, READING-AUDIT (report only)
+
+- New scripts/audit-reading.py: 27 resit, Essentials and Year 6 games, the bank's and the page's own sentences; Sonnet flags, Opus re-reads. 32 lines kept, reading-audit-2026-12-20-rd1.md, $0.44 with a discarded first run. Jon approves any wording; nothing changed.
+- Limit: page sentences are read from source, so a sentence assembled from fragments is read in pieces.
+
+## 2026-12-20 (home): API-AUDITS 1, second FEEDBACK-AUDIT run (report only)
+
+- 2,071 questions on the games added since 18 Dec, $6.51 with the Higher Power rerun. Two real wording faults (Better Value's yearly saving, Higher Power's 32-bit line) and 12 Spot the Error phrase items; reports feedback-audit-2026-12-20-fb2*.md. No bank changed.
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 16; audit-script faults fixed
+
+- word-problem-decoder 114 and component-crusher 104 solved ($0.41 with a rerun). Two arguable decoder phrases, in decisions.md.
+- Fixed: the audit no longer strips plain text such as "1/10 < 1/2" as a tag, and the feedback audit sends every accepted answer.
+- Every bank with stored answers is now audited. Left: generated games (GENERATOR-AUDIT) and drawn questions (DRAWING-AUDIT).
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 15
+
+- simultaneous-solver, i-dropped-my-ice-cream, estimation-golf solved ($0.33); five banks by computation.
+- No new fault. glorious-gantt's open findings (6 Oct, unlisted) confirmed. No bank changed.
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 14
+
+- better-value 90, circle-theorem-spotter 55, equation-builder 120 solved; gradient-hunter 45 and stat-attack 36 by computation. $0.43.
+- One lead (Equation Builder's sigma order), in decisions.md. No bank changed.
+
+## 2026-12-20 (home): Test the Claim direction wording; Boolean Blitz lead withdrawn
+
+- N4, N7, N11 and P10 now state the direction, in Project Claude's words; keys unchanged.
+- Batch 7's Boolean Blitz lead was wrong: the page marks AB + BC right beside B(A + C) (Jon, 9 Oct; verify-boolean-blitz.py requires it). No change to that bank. Check a page's marking before reporting an equal distractor.
+
 ## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 13 (branch claude/answer-audit-widen-13, Medium tier)
 
 - audit-answers.py gained factor-theorem (a typed "expression" kind, order of factors ignored) and truth-will-set-you-free; audit-computed.py gained truth tables and expected-damage. Report docs/audits/answer-audit-2026-12-20-b13.md: no fault; $0.21, audit spend about $12.7 of the $90 cap.
@@ -86,65 +172,4 @@
 - Choices the contract left open, for review: onChange fires for a person's taps and drags, not for set() (so a game can call set() from its own handler); flash() clears to 0 when it ends and is locked meanwhile; cover(row, from, to) covers beads from..to at their current positions and follows them when the row moves; the colours are --tomato and --white on --ink (4.94:1 and 16.62:1 from site.css's table).
 - I ran verify-rekenrek.py --check and --selftest locally, once each (one new component's own verifier, not a verifier set); both pass.
 - No /updates/ line: no game uses it yet.
-
-## 2026-12-17 (home): MN-CORE PR 3, MAFFSSPEAK (branch claude/mn-core-3, Shared tier)
-
-- schools/assets/speak.js: MaffsSpeak (init({button}), available, onChange, say, hush), extracted from the two identical copies in Sums in Disguise and Some Thingies with the rules unchanged. Both games load it, call init, and keep their own toRead(); their local hush()/speak() now call MaffsSpeak, so every call site is as before.
-- Checked with a node stub of speechSynthesis (12 cases: remote-only voice hides the button and says nothing; en-GB, then English, then any local; re-pick on voiceschanged; onChange only on a change; say cancels first; pagehide hushes; no speechSynthesis at all). Not a CI check: the contract names none for this PR.
-- No /updates/ line: what students see and hear is unchanged.
-- Per Jon, no verifiers run locally.
-
-
-## 2026-12-18 (home): QUESTION-ID-BUILD batch 4 (branch claude/question-id-build-4, Medium tier)
-
-- 6 more pages off `scripts/question-id-warn.json` (now 67): formula-forge, formula-unlocked, maths-court, terrible-advice, word-problem-decoder (each `question_answered` carries `question_text` built from what the page shows for that question, read from the question held before marking, so a right and a wrong answer give the same id) and correlation-or-coincidence (a call-site `question_id: q.id`: every scenario already has its own id, A1, A2 and so on, the stable mechanism the survey prefers). terrible-advice's two calls and maths-court's two both carry it; word-problem-decoder holds the passage and phrase before `phraseIndex` moves on.
-- Left on the list on purpose: complex-converter (the cloud lane's CALC-ELEVEN is changing it, and it has a sketch mode with a different question); wrong-on-the-internet (two stages per question).
-- Checks run: check-question-id (53 sites name their question; selftest 12/12), check-warn-lists, and `node --check` on every inline script of the six pages. The per-game verifiers are left to the Gate.
-
-## 2026-12-17 (home): QUESTION-ID-BUILD batch 3 (branch claude/question-id-build-3, Medium tier)
-
-- 6 pages of the one menu-and-options template off `scripts/question-id-warn.json` (now 73): characteristic-quest, dimension-checker, eigenvalue-extractor, eigenvector-engine, scale-factor-scaling, unit-converter. Each `question_answered` now carries `question_text` built from the fields the page shows for that question (the prompt and its context or section, or the matrix and lambda for the two eigen games), read from the question held before marking, so a right and a wrong answer give the same id. analytics.js hashes it; the text is never sent. Nothing a student sees changes.
-- Checks run: check-question-id (46 sites name their question; selftest 12/12), check-warn-lists. The per-game verifiers are left to the Gate.
-
-## 2026-12-18 (home): QUESTION-ID-BUILD batch 5 (branch claude/question-id-build-5, Medium tier)
-
-- 4 more pages off `scripts/question-id-warn.json` (now 69 on this branch's base): spot-the-muppet (who gives the advice | the advice, both calls), boolean-blitz (the expression), better-value (the scenario | the two options' labels) send `question_text`; equation-builder sends `question_id: currentQ.id` (every question has its own id; the stable mechanism).
-- Checks run: check-question-id, check-warn-lists, `node --check` on each page's inline scripts. The per-game verifiers are left to the Gate.
-
-## 2026-12-17 (home): MN-CORE PR 2, THREE LEVELS (branch claude/mn-core-2, Shared tier)
-
-- reception, year1, year2 added to the one table of levels (youngest first; older orders +3), to the roster labels, to firebase-leaderboard.js LEVEL_NAMES and (as not-shown pills, with the reason) to check-level-table.py. Colours measured: --rec #be185d (white 6.04, on paper 5.65), --yr1 #0f766e (5.47, 5.13), --yr2 #a16207 (4.92, 4.61); canon section 3.1 and site.css carry them; section 4.5 names the levels; section 12 THREE-LEVELS.
-- No filter chip, no game, no /updates/ line (nothing a student sees changes). Read from the table, so check-theme, check-level-logged and audit-register took the new levels with no edit.
-- Per Jon, only check-level-table, check-theme and check-level-logged run locally.
-- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-17 (home): ANALYTICS-FIELDS batch 6 (branch claude/analytics-fields-6, Small tier, from docs/queue/next.md)
-
-- Six more games' `game_completed` send `questions_correct` in place of `accuracy`: graph-sketcher (G.correctIQs), growth-and-decay (G.correctSQs), suvat, tax-theft, trig-worms (their own correct counters) and percentage-flip (`correct`). NOT_YET 15 to 9: fermi-lab, glorious-gantt, higher-power, prime-factorisation, quadratic-factoriser, regression-rumble, stat-attack, test-the-claim, trig-wars (each needs a rule or a look: stat-attack and trig-wars count scenarios or shots, not questions).
-- Fault of mine, fixed here: my #1120 merge left conflict markers in this file (HC-FACTOR-SIGNS and batch 5 entries); removed, both entries kept.
-- Per Jon (16 Dec), the per-game verifiers are left to the Gate. check-analytics-fields --check and --selftest pass.
-
-## 2026-12-16 (home): MN-CORE PR 1, LEVELS-ONE-TABLE (branch claude/mn-core-1, Shared tier, from docs/queue/next.md)
-
-- Contract saved verbatim: docs/handover/contracts/2026-12-16-mn-core.md. This is PR 1 of 4 (LEVELS-ONE-TABLE, THREE LEVELS, MAFFSSPEAK, MAFFSREKENREK); each stops at Gate green for Project Claude's "#N approved".
-- scripts/roster-levels.json gains the one table `levels` (key, label, order, palette; l4 an alias of level4). check-level-logged.py, check-theme.py and audit-register.py read it. New scripts/check-level-table.py (CI, selftest with a planted missing key, a planted wrong label and a planted level in no copy) checks firebase-leaderboard.js LEVEL_NAMES and the hub's allLevels. Canon §12 LEVELS-ONE-TABLE lists the copies found and which stay (check-meta.py's teacher words, check-resit-page.py, check-ugh-stats.py, LEVEL_LABELS history).
-- Two departures to look at: (1) the hub's pill list has no alevel2, level3 or l4 pill today; adding them would change what a student sees, so the check carries a PILLS_NOT_SHOWN list with the reason instead of failing (the contract says fail when a copy lacks a table level). (2) audit-register.py's LEVEL_RANK now also ranks L3 (7, after Further) where it ranked unknown (9): an ordering of the audit's own lists only.
-- Per Jon (16 Dec), no verifiers run locally beyond check-level-table (--check and --selftest), check-level-logged (--check and --selftest) and check-theme.
-- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-16 (home): HC-FACTOR-SIGNS (branch claude/hc-factor-signs, Medium tier, from docs/queue/next.md)
-
-- Rounds 5 and 6 of The HC Factor: the sign case is now the kind (`pos`, `neg`, `mix`), so a game of six has exactly two of each (the first three used to be all c < 0 in 17% of games). The sign options and every reason say "positive" and "negative" instead of + and -, and the words lead on each sign button (bold, 1.2rem), the brackets follow smaller and muted.
-- Every round's bank is now the whole set of distinct questions its generator can make, enumerated by key with a fixed seed: 144, 306, 300 (round 3 has more than 500), 171, 162, 162 (45 both positive, 45 both negative, 72 one of each). Board keys and marks unchanged.
-- The one-apart line (round 6), for the 34 questions with a 1 or -1 among their numbers, states the true rule (Project Claude's answer, 16 Dec): c < 0 and b one less than c: "Spot it: c is negative and b is one less than c (8 and 9, ignoring the signs), so the numbers are 1 and 9."; c > 0 and b one more than c: "Spot it: b is one more than c (10 and 9), so the numbers are 1 and 9." It is the first worked line and leads the final feedback. The two x² ± 5x + 6 questions (numbers 2 and 3) show Jon's warning instead, first: "Careful: 5 and 6 are one apart, but here the numbers are 2 and 3, not 1 and 6. Check: ..." (negatives in the check for x² - 5x + 6). My first reading of the brief's rule was wrong for those two; the decisions entry is answered and deleted.
-- scripts/verify-hc-factor.py: bank sizes (and each size printed), sign cases from the printed roots (45/45/72), two of each in every session, the words, the trick and the warning in both directions with the exact lines; five new plants (a sign case named with + and -, the trick on the 5, 6 case, the warning on every |b| = 5 question, the line's direction reversed, an unbalanced round).
-- Fault of mine, fixed in the PR: the verifier's old "a session of one kind only" check reads a question's kind from its key prefix, and rounds 5 and 6 keys all start "fac", so the Gate's Content verifiers failed it; rounds 5 and 6 are now judged by the sign-case check (two of each per session) alone. Per Jon (16 Dec) I did not run the verifier; I ran only its per-question checks over all 1,245 bank questions from a node dump (0 findings), the case counts and sessions (45/45/72, two of each), and the three new plants (all caught). The Gate runs the rest; the larger banks make the verifier's marking probes about 8 times more numerous, so its time per shard is the thing to watch.
-- Unlisted game: no /updates/ line.
-- Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-16 (home): ANALYTICS-FIELDS batch 5 (branch claude/analytics-fields-5, Small tier, from docs/queue/next.md)
-
-- Eleven more games' `game_completed` send `questions_correct` in place of `accuracy`: matrix-crunch, partial-fractions-duel, proof-builder, proportion-blaster, sequence-solver, standard-form-blitz, surd-simplifier and trig-identity-duel (correctCount); normal-navigator, scale-factor-scaling and unit-converter (correctN). NOT_YET 26 to 15.
-- Left on NOT_YET: fermi-lab (green steps, not questions), higher-power (streak mode, no count), prime-factorisation (its `accuracy` is questions reached over total, not right answers: needs a look at which variable counts right ones), and the games with bigger or unlisted pages (glorious-gantt, graph-sketcher, growth-and-decay, quadratic-factoriser, regression-rumble, stat-attack, suvat, tax-theft, test-the-claim, trig-wars, trig-worms, percentage-flip).
-- Per Jon (16 Dec), the per-game verifiers are left to the Gate. check-analytics-fields --check and --selftest pass.
 

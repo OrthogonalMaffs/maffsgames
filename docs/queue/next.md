@@ -8,11 +8,6 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 ## In progress (home)
 
-## ANSWER-AUDIT-WIDEN: the answer audit on the remaining listed games (lane: home; tier: Medium)
-
-What: Jon ruled (14 Dec 2026): run the 29 Nov answer audit (docs/audits/answer-audit-2026-11-29.md, its method and scripts) on the remaining listed games with banks, a few games a PR. Any disagreement or unclear answer goes in decisions.md for Project Claude first; nothing in a bank changes in these PRs.
-
-
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -45,6 +40,34 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
 
+
+## XMAS-CARD: Jon's Christmas card on the home page until 1 January (lane: home; tier: Small; now, before other home items)
+
+What: Jon, 20 Dec 2026, 16:25: "keep that on there until January 1st please. It can be a little card above essentials, not more than half the width of the current essentials one." (1) A small card on the home page (index.html) directly above the Essentials panel (the FEATURE PANELS block, around line 439), at most half the Essentials panel's width at every screen size (full width on a phone is fine only if half would be unreadable; then say so in the PR), in the portal's look (Outfit, white surface, navy and teal; no emoji). The card holds the heading "Merry Christmas from MaffsGames", the personal message and its sign-off, and a link "The Maths of Christmas →" to a new page /christmas/ holding the rest. (2) /christmas/ carries the whole text below, verbatim, in the site's page look, with noindex, and links to /games/fermi-lab/. (3) Both disappear on 1 January 2027 by themselves: the card renders only while the UK date is before 2027-01-01 (one date constant), and /christmas/ then shows one line, "Christmas is over. See you next year." with a link home. Add a docs/todo.md row XMAS-REMOVE (home, January 2027): delete the card, its date code and /christmas/ (dead code goes). No new data collection; no analytics events beyond the page's existing ones. A dated /updates/ line: "20 Dec 2026: a Christmas message on the home page, with the maths of the Twelve Days of Christmas."
+
+Text (Jon's, approved 20 Dec 16:25; "**" marks bold; keep the line breaks):
+
+Card:
+Merry Christmas from MaffsGames
+To every teacher who shared us with their department, and every student who answered a question they were dreading: thank you. Get some rest. The maths will still be here in January, and so will we.
+Jon
+
+/christmas/ page:
+The Maths of Christmas: what did True Love actually send?
+Each verse repeats every gift before it, so by day twelve you've received **364 gifts**, including **184 birds** and **12 pear trees**.
+**What it costs.** An American bank prices the song every year. Buying all 364 gifts in 2026 comes to **$223,602.76**, about **£167,000**. The ten lords a-leaping are the dearest, at around $17,000 a set. They're not cheap to leap.
+**Where you'd keep the birds.** Since 2024, anyone keeping birds in Great Britain must register them with the government's Animal and Plant Health Agency, even a single pet hen. You'd be filling in the form for 50 or more. The legal minimum for a free-range hen is 4 m² of outdoor space each. At that rate the 184 birds need **736 m²**, nearly three tennis courts. The swans would also like a lake.
+**About those swans.** Wild mute swans are protected by law, so you can't just keep them. And the King can claim any unmarked mute swan on open water. Your 42 swans may be his.
+**How heavy is a pear tree?** We couldn't find anyone who has weighed one, so we estimated it: a trunk about 40 cm across and 3 m tall, plus branches and roots, at roughly a tonne per cubic metre of fresh wood. That's **about a tonne a tree**, so **12 tonnes of pear tree** over the twelve days.
+**How did it arrive?** The song was first printed in the 1780s, when a horse and cart might carry a tonne. That's a cart a day just for the trees, with the geese walking behind. Today you'd need a lorry, and a very patient driver.
+How many carts, exactly? That's a Fermi question: break it into steps and estimate each one. [Try one in Fermi Lab →] (link to /games/fermi-lab/)
+
+Done when: the card shows above Essentials at 1366 px and 375 px with screenshots in the PR; a test with the date set to 2027-01-01 shows no card and the closing line on /christmas/; phone fit and the home page checks pass; merged; Jon looks once on the live site.
+
+## BRACKET-INTRO-KEYS: The Bracket Factor introduces its judges; Casio-style power keys (lane: home; tier: Shared; next, before The Bracket Factor is listed)
+
+What: Jon, 20 Dec 2026, 15:34-15:36, after playing it. (1) The judges are never introduced: on the start screen show the three judge cards (as in play) with one line under each, Jon-approved, verbatim: BRENDA "Cries at everything. Especially brackets."; DAVE "Says 'mate' a lot. Knows his factors."; CALC "A calculator. Was told this was a singing contest." Fix the start text's out-of-date "with x² and brackets on the phone keypad" (the keys now show on every device). (2) The key row under MaffsExpr's box (schools/assets/expr-input.js, QKEYS) becomes x², x^□ (a power key: inserts ^ and leaves the cursor for the exponent, labelled as Casio does, x with a small box), ( and ); the x key goes (a keyboard types x). (3) Every power and algebra key, in that row and in MaffsKeypad's algebra row (schools/assets/keypad.js), looks like a Casio fx-83GT key: charcoal rounded key, white label, a slight raised edge; one shared style in the components, not per page. The phone keypad keeps its x key (it is the only way to type x there) and gains x^□. Update the squared-answer hint to "For x squared, press x² or type x^2." unchanged in meaning, adding the power key only if the hint would mislead.
+Done when: verify-hc-factor (or its renamed verifier), the expr-input and keypad checks pass with a plant for the missing x^□ key; screenshots of the start screen and both key rows (1366 px and 375 px) in the PR; Project Claude approves (Shared); Jon looks once more, then lists it. No /updates/ line (unlisted).
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
@@ -126,30 +149,12 @@ Done when: the "aa" known-failures list is empty or each remaining entry is expl
 
 What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
 
-## API-AUDITS: four more audits on the API credit, after ANSWER-AUDIT-WIDEN (lane: home; tier: Medium, one PR each)
-
-What: Jon, 17 Dec 2026, 16:40: "do them all if we have the credits we might as well use them please". The Console shows $98.84 of API credit, auto-reload off, a new $100 on 4 Jan 2027. Run on the same machinery as scripts/audit-answers.py (its key handling, its raw-results folder under data/audit/, its report under docs/audits/), Sonnet first and Opus only on what Sonnet flags, through the Batch API where the script can (half price). One shared cap for ANSWER-AUDIT-WIDEN, these four and API-AUDITS-2: $90 in total (raised from $60, Jon, 18 Dec 2026); print the estimate before each run and stop and report in decisions.md if the next run would pass the cap. Every audit is report-only: findings go in its docs/audits/ report and a summary in decisions.md for Project Claude; nothing in a bank, a page or the spec map changes in these PRs. A finding is a lead, not a verdict. Order:
-1. FEEDBACK-AUDIT: for every listed game with a bank, check that each item's worked working, named-slip lines and Why text agree with the marked answer and with each other (a right answer beside a wrong explanation is the fault sought). Same game list and field map as the answer audit.
-2. READING-AUDIT: for the Essentials and resit-strand games and the Year 6 games, every question and feedback line: flag sentences above roughly a Year 6 reading age, rare words, and long setups that hide the maths; suggest a shorter wording for each (Jon approves wording; nothing is changed).
-3. SPEC-CLAIM-AUDIT: for each listed game, compare the specification points the site claims for it (the spec map and the game's own page) with its questions, and list over-claims (a point claimed with no question that tests it) and clear omissions.
-4. DIAGRAM-LABEL-AUDIT: every drawn diagram (SVG) in listed games: does it have an accessible label, and does the label say what the picture shows? Static pages read directly; generated diagrams sampled from the bank or generator.
-Done when: each audit has its report and decisions.md summary, the total spend is recorded in each report, and the cap held.
-Limits: the key never printed, logged or committed; no new data collection (the audits read the repo only); no paid run beyond the cap without Jon.
-
 ## EMAIL-ANSWERS-SPLIT: the daily email's "Questions answered" matches the Dashboard (lane: either; tier: Small)
 
 What: Jon, 18 Dec 2026, 11:42-11:43. The daily email (docs/apps-script-endpoint.js, the OVERVIEW block, "Questions answered: " + answers.length, about line 421) counts every question_answered row, escape-room tries and Trig Wars shots included; the Dashboard's Daily Activity counts only question and puzzle games (rptCountsAnswers, line 165). Jon saw the two disagree on an escape-room-heavy day.
 Change: in the email, "Questions answered" counts only rows whose kind passes rptCountsAnswers (the same rptKind lookup the Dashboard uses; no slug list), and two new lines follow it: "Escape-room attempts: N" (kind room) and, only when non-zero, "Trig Wars shots: N" (kind shot, by kind, not by slug). Nothing else in the email or the Dashboard changes.
 Done when: on the same day's rows, the email's "Questions answered" equals the Dashboard's Daily Activity figure for that date; a test or the script's own self-check (whichever the file already uses) covers the three counts; the PR says that Jon must redeploy the Apps Script for it to take effect (he already owes a redeploy for the answer counts, so one redeploy covers both).
 Limits: no new data collected; no change to doPost or the sheet's columns.
-
-## API-AUDITS-2: what the first audits could not reach (lane: home; tier: Medium, one PR each; after API-AUDITS)
-
-What: Jon, 18 Dec 2026, 16:45-16:50 ("every tool given to those struggling students to succeed without dumbing down the maths"). Same machinery, rules and shared $90 cap as API-AUDITS; report-only; findings to decisions.md for Project Claude. First fix the two audit-script faults found on 18 Dec (decisions.md: send every accepted answer; never strip plain text as HTML).
-1. GENERATOR-AUDIT: the ~30 games whose questions are generated in the page (no bank). Run each generator (node, its own seed handling) to capture about 100 questions per game with answer, options and working, and send them through the answer audit and the feedback audit. Say per game how the sample was drawn.
-2. DRAWING-AUDIT: the questions skipped for drawings (137 so far, plus the generators' drawings): render each question's picture with the page's own drawing code, headless, and send image and text: does the picture match the question's numbers, are labels on the right parts, is it drawn to the stated sizes where the page claims to be.
-3. DISTRACTOR-AUDIT: for every multiple-choice item, is any option marked wrong also correct, or correct on a reasonable reading? (The answer audit checks the marked answer only.)
-4. DIAGRAM-LABELS-DRAFT: for each diagram the DIAGRAM-LABEL-AUDIT finds unlabelled or wrongly labelled, draft the accessible label (what the picture shows, in plain words, never the answer); drafts go in the report for review, not into pages.
 
 ## SCREEN-READER: every game usable with a screen reader and a keyboard (lane: cloud; tier: Shared for the check, Small batches for fixes)
 
@@ -162,6 +167,22 @@ Limits: no spoken audio added for this; no visual change except focus outlines w
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
+
+## SPEC-LINKS: the spec map claims only what the games test (lane: home; tier: Small)
+
+What: Jon, 20 Dec 2026, 13:15-13:16, from SPEC-CLAIM-AUDIT (docs/audits/spec-claim-audit-2026-12-20-sp1.md). In both spec-map pages (spec-map/index.html and schools/spec-map/index.html, or their one source if generated), and anywhere else the same claims are stored: remove Trig Worms and Trig Wars from A-Level E1–E7; remove Fraction Snap from GCSE N2; remove Probability Paradox from A-Level I1–I3; add Chart Interrogator (its A-Level level) to A-Level I1–I3. The GCSE G20–G21 links for Trig Worms and Trig Wars stay.
+Done when: check-spec-mapping.py passes; the five changes are live; a /updates/ line ("The spec map now links only games that test each point."). Add a docs/todo.md row SAMPLING-GAME (idea, no lane yet): nothing on the site tests sampling (A-Level I1, also Core Maths); a short game, "how was this sample chosen, and what's wrong with it?", for Jon to consider.
+
+## SPEC-GAP-QUESTIONS: six games gain the questions their spec links claim (lane: home; tier: Medium, one game a PR; after SPEC-LINKS)
+
+What: Jon, 20 Dec 2026, 13:15: "add questions" where the game can carry the topic. Each game gets a new round or mode in its own style, at least 20 questions, every answer computed (fixed bank written by a generator script or generated in the page), checked by the game's verifier (add one where the game has none), wrong options named slips, explanations showing the working, KaTeX notation. Merged as part of the game; Jon plays each before its next listing review.
+1. differentiation-duel (A-Level Q4): kinematics by calculus: given s(t) find v(t) or a(t), v or a at a given t, when the object is at rest; polynomial s(t) only.
+2. suvat (A-Level Q4): "Does SUVAT apply?": constant or varying acceleration from a description or an a(t); when it varies, find v by integrating a(t) with an initial condition.
+3. fraction-equivalence (GCSE N10–N11): the yes/no mechanic across forms: fraction against decimal or percentage (3/8 and 0.375; 2/5 and 40%; recurring 1/3 and 0.3 recurring shown properly), with near-miss pairs (3/8 and 0.38).
+4. given-that (Core §3.9): expected frequency on its frequency trees and two-way tables: "of N people, how many would you expect to ...", whole-number answers.
+5. normal-navigator (A-Level L1–L3): a hypothesis-testing stage for a normal mean: hypotheses (one- or two-tailed, the wording says which), the test statistic or the probability, compare with the significance level, conclusion in context. Calculator as the game has now.
+6. probability-paradox (GCSE S4.3): in Fallacy Spotter, averages that mislead: a mean pulled by an outlier, median against mean, an average of averages; the student names the fallacy and the fairer average.
+Done when: each PR's verifier passes with planted faults; the audit's NONE for that claim would now read FULL or PARTIAL; a /updates/ line per game; roster row question counts updated.
 
 ## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
 

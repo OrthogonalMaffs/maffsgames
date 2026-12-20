@@ -335,9 +335,11 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 
 ## 5. Parked, deliberately
 
+- SAMPLING-GAME (idea, no lane): nothing on the site tests sampling (A-Level I1, also Core Maths). A short game, "how was this sample chosen, and what's wrong with it?", for Jon to consider.
 - `MaffsOptions.build()` retrofit (~29 games hand-rolling option assembly), for a down-time
   window only (canon §8.2c) — not a platform sweep.
 - Certificates (Phase 1b), teacher portal (Phase 2).
+- XMAS-REMOVE (home, January 2027): delete the Christmas card on index.html, its date code and /christmas/ (and its check-publish-scope and ci-deps KNOWN_TOP entries).
 
 ## 6. Jon — decisions and manual tasks
 

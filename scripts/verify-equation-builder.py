@@ -114,8 +114,9 @@ SPECIAL = {
                          'arrangement is accepted and evaluating the second integral is not'},
     'eb_l4_021': {'fixed': ('key',),
                   'why': 'a definite integral built from two tiles: the key only'},
-    'eb_l4_023': {'fixed': ('key', 'r0'),
-                  'why': 'sigma notation: from r = 1 or r = 0 (the r = 0 term of r squared is 0, same sum)'},
+    'eb_l4_023': {'fixed': ('key', 'r0', 'limits', 'limits_r0'),
+                  'why': 'sigma notation: from r = 1 or r = 0 (the r = 0 term of r squared is 0, same sum), the summand '
+                         'after or before the limits (Project Claude, 20 Dec 2026)'},
     'eb_l4_033': {'fixed': ('key',), 'why': 'a matrix gap-fill: one operator slot, only the key is right'},
     'eb_gcse_031': {'fixed': ('key',), 'why': 'a plus-or-minus gap-fill: one operator slot, only the key is right'},
     'eb_gcse_039': {'fixed': ('key',), 'why': 'two = signs in one answer: only the key tile gives the right root'},
@@ -477,6 +478,9 @@ def fixed_variants(q, which):
             out.append(tuple(r + [EQ] + l))
         elif w == 'r0':
             out.append(tuple('r=0' if t == 'r=1' else t for t in key))
+        elif w in ('limits', 'limits_r0'):   # sigma, then the limits, then the summand
+            seq = (key[0],) + key[2:] + (key[1],)
+            out.append(tuple('r=0' if w == 'limits_r0' and t == 'r=1' else t for t in seq))
     return out
 
 

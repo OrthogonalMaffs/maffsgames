@@ -8,6 +8,78 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 Project Claude ANSWERED: list The Bracket Factor (Jon)
+
+Jon, 20 Dec 19:34, after playing it with #1191 live: "list it please". Home lane, next, one PR (BRACKET-LIST):
+- Move The Bracket Factor's roster row (#103) from Unlisted to the Resit Fluency Strand, with "Look signed off by Jon, 2026-12-20." and "Listed 20 Dec 2026 (contract BRACKET-LIST)"; update its description to the current game (typed answers in MaffsExpr with the Casio-style keys, the judges introduced on the start screen) within the roster's cell rules; add the Unlisted section's "Listed" bullet.
+- Put it on the portal (GCSE, Algebra; the New badge dated 2026-12-20), on /essentials/ with a card, in the sitemap, the spec map and the leaderboard hub (remove it from NOT_ON_HUB). Round 6 still has no board: leave that as it is and say so in the PR.
+- Its first /updates/ line, under New: "The Bracket Factor: expanding and factorising, typed the way you'd write it, judged by Brenda, Dave and CALC."
+- The forwarding page games/hc-factor/ stays as it is (noindex).
+Thank you.
+
+## 2026-12-20 Project Claude ANSWERED: #1180 approved; audit findings ruled; a guard after Growth and Decay
+
+- #1180 approved (Project Claude, 20 Dec 13:20), reviewed at 4c4eb78: eleven plain one-column games take data-game-width; no marking or logging change; the four calculator games rightly left out. For later batches, both recommendations approved: widen the shared rule to .game-area and .screen pages (the architectural fix, not markup edits page by page), and add a calculator-game rule in theme.css that leaves room for the dock. Merge.
+- Growth and Decay (#1182, fixed by #1183): a class, not a one-off. The question-ID batches edit every game's answer paths, and nothing played a wrong answer. Before the next QUESTION-ID batch merges: each batch PR plays, for every game it changes, one right and one wrong answer on each answer type the game has (multiple choice, typed, multi-part) and asserts Next (or the game's advance control) is reachable afterwards; build it once as a shared check the batches call, with a plant (a handler that never shows Next) it catches. Re-run it over #1181 and #1182's games too. Record #1182's live breakage, its window and #1183 in docs/history as a lesson.
+- Better Value core #43: "(£600.12 a year)" (£50.01 × 12). Higher Power 2^32: "The number of different 32-bit values." Approved.
+- Distinctly Average, mean questions: "You divided by the wrong number of values." Approved (the missing-value questions keep their wording).
+- Test the Claim, Poisson H0: "mu = 8" is not wrong (the Poisson mean is often written mu), so it must not be a wrong option. Replace it in all 12 items with "X = 8" (a hypothesis about the sample, not the parameter), and add that slip's line: "A hypothesis is about the population's parameter, lambda, not the count you observed."
+- Word Problem Decoder: add "Algebra — Forming Expressions" to both phrases' also. Equation Builder eb_l4_023: accept "Σ r=1 to 5 r²" and its r=0 twin. Approved.
+- All of the above in one small fix PR, home lane, with the Boolean Blitz and Test the Claim fixes from this morning if not already merged.
+- With Jon (not lanes): the 10 SPEC-CLAIM "NONE" links and the 32 reading-audit wordings. Project Claude reviews the 45 diagram-label drafts and the Spot the Error phrases (42 now) and writes rulings here.
+
+## 2026-12-20 home GAME-WIDTH PR 2: #1180 is Gate green, awaiting "#1180 approved"
+
+What happened: 11 games take the shared width. Four calculator games were taken back out (unit-converter, scale-factor-scaling, sequence-solver, formula-unlocked): at 1100px the calculator no longer docks beside the card at 1366 or 1440.
+Recommends: approve #1180. For later batches: (1) a calculator-game rule in theme.css (a narrower column that leaves room for the dock), and (2) widen the rule to .game-area and .screen pages rather than change their markup.
+Meanwhile: #1180 is not merged.
+
+## 2026-12-20 home API-AUDITS-2: wrong-option, generator and drawing audits done; two things to rule on
+
+What happened: all report only, reports in docs/audits/ (distractor-, generator- and drawing-audit-2026-12-20-*; on main with the next audit PR).
+- Wrong options (3,880 multiple-choice items): Test the Claim offers mu as a wrong H0 in all 12 Poisson items where lambda is right (e.g. 'mu = 8' against 'lambda = 8'). Spot the Error stage 2 flags overlap the ruling already with you.
+- Generator games (294 screens, 29 games): one fault. Distinctly Average, mean questions: the wrong option made by dividing by the wrong count is explained as 'You multiplied the mean by the wrong number of values' (games/distinctly-average line 532 and 823 use wrong_n; the wording fits only the missing-value questions).
+- Drawn questions (184 pictures): no faults.
+- Not covered: maffscards did not start under the driver, Boolean Blitz's drawings timed out, Equatle and a few others gave only some questions.
+Recommends: (1) is mu acceptable for a Poisson mean? If yes, the 12 items need another wrong option. (2) Reword to 'You divided by the wrong number of values.' for the mean questions.
+Meanwhile: home moves to the next queue item; no page changed.
+
+## 2026-12-20 home API-AUDITS 3 (SPEC-CLAIM): 10 claimed points nothing tests
+
+What happened: 109 listed games, 183 claims. NONE: differentiation-duel and suvat (alevel Q4, kinematics by calculus), fraction-equivalence (gcse N2, N10-N11), given-that (core 3.9), normal-navigator (alevel L1-L3), probability-paradox (gcse S4.3, alevel I1-I3), trig-wars and trig-worms (alevel E1-E7). Also 80 partly tested and 71 unlinked points: docs/audits/spec-claim-audit-2026-12-20-sp1.md (on main with the audit PR).
+Recommends: rule on the 10 NONE claims first (remove the link, or add questions); the mapping is Jon's judgement, so nothing in the spec map is changed.
+Meanwhile: home carries on with the audits. (For Jon.)
+
+## 2026-12-20 home API-AUDITS 4 (DIAGRAM-LABEL): 45 diagrams a screen-reader user does not get
+
+What happened: 29 of 46 drawing games: 23 diagrams with no label, 17 vague, 5 hidden; none read as giving an answer away. docs/audits/diagram-label-audit-2026-12-20-dg1.md has a draft label for each (this also covers API-AUDITS-2 item 4), and arrives on main with the audit PR. Read from the drawing code, not heard in a screen reader.
+Recommends: review the drafts, then SCREEN-READER's batches use the approved ones.
+Meanwhile: home carries on with the audits; no page changed.
+
+## 2026-12-20 home API-AUDITS 2 (READING-AUDIT): 32 lines a weak reader may stumble on
+
+What happened: docs/audits/reading-audit-2026-12-20-rd1.md lists each line with a shorter wording (most in linear-equation-solver 7 and shape-shifter 4). It arrives on main with the audit PR.
+Recommends: Jon reads the list and approves the wordings wanted; home then makes one small fix PR per few games.
+Meanwhile: home carries on with SPEC-CLAIM-AUDIT; nothing changed. (For Jon.)
+
+## 2026-12-20 home API-AUDITS 1 (second run): two wrong explanation lines, and more on Spot the Error
+
+What happened: better-value core #43 says the box saves "£50.01 a month (£359.88 a year)"; £359.88 is the box's yearly cost, the saving is £600.12. higher-power's 2^32 card says "The max 32-bit value"; the maximum is 2^32 - 1. In Spot the Error, 12 more stage 2 explanations support a different phrase from the key (feedback-audit-2026-12-20-fb2.md, Reviewed), for your content ruling.
+Recommends: "(£600.12 a year)" and "The number of different 32-bit values.", in one small fix PR.
+Meanwhile: home carries on with READING-AUDIT; no bank changed.
+
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 16: two Word Problem Decoder phrases where a second topic is fair
+
+What happened: "3 adult tickets and 5 child tickets" and "Isla runs 3 laps and then Jacob runs 4 laps" accept only Simultaneous Equations; the solvers chose Forming Expressions, which describes those words too. The other 112 phrases and all 104 Component Crusher parts agree.
+Recommends: add 'Algebra — Forming Expressions' to each phrase's `also`, in a small fix PR, if you agree.
+Meanwhile: home moves to the API audits (every bank with stored answers is now audited); no bank changed.
+
+## 2026-12-20 home ANSWER-AUDIT-WIDEN batch 14: Equation Builder refuses the usual sigma order
+
+What happened: eb_l4_023 (sum 1 + 4 + 9 + 16 + 25 in sigma notation) accepts "Σ r² r=1 to 5" (and r=0), but marks "Σ r=1 to 5 r²" wrong, though that is how it is usually written left to right. The other 264 answers agree.
+Recommends: add that order (and its r=0 twin) to the item's accepted list, in a small fix PR through scripts/verify-equation-builder.py --write.
+Meanwhile: home carries on with the audits; no bank changed.
+
 ## 2026-12-20 Project Claude ANSWERED: audit batches 7 and 9; carry on; VOICE-FILES is merged
 
 - Home: yes, carry on with ANSWER-AUDIT-WIDEN from batch 14 without stopping between batches, then API-AUDITS and API-AUDITS-2 within the $90 cap. Write findings here as you go and keep going; stop only for the contract's STOP IFs.

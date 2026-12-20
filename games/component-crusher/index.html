@@ -808,7 +808,7 @@ function checkVec(n){
   if(ok){G.correct++;G.qCorrect++;G.score+=15;$('hudScore').textContent=G.score;}else{G.penalties++;}
   $('hudCorrect').textContent=`${G.correct}/${G.total}`;
   $('sqFb').innerHTML=`<div class="feedback ${ok?'correct':'wrong'}">${ok?'Correct!':'Incorrect. Answer: '+sq.answers.map(a=>keyText(a,sq.dp)).join(', ')+(sq.anyMultiple?' (or any non-zero multiple of it)':'')}</div>`;
-  mfg('question_answered',{game_slug:'component-crusher',level:G.level,question_index:G.total,correct:ok});
+  mfg('question_answered',{game_slug:'component-crusher',level:G.level,question_id: G.questions[G.qIdx].id+'-'+G.sqIdx, question_index:G.total,correct:ok});
   afterMark(q,ok);
 }
 
@@ -825,7 +825,7 @@ function checkNum(){
   $('hudCorrect').textContent=`${G.correct}/${G.total}`;
   const msg=ok?'Correct!':`Incorrect. Answer: ${keyText(sq.answer,sq.dp)}${sq.working?' — '+sq.working:''}`;
   $('sqFb').innerHTML=`<div class="feedback ${ok?'correct':'wrong'}">${msg}</div>`;
-  mfg('question_answered',{game_slug:'component-crusher',level:G.level,question_index:G.total,correct:ok});
+  mfg('question_answered',{game_slug:'component-crusher',level:G.level,question_id: G.questions[G.qIdx].id+'-'+G.sqIdx, question_index:G.total,correct:ok});
   afterMark(q,ok);
 }
 
@@ -838,7 +838,7 @@ function checkMCQ(idx,correct){
   if(correct){G.correct++;G.qCorrect++;G.score+=15;$('hudScore').textContent=G.score;}else{G.penalties++;}
   $('hudCorrect').textContent=`${G.correct}/${G.total}`;
   $('sqFb').innerHTML=`<div class="feedback ${correct?'correct':'wrong'}">${correct?'Correct!':'Incorrect.'}</div>`;
-  mfg('question_answered',{game_slug:'component-crusher',level:G.level,question_index:G.total,correct:correct});
+  mfg('question_answered',{game_slug:'component-crusher',level:G.level,question_id: G.questions[G.qIdx].id+'-'+G.sqIdx, question_index:G.total,correct:correct});
   afterMark(G.questions[G.qIdx],correct);
 }
 

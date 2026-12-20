@@ -16,7 +16,9 @@ Fails if:
       the entry and, where the month has no section yet, says to create it at the top;
   (b) a section's id is not YYYY-MM, is used twice, or the sections are not newest first;
   (c) a section's <h2> does not name its id's month ("December 2026" for 2026-12);
-  (d) within one list (<ul>), the dated entries are not newest first (equal dates are fine).
+  (d) within one list (<ul>), the dated entries are not newest first (equal dates are fine);
+  (u) an entry links or names a game that has never been listed: one in the roster's Unlisted section that is not in
+      LISTED_ONCE (Jon, 20 Dec 2026). Its line goes in with the PR that lists it; canon 12.
 An entry with no leading date (October 2026 and earlier) is allowed anywhere. An entry that starts like a date
 this check cannot read ("1 December 2026:", "1-3 Nov 2026:", "31 Nov 2026:") fails: it is never guessed.
 
@@ -38,6 +40,11 @@ PAGE = os.path.join(os.path.dirname(HERE), 'updates', 'index.html')
 SHORT = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 LONG = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
         'December')
+ROSTER = os.path.join(os.path.dirname(HERE), '.claude', 'rules', 'game-roster.md')
+# Unlisted games that were listed first: their older lines stay. A game unlisted after being listed is added here.
+LISTED_ONCE = ('curling-friction', 'graph-sketcher', 'glorious-gantt')
+# A renamed game's old address still announces it.
+OLD_SLUGS = {'bracket-factor': ('hc-factor',)}
 DATED = re.compile(r'(\d{1,2}) (%s) (\d{4}):' % '|'.join(SHORT))
 # Starts like a date, whatever its form: a day (or a range of days), a word, a year.
 DATE_LIKE = re.compile(r'\d{1,2}(?:st|nd|rd|th)?\s*(?:[-–—]\s*\d{1,2}\s*)?[A-Za-z]{3,9}\.?,? \d{4}\b')
@@ -50,6 +57,28 @@ def month_name(ym):
 
 def section_tag(ym):
     return '<section class="month" id="%04d-%02d"> with <h2>%s</h2>' % (ym[0], ym[1], month_name(ym))
+
+
+def never_listed(roster=None):
+    """{slug: name} of the Unlisted section's games that have never been listed."""
+    if roster is None:
+        roster = open(ROSTER, encoding='utf-8').read()
+    out, inside = {}, False
+    for line in roster.split('\n'):
+        if line.startswith('## '):
+            inside = line.startswith('## Unlisted')
+        m = re.match(r'\| \d+ \| ([^|]+?) \| `([a-z0-9-]+)` \|', line)
+        if m and inside and m.group(2) not in LISTED_ONCE:
+            out[m.group(2)] = m.group(1)
+    return out
+
+
+def names_game(entry, slug, name):
+    """Does the entry link the game (now or under an old slug), or say its name (with or without "The")?"""
+    if any('/games/%s/' % s in h for h in entry['links'] for s in (slug,) + OLD_SLUGS.get(slug, ())):
+        return True
+    plain = re.sub(r'^The ', '', name.strip('*_ ')).rstrip('?!. ')
+    return re.search(r'(?<!\w)%s(?!\w)' % re.escape(plain), entry['text']) is not None
 
 
 class Page(html.parser.HTMLParser):
@@ -72,6 +101,8 @@ class Page(html.parser.HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == 'a' and self.entry is not None:
+            self.entry['links'].append(a.get('href') or '')
         if tag == 'section':
             if self.section is None and 'month' in (a.get('class') or '').split():
                 self.sections.append({'id': a.get('id') or '', 'line': self.getpos()[0], 'h2': None})
@@ -85,7 +116,7 @@ class Page(html.parser.HTMLParser):
             self.lists += 1
         elif tag == 'li':
             self.close_entry()
-            self.entry = {'line': self.getpos()[0], 'parts': [], 'section': self.section, 'list': self.lists}
+            self.entry = {'line': self.getpos()[0], 'parts': [], 'links': [], 'section': self.section, 'list': self.lists}
 
     def handle_endtag(self, tag):
         if tag == 'section' and self.section is not None:
@@ -106,8 +137,9 @@ class Page(html.parser.HTMLParser):
             self.entry['parts'].append(data)
 
 
-def check(src, name='updates/index.html'):
-    """Every fault on the page, as [(kind, message)]; kind is 'a', 'b', 'c', 'd' or 'date'."""
+def check(src, name='updates/index.html', unlisted=None):
+    """Every fault on the page, as [(kind, message)]; kind is 'a', 'b', 'c', 'd', 'u' or 'date'."""
+    unlisted = never_listed() if unlisted is None else unlisted
     page = Page()
     page.feed(src)
     page.close()
@@ -136,6 +168,10 @@ def check(src, name='updates/index.html'):
     for e in page.entries:
         text = e['text']
         where = '%s:%d: "%s"' % (name, e['line'], text[:70] + ('...' if len(text) > 70 else ''))
+        for slug, game in sorted(unlisted.items()):
+            if names_game(e, slug, game):
+                out.append(('u', '%s names %s, which has never been listed: its line goes in with the PR that lists it'
+                            % (where, slug)))
         m = DATED.match(text)
         date = None
         if m:
@@ -229,7 +265,8 @@ PLANTS = [
 
 def selftest():
     ok = True
-    clean = check(FIXTURE, 'fixture')
+    hidden = {'z-game': 'The Z Game'}
+    clean = check(FIXTURE, 'fixture', hidden)
     if clean:
         ok = False
         print('  self-test the clean page                       *** FAILS: %s ***' % clean[0][1])
@@ -238,13 +275,23 @@ def selftest():
             src = FIXTURE
             for old, new in edits:
                 src = pc.apply_plant(src, old, new, name=what)
-            hits = [msg for k, msg in check(src, 'fixture') if k == kind and words in msg]
+            hits = [msg for k, msg in check(src, 'fixture', hidden) if k == kind and words in msg]
         except pc.StalePlant as e:
             ok = False
             print('  STALE PLANT: %s' % e)
             continue
         ok = ok and pc.is_caught(hits)
         print('  self-test %-36s %s' % (what, ('caught: ' + hits[0][:150]) if hits else '*** MISSED ***'))
+    for what, line in (('a link to a never-listed game', '<li><a href="/games/z-game/">new voices</a>.</li>'),
+                       ('a never-listed game named', '<li><strong>3 Nov 2026:</strong> Z Game now speaks.</li>')):
+        src = pc.apply_plant(FIXTURE, '  <li>100 games now,', '  %s\n  <li>100 games now,' % line, name=what)
+        hits = [msg for k, msg in check(src, 'fixture', hidden) if k == 'u']
+        ok = ok and pc.is_caught(hits)
+        print('  self-test %-36s %s' % (what, ('caught: ' + hits[0][:150]) if hits else '*** MISSED ***'))
+    real = never_listed()
+    found = 'lend-me-a-fiver' in real and not set(real) & set(LISTED_ONCE)
+    ok = ok and found
+    print('  self-test %-36s %s' % ('the roster is read', ', '.join(sorted(real)) if found else '*** MISSED ***'))
     print('PASS' if ok else 'FAILED')
     return 0 if ok else 1
 

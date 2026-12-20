@@ -833,14 +833,14 @@ function checkNumSQ(sqNum){
   if(r.res==='correct'){
     G.correctSQs++;
     fb.innerHTML=`<div class="feedback correct">Correct! ${sqShow(sq,r.key)}</div>`;
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_id:q.id+'-sq'+sqNum,question_index:G.totalSQs});
     MaffsLock.timer(()=>{G.sqIdx++;loadSQ(q);},1000);
   } else {
     G.qPenalties++;G.penalties++;G.sqWrongAttempts++;
     let hint='Check your substitution and arithmetic.';
     if(sqNum===3) hint='Substitute the given values and solve for the unknown constant.';
     fb.innerHTML=`<div class="feedback wrong">Incorrect. ${hint}</div>`;
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_id:q.id+'-sq'+sqNum,question_index:G.totalSQs});
     if(G.sqWrongAttempts>=1)showHintBtn();
     retryAfter(fb);
   }
@@ -853,13 +853,13 @@ function checkMCQ(idx,correct){
   if(correct){
     G.correctSQs++;$('mcq'+idx).classList.add('correct');
     fb.innerHTML='<div class="feedback correct">Correct interpretation!</div>';
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:true,more:sqMore(q),question_id:q.id+'-mcq',question_index:G.totalSQs});
   } else {
     G.qPenalties++;G.penalties++;$('mcq'+idx).classList.add('wrong');
     const opts=$('qPanel')._opts;
     opts.forEach((o,i)=>{if(o.correct)$('mcq'+i).classList.add('correct');});
     fb.innerHTML='<div class="feedback wrong">Remember: state direction, magnitude, and context.</div>';
-    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_index:G.totalSQs});
+    mfg('question_answered',{game_slug:'growth-and-decay',level:G.level,correct:false,question_id:q.id+'-mcq',question_index:G.totalSQs});
   }
   // A right option moves on; a wrong one shows the right option and waits on Next (canon 7.6)
   const go=()=>{G.sqIdx++;loadSQ(q);};

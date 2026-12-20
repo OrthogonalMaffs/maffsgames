@@ -82,6 +82,8 @@ _orig_make_item = aa.make_item
 
 
 def make_item(slug, entry, level, index, q, all_levels):
+    if slug == 'higher-power':   # the game compares two cards: no precision is asked of the student
+        entry = dict(entry, text=['=The card shows this value; the student says which of two cards is higher.', 'display'])
     fb = feedback_text(q, dict(entry, strip=[f.split('.')[0] if '.' in f else f for f in entry['strip']]))
     if not fb:
         raise ValueError('no feedback field on this item')
@@ -94,7 +96,10 @@ def user_text(item):
     lines = ['Level: %s' % ', '.join(item['levels']), '', 'QUESTION', item['text']]
     if item['options'] is not None:
         lines += ['', 'Options:'] + ['%s) %s' % (aa.LETTERS[i], aa.plain(o)) for i, o in enumerate(item['options'])]
-    lines += ['', 'MARKED CORRECT BY THE GAME: %s' % item['key_display'], '', 'FEEDBACK SHOWN TO THE STUDENT', item['feedback']]
+    marked = item['key_display']
+    if item['options'] is not None and len(item['accept'] or []) > 1:   # every answer the game accepts, not only the first
+        marked = 'any one of: ' + '; '.join('%s) %s' % (aa.LETTERS[i], aa.plain(item['options'][i])) for i in item['accept'])
+    lines += ['', 'MARKED CORRECT BY THE GAME: %s' % marked, '', 'FEEDBACK SHOWN TO THE STUDENT', item['feedback']]
     return '\n'.join(lines)
 
 
@@ -210,6 +215,11 @@ def selftest():
         check('an item with no feedback is not sent', False)
     except ValueError:
         check('an item with no feedback is not sent', True)
+    two = make_item('plant', dict(text=['q'], kind='mc_index', options='o', key='c', accept='a', strip=['why'], figure=[]), 'ks3', 2,
+                    dict(q='Which?', o=['yes, x', 'no', 'yes, y'], c=0, a=[2], why='1/10 < 1/2, despite 10 > 2'), ['ks3'])
+    check('every accepted answer is sent', 'any one of: A) yes, x; C) yes, y' in user_text(two))
+    check('plain text with < and > is not stripped as a tag', '1/10 < 1/2, despite 10 > 2' in user_text(two))
+    check('a real tag is still stripped', aa.plain('<strong>a</strong><br/>b') == 'a\nb')
     src = open(os.path.abspath(__file__), encoding='utf-8').read()
     import io, tokenize
     names = {t.string for t in tokenize.generate_tokens(io.StringIO(src).readline) if t.type == tokenize.NAME}

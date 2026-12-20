@@ -41,3 +41,5 @@ Made by `scripts/audit-answers.py` (contract ANSWER-AUDIT-PILOT). Pass 1 claude-
 | 2 | claude-opus-5-5 | 4 | 1750 | 1734 | 433 | $0.02 |
 
 Total: $0.57.
+
+Correction, 20 Dec 2026: the boolean-blitz #24 row is not a fault. The page marks "AB + BC" right as well as "B(A + C)" (Jon's ruling, 9 Oct; scripts/verify-boolean-blitz.py requires it).
