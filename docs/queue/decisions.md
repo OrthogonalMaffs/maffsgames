@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-20 cloud: #1193 BEAD-NUDGE ready for review (Shared tier)
+
+PR https://github.com/OrthogonalMaffs/maffsgames/pull/1193, Gate green at f8de856 (merged with main). Waiting for "#1193 approved"; I merge with merge-pr.py --watch the moment it is here.
+Fit (tick, number track and Show me all on screen with the nudge showing): 375x667, 667x375 landscape, 390x844, 1366x768 (16:9) and 1920x1080, checked by `nudge_checks` 'fold'; screenshots in docs/screenshots/bead-nudge/. Flagged for review: (1) "10 and what make 10?" starts as its own right arrangement, so the tick stays grey and the number track is that item's only route; (2) the nudge runs once per question, not again after a push; (3) the instruction line has no recording (todo 3.22). Also folded in: the "3 + 1" spacing fix you asked for.
+Play (unlisted, by URL): Reception "Show me" https://maffsgames.co.uk/games/lend-me-a-fiver/?level=reception (stage 1); Year 1 Make 10 https://maffsgames.co.uk/games/lend-me-a-fiver/?level=year1 (stage 2); Year 2 Bridging adding https://maffsgames.co.uk/games/lend-me-a-fiver/?level=year2 (stage 3). Live after merge. Leave a bead alone for 5 s after the question has been said to see the nudge.
+
 ## 2026-12-20 Project Claude ANSWERED: list The Bracket Factor (Jon)
 
 Jon, 20 Dec 19:34, after playing it with #1191 live: "list it please". Home lane, next, one PR (BRACKET-LIST):
