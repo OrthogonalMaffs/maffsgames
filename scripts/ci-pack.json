@@ -39,7 +39,7 @@
   "Coordinate Geometry Dash (every key recomputed from its question; exactly one correct option, equations compared as curves; every option marked in Chromium)": "6",
   "Core Maths Paper 1 (every key recomputed from its stem and charts; options distinct in value; every key marked in Chromium)": "122",
   "Core Maths Paper 1 tax, NI and student loan (recomputed with uk_rates)": "23",
-  "Core Maths Paper 2A (independent recomputation + rendered page)": "7",
+  "Core Maths Paper 2A (independent recomputation + rendered page)": "70",
   "Core Maths Paper 2B (Q28's policy recomputed from its table, no wrong option picking the same policy; every option marked in Chromium)": "65",
   "Core Maths Paper 2C (every option marked against its key or accepted set; Jon's rulings on Q12 and Q35; a double-tap on Next answers nothing; Chromium)": "129",
   "Correlation or Coincidence (bank, graphs' r, labels before the answer, phone fit)": "89",
@@ -87,7 +87,7 @@
   "Fermi Lab (every chain multiplies to its key, Brilliant in Chromium; every stored figure sourced and green at its step)": "65",
   "Finder (the home page's one card per game, Most played in count order and its fallback, Daily, All games, the six lesson tiles, chips and Clear, every view hash, level links the games accept, 44 px controls and no sideways scroll at 320 px, the phone Menu and the total under the trust line; planted faults caught)": "131",
   "First answer (question_answered carries first_answer on the first answer of each run only: in Chromium on a question game, an escape room and Equatle, a real start, Play again, a renamed start and an answer with no run; GA4 and the Sheet agree, no other event carries it; pages that answer with no start listed; planted faults)": "120",
-  "Fold sweep helper (scripts/fit_common.py: one fold measurement and an every-item sweep for the game verifiers; a fixture whose Next sits 20 px below the fold on one item only is caught, the rest pass)": "78",
+  "Fold sweep helper (scripts/fit_common.py: one fold measurement and an every-item sweep for the game verifiers; a fixture whose Next sits 20 px below the fold on one item only is caught, the rest pass)": "164",
   "Football Pitches per Squared Squirrel (Stage 1 the fixed ramp in order; every pool question's key recomputed from its data by units and dimensions, its unit the quantity asked, its named slips recomputed and none equal to the key, Stages 2-3 friendly whole numbers, at least 40 a stage, sessions easiest first; no nonsense unit or squirrel in any question, option, hint or worked line; no formula-triangle wording or drawing; every stage played to its results screen at 1280 and 320 px: the worked example logs nothing, Stage 1's retry keeps the mark, the no-unit \"squirrels\" message loud, spaced from the unit buttons, marking nothing and cleared by picking a unit, the wrong unit marks nothing, named slips, the calculator in Stages 4-5 only, no sideways scroll; fault-injection self-test: twelve planted faults, each caught), part 1 of 4": "114",
   "Football Pitches per Squared Squirrel (Stage 1 the fixed ramp in order; every pool question's key recomputed from its data by units and dimensions, its unit the quantity asked, its named slips recomputed and none equal to the key, Stages 2-3 friendly whole numbers, at least 40 a stage, sessions easiest first; no nonsense unit or squirrel in any question, option, hint or worked line; no formula-triangle wording or drawing; every stage played to its results screen at 1280 and 320 px: the worked example logs nothing, Stage 1's retry keeps the mark, the no-unit \"squirrels\" message loud, spaced from the unit buttons, marking nothing and cleared by picking a unit, the wrong unit marks nothing, named slips, the calculator in Stages 4-5 only, no sideways scroll; fault-injection self-test: twelve planted faults, each caught), part 2 of 4": "177",
   "Football Pitches per Squared Squirrel (Stage 1 the fixed ramp in order; every pool question's key recomputed from its data by units and dimensions, its unit the quantity asked, its named slips recomputed and none equal to the key, Stages 2-3 friendly whole numbers, at least 40 a stage, sessions easiest first; no nonsense unit or squirrel in any question, option, hint or worked line; no formula-triangle wording or drawing; every stage played to its results screen at 1280 and 320 px: the worked example logs nothing, Stage 1's retry keeps the mark, the no-unit \"squirrels\" message loud, spaced from the unit buttons, marking nothing and cleared by picking a unit, the wrong unit marks nothing, named slips, the calculator in Stages 4-5 only, no sideways scroll; fault-injection self-test: twelve planted faults, each caught), part 3 of 4": "4",
@@ -192,7 +192,7 @@
   "Level resolver (MaffsLevel declarations equal the roster; every internal ?level= link and portal card names a level its game serves; no migrated game reads ?level itself; three planted faults)": "35",
   "Level table (scripts/roster-levels.json \"levels\" is the one table of site levels; the runtime copies that cannot read it, firebase-leaderboard.js LEVEL_NAMES and the leaderboard hub's pill list, must name every table level the same way; two plants)": "191",
   "Like Terms Collector (all 45 keys recomputed, SymPy; typed answers marked as exact whole numbers in Chromium at 390px; Stage 1-2 boxes and feedback read as a sum, 9a + 7b)": "87",
-  "Linear Equation Solver (every move's class re-derived with SymPy, every option clicked in Chromium)": "94",
+  "Linear Equation Solver (every move's class re-derived with SymPy, every option clicked in Chromium)": "132",
   "Local browser pin (local_browser.py: the installed Playwright is compared with requirements-ci.txt's pin and one line says \"matches\" or \"differs\"; a missing package or browser says so and points to the Gate; planted versions, a missing pin and a missing browser)": "168",
   "Log Laws Solve (layers C + D, SymPy) and the Laws bank's keys and options (two faults planted)": "172",
   "Logo copies (every copy of the M+ mark, translated and scaled into the master's coordinates, has the master's M, plus and bars; bars #0d9488; no unregistered copy; planted faults caught)": "38",
@@ -399,7 +399,7 @@
    "tier": "content"
   },
   "check-answer-lock.py": {
-   "how": "kept from the pack (8 needed)",
+   "how": "kept from the pack (9 needed)",
    "label": "Answer lock in play (canon 7.6.0: migrated games and the self-test's plants played in Chromium)",
    "parts": 9,
    "tier": "lock"
