@@ -210,6 +210,10 @@ def check(base, source=None, css=None, quick=False):
             # a tap still counts with a nudge showing, and ends it
             page.evaluate('() => { rk.set(3, 0); rk.nudge(0); }')
             x, y = centre(page, 2, 0, 10)
+            # two frames after the scroll, so the browser's input side has the new scroll offset before the click goes in (a click straight
+            # after scrollIntoView landed where the page had been, intermittently, in CI)
+            page.evaluate('() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))')
+            x, y = centre(page, 2, 0, 10)
             under = page.evaluate('([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.getAttribute("class") || e.tagName) + " row " + e.dataset.row + " bead " + e.dataset.bead : null; }', [x, y])
             tap(page, touch, x, y)
             tp = page.evaluate('() => [rk.get().top, document.querySelectorAll("#host .mrk-hand, #host .mrk-bob").length]')
