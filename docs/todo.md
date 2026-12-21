@@ -172,7 +172,7 @@ Each idea is one line here and nowhere else in the repo; detail goes in its spec
 
 **Other games:**
 - **Is That a Fake Bag?**: asymptotes (Jon, 9 Nov 2026).
-- **It's All Greek to Me**: an algebra game on formulas that use Greek letters (θ, π, λ and others); the start screen shows the Greek alphabet (Jon, 15 Nov and 21 Dec 2026).
+- **It's All Greek to Me**: an algebra game on formulas that use Greek letters (θ, π, λ and others); the start screen shows the Greek alphabet (Jon, 15 Nov and 21 Dec 2026). Level 3, Level 4 and A-Level. Jon's exception to the priority order (21 Dec 2026): built for the joy of heavy content, not because a class needs it now; Project Claude to spec.
 - **Plans and elevations** [PROPOSED]: G13.2, a GAP in the resit audit; searched on the site ("elevation").
 - **Whack-a-mole** [PROPOSED]: a fast-recall format, searched for three times ("wack a mole", "wacka"); topic open (Jon).
 - **8:53**: grade 7–9 exam-prep game; deliberately outside the mission, parked as long as needed.
