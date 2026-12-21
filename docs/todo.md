@@ -167,7 +167,7 @@ Each idea is one line here and nowhere else in the repo; detail goes in its spec
 - **Not in Pen**: constructing charts (drag bars, set pie angles, plot scatter points) (S2, S6). Searched on the site: "constructing a pie chart".
 - **Use a Ruler, PLEASE** [PROPOSED]: real-life graphs (A14.1, A14.4). Straight lines are `y-so-steep` (Jon, 27 Oct 2026).
 - **It's Not 50/50** [PROPOSED]: constructing Venn diagrams (P6.1, P6.2). `possibly-maybe` covers the rest; `given-that` only reads them (Jon, 11 Nov 2026). Two-way tables are their own game (Jon, 28 Nov 2026), below.
-- **Two-way tables** [PROPOSED name]: complete, read and use two-way tables; its own game (Jon, 28 Nov and 21 Dec 2026).
+- **But What If He Walked ON the Bus?** (Jon's name, 21 Dec 2026): two-way tables, complete, read and use them; its own game (Jon, 28 Nov and 21 Dec 2026). The name plays on the classic walk / bus / car to school table.
 - **RTFQ (Read The Full Question)**: the exam's "what did the student do wrong?" questions, Foundation and possibly Higher: spot the mistake in a student's working, then answer correctly (Jon, 21 Dec 2026; first noted 15 Nov as misread questions). Its own game, for Essentials, KS3 and GCSE; the name is always written out in full alongside RTFQ.
 
 **Other games:**
