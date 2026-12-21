@@ -22,6 +22,34 @@
 
 - Fallacy Spotter: 22 items on averages that mislead (outlier, median against mean, average of averages), with a named slip per wrong option; 4 of the 12 in a round. scripts/gen-paradox-averages.py writes them; verify-probability-paradox.py recomputes them (5 plants).
 
+## 2026-12-20 (home): SPEC-GAP-QUESTIONS 4 of 6, Given That (branch claude/spec-gap-given)
+
+- Core 3.9: 24 expected-frequency asks on the Core tables and trees, 10 a round, practice only. The verifier holds its own answer per wording. Next: normal-navigator.
+
+## 2026-12-20 (home): SPEC-GAP-QUESTIONS 3 of 6, Fraction Snap (branch claude/spec-gap-frac)
+
+- GCSE N10: 34 fraction against decimal or percentage pairs, recurring shown with dots, near misses (3/8 and 0.38); practice only. Verifier recomputes each with Fraction. Next: given-that.
+
+## 2026-12-20 (home): CLOUD-FOREGROUND (branch claude/cloud-foreground)
+
+- AGENTS.md: the cloud lane watches every merge in the foreground (canon §12).
+
+## 2026-12-20 (home): SPEC-GAP-QUESTIONS 2 of 6, SUVAT Selector (branch claude/spec-gap-suvat)
+
+- A-Level Q4: 24 "Does SUVAT apply?" items (scripts/gen-suvat-apply.py), 10 a round (5 with a velocity by integration), practice only; verifier integrates each a(t) again. Next: fraction-equivalence.
+
+## 2026-12-20 (home): SPEC-GAP-QUESTIONS 1 of 6, Differentiation Duel (branch claude/spec-gap-diff)
+
+- A-Level Q4: 24 kinematics items (scripts/gen-differentiation-kinematics.py), 14 a round, each wrong option a named slip; verifier reworks them from the displayed s(t). Practice round: no leaderboard or best score. Next: suvat.
+
+## 2026-12-20 (home): BRACKET-INTRO-KEYS (branch claude/bracket-intro-keys), Shared, waits for approval
+
+- Judge cards and Jon's lines on the start screen; MaffsExpr's row is x squared, power, ( and ); keypad gains the power key, + moves beside 0; Casio look (.maffs-casio in calculator.css). The game stays unlisted: no /updates/ line.
+
+## 2026-12-20 (home): XMAS-CARD (branch claude/xmas-card)
+
+- Card above Essentials and /christmas/ (noindex), both off from 1 Jan 2027 UK date (christmas/xmas.js). XMAS-REMOVE row in todo. Jon to look once on the live site.
+
 ## 2026-12-20 (home): the answer-path check (branch claude/answer-paths)
 
 - `python -X utf8 scripts/play-answer-paths.py --changed` (or `--game SLUG`): run it in every batch PR that edits answer paths, before the next QUESTION-ID batch; `--selftest` plants a missing Next and a throwing handler. Put its NOT REACHED and NOT PLAYED lines in the PR and play those by hand or name the verifier that does.

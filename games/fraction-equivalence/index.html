@@ -160,7 +160,8 @@ driver did, so the tap-through still meets right and wrong answers. -->
       <p data-mt="\(\dfrac{1}{2}\) and \(\dfrac{2}{3}\) are not: adding the same number to the top and bottom changes the value">1/2 and 2/3 are not: adding the same number to the top and bottom changes the value</p>
       <p data-mt="Cross multiply to check: \(\dfrac{a}{b}\) and \(\dfrac{c}{d}\) are equivalent when \(ad = bc\)">Cross multiply to check: a/b and c/d are equivalent when ad = bc</p>
     </div>
-    <button class="btn btn-primary" onclick="startGame()">Start game</button>
+    <button class="btn btn-primary" onclick="startGame('pairs')">Start game</button>
+    <button class="btn btn-primary" id="formsStart" style="margin-top:10px" onclick="startGame('forms')" hidden>Decimals and percentages (practice)</button>
     <img class="start-art" src="/docs/art/covers/fraction-equivalence-600.webp" srcset="/docs/art/covers/fraction-equivalence-600.webp 600w, /docs/art/covers/fraction-equivalence.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
@@ -168,7 +169,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
   <div class="main-game" id="mainGame">
     <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
     <div class="question-box">
-      <div class="q-label">Are these fractions equivalent?</div>
+      <div class="q-label" id="qLabel">Are these fractions equivalent?</div>
       <div class="fractions-row">
         <div class="fraction" id="frac1"></div>
         <div class="equals-q">=?</div>
@@ -260,6 +261,75 @@ const YEAR6_BANK = [
   { n1:2, d1:5, n2:5, d2:12, equiv:false, kind:'near' },
 ];
 
+// Fractions against decimals and percentages (SPEC-GAP-QUESTIONS, GCSE N10): [top, bottom, 'd' decimal or 'p'
+// percentage, the value shown]; digits in brackets recur. Practice: never on the leaderboard or the best score.
+const FORMS_BANK = [
+  [3,8,'d','0.375'],
+  [3,8,'d','0.38'],
+  [2,5,'p','40'],
+  [2,5,'p','25'],
+  [1,3,'d','0.(3)'],
+  [1,3,'d','0.3'],
+  [1,3,'p','33'],
+  [2,3,'d','0.(6)'],
+  [2,3,'d','0.66'],
+  [1,6,'d','0.1(6)'],
+  [1,6,'d','0.16'],
+  [5,6,'d','0.8(3)'],
+  [5,6,'d','0.83'],
+  [1,8,'p','12.5'],
+  [1,8,'p','18'],
+  [7,20,'p','35'],
+  [3,20,'d','0.3'],
+  [9,25,'d','0.36'],
+  [7,25,'d','0.7'],
+  [1,50,'p','2'],
+  [1,20,'d','0.5'],
+  [4,5,'p','80'],
+  [1,5,'d','0.15'],
+  [7,8,'d','0.875'],
+  [5,8,'p','58'],
+  [5,4,'p','125'],
+  [6,5,'d','1.02'],
+  [3,11,'d','0.(27)'],
+  [2,11,'d','0.(2)'],
+  [4,9,'d','0.(4)'],
+  [4,9,'p','44'],
+  [1,200,'p','0.5'],
+  [3,5,'d','0.6'],
+  [3,4,'p','34']
+];
+let round='pairs', formsDeck=[];
+
+// The exact value of the text shown, as [top, bottom].
+function shownValue(form, text){
+  const m=/^(\d+)(?:\.(\d*)(?:\((\d+)\))?)?$/.exec(text), whole=m[1], fixed=m[2]||'', rec=m[3]||'';
+  let num=Number(whole+fixed), den=10**fixed.length;
+  if(rec){ const k=10**rec.length-1; num=num*k+Number(rec); den=den*k; }
+  return form==='p' ? [num, den*100] : [num, den];
+}
+// n/d written out as a decimal, its recurring digits in brackets (long division).
+function decimalOf(n,d){
+  let out=String(Math.floor(n/d)), r=n%d, digits='';
+  const seen={};
+  while(r && !(r in seen)){ seen[r]=digits.length; r*=10; digits+=Math.floor(r/d); r%=d; }
+  if(!digits) return out;
+  return out+'.'+(r ? digits.slice(0,seen[r])+'('+digits.slice(seen[r])+')' : digits);
+}
+// '0.1(6)' as TeX, dots over the first and last recurring digit.
+function decTeX(text){
+  return text.replace(/\((\d+)\)/, (m,g) => g.length===1 ? '\\dot{'+g+'}' : '\\dot{'+g[0]+'}'+g.slice(1,-1)+'\\dot{'+g[g.length-1]+'}');
+}
+function formsQ(){
+  if(!formsDeck.length) formsDeck=shuffle(FORMS_BANK);
+  const [n,d,form,text]=formsDeck.pop(), [a,b]=shownValue(form,text);
+  return {forms:true, n1:n, d1:d, form, text, equiv:n*b===a*d, kind:'forms'};
+}
+function valueHTML(form,text){
+  const tex=decTeX(text)+(form==='p'?'\\%':'');
+  return (typeof katex!=='undefined') ? katex.renderToString(tex,{throwOnError:false}) : text+(form==='p'?'%':'');
+}
+
 // The level from the URL: year6, ks3 or gcse, each its own leaderboard (FRACTION-SNAP-REBUILD)
 const gameLevel = MaffsLevel.resolve({slug:'fraction-equivalence',levels:['year6','ks3','gcse'],fallback:'ks3'});
 
@@ -338,7 +408,10 @@ function genGCSE(kind) {
   }
 }
 
-function startGame(){
+function startGame(kind){
+  if(kind) round=kind;
+  formsDeck=[];
+  document.getElementById('qLabel').textContent=round==='forms'?'Are these equal?':'Are these fractions equivalent?';
   score=0;streak=0;qNum=0;window._feCorrect=0;
   MaffsLock.newSession();
   if(gameLevel==='year6'){year6Questions=shuffle(YEAR6_BANK);year6Index=0;}
@@ -355,9 +428,9 @@ function nextQ(){
   if(qNum>=QUESTIONS){endGame();return;}
   qNum++;
   MaffsLock.fresh(ynRow);   // a new pair: a double-click on Start or Play again cannot answer it
-  cur=generateQ();
+  cur=round==='forms'?formsQ():generateQ();
   document.getElementById('frac1').innerHTML=fracHTML(cur.n1,cur.d1);
-  document.getElementById('frac2').innerHTML=fracHTML(cur.n2,cur.d2);
+  document.getElementById('frac2').innerHTML=cur.forms?valueHTML(cur.form,cur.text):fracHTML(cur.n2,cur.d2);
   document.getElementById('btnYes').className='yn-btn yes';
   document.getElementById('btnNo').className='yn-btn no';
   document.getElementById('feedback').textContent='';
@@ -390,7 +463,7 @@ function guess(val){
   if(!MaffsLock.lock(ynRow))return;
   clearInterval(timerInt);
   const correct=val===cur.equiv;
-  mfg('question_answered',{game_slug:'fraction-equivalence',level:gameLevel,correct:correct,question_index:qNum,question_id:cur.n1+'/'+cur.d1+'v'+cur.n2+'/'+cur.d2});
+  mfg('question_answered',{game_slug:'fraction-equivalence',level:gameLevel,correct:correct,question_index:qNum,question_id:cur.n1+'/'+cur.d1+'v'+(cur.forms?cur.text+(cur.form==='p'?'%':''):cur.n2+'/'+cur.d2)});
   const fb=document.getElementById('feedback');
   if(correct){window._feCorrect=(window._feCorrect||0)+1;
     score+=10+streak*2;streak++;
@@ -399,7 +472,7 @@ function guess(val){
     document.getElementById(val?'btnYes':'btnNo').classList.add('correct');
   } else {
     streak=0;
-    fb.textContent=`Not quite: they are ${cur.equiv?'':'not '}equivalent`;
+    fb.textContent=`Not quite: they are ${cur.equiv?'':'not '}${cur.forms?'equal':'equivalent'}`;
     fb.className='feedback wrong';
     document.getElementById(val?'btnYes':'btnNo').classList.add('wrong-ans');
     document.getElementById(cur.equiv?'btnYes':'btnNo').classList.add('correct');
@@ -413,6 +486,13 @@ function guess(val){
 }
 
 function showHint(){
+  if(cur.forms){
+    const real=decimalOf(cur.n1,cur.d1);
+    const pct=cur.form==='p' ? `=${decTeX(decimalOf(cur.n1*100,cur.d1))}\\%` : '';
+    const stops=!cur.equiv && /\(/.test(real) && cur.form==='d' && !/\(/.test(cur.text) ? ' A decimal that stops is not the same as one that recurs.' : '';
+    document.getElementById('hint').innerHTML=MaffsText.html(`\\(${cur.n1}\\div${cur.d1}=${decTeX(real)}${pct}\\) → ${cur.equiv?'equal':'not equal'}.${stops}`);
+    return;
+  }
   const cross=cur.n1*cur.d2;
   const cross2=cur.n2*cur.d1;
   document.getElementById('hint').innerHTML=MaffsText.html(`\\(${cur.n1}\\times${cur.d2}=${cross}\\) vs \\(${cur.n2}\\times${cur.d1}=${cross2}\\) → ${cross===cross2?'equal':'not equal'}`);
@@ -430,11 +510,12 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('gameOver').classList.add('visible');
   MaffsLock.screen(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent=score;
-  document.getElementById('goDetail').textContent=`${QUESTIONS} questions, max streak was ${streak}`;
+  document.getElementById('goDetail').textContent=`${QUESTIONS} questions, max streak was ${streak}`+(round==='forms'?'. Practice: not on the leaderboard.':'');
   window._ggAbandoned=false;
   var _feOk=window._feCorrect||0;
   mfg('game_completed',{game_slug:'fraction-equivalence',level:gameLevel,score:score,questions_answered:QUESTIONS,questions_correct:_feOk});
-  if(window.MaffsScoreHistory){MaffsScoreHistory.record('fraction-equivalence',gameLevel,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('fraction-equivalence',gameLevel,score,QUESTIONS).catch(function(){});}
+  if(round!=='forms'&&window.MaffsScoreHistory){MaffsScoreHistory.record('fraction-equivalence',gameLevel,score);}if(round!=='forms'&&window.MaffsLeaderboard){MaffsLeaderboard.submitScore('fraction-equivalence',gameLevel,score,QUESTIONS).catch(function(){});}
+  if(round==='forms') return;
   var _pbOld=getBest();if(score>_pbOld){mfg('personal_best_set',{game_slug:'fraction-equivalence',level:gameLevel,score:score,previous_best:_pbOld});}
   saveBest(score);renderLB();
 });
@@ -446,6 +527,7 @@ function renderLB() {
   if (window.MaffsScoreHistory) MaffsScoreHistory.renderTop(document.getElementById('lbList'), 'fraction-equivalence', gameLevel, 5);
 }
 document.getElementById('best').textContent=getBest();
+document.getElementById('formsStart').hidden=gameLevel!=='gcse';
 // The how-to's fractions: each line's TeX is in data-mt, its plain text the fallback if KaTeX never loads.
 // KaTeX is a deferred script, so it has run by DOMContentLoaded.
 function renderHowTo(){

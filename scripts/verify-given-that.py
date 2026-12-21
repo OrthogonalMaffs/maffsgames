@@ -1536,6 +1536,106 @@ PLANT_STAGES = {'r-002/r-003: marked within 0.005, no precision': ('play',),
                 "Start Game's white text on the amber back": ('contrast',)}
 
 
+EF_MIN = 20
+EF_JS = r"""() => {
+  window.setTimeout = () => 0;
+  document.getElementById('gameScreen').classList.add('active');
+  return GT_EF.asks.map(row => {
+    const it = GT_EF.item(row), clicks = [];
+    for (const v of [it.key, ...it.wrong]) {
+      GT_EF.show(row);
+      const bs = [...document.querySelectorAll('#answerArea .mcq-btn')], b = bs.find(x => Number(x.dataset.val) === v);
+      b.click();
+      clicks.push({v, right: b.classList.contains('correct'), shown: bs.length,
+                   fb: document.getElementById('feedback').textContent});
+      MaffsNext.clear(document.getElementById('nextMount'));
+    }
+    return {row, key: it.key, wrong: it.wrong, question: it.question, clicks};
+  });
+}"""
+EF_PLANTS = [
+    ('ef: a wrong group for the denominator', '"cell[Serious,No]", "col[No]"', '"cell[Serious,No]", "row[Serious]"'),
+    ('ef: the key worked from the wrong total', 'key=size*n/d,', 'key=size*n/T,'),
+    ('ef: any option marked right', 'const ok=v===it.key;', 'const ok=true;'),
+]
+
+
+# Each ask's answer, worked by hand from the diagram and keyed by its wording, so the page cannot move a question
+# to another group or size without this file disagreeing.
+EF_ANSWERS = {
+    'wearing a seatbelt': 20, 'road traffic casualties': 600, 'get a positive result': 530, 'be pregnant': 194,
+    '5+ days': 450, 'customer satisfied': 800, 'people who take the test': 11200, 'actually have COVID': 100,
+    'high-fat diet': 45, 'normal cholesterol': 600, 'set off the scanner': 10360, 'make a claim': 1500,
+    'forecast as rain': 325, 'sleep poorly': 45, 'positive mammogram': 1962, 'construction apprentices': 25,
+    'alarm sound': 522, 'say Yes': 630, 'fail the test': 97, 'energy drink': 200, 'lead to a hire': 175,
+    'get an A or B': 39, 'drop out': 1620, 'recycle regularly': 250,
+}
+
+
+def part_of(nn, dn):
+    """Is the numerator's quantity a part of the denominator's group?"""
+    if dn in ('grand', 'total'):
+        return True
+    cell = re.fullmatch(r'cell\[(.*),(.*)\]', nn)
+    if cell:
+        # a label may itself hold a comma-free '>', never a comma, so the split is safe
+        return dn in ('row[%s]' % cell.group(1), 'col[%s]' % cell.group(2))
+    leaf = re.fullmatch(r'l\[(.*?\))>(.*)\]', nn) or re.fullmatch(r'l\[(.*)>(.*)\]', nn)
+    return bool(leaf) and dn in ('b[%s]' % leaf.group(1), 'L[%s]' % leaf.group(2))
+
+
+def play_ef(fails, html):
+    """The expected-frequency round: each answer worked from the diagram with this file's quantities(), each option
+    clicked."""
+    from playwright.sync_api import sync_playwright
+    bank = {q['id']: q for q in (load_bank(html) or {}).get('core', [])}
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
+            bc.offline(ctx, base)
+            ctx.route(lambda url: bool(re.search(r'/games/%s/(\?[^/]*)?$' % SLUG, url)), lambda route: route.fulfill(
+                status=200, content_type='text/html; charset=utf-8', body=html))
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(base + '/games/%s/?cb=verify' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_function('typeof GT_EF !== "undefined" && typeof katex !== "undefined"', timeout=15000)
+            items = page.evaluate(EF_JS)
+            if errors:
+                fails.append('ef page errors: %s' % '; '.join(errors[:3]))
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+    if len(items) < EF_MIN:
+        fails.append('ef: %d asks, at least %d' % (len(items), EF_MIN))
+    for it in items:
+        qid, nn, dn, size = it['row'][:4]
+        w = 'ef %s %s/%s x %d' % (qid, nn, dn, size)
+        qs = quantities(bank[qid]['data'])
+        if not part_of(nn, dn):
+            fails.append('%s: the numerator is not part of that group' % w)
+        want = size * qs[nn] / qs[dn]
+        if want.denominator != 1 or it['key'] != want:
+            fails.append('%s: keyed %s, the diagram gives %s' % (w, it['key'], want))
+        if len(set(it['wrong'])) != 3 or want in it['wrong']:
+            fails.append('%s: three wrong options, all different from the answer: %s' % (w, it['wrong']))
+        stated = [a for phrase, a in EF_ANSWERS.items() if phrase in it['question']]
+        if stated != [it['key']]:
+            fails.append('%s: the wording %r should answer %s, keyed %s' % (w, it['question'], stated, it['key']))
+        if 'Of %s ' % format(size, ',') not in it['question']:
+            fails.append('%s: the question does not state the group size: %r' % (w, it['question']))
+        for c in it['clicks']:
+            if c['right'] != (c['v'] == want):
+                fails.append('%s: %s marked %s' % (w, c['v'], 'right' if c['right'] else 'wrong'))
+            if '= %d.' % want not in c['fb']:
+                fails.append('%s: the working does not end at %s: %r' % (w, want, c['fb']))
+    return len(items)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
@@ -1546,7 +1646,7 @@ def main():
     # Work units (ci_shards, canon 7.8.1): the bank and the play at 390x844, the fit sweep a size at a time (both
     # modes), and each plant. With no --shard, all of them.
     shard = bc.Shard(__file__, args)
-    checks = ['bank and play', 'fade', 'contrast'] + ['fit %dx%d' % s for s in FIT_SIZES]
+    checks = ['bank and play', 'expected frequency', 'fade', 'contrast'] + ['fit %dx%d' % s for s in FIT_SIZES]
     plants = [] if args.no_selftest or args.against else ['plant: ' + p[1] for p in PLANTS]
     mine = shard.pick(checks + plants)
     html = open(args.against or GAME, encoding='utf-8').read()
@@ -1558,6 +1658,20 @@ def main():
             if u == 'bank and play':
                 f, n = run(html, ('bank', 'play'))
                 tally, unnamed, computed = dict(TALLY), list(UNNAMED), list(COMPUTED)
+            elif u == 'expected frequency':
+                f = []
+                count = play_ef(f, html)
+                print('  expected frequency: %d asks, every answer worked from its diagram and every option clicked' % count)
+                for what, old, new in ([] if args.no_selftest or args.against else EF_PLANTS):
+                    rep = []
+                    if html.count(old) != 1:
+                        f.append('self-test %s: cannot plant (%d)' % (what, html.count(old)))
+                        continue
+                    play_ef(rep, html.replace(old, new))
+                    hit = [x for x in rep if x.startswith('ef ')]
+                    print('  self-test %-48s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
+                    if not hit:
+                        f.append('self-test %s: not caught' % what)
             elif u == 'fade':
                 f, n = run(html, ('bank', 'fade'))
                 bk = load_bank(html) or {}

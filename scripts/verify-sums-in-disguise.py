@@ -1315,7 +1315,7 @@ PLANTS = [
      'marking grown', r'LINES\.kids\.end has 7 words'),
     ('a non-local voice used',
      edit_speak(("if (all[i] && all[i].localService === true) local.push(all[i]);", "if (all[i]) local.push(all[i]);"),
-                ("if (!synth || !voice || voice.localService !== true) return;", "if (!synth || !voice) return;"),
+                ("if (!text || (!files && (!synth || !voice || voice.localService !== true))) {", "if (!text || (!files && (!synth || !voice))) {"),
                 ("if (!synth || !voice || voice.localService !== true) { if (done)", "if (!synth || !voice) { if (done)")),
      'read aloud', r'a voice that is not local was passed to speak\(\)|the speaker shows with only a voice that is not local'),
     ('speech on load without a tap',

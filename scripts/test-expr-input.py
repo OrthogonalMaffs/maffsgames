@@ -300,15 +300,16 @@ def checks(pw, expr_src, gen_src, out):
           const e = MaffsExpr.mount(host, { keypad: true, variable: 'x', button: { label: 'Check', id: 'go2' } });
           const keys = [...host.querySelectorAll('.mex-qk')], r = {};
           r.labels = keys.map(k => k.textContent);
-          const press = (i) => keys[i].click();
+          const press = (i) => { if (keys[i]) keys[i].click(); };   // a missing key is a fault to report, not a crash
           e.input.focus(); e.input.value = '2'; e.input.setSelectionRange(1, 1);
-          press(1); r.sq = e.input.value; r.focus = document.activeElement === e.input; r.caret = e.input.selectionStart;
+          press(0); r.sq = e.input.value; r.focus = document.activeElement === e.input; r.caret = e.input.selectionStart;
           r.parsed = JSON.stringify(e.parse().poly);
           e.input.value = '2x+3'; e.input.setSelectionRange(0, 0); press(2); r.mid = e.input.value; r.midCaret = e.input.selectionStart;
-          e.input.value = 'abcd'; e.input.setSelectionRange(1, 3); press(0); r.replace = e.input.value;
+          e.input.value = 'abcd'; e.input.setSelectionRange(1, 3); press(3); r.replace = e.input.value;
           e.input.value = 'x'.repeat(40); e.input.setSelectionRange(40, 40); press(3); r.full = e.input.value.length;
           e.input.value = ''; e.input.setSelectionRange(0, 0); press(2); press(0); press(3); r.read = e.read.textContent;
           r.hidden0 = e.tip.hidden;
+          e.input.value = '2x'; e.input.setSelectionRange(2, 2); press(1); r.pow = [e.input.value, e.input.selectionStart];
           e.setTarget([1, 5, 6], 'factorised'); r.fact = e.tip.hidden;
           e.setTarget([1, 5, 6], 'expanded'); r.show = [e.tip.hidden, e.tip.textContent];
           e.setTarget([0, 0, 3, 4], 'expanded-simplified'); r.lin = e.tip.hidden;
@@ -322,20 +323,22 @@ def checks(pw, expr_src, gen_src, out):
           const h3 = document.createElement('div'); document.body.appendChild(h3);
           r.nokeys = !MaffsExpr.mount(h3, {}).keys;
           return r; }""")
-        if kd['labels'] != ['x', 'x\u00b2', '(', ')']:
-            out.append('keys: the row reads %r, expected x, x\u00b2, ( and )' % kd['labels'])
+        if kd['labels'] != ['x\u00b2', 'x', '(', ')']:
+            out.append('keys: the row reads %r, expected x\u00b2, the power key, ( and )' % kd['labels'])
+        if kd['pow'] != ['2x^', 3]:
+            out.append('keys: the power key left %r, expected 2x^ with the cursor after it' % (kd['pow'],))
         if kd['sq'] != '2x\u00b2' or not kd['focus'] or kd['caret'] != 3:
             out.append('keys: x\u00b2 typed at the cursor gave %r, focus kept %s, caret %s' % (kd['sq'], kd['focus'], kd['caret']))
         if kd['parsed'] != '[0,2,0,0]':
             out.append('keys: 2 then x\u00b2 reads as %s, expected 2x^2' % kd['parsed'])
         if kd['mid'] != '(2x+3' or kd['midCaret'] != 1:
             out.append('keys: ( typed at the start gave %r, caret %s' % (kd['mid'], kd['midCaret']))
-        if kd['replace'] != 'axd':
+        if kd['replace'] != 'a)d':
             out.append('keys: a selection was not replaced: %r' % kd['replace'])
         if kd['full'] != 40:
             out.append('keys: a key went past the 40-character limit (%s)' % kd['full'])
-        if kd['read'] != '(x)':
-            out.append('keys: ( x ) read back as %r' % kd['read'])
+        if kd['read'] != '(x\u00b2)':
+            out.append('keys: ( x\u00b2 ) read back as %r' % kd['read'])
         if kd['hidden0'] is not True or kd['fact'] is not True:
             out.append('hint: shown before a target was set, or for a factorised answer')
         if kd['show'] != [False, 'For x squared, press x\u00b2 or type x^2.']:
@@ -344,7 +347,7 @@ def checks(pw, expr_src, gen_src, out):
             out.append('hint: shown for a linear or factorised answer, or not cleared (%r)' % ([kd['lin'], kd['linear'], kd['fully'], kd['cleared']],))
         if kd['off'] != '':
             out.append('keys: a key typed into a disabled box')
-        if kd['y'] != [['y', 'y\u00b2', '(', ')'], 'For y squared, press y\u00b2 or type y^2.']:
+        if kd['y'] != [['y\u00b2', 'y', '(', ')'], 'For y squared, press y\u00b2 or type y^2.']:
             out.append('keys: with variable y the row and hint read %r' % (kd['y'],))
         if not kd['nokeys']:
             out.append('keys: a box mounted without keypad drew the key row')
@@ -355,6 +358,7 @@ def checks(pw, expr_src, gen_src, out):
 
 # (what, old, new): each must fail checks().
 PLANTS = [
+    ('no power key', "[v + '<sup class=\"maffs-casio-box\" aria-hidden=\"true\"></sup>', '^', 'Power'],", ""),
     ('an expansion accepted for "factorise"',
      "return isFactorised(parsed) ? { kind: 'right', why: '' } : { kind: 'format', why: FORM_WHY.notFactorised };",
      "return { kind: 'right', why: '' };"),

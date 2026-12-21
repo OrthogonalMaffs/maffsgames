@@ -13,7 +13,7 @@
  *       el          where the keys are drawn (shown on touch screens only)
  *       targets     one or more <input> elements, in order; the first is active to begin with
  *       keys        {minus: true} adds a minus key (off by default): it types "-" into an empty target.
- *                   {algebra: true} (FREE-TEXT, MaffsExpr's keys; off by default) adds a row of x, x², (, ) and +, makes the minus
+ *                   {algebra: true} (FREE-TEXT, MaffsExpr's keys; off by default) adds a row of x, x², a power key, ( and ), puts + beside the 0, makes the minus
  *                   key type "-" anywhere, draws no "." key (the minus takes its place), and lets a target hold letters,
  *                   brackets and signs: for an expression box. x² types the two characters "x²". Without it nothing
  *                   changes: no key, and every rule below stands.
@@ -63,10 +63,13 @@
   ];
 
   // The algebra row (keys {algebra: true}): the key's label, its type, what it types, its spoken name.
+  // Every algebra key looks like a Casio's (.maffs-casio, calculator.css); the power key types ^.
   var ALG = [
-    ['x', 'alg', 'x', 'Letter x', 'op'], ['x\u00b2', 'alg', 'x\u00b2', 'x squared', 'op'], ['(', 'alg', '(', 'Open bracket', 'op'],
-    [')', 'alg', ')', 'Close bracket', 'op'], ['+', 'alg', '+', 'Plus', 'op']
+    ['x', 'alg', 'x', 'Letter x', 'maffs-casio'], ['x\u00b2', 'alg', 'x\u00b2', 'x squared', 'maffs-casio'],
+    ['x<sup class="maffs-casio-box" aria-hidden="true"></sup>', 'alg', '^', 'Power', 'maffs-casio'],
+    ['(', 'alg', '(', 'Open bracket', 'maffs-casio'], [')', 'alg', ')', 'Close bracket', 'maffs-casio']
   ];
+  var PLUS = ['+', 'alg', '+', 'Plus', 'maffs-casio'];   // beside the zero, so every key stays the size of a digit
   // Type one key into an input: digits and the point up to the length limit, DEL, C, and a minus into
   // an empty box. With frac (the fraction variant): a slash once, after a digit, into a box with no slash
   // and no point; and no point after a slash. Returns whether anything changed.
@@ -126,12 +129,12 @@
     if (el) {
       var minus = alg || !!(opts.keys && opts.keys.minus);
       var h = '<div class="maffs-keypad-panel" role="group" aria-label="Keypad"><div class="maffs-keypad-keys">';
-      (alg ? KEYS.concat(ALG) : KEYS).forEach(function (k) {
+      (alg ? KEYS.concat([PLUS], ALG) : KEYS).forEach(function (k) {
         if (k[1] === 'minus' && !minus) return;
         if (k[1] === 'frac' && !slash) return;          // slash: {fraction: true}, and not over boxes that cannot split
         if (k[0] === '.' && (noPoint || alg)) return;
         var cls = (k[4] ? ' ' + k[4] : '') + (k[0] === '.' && !minus ? ' wide' : ''), place = '';
-        if (k[0] === '0' && slash) cls = '';          // the slash takes the fifth place, so the zero is one key wide
+        if (k[0] === '0' && (slash || alg)) cls = ''; // the slash, or the algebra keys' plus, takes the fifth place
         // No point key: the minus takes its place too; without a minus, the zero (and the slash) reach up into it.
         if ((noPoint || alg) && minus && k[1] === 'minus') cls += ' wide';
         if (noPoint && !minus && k[0] === '0') place = slash ? '2/4/4/5' : '2/4/4/6';
