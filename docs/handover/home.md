@@ -18,6 +18,13 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-21 (home): QUESTION-ID-BUILD batch 9 (branch claude/question-id-batch-9)
+
+- Nine more pages name their question (13 to 4 on the warn list). question_id: glorious-gantt (scenario id + node, e.g. CM_A1:e3), graph-sketcher (scenario id + question number), tax-theft (step id + the salary shown), the-perfect-prank (lock id), truth-will-set-you-free (index in the question library), who-ate-all-the-pies (stage:slot, the template), the-6-ps (its bank question id). question_text (hashed, never sent): trig-worms (the stem as shown), y-so-steep (the generator's item key + step id, because keys can pass 40 characters and Stage 2's stems repeat).
+- Left on the warn list, with reasons: trig-wars (a question is a shot; the only text would be the student's angle and power), prisoners-dilemma (a round has no question), just-pythag-it-bruv (rounds 1-2 print no stem or id), escape-rooms/assets/engine.js.
+- verify-who-ate-all-the-pies.py allows question_id; verify-y-so-steep.py allows question_id and question_text.
+- play-answer-paths.py cannot play glorious-gantt, the-perfect-prank or who-ate-all-the-pies (same unedited); y-so-steep also times out (not tested unedited).
+
 ## 2026-12-21 (home): CALC-SKILLS 2 of 2 (branch claude/calc-skills-2)
 
 - Table mode (f(x) table from a Start, End and Step; f(x) beside g(x)) and Statistics mode (mean and standard deviation of a list; from a frequency table) added to /calculator-skills/: four walkthroughs, banks of 95 and 80 generated questions (Fractions, nothing rounded until the end). Still unlisted, every walkthrough still verified:false.

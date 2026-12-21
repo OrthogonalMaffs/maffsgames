@@ -606,7 +606,7 @@ function guess(val,btn,div){
     fb.textContent='MISSED! See correct answer above';fb.className='feedback wrong';
     animateShot(false,()=>{qNum++;loadQ();});
   }
-  mfg('question_answered',{game_slug:'trig-worms',level:resolvedLevel,correct:correct,question_index:qNum+1});
+  mfg('question_answered',{game_slug:'trig-worms',level:resolvedLevel,correct:correct,question_text:currentQ.qText,question_index:qNum+1});
   document.getElementById('score').textContent=score;
 }
 

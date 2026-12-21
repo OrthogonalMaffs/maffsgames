@@ -629,7 +629,7 @@ def play_stage(page, st, size, out, n, full):
             out.append('%s: the results do not say that protractor drawing is practised on paper' % where)
         if st < 5 and 'Next: Stage %d' % (st + 1) not in page.inner_text('#nextStageBtn'):
             out.append('%s: no "Next: Stage %d" button' % (where, st + 1))
-        allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct', 'score', 'questions_answered', 'questions_correct', 'previous_best'}
+        allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct', 'score', 'questions_answered', 'questions_correct', 'previous_best', 'question_id'}
         for nm, p in page.evaluate('window.__ev'):
             if set(p) - allowed:
                 out.append('%s: an event field outside the existing events: %s' % (where, sorted(set(p) - allowed)))

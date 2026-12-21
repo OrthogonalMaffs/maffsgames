@@ -1166,7 +1166,7 @@
     session.qn = (session.qn || 0) + 1;
     if (cur.k >= cur.qids.length) session.results[cur.id] = { r: cur.right, n: cur.qids.length };
     store.setSession(session);
-    event('question_answered', { game_slug: SLUG, level: LEVEL, question_index: session.qn, correct: right,
+    event('question_answered', { game_slug: SLUG, level: LEVEL, question_index: session.qn, correct: right, question_id: q.id,
                                  filter_type: 'six_ps', filter_value: 'v1|topic=' + cur.id });
     try { feedback(right, inp, last); } catch (err) {
       try { console.error(err); } catch (e) { /* ignore */ }

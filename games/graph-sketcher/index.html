@@ -1136,7 +1136,7 @@ function loadIQ(q){
 function typedNum(raw){const v=MaffsAnswer.parse(raw);return v===null?NaN:v;}
 function iqValue(iq){return typedNum($('iqInput').value);}
 
-function _trackIQ(ok){G._qaIdx++;mfg('question_answered',{game_slug:'graph-sketcher',level:G.level,correct:ok,question_index:G._qaIdx});}
+function _trackIQ(ok){G._qaIdx++;mfg('question_answered',{game_slug:'graph-sketcher',level:G.level,correct:ok,question_index:G._qaIdx,question_id:G.questions[G.qIdx].id+':'+(G.iqIdx+1)});}
 
 function checkReadIQ(){
   const q=G.questions[G.qIdx],iq=q.iqs[G.iqIdx];
