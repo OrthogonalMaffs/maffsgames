@@ -690,7 +690,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     var ok = r.kind === 'right';
     answered++; if (ok) { rightCount++; marks++; }
     $('hudScore').textContent = marks;
-    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_id: Q.stage + ':' + Q.slot, question_index: qi, correct: ok });
     var fb = $('feedback'), last = qi >= PER;
     $('qcard').classList.add('fb-open');
     $('qcard').classList.add('keyfig');

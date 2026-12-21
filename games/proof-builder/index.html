@@ -394,6 +394,13 @@ function startTimer(){
   timerRAF=requestAnimationFrame(tick);
 }
 
+// Stable id of an item: its mode plus its index in that mode's fixed bank (A level items first, then Further).
+function qid(q){
+  if(mode==='induction')return 'i'+INDUCTION.indexOf(q);
+  const b=mode==='counter'?COUNTER:SORTER,a=b.alevel.indexOf(q);
+  return (mode==='counter'?'c':'s')+(a>=0?a:b.alevel.length+b.further.indexOf(q));
+}
+
 function nextQ(){
   document.getElementById('solution').className='solution';
   if(qIdx>=pool.length){endGame();return}
@@ -441,7 +448,7 @@ function handleCounterAnswer(btn,q){
   const s=(Date.now()-qStartTime)/1000;
   const ok=btn.dataset.val===q.correct;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'proof-builder',level:level,correct:ok,question_index:totalAnswered});
+  mfg('question_answered',{game_slug:'proof-builder',level:level,correct:ok,question_index:totalAnswered,question_id:qid(q)});
 
   if(ok){
     btn.classList.add('correct');
@@ -536,7 +543,7 @@ function checkSorterAnswer(jumbled,selectedOrder,q,sortArea,checkBtn){
     }
   });
 
-  mfg('question_answered',{game_slug:'proof-builder',level:level,correct:allCorrect,question_index:totalAnswered});
+  mfg('question_answered',{game_slug:'proof-builder',level:level,correct:allCorrect,question_index:totalAnswered,question_id:qid(q)});
   if(allCorrect){
     const m=1/(1+T_K*Math.log(1+s));
     score+=Math.max(1,Math.round(BASE*2*m));
@@ -570,7 +577,7 @@ function renderInduction(q){
 function renderIndStage(q){
   if(indStageIdx>=q.stages.length){
     // Completed all stages
-    mfg('question_answered',{game_slug:'proof-builder',level:level,correct:true,question_index:totalAnswered});
+    mfg('question_answered',{game_slug:'proof-builder',level:level,correct:true,question_index:totalAnswered,question_id:qid(q)+':done'});
     const s=(Date.now()-qStartTime)/1000;
     const m=1/(1+T_K*Math.log(1+s));
     score+=Math.max(1,Math.round(BASE*3*m));
@@ -614,7 +621,7 @@ function handleIndAnswer(btn,stage,q){
   } else {
     btn.classList.add('wrong');
     streak=0;updateHUD();
-    mfg('question_answered',{game_slug:'proof-builder',level:level,correct:false,question_index:totalAnswered});
+    mfg('question_answered',{game_slug:'proof-builder',level:level,correct:false,question_index:totalAnswered,question_id:qid(q)+':'+(indStageIdx+1)});
     showSolutionPanel({steps:stage.steps,misconception:stage.misconception},true);
   }
 }

@@ -1329,7 +1329,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var secs = (Date.now() - askStart) / 1000;
     askedMs += Date.now() - askStart;
     state = ok ? 'right' : 'wrong';
-    ev('question_answered', { game_slug: SLUG, level: level, mode: q.mode, question_index: q.index, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: level, mode: q.mode, question_index: q.index, question_text: q.id, correct: ok });
     if (ok) {
       correctCount++;
       score += H.scoreFor(secs);

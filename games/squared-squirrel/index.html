@@ -927,7 +927,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (!MaffsLock.lock($('opts'))) return;
     var o = q.options[i], first = tries === 0;
     tries++;
-    if (first) ev('question_answered', { game_slug: SLUG, level: level, mode: q.mode, question_index: q.index, correct: o.ok });
+    if (first) ev('question_answered', { game_slug: SLUG, level: level, mode: q.mode, question_index: q.index, question_text: q.text, correct: o.ok });
     if (o.ok) {
       $('opts').querySelector('[data-i="' + i + '"]').classList.add('right');
       msg('');
@@ -1023,7 +1023,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       if (mark1(raw, e.v) === 'wrong') return false;
       named = e.id; return true;
     });
-    ev('question_answered', { game_slug: SLUG, level: level, mode: q.mode, question_index: q.index, correct: res === 'correct' });
+    ev('question_answered', { game_slug: SLUG, level: level, mode: q.mode, question_index: q.index, question_text: q.text, correct: res === 'correct' });
     if (res === 'correct') { right(); return; }
     askedMs += Date.now() - askStart;
     state = 'wrong';

@@ -583,13 +583,21 @@ function updateTimer(){
 // Every answer an item accepts: its key, or its accept list where a standing ruling accepts more than one (SR-18).
 function accepted(q){return q.accept||[q.correct_override||q.correct]}
 
+// Stable id of an item: its mode plus its index in that mode's fixed bank (averages follow the fallacies).
+function qid(q){
+  if(mode==='paradox')return 'p'+PARADOX_QUESTIONS.indexOf(q);
+  if(mode==='conditional')return 'c'+CONDITIONAL_QUESTIONS.indexOf(q);
+  const f=FALLACY_QUESTIONS.indexOf(q);
+  return f>=0?'f'+f:'a'+AVERAGE_QUESTIONS.indexOf(q);
+}
+
 function handleAnswer(btn){
   // Answer once (canon 7.6.0): MaffsLock disables every option at the first pick
   if(!MaffsLock.lock(document.getElementById('options')))return;
   const q=currentQ,s=(Date.now()-qStart)/1000;
   const ok=accepted(q).includes(btn.dataset.val);
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(accepted(q).includes(b.dataset.val))b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'probability-paradox',level:resolvedLevel,mode:mode,correct:ok,question_index:total});
+  mfg('question_answered',{game_slug:'probability-paradox',level:resolvedLevel,mode:mode,correct:ok,question_index:total,question_id:qid(q)});
 
   if(ok){
     btn.classList.add('correct');
