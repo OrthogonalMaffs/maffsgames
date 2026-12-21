@@ -76,7 +76,7 @@
       var go = el('button', 'cs-btn', 'Check'); go.type = 'button'; go.style.marginLeft = '.5rem';
       function check() {
         if (round.answered) return;
-        var res = window.MaffsAnswer.decimal(inp.value, it.answer, it.dp);
+        var res = it.dp ? window.MaffsAnswer.decimal(inp.value, it.answer, it.dp) : window.MaffsAnswer.exact(inp.value, it.answer);
         if (res === 'format' || res === 'unreadable') { $('pFb').textContent = window.MaffsAnswer.message(res, inp.value); $('pFb').className = 'cs-fb no'; return; }
         mark(it, res === 'correct', inp);
       }
