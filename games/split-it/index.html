@@ -294,6 +294,8 @@ function loadQuestion(){
   S._currentQ=q;
 }
 
+// The stem as the page shows it (tags dropped), for question_answered: the same for a right and a wrong answer.
+function qStem(q){return String(q.prompt).replace(/<br\s*\/?>/g,' ').replace(/<[^>]*>/g,'');}
 function generateQ(){
   let q,key;
   let tries=0;
@@ -610,7 +612,7 @@ function checkAnswer(){
       // Correct value but not simplified
       showFeedback(false,'Correct value, but simplify your fraction! '+F(q.answers[0],q.answers[1]));
       S.penalties++;
-      mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,correct:false});
+      mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,question_text:qStem(S._currentQ),correct:false});
       MaffsLock.fresh(card);   // the student simplifies and checks again
       return;
     }
@@ -626,12 +628,12 @@ function checkAnswer(){
     S.score+=Math.max(1,Math.round((BASE-penalty)*mult));
     $('hudScore').textContent=S.score;$('hudCorrect').textContent=S.correct;
     showFeedback(true,q.working);
-    mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,correct:true});
+    mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,question_text:qStem(S._currentQ),correct:true});
     MaffsLock.timer(nextQuestion,1200);
   } else {
     S.penalties++;
     showFeedback(false,q.hint);
-    mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,correct:false});
+    mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,question_text:qStem(S._currentQ),correct:false});
     // Allow retry — dismiss button appears after 2s
     _addDismiss($('fbArea'),()=>{
       $('fbArea').innerHTML='';
@@ -657,7 +659,7 @@ function checkBestValue(choice){
     S.penalties++;
   }
   showFeedback(correct,q.working);
-  mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,correct:correct});
+  mfg('question_answered',{game_slug:'split-it',level:S.level,mode:S.mode,question_index:S.qIdx+1,question_text:qStem(S._currentQ),correct:correct});
   // canon 7.6: a right answer moves on briskly; a wrong one leaves the working up until Next.
   if(correct)MaffsLock.timer(nextQuestion,1800);
   else MaffsNext.wrong({mount:$('fbArea'),onAdvance:nextQuestion});

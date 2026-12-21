@@ -337,6 +337,9 @@ function nextQ(){
   qStartTime=Date.now();   // Hidden Count-Up (timer policy): the clock runs for the score and is never shown
 }
 
+// The bank's own place for this question (the bank is fixed per level): section and index.
+function qid(){const b=QUESTIONS[level];for(const k of ['det','inv','cramer']){const i=b[k].indexOf(currentQ);if(i>=0)return k+':'+i}return ''}
+
 // One answer per question, an option or the singular flag (canon 7.6.0).
 function answerLock(){return MaffsLock.lock(document.getElementById('game'));}
 
@@ -353,14 +356,14 @@ function handleAnswer(btn){
     score+=Math.max(1,Math.round(BASE*m));
     streak++;correctCount++;
     if(streak>bestStreak)bestStreak=streak;
-    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:true,question_index:totalAnswered});
+    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:true,question_id:qid(),question_index:totalAnswered});
     checkStageUp();
     updateHUD();
     MaffsLock.timer(nextQ,1000);
   } else {
     btn.classList.add('wrong');
     streak=0;
-    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:false,question_index:totalAnswered});
+    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:false,question_id:qid(),question_index:totalAnswered});
     updateHUD();
     showSolution();
   }
@@ -374,7 +377,7 @@ function flagSingular(){
   if(currentQ.singular){
     score+=SINGULAR_BONUS;
     streak++;correctCount++;flagCount++;
-    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:true,question_index:totalAnswered});
+    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:true,question_id:qid(),question_index:totalAnswered});
     if(streak>bestStreak)bestStreak=streak;
     checkStageUp();
     updateHUD();
@@ -385,7 +388,7 @@ function flagSingular(){
   } else {
     lives--;
     streak=0;
-    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:false,question_index:totalAnswered});
+    mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:false,question_id:qid(),question_index:totalAnswered});
     updateLives();updateHUD();
     document.getElementById('flagBtn').style.borderColor='var(--wrong)';
     document.getElementById('flagBtn').textContent='\u2717 Not singular — lost a life!';

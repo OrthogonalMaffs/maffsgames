@@ -344,7 +344,11 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
   window only (canon §8.2c) — not a platform sweep.
 - Certificates (Phase 1b), teacher portal (Phase 2).
 - XMAS-REMOVE (home, January 2027): delete the Christmas card on index.html, its date code and /christmas/ (and its check-publish-scope, ci-deps KNOWN_TOP and site-nav HUBS entries).
+<<<<<<< HEAD
 - CALC-SKILLS (home, unlisted): /calculator-skills/ merged unlisted; every walkthrough is verified:false until Jon has checked it on his fx-85GT CW (January 2027), then set true and list (home page card, sitemap, /updates/ line). Table and Statistics are in (CALC-SKILLS 2); six walkthroughs to check. Owed: phase 2 models (fx-83GT X / 85GT X, then PLUS). Also check the drawn key layout and the SETTINGS key against the real calculator.
+=======
+- CALC-SKILLS (home, unlisted): /calculator-skills/ merged unlisted; every walkthrough is verified:false until Jon has checked it on his fx-85GT CW (January 2027), then set true and list (home page card, sitemap, /updates/ line). Owed: PR 2 (Table and Statistics topics); phase 2 models (fx-83GT X / 85GT X, then PLUS). Also check the drawn key layout and the SETTINGS key against the real calculator.
+>>>>>>> origin/main
 
 ## 6. Jon — decisions and manual tasks
 

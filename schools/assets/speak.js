@@ -20,6 +20,13 @@
                                 never runs for a line hushed or replaced before it finished.
                                 With no opts the call is exactly as before.
      MaffsSpeak.hush()          stops speaking
+     MaffsSpeak.speaking()      true while anything is being said or is about to be: a recording playing or loading, a line
+                                waiting in the queue, the device voice speaking or with a line pending, or within 300 ms of
+                                a line being handed to either (BEAD-NUDGE-TIMING, 21 Dec 2026). The browser's own
+                                end event is not trusted for this: some engines report it before the voice has begun.
+     MaffsSpeak.whenQuiet(ms, fn) runs fn once, when speaking() has been false for ms in a row, and returns a function
+                                that cancels it. Anything said in the meantime starts the count again. It is how a page
+                                waits "5 s after the speech" without relying on onEnd.
 
    Recorded files (VOICE-FILES, 19 Dec 2026), only for a page that passes init({manifest: url}):
      The manifest is {files: {mood: {exact text: file name}}}; the files sit beside it. They are plain files served with
@@ -46,7 +53,10 @@
     announce();
   }
 
-  var files = null, base = '', player = null, pending = [], playing = false, turn = 0;
+  var files = null, base = '', player = null, pending = [], playing = false, turn = 0, grace = 0;
+  function now() { return root.Date.now(); }
+  // A line has just been handed over: the engine may not report speaking() for a moment, so count it as under way.
+  function handed() { grace = now() + 300; }
 
   function hush() {
     turn++; pending = []; playing = false;
@@ -88,7 +98,21 @@
     u.lang = voice.lang;
     if (opts && typeof opts.pitch === 'number') u.pitch = opts.pitch;
     if (opts && typeof opts.rate === 'number') u.rate = opts.rate;
-    if (done) { u.onend = done; u.onerror = done; }
+    if (done) {
+      // Some engines (Android Chrome among them) report the end before the voice has finished, or begun. While the engine
+      // still says it is speaking, with nothing queued behind this line, the line is not over; give up after 15 s.
+      var finished = false;
+      var settle = function (n) {
+        if (finished) return;
+        var busy = false;
+        try { busy = !!(synth.speaking && !synth.pending); } catch (e) {}
+        if (busy && n < 150) { root.setTimeout(function () { settle(n + 1); }, 100); return; }
+        finished = true; done();
+      };
+      u.onend = function () { settle(0); };
+      u.onerror = function () { settle(0); };
+    }
+    handed();
     synth.speak(u);
   }
 
@@ -113,6 +137,7 @@
     var parts = (opts && opts.parts) || [text];
     var all = parts.every(function (t) { return Object.prototype.hasOwnProperty.call(by, t); });
     var onEnd = (opts && typeof opts.onEnd === 'function') ? opts.onEnd : null;
+    handed();
     if (all) parts.forEach(function (t, i) { pending.push({ text: t, opts: opts, file: by[t], onEnd: i === parts.length - 1 ? onEnd : null }); });
     else pending.push({ text: text, opts: opts, file: null, onEnd: onEnd });
     if (!playing) next();
@@ -130,6 +155,22 @@
     if (files) { record(text, opts); return; }
     var mine = turn;
     device(text, opts, onEnd ? function () { if (mine === turn) onEnd(); } : null);
+  }
+
+  function speaking() {
+    if (playing || pending.length) return true;
+    try { if (synth && (synth.speaking || synth.pending)) return true; } catch (e) {}
+    return now() < grace;
+  }
+
+  function whenQuiet(ms, fn) {
+    var since = speaking() ? null : now(), id = null;
+    id = root.setInterval(function () {
+      if (speaking()) { since = null; return; }
+      if (since === null) { since = now(); return; }
+      if (now() - since >= ms) { root.clearInterval(id); id = null; fn(); }
+    }, 100);
+    return function () { if (id !== null) { root.clearInterval(id); id = null; } };
   }
 
   function start() {
@@ -153,6 +194,8 @@
     available: function () { return !!voice || !!files; },
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
     say: say,
-    hush: hush
+    hush: hush,
+    speaking: speaking,
+    whenQuiet: whenQuiet
   };
 })(window);

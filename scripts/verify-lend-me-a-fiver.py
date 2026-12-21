@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Lend Me a Fiver? (every item of all 17 stages regenerated and recomputed from the bead model: 72 Reception, 131 Year 1, 140 Year 2; a run of 5 played in every stage, right and wrong, the beads set by real taps, the stars, events and spoken lines counted; large text without a voice; the layers clear of every tap target; planted faults caught) | --selftest
+# ci-shards: Lend Me a Fiver? (every item of all 17 stages regenerated and recomputed from the bead model: 72 Reception, 131 Year 1, 140 Year 2; a run of 5 played in every stage, right and wrong, the beads set by real taps, the stars, events and spoken lines counted; large text without a voice; the layers clear of every tap target; planted faults caught) | --selftest | 2
 # ci-deps: games/lend-me-a-fiver/ tools/lend-me-a-fiver/ tools/voice/ schools/assets/rekenrek.js schools/assets/rekenrek.css schools/assets/speak.js
 r"""Independent verification for Lend Me a Fiver? (games/lend-me-a-fiver/), contract LEND-ME-A-FIVER, 16 Dec 2026.
 
@@ -46,6 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import contextlib  # noqa: E402
 
 SLUG = 'lend-me-a-fiver'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
@@ -350,7 +351,7 @@ def target_for(m, right):
 
 # A stand-in for the audio element: notes what was asked for and finishes at once. __refuse names a file to fail.
 AUDIO_INIT = """
-window.__played = []; window.__refuse = null;
+window.__played = []; window.__refuse = null; window.__hold = false; window.__audioEnd = null;
 window.Audio = function () {
   var a = this;
   a.pause = function () {};
@@ -358,6 +359,7 @@ window.Audio = function () {
     var f = a.src.split('/').pop();
     if (f === window.__refuse) return Promise.reject(new Error('refused'));
     window.__played.push(f);
+    if (window.__hold) { window.__audioEnd = function () { if (a.onended) a.onended(); }; return Promise.resolve(); }
     setTimeout(function () { if (a.onended) a.onended(); }, 0);
     return Promise.resolve();
   };
@@ -444,12 +446,16 @@ def recorded(base, bank, fails):
         browser.close()
 
 
-# A voice whose utterances end only when the test says so (window.__endAll), and never for a line cancelled first.
+# A voice whose utterances end only when the test says so (window.__endAll), and never for a line cancelled first. It reports
+# speaking while a line is waiting to end, as a real engine does. With window.__early set it reports each line's end at once,
+# while it is still being said (the engine fault BEAD-NUDGE-TIMING is about).
 ENDING_INIT = """
 (function () {
-  var s = window.speechSynthesis, sp = s.speak; window.__pend = [];
-  s.speak = function (u) { sp.call(s, u); window.__pend.push(u); };
+  var s = window.speechSynthesis, sp = s.speak; window.__pend = []; window.__early = false;
+  s.speak = function (u) { sp.call(s, u); window.__pend.push(u); if (window.__early) setTimeout(function () { if (u.onend) u.onend(); }, 0); };
   s.cancel = function () { window.__pend = []; };
+  Object.defineProperty(s, 'speaking', { get: function () { return window.__pend.length > 0; } });
+  Object.defineProperty(s, 'pending', { get: function () { return false; } });
   window.__endAll = function () { var p = window.__pend; window.__pend = []; p.forEach(function (u) { if (u.onend) u.onend(); }); };
 })();
 """
@@ -691,14 +697,15 @@ NUDGE_JS = "() => ({hand: document.querySelectorAll('.rkbox.on .mrk-hand').lengt
 TICK_JS = "() => { const b = document.getElementById('tickBtn'); return {disabled: b.disabled, hidden: document.getElementById('tickRow').hidden, opacity: +getComputedStyle(b).opacity}; }"
 
 
-def nudge_checks(base, bank, fails, html=None, only=None):
+def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
     """BEAD-NUDGE: the greyed tick, the instruction line, the idle nudge (5 s after the speech ends) and Make 10's two routes."""
     from playwright.sync_api import sync_playwright
     by_id = {i['id']: i for i in bank['items']}
     want = lambda name: only is None or name in only
     def adv(page, ms):
-        # The page's clock is jumped forward (Playwright's clock, installed before the page loads and left to run): a 5 s idle wait costs no time.
-        page.clock.fast_forward(ms)
+        # The page's clock is run forward (Playwright's clock, installed before the page loads): a 5 s idle wait costs no time. run_for, not
+        # fast_forward, because the nudge waits by polling speaking() every 100 ms and fast_forward fires a timer only once.
+        page.clock.run_for(ms)
     def beads_state(page):
         return parse_label(page.evaluate(LABEL_JS), 1)
     def fail(msg):
@@ -759,6 +766,48 @@ def nudge_checks(base, bank, fails, html=None, only=None):
             page.evaluate("window.__endAll()"); adv(page, 5800)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: it started after the speech ended although a bead had already been pushed')
             ctx.close()
+        # ---- BEAD-NUDGE-TIMING: the nudge waits 5 s from when the speech stops, whatever the engine reports; a first and a later question,
+        # with the device voice and with recordings, with an engine that reports each line's end at once (window.__early).
+        if want('timing'):
+            route = None
+            if speak is not None:
+                src = speak(open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8').read())
+                route = lambda c: c.route(re.compile(r'/schools/assets/speak\.js'), lambda r: r.fulfill(
+                    status=200, content_type='application/javascript; charset=utf-8', body=src))
+            def under_way(page, label):
+                # speech still being said: 6 s of the page's clock pass and nothing is shown
+                adv(page, 6000)
+                if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                    fail('timing (%s): the nudge showed while speech was under way' % label)
+            def after_speech(page, label):
+                page.evaluate("window.__endAll()")
+                adv(page, 4400)
+                if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                    fail('timing (%s): the nudge showed less than 5 s after the speech stopped' % label)
+                adv(page, 1000)
+                if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}:
+                    fail('timing (%s): no nudge 5 s after the speech stopped (%r)' % (label, page.evaluate(NUDGE_JS)))
+            for early, recs in ((False, False), (True, False), (True, True)):
+                label = '%s voice%s' % ('recorded' if recs else 'device', ', end reported early' if early else '')
+                ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, recordings=recs, clock=True, html=html, route=route)
+                page.evaluate("window.__early = %s; window.__hold = %s" % (str(early).lower(), str(recs).lower()))
+                page.evaluate("LMF.ui.start('y1s1')")
+                page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                if recs:      # the recordings play one after another; the instruction has none, so the device voice follows them
+                    page.evaluate("for (let i = 0; i < 6 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
+                under_way(page, label + ', first question')
+                after_speech(page, label + ', first question')
+                page.click('#showMe')
+                page.evaluate("window.__endAll()")
+                adv(page, 340); page.click('#nextBtn')
+                page.wait_for_function("LMF.ui.state().qi === 1", timeout=3000)
+                if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                    fail('timing (%s): Next left the nudge showing' % label)
+                under_way(page, label + ', later question')     # the question's recording is still playing (held)
+                if recs:
+                    page.evaluate("for (let i = 0; i < 6 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
+                after_speech(page, label + ', later question')
+                ctx.close()
         # ---- a run: the instruction once, not on the second question; Show me and Next end the nudge
         if want('run'):
             ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
@@ -888,86 +937,133 @@ def nudge_checks(base, bank, fails, html=None, only=None):
         browser.close()
 
 
-def run_all(verbose=False, selftest=False):
+def work_units(selftest):
+    """The verifier's work units (SHARD-LEND-ME-A-FIVER, 21 Dec 2026): one per level of the stage plays, one for the nudge's
+    checks, and in --selftest one per planted fault, so ci-groups.py can deal them into parts. The unit ids are the plans'
+    keys; a unit never depends on another's result."""
+    units = ['bank'] + ['play ' + lvl for lvl in STAGES] + ['extras', 'nudge', 'recorded']
+    if selftest:
+        units += ['plant: model', 'plant: a miscounted star'] + ['plant: ' + p[0] for p in NUDGE_PLANTS]
+    return units
+
+
+def run_all(verbose=False, selftest=False, shard=None):
     fails = []
-    regenerate(fails)
-    with open(GAME, encoding='utf-8') as fh:
-        check_lines(fh.read(), fails)
+    units = work_units(selftest)
+    mine = shard.pick(units) if shard is not None else units
+    unit = lambda uid: shard.unit(uid) if shard is not None else contextlib.nullcontext()
     with open(BANK, encoding='utf-8') as fh:
         bank = json.load(fh)
-    check_bank(bank, fails, verbose)
-    proc, base = bc.start_stub_server()
-    try:
-        play(base, bank, fails, verbose=verbose)
-        extras(base, bank, fails)
-        nudge_checks(base, bank, fails)
-        check_voice(fails)
-        recorded(base, bank, fails)
-        if selftest:
-            return fails, plants(base, bank)
-    finally:
-        proc.terminate()
-        proc.wait()
-    return fails, True
-
-
-def plants(base, bank):
+    if 'bank' in mine:
+        with unit('bank'):
+            regenerate(fails)
+            with open(GAME, encoding='utf-8') as fh:
+                check_lines(fh.read(), fails)
+            check_bank(bank, fails, verbose)
+            check_voice(fails)
     ok = True
-    # 1 a wrong bond, 2 a bridging item that does not cross ten (in the bank the model reads)
-    bad1 = json.loads(json.dumps(bank))
-    for i in bad1['items']:
-        if i['id'] == 'y2s1-p3':
-            i['answer'] = 6
-    f = []
-    check_bank(bad1, f)
-    hit = [x for x in f if x.startswith('y2s1-p3')]
-    print('  self-test %-58s %s' % ('a wrong bond (3 and 6 make 10)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    bad2 = json.loads(json.dumps(bank))
-    for i in bad2['items']:
-        if i['id'] == 'y2s3-a2b9':
-            i['say'] = '2 add 5.'
-    f = []
-    check_bank(bad2, f)
-    hit = [x for x in f if x.startswith('y2s3-a2b9') or 'y2s3' in x]
-    print('  self-test %-58s %s' % ('a bridging item that does not cross ten (2 + 5)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    # 3 a miscounted star: the page lights a star for a wrong answer too
+    if len(mine) > (1 if 'bank' in mine else 0):
+        proc, base = bc.start_stub_server()
+        try:
+            for lvl, stages in STAGES.items():
+                if 'play ' + lvl in mine:
+                    with unit('play ' + lvl):
+                        play(base, bank, fails, only=set(stages), verbose=verbose)
+            if 'extras' in mine:
+                with unit('extras'):
+                    extras(base, bank, fails)
+            if 'nudge' in mine:
+                with unit('nudge'):
+                    nudge_checks(base, bank, fails)
+            if 'recorded' in mine:
+                with unit('recorded'):
+                    recorded(base, bank, fails)
+            if selftest:
+                ok = plants(base, bank, mine, unit)
+        finally:
+            proc.terminate()
+            proc.wait()
+    return fails, ok
+
+
+def plants(base, bank, mine=None, unit=None):
+    """The planted faults: each unit in `mine` (all of them with none given) runs, and reports, on its own."""
+    run = lambda uid: mine is None or uid in mine
+    unit = unit or (lambda uid: contextlib.nullcontext())
+    ok = True
     with open(GAME, encoding='utf-8') as fh:
         html = fh.read()
-    old = "if (ok) { rights++; stars++; paintStars($('stars'), stars); }"
-    if html.count(old) != 1:
-        print('  self-test %-58s *** CANNOT PLANT ***' % 'a miscounted star')
-        return False
-    f = []
-    check_lines(html.replace("Nearly! Let's count the beads together.", "Nearly! Let us count the beads together."), f)
-    hit = [x for x in f if x.startswith('LINES.soft')]
-    print('  self-test %-58s %s' % ('a changed line (one word of Jon\'s soft line)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    f = []
-    play(base, bank, f, html=html.replace(old, "rights++; stars++; paintStars($('stars'), stars);"), only={'r1'})
-    hit = [x for x in f if 'stars' in x]
-    print('  self-test %-58s %s' % ('a miscounted star (a wrong answer lights one)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    with open(os.path.join(ROOT, 'games', SLUG, 'voice', 'index.json'), encoding='utf-8') as fh:
-        manifest = json.load(fh)
-    manifest['files']['teacher'].popitem()
-    f = []
-    check_voice(f, manifest)
-    hit = [x for x in f if '1 missing' in x]
-    print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
+    if run('plant: model'):
+        with unit('plant: model'):
+            # 1 a wrong bond, 2 a bridging item that does not cross ten (in the bank the model reads)
+            bad1 = json.loads(json.dumps(bank))
+            for i in bad1['items']:
+                if i['id'] == 'y2s1-p3':
+                    i['answer'] = 6
+            f = []
+            check_bank(bad1, f)
+            hit = [x for x in f if x.startswith('y2s1-p3')]
+            print('  self-test %-58s %s' % ('a wrong bond (3 and 6 make 10)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+            bad2 = json.loads(json.dumps(bank))
+            for i in bad2['items']:
+                if i['id'] == 'y2s3-a2b9':
+                    i['say'] = '2 add 5.'
+            f = []
+            check_bank(bad2, f)
+            hit = [x for x in f if x.startswith('y2s3-a2b9') or 'y2s3' in x]
+            print('  self-test %-58s %s' % ('a bridging item that does not cross ten (2 + 5)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+            f = []
+            check_lines(html.replace("Nearly! Let's count the beads together.", "Nearly! Let us count the beads together."), f)
+            hit = [x for x in f if x.startswith('LINES.soft')]
+            print('  self-test %-58s %s' % ('a changed line (one word of Jon\'s soft line)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+            with open(os.path.join(ROOT, 'games', SLUG, 'voice', 'index.json'), encoding='utf-8') as fh:
+                manifest = json.load(fh)
+            manifest['files']['teacher'].popitem()
+            f = []
+            check_voice(f, manifest)
+            hit = [x for x in f if '1 missing' in x]
+            print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+    if run('plant: a miscounted star'):
+        with unit('plant: a miscounted star'):
+            # 3 a miscounted star: the page lights a star for a wrong answer too
+            old = "if (ok) { rights++; stars++; paintStars($('stars'), stars); }"
+            if html.count(old) != 1:
+                print('  self-test %-58s *** CANNOT PLANT ***' % 'a miscounted star')
+                ok = False
+            else:
+                f = []
+                play(base, bank, f, html=html.replace(old, "rights++; stars++; paintStars($('stars'), stars);"), only={'r1'})
+                hit = [x for x in f if 'stars' in x]
+                print('  self-test %-58s %s' % ('a miscounted star (a wrong answer lights one)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+                ok = ok and bool(hit)
     # BEAD-NUDGE plants: (name, test it must fail, before, after)
-    for name, test, before, after in NUDGE_PLANTS:
-        if html.count(before) != 1:
-            print('  self-test %-58s *** CANNOT PLANT ***' % name)
-            ok = False
+    speak_src = open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8').read()
+    for name, test, before, after, *where in NUDGE_PLANTS:
+        if not run('plant: ' + name):
             continue
-        f = []
-        nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
-        hit = [x for x in f]
-        print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-        ok = ok and bool(hit)
+        with unit('plant: ' + name):
+            in_speak = bool(where)
+            if any((speak_src if in_speak else html).count(x) != 1 for x in ((before,) if isinstance(before, str) else before)):
+                print('  self-test %-58s *** CANNOT PLANT ***' % name)
+                ok = False
+                continue
+            f = []
+            if in_speak:
+                pairs = [(before, after)] if isinstance(before, str) else list(zip(before, after))
+                def patch(src, pairs=pairs):
+                    for x, y in pairs:
+                        src = src.replace(x, y)
+                    return src
+                nudge_checks(base, bank, f, html=html, only={test}, speak=patch)
+            else:
+                nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
+            hit = [x for x in f]
+            print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
     return ok
 
 
@@ -975,7 +1071,9 @@ NUDGE_PLANTS = [
     ('a tick that is live before any bead is pushed', 'idle', "$('tickBtn').disabled = true;", "$('tickBtn').disabled = false;"),
     ('a nudge that starts after 1 s, not 5 s', 'idle', "var IDLE_MS = 5000;", "var IDLE_MS = 1000;"),
     ('a nudge that ignores a bead being pushed', 'idle', "moved = true; stopIdle();", "stopIdle();"),
-    ('a nudge that starts before the speech has ended', 'idle', "var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark;", "var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark; if (arm) arm();"),
+    ('speaking() and the end event both believed: an early end starts the count', 'timing',
+     ("try { if (synth && (synth.speaking || synth.pending)) return true; } catch (e) {}", "if (busy && n < 150)"), ("", "if (false)"), 'speak'),
+    ('whenQuiet counting from before the speech stopped', 'timing', "if (since === null) { since = now(); return; }", "if (since === null) { since = now() - ms; return; }", 'speak'),
     ('the instruction said on every question', 'run', "instr = first && !!item.mark;", "instr = !!item.mark;"),
     ('the instruction said in a stage with no bead step', 'nobead', "instr = first && !!item.mark;", "instr = first;"),
     ('no voice: the nudge never starts', 'novoice', "if (!voice()) { if (arm) arm(); return; }", "if (!voice()) { return; }"),
@@ -990,8 +1088,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--verbose', action='store_true')
+    bc.shard_args(ap)
     args = ap.parse_args()
-    fails, ok = run_all(args.verbose, args.selftest)
+    shard = bc.Shard(__file__, args)
+    fails, ok = run_all(args.verbose, args.selftest, shard)
     for f in fails:
         print('FAIL  ' + f)
     if not ok:

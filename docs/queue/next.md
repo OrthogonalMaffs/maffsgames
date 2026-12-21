@@ -6,27 +6,19 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## BEAD-NUDGE-TIMING: Lend Me a Fiver's nudge waits 5 s after the last word, whatever the browser reports (lane: cloud; tier: Shared, speak.js; FIRST, before CALC-ELEVEN)
+## FLAKE-CONN-CLOSED: Tier 3's net::ERR_CONNECTION_CLOSED flake on expected-damage (lane: cloud, Gate files; tier: Small; after BEAD-LOOK)
 
-What: Jon, 21 Dec 2026, 08:16, playing the merged #1193: "the nudge happens immediately, the teacher barely stops talking, then the robot voice says how to do it ... ensure the 5 seconds is enforced". So the nudge showed before the instruction line ("Push the beads, then press the tick.", the device voice) had even started. Likely cause, to confirm first: the device voice's utterance reports end (or error) early, as some browsers do, Android Chrome among them, so onEnd arms the timer before or as the line starts; reproduce with a fake speechSynthesis whose onend fires at speak() and whose audio starts late, and name the cause in the PR.
-Fix it in the shared layer, not with a longer timer: MaffsSpeak gains speaking() (true while a recording plays, synth.speaking or synth.pending is true, or a queued line waits), and the 5 s is counted from the moment speaking() last went false. Lend Me a Fiver's armNudge checks it when the timer fires: if anything is still being said, it waits for the end and starts the 5 s again. A press or a bead move still cancels it.
-Done when: verify-lend-me-a-fiver.py (or verify-rekenrek.py) plays, with recordings and with the device voice, a first bead question and a later one, and fails if the nudge shows while speech is under way or less than 5 s after it stops; with a planted early onend, the nudge still waits. A selftest plants the old behaviour and is caught.
-Limits: speak.js and the game page only; no change to the nudge's look. The instruction recording itself is VOICE-INSTRUCTION (todo 3.22, home lane, needs Jon signed in to Google); until it lands the device voice says the line, so the timing must hold for it too. Stop at Gate green for "#N approved" in decisions.md.
+What: the home lane hit it again on 21 Dec (main's run, Tier 3 shard 4/4, expected-damage, net::ERR_CONNECTION_CLOSED) and re-ran by hand. Each hit costs a re-run and a delay. Find the cause (the local server closing a connection under load, a resource the page fetches, or the shard's parallelism), fix it where it starts rather than adding retries to the test, and say in the PR how often it struck in the last month's runs. Done when 20 consecutive runs of that shard pass, or the cause is shown and fixed. Limits: Gate files only.
 
-## SHARD-SOME-THINGIES: split verify-some-thingies.py's slow plant unit so roster changes can pass the Gate (lane: cloud, Gate files; tier: Small; next after #1199, before BEAD-LOOK)
-
-What: home lane, 21 Dec 2026: any change to .claude/rules/game-roster.md selects scripts/verify-some-thingies.py, whose plant unit "main's medal, hanging from the eye (THINGY-MEDAL)" takes about 184 s against its 189 s limit, so "PR budget (measured times)" failed four times on #1198. Divide that unit in scripts/ci_shards.py (or split the plant so each part fits) so it runs with real headroom. Done when a PR touching only the roster passes the Gate; the home lane then lands the four owed roster rows. Limits: Gate files only; no change to what the verifier checks.
-
-## BEAD-LOOK: the rekenrek on a light wooden frame, beads shaded so both colours read (lane: cloud; tier: Shared, rekenrek.js/css; after BEAD-NUDGE-TIMING)
-
-What: Jon, 21 Dec 2026, 08:23 ("the beads also still look really poor. the shadow doesn't show on the white ones at all"), chose option B of Project Claude's mock, 08:25. Causes found on main: the drop shadow is black on the near-black --ink frame, so it never shows; the white gradient (#ffffff, #fffdfa, #cfc6b8, rekenrek.js:45) has no midtone, so the bead is flat white and its white shine vanishes; the .mrk-band marks at each end read as pegs.
-Change (rekenrek.js and rekenrek.css only; Lend Me a Fiver is the one page using them): the frame a light wood (#e3b77c, a darker #a8743a edge), the wire a dark brown (#6b4a2a) drawn behind the beads; red beads #ffb3a3 / #ef5843 / #a82a18 / #7d1d10 at 0, .35, .85, 1 and white #ffffff / #f6f1e8 / #cbbfab / #9a8c76 at 0, .3, .75, 1 (radial, cx .38, cy .32, r .8); a white highlight on every bead (full on white, .7 on red); a soft brown shadow (#5a3a1c, about .28) under each bead; the bands removed. Recheck the cloth, separator, nudge hand and ring against the new frame and keep each visible.
-Done when: verify-rekenrek.py's colour checks move to the new values, with a check that the white bead's middle stop differs from its lightest by a visible step and that the shadow differs from the frame; screenshots at 375x667 and 1366x768 in the PR. Contrast: report the white bead against the frame at its rim; the rim and shadow carry it (Jon's choice over the dark frame), so report it rather than fail on it.
-Limits: no change to bead size, spacing, taps or behaviour. Stop at Gate green for "#N approved".
+Added by Project Claude, 21 Dec 2026, 17:30, from the cloud lane's #1205 report: two more one-off misses, in this item's scope. (a) verify-rekenrek.py's plant "a nudge that outlives a press" read MISSED once on #1205's head: a plant that is sometimes not caught means the check can pass a real fault, so this comes first; find the race (the plant's timing against the nudge's 5 s wait from silence) and make the check deterministic, then 20 consecutive runs with the plant caught every time. (b) Just Pythag It part 3 failed once on main ("the figure is 602px wide, the SVG 602px, its viewBox 654"): show whether it is a measuring race or a real layout fault on the live game, and fix whichever it is. Also: main's red run was cleared by dispatching a fresh full run. AGENTS.md allows a hand rerun only when merge-pr.py prints "needs Jon:" or Jon says so; a real test failure on main is investigated, not re-run past. Report it this way next time and wait.
 
 ## VOICE-INSTRUCTION: record Lend Me a Fiver's instruction line in the teacher's voice (lane: home; tier: Small; next home item when Jon is at his PC, todo 3.22)
 
 What: Jon, 21 Dec 2026: the instruction "Push the beads, then press the tick." must be in the recorded voice, not the device voice. Do todo 3.22 as written: generate it as a teacher-mood line with tools/voice/generate.py, add it to the generator's strings, drop the exemption in verify-lend-me-a-fiver.py's check_lines. Jon signs in to Google for the tool and signs out after (the sign-out command as last time). One line, so the spend is pennies.
+
+## UPDATES-DATE: an /updates/ line carries the date its PR merges (lane: home, owns AGENTS.md; tier: Small; next)
+
+What: Jon, 21 Dec 2026, 17:12 ("both please"). Three PRs written on 20 Dec merged after midnight (#1197, #1198, #1200), so their /updates/ lines said 20 Dec and today's changes looked like yesterday's; Project Claude corrected the three dates by hand. Add one AGENTS.md rule (at most 300 bytes; reason and history in canon §12): "Before merge-pr.py, the merging agent sets the PR's /updates/ line to the UK date of the merge, keeping its month section right." If a small, local check can catch a line dated before the PR's own first commit, add it to check-updates-months.py with a planted fault; if not, say so in the PR. Done when: the rule is in, check-context-size.py passes, merged.
 
 ## In progress (home)
 
@@ -109,6 +101,8 @@ What: Jon, 20 Dec 2026, 19:46-19:58: the next big build. "So many students don't
 - Correctness: every key sequence and screen must match Casio's official manual for that model; each walkthrough cites the manual section it follows in a comment. Jon checks each walkthrough on a real calculator before the section is listed (it merges unlisted).
 - Standard events (game_slug calculator-skills, mode = model + topic, question_id), no new collection.
 Done when: merged unlisted (no /updates/ line till listed); a verifier checks every walkthrough's steps are complete and every practice answer is recomputed; phone fit passes (the keypad usable at 375 px); screenshots in the PR; a decisions.md line asking Jon to check each walkthrough on his own calculator, listing which models need checking.
+
+Update (Jon, 21 Dec 2026): Jon has bought a second-hand fx-85GT X (the older ClassWiz, SHIFT SETUP menus), so phase 2's X walkthroughs can be checked at home as well as the CW at college in January.
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
@@ -222,6 +216,111 @@ What: Jon, 20 Dec 2026, 13:15: "add questions" where the game can carry the topi
 5. normal-navigator (A-Level L1–L3): a hypothesis-testing stage for a normal mean: hypotheses (one- or two-tailed, the wording says which), the test statistic or the probability, compare with the significance level, conclusion in context. Calculator as the game has now.
 6. probability-paradox (GCSE S4.3): in Fallacy Spotter, averages that mislead: a mean pulled by an outlier, median against mean, an average of averages; the student names the fallacy and the fairer average.
 Done when: each PR's verifier passes with planted faults; the audit's NONE for that claim would now read FULL or PARTIAL; a /updates/ line per game; roster row question counts updated.
+
+## WELLINGTON-ROOM: build and release the escape room "Don't Melt the Wellington" (lane: home; tier: Shared; after CALC-SKILLS part 1)
+
+What: Jon approved the draft, 21 Dec 2026, 16:38 ("yes I'm happy with that"), and the three pictures (16:14-16:29). A new ★ room for grade 1-3 and resit students: no antagonist; the students look after an anxious teacher. The contract below is complete; the approved text inside it is the source.
+
+```
+WELLINGTON-ROOM. Home lane, Shared tier (hub, front page, sitemap, canon §11.1): one PR, stopping at Gate green for Project Claude's review in decisions.md, then Jon plays it before merge. From Project Claude, 21 Dec 2026; Jon approved 16:38.
+
+START
+Save this contract verbatim as docs/handover/contracts/2026-12-21-wellington-room.md in the first commit. Read canon §11, docs/escape-room-voice-rewrite.md (§2, §4, §6) and escape-rooms/christmas-tree-fiasco/room.js (the pattern) and docs/lock-bank-batch13.txt first.
+
+LANE EXCEPTION, THIS CONTRACT ONLY: you may add escape-rooms/dont-melt-the-wellington/ and docs/lock-bank-batch14.txt, and edit escape-rooms/index.html (one card), the front-page escape-room band and its room count in index.html, sitemap.xml (one url), escape-rooms/variants.json, scripts/gen-escape-variants.py and scripts/escape_set_checks.py (this room's three locks only), docs/art/ (three pictures), canon §11.1 (one row), /updates/ (one line) and any other room count the checks name.
+
+TASK
+Build and release a new escape room, "Don't Melt the Wellington" (slug dont-melt-the-wellington), exactly as written in the approved draft below, its number libraries generated and checked like every other room.
+
+ROOT CAUSE
+New content (Jon, 21 Dec 2026): a Food Technology room at grades 1-3, for the core audience. Jon approved the draft below (prose, objects, locks, hints, misconceptions, worked solutions, generator rules, alt text). The draft is the source: do not rewrite its prose.
+
+CLASS CHECK
+Not a bug class: a new room on the existing engine, room.js pattern and generator, with no engine change. `misses` per variant already exists (COMPASS-ROSE). Every number comes from gen-escape-variants.py through escape_set_checks.py (canon §11.3), never typed into prose.
+
+EXACT CHANGE
+1. escape-rooms/dont-melt-the-wellington/room.js on the Christmas Tree Fiasco pattern: title "Don't Melt the Wellington", level 'gcse', minutes 15, penalty 45, art 'dont-melt-the-wellington'; hook, brief, stakes, win and wrongLines from the draft; the 8 objects with the draft's ids, names, where, clues (tokens as written) and the two blanks' flavour; three locks, mu (slider 0-1000 step 5, unit g), tp (keypad maxDigits 3) and tm (dial 0-120 step 5, unit minutes), each grade 3, with brief, instrument label, missTitle, missSays, misses where the draft gives them, three hints, solve and onOpen from the draft. sceneAlt, failAlt and winAlt from the draft. No lock sets missArt (the fail picture shows the time-out).
+2. docs/lock-bank-batch14.txt: the three locks in batch 13's format (ID, LEVEL, TOPIC, INSTRUMENT, CONTEXT, CLUE, ANSWER, AHA, MISCONCEPTION, SOLVE, TIME, VERIFY, NOTE), Set A's numbers, NOTE = the draft's rules.
+3. Number libraries: the three locks in gen-escape-variants.py and escape_set_checks.py with the draft's rules and derived tokens (mu.each; tp.mult; tm.g, tm.lots, tm.meat). Fixed clue figures 32 (tp) and 500 (tm) count for the VALID rules. At most 10 sets a lock; at least 20 VALID draws.
+4. index.html and teacher.html for the room on the existing pattern (teacher page noindex). Premise copy (room meta, hub card, front-page card): "Mrs Whisk is the best baker you know, until a judge is watching. Get the school's new oven working in time for her showstopper." Cards carry data-stars from the derived rating (★). Sitemap url. Canon §11.1 row: Don't Melt the Wellington | dont-melt-the-wellington | GCSE | — (no antagonist; Mrs Whisk, Food Technology, has performance anxiety and the students look after her; the clock is the bake) | Live (date; ★).
+5. /updates/ line: "New escape room: Don't Melt the Wellington. Mrs Whisk has made the final of the National Staffroom Bake-Off, and the school's new oven came with its manual in Mongolian. Scaling a recipe, Celsius to Fahrenheit and cooking times, against the clock."
+6. Art: take docs/art/dont-melt-the-wellington-{scene,fail,win}.webp from branch origin/art/dont-melt-the-wellington (already through strip-gen-watermark.py --frame 1600x873; tip fdcf909) with git checkout origin/art/dont-melt-the-wellington -- docs/art/dont-melt-the-wellington-*.webp. Check each for lettering or people (none). Leave the art branch for Jon.
+
+DO NOT TOUCH
+escape-rooms/assets/ (engine, teacher.js, rating.js, css); every other room and its variants; tools/pack-generator/ (a pack is a later item); the draft's wording (report anything that does not fit a slot instead of rewording it); analytics; docs/handover/cloud.md.
+
+SUCCESS CONDITION
+check-escape-rooms.py passes with the room (its VALID count printed); test-escape-dial.py, test-escape-keypad.py, test-escape-setcodes.py and test-escape-rating.py pass; the room plays end to end at 390x844 and desktop with no sideways scroll; rating ★ Warm-up everywhere; Gate green; Project Claude's "#N approved" in decisions.md, then a decisions.md line with the PR's preview link for Jon to play, and merge on his word; home.md records the state with a Record line.
+
+STOP IF
+Fewer than 20 VALID draws under the draft's rules (report the count and the rule that binds); any lock's rules give fewer than 4 sets; a misconception equals its answer; the slider cannot reach every answer at step 5; any draft text needs a slot the engine lacks; a picture shows lettering or people; main moves and the branch conflicts (report; do not merge main in).
+
+==================== THE APPROVED DRAFT (v1, Jon, 21 Dec 2026, 16:38) ====================
+Numbers shown are Set A; the generator makes the rest. HTML entities as in other rooms' prose.
+
+OPENING
+Hook: Mrs Whisk is the best baker any of you have ever met. Her rough puff once made a Year 11 go quiet for a whole lesson. She can tell a cake is done by listening to it. And she has made the final of the National Staffroom Bake-Off, the only teacher in the county who did.<br><br>Here is the thing nobody outside this room knows. Put Mrs Whisk in front of a judge and her hands start to shake. In class she is a genius. In a competition she forgets her own name.
+Brief: Twenty to four, after school. The final is being judged here, in the food room, and her Year 10 group have stayed behind to cheer her on. The showstopper is a beef wellington, and it has to go in the oven in fifteen minutes or it will not be ready when the judges sit down.<br><br>The oven is the problem. It is an Oven 3000, top of the range, donated last week by a local tech firm, Robo Tech For Quisine. Its manual came in Mongolian, so nobody has set it up right. Its scale still has the recipe for the wrong number of people, its panel only takes Fahrenheit, and its timer has never been set at all.<br><br>Mrs Whisk could make this dish in her sleep. She cannot make it with the judges on their way and an oven she does not understand. That&rsquo;s where you come in.
+Stakes (time-out): At five to four the organiser puts her head round the door. The bake cannot finish in time, so Mrs Whisk is moving to the home round: she will bake it in her own kitchen on Saturday and send in a photo. She will probably still win. But you will not be there to see it.<br><br>She thanks you for staying anyway, and she means it.
+Win: The wellington comes out at exactly the right moment: deep gold, the lattice crisp. Mrs Whisk cuts the first slice and it is pink all the way through, edge to edge. The judges go very quiet, the way judges only do when something is the best thing they have tasted all year. Nobody will announce it until Friday. Nobody needs to. It is by far the best dish in the country.<br><br>Before she says a word to the judges, Mrs Whisk turns round to you. &ldquo;I couldn&rsquo;t have done that without you,&rdquo; she says.<br><br>She could. Just not today. That&rsquo;s the point.
+
+WRONG-ENTRY LINES (the last repeats)
+1 head: The Oven 3000 will not take it. | body: From deep inside it comes a long, low Mongolian throat-sing. Mrs Whisk grips the worktop. &ldquo;It&rsquo;s fine. It does that. I think it does that.&rdquo;
+2 head: The setting slides back. | body: Two notes at once now. Mrs Whisk starts reading her own recipe card as if it might have changed since lunch. Somebody hands her a tea towel, just to give her something to hold.
+3 head: The panel blinks and resets. | body: She whispers the method to herself, word perfect. She has made this a hundred times. She knows it. It is the oven that doesn&rsquo;t.
+4 head: Back where it started. | body: The oven holds its note. Mrs Whisk holds her breath. Somebody tells her it&rsquo;s going to be fine, and she nods as if she believes it.
+
+OBJECTS (8: six clues, two blanks) — id | name | where | clue or flavour | lock
+1 recipe-card | Mrs Whisk's recipe card | Propped against the rolling pin | In her neat capitals. BEEF WELLINGTON. SERVES {{mu.a}}. DUXELLES: MUSHROOMS {{mu.M}} g. Underneath: Chop them FINE. | mu
+2 entry-form | Bake-Off entry form | Clipped to the clipboard by the door | SHOWSTOPPER. Must serve the judging panel: {{mu.b}} portions. No more, no less. Waste is marked down. | mu
+3 sticky-note | Mrs Whisk's sticky note | On the oven door | OVEN: {{tp.C}} &deg;C. NOT A DEGREE MORE. Underlined three times. | tp
+4 manual | The Oven 3000 manual | In the drawer under the hob | Forty pages of Mongolian. The only line anybody can read is the one with no words in it: F = 1.8 &times; C + 32. | tp
+5 butcher-label | The butcher's label | On the paper round the beef | BEEF FILLET, CENTRE CUT. {{tm.W}} kg. Hand-trimmed. | tm
+6 method-card | Back of the recipe card | Same card, other side | THE BAKE. {{tm.r}} minutes per 500 g of beef, then {{tm.f}} minutes more for the pastry to colour. DO NOT OPEN THE DOOR. | tm
+7 boot | A green wellington boot | On the oven's middle shelf | (blank) Nobody knows whose it is or how it got in there. &ldquo;Don&rsquo;t let me forget that&rsquo;s in there,&rdquo; says Mrs Whisk.
+8 plaque | Donor's plaque | Screwed to the side of the oven | (blank) DONATED WITH PRIDE BY ROBO TECH FOR QUISINE. THE FUTURE OF COOKING. Underneath, someone has written RTFQ in pencil and underlined it.
+(name and where are escaped by the engine: write them with real apostrophes, not entities.)
+
+LOCK mu — The scale (slider 0-1000 step 5, unit g) · grade 3
+Brief: The Oven 3000&rsquo;s scale is still loaded with the recipe for the wrong number of people. First job: set it to the weight of mushrooms for the judging panel. Too few and the duxelles runs out. Too many and the pastry splits.
+Label: MUSHROOMS FOR THE DUXELLES (g)
+Set A: serves 4 with 300 g; panel of 6. 300 ÷ 4 = 75 g a portion; 75 × 6 = 450 g. Miss 200.
+missTitle: That&rsquo;s the recipe scaled the wrong way.
+missSays: {{mu.M}} &times; {{mu.a}} &divide; {{mu.b}} = {{mu.miss}} makes it smaller. More people need more mushrooms, not fewer.
+Hints: 1. Work out how much one portion needs first. 2. One portion is {{mu.M}} &divide; {{mu.a}}. 3. Then multiply by the number of portions the panel needs.
+Solve: {{mu.M}} &divide; {{mu.a}} = {{mu.each}} g a portion. {{mu.each}} &times; {{mu.b}} = <b>{{mu.answer}} g</b>.
+onOpen: The scale settles. You read the number out, and Mrs Whisk weighs the mushrooms again herself, just to be sure. Same number. She lets out a breath she has been holding since lunchtime.
+Rules: a in {2, 4, 6, 8}; b in {3, 5, 6, 9, 10, 12}, b ≠ a, neither b/a nor a/b whole; M 120 to 600; each = M/a whole; answer = M×b/a whole, a multiple of 5, 100 to 950, not 500; miss = M×a/b whole, a multiple of 5, not the answer.
+
+LOCK tp — The panel (keypad, maxDigits 3) · grade 3
+Brief: The recipe says Celsius. The Oven 3000 only takes Fahrenheit. Key in the temperature Mrs Whisk needs, in a unit she has never used.
+Label: OVEN TEMPERATURE (&deg;F)
+Set A: 200 °C. 1.8 × 200 = 360; 360 + 32 = 392 °F. Miss 360. Second miss 430.
+missTitle: That&rsquo;s missing the + 32.
+missSays: 1.8 &times; {{tp.C}} = {{tp.mult}} is only half the formula. Fahrenheit starts in a different place, so you add 32 as well.
+misses: [{ value: 2C + 30, title: "That&rsquo;s the rough rule, not the formula.", says: "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula." }]
+Hints: 1. The manual has the formula. C is the Celsius temperature. 2. Multiply first, then add: 1.8 &times; {{tp.C}}, then + 32. 3. 1.8 &times; {{tp.C}} = {{tp.mult}}.
+Solve: 1.8 &times; {{tp.C}} = {{tp.mult}}. {{tp.mult}} + 32 = <b>{{tp.answer}} &deg;F</b>.
+onOpen: The panel glows a calm blue and the oven starts to pre-heat, humming something low and oddly soothing. &ldquo;Is it&hellip; singing?&rdquo; says Mrs Whisk. Yes. Nobody knows why. She laughs for the first time today.
+Rules: C in {160, 170, 180, 190, 200, 210, 220}; mult = 1.8C; answer = 1.8C + 32; miss = 1.8C; misses 2C + 30. Fixed clue figure 32 counts for the VALID rules.
+
+LOCK tm — The timer (dial 0-120 step 5, unit minutes) · grade 3
+Brief: Last job. The Oven 3000&rsquo;s timer opens the door when it runs out, whether the wellington is ready or not. Set it to exactly how long this beef needs. Short and it&rsquo;s raw in the middle. Long and there&rsquo;s nothing pink left to cut.
+Label: BAKING TIME (minutes)
+Set A: 1.5 kg, 15 minutes per 500 g, plus 10. 1500 g = 3 lots of 500 g; 3 × 15 = 45; 45 + 10 = 55 minutes. Miss 45.
+missTitle: That&rsquo;s forgotten the pastry.
+missSays: {{tm.lots}} &times; {{tm.r}} = {{tm.meat}} cooks the beef. The pastry needs its {{tm.f}} minutes on top.
+misses (only in sets where W×r + f is whole and a multiple of 5): [{ value: W×r + f, title: "That&rsquo;s per kilogram, not per 500 g.", says: "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s." }]
+Hints: 1. Change the weight into grams. 2. Count how many lots of 500 g that is. 3. Each lot takes {{tm.r}} minutes, then add the {{tm.f}} minutes for the pastry.
+Solve: {{tm.W}} kg = {{tm.g}} g = {{tm.lots}} lots of 500 g. {{tm.lots}} &times; {{tm.r}} = {{tm.meat}}. {{tm.meat}} + {{tm.f}} = <b>{{tm.answer}} minutes</b>.
+onOpen: The timer locks in. Somebody lifts the wellington boot out of the oven and puts it on the floor. Mrs Whisk picks up the tray, stops at the oven door, and looks at you. You nod. In it goes.
+Rules: W in {1, 1.5, 2, 2.5}; r in {10, 15, 20}; f in {5, 10, 15, 20}; g = 1000W; lots = 2W; meat = lots×r; answer = meat + f, 25 to 110; miss = meat. Fixed clue figure 500 counts for the VALID rules.
+
+PICTURES (alt text)
+sceneAlt: A school food-technology room in grey afternoon light. A huge, glossy chrome-and-black oven with a blank blue glowing panel stands among steel worktops; through its glass door a green wellington boot sits on the middle shelf. On a wooden board in front, an uncooked beef wellington with a pastry lattice, beside a rolling pin, a bowl of chopped mushrooms and a sheet of pastry. Aprons hang on hooks by the door.
+failAlt: The same food room. The oven&rsquo;s panel glows red and a thread of smoke escapes the door seal; inside, the green wellington boot has melted over the shelf. On the board the beef wellington is burnt black. An apron lies dropped on the worktop and a cool box waits by the door, packed to go home.
+winAlt: The same food room. The oven&rsquo;s panel glows green and the oven stands empty, its door shut; the green wellington boot is safe on the floor beside it. On the board, a deep-golden beef wellington with one slice cut to show a pink centre.
+```
 
 ## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
 
