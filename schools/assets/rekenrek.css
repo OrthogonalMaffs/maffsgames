@@ -1,13 +1,28 @@
 /* MaffsRekenrek (schools/assets/rekenrek.js). Colours are site.css's tokens, with the same values as fallbacks.
    Red beads --tomato #ef5843 and white beads --white #fffdfa on the --ink #211c19 frame: red against the frame 4.94:1,
-   white 16.62:1 (site.css's table). The frame fills the container the game gives it. */
+   white 16.62:1 (site.css's table): measured at each gradient's middle stop, which is the token itself (the tint and shade
+   stops are derived in rekenrek.js; the rim is darker, so the figures at the edge differ, the shadow aside). The frame fills the container the game gives it. */
 .mrk { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .mrk-frame { fill: var(--ink, #211c19); }
 .mrk-sep { fill: var(--muted, #5e5347); }
 .mrk-wire { stroke: var(--paper, #fff7e3); stroke-width: 6; stroke-linecap: round; opacity: .55; }
-.mrk-red { fill: var(--tomato, #ef5843); stroke: var(--paper, #fff7e3); stroke-width: 3; }
-.mrk-white { fill: var(--white, #fffdfa); stroke: var(--paper, #fff7e3); stroke-width: 3; }
+.mrk-red { stroke: #8f2615; stroke-width: 2; }      /* fill: the bead's own gradient, set in rekenrek.js (per-instance ids); stroke = its rim shade, darker */
+.mrk-white { stroke: #a89e8e; stroke-width: 2; }
+.mrk-shadow { fill: #000; opacity: .35; pointer-events: none; }
+.mrk-band { fill: #000; opacity: .25; pointer-events: none; }   /* where the wire enters and leaves */
+.mrk-shine { fill: #fff; opacity: .55; pointer-events: none; }
 .mrk-bead { transition: transform .22s ease-out; }
 .mrk-hit { fill: transparent; cursor: pointer; }
 .mrk-cloth { fill: var(--teal, #075c56); stroke: var(--paper, #fff7e3); stroke-width: 3; pointer-events: all; }
-@media (prefers-reduced-motion: reduce) { .mrk-bead { transition: none; } }
+/* The nudge (BEAD-NUDGE): right-hand beads bob together; the hand rests at the wire's end. Neither takes a tap. */
+.mrk-bob { animation: mrk-bob 2.5s ease-in-out infinite; }
+@keyframes mrk-bob { 0%, 55%, 100% { translate: 0 0; } 15% { translate: 0 -9px; } 30% { translate: 0 0; } 42% { translate: 0 -6px; } }
+.mrk-hand, .mrk-hand * { pointer-events: none; }
+.mrk-hand-in { fill: #ffd9b0; stroke: #7a4a1f; stroke-width: 3; animation: mrk-point 2.5s ease-in-out infinite; }
+@keyframes mrk-point { 0%, 55%, 100% { translate: 0 0; } 15% { translate: -10px 0; } 30% { translate: 0 0; } 42% { translate: -6px 0; } }
+.mrk-ring { display: none; fill: none; stroke: #ffd9b0; stroke-width: 5; stroke-dasharray: 2 12; stroke-linecap: round; opacity: .9; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mrk-bead { transition: none; }
+  .mrk-bob, .mrk-hand-in { animation: none; }
+  .mrk-ring { display: block; }
+}

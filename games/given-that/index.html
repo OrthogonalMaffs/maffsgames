@@ -307,6 +307,7 @@ body:not(.accessible) .why-row.shown > .maffs-ref-phone{display:none}
 .why-row > #nextMount{flex:1 1 220px}
 .why-row #nextMount .next-btn{margin-bottom:0}
 .why-row #nextMount .maffs-next-wrap{margin:0}
+#efStart[hidden]{display:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -371,6 +372,7 @@ body:not(.accessible) .why-row.shown > .maffs-ref-phone{display:none}
   </div>
   <div class="pb-display" id="pbDisplay"></div>
   <button class="start-btn" id="startBtn" disabled>Start Game</button>
+  <button class="start-btn" id="efStart" style="margin-top:10px" hidden>Expected frequency (practice)</button>
   <img class="start-art" src="/docs/art/covers/given-that-600.webp" srcset="/docs/art/covers/given-that-600.webp 600w, /docs/art/covers/given-that.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
 </div>
@@ -886,6 +888,111 @@ function hideWhy(){
   whyRow.querySelectorAll('.maffs-ref-body').forEach(b=>{b.innerHTML=''});
 }
 
+/* ---------- EXPECTED FREQUENCY (SPEC-GAP-QUESTIONS, Core Maths 3.9): a practice round on the Core diagrams ----------
+   [diagram's item, numerator, denominator (quantities() names), new group size, the group, what happens to them].
+   The answer is size x numerator / denominator, worked from the diagram. Never on the leaderboard or a best. */
+const EF_ASKS=[
+  ["core_01", "cell[Serious,No]", "col[No]", 50, "casualties who were not wearing a seatbelt", "have serious injuries"],
+  ["core_01", "row[Serious]", "grand", 3000, "road traffic casualties", "have serious injuries"],
+  ["core_02", "L[Positive result]", "total", 5000, "women who take the test", "get a positive result"],
+  ["core_02", "l[Pregnant (10%)>Positive result]", "L[Positive result]", 212, "women with a positive result", "be pregnant"],
+  ["core_03", "cell[Dissatisfied,5+ days]", "col[5+ days]", 600, "orders that took 5+ days", "be dissatisfied"],
+  ["core_03", "row[Satisfied]", "grand", 2000, "online orders", "leave the customer satisfied"],
+  ["core_04", "L[Tests positive]", "total", 250000, "people who take the test", "test positive"],
+  ["core_04", "l[Has COVID (5%)>Tests positive]", "L[Tests positive]", 112, "people who test positive", "actually have COVID"],
+  ["core_05", "cell[High,High-fat]", "col[High-fat]", 90, "adults on a high-fat diet", "have high cholesterol"],
+  ["core_05", "row[Normal]", "grand", 1500, "adults", "have normal cholesterol"],
+  ["core_06", "L[Scanner alerts]", "total", 200000, "bags scanned", "set off the scanner"],
+  ["core_07", "cell[Yes,17-25]", "col[17-25]", 5000, "drivers aged 17 to 25", "make a claim"],
+  ["core_08", "L[Forecast rain]", "total", 1000, "days", "be forecast as rain"],
+  ["core_09", "cell[Poor,> 4 hours]", "col[> 4 hours]", 60, "teenagers with more than 4 hours of screen time", "sleep poorly"],
+  ["core_10", "L[Mammogram positive]", "total", 20000, "women screened", "have a positive mammogram"],
+  ["core_11", "cell[Yes,Construction]", "col[Construction]", 250, "construction apprentices", "complete"],
+  ["core_12", "L[Alarm sounds]", "total", 5000, "building days", "have the alarm sound"],
+  ["core_13", "cell[Yes,Online]", "col[Online]", 900, "online responses", "say Yes"],
+  ["core_14", "L[Fails test]", "total", 2500, "drivers tested", "fail the test"],
+  ["core_15", "cell[Pass,Yes]", "col[Yes]", 320, "students who had an energy drink", "pass"],
+  ["core_16", "L[Hired]", "total", 1000, "applications", "lead to a hire"],
+  ["core_17", "cell[A/B,No phone]", "col[No phone]", 90, "students who do not use a phone in lessons", "get an A or B"],
+  ["core_18", "L[Drops out]", "total", 8000, "students", "drop out"],
+  ["core_19", "cell[Yes,Flat]", "col[Flat]", 1000, "flats", "recycle regularly"]
+];
+
+function efItem(row){
+  const [id,nn,dn,size,group,outcome]=row,q=QUESTIONS.core.find(x=>x.id===id),Q=quantities(q.data);
+  const n=rNum(Q[nn].v),d=rNum(Q[dn].v),T=rNum(Q[Q.$total].v),key=size*n/d,wrong=[],slips={};
+  const offer=(v,why)=>{if(wrong.length<3&&Number.isInteger(v)&&v>0&&v!==key&&!wrong.includes(v)){wrong.push(v);slips[v]=why}};
+  if(d!==T)offer(size*n/T,'That divides by everyone. The group here is only '+d+' of them.');
+  if(d===T)offer(size*n/(T-n),'That divides by the rest. Divide by everyone, '+T+'.');
+  offer(n,'That is the count in this diagram. Scale it to a group of '+size+'.');
+  offer(size-key,'That is how many you would expect not to.');
+  offer(size*d/T,'That is how big the group would be among '+size+' of everyone, not how many of them.');
+  offer(d,'That is the size of the group in this diagram, not the number expected.');
+  offer(size*(d-n)/T,'That counts the others in the group, out of everyone.');
+  return {q,n,d,size,key,wrong,slips,
+    question:'Of '+size.toLocaleString('en-GB')+' '+group+', how many would you expect to '+outcome+'?',
+    working:'From the diagram, '+n+' of the '+d+' '+group+' '+outcome+'. Expected number = '+size+' × '+n+' / '+d+' = '+key+'.'};
+}
+const EF_SIZE=10;
+let efDeck=[],efNum=0,efRight=0;
+$('efStart').addEventListener('click',efStart);
+window.GT_EF={asks:EF_ASKS,item:efItem,show:row=>{efDeck=[row];efNum=0;efNext()}};   // read by verify-given-that.py
+function efStart(){
+  MaffsLock.newSession();
+  efDeck=shuffle([...EF_ASKS]).slice(0,EF_SIZE);efNum=0;efRight=0;
+  startScreen.classList.remove('active');
+  gameScreen.classList.add('active'); MaffsLock.screen(gameScreen);
+  gameHeader.style.display='none';
+  $('dataContainer').style.display='';
+  mfg('game_started',{game_slug:'given-that',level:urlLevel});
+  efNext();
+}
+function efNext(){
+  MaffsNext.clear(nextMount);
+  hideWhy();
+  conditionBanner.style.display='none';
+  feedbackEl.className='feedback';feedbackEl.style.display='none';
+  explanationEl.className='explanation';explanationEl.style.display='none';
+  nextBtn.style.display='none';
+  const area=$('answerArea');area.innerHTML='';
+  if(efNum>=EF_SIZE){efEnd();return}
+  const it=efItem(efDeck[efNum]);efNum++;
+  questionCounter.textContent='Expected frequency: question '+efNum+' of '+EF_SIZE;
+  dataTitle.textContent=it.q.data.title;
+  renderData(it.q);
+  questionText.textContent=it.question;
+  const grid=document.createElement('div');grid.className='mcq-grid';
+  shuffle([it.key,...it.wrong]).forEach(v=>{
+    const b=document.createElement('button');b.className='mcq-btn';b.dataset.val=v;b.textContent=v.toLocaleString('en-GB');
+    b.onclick=()=>{
+      if(!MaffsLock.lock(grid))return;
+      const ok=v===it.key;
+      b.classList.add(ok?'correct':'wrong');
+      if(ok)efRight++;else [...grid.children].forEach(c=>{if(Number(c.dataset.val)===it.key)c.classList.add('reveal-correct')});
+      showFeedback(ok,esc((ok?'Correct. ':it.slips[v]+' ')+it.working));
+      mfg('question_answered',{game_slug:'given-that',level:urlLevel,correct:ok,question_index:efNum});
+      if(ok)MaffsLock.timer(efNext,2600);
+      else MaffsNext.wrong({mount:nextMount,onAdvance:efNext});
+    };
+    grid.appendChild(b);
+  });
+  area.appendChild(grid);
+  MaffsLock.fresh(grid);
+}
+function efEnd(){
+  $('dataContainer').style.display='none';
+  questionCounter.textContent='Expected frequency: finished';
+  questionText.textContent='You got '+efRight+' out of '+EF_SIZE+'. Practice: not on the leaderboard.';
+  mfg('game_completed',{game_slug:'given-that',level:urlLevel,questions_answered:EF_SIZE,questions_correct:efRight});
+  const area=$('answerArea');
+  [['Play again',efStart],['Back to start',()=>{
+    gameScreen.classList.remove('active');$('dataContainer').style.display='';
+    startScreen.classList.add('active'); MaffsLock.screen(startScreen);
+  }]].forEach(([label,go])=>{
+    const b=document.createElement('button');b.className='start-btn';b.style.marginBottom='10px';b.textContent=label;b.onclick=go;area.appendChild(b);
+  });
+}
+
 /* ---------- LEVEL SELECTION ---------- */
 const levelBtns=document.querySelectorAll('#levelSelect .level-btn');
 levelBtns.forEach(btn=>{
@@ -893,6 +1000,7 @@ levelBtns.forEach(btn=>{
     levelBtns.forEach(b=>b.classList.remove('selected'));
     btn.classList.add('selected');
     currentLevel=btn.dataset.level;
+    $('efStart').hidden=currentLevel!=='core';
     $('startBtn').disabled=false;
     const pbKey='mfg_given_that_pb_'+currentLevel;
     const pb=localStorage.getItem(pbKey);

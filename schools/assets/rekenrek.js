@@ -16,16 +16,33 @@
      rk.flash(top, bottom, ms)  show the beads, then clear them to 0 after ms (for subitising); locked meanwhile; returns a Promise
      rk.lock() / rk.unlock()    ignore (or take) taps; interactive:false is locked for good
      rk.pairs(n)                show n as pairs: top ceil(n/2), bottom floor(n/2)
+     rk.nudge(row)              (BEAD-NUDGE, 20 Dec 2026) a prompt that the row (0 top, 1 bottom) is there to be pushed: the beads still on the
+                                right of it bob together and a pointing hand rests at the wire's right-hand end, pointing along the wire, never
+                                at one bead. Under prefers-reduced-motion nothing moves: the hand stays and a soft ring marks the row.
+                                It never changes a value (get() is the same) and never fires onChange. It ends by itself on any press on
+                                the rekenrek, and on lock(), set(), cover() and flash().
+     rk.stopNudge()             end it now (a no-op when there is none)
 
    Every bead's tap area is at least 44 CSS px tall and as wide as the bead pitch (extended vertically on narrow screens),
    and works with touch, mouse and pen (pointer events). Beads slide in under 300 ms, and not at all with prefers-reduced-motion.
-   Colours come from site.css's tokens (rekenrek.css): red beads --tomato, white beads --white, on an --ink frame. */
+   Colours come from site.css's tokens (rekenrek.css): red beads --tomato, white beads --white, on an --ink frame.
+
+   THE BEAD (BEAD-SHADING, 19 Dec 2026). Each bead is, in order: a soft shadow (the body's ellipse, 3 units down, dark, .35), the
+   body (class mrk-red / mrk-white, filled with a radial gradient lit from the top left: a lighter tint, the token colour,
+   a darker shade at the rim), a short dark band at each end where the wire enters and leaves, a small white highlight at the
+   top left, and the hit rect, last. Shapes and gradients only, no SVG filters. Each rekenrek has its own <defs>, ids prefixed
+   mrk<N>-, so two on one page never share a gradient. */
 (function (root) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   var VW = 1000, BAND = 150, GAP = 20, PAD = 20;      // viewBox units
   var X0 = 50, X1 = 950, PITCH = 76, BEADS = 10;       // the wire runs X0..X1; a bead is one PITCH wide
   var MIN_HIT = 44;                                     // CSS px
+  var RX = PITCH / 2 - 4, RY = 38;                      // a bead's body
+  var uid = 0;                                          // one per rekenrek: its gradient ids
+  // The tint and shade stops are derived from the tokens: red = --tomato #ef5843 lightened to #ff9d8a and darkened to #b8321f;
+  // white = --white #fffdfa lightened to #ffffff and darkened to the warm grey #cfc6b8. The middle stop is the token itself (CSS var).
+  var GRAD = [['red', '#ff9d8a', 'var(--tomato, #ef5843)', '#b8321f'], ['white', '#ffffff', 'var(--white, #fffdfa)', '#cfc6b8']];
 
   function svg(tag, attrs, cls) {
     var n = document.createElementNS(NS, tag);
@@ -44,6 +61,17 @@
     var VH = PAD * 2 + rows * BAND + (rows - 1) * GAP;
 
     var root_ = svg('svg', { viewBox: '0 0 ' + VW + ' ' + VH, preserveAspectRatio: 'xMidYMid meet', role: 'img' }, 'mrk');
+    var id = 'mrk' + (++uid), defs = svg('defs', {});
+    GRAD.forEach(function (gr) {
+      var g = svg('radialGradient', { id: id + '-' + gr[0], cx: '.35', cy: '.3', r: '.75' });
+      [[0, gr[1]], [.45, gr[2]], [1, gr[3]]].forEach(function (st) {
+        var n = svg('stop', { offset: st[0] });
+        n.style.stopColor = st[1];
+        g.appendChild(n);
+      });
+      defs.appendChild(g);
+    });
+    root_.appendChild(defs);
     root_.appendChild(svg('rect', { x: 0, y: 0, width: VW, height: VH, rx: 28 }, 'mrk-frame'));
     var beads = [[], []], hits = [[], []];
     function cy(r) { return PAD + BAND / 2 + r * (BAND + GAP); }
@@ -52,7 +80,12 @@
       root_.appendChild(svg('line', { x1: X0 - 20, x2: X1 + 20, y1: cy(r), y2: cy(r) }, 'mrk-wire'));
       for (var i = 1; i <= BEADS; i++) {
         var g = svg('g', {}, 'mrk-bead');
-        g.appendChild(svg('ellipse', { cx: 0, cy: 0, rx: PITCH / 2 - 4, ry: 38 }, i <= 5 ? 'mrk-red' : 'mrk-white'));
+        var kind = i <= 5 ? 'red' : 'white';
+        g.appendChild(svg('ellipse', { cx: 0, cy: 3, rx: RX, ry: RY }, 'mrk-shadow'));
+        g.appendChild(svg('ellipse', { cx: 0, cy: 0, rx: RX, ry: RY, fill: 'url(#' + id + '-' + kind + ')' }, 'mrk-' + kind));
+        g.appendChild(svg('rect', { x: -RX + 1, y: -5, width: 11, height: 10 }, 'mrk-band'));
+        g.appendChild(svg('rect', { x: RX - 12, y: -5, width: 11, height: 10 }, 'mrk-band'));
+        g.appendChild(svg('ellipse', { cx: -RX * .38, cy: -RY * .45, rx: RX * .3, ry: RY * .17 }, 'mrk-shine'));
         var h = svg('rect', { x: -PITCH / 2, y: -BAND / 2, width: PITCH, height: BAND }, 'mrk-hit');
         h.setAttribute('data-row', r); h.setAttribute('data-bead', i);
         g.appendChild(h);
@@ -61,6 +94,34 @@
       }
     }
     el.appendChild(root_);
+
+    // The nudge: bobbing is a CSS animation of the bead group's own `translate` property (its `transform` places it), so the
+    // bead's structure is untouched; the hand and ring are separate nodes, taking no taps.
+    var nudged = null;
+    function stopNudge() {
+      if (!nudged) return;
+      for (var i = 1; i <= BEADS; i++) beads[nudged.row][i].classList.remove('mrk-bob');
+      if (nudged.hand.parentNode) nudged.hand.parentNode.removeChild(nudged.hand);
+      if (nudged.ring.parentNode) nudged.ring.parentNode.removeChild(nudged.ring);
+      nudged = null;
+    }
+    function nudge(row) {
+      stopNudge();
+      row = row === 1 && rows === 2 ? 1 : 0;
+      for (var i = vals[row] + 1; i <= BEADS; i++) beads[row][i].classList.add('mrk-bob');
+      var ring = svg('rect', { x: 8, y: cy(row) - BAND / 2 + 4, width: VW - 16, height: BAND - 8, rx: 22 }, 'mrk-ring');
+      var hand = svg('g', { transform: 'translate(' + (X1 - 36) + ',' + (cy(row) + 36) + ')', 'aria-hidden': 'true', 'pointer-events': 'none' }, 'mrk-hand');
+      var fg = svg('g', {}, 'mrk-hand-in');
+      fg.appendChild(svg('rect', { x: -44, y: -13, width: 52, height: 15, rx: 7.5 }));
+      fg.appendChild(svg('rect', { x: -2, y: -15, width: 38, height: 34, rx: 11 }));
+      fg.appendChild(svg('rect', { x: -4, y: 4, width: 30, height: 9, rx: 4.5 }));
+      fg.appendChild(svg('rect', { x: -4, y: 13, width: 30, height: 9, rx: 4.5 }));
+      hand.appendChild(fg);
+      ring.setAttribute('pointer-events', 'none');
+      root_.appendChild(ring); root_.appendChild(hand);
+      nudged = { row: row, hand: hand, ring: ring };
+    }
+    root_.addEventListener('pointerdown', stopNudge, true);
 
     function xOf(i, v) { return i <= v ? X0 + (i - 0.5) * PITCH : X1 - (BEADS - i + 0.5) * PITCH; }
     function place(r) {
@@ -113,10 +174,11 @@
     else root.addEventListener('resize', fit);
 
     var api = {
-      set: function (top, bottom) { vals[0] = clamp(top); vals[1] = rows === 2 ? clamp(bottom) : 0; render(); },
+      set: function (top, bottom) { stopNudge(); vals[0] = clamp(top); vals[1] = rows === 2 ? clamp(bottom) : 0; render(); },
       get: snapshot,
       onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
       cover: function (row, from, to) {
+        stopNudge();
         row = row === 1 && rows === 2 ? 1 : 0;
         from = clamp(from) || 1; to = clamp(to) || from;
         if (to < from) { var t = from; from = to; to = t; }
@@ -127,13 +189,16 @@
       },
       uncover: function () { while (cloths.length) { var k = cloths.pop(); if (k.node.parentNode) k.node.parentNode.removeChild(k.node); } },
       flash: function (top, bottom, ms) {
+        stopNudge();
         if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
         api.set(top, bottom); flashing = true;
         return new Promise(function (resolve) {
           flashTimer = setTimeout(function () { flashTimer = null; flashing = false; api.set(0, 0); resolve(); }, ms > 0 ? ms : 0);
         });
       },
-      lock: function () { locked = true; },
+      lock: function () { stopNudge(); locked = true; },
+      nudge: nudge,
+      stopNudge: stopNudge,
       unlock: function () { locked = !interactive; },
       pairs: function (n) { n = Math.max(0, Math.min(2 * BEADS, Math.round(Number(n)) || 0)); api.set(Math.ceil(n / 2), Math.floor(n / 2)); },
       el: root_
