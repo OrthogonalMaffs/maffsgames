@@ -116,7 +116,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 | 81 | Binomial Blaster | `binomial-blaster` | A-Level, A-Level Year 2 | Algebra, Statistics | 50+50 questions Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 82 | Partial Fractions Duel | `partial-fractions-duel` | A-Level, L4 | Algebra | 50 questions Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 83 | Proof Builder | `proof-builder` | A-Level, Further | Reasoning | Three modes Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
-| 84 | Normal Navigator | `normal-navigator` | A-Level, L4, Core | Statistics | 47 questions (one bank shared by all three levels; read from the live bank 1 Oct 2026); 22 hypothesis tests in an A-Level practice round (20 Dec 2026) Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
+| 84 | Normal Navigator | `normal-navigator` | A-Level, L4, Core | Statistics | 47 questions (one bank shared by all three levels; read from the live bank 1 Oct 2026) Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 85 | Fermi Lab | `fermi-lab` | Core, KS3, GCSE, A-Level, L4 | Statistics, Reasoning | Chain estimation. 100 questions (50 original + 50 Core tier), with Core follow-ups (direction and exam explanation) in place of the old stored eval fields. Core tier: everyday social contexts. No hints; conversions applied by the game. Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 86 | Dimension Checker | `dimension-checker` | L4 | Mechanics | Dimensional analysis Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 88 | Factor Theorem | `factor-theorem` | A-Level | Algebra | Learn + Practice resource. 4 examples, 40 practice, 10 test. Exam vocab tooltips Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
@@ -128,7 +128,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 ## Further Maths Games (5)
 | # | Game | Slug | Levels | Topics | Description | Calculator |
 |---|------|------|--------|--------|-------------|---|
-| 91 | Complex Converter | `complex-converter` | Further, L4 | Algebra | Three modes Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
+| 91 | Complex Converter | `complex-converter` | Further, L4 | Algebra | Three modes Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 92 | Matrix Crunch | `matrix-crunch` | Further, L4 | Algebra | 3-stage progression Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 93 | Characteristic Quest | `characteristic-quest` | Further, L4 | Algebra | Eigenvectors trilogy part 1 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 94 | Eigenvalue Extractor | `eigenvalue-extractor` | Further, L4 | Algebra | Eigenvectors trilogy part 2 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |

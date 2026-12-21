@@ -32,7 +32,7 @@ S = [
  ("Download speeds are normally distributed with mean 80 Mbit/s and standard deviation 8 Mbit/s. A sample of 20 tests has mean 76 Mbit/s. A customer claims the mean is below the advertised figure.", "mean download speed", "Mbit/s", 80, 8, 20, 76, 1, 'lt'),
  ("Masses of a cereal packet are normally distributed, mean 500 g and standard deviation 6 g. A sample of 40 packets has mean 501.7 g. An officer asks whether the mean mass is different from 500 g.", "mean mass of a packet", "g", 500, 6, 40, 501.7, 10, 'ne'),
  ("A drug's time to take effect is normally distributed with mean 45 minutes and standard deviation 8 minutes. For 25 patients on a new form, the mean is 41 minutes. A researcher believes the mean is shorter.", "mean time to take effect", "minutes", 45, 8, 25, 41, 1, 'lt'),
- ("Marks on an exam are normally distributed with mean 55 and standard deviation 12. A revision course's 33 students have mean 59. The organiser claims the course raises the mean.", "mean mark of students on the course", "marks", 55, 12, 33, 59, 5, 'gt'),
+ ("Marks on an exam are normally distributed with mean 55 and standard deviation 12. A revision class's 33 students have mean 59. The organiser claims the course raises the mean.", "mean mark of students on the course", "marks", 55, 12, 33, 59, 5, 'gt'),
 ]
 Z = NormalDist()
 
