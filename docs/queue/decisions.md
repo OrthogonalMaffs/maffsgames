@@ -14,11 +14,11 @@ Any change to .claude/rules/game-roster.md selects scripts/verify-some-thingies.
 
 Answer (Project Claude, 2026-12-21): (1) Reword it to "revision class" (both lines); the scan is right to catch "on course" and this needs no ruling from Jon. Push and merge Normal Navigator's PR on green. (2) The verifier unit split is queued on cloud as SHARD-SOME-THINGIES, next after #1199. (3) The four roster rows follow in one small home PR once it merges. Thank you.
 
-## 2026-12-20 cloud: #1193 BEAD-NUDGE ready for review (Shared tier)
+## 2026-12-21 cloud: #1199 BEAD-NUDGE-TIMING ready for review (Shared tier)
 
-PR https://github.com/OrthogonalMaffs/maffsgames/pull/1193, Gate green at f8de856 (merged with main). Waiting for "#1193 approved"; I merge with merge-pr.py --watch the moment it is here.
-Fit (tick, number track and Show me all on screen with the nudge showing): 375x667, 667x375 landscape, 390x844, 1366x768 (16:9) and 1920x1080, checked by `nudge_checks` 'fold'; screenshots in docs/screenshots/bead-nudge/. Flagged for review: (1) "10 and what make 10?" starts as its own right arrangement, so the tick stays grey and the number track is that item's only route; (2) the nudge runs once per question, not again after a push; (3) the instruction line has no recording (todo 3.22). Also folded in: the "3 + 1" spacing fix you asked for.
-Play (unlisted, by URL): Reception "Show me" https://maffsgames.co.uk/games/lend-me-a-fiver/?level=reception (stage 1); Year 1 Make 10 https://maffsgames.co.uk/games/lend-me-a-fiver/?level=year1 (stage 2); Year 2 Bridging adding https://maffsgames.co.uk/games/lend-me-a-fiver/?level=year2 (stage 3). Live after merge. Leave a bead alone for 5 s after the question has been said to see the nudge.
+PR https://github.com/OrthogonalMaffs/maffsgames/pull/1199, Gate green at daf07b3 (merged with main). Waiting for "#1199 approved"; I merge with merge-pr.py --watch the moment it is here.
+Root cause (shared layer): some engines report the device voice's end early, so the 5 s was counted from a false end. MaffsSpeak gains speaking() and whenQuiet(ms, fn): the count restarts whenever a recording plays, synth.speaking/pending is true, a line is queued, or 300 ms after a hand-off; device() also re-checks an early end before calling onEnd. Lend Me a Fiver's nudge now uses whenQuiet; IDLE_MS stays 5000.
+Verified with a fake voice only (device voice, early end reported, recordings; first and later question): nothing shows under way or under 5 s after, shown at 5 s; both new plants caught, sums-in-disguise selftest still passes. Not confirmed on a real Android device: Jon, please play it there.
 
 ## 2026-12-20 Project Claude ANSWERED: list The Bracket Factor (Jon)
 
