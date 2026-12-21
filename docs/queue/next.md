@@ -6,13 +6,6 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## BEAD-NUDGE-TIMING: Lend Me a Fiver's nudge waits 5 s after the last word, whatever the browser reports (lane: cloud; tier: Shared, speak.js; FIRST, before CALC-ELEVEN)
-
-What: Jon, 21 Dec 2026, 08:16, playing the merged #1193: "the nudge happens immediately, the teacher barely stops talking, then the robot voice says how to do it ... ensure the 5 seconds is enforced". So the nudge showed before the instruction line ("Push the beads, then press the tick.", the device voice) had even started. Likely cause, to confirm first: the device voice's utterance reports end (or error) early, as some browsers do, Android Chrome among them, so onEnd arms the timer before or as the line starts; reproduce with a fake speechSynthesis whose onend fires at speak() and whose audio starts late, and name the cause in the PR.
-Fix it in the shared layer, not with a longer timer: MaffsSpeak gains speaking() (true while a recording plays, synth.speaking or synth.pending is true, or a queued line waits), and the 5 s is counted from the moment speaking() last went false. Lend Me a Fiver's armNudge checks it when the timer fires: if anything is still being said, it waits for the end and starts the 5 s again. A press or a bead move still cancels it.
-Done when: verify-lend-me-a-fiver.py (or verify-rekenrek.py) plays, with recordings and with the device voice, a first bead question and a later one, and fails if the nudge shows while speech is under way or less than 5 s after it stops; with a planted early onend, the nudge still waits. A selftest plants the old behaviour and is caught.
-Limits: speak.js and the game page only; no change to the nudge's look. The instruction recording itself is VOICE-INSTRUCTION (todo 3.22, home lane, needs Jon signed in to Google); until it lands the device voice says the line, so the timing must hold for it too. Stop at Gate green for "#N approved" in decisions.md.
-
 ## VOICE-INSTRUCTION: record Lend Me a Fiver's instruction line in the teacher's voice (lane: home; tier: Small; next home item when Jon is at his PC, todo 3.22)
 
 What: Jon, 21 Dec 2026: the instruction "Push the beads, then press the tick." must be in the recorded voice, not the device voice. Do todo 3.22 as written: generate it as a teacher-mood line with tools/voice/generate.py, add it to the generator's strings, drop the exemption in verify-lend-me-a-fiver.py's check_lines. Jon signs in to Google for the tool and signs out after (the sign-out command as last time). One line, so the spend is pennies.
