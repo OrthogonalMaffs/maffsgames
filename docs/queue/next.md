@@ -10,6 +10,10 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 
 What: home lane, 21 Dec 2026: any change to .claude/rules/game-roster.md selects scripts/verify-some-thingies.py, whose plant unit "main's medal, hanging from the eye (THINGY-MEDAL)" takes about 184 s against its 189 s limit, so "PR budget (measured times)" failed four times on #1198. Divide that unit in scripts/ci_shards.py (or split the plant so each part fits) so it runs with real headroom. Done when a PR touching only the roster passes the Gate; the home lane then lands the four owed roster rows. Limits: Gate files only; no change to what the verifier checks.
 
+## FLAKE-CONN-CLOSED: Tier 3's net::ERR_CONNECTION_CLOSED flake on expected-damage (lane: cloud, Gate files; tier: Small; after BEAD-LOOK)
+
+What: the home lane hit it again on 21 Dec (main's run, Tier 3 shard 4/4, expected-damage, net::ERR_CONNECTION_CLOSED) and re-ran by hand. Each hit costs a re-run and a delay. Find the cause (the local server closing a connection under load, a resource the page fetches, or the shard's parallelism), fix it where it starts rather than adding retries to the test, and say in the PR how often it struck in the last month's runs. Done when 20 consecutive runs of that shard pass, or the cause is shown and fixed. Limits: Gate files only.
+
 ## BEAD-LOOK: the rekenrek on a light wooden frame, beads shaded so both colours read (lane: cloud; tier: Shared, rekenrek.js/css; after BEAD-NUDGE-TIMING)
 
 What: Jon, 21 Dec 2026, 08:23 ("the beads also still look really poor. the shadow doesn't show on the white ones at all"), chose option B of Project Claude's mock, 08:25. Causes found on main: the drop shadow is black on the near-black --ink frame, so it never shows; the white gradient (#ffffff, #fffdfa, #cfc6b8, rekenrek.js:45) has no midtone, so the bead is flat white and its white shine vanishes; the .mrk-band marks at each end read as pegs.
@@ -102,6 +106,8 @@ What: Jon, 20 Dec 2026, 19:46-19:58: the next big build. "So many students don't
 - Correctness: every key sequence and screen must match Casio's official manual for that model; each walkthrough cites the manual section it follows in a comment. Jon checks each walkthrough on a real calculator before the section is listed (it merges unlisted).
 - Standard events (game_slug calculator-skills, mode = model + topic, question_id), no new collection.
 Done when: merged unlisted (no /updates/ line till listed); a verifier checks every walkthrough's steps are complete and every practice answer is recomputed; phone fit passes (the keypad usable at 375 px); screenshots in the PR; a decisions.md line asking Jon to check each walkthrough on his own calculator, listing which models need checking.
+
+Update (Jon, 21 Dec 2026): Jon has bought a second-hand fx-85GT X (the older ClassWiz, SHIFT SETUP menus), so phase 2's X walkthroughs can be checked at home as well as the CW at college in January.
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
