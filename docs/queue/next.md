@@ -6,16 +6,13 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
-## BEAD-NUDGE-TIMING: Lend Me a Fiver's nudge waits 5 s after the last word, whatever the browser reports (lane: cloud; tier: Shared, speak.js; FIRST, before CALC-ELEVEN)
-
-What: Jon, 21 Dec 2026, 08:16, playing the merged #1193: "the nudge happens immediately, the teacher barely stops talking, then the robot voice says how to do it ... ensure the 5 seconds is enforced". So the nudge showed before the instruction line ("Push the beads, then press the tick.", the device voice) had even started. Likely cause, to confirm first: the device voice's utterance reports end (or error) early, as some browsers do, Android Chrome among them, so onEnd arms the timer before or as the line starts; reproduce with a fake speechSynthesis whose onend fires at speak() and whose audio starts late, and name the cause in the PR.
-Fix it in the shared layer, not with a longer timer: MaffsSpeak gains speaking() (true while a recording plays, synth.speaking or synth.pending is true, or a queued line waits), and the 5 s is counted from the moment speaking() last went false. Lend Me a Fiver's armNudge checks it when the timer fires: if anything is still being said, it waits for the end and starts the 5 s again. A press or a bead move still cancels it.
-Done when: verify-lend-me-a-fiver.py (or verify-rekenrek.py) plays, with recordings and with the device voice, a first bead question and a later one, and fails if the nudge shows while speech is under way or less than 5 s after it stops; with a planted early onend, the nudge still waits. A selftest plants the old behaviour and is caught.
-Limits: speak.js and the game page only; no change to the nudge's look. The instruction recording itself is VOICE-INSTRUCTION (todo 3.22, home lane, needs Jon signed in to Google); until it lands the device voice says the line, so the timing must hold for it too. Stop at Gate green for "#N approved" in decisions.md.
-
 ## SHARD-SOME-THINGIES: split verify-some-thingies.py's slow plant unit so roster changes can pass the Gate (lane: cloud, Gate files; tier: Small; next after #1199, before BEAD-LOOK)
 
 What: home lane, 21 Dec 2026: any change to .claude/rules/game-roster.md selects scripts/verify-some-thingies.py, whose plant unit "main's medal, hanging from the eye (THINGY-MEDAL)" takes about 184 s against its 189 s limit, so "PR budget (measured times)" failed four times on #1198. Divide that unit in scripts/ci_shards.py (or split the plant so each part fits) so it runs with real headroom. Done when a PR touching only the roster passes the Gate; the home lane then lands the four owed roster rows. Limits: Gate files only; no change to what the verifier checks.
+
+## FLAKE-CONN-CLOSED: Tier 3's net::ERR_CONNECTION_CLOSED flake on expected-damage (lane: cloud, Gate files; tier: Small; after BEAD-LOOK)
+
+What: the home lane hit it again on 21 Dec (main's run, Tier 3 shard 4/4, expected-damage, net::ERR_CONNECTION_CLOSED) and re-ran by hand. Each hit costs a re-run and a delay. Find the cause (the local server closing a connection under load, a resource the page fetches, or the shard's parallelism), fix it where it starts rather than adding retries to the test, and say in the PR how often it struck in the last month's runs. Done when 20 consecutive runs of that shard pass, or the cause is shown and fixed. Limits: Gate files only.
 
 ## BEAD-LOOK: the rekenrek on a light wooden frame, beads shaded so both colours read (lane: cloud; tier: Shared, rekenrek.js/css; after BEAD-NUDGE-TIMING)
 
@@ -109,6 +106,8 @@ What: Jon, 20 Dec 2026, 19:46-19:58: the next big build. "So many students don't
 - Correctness: every key sequence and screen must match Casio's official manual for that model; each walkthrough cites the manual section it follows in a comment. Jon checks each walkthrough on a real calculator before the section is listed (it merges unlisted).
 - Standard events (game_slug calculator-skills, mode = model + topic, question_id), no new collection.
 Done when: merged unlisted (no /updates/ line till listed); a verifier checks every walkthrough's steps are complete and every practice answer is recomputed; phone fit passes (the keypad usable at 375 px); screenshots in the PR; a decisions.md line asking Jon to check each walkthrough on his own calculator, listing which models need checking.
+
+Update (Jon, 21 Dec 2026): Jon has bought a second-hand fx-85GT X (the older ClassWiz, SHIFT SETUP menus), so phase 2's X walkthroughs can be checked at home as well as the CW at college in January.
 
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
