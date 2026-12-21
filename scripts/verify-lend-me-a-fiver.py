@@ -350,7 +350,7 @@ def target_for(m, right):
 
 # A stand-in for the audio element: notes what was asked for and finishes at once. __refuse names a file to fail.
 AUDIO_INIT = """
-window.__played = []; window.__refuse = null;
+window.__played = []; window.__refuse = null; window.__hold = false; window.__audioEnd = null;
 window.Audio = function () {
   var a = this;
   a.pause = function () {};
@@ -358,6 +358,7 @@ window.Audio = function () {
     var f = a.src.split('/').pop();
     if (f === window.__refuse) return Promise.reject(new Error('refused'));
     window.__played.push(f);
+    if (window.__hold) { window.__audioEnd = function () { if (a.onended) a.onended(); }; return Promise.resolve(); }
     setTimeout(function () { if (a.onended) a.onended(); }, 0);
     return Promise.resolve();
   };
@@ -444,12 +445,16 @@ def recorded(base, bank, fails):
         browser.close()
 
 
-# A voice whose utterances end only when the test says so (window.__endAll), and never for a line cancelled first.
+# A voice whose utterances end only when the test says so (window.__endAll), and never for a line cancelled first. It reports
+# speaking while a line is waiting to end, as a real engine does. With window.__early set it reports each line's end at once,
+# while it is still being said (the engine fault BEAD-NUDGE-TIMING is about).
 ENDING_INIT = """
 (function () {
-  var s = window.speechSynthesis, sp = s.speak; window.__pend = [];
-  s.speak = function (u) { sp.call(s, u); window.__pend.push(u); };
+  var s = window.speechSynthesis, sp = s.speak; window.__pend = []; window.__early = false;
+  s.speak = function (u) { sp.call(s, u); window.__pend.push(u); if (window.__early) setTimeout(function () { if (u.onend) u.onend(); }, 0); };
   s.cancel = function () { window.__pend = []; };
+  Object.defineProperty(s, 'speaking', { get: function () { return window.__pend.length > 0; } });
+  Object.defineProperty(s, 'pending', { get: function () { return false; } });
   window.__endAll = function () { var p = window.__pend; window.__pend = []; p.forEach(function (u) { if (u.onend) u.onend(); }); };
 })();
 """
@@ -691,14 +696,15 @@ NUDGE_JS = "() => ({hand: document.querySelectorAll('.rkbox.on .mrk-hand').lengt
 TICK_JS = "() => { const b = document.getElementById('tickBtn'); return {disabled: b.disabled, hidden: document.getElementById('tickRow').hidden, opacity: +getComputedStyle(b).opacity}; }"
 
 
-def nudge_checks(base, bank, fails, html=None, only=None):
+def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
     """BEAD-NUDGE: the greyed tick, the instruction line, the idle nudge (5 s after the speech ends) and Make 10's two routes."""
     from playwright.sync_api import sync_playwright
     by_id = {i['id']: i for i in bank['items']}
     want = lambda name: only is None or name in only
     def adv(page, ms):
-        # The page's clock is jumped forward (Playwright's clock, installed before the page loads and left to run): a 5 s idle wait costs no time.
-        page.clock.fast_forward(ms)
+        # The page's clock is run forward (Playwright's clock, installed before the page loads): a 5 s idle wait costs no time. run_for, not
+        # fast_forward, because the nudge waits by polling speaking() every 100 ms and fast_forward fires a timer only once.
+        page.clock.run_for(ms)
     def beads_state(page):
         return parse_label(page.evaluate(LABEL_JS), 1)
     def fail(msg):
@@ -759,6 +765,48 @@ def nudge_checks(base, bank, fails, html=None, only=None):
             page.evaluate("window.__endAll()"); adv(page, 5800)
             if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}: fail('nudge: it started after the speech ended although a bead had already been pushed')
             ctx.close()
+        # ---- BEAD-NUDGE-TIMING: the nudge waits 5 s from when the speech stops, whatever the engine reports; a first and a later question,
+        # with the device voice and with recordings, with an engine that reports each line's end at once (window.__early).
+        if want('timing'):
+            route = None
+            if speak is not None:
+                src = speak(open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8').read())
+                route = lambda c: c.route(re.compile(r'/schools/assets/speak\.js'), lambda r: r.fulfill(
+                    status=200, content_type='application/javascript; charset=utf-8', body=src))
+            def under_way(page, label):
+                # speech still being said: 6 s of the page's clock pass and nothing is shown
+                adv(page, 6000)
+                if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                    fail('timing (%s): the nudge showed while speech was under way' % label)
+            def after_speech(page, label):
+                page.evaluate("window.__endAll()")
+                adv(page, 4400)
+                if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                    fail('timing (%s): the nudge showed less than 5 s after the speech stopped' % label)
+                adv(page, 1000)
+                if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}:
+                    fail('timing (%s): no nudge 5 s after the speech stopped (%r)' % (label, page.evaluate(NUDGE_JS)))
+            for early, recs in ((False, False), (True, False), (True, True)):
+                label = '%s voice%s' % ('recorded' if recs else 'device', ', end reported early' if early else '')
+                ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, recordings=recs, clock=True, html=html, route=route)
+                page.evaluate("window.__early = %s; window.__hold = %s" % (str(early).lower(), str(recs).lower()))
+                page.evaluate("LMF.ui.start('y1s1')")
+                page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                if recs:      # the recordings play one after another; the instruction has none, so the device voice follows them
+                    page.evaluate("for (let i = 0; i < 6 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
+                under_way(page, label + ', first question')
+                after_speech(page, label + ', first question')
+                page.click('#showMe')
+                page.evaluate("window.__endAll()")
+                adv(page, 340); page.click('#nextBtn')
+                page.wait_for_function("LMF.ui.state().qi === 1", timeout=3000)
+                if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                    fail('timing (%s): Next left the nudge showing' % label)
+                under_way(page, label + ', later question')     # the question's recording is still playing (held)
+                if recs:
+                    page.evaluate("for (let i = 0; i < 6 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
+                after_speech(page, label + ', later question')
+                ctx.close()
         # ---- a run: the instruction once, not on the second question; Show me and Next end the nudge
         if want('run'):
             ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
@@ -958,13 +1006,23 @@ def plants(base, bank):
     print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     ok = ok and bool(hit)
     # BEAD-NUDGE plants: (name, test it must fail, before, after)
-    for name, test, before, after in NUDGE_PLANTS:
-        if html.count(before) != 1:
+    speak_src = open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8').read()
+    for name, test, before, after, *where in NUDGE_PLANTS:
+        in_speak = bool(where)
+        if any((speak_src if in_speak else html).count(x) != 1 for x in ((before,) if isinstance(before, str) else before)):
             print('  self-test %-58s *** CANNOT PLANT ***' % name)
             ok = False
             continue
         f = []
-        nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
+        if in_speak:
+            pairs = [(before, after)] if isinstance(before, str) else list(zip(before, after))
+            def patch(src, pairs=pairs):
+                for x, y in pairs:
+                    src = src.replace(x, y)
+                return src
+            nudge_checks(base, bank, f, html=html, only={test}, speak=patch)
+        else:
+            nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
         hit = [x for x in f]
         print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
         ok = ok and bool(hit)
@@ -975,7 +1033,9 @@ NUDGE_PLANTS = [
     ('a tick that is live before any bead is pushed', 'idle', "$('tickBtn').disabled = true;", "$('tickBtn').disabled = false;"),
     ('a nudge that starts after 1 s, not 5 s', 'idle', "var IDLE_MS = 5000;", "var IDLE_MS = 1000;"),
     ('a nudge that ignores a bead being pushed', 'idle', "moved = true; stopIdle();", "stopIdle();"),
-    ('a nudge that starts before the speech has ended', 'idle', "var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark;", "var arm = item.mark ? armNudge : undefined, instr = first && !!item.mark; if (arm) arm();"),
+    ('speaking() and the end event both believed: an early end starts the count', 'timing',
+     ("try { if (synth && (synth.speaking || synth.pending)) return true; } catch (e) {}", "if (busy && n < 150)"), ("", "if (false)"), 'speak'),
+    ('whenQuiet counting from before the speech stopped', 'timing', "if (since === null) { since = now(); return; }", "if (since === null) { since = now() - ms; return; }", 'speak'),
     ('the instruction said on every question', 'run', "instr = first && !!item.mark;", "instr = !!item.mark;"),
     ('the instruction said in a stage with no bead step', 'nobead', "instr = first && !!item.mark;", "instr = first;"),
     ('no voice: the nudge never starts', 'novoice', "if (!voice()) { if (arm) arm(); return; }", "if (!voice()) { return; }"),
