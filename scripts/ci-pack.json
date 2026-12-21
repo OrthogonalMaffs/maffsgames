@@ -190,7 +190,7 @@
   "Level resolver (MaffsLevel declarations equal the roster; every internal ?level= link and portal card names a level its game serves; no migrated game reads ?level itself; three planted faults)": "35",
   "Level table (scripts/roster-levels.json \"levels\" is the one table of site levels; the runtime copies that cannot read it, firebase-leaderboard.js LEVEL_NAMES and the leaderboard hub's pill list, must name every table level the same way; two plants)": "191",
   "Like Terms Collector (all 45 keys recomputed, SymPy; typed answers marked as exact whole numbers in Chromium at 390px; Stage 1-2 boxes and feedback read as a sum, 9a + 7b)": "87",
-  "Linear Equation Solver (every move's class re-derived with SymPy, every option clicked in Chromium)": "132",
+  "Linear Equation Solver (every move's class re-derived with SymPy, every option clicked in Chromium)": "53",
   "Local browser pin (local_browser.py: the installed Playwright is compared with requirements-ci.txt's pin and one line says \"matches\" or \"differs\"; a missing package or browser says so and points to the Gate; planted versions, a missing pin and a missing browser)": "168",
   "Log Laws Solve (layers C + D, SymPy) and the Laws bank's keys and options (two faults planted)": "172",
   "Logo copies (every copy of the M+ mark, translated and scaled into the master's coordinates, has the master's M, plus and bars; bars #0d9488; no unregistered copy; planted faults caught)": "38",
