@@ -125,10 +125,6 @@ STOP IF: keeping v1's output identical for The HC Factor turns out impossible wi
 
 Adoption (Jon, 19:39): Sequence Solver's nth term, Angle Ace's typed angle, Index Laws, The 6 P's and the number-box games are queued only after Jon lists The HC Factor.
 
-## CALC-ELEVEN: complex-converter's calculator (lane: cloud; tier: Small; waits on Jon's answer in decisions.md)
-
-What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: complex-converter, which has its own penalised "Calculator (-25 pts)" hint. Decisions.md (17 Dec) holds the question; recommended: remove the hint and tag it scientific. Do nothing until Jon or Project Claude answers there.
-
 ## MAFFS-IT-PLOT-IT: build "Maffs It, Then Plot It, Bruv", merged unlisted (lane: cloud; tier: Medium, new game on shared parts; after BEAD-NUDGE and CALC-ELEVEN)
 
 What: Jon's decisions, 1 Dec 2026, go-ahead 20 Dec 2026, 19:44 (todo row MAFFS-IT-PLOT-IT). AQA/Edexcel GCSE A12 (graphs of linear, quadratic, cubic and reciprocal functions) and A14 (real-life graphs). The resit skill: complete a table of values, plot the points, read the graph.

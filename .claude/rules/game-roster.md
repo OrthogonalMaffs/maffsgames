@@ -128,7 +128,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 ## Further Maths Games (5)
 | # | Game | Slug | Levels | Topics | Description | Calculator |
 |---|------|------|--------|--------|-------------|---|
-| 91 | Complex Converter | `complex-converter` | Further, L4 | Algebra | Three modes Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
+| 91 | Complex Converter | `complex-converter` | Further, L4 | Algebra | Three modes Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 92 | Matrix Crunch | `matrix-crunch` | Further, L4 | Algebra | 3-stage progression Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 93 | Characteristic Quest | `characteristic-quest` | Further, L4 | Algebra | Eigenvectors trilogy part 1 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
 | 94 | Eigenvalue Extractor | `eigenvalue-extractor` | Further, L4 | Algebra | Eigenvectors trilogy part 2 Look signed off by Jon, pre-2 Nov, grandfathered. | untagged |
