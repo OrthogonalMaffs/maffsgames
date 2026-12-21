@@ -166,10 +166,13 @@ Each idea is one line here and nowhere else in the repo; detail goes in its spec
 - **Venn Diagrams AGAIN?** (the next build after 3-gon Line-up, Jon, 27 Nov 2026): HCF and LCM via prime-factor Venn diagrams. Searched on the site: "hcf", "multiples".
 - **Not in Pen**: constructing charts (drag bars, set pie angles, plot scatter points) (S2, S6). Searched on the site: "constructing a pie chart".
 - **Use a Ruler, PLEASE** [PROPOSED]: real-life graphs (A14.1, A14.4). Straight lines are `y-so-steep` (Jon, 27 Oct 2026).
-- **It's Not 50/50** [PROPOSED]: constructing Venn diagrams and two-way tables (P6.1, P6.2). `possibly-maybe` covers the rest; `given-that` only reads them (Jon, 11 Nov 2026).
+- **It's Not 50/50** [PROPOSED]: constructing Venn diagrams (P6.1, P6.2). `possibly-maybe` covers the rest; `given-that` only reads them (Jon, 11 Nov 2026). Two-way tables are their own game (Jon, 28 Nov 2026), below.
+- **But What If He Walked ON the Bus?** (Jon's name, 21 Dec 2026): two-way tables, complete, read and use them; its own game (Jon, 28 Nov and 21 Dec 2026). The name plays on the classic walk / bus / car to school table.
+- **RTFQ (Read The Full Question)**: the exam's "what did the student do wrong?" questions, Foundation and possibly Higher: spot the mistake in a student's working, then answer correctly (Jon, 21 Dec 2026; first noted 15 Nov as misread questions). Its own game, for Essentials, KS3 and GCSE; the name is always written out in full alongside RTFQ.
 
 **Other games:**
 - **Is That a Fake Bag?**: asymptotes (Jon, 9 Nov 2026).
+- **It's All Greek to Me**: an algebra game on formulas that use Greek letters (θ, π, λ and others); the start screen shows the Greek alphabet (Jon, 15 Nov and 21 Dec 2026). Level 3, Level 4 and A-Level. Jon's exception to the priority order (21 Dec 2026): built for the joy of heavy content, not because a class needs it now; Project Claude to spec. Jon, 21 Dec: three stages (substitute, rearrange, solve), scientific calculator, highlighted letters open their famous formulas (letters without one stay plain), a glossary with more detail including ODEs and PDEs (never asked as questions); more "look at those cool letters" than a core teaching tool.
 - **Plans and elevations** [PROPOSED]: G13.2, a GAP in the resit audit; searched on the site ("elevation").
 - **Whack-a-mole** [PROPOSED]: a fast-recall format, searched for three times ("wack a mole", "wacka"); topic open (Jon).
 - **8:53**: grade 7–9 exam-prep game; deliberately outside the mission, parked as long as needed.

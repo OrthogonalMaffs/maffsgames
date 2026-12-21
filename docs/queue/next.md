@@ -6,6 +6,28 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
+## BEAD-NUDGE-TIMING: Lend Me a Fiver's nudge waits 5 s after the last word, whatever the browser reports (lane: cloud; tier: Shared, speak.js; FIRST, before CALC-ELEVEN)
+
+What: Jon, 21 Dec 2026, 08:16, playing the merged #1193: "the nudge happens immediately, the teacher barely stops talking, then the robot voice says how to do it ... ensure the 5 seconds is enforced". So the nudge showed before the instruction line ("Push the beads, then press the tick.", the device voice) had even started. Likely cause, to confirm first: the device voice's utterance reports end (or error) early, as some browsers do, Android Chrome among them, so onEnd arms the timer before or as the line starts; reproduce with a fake speechSynthesis whose onend fires at speak() and whose audio starts late, and name the cause in the PR.
+Fix it in the shared layer, not with a longer timer: MaffsSpeak gains speaking() (true while a recording plays, synth.speaking or synth.pending is true, or a queued line waits), and the 5 s is counted from the moment speaking() last went false. Lend Me a Fiver's armNudge checks it when the timer fires: if anything is still being said, it waits for the end and starts the 5 s again. A press or a bead move still cancels it.
+Done when: verify-lend-me-a-fiver.py (or verify-rekenrek.py) plays, with recordings and with the device voice, a first bead question and a later one, and fails if the nudge shows while speech is under way or less than 5 s after it stops; with a planted early onend, the nudge still waits. A selftest plants the old behaviour and is caught.
+Limits: speak.js and the game page only; no change to the nudge's look. The instruction recording itself is VOICE-INSTRUCTION (todo 3.22, home lane, needs Jon signed in to Google); until it lands the device voice says the line, so the timing must hold for it too. Stop at Gate green for "#N approved" in decisions.md.
+
+## SHARD-SOME-THINGIES: split verify-some-thingies.py's slow plant unit so roster changes can pass the Gate (lane: cloud, Gate files; tier: Small; next after #1199, before BEAD-LOOK)
+
+What: home lane, 21 Dec 2026: any change to .claude/rules/game-roster.md selects scripts/verify-some-thingies.py, whose plant unit "main's medal, hanging from the eye (THINGY-MEDAL)" takes about 184 s against its 189 s limit, so "PR budget (measured times)" failed four times on #1198. Divide that unit in scripts/ci_shards.py (or split the plant so each part fits) so it runs with real headroom. Done when a PR touching only the roster passes the Gate; the home lane then lands the four owed roster rows. Limits: Gate files only; no change to what the verifier checks.
+
+## BEAD-LOOK: the rekenrek on a light wooden frame, beads shaded so both colours read (lane: cloud; tier: Shared, rekenrek.js/css; after BEAD-NUDGE-TIMING)
+
+What: Jon, 21 Dec 2026, 08:23 ("the beads also still look really poor. the shadow doesn't show on the white ones at all"), chose option B of Project Claude's mock, 08:25. Causes found on main: the drop shadow is black on the near-black --ink frame, so it never shows; the white gradient (#ffffff, #fffdfa, #cfc6b8, rekenrek.js:45) has no midtone, so the bead is flat white and its white shine vanishes; the .mrk-band marks at each end read as pegs.
+Change (rekenrek.js and rekenrek.css only; Lend Me a Fiver is the one page using them): the frame a light wood (#e3b77c, a darker #a8743a edge), the wire a dark brown (#6b4a2a) drawn behind the beads; red beads #ffb3a3 / #ef5843 / #a82a18 / #7d1d10 at 0, .35, .85, 1 and white #ffffff / #f6f1e8 / #cbbfab / #9a8c76 at 0, .3, .75, 1 (radial, cx .38, cy .32, r .8); a white highlight on every bead (full on white, .7 on red); a soft brown shadow (#5a3a1c, about .28) under each bead; the bands removed. Recheck the cloth, separator, nudge hand and ring against the new frame and keep each visible.
+Done when: verify-rekenrek.py's colour checks move to the new values, with a check that the white bead's middle stop differs from its lightest by a visible step and that the shadow differs from the frame; screenshots at 375x667 and 1366x768 in the PR. Contrast: report the white bead against the frame at its rim; the rim and shadow carry it (Jon's choice over the dark frame), so report it rather than fail on it.
+Limits: no change to bead size, spacing, taps or behaviour. Stop at Gate green for "#N approved".
+
+## VOICE-INSTRUCTION: record Lend Me a Fiver's instruction line in the teacher's voice (lane: home; tier: Small; next home item when Jon is at his PC, todo 3.22)
+
+What: Jon, 21 Dec 2026: the instruction "Push the beads, then press the tick." must be in the recorded voice, not the device voice. Do todo 3.22 as written: generate it as a teacher-mood line with tools/voice/generate.py, add it to the generator's strings, drop the exemption in verify-lend-me-a-fiver.py's check_lines. Jon signs in to Google for the tool and signs out after (the sign-out command as last time). One line, so the spend is pennies.
+
 ## In progress (home)
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
@@ -125,10 +147,6 @@ STOP IF: keeping v1's output identical for The HC Factor turns out impossible wi
 
 Adoption (Jon, 19:39): Sequence Solver's nth term, Angle Ace's typed angle, Index Laws, The 6 P's and the number-box games are queued only after Jon lists The HC Factor.
 
-## CALC-ELEVEN: complex-converter's calculator (lane: cloud; tier: Small; waits on Jon's answer in decisions.md)
-
-What: ten of the eleven games are tagged and merged (#1132, 17 Dec 2026). Left: complex-converter, which has its own penalised "Calculator (-25 pts)" hint. Decisions.md (17 Dec) holds the question; recommended: remove the hint and tag it scientific. Do nothing until Jon or Project Claude answers there.
-
 ## MAFFS-IT-PLOT-IT: build "Maffs It, Then Plot It, Bruv", merged unlisted (lane: cloud; tier: Medium, new game on shared parts; after BEAD-NUDGE and CALC-ELEVEN)
 
 What: Jon's decisions, 1 Dec 2026, go-ahead 20 Dec 2026, 19:44 (todo row MAFFS-IT-PLOT-IT). AQA/Edexcel GCSE A12 (graphs of linear, quadratic, cubic and reciprocal functions) and A14 (real-life graphs). The resit skill: complete a table of values, plot the points, read the graph.
@@ -145,6 +163,15 @@ What: Jon's decisions, 1 Dec 2026, go-ahead 20 Dec 2026, 19:44 (todo row MAFFS-I
 - Personality: none yet. Leave one LINES list empty for Jon to write after he plays it (build before lines, as d by dx).
 - Verifier scripts/verify-maffs-it-then-plot-it-bruv.py (in CI): recomputes every table value, every read-off and its interval from the formula; planted faults for each named slip and a read-off interval that misses the true value.
 Done when: merged unlisted (roster Unlisted section, no /updates/ line, not on the portal or /essentials/); verifier and phone fit pass (tapping points must work at 375 px: the grid's tap targets at least 44 px, scrolling the graph if needed rather than shrinking them); screenshots of each stage at 1366 px and 375 px in the PR; a decisions.md line with the link for Jon to play.
+
+## POSSIBLY-MAYBE-PYTHAGORAS: Pythagoras the hamster's lines in Possibly, Maybe (lane: cloud; tier: Small; after MAFFS-IT-PLOT-IT)
+
+What: Jon, 10 Dec 2026, wanted a character who is cute but gets everything wrong; chose Pythagoras the hamster (The Great Hamster Heist). Lines approved by Jon, 21 Dec 2026, 09:34, verbatim below. One line sits above the game's own "Correct." or named-slip line; the teaching line after it is unchanged. Right and wrong lines one at random, no repeat in a run. Words only (no picture) until Jon says otherwise. Done when the lines show as placed below on a phone and a laptop, Next still above the fold (phone-fit), and the verifier checks each line appears where it should. The game stays unlisted.
+Start screen: Hello. I'm Pythagoras. I'm 142% sure I'm good at this.
+Stage intros, above the worked example: 1 Probability goes from 0 to 1. I usually go to about 7. | 2 The chance I escape today is 0.9, so the chance I don't is 0.1. Somehow it keeps being the 0.1. | 3 I listed every outcome. Sunflower seed. That's the list. | 4 I spun a spinner 10 times. I'm expecting to win 11. | 5 I climbed a tree diagram once. Fell off at the second branch.
+Right: I was 142% sure you'd get that. | Sixty per cent of the time, that works every time. | I'd give that a probability of 2. | Called it. Probably. | That's going in my cheek pouch. | Right! I knew that, eventually. | Even I got that one. Not first time, but even I.
+Wrong: Ooh. I'd have said the same. That's bad news for you. | Don't worry. I've been wrong 0.7 times today already. | Not quite. Mine was wronger, if that helps. | Close. Hamster close. Which isn't very close. | I blame the spinner. Spinners are shifty. | Nearly. Have a seed and look at the working.
+Results (out of 10): 10 Ten out of ten. I didn't work out the chance of that, but well done. | 7-9 Very good. Better than me, and I've been practising since lunch. | 4-6 Not bad. Have another go and I'll keep quiet. Probably. | 0-3 Tough stage. Same again? I'll hold the seeds.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 

@@ -4204,6 +4204,10 @@
     "entries": [],
     "status": "pass"
    },
+   "B12": {
+    "entries": [],
+    "status": "pass"
+   },
    "B2": {
     "entries": [],
     "status": "pass"
@@ -4213,19 +4217,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'gcse' has 38 question(s), below the 40 minimum",
-      "id": "probability-paradox::gcse",
-      "line": null
-     },
-     {
-      "detail": "level 'core' has 38 question(s), below the 40 minimum",
-      "id": "probability-paradox::core",
-      "line": null
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
@@ -4236,27 +4229,27 @@
      {
       "detail": "PARADOX_QUESTIONS[9]: 'wait' in \"What's the average time you'll wait?\"",
       "id": "probability-paradox::ca42ff7e8e2f#1::B6",
-      "line": 219
+      "line": 226
      },
      {
       "detail": "PARADOX_QUESTIONS[9]: 'wait' in 'Wait < 10 min'",
       "id": "probability-paradox::ca42ff7e8e2f#1::B6",
-      "line": 219
+      "line": 226
      },
      {
       "detail": "PARADOX_QUESTIONS[9]: 'wait' in 'Wait ≥ 10 min'",
       "id": "probability-paradox::ca42ff7e8e2f#1::B6",
-      "line": 219
+      "line": 226
      },
      {
       "detail": "PARADOX_QUESTIONS[9]: 'wait' in \"If buses arrived exactly every 10 minutes, you'd wait 5 on average\"",
       "id": "probability-paradox::ca42ff7e8e2f#1::B6",
-      "line": 219
+      "line": 226
      },
      {
       "detail": "PARADOX_QUESTIONS[9]: 'wait' in 'For exponential arrivals, E(wait) = E(gap) = 10 minutes'",
       "id": "probability-paradox::ca42ff7e8e2f#1::B6",
-      "line": 219
+      "line": 226
      }
     ],
     "status": "fail"
