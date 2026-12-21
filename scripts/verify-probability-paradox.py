@@ -32,6 +32,7 @@ A self-test plants nine faults back into a copy of the page; each must FAIL nami
     python scripts/verify-probability-paradox.py [--no-selftest] [--against FILE]
 """
 import argparse
+import json
 import math
 import os
 import re
@@ -464,6 +465,87 @@ def phone(fails, page, banks):
                      % (TAG + 't1-004', w1, w2))
 
 
+# ---------- averages that mislead (AVERAGE_QUESTIONS): recomputed from each item's own data ----------
+def average_problems(rows):
+    from fractions import Fraction
+    from statistics import median
+    out = []
+    if len(rows) < 20:
+        out.append('AVERAGE_QUESTIONS has %d items, fewer than 20' % len(rows))
+
+    def num(s):
+        return Fraction(s.replace(',', ''))
+
+    def has(text, v):
+        return any(num(t) == v for t in re.findall(r'-?\d[\d,]*(?:\.\d+)?', text))
+    for i, q in enumerate(rows):
+        at = 'AVERAGE_QUESTIONS[%d]' % i
+        d, key = q['data'], q['correct']
+        if len(set(q['opts'])) != 4 or key not in q['opts'] or set(q['slips']) != set(q['opts']) - {key}:
+            out.append(at + ': options, key and slips do not match')
+        values = d[:-1] if q['kind'] == 'total' else d
+        if q['kind'] != 'groups' and not all(has(q['scenario'], abs(x)) or has(q['scenario'], x) for x in values):
+            out.append(at + ': the data are not all in the story')
+        if q['kind'] == 'outlier':
+            med, mean = Fraction(median(d)), Fraction(round(Fraction(sum(d), len(d)) * 100), 100)
+            far = max(d, key=lambda x: abs(x - med))
+            rest = [x for x in d if x != far]
+            if abs(far - med) <= 2 * (max(rest) - min(rest)):
+                out.append(at + ': no value is far from the rest')
+            way = 'up' if far > med else 'down'
+            m = re.match(r'An extreme value pulls the mean (up|down)\. The median, [^\d-]?(-?[\d,.]+?)(?: [^\d]*)?, is fairer\.$', key)
+            if not m or m.group(1) != way or num(m.group(2)) != med:
+                out.append('%s: the key should say %s and median %s: %r' % (at, way, med, key))
+            if not any(has(s, mean) for s in q['steps']):
+                out.append(at + ': the mean is not in the working')
+        elif q['kind'] == 'total':
+            k, total = d[-1], sum(values)
+            want = Fraction(total, len(values)) * k
+            if not key.startswith('A total needs the mean') or not has(key.split(' = ')[-1], want):
+                out.append('%s: the key should give %s from the mean: %r' % (at, want, key))
+        else:
+            n1, m1, n2, m2 = d
+            fair = Fraction(n1 * m1 + n2 * m2, n1 + n2)
+            if n1 == n2 or not all(has(q['scenario'], v) for v in d):
+                out.append(at + ': the group sizes and means are not all in the story, or the sizes are equal')
+            if not key.startswith('The groups differ in size') or not has(key.split(' is ')[-1], fair):
+                out.append('%s: the key should give %s: %r' % (at, fair, key))
+            if sum(has(o.split(' is ')[-1].split(', ')[-1], fair) for o in q['opts']) != 1:
+                out.append(at + ': another option also gives the fair mean')
+    return out
+
+
+# each must be caught
+AVERAGE_PLANTS = [
+    ('outlier', 'a data value changed, key left', lambda q: q['data'].__setitem__(0, q['data'][0] + 1)),
+    ('outlier', 'keyed on the mean', lambda q: q.update(correct=q['opts'][1])),
+    ('total', 'keyed on the median total', lambda q: q.update(correct=q['opts'][1])),
+    ('groups', 'keyed on the average of averages', lambda q: q.update(correct=q['opts'][1])),
+    ('groups', 'a group size changed', lambda q: q['data'].__setitem__(0, q['data'][0] + 5)),
+]
+
+
+def averages(fails, page):
+    rows = page.evaluate('() => AVERAGE_QUESTIONS')
+    fails.extend('averages ' + x for x in average_problems(rows))
+    for kind, name, plant in AVERAGE_PLANTS:
+        bad = json.loads(json.dumps(rows))
+        plant(next(q for q in bad if q['kind'] == kind))
+        if not average_problems(bad):
+            fails.append('averages planted fault not caught: %s' % name)
+    # one round in the page: 8 reasoning items and 4 averages; a wrong pick shows its own slip
+    page.evaluate("() => { MaffsLock.newSession(); startMode('fallacy'); }")
+    got = page.evaluate("() => [pool.length, pool.filter(q => q.slips).length]")
+    if got != [12, 4]:
+        fails.append('averages: a round holds %s items and averages, expected [12, 4]' % got)
+    page.evaluate("() => { qIdx = pool.findIndex(q => q.slips); total = qIdx; nextQ(); }")
+    page.wait_for_timeout(800)
+    want = page.evaluate("() => { const b = [...document.querySelectorAll('#options .opt-btn')].find(b => b.dataset.val !== currentQ.correct); const w = currentQ.slips[b.dataset.val]; b.click(); return w; }")
+    page.wait_for_selector('#solution.show', timeout=15000)
+    if want not in page.inner_text('#solution'):
+        fails.append('averages: a wrong pick does not show its slip')
+
+
 def run(html, only=None):
     """`only` is a planted fault's tag: next_once (10 s of real timers) raises t1-010 failures alone, so it runs for the
     real page and for the t1-010 plant, never for the other 18 (CI: group budget)."""
@@ -484,6 +566,11 @@ def run(html, only=None):
             if only is None or only == TAG + 't1-010':
                 ctx, page, errors2 = new_page(browser, base, html, False)
                 next_once(fails, page)
+                ctx.close()
+            if only is None:
+                ctx, page, errors4 = new_page(browser, base, html, True)   # a fresh page: play() leaves a simulation running
+                averages(fails, page)
+                fails.extend('page error: ' + e for e in errors4 if 'firebase' not in e.lower())
                 ctx.close()
             ctx, page, errors3 = new_page(browser, base, html, True, width=390)
             phone(fails, page, banks)
