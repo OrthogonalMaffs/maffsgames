@@ -289,7 +289,7 @@ function fire(){
     msg.textContent=diff===0
       ? '💥 HIT! 0° off. The radar operator whispers: “this one is the GOAT.” +'+pts+' points'
       : '💥 HIT! Target was '+pad3(targetBearing)+'° — you were '+diff+'° off. +'+pts+' points';
-    mfg('question_answered',{game_slug:'bearing-blitz',level:'all',correct:true,question_index:totalShots});
+    mfg('question_answered',{game_slug:'bearing-blitz',level:'all',correct:true,question_text:pad3(targetBearing)+'°',question_index:totalShots});
     MaffsLock.timer(nextTarget,1800);
   } else {
     livesLeft--;
@@ -297,7 +297,7 @@ function fire(){
     document.getElementById('gameContainer').classList.add('shaking');
     MaffsLock.timer(()=>document.getElementById('gameContainer').classList.remove('shaking'),600);
 
-    mfg('question_answered',{game_slug:'bearing-blitz',level:'all',correct:false,question_index:totalShots});
+    mfg('question_answered',{game_slug:'bearing-blitz',level:'all',correct:false,question_text:pad3(targetBearing)+'°',question_index:totalShots});
     msg.className='message show miss';
     if(livesLeft>0){
       const warnings=['Depth charge dropped nearby!','They\'re getting closer!','Hull integrity compromised!'];
