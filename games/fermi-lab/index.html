@@ -814,7 +814,7 @@ function submitChain() {
   var finalPts = rating.points;
   var qScore = stepScore + finalPts;
   totalScore += qScore;
-  mfg('question_answered',{game_slug:'fermi-lab',level:currentTier,correct:rating.factor<=5,question_index:qIndex+1});
+  mfg('question_answered',{game_slug:'fermi-lab',level:currentTier,correct:rating.factor<=5,question_id:currentQ.id,question_index:qIndex+1});
 
   if (rating.factor < bestEstimateFactor) bestEstimateFactor = rating.factor;
 
