@@ -35,6 +35,8 @@ a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoratio
 .menu-info{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.6;margin:1rem 0;max-width:560px;margin-left:auto;margin-right:auto}
 .start-btn{display:block;margin:1.5rem auto;padding:.8rem 2.5rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:1rem;font-weight:600;cursor:pointer;transition:transform .15s}
 .start-btn:hover{transform:scale(1.05)}
+#htStart{margin-top:-.7rem;font-size:.92rem;padding:.7rem 1.4rem}#htStart[hidden]{display:none}
+.options.ht{grid-template-columns:1fr}.options.ht .opt-btn{font-family:var(--font-text);line-height:1.4}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.8rem;flex-wrap:wrap;gap:.3rem}
 .hud-item{text-align:center;min-width:55px}.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:var(--font-num);font-size:1rem;font-weight:700}
 
@@ -112,6 +114,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     </div>
   <div style="text-align:center;color:var(--accent);font-size:13px;margin:12px 0;font-family:var(--font-text)"><a href="/leaderboards/" style="color:inherit;text-decoration:none">&#127942; Global leaderboard</a></div>
     <button class="start-btn" onclick="startGame()">Start</button>
+    <button class="start-btn" id="htStart" hidden>Hypothesis tests (A-Level practice)</button>
     <img class="start-art" src="/docs/art/covers/normal-navigator-600.webp" srcset="/docs/art/covers/normal-navigator-600.webp 600w, /docs/art/covers/normal-navigator.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
@@ -310,6 +313,33 @@ const QUESTIONS=[
 ];
 
 
+// HT_BANK:begin (written by scripts/gen-normal-hypothesis.py)
+const HT_BANK=[
+{"ctx": "A machine fills bags of flour with mass normally distributed, mean 1000 g and standard deviation 12 g. After a service, a sample of 25 bags has mean 1005 g. The manager believes the mean has increased. Test at the 5% significance level.", "what": "mean mass of a bag", "unit": "g", "mu": 1000, "sigma": 12, "n": 25, "xbar": 1005, "level": 5, "tail": "gt", "se": "2.4", "p": "0.0186", "noRoot": "0.3385", "otherTail": "0.9814", "overN": "0.0000", "reject": true},
+{"ctx": "A bulb's lifetime is normally distributed with mean 1200 hours and standard deviation 150 hours. A sample of 36 bulbs from a cheaper supplier has mean 1150 hours. The buyer suspects the mean is now lower. Test at the 5% significance level.", "what": "mean lifetime of a bulb", "unit": "hours", "mu": 1200, "sigma": 150, "n": 36, "xbar": 1150, "level": 5, "tail": "lt", "se": "25", "p": "0.0228", "noRoot": "0.3694", "otherTail": "0.9772", "overN": "0.0000", "reject": true},
+{"ctx": "Bolts are made with length normally distributed, mean 50 mm and standard deviation 0.6 mm. A sample of 16 bolts has mean 50.33 mm. The inspector asks whether the mean length has changed. Test at the 5% significance level.", "what": "mean length of a bolt", "unit": "mm", "mu": 50, "sigma": 0.6, "n": 16, "xbar": 50.33, "level": 5, "tail": "ne", "se": "0.15", "p": "0.0139", "noRoot": "0.2912", "otherTail": "0.9861", "overN": "0.0000", "reject": true},
+{"ctx": "Scores on a national test are normally distributed with mean 62 and standard deviation 10. A school's 40 students have mean score 65. The head claims the school's mean is higher. Test at the 5% significance level.", "what": "mean score of students at the school", "unit": "marks", "mu": 62, "sigma": 10, "n": 40, "xbar": 65, "level": 5, "tail": "gt", "se": "1.581", "p": "0.0289", "noRoot": "0.3821", "otherTail": "0.9711", "overN": "0.0000", "reject": true},
+{"ctx": "Journey times are normally distributed with mean 34 minutes and standard deviation 6 minutes. After new traffic lights, 20 journeys have mean 31 minutes. The council believes times have fallen. Test at the 1% significance level.", "what": "mean journey time", "unit": "minutes", "mu": 34, "sigma": 6, "n": 20, "xbar": 31, "level": 1, "tail": "lt", "se": "1.342", "p": "0.0127", "noRoot": "0.3085", "otherTail": "0.9873", "overN": "0.0000", "reject": false},
+{"ctx": "A drink can holds a volume that is normally distributed, mean 330 ml and standard deviation 4 ml. A sample of 50 cans has mean 328.7 ml. A customer claims the mean is less than 330 ml. Test at the 1% significance level.", "what": "mean volume in a can", "unit": "ml", "mu": 330, "sigma": 4, "n": 50, "xbar": 328.7, "level": 1, "tail": "lt", "se": "0.5657", "p": "0.0108", "noRoot": "0.3726", "otherTail": "0.9892", "overN": "0.0000", "reject": false},
+{"ctx": "Resting pulse rates of adults are normally distributed with mean 72 and standard deviation 9 beats per minute. A sample of 30 cyclists has mean 68. A doctor asks whether cyclists have a different mean. Test at the 5% significance level.", "what": "mean resting pulse of cyclists", "unit": "beats per minute", "mu": 72, "sigma": 9, "n": 30, "xbar": 68, "level": 5, "tail": "ne", "se": "1.643", "p": "0.0075", "noRoot": "0.3284", "otherTail": "0.9925", "overN": "0.0000", "reject": true},
+{"ctx": "Plants of one variety grow to heights that are normally distributed, mean 45 cm and standard deviation 5 cm. A sample of 18 plants given a new feed has mean 47.6 cm. The grower believes the feed raises the mean. Test at the 5% significance level.", "what": "mean height of a fed plant", "unit": "cm", "mu": 45, "sigma": 5, "n": 18, "xbar": 47.6, "level": 5, "tail": "gt", "se": "1.179", "p": "0.0137", "noRoot": "0.3015", "otherTail": "0.9863", "overN": "0.0000", "reject": true},
+{"ctx": "Battery life is normally distributed with mean 20 hours and standard deviation 2.5 hours. A sample of 24 batteries has mean 19.2 hours. A consumer group says the mean is less than advertised. Test at the 10% significance level.", "what": "mean battery life", "unit": "hours", "mu": 20, "sigma": 2.5, "n": 24, "xbar": 19.2, "level": 10, "tail": "lt", "se": "0.5103", "p": "0.0585", "noRoot": "0.3745", "otherTail": "0.9415", "overN": "0.0000", "reject": true},
+{"ctx": "Steel rods have a breaking load that is normally distributed, mean 480 N and standard deviation 20 N. Using a new alloy, 12 rods have mean 492 N. The engineer believes the mean has increased. Test at the 1% significance level.", "what": "mean breaking load of a rod", "unit": "N", "mu": 480, "sigma": 20, "n": 12, "xbar": 492, "level": 1, "tail": "gt", "se": "5.774", "p": "0.0188", "noRoot": "0.2743", "otherTail": "0.9812", "overN": "0.0000", "reject": false},
+{"ctx": "Waiting times at a surgery are normally distributed with mean 14 minutes and standard deviation 4 minutes. In a sample of 45 visits under a new system, the mean is 15.1 minutes. The manager asks whether the mean has changed. Test at the 5% significance level.", "what": "mean waiting time", "unit": "minutes", "mu": 14, "sigma": 4, "n": 45, "xbar": 15.1, "level": 5, "tail": "ne", "se": "0.5963", "p": "0.0325", "noRoot": "0.3917", "otherTail": "0.9675", "overN": "0.0000", "reject": false},
+{"ctx": "Eggs from a farm have mass normally distributed, mean 58 g and standard deviation 5 g. After a change of feed, 60 eggs have mean 59.4 g. The farmer believes the mean mass has gone up. Test at the 1% significance level.", "what": "mean mass of an egg", "unit": "g", "mu": 58, "sigma": 5, "n": 60, "xbar": 59.4, "level": 1, "tail": "gt", "se": "0.6455", "p": "0.0150", "noRoot": "0.3897", "otherTail": "0.9850", "overN": "0.0000", "reject": false},
+{"ctx": "Reaction times are normally distributed with mean 250 ms and standard deviation 30 ms. After no sleep, 22 volunteers have mean 263 ms. A researcher believes the mean is now longer. Test at the 5% significance level.", "what": "mean reaction time", "unit": "ms", "mu": 250, "sigma": 30, "n": 22, "xbar": 263, "level": 5, "tail": "gt", "se": "6.396", "p": "0.0211", "noRoot": "0.3324", "otherTail": "0.9789", "overN": "0.0000", "reject": true},
+{"ctx": "Tyres last for a distance that is normally distributed, mean 40 thousand km and standard deviation 3 thousand km. A sample of 28 tyres of a new design has mean 39.1 thousand km. The maker asks whether the mean has changed. Test at the 5% significance level.", "what": "mean distance a tyre lasts", "unit": "thousand km", "mu": 40, "sigma": 3, "n": 28, "xbar": 39.1, "level": 5, "tail": "ne", "se": "0.5669", "p": "0.0562", "noRoot": "0.3821", "otherTail": "0.9438", "overN": "0.0000", "reject": false},
+{"ctx": "The time to assemble a chair is normally distributed with mean 18 minutes and standard deviation 3 minutes. After training, 15 workers have mean 16.4 minutes. The trainer claims the mean has fallen. Test at the 5% significance level.", "what": "mean assembly time", "unit": "minutes", "mu": 18, "sigma": 3, "n": 15, "xbar": 16.4, "level": 5, "tail": "lt", "se": "0.7746", "p": "0.0194", "noRoot": "0.2969", "otherTail": "0.9806", "overN": "0.0000", "reject": true},
+{"ctx": "A sensor reads a voltage that is normally distributed, mean 5.00 V and standard deviation 0.08 V. A sample of 32 readings has mean 4.96 V. A technician asks whether the mean has changed. Test at the 1% significance level.", "what": "mean voltage reading", "unit": "V", "mu": 5, "sigma": 0.08, "n": 32, "xbar": 4.96, "level": 1, "tail": "ne", "se": "0.01414", "p": "0.0023", "noRoot": "0.3085", "otherTail": "0.9977", "overN": "0.0000", "reject": true},
+{"ctx": "Daily sales at a kiosk are normally distributed with mean 240 cups and standard deviation 35 cups. In 26 days after a price change the mean is 228 cups. The owner believes mean sales have dropped. Test at the 5% significance level.", "what": "mean daily sales", "unit": "cups", "mu": 240, "sigma": 35, "n": 26, "xbar": 228, "level": 5, "tail": "lt", "se": "6.864", "p": "0.0402", "noRoot": "0.3659", "otherTail": "0.9598", "overN": "0.0000", "reject": true},
+{"ctx": "Apples from an orchard have diameter normally distributed, mean 7.2 cm and standard deviation 0.5 cm. After pruning, 35 apples have mean 7.38 cm. The grower believes the mean diameter has increased. Test at the 5% significance level.", "what": "mean diameter of an apple", "unit": "cm", "mu": 7.2, "sigma": 0.5, "n": 35, "xbar": 7.38, "level": 5, "tail": "gt", "se": "0.08452", "p": "0.0166", "noRoot": "0.3594", "otherTail": "0.9834", "overN": "0.0000", "reject": true},
+{"ctx": "Download speeds are normally distributed with mean 80 Mbit/s and standard deviation 8 Mbit/s. A sample of 20 tests has mean 76 Mbit/s. A customer claims the mean is below the advertised figure. Test at the 1% significance level.", "what": "mean download speed", "unit": "Mbit/s", "mu": 80, "sigma": 8, "n": 20, "xbar": 76, "level": 1, "tail": "lt", "se": "1.789", "p": "0.0127", "noRoot": "0.3085", "otherTail": "0.9873", "overN": "0.0000", "reject": false},
+{"ctx": "Masses of a cereal packet are normally distributed, mean 500 g and standard deviation 6 g. A sample of 40 packets has mean 501.7 g. An officer asks whether the mean mass is different from 500 g. Test at the 10% significance level.", "what": "mean mass of a packet", "unit": "g", "mu": 500, "sigma": 6, "n": 40, "xbar": 501.7, "level": 10, "tail": "ne", "se": "0.9487", "p": "0.0366", "noRoot": "0.3885", "otherTail": "0.9634", "overN": "0.0000", "reject": true},
+{"ctx": "A drug's time to take effect is normally distributed with mean 45 minutes and standard deviation 8 minutes. For 25 patients on a new form, the mean is 41 minutes. A researcher believes the mean is shorter. Test at the 1% significance level.", "what": "mean time to take effect", "unit": "minutes", "mu": 45, "sigma": 8, "n": 25, "xbar": 41, "level": 1, "tail": "lt", "se": "1.6", "p": "0.0062", "noRoot": "0.3085", "otherTail": "0.9938", "overN": "0.0000", "reject": true},
+{"ctx": "Marks on an exam are normally distributed with mean 55 and standard deviation 12. A revision class's 33 students have mean 59. The organiser claims the course raises the mean. Test at the 5% significance level.", "what": "mean mark of students on the course", "unit": "marks", "mu": 55, "sigma": 12, "n": 33, "xbar": 59, "level": 5, "tail": "gt", "se": "2.089", "p": "0.0278", "noRoot": "0.3694", "otherTail": "0.9722", "overN": "0.0000", "reject": true},
+];
+// HT_BANK:end
+
 // ============================================================
 //  GAME ENGINE
 // ============================================================
@@ -321,6 +351,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function showMenu(){show('menu')}
 
 function startGame(){
+  htOn=false;document.getElementById('options').classList.remove('ht');
   MaffsLock.newSession();
   qIdx=0;score=0;correctN=0;total=0;
   pool=shuffle([...QUESTIONS]).slice(0,MAX_Q);
@@ -417,6 +448,98 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('statsLine').innerHTML='Normal Navigator<br>'+correctN+'/'+total+' correct ('+pct+'%)';
   show('results');
 });
+// ============================================================
+//  HYPOTHESIS TESTS (A-Level practice): a test of a normal mean in three steps, hypotheses, probability,
+//  conclusion. Practice only: no score is sent anywhere.
+// ============================================================
+const HT_ROUND=5,HT_SIGN={gt:'>',lt:'<',ne:'\\ne'};
+let htOn=false,htPool=[],htI=0,htStep=0,htRight=0,htDone=0,htAns=null;
+function htTex(s){return window.katex?katex.renderToString(s,{throwOnError:false}):s}
+function htHyp(m,sign,v){return htTex('H_0: '+v+' = '+m+',\\quad H_1: '+v+' '+sign+' '+m)}
+// [key, [distractor, why it is wrong], ...]
+function htOptions(h,step){
+  const m=h.mu,opp=h.tail==='gt'?'lt':'gt';
+  if(step===0){
+    const key=htHyp(m,HT_SIGN[h.tail],'\\mu');
+    return [[key,''],
+      [htHyp(m,HT_SIGN[h.tail==='ne'?(h.xbar>m?'gt':'lt'):'ne'],'\\mu'),h.tail==='ne'?'The wording asks whether the mean has changed, in either direction: two tails.':'The wording names one direction, so the test has one tail.'],
+      [htHyp(m,HT_SIGN[h.tail==='ne'?(h.xbar>m?'lt':'gt'):opp],'\\mu'),h.tail==='ne'?'The wording asks about a change in either direction, not one.':'That tests the opposite direction to the claim.'],
+      [htHyp(h.xbar,HT_SIGN[h.tail],'\\mu'),'The hypotheses use the claimed population mean, not the sample mean.']];
+  }
+  if(step===1)return [[h.p,''],
+    [h.noRoot,'That uses σ. The mean of a sample of n has standard deviation σ/√n.'],
+    [h.otherTail,'That is the other tail: take the side the sample mean fell on.'],
+    [h.overN,'That divides σ by n. It is the square root of n: σ/√n.']];
+  const cut=h.tail==='ne'?h.level/2:h.level,what=h.what,dir={gt:'has increased',lt:'has decreased',ne:'has changed'}[h.tail];
+  const yes='Reject H₀: there is evidence that the '+what+' '+dir+'.';
+  const no='Do not reject H₀: there is not enough evidence that the '+what+' '+dir+'.';
+  return [[h.reject?yes:no,''],
+    [h.reject?no:yes,'Compare '+h.p+' with '+(cut/100)+(h.tail==='ne'?' (half the level in each tail).':'.')+' Smaller means reject H₀; otherwise do not.'],
+    [h.reject?'Reject H₀: this proves that the '+what+' '+dir+'.':'Accept H₀: this proves that the '+what+' is still '+m+' '+h.unit+'.','A test weighs evidence. It never proves either hypothesis.'],
+    [h.reject?'Reject H₀: every single value is now different from '+m+' '+h.unit+'.':'Do not reject H₀: every single value is still '+m+' '+h.unit+'.','The test is about the population mean, not about each value.']];
+}
+function htWorked(h){
+  const cut=(h.tail==='ne'?h.level/2:h.level)/100;
+  return ['Hypotheses: '+htHyp(h.mu,HT_SIGN[h.tail],'\\mu'),
+    'If H₀ is true, '+htTex('\\bar{X} \\sim N\\!\\left('+h.mu+',\\ \\frac{'+h.sigma+'^2}{'+h.n+'}\\right)')+', so the standard deviation of the sample mean is '+h.se+'.',
+    htTex('P(\\bar{X} '+(h.xbar>h.mu?'>':'<')+' '+h.xbar+') = '+h.p),
+    h.p+(h.reject?' < ':' > ')+cut+(h.tail==='ne'?' (half of '+h.level+'%, two tails)':' ('+h.level+'%)')+', so '+(h.reject?'reject':'do not reject')+' H₀.'];
+}
+function startHypothesis(){
+  MaffsLock.newSession();
+  htOn=true;htPool=shuffle([...HT_BANK]).slice(0,HT_ROUND);htI=0;htStep=0;htRight=0;htDone=0;
+  document.getElementById('score').textContent='0';document.getElementById('correctCount').textContent='0';
+  document.getElementById('options').classList.add('ht');
+  show('game');htShow();
+}
+function htShow(){
+  const sol=document.getElementById('solution');
+  if(window.MaffsNext)MaffsNext.clear(sol);
+  sol.className='solution';sol.innerHTML='';
+  if(htI>=htPool.length){htEnd();return}
+  const h=htPool[htI];
+  document.getElementById('qNum').textContent=(htI+1)+'/'+htPool.length;
+  currentQ=null;qStart=Date.now();updateTimer();
+  // no tail is shaded until the hypotheses are chosen: the shading would give the direction away
+  const se=h.sigma/Math.sqrt(h.n);
+  drawBell(h.mu,se,htStep===0?[]:[h.xbar>h.mu?[h.xbar,h.mu+4*se]:[h.mu-4*se,h.xbar]],true);
+  document.getElementById('bellInfo').innerHTML='<span>Sample mean, if H₀ is true</span>';
+  document.getElementById('context').textContent=h.ctx;
+  document.getElementById('prompt').textContent=['Step 1 of 3: which hypotheses?',
+    'Step 2 of 3: assuming H₀, find P(sample mean '+(h.xbar>h.mu?'>':'<')+' '+h.xbar+') to 4 d.p.',
+    'Step 3 of 3: the probability is '+h.p+'. What is the conclusion?'][htStep];
+  const opts=htOptions(h,htStep);htAns=opts[0][0];
+  const oEl=document.getElementById('options');oEl.innerHTML='';
+  shuffle([...opts]).forEach(([v,why])=>{
+    const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;b.innerHTML=v;
+    b.addEventListener('click',()=>htAnswer(b,why));oEl.appendChild(b);
+  });
+  MaffsLock.fresh(oEl);
+}
+function htAnswer(btn,why){
+  if(!MaffsLock.lock(document.getElementById('options')))return;
+  const ok=btn.dataset.val===htAns,h=htPool[htI],sol=document.getElementById('solution');
+  document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===htAns)b.classList.add('correct')});
+  btn.classList.add(ok?'correct':'wrong');
+  htDone++;if(ok)htRight++;
+  document.getElementById('score').textContent=htRight;document.getElementById('correctCount').textContent=htRight;
+  const last=htStep===2;
+  let html=(ok?'':'<div class="misconception">⚠ '+why+'</div>');
+  if(last||!ok){html+='<h3>Worked solution</h3>';htWorked(h).slice(0,htStep===0?1:htStep===1?3:4).forEach(t=>{html+='<div class="step">'+t+'</div>'});}
+  const advance=()=>{if(htStep===2){htStep=0;htI++}else htStep++;htShow()};
+  const label=last?'Got it — next test':'Got it — next step';
+  if(ok)html+='<button class="next-btn" type="button">'+label+'</button>';
+  sol.innerHTML=html;sol.className='solution show';
+  if(ok)sol.querySelector('.next-btn').addEventListener('click',function(){if(sol.classList.contains('show'))advance()});
+  else MaffsNext.wrong({mount:sol,label:label,onAdvance:advance});
+}
+function htEnd(){
+  document.getElementById('resultTitle').textContent='Practice done';
+  document.getElementById('finalScore').textContent=htRight;
+  document.getElementById('statsLine').innerHTML='Hypothesis tests<br>'+htRight+'/'+htDone+' steps correct';
+  show('results');
+}
+(function(){const b=document.getElementById('htStart');if(resolvedLevel!=='alevel')return;b.hidden=false;b.addEventListener('click',startHypothesis)})();
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
