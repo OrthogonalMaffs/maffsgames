@@ -644,7 +644,7 @@ function holAnswer(choice){
 
   const correct=(choice===correctAnswer);
 
-  mfg('question_answered',{game_slug:'higher-power',level:currentLevel,mode:'higher-or-lower',question_index:holQuestionIndex,correct:correct});
+  mfg('question_answered',{game_slug:'higher-power',level:currentLevel,mode:'higher-or-lower',question_id:holLeft.id+':'+holRight.id,question_index:holQuestionIndex,correct:correct});
 
   // Show fact
   document.getElementById('factText').textContent=holRight.fact||'';

@@ -845,6 +845,7 @@ function resolveOutcome(q, choice, chosen, chosenSide) {
     mfg('question_answered', {
       game_slug: 'expected-damage',
       level: currentLevel,
+      question_id: q.id,
       question_index: questionIndex + 1,
       correct: choseHigherEV,
       mode: q.type,
