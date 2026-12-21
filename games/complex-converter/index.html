@@ -57,7 +57,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* FORM ROULETTE */
 #rouletteScreen{display:none;}
-.roulette-main{display:flex;gap:24px;padding:24px;min-height:calc(100vh - 60px);align-items:flex-start;}
+.roulette-main{display:flex;gap:24px;padding:24px;max-width:1100px;margin:0 auto;min-height:calc(100vh - 60px);align-items:flex-start;}
 .argand-col{flex:0 0 380px;}
 .question-col{flex:1;display:flex;flex-direction:column;gap:16px;}
 .conversion-label{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
@@ -75,7 +75,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* MATCHING TRIPLES */
 #triplesScreen{display:none;}
-.triples-area{padding:24px;}
+.triples-area{padding:24px;max-width:1100px;margin:0 auto;}
 .triples-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
 .col-header{text-align:center;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:12px;}
 .triple-card{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;margin-bottom:10px;transition:all .15s;min-height:52px;display:flex;align-items:center;justify-content:center;}
@@ -88,7 +88,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* ARGAND SNIPER */
 #sniperScreen{display:none;}
-.sniper-main{display:flex;gap:24px;padding:24px;min-height:calc(100vh - 56px);align-items:flex-start;}
+.sniper-main{display:flex;gap:24px;padding:24px;max-width:1100px;margin:0 auto;min-height:calc(100vh - 56px);align-items:flex-start;}
 .sniper-diagram{flex:0 0 480px;position:relative;}
 .sniper-question{flex:1;display:flex;flex-direction:column;gap:16px;}
 .sniper-prompt{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;text-align:center;}
@@ -118,22 +118,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .end-btn.primary{background:var(--accent);color:var(--bg);}
 .end-btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}
 
-/* CALCULATOR HINT */
-.calc-btn-wrap{text-align:center;margin-top:12px}
-.calc-btn{padding:8px 20px;background:var(--surface);color:var(--muted);border:1.5px solid var(--border);border-radius:8px;font-family:var(--font-text);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
-.calc-btn:hover{border-color:var(--orange);color:var(--orange)}
-.calc-btn.used{opacity:.4;pointer-events:none}
-.calc-panel{display:none;margin-top:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:16px}
-.calc-panel.open{display:block;animation:fadeIn .2s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-.calc-mode-badge{font-size:11px;color:var(--orange);font-weight:700;text-align:right;margin-bottom:8px;letter-spacing:.06em}
-.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.calc-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;min-height:48px;display:flex;align-items:center;justify-content:center}
-.calc-opt:hover{border-color:var(--orange)}
-.calc-opt.selected{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 10%,transparent);pointer-events:none}
-.calc-opt.not-selected{opacity:.4;pointer-events:none}
-.calc-opt .katex{font-size:.95em}
-.calc-result{margin-top:12px;text-align:center;font-size:20px;font-weight:700;color:var(--orange);min-height:28px}
+.badges{display:flex;justify-content:center;margin:0 0 1rem}
+.cx-calc{width:100%;max-width:420px;margin:1rem auto 0}
 
 /* WHY: after a wrong answer in Form Roulette, a reference card between the marked options and Next (canon 7.6.1,
    7.6.2; contract COMPLEX-CONVERTER-WHY), built as Circle Theorem Spotter's. Two copies (schools/assets/fold.css):
@@ -189,6 +175,11 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<!-- The on-screen calculator with its scientific keys (canon §4.4 "scientific"; CALC-ELEVEN, Jon 19 Dec 2026: it replaces Form Roulette's
+     penalised "Calculator" hint); keypad.js first, as MaffsCalc composes it. One mount in each of the three play screens. -->
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Form Roulette: i = 0 picks the first option; i >= 1 the first that is not the key.
 {
   "start": "startMode('roulette')",
@@ -216,6 +207,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="menu-title">Complex Converter</div>
   <div class="menu-sub">Convert between Cartesian, polar, and exponential forms</div>
   <div class="level-pill l4" id="levelPill">Level 4</div>
+  <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
   <div class="mode-cards">
     <div class="mode-card" onclick="startMode('roulette')">
       <h3>Form Roulette</h3>
@@ -265,8 +257,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
         </details>
         <div id="rNext"></div>
       </div>
-      <div class="calc-btn-wrap" id="calcBtnWrap" style="display:none"><button class="calc-btn" id="calcBtn" onclick="toggleCalc()">&#x1f522; Calculator (&minus;25 pts)</button></div>
-      <div class="calc-panel" id="calcPanel"><div class="calc-mode-badge" id="calcMode">DEG</div><div class="calc-grid" id="calcGrid"></div><div class="calc-result" id="calcResult"></div></div>
+      <div class="cx-calc" id="calcR"></div>
       <div class="context-line" id="rContext"></div>
     </div>
   </div>
@@ -298,6 +289,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       </div>
     </div>
     <div class="triples-status" id="triplesStatus">Select one card from each column</div>
+    <div class="cx-calc" id="calcT"></div>
   </div>
 </div>
 
@@ -319,6 +311,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       <div class="sniper-feedback" id="sFeedback">Tap the Argand diagram to place this number</div>
       <button class="sniper-btn" id="sNextBtn" style="display:none;" onclick="sniperNext()">Next</button>
       <div id="sNextMount"></div>
+      <div class="cx-calc" id="calcS"></div>
     </div>
   </div>
 </div>
@@ -345,6 +338,12 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 // === GLOBALS ===
 const LEVEL = MaffsLevel.resolve({slug:'complex-converter',levels:['further','level4'],fallback:'level4'});
 const useJ = LEVEL === 'level4';
+// The shared calculator (canon §4.4 "scientific"), one in each play screen, docked beside that screen's question column on a laptop.
+if (window.MaffsCalc) {
+  MaffsCalc.mount(document.getElementById('calcR'), {dock: document.querySelector('#rouletteScreen .question-col'), keys: 'scientific'});
+  MaffsCalc.mount(document.getElementById('calcT'), {dock: document.querySelector('#triplesScreen .triples-cols'), keys: 'scientific'});
+  MaffsCalc.mount(document.getElementById('calcS'), {dock: document.querySelector('#sniperScreen .sniper-question'), keys: 'scientific'});
+}
 function swapNotation(s) { return useJ ? s : s.replace(/j/g, 'i'); }
 
 document.getElementById('levelPill').textContent = LEVEL === 'level4' ? 'Level 4' : 'Further Maths';
@@ -412,33 +411,6 @@ const QUESTIONS = { level4: [
 ] };
 QUESTIONS.further = QUESTIONS.level4;
 
-// === CALCULATOR HINTS (keyed by question id) ===
-const CALC_HINTS = {
-// Cartesian → Polar (argument via arctan, DEG)
-1:{correct:"\\arctan\\!\\left(\\dfrac{4}{3}\\right)",result:"53.13\u00b0",distractors:["\\arctan\\!\\left(\\dfrac{3}{4}\\right)","\\arctan\\!\\left(\\dfrac{4}{5}\\right)","\\arctan\\!\\left(\\dfrac{3}{5}\\right)"],results:["36.87\u00b0","38.66\u00b0","30.96\u00b0"],mode:"DEG"},
-11:{correct:"\\arctan\\!\\left(\\dfrac{1}{\\sqrt{3}}\\right)",result:"30.00\u00b0",distractors:["\\arctan(\\sqrt{3})","\\arctan\\!\\left(\\dfrac{1}{2}\\right)","\\arctan\\!\\left(\\dfrac{\\sqrt{3}}{2}\\right)"],results:["60.00\u00b0","26.57\u00b0","40.89\u00b0"],mode:"DEG"},
-13:{correct:"\\arctan\\!\\left(\\dfrac{12}{5}\\right)",result:"67.38\u00b0",distractors:["\\arctan\\!\\left(\\dfrac{5}{12}\\right)","\\arctan\\!\\left(\\dfrac{12}{13}\\right)","\\arctan\\!\\left(\\dfrac{5}{13}\\right)"],results:["22.62\u00b0","42.71\u00b0","21.04\u00b0"],mode:"DEG"},
-19:{correct:"\\arctan\\!\\left(\\dfrac{4}{3}\\right)",result:"53.13\u00b0 (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{3}{4}\\right)","\\arctan\\!\\left(\\dfrac{4}{5}\\right)","\\arctan\\!\\left(\\dfrac{-4}{3}\\right)"],results:["36.87\u00b0","\u200b38.66\u00b0","-53.13\u00b0"],mode:"DEG"},
-20:{correct:"\\arctan\\!\\left(\\dfrac{4}{3}\\right)",result:"53.13\u00b0 (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{3}{4}\\right)","\\arctan\\!\\left(\\dfrac{4}{5}\\right)","\\arctan\\!\\left(\\dfrac{3}{5}\\right)"],results:["36.87\u00b0","38.66\u00b0","30.96\u00b0"],mode:"DEG"},
-21:{correct:"\\arctan\\!\\left(\\dfrac{4}{3}\\right)",result:"53.13\u00b0 (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{3}{4}\\right)","\\arctan\\!\\left(\\dfrac{4}{5}\\right)","\\arctan\\!\\left(\\dfrac{3}{5}\\right)"],results:["36.87\u00b0","38.66\u00b0","30.96\u00b0"],mode:"DEG"},
-31:{correct:"\\arctan\\!\\left(\\dfrac{6}{8}\\right)",result:"36.87\u00b0",distractors:["\\arctan\\!\\left(\\dfrac{8}{6}\\right)","\\arctan\\!\\left(\\dfrac{6}{10}\\right)","\\arctan\\!\\left(\\dfrac{8}{10}\\right)"],results:["53.13\u00b0","30.96\u00b0","38.66\u00b0"],mode:"DEG"},
-45:{correct:"\\arctan\\!\\left(\\dfrac{5}{12}\\right)",result:"22.62\u00b0 (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{12}{5}\\right)","\\arctan\\!\\left(\\dfrac{5}{13}\\right)","\\arctan\\!\\left(\\dfrac{12}{13}\\right)"],results:["67.38\u00b0","21.04\u00b0","42.71\u00b0"],mode:"DEG"},
-50:{correct:"\\arctan\\!\\left(\\dfrac{24}{7}\\right)",result:"73.74\u00b0 (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{7}{24}\\right)","\\arctan\\!\\left(\\dfrac{24}{25}\\right)","\\arctan\\!\\left(\\dfrac{7}{25}\\right)"],results:["16.26\u00b0","43.83\u00b0","15.64\u00b0"],mode:"DEG"},
-53:{correct:"\\arctan\\!\\left(\\dfrac{15}{8}\\right)",result:"61.93\u00b0 (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{8}{15}\\right)","\\arctan\\!\\left(\\dfrac{15}{17}\\right)","\\arctan\\!\\left(\\dfrac{8}{17}\\right)"],results:["28.07\u00b0","41.42\u00b0","25.20\u00b0"],mode:"DEG"},
-// Cartesian → Exponential (argument via arctan, RAD)
-2:{correct:"\\arctan\\!\\left(\\dfrac{4}{3}\\right)",result:"0.927 rad",distractors:["\\arctan\\!\\left(\\dfrac{3}{4}\\right)","\\arctan\\!\\left(\\dfrac{4}{5}\\right)","\\arctan\\!\\left(\\dfrac{3}{5}\\right)"],results:["0.644 rad","0.675 rad","0.540 rad"],mode:"RAD"},
-16:{correct:"\\arctan\\!\\left(\\dfrac{8}{6}\\right)",result:"0.927 rad",distractors:["\\arctan\\!\\left(\\dfrac{6}{8}\\right)","\\arctan\\!\\left(\\dfrac{8}{10}\\right)","\\arctan\\!\\left(\\dfrac{6}{10}\\right)"],results:["0.644 rad","0.675 rad","0.540 rad"],mode:"RAD"},
-34:{correct:"\\arctan\\!\\left(\\dfrac{12}{5}\\right)",result:"1.176 rad (ref. angle)",distractors:["\\arctan\\!\\left(\\dfrac{5}{12}\\right)","\\arctan\\!\\left(\\dfrac{12}{13}\\right)","\\arctan\\!\\left(\\dfrac{5}{13}\\right)"],results:["0.395 rad","0.745 rad","0.367 rad"],mode:"RAD"},
-// Polar → Cartesian (trig evaluation, DEG)
-3:{correct:"5\\cos(53.13\u00b0)",result:"3.00",distractors:["5\\sin(53.13\u00b0)","5\\cos(36.87\u00b0)","5\\tan(53.13\u00b0)"],results:["4.00","4.00","6.67"],mode:"DEG"},
-10:{correct:"4\\cos(60\u00b0)",result:"2.00",distractors:["4\\sin(60\u00b0)","4\\cos(30\u00b0)","4\\tan(60\u00b0)"],results:["3.46","3.46","6.93"],mode:"DEG"},
-22:{correct:"2\\cos(120\u00b0)",result:"-1.00",distractors:["2\\sin(120\u00b0)","2\\cos(60\u00b0)","2\\tan(120\u00b0)"],results:["1.73","1.00","-3.46"],mode:"DEG"},
-46:{correct:"10\\cos(-150\u00b0)",result:"-8.66",distractors:["10\\sin(-150\u00b0)","10\\cos(-30\u00b0)","10\\tan(-150\u00b0)"],results:["-5.00","8.66","5.77"],mode:"DEG"},
-// Exponential → Cartesian (trig evaluation, RAD)
-5:{correct:"5\\cos(0.927)",result:"3.00",distractors:["5\\sin(0.927)","5\\cos(0.644)","5\\tan(0.927)"],results:["4.00","4.00","6.66"],mode:"RAD"},
-25:{correct:"4\\cos\\!\\left(\\dfrac{2\\pi}{3}\\right)",result:"-2.00",distractors:["4\\sin\\!\\left(\\dfrac{2\\pi}{3}\\right)","4\\cos\\!\\left(\\dfrac{\\pi}{3}\\right)","4\\tan\\!\\left(\\dfrac{2\\pi}{3}\\right)"],results:["3.46","2.00","-6.93"],mode:"RAD"},
-55:{correct:"10\\cos\\!\\left(\\dfrac{4\\pi}{3}\\right)",result:"-5.00",distractors:["10\\sin\\!\\left(\\dfrac{4\\pi}{3}\\right)","10\\cos\\!\\left(\\dfrac{\\pi}{3}\\right)","10\\tan\\!\\left(\\dfrac{4\\pi}{3}\\right)"],results:["-8.66","5.00","17.32"],mode:"RAD"},
-};
 
 const bank = QUESTIONS[LEVEL] || QUESTIONS.level4;
 
@@ -519,14 +491,16 @@ function showScreen(id) {
   ['menuScreen','rouletteScreen','triplesScreen','sniperScreen','endScreen'].forEach(s => {
     document.getElementById(s).style.display = 'none';
   });
-  document.getElementById(id).style.display = id === 'menuScreen' ? 'flex' : 'block';
+  var el = document.getElementById(id);
+  el.style.display = id === 'menuScreen' ? 'flex' : 'block';
+  MaffsLock.screen(el);   // a screen change opens a fresh window: a second click never lands on its controls (PLAY-AGAIN-SCREEN)
 }
 function showMenu() { showScreen('menuScreen'); }
 
 // ==========================================
 // MODE 1: FORM ROULETTE
 // ==========================================
-let rQuestions, rIndex, rScore, rCorrect, rTimerId, rStartTime, rDirStats, rTimes, rUsedCalc, rCalcUses;
+let rQuestions, rIndex, rScore, rCorrect, rTimerId, rStartTime, rDirStats, rTimes;
 
 // Play Again replays the mode just played, in the page (it used to reload to the menu).
 let lastMode = 'roulette';
@@ -541,7 +515,7 @@ function startMode(mode) {
 function startRoulette() {
   MaffsLock.newSession();
   rQuestions = pickN(bank, 20);
-  rIndex = 0; rScore = 0; rCorrect = 0; rTimes = []; rCalcUses = 0;
+  rIndex = 0; rScore = 0; rCorrect = 0; rTimes = [];
   rDirStats = {};
   showScreen('rouletteScreen');
   showRouletteQ();
@@ -583,23 +557,6 @@ function showRouletteQ() {
   });
   MaffsLock.fresh(grid);   // a new question: a double-click cannot answer it
 
-  // calculator hint
-  rUsedCalc = false;
-  const hint = CALC_HINTS[q.id];
-  const calcWrap = document.getElementById('calcBtnWrap');
-  const calcPanel = document.getElementById('calcPanel');
-  calcPanel.classList.remove('open');
-  document.getElementById('calcResult').textContent = '';
-  document.getElementById('calcGrid').innerHTML = '';
-  if (hint) {
-    calcWrap.style.display = '';
-    const calcBtn = document.getElementById('calcBtn');
-    calcBtn.classList.remove('used');
-    calcBtn.textContent = '\u{1f522} Calculator (\u221225 pts)';
-  } else {
-    calcWrap.style.display = 'none';
-  }
-
   // count-up timer
   rStartTime = Date.now();
   clearInterval(rTimerId);
@@ -608,39 +565,6 @@ function showRouletteQ() {
     const elapsed = Math.floor((Date.now() - rStartTime) / 1000);
     document.getElementById('rTimerDisplay').textContent = elapsed + 's';
   }, 250);
-}
-
-function toggleCalc() {
-  const q = rQuestions[rIndex];
-  const hint = CALC_HINTS[q.id];
-  if (!hint) return;
-  rUsedCalc = true;
-  document.getElementById('calcBtn').classList.add('used');
-  const panel = document.getElementById('calcPanel');
-  panel.classList.add('open');
-  document.getElementById('calcMode').textContent = hint.mode;
-  // build calc options
-  const allOpts = shuffle([
-    {latex: hint.correct, result: hint.result, isCorrect: true},
-    ...hint.distractors.map((d, i) => ({latex: d, result: hint.results[i], isCorrect: false}))
-  ]);
-  const grid = document.getElementById('calcGrid');
-  grid.innerHTML = '';
-  allOpts.forEach(opt => {
-    const div = document.createElement('div');
-    div.className = 'calc-opt';
-    div.innerHTML = K(opt.latex);
-    div.onclick = () => selectCalcOpt(div, opt, grid);
-    grid.appendChild(div);
-  });
-}
-
-function selectCalcOpt(div, opt, grid) {
-  grid.querySelectorAll('.calc-opt').forEach(c => {
-    if (c !== div) c.classList.add('not-selected');
-  });
-  div.classList.add('selected');
-  document.getElementById('calcResult').textContent = '= ' + opt.result;
 }
 
 // === WHY: the working after a wrong answer in Form Roulette (contract COMPLEX-CONVERTER-WHY, Jon 21 Nov 2026) ===
@@ -929,8 +853,7 @@ function rouletteAnswer(btn, q, val) {
     mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:true,question_index:rIndex+1});
     btn.classList.add('correct');
     rCorrect++;
-    if (rUsedCalc) rCalcUses++;
-    const base = rUsedCalc ? 75 : 100;
+    const base = 100;
     const mult = 1 / (1 + 0.05 * Math.log(1 + elapsed));
     const pts = Math.max(1, Math.round(base * mult));
     rScore += pts;
@@ -965,7 +888,6 @@ const endRoulette = MaffsLock.finishOnce(function () {
     <div class="end-stat"><div class="val">${rCorrect}/${rQuestions.length}</div><div class="lbl">Correct</div></div>
     <div class="end-stat"><div class="val">${avgTime}s</div><div class="lbl">Avg Time</div></div>
     <div class="end-stat"><div class="val">${rScore}</div><div class="lbl">Score</div></div>
-    <div class="end-stat"><div class="val">${rCalcUses}</div><div class="lbl">Calc Used</div></div>
   `;
   const bd = document.getElementById('endBreakdown');
   bd.style.display = '';
