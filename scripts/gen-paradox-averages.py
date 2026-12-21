@@ -30,7 +30,7 @@ def listed(data, unit):
 OUT = [
  ("A small firm has ten staff. Their yearly salaries are {data}. The job advert says the average salary is the mean.", ('£', ''), [21000, 19000, 20000, 22000, 180000, 21000, 20000, 23000, 19000, 20000]),
  ("Seven houses sold on one street for {data}. An agent quotes the mean as the typical price.", ('£', ''), [152000, 148000, 160000, 990000, 155000, 150000, 158000]),
- ("Nine people in a queue waited {data}. The shop reports the mean wait.", ('', ' min'), [3, 4, 2, 5, 3, 48, 4, 2, 1]),
+ ("Nine people in a queue waited {data}. The shop reports the mean time in the queue.", ('', ' min'), [3, 4, 2, 5, 3, 48, 4, 2, 1]),
  ("A class of nine got these amounts of pocket money a week: {data}. One pupil says the mean shows what most get.", ('£', ''), [5, 6, 4, 8, 5, 100, 7, 4, 5]),
  ("A café counted its daily takings for a week: {data}. The owner calls the mean a normal day.", ('£', ''), [410, 395, 430, 405, 1900, 420, 390]),
  ("Followers of five friends online: {data}. An advert says the group averages the mean number of followers.", ('', ''), [180, 210, 195, 205, 25210]),
