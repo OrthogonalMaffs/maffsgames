@@ -927,7 +927,7 @@ function submitCalcAL(){
   if(last){
     // the whole question is correct only if every typed answer in it was
     if(_svQOk) _svCorrectCount++;
-    mfg('question_answered',{game_slug:'suvat',level:level,correct:_svQOk,question_index:qNum});
+    mfg('question_answered',{game_slug:'suvat',level:level,correct:_svQOk,question_index:qNum,question_text:currentQ.scenario});
     document.getElementById('exp2').textContent = currentQ.working;
   }
   var next = function(){ (last ? loadQ : loadStep)(); };
@@ -1042,7 +1042,7 @@ function submitCalcL4(){
     fb.textContent = 'Not quite: the answer is ' + shownKey(currentQ.answer, currentQ.dp);
     fb.className = 'feedback wrong';
   }
-  mfg('question_answered',{game_slug:'suvat',level:level,correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'suvat',level:level,correct:correct,question_index:qNum,question_text:currentQ.scenario});
   document.getElementById('exp2').textContent = currentQ.working;
   document.getElementById('score').textContent = score;
   var next = loadQ;
@@ -1086,7 +1086,7 @@ function applyStep(prompt, options, key, slips, exp, points, next){
       if(correct){ score += points; document.getElementById('score').textContent = score; }
       fb.textContent = correct ? 'CORRECT!' : 'Not quite'; fb.className = 'feedback ' + (correct ? 'correct' : 'wrong');
       ex.innerHTML = MaffsText.html((!correct && slips[o] ? slips[o] + ' ' : '') + exp);
-      mfg('question_answered',{game_slug:'suvat',level:level,correct:correct,question_index:qNum});
+      mfg('question_answered',{game_slug:'suvat',level:level,correct:correct,question_index:qNum,question_text:currentQ.scenario+' '+prompt});
       if(correct) MaffsLock.timer(next, 2200);
       else MaffsNext.wrong({mount: ex, onAdvance: function(){ MaffsNext.clear(ex); next(); }});
     };

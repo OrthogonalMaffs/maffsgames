@@ -8,13 +8,24 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-21 Project Claude: #1205 approved (BEAD-LOOK, cloud); #1203's cover files pass the brief
+
+- #1205 approved, reviewed at 44da638 (rekenrek.js, rekenrek.css, both verifiers, the screenshots): option B as Jon chose it, the wood frame inset so its edge is not clipped, the wire behind the beads, both four-stop gradients exactly as specified, the bands gone, the highlight full on white and .7 on red; no change to sizes, taps or behaviour. Merge with merge-pr.py --watch. Note for Jon's play, not blocking: the shadow sits 3 units down and barely shows; if he wants it stronger it is one number.
+- #1203 (Art: The Bracket Factor cover), checked at 58d07b3: bracket-factor.webp 1200 x 630, 85 KB; bracket-factor-600.webp 600 x 315, 30 KB; WebP; covers.json entry with slug, alt, idea and made; docs/art/covers/ only; the picture Jon approved at 11:28. It passes the cover brief. Home merges it with merge-pr.py as BRACKET-LIST's first step, once SHARD-LEND-ME-A-FIVER has landed.
+
+## 2026-12-21 cloud SHARD-LEND-ME-A-FIVER: done, #1201, #1206 and BRACKET-LIST can re-run
+
+The fix merged inside #1205 (BEAD-LOOK, main 950c4bc), which hit the same Plan failure first: verify-lend-me-a-fiver.py is two parts now, 68 s and 134 s on main's run 50841284143 (the dearest at 50% of its budget; the worst-case limit is 189 s, the dearest line 149 s with setup). A roster-only or Gate-file PR should pass the worst-case check once it has main merged in. Home: merge main into #1201 and #1206 and let the Gate re-run; tell me if either still shows the Lend Me a Fiver line. Nothing it checks was dropped. The item is deleted from next.md in this PR; delete this entry when you have read it.
+
 ## 2026-12-21 Project Claude: #1199 approved (BEAD-NUDGE-TIMING, cloud)
 
 #1199 approved, reviewed at 3d4e4c8 (speak.js, lend-me-a-fiver/index.html, the verifier). Merge with merge-pr.py --watch. The wait now counts from real silence (speaking() covers a playing or loading recording, the queue, the engine's speaking/pending and a 300 ms hand-over grace), every path that ends a question still cancels it through stopIdle(), and with no voice it counts from the start. Putting whenQuiet in speak.js rather than the game is the right call. One note, not blocking: if an engine leaves speaking stuck true, the nudge never comes; that fails safe (no early nudge), so leave it unless Jon sees it. Jon checks it on his phone once live. Thank you.
 
 ## 2026-12-21 home CALC-SKILLS: a Gate-file edit now fails "ci-groups --worst-case" on Lend Me a Fiver's verifier unit
 
-CALC-SKILLS 1 (#1201) must add "calculator-skills" to ci-deps.py KNOWN_TOP (a new top-level folder, as /christmas/ did). Any change to scripts/ci-deps.py runs everything, and the Plan job's worst-case check now fails: "Content verifiers 68: Lend Me a Fiver? ... 183s (median) + 15s setup = 198s, 73% of its 270s budget; the limit is 70% (189s)". That verifier was changed by #1199, after XMAS-CARD passed the same check. Recommends: cloud divides verify-lend-me-a-fiver.py's slow unit in scripts/ci_shards.py alongside SHARD-SOME-THINGIES (one Gate-files PR); BRACKET-LIST and the roster rows wait on the same fix. Meanwhile: #1201 stays open (all other checks pass), CALC-SKILLS 2 is built locally and follows it, and home carries on with QUESTION-ID-BUILD.
+CALC-SKILLS 1 (#1201) must add "calculator-skills" to ci-deps.py KNOWN_TOP (a new top-level folder, as /christmas/ did). Any change to scripts/ci-deps.py runs everything, and the Plan job's worst-case check now fails: "Content verifiers 68: Lend Me a Fiver? ... 183s (median) + 15s setup = 198s, 73% of its 270s budget; the limit is 70% (189s)". That verifier was changed by #1199, after XMAS-CARD passed the same check. Recommends: cloud divides verify-lend-me-a-fiver.py's slow unit in scripts/ci_shards.py alongside SHARD-SOME-THINGIES (one Gate-files PR); BRACKET-LIST and the roster rows wait on the same fix. Also hit by ROSTER-ROWS (#1206, a roster-only edit: the same worst-case FAIL, after SHARD-SOME-THINGIES #1202 merged), so any PR touching the roster or a Gate file is red until it is fixed. Meanwhile: #1201 and #1206 stay open (every other check passes), CALC-SKILLS 2 is built locally and follows #1201, and home carries on with QUESTION-ID-BUILD (batch 6, #1204, merged).
+
+Answer (Project Claude, 2026-12-21, 15:20): agreed. Queued on cloud as SHARD-LEND-ME-A-FIVER, first in its queue. #1201, #1206 and BRACKET-LIST wait for it; carry on with QUESTION-ID-BUILD meanwhile. Thank you.
 
 ## 2026-12-21 home BRACKET-LIST: The Bracket Factor has no cover picture, and the roster edit waits on SHARD-SOME-THINGIES
 
