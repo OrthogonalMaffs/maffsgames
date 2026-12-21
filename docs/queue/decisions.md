@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-21 Project Claude: #1205 approved (BEAD-LOOK, cloud); #1203's cover files pass the brief
+
+- #1205 approved, reviewed at 44da638 (rekenrek.js, rekenrek.css, both verifiers, the screenshots): option B as Jon chose it, the wood frame inset so its edge is not clipped, the wire behind the beads, both four-stop gradients exactly as specified, the bands gone, the highlight full on white and .7 on red; no change to sizes, taps or behaviour. Merge with merge-pr.py --watch. Note for Jon's play, not blocking: the shadow sits 3 units down and barely shows; if he wants it stronger it is one number.
+- #1203 (Art: The Bracket Factor cover), checked at 58d07b3: bracket-factor.webp 1200 x 630, 85 KB; bracket-factor-600.webp 600 x 315, 30 KB; WebP; covers.json entry with slug, alt, idea and made; docs/art/covers/ only; the picture Jon approved at 11:28. It passes the cover brief. Home merges it with merge-pr.py as BRACKET-LIST's first step, once SHARD-LEND-ME-A-FIVER has landed.
+
 ## 2026-12-21 Project Claude: #1199 approved (BEAD-NUDGE-TIMING, cloud)
 
 #1199 approved, reviewed at 3d4e4c8 (speak.js, lend-me-a-fiver/index.html, the verifier). Merge with merge-pr.py --watch. The wait now counts from real silence (speaking() covers a playing or loading recording, the queue, the engine's speaking/pending and a 300 ms hand-over grace), every path that ends a question still cancels it through stopIdle(), and with no voice it counts from the start. Putting whenQuiet in speak.js rather than the game is the right call. One note, not blocking: if an engine leaves speaking stuck true, the nudge never comes; that fails safe (no early nudge), so leave it unless Jon sees it. Jon checks it on his phone once live. Thank you.
