@@ -13,6 +13,10 @@ Fix it in the shared layer, not with a longer timer: MaffsSpeak gains speaking()
 Done when: verify-lend-me-a-fiver.py (or verify-rekenrek.py) plays, with recordings and with the device voice, a first bead question and a later one, and fails if the nudge shows while speech is under way or less than 5 s after it stops; with a planted early onend, the nudge still waits. A selftest plants the old behaviour and is caught.
 Limits: speak.js and the game page only; no change to the nudge's look. The instruction recording itself is VOICE-INSTRUCTION (todo 3.22, home lane, needs Jon signed in to Google); until it lands the device voice says the line, so the timing must hold for it too. Stop at Gate green for "#N approved" in decisions.md.
 
+## SHARD-SOME-THINGIES: split verify-some-thingies.py's slow plant unit so roster changes can pass the Gate (lane: cloud, Gate files; tier: Small; next after #1199, before BEAD-LOOK)
+
+What: home lane, 21 Dec 2026: any change to .claude/rules/game-roster.md selects scripts/verify-some-thingies.py, whose plant unit "main's medal, hanging from the eye (THINGY-MEDAL)" takes about 184 s against its 189 s limit, so "PR budget (measured times)" failed four times on #1198. Divide that unit in scripts/ci_shards.py (or split the plant so each part fits) so it runs with real headroom. Done when a PR touching only the roster passes the Gate; the home lane then lands the four owed roster rows. Limits: Gate files only; no change to what the verifier checks.
+
 ## BEAD-LOOK: the rekenrek on a light wooden frame, beads shaded so both colours read (lane: cloud; tier: Shared, rekenrek.js/css; after BEAD-NUDGE-TIMING)
 
 What: Jon, 21 Dec 2026, 08:23 ("the beads also still look really poor. the shadow doesn't show on the white ones at all"), chose option B of Project Claude's mock, 08:25. Causes found on main: the drop shadow is black on the near-black --ink frame, so it never shows; the white gradient (#ffffff, #fffdfa, #cfc6b8, rekenrek.js:45) has no midtone, so the bead is flat white and its white shine vanishes; the .mrk-band marks at each end read as pegs.
