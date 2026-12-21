@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-21 (home): QUESTION-ID-BUILD batch 6 (branch claude/question-id-batch-6)
+
+- Eleven games name their question in question_answered and come off the warn list: question_id (the bank's own id) in expected-damage, factor-theorem (p<n> practice, T<n> test), given-that (id:1, id:2, id:ef<n>), higher-power (the two cards' ids), angle-ace (index in the level bank:part), distinctly-average, how-many-parts (its own content id); question_text (the stem as shown, hashed) in bearing-blitz (the printed target bearing, a random draw), decimal-detective, i-found-a-mark, its-on-sale. just-pythag-it-bruv left on the warn list: rounds 1 and 2 print no stem or id (the numbers are in the diagram), so any id would merge questions.
+- verify-i-found-a-mark.py and verify-its-on-sale.py allow question_text now. play-answer-paths.py cannot play expected-damage (stuck at the session end), how-many-parts or its-on-sale (driver errors) on main either: found, not fixed (see decisions.md).
+
 ## 2026-12-20 (home): SPEC-GAP-QUESTIONS 5 (branch claude/spec-gap-normal)
 
 - Normal Navigator: A-Level hypothesis-test practice round (22 scenarios, hypotheses, probability, conclusion). scripts/gen-normal-hypothesis.py writes HT_BANK; verify-normal-navigator.py recomputes it (5 plants). Practice only: nothing sent.

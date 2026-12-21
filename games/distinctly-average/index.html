@@ -1464,7 +1464,7 @@ function checkAnswer(selectedVal, btnEl) {
     if (b.dataset.val === currentItem.correct) b.classList.add('correct');
     else if (b === btnEl) b.classList.add('wrong');
   });
-  mfg('question_answered', { game_slug: SLUG, level: currentLevel, question_index: qIndex, correct: isCorrect });
+  mfg('question_answered', { game_slug: SLUG, level: currentLevel, question_id: currentItem.id, question_index: qIndex, correct: isCorrect });
 
   const feedback = document.getElementById('feedback');
   const explainBox = document.getElementById('explainBox');
