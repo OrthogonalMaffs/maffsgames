@@ -798,7 +798,7 @@ def play_stage(page, st, size, out, nq, played5=False):
         nxt = page.evaluate("(() => { const b = document.getElementById('nextStageBtn'); return b.offsetParent ? b.textContent.trim() : null; })()")
         if (st < 5 and nxt != 'Next: Stage %d' % (st + 1)) or (st == 5 and nxt):
             out.append('%s: the "next stage" button reads %r' % (where, nxt))
-        allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct'}
+        allowed = {'game_slug', 'level', 'mode', 'question_index', 'correct', 'question_text'}
         qa = [p for n, p in page.evaluate('window.__ev') if n == 'question_answered']
         if len(qa) != marked:
             out.append('%s: %d question_answered events for %d questions' % (where, len(qa), marked))

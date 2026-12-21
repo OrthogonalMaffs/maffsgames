@@ -1053,6 +1053,7 @@ async def ui_playthrough(browser, out, seed=4242):
                 out.append("UI q%d: side labels styled differently: %r" % (i, styles))
             if i == 1:
                 out.extend(await check_header(page, "UI q1"))
+                await figure_settled(page)
                 fig = await page.evaluate(FIG_JS)
                 if abs(fig[0] - fig[1]) > 1 or abs(fig[1] - fig[2]) > 1:
                     out.append("UI q1 (desktop): the figure is %.0fpx wide, the SVG %.0fpx, its viewBox %.0f"
@@ -1218,6 +1219,44 @@ async def apply_patch(page, patch):
         await pc.apply_js(page, "(layout fault)", code)      # a patch that cannot apply is a StalePlant, never a catch
 
 
+FIG_MATCHES_JS = """() => { const f = document.getElementById('fig'), s = f.querySelector('svg');
+  return !!s && Math.abs(f.getBoundingClientRect().width - s.viewBox.baseVal.width) <= 1; }"""
+
+
+async def figure_settled(page):
+    """The figure's box has stopped moving and the drawing follows it. On a wide screen the box moves after the first draw:
+    the calculator narrows the game column to dock beside the card (a frame or more later, by the fonts' timing), so a
+    measure taken at once reads the drawing for the old box. Wait for the dock, where one comes, then for the drawing."""
+    try:
+        await page.wait_for_function("() => !!JPIB.ui.calc().isDocked() || innerWidth < 1000", timeout=3000)
+    except Exception:
+        pass            # no dock at this size: the box does not move
+    try:
+        await page.wait_for_function(FIG_MATCHES_JS, timeout=3000)
+    except Exception:
+        pass            # the caller measures and reports what it finds
+
+
+async def check_figure_follows_column(page, out, where):
+    """The figure is drawn 1:1 at its box's width, and the box can change with no window resize: on a wide screen the
+    calculator narrows the game column to make room for its dock after the first draw (21 Dec 2026: the triangle was
+    left drawn for 654px in a 602px box, intermittently in CI, by the fonts' timing). Narrow the box here, with no
+    resize, then widen it again; each time the drawing must follow, and the wait is for that, never for a clock."""
+    try:
+        await figure_settled(page)
+        for label, pad in (("narrowed", "60px"), ("widened again", "")):
+            await page.evaluate("(p) => { document.querySelector('.fig-wrap').style.paddingRight = p; }", pad)
+            try:
+                await page.wait_for_function(FIG_MATCHES_JS, timeout=3000)
+            except Exception:
+                fig = await page.evaluate(FIG_JS)
+                out.append("%s: the figure box %s and the drawing did not follow (box %.0fpx, viewBox %.0f): not redrawn on a change of its width"
+                           % (where, label, fig[0], fig[2]))
+                return
+    finally:
+        await page.evaluate("() => { document.querySelector('.fig-wrap').style.paddingRight = ''; }")
+
+
 async def phone_fit(browser, out, sizes=None, only=None, patch=None, report=True, stats=None):
     """Every question shape at three phone and three desktop sizes: the asking screen with the calculator
     closed then open, then the feedback after Check (wrong: the worked example for 'short'; right: the
@@ -1275,6 +1314,8 @@ async def phone_fit(browser, out, sizes=None, only=None, patch=None, report=True
                 compact_tap = not desk and q["stage"] == "a" and i % 2 == 0
                 # measure closed first; a phone keeps it open for every other round-1 tap step (compact triangle)
                 await page.evaluate("JPIB.ui.calc().%s()" % ("open" if compact_tap else "close"))
+                if desk and i == 1:
+                    await check_figure_follows_column(page, out, where)
                 fig = await page.evaluate(FIG_JS)
                 if compact_tap:
                     svgh = await page.evaluate("document.querySelector('#fig svg').getBoundingClientRect().height")
@@ -1609,6 +1650,7 @@ UI_FAULTS = [
     ("desktop: the feedback pushed below the fold", DESK,
      ("style", "@media (max-height:800px){.qcard.fb-open .fig-wrap{order:0!important}.qcard.fb-open .prompt{display:block!important}}"
                ".qcard.fb-open .fig svg{max-height:none!important}")),
+    ("desktop: the figure not redrawn when its box changes", DESK, ("script", "JPIB.ui.unwatchFigure();")),
     ("desktop: the calculator not docked", DESK, ("script", "MaffsCalc.DOCK.min = 5000;")),
     ("desktop: docked over the game column", DESK, ("style", ".maffs-calc.docked .maffs-calc-rail{left:40%!important}")),
     ("desktop: the dock pushes the column", DESK, ("style", ".maffs-calc.docked .maffs-calc-rail{position:static!important}")),

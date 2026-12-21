@@ -922,7 +922,7 @@ def play(page, size, out, types=None):
     if int(page.inner_text('#resScore')) != expect_unaided:
         out.append('%dx%d: the results screen shows %s, not %d' % (w, h, page.inner_text('#resScore'), expect_unaided))
     answered = [p for n, p in page.evaluate('window.__ev') if n == 'question_answered']
-    if any(set(p) - {'game_slug', 'level', 'question_index', 'correct'} for p in answered):
+    if any(set(p) - {'game_slug', 'level', 'question_index', 'correct', 'question_text'} for p in answered):
         out.append('question_answered carries a field outside the existing events')
 
 

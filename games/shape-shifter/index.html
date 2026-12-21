@@ -678,6 +678,12 @@ function updateModePill() {
   }
 }
 
+// Stable id of the current item: its mode plus its index in that mode's fixed bank (a mix question's mode is its own).
+function qid() {
+  const bank = { translation: TRANSLATION_QUESTIONS, reflection: REFLECTION_QUESTIONS, rotation: ROTATION_QUESTIONS, enlargement: ENLARGEMENT_QUESTIONS }[mode];
+  return mode.slice(0, 3) + bank.indexOf(currentQ);
+}
+
 // ── LOAD QUESTION ──
 function loadQuestion() {
   // Nothing the last question set may act on this one: its advance timer, its Next.
@@ -1107,7 +1113,7 @@ function checkVertexAnswer() {
 
   mfg('question_answered', {
     game_slug: 'shape-shifter', level: resolvedLevel,
-    question_index: questionIndex, correct: allCorrect, mode: mode
+    question_index: questionIndex, correct: allCorrect, mode: mode, question_id: qid()
   });
 
   drawGrid();
@@ -1135,7 +1141,7 @@ function selectRotationOption(i) {
 
   mfg('question_answered', {
     game_slug: 'shape-shifter', level: resolvedLevel,
-    question_index: questionIndex, correct: correct, mode: mode
+    question_index: questionIndex, correct: correct, mode: mode, question_id: qid()
   });
 
   drawGrid();

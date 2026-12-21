@@ -749,11 +749,14 @@ function showPhase1(){
   MaffsLock.fresh(oEl);
 }
 
+// The bank's own index for this question (the bank is fixed per level), plus the part: ':1' angle, ':2' reason/recognition.
+function qid(part){return (QUESTIONS_BY_LEVEL[currentLevel]||QUESTIONS_BY_LEVEL.gcse).indexOf(currentQ)+':'+part}
+
 function handleRecognition(btn){
   if(!MaffsLock.lock(document.getElementById('options')))return;   // one answer per phase (canon 7.6.0)
   const correct=btn.dataset.val===currentQ.answer;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===currentQ.answer)b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'angle-ace',level:currentLevel,correct:correct,question_index:total});
+  mfg('question_answered',{game_slug:'angle-ace',level:currentLevel,correct:correct,question_id:qid(2),question_index:total});
   if(correct){
     btn.classList.add('correct');
     const s=(Date.now()-qStart)/1000;const m=1/(1+T_K*Math.log(1+s));
@@ -770,7 +773,7 @@ function handlePhase1(btn){
   const correct=parseInt(btn.dataset.val)===currentQ.answer;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(parseInt(b.dataset.val)===currentQ.answer)b.classList.add('correct')});
   if(correct){btn.classList.add('correct');angleCorrect=true;MaffsLock.timer(showPhase2,800)}
-  else{btn.classList.add('wrong');angleCorrect=false;mfg('question_answered',{game_slug:'angle-ace',level:currentLevel,correct:false,question_index:total});showExplain(0)}
+  else{btn.classList.add('wrong');angleCorrect=false;mfg('question_answered',{game_slug:'angle-ace',level:currentLevel,correct:false,question_id:qid(1),question_index:total});showExplain(0)}
 }
 
 function showPhase2(){
@@ -798,7 +801,7 @@ function handlePhase2(btn){
   if(!MaffsLock.lock(document.getElementById('options')))return;   // one answer per phase (canon 7.6.0)
   const ok=validReasons(currentQ),correct=ok.includes(btn.dataset.val);
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(ok.includes(b.dataset.val))b.classList.add('correct')});
-  mfg('question_answered',{game_slug:'angle-ace',level:currentLevel,correct:correct,question_index:total});
+  mfg('question_answered',{game_slug:'angle-ace',level:currentLevel,correct:correct,question_id:qid(2),question_index:total});
   if(correct){
     btn.classList.add('correct');
     const s=(Date.now()-qStart)/1000;const m=1/(1+T_K*Math.log(1+s));

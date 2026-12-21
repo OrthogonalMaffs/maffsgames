@@ -1,5 +1,68 @@
 # Handover archive: home lane
 
+## Moved 2026-12-21 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 11 (branch claude/answer-audit-widen-11, Medium tier)
+
+- New scripts/audit-computed.py (no API, no ci-line) reworks six banks by arithmetic: fraction-equivalence, negative-number-line, decimal-detective, estimation-engine, like-terms-collector, seven-bridges. 356 items, no fault. Report docs/audits/answer-audit-2026-12-20-b11.md. Audit spend unchanged, about $11.7.
+- prime-or-composite and factor-race store no answer. 49 listed games remain unaudited.
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 10 (branch claude/answer-audit-widen-10, Medium tier)
+
+- audit-answers.py gained growth-and-decay and proof-builder (entries can now differ by bank variable, and walkthrough stages are one question each). Report docs/audits/answer-audit-2026-12-20-b10.md: 212 questions, all agree, $0.55; sums-in-disguise's 226 sums checked by arithmetic. Audit spend about $11.7 of the $90 cap.
+- 57 listed games remain unaudited.
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 9 (branch claude/answer-audit-widen-9, Medium tier)
+
+- audit-answers.py gained higher-power (card values) and test-the-claim (each marked step). Report docs/audits/answer-audit-2026-12-20-b9.md: 414 questions, $1.01; audit spend about $11.1 of the $90 cap.
+- One finding, in decisions.md: four Test the Claim scenarios keyed one-tailed do not say which direction (N4 and P10 plainly; N7 and N11 only imply it). All other rows are rounding or prompt wording; the correlation keys were recomputed and are right. No bank changed.
+- 60 listed games remain unaudited.
+
+## 2026-12-19 (home): ANSWER-AUDIT-WIDEN batch 8 (branch claude/answer-audit-widen-8, Medium tier)
+
+- audit-answers.py gained given-that (both phases; the table, Venn or tree written out; a new "mc_or_number" kind) and d-by-dx-why. Report docs/audits/answer-audit-2026-12-19-b8.md: 288 questions, $0.29, no fault (two DISAGREE rows were key precision, noted in the report).
+- Audit spend about $10.1 of the $90 cap (9.2 before batch 7, then 0.57 and 0.29). 62 listed games remain unaudited (next: equation-builder, factor-theorem, higher-power, test-the-claim, then the smaller banks).
+
+## 2026-12-19 (home): ANSWER-AUDIT-WIDEN batch 7 (branch claude/answer-audit-widen-7, Medium tier)
+
+- audit-answers.py gained percentage-flip, boolean-blitz and expectation-station (E(X), and the interpretation as a second question through a new "also" entry). Report docs/audits/answer-audit-2026-12-19-b7.md: 402 questions, cost $0.57; audit spend about $11 of the $90 cap.
+- One real lead: boolean-blitz QUESTIONS #24 offers "AB + BC" as a distractor to the key B(A + C), which is the same expression. In decisions.md; no bank changed. Two expectation-station UNCLEARs are only 4/3 and 5/3 against keys 1.33 and 1.67.
+- 67 listed games were unaudited before this batch; 64 remain (large text banks first: d-by-dx-why, equation-builder, factor-theorem, given-that, higher-power, test-the-claim).
+
+## 2026-12-19 (home): FERMI-NO-HINTS (branch claude/fermi-no-hints)
+
+- Contract saved verbatim: docs/handover/contracts/2026-12-19-fermi-no-hints.md. A to H are built.
+- Project Claude, 19 Dec 20:00: the unit-word rule now fails only "<unit> in a/an/1 ..." or "<unit> per <unit>"; eq_phone_charges has a Given of 7 years; kitchen tiles keeps 6.25 and its prompt states it.
+- Title and description (Project Claude): data/games.json "title_level" (check-meta.py holds it to the roster's levels) gives "... – Core Maths"; the description is the generated one.
+- audit-answers.py no longer sends hints and now sends each item's conversion rows.
+- The only "hint" left in the page is the maffs-lock-hint marker, which check-answer-lock.py reads.
+- Next: merge on a green Gate with scripts/merge-pr.py; then ANSWER-AUDIT-WIDEN, API-AUDITS, API-AUDITS-2 (Jon's order, decisions.md).
+
+## Moved 2026-12-21 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
+## 2026-12-19 (home): VOICE-FILES (branch claude/voice-files, Shared tier)
+
+- 481 recorded lines (10.2 MB) under games/lend-me-a-fiver/voice/ from tools/voice/generate.py; speak.js plays them when a page passes a manifest, device voice otherwise. Canon section 12 VOICE-FILES.
+- Gemini voices refused the API key (403), so the run used Jon's gcloud sign-in (installed at ~/google-cloud-sdk); the sign-in is to be revoked after the run.
+- Jon, 19 Dec 19:07: the encourage line the API refuses ("Take your time. ...") keeps its first recording, noted in the script and manifest; "You got 1 stars." is now "You got 1 star." and recorded.
+- Stops at Gate green for Project Claude's approval. Jon still has to play Reception on PC and phone, and to run the gcloud sign-out.
+
+## 2026-12-18 (home): GAME-WIDTH PR 1, the rule and The HC Factor as the pilot (branch claude/game-width-1, Shared tier)
+
+- Contract saved verbatim: docs/handover/contracts/2026-12-18-game-width.md. PR 1 of the contract's PRs; it stops at Gate green for Project Claude's "#N approved", and Jon looks at The HC Factor before PR 2.
+- schools/assets/theme.css gains the one game column behind `<html data-game-width>`: `--game-width` min(1100px, 100%), the container and panel rules, reading text capped at `--reading-measure` (70ch) on the left edge. The HC Factor opts in and loses its `.container` 720px and `.panel` 600px. scripts/check-game-width.py (CI; four page plants and a theme.css plant) holds theme.css to the rule and every opted-in page to setting no width of its own. Canon 7.5.10 and 12 GAME-WIDTH.
+- Choice the contract left open, for review: the rule is opt-in per page (an attribute), not on every `.container`, because a rule on every `.container` would have widened 118 pages at once with their phone fits and large-screen needs unmeasured (canon 7.5.1: migration is per game). The cost: the last migration PR must make "every MIGRATED page opts in or is a listed exception" a check; that is not in PR 1.
+- Reading text is left-aligned, not centred: centred paragraphs under the left-aligned "How it goes" label looked like two columns (seen in screenshots at 1366x768, 1920x1080 and 375x667 before and after).
+- data/large-screen.json: scripts/measure-large-screen.py --only bracket-factor after the rename (local browser matches the pin): need 445, need_aa 530 (re-measured on the merged page; was 422/469 before the rename) (the wider column wraps less); apply-large-screen.py wrote the tag. Run locally: check-game-width --check and --selftest, check-theme, check-large-screen --static, check-publish-scope. The per-game verifiers and phone-fit are left to the Gate.
+- No /updates/ line (the contract puts it on PR 2 only).
+
+## 2026-12-17 (home): MN-CORE PR 4, MAFFSREKENREK (branch claude/mn-core-4, Shared tier)
+
+- schools/assets/rekenrek.js and rekenrek.css: MaffsRekenrek as the contract's i to l (tap rule, API, 44 px tap areas, 220 ms slide, none under reduced motion). scripts/fixtures/rekenrek.html and scripts/verify-rekenrek.py (m; ci-line `--selftest && --check`) with five plants. Canon section 12 MAFFSREKENREK.
+- Choices the contract left open, for review: onChange fires for a person's taps and drags, not for set() (so a game can call set() from its own handler); flash() clears to 0 when it ends and is locked meanwhile; cover(row, from, to) covers beads from..to at their current positions and follows them when the row moves; the colours are --tomato and --white on --ink (4.94:1 and 16.62:1 from site.css's table).
+- I ran verify-rekenrek.py --check and --selftest locally, once each (one new component's own verifier, not a verifier set); both pass.
+- No /updates/ line: no game uses it yet.
+
 ## Moved 2026-12-20 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
 ## 2026-12-17 (home): MN-CORE PR 3, MAFFSSPEAK (branch claude/mn-core-3, Shared tier)

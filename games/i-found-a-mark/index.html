@@ -479,7 +479,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     taps++;
     var ok = r.kind !== 'wrong';
     if (ok) rightTaps++;
-    ev('question_answered', { game_slug: SLUG, level: level, question_index: idx, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: level, question_text: Q.stem.join(' | '), question_index: idx, correct: ok });
     if (!ok) { wrong(r.why); return; }
     var earned = r.slots.length;
     if (earned) {

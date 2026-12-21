@@ -3788,6 +3788,20 @@ failed after a failed check is red, because the check's failure is the real one.
 refused-403 line and the `flake: re-ran ...` line are unchanged, and a second upload failure is red. If a workflow renames either
 step, `UPLOAD_STEPS` must follow it (the rerun then simply does not happen, and the failure reads red as before).
 
+## FLAKE-CONN-CLOSED (21 Dec 2026, queue item)
+
+Tier 3 failed a whole run on "question 1 threw: Failed to load resource: net::ERR_CONNECTION_CLOSED" four times in the 1,215 check-site runs since 20 Nov (expected-damage
+on main, 21 Dec, and on a pull request, 20 Dec; truth-buster, 9 Dec; distinctly-average, 5 Dec; the 144 runs that ended red searched for
+it, so a run that passed on a re-run is in the count only where someone said so): one resource, one game, never the same game. The message carries no URL, so which resource it
+was could not be told. What was shown: the stub server is not the cause (400 page loads at 8 workers, zero failed local requests),
+and tier 1 already treats the same event, an external resource that does not arrive (the CDNs the guard lets through: KaTeX,
+Google Fonts, the Firebase SDK), as a WARN naming the URL, while tier 3 failed the run on it. `play_one` now reads the console
+message's location: a failed resource fetched from outside this machine is a WARN ("external resource: ... (url)"), as in tier 1; one
+fetched from the local server still fails, now naming the URL; every other console error is unchanged. This is a rule about whose
+fault a failed fetch is, not a retry. If the next hit is a local URL, the message now says so and the cause is the server's. The
+self-test is `--tier3-lock-selftest` (two planted images: an unreachable CDN host must come back WARN with the page played to the
+end, a missing local file must FAIL).
+
 ## LEVELS-ONE-TABLE: the site's levels live in one table (16 Dec 2026)
 
 Reason. The site's level vocabulary was kept in at least eight separate copies, so adding a level meant editing each by hand and a missed copy failed silently. `scripts/roster-levels.json` now has a `levels` object, the one table: for each level key (year6, ks3, gcse, core, alevel, alevel2, further, level3, level4, and the alias l4) its display label as the site shows it, its order (youngest first) and its palette (light for every level, Jon, 11 Dec 2026). `scripts/bank_common.py` `site_levels()` reads it.
@@ -3808,6 +3822,8 @@ Proof. `scripts/verify-rekenrek.py` (CI) drives the component on `scripts/fixtur
 
 BEAD-NUDGE (Jon, 19 Dec 2026; cloud lane, 20 Dec). `rk.nudge(row)` and `rk.stopNudge()` prompt a child who has not started: the beads still on the right of the row bob together (a CSS animation of each bead group's own `translate`, so the bead's structure is untouched) and a pointing hand rests at the wire's right-hand end, pointing along the wire, never at one bead. Under `prefers-reduced-motion` nothing moves: the hand stays and a soft dotted ring marks the row. It never changes a value or fires `onChange`, the hand and ring take no taps (`pointer-events: none`), and it ends on any press on the rekenrek, on `lock()`, `set()`, `cover()`, `flash()` and `stopNudge()`. `scripts/verify-rekenrek.py` plays all of that (and plants a nudge that moves a bead, a hand that takes taps, a nudge that outlives set() or a press, a hand that follows the beads).
 
+
+BEAD-LOOK (Jon, 21 Dec 2026, option B of Project Claude's mock; cloud lane). The rekenrek is a light wooden frame (#e3b77c, a darker #a8743a edge) with a dark brown wire (#6b4a2a) behind the beads, not the near-black `--ink` frame; this replaces the 4.94:1 and 16.62:1 figures above. Reason: the drop shadow was black on a near-black frame, so it never showed; the white bead's gradient (#ffffff to #fffdfa) had no midtone, so it was flat and its highlight vanished; the end bands read as pegs. Each bead is a four-stop radial gradient (red #ffb3a3, #ef5843, #a82a18, #7d1d10; white #ffffff, #f6f1e8, #cbbfab, #9a8c76), a soft brown shadow (#5a3a1c, .28), a white highlight (full on white, .7 on red), and no bands. Contrast against the frame is no longer a pass mark: the rim and the shadow carry each bead off the wood (white bead's rim 1.77:1, middle 1.65:1; red middle 1.84:1, rim 5.51:1), and `verify-rekenrek.py` reports the figures, failing instead on a white bead whose middle stop is not a visible step from its lightest, a rim as light as its top, a shadow that does not show, or the bands returning. Size, spacing, taps and behaviour are unchanged.
 ## MAFFSSPEAK: one on-device read-aloud voice (17 Dec 2026)
 
 Reason. Sums in Disguise and Some Thingies each kept an identical copy of the read-aloud code, and every game of the Reception to Year 2 strand would have added another. `schools/assets/speak.js` is now the one copy, `MaffsSpeak`, with its rules unchanged: only a voice whose `localService` is true is used (made on the device; nothing is sent or stored); en-GB first, then any English, then any local voice; the voice is picked again on `voiceschanged`; speech is hushed on `pagehide`; with no speech or no local voice the speaker button is not shown. API: `MaffsSpeak.init({button})` (shows the button only when a voice exists, and keeps it right when voices arrive), `available()`, `onChange(fn)` (called when the answer to `available()` changes), `say(text)`, `hush()`. A game loads `speak.js`, calls `init`, and keeps its own `toRead()`. Both games moved onto it with the same wording and the same button behaviour; no student-visible change.

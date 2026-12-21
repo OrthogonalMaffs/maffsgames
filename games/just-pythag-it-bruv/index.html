@@ -1097,13 +1097,19 @@ body.accessible p,body.accessible .prompt,body.accessible .fb-work{line-height:2
     if (state === 'tap') wireTaps();
     else if (state === 'asking' && q.stage === 'a') { var r = $('fig').querySelector('.tri-side[data-side="r"]'); if (r) r.classList.add('picked'); }
   }
+  // The figure's own width decides the drawing, so it is watched, not the window's: on a wide screen the calculator
+  // narrows the game column to make room for its dock (MaffsCalc makeRoom) after the first draw, with no window
+  // resize, and the triangle was left drawn for a wider box than it sat in (654 in 602, 21 Dec 2026).
+  function redrawIfFigureMoved() {
+    if (q && (state === 'tap' || state === 'asking') && Math.abs($('fig').getBoundingClientRect().width - drawnW) > 1) draw();
+  }
   var resizeTimer = null;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () {   // lock-ok: redraws the triangle at the new width; marks nothing
-      if (q && (state === 'tap' || state === 'asking') && Math.abs($('fig').getBoundingClientRect().width - drawnW) > 1) draw();
-    }, 150);
+    resizeTimer = setTimeout(redrawIfFigureMoved, 150);   // lock-ok: redraws the triangle at the new width; marks nothing
   });
+  var figWatch = window.ResizeObserver ? new ResizeObserver(function () { window.requestAnimationFrame(redrawIfFigureMoved); }) : null;   // lock-ok: as above
+  if (figWatch) figWatch.observe($('fig'));
 
   // A tap goes to the nearest side (J.sideAt), so the targets never overlap, however thin the triangle.
   function wireTaps() {
@@ -1229,6 +1235,7 @@ body.accessible p,body.accessible .prompt,body.accessible .fb-work{line-height:2
     question: function () { return q ? JSON.parse(JSON.stringify(q)) : null; },
     layout: function () { return layout ? JSON.parse(JSON.stringify(layout)) : null; },
     calc: function () { return calc; },
+    unwatchFigure: function () { if (figWatch) figWatch.disconnect(); },   // a planted fault, for the verifier
     feedbackInView: function () { feedbackInView(); },
     index: function () { return q ? q.index : 0; },
     addCount: function () { return addCount; },
