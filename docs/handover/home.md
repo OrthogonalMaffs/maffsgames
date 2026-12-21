@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-21 (home): ROSTER-ROWS (branch claude/roster-rows)
+
+- Probability Paradox's row names its 22 averages items and Normal Navigator's its 22 hypothesis tests (owed since #1198 and #1200 left the roster edit out for the Some Thingies timing unit, fixed in #1202). Fraction Snap's and Given That's rows were updated in their own PRs.
+
 ## 2026-12-21 (home): QUESTION-ID-BUILD batch 8 (branch claude/question-id-batch-8)
 
 - Eleven more games name their question (24 to 13 on the warn list). question_id: as-you-can-see (stage:slot, the template), fermi-lab (its bank id), normal-navigator (index in the fixed bank), probability-paradox (mode letter + bank index; averages items a<i>), probability-pioneer (s1-, s2-, s3- + index), proof-builder (c/s/i + index; induction :stage, :done), shape-shifter (mode + index). question_text: split-it (the generated stem), squared-squirrel (the stem), suvat (the scenario, plus the step's prompt for Does SUVAT apply?), take-a-walk (its own long id, hashed in full as question_text so it is not cut at 40).
