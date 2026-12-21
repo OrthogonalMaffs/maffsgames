@@ -14,6 +14,10 @@ What: the home lane hit it again on 21 Dec (main's run, Tier 3 shard 4/4, expect
 
 What: Jon, 21 Dec 2026: the instruction "Push the beads, then press the tick." must be in the recorded voice, not the device voice. Do todo 3.22 as written: generate it as a teacher-mood line with tools/voice/generate.py, add it to the generator's strings, drop the exemption in verify-lend-me-a-fiver.py's check_lines. Jon signs in to Google for the tool and signs out after (the sign-out command as last time). One line, so the spend is pennies.
 
+## UPDATES-DATE: an /updates/ line carries the date its PR merges (lane: home, owns AGENTS.md; tier: Small; next)
+
+What: Jon, 21 Dec 2026, 17:12 ("both please"). Three PRs written on 20 Dec merged after midnight (#1197, #1198, #1200), so their /updates/ lines said 20 Dec and today's changes looked like yesterday's; Project Claude corrected the three dates by hand. Add one AGENTS.md rule (at most 300 bytes; reason and history in canon §12): "Before merge-pr.py, the merging agent sets the PR's /updates/ line to the UK date of the merge, keeping its month section right." If a small, local check can catch a line dated before the PR's own first commit, add it to check-updates-months.py with a planted fault; if not, say so in the PR. Done when: the rule is in, check-context-size.py passes, merged.
+
 ## In progress (home)
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
