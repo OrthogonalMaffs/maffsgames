@@ -2,6 +2,44 @@
 
 ## Moved 2026-12-21 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 11 (branch claude/answer-audit-widen-11, Medium tier)
+
+- New scripts/audit-computed.py (no API, no ci-line) reworks six banks by arithmetic: fraction-equivalence, negative-number-line, decimal-detective, estimation-engine, like-terms-collector, seven-bridges. 356 items, no fault. Report docs/audits/answer-audit-2026-12-20-b11.md. Audit spend unchanged, about $11.7.
+- prime-or-composite and factor-race store no answer. 49 listed games remain unaudited.
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 10 (branch claude/answer-audit-widen-10, Medium tier)
+
+- audit-answers.py gained growth-and-decay and proof-builder (entries can now differ by bank variable, and walkthrough stages are one question each). Report docs/audits/answer-audit-2026-12-20-b10.md: 212 questions, all agree, $0.55; sums-in-disguise's 226 sums checked by arithmetic. Audit spend about $11.7 of the $90 cap.
+- 57 listed games remain unaudited.
+
+## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 9 (branch claude/answer-audit-widen-9, Medium tier)
+
+- audit-answers.py gained higher-power (card values) and test-the-claim (each marked step). Report docs/audits/answer-audit-2026-12-20-b9.md: 414 questions, $1.01; audit spend about $11.1 of the $90 cap.
+- One finding, in decisions.md: four Test the Claim scenarios keyed one-tailed do not say which direction (N4 and P10 plainly; N7 and N11 only imply it). All other rows are rounding or prompt wording; the correlation keys were recomputed and are right. No bank changed.
+- 60 listed games remain unaudited.
+
+## 2026-12-19 (home): ANSWER-AUDIT-WIDEN batch 8 (branch claude/answer-audit-widen-8, Medium tier)
+
+- audit-answers.py gained given-that (both phases; the table, Venn or tree written out; a new "mc_or_number" kind) and d-by-dx-why. Report docs/audits/answer-audit-2026-12-19-b8.md: 288 questions, $0.29, no fault (two DISAGREE rows were key precision, noted in the report).
+- Audit spend about $10.1 of the $90 cap (9.2 before batch 7, then 0.57 and 0.29). 62 listed games remain unaudited (next: equation-builder, factor-theorem, higher-power, test-the-claim, then the smaller banks).
+
+## 2026-12-19 (home): ANSWER-AUDIT-WIDEN batch 7 (branch claude/answer-audit-widen-7, Medium tier)
+
+- audit-answers.py gained percentage-flip, boolean-blitz and expectation-station (E(X), and the interpretation as a second question through a new "also" entry). Report docs/audits/answer-audit-2026-12-19-b7.md: 402 questions, cost $0.57; audit spend about $11 of the $90 cap.
+- One real lead: boolean-blitz QUESTIONS #24 offers "AB + BC" as a distractor to the key B(A + C), which is the same expression. In decisions.md; no bank changed. Two expectation-station UNCLEARs are only 4/3 and 5/3 against keys 1.33 and 1.67.
+- 67 listed games were unaudited before this batch; 64 remain (large text banks first: d-by-dx-why, equation-builder, factor-theorem, given-that, higher-power, test-the-claim).
+
+## 2026-12-19 (home): FERMI-NO-HINTS (branch claude/fermi-no-hints)
+
+- Contract saved verbatim: docs/handover/contracts/2026-12-19-fermi-no-hints.md. A to H are built.
+- Project Claude, 19 Dec 20:00: the unit-word rule now fails only "<unit> in a/an/1 ..." or "<unit> per <unit>"; eq_phone_charges has a Given of 7 years; kitchen tiles keeps 6.25 and its prompt states it.
+- Title and description (Project Claude): data/games.json "title_level" (check-meta.py holds it to the roster's levels) gives "... – Core Maths"; the description is the generated one.
+- audit-answers.py no longer sends hints and now sends each item's conversion rows.
+- The only "hint" left in the page is the maffs-lock-hint marker, which check-answer-lock.py reads.
+- Next: merge on a green Gate with scripts/merge-pr.py; then ANSWER-AUDIT-WIDEN, API-AUDITS, API-AUDITS-2 (Jon's order, decisions.md).
+
+## Moved 2026-12-21 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
 ## 2026-12-19 (home): VOICE-FILES (branch claude/voice-files, Shared tier)
 
 - 481 recorded lines (10.2 MB) under games/lend-me-a-fiver/voice/ from tools/voice/generate.py; speak.js plays them when a page passes a manifest, device voice otherwise. Canon section 12 VOICE-FILES.
