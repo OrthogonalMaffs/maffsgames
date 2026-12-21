@@ -354,7 +354,7 @@ function pressPrime(p) {
       MaffsLock.lock(primeEl);
       clearInterval(timerInterval);
       // The number the game ends on is logged once, wrong (Jon, 13 Nov 2026: one event per question).
-      mfg('question_answered',{game_slug:'prime-factorisation',level:gameLevel,correct:false,attempts:wrongTaps,question_index:qNum+1});
+      mfg('question_answered',{game_slug:'prime-factorisation',level:gameLevel,correct:false,attempts:wrongTaps,question_index:qNum+1,question_id:String(currentTarget)});
       fb.textContent = p + " doesn't go into what's left (" + remaining + '). Out of lives: ' + currentTarget + ' = ' +
         primeFactors(currentTarget).join(' \u00d7 ');
       fb.className = 'feedback wrong';
@@ -394,7 +394,7 @@ var multiplier = 1;
     fb.textContent = currentTarget + ' = ' + chosenFactors.join(' \u00d7 ') + '  (+' + qScore + ')';
     fb.className = 'feedback correct';
     // One event per number: right first time only with no wrong tap on it; attempts = wrong taps + the finishing tap.
-    mfg('question_answered',{game_slug:'prime-factorisation',level:gameLevel,correct:wrongTaps===0,attempts:wrongTaps+1,question_index:qNum+1});
+    mfg('question_answered',{game_slug:'prime-factorisation',level:gameLevel,correct:wrongTaps===0,attempts:wrongTaps+1,question_index:qNum+1,question_id:String(currentTarget)});
 
     if (wrongTaps === 0) cleanCount++;
     MaffsLock.timer(function() {

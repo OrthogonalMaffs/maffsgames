@@ -586,7 +586,7 @@ function confirmScale() {
   nextBtn.classList.add('visible');
 
   if (typeof mfg === 'function') {
-    mfg('question_answered', {game_slug: GAME_SLUG, level: LEVEL, question_index: globalIndex, correct: isCorrect});
+    mfg('question_answered', {game_slug: GAME_SLUG, level: LEVEL, question_index: globalIndex, correct: isCorrect, question_id: 's1-' + questionIndex});
   }
 
   updateScore();
@@ -664,7 +664,7 @@ function pickMCQ(btn, picked, q) {
   nextBtn.classList.add('visible');
 
   if (typeof mfg === 'function') {
-    mfg('question_answered', {game_slug: GAME_SLUG, level: LEVEL, question_index: globalIndex, correct: isCorrect});
+    mfg('question_answered', {game_slug: GAME_SLUG, level: LEVEL, question_index: globalIndex, correct: isCorrect, question_id: 's2-' + questionIndex});
   }
 
   updateScore();
@@ -739,7 +739,7 @@ function answerTF(picked) {
   nextBtn.classList.add('visible');
 
   if (typeof mfg === 'function') {
-    mfg('question_answered', {game_slug: GAME_SLUG, level: LEVEL, question_index: globalIndex, correct: isCorrect});
+    mfg('question_answered', {game_slug: GAME_SLUG, level: LEVEL, question_index: globalIndex, correct: isCorrect, question_id: 's3-' + questionIndex});
   }
 
   updateScore();

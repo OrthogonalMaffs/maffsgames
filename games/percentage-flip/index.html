@@ -476,7 +476,7 @@ function loadQuestion() {
 function record(isCorrect, typed, fromFlip) {
   const q = questions[qNum];
   const fb = document.getElementById('feedback');
-  mfg('question_answered',{game_slug:'percentage-flip',level:gameLevel,correct:isCorrect,question_index:qNum+1});
+  mfg('question_answered',{game_slug:'percentage-flip',level:gameLevel,correct:isCorrect,question_index:qNum+1,question_text:q.q});
   if(isCorrect) {
     score += 10; correct++;
     fb.textContent = fromFlip ? 'Correct! +10' : 'Correct! +10. Tap the card to see why.';
