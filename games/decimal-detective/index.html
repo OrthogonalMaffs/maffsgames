@@ -978,6 +978,14 @@ function checkPlaceit(data) {
   MaffsScroll.reveal(() => nextMount.querySelector('.maffs-next') || document.getElementById('feedback'));
 }
 
+// The stem as the page shows it for this question (never the options, the marker or the cards' order as dragged).
+function questionText(q) {
+  const d = q.data;
+  if (q.type === 'lineup') return 'The Line-Up: ' + d.suspects.join(' ');
+  if (q.type === 'roundup') return d.value + ' ' + d.instruction;
+  return 'Place ' + formatPlaceit(d.value) + ' on the number line from ' + formatPlaceit(d.min) + ' to ' + formatPlaceit(d.max);
+}
+
 function recordAnswer(type, isCorrect, note) {
   if (!MaffsLock.lock(gameEl)) return;
 
@@ -1010,6 +1018,7 @@ function recordAnswer(type, isCorrect, note) {
     mfg('question_answered', {
       game_slug: GAME_SLUG,
       level: LEVEL,
+      question_text: questionText(questions[currentQ]),
       question_index: currentQ + 1,
       correct: isCorrect
     });
