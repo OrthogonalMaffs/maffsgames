@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Lend Me a Fiver? (every item of all 17 stages regenerated and recomputed from the bead model: 72 Reception, 131 Year 1, 140 Year 2; a run of 5 played in every stage, right and wrong, the beads set by real taps, the stars, events and spoken lines counted; large text without a voice; the layers clear of every tap target; planted faults caught) | --selftest
+# ci-shards: Lend Me a Fiver? (every item of all 17 stages regenerated and recomputed from the bead model: 72 Reception, 131 Year 1, 140 Year 2; a run of 5 played in every stage, right and wrong, the beads set by real taps, the stars, events and spoken lines counted; large text without a voice; the layers clear of every tap target; planted faults caught) | --selftest | 2
 # ci-deps: games/lend-me-a-fiver/ tools/lend-me-a-fiver/ tools/voice/ schools/assets/rekenrek.js schools/assets/rekenrek.css schools/assets/speak.js
 r"""Independent verification for Lend Me a Fiver? (games/lend-me-a-fiver/), contract LEND-ME-A-FIVER, 16 Dec 2026.
 
@@ -46,6 +46,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import contextlib  # noqa: E402
 
 SLUG = 'lend-me-a-fiver'
 GAME = os.path.join(ROOT, 'games', SLUG, 'index.html')
@@ -936,96 +937,133 @@ def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
         browser.close()
 
 
-def run_all(verbose=False, selftest=False):
+def work_units(selftest):
+    """The verifier's work units (SHARD-LEND-ME-A-FIVER, 21 Dec 2026): one per level of the stage plays, one for the nudge's
+    checks, and in --selftest one per planted fault, so ci-groups.py can deal them into parts. The unit ids are the plans'
+    keys; a unit never depends on another's result."""
+    units = ['bank'] + ['play ' + lvl for lvl in STAGES] + ['extras', 'nudge', 'recorded']
+    if selftest:
+        units += ['plant: model', 'plant: a miscounted star'] + ['plant: ' + p[0] for p in NUDGE_PLANTS]
+    return units
+
+
+def run_all(verbose=False, selftest=False, shard=None):
     fails = []
-    regenerate(fails)
-    with open(GAME, encoding='utf-8') as fh:
-        check_lines(fh.read(), fails)
+    units = work_units(selftest)
+    mine = shard.pick(units) if shard is not None else units
+    unit = lambda uid: shard.unit(uid) if shard is not None else contextlib.nullcontext()
     with open(BANK, encoding='utf-8') as fh:
         bank = json.load(fh)
-    check_bank(bank, fails, verbose)
-    proc, base = bc.start_stub_server()
-    try:
-        play(base, bank, fails, verbose=verbose)
-        extras(base, bank, fails)
-        nudge_checks(base, bank, fails)
-        check_voice(fails)
-        recorded(base, bank, fails)
-        if selftest:
-            return fails, plants(base, bank)
-    finally:
-        proc.terminate()
-        proc.wait()
-    return fails, True
-
-
-def plants(base, bank):
+    if 'bank' in mine:
+        with unit('bank'):
+            regenerate(fails)
+            with open(GAME, encoding='utf-8') as fh:
+                check_lines(fh.read(), fails)
+            check_bank(bank, fails, verbose)
+            check_voice(fails)
     ok = True
-    # 1 a wrong bond, 2 a bridging item that does not cross ten (in the bank the model reads)
-    bad1 = json.loads(json.dumps(bank))
-    for i in bad1['items']:
-        if i['id'] == 'y2s1-p3':
-            i['answer'] = 6
-    f = []
-    check_bank(bad1, f)
-    hit = [x for x in f if x.startswith('y2s1-p3')]
-    print('  self-test %-58s %s' % ('a wrong bond (3 and 6 make 10)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    bad2 = json.loads(json.dumps(bank))
-    for i in bad2['items']:
-        if i['id'] == 'y2s3-a2b9':
-            i['say'] = '2 add 5.'
-    f = []
-    check_bank(bad2, f)
-    hit = [x for x in f if x.startswith('y2s3-a2b9') or 'y2s3' in x]
-    print('  self-test %-58s %s' % ('a bridging item that does not cross ten (2 + 5)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    # 3 a miscounted star: the page lights a star for a wrong answer too
+    if len(mine) > (1 if 'bank' in mine else 0):
+        proc, base = bc.start_stub_server()
+        try:
+            for lvl, stages in STAGES.items():
+                if 'play ' + lvl in mine:
+                    with unit('play ' + lvl):
+                        play(base, bank, fails, only=set(stages), verbose=verbose)
+            if 'extras' in mine:
+                with unit('extras'):
+                    extras(base, bank, fails)
+            if 'nudge' in mine:
+                with unit('nudge'):
+                    nudge_checks(base, bank, fails)
+            if 'recorded' in mine:
+                with unit('recorded'):
+                    recorded(base, bank, fails)
+            if selftest:
+                ok = plants(base, bank, mine, unit)
+        finally:
+            proc.terminate()
+            proc.wait()
+    return fails, ok
+
+
+def plants(base, bank, mine=None, unit=None):
+    """The planted faults: each unit in `mine` (all of them with none given) runs, and reports, on its own."""
+    run = lambda uid: mine is None or uid in mine
+    unit = unit or (lambda uid: contextlib.nullcontext())
+    ok = True
     with open(GAME, encoding='utf-8') as fh:
         html = fh.read()
-    old = "if (ok) { rights++; stars++; paintStars($('stars'), stars); }"
-    if html.count(old) != 1:
-        print('  self-test %-58s *** CANNOT PLANT ***' % 'a miscounted star')
-        return False
-    f = []
-    check_lines(html.replace("Nearly! Let's count the beads together.", "Nearly! Let us count the beads together."), f)
-    hit = [x for x in f if x.startswith('LINES.soft')]
-    print('  self-test %-58s %s' % ('a changed line (one word of Jon\'s soft line)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    f = []
-    play(base, bank, f, html=html.replace(old, "rights++; stars++; paintStars($('stars'), stars);"), only={'r1'})
-    hit = [x for x in f if 'stars' in x]
-    print('  self-test %-58s %s' % ('a miscounted star (a wrong answer lights one)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
-    with open(os.path.join(ROOT, 'games', SLUG, 'voice', 'index.json'), encoding='utf-8') as fh:
-        manifest = json.load(fh)
-    manifest['files']['teacher'].popitem()
-    f = []
-    check_voice(f, manifest)
-    hit = [x for x in f if '1 missing' in x]
-    print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    ok = ok and bool(hit)
+    if run('plant: model'):
+        with unit('plant: model'):
+            # 1 a wrong bond, 2 a bridging item that does not cross ten (in the bank the model reads)
+            bad1 = json.loads(json.dumps(bank))
+            for i in bad1['items']:
+                if i['id'] == 'y2s1-p3':
+                    i['answer'] = 6
+            f = []
+            check_bank(bad1, f)
+            hit = [x for x in f if x.startswith('y2s1-p3')]
+            print('  self-test %-58s %s' % ('a wrong bond (3 and 6 make 10)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+            bad2 = json.loads(json.dumps(bank))
+            for i in bad2['items']:
+                if i['id'] == 'y2s3-a2b9':
+                    i['say'] = '2 add 5.'
+            f = []
+            check_bank(bad2, f)
+            hit = [x for x in f if x.startswith('y2s3-a2b9') or 'y2s3' in x]
+            print('  self-test %-58s %s' % ('a bridging item that does not cross ten (2 + 5)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+            f = []
+            check_lines(html.replace("Nearly! Let's count the beads together.", "Nearly! Let us count the beads together."), f)
+            hit = [x for x in f if x.startswith('LINES.soft')]
+            print('  self-test %-58s %s' % ('a changed line (one word of Jon\'s soft line)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+            with open(os.path.join(ROOT, 'games', SLUG, 'voice', 'index.json'), encoding='utf-8') as fh:
+                manifest = json.load(fh)
+            manifest['files']['teacher'].popitem()
+            f = []
+            check_voice(f, manifest)
+            hit = [x for x in f if '1 missing' in x]
+            print('  self-test %-58s %s' % ('a line with no recording', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+    if run('plant: a miscounted star'):
+        with unit('plant: a miscounted star'):
+            # 3 a miscounted star: the page lights a star for a wrong answer too
+            old = "if (ok) { rights++; stars++; paintStars($('stars'), stars); }"
+            if html.count(old) != 1:
+                print('  self-test %-58s *** CANNOT PLANT ***' % 'a miscounted star')
+                ok = False
+            else:
+                f = []
+                play(base, bank, f, html=html.replace(old, "rights++; stars++; paintStars($('stars'), stars);"), only={'r1'})
+                hit = [x for x in f if 'stars' in x]
+                print('  self-test %-58s %s' % ('a miscounted star (a wrong answer lights one)', ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+                ok = ok and bool(hit)
     # BEAD-NUDGE plants: (name, test it must fail, before, after)
     speak_src = open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8').read()
     for name, test, before, after, *where in NUDGE_PLANTS:
-        in_speak = bool(where)
-        if any((speak_src if in_speak else html).count(x) != 1 for x in ((before,) if isinstance(before, str) else before)):
-            print('  self-test %-58s *** CANNOT PLANT ***' % name)
-            ok = False
+        if not run('plant: ' + name):
             continue
-        f = []
-        if in_speak:
-            pairs = [(before, after)] if isinstance(before, str) else list(zip(before, after))
-            def patch(src, pairs=pairs):
-                for x, y in pairs:
-                    src = src.replace(x, y)
-                return src
-            nudge_checks(base, bank, f, html=html, only={test}, speak=patch)
-        else:
-            nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
-        hit = [x for x in f]
-        print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-        ok = ok and bool(hit)
+        with unit('plant: ' + name):
+            in_speak = bool(where)
+            if any((speak_src if in_speak else html).count(x) != 1 for x in ((before,) if isinstance(before, str) else before)):
+                print('  self-test %-58s *** CANNOT PLANT ***' % name)
+                ok = False
+                continue
+            f = []
+            if in_speak:
+                pairs = [(before, after)] if isinstance(before, str) else list(zip(before, after))
+                def patch(src, pairs=pairs):
+                    for x, y in pairs:
+                        src = src.replace(x, y)
+                    return src
+                nudge_checks(base, bank, f, html=html, only={test}, speak=patch)
+            else:
+                nudge_checks(base, bank, f, html=html.replace(before, after), only={test})
+            hit = [x for x in f]
+            print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
     return ok
 
 
@@ -1050,8 +1088,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--verbose', action='store_true')
+    bc.shard_args(ap)
     args = ap.parse_args()
-    fails, ok = run_all(args.verbose, args.selftest)
+    shard = bc.Shard(__file__, args)
+    fails, ok = run_all(args.verbose, args.selftest, shard)
     for f in fails:
         print('FAIL  ' + f)
     if not ok:
