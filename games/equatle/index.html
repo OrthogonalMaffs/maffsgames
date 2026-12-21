@@ -745,7 +745,7 @@ function submit(){
   G.guesses.push(cur); clearMsg();
   reveal(row,sts,cur); updateKbd();
   const won=cur===G.target, lost=!won&&G.guesses.length>=MAX_G;
-  mfg('question_answered',{game_slug:'equatle',level:'all',correct:won,question_index:G.guesses.length});
+  mfg('question_answered',{game_slug:'equatle',level:'all',correct:won,question_text:G.target,question_index:G.guesses.length});
   if(won||lost) finishGame(won);
   saveG(); cur='';
   if(won) MaffsLock.timer(showEnd,1600);

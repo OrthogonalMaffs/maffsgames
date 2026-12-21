@@ -298,7 +298,7 @@ function guess(val, btn, choices) {
     btn.classList.add('correct');
     fb.textContent = `CORRECT! ${currentA}÷${currentB}=${Math.floor(currentA/currentB)} r${currentAns}`;
     fb.className = 'feedback correct';
-    mfg('question_answered',{game_slug:'modular-battle',level:resolvedLevel,correct:true,question_index:_ggQCount});
+    mfg('question_answered',{game_slug:'modular-battle',level:resolvedLevel,correct:true,question_text:currentA+' mod '+currentB+' = ?',question_index:_ggQCount});
   } else {
     btn.classList.add('wrong');
     btns.forEach(b => { if(parseInt(b.textContent) === currentAns) b.classList.add('correct'); });
@@ -306,7 +306,7 @@ function guess(val, btn, choices) {
     // something to read that explains WHY the remainder is what it is.
     fb.textContent = `WRONG! ${currentA}÷${currentB}=${Math.floor(currentA/currentB)} remainder ${currentAns}`;
     fb.className = 'feedback wrong';
-    mfg('question_answered',{game_slug:'modular-battle',level:resolvedLevel,correct:false,question_index:_ggQCount});
+    mfg('question_answered',{game_slug:'modular-battle',level:resolvedLevel,correct:false,question_text:currentA+' mod '+currentB+' = ?',question_index:_ggQCount});
   }
 
   updateScaffold(val === currentAns);

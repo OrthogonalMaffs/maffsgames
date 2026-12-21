@@ -18,6 +18,11 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-21 (home): QUESTION-ID-BUILD batch 7 (branch claude/question-id-batch-7)
+
+- Twelve more games name their question and come off the warn list (36 to 24). question_id: chart-interrogator (scenario id:question key, :cmp), complex-converter (bank id; sniper prefixed s), free-daily-pizza, graph-transformer (base:target transform), log-laws solve mode, matrix-crunch (section:index), possibly-maybe (stage:slot, the template not the drawn numbers), prime-factorisation (the number). question_text (the stem): equatle (the day's target equation: the puzzle, not a student answer), log-laws laws mode, modular-battle, percentage-flip, quadratic-factoriser.
+- verify-possibly-maybe.py allows question_id. play-answer-paths.py cannot play log-laws solve stage 2 (driver error, same on main) or possibly-maybe (times out, also unedited).
+
 ## 2026-12-21 (home): QUESTION-ID-BUILD batch 6 (branch claude/question-id-batch-6)
 
 - Eleven games name their question in question_answered and come off the warn list: question_id (the bank's own id) in expected-damage, factor-theorem (p<n> practice, T<n> test), given-that (id:1, id:2, id:ef<n>), higher-power (the two cards' ids), angle-ace (index in the level bank:part), distinctly-average, how-many-parts (its own content id); question_text (the stem as shown, hashed) in bearing-blitz (the printed target bearing, a random draw), decimal-detective, i-found-a-mark, its-on-sale. just-pythag-it-bruv left on the warn list: rounds 1 and 2 print no stem or id (the numbers are in the diagram), so any id would merge questions.
@@ -182,27 +187,4 @@
 - audit-answers.py no longer sends hints and now sends each item's conversion rows.
 - The only "hint" left in the page is the maffs-lock-hint marker, which check-answer-lock.py reads.
 - Next: merge on a green Gate with scripts/merge-pr.py; then ANSWER-AUDIT-WIDEN, API-AUDITS, API-AUDITS-2 (Jon's order, decisions.md).
-
-## 2026-12-19 (home): VOICE-FILES (branch claude/voice-files, Shared tier)
-
-- 481 recorded lines (10.2 MB) under games/lend-me-a-fiver/voice/ from tools/voice/generate.py; speak.js plays them when a page passes a manifest, device voice otherwise. Canon section 12 VOICE-FILES.
-- Gemini voices refused the API key (403), so the run used Jon's gcloud sign-in (installed at ~/google-cloud-sdk); the sign-in is to be revoked after the run.
-- Jon, 19 Dec 19:07: the encourage line the API refuses ("Take your time. ...") keeps its first recording, noted in the script and manifest; "You got 1 stars." is now "You got 1 star." and recorded.
-- Stops at Gate green for Project Claude's approval. Jon still has to play Reception on PC and phone, and to run the gcloud sign-out.
-
-## 2026-12-18 (home): GAME-WIDTH PR 1, the rule and The HC Factor as the pilot (branch claude/game-width-1, Shared tier)
-
-- Contract saved verbatim: docs/handover/contracts/2026-12-18-game-width.md. PR 1 of the contract's PRs; it stops at Gate green for Project Claude's "#N approved", and Jon looks at The HC Factor before PR 2.
-- schools/assets/theme.css gains the one game column behind `<html data-game-width>`: `--game-width` min(1100px, 100%), the container and panel rules, reading text capped at `--reading-measure` (70ch) on the left edge. The HC Factor opts in and loses its `.container` 720px and `.panel` 600px. scripts/check-game-width.py (CI; four page plants and a theme.css plant) holds theme.css to the rule and every opted-in page to setting no width of its own. Canon 7.5.10 and 12 GAME-WIDTH.
-- Choice the contract left open, for review: the rule is opt-in per page (an attribute), not on every `.container`, because a rule on every `.container` would have widened 118 pages at once with their phone fits and large-screen needs unmeasured (canon 7.5.1: migration is per game). The cost: the last migration PR must make "every MIGRATED page opts in or is a listed exception" a check; that is not in PR 1.
-- Reading text is left-aligned, not centred: centred paragraphs under the left-aligned "How it goes" label looked like two columns (seen in screenshots at 1366x768, 1920x1080 and 375x667 before and after).
-- data/large-screen.json: scripts/measure-large-screen.py --only bracket-factor after the rename (local browser matches the pin): need 445, need_aa 530 (re-measured on the merged page; was 422/469 before the rename) (the wider column wraps less); apply-large-screen.py wrote the tag. Run locally: check-game-width --check and --selftest, check-theme, check-large-screen --static, check-publish-scope. The per-game verifiers and phone-fit are left to the Gate.
-- No /updates/ line (the contract puts it on PR 2 only).
-
-## 2026-12-17 (home): MN-CORE PR 4, MAFFSREKENREK (branch claude/mn-core-4, Shared tier)
-
-- schools/assets/rekenrek.js and rekenrek.css: MaffsRekenrek as the contract's i to l (tap rule, API, 44 px tap areas, 220 ms slide, none under reduced motion). scripts/fixtures/rekenrek.html and scripts/verify-rekenrek.py (m; ci-line `--selftest && --check`) with five plants. Canon section 12 MAFFSREKENREK.
-- Choices the contract left open, for review: onChange fires for a person's taps and drags, not for set() (so a game can call set() from its own handler); flash() clears to 0 when it ends and is locked meanwhile; cover(row, from, to) covers beads from..to at their current positions and follows them when the row moves; the colours are --tomato and --white on --ink (4.94:1 and 16.62:1 from site.css's table).
-- I ran verify-rekenrek.py --check and --selftest locally, once each (one new component's own verifier, not a verifier set); both pass.
-- No /updates/ line: no game uses it yet.
 

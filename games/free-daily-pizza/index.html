@@ -1088,7 +1088,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     state = ok ? 'right' : 'wrong';
     var all = $('options').querySelectorAll('.opt');
     for (var i = 0; i < all.length; i++) all[i].disabled = true;
-    ev('question_answered', { game_slug: SLUG, level: 'all', mode: evMode, question_index: qi, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: 'all', mode: evMode, question_id: item.id, question_index: qi, correct: ok });
     if (ok) {
       correctCount++;
       score += FDP.scoreFor(secs, true);

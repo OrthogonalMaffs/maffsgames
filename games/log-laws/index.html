@@ -1053,7 +1053,7 @@ function guess(val, q, btn, div) {
   clearInterval(timerInt);
 
   const correct = val === q.correct;
-  mfg('question_answered',{game_slug:'log-laws',level:LEVEL,mode:'laws',correct:correct,question_index:qNum});
+  mfg('question_answered',{game_slug:'log-laws',level:LEVEL,mode:'laws',correct:correct,question_text:q.q,question_index:qNum});
   const fb = document.getElementById('feedback');
   document.getElementById('explanation').innerHTML = K(q.exp);
 
@@ -1893,7 +1893,7 @@ waitForKaTeX(buildRefPanels);
   function finishQ(correct, info, btn) {
     if (!MaffsLock.lock($('solveBox'))) return;   // one mark per question (canon 7.6.0)
     sAnswered++;
-    mfg('question_answered', { game_slug: 'log-laws', level: LEVEL, mode: 'solve', question_index: sIdx, correct: correct });
+    mfg('question_answered', { game_slug: 'log-laws', level: LEVEL, mode: 'solve', question_id: cur.id, question_index: sIdx, correct: correct });
     $('solveInput').disabled = true; $('solveCheck').disabled = true;
     const choose = cur.fam === 'F5' ? cur.states[curState].choose : null;
     if (choose) document.querySelectorAll('#solveChooseGrid .choose-btn').forEach(b => { b.disabled = true; });

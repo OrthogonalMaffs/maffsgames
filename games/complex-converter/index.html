@@ -850,7 +850,7 @@ function rouletteAnswer(btn, q, val) {
   document.querySelectorAll('.opt-btn').forEach(b => b.classList.add('disabled'));
 
   if(val === q.correctLatex) {
-    mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:true,question_index:rIndex+1});
+    mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:true,question_id:q.id,question_index:rIndex+1});
     btn.classList.add('correct');
     rCorrect++;
     const base = 100;
@@ -860,7 +860,7 @@ function rouletteAnswer(btn, q, val) {
     rDirStats[dir].correct++;
     rTimes.push(elapsed);
   } else {
-    mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:false,question_index:rIndex+1});
+    mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:false,question_id:q.id,question_index:rIndex+1});
     btn.classList.add('wrong');
     document.querySelectorAll('.opt-btn').forEach(b => {
       if(b.dataset.val === q.correctLatex) b.classList.add('correct');
@@ -1199,7 +1199,7 @@ function sniperClick(e) {
 
   sScore2 += pts;
   sShots.push({re:q.re, im:q.im, clickRe, clickIm, dist, pts});
-  mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:pts>0,question_index:sIndex+1});
+  mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:pts>0,question_id:'s'+q.id,question_index:sIndex+1});
 
   // draw result on diagram
   const toX = svg._toX, toY = svg._toY;

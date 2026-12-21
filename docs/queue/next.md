@@ -6,6 +6,10 @@ Each item is a title line, then a plain-English brief of about ten lines (what t
 
 A lane takes the first item for its lane and, in the same direct commit, moves it under "## In progress (<lane>)". It deletes the item from this file when its PR merges.
 
+## SHARD-LEND-ME-A-FIVER: split verify-lend-me-a-fiver.py's slow unit so roster and Gate-file PRs pass the worst-case check (lane: cloud, Gate files; tier: Small; FIRST, before everything else on cloud)
+
+What: since #1199 added the timing plays, the Plan job's worst-case check fails any PR that touches the roster or a Gate file: "Content verifiers 68: Lend Me a Fiver? ... 198s, 73% of its 270s budget; the limit is 70% (189s)". It blocks home's #1201 (CALC-SKILLS 1, adds calculator-skills to ci-deps.py KNOWN_TOP), #1206 (roster rows) and BRACKET-LIST. Divide that unit in scripts/ci_shards.py (as SHARD-SOME-THINGIES, #1202, did) or split the timing plays from the rest, with real headroom (no unit over 60%). Done when a roster-only PR passes the worst-case check; tell home in decisions.md so #1201 and #1206 can re-run. Limits: Gate files only; nothing the verifier checks is dropped.
+
 ## FLAKE-CONN-CLOSED: Tier 3's net::ERR_CONNECTION_CLOSED flake on expected-damage (lane: cloud, Gate files; tier: Small; after BEAD-LOOK)
 
 What: the home lane hit it again on 21 Dec (main's run, Tier 3 shard 4/4, expected-damage, net::ERR_CONNECTION_CLOSED) and re-ran by hand. Each hit costs a re-run and a delay. Find the cause (the local server closing a connection under load, a resource the page fetches, or the shard's parallelism), fix it where it starts rather than adding retries to the test, and say in the PR how often it struck in the last month's runs. Done when 20 consecutive runs of that shard pass, or the cause is shown and fixed. Limits: Gate files only.
