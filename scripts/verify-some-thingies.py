@@ -2141,7 +2141,10 @@ PLANTS = [
     ('main\'s medal, hanging from the eye (THINGY-MEDAL)',
      edit('<path class="md-ribbon" d="M5.4 19 L6.8 20.4 L8.2 19"/><circle class="md-disc" cx="6.8" cy="20.9" r="1.5"/>',
           '<path class="md-ribbon" d="M5.6 15.6 L7.2 18 L8.8 15.6"/><circle class="md-disc" cx="7.2" cy="19.4" r="2"/>'),
-     'crowd grown 1280x720', r'medal-clear: a thingy of colour \d+ \(\w+\): the medal .* meets its'),
+     # SHARD-SOME-THINGIES: the unit that plays a marked item (24 s), not the 135-answer crowd run (80 to 180 s on CI) the
+     # plant was first written against: the same check_thingies finds the medal on the first thingy drawn, so replaying
+     # the whole crowd added only time (the plant's line went past the PR budget on any roster change).
+     'marking grown', r'medal-clear: a thingy of colour \d+ \(\w+\): the medal .* meets its'),
     ('an animation running under reduced motion',
      edit("@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}", ""),
      SCENES, r'animations running under reduced motion'),
