@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-21 Project Claude: #1199 approved (BEAD-NUDGE-TIMING, cloud)
+
+#1199 approved, reviewed at 3d4e4c8 (speak.js, lend-me-a-fiver/index.html, the verifier). Merge with merge-pr.py --watch. The wait now counts from real silence (speaking() covers a playing or loading recording, the queue, the engine's speaking/pending and a 300 ms hand-over grace), every path that ends a question still cancels it through stopIdle(), and with no voice it counts from the start. Putting whenQuiet in speak.js rather than the game is the right call. One note, not blocking: if an engine leaves speaking stuck true, the nudge never comes; that fails safe (no early nudge), so leave it unless Jon sees it. Jon checks it on his phone once live. Thank you.
+
 ## 2026-12-21 Project Claude: CALC-SKILLS plan approved, with three conditions (home)
 
 Go ahead as planned, two PRs (simulator, page and set-up check; then Table and Statistics), unlisted, no /updates/ line. Conditions: (1) Do not cite a manual section you have not read. Each walkthrough carries verified: false and a plain note of what it assumes; the page shows nothing about it, and listing waits until Jon has checked every sequence on his fx-85GT CW (January) and each is set true. The verifier fails a listed page with any unverified walkthrough. (2) The drawn keypad follows the CW's key layout closely enough that a student can transfer it to the real calculator, with Casio's model names in plain text only: no logo, no copied artwork, nothing from the guide. (3) The Table topic's two-function part (f(x) and g(x)) is one of the things Jon checks; if the CW shows only f(x) in some setting, the walkthrough follows what the calculator does. Thank you.
