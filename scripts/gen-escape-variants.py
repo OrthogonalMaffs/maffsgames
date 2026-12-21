@@ -1067,6 +1067,61 @@ for a, b, c, d, each in cands:
         break
 V["christmas-combined-ratios"] = store
 
+# Don't Melt the Wellington (WELLINGTON-ROOM, Jon's approved draft v1, 21 Dec 2026). Set A is the first candidate
+# of each lock. The rules are the draft's; escape_set_checks.check_wellington holds the sets to them.
+# The mushrooms: a recipe for `a` people scaled to a panel of `b`; the miss scales it the wrong way round.
+store = []
+cands = shuffled([(4, 300, 6)] + [(a, M, b)
+    for a in (2, 4, 6, 8) for M in range(120, 601, 5) for b in (3, 5, 6, 9, 10, 12)])
+for a, M, b in cands:
+    if b == a or b % a == 0 or a % b == 0 or M % a:
+        continue
+    each = M // a
+    if (M * b) % a or (M * a) % b:
+        continue
+    ans, miss = M * b // a, M * a // b
+    if not (100 <= ans <= 950) or ans == 500 or ans % 5 or miss % 5 or miss == ans:
+        continue
+    keep(store, "wellington-scale-mushrooms", {"a": a, "M": M, "b": b, "each": each,
+         "answer": ans, "miss": miss})
+    if len(store) >= WANT:
+        break
+V["wellington-scale-mushrooms"] = store
+
+# The oven: Celsius to Fahrenheit, F = 1.8 C + 32. The miss leaves out the 32; the second misconception is the rough
+# rule "double it and add 30", listed on every set (it is never the answer or the miss in this range).
+ROUGH_TITLE = "That&rsquo;s the rough rule, not the formula."
+ROUGH_SAYS = ("Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s "
+              "pastry: use the formula.")
+store = []
+for C in shuffled([200] + [c for c in range(160, 221, 10)]):
+    mult = 9 * C // 5
+    keep(store, "wellington-oven-temperature", {"C": C, "mult": mult, "answer": mult + 32, "miss": mult,
+         "misses": [{"value": 2 * C + 30, "title": ROUGH_TITLE, "says": ROUGH_SAYS}]}, minsep=1)
+V["wellington-oven-temperature"] = store
+
+# The timer: minutes per 500 g, plus the pastry. The miss forgets the pastry; the second misconception counts per
+# kilogram instead of per 500 g, listed only where W x r + f is whole and a multiple of 5.
+KILO_TITLE = "That&rsquo;s per kilogram, not per 500 g."
+KILO_SAYS = "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+store = []
+cands = shuffled([(1.5, 15, 10)] + [(W, r, f)
+    for W in (1, 1.5, 2, 2.5) for r in (10, 15, 20) for f in (5, 10, 15, 20)])
+for W, r, f in cands:
+    lots = int(2 * W)
+    meat = lots * r
+    ans = meat + f
+    if not (25 <= ans <= 110) or meat % 5 or ans % 5:
+        continue
+    var = {"W": W, "r": r, "f": f, "g": int(1000 * W), "lots": lots, "meat": meat, "answer": ans, "miss": meat}
+    kilo = W * r + f
+    if kilo == int(kilo) and kilo % 5 == 0 and kilo not in (ans, meat):
+        var["misses"] = [{"value": int(kilo), "title": KILO_TITLE, "says": KILO_SAYS}]
+    keep(store, "wellington-bake-time", var, minsep=5)
+    if len(store) >= WANT:
+        break
+V["wellington-bake-time"] = store
+
 # ------------------------------------------------- derived tokens
 # Values the prose wants to quote but that are not parameters: a squared
 # radius, a reduced fraction, a prime factorisation. Deriving them here keeps
