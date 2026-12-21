@@ -92,6 +92,7 @@ injected fault is NOT caught.
 import argparse
 import copy
 import importlib.util
+import json
 import math
 import os
 import re
@@ -1277,6 +1278,120 @@ def selftest(bank, lines, rendered):
     return missed
 
 
+# ---------- the hypothesis tests (HT_BANK): recomputed from each scenario's own words ----------
+HT_TAILS = {'gt': r'\b(increased|is higher|raises|gone up|now longer)\b',
+            'lt': r'\b(lower|fallen|less than|is less|dropped|below|shorter)\b',
+            'ne': r'\b(changed|different)\b'}
+
+
+def ht_problems(rows):
+    out = []
+    if len(rows) < 20:
+        out.append('HT_BANK has %d scenarios, fewer than 20' % len(rows))
+    for i, r in enumerate(rows):
+        at = 'HT_BANK[%d]' % i
+        ctx = r['ctx']
+        story = ctx.rsplit(' Test at the', 1)[0]
+        last = [x for x in re.split(r'(?<=\.)\s+(?=[A-Z])', story) if x][-1]
+        tails = [t for t, pat in HT_TAILS.items() if re.search(pat, last)]
+        if tails != [r['tail']]:
+            out.append('%s: the claim %r reads as %s, the bank says %s' % (at, last, tails, r['tail']))
+        level = re.search(r'at the (\d+)% significance level', ctx)
+        if not level or int(level.group(1)) != r['level']:
+            out.append('%s: the level in the words is not %s%%' % (at, r['level']))
+        text = story.replace(',', ' ')
+        nums = [float(x) for x in NUM_RE.findall(text)]
+        for k in ('mu', 'sigma', 'n', 'xbar'):
+            if float(r[k]) not in nums:
+                out.append('%s: %s = %s is not in the words' % (at, k, r[k]))
+        sd = re.search(r'standard deviation (\d+(?:\.\d+)?)', story)
+        if not sd or float(sd.group(1)) != r['sigma']:
+            out.append('%s: the standard deviation in the words is not %s' % (at, r['sigma']))
+        se = r['sigma'] / math.sqrt(r['n'])
+        upper = r['xbar'] > r['mu']
+        if (r['tail'] == 'gt') != upper and r['tail'] != 'ne':
+            out.append('%s: the sample mean is on the wrong side for the claim' % at)
+
+        def tail(sd_):
+            c = NormalDist(r['mu'], sd_).cdf(r['xbar'])
+            return 1 - c if upper else c
+        p = tail(se)
+        for key, want in (('p', p), ('noRoot', tail(r['sigma'])), ('otherTail', 1 - p), ('overN', tail(r['sigma'] / r['n']))):
+            if r[key] != '%.4f' % want:
+                out.append('%s: %s is %s, recomputed %.4f' % (at, key, r[key], want))
+        if len({r['p'], r['noRoot'], r['otherTail'], r['overN']}) != 4:
+            out.append('%s: two probability options are the same' % at)
+        cut = r['level'] / 100 / (2 if r['tail'] == 'ne' else 1)
+        if r['reject'] != (p < cut):
+            out.append('%s: reject is %s, but p = %.4f against %s' % (at, r['reject'], p, cut))
+        if abs(float(r['se']) - se) > 0.001 * se:
+            out.append('%s: se is %s, recomputed %.4g' % (at, r['se'], se))
+    if len({r['ctx'] for r in rows}) != len(rows):
+        out.append('HT_BANK repeats a scenario')
+    return out
+
+
+# each must be caught
+HT_PLANTS = [
+    ('a probability off in the 4th place', lambda r: r.update(p='%.4f' % (float(r['p']) + 0.0001))),
+    ('the decision flipped', lambda r: r.update(reject=not r['reject'])),
+    ('the tail changed', lambda r: r.update(tail='ne' if r['tail'] != 'ne' else 'gt')),
+    ('a sample size the words do not give', lambda r: r.update(n=r['n'] + 1)),
+    ('the level changed', lambda r: r.update(level=10 if r['level'] != 10 else 5)),
+]
+
+PAGE_HT_JS = """async () => { const out = []; let played = 0; const wait = () => new Promise(r => setTimeout(r, 800));
+  document.getElementById('htStart').click();
+  for (let t = 0; t < 5; t++) for (let s = 0; s < 3; s++) {
+    const h = htPool[htI], b = [...document.querySelectorAll('#options .opt-btn')];
+    if (b.length !== 4) out.push('step ' + (s + 1) + ': ' + b.length + ' options');
+    const key = b.find(x => x.dataset.val === htAns);
+    if (s === 1 && key.dataset.val !== h.p) out.push('the marked probability is not the bank p');
+    if (s === 2 && key.textContent.startsWith('Reject') !== h.reject) out.push('the marked conclusion does not match reject');
+    await wait(); key.click(); played++;
+    if (!key.classList.contains('correct')) out.push('the key was not marked right');
+    const next = document.querySelector('#solution .next-btn');
+    if (!next) { out.push('no Next after a right answer'); return out; }
+    next.click();
+  }
+  if (!document.getElementById('results').classList.contains('active')) out.push('the round did not end on the results screen');
+  if (played !== 15) out.push('played ' + played + ' steps');
+  return out; }"""
+
+
+def check_hypotheses(page_path, render):
+    src = open(page_path, encoding='utf-8').read()
+    body = re.search(r'const HT_BANK=\[\n(.*?)\n\];', src, re.S)
+    if not body:
+        return ['HT_BANK not found']
+    rows = [json.loads(line.rstrip(',')) for line in body.group(1).splitlines()]
+    out = ht_problems(rows)
+    for name, plant in HT_PLANTS:
+        bad = [dict(r) for r in rows]
+        plant(bad[0])
+        if not ht_problems(bad):
+            out.append('planted fault not caught: %s' % name)
+    if render:
+        from playwright.sync_api import sync_playwright
+        proc, base = bc.start_stub_server()
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch()
+                page = browser.new_page()
+                errors = []
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                bc.offline(page, base)
+                page.goto(base + '/games/%s/' % SLUG)
+                page.wait_for_selector('#htStart:not([hidden])', timeout=15000)
+                out += page.evaluate(PAGE_HT_JS)
+                out += ['page error: ' + e for e in errors]
+                browser.close()
+        finally:
+            proc.terminate()
+    print('hypothesis tests: %d scenarios, %d planted faults' % (len(rows), len(HT_PLANTS)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--page', default=PAGE)
@@ -1298,6 +1413,8 @@ def main():
     said = re.search(r'(\d+) questions covering', open(args.page, encoding='utf-8').read())
     if not said or int(said.group(1)) != len(bank):
         rep.fail(SLUG, 'start screen', repr(said.group(0) if said else None), 'the bank has %d questions' % len(bank))
+    for why in check_hypotheses(args.page, rendered is not None):
+        rep.fail(SLUG, 'hypothesis tests', why, 'recomputed from the scenario')
     for n in rep.notes:
         print('note: ' + n)
     for f in rep.fails:
