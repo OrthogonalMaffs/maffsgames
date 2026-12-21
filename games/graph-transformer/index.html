@@ -801,7 +801,7 @@ function checkMatch(){
     score+=pts;solved++;
     totalMoves+=moveCount;totalPar+=par;
     document.getElementById('score').textContent=score;
-    mfg('question_answered',{game_slug:'graph-transformer',level:level,correct:true,question_index:pIdx+1});
+    mfg('question_answered',{game_slug:'graph-transformer',level:level,correct:true,question_id:gtQid(),question_index:pIdx+1});
 
     let rating='';
     if(moveCount<par)rating='Under par! Incredible!';
@@ -827,6 +827,9 @@ function undoMove(){
   updateDisplay();
 }
 
+// The puzzle's own content id: its base function and target transform (the bank is fixed per level).
+function gtQid(){const t=currentPuzzle.target;return currentPuzzle.base+':'+t.a+','+t.b+','+t.h+','+t.k}
+
 function resetPuzzle(){
   state={a:1,b:1,h:0,k:0};history=[];clickLog=[];moveCount=0;resetGhosts();
   document.getElementById('moves').textContent='0';
@@ -836,7 +839,7 @@ function resetPuzzle(){
 // A skip is the puzzle's wrong answer (canon 7.6): it names the transformation and waits on Next.
 function skipPuzzle(){
   if(!MaffsLock.lock(document.getElementById('playArea')))return;
-  mfg('question_answered',{game_slug:'graph-transformer',level:level,correct:false,question_index:pIdx+1});
+  mfg('question_answered',{game_slug:'graph-transformer',level:level,correct:false,question_id:gtQid(),question_index:pIdx+1});
   document.querySelectorAll('.t-btn').forEach(b=>b.classList.add('disabled'));
   document.getElementById('successTitle').textContent='Skipped';
   renderExplanation('The target was:');
