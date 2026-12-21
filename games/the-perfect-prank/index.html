@@ -564,7 +564,7 @@ function solved(l){
     '<div class="btn-row" style="margin-top:12px">'+
     (more?'<button class="btn" onclick="closePanel()">Back to the room</button>'
          :'<button class="btn" onclick="finish(true)">Sit down and look innocent \u2192</button>')+'</div>');
-  mfg('question_answered',{game_slug:SLUG,level:LEVEL,correct:true,question_index:done});
+  mfg('question_answered',{game_slug:SLUG,level:LEVEL,correct:true,question_index:done,question_id:l.id});
   document.getElementById('hintWrap').style.display='none';
 }
 function closePanel(){
@@ -577,7 +577,7 @@ function closePanel(){
 function wrong(why){
   wrongs++; timeLeft=Math.max(0,timeLeft-PENALTY); paintTimer();
   showFeedback('bad','Wrong \u2014 one minute gone.',why);
-  mfg('question_answered',{game_slug:SLUG,level:LEVEL,correct:false,question_index:Object.keys(openLocks).length});
+  mfg('question_answered',{game_slug:SLUG,level:LEVEL,correct:false,question_index:Object.keys(openLocks).length,question_id:LOCKS[activeLock].id});
   save();
   if(timeLeft<=0) finish(false);
 }

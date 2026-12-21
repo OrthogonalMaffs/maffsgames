@@ -647,7 +647,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var r = M.mark(Q, si, raws()), ok = r.kind === 'right';
     answered++; if (ok) { rightCount++; marks++; }
     $('hudScore').textContent = marks;
-    ev('question_answered', { game_slug: SLUG, level: level, mode: mode(stage), question_index: qi, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: level, mode: mode(stage), question_index: qi, correct: ok, question_text: Q.key + ':' + step.id });
     var last = si + 1 >= Q.steps.length, fb = $('feedback');
     $('qcard').classList.add('fb-open');
     // Feedback teaches (canon SR-36), and never gives a later step away (contract Y-SO-STEEP-STEPS): after any marked
