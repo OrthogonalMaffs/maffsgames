@@ -18,6 +18,12 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-21 (home): QUESTION-ID-BUILD batch 8 (branch claude/question-id-batch-8)
+
+- Eleven more games name their question (24 to 13 on the warn list). question_id: as-you-can-see (stage:slot, the template), fermi-lab (its bank id), normal-navigator (index in the fixed bank), probability-paradox (mode letter + bank index; averages items a<i>), probability-pioneer (s1-, s2-, s3- + index), proof-builder (c/s/i + index; induction :stage, :done), shape-shifter (mode + index). question_text: split-it (the generated stem), squared-squirrel (the stem), suvat (the scenario, plus the step's prompt for Does SUVAT apply?), take-a-walk (its own long id, hashed in full as question_text so it is not cut at 40).
+- Left on the warn list: prisoners-dilemma (a strategy round has no question), just-pythag-it-bruv, glorious-gantt, graph-sketcher, the-6-ps, escape-rooms engine, and the games below.
+- verify-as-you-can-see.py allows question_id. play-answer-paths.py cannot finish squared-squirrel, take-a-walk or fermi-lab (time out, also unedited).
+
 ## 2026-12-21 (home): QUESTION-ID-BUILD batch 7 (branch claude/question-id-batch-7)
 
 - Twelve more games name their question and come off the warn list (36 to 24). question_id: chart-interrogator (scenario id:question key, :cmp), complex-converter (bank id; sniper prefixed s), free-daily-pizza, graph-transformer (base:target transform), log-laws solve mode, matrix-crunch (section:index), possibly-maybe (stage:slot, the template not the drawn numbers), prime-factorisation (the number). question_text (the stem): equatle (the day's target equation: the puzzle, not a student answer), log-laws laws mode, modular-battle, percentage-flip, quadratic-factoriser.
