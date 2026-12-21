@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: MaffsRekenrek (the shared on-screen rekenrek: every tap from every state gives the rule, set/get round-trip 0 to 20, tap areas at least 44 px at 1920x1080, 1366x768 and 375x667, bead colours AA against the frame, cover/flash/lock/pairs/onChange; planted faults caught) | --selftest && --check
+# ci-line: MaffsRekenrek (the shared on-screen rekenrek: every tap from every state gives the rule, set/get round-trip 0 to 20, tap areas at least 44 px at 1920x1080, 1366x768 and 375x667, bead colours and shading on the wood frame, cover/flash/lock/pairs/onChange; planted faults caught) | --selftest && --check
 # ci-deps: schools/assets/rekenrek.js schools/assets/rekenrek.css scripts/fixtures/rekenrek.html schools/assets/site.css
 """MN-CORE PR 4 (17 Dec 2026): drives the real MaffsRekenrek component on scripts/fixtures/rekenrek.html (not a public
 page) in the site's pinned Playwright browser.
@@ -12,7 +12,8 @@ i > v, else i - 1. Checked for every tap from every state, in each row, with the
 at 1920x1080 and 1366x768, by touch at 375x667), plus a drag that ends on another bead, a pen tap, a tap on a covered bead,
 a tap while locked or flashing, and a one-row rekenrek. Also: set/get round-trip for every pair 0..10 and for pairs(n) 0..20;
 every bead's tap area is at least 44 px tall and as wide as the bead pitch, with no overlap between rows; beads 1-5 are red
-and 6-10 white, each at least 4.5:1 against the frame; beads move in under 300 ms, and not at all under reduced motion;
+and 6-10 white, each in a four-stop gradient (the white's middle stop a visible step from its lightest, the shadow a visible
+step from the wood frame; contrast against the frame is reported, not failed); beads move in under 300 ms, and not at all under reduced motion;
 onChange fires for a person's taps and not for set(); cover/uncover, flash, lock/unlock and interactive:false.
 """
 import sys
@@ -25,6 +26,7 @@ import plant_common as pc
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'schools/assets/rekenrek.js'
 PATH = '/scripts/fixtures/rekenrek.html'
+REPORTED = []
 SIZES = [(1920, 1080, False), (1366, 768, False), (375, 667, True)]   # width, height, touch
 
 PLANTS = [
@@ -39,9 +41,15 @@ PLANTS = [
     ('a nudge that outlives set()', "set: function (top, bottom) { stopNudge(); vals[0]", "set: function (top, bottom) { vals[0]"),
     ('a nudge that outlives a press', "root_.addEventListener('pointerdown', stopNudge, true);", ""),
     ('a nudge hand that follows the beads', "'translate(' + (X1 - 36) + ',' + (cy(row) + 36) + ')'", "'translate(' + (xOf(vals[row] + 1, vals[row]) - 36) + ',' + (cy(row) + 36) + ')'"),
+    ('a white bead with no midtone (its second stop as light as the top)', "[.3, '#f6f1e8']", "[.3, '#ffffff']"),
+    ('a bead rim as light as its top', "[1, '#9a8c76']", "[1, '#fbf8f2']"),
+    ('the end bands back on a bead', "g.appendChild(svg('ellipse', { cx: -RX * .38,", "g.appendChild(svg('rect', { x: -RX + 1, y: -5, width: 11, height: 10 }, 'mrk-band')); g.appendChild(svg('ellipse', { cx: -RX * .38,"),
     ('two rekenreks sharing gradient ids', "var id = 'mrk' + (++uid), defs", "var id = 'mrk1', defs"),
 ]
 CSS_PLANT = ('beads sliding for longer than 300 ms', '.mrk-bead { transition: transform .22s ease-out; }', '.mrk-bead { transition: transform .6s ease-out; }')
+CSS_PLANTS = {CSS_PLANT[0]: CSS_PLANT[1:],
+              'a shadow the colour of the frame (it would not show)': ('.mrk-shadow { fill: #5a3a1c; opacity: .28;', '.mrk-shadow { fill: #e3b77c; opacity: .28;'),
+              'a shadow too faint to show': ('.mrk-shadow { fill: #5a3a1c; opacity: .28;', '.mrk-shadow { fill: #5a3a1c; opacity: .02;')}
 
 
 def lum(rgb):
@@ -135,29 +143,46 @@ def check(base, source=None, css=None, quick=False):
                         if got['top'] != rule(v, i) or got['bottom'] != 0 or got['total'] != rule(v, i):
                             if bad('%s: one row from %d, tap bead %d: got %r, the rule says %d' % (tag, v, i, got, rule(v, i))): return errs
                             break
-            # colours: beads 1-5 red, 6-10 white, AA against the frame
+            # colours (BEAD-LOOK, 21 Dec 2026): beads 1-5 red, 6-10 white, each filled with its own four-stop gradient; the white
+            # bead's middle stop a visible step from its lightest; the shadow a visible step from the frame. Contrast against the
+            # wood is reported (rim and shadow carry the bead, Jon's choice of option B), never failed.
             col = page.evaluate("""() => { const f = getComputedStyle(document.querySelector('#host .mrk-frame')).fill;
-              // each bead's body is filled with its own gradient: resolve it and read the middle stop (the token colour)
+              const sh = getComputedStyle(document.querySelector('#host .mrk-shadow'));
               const c = i => { const b = document.querySelectorAll('#host .mrk-red, #host .mrk-white')[i], u = (b.getAttribute('fill') || '').match(/^url\\(#(.+)\\)$/);
-                const g = u && document.getElementById(u[1]); const st = g ? g.querySelectorAll('stop') : [];
-                return st.length === 3 && g.tagName === 'radialGradient' ? getComputedStyle(st[1]).stopColor : 'unresolved: ' + b.getAttribute('fill'); };
-              return {frame: f, beads: Array.from({length: 10}, (_, i) => c(i))}; }""")
+                const g = u && document.getElementById(u[1]); const st = g ? [...g.querySelectorAll('stop')] : [];
+                return st.length === 4 && g.tagName === 'radialGradient' ? st.map(e => getComputedStyle(e).stopColor) : 'unresolved: ' + b.getAttribute('fill'); };
+              return {frame: f, shadow: sh.fill, shadowOp: +sh.opacity, beads: Array.from({length: 10}, (_, i) => c(i))}; }""")
             fr = rgb_of(col['frame'])
             for i, cc in enumerate(col['beads']):
-                c = rgb_of(cc)
-                if c is None:
-                    bad('%s: bead %d fill does not resolve to a gradient with three stops (%s)' % (tag, i + 1, cc))
+                if isinstance(cc, str):
+                    bad('%s: bead %d fill does not resolve to a gradient with four stops (%s)' % (tag, i + 1, cc))
                     break
-                if (i < 5 and c[0] < 200 or i >= 5 and min(c) < 240) or contrast(c, fr) < 4.5:
-                    bad('%s: bead %d colour %s against the frame %s (%.2f:1; beads 1-5 red, 6-10 white, 4.5:1)' % (tag, i + 1, cc, col['frame'], contrast(c, fr)))
+                st = [rgb_of(x) for x in cc]
+                if i < 5 and not (st[1][0] >= 200 and st[1][1] < 130 and st[1][2] < 130) or i >= 5 and min(st[0]) < 250:
+                    bad('%s: bead %d stops %s are not red (beads 1-5) or white (6-10)' % (tag, i + 1, cc))
                     break
-            # the bead's parts, in order, the new shapes taking no pointer events; ids unique across rekenreks
+                if i >= 5 and contrast(st[0], st[1]) < 1.08:
+                    bad('%s: white bead %d: its middle stop %s is not a visible step from its lightest %s (%.2f:1, at least 1.08:1), so the bead is flat and its shine is lost' % (tag, i + 1, cc[1], cc[0], contrast(st[0], st[1])))
+                    break
+                if contrast(st[-1], st[0]) < 1.5:
+                    bad('%s: bead %d: its rim %s is not darker than its lightest stop %s' % (tag, i + 1, cc[-1], cc[0]))
+                    break
+            sh, op = rgb_of(col['shadow']), col['shadowOp']
+            seen = tuple(round(x * op + y * (1 - op)) for x, y in zip(sh, fr)) if sh and fr else None
+            if seen is None or contrast(seen, fr) < 1.2:
+                bad('%s: the shadow %s at %.2f on the frame %s shows as %s (%s:1, at least 1.2:1): it would not show' % (tag, col['shadow'], op, col['frame'], seen, '%.2f' % contrast(seen, fr) if seen else '?'))
+            if not quick and tag.startswith('1366') and not REPORTED:
+                REPORTED.append(1)
+                red, white = col['beads'][0], col['beads'][9]
+                print('INFO: against the frame %s: red bead middle %.2f:1, rim %.2f:1; white bead middle %.2f:1, rim %.2f:1 (reported, not failed: the rim and shadow carry them)'
+                      % (col['frame'], contrast(rgb_of(red[1]), fr), contrast(rgb_of(red[-1]), fr), contrast(rgb_of(white[1]), fr), contrast(rgb_of(white[-1]), fr)))
+            # the bead's parts, in order, the shapes taking no pointer events; ids unique across rekenreks
             parts = page.evaluate("""() => { const g = document.querySelector('#host .mrk-bead'); const ids = [...document.querySelectorAll('[id^="mrk"]')].map(e => e.id);
-              return {cls: [...g.children].map(e => e.getAttribute('class')), pe: [...g.querySelectorAll('.mrk-shadow,.mrk-band,.mrk-shine')].map(e => getComputedStyle(e).pointerEvents),
+              return {cls: [...g.children].map(e => e.getAttribute('class')), pe: [...g.querySelectorAll('.mrk-shadow,.mrk-shine')].map(e => getComputedStyle(e).pointerEvents),
                       dup: ids.length !== new Set(ids).size, filters: document.querySelectorAll('#host filter, #host [filter]').length}; }""")
-            if parts['cls'][0] != 'mrk-shadow' or parts['cls'][1] not in ('mrk-red', 'mrk-white') or parts['cls'][-1] != 'mrk-hit' or 'mrk-band' not in parts['cls'] or 'mrk-shine' not in parts['cls']:
-                bad('%s: a bead is not shadow, body, bands, highlight, hit rect: %r' % (tag, parts['cls']))
-            if any(p != 'none' for p in parts['pe']): bad('%s: a shadow, band or highlight takes pointer events: %r' % (tag, parts['pe']))
+            if len(parts['cls']) != 4 or parts['cls'][0] != 'mrk-shadow' or parts['cls'][1] not in ('mrk-red', 'mrk-white') or parts['cls'][-1] != 'mrk-hit' or not parts['cls'][2].startswith('mrk-shine'):
+                bad('%s: a bead is not shadow, body, highlight, hit rect (no bands): %r' % (tag, parts['cls']))
+            if any(p != 'none' for p in parts['pe']): bad('%s: a shadow or highlight takes pointer events: %r' % (tag, parts['pe']))
             if parts['dup']: bad('%s: two rekenreks share an id (gradients clash)' % tag)
             if parts['filters']: bad('%s: an SVG filter on a bead' % tag)
             # the nudge (BEAD-NUDGE): bobbing right-hand beads and a hand that point at the row, change nothing, take no tap, end on every trigger
@@ -303,9 +328,9 @@ def main():
             print('PASS: the rule from every state (both rows, mouse and touch, three sizes), tap areas, colours, motion, API' if not errs else 'FAILED')
             failed = failed or bool(errs)
         if want_self:
-            for name, before, after in PLANTS:
+            for name, before, after in PLANTS + [(n, None, None) for n in CSS_PLANTS if n != CSS_PLANT[0]]:
                 if before is None:
-                    planted_css = pc.apply_plant(css, CSS_PLANT[1], CSS_PLANT[2], name=name)
+                    planted_css = pc.apply_plant(css, CSS_PLANTS[name][0], CSS_PLANTS[name][1], name=name)
                     found = check(base, css=planted_css)
                 else:
                     found = check(base, source=pc.apply_plant(source, before, after, name=name), quick=True)
