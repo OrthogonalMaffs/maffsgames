@@ -32,7 +32,7 @@
   "Checks stay offline (bank_common.offline: with the network dead a page still loads, its KaTeX from scripts/fonts/; no script's route leaves KaTeX to the CDN; the old route planted and caught)": "72",
   "Child-look fragment (schools/assets/kids-look.js, MaffsKids: the #kids and #kids/<name> rule, the class page's bare #<name>, the \"no second Class\" greeting, the game and class links; nothing stored, sent or made global but MaffsKids; the class page's cards current with data/games.json; the class-name privacy rule; planted faults caught)": "64",
   "Circle Theorem Spotter (every calculation key re-solved, SymPy + arc wording vs figure; each tangent angle drawn on the side the theorem needs, in Chromium)": "35",
-  "Complex Converter (every key equal to its given number, the principal argument stated and keyed, no option a second form of the key; every option marked in Chromium; every wrong answer's Why card recomputed and its slip checked; the back link clear of every header)": "3",
+  "Complex Converter (every key equal to its given number, the principal argument stated and keyed, no option a second form of the key; every option marked in Chromium; every wrong answer's Why card recomputed and its slip checked; the back link clear of every header)": "78",
   "Component Crusher (every key from what the student is shown, diagrams measured from the canvas, marking through MaffsAnswer in Chromium)": "6",
   "Constructions Lab (no marking to check: every task's figure, labels and stated results verified by constructing all ten with the game's own compass and ruler in Chromium)": "12",
   "Context size (CLAUDE.md, AGENTS.md and both handovers at most 20 KB, a warning past 18 KB; docs/todo.md at most 105 KB, a warning on any row over 1,200 characters; canon reported; contracts CTX, TODO-SLIM, GATE-RESUME and TODO-TRIM)": "63",
@@ -601,13 +601,13 @@
    "tier": "content"
   },
   "verify-shape-shifter.py": {
-   "how": "kept from the pack (11 needed)",
+   "how": "kept from the pack (10 needed)",
    "label": "Shape Shifter (every translation, reflection (in the axes, y = x, y = -x, x = k and y = k), rotation (90° each way and 180°, about (0,0) and other points) and enlargement image recomputed from its words; every rotation option classified; every vertex and every letter tapped on the real canvas in Chromium; each mode card's data-mode its own mode, a burst at random-mix starting Random Mix once, each card starting its mode once without a burst; fault-injection self-test: every planted fault caught)",
    "parts": 11,
    "tier": "content"
   },
   "verify-some-thingies.py": {
-   "how": "kept from the pack (19 needed)",
+   "how": "kept from the pack (20 needed)",
    "label": "Some Thingies (the thingies' accessories by colour, a medal in pro, on the body and clear of every eye, mouth and accessory, nothing moving under reduced motion; the start screen's crowd, the conga line and Sarge never pushing Start or Next below the fold; the winner crowd growing and never scoring, every thingy drawn (CROWD-FILL: 16 px until the screen is full, then shrinking to fit, never under 6 px, nothing above it moving, the cheer by its size, the count on the results screen; at 1280x720, 1904x864 and 375x667 in both looks); Stage 4's thingy in glasses reacting beside every question and each fact drawn as plates only after marking, a plates of b, shrunk or dropped so Next stays above the fold and the crowd keeps its size (SOME-THINGIES-FACTS: all 192 items at 320x568, 375x667 and 1280x720, both looks, normal and Aa); the character beside the question, Sarge and the thingy in glasses, one measured size from 48 to 96 px beside the question where the room allows, else the top row at 22 px, the same before and after marking, never costing the fold, the fact picture or the crowd, the largest that fits (SOME-THINGIES-HOST: every Stage 3 and 4 item at 320x568, 375x667, 1366x768 and 1920x955, both looks, normal and Aa); Stage 3 drawn as thingies coloured by column with gaps after the 5th, fitting 360 px; the scaffold fading 3, 2, 1 steps, never scoring; winner stays on: at least 10, then to the first wrong or End; the bank's SHA-256 and counts against the contract's and the generator's; all 369 items recomputed: groups x each, the sum's terms, rows x cols, a x b, product / b; every decoy distinct and never the answer, no decoy sum with the answer's total, no groups decoy equal to the groups; the fragment never sent or stored; in both looks every item on screen with its picture counted, every option marked by dataset.val alone, right and wrong, one LINES string then the worked maths; the array turned round after marking; the greeting for each fragment; read aloud on local voices only against a mocked speechSynthesis; every item of every mode and stage above the fold at 360x640 in both looks, speaker showing, as question 1 and 11 (arrays also 5 and 8): every control at every step, then Next after every right-answer line and every decoy (fit_common's sweep, nothing sampled); every mode and stage played in both looks at 360x640, the largest picture, array and sum fitting 360 px; one board submission on stage-N or pro-stage-N, no payload naming the look; fault-injection self-test)",
    "parts": 20,
    "tier": "content"
@@ -672,7 +672,7 @@
    "label": "Lend Me a Fiver? (every item of all 17 stages regenerated and recomputed from the bead model: 72 Reception, 131 Year 1, 140 Year 2; a run of 5 played in every stage, right and wrong, the beads set by real taps, the stars, events and spoken lines counted; large text without a voice; the layers clear of every tap target; planted faults caught)",
    "median": 188,
    "percent": 75,
-   "setup": 15
+   "setup": 16
   }
  ]
 }
