@@ -3788,6 +3788,20 @@ failed after a failed check is red, because the check's failure is the real one.
 refused-403 line and the `flake: re-ran ...` line are unchanged, and a second upload failure is red. If a workflow renames either
 step, `UPLOAD_STEPS` must follow it (the rerun then simply does not happen, and the failure reads red as before).
 
+## FLAKE-CONN-CLOSED (21 Dec 2026, queue item)
+
+Tier 3 failed a whole run on "question 1 threw: Failed to load resource: net::ERR_CONNECTION_CLOSED" four times in the 1,215 check-site runs since 20 Nov (expected-damage
+on main, 21 Dec, and on a pull request, 20 Dec; truth-buster, 9 Dec; distinctly-average, 5 Dec; the 144 runs that ended red searched for
+it, so a run that passed on a re-run is in the count only where someone said so): one resource, one game, never the same game. The message carries no URL, so which resource it
+was could not be told. What was shown: the stub server is not the cause (400 page loads at 8 workers, zero failed local requests),
+and tier 1 already treats the same event, an external resource that does not arrive (the CDNs the guard lets through: KaTeX,
+Google Fonts, the Firebase SDK), as a WARN naming the URL, while tier 3 failed the run on it. `play_one` now reads the console
+message's location: a failed resource fetched from outside this machine is a WARN ("external resource: ... (url)"), as in tier 1; one
+fetched from the local server still fails, now naming the URL; every other console error is unchanged. This is a rule about whose
+fault a failed fetch is, not a retry. If the next hit is a local URL, the message now says so and the cause is the server's. The
+self-test is `--tier3-lock-selftest` (two planted images: an unreachable CDN host must come back WARN with the page played to the
+end, a missing local file must FAIL).
+
 ## LEVELS-ONE-TABLE: the site's levels live in one table (16 Dec 2026)
 
 Reason. The site's level vocabulary was kept in at least eight separate copies, so adding a level meant editing each by hand and a missed copy failed silently. `scripts/roster-levels.json` now has a `levels` object, the one table: for each level key (year6, ks3, gcse, core, alevel, alevel2, further, level3, level4, and the alias l4) its display label as the site shows it, its order (youngest first) and its palette (light for every level, Jon, 11 Dec 2026). `scripts/bank_common.py` `site_levels()` reads it.

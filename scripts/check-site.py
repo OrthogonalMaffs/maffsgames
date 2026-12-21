@@ -2523,7 +2523,22 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
     blocked, escaped, console_errs, page_errs = [], [], [], []
 
     page = await context.new_page()
-    page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
+    ext_failed = []     # external resources that never arrived: the network's, not the game's (FLAKE-CONN-CLOSED)
+
+    def on_console(m):
+        """Chromium's "Failed to load resource: net::ERR_..." names no URL; the message's location does. A resource
+        fetched from outside this machine (a CDN) that does not arrive is the network's, not the game's: tier 1 reports
+        it as a WARN naming the URL, and so does this tier. One fetched from the local server is the game's, and fails
+        as before, now naming the URL."""
+        if m.type != "error":
+            return
+        where = ((m.location or {}).get("url") or "") if m.text.startswith("Failed to load resource") else ""
+        if where and host_of(where) not in LOCAL_HOSTS and not is_write_host(where):
+            ext_failed.append("%s (%s)" % (m.text, where))
+        else:
+            console_errs.append(m.text + (" (%s)" % where if where else ""))
+
+    page.on("console", on_console)
     page.on("pageerror", lambda e: page_errs.append(str(e)))
     page.on("requestfinished",
             lambda r: escaped.append(r.url) if is_write_host(r.url) else None)
@@ -2827,6 +2842,8 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
         res["status"] = "FAIL"
         res["detail"] = katex_detail(new_kx) + ("; also " + before if before else "")
 
+    if ext_failed:
+        res["warns"].append(ascii_safe("external resource: " + ext_failed[0])[:170])
     if res["status"] == "PASS" and res["warns"]:
         res["status"] = "WARN"
         res["detail"] = res["warns"][0]
@@ -3074,10 +3091,10 @@ TIER3_LOCK_PLANT_PAGE = """<!doctype html>
 class _LockPlantServer:
     """The planted page's server: what tier3() uses of bc.start_stub_server()'s process is terminate()."""
 
-    def __init__(self):
+    def __init__(self, page_html=None):
         import http.server
         import threading
-        page = TIER3_LOCK_PLANT_PAGE.encode("utf-8")
+        page = (page_html or TIER3_LOCK_PLANT_PAGE).encode("utf-8")
         with open(os.path.join(ROOT, "schools", "assets", "answer-lock.js"), "rb") as fh:
             lock_js = fh.read()
         served = {"/games/%s/" % TIER3_LOCK_PLANT_SLUG: (page, "text/html; charset=utf-8"),
@@ -3137,6 +3154,46 @@ def tier3_lock_selftest():
         bc.start_stub_server, bc.NO_LOCK_FRESH_INIT = real_start, real_init
     print("\n" + "\n".join(lines))
     print("%s" % ("FAILED: " + "; ".join(failures) if failures else "OK: tier 3 played the planted page, and the plant was caught"))
+    return 1 if failures else 0
+
+
+# Tier 3 and a resource that does not arrive (FLAKE-CONN-CLOSED, 21 Dec 2026). The same planted page, with one image
+# added: from a host that cannot answer (a CDN that dropped the connection, as net::ERR_CONNECTION_CLOSED did on four
+# runs in a month, always on question 1), and from this machine's own server, which has no such file. The first is the
+# network's and must come back WARN naming the URL, the page still played to the end; the second is the game's and
+# must still FAIL, naming the URL. A change that failed both, or neither, or named neither, fails this self-test.
+TIER3_RESOURCE_PLANTS = (
+    ("an external resource that never arrives", "https://cdn.mfg-selftest.invalid/missing.png",
+     lambda r, n: r["status"] == "WARN" and r["played"] == n and "external resource" in r["detail"]
+     and "cdn.mfg-selftest.invalid" in r["detail"]),
+    ("a local resource that does not exist", "/schools/assets/mfg-selftest-missing.png",
+     lambda r, n: r["status"] == "FAIL" and "mfg-selftest-missing.png" in r["detail"]),
+)
+
+
+def tier3_resource_selftest():
+    n = TIER3_LOCK_PLANT_QUESTIONS
+    print("tier 3 and a resource that does not arrive, self-test (the planted page with one image that cannot load)")
+    pages = [("game:" + TIER3_LOCK_PLANT_SLUG, "games/%s/" % TIER3_LOCK_PLANT_SLUG, [""])]
+    real_start = bc.start_stub_server
+    lines, failures = [], []
+    try:
+        for name, src, want in TIER3_RESOURCE_PLANTS:
+            html = TIER3_LOCK_PLANT_PAGE.replace("<div id=\"opts\"></div>", "<div id=\"opts\"></div><img src=\"%s\" alt=\"\">" % src)
+            assert html != TIER3_LOCK_PLANT_PAGE, "the planted image did not land in the page"
+            server = _LockPlantServer(html)
+            bc.start_stub_server = lambda *a, _s=server, **k: (_s, _s.base)
+            results, _blocked, _escaped = asyncio.run(tier3(pages, False, 1, 20000, n, 2000))
+            r = results[0] if len(results) == 1 else {"status": "NO RESULT", "detail": "%d results" % len(results), "played": 0}
+            ok = want(r, n)
+            lines.append("  %-6s %-42s %s, %d of %d question(s) played: %s"
+                         % ("OK" if ok else "FAILED", name, r["status"], r["played"], n, ascii_safe(r["detail"])[:120]))
+            if not ok:
+                failures.append(name)
+    finally:
+        bc.start_stub_server = real_start
+    print("\n" + "\n".join(lines))
+    print("%s" % ("FAILED: " + "; ".join(failures) if failures else "OK: an external resource that never arrives is a WARN, a local one still fails, each naming its URL"))
     return 1 if failures else 0
 
 
@@ -3270,7 +3327,7 @@ def main():
     if args.tier3_katex_selftest:
         return tier3_katex_selftest()
     if args.tier3_lock_selftest:
-        return tier3_lock_selftest()
+        return tier3_lock_selftest() or tier3_resource_selftest()
     try:
         shard = parse_shard(args.shard) if args.shard else None
     except ValueError as exc:
