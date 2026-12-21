@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="description" content="Learn your scientific calculator: a walkthrough for each job, then practice.">
+<link rel="canonical" href="https://maffsgames.co.uk/calculator-skills/">
+<link rel="icon" type="image/svg+xml" href="../schools/assets/favicon.svg">
+<title>Calculator Skills — MaffsGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/schools/assets/site.css">
+<link rel="stylesheet" href="/schools/assets/calc-sim.css">
+<script src="../schools/assets/analytics.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{padding-bottom:44px;font-size:16px;font-family:var(--font-text);background:var(--paper);color:var(--ink);min-height:100vh}
+.container{max-width:640px;width:100%;margin:0 auto;padding:2rem 1.5rem}
+h1{font-size:1.7rem;margin-bottom:.6rem}
+h2{font-size:1.2rem;margin:1.4rem 0 .5rem}
+p{line-height:1.7;margin-bottom:1rem}
+a{color:var(--teal);font-weight:700}
+[hidden]{display:none}
+.cs-choice{display:block;width:100%;text-align:left;min-height:48px;padding:.7rem 1rem;margin:.5rem 0;border:2px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.cs-choice small{display:block;font-weight:400;color:var(--muted);margin-top:.2rem}
+.cs-tabs{display:flex;gap:.5rem;margin:.6rem 0 1rem;flex-wrap:wrap}
+.cs-tab[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.cs-q{font-weight:700;line-height:1.5;margin:.8rem 0}
+.cs-in{min-height:48px;width:100%;max-width:16rem;padding:.5rem .8rem;border:2px solid var(--ink);border-radius:8px;font:inherit;font-size:1.1rem;background:var(--white);color:var(--ink)}
+.cs-fb{margin:.8rem 0;line-height:1.5;font-weight:700}
+.cs-fb.ok{color:var(--teal)} .cs-fb.no{color:#9a2a10}
+.cs-count{color:var(--muted);margin-bottom:.4rem}
+</style>
+<link rel="stylesheet" href="/schools/assets/site-footer.css">
+<link rel="stylesheet" href="/schools/assets/page-bar.css">
+<script src="/schools/assets/site-nav.js"></script>
+</head>
+<body>
+
+<nav class="page-bar" aria-label="Site"><a class="page-bar-home" href="/">MaffsGames</a><span class="page-bar-links"><a class="back-link" href="/">&larr; <span class="page-bar-long">Back to </span>Games</a></span></nav>
+
+<main class="container">
+<h1>Calculator Skills</h1>
+
+<section id="vModels">
+<p>Many students borrow a calculator on exam day and never learn what it can do. Pick yours, learn a job step by step on our practice calculator, then try questions on your own.</p>
+<h2>Which calculator have you got?</h2>
+<div id="modelList"></div>
+<p>Our practice calculator is our own drawing, made to help you find the keys. It is not Casio's, and it does only what each walkthrough needs.</p>
+</section>
+
+<section id="vTopics" hidden>
+<p><a href="#" id="backModels">&larr; Choose a different calculator</a></p>
+<h2 id="modelName"></h2>
+<div id="topicList"></div>
+<p id="guideP"></p>
+</section>
+
+<section id="vTopic" hidden>
+<p><a href="#" id="backTopics">&larr; All topics</a></p>
+<h2 id="topicName"></h2>
+<div class="cs-tabs" role="group" aria-label="Walkthrough or practice">
+  <button type="button" class="cs-btn cs-tab" id="tabWalk" aria-pressed="true">Walkthrough</button>
+  <button type="button" class="cs-btn cs-tab" id="tabPractice" aria-pressed="false">Practice</button>
+</div>
+<div id="paneWalk">
+  <div class="cs-tabs" id="walkList" role="group" aria-label="Which walkthrough"></div>
+  <div id="simRoot"></div>
+</div>
+<div id="panePractice" hidden>
+  <div class="cs-count" id="pCount"></div>
+  <div class="cs-q" id="pQ" aria-live="polite"></div>
+  <div id="pAnswer"></div>
+  <div class="cs-fb" id="pFb" role="status"></div>
+  <button type="button" class="cs-btn" id="pNext" hidden>Next</button>
+</div>
+</main>
+
+<script src="/schools/assets/answer.js"></script>
+<script src="/schools/assets/calc-sim.js"></script>
+<script src="/schools/assets/calc-skills-data.js"></script>
+<script src="/schools/assets/calc-skills.js"></script>
+<footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
+</body>
+</html>
