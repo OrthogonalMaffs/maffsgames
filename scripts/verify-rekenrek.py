@@ -99,12 +99,24 @@ def check(base, source=None, css=None, quick=False):
             tag = '%dx%d' % (w, h)
             ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, reduced_motion='reduce')
             page = ctx.new_page()
+            served = {'js': 0, 'css': 0}
+            def serve_js(route):
+                served['js'] += 1
+                route.fulfill(body=source, content_type='application/javascript')
+            def serve_css(route):
+                served['css'] += 1
+                route.fulfill(body=css, content_type='text/css')
             if source is not None:
-                page.route('**/schools/assets/rekenrek.js', lambda route: route.fulfill(body=source, content_type='application/javascript'))
+                page.route('**/schools/assets/rekenrek.js', serve_js)
             if css is not None:
-                page.route('**/schools/assets/rekenrek.css', lambda route: route.fulfill(body=css, content_type='text/css'))
+                page.route('**/schools/assets/rekenrek.css', serve_css)
             page.goto(base + PATH + '?cb=rk')
             page.wait_for_function('window.rk && window.rk1')
+            # A planted run that was never served its plant would pass as the real file does and read "MISSED" with nothing to say
+            # why (verify-rekenrek.py on #1205's head, 21 Dec 2026). That is an error about the run, never a miss of the check.
+            if (source is not None and not served['js']) or (css is not None and not served['css']):
+                raise RuntimeError('%s: the planted file was never served to the page (js %d, css %d): the run says nothing about the check'
+                                   % (tag, served['js'], served['css']))
             # tap areas, every bead
             geo = page.evaluate("""() => { const out = []; const svg = document.querySelector('#host .mrk'); const s = svg.getScreenCTM().a;
               document.querySelectorAll('#host .mrk-hit').forEach(e => { const b = e.getBoundingClientRect();
