@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-22 (home): The Bracket Factor: Calculator tag and its Essentials card
+
+Project Claude ruled `not allowed` (canon §4.4). Roster row 103 Calculator cell, the /essentials/ card (Algebra, after Like Terms Collector, spec A4, One level), check-resit-page SUITE entry and a 22 Dec /updates/ line. The game page itself is unchanged (a `not allowed` game shows no calculator badge).
+
 ## 2026-12-22 (home): PLOT-SHAPE: a graph's squares are square and it fits the screen (branch claude/plot-shape; stops at Gate green)
 
 - schools/assets/plot.js gains an opt-in `square: true` (picture shaped from the window, longer span 360 viewBox units, margins kept; state() reports viewBox and box). Without it nothing changes; Y So Steep and d by dx verifiers pass unchanged. test-plot.py: 7 new checks and a plant.
