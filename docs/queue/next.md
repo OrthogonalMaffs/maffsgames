@@ -12,13 +12,6 @@ A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from
 Order: 1 PERCENTAGE-FLIP-ART; 2 AA-PHONE-FOLD-ADOPT (next batch of 3-5 games); 3 EXIT-CONTROL (next batch); 4 ANALYTICS-FIELDS (next batch); 5 EMAIL-ANSWERS-SPLIT; 6 TEST-ASSETS-LOCAL; 7 QUESTION-ID-BUILD (the pages left on scripts/question-id-warn.json; overnight lane exception, home's item).
 Rules: Small or Medium items only, from this list only. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
-## VOICE-INSTRUCTION: record Lend Me a Fiver's instruction line in the teacher's voice (lane: home; tier: Small; next home item when Jon is at his PC, todo 3.22)
-
-What: Jon, 21 Dec 2026: the instruction "Push the beads, then press the tick." must be in the recorded voice, not the device voice. Do todo 3.22 as written: generate it as a teacher-mood line with tools/voice/generate.py, add it to the generator's strings, drop the exemption in verify-lend-me-a-fiver.py's check_lines. Jon signs in to Google for the tool and signs out after (the sign-out command as last time). One line, so the spend is pennies.
-
-## UPDATES-DATE: an /updates/ line carries the date its PR merges (lane: home, owns AGENTS.md; tier: Small; next)
-
-What: Jon, 21 Dec 2026, 17:12 ("both please"). Three PRs written on 20 Dec merged after midnight (#1197, #1198, #1200), so their /updates/ lines said 20 Dec and today's changes looked like yesterday's; Project Claude corrected the three dates by hand. Add one AGENTS.md rule (at most 300 bytes; reason and history in canon §12): "Before merge-pr.py, the merging agent sets the PR's /updates/ line to the UK date of the merge, keeping its month section right." If a small, local check can catch a line dated before the PR's own first commit, add it to check-updates-months.py with a planted fault; if not, say so in the PR. Done when: the rule is in, check-context-size.py passes, merged.
 
 ## NUDGE-PHONE: Lend Me a Fiver's nudge never comes on Jon's phone (lane: cloud; tier: Shared, speak.js; after LMAF-PHONE)
 
