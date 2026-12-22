@@ -211,6 +211,8 @@ a.back-link:hover{color:var(--text)}
 
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 body.accessible p,body.accessible .prompt,body.accessible .fb-line{line-height:2;max-width:65ch}
 body.accessible .prompt .sum{line-height:1.2}
 /* Aa spaces out text, not mathematics: KaTeX keeps its own spacing. */
@@ -264,6 +266,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/fraction-input.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="How Many Parts?"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 </head>
 <body>
 <div class="container">

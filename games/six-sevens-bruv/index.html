@@ -118,6 +118,8 @@ body.playing .header{padding:.2rem 0 .5rem}body.playing .header h1{font-size:1.3
 .practise span{display:inline-block;margin:.15rem .25rem;padding:.1rem .5rem;border:1px solid var(--border);border-radius:6px;font-family:var(--font-num);color:var(--text)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .menu-info,body.accessible .fb-hint,body.accessible .note{line-height:2;max-width:65ch}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 /* Narrow screens: declared after the base rules above so they win. */
@@ -201,6 +203,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/progress.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Six Sevens, Bruv"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <script src="/schools/assets/large-screen.js" data-need="707" data-need-aa="884" data-pointer="none"></script>
 </head>
 <body>
