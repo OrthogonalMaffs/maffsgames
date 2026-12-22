@@ -27,7 +27,8 @@ improves, with Jon's ruling, never because of a new fault: "known-failures" (eac
 fails the gate: reported, never failed), "sideways" (each game with the sizes at which it scrolls sideways) and
 "unmeasurable" (the games this driver cannot measure, so they never read as passing). A failure not on its list, a
 listed entry that now passes or now measures, and an unmeasurable game not on its list each make the run exit 1. On a
-phone, Next below the fold is FAIL: reported, not a gate. Run in CI by .github/workflows/phone-fit-full.yml.
+phone, Next below the fold is FAIL: reported, not a gate, except in Aa at 375x667 and 390x844, where it is judged (the
+entry "375x667 next", against the "aa" known-failures list; AA-PHONE-FOLD-ADOPT, Jon's ruling C, 22 Dec 2026). Run in CI by .github/workflows/phone-fit-full.yml.
 
 For every game on the roster, at 320x568, 375x667 and 390x844, it loads the game
 (bare URL, so its default level), gets to the first question and records:
@@ -779,6 +780,8 @@ def gate_sizes(rows, mode="normal", picture=False):
     and 390x844; in Aa at 320x568, the recorded exception, the controls must START above the fold; an entry is the
     size, "320x568". Laptops (mode "laptop", ruling R2): at 1366x768 and 1280x720 the last answer control AND Next after
     a wrong answer end above the fold; an entry is the size and the control, "1280x720 option" or "1280x720 next".
+    In Aa on a phone (mode "aa", AA-PHONE-FOLD-ADOPT, Jon's ruling C, 22 Dec 2026) Next after a wrong answer must also end above
+    the fold at 375x667 and 390x844: the entry "375x667 next". At 320x568 it stays reported (WARN_AA), not judged.
     On a laptop a game with a start picture is measured twice on its start screen, as served and with the picture hidden
     (Jon, 12 Dec 2026): the entry "1280x720 start" is a failure only when Start ends above the fold without the picture
     and below it with it. Below the fold either way is a tall start screen (tall_sizes): reported, never judged. A game
@@ -802,6 +805,11 @@ def gate_sizes(rows, mode="normal", picture=False):
             bad = a["bottom"] > a["fold"]
         if bad:
             out.append(size_key(r))
+        # Aa on a phone (AA-PHONE-FOLD-ADOPT, Jon's ruling C, 22 Dec 2026): Next after a wrong answer must end above the fold at
+        # 375x667 and 390x844 too; an entry is the size and "next", as on a laptop. At 320x568 it stays reported, not judged.
+        n = r["wrong"]
+        if mode == "aa" and r["w"] in (375, 390) and n and n.get("found") and n["bottom"] > n["fold"]:
+            out.append(size_key(r) + " next")
     return out
 
 
@@ -1181,7 +1189,13 @@ def selftest():
         ("unmeasurable, not listed", gone, "aa", (), False, UNMEASURABLE_NEW),
         ("on the unmeasurable list but measured", fits, "normal", (), True, STALE),
         ("normal 320: Next below the fold (reported)", [row(320, 300, 400, 700), fits[1], fits[2]], "normal", (), False, "FAIL"),
-        ("Aa 375: Next below the fold (reported)", [fits[0], row(375, 300, 400, 700), fits[2]], "aa", (), False, "FAIL"),
+        ("Aa 375: Next below the fold, not listed", [fits[0], row(375, 300, 400, 700), fits[2]], "aa", (), False, HARD_FAIL),
+        ("Aa 390: Next below the fold, not listed", [fits[0], fits[1], row(390, 300, 400, 900)], "aa", (), False, HARD_FAIL),
+        ("Aa 375: Next below the fold, listed", [fits[0], row(375, 300, 400, 700), fits[2]], "aa", ("375x667 next",), False, KNOWN_FAIL),
+        ("Aa 375: listed Next entry that now fits", fits, "aa", ("375x667 next",), False, STALE),
+        ("Aa 375: listed Next at 375 only, 390 fails too", [fits[0], row(375, 300, 400, 700), row(390, 300, 400, 900)], "aa",
+         ("375x667 next",), False, HARD_FAIL),
+        ("normal 375: Next below the fold (reported, not judged)", [fits[0], row(375, 300, 400, 700), fits[2]], "normal", (), False, "FAIL"),
         ("Aa 320 scrolling sideways, not listed", [row(320, 300, 400, 500, sw=360), fits[1], fits[2]], "aa", (), False, HARD_FAIL),
     ]
     # The start screen is measured for the report, never judged (Jon's correction, 26 Oct 2026).

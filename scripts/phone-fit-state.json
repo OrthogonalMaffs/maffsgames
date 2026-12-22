@@ -109,10 +109,19 @@
       ]
     },
     "aa": {
+      "angle-ace": [
+        "375x667 next",
+        "390x844 next"
+      ],
       "better-value": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next"
+      ],
+      "boolean-blitz": [
+        "375x667 next",
+        "390x844 next"
       ],
       "chart-interrogator": [
         "320x568",
@@ -120,28 +129,50 @@
       ],
       "circle-theorem-spotter": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next",
+        "390x844 next"
       ],
       "complex-converter": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ],
       "constructions-lab": [
         "320x568",
         "375x667",
         "390x844"
       ],
+      "coordinate-geometry-dash": [
+        "375x667 next",
+        "390x844 next"
+      ],
       "correlation-or-coincidence": [
-        "375x667"
+        "375x667",
+        "375x667 next"
       ],
       "curling-friction": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next",
+        "390x844 next"
+      ],
+      "differentiation-duel": [
+        "375x667 next"
+      ],
+      "eigenvector-engine": [
+        "375x667 next"
       ],
       "equation-builder": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next"
+      ],
+      "estimation-golf": [
+        "375x667 next",
+        "390x844 next"
       ],
       "expectation-station": [
         "320x568",
@@ -155,40 +186,95 @@
         "375x667",
         "390x844"
       ],
+      "formula-forge": [
+        "375x667 next"
+      ],
+      "formula-unlocked": [
+        "375x667 next"
+      ],
+      "free-daily-pizza": [
+        "375x667 next"
+      ],
       "growth-and-decay": [
         "320x568",
         "375x667"
+      ],
+      "index-laws": [
+        "375x667 next"
+      ],
+      "its-on-sale": [
+        "375x667 next"
+      ],
+      "log-laws": [
+        "375x667 next"
       ],
       "maths-court": [
         "375x667",
         "390x844"
       ],
+      "matrix-crunch": [
+        "375x667 next"
+      ],
       "modular-battle": [
-        "320x568"
+        "320x568",
+        "375x667 next"
+      ],
+      "moments-master": [
+        "375x667 next"
+      ],
+      "normal-navigator": [
+        "375x667 next",
+        "390x844 next"
       ],
       "partial-fractions-duel": [
-        "375x667"
+        "375x667",
+        "375x667 next",
+        "390x844 next"
+      ],
+      "prime-or-composite": [
+        "375x667 next"
       ],
       "probability-paradox": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next",
+        "390x844 next"
+      ],
+      "proof-builder": [
+        "375x667 next",
+        "390x844 next"
+      ],
+      "proportion-blaster": [
+        "375x667 next"
       ],
       "quadratic-factoriser": [
         "320x568",
         "375x667",
         "390x844"
       ],
+      "scale-factor-scaling": [
+        "375x667 next"
+      ],
       "screening-room": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ],
       "shape-shifter": [
         "375x667"
       ],
+      "six-sevens-bruv": [
+        "375x667 next"
+      ],
+      "spot-the-error": [
+        "375x667 next"
+      ],
       "spot-the-muppet": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next"
       ],
       "stat-attack": [
         "320x568",
@@ -200,7 +286,8 @@
       ],
       "terrible-advice": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next"
       ],
       "test-the-claim": [
         "320x568",
@@ -210,6 +297,14 @@
       "think-of-a-number": [
         "320x568"
       ],
+      "trig-worms": [
+        "375x667 next",
+        "390x844 next"
+      ],
+      "truth-buster": [
+        "375x667 next",
+        "390x844 next"
+      ],
       "truth-will-set-you-free": [
         "320x568",
         "375x667",
@@ -218,12 +313,16 @@
       "word-problem-decoder": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ],
       "wrong-on-the-internet": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ]
     },
     "laptop": {
