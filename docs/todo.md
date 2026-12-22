@@ -20,7 +20,6 @@ This file's old START block (last updated 6 Oct 2026) is in `docs/history/todo-d
 |---|---|---|
 | 1.26 | **`regression-rumble` stays withdrawn (holding page) until Jon has played the rebuilt game.** The data is regenerated (REGRESSION-RUMBLE-DATA): every scenario's r, sums, line and answers are computed from generated points, and `scripts/verify-regression-rumble.py` is in CI. Owed: Jon plays `games/regression-rumble/_withdrawn.html`; relisting follows canon SR-21 (swap the holding page for the game, list it). The question count (LEDGER-B4-REGRESSION-RUMBLE) is separate. | **Jon** (play), then cloud lane |
 | 1.71 | **Glorious Gantt (`glorious-gantt`) is unlisted** (6 Oct 2026, for the tranche 4 audit's faults; Jon's rulings of 20:30, canon SR-20). It is rebuilt with a verifier and then relisted: queue item GANTT-REBUILD (Jon, 16 Dec 2026: relevant from Sept 2027). The full relist checklist, word for word: `docs/history/todo-done.md`, "Moved by TODO-S1-TIDY, 16 Dec 2026". | **either lane** (GANTT-REBUILD) |
-| PERCENTAGE-FLIP-ART | **`percentage-flip`: the cover's front two cards read as one sheet** (found in the new-look build, 11 Dec 2026). Redraw the cover so the two front cards are distinct cards (an edge, a gap or an offset each), in the new look's tokens. Artwork only; the game is unchanged. | cloud lane, art |
 
 ## 2. Leaderboard integrity — one widened contract, not five patches
 
