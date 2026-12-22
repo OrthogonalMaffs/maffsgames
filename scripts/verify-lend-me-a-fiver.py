@@ -263,8 +263,8 @@ def check_lines(html, fails):
     if not m:
         fails.append('LINES: the block is missing from the page')
         return
-    # BEAD-NUDGE: the one instruction line is a named constant, verbatim; it has no recording yet (todo VOICE-INSTRUCTION), so the
-    # device voice says it and check_voice's recording list (tools/voice/generate.py) deliberately does not include it.
+    # BEAD-NUDGE: the one instruction line is a named constant, verbatim. VOICE-INSTRUCTION: it is recorded like the other
+    # teacher lines, so check_voice's list (tools/voice/generate.py strings()) includes it.
     ins = re.search(r"var INSTRUCTION = '(.*?)';", html)
     if not ins or ins.group(1) != INSTRUCTION:
         fails.append('INSTRUCTION is not %r (%r)' % (INSTRUCTION, ins.group(1) if ins else None))
@@ -780,7 +780,8 @@ def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
                 if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
                     fail('timing (%s): the nudge showed while speech was under way' % label)
             def after_speech(page, label):
-                page.evaluate("window.__endAll()")
+                # the last held recording (the instruction, on a first question) ends with the device voice's last line
+                page.evaluate("window.__endAll(); { const f = window.__audioEnd; window.__audioEnd = null; if (f) f(); }")
                 adv(page, 4400)
                 if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
                     fail('timing (%s): the nudge showed less than 5 s after the speech stopped' % label)
@@ -793,8 +794,8 @@ def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
                 page.evaluate("window.__early = %s; window.__hold = %s" % (str(early).lower(), str(recs).lower()))
                 page.evaluate("LMF.ui.start('y1s1')")
                 page.wait_for_function("LMF.ui.ready()", timeout=8000)
-                if recs:      # the recordings play one after another; the instruction has none, so the device voice follows them
-                    page.evaluate("for (let i = 0; i < 6 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
+                if recs:      # the recordings play one after another (mood line, question, instruction): the first two end, the instruction is still being said
+                    page.evaluate("for (let i = 0; i < 2 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
                 under_way(page, label + ', first question')
                 after_speech(page, label + ', first question')
                 page.click('#showMe')

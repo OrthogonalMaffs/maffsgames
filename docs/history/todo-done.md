@@ -3,6 +3,18 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by PERCENTAGE-FLIP-ART, 22 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: the cover is Jon's approved picture of four separate cards (a quarter, a half, three-quarters, full).
+
+| PERCENTAGE-FLIP-ART | **`percentage-flip`: the cover's front two cards read as one sheet** (found in the new-look build, 11 Dec 2026). Redraw the cover so the two front cards are distinct cards (an edge, a gap or an offset each), in the new look's tokens. Artwork only; the game is unchanged. | cloud lane, art |
+
+## Moved by MAFFS-IT-PLOT-IT, 22 Dec 2026
+
+The build part of the row as it stood in `docs/todo.md`, word for word. Done: the game is merged unlisted (contract MAFFS-IT-PLOT-IT, cloud lane); what is still owed is in the row.
+
+| MAFFS-IT-PLOT-IT | **"Maffs It, Then Plot It, Bruv" (`maffs-it-then-plot-it-bruv`), a fresh GCSE and resit build** (Jon, 1 Dec 2026): complete a table of values, tap to place each point (snapped to the grid), the game draws the curve, then one question read from the graph. Stages: straight lines; quadratics (Foundation); cubics and y = 1/x (Higher); real-life. AQA A12. Feedback names (−2)² = −4. Joins the large-screen layer in its build (canon §7.5.9). Queued on the cloud lane after Y So Steep?. Spec: Project Claude. | Project Claude (spec, contract) |
+
 ## Moved by MONEY-UNITS, 18 Dec 2026
 
 The games' part of the row MONEY-THOUSANDS as it stood in `docs/todo.md`, word for word. Done: each of these boxes now shows its unit at the box through `MaffsAnswer.unitAfter` (Jon's ruling of 14 Dec 2026); the escape rooms' part stays on the row.
@@ -5169,3 +5181,7 @@ Moved by BEST-KEY-PER-LEVEL, 17 Dec 2026 (the row as it stood):
 Moved by EXIT-CONTROL (second batch), 18 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: formula-plug-in, better-value, new-shapes, shape-shifter (18 Dec 2026); the shared stage-exit control with data-game, data-leave and data-confirm. | cloud lane |
+
+Moved by EXIT-CONTROL (third batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: six-sevens-bruv, just-pythag-it-bruv, how-many-parts, take-a-walk, squared-squirrel (22 Dec 2026); the shared stage-exit control with its default leave (the page's own #againBtn) and data-confirm second-tap. | cloud lane |

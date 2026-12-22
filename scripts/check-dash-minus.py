@@ -32,7 +32,7 @@ import sys
 import plant_common as pc
 
 ROOT = Path(__file__).resolve().parent.parent
-SHARED = ('found-a-mark-templates.js', 'hc-factor-gen.js', 'percentages-money-generator.js', 'pie-chart-generator.js',
+SHARED = ('found-a-mark-templates.js', 'hc-factor-gen.js', 'plot-it-gen.js', 'percentages-money-generator.js', 'pie-chart-generator.js',
           'probability-generator.js', 'reading-charts-generator.js', 'y-so-steep-gen.js',
           'pie-game.js', 'probability-game.js', 'reading-charts-game.js')
 

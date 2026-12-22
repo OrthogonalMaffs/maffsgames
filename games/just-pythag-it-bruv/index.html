@@ -164,6 +164,8 @@ a.back-link:hover{color:var(--text)}
 
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 body.accessible p,body.accessible .prompt,body.accessible .fb-work{line-height:2;max-width:65ch}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -206,6 +208,8 @@ body.accessible p,body.accessible .prompt,body.accessible .fb-work{line-height:2
 <script src="../../schools/assets/calculator.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Just Pythag It, Bruv"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 </head>
 <body>
 <div class="container">

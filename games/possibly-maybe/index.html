@@ -97,6 +97,9 @@ a.back-link:hover{color:var(--text)}
 .fb{border-radius:12px;padding:.7rem .8rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.5rem}
 .fb.wrong{border-color:var(--wrong)}
 .fb.done{border-color:var(--correct)}
+.host{font-size:.92rem;line-height:1.4;font-style:italic;color:var(--text);margin:0 0 .35rem}
+.host b{font-style:normal;font-weight:700;color:var(--accent)}
+.host.host-start{text-align:center;margin:.2rem 0 .7rem}
 .fb-line{font-size:.95rem;line-height:1.45;padding:.35rem .65rem;border-left:3px solid var(--hint);border-radius:0 8px 8px 0}
 .fb.done .fb-line{border-left-color:var(--correct)}
 .worked{margin:0;padding:0 0 0 1.25rem;font-size:.9rem;line-height:1.45;color:var(--text)}
@@ -125,7 +128,7 @@ a.back-link:hover{color:var(--text)}
   .qtext{font-size:.96rem}
   .hud{padding:.2rem .5rem}
 }
-@media (max-height:700px){.qtext{font-size:.9rem;line-height:1.35}.fb{padding:.5rem .6rem;gap:.35rem}.worked{font-size:.84rem}.hud-label{display:none}.hud{padding:.1rem .5rem;margin-bottom:.3rem}.qcard{gap:.3rem}.ans-row{padding:0}.ask-line{min-height:1.2em}.ask-line h2{display:none}.container{padding:.4rem}}
+@media (max-height:700px){.host{font-size:.84rem;line-height:1.3;margin-bottom:.25rem}.qtext{font-size:.9rem;line-height:1.35}.fb{padding:.5rem .6rem;gap:.35rem}.worked{font-size:.84rem}.hud-label{display:none}.hud{padding:.1rem .5rem;margin-bottom:.3rem}.qcard{gap:.3rem}.ans-row{padding:0}.ask-line{min-height:1.2em}.ask-line h2{display:none}.container{padding:.4rem}}
 @media (max-height:680px){.qcard.fb-open.keyfig #figure{display:none}}
 @media (max-height:620px){.qtext{font-size:.86rem;line-height:1.3}.hud-val{font-size:.85rem}.hud{padding:0 .5rem}.msg,.ask-line{display:none}.opts .btn{min-height:42px;padding:.2rem .4rem;font-size:.86rem}}
 @media (max-height:620px){.fb-next{order:1}.fb>.worked-h,.fb>.worked{order:2}}
@@ -177,6 +180,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       <rect class="b0" x="104" y="14" width="40" height="40" rx="7"/><circle class="pip" cx="116" cy="26" r="3.5"/><circle class="pip" cx="124" cy="34" r="3.5"/><circle class="pip" cx="132" cy="42" r="3.5"/>
       <path class="b1" d="M182 54 l12 -20 l12 20 Z"/>
     </svg>
+    <p class="host host-start" id="hostStart" data-host="start"></p>
     <div class="panel menu-info">
       <p>Probability is a number from 0 (it cannot happen) to 1 (it must happen). Each stage starts with a worked example, then ten questions, easiest first.</p>
       <p>Type fractions in the two boxes, top and bottom: 2/4 counts the same as 1/2 unless the question asks for the simplest form. Decimals and whole numbers go in the box. No calculator needed.</p>
@@ -190,6 +194,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
   <div id="example" class="screen">
     <div class="qcard example" id="exCard">
       <div class="tag" id="exTag">Worked example</div>
+      <div class="host" id="exHost" data-host="intro"></div>
       <div class="qtext" id="exText"></div>
       <div class="charts" id="exFigure"></div>
       <ol class="steps" id="exSteps"></ol>
@@ -219,6 +224,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       <div class="final-score" id="resScore">0</div>
       <div class="final-of" id="resOf">marks</div>
       <div class="stats" id="resStats"></div>
+      <p class="host" id="resHost" data-host="results"></p>
       <div class="res-btns">
         <button class="btn solid" id="nextStageBtn" type="button">Next: Stage 2</button>
         <button class="btn" id="againBtn" type="button">Play this stage again</button>
@@ -241,6 +247,46 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- Pythagoras the hamster (lines approved by Jon, 21 Dec 2026; words only) ----------
+     One line above the game's own "Correct." or named-slip line, which is never changed. Right and wrong lines are
+     dealt from a shuffled deck, so none repeats in a run until its pool is used up. */
+  var LINES = {
+    start: "Hello. I'm Pythagoras. I'm 142% sure I'm good at this.",
+    intro: {
+      1: 'Probability goes from 0 to 1. I usually go to about 7.',
+      2: "The chance I escape today is 0.9, so the chance I don't is 0.1. Somehow it keeps being the 0.1.",
+      3: "I listed every outcome. Sunflower seed. That's the list.",
+      4: "I spun a spinner 10 times. I'm expecting to win 11.",
+      5: 'I climbed a tree diagram once. Fell off at the second branch.'
+    },
+    right: ["I was 142% sure you'd get that.", 'Sixty per cent of the time, that works every time.', "I'd give that a probability of 2.", 'Called it. Probably.',
+      "That's going in my cheek pouch.", 'Right! I knew that, eventually.', 'Even I got that one. Not first time, but even I.'],
+    wrong: ["Ooh. I'd have said the same. That's bad news for you.", "Don't worry. I've been wrong 0.7 times today already.", 'Not quite. Mine was wronger, if that helps.',
+      'Close. Hamster close. Which isn\'t very close.', 'I blame the spinner. Spinners are shifty.', 'Nearly. Have a seed and look at the working.'],
+    results: [
+      { min: 10, text: "Ten out of ten. I didn't work out the chance of that, but well done." },
+      { min: 7, text: "Very good. Better than me, and I've been practising since lunch." },
+      { min: 4, text: "Not bad. Have another go and I'll keep quiet. Probably." },
+      { min: 0, text: "Tough stage. Same again? I'll hold the seeds." }
+    ]
+  };
+  var decks = {};
+  function resetDecks() { decks = {}; }
+  // The next line from a pool: a shuffled deck, refilled (never starting on the line just dealt) when it runs out.
+  function deal(name) {
+    var pool = LINES[name], d = decks[name];
+    if (!d || !d.cards.length) {
+      var cards = pool.slice(), i, j, t;
+      for (i = cards.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = cards[i]; cards[i] = cards[j]; cards[j] = t; }
+      if (d && d.last !== undefined && cards.length > 1 && cards[cards.length - 1] === d.last) { t = cards[0]; cards[0] = cards[cards.length - 1]; cards[cards.length - 1] = t; }
+      d = decks[name] = { cards: cards, last: d && d.last };
+    }
+    d.last = d.cards.pop();
+    return d.last;
+  }
+  function said(text, which) { return '<div class="host" data-host="' + which + '"><b>Pythagoras:</b> ' + esc(text) + '</div>'; }
+  function resultsLine(score) { for (var i = 0; i < LINES.results.length; i++) if (score >= LINES.results[i].min) return LINES.results[i].text; return ''; }
   function touch() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function boardOf(n) { return 'stage-' + n; }
 
@@ -396,6 +442,8 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     return G.texify(line).split(/\\\(|\\\)/).map(function (part, i) { return i % 2 ? '<span class="glue">' + tex(part) + '</span>' : esc(part); }).join('');
   }
 
+  $('hostStart').innerHTML = '<b>Pythagoras:</b> ' + esc(LINES.start);
+
   function startStage(n, skipExample) {
     MaffsLock.newSession();
     stage = n;
@@ -403,6 +451,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     if (skipExample) { startQuestions(); return; }
     exQ = G.example(n); exAt = 0;
     show('example');
+    $('exHost').innerHTML = '<b>Pythagoras:</b> ' + esc(LINES.intro[n]);
     $('exTag').textContent = 'Stage ' + n + ': ' + G.STAGES[n].name + '. Worked example';
     $('exText').innerHTML = '<p>' + renderLine(exQ.stem) + '</p>';
     drawFigure($('exFigure'), exQ);
@@ -425,6 +474,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
   /* ---------- play ---------- */
   function startQuestions() {
     session = G.session(stage, Math.floor(Math.random() * 4294967296), PER);
+    resetDecks();
     qi = 0; marks = 0; answered = 0; rightCount = 0;
     show('game');
     $('hudStage').textContent = stage;
@@ -499,13 +549,13 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
       state = 'done';
       // "Correct." then, for a fraction typed in another form than the bank's, the equation joining them ("1/3 = 5/15"), then the working.
       var eo = fi && window.MaffsFractionFeedback ? MaffsFractionFeedback.echo(rawsIn[0], Q.key) : { tex: '' };
-      fb.innerHTML = '<div class="fb done"><div class="fb-line">Correct. ' + (eo.tex ? '<span class="glue" data-echo="1">' + tex(eo.tex) + '</span>. ' : '') + renderLine(Q.why) + '</div>' +
+      fb.innerHTML = '<div class="fb done">' + said(deal('right'), 'right') + '<div class="fb-line">Correct. ' + (eo.tex ? '<span class="glue" data-echo="1">' + tex(eo.tex) + '</span>. ' : '') + renderLine(Q.why) + '</div>' +
         '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last ? 'See results →' : 'Next →') + '</button></div></div>';
       MaffsLock.fresh(fb);
       $('nextBtn').focus();
     } else {
       state = 'wrong';
-      fb.innerHTML = '<div class="fb wrong"><div class="fb-line" data-help="reason">' + renderLine(r.why) + '</div><div class="fb-next"></div>' +
+      fb.innerHTML = '<div class="fb wrong">' + said(deal('wrong'), 'wrong') + '<div class="fb-line" data-help="reason">' + renderLine(r.why) + '</div><div class="fb-next"></div>' +
         '<div class="worked-h">How it goes</div><ol class="worked">' + workedLines(Q).map(function (l, i, all) { return '<li' + (i >= all.length - 2 ? ' class="why"' : '') + '>' + renderLine(l) + '</li>'; }).join('') + '</ol></div>';
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
     }
@@ -529,6 +579,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     $('resTitle').textContent = 'Stage ' + stage + ' done: ' + S.name;
     $('resScore').textContent = score;
     $('resOf').textContent = 'marks, out of ' + max;
+    $('resHost').innerHTML = '<b>Pythagoras:</b> ' + esc(resultsLine(score));
     $('resStats').innerHTML = '<b>' + rightCount + '</b> right out of <b>' + answered + '</b> answers' + (pb ? '<br>New personal best' : '');
     $('nextStageBtn').hidden = stage >= LAST;
     $('nextStageBtn').dataset.stage = stage + 1;
@@ -569,6 +620,7 @@ body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;
     ui: {
       state: function () { return state; },
       level: function () { return level; },
+      lines: function () { return JSON.parse(JSON.stringify(LINES)); },
       stage: function () { return stage; },
       question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
       score: function () { return marks; },
