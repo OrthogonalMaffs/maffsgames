@@ -76,6 +76,9 @@ Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 Claude Code, worktree ~/mg-pfa. Took the three files from the head of art/percentage-flip (af6b23b4: the cover at 1200 and 600 px wide and its source under docs/art/percentage-flip/), the picture Jon approved on 18 Dec: four separate cards on the table, filled a quarter, a half, three-quarters and full. Updated its `covers.json` entry (alt, idea, made) to describe it; the home, /op/, /essentials/ cards and the game's start picture already point at the same files, so nothing else derives from it. `apply-covers.py --check` OK. No /updates/ line (a picture on a card; the game itself is unchanged). Row PERCENTAGE-FLIP-ART moved word for word to docs/history/todo-done.md. Next: AA-PHONE-FOLD-ADOPT.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
+## 2026-12-22 (cloud): CLOSE-OUTS carried by AA-PHONE-FOLD-ADOPT's first commit
+PERCENTAGE-FLIP-ART (#1218) merged by merge-pr.py as a588ca5; main's run 51082387714 GREEN. No contract file to move.
+
 ## 2026-12-22 (cloud): CLOSE-OUTS carried by PERCENTAGE-FLIP-ART's first commit
 POSSIBLY-MAYBE-PYTHAGORAS (#1217) merged by merge-pr.py as 6b46145; main's run 51071888363 GREEN. No contract file to move.
 
