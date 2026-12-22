@@ -1335,7 +1335,8 @@ def selftest():
         st = json.load(fh)
     phone = {"%dx%d" % s for s in SIZES}
     laptop = {"%dx%d" % s for s in LAPTOP_SIZES}
-    allowed = {"normal": phone, "aa": phone, "laptop": {k + " " + c for k in laptop for c in ("option", "next", "start")}}
+    aa_next = {"%dx%d next" % s for s in SIZES if s[0] in (375, 390)}   # Next after a wrong answer, judged in Aa at the two phone sizes (AA-PHONE-FOLD-ADOPT)
+    allowed = {"normal": phone, "aa": phone | aa_next, "laptop": {k + " " + c for k in laptop for c in ("option", "next", "start")}}
     for mode in ("normal", "aa", "laptop"):
         for slug, sizes in st["known-failures"][mode].items():
             if not sizes or set(sizes) - allowed[mode]:
