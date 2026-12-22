@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by PERCENTAGE-FLIP-ART, 22 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: the cover is Jon's approved picture of four separate cards (a quarter, a half, three-quarters, full).
+
+| PERCENTAGE-FLIP-ART | **`percentage-flip`: the cover's front two cards read as one sheet** (found in the new-look build, 11 Dec 2026). Redraw the cover so the two front cards are distinct cards (an edge, a gap or an offset each), in the new look's tokens. Artwork only; the game is unchanged. | cloud lane, art |
+
 ## Moved by MAFFS-IT-PLOT-IT, 22 Dec 2026
 
 The build part of the row as it stood in `docs/todo.md`, word for word. Done: the game is merged unlisted (contract MAFFS-IT-PLOT-IT, cloud lane); what is still owed is in the row.
