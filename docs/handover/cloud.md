@@ -72,6 +72,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 Claude Code, worktree ~/mg-pmp. Pythagoras the hamster's lines (Jon's words, 21 Dec) in `games/possibly-maybe/index.html`: the start line on the menu, a stage intro above each worked example, one right or wrong line above the game's own "Correct." or named-slip line (a shuffled deck per run, so none repeats until its pool is used up), a results line by marks (10, 7-9, 4-6, 0-3). Words only; the game's own feedback lines are unchanged and the game stays unlisted. Each line shows after a "Pythagoras:" label so a student knows who is talking (my addition; remove it if Jon would rather not). Root cause: none (new content); class check: the pool-dealing is local to this page, no other game shares it. `scripts/verify-possibly-maybe.py` gains a `lines` unit against its own verbatim copy of Jon's text (menu, five intros above the example, right and wrong pools, above-the-game's-line order, no repeats, the four result bands) and six planted faults, all caught; the existing fold checks at six sizes pass with the extra line. Next: PERCENTAGE-FLIP-ART.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
+## 2026-12-22 (cloud): PERCENTAGE-FLIP-ART (Small tier, artwork only; branch claude/percentage-flip-art)
+Claude Code, worktree ~/mg-pfa. Took the three files from the head of art/percentage-flip (af6b23b4: the cover at 1200 and 600 px wide and its source under docs/art/percentage-flip/), the picture Jon approved on 18 Dec: four separate cards on the table, filled a quarter, a half, three-quarters and full. Updated its `covers.json` entry (alt, idea, made) to describe it; the home, /op/, /essentials/ cards and the game's start picture already point at the same files, so nothing else derives from it. `apply-covers.py --check` OK. No /updates/ line (a picture on a card; the game itself is unchanged). Row PERCENTAGE-FLIP-ART moved word for word to docs/history/todo-done.md. Next: AA-PHONE-FOLD-ADOPT.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-22 (cloud): CLOSE-OUTS carried by PERCENTAGE-FLIP-ART's first commit
+POSSIBLY-MAYBE-PYTHAGORAS (#1217) merged by merge-pr.py as 6b46145; main's run 51071888363 GREEN. No contract file to move.
+
 ## 2026-12-22 (cloud): CLOSE-OUTS carried by POSSIBLY-MAYBE-PYTHAGORAS's first commit
 MAFFS-IT-PLOT-IT (#1215) merged by merge-pr.py as 5f433ed; main's run 51057401037 GREEN. No contract file to move.
 
