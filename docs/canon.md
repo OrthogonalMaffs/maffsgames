@@ -3858,3 +3858,7 @@ Reason (Jon, 18 Dec). Hints were free and handed over answers, and conversion fa
 ## UPDATES-UNLISTED: an unlisted game is not announced (20 Dec 2026)
 
 Jon, 13:56: "an unlisted game is showing on the what's changed, we have not announced this game". The rule that a student-visible change adds an /updates/ line had no exception for unlisted games and nothing checked it; two lines named Lend Me a Fiver? and The Bracket Factor. Both removed. `check-updates-months.py` now fails a line that links or names a game in the roster's Unlisted section, except those listed before (`LISTED_ONCE`).
+
+## UPDATES-DATE: an /updates/ line carries the date its PR merges (22 Dec 2026)
+
+Jon, 21 Dec 2026, 17:12. Three PRs written on 20 Dec (#1197, #1198, #1200) merged after midnight, so their lines said 20 Dec and the day's changes looked like yesterday's; Project Claude corrected the dates by hand. AGENTS.md now says the merging agent sets the line's date to the UK date of the merge before running merge-pr.py, keeping the month section right (check-updates-months.py already fails a line outside its month). No check was added for "a line dated before the PR's first commit": the merge day is in the future when the checks run, and CI's shallow checkout holds no reliable first-commit date, so a check could only guess; the rule is a habit, like the other dated lines. Listing a game on a later day than its look sign-off is the same rule (BRACKET-LIST, #1216: "Look signed off 2026-12-20" stays, "Listed" takes the merge day).
