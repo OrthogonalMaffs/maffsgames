@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-22 (home): VOICE-INSTRUCTION: Lend Me a Fiver's instruction line is recorded
+
+"Push the beads, then press the tick." is now a teacher-mood recording (914383f1fef284e3.mp3, one line, under a penny, Jon signed in and out of Google for it); tools/voice/generate.py's strings() includes it and voice/index.json names it. verify-lend-me-a-fiver.py's exemption comment is gone and its timing test now releases two recordings and leaves the instruction playing. No wording changed. Jon is signed out (credentials revoked).
+
 ## 2026-12-21 (home): QUESTION-ID-BUILD batch 9 (branch claude/question-id-batch-9)
 
 - Nine more pages name their question (13 to 4 on the warn list). question_id: glorious-gantt (scenario id + node, e.g. CM_A1:e3), graph-sketcher (scenario id + question number), tax-theft (step id + the salary shown), the-perfect-prank (lock id), truth-will-set-you-free (index in the question library), who-ate-all-the-pies (stage:slot, the template), the-6-ps (its bank question id). question_text (hashed, never sent): trig-worms (the stem as shown), y-so-steep (the generator's item key + step id, because keys can pass 40 characters and Stage 2's stems repeat).

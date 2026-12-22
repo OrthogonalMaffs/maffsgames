@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-21T23:48:01Z",
+ "as_of": "2026-12-22T12:57:35Z",
  "games": {
   "3-gon-line-up": 76,
   "52dle": 58,
@@ -30,7 +30,7 @@
   "eigenvalue-extractor": 3,
   "eigenvector-engine": 62,
   "equation-builder": 27,
-  "equatle": 243,
+  "equatle": 281,
   "escape-big-school-begins": 1318,
   "escape-canteen-hack": 244,
   "escape-car-trap": 201,
@@ -110,7 +110,7 @@
   "standard-form-blitz": 328,
   "sums-in-disguise": 400,
   "surd-simplifier": 342,
-  "suvat": 25,
+  "suvat": 33,
   "take-a-walk": 40,
   "tax-theft": 514,
   "terrible-advice": 169,
@@ -132,5 +132,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44602
+ "total": 44648
 }
