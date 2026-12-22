@@ -2140,8 +2140,8 @@
    }
   },
   "games/bracket-factor/index.html": {
-   "need": 445,
-   "need_aa": 530,
+   "need": 486,
+   "need_aa": 570,
    "thresholds": [
     [
      "height",
@@ -2152,6 +2152,11 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
     ],
     [
      "width",
@@ -2180,7 +2185,8 @@
      1280
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -2194,10 +2200,10 @@
      null
     ],
     "variants": [],
-    "sessions": 3,
-    "questions": 18,
-    "answers": 18,
-    "wrong_answers": 18,
+    "sessions": 6,
+    "questions": 36,
+    "answers": 36,
+    "wrong_answers": 36,
     "tallest": {
      "what": "Next after an answer",
      "question": 2,
@@ -2211,10 +2217,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 3,
-     "questions": 18,
-     "answers": 18,
-     "wrong_answers": 18,
+     "sessions": 6,
+     "questions": 36,
+     "answers": 36,
+     "wrong_answers": 36,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
