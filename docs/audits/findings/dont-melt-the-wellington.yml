@@ -1,0 +1,10 @@
+# New escape room under WELLINGTON-ROOM, Jon, 21 Dec 2026.
+# Build checks are recorded in the PR report; this is not an independent audit.
+# Audit verdict and any finding/severity judgements await Project Claude's review.
+game: dont-melt-the-wellington
+audited:
+  tranche: none (Project Claude review pending)
+  head: pending
+  date: 2026-12-21
+  served: {}
+findings: []

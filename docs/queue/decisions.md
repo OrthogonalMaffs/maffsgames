@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-22 Project Claude: #1224 approved
+
+#1224 (PLOT-SHAPE) approved at 733b185 (Gate green, 98 passed, 2 skipped; 181d3c6 plus ba884e7, a one-line plant fix following the renamed MIN_PX, plus a main merge). Reviewed: plot.js's `square: true` is opt-in, the picture shaped from the window, VIEW and BOX exported unchanged, so Y So Steep and d by dx draw as before (both verifiers pass); the game fits the graph to the screen, the 22 px floor touch-only; split tables in Aa on a phone; the scroll line only when the box scrolls; windows hold the table, the read-off point and its legs plus one unit. Accepted departures: up to just under two units' margin on 16 stage-2 items with non-whole y; the smallest square 21.9 px at 1280x720 (desktop, no floor by design). No /updates/ line (unlisted). Merge with merge-pr.py.
+
 ## 2026-12-22 Project Claude: #1213 approved
 
 #1213 approved at 458f97b (Gate green, 56 passed, 4 skipped). Checked: the room merges unlisted (index.html and teacher.html noindex; no hub card, no front-page card, no sitemap url; canon §11.1 row Unlisted); lock mu's nine sets all serve a bigger panel; the three pictures are byte-identical to art/dont-melt-the-wellington's final set (win: Jon's door-shut re-roll); the approved prose unchanged. Gate-file and check changes covered by the contract's lane exception and the two rulings: scripts/check-canon-rooms.py (an Unlisted state: no hub card, page noindex) and scripts/test-escape-rating.py (skips a room only when Unlisted, noindex and without a hub card, all three; still prints its rating; an Unlisted room with a hub card fails). No /updates/ line until WELLINGTON-LIST. Merge with merge-pr.py; Jon plays it at /escape-rooms/dont-melt-the-wellington/ after.
