@@ -3,6 +3,12 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by MAFFS-IT-PLOT-IT, 22 Dec 2026
+
+The build part of the row as it stood in `docs/todo.md`, word for word. Done: the game is merged unlisted (contract MAFFS-IT-PLOT-IT, cloud lane); what is still owed is in the row.
+
+| MAFFS-IT-PLOT-IT | **"Maffs It, Then Plot It, Bruv" (`maffs-it-then-plot-it-bruv`), a fresh GCSE and resit build** (Jon, 1 Dec 2026): complete a table of values, tap to place each point (snapped to the grid), the game draws the curve, then one question read from the graph. Stages: straight lines; quadratics (Foundation); cubics and y = 1/x (Higher); real-life. AQA A12. Feedback names (−2)² = −4. Joins the large-screen layer in its build (canon §7.5.9). Queued on the cloud lane after Y So Steep?. Spec: Project Claude. | Project Claude (spec, contract) |
+
 ## Moved by MONEY-UNITS, 18 Dec 2026
 
 The games' part of the row MONEY-THOUSANDS as it stood in `docs/todo.md`, word for word. Done: each of these boxes now shows its unit at the box through `MaffsAnswer.unitAfter` (Jon's ruling of 14 Dec 2026); the escape rooms' part stays on the row.

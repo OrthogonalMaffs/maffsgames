@@ -153,6 +153,8 @@ MIGRATED = [
     "games/bracket-factor/index.html",
     # Contract LEND-ME-A-FIVER (18 Dec 2026): a new game joins the layer in the PR that adds it (canon 7.5.9).
     "games/lend-me-a-fiver/index.html",
+    # Contract MAFFS-IT-PLOT-IT (22 Dec 2026): a new game joins the layer in the PR that adds it (canon 7.5.9).
+    "games/maffs-it-then-plot-it-bruv/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
