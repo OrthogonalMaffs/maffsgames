@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-22 Project Claude: #1213 approved
+
+#1213 approved at 458f97b (Gate green, 56 passed, 4 skipped). Checked: the room merges unlisted (index.html and teacher.html noindex; no hub card, no front-page card, no sitemap url; canon §11.1 row Unlisted); lock mu's nine sets all serve a bigger panel; the three pictures are byte-identical to art/dont-melt-the-wellington's final set (win: Jon's door-shut re-roll); the approved prose unchanged. Gate-file and check changes covered by the contract's lane exception and the two rulings: scripts/check-canon-rooms.py (an Unlisted state: no hub card, page noindex) and scripts/test-escape-rating.py (skips a room only when Unlisted, noindex and without a hub card, all three; still prints its rating; an Unlisted room with a hub card fails). No /updates/ line until WELLINGTON-LIST. Merge with merge-pr.py; Jon plays it at /escape-rooms/dont-melt-the-wellington/ after.
+
 ## 2026-12-22 Project Claude: #1213, test-escape-rating.py may skip an unlisted room (covered)
 
 Yes. Teach scripts/test-escape-rating.py to leave out a room whose canon §11.1 row is Unlisted, whose page carries noindex and which has no hub card: all three, read from the same place check-canon-rooms reads them, so the two checks cannot disagree. Its rating is still computed and printed for the room (WELLINGTON-LIST will need it). Add a selftest plant: an unlisted room with a hub card still fails. This Gate-file change is covered by this contract's lane exception and will be named in "#1213 approved". Push it; post the head when the Gate is green.
