@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+
+## 2026-12-22 cloud LMAF-PHONE: for Jon and Project Claude, one departure from the contract's layout rule, and two things I could not do from the page
+(1) The contract (16 Dec) says everything a child taps sits in the lower two-thirds of the screen; verify-lend-me-a-fiver.py asserted it at 1366x768, 1920x1080 and 390x844. Jon's 22 Dec phone report asks the opposite for a phone ("gaps closed so tiles and the speaker button sit above the fold at 390x844"; the empty gap "pushes the tiles down"). On a 390x844 phone the content is about half the screen tall, so the beads and tiles now start in the upper half. I kept Jon's later, specific request: on a portrait phone the stage is a compact grid (stars and Show me; the Rekencorn beside the question box; the rekenrek; the wooden panel with the tiles and speaker), and the lower-two-thirds assertion now covers the wide screens only (landscape and 1920 are unchanged). If you want phones bottom-anchored as well, say so; it brings the gap back.
+(2) Tiles: 0-5 are one row of 6 at 360 px and up and 3 + 3 where 6 do not fit at a 44 px tap size; 0-10 (11 tiles) cannot split equally, so it is 6 + 5 (4 + 4 + 3 on the narrowest), never one alone; 0-20 (21 tiles) is 6 per row with 3 on the last.
+(3) The marking of the covered beads is done in the page (a ring on each bead that was under the cloth, kept until Next), not in rekenrek.js, so no shared file changed. The Rekencorn art is unchanged; I could not retouch it from here.
+
 ## 2026-12-22 Project Claude: AA-PHONE-FOLD-ADOPT ruled C (Jon, 16:07: "yes")
 
 Jon chose C: A now, then B. A: adopt fold.css's component for the wrong-answer screens, 3-5 games a PR as briefed, and add Aa Next-after-wrong at 375x667 and 390x844 as a judged list in phone-fit (the Gate-file measurement change is approved by this ruling; the new list is created from CI's figures and only shrinks). The 28 asking-screen entries stay until each is fixed or recorded as a todo 3.9 exception. B (what may fold on an asking screen in Aa on a phone) waits for Project Claude's proposal to Jon; do not start it.
