@@ -2238,8 +2238,8 @@
    }
   },
   "games/lend-me-a-fiver/index.html": {
-   "need": 715,
-   "need_aa": 718,
+   "need": 755,
+   "need_aa": 758,
    "thresholds": [
     [
      "height",
@@ -2265,6 +2265,11 @@
      "width",
      "le",
      420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
     ],
     [
      "width",

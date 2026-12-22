@@ -488,6 +488,9 @@ def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recording
     return ctx, page, errors
 
 
+RING_JS = """() => { const svg = document.querySelector('.rkbox.on svg.mrk'); if (!svg) return null;
+  return [...svg.querySelectorAll('.mrk-bead')].map((g, i) => g.querySelector('.lmf-ring') ? [Math.floor(i / 10), i % 10 + 1] : null).filter(Boolean); }"""
+
 ENC_STATE = {'last': None}
 
 
@@ -540,6 +543,10 @@ def play_run(page, bank_by_id, stage, mode, fails, said_check=True):
         lab = parse_label(page.evaluate(LABEL_JS), it['rows'])
         if lab != (it['show'] if it['rows'] == 2 else [it['show'][0], 0]):
             fails.append('%s (%s): after the answer the rekenrek shows %r, want %r' % (sid, 'right' if right else 'wrong', lab, it['show']))
+        rings = page.evaluate(RING_JS)
+        want_rings = [[it['cover'][0], b] for b in range(it['cover'][1], it['cover'][2] + 1)] if it.get('cover') else []
+        if rings != want_rings:
+            fails.append('%s (%s): the beads ringed on the reveal are %r, want exactly the covered ones %r' % (sid, 'right' if right else 'wrong', rings, want_rings))
         said = page.evaluate("window.__said")
         expect.append(right)
         if said_check:
@@ -654,6 +661,25 @@ def extras(base, bank, fails):
         if [e[0] for e in ev if e[0] == 'question_answered'] or page.evaluate("document.querySelectorAll('#stars .star:not(.off)').length"):
             fails.append('Show me: logged an answer or lit a star')
         ctx.close()
+        # Show me on a hiding item rings the beads that were under the cloth, as an answer does
+        ctx, page, errors = new_page(browser, base, 390, 844, voice=True)
+        page.evaluate("LMF.ui.start('r2')")
+        page.wait_for_function("LMF.ui.ready()", timeout=8000)
+        sid = page.evaluate("LMF.ui.state().id")
+        page.wait_for_timeout(700)
+        page.click('#showMe')
+        page.wait_for_selector('#nextRow:not([hidden])', timeout=3000)
+        it = by_id[sid]
+        want = [[it['cover'][0], b] for b in range(it['cover'][1], it['cover'][2] + 1)]
+        got = page.evaluate(RING_JS)
+        if got != want:
+            fails.append('Show me (%s): the beads ringed are %r, want the covered %r' % (sid, got, want))
+        settle(page)
+        page.click('#nextBtn')
+        page.wait_for_function("LMF.ui.ready()", timeout=8000)
+        if page.evaluate(RING_JS):
+            fails.append('a ring is left on the rekenrek after Next')
+        ctx.close()
         # No voice: the adult is told, the question is in large text, the speaker has a cross
         ctx, page, errors = new_page(browser, base, 1366, 768, voice=False)
         if page.evaluate("document.getElementById('voiceNote').hidden"):
@@ -664,8 +690,9 @@ def extras(base, bank, fails):
         if vis != [True, True]:
             fails.append('no voice: large question text %r / cross %r' % (vis[0], vis[1]))
         ctx.close()
-        # Layers: every tap target in the lower two-thirds of the stage; window and shelf clear of the rest
-        for vw, vh in ((1366, 768), (1920, 1080), (390, 844)):
+        # Layers: every tap target in the lower two-thirds of the stage; window and shelf clear of the rest. On the wide screens only: on a
+        # portrait phone the stage is a compact grid (LMAF-PHONE, Jon, 22 Dec 2026: tiles and speaker above the fold, no gap), checked by layout_checks.
+        for vw, vh in ((1366, 768), (1920, 1080)):
             ctx, page, errors = new_page(browser, base, vw, vh, voice=True)
             for stage in ('r2', 'y2s3', 'r6'):
                 page.evaluate("document.getElementById('menuBtn').click()")
@@ -690,6 +717,110 @@ def extras(base, bank, fails):
                 for g in got:
                     fails.append('layout %dx%d %s: %r' % (vw, vh, stage, g))
             ctx.close()
+        browser.close()
+
+
+# LMAF-PHONE (22 Dec 2026): the phone layout. Every stage of all three levels at four portrait sizes, in normal text and Aa: no two of
+# the question box, the Rekencorn, the rekenrek, the answer tiles, the wooden panel, the speaker and Show me overlap (the tiles, the
+# speaker and the tick or Next belong inside the panel); no text runs outside its box; no scroll sideways; the tiles are in rows of
+# equal count and never leave one alone; on a screen 780 px tall or more the tiles and the speaker are above the fold. The start
+# screen: no label spills over its level card and a card is no taller than its content.
+LAYOUT_SIZES = ((320, 568), (360, 780), (390, 844), (768, 1024))
+LAYOUT_JS = r"""() => {
+  const out = [], R = e => e.getBoundingClientRect();
+  const vis = e => e && e.offsetWidth > 0 && e.offsetHeight > 0 && !e.closest('[hidden]') && getComputedStyle(e).visibility !== 'hidden';
+  const parts = [];
+  const add = (name, e, inPanel) => { if (vis(e)) parts.push({ name: name, e: e, r: R(e), inPanel: !!inPanel }); };
+  add('stars', document.getElementById('stars')); add('question box', document.getElementById('qcard'));
+  add('Rekencorn', document.getElementById('corn')); add('rekenrek', document.querySelector('.rkbox.on'));
+  add('Show me', document.getElementById('showMe')); add('panel', document.querySelector('.below'));
+  add('speaker', document.getElementById('speakBtn'), true);
+  document.querySelectorAll('#track .num').forEach(e => add('tile ' + e.textContent, e, true));
+  document.querySelectorAll('#oe button').forEach(e => add('odd/even ' + e.dataset.val, e, true));
+  document.querySelectorAll('.act .big').forEach(e => add('button ' + (e.id || ''), e, true));
+  const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+    const a = parts[i], b = parts[j];
+    if ((a.name === 'panel' && b.inPanel) || (b.name === 'panel' && a.inPanel)) continue;
+    if (hit(a.r, b.r)) out.push(['overlap', a.name, b.name]);
+  }
+  const panel = parts.find(p => p.name === 'panel');
+  for (const p of parts) if (p.inPanel && panel && !(p.r.left >= panel.r.left - 1 && p.r.right <= panel.r.right + 1 && p.r.top >= panel.r.top - 1 && p.r.bottom <= panel.r.bottom + 1)) out.push(['outside the panel', p.name]);
+  for (const p of parts) if (p.r.left < -1 || p.r.right > innerWidth + 1) out.push(['outside the screen', p.name]);
+  // the text of each box stays in it
+  const text = [['#qtext', '#qcard'], ['#qpic', '#qcard'], ['#showMe', null], ['#track .num', null], ['#oe button', null], ['.act .big [aria-hidden]', '.big']];
+  for (const [sel, boxSel] of text) document.querySelectorAll(sel).forEach(e => {
+    if (!vis(e)) return;
+    const box = boxSel ? e.closest(boxSel) : e, b = R(box), rg = document.createRange(); rg.selectNodeContents(e);
+    const t = rg.getBoundingClientRect();
+    if (t.width && (t.left < b.left - 0.5 || t.right > b.right + 0.5 || t.top < b.top - 0.5 || t.bottom > b.bottom + 0.5)) out.push(['text outside its box', sel, e.textContent.trim().slice(0, 20)]);
+  });
+  // the tiles: rows of equal count, never one alone
+  const tiles = [...document.querySelectorAll('#track .num')].filter(vis);
+  if (tiles.length) {
+    const rows = {}; tiles.forEach(e => { const k = Math.round(R(e).top); rows[k] = (rows[k] || 0) + 1; });
+    const counts = Object.keys(rows).map(Number).sort((a, b) => a - b).map(k => rows[k]);
+    if (counts.length > 1 && counts[counts.length - 1] < 2) out.push(['a tile alone', counts.join('+')]);
+    if (counts.slice(0, -1).some(c => c !== counts[0])) out.push(['uneven rows', counts.join('+')]);
+    if (counts.length > 1 && counts[counts.length - 1] > counts[0]) out.push(['uneven rows', counts.join('+')]);
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(['scrolls sideways', document.documentElement.scrollWidth]);
+  if (innerHeight >= 780) for (const p of parts) if (p.inPanel && p.r.bottom > innerHeight - 44 + 1) out.push(['below the fold', p.name, Math.round(p.r.bottom)]);
+  return out;
+}"""
+MENU_JS = r"""() => {
+  const out = [], R = e => e.getBoundingClientRect();
+  document.querySelectorAll('.lvl').forEach(card => {
+    const c = R(card), kids = [...card.children].map(R);
+    card.querySelectorAll('span').forEach(sp => {
+      const rg = document.createRange(); rg.selectNodeContents(sp); const t = rg.getBoundingClientRect(), cs = getComputedStyle(card);
+      if (t.left < c.left + parseFloat(cs.borderLeftWidth) - 0.5 || t.right > c.right - parseFloat(cs.borderRightWidth) + 0.5) out.push(['label spills over its card', sp.textContent]);
+    });
+    const cs = getComputedStyle(card), top = Math.min(...kids.map(k => k.top)), bot = Math.max(...kids.map(k => k.bottom));
+    const slack = c.height - (bot - top) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth);
+    if (slack > 6) out.push(['card taller than its content', card.dataset.level, Math.round(slack)]);
+  });
+  document.querySelectorAll('.stage-btn').forEach(b => { const x = R(b); b.querySelectorAll('span').forEach(sp => { const rg = document.createRange(); rg.selectNodeContents(sp); const t = rg.getBoundingClientRect();
+    if (t.right > x.right + 0.5 || t.left < x.left - 0.5) out.push(['stage name outside its button', sp.textContent.slice(0, 20)]); }); });
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(['scrolls sideways', document.documentElement.scrollWidth]);
+  return out;
+}"""
+
+
+def layout_checks(base, bank, fails, size, html=None, stages=None, verbose=False):
+    """One viewport: the start screen at each level, then each stage's first item (twice for a stage with both one- and two-row items),
+    in normal text and Aa. `html` serves a planted page."""
+    from playwright.sync_api import sync_playwright
+    vw, vh = size
+    stages = stages or [m for ms in STAGES.values() for m in ms]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for aa in (False, True):
+            for voice in ((True, False) if (vw, vh) in ((320, 568), (390, 844)) and not aa else (True,)):
+                ctx, page, errors = new_page(browser, base, vw, vh, voice=voice, html=html, touch=True)
+                tag = '%dx%d%s%s' % (vw, vh, ' Aa' if aa else '', '' if voice else ' no voice')
+                if aa:
+                    page.evaluate("document.body.classList.add('accessible')")
+                for lvl in STAGES:
+                    page.click('.lvl[data-level="%s"]' % lvl)
+                    for g in page.evaluate(MENU_JS):
+                        fails.append('layout %s start screen %s: %r' % (tag, lvl, g))
+                for stage in stages:
+                    seen = set()
+                    for attempt in range(1 if len(set(i['rows'] for i in bank['items'] if i['mode'] == stage)) == 1 else 5):
+                        page.evaluate("document.getElementById('menuBtn').click()")
+                        page.evaluate("LMF.ui.start(%s)" % json.dumps(stage))
+                        page.wait_for_function("LMF.ui.ready()", timeout=8000)
+                        page.wait_for_timeout(350)
+                        rows = page.evaluate("document.querySelector('.rkbox.on').classList.contains('r1') ? 1 : 2")
+                        if rows in seen:
+                            continue
+                        seen.add(rows)
+                        for g in page.evaluate(LAYOUT_JS):
+                            fails.append('layout %s %s (%d-row): %r' % (tag, stage, rows, g))
+                if errors:
+                    fails.append('layout %s: page errors %r' % (tag, errors[:2]))
+                ctx.close()
         browser.close()
 
 
@@ -942,9 +1073,9 @@ def work_units(selftest):
     """The verifier's work units (SHARD-LEND-ME-A-FIVER, 21 Dec 2026): one per level of the stage plays, one for the nudge's
     checks, and in --selftest one per planted fault, so ci-groups.py can deal them into parts. The unit ids are the plans'
     keys; a unit never depends on another's result."""
-    units = ['bank'] + ['play ' + lvl for lvl in STAGES] + ['extras', 'nudge', 'recorded']
+    units = ['bank'] + ['play ' + lvl for lvl in STAGES] + ['extras', 'nudge', 'recorded'] + ['layout %dx%d' % sz for sz in LAYOUT_SIZES]
     if selftest:
-        units += ['plant: model', 'plant: a miscounted star'] + ['plant: ' + p[0] for p in NUDGE_PLANTS]
+        units += ['plant: model', 'plant: a miscounted star'] + ['plant: ' + p[0] for p in NUDGE_PLANTS] + ['plant: ' + p[0] for p in LAYOUT_PLANTS] + ['plant: ' + p[0] for p in RING_PLANTS]
     return units
 
 
@@ -979,6 +1110,10 @@ def run_all(verbose=False, selftest=False, shard=None):
             if 'recorded' in mine:
                 with unit('recorded'):
                     recorded(base, bank, fails)
+            for sz in LAYOUT_SIZES:
+                if 'layout %dx%d' % sz in mine:
+                    with unit('layout %dx%d' % sz):
+                        layout_checks(base, bank, fails, sz)
             if selftest:
                 ok = plants(base, bank, mine, unit)
         finally:
@@ -1065,7 +1200,52 @@ def plants(base, bank, mine=None, unit=None):
             hit = [x for x in f]
             print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
             ok = ok and bool(hit)
+    for name, css, size, stages, key in LAYOUT_PLANTS:
+        if not run('plant: ' + name):
+            continue
+        with unit('plant: ' + name):
+            if html.count('</style>') != 1:
+                print('  self-test %-58s *** CANNOT PLANT ***' % name)
+                ok = False
+                continue
+            f = []
+            layout_checks(base, bank, f, size, html=html.replace('</style>', css + '\n</style>'), stages=stages)
+            hit = [x for x in f if key in x]
+            print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
+    for name, before, after in RING_PLANTS:
+        if not run('plant: ' + name):
+            continue
+        with unit('plant: ' + name):
+            if html.count(before) != 1:
+                print('  self-test %-58s *** CANNOT PLANT ***' % name)
+                ok = False
+                continue
+            f = []
+            play(base, bank, f, html=html.replace(before, after), only={'r2'})
+            hit = [x for x in f if 'ringed' in x]
+            print('  self-test %-58s %s' % (name, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+            ok = ok and bool(hit)
     return ok
+
+
+# LMAF-PHONE plants: (name, css added to the page, viewport, stages, the failure it must produce)
+LAYOUT_PLANTS = [
+    ('the Rekencorn under the question box', '.corn{margin-right:-60px}', (390, 844), ['r2'], 'overlap'),
+    ('the tiles lifted off the panel onto the rekenrek', '.track{transform:translateY(-90px)}', (390, 844), ['r2'], 'outside the panel'),
+    ('a lone tile on its own row', '.track{grid-template-columns:repeat(5,minmax(0,1fr))!important}', (390, 844), ['r2'], 'a tile alone'),
+    ('a level label spilling over its card', '.lvl span{white-space:nowrap!important;font-size:2.6rem!important}', (320, 568), ['r1'], 'spills'),
+    ('a level card taller than its content', '.lvl{min-height:140px!important}', (390, 844), ['r1'], 'taller'),
+    ('the speaker over the tiles', '.speak{position:relative;top:-70px}', (390, 844), ['r2'], 'overlap'),
+    ('Show me over the question box', '.showme{position:relative;top:55px}', (390, 844), ['r2'], 'overlap'),
+    ('a gap that pushes the tiles below the fold', '.rkzone{padding-bottom:520px!important}', (390, 844), ['r2'], 'below the fold'),
+    ('text running out of the question box', '.qpic{font-size:4rem!important;white-space:nowrap}', (320, 568), ['y2s1'], 'text outside'),
+]
+RING_PLANTS = [
+    ('the rings on the wrong beads (the first h, not the covered)', "for (var i = item.cover[1]; i <= item.cover[2]; i++) {", "for (var i = 1; i <= item.cover[2] - item.cover[1] + 1; i++) {"),
+    ('no rings on the reveal', "rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]); markHidden();\n    document.querySelectorAll('#track .num, #oe button').forEach(function (b) {\n      b.classList.toggle('is-answer', String(item.answer) === b.dataset.val);\n    });",
+     "rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]);\n    document.querySelectorAll('#track .num, #oe button').forEach(function (b) {\n      b.classList.toggle('is-answer', String(item.answer) === b.dataset.val);\n    });"),
+]
 
 
 NUDGE_PLANTS = [
