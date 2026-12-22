@@ -55,8 +55,6 @@ GAME = ROOT / 'games' / SLUG / 'index.html'
 GEN = ROOT / 'schools' / 'assets' / 'plot-it-gen.js'
 PHONE, DESK = (375, 667), (1366, 768)
 MIN_PX = 22
-VIEW = (480, 340)
-BOX = (46, 28, 364, 280)
 FLOORS = {1: 48, 2: 48, 3: 48, 4: 48}
 
 
@@ -345,13 +343,13 @@ def type_keys(page, cell, text):
 def tap_crossing(page, x, y, off=(0.0, 0.0), touch=True):
     """Tap the grid at (x + off) and (y + off), in graph units, scrolling the graph to it first."""
     xy = page.evaluate("""([x, y, ox, oy]) => { const sc = document.getElementById('figScroll'), svg = document.querySelector('#figPlot svg');
-        const pl = MaffsPlot.BOX, st = svg.querySelector('[data-x0]'); const wa = ['data-x0', 'data-x1', 'data-y0', 'data-y1']; 
+        const cr = svg.querySelector('clipPath rect'), pl = ['x', 'y', 'width', 'height'].map(a => +cr.getAttribute(a)), vbw = svg.viewBox.baseVal.width, vbh = svg.viewBox.baseVal.height; const wa = ['data-x0', 'data-x1', 'data-y0', 'data-y1']; 
         const w = (MPI.ui.question().win); const vx = pl[0] + (x + ox - w.x[0]) / (w.x[1] - w.x[0]) * pl[2], vy = pl[1] + (w.y[1] - (y + oy)) / (w.y[1] - w.y[0]) * pl[3];
-        const r0 = svg.getBoundingClientRect(); const sx = r0.width / 480, sy = r0.height / 340;
+        const r0 = svg.getBoundingClientRect(); const sx = r0.width / vbw, sy = r0.height / vbh;
         const target = {left: vx * sx - sc.clientWidth / 2, top: vy * sy - sc.clientHeight / 2};
         sc.scrollLeft = Math.max(0, target.left); sc.scrollTop = Math.max(0, target.top);
         sc.scrollIntoView({block: 'center'});
-        const r = svg.getBoundingClientRect(); return [r.left + vx * r.width / 480, r.top + vy * r.height / 340]; }""", [x, y, off[0], off[1]])
+        const r = svg.getBoundingClientRect(); return [r.left + vx * r.width / vbw, r.top + vy * r.height / vbh]; }""", [x, y, off[0], off[1]])
     if touch:
         page.touchscreen.tap(xy[0], xy[1])
     else:
@@ -565,11 +563,40 @@ def go_next(page, st_now):
         page.evaluate('document.querySelector(".fb-next button").click()')
 
 
-SWEEP_JS = """() => { const out = []; const sc = document.getElementById('figScroll');
+SWEEP_JS = """() => { const out = [];
   for (let s = 1; s <= 4; s++) { const n = MaffsPlotIt.bank(s).length;
     for (let i = 0; i < n; i++) { MPI.ui.load(s, i, 1); const q = MPI.ui.question(), svg = document.querySelector('#figPlot svg');
-      const r = svg.getBoundingClientRect(), w = q.win;
-      out.push([q.key, r.width * (364 / 480) / (w.x[1] - w.x[0]), r.height * (280 / 340) / (w.y[1] - w.y[0]), document.documentElement.scrollWidth - window.innerWidth]); } }
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, gx = Array.from(svg.querySelectorAll('[data-grid="x"]')).map(l => +l.getAttribute('x1')), gy = Array.from(svg.querySelectorAll('[data-grid="y"]')).map(l => +l.getAttribute('y1'));
+      out.push([q.key, r.width / vb.width * Math.abs(gx[1] - gx[0]), r.height / vb.height * Math.abs(gy[1] - gy[0]), document.documentElement.scrollWidth - window.innerWidth]); } }
+  return out; }"""
+
+# Every item at the plot step and the read step in a window the size of a laptop or a desktop: the picture does not scroll
+# (the box that holds it, or the page sideways) and its grid squares are square.
+FIT_JS = """() => { const out = []; const sc = document.getElementById('figScroll');
+  for (let s = 1; s <= 4; s++) { const n = MaffsPlotIt.bank(s).length;
+    for (const step of [0, 1, 2]) for (let i = 0; i < n; i++) { MPI.ui.load(s, i, step);
+      if (document.getElementById('figure').getAttribute('data-state') === 'none') continue;
+      const q = MPI.ui.question(), svg = document.querySelector('#figPlot svg');
+      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, gx = Array.from(svg.querySelectorAll('[data-grid="x"]')).map(l => +l.getAttribute('x1')), gy = Array.from(svg.querySelectorAll('[data-grid="y"]')).map(l => +l.getAttribute('y1'));
+      out.push([q.key + ' step ' + (step + 1), r.width / vb.width * Math.abs(gx[1] - gx[0]), r.height / vb.height * Math.abs(gy[1] - gy[0]),
+        sc.scrollWidth - sc.clientWidth, sc.scrollHeight - sc.clientHeight, document.documentElement.scrollWidth - window.innerWidth,
+        r.bottom - window.innerHeight, document.getElementById('figKey').textContent]); } }
+  return out; }"""
+
+# Every item's table at the first step and, marked wrong, in the feedback: no cell cut off or out of view sideways, no scroll
+# inside the table's wrapper, every box still 44 px.
+TABLE_JS = """() => { const out = [];
+  function look(where, key) { const wr = document.querySelector(where + ' .vt-wrap'); if (!wr) return;
+    const bad = []; if (wr.scrollWidth > wr.clientWidth + 1) bad.push('scrolls sideways by ' + (wr.scrollWidth - wr.clientWidth));
+    const wl = wr.getBoundingClientRect(); wr.querySelectorAll('th,td').forEach(c => { const r = c.getBoundingClientRect();
+      if (r.right > window.innerWidth + 0.5 || r.left < -0.5 || r.right > wl.right + 0.5 || r.left < wl.left - 0.5) bad.push('a cell is cut off at ' + Math.round(r.right));
+      const inp = c.querySelector('input.cell'); if (inp) { const ir = inp.getBoundingClientRect(); if (ir.width < 43.5 || ir.height < 43.5) bad.push('a box is ' + Math.round(ir.width) + ' x ' + Math.round(ir.height)); } });
+    const want = MPI.ui.question().xs.length;
+    if (wr.querySelectorAll('th:not(.rowh)').length !== want) bad.push('the table holds ' + wr.querySelectorAll('th:not(.rowh)').length + ' columns, not ' + want);
+    if (bad.length) out.push([key + ' ' + where, bad[0]]); }
+  for (let s = 1; s <= 4; s++) { const n = MaffsPlotIt.bank(s).length;
+    for (let i = 0; i < n; i++) { MPI.ui.load(s, i, 0); const key = MPI.ui.question().key; look('#answer', key);
+      MPI.ui.answer(false); look('#feedback', key); } }
   return out; }"""
 
 
@@ -586,6 +613,35 @@ def sweep(page, out, info):
     info['sweep'] = worst
 
 
+def fit(page, size, out, info):
+    worst = 999
+    bad = 0
+    for key, ux, uy, sw, sh, over, below, note in page.evaluate(FIT_JS):
+        worst = min(worst, ux, uy)
+        why = None
+        if abs(ux - uy) > 0.6:
+            why = 'its grid squares are %.1f px across and %.1f high' % (ux, uy)
+        elif sw > 1 or sh > 1:
+            why = 'the graph box scrolls (%d px sideways, %d px down)' % (sw, sh)
+        elif over > 0:
+            why = 'the page scrolls sideways by %d px' % over
+        elif size[0] >= 1100 and below > 1:
+            why = 'the picture runs %d px below the window' % below
+        elif 'Scroll the graph' in note:
+            why = 'it says "Scroll the graph" though nothing scrolls'
+        if why:
+            bad += 1
+            if bad <= 3:
+                out.append('%s at %dx%d: %s' % (key, size[0], size[1], why))
+    info.setdefault('fit', []).append((size, worst))
+
+
+def tables(page, size, out, info):
+    for key_where, why in page.evaluate(TABLE_JS)[:3]:
+        out.append('%s at %dx%d in Aa: %s' % (key_where, size[0], size[1], why))
+    info.setdefault('tables', []).append(size)
+
+
 def check(html, gen, units, out, sample=False):
     from playwright.sync_api import sync_playwright
     info = {}
@@ -597,6 +653,13 @@ def check(html, gen, units, out, sample=False):
                     br, page, errs = open_page(pw, base, html, gen, PHONE)
                     try:
                         check_bank(page, out, info)
+                    finally:
+                        br.close()
+                elif u.startswith('fit ') or u.startswith('tables '):
+                    size = tuple(int(v) for v in u.split()[1].split('x'))
+                    br, page, errs = open_page(pw, base, html, gen, size, aa=u.endswith('Aa'))
+                    try:
+                        (fit if u.startswith('fit ') else tables)(page, size, out, info)
                     finally:
                         br.close()
                 elif u.startswith('sweep'):
@@ -620,7 +683,8 @@ def check(html, gen, units, out, sample=False):
     return info
 
 
-UNITS = ['bank', 'sweep 375x667', 'play 375x667', 'play 1366x768', 'play 375x667 Aa']
+UNITS = ['bank', 'sweep 375x667', 'fit 1280x720', 'fit 1366x768', 'fit 1920x1080', 'fit 960x1040', 'tables 390x844 Aa', 'tables 360x780 Aa',
+         'play 375x667', 'play 1366x768', 'play 375x667 Aa']
 
 # (what, target, [(old, new)], the unit it needs, the pattern its finding must match)
 PLANTS = [
@@ -678,8 +742,17 @@ PLANTS = [
     ('no board entry', 'page',
      [("function boardOf(n) { return n >= 1 && n <= LAST ? 'stage-' + n : null; }", "function boardOf(n) { return null; }")],
      'play 375x667', r'board entries \[\], one to stage-'),
+    ('the graph drawn without square squares', 'page',
+     [("var o = { x: win.x, y: win.y, square: true,", "var o = { x: win.x, y: win.y,")],
+     'fit 1280x720', r'grid squares are [\d.]+ px across and'),
+    ('the picture not sized to the height left', 'page',
+     [("availH = Math.max(240, Math.floor(toPage(window.innerHeight - top) - keyH - 28))", "availH = 99999")],
+     'fit 1280x720', r'below the window|scrolls'),
+    ('a table too wide left to scroll', 'page',
+     [("    while (parts < cols.length && wrap.scrollWidth > wrap.clientWidth + 1) layout(++parts);", "")],
+     'tables 360x780 Aa', r'scrolls sideways|cut off'),
     ('the grid squeezed below 22 px', 'page',
-     [("var MIN_PX = 22,", "var MIN_PX = 6,")],
+     [("var MIN_PX = 22;", "var MIN_PX = 6;")],
      'sweep 375x667', r'a grid square is \d+\.\d px across at 375 px'),
     ('a control under 44 px', 'page',
      [("input.cell{width:2.75rem;height:2.75rem;", "input.cell{width:2.75rem;height:1.9rem;")],
@@ -742,6 +815,10 @@ def main():
         print('%s: %d items of the four stages: every table value, read-off answer and interval, answer mark and named slip recomputed from the printed formula' % (SLUG, info['bank'][0]))
     if 'sweep' in info:
         print('%s: every item of every bank drawn at 375 x 667: the smallest grid square is %.1f px across (at least %d)' % (SLUG, info['sweep'], MIN_PX))
+    for size, worst in info.get('fit', []):
+        print('%s: every item at its plot and read steps at %dx%d: square grid squares (smallest %.1f px), no scrollbar on the graph or the page' % (SLUG, size[0], size[1], worst))
+    for size in info.get('tables', []):
+        print('%s: every item\'s table and its marked copy at %dx%d in Aa: no cell cut off, no scroll inside the table' % (SLUG, size[0], size[1]))
     for w in info.get('played', []):
         print('%s: a round of each stage played at %s (table typed, points tapped and snapped, curve read back, right and wrong marked)' % (SLUG, w))
     ok = selftest(html, gen, [p for p in PLANTS if 'plant: ' + p[0] in mine], shard)

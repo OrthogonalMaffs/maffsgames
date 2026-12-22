@@ -73,6 +73,7 @@ a.back-link:hover{color:var(--text)}
 /* The table of values: x along the top, y under it; a blank cell is a box, a given one is a number. 44 px a column on a phone
    so seven columns and the row heads fit 375 px; each box is a keypad target. */
 .vt-wrap{overflow-x:auto;max-width:100%}
+.vt-wrap table.vt+table.vt{margin-top:.5rem}
 table.vt{border-collapse:collapse;margin:0 auto;font-family:var(--font-num);font-weight:700;font-size:1.05rem}
 table.vt th,table.vt td{border:1px solid var(--axis);text-align:center;min-width:44px;height:44px;padding:0 .15rem}
 table.vt th{background:var(--accent-dim);color:var(--text)}
@@ -102,6 +103,7 @@ input.cell:focus,input.cell.mk-active{border-color:var(--accent);outline:2px sol
 .figure{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:0}
 .figure[data-state="none"]{display:none}
 .fig-scroll{width:100%;max-width:560px;overflow:auto;border-radius:10px;-webkit-overflow-scrolling:touch}
+.fig-scroll:not(.tall){overflow:visible}
 .fig-scroll.tall{max-height:min(68vh,460px);border:1px dashed var(--border)}
 .fig-plot{margin:0 auto;touch-action:pan-x pan-y}
 .fig-plot.tap{cursor:crosshair}
@@ -285,23 +287,29 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   })();
 
   /* ---------- the graph ---------- */
-  // The plotter's box is 364 by 280 viewBox units in a 480 by 340 picture. A grid square is never drawn under MIN_PX across:
-  // a taller or wider window makes the picture bigger and the box that holds it scrolls.
-  var MIN_PX = 22, VW = 480, BW = 364, BH = 280;
+  // The plotter draws a square-gridded picture shaped from the window (square: true), so a tall window gives a tall picture. It is
+  // sized to the space it has: the largest picture that fits the graph column's width and the height left under the HUD, so it
+  // does not scroll on a laptop or desktop. A grid square is never drawn under MIN_PX across on a touch screen (pointer: coarse),
+  // where a tall window is scrolled instead.
+  var MIN_PX = 22;
   function wide() { return !!(window.matchMedia && matchMedia('(min-width:1100px)').matches); }
   function toPage(px) { return window.MaffsLargeScreen ? MaffsLargeScreen.toPage(px) : px; }
   function sizePlot(win) {
-    var sx = win.x[1] - win.x[0], sy = win.y[1] - win.y[0];
-    var unitVb = Math.min(BW / sx, BH / sy);
-    var need = Math.ceil(MIN_PX * VW / unitVb);
-    var box = $('figScroll'), avail = Math.floor(box.clientWidth || 340);
-    var w = Math.max(need, avail > 0 ? Math.min(avail, 560) : need);
-    $('figPlot').style.width = w + 'px';
-    box.classList.toggle('tall', need > avail + 1);
-    return w;
+    var st = plot.state(), vw = st.viewBox[0], vh = st.viewBox[1];
+    var unitVb = st.box[2] / (win.x[1] - win.x[0]);              // viewBox units in one grid square
+    var box = $('figScroll'), hud = document.querySelector('.hud');
+    var top = (hud ? hud.getBoundingClientRect().bottom : 0) + (window.pageYOffset || 0);
+    var keyH = 48;                                                // the key line under the picture
+    var availW = Math.floor(box.clientWidth || 340), availH = Math.max(240, Math.floor(toPage(window.innerHeight - top) - keyH - 28));
+    var k = Math.min(availW / vw, availH / vh);                  // pixels in one viewBox unit
+    var floor = touch() ? MIN_PX / unitVb : 0;
+    if (k < floor) k = floor;
+    $('figPlot').style.width = Math.round(vw * k) + 'px';
+    box.classList.toggle('tall', vw * k > availW + 1 || vh * k > availH + 1);
+    return vw * k;
   }
   function freshPlot(win, aria) {
-    var o = { x: win.x, y: win.y, ticks: 'num', grid: 1, xLabel: Q.xv, yLabel: Q.yv, aria: aria };
+    var o = { x: win.x, y: win.y, square: true, ticks: 'num', grid: 1, xLabel: Q.xv, yLabel: Q.yv, aria: aria };
     if (plot) plot.reset(o); else plot = MaffsPlot.create($('figPlot'), o);
     sizePlot(win);
     return plot;
@@ -313,7 +321,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (!svg || !svg.getScreenCTM) return null;
     var p = svg.createSVGPoint(); p.x = ev0.clientX; p.y = ev0.clientY;
     var m = p.matrixTransform(svg.getScreenCTM().inverse()), win = Q.win;
-    var L = 46, T = 28;
+    var bx = plot.state().box, L = bx[0], T = bx[1], BW = bx[2], BH = bx[3];
     var gx = win.x[0] + (m.x - L) / BW * (win.x[1] - win.x[0]), gy = win.y[1] - (m.y - T) / BH * (win.y[1] - win.y[0]);
     var x = Math.round(gx), y = Math.round(gy);
     if (x < win.x[0] || x > win.x[1] || y < win.y[0] || y > win.y[1]) return null;
@@ -399,17 +407,46 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     });
     return '<div class="vt-wrap"><table class="vt" aria-label="Table of values">' + top + '</tr>' + bot + '</tr></table></div>';
   }
+  // A table that would not fit its column is cut into stacked tables (x -3 to 0, then 1 to 3), each still a row of x over a row of y
+  // with every box a 44 px target: measured, never a hidden sideways scroll. Safe to run again after a resize or Aa.
+  function fitTable(root) {
+    var wrap = root && root.querySelector('.vt-wrap');
+    if (!wrap) return;
+    var tables = Array.prototype.slice.call(wrap.querySelectorAll('table.vt'));
+    if (!tables.length) return;
+    var heads = [tables[0].rows[0].cells[0].cloneNode(true), tables[0].rows[1].cells[0].cloneNode(true)], cols = [];
+    tables.forEach(function (t) { for (var j = 1; j < t.rows[0].cells.length; j++) cols.push([t.rows[0].cells[j], t.rows[1].cells[j]]); });
+    function layout(parts) {
+      var per = Math.ceil(cols.length / parts);
+      wrap.innerHTML = '';
+      for (var a = 0; a < cols.length; a += per) {
+        var nt = document.createElement('table'); nt.className = 'vt';
+        nt.setAttribute('aria-label', a ? 'Table of values, continued' : 'Table of values');
+        var r0 = nt.insertRow(), r1 = nt.insertRow();
+        r0.appendChild(heads[0].cloneNode(true)); r1.appendChild(heads[1].cloneNode(true));
+        cols.slice(a, a + per).forEach(function (c) { r0.appendChild(c[0]); r1.appendChild(c[1]); });
+        wrap.appendChild(nt);
+      }
+    }
+    var parts = 1;
+    layout(1);
+    while (parts < cols.length && wrap.scrollWidth > wrap.clientWidth + 1) layout(++parts);
+  }
+  function fitTables() { ['answer', 'soFar', 'feedback'].forEach(function (id) { var el = $(id); if (el && el.querySelector('.vt-wrap')) fitTable(el); }); }
+  window.addEventListener('resize', function () { fitTables(); if (plot && Q && $('figure').getAttribute('data-state') !== 'none') sizePlot(Q.win); });
   function soFar() {
     var el = $('soFar');
     if (si === 0) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     el.innerHTML = tableHtml(false, null);
+    fitTable(el);
   }
   function buildTable() {
     $('instr').textContent = 'Type the missing ' + Q.yv + ' values';
     $('answer').innerHTML = tableHtml(true, null) +
       '<p class="box-help">Type each missing value. Use − for a negative number.</p><p class="box-msg" id="boxMsg" aria-live="polite" hidden></p>' +
       '<div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
+    fitTable($('answer'));
     cells = Array.prototype.slice.call($('answer').querySelectorAll('input.cell'));
     mountKeys(cells, { minus: true });
     setFigure(wide() ? 'empty' : 'none', '');
@@ -426,7 +463,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     noKeys();
     setFigure('plot', '');
     freshPlot(Q.win, 'Graph to plot ' + Q.eq.replace(/\\frac\{(-?\d+)\}\{x\}/, '$1 over x').replace(/\^/g, ' to the power ') + ' on axes ' + Q.xv + ' and ' + Q.yv);
-    setFigure('plot', 'Points to plot: ' + Q.xs.length + ($('figScroll').classList.contains('tall') ? '. Scroll the graph to reach all of it.' : '.'));
+    var fs = $('figScroll'), scrolls = fs.scrollWidth > fs.clientWidth + 1 || fs.scrollHeight > fs.clientHeight + 1;
+    setFigure('plot', 'Points to plot: ' + Q.xs.length + (scrolls ? '. Scroll the graph to reach all of it.' : '.'));
     $('figPlot').classList.add('tap');
     plotClear();
     renderPlaced();
@@ -569,6 +607,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       fb.innerHTML = '<div class="fb wrong">' + linesHtml + (extraHtml || '') + '<div class="fb-next"></div>' + worked + '</div>';
       MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
     }
+    fitTable(fb);
   }
   function advance() {
     if (state === 'moving') return;
@@ -623,7 +662,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var KEY = 'mfg_accessible', btn = $('a11yToggle');
     function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
     apply(lsGet(KEY) === 'true');
-    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); });
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); fitTables(); if (plot && Q && $('figure').getAttribute('data-state') !== 'none') sizePlot(Q.win); });
   })();
 
   // Read-only views of live state, for scripts/verify-maffs-it-then-plot-it-bruv.py and the lock hint above.

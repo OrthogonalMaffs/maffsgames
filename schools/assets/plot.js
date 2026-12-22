@@ -18,6 +18,11 @@
  * -------------
  *   var plot = MaffsPlot.create(mount, {
  *     x: [x0, x1], y: [y0, y1],    the window. The caller gives it; this never chooses one.
+ *     square: true,                optional: one grid unit is the same length on both axes. The picture is shaped from
+ *                                  the window (the longer span is 360 viewBox units, the other follows, margins as they
+ *                                  are), so a tall window gives a tall picture; plot.state().viewBox and .box give its
+ *                                  size. Without it the picture is the fixed 480 x 340 and each axis fills its side
+ *                                  (Y So Steep and d by dx draw exactly as before).
  *     ticks: 'num' | 'pi',         x ticks at nice numbers (1, 2 or 5 times a power of ten), or at multiples of pi/2
  *     grid: 1,                     optional: a grid line at every multiple of this on both axes (a squared grid where
  *                                  the caller's window has equal units), and ticks at multiples of it (1, 2, 5 or 10 times
@@ -83,9 +88,10 @@
   if (window.MaffsPlot) return;
 
   var NS = 'http://www.w3.org/2000/svg';
-  var VW = 480, VH = 340;                               // the viewBox
-  var BOX = { l: 46, t: 28, w: 364, h: 280 };           // the plot box inside it: room for labels left, right, above, below
+  var VW0 = 480, VH0 = 340;                             // the viewBox
+  var BOX0 = { l: 46, t: 28, w: 364, h: 280 };           // the plot box inside it: room for labels left, right, above, below
   var REVEAL_MS = 600;
+  var SQUARE_LONG = 360;                                // square: true, the longer span's length in viewBox units
   var uid = 0;
 
   function reducedMotion() {
@@ -211,6 +217,8 @@
     root.setAttribute('role', 'img');
     mount.appendChild(root);
 
+    // This plot's picture: the fixed landscape one, or (square: true) one shaped from the window, see build().
+    var VW = VW0, VH = VH0, BOX = { l: BOX0.l, t: BOX0.t, w: BOX0.w, h: BOX0.h };
     var win, el, layer, curves = [], marks = [], anim = null, frame = 0, last = 0;
     var held = false, seen = true, destroyed = false, io = null, ro = null;
 
@@ -230,6 +238,16 @@
     function build(o) {
       o = o || {};
       win = { x0: +o.x[0], x1: +o.x[1], y0: +o.y[0], y1: +o.y[1], ticks: o.ticks === 'pi' ? 'pi' : 'num', grid: +o.grid > 0 ? +o.grid : 0 };
+      if (o.square) {
+        // One grid unit is as long on the y axis as on the x axis: the longer span is LONG viewBox units, the other
+        // follows, and the margins stay as they are, so a tall window gives a tall picture.
+        var u = SQUARE_LONG / Math.max(win.x1 - win.x0, win.y1 - win.y0);
+        BOX.w = u * (win.x1 - win.x0); BOX.h = u * (win.y1 - win.y0);
+        VW = BOX.l + BOX.w + (VW0 - BOX0.l - BOX0.w); VH = BOX.t + BOX.h + (VH0 - BOX0.t - BOX0.h);
+        win.square = true;
+      } else {
+        VW = VW0; VH = VH0; BOX.w = BOX0.w; BOX.h = BOX0.h;
+      }
       stopAnim();
       curves = [];
       marks = [];
@@ -576,7 +594,7 @@
     }
     function state() {
       return {
-        window: { x: [win.x0, win.x1], y: [win.y0, win.y1], ticks: win.ticks },
+        window: { x: [win.x0, win.x1], y: [win.y0, win.y1], ticks: win.ticks, square: !!win.square },
         box: [BOX.l, BOX.t, BOX.w, BOX.h], viewBox: [VW, VH],
         curves: curves.map(function (c) { return { id: c.id, tone: c.tone, progress: c.p, samples: c.n, points: c.count, tip: !!c.tip }; }),
         marks: marks.map(function (m) {
@@ -630,5 +648,5 @@
     return api;
   }
 
-  window.MaffsPlot = { create: create, reducedMotion: reducedMotion, VIEW: [VW, VH], BOX: [BOX.l, BOX.t, BOX.w, BOX.h], REVEAL_MS: REVEAL_MS };
+  window.MaffsPlot = { create: create, reducedMotion: reducedMotion, VIEW: [VW0, VH0], BOX: [BOX0.l, BOX0.t, BOX0.w, BOX0.h], REVEAL_MS: REVEAL_MS };
 })();
