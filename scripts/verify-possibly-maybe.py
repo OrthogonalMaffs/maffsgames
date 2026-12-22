@@ -27,6 +27,11 @@ the bank's or the game's own arithmetic):
            1280x720 and 1366x768; no sideways scroll; a mark only for a right answer; 2/4 for 1/2 right, 2/4 for a lowest-terms
            question never marked; one board submission a stage.
 
+  Lines    Pythagoras the hamster (contract POSSIBLY-MAYBE-PYTHAGORAS, lines approved by Jon, 21 Dec 2026), against this script's own
+           verbatim copy of them: the start line on the menu; each stage's intro above the worked example; after every answer one
+           right line (right answer) or one wrong line (wrong answer) ABOVE the game's own "Correct." or named-slip line, which is
+           unchanged; no line twice in a run of ten while its pool lasts; the results line for the marks (10, 7-9, 4-6, 0-3).
+
 Work is in units (the bank, the marking, one view of every question per size, one play per size, one per planted fault) so CI
 runs it whole or in slices (# ci-shards, scripts/ci_shards.py).
 """
@@ -57,6 +62,23 @@ CANT = "You can't tell"
 BIG = (390, 844)
 SMALL = [(375, 667), (360, 640), (320, 568), (1280, 720), (1366, 768)]
 FOOT = 40
+# Jon's approved lines, 21 Dec 2026, 09:34 (docs/queue/next.md), typed here from the brief and never read from the page.
+START = "Hello. I'm Pythagoras. I'm 142% sure I'm good at this."
+INTRO = {1: "Probability goes from 0 to 1. I usually go to about 7.",
+         2: "The chance I escape today is 0.9, so the chance I don't is 0.1. Somehow it keeps being the 0.1.",
+         3: "I listed every outcome. Sunflower seed. That's the list.",
+         4: "I spun a spinner 10 times. I'm expecting to win 11.",
+         5: "I climbed a tree diagram once. Fell off at the second branch."}
+RIGHT = ["I was 142% sure you'd get that.", "Sixty per cent of the time, that works every time.", "I'd give that a probability of 2.",
+         "Called it. Probably.", "That's going in my cheek pouch.", "Right! I knew that, eventually.",
+         "Even I got that one. Not first time, but even I."]
+WRONG = ["Ooh. I'd have said the same. That's bad news for you.", "Don't worry. I've been wrong 0.7 times today already.",
+         "Not quite. Mine was wronger, if that helps.", "Close. Hamster close. Which isn't very close.",
+         "I blame the spinner. Spinners are shifty.", "Nearly. Have a seed and look at the working."]
+RESULTS = [(10, "Ten out of ten. I didn't work out the chance of that, but well done."),
+           (7, "Very good. Better than me, and I've been practising since lunch."),
+           (4, "Not bad. Have another go and I'll keep quiet. Probably."),
+           (0, "Tough stage. Same again? I'll hold the seeds.")]
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
@@ -825,6 +847,68 @@ def play_size(base, size, out, n, full, sources=None, stages=range(1, 6)):
         br.close()
 
 
+HOST_JS = """() => { const t = e => e ? e.textContent.replace(/^\\s*Pythagoras:\\s*/, '').replace(/\\s+/g, ' ').trim() : null;
+  const h = document.querySelector('.fb [data-host]'), l = document.querySelector('.fb-line');
+  return { host: t(h), kind: h ? h.getAttribute('data-host') : null, line: l ? l.textContent : '',
+    above: !!(h && l && (h.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)), done: !!document.querySelector('.fb.done') }; }"""
+
+
+def check_lines(base, out, sources=None):
+    """Pythagoras's lines: where each shows, which pool it comes from, no repeats in a run, the results band."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        br, page, errs = open_page(pw, base, (390, 844), sources)
+        try:
+            norm = lambda x: re.sub(r'\s+', ' ', x).strip()
+            got = page.evaluate('PM.ui.lines()')
+            if got.get('start') != START or {int(k): v for k, v in got['intro'].items()} != INTRO or got['right'] != RIGHT or got['wrong'] != WRONG \
+                    or [(r['min'], r['text']) for r in got['results']] != RESULTS:
+                out.append('lines: the page\'s LINES are not the lines Jon approved')
+            menu = norm(page.inner_text('#hostStart'))
+            if menu != 'Pythagoras: ' + START:
+                out.append('lines: the menu shows %r, not the start line' % menu)
+            for st in range(1, 6):
+                page.evaluate('PM.ui.start(%d, true)' % st)
+                page.wait_for_selector('#exBtn', state='visible')
+                txt = norm(page.inner_text('#exHost'))
+                order = page.evaluate("() => { const h = document.getElementById('exHost'), q = document.getElementById('exText'); return !!(h.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING) && h.offsetParent !== null; }")
+                if txt != 'Pythagoras: ' + INTRO[st] or not order:
+                    out.append('lines: stage %d intro is %r (above the worked example: %s)' % (st, txt, order))
+            for marks_wanted in (10, 8, 5, 2):
+                page.evaluate('PM.ui.start(1)')
+                seen = {'right': [], 'wrong': []}
+                for qn in range(10):
+                    page.wait_for_function("PM.ui.state() === 'asking'", timeout=8000)
+                    right = qn < marks_wanted
+                    page.evaluate('PM.ui.answer(%s)' % ('true' if right else 'false'))
+                    page.wait_for_timeout(60)
+                    h = page.evaluate(HOST_JS)
+                    pool = RIGHT if right else WRONG
+                    name = 'right' if right else 'wrong'
+                    if h['host'] not in pool or h['kind'] != name:
+                        out.append('lines: question %d answered %s showed %r (%s), not a %s line' % (qn + 1, name, h['host'], h['kind'], name))
+                    elif h['host'] in seen[name] and len(seen[name]) < len(pool):
+                        out.append('lines: %r came twice in one run before the %s pool (%d) was used up' % (h['host'], name, len(pool)))
+                    if h['host']:
+                        seen[name].append(h['host'])
+                    if not h['above']:
+                        out.append('lines: question %d: the hamster\'s line is not above the game\'s own line' % (qn + 1))
+                    if right and not norm(h['line']).startswith('Correct.'):
+                        out.append('lines: question %d: the game\'s own right-answer line does not open with "Correct.": %r' % (qn + 1, h['line'][:40]))
+                    if right:
+                        page.evaluate("document.getElementById('nextBtn').click()")
+                    else:
+                        page.evaluate("document.querySelector('.maffs-next').click()")
+                page.wait_for_function("document.getElementById('results').classList.contains('active')", timeout=8000)
+                want = next(t for m, t in RESULTS if marks_wanted >= m)
+                shown = norm(page.inner_text('#resHost'))
+                if shown != 'Pythagoras: ' + want:
+                    out.append('lines: %d out of 10 shows %r, expected %r' % (marks_wanted, shown, want))
+                page.evaluate("document.getElementById('menuBtn').click()")
+        finally:
+            br.close()
+
+
 def engine(base, out, sources=None, seeds=SEEDS, marking=True, bank=True):
     from playwright.sync_api import sync_playwright
     info = {}
@@ -876,6 +960,20 @@ PLANTS = [
      [("return n === '' && d === '' ? '' : n + '/' + d;", "return n === '' && d === '' ? '' : d + '/' + n;")], 'view', r'right answer was not marked right'),
     ('a lowest-terms question marked on 2/4 (the page counts a format answer)', 'page',
      [("if (r.kind === 'unreadable' || r.kind === 'format') {", "if (r.kind === 'unreadable') {")], 'view', r'unsimplified fraction was marked'),
+    ('the hamster\'s line below the game\'s own line', 'page',
+     [("fb.innerHTML = '<div class=\"fb done\">' + said(deal('right'), 'right') + '<div class=\"fb-line\">Correct. '", "fb.innerHTML = '<div class=\"fb done\"><div class=\"fb-line\">Correct. '"),
+      ("'<div class=\"fb-next\"><button class=\"btn solid\" id=\"nextBtn\" type=\"button\">'", "said(deal('right'), 'right') + '<div class=\"fb-next\"><button class=\"btn solid\" id=\"nextBtn\" type=\"button\">'")],
+     'lines', r'not above the game'),
+    ('a wrong answer given a right line', 'page',
+     [("said(deal('wrong'), 'wrong')", "said(deal('right'), 'wrong')")], 'lines', r'answered wrong showed'),
+    ('lines repeating inside a run', 'page',
+     [("d.last = d.cards.pop();", "d.last = d.cards[0];")], 'lines', r'came twice in one run'),
+    ('the results band one out', 'page',
+     [("score >= LINES.results[i].min", "score > LINES.results[i].min")], 'lines', r'out of 10 shows'),
+    ('a stage intro left off', 'page',
+     [("    $('exHost').innerHTML = '<b>Pythagoras:</b> ' + esc(LINES.intro[n]);\n", "")], 'lines', r'intro is'),
+    ('a line altered from Jon\'s wording', 'page',
+     [("Called it. Probably.", "Called it.")], 'lines', r'not the lines Jon approved'),
 ]
 
 
@@ -895,6 +993,8 @@ def run_plant(plant):
     try:
         if kind == 'engine':
             engine(base, got, srcs, seeds=8)
+        elif kind == 'lines':
+            check_lines(base, got, srcs)
         elif kind == 'view':
             fit_all(base, (375, 667), got, sources=srcs)
         else:
@@ -915,7 +1015,7 @@ def main():
     except (AttributeError, ValueError):
         pass
     shard = bc.Shard(__file__, args)
-    units = ['bank', 'marking'] + ['view %dx%d' % s for s in [BIG] + SMALL] + ['play %dx%d' % BIG] + \
+    units = ['bank', 'marking', 'lines'] + ['view %dx%d' % s for s in [BIG] + SMALL] + ['play %dx%d' % BIG] + \
         ['first %dx%d' % s for s in SMALL[:3]] + ['plant: ' + p[0] for p in PLANTS]
     if args.list_units:
         print('\n'.join(units))
@@ -934,6 +1034,10 @@ def main():
             with shard.unit('marking'):
                 info = engine(base, out, None, SEEDS, bank=False)
             print('%s: %s' % (SLUG, info))
+        if 'lines' in mine:
+            with shard.unit('lines'):
+                check_lines(base, out)
+            print('%s: the hamster\'s lines: start, five stage intros, right and wrong lines above the game\'s own, no repeats, the results bands' % SLUG)
         for size in [BIG] + SMALL:
             uid = 'view %dx%d' % size
             if uid in mine:
