@@ -5185,3 +5185,7 @@ Moved by EXIT-CONTROL (second batch), 18 Dec 2026 (the finished part of the row,
 Moved by EXIT-CONTROL (third batch), 22 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: six-sevens-bruv, just-pythag-it-bruv, how-many-parts, take-a-walk, squared-squirrel (22 Dec 2026); the shared stage-exit control with its default leave (the page's own #againBtn) and data-confirm second-tap. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (first batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: proportion-blaster, scale-factor-scaling, formula-forge, formula-unlocked (their Aa "375x667 next" entries off the list) and index-laws (750 to 688; entry kept); fold.css's .maffs-spare on the options neither chosen nor right, .maffs-fb-open on their box. | cloud lane |

@@ -483,7 +483,7 @@ function nextQ(){
 
   // Options
   const opts=shuffle([currentQ.correct,...currentQ.distractors]);
-  const oEl=document.getElementById('options');oEl.innerHTML='';
+  const oEl=document.getElementById('options');oEl.innerHTML='';oEl.parentElement.classList.remove('maffs-fb-open');document.querySelector('.hint-bar').classList.remove('maffs-spare');
   opts.forEach(v=>{
     const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;
     const inner=document.createElement('span');
@@ -538,6 +538,8 @@ function handleAnswer(btn){
     MaffsLock.timer(nextQ,1000);
   } else {
     btn.classList.add('wrong');streak=0;
+    // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go while the feedback shows (fold.css)
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.querySelector('.hint-bar').classList.add('maffs-spare');document.getElementById('options').parentElement.classList.add('maffs-fb-open');   // the used hints cannot be pressed now
     updateHUD();showExplain(q);
   }
 }
