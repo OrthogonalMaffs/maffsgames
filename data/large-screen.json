@@ -177,8 +177,8 @@
    }
   },
   "games/surd-simplifier/index.html": {
-   "need": 816,
-   "need_aa": 839,
+   "need": 766,
+   "need_aa": 782,
    "thresholds": [
     [
      "height",
@@ -209,6 +209,16 @@
      "width",
      "ge",
      760.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
     ],
     [
      "width",

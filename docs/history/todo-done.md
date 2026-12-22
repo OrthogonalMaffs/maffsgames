@@ -5185,3 +5185,7 @@ Moved by EXIT-CONTROL (second batch), 18 Dec 2026 (the finished part of the row,
 Moved by EXIT-CONTROL (third batch), 22 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: six-sevens-bruv, just-pythag-it-bruv, how-many-parts, take-a-walk, squared-squirrel (22 Dec 2026); the shared stage-exit control with its default leave (the page's own #againBtn) and data-confirm second-tap. | cloud lane |
+
+Moved by EXIT-CONTROL (fourth batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: angle-ace, sequence-solver, binomial-blaster, standard-form-blitz, surd-simplifier (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
