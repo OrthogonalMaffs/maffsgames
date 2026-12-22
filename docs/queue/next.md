@@ -104,6 +104,23 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+## MAFFS-IT-PLOT-IT: build "Maffs It, Then Plot It, Bruv", merged unlisted (lane: cloud; tier: Medium, new game on shared parts; after BEAD-NUDGE and CALC-ELEVEN)
+
+What: Jon's decisions, 1 Dec 2026, go-ahead 20 Dec 2026, 19:44 (todo row MAFFS-IT-PLOT-IT). AQA/Edexcel GCSE A12 (graphs of linear, quadratic, cubic and reciprocal functions) and A14 (real-life graphs). The resit skill: complete a table of values, plot the points, read the graph.
+- Page: games/maffs-it-then-plot-it-bruv/index.html, light theme (levels KS3 and GCSE, keys ks3 and gcse, one level of content, no picker; the Bruv strand's pattern), the standard header and site bar, the large-screen layer from the start (canon §7.5.9). Graph drawn with the shared plot.js (schools/assets/plot.js), never a new plotter.
+- Each question, three steps: (1) the table: 7 x-values (−3 to 3, or the reciprocal's set below) with 2 or 3 y-values given and the rest typed (MaffsKeypad on a phone, marked by MaffsAnswer as exact integers); (2) plot: tap the grid to place each point, snapped to grid intersections; each point checked against its table pair; a wrong point says which column; (3) the game then draws the line or curve through the points (never the student), and asks one question read from the graph, answered to within half a small square (the accepted interval stored in the bank, as As You Can See does).
+- Stages, each its own mode and board (stage-1..stage-4), 6 a run, easiest first, from a generator with a fixed seed (schools/assets/plot-it-gen.js), at least 48 items a stage, every value computed:
+  1 Straight lines: y = mx + c, m in ±1, ±2, ±3 (and ½ only where every table y is whole), c from −5 to 5. Read-offs: y at a given x, x at a given y, where it crosses the y-axis.
+  2 Quadratics (Foundation): y = x², y = x² + c, y = x² + bx + c with roots or turning point at whole or half numbers, and y = −x² + c. Read-offs: the roots ("solve x² ... = 0"), the turning point, y at a half-number x.
+  3 Higher: cubics (y = x³, y = x³ + c, y = x³ − kx with whole values on −3..3) and reciprocals y = k/x with k in 6, 12, −6, −12 and x in ±1, ±2, ±3, ±4, ±6 where whole (no x = 0; the table says why). Read-offs: y at a given x, x where y equals a value, and for k/x "what happens near x = 0?" as one of three options.
+  4 Real life: taxi fares and phone plans (linear, with a fixed charge), conversion graphs (miles and km, pounds and euros, using exact stated rates), and a ball thrown up (h = 20t − 5t², t from 0 to 4). Read-offs in context with units.
+- Named slips, each with its own line and the working: (−2)² taken as −4; −x² taken as (−x)²; m times a negative x with the sign lost; k/x with the sign lost for negative x; a point plotted as (y, x); a point one square out. Feedback shows the correct row of the table first (Jon's rule: the teaching line before any joke).
+- Calculator: not allowed in every stage (the numbers are chosen for it); calc badge "not allowed".
+- No clock; a point for each step right first time; the standard four events with question_id from the start; leaderboards per stage.
+- Personality: none yet. Leave one LINES list empty for Jon to write after he plays it (build before lines, as d by dx).
+- Verifier scripts/verify-maffs-it-then-plot-it-bruv.py (in CI): recomputes every table value, every read-off and its interval from the formula; planted faults for each named slip and a read-off interval that misses the true value.
+Done when: merged unlisted (roster Unlisted section, no /updates/ line, not on the portal or /essentials/); verifier and phone fit pass (tapping points must work at 375 px: the grid's tap targets at least 44 px, scrolling the graph if needed rather than shrinking them); screenshots of each stage at 1366 px and 375 px in the PR; a decisions.md line with the link for Jon to play.
+
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
 What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
@@ -134,23 +151,6 @@ STOP IF: keeping v1's output identical for The HC Factor turns out impossible wi
 ```
 
 Adoption (Jon, 19:39): Sequence Solver's nth term, Angle Ace's typed angle, Index Laws, The 6 P's and the number-box games are queued only after Jon lists The HC Factor.
-
-## MAFFS-IT-PLOT-IT: build "Maffs It, Then Plot It, Bruv", merged unlisted (lane: cloud; tier: Medium, new game on shared parts; after BEAD-NUDGE and CALC-ELEVEN)
-
-What: Jon's decisions, 1 Dec 2026, go-ahead 20 Dec 2026, 19:44 (todo row MAFFS-IT-PLOT-IT). AQA/Edexcel GCSE A12 (graphs of linear, quadratic, cubic and reciprocal functions) and A14 (real-life graphs). The resit skill: complete a table of values, plot the points, read the graph.
-- Page: games/maffs-it-then-plot-it-bruv/index.html, light theme (levels KS3 and GCSE, keys ks3 and gcse, one level of content, no picker; the Bruv strand's pattern), the standard header and site bar, the large-screen layer from the start (canon §7.5.9). Graph drawn with the shared plot.js (schools/assets/plot.js), never a new plotter.
-- Each question, three steps: (1) the table: 7 x-values (−3 to 3, or the reciprocal's set below) with 2 or 3 y-values given and the rest typed (MaffsKeypad on a phone, marked by MaffsAnswer as exact integers); (2) plot: tap the grid to place each point, snapped to grid intersections; each point checked against its table pair; a wrong point says which column; (3) the game then draws the line or curve through the points (never the student), and asks one question read from the graph, answered to within half a small square (the accepted interval stored in the bank, as As You Can See does).
-- Stages, each its own mode and board (stage-1..stage-4), 6 a run, easiest first, from a generator with a fixed seed (schools/assets/plot-it-gen.js), at least 48 items a stage, every value computed:
-  1 Straight lines: y = mx + c, m in ±1, ±2, ±3 (and ½ only where every table y is whole), c from −5 to 5. Read-offs: y at a given x, x at a given y, where it crosses the y-axis.
-  2 Quadratics (Foundation): y = x², y = x² + c, y = x² + bx + c with roots or turning point at whole or half numbers, and y = −x² + c. Read-offs: the roots ("solve x² ... = 0"), the turning point, y at a half-number x.
-  3 Higher: cubics (y = x³, y = x³ + c, y = x³ − kx with whole values on −3..3) and reciprocals y = k/x with k in 6, 12, −6, −12 and x in ±1, ±2, ±3, ±4, ±6 where whole (no x = 0; the table says why). Read-offs: y at a given x, x where y equals a value, and for k/x "what happens near x = 0?" as one of three options.
-  4 Real life: taxi fares and phone plans (linear, with a fixed charge), conversion graphs (miles and km, pounds and euros, using exact stated rates), and a ball thrown up (h = 20t − 5t², t from 0 to 4). Read-offs in context with units.
-- Named slips, each with its own line and the working: (−2)² taken as −4; −x² taken as (−x)²; m times a negative x with the sign lost; k/x with the sign lost for negative x; a point plotted as (y, x); a point one square out. Feedback shows the correct row of the table first (Jon's rule: the teaching line before any joke).
-- Calculator: not allowed in every stage (the numbers are chosen for it); calc badge "not allowed".
-- No clock; a point for each step right first time; the standard four events with question_id from the start; leaderboards per stage.
-- Personality: none yet. Leave one LINES list empty for Jon to write after he plays it (build before lines, as d by dx).
-- Verifier scripts/verify-maffs-it-then-plot-it-bruv.py (in CI): recomputes every table value, every read-off and its interval from the formula; planted faults for each named slip and a read-off interval that misses the true value.
-Done when: merged unlisted (roster Unlisted section, no /updates/ line, not on the portal or /essentials/); verifier and phone fit pass (tapping points must work at 375 px: the grid's tap targets at least 44 px, scrolling the graph if needed rather than shrinking them); screenshots of each stage at 1366 px and 375 px in the PR; a decisions.md line with the link for Jon to play.
 
 ## POSSIBLY-MAYBE-PYTHAGORAS: Pythagoras the hamster's lines in Possibly, Maybe (lane: cloud; tier: Small; after MAFFS-IT-PLOT-IT)
 
