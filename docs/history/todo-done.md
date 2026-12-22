@@ -5201,3 +5201,7 @@ Moved by AA-PHONE-FOLD-ADOPT (second batch), 22 Dec 2026 (the finished part of t
 Moved by AA-PHONE-FOLD-ADOPT (third batch), 22 Dec 2026 (the finished part of the row, word for word):
 
 | AA-PHONE-FOLD-ADOPT | done: partial-fractions-duel folded its spare options; its 390x844 "next" entry is off the list (375x667 and 375x667 next stay). | cloud lane |
+
+Moved by EXIT-CONTROL (fifth batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: formula-forge, formula-unlocked, proportion-blaster, trig-identity-duel, moments-master (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
