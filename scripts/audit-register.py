@@ -76,7 +76,7 @@ UNLISTED_NOT_BY_AUDIT = {'just-pythag-it-bruv': 'new, unlisted until Jon has pla
                          'take-a-walk': 'new, unlisted until Jon has played and approved it (contract TAKE-A-WALK)',
                          'squared-squirrel': 'new, unlisted until Jon has played and approved it (contract FOOTBALL-PITCHES)',
                          'i-found-a-mark': 'new, unlisted until Jon has played and approved it (contract FOUND-A-MARK)',
-                         'bracket-factor': 'new, unlisted until Jon has played and approved it (contract HC-FACTOR)',
+                         'bracket-factor': 'new (contract HC-FACTOR); listed 20 Dec 2026 (Jon approved 20 Dec 2026, 19:34)',
                          'y-so-steep': 'new (contract Y-SO-STEEP); listed 6 Dec 2026 (Jon approved after playing it, 6 Dec 2026, 16:41)',
                          'whose-side-are-you-on': 'new, unlisted until Jon has played and approved it (contract WHOSE-SIDE)',
                          'who-ate-all-the-pies': 'new, unlisted until Jon has played and approved it (contract WHO-ATE-ALL-THE-PIES)',
