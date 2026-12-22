@@ -13,7 +13,7 @@ MISCONCEPTION: 200 (300 x 4 / 6: the recipe scaled the wrong way)
 SOLVE:       300 / 4 = 75 g a portion. 75 x 6 = 450 g.
 TIME:        5
 VERIFY:      [n for n in range(0, 1001, 5) if n * 4 == 300 * 6]
-NOTE:        serves a in 2, 4, 6 or 8; panel b in 3, 5, 6, 9, 10 or 12, b not a, and neither b / a nor a / b whole; M 120 to 600; each = M / a whole; answer = M x b / a whole, a multiple of 5, 100 to 950, not 500; miss = M x a / b whole, a multiple of 5, not the answer.
+NOTE:        serves a in 2, 4, 6 or 8; panel b in 3, 5, 6, 9, 10 or 12, b more than a, and b / a not whole; M 120 to 600; each = M / a whole; answer = M x b / a whole, a multiple of 5, 100 to 950, not 500; miss = M x a / b whole, a multiple of 5, not the answer.
 
 ID:          wellington-oven-temperature
 LEVEL:       GCSE

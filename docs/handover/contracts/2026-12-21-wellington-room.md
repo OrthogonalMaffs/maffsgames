@@ -66,7 +66,7 @@ missSays: {{mu.M}} &times; {{mu.a}} &divide; {{mu.b}} = {{mu.miss}} makes it sma
 Hints: 1. Work out how much one portion needs first. 2. One portion is {{mu.M}} &divide; {{mu.a}}. 3. Then multiply by the number of portions the panel needs.
 Solve: {{mu.M}} &divide; {{mu.a}} = {{mu.each}} g a portion. {{mu.each}} &times; {{mu.b}} = <b>{{mu.answer}} g</b>.
 onOpen: The scale settles. You read the number out, and Mrs Whisk weighs the mushrooms again herself, just to be sure. Same number. She lets out a breath she has been holding since lunchtime.
-Rules: a in {2, 4, 6, 8}; b in {3, 5, 6, 9, 10, 12}, b ≠ a, neither b/a nor a/b whole; M 120 to 600; each = M/a whole; answer = M×b/a whole, a multiple of 5, 100 to 950, not 500; miss = M×a/b whole, a multiple of 5, not the answer.
+Rules: a in {2, 4, 6, 8}; b in {3, 5, 6, 9, 10, 12}, b more than a, b/a not whole; M 120 to 600; each = M/a whole; answer = M×b/a whole, a multiple of 5, 100 to 950, not 500; miss = M×a/b whole, a multiple of 5, not the answer.
 
 LOCK tp — The panel (keypad, maxDigits 3) · grade 3
 Brief: The recipe says Celsius. The Oven 3000 only takes Fahrenheit. Key in the temperature Mrs Whisk needs, in a unit she has never used.
@@ -96,3 +96,5 @@ PICTURES (alt text)
 sceneAlt: A school food-technology room in grey afternoon light. A huge, glossy chrome-and-black oven with a blank blue glowing panel stands among steel worktops; through its glass door a green wellington boot sits on the middle shelf. On a wooden board in front, an uncooked beef wellington with a pastry lattice, beside a rolling pin, a bowl of chopped mushrooms and a sheet of pastry. Aprons hang on hooks by the door.
 failAlt: The same food room. The oven&rsquo;s panel glows red and a thread of smoke escapes the door seal; inside, the green wellington boot has melted over the shelf. On the board the beef wellington is burnt black. An apron lies dropped on the worktop and a cool box waits by the door, packed to go home.
 winAlt: The same food room. The oven&rsquo;s panel glows green and the oven stands empty, its door shut; the green wellington boot is safe on the floor beside it. On the board, a deep-golden beef wellington with one slice cut to show a pink centre.
+
+Amendment (Project Claude, 22 Dec 2026): lock mu's rule is b > a (the panel is always bigger than the recipe), because with b < a the miss M×a/b is the bigger number and the approved missSays ("makes it smaller") is false. No other text changed.

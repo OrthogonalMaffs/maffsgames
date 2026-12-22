@@ -495,9 +495,9 @@ def check_wellington(lock, v):
     answer. The normal grid and uniqueness checks in check_set() still apply to every admitted set."""
     if lock == "wellington-scale-mushrooms":
         a, M, b = (v[k] for k in ("a", "M", "b"))
-        if not (a in (2, 4, 6, 8) and b in (3, 5, 6, 9, 10, 12) and b != a and 120 <= M <= 600 and M == int(M)):
+        if not (a in (2, 4, 6, 8) and b in (3, 5, 6, 9, 10, 12) and b > a and 120 <= M <= 600 and M == int(M)):
             return "mushroom parameters outside the draft"
-        if b % a == 0 or a % b == 0:
+        if b % a == 0:
             return "a portion count is a whole multiple of the other"
         if M % a or (M * b) % a or (M * a) % b:
             return "a mushroom weight is not whole"

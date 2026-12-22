@@ -1069,12 +1069,13 @@ V["christmas-combined-ratios"] = store
 
 # Don't Melt the Wellington (WELLINGTON-ROOM, Jon's approved draft v1, 21 Dec 2026). Set A is the first candidate
 # of each lock. The rules are the draft's; escape_set_checks.check_wellington holds the sets to them.
-# The mushrooms: a recipe for `a` people scaled to a panel of `b`; the miss scales it the wrong way round.
+# The mushrooms: a recipe for `a` people scaled UP to a bigger panel of `b`; the miss scales it the wrong way round,
+# so the miss is always the smaller number (the approved missSays says "makes it smaller").
 store = []
 cands = shuffled([(4, 300, 6)] + [(a, M, b)
     for a in (2, 4, 6, 8) for M in range(120, 601, 5) for b in (3, 5, 6, 9, 10, 12)])
 for a, M, b in cands:
-    if b == a or b % a == 0 or a % b == 0 or M % a:
+    if b <= a or b % a == 0 or M % a:      # b > a: the panel is bigger than the recipe (Project Claude, 22 Dec)
         continue
     each = M // a
     if (M * b) % a or (M * a) % b:

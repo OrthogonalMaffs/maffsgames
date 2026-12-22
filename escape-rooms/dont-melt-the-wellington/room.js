@@ -90,14 +90,6 @@ window.ROOM = {
           "miss": 400
         },
         {
-          "a": 4,
-          "M": 360,
-          "b": 3,
-          "each": 90,
-          "answer": 270,
-          "miss": 480
-        },
-        {
           "a": 2,
           "M": 570,
           "b": 3,
@@ -122,14 +114,6 @@ window.ROOM = {
           "miss": 240
         },
         {
-          "a": 4,
-          "M": 180,
-          "b": 3,
-          "each": 45,
-          "answer": 135,
-          "miss": 240
-        },
-        {
           "a": 2,
           "M": 150,
           "b": 5,
@@ -138,12 +122,28 @@ window.ROOM = {
           "miss": 60
         },
         {
+          "a": 4,
+          "M": 180,
+          "b": 6,
+          "each": 45,
+          "answer": 270,
+          "miss": 120
+        },
+        {
           "a": 6,
           "M": 450,
           "b": 9,
           "each": 75,
           "answer": 675,
           "miss": 300
+        },
+        {
+          "a": 6,
+          "M": 120,
+          "b": 9,
+          "each": 20,
+          "answer": 180,
+          "miss": 80
         }
       ],
       missTitle: 'That&rsquo;s the recipe scaled the wrong way.',
