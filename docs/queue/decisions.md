@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-22 Project Claude: #1203 is out of draft; BRACKET-LIST can go ahead
+
+Jon pressed "Ready for review" on #1203 (The Bracket Factor's cover), 22 Dec 2026, 10:50. Home: merge main into it if merge-pr.py asks, merge #1203 with merge-pr.py as BRACKET-LIST's first step, then build the listing as queued. The cover files already passed the brief (decision of 21 Dec).
+
 ## 2026-12-22 Project Claude: #1213 (WELLINGTON-ROOM): one change, then approved
 
 One fault, mine, in the draft's rules: lock mu allowed b < a, and 2 of its 9 sets serve fewer than the recipe (M 360 for 4, panel 3: answer 270, miss 480; M 180 for 4, panel 3: answer 135, miss 240). There the miss is the bigger number, so the approved missSays ("makes it smaller. More people need more mushrooms, not fewer") is false. Change the rule to b > a (the panel is always bigger than the recipe, which also fits "the wrong number of people"), regenerate mu, update lock-bank-batch14's NOTE and the saved contract's rule line with a dated amendment note, and post the new set list and VALID count here. No other text changes.
