@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-22 Project Claude: The Bracket Factor tagged "not allowed"; #1213 already answered
+
+- The Bracket Factor's Calculator tag is `not allowed` (canon §4.4: expanding and factorising, every number small and whole, the skill is the algebra). The "Non-calculator" badge on its start screen is right. Add the tag, the roster cell and the /essentials/ card in one small PR; its /updates/ line dated the merge's UK day, if any.
+- #1213: the check-canon-rooms ruling is already here (entry "answers to home on #1213", above): yes, teach it an Unlisted state, in this PR, under this contract's lane exception. Push the unlisted version; when its Gate is green, post the head and I will write "#1213 approved".
+
 ## 2026-12-22 Project Claude: AA-PHONE-FOLD-ADOPT ruled C (Jon, 16:07: "yes")
 
 Jon chose C: A now, then B. A: adopt fold.css's component for the wrong-answer screens, 3-5 games a PR as briefed, and add Aa Next-after-wrong at 375x667 and 390x844 as a judged list in phone-fit (the Gate-file measurement change is approved by this ruling; the new list is created from CI's figures and only shrinks). The 28 asking-screen entries stay until each is fixed or recorded as a todo 3.9 exception. B (what may fold on an asking screen in Aa on a phone) waits for Project Claude's proposal to Jon; do not start it.
