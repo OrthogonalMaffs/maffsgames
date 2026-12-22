@@ -1131,7 +1131,7 @@ function checkAnswer() {
   if (result === 'correct') {
     // Correct
     _ttCorrectCount++;
-    mfg('question_answered',{game_slug:'tax-theft',level:resolvedLevel,correct:true,question_index:currentStepIndex+1});
+    mfg('question_answered',{game_slug:'tax-theft',level:resolvedLevel,correct:true,question_index:currentStepIndex+1,question_id:step.id+':'+currentSalary});
     answers[step.id] = step.key;
     fb.textContent = 'Correct \u2014 ' + fmtPence(step.key);
     fb.className = 'feedback correct';
@@ -1172,7 +1172,7 @@ function checkAnswer() {
     }, 800);
   } else {
     // Wrong
-    mfg('question_answered',{game_slug:'tax-theft',level:resolvedLevel,correct:false,question_index:currentStepIndex+1});
+    mfg('question_answered',{game_slug:'tax-theft',level:resolvedLevel,correct:false,question_index:currentStepIndex+1,question_id:step.id+':'+currentSalary});
     var hint = getHint(val, step.key / 100, step);
     fb.textContent = hint;
     fb.className = 'feedback wrong';

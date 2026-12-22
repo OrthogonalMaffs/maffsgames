@@ -1,17 +1,8 @@
 {
   "pages": {
     "escape-rooms/assets/engine.js": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/glorious-gantt/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/graph-sketcher/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
     "games/just-pythag-it-bruv/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
     "games/prisoners-dilemma/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/tax-theft/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/the-perfect-prank/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/trig-wars/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/trig-worms/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/truth-will-set-you-free/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/who-ate-all-the-pies/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "games/y-so-steep/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first).",
-    "the-6-ps/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first)."
+    "games/trig-wars/index.html": "Not moved yet: its question_answered names no question (QUESTION-ID, 3 Nov 2026: warn first, Sequence Solver first)."
   }
 }

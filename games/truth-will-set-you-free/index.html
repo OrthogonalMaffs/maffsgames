@@ -807,7 +807,7 @@ function submitTruthTable() {
 
   mfg('question_answered', {
     game_slug: 'truth-will-set-you-free', level: resolvedLevel,
-    question_index: qIndex + 1, correct: pct === 100, truth_table_accuracy: pct
+    question_id: 'q' + QUESTION_LIBRARY.indexOf(q), question_index: qIndex + 1, correct: pct === 100, truth_table_accuracy: pct
   });
 }
 

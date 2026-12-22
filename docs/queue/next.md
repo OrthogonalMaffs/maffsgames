@@ -49,55 +49,6 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
 
 
-## XMAS-CARD: Jon's Christmas card on the home page until 1 January (lane: home; tier: Small; now, before other home items)
-
-What: Jon, 20 Dec 2026, 16:25: "keep that on there until January 1st please. It can be a little card above essentials, not more than half the width of the current essentials one." (1) A small card on the home page (index.html) directly above the Essentials panel (the FEATURE PANELS block, around line 439), at most half the Essentials panel's width at every screen size (full width on a phone is fine only if half would be unreadable; then say so in the PR), in the portal's look (Outfit, white surface, navy and teal; no emoji). The card holds the heading "Merry Christmas from MaffsGames", the personal message and its sign-off, and a link "The Maths of Christmas →" to a new page /christmas/ holding the rest. (2) /christmas/ carries the whole text below, verbatim, in the site's page look, with noindex, and links to /games/fermi-lab/. (3) Both disappear on 1 January 2027 by themselves: the card renders only while the UK date is before 2027-01-01 (one date constant), and /christmas/ then shows one line, "Christmas is over. See you next year." with a link home. Add a docs/todo.md row XMAS-REMOVE (home, January 2027): delete the card, its date code and /christmas/ (dead code goes). No new data collection; no analytics events beyond the page's existing ones. A dated /updates/ line: "20 Dec 2026: a Christmas message on the home page, with the maths of the Twelve Days of Christmas."
-
-Text (Jon's, approved 20 Dec 16:25; "**" marks bold; keep the line breaks):
-
-Card:
-Merry Christmas from MaffsGames
-To every teacher who shared us with their department, and every student who answered a question they were dreading: thank you. Get some rest. The maths will still be here in January, and so will we.
-Jon
-
-/christmas/ page:
-The Maths of Christmas: what did True Love actually send?
-Each verse repeats every gift before it, so by day twelve you've received **364 gifts**, including **184 birds** and **12 pear trees**.
-**What it costs.** An American bank prices the song every year. Buying all 364 gifts in 2026 comes to **$223,602.76**, about **£167,000**. The ten lords a-leaping are the dearest, at around $17,000 a set. They're not cheap to leap.
-**Where you'd keep the birds.** Since 2024, anyone keeping birds in Great Britain must register them with the government's Animal and Plant Health Agency, even a single pet hen. You'd be filling in the form for 50 or more. The legal minimum for a free-range hen is 4 m² of outdoor space each. At that rate the 184 birds need **736 m²**, nearly three tennis courts. The swans would also like a lake.
-**About those swans.** Wild mute swans are protected by law, so you can't just keep them. And the King can claim any unmarked mute swan on open water. Your 42 swans may be his.
-**How heavy is a pear tree?** We couldn't find anyone who has weighed one, so we estimated it: a trunk about 40 cm across and 3 m tall, plus branches and roots, at roughly a tonne per cubic metre of fresh wood. That's **about a tonne a tree**, so **12 tonnes of pear tree** over the twelve days.
-**How did it arrive?** The song was first printed in the 1780s, when a horse and cart might carry a tonne. That's a cart a day just for the trees, with the geese walking behind. Today you'd need a lorry, and a very patient driver.
-How many carts, exactly? That's a Fermi question: break it into steps and estimate each one. [Try one in Fermi Lab →] (link to /games/fermi-lab/)
-
-Done when: the card shows above Essentials at 1366 px and 375 px with screenshots in the PR; a test with the date set to 2027-01-01 shows no card and the closing line on /christmas/; phone fit and the home page checks pass; merged; Jon looks once on the live site.
-
-## BRACKET-INTRO-KEYS: The Bracket Factor introduces its judges; Casio-style power keys (lane: home; tier: Shared; next, before The Bracket Factor is listed)
-
-What: Jon, 20 Dec 2026, 15:34-15:36, after playing it. (1) The judges are never introduced: on the start screen show the three judge cards (as in play) with one line under each, Jon-approved, verbatim: BRENDA "Cries at everything. Especially brackets."; DAVE "Says 'mate' a lot. Knows his factors."; CALC "A calculator. Was told this was a singing contest." Fix the start text's out-of-date "with x² and brackets on the phone keypad" (the keys now show on every device). (2) The key row under MaffsExpr's box (schools/assets/expr-input.js, QKEYS) becomes x², x^□ (a power key: inserts ^ and leaves the cursor for the exponent, labelled as Casio does, x with a small box), ( and ); the x key goes (a keyboard types x). (3) Every power and algebra key, in that row and in MaffsKeypad's algebra row (schools/assets/keypad.js), looks like a Casio fx-83GT key: charcoal rounded key, white label, a slight raised edge; one shared style in the components, not per page. The phone keypad keeps its x key (it is the only way to type x there) and gains x^□. Update the squared-answer hint to "For x squared, press x² or type x^2." unchanged in meaning, adding the power key only if the hint would mislead.
-Done when: verify-hc-factor (or its renamed verifier), the expr-input and keypad checks pass with a plant for the missing x^□ key; screenshots of the start screen and both key rows (1366 px and 375 px) in the PR; Project Claude approves (Shared); Jon looks once more, then lists it. No /updates/ line (unlisted).
-
-## CLOUD-FOREGROUND: the cloud lane never leaves a PR waiting on a background watcher (lane: home, owns AGENTS.md; tier: Small; next)
-
-What: Jon, 20 Dec 2026, 19:42 ("yes please"). Twice the cloud lane's background merge watcher stopped when its session went idle, and a green PR sat unmerged (#1166 lost 11 hours, with BEAD-NUDGE behind it). Add one AGENTS.md rule (at most 300 bytes; reason and history in canon §12): "The cloud lane watches every merge in the foreground (merge-pr.py --watch) and does not end a turn or go idle with its PR unmerged; a background watcher dies with an idle session." Done when: the rule is in, check-context-size.py passes, merged.
-
-## CALC-SKILLS: a Calculator Skills section, phase 1 (Casio ClassWiz CW; Table mode, Statistics mode, set-up checks) (lane: home; tier: Medium, a new section and its own simulator; after SPEC-GAP-QUESTIONS, before more QUESTION-ID-BUILD batches)
-
-What: Jon, 20 Dec 2026, 19:46-19:58: the next big build. "So many students don't own a scientific calculator, borrow one from the maths dept on exam day and don't know how to use it well"; Table mode and Statistics mode matter most on the calculator papers. A section, not one game: the student picks their calculator from a list, we talk them through using it, and link to Casio's official user guide (a link to Casio's own page, never a copy on our site: Casio's manual terms allow one printed copy for personal use only).
-- No emulator: Casio's ClassWiz emulator is licensed per user on ClassPad.net, so it cannot be embedded or hosted. We build our own simplified on-screen calculator that responds only to the presses each walkthrough needs. Our own drawing: key labels and their positions in the grid so a student can find them on the real one, but no Casio logo, product photo or copy of Casio's artwork or casing.
-- Page /calculator-skills/ (light theme, portal look): "Which calculator have you got?" with each model's name as printed on the case. Phase 1: fx-83GT CW and fx-85GT CW (one set, same keys). Phase 2 (a later item): fx-83GT X / fx-85GT X and the older fx-83GT PLUS / fx-85GT PLUS (still common in department boxes; Jon has an fx-85GT PLUS at home to check against, 20 Dec 2026). Jon checks the CW walkthroughs on an fx-85GT CW at college, so phase 1 is checked when term starts in January. Each model's page links to its official Casio guide (fx-83GT CW/85GT CW: https://support.casio.com/global/en/calc/manual/fx-83GTCW_85GTCW_en/). No fx-991 models (Jon, 20 Dec 2026: a £40 calculator resit students rarely have, and one he cannot check).
-- A shared simulator schools/assets/calc-sim.js: a keypad and a simple screen; a walkthrough is data (steps of: what to press, the key it expects, what the screen should show, one plain line of why). A wrong key says "Not that one: look for ..." and highlights where it is; nothing is scored there.
-- Phase 1 topics, each a walkthrough then practice:
-  1 Set-up check before any calculator paper: Math input/output, degrees (the D at the top), and resetting the set-up a previous user left; how to tell radians are on.
-  2 Table mode: a table of values for f(x) with Start, End and Step (links to Maffs It, Then Plot It); and f(x) and g(x) together.
-  3 Statistics mode: mean and standard deviation of a list; then from a frequency table (turning the Frequency column on); reading x̄, n and Σx.
-  Practice: 10 questions a topic from a generator with a fixed seed (at least 40 a topic), every answer computed: the student works it on the simulator (or their own calculator) and types the answer, marked by MaffsAnswer.
-- Correctness: every key sequence and screen must match Casio's official manual for that model; each walkthrough cites the manual section it follows in a comment. Jon checks each walkthrough on a real calculator before the section is listed (it merges unlisted).
-- Standard events (game_slug calculator-skills, mode = model + topic, question_id), no new collection.
-Done when: merged unlisted (no /updates/ line till listed); a verifier checks every walkthrough's steps are complete and every practice answer is recomputed; phone fit passes (the keypad usable at 375 px); screenshots in the PR; a decisions.md line asking Jon to check each walkthrough on his own calculator, listing which models need checking.
-
-Update (Jon, 21 Dec 2026): Jon has bought a second-hand fx-85GT X (the older ClassWiz, SHIFT SETUP menus), so phase 2's X walkthroughs can be checked at home as well as the CW at college in January.
-
 ## QUESTION-ID-BUILD: a question_id on every question_answered, the 12 busiest pages first (lane: home; tier: Medium)
 
 What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
@@ -204,22 +155,6 @@ Limits: no spoken audio added for this; no visual change except focus outlines w
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
-
-## SPEC-LINKS: the spec map claims only what the games test (lane: home; tier: Small)
-
-What: Jon, 20 Dec 2026, 13:15-13:16, from SPEC-CLAIM-AUDIT (docs/audits/spec-claim-audit-2026-12-20-sp1.md). In both spec-map pages (spec-map/index.html and schools/spec-map/index.html, or their one source if generated), and anywhere else the same claims are stored: remove Trig Worms and Trig Wars from A-Level E1–E7; remove Fraction Snap from GCSE N2; remove Probability Paradox from A-Level I1–I3; add Chart Interrogator (its A-Level level) to A-Level I1–I3. The GCSE G20–G21 links for Trig Worms and Trig Wars stay.
-Done when: check-spec-mapping.py passes; the five changes are live; a /updates/ line ("The spec map now links only games that test each point."). Add a docs/todo.md row SAMPLING-GAME (idea, no lane yet): nothing on the site tests sampling (A-Level I1, also Core Maths); a short game, "how was this sample chosen, and what's wrong with it?", for Jon to consider.
-
-## SPEC-GAP-QUESTIONS: six games gain the questions their spec links claim (lane: home; tier: Medium, one game a PR; after SPEC-LINKS)
-
-What: Jon, 20 Dec 2026, 13:15: "add questions" where the game can carry the topic. Each game gets a new round or mode in its own style, at least 20 questions, every answer computed (fixed bank written by a generator script or generated in the page), checked by the game's verifier (add one where the game has none), wrong options named slips, explanations showing the working, KaTeX notation. Merged as part of the game; Jon plays each before its next listing review.
-1. differentiation-duel (A-Level Q4): kinematics by calculus: given s(t) find v(t) or a(t), v or a at a given t, when the object is at rest; polynomial s(t) only.
-2. suvat (A-Level Q4): "Does SUVAT apply?": constant or varying acceleration from a description or an a(t); when it varies, find v by integrating a(t) with an initial condition.
-3. fraction-equivalence (GCSE N10–N11): the yes/no mechanic across forms: fraction against decimal or percentage (3/8 and 0.375; 2/5 and 40%; recurring 1/3 and 0.3 recurring shown properly), with near-miss pairs (3/8 and 0.38).
-4. given-that (Core §3.9): expected frequency on its frequency trees and two-way tables: "of N people, how many would you expect to ...", whole-number answers.
-5. normal-navigator (A-Level L1–L3): a hypothesis-testing stage for a normal mean: hypotheses (one- or two-tailed, the wording says which), the test statistic or the probability, compare with the significance level, conclusion in context. Calculator as the game has now.
-6. probability-paradox (GCSE S4.3): in Fallacy Spotter, averages that mislead: a mean pulled by an outlier, median against mean, an average of averages; the student names the fallacy and the fairer average.
-Done when: each PR's verifier passes with planted faults; the audit's NONE for that claim would now read FULL or PARTIAL; a /updates/ line per game; roster row question counts updated.
 
 ## WELLINGTON-ROOM: build and release the escape room "Don't Melt the Wellington" (lane: home; tier: Shared; after CALC-SKILLS part 1)
 

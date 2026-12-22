@@ -964,7 +964,7 @@ function renderForwardPass(q){
     <div id="stepFb"></div>`;
 }
 
-function _trackGG(ok){G._qaIdx++;mfg('question_answered',{game_slug:'glorious-gantt',level:G.level,correct:ok,question_index:G._qaIdx});}
+function _trackGG(ok,qid){G._qaIdx++;mfg('question_answered',{game_slug:'glorious-gantt',level:G.level,correct:ok,question_index:G._qaIdx,question_id:qid});}
 
 // The boxes are text boxes (contract ANSWER-BOX-TEXT, Amendment 2 (Jon, 17 Nov 2026)): what MaffsAnswer.parse cannot read ("1,000",
 // "12abc") is refused, as the old number boxes emptied it, not read by parseInt as 1 or 12. Anything else is read exactly as
@@ -978,12 +978,12 @@ function checkEarly(nodeId){
   if(isNaN(val))return;
   const fb=$('stepFb');
   if(val===node.early){
-    G.earlyDone[nodeId]=true;G.score+=5;$('hudScore').textContent=G.score;_trackGG(true);
+    G.earlyDone[nodeId]=true;G.score+=5;$('hudScore').textContent=G.score;_trackGG(true,G.questions[G.qIdx].id+':e'+nodeId);
     drawNetwork(q,false,true,false);
     fb.innerHTML=`<div class="feedback correct">Correct! Early time for Node ${nodeId} = ${node.early}</div>`;
     setTimeout(()=>renderForwardPass(q),800);
   } else {
-    G.penalties++;_trackGG(false);
+    G.penalties++;_trackGG(false,G.questions[G.qIdx].id+':e'+nodeId);
     fb.innerHTML='<div class="feedback wrong">Incorrect. Check all incoming arcs and take the maximum.</div>';
     _addDismiss(fb,()=>{fb.innerHTML='';$('earlyInput').value='';$('earlyInput').focus();});
   }
@@ -1013,12 +1013,12 @@ function checkLate(nodeId){
   if(isNaN(val))return;
   const fb=$('stepFb');
   if(val===node.late){
-    G.lateDone[nodeId]=true;G.score+=5;$('hudScore').textContent=G.score;_trackGG(true);
+    G.lateDone[nodeId]=true;G.score+=5;$('hudScore').textContent=G.score;_trackGG(true,G.questions[G.qIdx].id+':l'+nodeId);
     drawNetwork(q,false,true,true);
     fb.innerHTML=`<div class="feedback correct">Correct! Late time for Node ${nodeId} = ${node.late}</div>`;
     setTimeout(()=>renderBackwardPass(q),800);
   } else {
-    G.penalties++;_trackGG(false);
+    G.penalties++;_trackGG(false,G.questions[G.qIdx].id+':l'+nodeId);
     fb.innerHTML='<div class="feedback wrong">Incorrect. Check all outgoing arcs and take the minimum.</div>';
     _addDismiss(fb,()=>{fb.innerHTML='';$('lateInput').value='';$('lateInput').focus();});
   }
