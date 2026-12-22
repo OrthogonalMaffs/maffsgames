@@ -61,6 +61,15 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+## POSSIBLY-MAYBE-PYTHAGORAS: Pythagoras the hamster's lines in Possibly, Maybe (lane: cloud; tier: Small; after MAFFS-IT-PLOT-IT)
+
+What: Jon, 10 Dec 2026, wanted a character who is cute but gets everything wrong; chose Pythagoras the hamster (The Great Hamster Heist). Lines approved by Jon, 21 Dec 2026, 09:34, verbatim below. One line sits above the game's own "Correct." or named-slip line; the teaching line after it is unchanged. Right and wrong lines one at random, no repeat in a run. Words only (no picture) until Jon says otherwise. Done when the lines show as placed below on a phone and a laptop, Next still above the fold (phone-fit), and the verifier checks each line appears where it should. The game stays unlisted.
+Start screen: Hello. I'm Pythagoras. I'm 142% sure I'm good at this.
+Stage intros, above the worked example: 1 Probability goes from 0 to 1. I usually go to about 7. | 2 The chance I escape today is 0.9, so the chance I don't is 0.1. Somehow it keeps being the 0.1. | 3 I listed every outcome. Sunflower seed. That's the list. | 4 I spun a spinner 10 times. I'm expecting to win 11. | 5 I climbed a tree diagram once. Fell off at the second branch.
+Right: I was 142% sure you'd get that. | Sixty per cent of the time, that works every time. | I'd give that a probability of 2. | Called it. Probably. | That's going in my cheek pouch. | Right! I knew that, eventually. | Even I got that one. Not first time, but even I.
+Wrong: Ooh. I'd have said the same. That's bad news for you. | Don't worry. I've been wrong 0.7 times today already. | Not quite. Mine was wronger, if that helps. | Close. Hamster close. Which isn't very close. | I blame the spinner. Spinners are shifty. | Nearly. Have a seed and look at the working.
+Results (out of 10): 10 Ten out of ten. I didn't work out the chance of that, but well done. | 7-9 Very good. Better than me, and I've been practising since lunch. | 4-6 Not bad. Have another go and I'll keep quiet. Probably. | 0-3 Tough stage. Same again? I'll hold the seeds.
+
 ## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
 
 What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
@@ -91,15 +100,6 @@ STOP IF: keeping v1's output identical for The HC Factor turns out impossible wi
 ```
 
 Adoption (Jon, 19:39): Sequence Solver's nth term, Angle Ace's typed angle, Index Laws, The 6 P's and the number-box games are queued only after Jon lists The HC Factor.
-
-## POSSIBLY-MAYBE-PYTHAGORAS: Pythagoras the hamster's lines in Possibly, Maybe (lane: cloud; tier: Small; after MAFFS-IT-PLOT-IT)
-
-What: Jon, 10 Dec 2026, wanted a character who is cute but gets everything wrong; chose Pythagoras the hamster (The Great Hamster Heist). Lines approved by Jon, 21 Dec 2026, 09:34, verbatim below. One line sits above the game's own "Correct." or named-slip line; the teaching line after it is unchanged. Right and wrong lines one at random, no repeat in a run. Words only (no picture) until Jon says otherwise. Done when the lines show as placed below on a phone and a laptop, Next still above the fold (phone-fit), and the verifier checks each line appears where it should. The game stays unlisted.
-Start screen: Hello. I'm Pythagoras. I'm 142% sure I'm good at this.
-Stage intros, above the worked example: 1 Probability goes from 0 to 1. I usually go to about 7. | 2 The chance I escape today is 0.9, so the chance I don't is 0.1. Somehow it keeps being the 0.1. | 3 I listed every outcome. Sunflower seed. That's the list. | 4 I spun a spinner 10 times. I'm expecting to win 11. | 5 I climbed a tree diagram once. Fell off at the second branch.
-Right: I was 142% sure you'd get that. | Sixty per cent of the time, that works every time. | I'd give that a probability of 2. | Called it. Probably. | That's going in my cheek pouch. | Right! I knew that, eventually. | Even I got that one. Not first time, but even I.
-Wrong: Ooh. I'd have said the same. That's bad news for you. | Don't worry. I've been wrong 0.7 times today already. | Not quite. Mine was wronger, if that helps. | Close. Hamster close. Which isn't very close. | I blame the spinner. Spinners are shifty. | Nearly. Have a seed and look at the working.
-Results (out of 10): 10 Ten out of ten. I didn't work out the chance of that, but well done. | 7-9 Very good. Better than me, and I've been practising since lunch. | 4-6 Not bad. Have another go and I'll keep quiet. Probably. | 0-3 Tough stage. Same again? I'll hold the seeds.
 
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
