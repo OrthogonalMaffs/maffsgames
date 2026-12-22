@@ -751,7 +751,7 @@ function nextQ(){
 
   const choices=makeChoices(q.correct,q.wrong);
   const div=document.getElementById('choices');
-  div.innerHTML='';
+  div.innerHTML='';div.classList.remove('maffs-fb-open');
   choices.forEach(c=>{
     const btn=document.createElement('button');
     btn.className='choice';
@@ -785,6 +785,8 @@ function guess(val,q,btn,div){
     streak=0;
     btn.classList.add('wrong');
     [...div.children].forEach(b=>{if(b.dataset.val===q.correct)b.classList.add('correct');});
+    // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the choices that are neither the one chosen nor the answer go while the feedback shows (fold.css)
+    [...div.children].forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare');});div.classList.add('maffs-fb-open');
     fb.textContent='WRONG!';
     fb.className='feedback wrong';
   }
