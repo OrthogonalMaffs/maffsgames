@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- UNLISTED (contract MAFFS-IT-PLOT-IT, 22 Dec 2026): live at its URL for Jon to play; off the portal, the sitemap and the leaderboard hub until he lists it. -->
+<meta name="description" content="Complete a table of values, plot the points, then read the graph: lines, quadratics, cubics and real life. For KS3 and GCSE. Free, no sign-up.">
+<link rel="canonical" href="https://maffsgames.co.uk/games/maffs-it-then-plot-it-bruv/">
+<meta property="og:title" content="Table of Values and Graph Plotting Maths Game | MaffsGames">
+<meta property="og:description" content="Complete a table of values, plot the points, then read the graph: lines, quadratics, cubics and real life. For KS3 and GCSE. Free, no sign-up.">
+<meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
+<meta property="og:url" content="https://maffsgames.co.uk/games/maffs-it-then-plot-it-bruv/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
+<title>Table of Values and Graph Plotting Maths Game | MaffsGames</title>
+<link rel="stylesheet" href="/schools/assets/theme.css">
+<script src="../../schools/assets/analytics.js"></script>
+<script src="../../schools/assets/answer-count.js" defer></script>
+<script src="/schools/assets/fold.js" defer></script>
+<link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+/* Theme: schools/assets/theme.css (canon §7.5), light row (the roster's levels include KS3 and GCSE). This game's own tokens: a
+   plum accent, the axis colour, the student's points in amber and the curve in the accent; each at 3:1 or better on white. The
+   graph is schools/assets/plot.js (MaffsPlot): the curve tone 1, the student's points and the read-off guides tone 3. */
+:root{--accent:#7a2a75;--accent-dim:#f3e5f1;--on-accent:#ffffff;--axis:#44546a;--pt:#b45309;--maffs-plot-1:var(--accent);--maffs-plot-2:#0b6b6b;--maffs-plot-3:var(--pt);--maffs-plot-axis:var(--axis);--maffs-plot-grid:var(--axis);--maffs-plot-halo:var(--surface)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.container{max-width:720px;width:100%;padding:1rem}
+a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
+a.back-link:hover{color:var(--text)}
+.header{text-align:center;padding:.4rem 0}
+.header h1{font-size:1.9rem;font-weight:700;color:var(--accent);line-height:1.15}
+.header .sub{font-size:.95rem;color:var(--muted);margin:.3rem 0 .5rem}
+@media (max-width:420px){.header h1{font-size:1.5rem}}
+.screen{display:none}.screen.active{display:block}
+[hidden]{display:none!important}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto;max-width:600px}
+.menu-info{color:var(--text);font-size:.95rem;line-height:1.65}
+.menu-info p+p{margin-top:.6rem}
+.btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent-dim)}
+.btn.solid{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.res-btns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.lb-link{text-align:center;font-size:.88rem;margin:.6rem 0}.lb-link a{color:var(--accent)}
+.mode-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.8rem 0 .5rem}
+.stages{display:flex;flex-direction:column;gap:.5rem}
+.stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
+.stage-btn:hover:not(:disabled){border-color:var(--accent)}
+.stage-btn .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700}
+.stage-btn .t{font-weight:700;font-size:.95rem;line-height:1.2}
+.stage-btn .d{display:block;font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.3}
+.steps-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.5rem 0 0;padding:0;list-style:none;counter-reset:st}
+.steps-row li{counter-increment:st;font-size:.85rem;color:var(--text);display:flex;align-items:center;gap:.35rem}
+.steps-row li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700;font-size:.8rem}
+
+.hud{display:flex;justify-content:space-between;align-items:center;padding:.3rem .8rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.5rem;gap:.3rem}
+.hud-item{text-align:center;min-width:48px}
+.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.hud-val{font-family:var(--font-num);font-size:.95rem;font-weight:700}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.8rem;display:flex;flex-direction:column;gap:.5rem}
+.qtext{font-size:1.05rem;line-height:1.5}
+.qtext .katex{font-size:1.1em}
+.qtext .ctx{font-weight:700;margin-bottom:.2rem}
+.glue{white-space:nowrap}
+.ask-line{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;min-height:1.4em}
+.ask-line h2{font-size:.92rem;font-weight:700}
+.msg{font-size:.85rem;font-weight:700;color:var(--muted);text-align:right}
+
+/* The table of values: x along the top, y under it; a blank cell is a box, a given one is a number. 44 px a column on a phone
+   so seven columns and the row heads fit 375 px; each box is a keypad target. */
+.vt-wrap{overflow-x:auto;max-width:100%}
+table.vt{border-collapse:collapse;margin:0 auto;font-family:var(--font-num);font-weight:700;font-size:1.05rem}
+table.vt th,table.vt td{border:1px solid var(--axis);text-align:center;min-width:44px;height:44px;padding:0 .15rem}
+table.vt th{background:var(--accent-dim);color:var(--text)}
+table.vt th.rowh{background:var(--accent);color:var(--on-accent);padding:0 .5rem}
+table.vt td.given{background:var(--surface-alt)}
+/* A marked cell: a tint and a ring, never colour alone. */
+table.vt td.bad{background:color-mix(in srgb,var(--wrong) 14%,var(--surface));box-shadow:inset 0 0 0 3px var(--wrong)}
+table.vt td.ok{background:color-mix(in srgb,var(--correct) 14%,var(--surface));box-shadow:inset 0 0 0 2px var(--correct)}
+input.cell{width:2.75rem;height:2.75rem;text-align:center;font:inherit;border:2px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}
+input.cell:focus,input.cell.mk-active{border-color:var(--accent);outline:2px solid var(--accent-dim)}
+.box-help{font-size:.8rem;line-height:1.3;color:var(--muted);text-align:center}
+.box-msg{font-size:.85rem;line-height:1.35;font-weight:700;color:var(--text);text-align:center}
+.actions{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.actions .btn{min-width:8rem}
+.kp-holder{margin-top:.1rem}
+.so-far{font-size:.92rem;line-height:1.35;color:var(--text)}
+.so-far[hidden]{display:none}
+.count{font-size:.85rem;color:var(--muted);text-align:center}
+.read-in{display:flex;justify-content:center;align-items:center;gap:.5rem;font-family:var(--font-num);font-weight:700;font-size:1.15rem;flex-wrap:wrap}
+.read-in .unit{font-size:.95rem;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opt{min-height:48px;text-align:left;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+
+/* The graph (MaffsPlot). Never shrunk below 22 px a grid square: a tall window is scrolled, not squeezed. The student taps a
+   crossing to place a point and taps a placed point to take it off. */
+.figure{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-width:0}
+.figure[data-state="none"]{display:none}
+.fig-scroll{width:100%;max-width:560px;overflow:auto;border-radius:10px;-webkit-overflow-scrolling:touch}
+.fig-scroll.tall{max-height:min(68vh,460px);border:1px dashed var(--border)}
+.fig-plot{margin:0 auto;touch-action:pan-x pan-y}
+.fig-plot.tap{cursor:crosshair}
+.fig-key{font-size:.85rem;line-height:1.4;color:var(--muted);text-align:center}
+.fig-key:empty{display:none}
+#figure .maffs-plot-labels{font-size:clamp(12px,3.3cqw,15px)}
+
+.fb{border-radius:12px;padding:.7rem .8rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.5rem}
+.fb.wrong{border-color:var(--wrong)}
+.fb.done{border-color:var(--correct)}
+.fb-line{font-size:.95rem;line-height:1.45;padding:.35rem .65rem;border-left:3px solid var(--hint);border-radius:0 8px 8px 0}
+.fb-line+.fb-line{margin-top:.1rem}
+.fb.done .fb-line{border-left-color:var(--correct)}
+.worked{margin:0;padding:0 0 0 1.25rem;font-size:.9rem;line-height:1.45;color:var(--text)}
+.worked li+li{margin-top:.2rem}
+.worked-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fb-next{display:flex;justify-content:center}
+.feedback:empty{display:none}
+.results{text-align:center;padding:1rem 0}
+.results h2{font-size:1.35rem;margin-bottom:.3rem}
+.final-score{font-family:var(--font-num);font-size:2.6rem;font-weight:700;color:var(--accent);margin:.4rem 0 .1rem}
+.final-of{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
+.stats{color:var(--muted);line-height:1.9;font-size:.95rem;margin-bottom:.8rem}
+.stats b{color:var(--text)}
+
+/* Phone rule (canon §7.6.1): once a step is marked, the boxes and keys go and the feedback takes their place. */
+.qcard.fb-open #answer,.qcard.fb-open .ask-line,.qcard.fb-open .so-far,.qcard.fb-open #kpHolder{display:none}
+.qmain{display:contents}
+.qtext{order:1}.ask-line{order:2}.so-far{order:3}.figure{order:4}#answer{order:5}#kpHolder{order:6}#feedback{order:7}
+@media (max-width:1099px){.figure[data-state="empty"]{display:none}}
+/* Two columns from 1100 px (the page's own px: the large-screen layer never zooms across it): the question, the table or the
+   answer box, the keys and the feedback on the left; the graph on the right. */
+@media (min-width:1100px){
+  body.playing .container{max-width:1240px}
+  .qcard{display:grid;grid-template-columns:minmax(0,1fr) min(620px,max(440px,calc((100vh - 220px)*24/17 + 30px)));column-gap:1.2rem;align-items:start}
+  .qmain{display:flex;flex-direction:column;gap:.5rem;grid-column:1;min-width:0}
+  .figure{grid-column:2;grid-row:1}
+  .fig-scroll{max-width:none}
+}
+@media (max-width:420px){
+  .container{padding:.5rem}
+  .qcard{padding:.6rem .55rem;gap:.4rem}
+  .qtext{font-size:.98rem}
+  .hud{padding:.2rem .5rem}
+  table.vt th,table.vt td{min-width:40px;padding:0 .05rem}
+}
+@media (max-height:620px){.qtext{font-size:.92rem}.fb{padding:.5rem .6rem;gap:.35rem}.worked{font-size:.84rem}.hud-label{display:none}.hud{padding:.1rem .5rem;margin-bottom:.3rem}.qcard{gap:.3rem}}
+@media (max-height:620px){.fb-next{order:1}.fb>.worked-h,.fb>.worked{order:2}}
+body.accessible{letter-spacing:.12em;word-spacing:.16em}
+body.accessible .hud-label,body.accessible .hud-val,body.accessible table.vt,body.accessible .read-in{letter-spacing:0}
+body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;max-width:65ch}
+body.accessible .katex{letter-spacing:normal;word-spacing:normal}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/firebase-leaderboard.js"></script>
+<script src="../../schools/assets/score-history.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/answer-lock.js"></script>
+<script src="/schools/assets/site-nav.js" data-game-name="Maffs It, Then Plot It, Bruv"></script>
+<script src="../../schools/assets/stage-exit.js"></script>
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' types the step on screen: i = 0 the right answer, i >= 1 a wrong one (named, then Next); one call per step, three steps a question.
+{
+  "start": "MPI.ui.start(1)",
+  "ready": "!!window.MPI && MPI.ui.state() === 'asking'",
+  "answer": [
+    "MPI.ui.answer(i === 0);"
+  ]
+}
+-->
+<script src="../../schools/assets/answer.js"></script>
+<!-- The phone keypad for typed answers (MaffsKeypad, canon §4.4): a non-calculator game, so the keypad only. -->
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<!-- Every graph is drawn by the shared plotter (MaffsPlot): the axes and grid, the student's points, the curve and the read-off guides. -->
+<script src="../../schools/assets/plot.js"></script>
+<script src="../../schools/assets/plot-it-gen.js"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="690" data-need-aa="1272" data-pointer="held"></script>
+</head>
+<body>
+<div class="container">
+  <a href="../../" class="back-link">← Back to Games</a>
+  <div id="menu" class="screen active">
+    <div class="header"><h1>Maffs It, Then Plot It, Bruv</h1><div class="sub">Fill in the table. Plot the points. Read the graph.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="panel menu-info">
+      <p>A graph starts with a table of values. Each question has three steps, and each step is a mark.</p>
+      <ol class="steps-row"><li>Complete the table</li><li>Plot the points</li><li>Read the graph</li></ol>
+      <p>Each round is six questions. Pick a stage.</p>
+      <div class="mode-h">Stages</div>
+      <div class="stages" id="stageList"></div>
+    </div>
+    <div class="lb-link"><a href="/leaderboards/">Global leaderboard</a></div>
+    <div class="maffs-start-note" data-maffs-start-note></div>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="hud">
+      <div class="hud-item"><div class="hud-label">Stage</div><div class="hud-val" id="hudStage">1</div></div>
+      <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/6</div></div>
+      <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudScore">0</div></div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div class="qmain">
+        <div class="qtext" id="qtext"></div>
+        <div class="ask-line"><h2 id="instr">Complete the table</h2><div class="msg" id="msg" aria-live="polite"></div></div>
+        <div class="so-far" id="soFar" hidden></div>
+        <div id="answer"></div>
+        <div class="kp-holder" id="kpHolder" hidden></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+      <div class="figure" id="figure" data-state="none"><div class="fig-scroll" id="figScroll"><div class="fig-plot" id="figPlot"></div></div><p class="fig-key" id="figKey"></p></div>
+    </div>
+  </div>
+
+  <div id="results" class="screen">
+    <div class="results">
+      <h2 id="resTitle">Stage done</h2>
+      <div class="final-score" id="resScore">0</div>
+      <div class="final-of" id="resOf">marks</div>
+      <div class="stats" id="resStats"></div>
+      <div class="res-btns">
+        <button class="btn solid" id="nextStageBtn" type="button">Next stage</button>
+        <button class="btn" id="againBtn" type="button">Play this stage again</button>
+        <button class="btn" id="menuBtn" type="button">All stages</button>
+      </div>
+      <p id="teacherInvite"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var G = window.MaffsPlotIt, A = window.MaffsAnswer, SLUG = 'maffs-it-then-plot-it-bruv', PER_ROUND = 6, LAST = G.LAST, STEPS = 3;
+  // One level of content (keys ks3 and gcse, no picker); the stages are boards, not levels: one board a stage, stage-1..stage-4.
+  var level = MaffsLevel.resolve({ slug: 'maffs-it-then-plot-it-bruv', levels: ['ks3', 'gcse'], fallback: 'gcse', boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4'] });
+  // The personality is Jon's to write: until he does, the list is empty and nothing is shown (contract MAFFS-IT-PLOT-IT).
+  var LINES = [];
+  var $ = function (id) { return document.getElementById(id); };
+  function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function tex(t) {
+    if (window.katex) {
+      try { return katex.renderToString(t, { throwOnError: false }); } catch (e) { /* fall through */ }
+    }
+    return esc(t.replace(/\\times/g, '×').replace(/\\frac\{(-?\d+)\}\{(\d+)\}/g, '$1/$2'));
+  }
+  // Text with § marks holds TeX between them.
+  function line(t) { return String(t).split('§').map(function (part, i) { return i % 2 ? '<span class="glue">' + tex(part) + '</span>' : esc(part); }).join(''); }
+  function num(n) { return n < 0 ? '\u2212' + Math.abs(n) : String(n); }
+  function boardOf(n) { return n >= 1 && n <= LAST ? 'stage-' + n : null; }
+  function mode(n) { return G.STAGES[n].mode; }
+  function touch() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
+
+  var stage = 1, session = [], qi = 0, si = 0, Q = null, state = 'menu', kp = null, cells = [], placed = [];
+  var marks = 0, answered = 0, rightCount = 0, plot = null, plotKey = '', readInput = null, pickVal = null;
+
+  function show(id) {
+    ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
+    document.body.classList.toggle('playing', id === 'game');
+    MaffsLock.screen($(id));
+  }
+
+  /* ---------- the menu ---------- */
+  (function () {
+    var h = '';
+    for (var n = 1; n <= LAST; n++) {
+      var S = G.STAGES[n];
+      h += '<button class="stage-btn" type="button" data-stage="' + n + '"><span class="n">' + n + '</span><span><span class="t">' + esc(S.name) +
+        '</span><span class="d">' + esc(S.blurb) + '</span></span></button>';
+    }
+    $('stageList').innerHTML = h;
+  })();
+
+  /* ---------- the graph ---------- */
+  // The plotter's box is 364 by 280 viewBox units in a 480 by 340 picture. A grid square is never drawn under MIN_PX across:
+  // a taller or wider window makes the picture bigger and the box that holds it scrolls.
+  var MIN_PX = 22, VW = 480, BW = 364, BH = 280;
+  function wide() { return !!(window.matchMedia && matchMedia('(min-width:1100px)').matches); }
+  function toPage(px) { return window.MaffsLargeScreen ? MaffsLargeScreen.toPage(px) : px; }
+  function sizePlot(win) {
+    var sx = win.x[1] - win.x[0], sy = win.y[1] - win.y[0];
+    var unitVb = Math.min(BW / sx, BH / sy);
+    var need = Math.ceil(MIN_PX * VW / unitVb);
+    var box = $('figScroll'), avail = Math.floor(box.clientWidth || 340);
+    var w = Math.max(need, avail > 0 ? Math.min(avail, 560) : need);
+    $('figPlot').style.width = w + 'px';
+    box.classList.toggle('tall', need > avail + 1);
+    return w;
+  }
+  function freshPlot(win, aria) {
+    var o = { x: win.x, y: win.y, ticks: 'num', grid: 1, xLabel: Q.xv, yLabel: Q.yv, aria: aria };
+    if (plot) plot.reset(o); else plot = MaffsPlot.create($('figPlot'), o);
+    sizePlot(win);
+    return plot;
+  }
+  function setFigure(st, key) { $('figure').setAttribute('data-state', st); $('figKey').textContent = key || ''; }
+  // A tap on the picture -> the nearest crossing in graph coordinates, or null outside the window.
+  function crossing(ev0) {
+    var svg = $('figPlot').querySelector('svg');
+    if (!svg || !svg.getScreenCTM) return null;
+    var p = svg.createSVGPoint(); p.x = ev0.clientX; p.y = ev0.clientY;
+    var m = p.matrixTransform(svg.getScreenCTM().inverse()), win = Q.win;
+    var L = 46, T = 28;
+    var gx = win.x[0] + (m.x - L) / BW * (win.x[1] - win.x[0]), gy = win.y[1] - (m.y - T) / BH * (win.y[1] - win.y[0]);
+    var x = Math.round(gx), y = Math.round(gy);
+    if (x < win.x[0] || x > win.x[1] || y < win.y[0] || y > win.y[1]) return null;
+    return [x, y];
+  }
+  function renderPlaced() {
+    // Remove every drawn student point, then draw the list again (a point is 12 viewBox units across).
+    for (var i = 0; i < 40; i++) plot.remove('p' + i);
+    placed.forEach(function (p, i) { plot.point('p' + i, p[0], p[1], { tone: 3 }); });
+    var left = Q.xs.length - placed.length;
+    $('plotCount').textContent = placed.length + ' of ' + Q.xs.length + ' points placed' + (left < 0 ? ': too many, tap one to take it off' : '');
+    $('checkBtn').disabled = placed.length !== Q.xs.length;
+  }
+  function onTap(e) {
+    if (state !== 'asking' || si !== 1) return;
+    var c = crossing(e); if (!c) return;
+    var at = -1;
+    placed.forEach(function (p, i) { if (p[0] === c[0] && p[1] === c[1]) at = i; });
+    if (at >= 0) placed.splice(at, 1); else if (placed.length < Q.xs.length + 3) placed.push(c);
+    renderPlaced();
+    say('');
+  }
+
+  /* ---------- the question ---------- */
+  function startStage(n) {
+    MaffsLock.newSession();
+    stage = n;
+    session = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
+    qi = 0; marks = 0; answered = 0; rightCount = 0;
+    show('game');
+    $('hudStage').textContent = n;
+    ev('game_started', { game_slug: SLUG, level: level, mode: mode(n) });
+    nextQuestion();
+  }
+  function stemOf(q) {
+    var f = '§' + q.eq + '§';
+    if (q.ctx) return '<p class="ctx">' + esc(q.ctx.title.charAt(0).toUpperCase() + q.ctx.title.slice(1)) + '</p><p>' + esc(q.ctx.line) + ' The formula is ' + line(f) + '.</p>';
+    return '<p>' + line('Complete the table of values for ' + f + '.') + '</p>';
+  }
+  function nextQuestion() {
+    if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    $('feedback').innerHTML = '';
+    $('qcard').classList.remove('fb-open');
+    if (qi >= session.length) { finish(); return; }
+    Q = session[qi++]; si = 0; placed = [];
+    $('hudQ').textContent = qi + '/' + PER_ROUND;
+    $('hudScore').textContent = marks;
+    $('qtext').innerHTML = stemOf(Q);
+    plotKey = '';
+    askStep();
+  }
+  function stepId() { return ['table', 'plot', 'read'][si]; }
+  function qid() { return Q.key + ':' + stepId(); }
+  function askStep() {
+    state = 'asking';
+    $('feedback').innerHTML = '';
+    $('qcard').classList.remove('fb-open');
+    $('msg').textContent = 'Step ' + (si + 1) + ' of ' + STEPS;
+    soFar();
+    if (si === 0) buildTable();
+    else if (si === 1) buildPlot();
+    else buildRead();
+    MaffsLock.fresh($('answer'));
+    window.scrollTo(0, 0);
+  }
+  function say(t) { var el = $('boxMsg'); if (el) { el.textContent = t; el.hidden = !t; } }
+  function mountKeys(targets, keys) {
+    var holder = $('kpHolder'), k = document.createElement('div');
+    holder.innerHTML = ''; holder.hidden = false; holder.appendChild(k);
+    kp = window.MaffsKeypad ? MaffsKeypad.mount(k, { targets: targets, keys: keys, maxLength: 5, keepInView: $('answer'), foldInset: 40 }) : null;
+    if (!(kp && kp.enabled && kp.enabled())) { holder.hidden = true; try { targets[0].focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function noKeys() { kp = null; var h = $('kpHolder'); h.innerHTML = ''; h.hidden = true; }
+
+  /* The table: x along the top, y under it; the blank cells are boxes. */
+  function tableHtml(blank, marksOf) {
+    var top = '<tr><th class="rowh">' + esc(Q.xv) + '</th>', bot = '<tr><th class="rowh">' + esc(Q.yv) + '</th>';
+    Q.xs.forEach(function (x, i) {
+      top += '<th>' + esc(num(x)) + '</th>';
+      var given = Q.given.indexOf(i) >= 0;
+      if (given || !blank) bot += '<td class="' + (given ? 'given' : (marksOf ? (marksOf[i] ? 'ok' : 'bad') : '')) + '">' + esc(num(Q.ys[i])) + '</td>';
+      else bot += '<td><input class="cell" type="text" inputmode="decimal" autocomplete="off" aria-label="' + esc(Q.yv + ' when ' + Q.xv + ' = ' + num(x)) + '" data-i="' + i + '" maxlength="5"></td>';
+    });
+    return '<div class="vt-wrap"><table class="vt" aria-label="Table of values">' + top + '</tr>' + bot + '</tr></table></div>';
+  }
+  function soFar() {
+    var el = $('soFar');
+    if (si === 0) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = tableHtml(false, null);
+  }
+  function buildTable() {
+    $('instr').textContent = 'Type the missing ' + Q.yv + ' values';
+    $('answer').innerHTML = tableHtml(true, null) +
+      '<p class="box-help">Type each missing value. Use − for a negative number.</p><p class="box-msg" id="boxMsg" aria-live="polite" hidden></p>' +
+      '<div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
+    cells = Array.prototype.slice.call($('answer').querySelectorAll('input.cell'));
+    mountKeys(cells, { minus: true });
+    setFigure(wide() ? 'empty' : 'none', '');
+    if (wide()) { freshPlot(Q.win, 'An empty grid for the graph'); }
+    refreshCheck();
+  }
+  function filledCells() { return cells.length > 0 && cells.every(function (c) { return c.value.trim() !== ''; }); }
+  function refreshCheck() { var b = $('checkBtn'); if (b && si === 0) b.disabled = !filledCells(); if (si === 0) say(''); }
+
+  function buildPlot() {
+    $('instr').textContent = 'Tap the grid to plot each point';
+    $('answer').innerHTML = '<p class="count" id="plotCount"></p><p class="box-help">Tap a crossing of the grid to put a point there. Tap a point again to take it off.</p>' +
+      '<p class="box-msg" id="boxMsg" aria-live="polite" hidden></p><div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
+    noKeys();
+    setFigure('plot', '');
+    freshPlot(Q.win, 'Graph to plot ' + Q.eq.replace(/\\frac\{(-?\d+)\}\{x\}/, '$1 over x').replace(/\^/g, ' to the power ') + ' on axes ' + Q.xv + ' and ' + Q.yv);
+    setFigure('plot', 'Points to plot: ' + Q.xs.length + ($('figScroll').classList.contains('tall') ? '. Scroll the graph to reach all of it.' : '.'));
+    $('figPlot').classList.add('tap');
+    plotClear();
+    renderPlaced();
+  }
+  function plotClear() { var i; for (i = 0; i < 40; i++) { plot.remove('p' + i); plot.remove('w' + i); } for (i = 0; i < 12; i++) plot.remove('c' + i); plot.remove('guide0'); plot.remove('guide1'); plot.remove('ans'); plot.remove('f'); }
+  function drawCorrect() {
+    Q.xs.forEach(function (x, i) { plot.point('c' + i, x, Q.ys[i], { tone: 1 }); });
+  }
+  function curveFn() { return function (x) { return G.evalFn(Q.fn, x); }; }
+  function buildRead() {
+    var ro = Q.ro;
+    $('instr').textContent = 'Read the graph';
+    setFigure('read', '');
+    freshPlot(Q.win, 'The graph of ' + Q.eq.replace(/\^/g, ' to the power '));
+    $('figPlot').classList.remove('tap');
+    plotClear();
+    drawCorrect();
+    // The curve joins the points, and it is not drawn through x = 0 where y = k over x has no value (the plotter breaks the
+    // line at a value that is not finite).
+    plot.add('f', curveFn(), { tone: 1, label: '', reveal: true });
+    var h = '<p class="box-msg" id="boxMsg" aria-live="polite" hidden></p>';
+    if (ro.kind === 'choice') {
+      h = '<p class="qline">' + line(ro.ask) + '</p><div class="opts" id="opts">' +
+        ro.options.map(function (o, i) { return '<button class="opt" type="button" data-val="' + i + '">' + line(o) + '</button>'; }).join('') + '</div>' + h;
+      $('answer').innerHTML = h;
+      noKeys();
+      readInput = null;
+    } else {
+      h = '<p class="qline">' + line(ro.ask) + '</p><div class="read-in"><label for="readBox" aria-hidden="true">Answer</label><input class="cell" id="readBox" type="text" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="Your answer" style="width:5rem">' +
+        (ro.unit ? '<span class="unit">' + esc(ro.unit) + '</span>' : '') + '</div><p class="box-help">Read it off the graph. A decimal point is fine.</p>' + h +
+        '<div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
+      $('answer').innerHTML = h;
+      readInput = $('readBox');
+      mountKeys([readInput], { minus: true });
+      readInput.addEventListener('input', function () { $('checkBtn').disabled = readInput.value.trim() === ''; say(''); });
+    }
+  }
+
+  /* ---------- marking ---------- */
+  function addMark(ok, extra) {
+    answered++; if (ok) { rightCount++; marks++; }
+    $('hudScore').textContent = marks;
+    ev('question_answered', { game_slug: SLUG, level: level, mode: mode(stage), question_id: qid(), question_index: qi, correct: ok, attempts: 1 });
+  }
+  function markTable() {
+    var vals = cells.map(function (c) { return c.value; }), bad = [], unread = false, i;
+    for (i = 0; i < cells.length; i++) if (A.exact(vals[i], '0') === 'unreadable') { unread = true; break; }
+    if (unread) { say(A.message('unreadable')); return; }
+    var ok = true, okOf = {}, lines = [];
+    cells.forEach(function (c, k) {
+      var idx = +c.dataset.i, r = A.exact(c.value, String(Q.ys[idx]));
+      okOf[idx] = r === 'correct';
+      if (r !== 'correct') {
+        ok = false;
+        var v = A.parse(c.value), slips = G.cellSlips(Q, idx), hit = null;
+        slips.forEach(function (s) { if (s.v === v) hit = s; });
+        lines.push('<div class="fb-line">' + line('§' + Q.xv + ' = ' + (Q.xs[idx] < 0 ? '-' + Math.abs(Q.xs[idx]) : Q.xs[idx]) + '§: ') +
+          esc(hit ? hit.line : 'Put this ' + Q.xv + ' into the formula and work it out step by step.') + '</div>');
+      }
+    });
+    if (!MaffsLock.lock($('answer'))) return;
+    addMark(ok);
+    var work = cells.map(function (c) { return G.cellWorked(Q, +c.dataset.i); });
+    // The completed table shows, the wrong cells marked.
+    var full = {}; Q.xs.forEach(function (x, i) { full[i] = okOf[i] !== false; });
+    feedback(ok, lines.join(''), work, tableHtml(false, full));
+  }
+  function markPlot() {
+    var want = Q.xs.map(function (x, i) { return [x, Q.ys[i]]; }), lines = [], used = [], extra = [];
+    function key(p) { return p[0] + ',' + p[1]; }
+    var have = {}; placed.forEach(function (p) { have[key(p)] = true; });
+    var missing = want.filter(function (p) { return !have[key(p)]; });
+    var wantKeys = {}; want.forEach(function (p) { wantKeys[key(p)] = true; });
+    placed.forEach(function (p) { if (!wantKeys[key(p)]) extra.push(p); });
+    var ok = missing.length === 0 && extra.length === 0;
+    if (!MaffsLock.lock($('answer'))) return;
+    addMark(ok);
+    missing.forEach(function (m) {
+      var why = '', xs = Q.xv, name = '§' + xs + ' = ' + (m[0] < 0 ? '-' + Math.abs(m[0]) : m[0]) + '§';
+      var swapped = extra.filter(function (e) { return e[0] === m[1] && e[1] === m[0] && !(m[0] === m[1]); })[0];
+      var near = extra.filter(function (e) { return Math.abs(e[0] - m[0]) + Math.abs(e[1] - m[1]) === 1; })[0];
+      if (swapped) why = 'You plotted ' + '(' + num(swapped[0]) + ', ' + num(swapped[1]) + ')' + ' but it should be ' + '(' + num(m[0]) + ', ' + num(m[1]) + ')' + ': the ' + Q.xv + ' value goes along first, then the ' + Q.yv + ' value goes up or down.';
+      else if (near) why = 'Your point (' + num(near[0]) + ', ' + num(near[1]) + ') is one square out: it should be (' + num(m[0]) + ', ' + num(m[1]) + ').';
+      else why = 'There is no point at (' + num(m[0]) + ', ' + num(m[1]) + ').';
+      lines.push('<div class="fb-line">' + line(name + ': ') + esc(why) + '</div>');
+    });
+    if (!missing.length && extra.length) lines.push('<div class="fb-line">' + esc('Only the ' + Q.xs.length + ' points from the table belong on the graph.') + '</div>');
+    // The student's points that are wrong stay, hollow in amber; the right points are drawn solid in the accent.
+    plotClear();
+    extra.forEach(function (p, i) { plot.point('w' + i, p[0], p[1], { tone: 3, hollow: true }); });
+    drawCorrect();
+    $('figPlot').classList.remove('tap');
+    feedback(ok, lines.join(''), ['Plot each pair from the table: go along to the §' + Q.xv + '§ value, then up or down to the §' + Q.yv + '§ value.'], '');
+  }
+  function markRead() {
+    var ro = Q.ro, ok, why = '';
+    if (ro.kind === 'choice') {
+      ok = String(pickVal) === String(ro.right);
+    } else {
+      var x = A.parse(readInput.value);
+      if (x == null || !isFinite(x)) { say(A.message('unreadable')); return; }
+      ok = G.readOk(Q, x);
+      if (!ok) why = ro.unit && ro.unit !== '£' ? 'The answer is ' + num(ro.ans) + ' ' + ro.unit + '.' : 'The answer is ' + (ro.unit === '£' ? '\u00a3' : '') + num(ro.ans) + '.';
+    }
+    if (!MaffsLock.lock($('answer'))) return;
+    addMark(ok);
+    guides();
+    feedback(ok, ok ? '' : '<div class="fb-line">' + line(readWhy()) + '</div>', [], '');
+  }
+  function readWhy() {
+    var ro = Q.ro;
+    if (ro.kind === 'choice') return 'Look at the curve as it nears the §y§-axis: it bends away and never touches it, because you cannot divide by 0.';
+    var k = ro.kind;
+    if (k === 'yat' || k === 'half' || k === 'hat') return 'Go along the axis to the ' + Q.xv + ' value, up or down to the curve, then across to the ' + Q.yv + '-axis: ' + (ro.unit && ro.unit !== '£' ? '' : '') + 'the answer is ' + num(ro.ans) + '.';
+    if (k === 'xat') return 'Start on the ' + Q.yv + '-axis at the value, go across to the curve, then down to the ' + Q.xv + '-axis: the answer is ' + num(ro.ans) + '.';
+    if (k === 'yint') return 'The curve crosses the ' + Q.yv + '-axis where ' + Q.xv + ' = 0: the answer is ' + num(ro.ans) + '.';
+    if (k === 'roots') return 'The curve crosses the ' + Q.xv + '-axis where ' + Q.yv + ' = 0: the smaller crossing is at ' + num(ro.ans) + '.';
+    if (k === 'tp' || k === 'tpy' || k === 'top' || k === 'tmax') return 'The turning point is the top or bottom of the curve: the answer is ' + num(ro.ans) + '.';
+    return 'The answer is ' + num(ro.ans) + '.';
+  }
+  // The answer on the graph (a verifier reads these marks): the dashed legs from the axes to it, and a ring on the answer.
+  function guides() {
+    var g = Q.ro.geo;
+    if (!g) return;
+    g.legs.forEach(function (l, i) { plot.segment('guide' + i, l[0], l[1], { tone: 3, dash: true }); });
+    plot.point('ans', g.pt[0], g.pt[1], { tone: 3, hollow: true });
+  }
+  function feedback(ok, linesHtml, workLines, extraHtml) {
+    var last = si + 1 >= STEPS, fb = $('feedback');
+    $('qcard').classList.add('fb-open');
+    var worked = workLines && workLines.length ? '<div class="worked-h">How it goes</div><ol class="worked">' + workLines.map(function (l) { return '<li>' + line(l) + '</li>'; }).join('') + '</ol>' : '';
+    if (ok) {
+      state = 'done';
+      fb.innerHTML = '<div class="fb done"><div class="fb-line">Correct.</div>' + (extraHtml || '') +
+        '<div class="fb-next"><button class="btn solid" id="nextBtn" type="button">' + (last && qi >= PER_ROUND ? 'See results →' : 'Next →') + '</button></div></div>';
+      MaffsLock.fresh(fb);
+      $('nextBtn').focus();
+    } else {
+      state = 'wrong';
+      fb.innerHTML = '<div class="fb wrong">' + linesHtml + (extraHtml || '') + '<div class="fb-next"></div>' + worked + '</div>';
+      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
+    }
+  }
+  function advance() {
+    if (state === 'moving') return;
+    state = 'moving';
+    if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    if (si + 1 < STEPS) { si++; askStep(); } else nextQuestion();
+  }
+  function mark() {
+    if (state !== 'asking') return;
+    if (si === 0) markTable(); else if (si === 1) markPlot(); else markRead();
+  }
+
+  var finish = MaffsLock.finishOnce(function () {
+    state = 'done';
+    var max = PER_ROUND * STEPS, board = boardOf(stage), score = marks;
+    ev('game_completed', { game_slug: SLUG, level: level, mode: mode(stage), score: score, questions_answered: answered, questions_correct: rightCount });
+    if (board && window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, board, score, answered).catch(function () {});
+    if (board && window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, board, score);
+    var pbKey = 'mpi_best_' + stage, prev = parseInt(lsGet(pbKey) || '0', 10) || 0, pb = score > prev;
+    if (pb) { ev('personal_best_set', { game_slug: SLUG, level: level, mode: mode(stage), score: score, previous_best: prev }); lsSet(pbKey, String(score)); }
+    noKeys();
+    $('resTitle').textContent = 'Stage ' + stage + ' done: ' + G.STAGES[stage].name;
+    $('resScore').textContent = score;
+    $('resOf').textContent = 'marks, out of ' + max;
+    $('resStats').innerHTML = '<b>' + rightCount + '</b> right out of <b>' + answered + '</b> steps' + (pb ? '<br>New personal best' : '');
+    var nx = stage + 1;
+    $('nextStageBtn').hidden = nx > LAST;
+    $('nextStageBtn').dataset.stage = nx;
+    $('nextStageBtn').textContent = 'Stage ' + nx;
+    show('results');
+  });
+
+  /* ---------- wiring ---------- */
+  $('stageList').addEventListener('click', function (e) { var b = e.target.closest('[data-stage]'); if (b) startStage(parseInt(b.dataset.stage, 10)); });
+  $('nextStageBtn').addEventListener('click', function () { startStage(parseInt($('nextStageBtn').dataset.stage, 10)); });
+  $('againBtn').addEventListener('click', function () { startStage(stage); });
+  $('menuBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
+  $('answer').addEventListener('click', function (e) {
+    if (e.target.closest('#checkBtn')) mark();
+    var o = e.target.closest('.opt');
+    if (o && state === 'asking') { pickVal = o.dataset.val; mark(); }
+  });
+  $('figPlot').addEventListener('click', onTap);
+  $('answer').addEventListener('input', refreshCheck);
+  $('answer').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    var b = $('checkBtn'); if (b && !b.disabled) mark();
+  });
+  $('feedback').addEventListener('click', function (e) { if (e.target.closest('#nextBtn') && state === 'done') advance(); });
+  (function () {
+    var KEY = 'mfg_accessible', btn = $('a11yToggle');
+    function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
+    apply(lsGet(KEY) === 'true');
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); });
+  })();
+
+  // Read-only views of live state, for scripts/verify-maffs-it-then-plot-it-bruv.py and the lock hint above.
+  window.MPI = {
+    SLUG: SLUG,
+    ui: {
+      state: function () { return state; },
+      level: function () { return level; },
+      stage: function () { return stage; },
+      step: function () { return si; },
+      question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
+      score: function () { return marks; },
+      placed: function () { return placed.map(function (p) { return p.slice(); }); },
+      start: function (n) { startStage(n); },
+      // Put any bank item on screen at a step (for the verifier's sweep of every bank): no events, no score.
+      load: function (n, idx, step) {
+        MaffsLock.newSession(); show('game'); stage = n; session = [G.bank(n)[idx]]; qi = 1; Q = session[0]; si = step; placed = [];
+        $('hudStage').textContent = n; $('qtext').innerHTML = stemOf(Q); plotKey = ''; askStep();
+      },
+      // Put a point where the student would tap: a crossing, in graph coordinates.
+      tap: function (x, y) {
+        var at = -1;
+        placed.forEach(function (p, i) { if (p[0] === x && p[1] === y) at = i; });
+        if (at >= 0) placed.splice(at, 1); else placed.push([x, y]);
+        renderPlaced();
+      },
+      // Type the step on screen: the right answer, or a wrong one.
+      answer: function (right) {
+        if (si === 0) {
+          cells.forEach(function (c) {
+            var v = Q.ys[+c.dataset.i], slips = G.cellSlips(Q, +c.dataset.i);
+            c.value = String(right ? v : (slips[0] ? slips[0].v : v + 3));
+          });
+          refreshCheck();
+        } else if (si === 1) {
+          placed = [];
+          Q.xs.forEach(function (x, i) { placed.push(right ? [x, Q.ys[i]] : [Q.ys[i], x]); });
+          if (!right && Q.xs.every(function (x, i) { return x === Q.ys[i]; })) placed[0] = [placed[0][0] + 1, placed[0][1]];
+          renderPlaced();
+        } else {
+          var ro = Q.ro;
+          if (ro.kind === 'choice') { pickVal = right ? ro.right : (ro.right + 1) % ro.options.length; mark(); return; }
+          readInput.value = String(right ? ro.ans : ro.ans + 4);
+          $('checkBtn').disabled = false;
+        }
+        $('checkBtn').click();
+      }
+    }
+  };
+})();
+</script>
+<script src="../../schools/assets/teacher-invite.js"></script>
+<script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'maffs-it-then-plot-it-bruv');</script>
+<footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
+</body>
+</html>
