@@ -58,6 +58,7 @@ def strings():
     with open(os.path.join(GAME, 'index.html'), encoding='utf-8') as f:
         html = f.read()
     found = [('teacher', it['say']) for it in items] + [('teacher', it['fb']) for it in items]
+    found.append(('teacher', re.search(r"var INSTRUCTION = '(.*?)';", html).group(1)))
     found.append(('teacher', 'Well done!'))
     found.append(('teacher', 'Five stars!'))
     found += [('teacher', 'You got %d star%s.' % (n, '' if n == 1 else 's')) for n in range(5)]
