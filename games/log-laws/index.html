@@ -1029,6 +1029,7 @@ function nextQ() {
   const choices = shuffle([q.correct, ...q.distractors.slice(0, 3)]);
   const div = document.getElementById('choices');
   div.innerHTML = '';
+  div.classList.remove('maffs-fb-open');
   choices.forEach(c => {
     const btn = document.createElement('button');
     btn.className = 'choice';
@@ -1073,8 +1074,9 @@ const multiplier = 1;
     btn.classList.add('wrong');
     [...div.children].forEach(b => {
       if (b.dataset.val === q.correct) b.classList.add('correct');
-      else if (b !== btn) b.classList.add('reveal');
+      else if (b !== btn) b.classList.add('reveal', 'maffs-spare');   // AA-PHONE-FOLD-ADOPT: gone on a short screen or in Aa on a phone (fold.css), still dimmed elsewhere
     });
+    div.classList.add('maffs-fb-open');
     fb.textContent = 'Wrong';
     fb.className   = 'feedback wrong';
   }
