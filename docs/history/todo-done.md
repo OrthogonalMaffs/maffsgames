@@ -5188,7 +5188,7 @@ Moved by EXIT-CONTROL (third batch), 22 Dec 2026 (the finished part of the row, 
 
 Moved by EXIT-CONTROL (fourth batch), 22 Dec 2026 (the finished part of the row, word for word):
 
-| IN-PLAY-EXIT-GAP | done: angle-ace, sequence-solver, binomial-blaster, standard-form-blitz, surd-simplifier (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: sequence-solver, binomial-blaster, standard-form-blitz, surd-simplifier (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
 
 Moved by AA-PHONE-FOLD-ADOPT (first batch), 22 Dec 2026 (the finished part of the row, word for word):
 

@@ -75,8 +75,6 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .level-btn .level-name{font-weight:700;font-size:.95rem}
 .level-btn .level-arrow{font-size:.78rem;color:var(--muted);margin-top:.15rem}
 .level-btn .level-star{font-size:.72rem;color:var(--accent);margin-top:.1rem}
-/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
-@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -99,8 +97,6 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Angle Ace"></script>
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
-<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 </head>
 <body>
 <div class="container">
@@ -157,8 +153,6 @@ const BASE=100,T_K=0.15,MAX_Q=20;
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
 function showMenu(){show('menu')}
-// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so cancel any pending advance and record nothing.
-function exitGame(){MaffsLock.newSession();showMenu()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 // ============================================================
