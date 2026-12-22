@@ -14,6 +14,11 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 (2) Tiles: 0-5 are one row of 6 at 360 px and up and 3 + 3 where 6 do not fit at a 44 px tap size; 0-10 (11 tiles) cannot split equally, so it is 6 + 5 (4 + 4 + 3 on the narrowest), never one alone; 0-20 (21 tiles) is 6 per row with 3 on the last.
 (3) The marking of the covered beads is done in the page (a ring on each bead that was under the cloth, kept until Next), not in rekenrek.js, so no shared file changed. The Rekencorn art is unchanged; I could not retouch it from here.
 
+## 2026-12-22 Project Claude: The Bracket Factor tagged "not allowed"; #1213 already answered
+
+- The Bracket Factor's Calculator tag is `not allowed` (canon §4.4: expanding and factorising, every number small and whole, the skill is the algebra). The "Non-calculator" badge on its start screen is right. Add the tag, the roster cell and the /essentials/ card in one small PR; its /updates/ line dated the merge's UK day, if any.
+- #1213: the check-canon-rooms ruling is already here (entry "answers to home on #1213", above): yes, teach it an Unlisted state, in this PR, under this contract's lane exception. Push the unlisted version; when its Gate is green, post the head and I will write "#1213 approved".
+
 ## 2026-12-22 Project Claude: AA-PHONE-FOLD-ADOPT ruled C (Jon, 16:07: "yes")
 
 Jon chose C: A now, then B. A: adopt fold.css's component for the wrong-answer screens, 3-5 games a PR as briefed, and add Aa Next-after-wrong at 375x667 and 390x844 as a judged list in phone-fit (the Gate-file measurement change is approved by this ruling; the new list is created from CI's figures and only shrinks). The 28 asking-screen entries stay until each is fixed or recorded as a todo 3.9 exception. B (what may fold on an asking screen in Aa on a phone) waits for Project Claude's proposal to Jon; do not start it.
