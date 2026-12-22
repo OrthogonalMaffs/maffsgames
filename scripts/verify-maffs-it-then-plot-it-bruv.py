@@ -752,7 +752,7 @@ PLANTS = [
      [("    while (parts < cols.length && wrap.scrollWidth > wrap.clientWidth + 1) layout(++parts);", "")],
      'tables 360x780 Aa', r'scrolls sideways|cut off'),
     ('the grid squeezed below 22 px', 'page',
-     [("var MIN_PX = 22,", "var MIN_PX = 6,")],
+     [("var MIN_PX = 22;", "var MIN_PX = 6;")],
      'sweep 375x667', r'a grid square is \d+\.\d px across at 375 px'),
     ('a control under 44 px', 'page',
      [("input.cell{width:2.75rem;height:2.75rem;", "input.cell{width:2.75rem;height:1.9rem;")],
