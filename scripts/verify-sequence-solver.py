@@ -888,7 +888,9 @@ PLANTS = [
     ('ks3[2]', 'WORKED: a wrong difference', [("'The terms go up by 4 each time.','So the next term is \\\\(15 + 4 = 19\\\\).'",
                                               "'The terms go up by 3 each time.','So the next term is \\\\(15 + 4 = 19\\\\).'")]),
     ('ks3[0]', 'WORKED: not shown on a wrong answer', [("else{showWorked(q);MaffsNext.wrong(", "else{MaffsNext.wrong(")]),
-    ('fit', 'WORKED: the phone rule undone', [("  #game.fb-open .opt-btn.disabled:not(.correct):not(.wrong){display:none}\n", "")], True),
+    # The whole phone block off (its media query made to match nothing), not one rule of it: the shared exit control (EXIT-CONTROL) moves the
+    # back link into the HUD and frees a row, so undoing the options rule alone no longer pushes Next below the fold at 320 x 568.
+    ('fit', 'WORKED: the phone rule undone', [("@media (max-width:600px),(max-height:740px){\n  #game.fb-open .hud{", "@media (max-width:1px) and (min-width:2px){\n  #game.fb-open .hud{")], True),
 ]
 
 
