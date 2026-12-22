@@ -18,6 +18,14 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-22 (home): PLOT-SHAPE: a graph's squares are square and it fits the screen (branch claude/plot-shape; stops at Gate green)
+
+- schools/assets/plot.js gains an opt-in `square: true` (picture shaped from the window, longer span 360 viewBox units, margins kept; state() reports viewBox and box). Without it nothing changes; Y So Steep and d by dx verifiers pass unchanged. test-plot.py: 7 new checks and a plant.
+- Maffs It, Then Plot It, Bruv uses it. sizePlot picks the largest picture that fits the graph column's width and the height under the HUD (large-screen zoom handled with toPage); the 22 px floor applies only on a touch screen, where a tall window still scrolls. The tap hit-test reads the plot's own box. The table of values is cut into stacked tables (measured, re-measured on resize and Aa) rather than scrolled; the "Scroll the graph" line shows only when the box scrolls.
+- plot-it-gen.js windowFor: the window is the table's points plus the read-off's answer point and its dashed legs, plus one grid unit, and nothing else (the old `extra` points are no longer used; a read-off point is always at least 1 unit inside the edge). The bank is the same 240/106/120/66 items in the same order; only the windows narrowed (stage 1's widest was 26 units tall, now 23). A window can exceed one unit beyond the table by the fraction of a non-whole y (stage 2: 16 items, under 2).
+- verify-maffs-it-then-plot-it-bruv.py: new units `fit` at 1280x720, 1366x768, 1920x1080 and 960x1040 (every item at every step that shows the graph: square squares, no box or page scroll, picture not below the window on two-column layouts) and `tables` at 390x844 and 360x780 in Aa (every table and its marked copy: no cell cut off, no scroll inside, boxes 44 px); 3 plants. Geometry now read from the drawn svg (viewBox, clip box, grid lines) instead of 480x340 constants.
+- Unlisted game: no /updates/ line. Large-screen measurement unchanged (690 / 1272).
+
 ## 2026-12-22 (home): UPDATES-DATE: an /updates/ line carries its merge's UK date
 
 AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no-check decision in canon §12 UPDATES-DATE (the merge day is in the future when checks run and CI's shallow checkout has no reliable first-commit date, so a check could only guess). check-updates-months already rejects a line outside its month.
