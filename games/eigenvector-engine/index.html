@@ -158,14 +158,14 @@ function nextQ(){
   document.getElementById('prompt').textContent='Find the eigenvector for λ = '+currentQ.lam;
   document.getElementById('subInfo').textContent='Select the simplest integer eigenvector';
   const opts=shuffle([currentQ.c,...currentQ.d]);
-  const oEl=document.getElementById('options');oEl.innerHTML='';
+  const oEl=document.getElementById('options');oEl.innerHTML='';oEl.classList.remove('maffs-fb-open');
   opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;b.innerHTML=rkI(v);b.addEventListener('click',()=>handleAnswer(b));oEl.appendChild(b)});
   MaffsLock.fresh(oEl);
 }
 function updateTimer(){const el=document.getElementById('timer');const tick=()=>{if(document.getElementById('game').classList.contains('active')){el.textContent=Math.floor((Date.now()-qStart)/1000);requestAnimationFrame(tick)}};requestAnimationFrame(tick)}
 // Answer once (canon 7.6.0): MaffsLock disables every option on the first answer, so Enter, Tab+Enter or a second
 // click can never mark it again.
-function handleAnswer(btn){if(!MaffsLock.lock(document.getElementById('options')))return;const q=currentQ,s=(Date.now()-qStart)/1000,ok=btn.dataset.val===q.c;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.c)b.classList.add('correct')});mfg('question_answered',{game_slug:'eigenvector-engine',level:resolvedLevel,correct:ok,question_index:total,question_text:JSON.stringify(q.m)+' | '+q.lam});if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));correctN++;updateHUD();MaffsLock.timer(nextQ,1000)}else{btn.classList.add('wrong');updateHUD();showExplain(q)}}
+function handleAnswer(btn){if(!MaffsLock.lock(document.getElementById('options')))return;const q=currentQ,s=(Date.now()-qStart)/1000,ok=btn.dataset.val===q.c;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.c)b.classList.add('correct')});mfg('question_answered',{game_slug:'eigenvector-engine',level:resolvedLevel,correct:ok,question_index:total,question_text:JSON.stringify(q.m)+' | '+q.lam});if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));correctN++;updateHUD();MaffsLock.timer(nextQ,1000)}else{btn.classList.add('wrong');/* AA-PHONE-FOLD-ADOPT (fold.css): the options neither chosen nor right go on a short screen or in Aa on a phone */document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.c)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open');updateHUD();showExplain(q)}}
 function showExplain(q){const sol=document.getElementById('solution');let html='<h3>Worked solution</h3>';(q.s||[]).forEach(st=>{html+='<div class="step">'+MaffsText.html(st)+'</div>'});if(q.mc)html+='<div class="misconception">⚠ '+q.mc+'</div>';html+='<div id="nextMount"></div>';sol.innerHTML=html;sol.className='solution show';
   // The advance after a wrong answer goes through MaffsNext (canon 7.6), which moves on once however it is
   // triggered: a plain onclick here let a double click skip the next question unseen.
