@@ -105,6 +105,7 @@ KATEX_STUB = ("<script>window.katex = { asked: [], render: function (s, el) { th
 
 # Plants: (name, old text, new text). Each planted plotter must fail at least one case.
 PLANTS = [
+    ("square: true ignored", "if (o.square) {", "if (false) {"),
     ("the x-axis always along the edge", "var ax = win.y0 <= 0 && 0 <= win.y1 ? 0 : ", "var ax = false ? 0 : "),
     ("ticks at steps that are not nice", "return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;", "return raw;"),
     ("pi ticks ignored", "var xt = win.ticks === 'pi' ? piTicks(win.x0, win.x1) : numTicks(win.x0, win.x1, 5);", "var xt = numTicks(win.x0, win.x1, 5);"),
@@ -347,6 +348,7 @@ async def cases(browser, plot_js, check):
     check("no page error (reduced motion)", not errors, "; ".join(errors)[:160])
     await ctx.close()
 
+    await square_cases(page_for, check)
     await marks_cases(page_for, check)
 
     # ---- without KaTeX: the bare text
@@ -480,6 +482,29 @@ async def marks_cases(page_for, check):
     ok = gx == 15 and gy == 13 and tx == [-6, -4, -2, 0, 2, 4, 6] and ty == [-6, -4, -2, 0, 2, 4, 6]
     check("grid: a line at every whole number, ticks at one step on both axes", ok, "%d x lines, %d y lines, ticks x %s y %s" % (gx, gy, tx, ty))
     check("no page error (marks)", not errors, "; ".join(errors)[:160])
+    await ctx.close()
+
+
+async def square_cases(page_for, check):
+    """square: true shapes the picture from the window: one grid unit is as long on both axes (PLOT-SHAPE, Jon, 22 Dec 2026);
+    without it the picture is the fixed 480 x 340 and nothing changes."""
+    ctx, page, errors = await page_for(width=300)
+    got = await page.evaluate("""() => { const out = {};
+      for (const [name, o] of [['tall', {x: [-4, 4], y: [-12, 2], square: true}], ['wide', {x: [-12, 12], y: [-4, 4], square: true}],
+                               ['plain', {x: [-4, 4], y: [-12, 2]}]]) {
+        make(o); const st = plot.state(), r = document.querySelector('#mount svg').getBoundingClientRect();
+        out[name] = { vb: st.viewBox, box: st.box, win: st.window, w: r.width, h: r.height, square: st.window.square }; }
+      return out; }""")
+    for name in ("tall", "wide"):
+        g = got[name]
+        ux = g["box"][2] / (g["win"]["x"][1] - g["win"]["x"][0])
+        uy = g["box"][3] / (g["win"]["y"][1] - g["win"]["y"][0])
+        check("square: %s window, a grid unit as long across as up" % name, abs(ux - uy) < 1e-6 and g["square"], "%.3f vs %.3f" % (ux, uy))
+    check("square: a tall window gives a tall picture", got["tall"]["vb"][1] > got["tall"]["vb"][0] and got["tall"]["h"] > got["tall"]["w"], str(got["tall"]["vb"]))
+    check("square: a wide window gives a wide picture", got["wide"]["vb"][0] > got["wide"]["vb"][1], str(got["wide"]["vb"]))
+    check("square: not asked, the picture is the fixed 480 x 340 box 364 x 280",
+          got["plain"]["vb"] == [480, 340] and got["plain"]["box"] == [46, 28, 364, 280] and not got["plain"]["square"], str(got["plain"]["vb"]))
+    check("square: no page error", not errors, "; ".join(errors[:1]))
     await ctx.close()
 
 
