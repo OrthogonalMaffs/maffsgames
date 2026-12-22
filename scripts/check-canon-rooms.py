@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Canon rooms (canon §11.1's Live rows are exactly the hub's room cards, no withdrawn row is on the hub, every row has a known state, an Unlisted room has no card and is noindex; planted faults caught) | --selftest && --check
+# ci-line: Canon rooms (canon §11.1's Live rows are exactly the hub's room cards, no withdrawn row is on the hub, every row has a known state; planted faults caught) | --selftest && --check
 # ci-deps: docs/canon.md escape-rooms/index.html scripts/check-canon-rooms.py
 """Canon §11.1 is the only list of escape rooms; the hub shows the live ones (contract CANON-LIVE-COUNTS, Jon, 5 Nov 2026).
 
