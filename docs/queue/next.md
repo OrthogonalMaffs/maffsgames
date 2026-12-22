@@ -61,46 +61,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-## MAFFSEXPR-V2: MaffsExpr reads more letters and powers, ready for the next games; no other game adopts it yet (lane: home; tier: Shared; after GAME-WIDTH)
-
-What: Jon, 16 Dec 2026, 19:39: "we build maffsexpr but we don't use it until HC is fully ready to launch". This widens the shared reader only; no game other than The HC Factor uses it until Jon lists The HC Factor.
-
-```
-MAFFSEXPR-V2. Home lane, Shared tier (schools/assets/expr-input.js is shared): stop at Gate green for Project Claude's review in decisions.md. After GAME-WIDTH. From Project Claude, 16 Dec 2026; Jon approved 19:39. Model: Sonnet, effort high.
-
-TASK: Widen MaffsExpr so the next games can use it (Sequence Solver's nth term, Index Laws, Like Terms Collector): any lowercase letters, several letters in one answer, and whole-number powers including negative ones, with The HC Factor's behaviour unchanged and no other game adopting it.
-
-ROOT CAUSE: MaffsExpr v1 (schools/assets/expr-input.js, header lines 15-18, MAXDEG = 3 at line 41, the letter refusal at line 107) reads one letter, powers up to 3 and whole-number coefficients, with a dense one-variable polynomial inside, so nth terms in n need only the existing option but Index Laws (x^7, 6x^7, a^-2 x a^5, from games/index-laws/index.html) and Like Terms Collector (3a + 2b) cannot be typed at all.
-
-CLASS CHECK: Architectural: one shared reader widened in one place, with one representation (terms as letter-power maps) every game will share, rather than each game parsing its own answers.
-
-EXACT CHANGE:
-1. Inside: a sparse polynomial, a map from each monomial (letters with whole-number powers, negative allowed) to its whole-number coefficient, used for value comparison. v1's dense poly is still returned unchanged for a one-letter caller, so The HC Factor reads exactly what it reads today.
-2. Options: mount(host, {letters: ['x'] (default) | ['n'] | ['a','b'] | 'any', maxPower: 3 (default) up to 12, negativePowers: false (default)}). Defaults reproduce v1 exactly. A letter not allowed still gets "Use x as the letter." (or the list, "Use a or b.").
-3. Grammar additions, only when the options allow them: several letters and products of them (3ab, a^2b, 2xy); powers to maxPower; negative powers typed x^-2 or x^(-2) and read back as x^{-2}; implicit multiplication between letters. Decimals, division, fractional powers, roots and functions are still refused with a reason (they come with the game that needs them).
-4. mark() forms: the v1 forms unchanged; new 'simplified' (one term per monomial, coefficients collected, each letter once per term with its powers added, any order of terms and of letters within a term), which Index Laws' "simplify" answers need. Value first, then form, exactly as v1.
-5. Read-back TeX from the tree, letters in alphabetical order within a term, highest total power first.
-6. scripts/test-expr-input.py: every v1 case unchanged and passing (The HC Factor's answers typed four ways each); new cases for each option and form (nth term 3n + 2 with letters ['n']; x^3 * x^4 -> x^7; 2x^2 * 3x^5 -> 6x^7; a^-2 * a^5 -> a^3 with negativePowers; 3a + 2b + a -> 4a + 2b); plants caught: a v1 caller seeing a letter it did not allow accepted; x^2 y read as x^(2y); a^-2 read as a^2; uncollected a + a accepted as 'simplified'.
-7. Canon §12 MAFFSEXPR-V2 and the header comment updated. No /updates/ line (nothing a student sees changes).
-
-DO NOT TOUCH: any game page, The HC Factor included (its behaviour must be identical); keypad.js (a letters keypad comes with the first game that needs it); docs/queue/ beyond the lane's own lines.
-
-SUCCESS CONDITION: the test passes with every v1 case unchanged and every plant caught; The HC Factor's verifier and play-through pass untouched; Project Claude's approval in decisions.md; merged on green.
-
-STOP IF: keeping v1's output identical for The HC Factor turns out impossible with the new inside (report what differs); a check still fails after your second fix; a push is refused.
-```
-
-Adoption (Jon, 19:39): Sequence Solver's nth term, Angle Ace's typed angle, Index Laws, The 6 P's and the number-box games are queued only after Jon lists The HC Factor.
-
-## POSSIBLY-MAYBE-PYTHAGORAS: Pythagoras the hamster's lines in Possibly, Maybe (lane: cloud; tier: Small; after MAFFS-IT-PLOT-IT)
-
-What: Jon, 10 Dec 2026, wanted a character who is cute but gets everything wrong; chose Pythagoras the hamster (The Great Hamster Heist). Lines approved by Jon, 21 Dec 2026, 09:34, verbatim below. One line sits above the game's own "Correct." or named-slip line; the teaching line after it is unchanged. Right and wrong lines one at random, no repeat in a run. Words only (no picture) until Jon says otherwise. Done when the lines show as placed below on a phone and a laptop, Next still above the fold (phone-fit), and the verifier checks each line appears where it should. The game stays unlisted.
-Start screen: Hello. I'm Pythagoras. I'm 142% sure I'm good at this.
-Stage intros, above the worked example: 1 Probability goes from 0 to 1. I usually go to about 7. | 2 The chance I escape today is 0.9, so the chance I don't is 0.1. Somehow it keeps being the 0.1. | 3 I listed every outcome. Sunflower seed. That's the list. | 4 I spun a spinner 10 times. I'm expecting to win 11. | 5 I climbed a tree diagram once. Fell off at the second branch.
-Right: I was 142% sure you'd get that. | Sixty per cent of the time, that works every time. | I'd give that a probability of 2. | Called it. Probably. | That's going in my cheek pouch. | Right! I knew that, eventually. | Even I got that one. Not first time, but even I.
-Wrong: Ooh. I'd have said the same. That's bad news for you. | Don't worry. I've been wrong 0.7 times today already. | Not quite. Mine was wronger, if that helps. | Close. Hamster close. Which isn't very close. | I blame the spinner. Spinners are shifty. | Nearly. Have a seed and look at the working.
-Results (out of 10): 10 Ten out of ten. I didn't work out the chance of that, but well done. | 7-9 Very good. Better than me, and I've been practising since lunch. | 4-6 Not bad. Have another go and I'll keep quiet. Probably. | 0-3 Tough stage. Same again? I'll hold the seeds.
-
 ## PERCENTAGE-FLIP-ART: Percentage Flip's cover shows two cards, not one sheet (lane: cloud; tier: Small)
 
 What: redraw the cover so the two front cards are clearly two cards (an edge, a gap or an offset), in the new look's colours. Artwork only; the game is unchanged (docs/todo.md row PERCENTAGE-FLIP-ART). Unblocked 18 Dec 2026, 14:07: Jon approved the new picture (four separate cards on the table, filled a quarter, a half, three-quarters and full). It is on branch art/percentage-flip, sized: docs/art/covers/percentage-flip.webp (1200x630) and -600.webp, source at docs/art/percentage-flip/cover-source.png. Take those three files from the branch's head only (earlier commits on it hold a rejected picture), regenerate anything derived from the cover the way other covers are, and close the todo row.
