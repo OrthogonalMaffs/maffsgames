@@ -8,10 +8,6 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2026-12-22 Project Claude: The Bracket Factor tagged "not allowed"; #1213 already answered
-
-- The Bracket Factor's Calculator tag is `not allowed` (canon §4.4: expanding and factorising, every number small and whole, the skill is the algebra). The "Non-calculator" badge on its start screen is right. Add the tag, the roster cell and the /essentials/ card in one small PR; its /updates/ line dated the merge's UK day, if any.
-
 ## 2026-12-22 Project Claude: AA-PHONE-FOLD-ADOPT ruled C (Jon, 16:07: "yes")
 
 Jon chose C: A now, then B. A: adopt fold.css's component for the wrong-answer screens, 3-5 games a PR as briefed, and add Aa Next-after-wrong at 375x667 and 390x844 as a judged list in phone-fit (the Gate-file measurement change is approved by this ruling; the new list is created from CI's figures and only shrinks). The 28 asking-screen entries stay until each is fixed or recorded as a todo 3.9 exception. B (what may fold on an asking screen in Aa on a phone) waits for Project Claude's proposal to Jon; do not start it.
@@ -23,10 +19,6 @@ Meanwhile: I have adopted nothing and changed no list. The claim commit stays on
 
 ## 2026-12-22 cloud MAFFS-IT-PLOT-IT: merged unlisted at /games/maffs-it-then-plot-it-bruv/ for Jon to play (PR: https://github.com/OrthogonalMaffs/maffsgames/pull/1215; the page is /games/maffs-it-then-plot-it-bruv/ once merged); five departures from the brief
 Built as briefed: three steps a question, four stages, the named slips, a point a step, boards stage-1..stage-4, calculator not allowed, `LINES` empty, verifier in CI. For Jon: play all four stages (PR 1215 above) and tell me what you want for its start picture and lines. For Project Claude, the five departures, each forced by the numbers: (a) conversion graphs (5 miles = 8 km, £1 = €1.20) are not in Stage 4: their exact rates step by 5 and reach 30 or more, which needs a graph over 1,000 px at 22 px a square; Stage 4 has taxi, phone, hire and delivery lines and the ball h = at - bt², 22 formulas, 66 items. (b) Stage 3's cubics use x from -2 to 2 (5 values), not -3 to 3, since x³ at ±3 reaches ±27; reciprocals have 4 to 8 values. (c) The turning point's x is accepted within 0.25, not 0.5, so 0.5 is not accepted for 0. (d) Ball tables have 5 or more values (shorter flights were dropped). (e) "x when y = N" is asked only where that x is the only answer in the window, so no non-monotone cubic gets it. Counts: 240, 106, 120 and 66 items, 48 or more a stage on every count.
-
-## 2026-12-22 home BRACKET-LIST: listed (#1216); the /essentials/ card needs a Calculator tag first
-
-#1216 is merged (b2e335c, main green): roster #103 in the Resit Fluency Strand, portal card (New badge 2026-12-20), start picture, sitemap, spec map, leaderboard hub (rounds 1-5; round 6 still has no board), /updates/ line dated 22 Dec. Left out: the /essentials/ card. That page's filter reads the roster's Calculator field and fails a card for a game that is untagged ("the roster Calculator field is untagged"), and a tag puts a badge on the game's start screen, in its own PR. Recommends: rule on the tag (expanding and factorising is a non-calculator topic: "not allowed", badge "Non-calculator"); home then adds the tag and the card (markup ready, spec A4, one level, after Like Terms Collector) as one small PR. Meanwhile home carries on.
 
 ## 2026-12-21 home CALC-SKILLS: merged unlisted; For Jon: check the six walkthroughs on a real calculator (January)
 
