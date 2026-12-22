@@ -49,7 +49,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXEMPT = []
 GAMES = ['its-on-sale', 'as-you-can-see', 'possibly-maybe',
-         'bracket-factor', 'y-so-steep', 'whose-side-are-you-on', 'i-found-a-mark', 'free-daily-pizza', 'who-ate-all-the-pies', 'cast-away', 'its-a-sine', 'i-dropped-my-ice-cream', 'sums-in-disguise', 'some-thingies', 'its-just-base-60-bruv', 'd-by-dx-why', '3-gon-line-up', 'venn-diagrams-again']
+         'bracket-factor', 'y-so-steep', 'whose-side-are-you-on', 'i-found-a-mark', 'free-daily-pizza', 'who-ate-all-the-pies', 'cast-away', 'its-a-sine', 'i-dropped-my-ice-cream', 'sums-in-disguise', 'some-thingies', 'its-just-base-60-bruv', 'd-by-dx-why', '3-gon-line-up', 'venn-diagrams-again', 'maffs-it-then-plot-it-bruv']
 SIZES = [(320, 568), (360, 640), (375, 667), (390, 844), (1280, 720)]
 ASSETS = {'stage-exit.js': os.path.join(ROOT, 'schools', 'assets', 'stage-exit.js'),
           'stage-exit.css': os.path.join(ROOT, 'schools', 'assets', 'stage-exit.css')}
