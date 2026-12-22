@@ -5193,3 +5193,7 @@ Moved by EXIT-CONTROL (fourth batch), 22 Dec 2026 (the finished part of the row,
 Moved by AA-PHONE-FOLD-ADOPT (first batch), 22 Dec 2026 (the finished part of the row, word for word):
 
 | AA-PHONE-FOLD-ADOPT | done: proportion-blaster, scale-factor-scaling, formula-forge, formula-unlocked (their Aa "375x667 next" entries off the list) and index-laws (750 to 688; entry kept); fold.css's .maffs-spare on the options neither chosen nor right, .maffs-fb-open on their box. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (second batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: differentiation-duel (its Aa "375x667 next" entry off the list); log-laws, moments-master, eigenvector-engine and matrix-crunch folded their spare options (701 to 641, 694 to 629, 745 to 672, 765 to 700 against the 627 fold) and keep their entries; .maffs-spare on the options neither chosen nor right, .maffs-fb-open on their box. | cloud lane |
