@@ -84,27 +84,3 @@ Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 ## 2026-12-22 (cloud): CLOSE-OUTS carried by EXIT-CONTROL third batch's first commit
 AA-PHONE-FOLD-ADOPT's claim and ruling request (#1219) merged by merge-pr.py as 9eabba1; main's run 51096289989 GREEN. The item stays under "In progress (cloud)" in docs/queue/next.md, waiting on the ruling in docs/queue/decisions.md.
 
-## 2026-12-22 (cloud): POSSIBLY-MAYBE-PYTHAGORAS (Small tier, one unlisted game page and its verifier; branch claude/possibly-maybe-pythagoras)
-Claude Code, worktree ~/mg-pmp. Pythagoras the hamster's lines (Jon's words, 21 Dec) in `games/possibly-maybe/index.html`: the start line on the menu, a stage intro above each worked example, one right or wrong line above the game's own "Correct." or named-slip line (a shuffled deck per run, so none repeats until its pool is used up), a results line by marks (10, 7-9, 4-6, 0-3). Words only; the game's own feedback lines are unchanged and the game stays unlisted. Each line shows after a "Pythagoras:" label so a student knows who is talking (my addition; remove it if Jon would rather not). Root cause: none (new content); class check: the pool-dealing is local to this page, no other game shares it. `scripts/verify-possibly-maybe.py` gains a `lines` unit against its own verbatim copy of Jon's text (menu, five intros above the example, right and wrong pools, above-the-game's-line order, no repeats, the four result bands) and six planted faults, all caught; the existing fold checks at six sizes pass with the extra line. Next: PERCENTAGE-FLIP-ART.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-22 (cloud): PERCENTAGE-FLIP-ART (Small tier, artwork only; branch claude/percentage-flip-art)
-Claude Code, worktree ~/mg-pfa. Took the three files from the head of art/percentage-flip (af6b23b4: the cover at 1200 and 600 px wide and its source under docs/art/percentage-flip/), the picture Jon approved on 18 Dec: four separate cards on the table, filled a quarter, a half, three-quarters and full. Updated its `covers.json` entry (alt, idea, made) to describe it; the home, /op/, /essentials/ cards and the game's start picture already point at the same files, so nothing else derives from it. `apply-covers.py --check` OK. No /updates/ line (a picture on a card; the game itself is unchanged). Row PERCENTAGE-FLIP-ART moved word for word to docs/history/todo-done.md. Next: AA-PHONE-FOLD-ADOPT.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-22 (cloud): CLOSE-OUTS carried by AA-PHONE-FOLD-ADOPT's first commit
-PERCENTAGE-FLIP-ART (#1218) merged by merge-pr.py as a588ca5; main's run 51082387714 GREEN. No contract file to move.
-
-## 2026-12-22 (cloud): CLOSE-OUTS carried by PERCENTAGE-FLIP-ART's first commit
-POSSIBLY-MAYBE-PYTHAGORAS (#1217) merged by merge-pr.py as 6b46145; main's run 51071888363 GREEN. No contract file to move.
-
-## 2026-12-22 (cloud): CLOSE-OUTS carried by POSSIBLY-MAYBE-PYTHAGORAS's first commit
-MAFFS-IT-PLOT-IT (#1215) merged by merge-pr.py as 5f433ed; main's run 51057401037 GREEN. No contract file to move.
-
-## 2026-12-22 (cloud): MAFFS-IT-PLOT-IT (Medium tier, new game on shared parts, merged unlisted; branch claude/maffs-it-plot-it)
-Claude Code, worktree ~/mg-plot. Built `games/maffs-it-then-plot-it-bruv/`: three steps a question (table typed on MaffsKeypad, points tapped on MaffsPlot and snapped, the curve drawn then one read-off within half a small square), four stages from `schools/assets/plot-it-gen.js` (fixed seed; 240, 106, 120 and 66 items), a mark a step right first time, leaderboard stage-1..stage-4, calculator "not allowed", `LINES` empty. Root cause of nothing to fix: new build; class check: the generator is the one source, the page and the verifier read it separately. Verifier `scripts/verify-maffs-it-then-plot-it-bruv.py` (in CI, 2 parts) recomputes every table value, read-off, interval and named slip from the printed formula with exact fractions, plays each stage at 375 and 1366 px, sweeps all 532 items at 375 px (grid square never under 22 px), and catches 19 planted faults. Registered in the check lists, roster (row 121, Unlisted), help-audit, timer-policy, launch dates, data/games.json, large-screen data. No /updates/ line (unlisted). Deviations from the brief are in decisions.md. Next: Jon plays it; POSSIBLY-MAYBE-PYTHAGORAS.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-22 (cloud): CLOSE-OUTS carried by MAFFS-IT-PLOT-IT's first commit
-FLAKE-CONN-CLOSED (#1210) merged by merge-pr.py as 4921b34; main's run 50876800823 GREEN. No contract file to move.
-
