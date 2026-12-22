@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-22 (home): BRACKET-LIST: The Bracket Factor is listed (Resit Fluency Strand #103)
+
+#1203's cover merged first (2d95ecb). The roster row moved from Unlisted to the Resit Fluency Strand ("Look signed off by Jon, 2026-12-20. Listed 20 Dec 2026 (contract BRACKET-LIST)", description updated for the typed MaffsExpr answers and the judges' introduction); portal card (GCSE, Algebra, New badge 2026-12-20, hero count 113), start picture (the cover, written by apply-start-art.py), sitemap, spec map (A4), leaderboard hub (rounds 1-5; round 6 still has no board), audit-register and check-theme notes, and the /updates/ line dated the merge's UK day. test-ticker-links and check-leaderboard-coverage's selftest used The Bracket Factor as their "unlisted game": they now use hc-factor and possibly-maybe. games/hc-factor/ stays a noindex forwarding page. NO /essentials/ card yet: that page's filter reads the roster's Calculator field, which is untagged for this game (a tag adds a badge to the game, in its own PR); Project Claude to rule on the tag, then the card (markup ready: data-topic algebra, spec A4, One level, after Like Terms Collector, plus the check-resit-page SUITE entry).
+
 ## 2026-12-22 (home): VOICE-INSTRUCTION: Lend Me a Fiver's instruction line is recorded
 
 "Push the beads, then press the tick." is now a teacher-mood recording (914383f1fef284e3.mp3, one line, under a penny, Jon signed in and out of Google for it); tools/voice/generate.py's strings() includes it and voice/index.json names it. verify-lend-me-a-fiver.py's exemption comment is gone and its timing test now releases two recordings and leaves the instruction playing. No wording changed. Jon is signed out (credentials revoked).
