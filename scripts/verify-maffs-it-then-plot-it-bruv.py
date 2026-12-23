@@ -517,7 +517,7 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
                 if st_now != 'wrong':
                     out.append('%s: a wrong read-off was marked %s' % (where, st_now))
                 pl = read_plot(page)
-                if ro['geo']:
+                if ro.get('geo'):   # a choice read-off has no guide legs (kind 'choice' carries no geo key)
                     if len(pl['segs']) != len(ro['geo']['legs']):
                         out.append('%s: %d guide legs drawn, %d expected' % (where, len(pl['segs']), len(ro['geo']['legs'])))
                     ring = [to_graph(pl, p['cx'], p['cy']) for p in pl['points'] if p['id'] == 'ans']
