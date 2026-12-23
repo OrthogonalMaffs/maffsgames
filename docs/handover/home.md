@@ -18,6 +18,12 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-23 (home): GAME-WIDTH PR 3, 8 more games on the shared width (branch claude/game-width-3, Shared tier)
+
+- The next plainest MIGRATED games (one .container, no canvas, no calculator dock, no script reading the window or column width): circle-theorem-spotter, prisoners-dilemma, fermi-lab, proof-builder, trig-identity-duel, probability-paradox, screening-room, dimension-checker. Each gains data-game-width and loses its own column width, exactly as in PR 2. None is in the large-screen layer's list (no remeasure), and no /updates/ line (PR 2 carried it).
+- Left for now, by survey of the 107 games still on their own width: 52dle and free-daily-pizza (own header and stage-exit HUD: a look at each first); 42 with a calculator (the dock needs its own rule at 1100px, as PR 2 found); 36 that read widths in script; 13 with a canvas; 47 with no `.container` rule of their own (game-area or screen classes: the rule does not reach them yet, a choice for review).
+- Stops at Gate green for Project Claude's "#N approved".
+
 ## 2026-12-23 (home): SITE-NAV-FIXTURES: check-site-nav.py plays synthetic pages, not Angle Ace and Factor Race (branch claude/site-nav-fixtures)
 
 The cloud lane's EXIT-CONTROL (#1227) found that the check's browser cases took two real games as its "plain back link" pages, and each game's migration to the stage-exit control ("← Games") fails them. The cases now open `scripts/fixtures/nav-game.html` (a centred 760 px column, "← Back to Games", site-nav.js) and `nav-other-game.html` (the page a student comes from game to game). The static plants still read Angle Ace and the static rule is unchanged. Angle Ace and Factor Race can now join EXIT-CONTROL batches. Still real pages in the browser cases (and so a later migration risk): free-daily-pizza (stage-exit already), chart-interrogator (full-width header), 52dle, scale-factor-scaling. check-site-nav --check and --selftest pass.
