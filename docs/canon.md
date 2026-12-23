@@ -2675,7 +2675,7 @@ four students round one screen. Not counted among the roster's games.
 | Roll for Initiative | `roll-for-initiative` | GCSE | Commandant Strictmane (invented; Mr Strictman cameos, never speaks). Built from Mrs Rogers's idea; she is credited | **Live** (16/10/2026; ★★) |
 | Big School Begins | `big-school-begins` | Starter | — (no antagonist; Daisy Reddington, the buddy, William Trembles, the lost new boy, and Mrs Barb Phile, the librarian, are the cast) | **Live** (18/10/2026; Starter, label not stars; four locks, 20 minutes) |
 | The Christmas Tree Fiasco | `christmas-tree-fiasco` | GCSE | — (no antagonist; Eric Ember, the fire safety officer, is an ally; the clock is the Christmaffs final, where the rival St Donald's goes next) | **Live** (05/11/2026; ★★) |
-| Don't Melt the Wellington | `dont-melt-the-wellington` | GCSE | — (no antagonist; Mrs Whisk, Food Technology, has performance anxiety and the students look after her; the clock is the bake) | **Unlisted** (merged 22/12/2026, for Jon to play; ★) |
+| Don't Melt the Wellington | `dont-melt-the-wellington` | GCSE | — (no antagonist; Mrs Whisk, Food Technology, has performance anxiety and the students look after her; the clock is the bake) | **Live** (23/12/2026; ★) |
 | The IT Teacher's Vengeance | `it-vengeance` | GCSE Higher | — | Withdrawn (its URL redirects to The Rightful King) |
 
 Two further rooms, **A (Coach Trip Hijack) and B (Tuck Shop Heist)**, are narratives only. Their locks were
