@@ -20,12 +20,6 @@ Class check: any game with a second-run path (Next puzzle, Play again, Retry, a 
 Also add a static or browser check that fails a page where a run can start without game_started (the lane chooses the method; a plant for Equatle's old nextFree). The email's matching guard (never print over 100%; flag a game with more completions than starts as a data fault) goes in docs/apps-script-endpoint.js with the next Apps Script redeploy Jon owes (with EMAIL-ANSWERS-SPLIT): add it to that item, code only.
 Done when: Equatle and every other fixed game log one game_started per run in a browser test of two runs; the check and its plant pass; the Apps Script guard is in the file; Gate green. /updates/ line only if a student sees a change (none expected). Data before the fix stays as it is: the report's Equatle starts are undercounted until then.
 
-## REKENREK-FLAKE: verify-rekenrek.py leaves a flash timer running into the next check (lane: home; tier: Small; first, it reds main's full run)
-
-What: main's full run 51221843428 failed on `verify-rekenrek.py --selftest` ("plant missed: a nudge that outlives a press") with no code change since the green run. Root cause (read, not proved): the enders step (line 223) calls `rk.flash(2, 2, 1)` without awaiting it; its timer ends with `api.set(0, 0)`, `set()` calls `stopNudge()`, and on a slow runner that lands after line 248's `rk.nudge(0)`, so the planted run reads [10, 0].
-Class check: every unawaited flash (or other timed call) in the verifier that a later step can collide with; fix each by awaiting it or clearing it (`rk.set(0, 0)` after the flash ends) before the next step. Not rekenrek.js: the component is right (a tap during a flash is ignored, a set after it ends the nudge by design).
-Done when: no timed call is left running between steps; a selftest with an artificial delay on flash's timer (e.g. a plant that slows setTimeout) still catches its plant; Gate green.
-
 ## In progress (home)
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
