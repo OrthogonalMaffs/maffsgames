@@ -76,6 +76,8 @@ a.back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoratio
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 .cm-calc{width:100%;max-width:420px;margin:0 auto}
 .badges{display:flex;justify-content:center;margin:0 0 1rem}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -100,6 +102,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Normal Navigator"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -349,6 +353,8 @@ const BASE=100,T_K=0.15,MAX_Q=20;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
 function showMenu(){show('menu')}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so cancel any pending advance and record nothing.
+function exitGame(){MaffsLock.newSession();showMenu()}
 
 function startGame(){
   htOn=false;document.getElementById('options').classList.remove('ht');
