@@ -161,6 +161,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   body.accessible .key{line-height:1.15;padding:.6rem 0}
   body.accessible .qline{line-height:1.1}
   body.accessible .hud-val{line-height:1.2}
+  /* Aa on a phone (AA-PHONE-FOLD-ADOPT): the array moves below Next, as on a short screen (.maffs-fb-pic, fold.css). */
+  body.accessible #feedback{display:flex;flex-direction:column}
 }
 /* During play the Aa toggle stays on the title line, as on wide screens, instead of wrapping
    under it: 46px back. The title keeps clear space on both sides so the two cannot overlap. */
@@ -172,7 +174,6 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .start-art{display:block;width:100%;max-width:620px;height:auto;margin:.4rem auto .7rem;border-radius:14px}
 @media (max-height:600px){
   #feedback{display:flex;flex-direction:column}
-  #feedback .array-wrap{order:1}
   /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
   .start-art{max-height:120px;object-fit:cover;object-position:center}
 }
@@ -884,7 +885,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       '<div class="fb-said">✗ You said <b>' + given + '</b>. It comes back if there is time.</div>' +
       '<div class="fb-hint"><span class="rule">' + h.rule + '</span>' + h.text + '</div>' +
       '</div>' +
-      '<div class="array-wrap"><div class="array-label">' + q.x + (q.x === 1 ? ' row' : ' rows') + ' of ' + q.y + '</div>' +
+      '<div class="array-wrap maffs-fb-pic"><div class="array-label">' + q.x + (q.x === 1 ? ' row' : ' rows') + ' of ' + q.y + '</div>' +
       '<div class="dot-array" role="img" aria-label="' + q.x + ' rows of ' + q.y + ' dots, ' + q.c + ' in all" style="grid-template-columns:repeat(' + q.y + ',auto)">' + dots + '</div></div>';
     MaffsNext.wrong({ mount: fb, onAdvance: nextQuestion });
   }

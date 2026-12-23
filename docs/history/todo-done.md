@@ -5205,3 +5205,7 @@ Moved by AA-PHONE-FOLD-ADOPT (third batch), 22 Dec 2026 (the finished part of th
 Moved by EXIT-CONTROL (fifth batch), 22 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: formula-forge, formula-unlocked, proportion-blaster, trig-identity-duel, moments-master (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (fourth batch), 23 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: prime-or-composite (its Aa phone rule tightens the page gap and the number card), six-sevens-bruv (the dot array) and free-daily-pizza (the pictures, and the title on one line during play): their Aa "375x667 next" entries off the list; the pictures moved after Next by .maffs-fb-pic (fold.css), the feedback box a flex column in Aa on a phone. | cloud lane |
