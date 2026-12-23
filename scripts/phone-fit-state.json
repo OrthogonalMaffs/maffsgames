@@ -47,8 +47,7 @@
         "390x844"
       ],
       "growth-and-decay": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "maths-court": [
         "320x568",
@@ -390,8 +389,7 @@
     }
   },
   "sideways": {
-    "normal": {
-    },
+    "normal": {},
     "aa": {
       "differentiation-duel": [
         "320x568"
