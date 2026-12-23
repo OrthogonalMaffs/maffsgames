@@ -171,7 +171,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 .cm-calc{width:100%;max-width:420px;margin:0 auto}
 .badges{display:flex;justify-content:center;margin:0 0 1rem}
-/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). In play the HUD carries Exit and Games, so the header row (a second back link, 44px tall) is hidden. */
+body:has(#gameScreen.active) .stage-exit-row{display:none}
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
