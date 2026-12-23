@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-22T22:26:04Z",
+ "as_of": "2026-12-23T12:39:57Z",
  "games": {
   "3-gon-line-up": 76,
   "52dle": 58,
@@ -30,7 +30,7 @@
   "eigenvalue-extractor": 3,
   "eigenvector-engine": 62,
   "equation-builder": 27,
-  "equatle": 312,
+  "equatle": 353,
   "escape-big-school-begins": 1318,
   "escape-canteen-hack": 244,
   "escape-car-trap": 201,
@@ -47,7 +47,7 @@
   "escape-roll-for-initiative": 51,
   "escape-rugby-mud": 316,
   "estimation-engine": 199,
-  "estimation-golf": 851,
+  "estimation-golf": 858,
   "expectation-station": 2,
   "expected-damage": 83,
   "factor-race": 2419,
@@ -133,5 +133,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44798
+ "total": 44846
 }
