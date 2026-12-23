@@ -122,6 +122,10 @@ TITLE_GOES = 'games/scale-factor-scaling/index.html'   # But It's Only Half the 
 # The same on a dark page. No game stays dark as games move to the cream look (NEW-LOOK-REST), so the dark case is the
 # light fixture with a dark body painted over it, not a real game that would rot the day it migrates.
 TITLE_GOES_DARK = TITLE_GOES
+# Where the name label is expected beside the logo once the title is gone. 1920x1080, not a laptop: a game on the shared
+# column (theme.css, 1100 px, GAME-WIDTH) leaves 90 px a side at 1280, so the label rightly has no room there, and the
+# case would fail the day the page migrates. At 1920 the margin is 410 px whatever the page's column.
+TITLE_VP = (1920, 1080)
 DARK_BODY_CSS = 'body{background:#0b1220 !important;color:#e5e7eb !important}'
 NO_BACK_LINK_GAME = 'games/suvat/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
 PHONE = (360, 640)                             # the small phone every hub label must fit on one line at
@@ -648,16 +652,16 @@ def browser_faults(swap=None, only=None, js_swap=None):
 
                 for rel, want_dark in ((TITLE_GOES, False), (TITLE_GOES_DARK, True)):
                     slug = game_slug(rel)
-                    ctx, page = game(rel, (1280, 720))
+                    ctx, page = game(rel, TITLE_VP)
                     if want_dark:
                         page.add_style_tag(content=DARK_BODY_CSS)
-                    judge('%s at 1280x720, start screen' % rel, page.evaluate(LABEL_JS), 'hidden')
+                    judge('%s at %dx%d, start screen' % (rel, TITLE_VP[0], TITLE_VP[1]), page.evaluate(LABEL_JS), 'hidden')
                     if not to_first_question(page, slug):
                         faults.append('name: %s could not be started, so its label during play is unchecked' % rel)
                     else:
                         page.wait_for_timeout(700)
                         res = page.evaluate(LABEL_JS)
-                        judge('%s at 1280x720, in play' % rel, res, 'shown', names.get(slug))
+                        judge('%s at %dx%d, in play' % (rel, TITLE_VP[0], TITLE_VP[1]), res, 'shown', names.get(slug))
                         dark = res.get('bgLum') is not None and res['bgLum'] < 0.2
                         if res['label'] and dark != want_dark:
                             faults.append('name: %s is no longer a %s page (background luminance %s): pick another game for this check'
