@@ -820,6 +820,45 @@ def enter_run(fails, html):
         proc.wait()
 
 
+# Every run begins with game_started (contract RUN-START, 23 Dec 2026). The daily's start is sent when the page opens; Free Play's
+# Next Puzzle begins a new puzzle with no page load, and sent nothing until now, so one visit of 16 puzzles logged 1 start and
+# 16 completions (the daily email's "1600%"). Two Free Play puzzles are won in a row; every game_completed must be followed
+# by a game_started before the next question_answered, and the abandon flag is re-armed with each start.
+RUN_INIT = "window.__ev = []; (function(){ var real = window.mfg; window.mfg = function(n, p){ window.__ev.push(n); return real.apply(this, arguments); }; })();"
+
+
+def run_start_run(fails, html):
+    from playwright.sync_api import sync_playwright
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            page, errors = open_page(browser, base, html, size=(1280, 720), prefs='{"free":true}')
+            page.evaluate(RUN_INIT)
+            for n in (1, 2):
+                target = page.evaluate('() => G.target')
+                type_guess(page, target)
+                page.keyboard.press('Enter')
+                page.clock.run_for(4000)
+                if n == 1:
+                    page.click('#m-end .mf button >> nth=0')
+                    page.click('#nxtbtn')
+                    page.clock.run_for(1000)
+            ev = page.evaluate('() => window.__ev')
+            starts, done = ev.count('game_started'), ev.count('game_completed')
+            if done != 2 or starts != 1 or ev.index('game_started') < ev.index('game_completed'):
+                fails.append('run start: two Free Play puzzles won in a row sent %s; expected a game_completed, then the next puzzle\'s '
+                             'game_started, then its question_answered and game_completed' % ', '.join(ev))
+            elif page.evaluate('() => window._ggAbandoned') is not False:
+                fails.append('run start: after the second puzzle was won the abandon flag is %r, expected false' % page.evaluate('() => window._ggAbandoned'))
+            if errors:
+                fails.append('page errors (run start): %s' % '; '.join(errors[:3]))
+            browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()
+
+
 # The UK day (contract UK-DAY, 14 Dec 2026): the daily puzzle, its number and its save key come from the UK date, so a
 # device in any time zone shows what a UK device shows at the same instant. UTC instants, chosen round UK midnight and
 # either side of both 2027 clock changes (28 Mar forward at 01:00 UTC, 31 Oct back at 01:00 UTC).
@@ -1100,6 +1139,10 @@ ENTER_PLANTS = [
     ('Enter with an on-screen key in focus presses that key too', 'enter:',
      [("e.target.closest('.mode,#kbd button')", "e.target.closest('.mode')")]),
 ]
+RUN_PLANTS = [
+    ('Next Puzzle begins a puzzle without game_started', 'run start:',
+     [("MaffsLock.fresh(kbdEl);\n  logRunStart();", "MaffsLock.fresh(kbdEl);")]),
+]
 UK_PLANTS = [
     ("the daily leaderboard's date from the device", 'uk day:',
      [("const up=MaffsDay.ukParts(), d=new Date(Date.UTC(up.y,up.m-1,up.d,12));",
@@ -1121,10 +1164,10 @@ def main():
     # The units: the base run and the modes at each size on the real page, then each plant (dropped by --no-selftest or
     # --against, as before). A base-run plant replays play(); a modes plant replays the modes at 320x568, normal.
     size_units = [('modes: %dx%d' % s, s) for s in SIZES]
-    units = ['base run'] + [u for u, _ in size_units] + ['enter after an on-screen key', 'uk day across time zones']
+    units = ['base run'] + [u for u, _ in size_units] + ['enter after an on-screen key', 'uk day across time zones', 'every run begins with game_started']
     selftest = not args.no_selftest and not args.against
     if selftest:
-        units += ['plant: ' + what for what, _, _ in PLANTS + MODE_PLANTS + ENTER_PLANTS + UK_PLANTS]
+        units += ['plant: ' + what for what, _, _ in PLANTS + MODE_PLANTS + ENTER_PLANTS + UK_PLANTS + RUN_PLANTS]
     shard = bc.Shard(__file__, args)
     mine = shard.pick(units)
     html = open(args.against or GAME, encoding='utf-8').read()
@@ -1156,6 +1199,12 @@ def main():
             enter_run(fails, html)
             print('%s: Enter after an on-screen key, Space on it, Enter on another button: %s' % (
                 SLUG, 'as they should be' if len(fails) == before else '%d fault(s)' % (len(fails) - before)))
+    if 'every run begins with game_started' in mine:
+        with shard.unit('every run begins with game_started'):
+            before = len(fails)
+            run_start_run(fails, html)
+            print('%s: two Free Play puzzles in a row: the second begins with game_started, the abandon flag is re-armed: %s' % (
+                SLUG, 'as it should be' if len(fails) == before else '%d fault(s)' % (len(fails) - before)))
     if 'uk day across time zones' in mine:
         with shard.unit('uk day across time zones'):
             before = len(fails)
@@ -1163,7 +1212,7 @@ def main():
             print('%s: the daily puzzle, its number and its key at %d instants (UK midnight, both 2027 clock changes) in %s: %s' % (
                 SLUG, len(UK_INSTANTS), ', '.join(UK_ZONES), 'the same everywhere' if len(fails) == before else '%d fault(s)' % (len(fails) - before)))
     ok = True
-    for what, tag, edits in (PLANTS + MODE_PLANTS + ENTER_PLANTS + UK_PLANTS if selftest else []):
+    for what, tag, edits in (PLANTS + MODE_PLANTS + ENTER_PLANTS + UK_PLANTS + RUN_PLANTS if selftest else []):
         if 'plant: ' + what not in mine:
             continue
         with shard.unit('plant: ' + what):
@@ -1178,6 +1227,8 @@ def main():
             rep = []
             if (what, tag, edits) in ENTER_PLANTS:
                 enter_run(rep, planted)
+            elif (what, tag, edits) in RUN_PLANTS:
+                run_start_run(rep, planted)
             elif (what, tag, edits) in UK_PLANTS:
                 uk_day_run(rep, planted)
             elif (what, tag, edits) in MODE_PLANTS:

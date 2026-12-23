@@ -902,6 +902,8 @@ function startCD(){
 // ═══════════════════════════════════════════════════════════════════════════════
 //  FREE PLAY
 // ═══════════════════════════════════════════════════════════════════════════════
+// One place says a run began (RUN-START): the page's first puzzle and every Next Puzzle in free play.
+function logRunStart(){mfg('game_started',{game_slug:'equatle',level:'all'});window._ggAbandoned=true;}
 function nextFree(){
   // The button pressed is about to be hidden, and a hidden button can keep the focus: the next guess's Enter would
   // press it again and throw the new puzzle away. So the focus is let go first (EQUATLE-ENTER-NEXT).
@@ -910,6 +912,7 @@ function nextFree(){
   if(window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
   G={target:freeTarget(),guesses:[],status:'playing',t0:Date.now(),t1:null};
   MaffsLock.newSession(); MaffsLock.fresh(kbdEl);
+  logRunStart();
   saveG(); cur=''; buildGrid(); updateKbd(); clearMsg(); renderSbar(); enableSub();
 }
 
@@ -1074,7 +1077,7 @@ function init(){
   buildGrid();
   if(G.guesses.length){replay();updateKbd();}
   if(G.status!=='playing'){MaffsLock.timer(showEnd,400);if(PREFS.free)document.getElementById('nxtbtn').style.display='block';}
-  else{renderCur();if(G.guesses.length===0){mfg('game_started',{game_slug:'equatle',level:'all'});window._ggAbandoned=true;}}
+  else{renderCur();if(G.guesses.length===0)logRunStart();}
   if(!window._ggBeforeUnload){window._ggBeforeUnload=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'equatle',level:'all',questions_answered:G?G.guesses.length:0})});}
   renderSbar(); renderLB(); enableSub();
 }

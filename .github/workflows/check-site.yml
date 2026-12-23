@@ -494,6 +494,7 @@ jobs:
               Tier 3 KaTeX parse check (self-test)|python scripts/check-site.py --tier3-katex-selftest
               Tier 3 answer-lock self-test|python scripts/check-site.py --tier3-lock-selftest
               Tier 1 and 3 KaTeX and Google Fonts from the pinned copies (self-test)|python scripts/check-site.py --font-cdn-selftest
+              Tier 3 second run begins with game_started (self-test)|python scripts/check-site.py --run-start-selftest
               Tier 3 (play-through) shard 1/4|python scripts/check-site.py --tier 3 --workers 4 --shard 1/4
           - name: Tier 3 (play-through) shard 2/4
             timeout: 12
