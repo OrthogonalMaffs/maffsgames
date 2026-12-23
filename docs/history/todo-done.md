@@ -5214,6 +5214,7 @@ Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026 (the finished part of the row, 
 
 | IN-PLAY-EXIT-GAP | done: eigenvalue-extractor, eigenvector-engine, force-resolver, matrix-crunch, partial-fractions-duel (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
 | IN-PLAY-EXIT-GAP | done: bearing-blitz, characteristic-quest, coordinate-geometry-dash, dimension-checker, graph-transformer (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+| ANALYTICS-FIELDS | done: trig-wars (23 Dec 2026): `questions_correct` is the hits (Player 1's against the computer, both players' together in 2 PLAYER); `accuracy` dropped. | cloud lane |
 
 Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026, from the AA-PHONE-FOLD-ADOPT row (the finished part, word for word):
 
