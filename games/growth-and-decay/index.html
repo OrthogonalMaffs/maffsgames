@@ -134,6 +134,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .hint-btn:hover{background:color-mix(in srgb,var(--slate) 10%,transparent);border-color:var(--accent);color:var(--accent)}
 .hint-btn.visible{display:inline-block;animation:fadeIn .3s}
 .hint-reveal{margin-top:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.82rem;line-height:1.5;background:color-mix(in srgb,var(--slate) 8%,transparent);border:1px solid var(--slate);color:var(--slate);animation:fadeIn .25s}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -170,6 +172,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Growth and Decay"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -947,6 +951,8 @@ const endGame=MaffsLock.finishOnce(function(){
 });
 
 function showMenu(){$('resultsScreen').classList.remove('active');$('gameScreen').classList.remove('active');$('menuScreen').classList.add('active'); MaffsLock.screen($('menuScreen'));}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so stop the clock and record nothing.
+function exitGame(){clearInterval(G.timerInterval);MaffsLock.newSession();showMenu()}
 
 window.addEventListener('DOMContentLoaded',()=>{parseURL();});
 // The scientific calculator (powers, ln, e^x): answers stay typed in each sub-question's own box, which is
