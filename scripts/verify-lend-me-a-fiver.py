@@ -351,14 +351,17 @@ def target_for(m, right):
 
 # A stand-in for the audio element: notes what was asked for and finishes at once. __refuse names a file to fail.
 AUDIO_INIT = """
-window.__played = []; window.__refuse = null; window.__hold = false; window.__audioEnd = null;
+window.__played = []; window.__refuse = null; window.__hold = false; window.__audioEnd = null; window.__lost = false;
 window.Audio = function () {
   var a = this;
   a.pause = function () {};
   a.play = function () {
+    a.duration = window.__dur || 2;
     var f = a.src.split('/').pop();
     if (f === window.__refuse) return Promise.reject(new Error('refused'));
     window.__played.push(f);
+    if (a.onloadedmetadata) setTimeout(a.onloadedmetadata, 0);
+    if (window.__lost) return Promise.resolve();   // a clip whose ended event never comes (NUDGE-PHONE)
     if (window.__hold) { window.__audioEnd = function () { if (a.onended) a.onended(); }; return Promise.resolve(); }
     setTimeout(function () { if (a.onended) a.onended(); }, 0);
     return Promise.resolve();
@@ -461,7 +464,7 @@ ENDING_INIT = """
 """
 
 
-def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False, ending=False, touch=False, clock=False):
+def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recordings=False, ending=False, touch=False, clock=False, stuck=False):
     ctx = browser.new_context(viewport={'width': vw, 'height': vh}, has_touch=touch)
     ctx.route(lambda url: not url.startswith(base), lambda r: r.abort())
     if recordings:
@@ -476,7 +479,8 @@ def new_page(browser, base, vw, vh, voice=True, route=None, html=None, recording
     ctx.add_init_script(EVENTS_INIT)
     ctx.add_init_script(VOICE_INIT if voice else VOICE_INIT.replace("localService: true", "localService: false"))
     if ending:
-        ctx.add_init_script(ENDING_INIT)
+        # stuck: the engine's own speaking flag stays true for ever, as Chrome on Android leaves it (NUDGE-PHONE)
+        ctx.add_init_script(ENDING_INIT.replace("return window.__pend.length > 0;", "return true;") if stuck else ENDING_INIT)
     page = ctx.new_page()
     if clock:
         page.clock.install()
@@ -923,6 +927,7 @@ def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
                 label = '%s voice%s' % ('recorded' if recs else 'device', ', end reported early' if early else '')
                 ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, recordings=recs, clock=True, html=html, route=route)
                 page.evaluate("window.__early = %s; window.__hold = %s" % (str(early).lower(), str(recs).lower()))
+                page.evaluate("window.__dur = 60")     # a held recording is a long one: its own timer must not end it within this test
                 page.evaluate("LMF.ui.start('y1s1')")
                 page.wait_for_function("LMF.ui.ready()", timeout=8000)
                 if recs:      # the recordings play one after another (mood line, question, instruction): the first two end, the instruction is still being said
@@ -940,6 +945,57 @@ def nudge_checks(base, bank, fails, html=None, only=None, speak=None):
                     page.evaluate("for (let i = 0; i < 6 && window.__audioEnd; i++) { const f = window.__audioEnd; window.__audioEnd = null; f(); }")
                 after_speech(page, label + ', later question')
                 ctx.close()
+        # ---- NUDGE-PHONE: the nudge needs only the page's own speech to have ended. The engine's speaking flag stuck true (Chrome on
+        # Android), and a recording whose ended event never comes, both still give the nudge 5 s after the line's end; ?voice-debug shows the state.
+        if want('stuck'):
+            route = None
+            if speak is not None:
+                src = speak(open(os.path.join(ROOT, 'schools', 'assets', 'speak.js'), encoding='utf-8').read())
+                route = lambda c: c.route(re.compile(r'/schools/assets/speak\.js'), lambda r: r.fulfill(
+                    status=200, content_type='application/javascript; charset=utf-8', body=src))
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, stuck=True, clock=True, html=html, route=route)
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            adv(page, 2000)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('stuck engine flag: the nudge showed while the lines were still being said')
+            page.evaluate("window.__endAll()")
+            adv(page, 4400)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('stuck engine flag: the nudge showed less than 5 s after the speech ended')
+            adv(page, 1000)
+            if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}:
+                fail('stuck engine flag: no nudge 5 s after the speech ended (the engine still said it was speaking): %r' % page.evaluate(NUDGE_JS))
+            ctx.close()
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html, route=route)
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            adv(page, 4000)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('engine with no end events: the nudge showed while the lines were within their time')
+            adv(page, 14000)      # the engine never reports an end (__endAll is not called): each line's cap ends it, then 5 s
+            if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}:
+                fail('engine with no end events: a line that never reported its end held the nudge back (%r)' % page.evaluate(NUDGE_JS))
+            ctx.close()
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, recordings=True, clock=True, html=html, route=route)
+            page.evaluate("window.__lost = true")
+            page.evaluate("LMF.ui.start('y1s1')"); page.wait_for_function("LMF.ui.ready()", timeout=8000)
+            adv(page, 6000)
+            if page.evaluate(NUDGE_JS) != {'hand': 0, 'bob': 0}:
+                fail('lost recording: the nudge showed while the recordings were still playing')
+            adv(page, 16000)
+            if page.evaluate(NUDGE_JS) != {'hand': 1, 'bob': 10}:
+                fail('lost recording: a recording whose ended event never came held the nudge back (%r, played %r)' % (page.evaluate(NUDGE_JS), page.evaluate("window.__played")))
+            ctx.close()
+            ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, html=html, route=route)
+            page.goto(base + '/games/%s/?voice-debug' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_function("document.getElementById('maffs-voice-debug')", timeout=4000)
+            dbg = page.evaluate("document.getElementById('maffs-voice-debug').textContent")
+            if not all(k in dbg for k in ('speaking()', 'recording', 'queued', 'device lines', 'engine')):
+                fail('?voice-debug: the line does not show the voice state: %r' % dbg)
+            page.goto(base + '/games/%s/' % SLUG, wait_until='load', timeout=20000)
+            page.wait_for_timeout(600)
+            if page.evaluate("!!document.getElementById('maffs-voice-debug')"):
+                fail('?voice-debug: the line shows without ?voice-debug')
+            ctx.close()
         # ---- a run: the instruction once, not on the second question; Show me and Next end the nudge
         if want('run'):
             ctx, page, errors = new_page(browser, base, 1366, 768, voice=True, ending=True, clock=True, html=html)
@@ -1252,8 +1308,16 @@ NUDGE_PLANTS = [
     ('a tick that is live before any bead is pushed', 'idle', "$('tickBtn').disabled = true;", "$('tickBtn').disabled = false;"),
     ('a nudge that starts after 1 s, not 5 s', 'idle', "var IDLE_MS = 5000;", "var IDLE_MS = 1000;"),
     ('a nudge that ignores a bead being pushed', 'idle', "moved = true; stopIdle();", "stopIdle();"),
-    ('speaking() and the end event both believed: an early end starts the count', 'timing',
-     ("try { if (synth && (synth.speaking || synth.pending)) return true; } catch (e) {}", "if (busy && n < 150)"), ("", "if (false)"), 'speak'),
+    ('an early end event believed: the count starts before the voice has begun', 'timing',
+     "if (early && busy && now() - t0 < cap) {", "if (false) {", 'speak'),
+    ('speaking() reading the engine\'s own flag, stuck true on a phone', 'stuck',
+     "if (devBusy > 0 && now() < devUntil) return true;", "if (devBusy > 0 && now() < devUntil) return true;\n    try { if (synth && (synth.speaking || synth.pending)) return true; } catch (e) {}", 'speak'),
+    ('a recording with no timer: a lost ended event holds the nudge', 'stuck',
+     "clipTimer = root.setTimeout(done, ", "clipTimer = root.setTimeout(function () {}, ", 'speak'),
+    ('a device line with no cap: an end event that never comes', 'stuck',
+     "root.setTimeout(function () { if (mine === turn) release(); }, cap + 200);", "", 'speak'),
+    ('?voice-debug shown whatever the address says', 'stuck',
+     "if (!/[?&]voice-debug(=|&|$)/.test(q)) return;", "if (false) return;", 'speak'),
     ('whenQuiet counting from before the speech stopped', 'timing', "if (since === null) { since = now(); return; }", "if (since === null) { since = now() - ms; return; }", 'speak'),
     ('the instruction said on every question', 'run', "instr = first && !!item.mark;", "instr = !!item.mark;"),
     ('the instruction said in a stage with no bead step', 'nobead', "instr = first && !!item.mark;", "instr = first;"),

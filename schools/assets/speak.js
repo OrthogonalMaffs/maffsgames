@@ -20,10 +20,18 @@
                                 never runs for a line hushed or replaced before it finished.
                                 With no opts the call is exactly as before.
      MaffsSpeak.hush()          stops speaking
-     MaffsSpeak.speaking()      true while anything is being said or is about to be: a recording playing or loading, a line
-                                waiting in the queue, the device voice speaking or with a line pending, or within 300 ms of
-                                a line being handed to either (BEAD-NUDGE-TIMING, 21 Dec 2026). The browser's own
-                                end event is not trusted for this: some engines report it before the voice has begun.
+     MaffsSpeak.speaking()      true while anything MaffsSpeak itself is saying or is about to say: a recording playing or
+                                loading, a line waiting in the queue, a device-voice line it handed over and has not seen end,
+                                or within 300 ms of a line being handed to either (BEAD-NUDGE-TIMING, 21 Dec 2026). It never
+                                reads the browser's global speechSynthesis.speaking or pending (NUDGE-PHONE, 22 Dec 2026):
+                                Chrome on Android leaves them true after the speech has ended. Every state it does own is
+                                cleared by an event and, if the event never comes, by a timer: a recording by its duration
+                                plus 1 s (20 s when the duration is not known), a device-voice line by a cap from its text
+                                length (at most 15 s). An end event that arrives sooner than the line could have been said
+                                (some engines report it before the voice has begun) is believed only once the engine says
+                                it is idle or the cap has passed.
+     ?voice-debug on a page's address shows a small line at the foot of the screen with speaking(), the recording, the queue,
+                                the device-voice count and the engine's own flags, to see which one sticks. Nothing is sent or stored.
      MaffsSpeak.whenQuiet(ms, fn) runs fn once, when speaking() has been false for ms in a row, and returns a function
                                 that cancels it. Anything said in the meantime starts the count again. It is how a page
                                 waits "5 s after the speech" without relying on onEnd.
@@ -53,13 +61,19 @@
     announce();
   }
 
-  var files = null, base = '', player = null, pending = [], playing = false, turn = 0, grace = 0;
+  var files = null, base = '', player = null, pending = [], playing = false, turn = 0, grace = 0, clipTimer = null;
+  var devBusy = 0, devUntil = 0;    // device-voice lines handed over and not yet over, and the latest time any may still be speaking
   function now() { return root.Date.now(); }
+  function rateOf(opts) { return (opts && typeof opts.rate === 'number' && opts.rate > 0.3) ? opts.rate : 1; }
+  // How long a line may take at most (a cap against an engine that never ends it), and how soon it could not have ended.
+  function capMs(text, opts) { return Math.min(15000, Math.round((6000 + String(text).length * 100) / rateOf(opts))); }
+  function floorMs(text, opts) { return Math.round(String(text).length * 35 / rateOf(opts)); }
+  function stopClipTimer() { if (clipTimer !== null) { root.clearTimeout(clipTimer); clipTimer = null; } }
   // A line has just been handed over: the engine may not report speaking() for a moment, so count it as under way.
   function handed() { grace = now() + 300; }
 
   function hush() {
-    turn++; pending = []; playing = false;
+    turn++; pending = []; playing = false; devBusy = 0; devUntil = 0; stopClipTimer();
     try { if (player) player.pause(); } catch (e) {}
     try { if (synth) synth.cancel(); } catch (e2) {}
   }
@@ -98,20 +112,27 @@
     u.lang = voice.lang;
     if (opts && typeof opts.pitch === 'number') u.pitch = opts.pitch;
     if (opts && typeof opts.rate === 'number') u.rate = opts.rate;
-    if (done) {
-      // Some engines (Android Chrome among them) report the end before the voice has finished, or begun. While the engine
-      // still says it is speaking, with nothing queued behind this line, the line is not over; give up after 15 s.
-      var finished = false;
-      var settle = function (n) {
-        if (finished) return;
-        var busy = false;
-        try { busy = !!(synth.speaking && !synth.pending); } catch (e) {}
-        if (busy && n < 150) { root.setTimeout(function () { settle(n + 1); }, 100); return; }
-        finished = true; done();
-      };
-      u.onend = function () { settle(0); };
-      u.onerror = function () { settle(0); };
-    }
+    // This line is MaffsSpeak's own work until it is over: counted by speaking(), released by its end or error, or by its cap.
+    var t0 = now(), cap = capMs(text, opts), least = floorMs(text, opts), mine = turn, over = false;
+    devBusy++;
+    devUntil = Math.max(devUntil, t0) + cap;
+    var release = function () { if (over) return; over = true; if (mine === turn && devBusy > 0) devBusy--; if (done) done(); };
+    // Some engines (Android Chrome among them) report the end before the voice has finished, or begun. An end that comes sooner
+    // than the line could have been said is believed only when the engine says it is idle (and nothing is queued behind this
+    // line), or when the cap has passed; a later end is believed as it is, whatever the engine's flags say.
+    var early = null;
+    var settle = function () {
+      if (over) return;
+      if (early === null) early = (now() - t0) < least;    // judged once, when the end is first reported
+      var busy = false;
+      try { busy = !!(synth.speaking && !synth.pending); } catch (e) {}
+      if (early && busy && now() - t0 < cap) { root.setTimeout(settle, 100); return; }
+      release();
+    };
+    u.onend = settle;
+    u.onerror = release;
+    // An engine that never reports the end at all: the cap ends the line.
+    root.setTimeout(function () { if (mine === turn) release(); }, cap + 200);
     handed();
     synth.speak(u);
   }
@@ -122,14 +143,25 @@
     playing = true;
     var mine = turn, settled = false;
     function over() { if (mine !== turn) return; if (job.onEnd) job.onEnd(); next(); }
-    function done() { if (mine === turn && !settled) { settled = true; over(); } }
-    function failed() { if (mine === turn && !settled) { settled = true; device(job.text, job.opts, over); } }
+    function done() { if (mine === turn && !settled) { settled = true; stopClipTimer(); over(); } }
+    function failed() { if (mine === turn && !settled) { settled = true; stopClipTimer(); device(job.text, job.opts, over); } }
+    // A recording that never reports its end must not hold playing for ever: its duration plus 1 s ends it (20 s when the
+    // duration is not known yet; the browser's loadedmetadata sets it again).
+    function watch() {
+      if (mine !== turn || settled) return;
+      stopClipTimer();
+      var d = player.duration;
+      clipTimer = root.setTimeout(done, (typeof d === 'number' && isFinite(d) && d > 0) ? Math.round(d * 1000) + 1000 : 20000);
+    }
     if (!job.file) { failed(); return; }
     player.onended = done;
+    player.onpause = function () { if (!player.ended) done(); };   // a pause not made by hush: the browser stopped it. At the end, pause comes first: ended follows.
     player.onerror = failed;
+    player.onloadedmetadata = watch;
     player.src = base + job.file;
     var p = player.play();
     if (p && p.catch) p.catch(failed);
+    watch();
   }
 
   function record(text, opts) {
@@ -159,7 +191,7 @@
 
   function speaking() {
     if (playing || pending.length) return true;
-    try { if (synth && (synth.speaking || synth.pending)) return true; } catch (e) {}
+    if (devBusy > 0 && now() < devUntil) return true;
     return now() < grace;
   }
 
@@ -173,9 +205,30 @@
     return function () { if (id !== null) { root.clearInterval(id); id = null; } };
   }
 
+  // ?voice-debug: one line of the voice state at the foot of the screen. Nothing is sent or stored.
+  function debugLine() {
+    var q = ''; try { q = String(root.location.search || ''); } catch (e) {}
+    if (!/[?&]voice-debug(=|&|$)/.test(q)) return;
+    var el = null;
+    root.setInterval(function () {
+      var doc = root.document;
+      if (!el) {
+        if (!doc || !doc.body) return;
+        el = doc.createElement('div');
+        el.id = 'maffs-voice-debug';
+        el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#000;color:#7CFC00;font:11px/1.3 monospace;padding:2px 6px;white-space:pre-wrap;pointer-events:none';
+        doc.body.appendChild(el);
+      }
+      var eng = 'none';
+      try { if (synth) eng = (synth.speaking ? 'speaking' : 'idle') + (synth.pending ? '+pending' : ''); } catch (e) {}
+      el.textContent = 'speaking() ' + speaking() + ' | recording ' + playing + ' | queued ' + pending.length + ' | device lines ' + devBusy + ' | engine ' + eng + ' | files ' + (files ? 'yes' : 'no');
+    }, 250);
+  }
+
   function start() {
     if (started) return;
     started = true;
+    debugLine();
     if (synth) {
       pickVoice();
       try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) {}
