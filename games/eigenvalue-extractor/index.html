@@ -62,6 +62,8 @@ a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decorati
 .play-again{padding:.7rem 2rem;border-radius:10px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
 body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.12em;word-spacing:.16em}body.accessible p,body.accessible .question-text,body.accessible .step-text,body.accessible .option-label,body.accessible .card-text{line-height:2;max-width:65ch}body.accessible .question-text,body.accessible .problem-text{font-size:1.1em}.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background .15s}.a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}.correct::after{content:' \2713';font-size:.85em;opacity:.8}.incorrect::after{content:' \2717';font-size:.85em;opacity:.8}
 body.accessible .ex-note{line-height:2}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -83,6 +85,8 @@ body.accessible .ex-note{line-height:2}
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Eigenvalue Extractor"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -153,6 +157,8 @@ const BASE=100,T_K=0.15,MAX_Q=15;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
 function showMenu(){show('menu')}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so cancel any pending advance and record nothing.
+function exitGame(){MaffsLock.newSession();showMenu()}
 function startGame(){MaffsLock.newSession();pool=shuffle([...QS]).slice(0,MAX_Q);qIdx=0;score=0;correctN=0;total=0;document.getElementById('score').textContent='0';document.getElementById('correctCount').textContent='0';show('game');nextQ();mfg('game_started',{game_slug:'eigenvalue-extractor',level:resolvedLevel});window._ggAbandoned=true;if(!window._ggBeforeUnload){window._ggBeforeUnload=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'eigenvalue-extractor',level:resolvedLevel,questions_answered:total})})}}
 function nextQ(){if(window.MaffsNext)MaffsNext.clear(document.getElementById('solution'));if(qIdx>=pool.length){endGame();return}currentQ=pool[qIdx];qIdx++;total++;document.getElementById('qNum').textContent=total;document.getElementById('solution').className='solution';qStart=Date.now();updateTimer();rk(document.getElementById('eqDisplay'),currentQ.eq);const opts=shuffle([currentQ.c,...currentQ.d]);const oEl=document.getElementById('options');oEl.innerHTML='';opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;b.innerHTML=rkI(v);b.addEventListener('click',()=>handleAnswer(b));oEl.appendChild(b)});MaffsLock.fresh(oEl)}
 function updateTimer(){const el=document.getElementById('timer');const tick=()=>{if(document.getElementById('game').classList.contains('active')){el.textContent=Math.floor((Date.now()-qStart)/1000);requestAnimationFrame(tick)}};requestAnimationFrame(tick)}
