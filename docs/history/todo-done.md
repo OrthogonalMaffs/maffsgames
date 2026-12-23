@@ -5209,3 +5209,11 @@ Moved by EXIT-CONTROL (fifth batch), 22 Dec 2026 (the finished part of the row, 
 Moved by AA-PHONE-FOLD-ADOPT (fourth batch), 23 Dec 2026 (the finished part of the row, word for word):
 
 | AA-PHONE-FOLD-ADOPT | done: prime-or-composite (its Aa phone rule tightens the page gap and the number card), six-sevens-bruv (the dot array) and free-daily-pizza (the pictures, and the title on one line during play): their Aa "375x667 next" entries off the list; the pictures moved after Next by .maffs-fb-pic (fold.css), the feedback box a flex column in Aa on a phone. | cloud lane |
+
+Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: eigenvalue-extractor, eigenvector-engine, force-resolver, matrix-crunch, partial-fractions-duel (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+
+Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026, from the AA-PHONE-FOLD-ADOPT row (the finished part, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: partial-fractions-duel's Aa entries (375x667 and 375x667 next) are off the list: its exit control moved the back link into the HUD row; moments-master was already off (#1231). eigenvector-engine and matrix-crunch: their Aa "375x667 next" entries are off too (the HUD kept to one row on a phone, the exit and home links wrapping inside their own cells), and matrix-crunch's laptop "1280x720 next". | cloud lane |
