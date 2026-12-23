@@ -7,6 +7,7 @@
     python scripts/merge-pr.py <number> --override "<Jon's ruling and date>"
     python scripts/merge-pr.py <number> --watch --wait 3600  # merge, then watch main's run on the squash commit
     python scripts/merge-pr.py <number> --head <sha> ...     # judge nothing until GitHub reports <sha> as the PR's head
+    python scripts/merge-pr.py <number> --await-approval --watch --wait 14400   # a Shared PR: wait for "#N approved", then merge
     python scripts/merge-pr.py --watch-main [<sha>] [--wait <s>]   # watch main's run on <sha> (default: main's newest merge)
     python scripts/merge-pr.py --selftest                    # recorded API fixtures; no network
 
@@ -127,6 +128,7 @@ rather than by a red Gate or red main:
       bounds the wait for it to finish. --watch-main has no grace.
 """
 import argparse
+import base64
 import calendar
 import json
 import re
@@ -1167,6 +1169,85 @@ def watch_main(api, sha, wait=0, state=watch_state, sleep=time.sleep, clock=time
         if log:
             log("waiting: main %s: %s" % (sha[:7], detail))
         sleep(min(POLL_S, limit - elapsed))
+
+
+APPROVAL_POLL_S = 600           # AWAIT-APPROVAL: how often docs/queue/decisions.md is read
+APPROVAL_WAIT_S = 4 * 3600      # ... and for how long when --wait is not given
+DECISIONS = "docs/queue/decisions.md"
+_NUM_AFTER = re.compile(r"#\d+")
+
+
+def approval_verdict(text, number, head):
+    """AWAIT-APPROVAL (Jon, 23 Dec 2026). -> ("approved" | "stop" | None, the line) for PR `number` at `head`, read from
+    decisions.md as Project Claude writes it: newest entry first, so the first line that rules on the PR is the verdict.
+    Only a section whose heading names Project Claude rules (a lane's "awaiting #N approved" is a request, not a ruling).
+    A ruling is "#N approved" (also "#N (NAME) approved") or "#N: stop" / "#N stops" / "#N not approved" at the start of
+    its sentence: not inside quotation marks, not after awaiting/until/once/when/if, and "#N" never matches "#NN".
+    "approved at <sha>" counts only if <sha> is the head's (an approval for an older head is no approval for this one);
+    "for the head that merges main in" counts at any head; a bare "#N approved" counts."""
+    n = r"#%d(?!\d)" % number
+    ruling = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            ruling = "Project Claude" in line
+        if not ruling:
+            continue
+        for m in re.finditer(n, line):
+            before = line[max(0, m.start() - 60):m.start()]
+            if re.search(r"[\"\u201c\u2018'`]\s*$", before) or re.search(
+                    r"\b(awaiting|await|until|once|when|if|before|after)\b[^.;:]*$", before, re.I):
+                continue
+            rest = line[m.start():]
+            nxt = _NUM_AFTER.search(rest, 1)
+            seg = rest[:nxt.start()] if nxt else rest
+            if re.match(n + r"\)?\s*[:,;-]?\s*(\([^)]*\)\s*)?(stop\b|stops\b|stopped\b|not approved|is not approved|rejected)",
+                        seg, re.I):
+                return "stop", line.strip()
+            ap = re.match(n + r"[^;.\n]{0,60}?\bapproved\b", seg)
+            if not ap or re.search(r"\b(not|never|until|if|when)\b", ap.group(0)):
+                continue
+            after = seg[ap.end():]
+            if re.search(r"head that merges main in", after, re.I):
+                return "approved", line.strip()
+            sha = re.search(r"\b(?:at|head|sha)\s+([0-9a-f]{7,40})\b", after)
+            if sha and head and not (head.lower().startswith(sha.group(1)) or sha.group(1).startswith(head.lower())):
+                continue   # an older head's approval
+            return "approved", line.strip()
+    return None, ""
+
+
+def decisions_text(api):
+    """decisions.md as it stands on main, by the REST contents API (never GraphQL)."""
+    r = api("GET", "%s/contents/%s?ref=main" % (R, DECISIONS))
+    if r.get("encoding") != "base64" or "content" not in r:
+        raise Refused("%s could not be read from main (no base64 content)" % DECISIONS)
+    return base64.b64decode(r["content"]).decode("utf-8")
+
+
+def await_approval(api, number, wait=APPROVAL_WAIT_S, verdict=approval_verdict, sleep=time.sleep, clock=time.time,
+                   log=print, poll=APPROVAL_POLL_S):
+    """Wait for Project Claude's ruling on PR `number`: read decisions.md every `poll` s for up to `wait` s.
+    -> (0, the approving line) | (1, "stopped #N: <the line>") | (1, "needs Project Claude: ...") on timeout. A PR that is
+    no longer open ends the wait with the guard's own refusal later, so it is returned as (1, ...) here too. A read that
+    fails is logged and tried again at the next poll (the timeout still ends it)."""
+    deadline = clock() + wait
+    while True:
+        try:
+            pr = api("GET", "%s/pulls/%d" % (R, number))
+            if pr["state"] != "open" or pr.get("merged"):
+                return 1, "PR #%d is not open (%s): nothing to wait for" % (number, "merged" if pr.get("merged") else pr["state"])
+            kind, line = verdict(decisions_text(api), number, pr["head"]["sha"])
+            if kind == "approved":
+                return 0, line
+            if kind == "stop":
+                return 1, "stopped #%d: %s" % (number, line)
+            log("waiting for \"#%d approved\" in %s (head %s)" % (number, DECISIONS, pr["head"]["sha"][:7]))
+        except Refused as e:
+            log("waiting: decisions read failed (%s)" % e)
+        if clock() >= deadline:
+            return 1, ("needs Project Claude: no \"#%d approved\" for this head in %s on main after %ds; write decisions.md "
+                       "and take the next item" % (number, DECISIONS, wait))
+        sleep(poll)
 
 
 def merge_and_report(api, number, override=None, wait=0, watch=False, out=print, note=None, sleep=time.sleep,
@@ -2753,6 +2834,88 @@ def nightly_cases(nightly=check_nightly):
     return out
 
 
+def approval_cases(verdict=approval_verdict):
+    """-> [(name, ok, detail, planted-by keys)]: AWAIT-APPROVAL. `verdict` is how the selftest plants faults."""
+    out = []
+
+    def case(name, ok, detail, *keys):
+        out.append((name, bool(ok), "" if ok else detail, set(keys)))
+
+    H = "d" * 40
+    OLD = "a" * 40
+
+    def decisions(*sections):
+        return "# Decisions\n\n" + "\n".join(sections) + "\n"
+
+    def fake(texts, head=H, state="open", fail_first=0):
+        """texts: the decisions.md read at each poll (the last repeats)."""
+        calls = {"n": 0, "reads": 0}
+
+        def api(method, path, **kw):
+            if "/pulls/" in path:
+                return {"state": state, "merged": state == "merged", "head": {"sha": head}}
+            calls["reads"] += 1
+            if calls["reads"] <= fail_first:
+                raise Transient("gh api GET %s failed: HTTP 502" % path, "502", path)
+            t = texts[min(calls["reads"] - 1 - fail_first, len(texts) - 1)]
+            return {"encoding": "base64", "content": base64.b64encode(t.encode("utf-8")).decode("ascii")}
+        return api, calls
+
+    def go(texts, number=1240, wait=3600, **kw):
+        api, calls = fake(texts, **kw)
+        slept, said = [], []
+        res = await_approval(api, number, wait, verdict=verdict, sleep=slept.append, clock=_ticker(), log=said.append)
+        return res, slept, said, calls
+
+    PC = "## 2026-12-23 Project Claude: "
+    appr = decisions(PC + "#1240 approved; next steps\n\n**#1240 (GAME-WIDTH PR 3) approved at %s** (Gate green).\n" % H[:7])
+    (code, line), slept, _, _ = go([appr])
+    case("AWAIT-APPROVAL: \"#N approved at <the head>\" in a Project Claude section ends the wait at once, exit 0, no sleep",
+         code == 0 and "approved" in line and not slept, "%s %s %s" % (code, line, slept))
+    (code, line), slept, _, _ = go([decisions(PC + "#1240 approved\n")])
+    case("a bare \"#N approved\" counts", code == 0 and not slept, "%s %s" % (code, line))
+    (code, line), slept, _, _ = go([decisions(PC + "#1241 approved; #12400 approved\n")], number=1240, wait=900)
+    case("an approval for another PR number (#1241, #12400) is not #1240's: it times out",
+         code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "number")
+    (code, line), slept, _, _ = go([decisions(PC + "#124 approved\n")], number=12, wait=900)
+    case("#12 does not match inside #124", code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "number")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 approved at %s\n" % OLD[:7])], wait=900)
+    case("an approval for an older head is no approval for this one: it times out, naming Project Claude",
+         code == 1 and line.startswith("needs Project Claude:") and "#1240" in line, "%s %s" % (code, line), "head")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 approved, for the head that merges main in.\n")])
+    case("\"for the head that merges main in\" counts at any head", code == 0, "%s %s" % (code, line))
+    (code, line), _, _, _ = go([decisions(PC + "#1240: stop. The check is wrong.\n")])
+    case("\"#N: stop\" ends the wait, exit 1, quoting its line", code == 1 and line.startswith("stopped #1240:") and "check is wrong" in line,
+         "%s %s" % (code, line), "stop")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 not approved: the maths in Q7\n")])
+    case("\"#N not approved\" is a stop, never an approval", code == 1 and line.startswith("stopped"), "%s %s" % (code, line), "stop")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 stops; read the entry\n\n" + PC + "#1240 approved\n")])
+    case("the newest ruling wins: a stop above an older approval stops", code == 1 and line.startswith("stopped"), "%s %s" % (code, line), "stop")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 approved\n\n" + PC + "#1240: stop\n")])
+    case("the newest ruling wins: an approval above an older stop approves", code == 0, "%s %s" % (code, line))
+    req = decisions("## 2026-12-23 home GAME-WIDTH PR 3 (#1240) is Gate green, awaiting \"#1240 approved\"\n"
+                    "Waiting for \"#1240 approved\" from Project Claude; #1240 approved is what I need.\n")
+    (code, line), _, _, _ = go([req], wait=900)
+    case("a lane's request, quoting the phrase under its own heading, is not an approval",
+         code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "section")
+    quoted = decisions(PC + "the lane is awaiting \"#1240 approved\" (not written yet); until #1240 approved nothing merges\n")
+    (code, line), _, _, _ = go([quoted], wait=900)
+    case("under a Project Claude heading, a quoted or awaiting/until phrase is still no approval",
+         code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "quoted")
+    (code, line), slept, said, calls = go([decisions(), decisions(), appr], wait=7200)
+    case("an approval that arrives on the third poll is found: two sleeps of 600 s, exit 0",
+         code == 0 and slept == [APPROVAL_POLL_S, APPROVAL_POLL_S] and calls["reads"] == 3, "%s %s %s" % (code, slept, calls))
+    (code, line), slept, _, _ = go([decisions()], wait=3600)
+    case("nothing by --wait: exit 1 \"needs Project Claude:\", after polling up to the wait",
+         code == 1 and line.startswith("needs Project Claude:") and "3600" in line and len(slept) >= 2, "%s %s %s" % (code, line, slept))
+    (code, line), slept, said, _ = go([appr], fail_first=1, wait=3600)
+    case("a failed read is logged and the next poll reads again", code == 0 and slept == [APPROVAL_POLL_S] and
+         any("read failed" in m for m in said), "%s %s %s" % (code, slept, said))
+    (code, line), _, _, _ = go([appr], state="closed")
+    case("a PR that is not open ends the wait without reading", code == 1 and "not open" in line, "%s %s" % (code, line))
+    return out
+
+
 def _ticker():
     """A clock that moves 1 s a call, so a wait with a deadline ends."""
     t = [0.0]
@@ -2963,6 +3126,31 @@ def selftest():
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
             "" if not missed else "; NOT caught by " + str(missed)))
         bad += bool(missed) or not must
+    # AWAIT-APPROVAL: the cases pass, and each planted fault is caught
+    for name, ok, detail, _ in approval_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want = approval_cases()
+    first_num = lambda t: int(re.search(r"#(\d+) approved", t).group(1)) if re.search(r"#(\d+) approved", t) else 0
+    for key, label, planted in (
+            ("number", "the PR number is ignored (any PR's approval counts)",
+             lambda text, number, head: approval_verdict(text, first_num(text) or number, head)),
+            ("head", "the head is ignored (an older head's approval counts)",
+             lambda text, number, head: approval_verdict(text, number, None)),
+            ("stop", "a stop is never read",
+             lambda text, number, head: approval_verdict(re.sub(r"\b(stop|stops|not approved)\b", "x", text), number, head)),
+            ("section", "every section rules, not only Project Claude's",
+             lambda text, number, head: approval_verdict(text.replace("## ", "## Project Claude ", 1) if False else
+                                                         re.sub(r"^## ", "## Project Claude ", text, flags=re.M), number, head)),
+            ("quoted", "a quoted or awaiting phrase counts",
+             lambda text, number, head: approval_verdict(re.sub(r"[\"\u201c]|\b(awaiting|until)\b", "", text), number, head))):
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in approval_cases(verdict=planted) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
     print("%s" % ("selftest FAILED" if bad else "selftest passed"))
     return 1 if bad else 0
 
@@ -2979,6 +3167,9 @@ def main():
     ap.add_argument("--head", metavar="SHA",
                     help="the commit expected at the PR's head (default: this checkout's HEAD when it is on the PR's "
                          "branch); until GitHub reports it nothing is judged, and --wait is the ceiling")
+    ap.add_argument("--await-approval", action="store_true", dest="await_approval",
+                    help="AWAIT-APPROVAL: first wait for \"#N approved\" in docs/queue/decisions.md on main (read every 10 "
+                         "min for --wait seconds, default 4 h; \"#N: stop\" ends it), then merge as usual")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -3001,7 +3192,15 @@ def main():
     head = (a.head or "").strip().lower()
     if a.head is not None and not re.fullmatch(r"[0-9a-f]{7,40}", head):
         ap.error("--head takes a commit sha (7 to 40 hex digits)")
-    return merge_and_report(api, a.number, a.override, a.wait, a.watch, note=note, head=head or None, local=git_local,
+    wait = a.wait
+    if a.await_approval:
+        wait = a.wait or APPROVAL_WAIT_S
+        code, line = await_approval(api, a.number, wait, log=note)
+        if code:
+            print(line)
+            return 1
+        note("approved: " + line)
+    return merge_and_report(api, a.number, a.override, wait, a.watch, note=note, head=head or None, local=git_local,
                             rerun=Rerunner(api, note))
 
 
