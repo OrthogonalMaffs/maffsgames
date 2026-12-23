@@ -169,6 +169,8 @@ body.accessible .badge-row .calc-badge{letter-spacing:0;word-spacing:0}
 @media (max-width:340px){body.accessible .badge-row .calc-badge{font-size:.76rem}}
 body.accessible p,body.accessible .qtext,body.accessible .fb-line{line-height:2;max-width:65ch}
 body.accessible .dealz{line-height:1.6}
+/* AA-PHONE-FOLD-ADOPT: in Aa on a phone the question and the feedback lines are a little tighter, so Next after a wrong answer is above the fold. */
+@media (max-width:420px){body.accessible .qtext,body.accessible .fb-line{line-height:1.8}}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
