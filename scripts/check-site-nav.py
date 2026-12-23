@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Site navigation (back link to the hub the student came from, kept on reload and level switch, as written otherwise; stage-exit's row and HUD agree; the class page's name carried there and back; the margin logo only where it fits; planted faults caught) | --selftest && --check
-# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/suvat/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
+# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/suvat/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
 """Site navigation (contract SITE-NAV, Jon 21 Nov 2026; canon §7.5.8): schools/assets/site-nav.js.
 
     python scripts/check-site-nav.py --static     # the static rule (check-site.py runs this in its site-wide part)
@@ -109,8 +109,11 @@ LOGO_OPT_OUT = {
 }
 
 HUB_PAGE = 'op/index.html'
-GAME = 'games/angle-ace/index.html'            # a centred-column game OP for Secondary links (as ?level=year6)
-OTHER_GAME = 'games/factor-race/index.html'
+GAME = 'games/angle-ace/index.html'            # a centred-column game OP for Secondary links (as ?level=year6); static plants only
+# The browser cases open synthetic pages, not real games: every game migrates to the stage-exit control ("← Games") and
+# would fail the plain-back-link cases the day it does (EXIT-CONTROL, #1227). Same centred 760 px column and old-style link.
+FIXTURE = 'scripts/fixtures/nav-game.html'
+OTHER_GAME = 'scripts/fixtures/nav-other-game.html'    # the page a student comes from when they go game to game
 STAGE_GAME = 'games/free-daily-pizza/index.html'   # stage-exit, with a HUD; Essentials links it
 STAGE_HUB = 'essentials/index.html'
 FULL_WIDTH = 'games/chart-interrogator/index.html'   # its header bar runs the full width: no margin
@@ -476,35 +479,35 @@ def browser_faults(swap=None, only=None, js_swap=None):
                 page.wait_for_load_state('load')
                 page.wait_for_timeout(150)
 
-            game_url = url_path(GAME) + '?level=year6'
+            game_url = url_path(FIXTURE) + '?level=year6'
             if want('hub'):
                 ctx = context(viewport={'width': 1280, 'height': 800})
                 page = ctx.new_page()
                 open_from(page, HUB_PAGE, game_url)
                 got = page.evaluate(LINKS_JS)
                 if not got or any(h != '/op/' or t != '← Back to OP for Secondary' for h, t, _ in got):
-                    faults.append('from /op/: %s back links are %s, not /op/ and "← Back to OP for Secondary"' % (GAME, got))
+                    faults.append('from /op/: %s back links are %s, not /op/ and "← Back to OP for Secondary"' % (FIXTURE, got))
                 page.reload(wait_until='load')
                 page.wait_for_timeout(150)
                 if page.evaluate(LINKS_JS) != got:
-                    faults.append('from /op/, reloaded: %s back links are %s' % (GAME, page.evaluate(LINKS_JS)))
-                page.goto(base + url_path(GAME) + '?level=ks3', wait_until='load')
+                    faults.append('from /op/, reloaded: %s back links are %s' % (FIXTURE, page.evaluate(LINKS_JS)))
+                page.goto(base + url_path(FIXTURE) + '?level=ks3', wait_until='load')
                 page.wait_for_timeout(150)
                 if page.evaluate(LINKS_JS) != got:
-                    faults.append('from /op/, then ?level=ks3: %s back links are %s' % (GAME, page.evaluate(LINKS_JS)))
+                    faults.append('from /op/, then ?level=ks3: %s back links are %s' % (FIXTURE, page.evaluate(LINKS_JS)))
                 ctx.close()
             if want('direct'):
-                written = as_written(swap.get(url_path(GAME), read(GAME)))
+                written = as_written(swap.get(url_path(FIXTURE), read(FIXTURE)))
                 ctx = context(viewport={'width': 1280, 'height': 800})
                 page = ctx.new_page()
                 page.goto(base + game_url, wait_until='load')
                 page.wait_for_timeout(150)
                 if page.evaluate(LINKS_JS) != written:
-                    faults.append('no referrer: %s back links are %s, written %s' % (GAME, page.evaluate(LINKS_JS), written))
+                    faults.append('no referrer: %s back links are %s, written %s' % (FIXTURE, page.evaluate(LINKS_JS), written))
                 page2 = ctx.new_page()
                 open_from(page2, OTHER_GAME, game_url)
                 if page2.evaluate(LINKS_JS) != written:
-                    faults.append('from another game: %s back links are %s, written %s' % (GAME, page2.evaluate(LINKS_JS), written))
+                    faults.append('from another game: %s back links are %s, written %s' % (FIXTURE, page2.evaluate(LINKS_JS), written))
                 ctx.close()
             if want('stage'):
                 ctx = context(viewport={'width': 1280, 'height': 800})
@@ -569,7 +572,7 @@ def browser_faults(swap=None, only=None, js_swap=None):
                 for path, label in hubs(js_now).items():
                     first_hub.setdefault(label, path)
                 for label, path in sorted(first_hub.items(), key=lambda x: x[1]):
-                    for rel, sel, want_text in ((GAME, 'a.back-link', '← Back to ' + label),
+                    for rel, sel, want_text in ((FIXTURE, 'a.back-link', '← Back to ' + label),
                                                 (STAGE_GAME, '.stage-exit-row a.back-link', '← ' + label)):
                         ctx = context(viewport={'width': PHONE[0], 'height': PHONE[1]}, has_touch=True, is_mobile=True)
                         page = ctx.new_page()
@@ -585,8 +588,8 @@ def browser_faults(swap=None, only=None, js_swap=None):
                                 faults.append('phone: %s: "%s" wraps onto a second line (%d px wide)' % (where, g['text'], g['width']))
                         ctx.close()
             if want('logo'):
-                for rel, vp, touch, expect in ((GAME, (1920, 1080), False, 'shown'), (GAME, (390, 844), True, 'hidden'),
-                                               (GAME, (768, 1024), True, 'hidden'), (FULL_WIDTH, (1920, 1080), False, 'hidden'),
+                for rel, vp, touch, expect in ((FIXTURE, (1920, 1080), False, 'shown'), (FIXTURE, (390, 844), True, 'hidden'),
+                                               (FIXTURE, (768, 1024), True, 'hidden'), (FULL_WIDTH, (1920, 1080), False, 'hidden'),
                                                (OWN_LOGO_GAME, (1920, 1080), False, 'absent')):
                     ctx = context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=touch, is_mobile=touch)
                     page = ctx.new_page()
