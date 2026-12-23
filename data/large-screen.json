@@ -396,8 +396,8 @@
    }
   },
   "games/bearing-blitz/index.html": {
-   "need": 715,
-   "need_aa": 750,
+   "need": 680,
+   "need_aa": 706,
    "thresholds": [
     [
      "height",
@@ -408,6 +408,16 @@
      "height",
      "le",
      800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
     ],
     [
      "width",
@@ -448,7 +458,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -465,7 +475,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
-      "seed": 1,
+      "seed": 3,
       "window": [
        1280,
        720
