@@ -13,11 +13,6 @@ Order: 1 AA-PHONE-FOLD-ADOPT (next batch of 3-5 games); 2 EXIT-CONTROL (next bat
 Rules: Small or Medium items only, from this list only. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
-## AWAIT-APPROVAL: merge-pr.py waits for a Shared PR's approval, then merges (lane: cloud, Gate file; tier: Medium)
-
-What: Jon, 23 Dec 2026, 19:57. A lane at Gate green on a Shared PR ends its turn and never sees "#N approved" (#1240). Add `--await-approval` to merge-pr.py: read docs/queue/decisions.md on main every 10 minutes (REST contents API, no GraphQL) for a line "#N approved" (at the PR's head or with "for the head that merges main in", as Project Claude writes them); on a match, merge as now (all existing guards unchanged); on "#N: stop" or a decision that says the PR stops, exit with its line quoted; after --wait (default 4 h) exit `needs Project Claude:`. Selftest plants: an approval for another PR number, an approval for an older head, a stop.
-Done when: the selftests pass, AGENTS.md's AWAIT-APPROVAL line names the flag in place of the hand poll (one line, under 300 bytes), Gate green.
-
 ## In progress (home)
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
