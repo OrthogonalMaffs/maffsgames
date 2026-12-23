@@ -394,3 +394,20 @@ Departure for your review: the squared hint is not shown for factorised forms (t
 ## 2026-12-22 cloud EXIT-CONTROL (#1227): check-site-nav.py's fixtures block the migration (for home)
 
 Root cause: `scripts/check-site-nav.py` takes `games/angle-ace` (GAME) and `games/factor-race` (OTHER_GAME) as its "plain back link" fixtures ("← Back to OP for Secondary", "← Back to Games"). Both are on the IN-PLAY-EXIT-GAP list, and the shared stage-exit control rewrites a page's back link to "← Games", so migrating either fails the Site navigation shard (17 FAILs on #1227's first head). I took Angle Ace out of the fourth batch (four games went) rather than edit a shared check (home's). The same will happen to Factor Race, and, since Jon ruled the control on every game, to any page chosen as a plain-header fixture. Needed from home: fixtures that survive migration (a synthetic page, as the dark case already does with a painted body, or the check reading stage-exit pages' row link by its short form). Until then Angle Ace and Factor Race stay out of EXIT-CONTROL batches.
+
+## 2026-12-23 cloud OVERNIGHT: main's nightly full run is red, so the overnight lane stopped with #1233 at Gate green, unmerged (for Jon or home)
+
+Main's nightly full run, check-site 51221843428 (workflow_dispatch, 01:48 UTC, on 5f95c17), failed in three jobs:
+- Content verifiers 12 died in start-up (Initialize containers).
+- Answer lock L3 died in start-up (the pinned pip install).
+- Content verifiers 171 failed for real: `verify-rekenrek.py --selftest` reports "FAIL: plant missed: a nudge that outlives a press".
+
+No code changed between the green full run 51082387714 (22 Dec, 14:28) and this one: rekenrek.js and verify-rekenrek.py are the same, and the merges since (#1231, #1232) touch neither. Here the selftest passed 6 times out of 6, four of those running in parallel under load (local browser matches CI's pin). So it is intermittent in CI, but I do not know why. With the plant, a tap could only end the nudge through set(), lock(), flash() or cover(), and I could not find a path that does that.
+
+merge-pr.py refuses every merge until a newer full run on main passes ("Fix it, then start a full run by hand"). AGENTS.md lets a lane rerun by hand only when merge-pr prints `needs Jon:` or Jon says so, and this run is not start-up failures alone. So I did not dispatch a run or rerun the jobs. The verifier is shared code outside the brief, so I did not change it.
+
+Waiting: #1233 (EXIT-CONTROL sixth batch). Its Gate is green on f053d18, and it merges with `merge-pr.py 1233 --watch` once main has a green full run.
+
+Needed, please, one of:
+- (a) Jon says to rerun 51221843428's failed jobs, or to dispatch a full run.
+- (b) Home looks into the plant: the press-ends-nudge check in verify-rekenrek.py, near line 248.
