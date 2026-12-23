@@ -5216,7 +5216,7 @@ Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026 (the finished part of the row, 
 | IN-PLAY-EXIT-GAP | done: bearing-blitz, characteristic-quest, coordinate-geometry-dash, dimension-checker, graph-transformer (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
 | ANALYTICS-FIELDS | done: trig-wars (23 Dec 2026): `questions_correct` is the hits (Player 1's against the computer, both players' together in 2 PLAYER); `accuracy` dropped. | cloud lane |
 Moved by AA-PHONE-FOLD-ADOPT (fifth batch), 23 Dec 2026 (the finished part of the row, word for word):
-| AA-PHONE-FOLD-ADOPT | done: index-laws, log-laws and its-on-sale: their Aa "375x667 next" entries are off the list (Aa on a phone: the shared header one short row, smaller page gaps and card margins; its-on-sale's question and feedback lines tighter, inside an existing 420px breakpoint so its large-screen entry stays current); expected-damage's entry already passed (its exit control moved the back link into the HUD) and is off too. | cloud lane |
+| AA-PHONE-FOLD-ADOPT | done: index-laws, log-laws and its-on-sale: their Aa "375x667 next" entries are off the list (Aa on a phone: the shared header one short row, smaller page gaps and card margins; its-on-sale's question and feedback lines tighter, inside an existing 420px breakpoint so its large-screen entry stays current). | cloud lane |
 
 Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026, from the AA-PHONE-FOLD-ADOPT row (the finished part, word for word):
 
