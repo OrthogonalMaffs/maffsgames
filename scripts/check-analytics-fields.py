@@ -25,7 +25,6 @@ NOT_YET = set([
     'fermi-lab',
     'glorious-gantt',
     'higher-power',
-    'trig-wars',
 ])
 
 CALL = re.compile(r'''(?<![\w$.])(?:mfg|ev)\s*\(\s*['"]game_completed['"]\s*,\s*\{''')

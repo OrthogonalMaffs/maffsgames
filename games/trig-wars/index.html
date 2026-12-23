@@ -1035,11 +1035,11 @@ const finishGame = MaffsLock.finishOnce(function(winner){
   window._ggAbandoned=false;
   if(mode==='cpu'){
     const sc=_twHits[1], n=_twShots[1];
-    mfg('game_completed',{game_slug:'trig-wars',level:resolvedLevel,mode:'cpu',score:sc,questions_answered:n,accuracy:n>0?Math.round(sc/n*100):0});
+    mfg('game_completed',{game_slug:'trig-wars',level:resolvedLevel,mode:'cpu',score:sc,questions_answered:n,questions_correct:sc});
     if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('trig-wars','gcse',sc,n).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('trig-wars','gcse',sc);}}
   } else {
     const n=_twShots[1]+_twShots[2], h=_twHits[1]+_twHits[2];
-    mfg('game_completed',{game_slug:'trig-wars',level:resolvedLevel,mode:'human',score:_twHits[winner],questions_answered:n,accuracy:n>0?Math.round(h/n*100):0});
+    mfg('game_completed',{game_slug:'trig-wars',level:resolvedLevel,mode:'human',score:_twHits[winner],questions_answered:n,questions_correct:h});
   }
 });
 
