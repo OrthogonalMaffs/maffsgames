@@ -851,6 +851,14 @@ def run_start_run(fails, html):
                              'game_started, then its question_answered and game_completed' % ', '.join(ev))
             elif page.evaluate('() => window._ggAbandoned') is not False:
                 fails.append('run start: after the second puzzle was won the abandon flag is %r, expected false' % page.evaluate('() => window._ggAbandoned'))
+            # The Daily / Free play switch also deals a fresh puzzle with no page load: it begins a run too.
+            page, errors = open_page(browser, base, html, size=(1280, 720))
+            page.evaluate(RUN_INIT)
+            page.click('#mode-free')
+            page.clock.run_for(1000)
+            ev = page.evaluate('() => window.__ev')
+            if 'game_started' not in ev:
+                fails.append('run start: switching from the daily to Free play dealt a fresh puzzle and sent %s; expected a game_started' % (', '.join(ev) or 'nothing'))
             if errors:
                 fails.append('page errors (run start): %s' % '; '.join(errors[:3]))
             browser.close()
@@ -1142,6 +1150,8 @@ ENTER_PLANTS = [
 RUN_PLANTS = [
     ('Next Puzzle begins a puzzle without game_started', 'run start:',
      [("MaffsLock.fresh(kbdEl);\n  logRunStart();", "MaffsLock.fresh(kbdEl);")]),
+    ('the Daily / Free play switch begins a puzzle without game_started', 'run start:',
+     [("if(!G.guesses.length) logRunStart(); }", "}")]),
 ]
 UK_PLANTS = [
     ("the daily leaderboard's date from the device", 'uk day:',

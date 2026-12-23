@@ -967,7 +967,7 @@ function setFree(v){
   if(G.guesses.length) replay();
   updateKbd(); renderSbar(); enableSub();
   if(G.status!=='playing') MaffsLock.timer(showEnd,400);   // today's daily, already finished: its result again
-  else renderCur();
+  else{ renderCur(); if(!G.guesses.length) logRunStart(); }   // a fresh puzzle from the switch is a run (RUN-START)
 }
 function setCB(v){PREFS.cb=v;sp();document.body.classList.toggle('cb',v);toast(v?'Colourblind mode on.':'Off.');}
 
