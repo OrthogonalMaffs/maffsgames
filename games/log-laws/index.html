@@ -563,6 +563,9 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
+/* AA-PHONE-FOLD-ADOPT: in Aa on a phone the header is one short row and the page's gaps are smaller, so Next after a wrong answer is above the fold. */
+@media (max-width: 480px) { body.accessible .header { padding: 8px 14px; gap: 10px; } body.accessible .back, body.accessible .header-title, body.accessible .header-level { letter-spacing: 0; } body.accessible .back { white-space: nowrap; } body.accessible .header-level { margin-left: auto; padding: 3px 8px; font-size: 10px; } body.accessible .scorebar { padding: 8px 24px; } body.accessible .game-area { padding-top: 12px; gap: 10px; } }
+@media (min-width: 361px) and (max-width: 480px) { body.accessible .header-title { white-space: nowrap; } }
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
