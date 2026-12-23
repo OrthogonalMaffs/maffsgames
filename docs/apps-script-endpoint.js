@@ -289,6 +289,13 @@ function rptBuild(rows, col, kinds) {
 }
 
 function rptPct(n, d) { return d > 0 ? Math.round(100 * n / d) + '%' : 'n/a'; }
+// A completion rate that can never pass 100% (RUN-START, 23 Dec 2026). More completions than starts is a fault in the data (a
+// game that began a run without saying so: Equatle's email read "1 starts, 16 completed (1600%)"), so it is said as one in
+// place of the figure. Zero starts reads 0%, as before.
+function rptRate(comp, starts) {
+  if (starts > 0 && comp > starts) return 'DATA FAULT: ' + comp + ' completed, more than the ' + starts + ' started';
+  return (starts > 0 ? Math.round(100 * comp / starts) : 0) + '%';
+}
 
 // The report's lines, shared by the email and the Dashboard so the two always say the same thing.
 function rptKindsLine(rep) {
@@ -416,7 +423,7 @@ function sendDailyReport() {
   body += '  Games tried:        ' + (gap || tried.length) + '\n';
   body += '  Games completed:    ' + completions.length + '\n';
   body += '  Games abandoned:    ' + abandons.length + '\n';
-  body += '  Completion rate:    ' + (starts.length>0?Math.round(100*completions.length/starts.length):0) + '%\n';
+  body += '  Completion rate:    ' + rptRate(completions.length, starts.length) + '\n';
   body += '  Completion rate (of tried): ' + (gap || rptPct(completions.length, tried.length)) + '\n';
   body += '  Questions answered: ' + answers.length + '\n';
   body += '  Overall accuracy:   ' + rptPct(rep.overall.correct, rep.overall.total) + ' (question games, ' + rep.overall.total + ' marked answers)\n';
@@ -426,7 +433,7 @@ function sendDailyReport() {
     var comp = rptGet(compCounts, slug, 0);
     var tr = rptGet(triedCounts, slug, 0);
     body += '  '+(i+1)+'. '+slug+' — '+gameCounts[slug]+' starts, '+comp+' completed ('+
-      (gameCounts[slug]>0?Math.round(100*comp/gameCounts[slug]):0)+'%)'+
+      rptRate(comp, gameCounts[slug])+')'+
       (gap ? ', tried: ' + gap : ', ' + tr + ' tried (' + rptPct(comp, tr) + ' completed)') + '\n';
   });
   body += '\nLEVEL BREAKDOWN\n';

@@ -913,8 +913,11 @@ PLANTS = [
     ('an unbalanced round 6 (every question made one of each)', 'module',
      [("if (sub === 'neg') { p = -p; r = -r; } else if (sub === 'mix') {", "if (sub === 'neg') { p = -p; r = -r; } else if (sub !== 'zzz') {")], 'engine',
      r'(sign cases|kind|the bank has)'),
+    # Every right-answer line is planted, not one of six: the page picks a line with Math.random, so a plant on one line was caught
+    # only on the runs that happened to deal it (missed on the Gate, 23 Dec 2026, run 51370889459).
     ('a judge line not Jon\'s (the page says "Smashed it, mate" differently)', 'page',
-     [("'Smashed it, mate.'", "'Smashing, mate.'")], 'play', r'not one of Jon'),
+     [("right: [[0, \"I'm not crying. You're crying.\"], [0, 'Your nan would be so proud.'], [1, \"That's a yes from me.\"], [1, 'Smashed it, mate.'], [2, 'BEEP. CORRECT.'], [2, 'THIS UNIT APPROVES.']],",
+       "right: [[1, 'Smashing, mate.'], [1, 'Smashing, mate.']],")], 'play', r'not one of Jon'),
     ('the same line twice in a row allowed (the page)', 'page',
      [("if (skip && i >= lastSaid[key]) i++;", ""), ("i = Math.floor(Math.random() * (set.length", "i = Math.floor(0 * (set.length")], 'play', r'twice in a row'),
     ('a wrong step counted as a mark (the page)', 'page',

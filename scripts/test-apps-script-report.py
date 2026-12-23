@@ -525,6 +525,16 @@ HARNESS = r"""
       ok('g. the Dashboard: each is in top games, the level breakdown and accuracy, with numbers',
          NAMES.every((n, i) => dn.indexOf(n + ' | 2 | 1 | 50%') >= 0 && dn.indexOf('\n' + n + ' | 2\n') >= 0 && dn.indexOf(n + ' | 30 | ' + (6 + i) + ' | ') >= 0) &&
          dn.indexOf('2026-11-03 | 14') >= 0 && clean(dn), dn);
+      // RUN-START (23 Dec 2026): a rate is never over 100%. One start and three completions is a data fault, said as one, in the
+      // overall line and the game's line; a game whose completions do not pass its starts reads as before (checked above, byte for byte).
+      const runs = named.concat([row(Y, 'game_started', 'fault-q', 'fault-q'), row(Y, 'game_completed', 'fault-q', 'fault-q'),
+                                 row(Y, 'game_completed', 'fault-q', 'fault-q'), row(Y, 'game_completed', 'fault-q', 'fault-q')]);
+      const LR = load('ok', null, runs);
+      LR.api.sendDailyReport();
+      const mf = (LR.env.mails[0] || { body: '' }).body;
+      ok('RUN-START: the email: more completions than starts is a data fault, not a rate over 100%',
+         mf.indexOf('fault-q — 1 starts, 3 completed (DATA FAULT: 3 completed, more than the 1 started)') >= 0 &&
+         !/\d{3,}%/.test(mf) && /Completion rate: +\d{1,3}%\n/.test(mf), mf);
       // before the fix a tally for "__proto__", "constructor" or "toString" was kept ON the built-in it named
       const builtins = { 'Object.prototype': Object.prototype, 'Object': Object, 'toString': Object.prototype.toString, 'hasOwnProperty': Object.prototype.hasOwnProperty };
       const stray = Object.keys(builtins).filter(b => ['total', 'correct', 'starts'].some(k => Object.prototype.hasOwnProperty.call(builtins[b], k)));
@@ -1246,6 +1256,9 @@ PLANTS = [
      "  r = rptLine(dash, r, 'Decode an id: python scripts/decode-question-ids.py <game> --id <id>');\n"),
     ("CHARTS-TAB: the Dashboard's empty Hardest Questions table left without its line",
      "  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));\n", ""),
+    ("RUN-START: the email's game line printing completions over starts as a percentage again",
+     "      rptRate(comp, gameCounts[slug])+')'+",
+     "      (gameCounts[slug]>0?Math.round(100*comp/gameCounts[slug]):0)+'%)'+"),
     ("CHARTS-TAB: the email's empty rooms line reworded", "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'None played.'; }",
      "function rptRoomsEmptyLine(rep) { return rep.rooms.length ? '' : 'No rooms played.'; }"),
     ("FIRST-ANSWER: Tried counted from question_index 1",

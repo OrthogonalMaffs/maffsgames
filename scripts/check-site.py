@@ -1227,7 +1227,7 @@ def shard_selftest(n, workflow=os.path.join(ROOT, ".github", "workflows", "check
             runs = re.findall(r"python scripts/check-site\.py\b([^\n|&]*)", fh.read())
         # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's, nor is the
         # font-CDN self-test (it loads no page: TEST-ASSETS-LOCAL).
-        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r and "--font-cdn-selftest" not in r]
+        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r and "--font-cdn-selftest" not in r and "--run-start-selftest" not in r]
         shards = sorted(m.group(1) for m in (re.search(r"--shard (\d+/\d+)", r) for r in runs) if m)
         unsharded = [r.strip() for r in runs if "--shard" not in r]
         want = sorted("%d/%d" % (i, n) for i in range(1, n + 1))
@@ -2482,6 +2482,25 @@ TIER3_INIT = r"""
     return label;
   };
 
+  // The control that begins the NEXT run once this one is over (RUN-START, 23 Dec 2026): "Play again", "Next puzzle",
+  // "New game". Pressed after the run has ended, to see whether a second run says it began. A start control on a title
+  // screen is not this (the page has already started); neither is a link to another page or the site chrome.
+  const AGAIN_RE = /^(play again|play again\?|again|try again|start again|new game|new puzzle|next puzzle|next game|another (game|go|puzzle)|restart|replay|play (once )?more|go again|one more)\b/;
+
+  window.__mfgClickEnd = function () {
+    let hit = null;
+    candidates().forEach(function (el) {
+      if (hit || isChrome(el)) return;
+      if (el.tagName === 'A' && el.getAttribute('href') && !/^(#|javascript:)/i.test(el.getAttribute('href')) &&
+          new URL(el.href, location.href).pathname !== location.pathname) return;
+      if (AGAIN_RE.test(textOf(el).toLowerCase())) hit = el;
+    });
+    if (!hit) return '';
+    const label = textOf(hit).slice(0, 30);
+    hit.click();
+    return label;
+  };
+
   // A start control, for games that open on a title screen rather than a question.
   //
   // A visible start control has to be pressed BEFORE anything is read as an
@@ -2878,6 +2897,13 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
             res["played"] = q + 1
             if ended:
                 res["detail"] = "game ended after %d question(s)" % res["played"]
+                try:
+                    state, why = await second_run_probe(page, advance_ms)
+                except Exception as exc:
+                    state, why = "none", "probe error: " + str(exc).split("\n")[0][:80]
+                res["second_run"] = state
+                if state == "fail":
+                    fail(ascii_safe("RUN-START: " + why))
                 break
 
     except _Done:
@@ -2924,6 +2950,83 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
     except Exception:
         pass
     return res
+
+
+def run_start_selftest():
+    """The judgement fed events, no browser. The plants are the faults it must call: Equatle's old Next Puzzle (answers and
+    completions with no start between), and a start that arrives only after the first answer. The browser plant for the
+    same fault is verify-equatle.py's."""
+    cases = [
+        ("a new run that starts, then answers", ["game_started", "question_answered", "game_completed"], "ok"),
+        ("Equatle's old Next Puzzle: an answer with no start", ["question_answered", "game_completed"], "fail"),
+        ("a start that comes after the first answer", ["question_answered", "game_started", "question_answered"], "fail"),
+        ("a new run nothing was answered in", ["game_started"], "none"),
+        ("nothing sent at all", [], "none"),
+    ]
+    bad = 0
+    for what, names, want in cases:
+        got, why = second_run_verdict("Next puzzle", names)
+        mark = "ok" if got == want else "*** WANTED %s ***" % want
+        print("  self-test %-52s %-5s %s" % (what, got, mark))
+        bad += got != want
+    print("RUN-START self-test: %s" % ("FAIL" if bad else "PASS"))
+    return 1 if bad else 0
+
+
+async def second_run_probe(page, advance_ms=6000):
+    """RUN-START (23 Dec 2026): after a run has ended, begin the next one the way a student would and read what the page
+    says. Returns (state, text): "ok" (the new run's first answer came after a game_started), "fail" (a question was
+    answered in the new run with no game_started before it: Equatle's Next Puzzle, 1 start and 16 completions), or
+    "none" (this driver has no end control, no next question, or no marked answer to judge: coverage, never a verdict).
+    Events are read as the page sent them (`mfg`), so a start the shared layer renames later still counts as sent."""
+    # Only a run that sent game_completed is over: an end-looking control mid-run is a retry (growth-and-decay's "Try Again"
+    # reopens the same sub-question), and pressing it is no new run.
+    if not (await page.evaluate("window.__mfgStats()"))["completed"]:
+        return "none", "the run sent no game_completed"
+    n0 = await page.evaluate("(window.__mfgEvents || []).length")
+    label = await page.evaluate("window.__mfgClickEnd()")
+    if not label:
+        return "none", "no end control found"
+
+    async def ready():
+        p = await page.evaluate("window.__mfgProbe()")
+        return p["n"] >= 2 or await page.evaluate("window.__mfgHasInput()")
+
+    waited, pressed_start = 0, False
+    while waited < 3000 and not await ready():
+        await page.wait_for_timeout(250)
+        waited += 250
+        if not pressed_start and waited >= 500 and await page.evaluate("window.__mfgHasStart()"):
+            pressed_start = bool(await page.evaluate("window.__mfgClickStart()"))
+    if not await ready():
+        return "none", "after '%s' no question appeared" % label
+    p = await page.evaluate("window.__mfgProbe()")
+    if p["n"] >= 2:
+        await page.evaluate("(i) => window.__mfgClickOpt(i)", 0)
+    else:
+        await page.evaluate("(v) => window.__mfgTypeAnswer(v)", "1")
+    waited = 0
+    while waited < advance_ms:
+        await page.wait_for_timeout(250)
+        waited += 250
+        names = await page.evaluate("(n) => (window.__mfgEvents || []).slice(n).map(r => r.e)", n0)
+        if "question_answered" in names:
+            break
+        if waited == 1000:
+            await page.evaluate("window.__mfgClickSubmit()")
+    names = await page.evaluate("(n) => (window.__mfgEvents || []).slice(n).map(r => r.e)", n0)
+    return second_run_verdict(label, names)
+
+
+def second_run_verdict(label, names):
+    """The judgement alone, so a plant can feed it events without a browser."""
+    if "question_answered" not in names:
+        return "none", "after '%s' no answer was marked" % label
+    qa = names.index("question_answered")
+    if "game_started" in names[:qa]:
+        return "ok", "after '%s' the new run sent game_started" % label
+    return "fail", ("after '%s' a question was answered in the new run with no game_started before it (events: %s)"
+                    % (label, ", ".join(names[:6])))
 
 
 class _Done(Exception):
@@ -3470,6 +3573,9 @@ def main():
     ap.add_argument("--font-cdn-selftest", action="store_true",
                     help="the routes answer KaTeX and Google Fonts from scripts/fonts/ and count a request that reaches "
                          "the network (contract TEST-ASSETS-LOCAL); no browser")
+    ap.add_argument("--run-start-selftest", action="store_true",
+                    help="tier 3's second-run judgement (contract RUN-START): a new run that answers a question with no "
+                         "game_started is a FAIL; no browser")
     ap.add_argument("--shard-selftest", type=int, metavar="N",
                     help="prove that N shards load every page exactly once and that the workflow "
                          "runs all N; loads nothing")
@@ -3480,6 +3586,8 @@ def main():
         return shard_selftest(args.shard_selftest)
     if args.font_cdn_selftest:
         return font_cdn_selftest()
+    if args.run_start_selftest:
+        return run_start_selftest()
     if args.tier3_katex_selftest:
         return tier3_katex_selftest()
     if args.tier3_lock_selftest:
@@ -3538,6 +3646,15 @@ def main():
               "%d questions played"
               % (len(t3_results) - len(f) - len(u) - len(w), len(f), len(w), len(u),
                  len(t3_results), played))
+        sr = {}
+        for r in t3_results:
+            if r.get("second_run"):
+                sr.setdefault(r["second_run"], set()).add(r["label"].split(":", 1)[-1])
+        print("  RUN-START: a second run played in %d game(s) (%d began with game_started, %d did not); no verdict on the "
+              "others (no end control, no next question, or not tier 3's shape)"
+              % (len(sr.get("ok", set()) | sr.get("fail", set())), len(sr.get("ok", set())), len(sr.get("fail", set()))))
+        if sr.get("ok"):
+            print("    ok: " + ", ".join(sorted(sr["ok"])))
 
     print("\n" + "=" * 78)
     print("NETWORK GUARD")
