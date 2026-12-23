@@ -18,6 +18,18 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-22 (home): The Bracket Factor: Calculator tag and its Essentials card
+
+Project Claude ruled `not allowed` (canon §4.4). Roster row 103 Calculator cell, the /essentials/ card (Algebra, after Like Terms Collector, spec A4, One level), check-resit-page SUITE entry and a 22 Dec /updates/ line. The game page itself is unchanged (a `not allowed` game shows no calculator badge).
+
+## 2026-12-22 (home): PLOT-SHAPE: a graph's squares are square and it fits the screen (branch claude/plot-shape; stops at Gate green)
+
+- schools/assets/plot.js gains an opt-in `square: true` (picture shaped from the window, longer span 360 viewBox units, margins kept; state() reports viewBox and box). Without it nothing changes; Y So Steep and d by dx verifiers pass unchanged. test-plot.py: 7 new checks and a plant.
+- Maffs It, Then Plot It, Bruv uses it. sizePlot picks the largest picture that fits the graph column's width and the height under the HUD (large-screen zoom handled with toPage); the 22 px floor applies only on a touch screen, where a tall window still scrolls. The tap hit-test reads the plot's own box. The table of values is cut into stacked tables (measured, re-measured on resize and Aa) rather than scrolled; the "Scroll the graph" line shows only when the box scrolls.
+- plot-it-gen.js windowFor: the window is the table's points plus the read-off's answer point and its dashed legs, plus one grid unit, and nothing else (the old `extra` points are no longer used; a read-off point is always at least 1 unit inside the edge). The bank is the same 240/106/120/66 items in the same order; only the windows narrowed (stage 1's widest was 26 units tall, now 23). A window can exceed one unit beyond the table by the fraction of a non-whole y (stage 2: 16 items, under 2).
+- verify-maffs-it-then-plot-it-bruv.py: new units `fit` at 1280x720, 1366x768, 1920x1080 and 960x1040 (every item at every step that shows the graph: square squares, no box or page scroll, picture not below the window on two-column layouts) and `tables` at 390x844 and 360x780 in Aa (every table and its marked copy: no cell cut off, no scroll inside, boxes 44 px); 3 plants. Geometry now read from the drawn svg (viewBox, clip box, grid lines) instead of 480x340 constants.
+- Unlisted game: no /updates/ line. Large-screen measurement unchanged (690 / 1272).
+
 ## 2026-12-22 (home): UPDATES-DATE: an /updates/ line carries its merge's UK date
 
 AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no-check decision in canon §12 UPDATES-DATE (the merge day is in the future when checks run and CI's shallow checkout has no reliable first-commit date, so a check could only guess). check-updates-months already rejects a line outside its month.
@@ -29,6 +41,14 @@ AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no
 ## 2026-12-22 (home): VOICE-INSTRUCTION: Lend Me a Fiver's instruction line is recorded
 
 "Push the beads, then press the tick." is now a teacher-mood recording (914383f1fef284e3.mp3, one line, under a penny, Jon signed in and out of Google for it); tools/voice/generate.py's strings() includes it and voice/index.json names it. verify-lend-me-a-fiver.py's exemption comment is gone and its timing test now releases two recordings and leaves the instruction playing. No wording changed. Jon is signed out (credentials revoked).
+
+## 2026-12-22 (home): WELLINGTON-ROOM, Don't Melt the Wellington merges UNLISTED (branch claude/wellington-room)
+
+- Contract saved at docs/handover/contracts/2026-12-21-wellington-room.md. New room escape-rooms/dont-melt-the-wellington/ (room.js, index.html, teacher.html), the three pictures from origin/art/dont-melt-the-wellington (checked: no lettering, no people; the art branch is left for Jon), docs/lock-bank-batch14.txt, the three locks in gen-escape-variants.py and escape_set_checks.py (check_wellington), variants.json regenerated (9 mushroom sets, 7 oven, 10 timer; the other rooms' libraries unchanged), canon §11.1 row, sitemap, hub card, /updates/ line, data/games.json rooms entry, schools/assets/launch-dates.json line (check-ugh-stats fails a room without one), docs/audits/findings/dont-melt-the-wellington.yml.
+- Results: check-escape-rooms 470 of 630 joint draws VALID, rating ★ Warm-up; check-lock-bank, check-meta, check-canon-rooms, test-escape-{dial,keypad,setcodes,rating,art,credit,analytics,order,times,format} pass. Played end to end at 390x844 and 1280x800 (every lock's miss and second miss, then the answer, then the win screen): no sideways scroll, no unfilled token, the teacher page fits at 390.
+- Where the build departs from the contract's text, and why: (1) the draft's &deg; and &rsquo; in the keypad label and the win and fail alt texts are written as real characters (° and ’), because the engine escapes those slots and would print the entity; no wording changed. (2) Room meta (title, description) follows data/games.json, which check-meta enforces: search_phrase "Recipe Maths", topics "scaling a recipe, temperature conversion and cooking times" (the checker lowercases a capital mid-phrase, so "Celsius to Fahrenheit" cannot go there); the premise copy is on the hub card. (3) No front-page card: check-escape-rooms allows exactly three, one per star band, so the room is counted ("15 escape rooms", the band's count, lede and button) but not featured. (4) Lock ids: wellington-scale-mushrooms, wellington-oven-temperature, wellington-bake-time. The /updates/ line is dated 21 Dec; change it if the merge lands later.
+- Open (superseded, see the unlisted entry line): Project Claude's "#N approved", then a decisions.md line with the preview link for Jon to play; merge on his word. tools/pack-generator is untouched (a pack is a later item).
+- Unlisted shape (Jon via Project Claude, 22 Dec): noindex on index.html and teacher.html, no hub card, front-page card, sitemap url or /updates/ line; counts stay 14; canon row "Unlisted"; scripts/check-canon-rooms.py now knows Unlisted (no hub card, page noindex; 3 selftest plants). The lock mu rule is b > a. WELLINGTON-LIST (after Jon plays it) has its markup in the contract file's last amendment; the listed files are at 425256f.
 
 ## 2026-12-21 (home): QUESTION-ID-BUILD batch 9 (branch claude/question-id-batch-9)
 
@@ -123,75 +143,4 @@ AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no
 ## 2026-12-20 (home): URGENT, unlisted games off /updates/ (branch claude/updates-unlisted)
 
 - Jon, 13:56. Removed the lines naming Lend Me a Fiver? (19 Dec) and The Bracket Factor (15 Dec). check-updates-months.py fails any line naming a never-listed Unlisted game; AGENTS.md and canon say the line waits for listing.
-
-## 2026-12-20 (home): GAME-WIDTH PR 2, 11 games on the shared width (branch claude/game-width-2, Shared tier)
-
-- The plainest MIGRATED games (one .container, no canvas, drawings or position reads): correlation-or-coincidence, estimation-engine, simultaneous-solver, surd-simplifier, standard-form-blitz, linear-equation-solver, partial-fractions-duel, characteristic-quest, eigenvalue-extractor, eigenvector-engine, matrix-crunch. Each gains data-game-width and loses its own column width. /updates/ line added; data/large-screen.json remeasured.
-- Left on their own width (contract's STOP IF): unit-converter, scale-factor-scaling, sequence-solver, formula-unlocked. At 1100px the calculator can no longer dock beside the card at 1366 or 1440 (Gate, "Calculator docks"). Calculator games need their own rule in theme.css before they can join.
-- Stops at Gate green for Project Claude's "#N approved". Later batches: game-area and screen pages need the rule to cover those classes, a choice for review.
-
-## 2026-12-20 (home): QUESTION-ID-BUILD batch 5, six games (branch claude/question-id-5)
-
-- component-crusher (item id and sub-question), seven-bridges, simultaneous-solver (stage 5 holds its item in fq; its verifier caught q.id there), expectation-station, new-shapes, screening-room. Every name in each call checked to be in scope. Off the warn list; nothing a student sees.
-
-## 2026-12-20 (home): Growth and Decay stuck after a wrong multiple-choice answer (branch claude/growth-decay-mcq)
-
-- My fault in #1182: checkMCQ's wrong-answer question_id named sqNum, which that function does not have, so it threw before MaffsNext mounted. Fixed to q.id+'-mcq'; reproduced before and after. The verifier never takes that path. Rule for the question_id batches: play a right and a wrong answer at every edited call site, not only run the verifiers.
-
-## 2026-12-20 (home): QUESTION-ID-BUILD batch 4, nine games (branch claude/question-id-4)
-
-- question_id at the call site, from the bank's own item id: estimation-engine, linear-equation-solver, stat-attack, test-the-claim, gradient-hunter, growth-and-decay (the sub-question added), wrong-on-the-internet, truth-buster, spot-the-error. Off scripts/question-id-warn.json. No new field, nothing a student sees. chart-interrogator left: its comparison question has no item id.
-
-## 2026-12-20 (home): ANALYTICS-FIELDS batch 7 (branch claude/analytics-fields-7)
-
-- prime-factorisation (new cleanCount: numbers with no wrong tap), quadratic-factoriser, stat-attack and test-the-claim send questions_correct; accuracy dropped. NOT_YET is 4: fermi-lab, higher-power and trig-wars need a ruling on what "correct" counts; glorious-gantt (unlisted) logs several answers a question and waits for GANTT-REBUILD.
-
-## 2026-12-20 (home): API-AUDITS-2, DISTRACTOR, GENERATOR and DRAWING (report only)
-
-- New scripts/audit-distractors.py, capture-generators.py and audit-generators.py. Two things for a ruling, in decisions.md (mu/lambda in Test the Claim; a Distinctly Average feedback line). Spend on all of today's audits about $38 of the $90.
-- Traps: data/banks is a local copy and goes stale after a page change (rerun extract-banks first); a screen scrape must say which item a right/wrong mark belongs to (a bare mark gave five false faults).
-
-## 2026-12-20 (home): API-AUDITS 3 and 4, SPEC-CLAIM and DIAGRAM-LABEL (report only)
-
-- New scripts/audit-spec.py and audit-diagrams.py. Spec: 10 claims nothing tests, 80 partly, 71 unlinked points ($3.60). Diagrams: 45 findings in 29 games, each with a draft label ($3.24), which also covers API-AUDITS-2 item 4. In decisions.md; nothing changed.
-
-## 2026-12-20 (home): API-AUDITS 2, READING-AUDIT (report only)
-
-- New scripts/audit-reading.py: 27 resit, Essentials and Year 6 games, the bank's and the page's own sentences; Sonnet flags, Opus re-reads. 32 lines kept, reading-audit-2026-12-20-rd1.md, $0.44 with a discarded first run. Jon approves any wording; nothing changed.
-- Limit: page sentences are read from source, so a sentence assembled from fragments is read in pieces.
-
-## 2026-12-20 (home): API-AUDITS 1, second FEEDBACK-AUDIT run (report only)
-
-- 2,071 questions on the games added since 18 Dec, $6.51 with the Higher Power rerun. Two real wording faults (Better Value's yearly saving, Higher Power's 32-bit line) and 12 Spot the Error phrase items; reports feedback-audit-2026-12-20-fb2*.md. No bank changed.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 16; audit-script faults fixed
-
-- word-problem-decoder 114 and component-crusher 104 solved ($0.41 with a rerun). Two arguable decoder phrases, in decisions.md.
-- Fixed: the audit no longer strips plain text such as "1/10 < 1/2" as a tag, and the feedback audit sends every accepted answer.
-- Every bank with stored answers is now audited. Left: generated games (GENERATOR-AUDIT) and drawn questions (DRAWING-AUDIT).
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 15
-
-- simultaneous-solver, i-dropped-my-ice-cream, estimation-golf solved ($0.33); five banks by computation.
-- No new fault. glorious-gantt's open findings (6 Oct, unlisted) confirmed. No bank changed.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 14
-
-- better-value 90, circle-theorem-spotter 55, equation-builder 120 solved; gradient-hunter 45 and stat-attack 36 by computation. $0.43.
-- One lead (Equation Builder's sigma order), in decisions.md. No bank changed.
-
-## 2026-12-20 (home): Test the Claim direction wording; Boolean Blitz lead withdrawn
-
-- N4, N7, N11 and P10 now state the direction, in Project Claude's words; keys unchanged.
-- Batch 7's Boolean Blitz lead was wrong: the page marks AB + BC right beside B(A + C) (Jon, 9 Oct; verify-boolean-blitz.py requires it). No change to that bank. Check a page's marking before reporting an equal distractor.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 13 (branch claude/answer-audit-widen-13, Medium tier)
-
-- audit-answers.py gained factor-theorem (a typed "expression" kind, order of factors ignored) and truth-will-set-you-free; audit-computed.py gained truth tables and expected-damage. Report docs/audits/answer-audit-2026-12-20-b13.md: no fault; $0.21, audit spend about $12.7 of the $90 cap.
-- 42 listed games remain unaudited.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 12 (branch claude/answer-audit-widen-12, Medium tier)
-
-- audit-answers.py gained suvat, probability-pioneer, spot-the-error and correlation-or-coincidence. Report docs/audits/answer-audit-2026-12-20-b12.md: 451 questions, $0.80; audit spend about $12.5 of the $90 cap.
-- One finding, in decisions.md: Spot the Error's stage 2 key is debatable on 30 of 125 problems. All stage 1 answers agree. No bank changed. 45 listed games remain unaudited.
 

@@ -323,7 +323,7 @@ function nextQ(){
 
   // Options
   const opts=MaffsOptions.build(currentQ.correct,currentQ.d);
-  const oEl=document.getElementById('options');oEl.innerHTML='';
+  const oEl=document.getElementById('options');oEl.innerHTML='';oEl.classList.remove('maffs-fb-open');
   opts.forEach(v=>{
     const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;
     if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(b,v)}else{b.textContent=v}
@@ -362,6 +362,8 @@ function handleAnswer(btn){
     MaffsLock.timer(nextQ,1000);
   } else {
     btn.classList.add('wrong');
+    // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go (fold.css)
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==currentQ.correct)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open');
     streak=0;
     mfg('question_answered',{game_slug:'matrix-crunch',level:level,correct:false,question_id:qid(),question_index:totalAnswered});
     updateHUD();

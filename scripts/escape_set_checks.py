@@ -403,6 +403,20 @@ LOCKS = {
         lambda v: [v[k] for k in ("a", "b", "c", "d", "N")],
         lambda x, v: x * (v["a"] * v["c"] + v["b"] * v["c"] + v["b"] * v["d"])
             == v["N"] * v["b"] * v["d"]),
+    # Don't Melt the Wellington (WELLINGTON-ROOM, 21 Dec 2026). Clue figures include the fixed ones: the formula's
+    # 1.8 and 32 (oven manual), and the 500 g on the method card.
+    "wellington-scale-mushrooms": Lock(
+        (0, 1000, 5),
+        lambda v: [v["a"], v["M"], v["b"]],
+        lambda x, v: x * v["a"] == v["M"] * v["b"]),
+    "wellington-oven-temperature": Lock(
+        keypad(3),
+        lambda v: [v["C"], 1.8, 32],
+        lambda x, v: 5 * x == 9 * v["C"] + 160),
+    "wellington-bake-time": Lock(
+        (0, 120, 5),
+        lambda v: [v["W"], v["r"], v["f"], 500],
+        lambda x, v: x == 2 * v["W"] * v["r"] + v["f"]),
 }
 
 TWO_INSTRUMENTS = {
@@ -471,6 +485,58 @@ def check_christmas(lock, v):
     return None
 
 
+WELLINGTON_LOCKS = ("wellington-scale-mushrooms", "wellington-oven-temperature", "wellington-bake-time")
+
+
+def check_wellington(lock, v):
+    """The approved draft's domains, misconceptions and displayed working (WELLINGTON-ROOM).
+
+    Recompute from the clue parameters; a derived display token is never trusted to prove another token or the
+    answer. The normal grid and uniqueness checks in check_set() still apply to every admitted set."""
+    if lock == "wellington-scale-mushrooms":
+        a, M, b = (v[k] for k in ("a", "M", "b"))
+        if not (a in (2, 4, 6, 8) and b in (3, 5, 6, 9, 10, 12) and b > a and 120 <= M <= 600 and M == int(M)):
+            return "mushroom parameters outside the draft"
+        if b % a == 0:
+            return "a portion count is a whole multiple of the other"
+        if M % a or (M * b) % a or (M * a) % b:
+            return "a mushroom weight is not whole"
+        ans, miss = M * b // a, M * a // b
+        if not (100 <= ans <= 950) or ans == 500 or ans % 5 or miss % 5 or miss == ans:
+            return "mushroom answer or misconception outside the draft"
+        expected = {"each": M // a, "answer": ans, "miss": miss}
+    elif lock == "wellington-oven-temperature":
+        C = v["C"]
+        if C not in (160, 170, 180, 190, 200, 210, 220):
+            return "oven temperature outside the draft"
+        mult = Fraction(9 * C, 5)
+        if mult.denominator != 1:
+            return "1.8 x C is not whole"
+        expected = {"mult": int(mult), "answer": int(mult) + 32, "miss": int(mult)}
+        if v.get("misses") != [{"value": 2 * C + 30, "title": v["misses"][0]["title"] if v.get("misses") else None,
+                                "says": v["misses"][0]["says"] if v.get("misses") else None}]:
+            return "the rough rule (2C + 30) is not the second misconception"
+        if 2 * C + 30 in (v["answer"], v["miss"]):
+            return "the rough rule equals the answer or the first misconception"
+    else:
+        W, r, f = (v[k] for k in ("W", "r", "f"))
+        if not (W in (1, 1.5, 2, 2.5) and r in (10, 15, 20) and f in (5, 10, 15, 20)):
+            return "baking parameters outside the draft"
+        lots = int(2 * W)
+        meat = lots * r
+        if not (25 <= meat + f <= 110):
+            return "baking answer outside the draft"
+        expected = {"g": int(1000 * W), "lots": lots, "meat": meat, "answer": meat + f, "miss": meat}
+        kilo = Fraction(str(W)) * r + f
+        listed = [m.get("value") for m in v.get("misses") or []]
+        want = [int(kilo)] if kilo.denominator == 1 and kilo % 5 == 0 and kilo not in (meat + f, meat) else []
+        if listed != want:
+            return f"per-kilogram misconception listed {listed}, want {want}"
+    if any(v.get(k) != value for k, value in expected.items()):
+        return "derived working disagrees with the clue parameters"
+    return None
+
+
 def covered(lock):
     return lock in LOCKS or lock in TWO_INSTRUMENTS
 
@@ -479,6 +545,10 @@ def check(lock, var):
     """The first test this lock's set fails, or None if it passes every one."""
     if lock in ("christmas-cold-store", "christmas-scale-clearance", "christmas-combined-ratios"):
         reason = check_christmas(lock, var)
+        if reason:
+            return reason
+    if lock in WELLINGTON_LOCKS:
+        reason = check_wellington(lock, var)
         if reason:
             return reason
     if lock in TWO_INSTRUMENTS:

@@ -101,6 +101,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .start-art{display:block;width:100%;max-width:520px;height:auto;margin:.4rem auto .7rem;border-radius:8px}
 /* Short screens (600 px tall or less): the picture capped at 120 px, cropped from the centre (Jon, 2 Nov 2026). */
 @media (max-height:600px){.start-art{max-height:120px;object-fit:cover;object-position:center}}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -127,6 +129,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Formula Forge"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 </head>
 <body>
 <div class="container">
@@ -194,6 +198,8 @@ const BASE=100,T_K=0.15,H_COST=25,MAX_Q=24;
 function setLevel(l){level=l;document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',b.dataset.level===l))}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
 function showMenu(){show('menu')}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so cancel any pending advance and record nothing.
+function exitGame(){MaffsLock.newSession();showMenu()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function rk(el,tex){katex.render(tex,el,{throwOnError:false,displayMode:true})}
 function rkInline(el,tex){katex.render(tex,el,{throwOnError:false,displayMode:false})}
@@ -483,7 +489,7 @@ function nextQ(){
 
   // Options
   const opts=shuffle([currentQ.correct,...currentQ.distractors]);
-  const oEl=document.getElementById('options');oEl.innerHTML='';
+  const oEl=document.getElementById('options');oEl.innerHTML='';oEl.parentElement.classList.remove('maffs-fb-open');document.querySelector('.hint-bar').classList.remove('maffs-spare');
   opts.forEach(v=>{
     const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;
     const inner=document.createElement('span');
@@ -538,6 +544,8 @@ function handleAnswer(btn){
     MaffsLock.timer(nextQ,1000);
   } else {
     btn.classList.add('wrong');streak=0;
+    // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go while the feedback shows (fold.css)
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.querySelector('.hint-bar').classList.add('maffs-spare');document.getElementById('options').parentElement.classList.add('maffs-fb-open');   // the used hints cannot be pressed now
     updateHUD();showExplain(q);
   }
 }

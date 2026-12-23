@@ -75,6 +75,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -98,6 +100,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Proportion Blaster"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -315,7 +319,7 @@ function showQ(){
   if(q.q)rk(qEl,q.q);
   document.getElementById('prompt').textContent=q.ask;
   const opts=shuffle([q.correct,...q.d]);
-  const oEl=document.getElementById('options');oEl.innerHTML='';
+  const oEl=document.getElementById('options');oEl.innerHTML='';oEl.classList.remove('maffs-fb-open');
   opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;
     if(v.includes('\\')||v.includes('^')||v.includes('{')){rk(b,v)}else{b.textContent=v}
     b.addEventListener('click',()=>handle(b,q));oEl.appendChild(b)});
@@ -333,7 +337,9 @@ function handle(btn,q){
   clearInterval(timerInterval);const s=(Date.now()-qStartTime)/1000;const ok=btn.dataset.val===q.correct;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}
-  else{btn.classList.add('wrong');streak=0;pip('fail')}
+  else{btn.classList.add('wrong');streak=0;pip('fail');
+    // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go while the feedback shows (fold.css)
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.getElementById('options').classList.add('maffs-fb-open')}
   mfg('question_answered',{game_slug:'proportion-blaster',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ctx,q.q,q.ask].filter(Boolean).join(' | ')});
   document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
   // canon 7.6: correct advances briskly, wrong waits for the student (the right option is shown).
@@ -348,6 +354,8 @@ const finishGame=MaffsLock.finishOnce(function(){clearInterval(timerInterval);co
   board=topic==='proportion'?(level==='alevel'?'alevel-proportion':'gcse-proportion'):(level==='alevel'?'alevel':'gcse');
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('proportion-blaster',board,score,totalQ).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('proportion-blaster',board,score);}}var _pbKey='proportion-blaster_best_'+board;var _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');if(score>_pbOld){mfg('personal_best_set',{game_slug:'proportion-blaster',level:level,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score);}show('results')});
 function showMenu(){show('menu')}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so cancel any pending advance and record nothing.
+function exitGame(){MaffsLock.newSession();showMenu()}
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>

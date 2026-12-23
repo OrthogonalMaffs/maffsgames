@@ -1,0 +1,44 @@
+Batch 14 - Jon, 21 Dec 2026. WELLINGTON-ROOM approved draft v1.
+Don't Melt the Wellington. Numbers shown are one example set (Set A); the generator makes the rest.
+
+ID:          wellington-scale-mushrooms
+LEVEL:       GCSE
+TOPIC:       Proportion
+INSTRUMENT:  Slider, g, 0-1000 step 5. Grade 3.
+CONTEXT:     The Oven 3000's scale is still loaded with the recipe for the wrong number of people. First job: set it to the weight of mushrooms for the judging panel. Too few and the duxelles runs out. Too many and the pastry splits.
+CLUE:        In her neat capitals. BEEF WELLINGTON. SERVES 4. DUXELLES: MUSHROOMS 300 g. Underneath: Chop them FINE. / SHOWSTOPPER. Must serve the judging panel: 6 portions. No more, no less. Waste is marked down.
+ANSWER:      450
+AHA:         Find how much one portion needs first, then multiply by the portions the panel needs.
+MISCONCEPTION: 200 (300 x 4 / 6: the recipe scaled the wrong way)
+SOLVE:       300 / 4 = 75 g a portion. 75 x 6 = 450 g.
+TIME:        5
+VERIFY:      [n for n in range(0, 1001, 5) if n * 4 == 300 * 6]
+NOTE:        serves a in 2, 4, 6 or 8; panel b in 3, 5, 6, 9, 10 or 12, b more than a, and b / a not whole; M 120 to 600; each = M / a whole; answer = M x b / a whole, a multiple of 5, 100 to 950, not 500; miss = M x a / b whole, a multiple of 5, not the answer.
+
+ID:          wellington-oven-temperature
+LEVEL:       GCSE
+TOPIC:       Formulae (Celsius to Fahrenheit)
+INSTRUMENT:  Keypad, degrees F, maxDigits 3. Grade 3.
+CONTEXT:     The recipe says Celsius. The Oven 3000 only takes Fahrenheit. Key in the temperature Mrs Whisk needs, in a unit she has never used.
+CLUE:        OVEN: 200 C. NOT A DEGREE MORE. Underlined three times. / Forty pages of Mongolian. The only line anybody can read is the one with no words in it: F = 1.8 x C + 32.
+ANSWER:      392
+AHA:         Multiply by 1.8 first, then add 32: Fahrenheit starts in a different place.
+MISCONCEPTION: 360 (1.8 x 200, without the + 32); second misconception 430 (the rough rule, 2 x 200 + 30)
+SOLVE:       1.8 x 200 = 360. 360 + 32 = 392 F.
+TIME:        5
+VERIFY:      [n for n in range(1000) if 5 * n == 9 * 200 + 160]
+NOTE:        C in 160, 170, 180, 190, 200, 210 or 220; mult = 1.8 x C; answer = 1.8 x C + 32; miss = 1.8 x C; second misconception 2 x C + 30. The fixed clue figures 1.8 and 32 count for the VALID rules.
+
+ID:          wellington-bake-time
+LEVEL:       GCSE
+TOPIC:       Cooking times (units and rates)
+INSTRUMENT:  Dial, minutes, 0-120 step 5. Grade 3.
+CONTEXT:     Last job. The Oven 3000's timer opens the door when it runs out, whether the wellington is ready or not. Set it to exactly how long this beef needs. Short and it's raw in the middle. Long and there's nothing pink left to cut.
+CLUE:        BEEF FILLET, CENTRE CUT. 1.5 kg. Hand-trimmed. / THE BAKE. 15 minutes per 500 g of beef, then 10 minutes more for the pastry to colour. DO NOT OPEN THE DOOR.
+ANSWER:      55
+AHA:         Change the weight into grams, count the lots of 500 g, then add the pastry's time.
+MISCONCEPTION: 45 (3 x 15, the beef's time without the pastry)
+SOLVE:       1.5 kg = 1500 g = 3 lots of 500 g. 3 x 15 = 45. 45 + 10 = 55 minutes.
+TIME:        5
+VERIFY:      [n for n in range(0, 121, 5) if n * 500 == 1500 * 15 + 10 * 500]
+NOTE:        W in 1, 1.5, 2 or 2.5 kg; r in 10, 15 or 20 minutes per 500 g; f in 5, 10, 15 or 20; g = 1000 W; lots = 2 W; meat = lots x r; answer = meat + f, 25 to 110; miss = meat. A second misconception, W x r + f (per kilogram), is listed only where it is whole and a multiple of 5. The fixed clue figure 500 counts for the VALID rules.

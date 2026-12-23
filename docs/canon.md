@@ -2675,6 +2675,7 @@ four students round one screen. Not counted among the roster's games.
 | Roll for Initiative | `roll-for-initiative` | GCSE | Commandant Strictmane (invented; Mr Strictman cameos, never speaks). Built from Mrs Rogers's idea; she is credited | **Live** (16/10/2026; ★★) |
 | Big School Begins | `big-school-begins` | Starter | — (no antagonist; Daisy Reddington, the buddy, William Trembles, the lost new boy, and Mrs Barb Phile, the librarian, are the cast) | **Live** (18/10/2026; Starter, label not stars; four locks, 20 minutes) |
 | The Christmas Tree Fiasco | `christmas-tree-fiasco` | GCSE | — (no antagonist; Eric Ember, the fire safety officer, is an ally; the clock is the Christmaffs final, where the rival St Donald's goes next) | **Live** (05/11/2026; ★★) |
+| Don't Melt the Wellington | `dont-melt-the-wellington` | GCSE | — (no antagonist; Mrs Whisk, Food Technology, has performance anxiety and the students look after her; the clock is the bake) | **Unlisted** (merged 22/12/2026, for Jon to play; ★) |
 | The IT Teacher's Vengeance | `it-vengeance` | GCSE Higher | — | Withdrawn (its URL redirects to The Rightful King) |
 
 Two further rooms, **A (Coach Trip Hijack) and B (Tuck Shop Heist)**, are narratives only. Their locks were
@@ -3861,3 +3862,9 @@ Jon, 13:56: "an unlisted game is showing on the what's changed, we have not anno
 ## UPDATES-DATE: an /updates/ line carries the date its PR merges (22 Dec 2026)
 
 Jon, 21 Dec 2026, 17:12. Three PRs written on 20 Dec (#1197, #1198, #1200) merged after midnight, so their lines said 20 Dec and the day's changes looked like yesterday's; Project Claude corrected the dates by hand. AGENTS.md now says the merging agent sets the line's date to the UK date of the merge before running merge-pr.py, keeping the month section right (check-updates-months.py already fails a line outside its month). No check was added for "a line dated before the PR's first commit": the merge day is in the future when the checks run, and CI's shallow checkout holds no reliable first-commit date, so a check could only guess; the rule is a habit, like the other dated lines. Listing a game on a later day than its look sign-off is the same rule (BRACKET-LIST, #1216: "Look signed off 2026-12-20" stays, "Listed" takes the merge day).
+
+## NIGHT-FLAKE: one rerun of a red full run on main when nothing it checks has changed (Jon, 23 Dec 2026)
+
+Jon, 23 Dec 2026, 09:58 ("yes please"), after "another night of zero activity". Main's nightly full run 51221843428 (01:48) failed: two jobs died in start-up and `verify-rekenrek.py --selftest` missed its plant, with rekenrek.js and the verifier unchanged since the green full run of 22 Dec. merge-pr.py then refused every merge, and AGENTS.md allowed a rerun by hand only on `needs Jon:` or Jon's word, so the overnight lane stopped with #1233 green and unmerged until the 07:51 scheduled run passed. The cause was a race in the verifier (REKENREK-FLAKE), not a fault in a game.
+
+The rule: when main's full run is red and none of the files its failing checks read (the check, its page and its shared assets, as ci-deps.py maps them) changed since main's last green full run, any lane may rerun its failed jobs, or dispatch one full run, once. It writes the run and the failing check in docs/queue/decisions.md and adds a docs/todo.md row to fix the flake at its root, so a rerun never hides it. If the rerun is red again, or anything those checks read did change, the lane stops for Jon as before. Two reruns are never made for one red run.
