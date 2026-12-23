@@ -275,9 +275,6 @@
         "390x844",
         "375x667 next",
         "390x844 next"
-      ],
-      "expected-damage": [
-        "375x667 next"
       ]
     },
     "laptop": {
