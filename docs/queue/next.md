@@ -13,12 +13,6 @@ Order: 1 PERCENTAGE-FLIP-ART; 2 AA-PHONE-FOLD-ADOPT (next batch of 3-5 games); 3
 Rules: Small or Medium items only, from this list only. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
-## REKENREK-FLAKE: verify-rekenrek.py leaves a flash timer running into the next check (lane: home; tier: Small; first, it reds main's full run)
-
-What: main's full run 51221843428 failed on `verify-rekenrek.py --selftest` ("plant missed: a nudge that outlives a press") with no code change since the green run. Root cause (read, not proved): the enders step (line 223) calls `rk.flash(2, 2, 1)` without awaiting it; its timer ends with `api.set(0, 0)`, `set()` calls `stopNudge()`, and on a slow runner that lands after line 248's `rk.nudge(0)`, so the planted run reads [10, 0].
-Class check: every unawaited flash (or other timed call) in the verifier that a later step can collide with; fix each by awaiting it or clearing it (`rk.set(0, 0)` after the flash ends) before the next step. Not rekenrek.js: the component is right (a tap during a flash is ignored, a set after it ends the nudge by design).
-Done when: no timed call is left running between steps; a selftest with an artificial delay on flash's timer (e.g. a plant that slows setTimeout) still catches its plant; Gate green.
-
 ## In progress (home)
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
