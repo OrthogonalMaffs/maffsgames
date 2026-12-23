@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-23 (home): REKENREK-FLAKE: verify-rekenrek.py no longer leaves a flash timer running into the next step (branch claude/rekenrek-flake)
+
+The enders step called `rk.flash(2, 2, 1)` and went on; the flash's timer ends with `set(0, 0)`, which stops a nudge, so on a slow runner it landed after the later `rk.nudge(0)` and the tap read [10, 0] as a miss (main's full run 51221843428). Now the step awaits the flash and sets 0, 0 before the next one. Proved both ways with a new `slow` option that makes every timer of 5 ms or less fire 300 ms late: the old line fails ("a tap with a nudge showing gave [3, 0]"), the new one passes. The selftest now also runs the real file and the "a nudge that outlives a press" plant with slow timers (real file passes; plant caught). rekenrek.js untouched. The verifier's selftest takes about 2 minutes locally.
+
 ## 2026-12-22 (home): The Bracket Factor: Calculator tag and its Essentials card
 
 Project Claude ruled `not allowed` (canon §4.4). Roster row 103 Calculator cell, the /essentials/ card (Algebra, after Like Terms Collector, spec A4, One level), check-resit-page SUITE entry and a 22 Dec /updates/ line. The game page itself is unchanged (a `not allowed` game shows no calculator badge).
