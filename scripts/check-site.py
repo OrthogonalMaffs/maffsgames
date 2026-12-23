@@ -1225,8 +1225,9 @@ def shard_selftest(n, workflow=os.path.join(ROOT, ".github", "workflows", "check
     if os.path.exists(workflow):
         with open(workflow, encoding="utf-8") as fh:
             runs = re.findall(r"python scripts/check-site\.py\b([^\n|&]*)", fh.read())
-        # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's.
-        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r]
+        # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's, nor is the
+        # font-CDN self-test (it loads no page: TEST-ASSETS-LOCAL).
+        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r and "--font-cdn-selftest" not in r]
         shards = sorted(m.group(1) for m in (re.search(r"--shard (\d+/\d+)", r) for r in runs) if m)
         unsharded = [r.strip() for r in runs if "--shard" not in r]
         want = sorted("%d/%d" % (i, n) for i in range(1, n + 1))
