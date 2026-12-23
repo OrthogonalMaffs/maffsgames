@@ -60,8 +60,7 @@
         "320x568"
       ],
       "partial-fractions-duel": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "quadratic-factoriser": [
         "320x568",
@@ -159,9 +158,6 @@
         "375x667 next",
         "390x844 next"
       ],
-      "eigenvector-engine": [
-        "375x667 next"
-      ],
       "equation-builder": [
         "320x568",
         "375x667",
@@ -200,9 +196,6 @@
         "375x667",
         "390x844"
       ],
-      "matrix-crunch": [
-        "375x667 next"
-      ],
       "modular-battle": [
         "320x568",
         "375x667 next"
@@ -210,10 +203,6 @@
       "normal-navigator": [
         "375x667 next",
         "390x844 next"
-      ],
-      "partial-fractions-duel": [
-        "375x667",
-        "375x667 next"
       ],
       "probability-paradox": [
         "320x568",
@@ -351,9 +340,6 @@
       ],
       "gradient-hunter": [
         "1280x720 option"
-      ],
-      "matrix-crunch": [
-        "1280x720 next"
       ],
       "new-shapes": [
         "1366x768 next",

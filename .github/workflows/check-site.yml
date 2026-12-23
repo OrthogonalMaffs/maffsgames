@@ -126,7 +126,7 @@ jobs:
   gate:
     name: Gate (every job passed)
     if: always()
-    needs: [plan, coverage, check-site, content, pr-budget]
+    needs: [plan, coverage, assets, check-site, content, pr-budget]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -391,6 +391,30 @@ jobs:
       - name: Fallback fonts on the bare runner
         run: fc-match sans-serif; fc-match monospace
 
+  # TEST-ASSETS-LOCAL (Jon, 21 Dec 2026: the checks load KaTeX and the fonts from copies in the repo, "although we need to ensure
+  # that file is kept current"). The copies are scripts/fonts/ (fetch-fonts.py). Three things keep them current: test-real-fonts.py
+  # (every PR: one KaTeX version, every Google family and weight a page asks for is held, each with a plant), the check-site.py
+  # routes (every PR: a request that reaches the network anyway is counted and fails), and this job, which fetches every file a
+  # CDN serves from the copies' own list (SHA256SUMS) and compares hashes. On the nightly full run (schedule and manual) a
+  # changed file FAILS, naming it and the one command that refreshes the copies; an upstream that cannot be reached is a WARN.
+  # On a pull request or a push it runs the same comparison with --warn-only, so a change to the copies shows the live result
+  # before it merges and an upstream's bad hour never blocks a PR. It runs on every event, so the Gate never sees it skipped.
+  assets:
+    name: Pinned test assets (KaTeX and fonts against upstream; fails on the nightly run only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the pinned copies with the live files
+        env:
+          NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'yes' || '' }}
+        run: |
+          if [ -n "$NIGHTLY" ]; then
+            python3 scripts/fonts/fetch-fonts.py --compare
+          else
+            python3 scripts/fonts/fetch-fonts.py --compare --warn-only
+          fi
+
   # The site-wide jobs: their lines are listed here. The content groups run in the "content" job (at the end),
   # which shares this job's container and steps (the YAML anchors check-container and check-steps).
   check-site:
@@ -469,6 +493,7 @@ jobs:
             checks: |
               Tier 3 KaTeX parse check (self-test)|python scripts/check-site.py --tier3-katex-selftest
               Tier 3 answer-lock self-test|python scripts/check-site.py --tier3-lock-selftest
+              Tier 1 and 3 KaTeX and Google Fonts from the pinned copies (self-test)|python scripts/check-site.py --font-cdn-selftest
               Tier 3 (play-through) shard 1/4|python scripts/check-site.py --tier 3 --workers 4 --shard 1/4
           - name: Tier 3 (play-through) shard 2/4
             timeout: 12
