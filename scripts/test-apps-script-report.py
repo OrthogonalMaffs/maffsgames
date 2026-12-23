@@ -241,7 +241,7 @@ HARNESS = r"""
     const Charts = { ChartType: { BAR: 'BAR', PIE: 'PIE', LINE: 'LINE' } };
     const ContentService = { MimeType: { JSON: 'JSON' }, createTextOutput: t => ({ setMimeType: () => JSON.parse(t) }) };
     const api = new Function('UrlFetchApp', 'DriveApp', 'SpreadsheetApp', 'MailApp', 'Utilities', 'Charts', 'Date', 'ContentService', 'ScriptApp',
-      src + '\n;return {rptBuild, rptLoadKinds, rptMarked, rptKind, rptEmailText, sendDailyReport, rebuildDashboard,' +
+      src + '\n;return {rptBuild, rptLoadKinds, rptMarked, rptKind, rptEmailText, rptDailyTrend, sendDailyReport, rebuildDashboard,' +
       ' RPT_MIN_GAME_ANSWERS, RPT_MIN_QUESTION_ATTEMPTS, GAMES_JSON_URL, doPost, EXPECTED_HEADERS};')(
       UrlFetchApp, DriveApp, SpreadsheetApp, MailApp, Utilities, Charts, FakeDate, ContentService, {});
     return { api, env };
@@ -535,6 +535,25 @@ HARNESS = r"""
       ok('RUN-START: the email: more completions than starts is a data fault, not a rate over 100%',
          mf.indexOf('fault-q — 1 starts, 3 completed (DATA FAULT: 3 completed, more than the 1 started)') >= 0 &&
          !/\d{3,}%/.test(mf) && /Completion rate: +\d{1,3}%\n/.test(mf), mf);
+      // EMAIL-ANSWERS-SPLIT (Jon, 18 Dec 2026): the email's "Questions answered" is the Dashboard's Daily Activity figure for the same
+      // day (question and puzzle games only); a room's tries and a shot game's shots have lines of their own, counted by kind.
+      const LS = load('ok', null, rows);
+      LS.api.sendDailyReport();
+      const ms = (LS.env.mails[0] || { body: '' }).body;
+      const lineN = re => { const m = re.exec(ms); return m ? Number(m[1]) : null; };
+      const trend = LS.api.rptDailyTrend(rows, col, LS.api.rptLoadKinds(), [[30, 7]])[0].find(r => r[0] === '2026-11-03');
+      const kindOf = s2 => LS.api.rptKind(s2, LS.api.rptLoadKinds());
+      const yRows = rows.filter(r => r[0] === Y && r[1] === 'question_answered');
+      const want = k => yRows.filter(r => kindOf(r[2]) === k).length;
+      ok('EMAIL-ANSWERS-SPLIT: the email: Questions answered is the Dashboard figure for the day; room tries and shots on lines of their own',
+         trend && lineN(/Questions answered: +(\d+)\n/) === trend[3] && lineN(/Questions answered: +(\d+)\n/) === want('question') + want('puzzle') &&
+         lineN(/Escape-room attempts: +(\d+)\n/) === want('room') && lineN(/Trig Wars shots: +(\d+)\n/) === want('shot') &&
+         want('room') > 0 && want('shot') > 0, ms.split('\n').filter(l => /Questions answered|Escape-room|Trig Wars shots/.test(l)).join(' | ') + ' trend ' + JSON.stringify(trend));
+      const LS0 = load('ok', null, rows.filter(r => r[2] !== 'trig-wars'));
+      LS0.api.sendDailyReport();
+      const ms0 = (LS0.env.mails[0] || { body: '' }).body;
+      ok('EMAIL-ANSWERS-SPLIT: the email: a day with no shots has no Trig Wars line, and still the room line',
+         ms0.indexOf('Trig Wars shots') < 0 && /Escape-room attempts: +\d+\n/.test(ms0), ms0.split('\n').filter(l => /Escape-room|Trig Wars/.test(l)).join(' | '));
       // before the fix a tally for "__proto__", "constructor" or "toString" was kept ON the built-in it named
       const builtins = { 'Object.prototype': Object.prototype, 'Object': Object, 'toString': Object.prototype.toString, 'hasOwnProperty': Object.prototype.hasOwnProperty };
       const stray = Object.keys(builtins).filter(b => ['total', 'correct', 'starts'].some(k => Object.prototype.hasOwnProperty.call(builtins[b], k)));
@@ -1256,6 +1275,11 @@ PLANTS = [
      "  r = rptLine(dash, r, 'Decode an id: python scripts/decode-question-ids.py <game> --id <id>');\n"),
     ("CHARTS-TAB: the Dashboard's empty Hardest Questions table left without its line",
      "  if (rptHardestEmptyLine(rep)) r = rptLine(dash, r, rptHardestEmptyLine(rep));\n", ""),
+    ("EMAIL-ANSWERS-SPLIT: the email counting every question_answered row as a question again",
+     "  body += '  Questions answered: ' + answerKinds.answered + '\\n';\n",
+     "  body += '  Questions answered: ' + answers.length + '\\n';\n"),
+    ("EMAIL-ANSWERS-SPLIT: the shots line written on a day with no shots",
+     "  if (answerKinds.shot > 0) body += ", "  body += "),
     ("RUN-START: the email's game line printing completions over starts as a percentage again",
      "      rptRate(comp, gameCounts[slug])+')'+",
      "      (gameCounts[slug]>0?Math.round(100*comp/gameCounts[slug]):0)+'%)'+"),
@@ -1379,10 +1403,19 @@ PUZZLE_KIND_ADDED = [
 ]
 
 
+# EMAIL-ANSWERS-SPLIT (18 Dec 2026) changes one figure and adds two lines: "Questions answered" no longer counts a room's tries or a
+# shot game's shots, which two lines of their own now give. Put back, they are the old single count (question + rooms + shots).
+ANSWERS_SPLIT = re.compile(r"^  Questions answered: (\d+)\n  Escape-room attempts: (\d+)\n(?:  Trig Wars shots:    (\d+)\n)?", re.M)
+
+
+def _old_answers(m):
+    return "  Questions answered: %d\n" % (int(m.group(1)) + int(m.group(2)) + int(m.group(3) or 0))
+
+
 def without_first_answer(body):
     for pat in FIRST_ANSWER_ADDED + PUZZLE_KIND_ADDED:
         body = pat.sub("", body)
-    return body
+    return ANSWERS_SPLIT.sub(_old_answers, body)
 
 
 def email_checks(results):

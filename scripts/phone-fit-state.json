@@ -171,6 +171,9 @@
         "320x568",
         "375x667"
       ],
+      "expected-damage": [
+        "375x667 next"
+      ],
       "factor-theorem": [
         "375x667",
         "390x844"
@@ -182,15 +185,6 @@
       "growth-and-decay": [
         "320x568",
         "375x667"
-      ],
-      "index-laws": [
-        "375x667 next"
-      ],
-      "its-on-sale": [
-        "375x667 next"
-      ],
-      "log-laws": [
-        "375x667 next"
       ],
       "maths-court": [
         "375x667",
@@ -284,9 +278,6 @@
         "390x844",
         "375x667 next",
         "390x844 next"
-      ],
-      "expected-damage": [
-        "375x667 next"
       ]
     },
     "laptop": {

@@ -9,6 +9,7 @@ This is the single home for agent-neutral mechanics. Codex loads it directly; Cl
 - CLASS CHECK precedes EXACT CHANGE: repeated bug shapes, shared infrastructure or missing safety on multiple call paths require an architectural fix. Otherwise explain why the defect is local. Reference: canon §12, RULEBOOK.
 - Apply canon §0.3 standing rulings before asking for decisions; list applied SR numbers in the PR. Contract STOP IF and “Still stops for Jon” remain binding.
 - Change only what the brief or EXACT CHANGE names: no unrelated refactoring, renaming, reformatting or tidying. No new collection, dependencies or changes to canon §0 principles. Unsafe work or access: stop and report.
+- Before each task, pull main and read docs/queue/next.md and the open PRs; never pick from memory. A report is a handover line, not a turn end: take your lane's next item unless a stop rule applies. Canon §12, KEEP-GOING.
 - Codex skips the planner's `.claude/rules/project-claude.md`. Claude Code's role clarification is in CLAUDE.md. Read saved contracts only when starting their item, never the contracts directory at session start.
 
 ## Platform principles (bind every task)
