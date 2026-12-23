@@ -22,6 +22,10 @@
 
 Project Claude's ruling (decisions.md, 19:45): on a game with a docked calculator the column takes the shared width less the dock's, so card and calculator sit side by side inside the same outer width. The cause of PR 2's finding was in `schools/assets/calculator.js`, not the layout: `column()` finds the game column as the dock element's nearest centred ancestor whose computed max-width is a pixel length, and the shared column's `var(--game-width)` computes to `min(1100px, 100%)`, so on a page with `data-game-width` no column was found, `makeRoom` never narrowed it, and the panel stayed in the flow. `column()` now also accepts a `min(` max-width when `<html>` carries `data-game-width`. The cap is the same arithmetic as before (the column less twice what the panel is short of, never under `DOCK.colMin` 640), so nothing else about the dock changes. `scripts/test-calculator-js.py` gains a shared-column case (1366, 1440, 1920 and 1280 px) and a plant (the shared column not recognised: caught); canon §4.4 says it. Ten games opt in (binomial-blaster, force-resolver, formula-forge, formula-unlocked, moments-master, normal-navigator, proportion-blaster, sequence-solver, unit-converter, scale-factor-scaling: the one `.container` max-width removed, data-game-width added). Measured with the dock open (check-calc-dock's walk at four sizes): the card is 716 px at 1280, 802 at 1366, 876 at 1440 and 1068 at 1920, docked everywhere, never moved by opening; the old 760 px column gave 716 at 1280 and 728 at 1366 and 1440, so no size is narrower than before. check-calc-dock passes for all ten; none is on the large-screen layer. check-site-nav's name-label case moved from 1280x720 to 1920x1080 (`TITLE_VP`): scale-factor-scaling is one of its real pages, and on the 1100 px column it leaves 90 px a side at 1280, so the label rightly has no room there (the Gate's self-test then found no label to move). At 1920 the margin is 410 px whatever the column; check and self-test both pass. check-calc-dock's self-test plant "colMin raised" expected only i-dropped-my-ice-cream to fail; scale-factor-scaling (its NARROW game) now needs the room made too at 1366, so the plant accepts either (self-test PASS, 5 cases). Left for later batches: cast-away, i-dropped-my-ice-cream and its-a-sine (their own clamp() column), the core-maths papers, games with `.screen` or `.game-area` columns (better-value, expected-damage, distinctly-average, split-it, suvat), stat-attack and test-the-claim (already 1100 px), and the width-readers and canvas games.
 
+## 2026-12-23 (home): WELLINGTON-LIST: Don't Melt the Wellington listed, duxelles explained on the recipe card (branch claude/wellington-list, Shared tier)
+
+Jon played the room (20:03, "yes please, list and the duxelle explanation"). Listed: noindex removed from the room's index.html (teacher.html keeps it); hub card (after The Library Jam, the listed card from the contract's branch); front-page band card replaces The Library Jam, which stays on the hub; sitemap url; counts 15 / "Fifteen" (hub lede, home hero line, band data-room-count, band lede, "Open all fifteen rooms"); canon §11.1 State Live (23/12/2026; ★); /updates/ line under New. The recipe card now reads "DUXELLES (MUSHROOM PASTE): MUSHROOMS N g." in room.js and in docs/lock-bank-batch14.txt; the variants carry numbers only, so none needed regenerating. The slider label stays. The 113-games figure in the hero is unchanged.
+
 ## 2026-12-23 (home): MAFFS-IT-PLOT-PLAY-FLAKE: verify-maffs-it-then-plot-it-bruv.py no longer reads a guide that a choice question does not have (branch claude/plot-play-flake)
 
 Main's push run on f836b9f (GAME-WIDTH PR 4, 21:42) was red on the same failure as the 11:07 one (run 51304712573): "FAIL play 375x667 threw: 'geo'", Content verifiers 169 this time. The todo row guessed a timing race; it is not one. The play reads `ro['geo']` (the guide legs and answer ring) after a wrong read-off on question 4 (q == 3), but a read-off of kind `choice` ("what happens near x = 0?") has no `geo` key (schools/assets/plot-it-gen.js lines 23 and 326). The sessions are unseeded, so the verifier fails only when the fourth question happens to be a choice one: 7 of 800 sessions over stages 1-4 and seeds 1-200 (page evaluated directly; none of the 7 carries `geo`). The line is now `if ro.get('geo'):`, which is what a choice question needs (no legs, no ring to check). Both halves of the verifier (shard 1/2 and 2/2) pass with the fix; there is no planted fault for it, because the sessions cannot be steered from outside without a change to the page. The todo row is removed. The game and the shared files are untouched.
@@ -96,36 +100,4 @@ AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no
 - Page is not a game: no roster row. Plumbing: check-publish-scope SITE, ci-deps KNOWN_TOP, site-nav HUBS. No /updates/ line till listed.
 
 
-
-## 2026-12-21 (home): ROSTER-ROWS (branch claude/roster-rows)
-
-- Probability Paradox's row names its 22 averages items and Normal Navigator's its 22 hypothesis tests (owed since #1198 and #1200 left the roster edit out for the Some Thingies timing unit, fixed in #1202). Fraction Snap's and Given That's rows were updated in their own PRs.
-
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 8 (branch claude/question-id-batch-8)
-
-- Eleven more games name their question (24 to 13 on the warn list). question_id: as-you-can-see (stage:slot, the template), fermi-lab (its bank id), normal-navigator (index in the fixed bank), probability-paradox (mode letter + bank index; averages items a<i>), probability-pioneer (s1-, s2-, s3- + index), proof-builder (c/s/i + index; induction :stage, :done), shape-shifter (mode + index). question_text: split-it (the generated stem), squared-squirrel (the stem), suvat (the scenario, plus the step's prompt for Does SUVAT apply?), take-a-walk (its own long id, hashed in full as question_text so it is not cut at 40).
-- Left on the warn list: prisoners-dilemma (a strategy round has no question), just-pythag-it-bruv, glorious-gantt, graph-sketcher, the-6-ps, escape-rooms engine, and the games below.
-- verify-as-you-can-see.py allows question_id. play-answer-paths.py cannot finish squared-squirrel, take-a-walk or fermi-lab (time out, also unedited).
-
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 7 (branch claude/question-id-batch-7)
-
-- Twelve more games name their question and come off the warn list (36 to 24). question_id: chart-interrogator (scenario id:question key, :cmp), complex-converter (bank id; sniper prefixed s), free-daily-pizza, graph-transformer (base:target transform), log-laws solve mode, matrix-crunch (section:index), possibly-maybe (stage:slot, the template not the drawn numbers), prime-factorisation (the number). question_text (the stem): equatle (the day's target equation: the puzzle, not a student answer), log-laws laws mode, modular-battle, percentage-flip, quadratic-factoriser.
-- verify-possibly-maybe.py allows question_id. play-answer-paths.py cannot play log-laws solve stage 2 (driver error, same on main) or possibly-maybe (times out, also unedited).
-
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 6 (branch claude/question-id-batch-6)
-
-- Eleven games name their question in question_answered and come off the warn list: question_id (the bank's own id) in expected-damage, factor-theorem (p<n> practice, T<n> test), given-that (id:1, id:2, id:ef<n>), higher-power (the two cards' ids), angle-ace (index in the level bank:part), distinctly-average, how-many-parts (its own content id); question_text (the stem as shown, hashed) in bearing-blitz (the printed target bearing, a random draw), decimal-detective, i-found-a-mark, its-on-sale. just-pythag-it-bruv left on the warn list: rounds 1 and 2 print no stem or id (the numbers are in the diagram), so any id would merge questions.
-- verify-i-found-a-mark.py and verify-its-on-sale.py allow question_text now. play-answer-paths.py cannot play expected-damage (stuck at the session end), how-many-parts or its-on-sale (driver errors) on main either: found, not fixed (see decisions.md).
-
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 5 (branch claude/spec-gap-normal)
-
-- Normal Navigator: A-Level hypothesis-test practice round (22 scenarios, hypotheses, probability, conclusion). scripts/gen-normal-hypothesis.py writes HT_BANK; verify-normal-navigator.py recomputes it (5 plants). Practice only: nothing sent.
-
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 6 (branch claude/spec-gap-paradox)
-
-- Fallacy Spotter: 22 items on averages that mislead (outlier, median against mean, average of averages), with a named slip per wrong option; 4 of the 12 in a round. scripts/gen-paradox-averages.py writes them; verify-probability-paradox.py recomputes them (5 plants).
-
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 4 of 6, Given That (branch claude/spec-gap-given)
-
-- Core 3.9: 24 expected-frequency asks on the Core tables and trees, 10 a round, practice only. The verifier holds its own answer per wording. Next: normal-navigator.
 

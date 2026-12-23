@@ -6,7 +6,7 @@ LEVEL:       GCSE
 TOPIC:       Proportion
 INSTRUMENT:  Slider, g, 0-1000 step 5. Grade 3.
 CONTEXT:     The Oven 3000's scale is still loaded with the recipe for the wrong number of people. First job: set it to the weight of mushrooms for the judging panel. Too few and the duxelles runs out. Too many and the pastry splits.
-CLUE:        In her neat capitals. BEEF WELLINGTON. SERVES 4. DUXELLES: MUSHROOMS 300 g. Underneath: Chop them FINE. / SHOWSTOPPER. Must serve the judging panel: 6 portions. No more, no less. Waste is marked down.
+CLUE:        In her neat capitals. BEEF WELLINGTON. SERVES 4. DUXELLES (MUSHROOM PASTE): MUSHROOMS 300 g. Underneath: Chop them FINE. / SHOWSTOPPER. Must serve the judging panel: 6 portions. No more, no less. Waste is marked down.
 ANSWER:      450
 AHA:         Find how much one portion needs first, then multiply by the portions the panel needs.
 MISCONCEPTION: 200 (300 x 4 / 6: the recipe scaled the wrong way)
