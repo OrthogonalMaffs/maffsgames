@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-23 (home): WELLINGTON-LIST: Don't Melt the Wellington listed, duxelles explained on the recipe card (branch claude/wellington-list, Shared tier)
+
+Jon played the room (20:03, "yes please, list and the duxelle explanation"). Listed: noindex removed from the room's index.html (teacher.html keeps it); hub card (after The Library Jam, the listed card from the contract's branch); front-page band card replaces The Library Jam, which stays on the hub; sitemap url; counts 15 / "Fifteen" (hub lede, home hero line, band data-room-count, band lede, "Open all fifteen rooms"); canon §11.1 State Live (23/12/2026; ★); /updates/ line under New. The recipe card now reads "DUXELLES (MUSHROOM PASTE): MUSHROOMS N g." in room.js and in docs/lock-bank-batch14.txt; the variants carry numbers only, so none needed regenerating. The slider label stays. The 113-games figure in the hero is unchanged.
+
 ## 2026-12-23 (home): GAME-WIDTH PR 3, 8 more games on the shared width (branch claude/game-width-3, Shared tier)
 
 - The next plainest MIGRATED games (one .container, no canvas, no calculator dock, no script reading the window or column width): circle-theorem-spotter, prisoners-dilemma, fermi-lab, proof-builder, trig-identity-duel, probability-paradox, screening-room, dimension-checker. Each gains data-game-width and loses its own column width, exactly as in PR 2. None is in the large-screen layer's list (no remeasure), and no /updates/ line (PR 2 carried it).

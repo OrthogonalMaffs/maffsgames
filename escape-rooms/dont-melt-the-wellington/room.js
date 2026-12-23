@@ -46,7 +46,7 @@ window.ROOM = {
 
   objects: [
     { id: 'recipe-card', name: "Mrs Whisk's recipe card", where: 'Propped against the rolling pin',
-      clue: 'In her neat capitals. <b>BEEF WELLINGTON. SERVES {{mu.a}}. DUXELLES: MUSHROOMS {{mu.M}} g.</b> Underneath: Chop them FINE.' },
+      clue: 'In her neat capitals. <b>BEEF WELLINGTON. SERVES {{mu.a}}. DUXELLES (MUSHROOM PASTE): MUSHROOMS {{mu.M}} g.</b> Underneath: Chop them FINE.' },
     { id: 'entry-form', name: 'Bake-Off entry form', where: 'Clipped to the clipboard by the door',
       clue: '<b>SHOWSTOPPER. Must serve the judging panel: {{mu.b}} portions.</b> No more, no less. Waste is marked down.' },
     { id: 'sticky-note', name: "Mrs Whisk's sticky note", where: 'On the oven door',
