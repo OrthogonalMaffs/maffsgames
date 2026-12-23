@@ -1,7 +1,7 @@
 {
- "as_of": "2026-12-23T12:39:57Z",
+ "as_of": "2026-12-23T22:09:50Z",
  "games": {
-  "3-gon-line-up": 76,
+  "3-gon-line-up": 78,
   "52dle": 58,
   "angle-ace": 92,
   "as-you-can-see": 157,
@@ -30,12 +30,13 @@
   "eigenvalue-extractor": 3,
   "eigenvector-engine": 62,
   "equation-builder": 27,
-  "equatle": 353,
+  "equatle": 355,
   "escape-big-school-begins": 1318,
   "escape-canteen-hack": 244,
   "escape-car-trap": 201,
   "escape-christmas-tree-fiasco": 65,
   "escape-comic-caper": 927,
+  "escape-dont-melt-the-wellington": 3,
   "escape-hamster-heist": 975,
   "escape-heatwave-mutiny": 221,
   "escape-it-vengeance": 23,
@@ -47,7 +48,7 @@
   "escape-roll-for-initiative": 51,
   "escape-rugby-mud": 316,
   "estimation-engine": 199,
-  "estimation-golf": 858,
+  "estimation-golf": 859,
   "expectation-station": 2,
   "expected-damage": 83,
   "factor-race": 2419,
@@ -133,5 +134,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44846
+ "total": 44854
 }
