@@ -400,6 +400,13 @@ function sendDailyReport() {
   // FIRST-ANSWER: runs tried yesterday, shown only when the whole day has the flag (rptTriedGap)
   var gap = rptTriedGap(rptTriedSince(allRows, col), yesterday.getTime());
   var tried = answers.filter(function(r) { return rptFirst(r, col); });
+  // EMAIL-ANSWERS-SPLIT (Jon, 18 Dec 2026): the Dashboard's Daily Activity counts question and puzzle games only
+  // (rptCountsAnswers); the email says the same, and names the rooms' tries and the shot game's shots on lines of their own.
+  var answerKinds = {answered: 0, room: 0, shot: 0};
+  answers.forEach(function(r) {
+    var k = rptKind(String(r[col['game_slug']]), kinds);
+    if (rptCountsAnswers(k)) answerKinds.answered++; else if (k === 'room') answerKinds.room++; else if (k === 'shot') answerKinds.shot++;
+  });
 
   var gameCounts = rptMap(); var compCounts = rptMap(); var triedCounts = rptMap();
   starts.forEach(function(r) { rptAdd(gameCounts, r[col['game_slug']]); });
@@ -425,7 +432,9 @@ function sendDailyReport() {
   body += '  Games abandoned:    ' + abandons.length + '\n';
   body += '  Completion rate:    ' + rptRate(completions.length, starts.length) + '\n';
   body += '  Completion rate (of tried): ' + (gap || rptPct(completions.length, tried.length)) + '\n';
-  body += '  Questions answered: ' + answers.length + '\n';
+  body += '  Questions answered: ' + answerKinds.answered + '\n';
+  body += '  Escape-room attempts: ' + answerKinds.room + '\n';
+  if (answerKinds.shot > 0) body += '  Trig Wars shots:    ' + answerKinds.shot + '\n';
   body += '  Overall accuracy:   ' + rptPct(rep.overall.correct, rep.overall.total) + ' (question games, ' + rep.overall.total + ' marked answers)\n';
   body += '  Personal bests:     ' + pbs.length + '\n\n';
   body += 'TOP GAMES (by starts)\n';
