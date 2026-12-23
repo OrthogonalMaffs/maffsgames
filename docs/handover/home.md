@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-23 (home): SITE-NAV-FIXTURES: check-site-nav.py plays synthetic pages, not Angle Ace and Factor Race (branch claude/site-nav-fixtures)
+
+The cloud lane's EXIT-CONTROL (#1227) found that the check's browser cases took two real games as its "plain back link" pages, and each game's migration to the stage-exit control ("← Games") fails them. The cases now open `scripts/fixtures/nav-game.html` (a centred 760 px column, "← Back to Games", site-nav.js) and `nav-other-game.html` (the page a student comes from game to game). The static plants still read Angle Ace and the static rule is unchanged. Angle Ace and Factor Race can now join EXIT-CONTROL batches. Still real pages in the browser cases (and so a later migration risk): free-daily-pizza (stage-exit already), chart-interrogator (full-width header), 52dle, scale-factor-scaling. check-site-nav --check and --selftest pass.
+
 ## 2026-12-22 (home): The Bracket Factor: Calculator tag and its Essentials card
 
 Project Claude ruled `not allowed` (canon §4.4). Roster row 103 Calculator cell, the /essentials/ card (Algebra, after Like Terms Collector, spec A4, One level), check-resit-page SUITE entry and a 22 Dec /updates/ line. The game page itself is unchanged (a `not allowed` game shows no calculator badge).
