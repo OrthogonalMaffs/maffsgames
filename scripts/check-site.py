@@ -50,7 +50,9 @@ Install once with:  pip install playwright && python -m playwright install chrom
 """
 import argparse
 import asyncio
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import random
@@ -135,6 +137,79 @@ def block_reason(url):
         if frag in path:
             return "telemetry path " + frag
     return None
+
+
+# TEST-ASSETS-LOCAL (22 Dec 2026): a browser check does not fetch KaTeX or the Google fonts from the internet. The live
+# files used to be let through (the allowed hosts above), so a page's load waited on jsdelivr and Google (FLAKE-CONN-CLOSED:
+# four ERR_CONNECTION_CLOSED hits in a month, always on a request to an outside file) and a font that arrived late showed
+# or hid a timing fault by chance. The copies are in scripts/fonts/ (bank_common.real_font_response: the bytes the CDNs
+# serve), and kept current by test-real-fonts.py and `fetch-fonts.py --compare`. The three routes in this file (tier 1,
+# tier 3, open_guarded_page) answer such a request through answer_font_cdn, and count every one that is let through
+# to the network anyway: the NETWORK GUARD report fails on any (note_font_cdn_network). A live run (--live) is the one
+# use of the real files, and is not counted.
+FONT_CDN_HOSTS = ("cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com")
+FONT_CDN_STATS = {"pinned": 0, "unpinned": [], "network": []}
+
+
+async def answer_font_cdn(route, live=False):
+    """"pinned" or "unpinned" when `route` is a request for KaTeX's CDN or Google Fonts and it was answered here (from
+    its pinned copy; a URL with no copy is aborted and listed, for the caller to report); None for any other request,
+    and for every request of a live run."""
+    url = route.request.url
+    if live or not bc.is_font_cdn(url):
+        return None
+    got = bc.real_font_response(url)
+    if got:
+        FONT_CDN_STATS["pinned"] += 1
+    else:
+        FONT_CDN_STATS["unpinned"].append(url)
+    try:
+        await (route.fulfill(**got) if got else route.abort())
+    except Exception:
+        pass
+    return "pinned" if got else "unpinned"
+
+
+def note_font_cdn_network(url, live=False):
+    """Call where a route is about to let `url` through to the network: a request for KaTeX's CDN or Google Fonts that
+    gets there is counted, and the NETWORK GUARD report fails on it."""
+    if not live and suffix_match(host_of(url), FONT_CDN_HOSTS):
+        FONT_CDN_STATS["network"].append(url)
+
+
+async def pass_or_pin(route, live, on_unpinned):
+    """The branch of a route handler for a request the guard does not block: a request for KaTeX's CDN or Google Fonts
+    is answered from its pinned copy (`on_unpinned(url)` when there is none: aborted, and the caller reports it);
+    any other goes on, and one that goes on to KaTeX's CDN or Google Fonts is counted. One function for tier 1, tier
+    3 and the self-test (FakeRoute), so what the self-test plants is what the checks run."""
+    url = route.request.url
+    kind = await answer_font_cdn(route, live)
+    if kind:
+        if kind == "unpinned":
+            on_unpinned(url)
+        return
+    note_font_cdn_network(url, live)
+    try:
+        await route.continue_()
+    except Exception:
+        pass
+
+
+def font_cdn_report(stats=None, live=False):
+    """Print the KaTeX and Google Fonts line of the NETWORK GUARD report; return the number of FAILs (requests that went
+    to the network). A URL with no pinned copy is a WARN naming it and the command that refreshes the copies."""
+    s = FONT_CDN_STATS if stats is None else stats
+    net, unp = sorted(set(s["network"])), sorted(set(s["unpinned"]))
+    if live:
+        print("  KaTeX and Google Fonts: a live run, the live files used (not counted)")
+        return 0
+    print("  KaTeX and Google Fonts: %d request(s) answered from scripts/fonts/, %d reached the network, %d with no pinned copy"
+          % (s["pinned"], len(s["network"]), len(s["unpinned"])))
+    for u in net[:10]:
+        print("    FAIL  went to the network: %s" % u)
+    for u in unp[:10]:
+        print("    WARN  no pinned copy, aborted: %s (python scripts/fonts/fetch-fonts.py fetches it)" % u)
+    return len(net)
 
 
 def is_write_host(url):
@@ -1150,8 +1225,9 @@ def shard_selftest(n, workflow=os.path.join(ROOT, ".github", "workflows", "check
     if os.path.exists(workflow):
         with open(workflow, encoding="utf-8") as fh:
             runs = re.findall(r"python scripts/check-site\.py\b([^\n|&]*)", fh.read())
-        # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's.
-        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r]
+        # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's, nor is the
+        # font-CDN self-test (it loads no page: TEST-ASSETS-LOCAL).
+        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r and "--font-cdn-selftest" not in r]
         shards = sorted(m.group(1) for m in (re.search(r"--shard (\d+/\d+)", r) for r in runs) if m)
         unsharded = [r.strip() for r in runs if "--shard" not in r]
         want = sorted("%d/%d" % (i, n) for i in range(1, n + 1))
@@ -1235,10 +1311,7 @@ async def check_one(context, base, label, rel, query, live, timeout_ms):
             except Exception:
                 pass
         else:
-            try:
-                await route.continue_()
-            except Exception:
-                pass
+            await pass_or_pin(route, live, lambda u: ext_fail.append("no pinned copy of %s" % u))
 
     await page.route("**/*", route_handler)
 
@@ -1521,19 +1594,18 @@ async def open_guarded_page(ctx, base, rel, timeout_ms, settle_ms=800, fonts=Non
                 await route.abort()
             except Exception:
                 pass
-        elif fonts and bc.is_font_cdn(route.request.url) and not (
+        elif bc.is_font_cdn(route.request.url) and not (
                 fonts == "fallback" and suffix_match(host_of(route.request.url), PHONE_FONT_HOSTS)):
-            got = bc.real_font_response(route.request.url)
-            try:
-                await (route.fulfill(**got) if got else route.abort())
-            except Exception:
-                pass
+            kind = await answer_font_cdn(route)       # TEST-ASSETS-LOCAL: fonts=None used to reach the network
+            if kind == "unpinned":
+                rec.setdefault("unpinned", []).append(route.request.url)
         elif fonts == "fallback" and suffix_match(host_of(route.request.url), PHONE_FONT_HOSTS):
             try:
                 await route.abort()
             except Exception:
                 pass
         else:
+            note_font_cdn_network(route.request.url)
             try:
                 await route.continue_()
             except Exception:
@@ -2552,10 +2624,7 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
             except Exception:
                 pass
         else:
-            try:
-                await route.continue_()
-            except Exception:
-                pass
+            await pass_or_pin(route, live, lambda u: ext_failed.append("no pinned copy of %s" % u))
 
     await page.route("**/*", route_handler)
 
@@ -3199,6 +3268,88 @@ def tier3_resource_selftest():
 
 # ---------------------------------------------------------------------------
 
+class _FakeRoute:
+    """A Playwright Route that records what the handler did with it: fulfilled (the keyword arguments), aborted, or
+    continued to the network. No browser, no network."""
+    def __init__(self, url):
+        self.request = type("Req", (), {"url": url})()
+        self.did = None
+        self.fulfilled = None
+
+    async def fulfill(self, **kw):
+        self.did, self.fulfilled = "fulfill", kw
+
+    async def abort(self):
+        self.did = "abort"
+
+    async def continue_(self):
+        self.did = "continue"
+
+
+def font_cdn_selftest():
+    """TEST-ASSETS-LOCAL: the routes answer KaTeX and Google Fonts from the pinned copies, and count a request that
+    reaches the network anyway. Each plant is a fault the check must catch."""
+    css = bc.KATEX_CDN + "katex.min.css"
+    outfit = next(u for u in ("https://fonts.googleapis.com/css2?" + q for q in
+                              json.load(open(os.path.join(bc.FONTS_DIR, "google", "manifest.json"), encoding="utf-8"))
+                              if "family=Outfit" in q))
+    nocopy = "https://fonts.googleapis.com/css2?family=Outfit:wght@400;900&family=No+Such+Family&display=swap"
+    other = "https://example.test/x.png"
+
+    async def run(url, live=False, answer=None):
+        global answer_font_cdn
+        FONT_CDN_STATS.update({"pinned": 0, "unpinned": [], "network": []})
+        real, miss = answer_font_cdn, []
+        if answer is not None:
+            answer_font_cdn = answer
+        try:
+            r = _FakeRoute(url)
+            await pass_or_pin(r, live, miss.append)
+        finally:
+            answer_font_cdn = real
+        return r, dict(FONT_CDN_STATS), miss
+
+    async def no_pin(route, live=False):          # the old behaviour: everything allowed through
+        return None
+
+    lines, failures = [], []
+    quiet = io.StringIO()                       # font_cdn_report prints; its verdict is what is judged here
+
+    def verdict(st):
+        with contextlib.redirect_stdout(quiet):
+            return font_cdn_report(st)
+
+    def case(name, ok, detail):
+        lines.append("  %-6s %-56s %s" % ("OK" if ok else "FAILED", name, detail))
+        if not ok:
+            failures.append(name)
+
+    r, st, miss = asyncio.run(run(css))
+    case("KaTeX's stylesheet is answered from scripts/fonts/", r.did == "fulfill" and st["pinned"] == 1 and not st["network"]
+         and verdict(st) == 0, r.did)
+    r, st, miss = asyncio.run(run(outfit))
+    case("a Google Fonts stylesheet is answered from scripts/fonts/", r.did == "fulfill" and st["pinned"] == 1
+         and not st["network"], r.did)
+    r, st, miss = asyncio.run(run(nocopy))
+    case("planted: a family with no copy is aborted, listed, a WARN", r.did == "abort" and miss == [nocopy]
+         and st["unpinned"] == [nocopy] and not st["network"] and verdict(st) == 0, r.did)
+    r, st, miss = asyncio.run(run(css, answer=no_pin))
+    case("planted: the old route (KaTeX let through) is counted and fails", r.did == "continue" and st["network"] == [css]
+         and verdict(st) == 1, "%s, %d to the network" % (r.did, len(st["network"])))
+    r, st, miss = asyncio.run(run(outfit, answer=no_pin))
+    case("planted: the old route (Google Fonts let through) fails", st["network"] == [outfit] and verdict(st) == 1,
+         "%d to the network" % len(st["network"]))
+    r, st, miss = asyncio.run(run(other))
+    case("another outside host goes on, uncounted", r.did == "continue" and not st["network"] and not st["pinned"], r.did)
+    r, st, miss = asyncio.run(run(css, live=True))
+    case("a live run uses the live file, uncounted", r.did == "continue" and not st["network"] and not st["pinned"], r.did)
+    print("Tier 1 and 3 KaTeX and Google Fonts from the pinned copies, self-test")
+    print("\n".join(lines))
+    print("%s" % ("FAILED: " + "; ".join(failures) if failures else
+                  "OK: KaTeX and the fonts come from scripts/fonts/, a request that reaches the network is counted and fails"))
+    return 1 if failures else 0
+
+
 def site_nav_report():
     """The site-navigation static rule (contract SITE-NAV, 21 Nov 2026; scripts/check-site-nav.py holds it): every page
     with an a.back-link loads site-nav.js once, every page outside games/ that links to a game is one of its hubs, and
@@ -3316,6 +3467,9 @@ def main():
     ap.add_argument("--tier3-lock-selftest", action="store_true",
                     help="tier 3 on a planted page that uses the answer lock (contract TIER3-LOCK-FIX): it must play "
                          "every question, and must not without NO_LOCK_FRESH_INIT")
+    ap.add_argument("--font-cdn-selftest", action="store_true",
+                    help="the routes answer KaTeX and Google Fonts from scripts/fonts/ and count a request that reaches "
+                         "the network (contract TEST-ASSETS-LOCAL); no browser")
     ap.add_argument("--shard-selftest", type=int, metavar="N",
                     help="prove that N shards load every page exactly once and that the workflow "
                          "runs all N; loads nothing")
@@ -3324,6 +3478,8 @@ def main():
     PHONE_FONTS = args.phone_fonts
     if args.shard_selftest:
         return shard_selftest(args.shard_selftest)
+    if args.font_cdn_selftest:
+        return font_cdn_selftest()
     if args.tier3_katex_selftest:
         return tier3_katex_selftest()
     if args.tier3_lock_selftest:
@@ -3401,6 +3557,7 @@ def main():
         fails += len(escaped)
     else:
         print("  escaped     0  - no write request reached the network.")
+    fails += font_cdn_report(live=args.live)
 
     print("\n%s  (%.1fs)" % ("FAILED - %d problem(s)" % fails if fails else "OK", time.time() - t0))
     return 1 if fails else 0
