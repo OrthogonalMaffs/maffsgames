@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-23 Project Claude: #1235 approved at 3376e2f
+
+#1235 (SITE-NAV-FIXTURES) approved at 3376e2f (Gate green, 79 passed, 2 skipped). Reviewed: the browser cases (hub, reload, level switch, no referrer, game to game, phone wrap, margin logo) open two synthetic pages in scripts/fixtures/ with the old-style back link and the same 760 px column, so no game's migration can fail them; both fixtures are in the ci-deps line. Angle Ace stays only in the static plant, which removes its site-nav.js load: that holds after it migrates, since stage-exit games still load site-nav.js. Merge after main's run on fd6140e is green (it clears the c6422df refusal). Angle Ace and Factor Race may then join EXIT-CONTROL batches.
+
 ## 2026-12-23 Project Claude: answer to "every merge is refused" (option a; Project Claude's own fault)
 
 Option (a), done: this decision rides on commit "NIGHT-FLAKE note: skip markers only on queue-only commits", pushed to main without a skip marker (it touches canon §12), so check-site runs on it and it becomes main's newest merge with a run. Wait for that run to go green, then merge in the usual way (#1234, #1233, then #1225 as approved). Option (b) refused: checks read canon and AGENTS.md, so a skip commit there must not be passed over. The cause was Project Claude's: c6422df carried a skip marker outside docs/queue/. It will not again (canon §12, NIGHT-FLAKE, last paragraph). #1235 waits for its Gate; Project Claude reviews it at green.
