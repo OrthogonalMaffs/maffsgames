@@ -87,8 +87,11 @@ def tap(page, touch, x, y):
         page.mouse.click(x, y)
 
 
-def check(base, source=None, css=None, quick=False):
-    """Findings (a list of strings). quick: stop at the first finding, for the planted runs."""
+# slow: every timer of 5 ms or less (a flash's end, a hand-over) fires 300 ms late, as it can on a slow runner (REKENREK-FLAKE, 23 Dec 2026)
+SLOW_TIMERS = "(function(){var s=window.setTimeout;window.setTimeout=function(f,d){var a=[].slice.call(arguments,2);return s.apply(window,[f,(d||0)<=5?(d||0)+300:d].concat(a));};})();"
+
+def check(base, source=None, css=None, quick=False, slow=False):
+    """Findings (a list of strings). quick: stop at the first finding, for the planted runs. slow: late short timers."""
     errs = []
     def bad(msg):
         errs.append(msg)
@@ -99,6 +102,7 @@ def check(base, source=None, css=None, quick=False):
             tag = '%dx%d' % (w, h)
             ctx = browser.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch, reduced_motion='reduce')
             page = ctx.new_page()
+            if slow: page.add_init_script(SLOW_TIMERS)
             served = {'js': 0, 'css': 0}
             def serve_js(route):
                 served['js'] += 1
@@ -198,7 +202,7 @@ def check(base, source=None, css=None, quick=False):
             if parts['dup']: bad('%s: two rekenreks share an id (gradients clash)' % tag)
             if parts['filters']: bad('%s: an SVG filter on a bead' % tag)
             # the nudge (BEAD-NUDGE): bobbing right-hand beads and a hand that point at the row, change nothing, take no tap, end on every trigger
-            nj = page.evaluate("""() => {
+            nj = page.evaluate("""async () => {
               const q = s => [...document.querySelectorAll('#host ' + s)], out = {};
               const tr = e => e.getAttribute('transform');
               rk.set(3, 2); changes.length = 0; const before = JSON.stringify(rk.get());
@@ -220,7 +224,8 @@ def check(base, source=None, css=None, quick=False):
               rk.set(1, 0); rk.nudge(0); rk.set(1, 0); enders.set = q('.mrk-hand').length + q('.mrk-bob').length;
               rk.nudge(0); rk.lock(); enders.lock = q('.mrk-hand').length + q('.mrk-bob').length; rk.unlock();
               rk.nudge(0); rk.cover(0, 6, 10); enders.cover = q('.mrk-hand').length + q('.mrk-bob').length; rk.uncover();
-              rk.nudge(1); rk.flash(2, 2, 1); enders.flash = q('.mrk-hand').length + q('.mrk-bob').length;
+              rk.nudge(1); const fp = rk.flash(2, 2, 1); enders.flash = q('.mrk-hand').length + q('.mrk-bob').length;
+              await fp; rk.set(0, 0);   // the flash's own timer has ended before the next step (no timed call runs between steps)
               out.enders = enders; out.rk1 = (rk1.nudge(0), q('.mrk-hand').length); rk1.stopNudge();
               rk.set(3, 0); rk.nudge(1); out.bobRow1 = q('.mrk-bob').map(g => +g.querySelector('.mrk-hit').dataset.row); rk.stopNudge();
               return out; }""")
@@ -349,6 +354,15 @@ def main():
                 print('PLANT %s: %s' % (name, 'CAUGHT (%s)' % found[0][:110] if found else 'MISSED'))
                 if not found:
                     print('FAIL: plant missed: ' + name); failed = True
+            # late short timers (a slow runner): the real file still passes and the nudge plant is still caught
+            late = check(base, slow=True)
+            print('SLOW TIMERS, real file: %s' % ('PASS' if not late else 'FAILED (%s)' % late[0][:110]))
+            if late: failed = True
+            name, before, after = [p for p in PLANTS if p[0] == 'a nudge that outlives a press'][0]
+            found = check(base, source=pc.apply_plant(source, before, after, name=name), quick=True, slow=True)
+            print('PLANT %s, slow timers: %s' % (name, 'CAUGHT (%s)' % found[0][:110] if found else 'MISSED'))
+            if not found:
+                print('FAIL: plant missed with slow timers: ' + name); failed = True
     finally:
         proc.terminate(); proc.wait(timeout=10)
     return 1 if failed else 0
