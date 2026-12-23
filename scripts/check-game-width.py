@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# ci-line: Game width (schools/assets/theme.css holds the one game-column rule; a page that opts in with data-game-width on <html> links theme.css and sets no max-width of its own on its container or panel; four plants) | --selftest && --check
+# ci-line: Game width (schools/assets/theme.css holds the one game-column rule; a page that opts in with data-game-width on <html> links theme.css and sets no max-width of its own on its container or panel; six plants) | --selftest && --check
 """The game column is decided once, in schools/assets/theme.css (canon §7.5.10; Jon, 16 Dec 2026; contract GAME-WIDTH).
 
     python scripts/check-game-width.py --check
-    python scripts/check-game-width.py --selftest   # four planted faults, each caught
+    python scripts/check-game-width.py --selftest   # six planted faults, each caught
 
 ROOT CAUSE it guards. Each game page used to set its own column width (.container max-width: 720px on one, 760px on
 another, a 600px .panel inside), so a laptop or a classroom screen got a strip about half the window wide. The rule now
@@ -12,12 +12,13 @@ lives in theme.css, behind <html data-game-width>:
   :root[data-game-width] { --game-width: min(1100px, 100%); --reading-measure: 70ch; }
   :root[data-game-width] .container { max-width: var(--game-width); margin-inline: auto; }
   :root[data-game-width] .panel { max-width: none; }
+  :root[data-game-width] .screen, .game-area { max-width: var(--game-width); margin-inline: auto; }
   :root[data-game-width] .menu-info p, .qtext, .fb-line, .worked { max-width: var(--reading-measure); }
 
 WHAT --check HOLDS
   1. theme.css still holds those four rules (the token and its two lengths, the container, the panel, the reading text).
   2. Every game page whose <html> carries data-game-width: links theme.css, and its own CSS (its <style> blocks) sets
-     no max-width on .container or .panel. A width of its own beside the shared one is the bug this check exists for:
+     no max-width on .container, .panel, .screen or .game-area. A width of its own beside the shared one is the bug this check exists for:
      it would win on one page, and the next page would copy it.
   Reported, never failing: how many MIGRATED games have adopted the rule (the migration is per game, in its own PR,
   canon §7.5.1, so a game not yet on it keeps the width it has).
@@ -33,7 +34,7 @@ STYLE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S | re.I)
 RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 COMMENT = re.compile(r"/\*.*?\*/", re.S)
 MAX_WIDTH = re.compile(r"(?<![\w-])max-width\s*:")
-OWN_WIDTH_SEL = re.compile(r"(?:^|[\s>+~])\.(?:container|panel)$")   # the selector's own subject, not "\.container h1"
+OWN_WIDTH_SEL = re.compile(r"(?:^|[\s>+~])\.(?:container|panel|screen|game-area)$")   # the selector's own subject, not "\.container h1"
 THEME_LINK = '<link rel="stylesheet" href="/schools/assets/theme.css">'
 
 # What theme.css must keep (whitespace-insensitive substrings).
@@ -41,6 +42,7 @@ THEME_NEEDS = [
     (":root[data-game-width]{--game-width:min(1100px,100%);--reading-measure:70ch;}", "the --game-width and --reading-measure tokens"),
     (":root[data-game-width].container{max-width:var(--game-width);margin-inline:auto;}", "the container rule"),
     (":root[data-game-width].panel{max-width:none;}", "the panel rule"),
+    (":root[data-game-width].screen,:root[data-game-width].game-area{max-width:var(--game-width);margin-inline:auto;}", "the screen and game-area rule"),
     ("max-width:var(--reading-measure);}", "the reading-text cap"),
 ]
 
@@ -116,6 +118,8 @@ def selftest():
         "a container width of its own beside the shared one": GOOD_PAGE.replace(".container{width:100%", ".container{max-width:720px;width:100%"),
         "a panel width of its own": GOOD_PAGE.replace(".panel{padding:1rem}", ".panel{padding:1rem;max-width:600px}"),
         "a width of its own inside a media query": GOOD_PAGE.replace("</style>", "@media (max-width:900px){.container{max-width:100%}}</style>"),
+        "a screen width of its own": GOOD_PAGE.replace("</style>", ".screen{display:none;max-width:760px;margin:0 auto}</style>"),
+        "a game-area width of its own": GOOD_PAGE.replace("</style>", ".game-area{width:100%;max-width:640px}</style>"),
         "an opted-in page that does not link theme.css": GOOD_PAGE.replace('<link rel="stylesheet" href="/schools/assets/theme.css">', ""),
     }
     for name, html in plants.items():
@@ -140,7 +144,7 @@ def main():
         bad = selftest()
         for b in bad:
             print("FAIL  selftest: %s" % b)
-        print("selftest %s (clean page clean, unopted page ignored, 4 page plants and 1 theme.css plant caught)" % ("FAILED" if bad else "ok"))
+        print("selftest %s (clean page clean, unopted page ignored, 6 page plants and 1 theme.css plant caught)" % ("FAILED" if bad else "ok"))
         rc |= 1 if bad else 0
     if args.check:
         problems, adopted, total = check()

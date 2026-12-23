@@ -89,6 +89,8 @@ code, kbd, samp, pre {
    - --game-width: the column. 1100px on a large window, the whole window on a small one. A page's container is
      border-box with its own padding, so this is the column's outer width; the content inside is the padding less.
    - The panel inside the container fills it (a panel had its own 600-620px cap on most pages).
+   - A page with no .container of its own sets its column on .screen (one per stage) or .game-area; those take the
+     same column, centred. A header bar that is itself capped to the column writes max-width: var(--game-width).
    - Reading text keeps a comfortable measure, --reading-measure (70ch), on the column's left edge beside its labels
      and headings (centred text under a left-aligned label reads as two columns): a question, a feedback line, a
      worked step, a paragraph of a start screen. Answer buttons, option grids, the HUD and tables are not reading
@@ -105,6 +107,11 @@ code, kbd, samp, pre {
 }
 :root[data-game-width] .panel {
   max-width: none;
+}
+:root[data-game-width] .screen,
+:root[data-game-width] .game-area {
+  max-width: var(--game-width);
+  margin-inline: auto;
 }
 :root[data-game-width] .menu-info p,
 :root[data-game-width] .qtext,
