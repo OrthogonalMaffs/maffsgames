@@ -51,6 +51,7 @@
     "games/normal-navigator/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/percentage-flip/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region; an answer control a keyboard cannot reach.",
     "games/prime-factorisation/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
+    "games/prime-or-composite/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/prisoners-dilemma/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region; an answer control a keyboard cannot reach.",
     "games/probability-paradox/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region; an answer control a keyboard cannot reach.",
     "games/probability-pioneer/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",

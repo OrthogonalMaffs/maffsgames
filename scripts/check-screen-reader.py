@@ -12,16 +12,17 @@ them, not add its own voice. canon 7.6.3.)
 
 Four rules, read from each games/<slug>/index.html (markup and the script's template strings, comments ignored):
 
-  (a) LIVE   the page has a polite live region (aria-live="polite" or "assertive", or role="status", "alert" or
-             "log", in the markup or set by the script), so a screen reader hears the marking feedback.
+  (a) LIVE   the page has a polite live region (aria-live="polite" or role="status", in the markup or set by the
+             script), so a screen reader hears the marking feedback. An assertive region, role="alert" or role="log"
+             does not count: a name-error alert is not the marking feedback.
   (b) NAME   every <button> has a name (text, aria-label, aria-labelledby or title; an empty one whose id the script
              writes to is filled at run time and passes), and every <input>, <select> and <textarea> that is not
              hidden or a submit/button has aria-label, aria-labelledby, title, a <label for=> or a wrapping <label>.
              A placeholder is not a name.
   (c) KEYS   no answer control is a bare <div>/<span>/<td>/<svg shape> that only has a click handler: an
              onclick= attribute on a non-interactive element, or an element made with document.createElement('div')
-             and given a click listener, needs a tabindex or a role of button, option, radio, checkbox, tab, link or
-             menuitem. (The page must still answer Enter and Space; this check sees that the element can be reached.)
+             and given a click listener, needs a tabindex (a role alone does not put an element in the Tab order). The page
+             must still answer Enter and Space; this check sees only that the element can be reached.
   (d) MATHML KaTeX is left on its default output: no katex.render / renderToString option output:'html' in a game or
              a shared asset. This rule has no warn list.
 
@@ -60,17 +61,16 @@ COMMENT_B = re.compile(r'/\*.*?\*/', re.S)
 COMMENT_L = re.compile(r'(?m)^\s*//.*$')
 
 LIVE = re.compile(
-    r'''aria-live\s*=\s*["']?(?:polite|assertive)'''
-    r'''|role\s*=\s*["']?(?:status|alert|log)\b'''
-    r'''|setAttribute\(\s*["']aria-live["']'''
-    r'''|setAttribute\(\s*["']role["']\s*,\s*["'](?:status|alert|log)["']''')
+    r'''aria-live\s*=\s*["']?polite'''
+    r'''|role\s*=\s*["']?status\b'''
+    r'''|setAttribute\(\s*["']aria-live["']\s*,\s*["']polite["']'''
+    r'''|setAttribute\(\s*["']role["']\s*,\s*["']status["']''')
 BTN = re.compile(r'<button\b([^>]*)>(.*?)</button>', re.S | re.I)
 NAME = re.compile(r'aria-label\s*=|aria-labelledby\s*=|\btitle\s*=', re.I)
 FIELD = re.compile(r'<(input|select|textarea)\b([^>]*)>', re.I)
 LABEL_FOR = re.compile(r'''<label\b[^>]*\bfor\s*=\s*["']?([\w$\-{}.]+)''', re.I)
 NON_INTERACTIVE = re.compile(
     r'<(div|span|li|td|th|p|svg|g|rect|circle|path|polygon|img|canvas|section|article)\b([^>]*)>', re.I)
-ROLE_OK = re.compile(r'''role\s*=\s*["']?(?:button|option|radio|checkbox|tab|link|menuitem)''', re.I)
 MADE = re.compile(
     r'''(?:const|let|var)\s+(\w+)\s*=\s*document\.createElement\(\s*['"](?:div|span|li|td|p|g|rect|circle|path)['"]\s*\)''')
 HTML_OUT = re.compile(r'''output\s*:\s*['"]html['"]''')
@@ -95,7 +95,8 @@ def faults(src):
         if NAME.search(attrs) or re.sub(r'<[^>]*>', '', inner).strip() or '${' in inner:
             continue
         bid = re.search(r'''\bid\s*=\s*["']([\w\-]+)["']''', attrs)
-        if bid and len(re.findall(r'''['"#]%s\b''' % re.escape(bid.group(1)), s)) > 0:
+        elsewhere = s[:m.start()] + s[m.end():]    # the button's own id="..." is not the script naming it
+        if bid and re.search(r'''['"#]%s\b''' % re.escape(bid.group(1)), elsewhere):
             continue    # filled at run time: the script names this button's id
         out['b'].append(line_of(s, m.start()))
     labelled = set(LABEL_FOR.findall(s))
@@ -114,13 +115,12 @@ def faults(src):
         out['b'].append(line_of(s, m.start()))
     for m in NON_INTERACTIVE.finditer(s):
         attrs = m.group(2)
-        if re.search(r'\bonclick\s*=', attrs, re.I) and not re.search(r'tabindex\s*=', attrs, re.I) \
-                and not ROLE_OK.search(attrs):
+        if re.search(r'\bonclick\s*=', attrs, re.I) and not re.search(r'tabindex\s*=', attrs, re.I):
             out['c'].append(line_of(s, m.start()))
     for m in MADE.finditer(s):
         v, window = m.group(1), s[m.end():m.end() + 900]
         clicked = re.search(r'''\b%s\.(?:onclick|onpointerdown|onmousedown)\s*=|\b%s\.addEventListener\(\s*['"](?:click|pointerdown|mousedown)''' % (v, v), window)
-        reachable = re.search(r'''\b%s\.(?:tabIndex\s*=|setAttribute\(\s*['"](?:tabindex|role))|\b%s\.role\s*=''' % (v, v), window)
+        reachable = re.search(r'''\b%s\.(?:tabIndex\s*=|setAttribute\(\s*['"]tabindex)''' % v, window)
         if clicked and not reachable:
             out['c'].append(line_of(s, m.start()))
     return out
@@ -236,6 +236,13 @@ def selftest():
     case('an empty button the script fills passes',
          LIVE_OK + '<button id="nextBtn"></button><script>document.getElementById("nextBtn").textContent="Next";</script>',
          [], False)
+    case('PLANT (a): only an assertive alert is not marking feedback', '<div role="alert" aria-live="assertive"></div>', [], True)
+    case('PLANT (b): an empty button with an id the script never names', LIVE_OK + '<button id="zz"></button>', [], True)
+    case('PLANT (c): an onclick div with a role and no tabindex', LIVE_OK + '<div role="button" onclick="x()">B</div>', [], True)
+    case('PLANT (c): a created div given a role and a click, no tabIndex',
+         LIVE_OK + "<script>const t=document.createElement('div');t.setAttribute('role','button');t.addEventListener('click',go);</script>",
+         [], True)
+    case('a status region counts', '<div role="status"></div>', [], False)
     case('a comment is ignored', LIVE_OK + '<!-- <div onclick="x()"></div> -->', [], False)
     case('a listed page that fails warns, not fails', '<button></button>', [PAGE], False)
     case('PLANT: adding to the warn list fails (shrink-only)', '<button></button>', [PAGE], True, base=[])
