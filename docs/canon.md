@@ -1776,7 +1776,7 @@ hub's own title), every `a.back-link` goes to that hub and reads "← Back to <l
 in `sessionStorage`, so a reload or a `?level=` switch keeps it. Opened directly, from another site or from another game,
 nothing changes: every link stays exactly as written. Nothing is sent anywhere. Other scripts read `window.MaffsNav`
 (`backHref`, `backLabel`, `shortLabel`): `stage-exit.js` gives its row link and HUD home link the hub, in its short form
-("← OP for Secondary", as its "← Games" is short: STAGE-EXIT-LABEL). No game's header or back-link markup is edited.
+("← OP for Secondary", as its "← Games" is short: STAGE-EXIT-LABEL). No game's header or back-link markup is edited, except that 14 games whose link was `<a class="back">` (differentiation-duel, distinctly-average, factor-race, fraction-equivalence, index-laws, integration-duel, log-laws, modular-battle, percentage-flip, prime-factorisation, quadratic-factoriser, split-it, suvat, trig-worms) now carry `class="back back-link"` (BACK-LINK-CLASS, 24 Dec 2026), so site-nav.js and stage-exit.js see them; their own `.back` look is unchanged.
 
 **The margin logo.** A MaffsGames logo (`schools/assets/favicon.svg`, the mark on its navy tile, one of check-logo.py's registered copies) links to "/",
 fixed top left, named "MaffsGames home". It shows only while nothing the page paints comes within its clear space
