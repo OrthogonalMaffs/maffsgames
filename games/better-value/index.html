@@ -203,6 +203,17 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .header-div,.header-title{display:none}
 .header-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
 }
+/* Aa on a phone (AA-COMPACT, 24 Dec 2026; Jon's ruling (1) of 18 Dec 2026): after a wrong answer, Next ends above the fold
+   at 375x667. The header keeps one row (the back link's arrow and word at 15px, so OpenDyslexic's spacing no longer wraps
+   Aa and the score onto a second row), and the spacing above and around the working is trimmed. The reason, both cards'
+   words and every 44px target are unchanged. */
+@media(max-width:480px){
+body.accessible .header .stage-exit-row a.back-link{font-size:15px}
+body.accessible #gameScreen.show-working{padding-top:4px}
+body.accessible #gameScreen.show-working .conclusion-card{padding:7px 12px}
+body.accessible #gameScreen.show-working .explanation-panel{padding:7px 14px;margin-bottom:0}
+body.accessible #gameScreen.show-working #nextMount .maffs-next{margin-top:6px}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
