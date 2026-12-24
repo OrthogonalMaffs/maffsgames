@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Screen reader and keyboard (every game page has a polite live region, a name on every button and input, keyboard-usable answer controls, KaTeX with MathML; NOT_YET lists the pages still to fix and only shrinks; four plants) | --selftest && --check
+# ci-line: Screen reader and keyboard (every game page has a polite live region, a name on every button and input, keyboard-usable answer controls, KaTeX with MathML; scripts/screen-reader-warn.json lists the pages still to fix and only shrinks; four plants) | --selftest && --check
 # ci-deps: games/ schools/assets/
 # ci-deps: per-page
 """Can a screen-reader and keyboard user play every game?
