@@ -1,18 +1,18 @@
 {
- "as_of": "2026-12-23T22:09:50Z",
+ "as_of": "2026-12-24T12:46:34Z",
  "games": {
-  "3-gon-line-up": 78,
-  "52dle": 58,
-  "angle-ace": 92,
+  "3-gon-line-up": 118,
+  "52dle": 59,
+  "angle-ace": 117,
   "as-you-can-see": 157,
-  "bearing-blitz": 123,
+  "bearing-blitz": 130,
   "better-value": 40,
   "binomial-blaster": 19,
   "boolean-blitz": 33,
   "bracket-factor": 12,
   "cast-away": 157,
   "chart-interrogator": 35,
-  "circle-theorem-spotter": 634,
+  "circle-theorem-spotter": 635,
   "complex-converter": 26,
   "component-crusher": 2,
   "coordinate-geometry-dash": 36,
@@ -30,7 +30,7 @@
   "eigenvalue-extractor": 3,
   "eigenvector-engine": 62,
   "equation-builder": 27,
-  "equatle": 355,
+  "equatle": 357,
   "escape-big-school-begins": 1318,
   "escape-canteen-hack": 244,
   "escape-car-trap": 201,
@@ -71,7 +71,7 @@
   "i-dropped-my-ice-cream": 125,
   "i-found-a-mark": 255,
   "index-laws": 579,
-  "integration-duel": 123,
+  "integration-duel": 152,
   "its-a-sine": 75,
   "its-just-base-60-bruv": 133,
   "its-on-sale": 59,
@@ -87,7 +87,7 @@
   "negative-number-line": 812,
   "new-shapes": 35,
   "normal-navigator": 17,
-  "percentage-flip": 490,
+  "percentage-flip": 509,
   "possibly-maybe": 20,
   "prime-factorisation": 171,
   "prime-or-composite": 2392,
@@ -134,5 +134,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44854
+ "total": 44978
 }
