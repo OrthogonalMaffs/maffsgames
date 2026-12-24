@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-24T12:46:34Z",
+ "as_of": "2026-12-24T22:10:38Z",
  "games": {
   "3-gon-line-up": 118,
   "52dle": 59,
@@ -30,7 +30,7 @@
   "eigenvalue-extractor": 3,
   "eigenvector-engine": 62,
   "equation-builder": 27,
-  "equatle": 357,
+  "equatle": 367,
   "escape-big-school-begins": 1318,
   "escape-canteen-hack": 244,
   "escape-car-trap": 201,
@@ -60,14 +60,14 @@
   "formula-unlocked": 220,
   "four-quadrant-explorer": 1016,
   "fraction-equivalence": 485,
-  "free-daily-pizza": 817,
+  "free-daily-pizza": 824,
   "given-that": 219,
   "gradient-hunter": 1,
   "graph-transformer": 198,
   "growth-and-decay": 69,
   "hc-factor": 24,
   "higher-power": 211,
-  "how-many-parts": 93,
+  "how-many-parts": 97,
   "i-dropped-my-ice-cream": 125,
   "i-found-a-mark": 255,
   "index-laws": 579,
@@ -103,7 +103,7 @@
   "seven-bridges": 448,
   "shape-shifter": 101,
   "simultaneous-solver": 59,
-  "six-sevens-bruv": 4782,
+  "six-sevens-bruv": 4849,
   "some-thingies": 1537,
   "split-it": 1225,
   "spot-the-error": 96,
@@ -125,7 +125,7 @@
   "trig-worms": 7,
   "truth-buster": 146,
   "truth-will-set-you-free": 9,
-  "unit-converter": 529,
+  "unit-converter": 530,
   "venn-diagrams-again": 58,
   "who-ate-all-the-pies": 69,
   "whose-side-are-you-on": 1341,
@@ -134,5 +134,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 44978
+ "total": 45067
 }
