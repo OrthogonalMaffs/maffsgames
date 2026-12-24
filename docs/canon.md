@@ -1469,6 +1469,9 @@ known-failures list (§7.6.1).
   §7.6.1 governs the narrow screen. On a 1280 × 720 laptop a median item's Next sits at 931px against a
   680px fold even without the card (outside this rule; recorded, not fixed).
 
+### 7.6.3 Screen readers and keyboards (SCREEN-READER, Jon, 18 Dec 2026; the check, 24 Dec 2026)
+Visually impaired students use their own screen readers (VoiceOver, TalkBack, NVDA, JAWS); the site works with them and adds no voice of its own. Every game page has: **(a)** a polite live region (`aria-live="polite"`, or `role="status"`) that receives the marking feedback ("Correct", "Not quite" and the reason); **(b)** a name on every button and input (text, `aria-label`, `aria-labelledby`, `title`, or a `<label>`; a placeholder is not a name); **(c)** every answer control reachable and usable from the keyboard (a real `<button>` or `<input>`, or a `role` and `tabindex` with Enter and Space handled); **(d)** KaTeX left on its default output, so its MathML is present (never `output:'html'`). `scripts/check-screen-reader.py` (CI) reads (a) to (d) from each game page, with the warn-first list `scripts/screen-reader-warn.json` (shrink-only, canon 7.8.4); it is a static read, so a passing page still gets the occasional listening test. The fix batches (5-8 games a PR, easiest first) remove each page from the list and fix a shared shape in its shared asset, once. No spoken audio is added, no visual change except missing focus outlines, and the maths is never simplified.
+
 ## 7.5 Theme
 
 **Every game takes one register (Jon's ruling, 2 Oct 2026).** It replaces the three-row table
