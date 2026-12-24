@@ -113,6 +113,7 @@ GAME = 'games/angle-ace/index.html'            # a centred-column game OP for Se
 # The browser cases open synthetic pages, not real games: every game migrates to the stage-exit control ("← Games") and
 # would fail the plain-back-link cases the day it does (EXIT-CONTROL, #1227). Same centred 760 px column and old-style link.
 FIXTURE = 'scripts/fixtures/nav-game.html'
+BARE_BACK = 'scripts/fixtures/nav-bare-back.html'     # SITE-NAV-BARE-BACK: two bare back links, a long one and a .back-text one
 OTHER_GAME = 'scripts/fixtures/nav-other-game.html'    # the page a student comes from when they go game to game
 STAGE_GAME = 'games/free-daily-pizza/index.html'   # stage-exit, with a HUD; Essentials links it
 STAGE_HUB = 'essentials/index.html'
@@ -500,6 +501,16 @@ def browser_faults(swap=None, only=None, js_swap=None):
                 if page.evaluate(LINKS_JS) != got:
                     faults.append('from /op/, then ?level=ks3: %s back links are %s' % (FIXTURE, page.evaluate(LINKS_JS)))
                 ctx.close()
+            if want('bare'):
+                ctx = context(viewport={'width': 1280, 'height': 800})
+                page = ctx.new_page()
+                open_from(page, HUB_PAGE, url_path(BARE_BACK))
+                got = page.evaluate('() => Object.fromEntries([...document.querySelectorAll("a.back-link")].map(a => [a.id, [a.getAttribute("href"), a.textContent.trim(), a.getAttribute("aria-label")]]))')
+                want_links = {'bare1': ['/op/', '← Back', 'Back to OP for Secondary'], 'bare2': ['/op/', '← BACK', 'Back to OP for Secondary'],
+                              'long': ['/op/', '← Back to OP for Secondary', None], 'span': ['/op/', '← Back to OP for Secondary', None]}
+                if got != want_links:
+                    faults.append('bare: from /op/: %s back links are %s, not %s' % (BARE_BACK, got, want_links))
+                ctx.close()
             if want('direct'):
                 written = as_written(swap.get(url_path(FIXTURE), read(FIXTURE)))
                 ctx = context(viewport={'width': 1280, 'height': 800})
@@ -855,6 +866,11 @@ def selftest():
     hit = [f for f in got if f.startswith('from /op/')]
     print('  self-test back links not relinked from a hub   %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED ***'))
     fails += [] if hit else ['back links not relinked passed']
+    rewrites = js.replace("      if (!span && /^back$/i.test(a.textContent.replace(/^\\s*←/, '').trim())) {", "      if (false) {", 1)
+    got = browser_faults(only={'bare'}, js_swap={'/schools/assets/site-nav.js': rewrites}) if rewrites != js else []
+    hit = [f for f in got if f.startswith('bare: from /op/')]
+    print('  self-test a bare "← Back" rewritten            %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED *** %s' % got[:1]))
+    fails += [] if hit else ['a bare back link rewritten passed']
     dropped = js.replace('      nav.backHref = hub + classFragment(hub);\n', '      nav.backHref = hub;\n', 1)
     got = browser_faults(only={'class'}, js_swap={'/schools/assets/site-nav.js': dropped}) if dropped != js else []
     hit = [f for f in got if 'opened from /class/#Example' in f and 'not /class/#Example' in f]
