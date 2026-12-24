@@ -208,11 +208,14 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
    Aa and the score onto a second row), and the spacing above and around the working is trimmed. The reason, both cards'
    words and every 44px target are unchanged. */
 @media(max-width:480px){
+body.accessible .header{padding-top:4px;padding-bottom:4px}
 body.accessible .header .stage-exit-row a.back-link{font-size:15px}
 body.accessible #gameScreen.show-working{padding-top:4px}
-body.accessible #gameScreen.show-working .conclusion-card{padding:7px 12px}
-body.accessible #gameScreen.show-working .explanation-panel{padding:7px 14px;margin-bottom:0}
-body.accessible #gameScreen.show-working #nextMount .maffs-next{margin-top:6px}
+body.accessible #gameScreen.show-working .conclusions-grid{gap:4px;margin-bottom:6px}
+body.accessible #gameScreen.show-working .conclusion-card{padding:6px 12px}
+body.accessible #gameScreen.show-working .explanation-panel{padding:6px 14px;margin-bottom:0}
+body.accessible #gameScreen.show-working .explanation-label{margin-bottom:2px}
+body.accessible #gameScreen.show-working #nextMount .maffs-next{margin-top:3px}
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
