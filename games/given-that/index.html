@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -52,7 +52,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .progress-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.3s}
 
 /* Screens */
-.screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
+.screen{display:none;margin:0 auto;padding:32px 20px}
 .screen.active{display:block}
 
 /* Start screen */
@@ -226,7 +226,7 @@ body.accessible .question-text .q-prec{display:block;line-height:1.6;margin-top:
 .tree-row.highlighted .tree-count{border-color:var(--accent);border-width:2px}
 @media(prefers-reduced-motion:reduce){.tree-row{transition:none !important}}
 @media(min-width:900px){
-#gameScreen{max-width:1200px;padding-top:18px}
+#gameScreen{padding-top:18px}
 .gt-play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
 .gt-play .data-container{margin-bottom:0;padding:16px}
 .question-header{margin-bottom:12px}
