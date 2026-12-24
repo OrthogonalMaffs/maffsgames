@@ -72,32 +72,3 @@ AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no
 
 "Push the beads, then press the tick." is now a teacher-mood recording (914383f1fef284e3.mp3, one line, under a penny, Jon signed in and out of Google for it); tools/voice/generate.py's strings() includes it and voice/index.json names it. verify-lend-me-a-fiver.py's exemption comment is gone and its timing test now releases two recordings and leaves the instruction playing. No wording changed. Jon is signed out (credentials revoked).
 
-## 2026-12-22 (home): WELLINGTON-ROOM, Don't Melt the Wellington merges UNLISTED (branch claude/wellington-room)
-
-- Contract saved at docs/handover/contracts/2026-12-21-wellington-room.md. New room escape-rooms/dont-melt-the-wellington/ (room.js, index.html, teacher.html), the three pictures from origin/art/dont-melt-the-wellington (checked: no lettering, no people; the art branch is left for Jon), docs/lock-bank-batch14.txt, the three locks in gen-escape-variants.py and escape_set_checks.py (check_wellington), variants.json regenerated (9 mushroom sets, 7 oven, 10 timer; the other rooms' libraries unchanged), canon §11.1 row, sitemap, hub card, /updates/ line, data/games.json rooms entry, schools/assets/launch-dates.json line (check-ugh-stats fails a room without one), docs/audits/findings/dont-melt-the-wellington.yml.
-- Results: check-escape-rooms 470 of 630 joint draws VALID, rating ★ Warm-up; check-lock-bank, check-meta, check-canon-rooms, test-escape-{dial,keypad,setcodes,rating,art,credit,analytics,order,times,format} pass. Played end to end at 390x844 and 1280x800 (every lock's miss and second miss, then the answer, then the win screen): no sideways scroll, no unfilled token, the teacher page fits at 390.
-- Where the build departs from the contract's text, and why: (1) the draft's &deg; and &rsquo; in the keypad label and the win and fail alt texts are written as real characters (° and ’), because the engine escapes those slots and would print the entity; no wording changed. (2) Room meta (title, description) follows data/games.json, which check-meta enforces: search_phrase "Recipe Maths", topics "scaling a recipe, temperature conversion and cooking times" (the checker lowercases a capital mid-phrase, so "Celsius to Fahrenheit" cannot go there); the premise copy is on the hub card. (3) No front-page card: check-escape-rooms allows exactly three, one per star band, so the room is counted ("15 escape rooms", the band's count, lede and button) but not featured. (4) Lock ids: wellington-scale-mushrooms, wellington-oven-temperature, wellington-bake-time. The /updates/ line is dated 21 Dec; change it if the merge lands later.
-- Open (superseded, see the unlisted entry line): Project Claude's "#N approved", then a decisions.md line with the preview link for Jon to play; merge on his word. tools/pack-generator is untouched (a pack is a later item).
-- Unlisted shape (Jon via Project Claude, 22 Dec): noindex on index.html and teacher.html, no hub card, front-page card, sitemap url or /updates/ line; counts stay 14; canon row "Unlisted"; scripts/check-canon-rooms.py now knows Unlisted (no hub card, page noindex; 3 selftest plants). The lock mu rule is b > a. WELLINGTON-LIST (after Jon plays it) has its markup in the contract file's last amendment; the listed files are at 425256f.
-
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 9 (branch claude/question-id-batch-9)
-
-- Nine more pages name their question (13 to 4 on the warn list). question_id: glorious-gantt (scenario id + node, e.g. CM_A1:e3), graph-sketcher (scenario id + question number), tax-theft (step id + the salary shown), the-perfect-prank (lock id), truth-will-set-you-free (index in the question library), who-ate-all-the-pies (stage:slot, the template), the-6-ps (its bank question id). question_text (hashed, never sent): trig-worms (the stem as shown), y-so-steep (the generator's item key + step id, because keys can pass 40 characters and Stage 2's stems repeat).
-- Left on the warn list, with reasons: trig-wars (a question is a shot; the only text would be the student's angle and power), prisoners-dilemma (a round has no question), just-pythag-it-bruv (rounds 1-2 print no stem or id), escape-rooms/assets/engine.js.
-- verify-who-ate-all-the-pies.py allows question_id; verify-y-so-steep.py allows question_id and question_text.
-- play-answer-paths.py cannot play glorious-gantt, the-perfect-prank or who-ate-all-the-pies (same unedited); y-so-steep also times out (not tested unedited).
-
-## 2026-12-21 (home): CALC-SKILLS 2 of 2 (branch claude/calc-skills-2)
-
-- Table mode (f(x) table from a Start, End and Step; f(x) beside g(x)) and Statistics mode (mean and standard deviation of a list; from a frequency table) added to /calculator-skills/: four walkthroughs, banks of 95 and 80 generated questions (Fractions, nothing rounded until the end). Still unlisted, every walkthrough still verified:false.
-- verify-calculator-skills.py recomputes every Table and Statistics answer from the printed question, checks the example numbers on each results screen, plays every topic at 375 px; 10 planted faults caught.
-- Jon, January: check all six walkthroughs on the fx-85GT CW (the Table g(x) setting is one of them), then set verified:true, list, add the /updates/ line.
-
-## 2026-12-21 (home): CALC-SKILLS 1 of 2 (branch claude/calc-skills-1)
-
-- /calculator-skills/ (noindex, unlisted, off every list): pick fx-83GT CW / fx-85GT CW, then the Set-up check topic: two walkthroughs on our own drawn calculator (schools/assets/calc-sim.js, .css) and a practice round of 10 from a 96-question generated bank (calc-skills-data.js, page logic calc-skills.js). Table and Statistics are PR 2.
-- Every walkthrough is verified:false with a note of what it assumes (key places, the SETTINGS key, the angle indicator are assumed: the guide shows keys as pictures). Jon checks each on his fx-85GT CW in January; only then set verified:true and list. verify-calculator-skills.py fails a listed page with an unverified walkthrough.
-- Page is not a game: no roster row. Plumbing: check-publish-scope SITE, ci-deps KNOWN_TOP, site-nav HUBS. No /updates/ line till listed.
-
-
-
