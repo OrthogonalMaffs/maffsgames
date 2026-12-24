@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Site navigation (back link to the hub the student came from, kept on reload and level switch, as written otherwise; stage-exit's row and HUD agree; the class page's name carried there and back; the margin logo only where it fits; planted faults caught) | --selftest && --check
-# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/suvat/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
+# ci-deps: schools/assets/site-nav.js schools/assets/stage-exit.js schools/assets/favicon.svg class/index.html schools/assets/kids-look.js scripts/apply-class-page.py games/sums-in-disguise/index.html games/some-thingies/index.html games/angle-ace/index.html scripts/fixtures/nav-game.html scripts/fixtures/nav-other-game.html games/free-daily-pizza/index.html games/52dle/index.html games/chart-interrogator/index.html op/index.html essentials/index.html games/scale-factor-scaling/index.html games/boolean-blitz/index.html .claude/rules/game-roster.md scripts/apply-site-nav.py scripts/check-start-mount.py
 """Site navigation (contract SITE-NAV, Jon 21 Nov 2026; canon §7.5.8): schools/assets/site-nav.js.
 
     python scripts/check-site-nav.py --static     # the static rule (check-site.py runs this in its site-wide part)
@@ -128,7 +128,7 @@ TITLE_GOES_DARK = TITLE_GOES
 # case would fail the day the page migrates. At 1920 the margin is 410 px whatever the page's column.
 TITLE_VP = (1920, 1080)
 DARK_BODY_CSS = 'body{background:#0b1220 !important;color:#e5e7eb !important}'
-NO_BACK_LINK_GAME = 'games/suvat/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
+NO_BACK_LINK_GAME = 'games/boolean-blitz/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
 PHONE = (360, 640)                             # the small phone every hub label must fit on one line at
 CLASS_PAGE = '/class/'                         # the class page (contract CLASS-PAGE): the documented example is #Example
 # The child-look games the class page lists, named here so scripts/ci-deps.py selects this check for each; held equal to
