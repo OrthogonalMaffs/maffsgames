@@ -205,6 +205,8 @@ body.accessible p,body.accessible .q-scenario,body.accessible .calc-prompt,body.
 
 /* KaTeX sizing */
 .katex{font-size:1em !important}
+/* EXIT-CONTROL: in Aa on a phone the header's back link was one short link; with Exit game beside Games the pair is wider than the header holds, so in play the header keeps Exit game only, smaller (Games is on the start and results screens). */
+@media (max-width:420px){body.accessible:has(#gameScreen.active) .stage-exit-row a.back-link{display:none}body.accessible .stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -236,6 +238,8 @@ body.accessible p,body.accessible .q-scenario,body.accessible .calc-prompt,body.
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Screening Room"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -1091,6 +1095,9 @@ var endGame = MaffsLock.finishOnce(function () {
 
   show('endScreen');
 });
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+function exitGame() { MaffsLock.newSession(); backToStart(); }
 
 function backToStart() {
   show('startScreen');
