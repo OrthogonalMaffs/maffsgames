@@ -44,7 +44,10 @@
    "measured": {
     "how": "ROUTES in check-large-screen.py",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -61,9 +64,9 @@
      null
     ],
     "variants": [],
-    "sessions": 3,
-    "questions": 53,
-    "answers": 53,
+    "sessions": 12,
+    "questions": 212,
+    "answers": 212,
     "wrong_answers": 0,
     "tallest": {
      "what": "the answer controls",
@@ -78,9 +81,9 @@
      "start": null
     },
     "aa": {
-     "sessions": 3,
-     "questions": 53,
-     "answers": 53,
+     "sessions": 12,
+     "questions": 212,
+     "answers": 212,
      "wrong_answers": 0,
      "tallest": {
       "what": "the answer controls",
@@ -110,6 +113,16 @@
     [
      "width",
      "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
      480.0
     ],
     [
@@ -126,7 +139,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -144,14 +160,14 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 60,
-    "answers": 60,
-    "wrong_answers": 60,
+    "sessions": 24,
+    "questions": 240,
+    "answers": 240,
+    "wrong_answers": 240,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 1,
+     "seed": 2,
      "window": [
       1280,
       720
@@ -161,10 +177,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 60,
-     "answers": 60,
-     "wrong_answers": 60,
+     "sessions": 24,
+     "questions": 240,
+     "answers": 240,
+     "wrong_answers": 240,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
@@ -244,7 +260,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1745,
+     1969
     ],
     "heights": [
      720,
@@ -265,10 +284,10 @@
      null
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 480,
-    "answers": 480,
-    "wrong_answers": 480,
+    "sessions": 96,
+    "questions": 1920,
+    "answers": 1920,
+    "wrong_answers": 1920,
     "tallest": {
      "what": "Next after an answer",
      "question": 19,
@@ -282,10 +301,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 24,
-     "questions": 480,
-     "answers": 480,
-     "wrong_answers": 480,
+     "sessions": 96,
+     "questions": 1920,
+     "answers": 1920,
+     "wrong_answers": 1920,
      "tallest": {
       "what": "Next after an answer",
       "question": 19,
@@ -345,7 +364,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1920,
+     2560
     ],
     "heights": [
      720,
@@ -363,14 +385,14 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 60,
-    "answers": 58,
-    "wrong_answers": 58,
+    "sessions": 24,
+    "questions": 240,
+    "answers": 232,
+    "wrong_answers": 232,
     "tallest": {
      "what": "the answer controls",
      "question": 1,
-     "seed": 2,
+     "seed": 3,
      "window": [
       1280,
       720
@@ -380,10 +402,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 60,
-     "answers": 58,
-     "wrong_answers": 58,
+     "sessions": 24,
+     "questions": 240,
+     "answers": 232,
+     "wrong_answers": 232,
      "tallest": {
       "what": "the answer controls",
       "question": 1,
@@ -438,7 +460,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -456,31 +481,31 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 18,
-    "answers": 18,
-    "wrong_answers": 18,
+    "sessions": 24,
+    "questions": 72,
+    "answers": 72,
+    "wrong_answers": 72,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 2,
+     "seed": 1,
      "window": [
       1280,
-      720
+      801
      ],
      "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 18,
-     "answers": 18,
-     "wrong_answers": 18,
+     "sessions": 24,
+     "questions": 72,
+     "answers": 72,
+     "wrong_answers": 72,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
-      "seed": 3,
+      "seed": 1,
       "window": [
        1280,
        720
@@ -536,7 +561,11 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1920,
+     2226,
+     2560
     ],
     "heights": [
      720,
@@ -554,16 +583,16 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 216,
-    "answers": 216,
-    "wrong_answers": 216,
+    "sessions": 30,
+    "questions": 1080,
+    "answers": 1080,
+    "wrong_answers": 1080,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
      "seed": 2,
      "window": [
-      1280,
+      1366,
       720
      ],
      "level": "core",
@@ -571,10 +600,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 216,
-     "answers": 216,
-     "wrong_answers": 216,
+     "sessions": 30,
+     "questions": 1080,
+     "answers": 1080,
+     "wrong_answers": 1080,
      "tallest": {
       "what": "Next after an answer",
       "question": 26,
@@ -634,7 +663,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -655,10 +687,10 @@
      "B60.ui.start('stage-4')"
     ],
     "variants": [],
-    "sessions": 24,
-    "questions": 240,
-    "answers": 240,
-    "wrong_answers": 240,
+    "sessions": 96,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
     "tallest": {
      "what": "Next after an answer",
      "question": 7,
@@ -667,15 +699,15 @@
       1280,
       720
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": "B60.ui.start('stage-3')"
     },
     "aa": {
-     "sessions": 24,
-     "questions": 240,
-     "answers": 240,
-     "wrong_answers": 240,
+     "sessions": 96,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
@@ -760,7 +792,10 @@
    "measured": {
     "how": "ROUTES in check-large-screen.py",
     "widths": [
-     1280
+     1280,
+     1366,
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -796,10 +831,10 @@
      "DDX.ui.start('pro-stage-9')"
     ],
     "variants": [],
-    "sessions": 216,
-    "questions": 1728,
-    "answers": 1728,
-    "wrong_answers": 1728,
+    "sessions": 864,
+    "questions": 6912,
+    "answers": 6912,
+    "wrong_answers": 6912,
     "tallest": {
      "what": "Next after an answer",
      "question": 7,
@@ -813,10 +848,10 @@
      "start": "DDX.ui.start('pro-stage-2')"
     },
     "aa": {
-     "sessions": 216,
-     "questions": 1728,
-     "answers": 1728,
-     "wrong_answers": 1728,
+     "sessions": 864,
+     "questions": 6912,
+     "answers": 6912,
+     "wrong_answers": 6912,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
@@ -876,7 +911,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -897,10 +935,10 @@
      "IOS.ui.start(5, true)"
     ],
     "variants": [],
-    "sessions": 15,
-    "questions": 150,
-    "answers": 150,
-    "wrong_answers": 150,
+    "sessions": 60,
+    "questions": 600,
+    "answers": 600,
+    "wrong_answers": 600,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
@@ -914,10 +952,10 @@
      "start": "IOS.ui.start(5, true)"
     },
     "aa": {
-     "sessions": 15,
-     "questions": 150,
-     "answers": 150,
-     "wrong_answers": 150,
+     "sessions": 60,
+     "questions": 600,
+     "answers": 600,
+     "wrong_answers": 600,
      "tallest": {
       "what": "Next after an answer",
       "question": 9,
@@ -936,7 +974,7 @@
   },
   "games/equatle/index.html": {
    "need": 691,
-   "need_aa": 686,
+   "need_aa": 681,
    "thresholds": [
     [
      "height",
@@ -992,7 +1030,10 @@
    "measured": {
     "how": "ROUTES in check-large-screen.py",
     "widths": [
-     1280
+     1280,
+     1366,
+     1536,
+     1600
     ],
     "heights": [
      720,
@@ -1011,8 +1052,8 @@
      null
     ],
     "variants": [],
-    "sessions": 12,
-    "questions": 72,
+    "sessions": 48,
+    "questions": 288,
     "answers": 0,
     "wrong_answers": 0,
     "tallest": {
@@ -1023,13 +1064,13 @@
       1280,
       741
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 12,
-     "questions": 72,
+     "sessions": 48,
+     "questions": 288,
      "answers": 0,
      "wrong_answers": 0,
      "tallest": {
@@ -1101,7 +1142,10 @@
    "measured": {
     "how": "ROUTES in check-large-screen.py",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -1121,10 +1165,10 @@
      "G3.ui.start('stage-4')"
     ],
     "variants": [],
-    "sessions": 12,
-    "questions": 96,
-    "answers": 96,
-    "wrong_answers": 96,
+    "sessions": 48,
+    "questions": 384,
+    "answers": 384,
+    "wrong_answers": 384,
     "tallest": {
      "what": "the answer controls",
      "question": 1,
@@ -1138,10 +1182,10 @@
      "start": "G3.ui.start('stage-1')"
     },
     "aa": {
-     "sessions": 12,
-     "questions": 96,
-     "answers": 96,
-     "wrong_answers": 96,
+     "sessions": 48,
+     "questions": 384,
+     "answers": 384,
+     "wrong_answers": 384,
      "tallest": {
       "what": "the answer controls",
       "question": 1,
@@ -1159,8 +1203,8 @@
    }
   },
   "games/six-sevens-bruv/index.html": {
-   "need": 707,
-   "need_aa": 884,
+   "need": 672,
+   "need_aa": 865,
    "thresholds": [
     [
      "height",
@@ -1201,7 +1245,12 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600,
+     1765,
+     1920
     ],
     "heights": [
      720
@@ -1219,10 +1268,10 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 120,
-    "answers": 120,
-    "wrong_answers": 120,
+    "sessions": 36,
+    "questions": 720,
+    "answers": 720,
+    "wrong_answers": 720,
     "tallest": {
      "what": "Next after an answer",
      "question": 6,
@@ -1236,10 +1285,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 120,
-     "answers": 120,
-     "wrong_answers": 120,
+     "sessions": 36,
+     "questions": 720,
+     "answers": 720,
+     "wrong_answers": 720,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
@@ -1294,7 +1343,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -1312,27 +1364,27 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 270,
-    "answers": 270,
-    "wrong_answers": 214,
+    "sessions": 24,
+    "questions": 1080,
+    "answers": 1080,
+    "wrong_answers": 856,
     "tallest": {
      "what": "Next after an answer",
      "question": 16,
      "seed": 1,
      "window": [
-      1280,
+      1366,
       720
      ],
-     "level": "ks3",
+     "level": "year6",
      "variant": null,
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 270,
-     "answers": 270,
-     "wrong_answers": 214,
+     "sessions": 24,
+     "questions": 1080,
+     "answers": 1080,
+     "wrong_answers": 856,
      "tallest": {
       "what": "Next after an answer",
       "question": 16,
@@ -1392,7 +1444,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -1411,10 +1466,10 @@
      null
     ],
     "variants": [],
-    "sessions": 12,
-    "questions": 636,
-    "answers": 636,
-    "wrong_answers": 636,
+    "sessions": 48,
+    "questions": 2544,
+    "answers": 2544,
+    "wrong_answers": 2544,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
@@ -1428,10 +1483,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 12,
-     "questions": 636,
-     "answers": 636,
-     "wrong_answers": 636,
+     "sessions": 48,
+     "questions": 2544,
+     "answers": 2544,
+     "wrong_answers": 2544,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
@@ -1486,7 +1541,11 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1536,
+     1600
     ],
     "heights": [
      720
@@ -1508,13 +1567,13 @@
      "document.getElementById('dailyBtn').click();"
     ],
     "variants": [],
-    "sessions": 30,
-    "questions": 540,
-    "answers": 540,
-    "wrong_answers": 540,
+    "sessions": 150,
+    "questions": 2700,
+    "answers": 2700,
+    "wrong_answers": 2700,
     "tallest": {
      "what": "Next after an answer",
-     "question": 8,
+     "question": 2,
      "seed": 1,
      "window": [
       1280,
@@ -1522,13 +1581,13 @@
      ],
      "level": "ks3",
      "variant": null,
-     "start": "document.querySelector('.stage-btn[data-stage=\"1\"]').click(); document.getElementById('startBtn').click();"
+     "start": "document.getElementById('dailyBtn').click();"
     },
     "aa": {
-     "sessions": 30,
-     "questions": 540,
-     "answers": 540,
-     "wrong_answers": 540,
+     "sessions": 150,
+     "questions": 2700,
+     "answers": 2700,
+     "wrong_answers": 2700,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
@@ -1588,7 +1647,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -1611,10 +1673,10 @@
     "variants": [
      "kids"
     ],
-    "sessions": 30,
-    "questions": 300,
-    "answers": 300,
-    "wrong_answers": 300,
+    "sessions": 120,
+    "questions": 1200,
+    "answers": 1200,
+    "wrong_answers": 1200,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
@@ -1625,13 +1687,13 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "SID.ui.start('stage-1'); SID.ui.unmask();"
+     "start": "SID.ui.start('stage-3');"
     },
     "aa": {
-     "sessions": 30,
-     "questions": 300,
-     "answers": 300,
-     "wrong_answers": 300,
+     "sessions": 120,
+     "questions": 1200,
+     "answers": 1200,
+     "wrong_answers": 1200,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
@@ -1681,7 +1743,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -1703,8 +1768,8 @@
     "variants": [
      "pairs"
     ],
-    "sessions": 36,
-    "questions": 252,
+    "sessions": 144,
+    "questions": 1008,
     "answers": 0,
     "wrong_answers": 0,
     "tallest": {
@@ -1720,8 +1785,8 @@
      "start": null
     },
     "aa": {
-     "sessions": 36,
-     "questions": 252,
+     "sessions": 144,
+     "questions": 1008,
      "answers": 0,
      "wrong_answers": 0,
      "tallest": {
@@ -1783,7 +1848,11 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1536,
+     1600
     ],
     "heights": [
      720
@@ -1809,13 +1878,13 @@
     "variants": [
      "kids"
     ],
-    "sessions": 48,
-    "questions": 528,
-    "answers": 528,
-    "wrong_answers": 528,
+    "sessions": 240,
+    "questions": 2640,
+    "answers": 2640,
+    "wrong_answers": 2640,
     "tallest": {
      "what": "Next after an answer",
-     "question": 4,
+     "question": 1,
      "seed": 1,
      "window": [
       1280,
@@ -1823,13 +1892,13 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "ST.ui.start('main-3')"
+     "start": "ST.ui.start('pro-3')"
     },
     "aa": {
-     "sessions": 48,
-     "questions": 528,
-     "answers": 528,
-     "wrong_answers": 528,
+     "sessions": 240,
+     "questions": 2640,
+     "answers": 2640,
+     "wrong_answers": 2640,
      "tallest": {
       "what": "Next after an answer",
       "question": 4,
@@ -1889,7 +1958,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -1914,10 +1986,10 @@
      "VD.ui.start('stage-7')"
     ],
     "variants": [],
-    "sessions": 84,
-    "questions": 840,
-    "answers": 840,
-    "wrong_answers": 840,
+    "sessions": 336,
+    "questions": 3360,
+    "answers": 3360,
+    "wrong_answers": 3360,
     "tallest": {
      "what": "Next after an answer",
      "question": 3,
@@ -1931,10 +2003,10 @@
      "start": "VD.ui.start('stage-7')"
     },
     "aa": {
-     "sessions": 84,
-     "questions": 840,
-     "answers": 840,
-     "wrong_answers": 840,
+     "sessions": 336,
+     "questions": 3360,
+     "answers": 3360,
+     "wrong_answers": 3360,
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
@@ -1999,7 +2071,12 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600,
+     1651,
+     1669
     ],
     "heights": [
      720
@@ -2021,10 +2098,10 @@
      "ACS.ui.start(5)"
     ],
     "variants": [],
-    "sessions": 30,
-    "questions": 300,
-    "answers": 300,
-    "wrong_answers": 300,
+    "sessions": 180,
+    "questions": 1800,
+    "answers": 1800,
+    "wrong_answers": 1800,
     "tallest": {
      "what": "the answer controls",
      "question": 8,
@@ -2038,10 +2115,10 @@
      "start": "ACS.ui.start(3)"
     },
     "aa": {
-     "sessions": 30,
-     "questions": 300,
-     "answers": 300,
-     "wrong_answers": 300,
+     "sessions": 180,
+     "questions": 1800,
+     "answers": 1800,
+     "wrong_answers": 1800,
      "tallest": {
       "what": "the answer controls",
       "question": 8,
@@ -2059,8 +2136,8 @@
    }
   },
   "games/y-so-steep/index.html": {
-   "need": 406,
-   "need_aa": 521,
+   "need": 354,
+   "need_aa": 468,
    "thresholds": [
     [
      "height",
@@ -2116,7 +2193,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -2137,10 +2217,10 @@
      "YS.ui.start(6)"
     ],
     "variants": [],
-    "sessions": 15,
-    "questions": 126,
-    "answers": 126,
-    "wrong_answers": 126,
+    "sessions": 60,
+    "questions": 504,
+    "answers": 504,
+    "wrong_answers": 504,
     "tallest": {
      "what": "the answer controls",
      "question": 2,
@@ -2154,10 +2234,10 @@
      "start": "YS.ui.start(6)"
     },
     "aa": {
-     "sessions": 15,
-     "questions": 126,
-     "answers": 126,
-     "wrong_answers": 126,
+     "sessions": 60,
+     "questions": 504,
+     "answers": 504,
+     "wrong_answers": 504,
      "tallest": {
       "what": "the answer controls",
       "question": 2,
@@ -2217,7 +2297,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1600,
+     1669
     ],
     "heights": [
      720,
@@ -2235,10 +2318,10 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 36,
-    "answers": 36,
-    "wrong_answers": 36,
+    "sessions": 24,
+    "questions": 144,
+    "answers": 144,
+    "wrong_answers": 144,
     "tallest": {
      "what": "Next after an answer",
      "question": 2,
@@ -2252,10 +2335,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 36,
-     "answers": 36,
-     "wrong_answers": 36,
+     "sessions": 24,
+     "questions": 144,
+     "answers": 144,
+     "wrong_answers": 144,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
@@ -2330,7 +2413,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1920,
+     2560
     ],
     "heights": [
      720,
@@ -2355,10 +2441,10 @@
      "LMF.ui.nth(5)"
     ],
     "variants": [],
-    "sessions": 108,
-    "questions": 540,
-    "answers": 540,
-    "wrong_answers": 540,
+    "sessions": 432,
+    "questions": 2160,
+    "answers": 2160,
+    "wrong_answers": 2160,
     "tallest": {
      "what": "the answer controls",
      "question": 1,
@@ -2372,10 +2458,10 @@
      "start": "LMF.ui.nth(0)"
     },
     "aa": {
-     "sessions": 108,
-     "questions": 540,
-     "answers": 540,
-     "wrong_answers": 540,
+     "sessions": 432,
+     "questions": 2160,
+     "answers": 2160,
+     "wrong_answers": 2160,
      "tallest": {
       "what": "the answer controls",
       "question": 1,
@@ -2440,7 +2526,10 @@
    "measured": {
     "how": "the page's lock-hint",
     "widths": [
-     1280
+     1280,
+     1366,
+     1920,
+     2560
     ],
     "heights": [
      720
@@ -2458,16 +2547,16 @@
      null
     ],
     "variants": [],
-    "sessions": 6,
-    "questions": 108,
-    "answers": 108,
-    "wrong_answers": 108,
+    "sessions": 24,
+    "questions": 432,
+    "answers": 432,
+    "wrong_answers": 432,
     "tallest": {
      "what": "Next after an answer",
      "question": 2,
      "seed": 1,
      "window": [
-      1280,
+      1366,
       720
      ],
      "level": "gcse",
@@ -2475,10 +2564,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 6,
-     "questions": 108,
-     "answers": 108,
-     "wrong_answers": 108,
+     "sessions": 24,
+     "questions": 432,
+     "answers": 432,
+     "wrong_answers": 432,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,

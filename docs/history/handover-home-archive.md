@@ -2,6 +2,26 @@
 
 ## Moved 2026-12-24 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
+## 2026-12-23 (home): GAME-WIDTH PR 4: the shared column reaches .screen and .game-area; sixteen games take it (branch claude/game-width-4)
+
+Project Claude's ruling (decisions.md, 23 Dec 19:45): extend the shared rule to the classes the games with no `.container` use, then the calculator games as PR 5. `schools/assets/theme.css` gains `:root[data-game-width] .screen, :root[data-game-width] .game-area { max-width: var(--game-width); margin-inline: auto; }`; `scripts/check-game-width.py` now holds `.screen` and `.game-area` as it holds `.container` and `.panel` (no max-width of their own on an opted-in page; theme.css must keep the rule; two new plants, six in all). Sixteen games opt in (data-game-width on `<html>`, the page's own max-width on `.screen` or `.game-area` removed): differentiation-duel, index-laws, integration-duel, terrible-advice, factor-race, fraction-equivalence, percentage-flip, prime-factorisation, think-of-a-number, expectation-station, equation-builder, spot-the-error, like-terms-collector, formula-plug-in, probability-pioneer, modular-battle. In the four that have a header bar capped to the game column (factor-race, fraction-equivalence, percentage-flip, prime-factorisation) the header's cap is now `var(--game-width)`, so bar and column stay level. Left out on purpose: calculator games (PR 5), width-readers and canvas games, equatle (own page width), and regression-rumble, hc-factor, boolean-blitz (their column is `.wrap` or `.game-layout`, not one of the two classes). Measured at 375, 1280, 1366, 1440 and 1920: every page's active screen is the window at 375 and 1100 px from 1280 up (1210 at 1920 on factor-race and like-terms-collector, which the large-screen layer zooms 1.1), no horizontal overflow. Those two are the only ones in data/large-screen.json; re-measured, their needs are unchanged (562/599 and 607/637), so the data file is untouched. No /updates/ line: PR 2 carried the wording for the game-width change.
+
+## 2026-12-23 (home): GAME-WIDTH PR 3, 8 more games on the shared width (branch claude/game-width-3, Shared tier)
+
+- The next plainest MIGRATED games (one .container, no canvas, no calculator dock, no script reading the window or column width): circle-theorem-spotter, prisoners-dilemma, fermi-lab, proof-builder, trig-identity-duel, probability-paradox, screening-room, dimension-checker. Each gains data-game-width and loses its own column width, exactly as in PR 2. None is in the large-screen layer's list (no remeasure), and no /updates/ line (PR 2 carried it).
+- Left for now, by survey of the 107 games still on their own width: 52dle and free-daily-pizza (own header and stage-exit HUD: a look at each first); 42 with a calculator (the dock needs its own rule at 1100px, as PR 2 found); 36 that read widths in script; 13 with a canvas; 47 with no `.container` rule of their own (game-area or screen classes: the rule does not reach them yet, a choice for review).
+- Stops at Gate green for Project Claude's "#N approved".
+
+## 2026-12-23 (home): SITE-NAV-FIXTURES: check-site-nav.py plays synthetic pages, not Angle Ace and Factor Race (branch claude/site-nav-fixtures)
+
+The cloud lane's EXIT-CONTROL (#1227) found that the check's browser cases took two real games as its "plain back link" pages, and each game's migration to the stage-exit control ("← Games") fails them. The cases now open `scripts/fixtures/nav-game.html` (a centred 760 px column, "← Back to Games", site-nav.js) and `nav-other-game.html` (the page a student comes from game to game). The static plants still read Angle Ace and the static rule is unchanged. Angle Ace and Factor Race can now join EXIT-CONTROL batches. Still real pages in the browser cases (and so a later migration risk): free-daily-pizza (stage-exit already), chart-interrogator (full-width header), 52dle, scale-factor-scaling. check-site-nav --check and --selftest pass.
+
+## 2026-12-23 (home): REKENREK-FLAKE: verify-rekenrek.py no longer leaves a flash timer running into the next step (branch claude/rekenrek-flake)
+
+The enders step called `rk.flash(2, 2, 1)` and went on; the flash's timer ends with `set(0, 0)`, which stops a nudge, so on a slow runner it landed after the later `rk.nudge(0)` and the tap read [10, 0] as a miss (main's full run 51221843428). Now the step awaits the flash and sets 0, 0 before the next one. Proved both ways with a new `slow` option that makes every timer of 5 ms or less fire 300 ms late: the old line fails ("a tap with a nudge showing gave [3, 0]"), the new one passes. The selftest now also runs the real file and the "a nudge that outlives a press" plant with slow timers (real file passes; plant caught). rekenrek.js untouched. The verifier's selftest takes about 2 minutes locally.
+
+## Moved 2026-12-24 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
 ## 2026-12-22 (home): The Bracket Factor: Calculator tag and its Essentials card
 
 Project Claude ruled `not allowed` (canon §4.4). Roster row 103 Calculator cell, the /essentials/ card (Algebra, after Like Terms Collector, spec A4, One level), check-resit-page SUITE entry and a 22 Dec /updates/ line. The game page itself is unchanged (a `not allowed` game shows no calculator badge).
