@@ -3,7 +3,7 @@
  "pages": {
   "games/maffscards/index.html": {
    "need": 535,
-   "need_aa": 540,
+   "need_aa": 557,
    "thresholds": [
     [
      "height",
@@ -19,6 +19,11 @@
      "width",
      "ge",
      640.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
     ],
     [
      "width",
