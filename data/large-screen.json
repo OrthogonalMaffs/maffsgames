@@ -830,7 +830,7 @@
   },
   "games/its-on-sale/index.html": {
    "need": 458,
-   "need_aa": 716,
+   "need_aa": 660,
    "thresholds": [
     [
      "height",
