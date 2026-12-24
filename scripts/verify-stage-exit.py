@@ -368,6 +368,42 @@ def fit_size(base, size, out):
                 br.close()
 
 
+MULTI = 'scripts/fixtures/stage-exit-multi.html'
+
+
+def multi_exit(base, slug, size, out, sources=None):
+    """STAGE-EXIT-MULTI: data-game="#screenA,#screenB" on a page with two in-play screens and no HUD. The Stages button is
+    hidden on the start screen, shown on each in-play screen, and leaving from the second screen runs the page's own path."""
+    sources = dict(sources or {})
+    sources.setdefault('page', read(os.path.join(ROOT, MULTI)))
+    where = 'multi-screen fixture %dx%d' % size
+    with sync_playwright() as pw:
+        br, page, errors = open_page(pw, base, slug, size, sources)
+        try:
+            if page.evaluate(BTN_SHOWN):
+                out.append('%s: the Exit button shows on the start screen' % where)
+            for sid, go in (('screenA', '#goA'), ('screenB', '#toB')):
+                page.evaluate("() => { MaffsLock.FRESH_MS = 0; }")
+                page.locator(go).click()
+                page.wait_for_timeout(100)
+                if not page.evaluate(BTN_SHOWN):
+                    out.append('%s: the Exit button does not show on #%s' % (where, sid))
+                if not page.evaluate("(id) => document.getElementById(id).classList.contains('stage-exit-play')", sid):
+                    out.append('%s: #%s is not marked stage-exit-play' % (where, sid))
+            if page.evaluate(BTN_SHOWN):
+                page.locator('.stage-exit-row .stage-exit-stages').click()
+                page.wait_for_timeout(100)
+            if page.evaluate("() => window.__left || 0") != 1:
+                out.append('%s: leaving from the second screen did not run the page\'s own leave path once' % where)
+            if page.evaluate(ACTIVE) != 'start':
+                out.append('%s: after leaving from the second screen the page shows %s, not the start screen' % (where, page.evaluate(ACTIVE)))
+            if page.evaluate(BTN_SHOWN):
+                out.append('%s: the Exit button still shows after leaving' % where)
+            out.extend('%s: page error %s' % (where, e) for e in errors)
+        finally:
+            br.close()
+
+
 def mutate(js=(), css=()):
     src = {'stage-exit.js': read(ASSETS['stage-exit.js']), 'stage-exit.css': read(ASSETS['stage-exit.css'])}
     for old, new in js:
@@ -421,12 +457,19 @@ PLANTS = [
     ('Pies hides its back link in play again', 'who-ate-all-the-pies',
      ('PAGE', [('.badge-row{text-align:center;min-height:0}\n', '.badge-row{text-align:center;min-height:0}\nbody.playing a.back-link{display:none}\n')]),
      r'Back to Games link is not on screen'),
+    ('multi: stage-exit.js reads only the first screen', 'its-on-sale',
+     dict(js=[('var games = document.querySelectorAll(gameSel);', 'var games = [].slice.call(document.querySelectorAll(gameSel), 0, 1);')]),
+     r'does not show on #screenB'),
+    ('multi: the second screen is never marked', 'its-on-sale',
+     dict(js=[('for (var k = 0; k < games.length; k++) watch(games[k], row);', 'watch(games[0], row);')]),
+     r'#screenB is not marked'),
 ]
 
 
 def run_plant(p):
     what, slug, edit, want = p
     out = []
+    runner = multi_exit if what.startswith('multi:') else None
     if isinstance(edit, tuple) and edit[0] == 'PAGE':
         page_src = read(os.path.join(ROOT, 'games', slug, 'index.html'))
         for old, new in edit[1]:
@@ -442,7 +485,7 @@ def run_plant(p):
         srcs = mutate(edit.get('js', ()), edit.get('css', ()))
     proc, base = bc.start_stub_server()
     try:
-        (paper_exit if slug in PAPERS else exit_game)(base, slug, (375, 667), out, sources=srcs)
+        (runner or (paper_exit if slug in PAPERS else exit_game))(base, slug, (375, 667), out, sources=srcs)
     finally:
         proc.terminate()
     hit = [g for g in out if re.search(want, g)]
@@ -459,7 +502,7 @@ def main():
     except (AttributeError, ValueError):
         pass
     shard = bc.Shard(__file__, args)
-    units = (['exempt'] + ['exit ' + g for g in GAMES] + ['paper ' + g for g in PAPERS] + ['fit %dx%d' % s for s in SIZES]
+    units = (['exempt', 'multi'] + ['exit ' + g for g in GAMES] + ['paper ' + g for g in PAPERS] + ['fit %dx%d' % s for s in SIZES]
              + ['plant: ' + p[0] for p in PLANTS])
     if args.list_units:
         print('\n'.join(units))
@@ -475,6 +518,10 @@ def main():
                 if 'stage-exit' in src:
                     out.append('%s: is exempt by name but carries the stage-exit shell; take it out of EXEMPT' % g)
     try:
+        if 'multi' in mine:
+            with shard.unit('multi'):
+                multi_exit(base, 'its-on-sale', (375, 667), out)
+            print('stage-exit: a page with two in-play screens and no HUD (data-game a selector list): the button shows on each, leaves from the second')
         for g in GAMES:
             if 'exit ' + g in mine:
                 with shard.unit('exit ' + g):
