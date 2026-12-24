@@ -1133,6 +1133,16 @@ body.accessible p,body.accessible .prompt,body.accessible .fb-work{line-height:2
     });
   }
 
+  // QUESTION-ID-BUILD: rounds 1-2 print no stem (the lengths are the drawing's labels), so the question is named by its
+  // numbers: round, context, the side wanted, the given legs (smallest first) and hypotenuse (h), and the unit, e.g.
+  // "a:hyp:3,4:cm" or "c:ladder:short:2.5,h6.5:m". The same triangle drawn turned or reflected is the same question.
+  function questionId(q) {
+    var g = q.given, known = [g.p, g.q].filter(function (v) { return v !== null; })
+      .sort(function (x, y) { return Number(x) - Number(y); });
+    if (g.r !== null) known.push('h' + g.r);
+    return [q.stage, q.context, q.type, known.join(','), q.unit].filter(Boolean).join(':');
+  }
+
   function submit() {
     if (state !== 'asking') return;
     var raw = $('answer').value;
@@ -1145,7 +1155,7 @@ body.accessible p,body.accessible .prompt,body.accessible .fb-work{line-height:2
     askedMs += Date.now() - askStart;
     state = ok ? 'right' : 'wrong';
     $('msg').textContent = '';
-    ev('question_answered', { game_slug: SLUG, level: LEVEL, question_index: q.index, correct: ok });
+    ev('question_answered', { game_slug: SLUG, level: LEVEL, question_index: q.index, correct: ok, question_id: questionId(q) });
     if (ok) {
       correctCount++; byStage[q.stage]++;
       score += J.scoreFor(secs);
