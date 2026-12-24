@@ -35,6 +35,11 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .hud b{color:var(--text);font-family:var(--font-num)}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
+/* EXIT-CONTROL: this page's play screen is #game, and stage-exit.css hides the row while #game is active (for a game whose controls sit in a .hud inside it); here the row is the inline one in the top bar, so it stays. */
+body:has(#game.active) .stage-exit-row.stage-exit-inline{display:flex}
+/* and the row keeps the top bar's own height (44px targets, no negative margins), so the menu's art and every fold measure as before. */
+.topbar .stage-exit-row.stage-exit-inline{margin:.1rem 0}
+.topbar .stage-exit-row.stage-exit-inline a.back-link,.topbar .stage-exit-row.stage-exit-inline .stage-exit-stages{margin:0}
 .header{text-align:center;padding:.3rem 0}
 .header h1{font-size:1.9rem;font-weight:800;line-height:1.15;color:var(--accent)}
 .header .sub{font-size:.95rem;color:var(--muted);margin:.3rem auto .4rem;max-width:34em}
@@ -328,7 +333,9 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
 }
 </script>
 <script src="/schools/assets/site-nav.js" data-game-name="MaffsCards"></script>
-<script src="/schools/assets/large-screen.js" data-need="535" data-need-aa="540" data-pointer="none"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<script src="/schools/assets/large-screen.js" data-need="535" data-need-aa="557" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -828,6 +835,8 @@ body.accessible .mc-row{min-height:34px;padding-top:.05rem;padding-bottom:.05rem
     if (d) { setOpt('deck', d.deck); setOpt('length', d.length); setOpt('marvin', d.marvin); }
   })();
   $('menuBtn').addEventListener('click', function () { state = 'menu'; renderDaily(); show('menu'); });
+  // EXIT-CONTROL: the stage-exit button leaves a game for the menu; leaving is not finishing, so nothing is recorded or scored.
+  window.exitGame = function () { MaffsLock.clearTimers(); MaffsLock.newSession(); state = 'menu'; renderDaily(); show('menu'); };
   (function () {
     var KEY = 'mfg_accessible', btn = $('a11yToggle');
     function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }

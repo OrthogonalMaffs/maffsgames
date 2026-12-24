@@ -171,6 +171,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Chart Interrogator"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameContainer"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -437,6 +439,7 @@ function beginGame(){
 
   document.getElementById('selector').style.display='none';
   document.getElementById('gameContainer').style.display='block';
+  document.getElementById('gameContainer').classList.add('active');   // stage-exit.js shows its button while this is .active
   window._ggAbandoned=true;window._ciQAnswered=0;qFirstTry=0;
   mfg('game_started',{game_slug:'chart-interrogator',level:selectedLevel});
   if(!window._ggUnloadBound){window._ggUnloadBound=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'chart-interrogator',level:selectedLevel,questions_answered:window._ciQAnswered||0})});}
@@ -1308,9 +1311,18 @@ function nextScenario(){
 function backToMenu(){
   clearInterval(timerInterval);
   document.getElementById('gameContainer').style.display='none';
+  document.getElementById('gameContainer').classList.remove('active');
   document.getElementById('selector').style.display='';
   document.getElementById('headerPill').style.display='none';
   document.documentElement.style.setProperty('--accent',K.a);
+}
+
+
+// EXIT-CONTROL: the stage-exit button leaves to the diagram and level picker; leaving is not finishing, so nothing is recorded or scored.
+function exitGame(){
+  window._ggAbandoned=false;
+  MaffsLock.newSession();
+  backToMenu();
 }
 
 
