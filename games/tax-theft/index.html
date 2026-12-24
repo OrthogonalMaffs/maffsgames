@@ -650,6 +650,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Tax Theft"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameContainer"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -1047,6 +1049,7 @@ function startGame(diff) {
   document.getElementById('diffScreen').style.display = 'none';
   document.getElementById('completionScreen').style.display = 'none';
   document.getElementById('gameContainer').style.display = 'block';
+  document.getElementById('gameContainer').classList.add('active');   // stage-exit.js shows its button while this is .active
 
   document.getElementById('salaryAmount').textContent = fmtMoney(currentSalary);
   document.getElementById('diffLabel').textContent = diff.charAt(0).toUpperCase() + diff.slice(1);
@@ -1227,6 +1230,7 @@ const finishGame = MaffsLock.finishOnce(function () {
   var _ttPbKey='tax-theft_best_core';var _ttOldBest=parseInt(localStorage.getItem(_ttPbKey)||'0');
   if(_ttCorrectCount>_ttOldBest){mfg('personal_best_set',{game_slug:'tax-theft',level:resolvedLevel,score:_ttCorrectCount,previous_best:_ttOldBest});localStorage.setItem(_ttPbKey,_ttCorrectCount);}
   document.getElementById('gameContainer').style.display = 'none';
+  document.getElementById('gameContainer').classList.remove('active');
   document.getElementById('completionScreen').style.display = 'block';
 
   // All in pence
@@ -1257,7 +1261,16 @@ function nextQuestion() {
 function changeDifficulty() {
   document.getElementById('completionScreen').style.display = 'none';
   document.getElementById('gameContainer').style.display = 'none';
+  document.getElementById('gameContainer').classList.remove('active');
   document.getElementById('diffScreen').style.display = '';
+}
+
+// EXIT-CONTROL: the stage-exit button leaves to the salary-band screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned=false;
+  MaffsLock.newSession();
+  changeDifficulty();
+  MaffsLock.screen(document.getElementById('diffScreen'));
 }
 
 // Enter key submits

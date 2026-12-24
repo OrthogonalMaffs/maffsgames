@@ -3,7 +3,7 @@
  "pages": {
   "games/maffscards/index.html": {
    "need": 535,
-   "need_aa": 540,
+   "need_aa": 557,
    "thresholds": [
     [
      "height",
@@ -19,6 +19,11 @@
      "width",
      "ge",
      640.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
     ],
     [
      "width",
@@ -1361,6 +1366,16 @@
     [
      "width",
      "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
      480.0
     ],
     [
@@ -1397,9 +1412,9 @@
     ],
     "variants": [],
     "sessions": 12,
-    "questions": 792,
-    "answers": 792,
-    "wrong_answers": 792,
+    "questions": 636,
+    "answers": 636,
+    "wrong_answers": 636,
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
@@ -1408,15 +1423,15 @@
       1280,
       720
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
     "aa": {
      "sessions": 12,
-     "questions": 792,
-     "answers": 792,
-     "wrong_answers": 792,
+     "questions": 636,
+     "answers": 636,
+     "wrong_answers": 636,
      "tallest": {
       "what": "Next after an answer",
       "question": 2,
