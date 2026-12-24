@@ -5228,6 +5228,7 @@ Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026, from the AA-PHONE-FOLD-ADOPT r
 Moved by EXIT-CONTROL (eleventh batch), 24 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: word-problem-decoder, equation-builder, spot-the-error (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (their HUD sits outside that screen, so the header row holds the button), data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's showScreen (MaffsLock.newSession first), and in play on a phone the header title hidden so the row fits 320px in Aa. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: fermi-lab, screening-room (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (no `.hud`, so the header row holds the button in the back link's place), data-leave="exitGame" and data-confirm second-tap, and an Aa rule: on a phone in play the header keeps the Exit game button only, smaller, because Exit game beside Games is wider than the header holds. | cloud lane |
 
 Moved by QUESTION-ID-BUILD (tenth batch), 24 Dec 2026 (the finished part of the row, word for word):
 
