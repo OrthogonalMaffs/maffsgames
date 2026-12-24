@@ -73,8 +73,7 @@
         "375x667"
       ],
       "spot-the-muppet": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "stat-attack": [
         "320x568"
@@ -101,8 +100,7 @@
       ],
       "wrong-on-the-internet": [
         "320x568",
-        "375x667",
-        "390x844"
+        "375x667"
       ]
     },
     "aa": {
@@ -395,30 +393,8 @@
         "375x667",
         "390x844"
       ],
-      "maths-court": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ],
       "quadratic-factoriser": [
         "320x568"
-      ],
-      "spot-the-muppet": [
-        "320x568"
-      ],
-      "terrible-advice": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ],
-      "truth-buster": [
-        "320x568",
-        "375x667"
-      ],
-      "wrong-on-the-internet": [
-        "320x568",
-        "375x667",
-        "390x844"
       ]
     },
     "laptop": {}
