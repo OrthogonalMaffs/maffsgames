@@ -220,6 +220,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+/* EXIT-CONTROL: in Aa on a phone the header's back link was one short link; with Exit game beside Games the pair is wider than the header holds, so in play the header keeps Exit game only, smaller (Games is on the start and results screens). */
+@media (max-width:420px){body.accessible:has(#gameScreen.active) .stage-exit-row a.back-link{display:none}body.accessible .stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -246,6 +248,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Fermi Lab"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -1030,6 +1034,9 @@ function finishDaily() {
   note.textContent = 'Today\u2019s Fermi: within \u00d7' + factor.toFixed(1) + ' \u00b7 follow-up ' + marks + '/10. Closer ranks higher; ties go to the follow-up marks, then to whoever answered first.';
   if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore('fermi-lab', 'day-' + d.date, sc, 1).catch(function(){});
 }
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+function exitGame() { MaffsLock.newSession(); backToStart(); }
 
 function backToStart() {
   showScreen('startScreen');
