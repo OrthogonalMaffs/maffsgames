@@ -287,6 +287,15 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 #gameScreen.answered .next-btn{order:5}
 #gameScreen.answered .trolley-scene{order:6;margin-top:8px}
 }
+/* Aa on a phone (AA-COMPACT, 24 Dec 2026; Jon's ruling (1) of 18 Dec 2026): once a track is chosen, Next ends above the
+   fold at 375x667. Only spacing is trimmed: the gap under the scene, the outcome box's padding and margins, and Next's
+   padding (it keeps its 44px height). The scene, the chosen card and the outcome's words are unchanged. */
+@media(max-width:600px){
+body.accessible .trolley-scene{margin-bottom:calc(180px * (var(--s) - 1) + 2px)}
+body.accessible .options-row{margin-bottom:6px}
+body.accessible .outcome-display{padding:6px 12px;margin-bottom:6px}
+body.accessible .next-btn{padding:7px 14px}
+}
 
 /* === Accessibility === */
 body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:0.12em;word-spacing:0.16em}
