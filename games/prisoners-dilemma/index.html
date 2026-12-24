@@ -200,9 +200,13 @@ body.accessible .choice-btn{padding:.7rem .5rem}
 @media(prefers-reduced-motion:reduce){
   .reveal-card .rc-choice,.score-pop,.choice-btn,.btn-primary{transition:none!important;animation:none!important}
 }
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prisoner&#x27;s Dilemma"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -941,6 +945,8 @@ function getCoreSection() {
 function replayOpponent() {
   startGame();
 }
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+function exitGame() { MaffsLock.newSession(); chooseOpponent(); }
 function chooseOpponent() {
   renderMenu();
   showScreen('menu');
