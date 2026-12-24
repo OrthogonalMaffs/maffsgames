@@ -28,6 +28,7 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .header{width:100%;max-width:var(--game-width);padding:.6rem 1rem 0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:.9rem}
 .back:hover{color:var(--text)}
+@media (max-width:480px){body:has(#mainGame.active) .header .title{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
 .title{font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.15;margin-left:auto;margin-right:auto}
 .game-area{width:100%;padding:1rem;flex:1;display:flex;flex-direction:column;align-items:center;gap:1rem}
 .scorebar{display:flex;justify-content:space-between;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem 1.4rem}
@@ -136,6 +137,8 @@ driver did, so the tap-through still meets right and wrong answers. -->
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Fraction Snap"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -408,6 +411,18 @@ function genGCSE(kind) {
   }
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  clearInterval(timerInt);
+  MaffsLock.clearTimers();
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame(kind){
   if(kind) round=kind;
   formsDeck=[];
@@ -418,6 +433,7 @@ function startGame(kind){
   document.getElementById('startScreen').style.display='none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
   nextQ();
   mfg('game_started',{game_slug:'fraction-equivalence',level:gameLevel});window._ggAbandoned=true;
   if(!window._ggBeforeUnload){window._ggBeforeUnload=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'fraction-equivalence',level:gameLevel,questions_answered:qNum})});}
@@ -506,7 +522,7 @@ function fracHTML(n,d){
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endGame=MaffsLock.finishOnce(function(){
   clearInterval(timerInt);
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   MaffsLock.screen(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent=score;

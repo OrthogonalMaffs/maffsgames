@@ -25,6 +25,7 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .header{width:100%;max-width:var(--game-width);padding:.6rem 1rem 0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:.9rem}
 .back:hover{color:var(--text)}
+@media (max-width:480px){body:has(#mainGame.active) .header .title{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
 .title{font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.15;margin-left:auto;margin-right:auto}
 .game-area{width:100%;padding:1rem;flex:1;display:flex;flex-direction:column;align-items:center;gap:1rem}
 
@@ -160,6 +161,8 @@ body.accessible .score-val,body.accessible .target-num,body.accessible .prime-bt
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prime Sprint"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -266,6 +269,19 @@ var qStartTime = 0, timerInterval = null, elapsedSeconds = 0;
 
 function shuffle(arr) { return arr.slice().sort(function() { return Math.random() - 0.5; }); }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  clearInterval(timerInterval);
+  MaffsLock.clearTimers();
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+  document.getElementById('celebration').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame() {
   score = 0; qNum = 0; cleanCount = 0; chosenFactors = []; lives = 3; product = 1;
   MaffsLock.newSession();
@@ -273,6 +289,7 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
   document.getElementById('score').textContent = '0';
   updateLivesDisplay();
 
@@ -446,7 +463,7 @@ function renderFactors() {
 var endGame = MaffsLock.finishOnce(function (completed) {
   window._ggAbandoned=false;
   clearInterval(timerInterval);
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   MaffsLock.screen(document.getElementById('gameOver'));
 

@@ -110,6 +110,16 @@
     [
      "width",
      "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
      480.0
     ],
     [
@@ -156,7 +166,7 @@
       1280,
       720
      ],
-     "level": "year6",
+     "level": "ks3",
      "variant": null,
      "start": null
     },
