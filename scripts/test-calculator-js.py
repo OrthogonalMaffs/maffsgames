@@ -350,6 +350,54 @@ async def column_check(browser, css, fault=None):
     return out
 
 
+# The shared game column (GAME-WIDTH PR 5; Project Claude, 23 Dec 2026): a page with data-game-width on <html> and no max-width
+# of its own on .container takes theme.css's column, min(1100px, 100%), which is not a pixel length. The column still makes room
+# for the dock, so the card and the panel sit side by side within the shared outer width (a 1rem-padded column of 834px at 1366px:
+# a 802px card, wider than the 728px card of the old 760px column; 748px at 1280px, a 716px card, as the 760px column gave).
+SHARED_FAULTS = [
+    ("the shared column not recognised as the column", "var sharedColumn = document.documentElement.hasAttribute('data-game-width');",
+     "var sharedColumn = false;"),
+]
+# (window width, height, the column's expected width, or None for the uncapped 1100px)
+SHARED_CASES = [(1366, 768, 834), (1440, 900, 908), (1920, 1080, None), (1280, 720, 748)]
+
+
+async def shared_column_check(browser, css, fault=None):
+    """The shared-column cases; failures (with a fault planted in calculator.js, if given)."""
+    out = []
+    script = open(CALC_JS, encoding='utf-8').read()
+    if fault:
+        script = pc.apply_plant(script, fault[1], fault[2], name=fault[0])
+    html = DOCK_PAGE.replace('<html data-theme="light">', '<html data-theme="light" data-game-width>').replace('max-width:720px;', '')
+    for w, h, want in SHARED_CASES:
+        ctx = await browser.new_context(viewport={'width': w, 'height': h})
+        await ctx.route('**/*', lambda r: r.abort())
+        page = await ctx.new_page()
+        await page.set_content(html)
+        await page.add_style_tag(content=css)
+        await page.add_script_tag(path=KEYPAD_JS)
+        await page.add_script_tag(content=script)
+        await page.evaluate("window.__calc = MaffsCalc.mount(document.getElementById('calc'), {dock: document.getElementById('card')})")
+        await page.wait_for_timeout(150)
+        await page.evaluate("document.querySelector('.maffs-calc-toggle').click()")
+        await page.wait_for_timeout(150)
+        m = await page.evaluate(COLUMN_JS)
+        at = 'shared column at %d' % w
+        if not m['docked']:
+            out.append('%s: the panel did not dock (column %.1fpx, cap %r)' % (at, m['colW'], m['cap']))
+        elif m['panel'][0] < m['card'][1] or m['panel'][1] > m['cw']:
+            out.append('%s: the panel %r is over the card (right %.0f) or past the window %d' % (at, m['panel'], m['card'][1], m['cw']))
+        if want is None:
+            if m['cap'] or abs(m['colW'] - 1100) > 0.5:
+                out.append('%s: cap %r, column %.1fpx (want no cap, 1100px)' % (at, m['cap'], m['colW']))
+        elif abs(m['colW'] - want) > 1:
+            out.append('%s: column %.1fpx (want %dpx: 1100px less twice what the panel is short of)' % (at, m['colW'], want))
+        if w >= 1366 and want and m['card'][1] - m['card'][0] < 760:
+            out.append('%s: the card is %.0fpx, under 760px' % (at, m['card'][1] - m['card'][0]))
+        await ctx.close()
+    return out
+
+
 OPS = ['(', ')', '÷', '√', '×', 'x²', '−', '+', '=']
 ANSWER_JS = """() => { const a = document.getElementById('answer'), c = __calc, vis = e => !!e && e.offsetParent !== null;
   const keys = [...document.querySelectorAll('.maffs-calc-key')].map(k => k.getBoundingClientRect());
@@ -807,6 +855,12 @@ async def run():
         fails.extend(await outside_dock_check(browser, css))
         # The column makes room, and each planted column fault must fail
         fails.extend(await column_check(browser, css))
+        fails.extend(await shared_column_check(browser, css))
+        for fault in SHARED_FAULTS:
+            caught = await shared_column_check(browser, css, fault)
+            print('  fault %-40s %s' % (fault[0], ('caught (%s)' % caught[0][:70]) if caught else '*** MISSED ***'))
+            if not caught:
+                fails.append('planted fault not caught: ' + fault[0])
         for fault in COLUMN_FAULTS:
             caught = await column_check(browser, css, fault)
             print('  fault %-40s %s' % (fault[0], ('caught (%s)' % caught[0][:70]) if caught else '*** MISSED ***'))
