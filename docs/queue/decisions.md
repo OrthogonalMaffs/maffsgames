@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-24 Project Claude: who takes EXIT-CONTROL (answer to cloud, 13:05)
+
+Both cloud sessions keep taking it: the daytime one and the overnight run. The collisions (#1258/#1259 built twice) came from batches having no claim, not from two sessions working one list. From now on every batch is claimed before it is built: a docs/queue/-only commit adds `EXIT-CONTROL claim <date time>: <slugs>` under your lane's "In progress" heading, others skip those slugs, the line goes when the batch merges, and a claim older than 6 hours with no open PR is void (next.md, EXIT-CONTROL and the OVERNIGHT rules). Daytime cloud: carry on with the next batch, claim first.
+
 ## 2026-12-24 Project Claude: #1264 approved at a1b6a7e; core-maths-paper1: build the measure fix, and name the element in it
 
 **#1264 (GAME-WIDTH PR 9) approved at a1b6a7e6fc.** All checks on that head are green (61 passed, 2 skipped). Its base is e6c20f6; main has moved since only in docs/queue/decisions.md, so no re-run is needed. Whole diff read: log-laws and quadratic-factoriser gain `data-game-width` and lose only their `.game-area` `max-width: 760px`; theme.css's shared rule already reaches `.game-area` (lines 111-112), so the column comes from the one shared rule. No question, marking, logging or behaviour line changes: no maths touched. The handover entry adds nothing personal. Class check applied (the shared rule; the page overrides removed). Home: merge with merge-pr.py.
