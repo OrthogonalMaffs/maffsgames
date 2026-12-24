@@ -357,7 +357,10 @@ async def column_check(browser, css, fault=None):
 SHARED_FAULTS = [
     ("the shared column not recognised as the column", "var sharedColumn = document.documentElement.hasAttribute('data-game-width');",
      "var sharedColumn = false;"),
+    # The dock host is the column itself (Expected Damage docks on its whole screen): the walk must start at the host.
+    ("the column walk starts at the host's parent", "for (var n = host; n && n !== document.body", "for (var n = host.parentElement; n && n !== document.body"),
 ]
+SHARED_HOST_CASES = [(1366, 768), (1440, 900), (1280, 720)]
 # (window width, height, the column's expected width, or None for the uncapped 1100px)
 SHARED_CASES = [(1366, 768, 834), (1440, 900, 908), (1920, 1080, None), (1280, 720, 748)]
 
@@ -369,7 +372,8 @@ async def shared_column_check(browser, css, fault=None):
     if fault:
         script = pc.apply_plant(script, fault[1], fault[2], name=fault[0])
     html = DOCK_PAGE.replace('<html data-theme="light">', '<html data-theme="light" data-game-width>').replace('max-width:720px;', '')
-    for w, h, want in SHARED_CASES:
+    cases = [(w, h, want, False) for w, h, want in SHARED_CASES] + [(w, h, 'host', True) for w, h in SHARED_HOST_CASES]
+    for w, h, want, host_col in cases:
         ctx = await browser.new_context(viewport={'width': w, 'height': h})
         await ctx.route('**/*', lambda r: r.abort())
         page = await ctx.new_page()
@@ -377,22 +381,26 @@ async def shared_column_check(browser, css, fault=None):
         await page.add_style_tag(content=css)
         await page.add_script_tag(path=KEYPAD_JS)
         await page.add_script_tag(content=script)
-        await page.evaluate("window.__calc = MaffsCalc.mount(document.getElementById('calc'), {dock: document.getElementById('card')})")
+        dockel = "document.querySelector('.container')" if host_col else "document.getElementById('card')"
+        await page.evaluate("window.__calc = MaffsCalc.mount(document.getElementById('calc'), {dock: %s})" % dockel)
         await page.wait_for_timeout(150)
         await page.evaluate("document.querySelector('.maffs-calc-toggle').click()")
         await page.wait_for_timeout(150)
         m = await page.evaluate(COLUMN_JS)
-        at = 'shared column at %d' % w
+        at = 'shared column%s at %d' % (' (the column is the dock host)' if host_col else '', w)
         if not m['docked']:
             out.append('%s: the panel did not dock (column %.1fpx, cap %r)' % (at, m['colW'], m['cap']))
         elif m['panel'][0] < m['card'][1] or m['panel'][1] > m['cw']:
             out.append('%s: the panel %r is over the card (right %.0f) or past the window %d' % (at, m['panel'], m['card'][1], m['cw']))
-        if want is None:
+        if host_col:
+            if not m['cap']:
+                out.append('%s: the column was not narrowed (cap %r)' % (at, m['cap']))
+        elif want is None:
             if m['cap'] or abs(m['colW'] - 1100) > 0.5:
                 out.append('%s: cap %r, column %.1fpx (want no cap, 1100px)' % (at, m['cap'], m['colW']))
         elif abs(m['colW'] - want) > 1:
             out.append('%s: column %.1fpx (want %dpx: 1100px less twice what the panel is short of)' % (at, m['colW'], want))
-        if w >= 1366 and want and m['card'][1] - m['card'][0] < 760:
+        if w >= 1366 and want and not host_col and m['card'][1] - m['card'][0] < 760:
             out.append('%s: the card is %.0fpx, under 760px' % (at, m['card'][1] - m['card'][0]))
         await ctx.close()
     return out
