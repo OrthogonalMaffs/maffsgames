@@ -376,7 +376,9 @@
     function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }
     function column() {
       var sharedColumn = document.documentElement.hasAttribute('data-game-width');
-      for (var n = host.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      // From the host itself: a game that docks on its whole screen (Expected Damage's #gameScreen) has the host as the
+      // column, which the walk from its parent never reached (GAME-WIDTH PR 6).
+      for (var n = host; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
         var cs = getComputedStyle(n), p = n.parentElement;
         // A pixel max-width, or the shared game column (theme.css, data-game-width on <html>): there the column's
         // max-width is var(--game-width), which computes to min(1100px, 100%), not a pixel length (GAME-WIDTH PR 5).
