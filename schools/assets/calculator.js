@@ -369,15 +369,18 @@
       render('');
     }
     // The game column the card sits in (canon §4.4, "The column makes room"): the dock element's nearest ancestor
-    // with a pixel max-width, centred in its parent; never body or html. Looked up on every layout pass.
+    // with a pixel max-width (or the shared game column's min(), see below), centred in its parent; never body or html. Looked up on every layout pass.
     // Screen px to the page's px. On a page the large-screen layer has zoomed (canon §7.5.9), a box and the window answer
     // in screen px while DOCK's figures and every length written here are the page's own px; the one conversion is the
     // layer's. Read on every call (the zoom follows the window); a page off the layer has none, and the factor is 1.
     function toPage(px) { return window.MaffsLargeScreen ? window.MaffsLargeScreen.toPage(px) : px; }
     function column() {
+      var sharedColumn = document.documentElement.hasAttribute('data-game-width');
       for (var n = host.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
         var cs = getComputedStyle(n), p = n.parentElement;
-        if (!/^[0-9.]+px$/.test(cs.maxWidth) || !p) continue;
+        // A pixel max-width, or the shared game column (theme.css, data-game-width on <html>): there the column's
+        // max-width is var(--game-width), which computes to min(1100px, 100%), not a pixel length (GAME-WIDTH PR 5).
+        if (!(/^[0-9.]+px$/.test(cs.maxWidth) || (sharedColumn && /^min\(/.test(cs.maxWidth))) || !p) continue;
         var r = n.getBoundingClientRect(), pr = p.getBoundingClientRect(), ps = getComputedStyle(p);
         var lgap = toPage(r.left - pr.left) - parseFloat(ps.paddingLeft) - parseFloat(ps.borderLeftWidth);
         var rgap = toPage(pr.right - r.right) - parseFloat(ps.paddingRight) - parseFloat(ps.borderRightWidth);
