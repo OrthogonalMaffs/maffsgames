@@ -21,6 +21,11 @@
  *                                Games" wrapped at 320px in Aa mode and ran onto the next element (STAGE-EXIT-LABEL, Jon,
  *                                7 Nov 2026); games without this file keep it.
  *   data-game="#gameScreen"      the in-play screen (default "#game"): its `.hud`, if it has one, gets the two controls.
+ *                                A selector list ("#roulette,#triples,#sniper": STAGE-EXIT-MULTI, 24 Dec 2026) names
+ *                                several in-play screens: every match is read with querySelectorAll; the HUD controls go
+ *                                only to the first match that has a `.hud`; with no `.hud` in any match, every match is
+ *                                marked `.stage-exit-play` and watched, so the button shows while any of them is active.
+ *                                One selector behaves exactly as it did.
  *                                With no `.hud` inside it, the header row holds them instead, in the place the back link
  *                                already takes (no extra height): the button shows while that screen is `.active`, the
  *                                home link on every screen. The row sits outside that screen, so the shell gives it a
@@ -102,8 +107,9 @@
     link.parentNode.insertBefore(row, link);
     row.appendChild(button('stageExitBtn'));
     row.appendChild(link);
-    var game = document.querySelector(gameSel);
-    var hud = game && game.querySelector('.hud');
+    var games = document.querySelectorAll(gameSel);
+    var hud = null;
+    for (var g = 0; g < games.length && !hud; g++) hud = games[g].querySelector('.hud');
     if (hud) {
       var home = document.createElement('a');
       home.className = 'stage-exit-home';
@@ -111,21 +117,27 @@
       home.textContent = link.textContent;
       hud.insertBefore(button('stageExitHudBtn'), hud.firstChild);
       hud.appendChild(home);
-    } else if (game) {
+    } else if (games.length) {
       row.classList.add('stage-exit-inline');
-      game.classList.add('stage-exit-play');
-      // The button appears with that screen, but outside it: the page's MaffsLock.screen() covers its screen, never
-      // this row. So when the screen becomes active the row gets the same fresh window (canon §7.6.0), and a
-      // double-click's second click (Play again, Begin) cannot land on it. Leaving the screen by any route disarms.
-      var wasActive = game.classList.contains('active');
-      if (window.MutationObserver) {
-        new MutationObserver(function () {
-          var on = game.classList.contains('active');
-          if (on && !wasActive && window.MaffsLock) MaffsLock.fresh(row);
-          if (!on) disarm();
-          wasActive = on;
-        }).observe(game, { attributes: true, attributeFilter: ['class'] });
-      }
+      for (var k = 0; k < games.length; k++) watch(games[k], row);
+    }
+  }
+
+  // One in-play screen with no HUD: it carries .stage-exit-play, and each time it becomes active the row opens in a fresh
+  // window; leaving it by any route disarms. Called once for each screen a data-game selector list matches.
+  function watch(game, row) {
+    game.classList.add('stage-exit-play');
+    // The button appears with that screen, but outside it: the page's MaffsLock.screen() covers its screen, never
+    // this row. So when the screen becomes active the row gets the same fresh window (canon §7.6.0), and a
+    // double-click's second click (Play again, Begin) cannot land on it. Leaving the screen by any route disarms.
+    var wasActive = game.classList.contains('active');
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        var on = game.classList.contains('active');
+        if (on && !wasActive && window.MaffsLock) MaffsLock.fresh(row);
+        if (!on) disarm();
+        wasActive = on;
+      }).observe(game, { attributes: true, attributeFilter: ['class'] });
     }
   }
 
