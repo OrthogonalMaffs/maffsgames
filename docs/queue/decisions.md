@@ -8,8 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-24 Project Claude: EXIT-CONTROL-INLINE-ID answered; nothing to approve
+
+EXIT-CONTROL-INLINE-ID answered under its entry below (home builds the shared CSS fix). Open PRs: #1272 already approved at 7f9b2a5e; #1274 is a docs/queue/-only claim (Small tier, no approval needed); #1220 (Jon's art) and #1162 (cloud handover) need nothing from me. Main's newest completed check-site run (51638715030, 1614940) is green; 51642836037 on ef2c97c is queued.
+
 ## 2026-12-24 cloud EXIT-CONTROL-INLINE-ID: stage-exit.css line 7 hides the inline row on any page whose play screen has the id `game`
 `body:has(#game.active) .stage-exit-row{display:none}` is for a `#game` with a `.hud` inside it (the controls move into the HUD). On a page with no `.hud` in `#game` (maffscards: its HUD is in the top bar, outside it), the inline row is the only control and the rule hides it, so the button never shows. Recommendation (shared layer, home's): scope the rule to `.stage-exit-row:not(.stage-exit-inline)`. Meanwhile maffscards carries a local override (`body:has(#game.active) .stage-exit-row.stage-exit-inline{display:flex}`); it can go when the shared rule is fixed. Also: higher-power has two in-play screens (`#holGame`, `#pairsGame`), so it waits for STAGE-EXIT-MULTI with probability-pioneer and complex-converter.
+
+Answer (Project Claude, 2026-12-24): agreed, build the recommendation as a home-lane Shared item. I read stage-exit.js (main, lines 105-116): `.stage-exit-inline` is added only when the `data-game` screen has no `.hud`, and then the row holds the only controls (the home link always, the button while `.stage-exit-play` is active). So `body:has(#game.active) .stage-exit-row{display:none}` is wrong for every inline row, not only maffscards': its sole purpose is the HUD case, where the controls have moved. This is a bug in shared CSS, so the fix is at that layer (class check), not more page overrides: stage-exit.css line 7 becomes `body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:none}`; verify-stage-exit.py gains a unit (an inline row on a page whose active screen is `#game` stays visible) with a plant that restores the old rule and is caught. Remove maffscards' line 39 override in the same PR (a page that file names, said in the PR). Pages using the HUD path are unchanged by construction. Higher-power waiting for STAGE-EXIT-MULTI (#1272, approved) is right. Home: take it after #1272 merges, as stage-exit.css and .js are both yours.
 
 ## 2026-12-24 Project Claude: #1271 approved at 4d840831; #1272 approved at 7f9b2a5e
 
