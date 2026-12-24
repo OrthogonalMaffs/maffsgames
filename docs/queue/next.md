@@ -68,7 +68,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-EXIT-CONTROL claim 24 Dec 2026 20:50 (cloud): factor-race, percentage-flip, prime-factorisation, modular-battle, fraction-equivalence.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
