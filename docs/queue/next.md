@@ -9,7 +9,7 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 ## OVERNIGHT: work a cloud session may do while no one is awake (kept by Project Claude; Jon, 22 Dec 2026, 11:20)
 
 A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from 23 Dec 2026) works down this list. A daytime lane may take these too; whoever starts an item first owns it.
-Order: 1 AA-PHONE-FOLD-ADOPT (next batch of 3-5 games); 2 EXIT-CONTROL (next batch); 3 ANALYTICS-FIELDS (only the three waiting games are left); 4 QUESTION-ID-BUILD (the pages left on scripts/question-id-warn.json; overnight lane exception, home's item).
+Order: 1 AA-COMPACT (Better Value and Expected Damage); 2 EXIT-CONTROL (next batch); 3 ANALYTICS-FIELDS (only the three waiting games are left); 4 QUESTION-ID-BUILD (the pages left on scripts/question-id-warn.json; overnight lane exception, home's item).
 Rules: Small or Medium items only, from this list only. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
@@ -54,12 +54,12 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-## AA-PHONE-FOLD-ADOPT: the 30 games failing Aa on a phone adopt fold.css's Aa phone component (lane: cloud; tier: Medium)
+## AA-COMPACT: Better Value and Expected Damage trimmed to fit Aa at 375x667 (lane: cloud; tier: Small)
 
-What: canon §7.6.1 and docs/history/contracts/2026-12-10-aa-phone-fold.md: fold.css has an opt-in component (`maffs-fb-pic`, `maffs-spare` in `maffs-fb-open`, `maffs-fb-more`) that folds feedback away in Aa on a phone; It's Just Base 60, Bruv is its first adopter and the pattern. Adopt it in the 30 games on scripts/phone-fit-state.json known-failures "aa", Year 6, KS3 and GCSE games first (think-of-a-number, negative-number-line, better-value, terrible-advice, spot-the-muppet, wrong-on-the-internet, maths-court, equation-builder, word-problem-decoder, circle-theorem-spotter, quadratic-factoriser, probability-paradox, ...), 3-5 games a PR, one game a commit.
-Each game: add the classes to its own feedback picture, spare options and secondary working; never hide the reason line or the answer; remove the game's Aa known-failure entries that now pass (lists only shrink); where an entry still fails, keep it with its new, lower figure from CI and say why in the PR.
-Clash rule: a game still on NOT_YET in scripts/check-theme.py gets this in the same PR as its new look (NEW-LOOK-REST), not separately. fold.css itself is shared: if a game needs a change to it, write decisions.md and skip that game.
-Done when: the "aa" known-failures list is empty or each remaining entry is explained in decisions.md.
+What: AA-PHONE-FOLD-ADOPT is done by its own "done when" (cloud's decisions.md entry, 24 Dec 2026): fold.css's component has no game left it can fix. Jon's ruling (1) of 18 Dec 2026 approved per-page Aa compaction for the near misses, as Estimation Golf's header. Do it for the two named: expected-damage (CI Next 645 against 627) and better-value (679 against 627, its reason above Next).
+Each game, in its own page only: compact what sits above the reason in Aa on a phone (the header to one row, spacing), never the reason line, the answer, the question's own content or a tap target below 44 px (canon §7.6.1). Remove the Aa known-failure entries that now pass in CI; where one still fails, keep it with its new, lower figure and say why in the PR.
+Limits: no change to fold.css, theme.css or any shared file (one needed: write decisions.md and stop); nothing beyond these two games.
+Done when: one PR, both games' phone-fit figures recorded and the entries that pass are off the list. The AA-PHONE-FOLD-ADOPT todo row is rewritten in the same PR to what is still owed: option B (what may fold or scroll on an asking screen, Project Claude's proposal to Jon) for the games the row names.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
