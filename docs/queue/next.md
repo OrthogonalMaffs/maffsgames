@@ -9,7 +9,7 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 ## OVERNIGHT: work a cloud session may do while no one is awake (kept by Project Claude; Jon, 22 Dec 2026, 11:20)
 
 A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from 23 Dec 2026) works down this list. A daytime lane may take these too; whoever starts an item first owns it.
-Order: 1 EXIT-CONTROL (next batch); 2 ANALYTICS-FIELDS (only the three waiting games are left); 3 QUESTION-ID-BUILD (the pages left on scripts/question-id-warn.json; overnight lane exception, home's item).
+Order: 1 EXIT-CONTROL (next batch); 2 BACK-LINK-CLASS (it frees 14 EXIT-CONTROL pages); 3 ANALYTICS-FIELDS (only the three waiting games are left); 4 QUESTION-ID-BUILD (the pages left on scripts/question-id-warn.json; overnight lane exception, home's item).
 Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTROL, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
@@ -44,6 +44,18 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 ```
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa); core-maths-paper1 (on the large-screen layer: its "answered 10" screen needs the measure or its own look) and core-maths-paper2c (calculator outside its card; its docked card is not steady on the wide column): both await a ruling in decisions.md.
+
+## BACK-LINK-CLASS: the 14 pages with an `a.back` link also carry `back-link` (lane: either; tier: Small)
+
+What: Project Claude, 24 Dec 2026 (decisions.md, EXIT-CONTROL-SHELL). differentiation-duel, distinctly-average, factor-race, fraction-equivalence, index-laws, integration-duel, log-laws, modular-battle, percentage-flip, prime-factorisation, quadratic-factoriser, split-it, suvat and trig-worms write their back link as `<a class="back">`, which site-nav.js and stage-exit.js do not see (both read `a.back-link`): so these games miss the hub-return rule and cannot take the exit control. Change each link's class to `back back-link`, nothing else on the page; the page's own `.back` styles stay. Also change canon §7.5.8's sentence "No game's header or back-link markup is edited." to say this PR added the class to these 14 links (named here, so either lane may make that canon edit). Not bracket-factor (its `.back` is an SVG rect) or regression-rumble (withdrawn).
+Done when: one PR; check-site, check-site-nav and check-start-back-link green; phone-fit green for the 14; opened from /op/ at 320x568, each header stays on one row (say so in the PR with the figures).
+Stop if: a header wraps from a hub at 320 (list the pages in decisions.md and do not redesign the header); a check needs a Gate-file change.
+
+## STAGE-EXIT-MULTI: stage-exit.js's data-game takes a selector list (lane: home; tier: Shared)
+
+What: Project Claude, 24 Dec 2026 (decisions.md, EXIT-CONTROL-SHELL). probability-pioneer (three stage screens) and complex-converter (roulette, triples, sniper) have several in-play screens and no `.hud`; `data-game` names one element. In schools/assets/stage-exit.js: read `data-game` with querySelectorAll; mark every match `.stage-exit-play` (stage-exit.css's `body:has(.stage-exit-play.active)` then shows the button while any is active, unchanged); observe each match (MaffsLock fresh window on becoming active, disarm on leaving); HUD controls go only to the first match that has a `.hud`. A single selector behaves exactly as today. verify-stage-exit.py gains a planted two-screen page (the button shows on each screen, hides on the start screen, leaving from the second screen works). Update the file's header comment.
+Done when: Gate green, Project Claude's approval, merged; every existing stage-exit page unchanged in behaviour. Then the two pages join an EXIT-CONTROL batch.
+Stop if: an existing stage-exit page's behaviour changes; the change needs stage-exit.css.
 
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
