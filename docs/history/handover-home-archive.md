@@ -2,6 +2,32 @@
 
 ## Moved 2026-12-24 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
 
+## 2026-12-22 (home): The Bracket Factor: Calculator tag and its Essentials card
+
+Project Claude ruled `not allowed` (canon §4.4). Roster row 103 Calculator cell, the /essentials/ card (Algebra, after Like Terms Collector, spec A4, One level), check-resit-page SUITE entry and a 22 Dec /updates/ line. The game page itself is unchanged (a `not allowed` game shows no calculator badge).
+
+## 2026-12-22 (home): PLOT-SHAPE: a graph's squares are square and it fits the screen (branch claude/plot-shape; stops at Gate green)
+
+- schools/assets/plot.js gains an opt-in `square: true` (picture shaped from the window, longer span 360 viewBox units, margins kept; state() reports viewBox and box). Without it nothing changes; Y So Steep and d by dx verifiers pass unchanged. test-plot.py: 7 new checks and a plant.
+- Maffs It, Then Plot It, Bruv uses it. sizePlot picks the largest picture that fits the graph column's width and the height under the HUD (large-screen zoom handled with toPage); the 22 px floor applies only on a touch screen, where a tall window still scrolls. The tap hit-test reads the plot's own box. The table of values is cut into stacked tables (measured, re-measured on resize and Aa) rather than scrolled; the "Scroll the graph" line shows only when the box scrolls.
+- plot-it-gen.js windowFor: the window is the table's points plus the read-off's answer point and its dashed legs, plus one grid unit, and nothing else (the old `extra` points are no longer used; a read-off point is always at least 1 unit inside the edge). The bank is the same 240/106/120/66 items in the same order; only the windows narrowed (stage 1's widest was 26 units tall, now 23). A window can exceed one unit beyond the table by the fraction of a non-whole y (stage 2: 16 items, under 2).
+- verify-maffs-it-then-plot-it-bruv.py: new units `fit` at 1280x720, 1366x768, 1920x1080 and 960x1040 (every item at every step that shows the graph: square squares, no box or page scroll, picture not below the window on two-column layouts) and `tables` at 390x844 and 360x780 in Aa (every table and its marked copy: no cell cut off, no scroll inside, boxes 44 px); 3 plants. Geometry now read from the drawn svg (viewBox, clip box, grid lines) instead of 480x340 constants.
+- Unlisted game: no /updates/ line. Large-screen measurement unchanged (690 / 1272).
+
+## 2026-12-22 (home): UPDATES-DATE: an /updates/ line carries its merge's UK date
+
+AGENTS.md has the rule (150 bytes; check-context-size passes); reason and the no-check decision in canon §12 UPDATES-DATE (the merge day is in the future when checks run and CI's shallow checkout has no reliable first-commit date, so a check could only guess). check-updates-months already rejects a line outside its month.
+
+## 2026-12-22 (home): BRACKET-LIST: The Bracket Factor is listed (Resit Fluency Strand #103)
+
+#1203's cover merged first (2d95ecb). The roster row moved from Unlisted to the Resit Fluency Strand ("Look signed off by Jon, 2026-12-20. Listed 20 Dec 2026 (contract BRACKET-LIST)", description updated for the typed MaffsExpr answers and the judges' introduction); portal card (GCSE, Algebra, New badge 2026-12-20, hero count 113), start picture (the cover, written by apply-start-art.py), sitemap, spec map (A4), leaderboard hub (rounds 1-5; round 6 still has no board), audit-register and check-theme notes, and the /updates/ line dated the merge's UK day. test-ticker-links and check-leaderboard-coverage's selftest used The Bracket Factor as their "unlisted game": they now use hc-factor and possibly-maybe. games/hc-factor/ stays a noindex forwarding page. NO /essentials/ card yet: that page's filter reads the roster's Calculator field, which is untagged for this game (a tag adds a badge to the game, in its own PR); Project Claude to rule on the tag, then the card (markup ready: data-topic algebra, spec A4, One level, after Like Terms Collector, plus the check-resit-page SUITE entry).
+
+## 2026-12-22 (home): VOICE-INSTRUCTION: Lend Me a Fiver's instruction line is recorded
+
+"Push the beads, then press the tick." is now a teacher-mood recording (914383f1fef284e3.mp3, one line, under a penny, Jon signed in and out of Google for it); tools/voice/generate.py's strings() includes it and voice/index.json names it. verify-lend-me-a-fiver.py's exemption comment is gone and its timing test now releases two recordings and leaves the instruction playing. No wording changed. Jon is signed out (credentials revoked).
+
+## Moved 2026-12-24 by check-context-size.py --fix from docs/handover/home.md (history, unchanged)
+
 ## 2026-12-22 (home): WELLINGTON-ROOM, Don't Melt the Wellington merges UNLISTED (branch claude/wellington-room)
 
 - Contract saved at docs/handover/contracts/2026-12-21-wellington-room.md. New room escape-rooms/dont-melt-the-wellington/ (room.js, index.html, teacher.html), the three pictures from origin/art/dont-melt-the-wellington (checked: no lettering, no people; the art branch is left for Jon), docs/lock-bank-batch14.txt, the three locks in gen-escape-variants.py and escape_set_checks.py (check_wellington), variants.json regenerated (9 mushroom sets, 7 oven, 10 timer; the other rooms' libraries unchanged), canon §11.1 row, sitemap, hub card, /updates/ line, data/games.json rooms entry, schools/assets/launch-dates.json line (check-ugh-stats fails a room without one), docs/audits/findings/dont-melt-the-wellington.yml.
