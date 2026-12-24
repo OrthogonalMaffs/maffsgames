@@ -77,6 +77,8 @@
     transition: color 0.15s;
   }
   .back:hover { color: var(--text); }
+  @media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
+  @media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 
   .header-divider {
     width: 1px;
@@ -698,6 +700,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 <script src="../../schools/assets/keypad.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Quadratic Factoriser"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -1251,6 +1255,16 @@ function selectNum(n) {
   gcseShowTarget();
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame() {
   MaffsLock.newSession();
   score = 0; correctCount = 0; qIndex = 0;
@@ -1259,6 +1273,7 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
   mfg('game_started', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel });
   window._qfAbandoned = true;
   if (!window._qfBeforeUnloadSet) {
@@ -1863,7 +1878,7 @@ function submitFormulaAnswer(n1, n2, saidNoReal) {
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 function endGame() { finishGame(); }
 const finishGame = MaffsLock.finishOnce(function () {
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   document.getElementById('finalScore').textContent = score;
   const total = sessionQuestions.length;
