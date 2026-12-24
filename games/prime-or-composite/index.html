@@ -34,6 +34,8 @@ body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:var(
 
 /* Header */
 .header{width:100%;background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px}
+/* EXIT-CONTROL: in Aa on a phone, Exit game beside Games is wider than the header holds, so in play the header keeps Exit game only, smaller (Games is on the start screen). */
+@media (max-width:420px){body.accessible:has(#arena.active) .stage-exit-row a.back-link{display:none}body.accessible .stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}}
 .back-link{color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
 .back-link:hover{text-decoration:underline}
 .game-title{font-weight:700;font-size:clamp(14px,3vw,18px);color:var(--text);letter-spacing:0.02em}
@@ -173,6 +175,8 @@ driver did, so the tap-through still meets right and wrong answers. -->
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prime or Composite"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#arena"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 <script src="/schools/assets/large-screen.js" data-need="644" data-need-aa="751" data-pointer="none"></script>
 </head>
@@ -370,6 +374,7 @@ function startGame(){
   qIdx=0;score=0;streak=0;maxStreak=0;correct=0;total=0;
   gameActive=true;
   MaffsLock.newSession();
+  document.getElementById('arena').classList.add('active');   // stage-exit.js shows its button while this is .active
   document.getElementById('menu').style.display='none';
   document.getElementById('start-btn').style.display='none';
   document.getElementById('explain-box').style.display='none';
@@ -505,6 +510,7 @@ function updateStatus(){
 const endGame=MaffsLock.finishOnce(function(){
   window._ggAbandoned=false;
   gameActive=false;
+  document.getElementById('arena').classList.remove('active');
   cancelAnimationFrame(animFrame);MaffsLock.clearTimers();
   const _acc=total>0?Math.round(correct/total*100):0;
   mfg('game_completed',{game_slug:'prime-or-composite',level:gameLevel,score:score,questions_answered:total,questions_correct:correct});
@@ -519,6 +525,27 @@ const endGame=MaffsLock.finishOnce(function(){
   document.getElementById('explain-box').style.display='none';
   MaffsLock.timer(()=>showModal(),600);
 });
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame(){
+  window._ggAbandoned=false;
+  gameActive=false;
+  document.getElementById('arena').classList.remove('active');
+  cancelAnimationFrame(animFrame);MaffsLock.clearTimers();MaffsLock.newSession();
+  document.getElementById('modal').classList.add('hidden');
+  document.getElementById('menu').style.display='';
+  document.getElementById('start-btn').style.display='block';
+  document.getElementById('explain-box').style.display='none';
+  document.getElementById('btn-prime').disabled=true;
+  document.getElementById('btn-composite').disabled=true;
+  document.getElementById('big-number').textContent='?';
+  document.getElementById('big-number').className='big-number';
+  document.getElementById('round-label').textContent='Ready to begin';
+  document.getElementById('number-hint').textContent='Press Start to play';
+  document.getElementById('timer-fill').style.width='100%';
+  buildStreakBar();
+  MaffsLock.screen(document.querySelector('.page'));
+}
 
 function showModal(){
   document.getElementById('modal').classList.remove('hidden');
