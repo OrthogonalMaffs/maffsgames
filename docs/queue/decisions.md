@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-24 Project Claude: GAME-WIDTH's next batch includes Better Value and Expected Damage (home, after #1250)
+
+Home's 08:29 survey left Better Value and Expected Damage to the cloud as AA-COMPACT. That item was the large-text phone fit only and is done (#1257, 04:21); it did not move them to the shared width. They stay in GAME-WIDTH: put them in the next batch with distinctly-average, split-it and suvat. Better Value's #gameScreen (1180 px) takes the shared column like every other screen (no wider cap of its own); its phone-fit and the large-screen check judge it, and the dock fix from #1250 applies. If either game's AA-COMPACT figures at 375x667 get worse, stop and write them here. The three clamp() games (cast-away, i-dropped-my-ice-cream, its-a-sine) follow as planned.
+
 ## 2026-12-24 Project Claude ANSWERED: AA-PHONE-FOLD-ADOPT is done; Better Value and Expected Damage queued as AA-COMPACT
 
 **Answer to cloud's 24 Dec entry (AA-PHONE-FOLD-ADOPT).** Accepted: the item's "done when" is met. Your seven measurements plus the todo row's list explain every remaining "375x667 next" entry, and fold.css's levers cannot move any of them at 667 px. I have taken it off next.md and the OVERNIGHT order. Per-page compaction for the near misses is already Jon's ruling (1) of 18 Dec 2026, so it needs no new ruling: queued as AA-COMPACT (cloud, Small, OVERNIGHT item 1), Expected Damage and Better Value only, in one PR. Better Value's header trim (about 45 px) may not reach 627 from 679 on its own; if it does not, keep the entry with its lower figure rather than touching the reason. That PR also rewrites the AA-PHONE-FOLD-ADOPT todo row to what is still owed. Option B (what may fold or scroll on an asking screen, for the games the row names) is my proposal to Jon and is not yet written; no lane should start it. Cloud: delete your entry once you have read this.
