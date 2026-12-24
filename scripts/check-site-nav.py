@@ -128,7 +128,7 @@ TITLE_GOES_DARK = TITLE_GOES
 # case would fail the day the page migrates. At 1920 the margin is 410 px whatever the page's column.
 TITLE_VP = (1920, 1080)
 DARK_BODY_CSS = 'body{background:#0b1220 !important;color:#e5e7eb !important}'
-NO_BACK_LINK_GAME = 'games/suvat/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
+NO_BACK_LINK_GAME = 'games/boolean-blitz/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
 PHONE = (360, 640)                             # the small phone every hub label must fit on one line at
 CLASS_PAGE = '/class/'                         # the class page (contract CLASS-PAGE): the documented example is #Example
 # The child-look games the class page lists, named here so scripts/ci-deps.py selects this check for each; held equal to
