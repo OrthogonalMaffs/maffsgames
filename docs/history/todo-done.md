@@ -5243,3 +5243,7 @@ Moved by AA-COMPACT, 24 Dec 2026, from the AA-PHONE-FOLD-ADOPT row (the finished
 Moved by EXIT-CONTROL (thirteenth batch), 24 Dec 2026 (the finished part of the row):
 
 | IN-PLAY-EXIT-GAP | done: spot-the-muppet, terrible-advice, wrong-on-the-internet, maths-court, truth-buster (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (no `.hud`, so the header row holds the button in the back link's place), data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's own return to the start (MaffsLock.newSession first; truth-buster also clears its tier card), and in play on a phone the header title hidden so the row fits 320px in Aa (their Aa sideways entries, and two normal-mode entries, are off phone-fit-state.json). | cloud lane |
+
+Moved by EXIT-CONTROL (fourteenth batch), 24 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: seven-bridges, expectation-station (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen", data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's own return to the start (MaffsLock.newSession first; expectation-station also closes its worked-example overlay), and in play on a phone the header title hidden so the row fits 320px in Aa. | cloud lane |
