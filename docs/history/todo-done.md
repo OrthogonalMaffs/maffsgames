@@ -5228,3 +5228,7 @@ Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026, from the AA-PHONE-FOLD-ADOPT r
 Moved by EXIT-CONTROL (eleventh batch), 24 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: word-problem-decoder, equation-builder, spot-the-error (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (their HUD sits outside that screen, so the header row holds the button), data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's showScreen (MaffsLock.newSession first), and in play on a phone the header title hidden so the row fits 320px in Aa. | cloud lane |
+
+Moved by QUESTION-ID-BUILD (tenth batch), 24 Dec 2026 (the finished part of the row, word for word):
+
+| QUESTION-ID-BUILD | Still owed: the rest, in batches, off `scripts/question-id-warn.json` (73 pages): `question_id` at the call site where a page holds an item id, `question_text` (hashed) where it holds the stem, a marked stem (`data-maffs-stem`) read by `analytics.js` only where neither is reachable (not built yet: no page so far needed it). Done by the later batches; batch 10 (24 Dec 2026): just-pythag-it-bruv, `question_id` from the question's numbers (round, context, side wanted, the given lengths, the unit). | cloud lane |
