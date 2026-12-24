@@ -71,6 +71,8 @@
     transition: color 0.15s;
   }
   .back:hover { color: var(--on-navy); }
+  .header .stage-exit-stages, .header .stage-exit-home { color: #a8b0c4; }   /* the header is navy: the shell's muted grey was 1.98:1 on it */
+  .header .stage-exit-stages:hover, .header .stage-exit-home:hover, .header .stage-exit-stages.stage-exit-armed { color: var(--on-navy); }
   @media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
   @media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 

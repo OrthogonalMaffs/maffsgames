@@ -382,16 +382,10 @@
   "sideways": {
     "normal": {},
     "aa": {
-      "differentiation-duel": [
-        "320x568"
-      ],
       "factor-theorem": [
         "320x568",
         "375x667",
         "390x844"
-      ],
-      "quadratic-factoriser": [
-        "320x568"
       ]
     },
     "laptop": {}
