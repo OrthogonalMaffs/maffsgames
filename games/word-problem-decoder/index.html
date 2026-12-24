@@ -155,6 +155,13 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+/* EXIT-CONTROL (24 Dec 2026): in play on a phone the header row holds the exit button, the home link, Aa and the level;
+   the title is on the start screen (decimal-detective's and better-value's rule), so the row fits 320px in Aa too. */
+@media(max-width:480px){
+body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}
+body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
+.stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -168,6 +175,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Word Problem Decoder"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -604,6 +613,15 @@ function showScreen(name) {
   } else if (name === 'results') {
     resultsScreen.classList.add('active');
   }
+}
+
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 24 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame() {
+  MaffsLock.newSession();
+  modalOverlay.classList.remove('visible');
+  showScreen('start');
+  MaffsLock.screen(startScreen);
 }
 
 /* ===== GAME LOGIC ===== */
