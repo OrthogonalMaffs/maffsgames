@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -58,7 +58,7 @@
 .cm-calc{width:100%;max-width:420px;margin:0 auto}
 body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .mono{font-family:var(--font-num)}
-.container{max-width:720px;width:100%;padding:1rem;flex:1;display:flex;flex-direction:column}
+.container{width:100%;padding:1rem;flex:1;display:flex;flex-direction:column}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1.2rem 0 .5rem;position:relative}
 .header h1{font-size:1.6rem;font-weight:800;color:var(--accent)}
@@ -67,7 +67,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:
 body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-height:2.0;max-width:65ch}
 .a11y-toggle{position:absolute;top:1.2rem;right:0;background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.screen{display:none;flex-direction:column;gap:16px}.screen.active{display:flex}
+.screen{display:none;flex-direction:column;gap:16px;width:100%}.screen.active{display:flex}
 .start-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center}
 .start-icon{font-size:48px;margin-bottom:12px}
 .start-desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:20px;max-width:520px;margin-left:auto;margin-right:auto}
