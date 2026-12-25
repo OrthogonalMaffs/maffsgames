@@ -23,6 +23,7 @@
   :root {
     --navy:      #1a2744;
     --on-navy:   #fff;
+    --on-navy-soft: #a8b0c4;
     --navy-mid:  #253563;
     --teal:      #0f766e;
     --orange:    #c3490a;
@@ -70,6 +71,10 @@
     transition: color 0.15s;
   }
   .back:hover { color: var(--on-navy); }
+  .header .stage-exit-stages, .header .stage-exit-home { color: var(--on-navy-soft); }   /* the header is navy: the shell's muted grey was 1.98:1 on it */
+  .header .stage-exit-stages:hover, .header .stage-exit-home:hover, .header .stage-exit-stages.stage-exit-armed { color: var(--on-navy); }
+  @media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#solveGame.active) .header .header-title,body:has(#solveGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level,body:has(#solveGame.active) .header .header-level{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
+  @media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link,body.accessible:has(#solveGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#solveGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 
   .header-divider {
     width: 1px;
@@ -596,6 +601,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/fold.js" defer></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Log Laws"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame,#solveGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -1002,6 +1009,7 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
 
   window._ggAbandoned=true;
   if(!window._ggUnloadBound){window._ggUnloadBound=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned&&mode==='laws')mfg('game_abandoned',{game_slug:'log-laws',level:LEVEL,mode:'laws',questions_answered:qNum});});}
@@ -1092,7 +1100,7 @@ const multiplier = 1;
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endGame = MaffsLock.finishOnce(function () {
   window._ggAbandoned=false;
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   if (window.MaffsInvite) MaffsInvite.place(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent = score;
@@ -1802,6 +1810,16 @@ waitForKaTeX(buildRefPanels);
   }
   function clearMarks() { document.querySelectorAll('#solveMoves .move-btn').forEach(b => b.classList.remove('nope', 'meh')); }
 
+  // EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+  function exitGame() {
+    window._ggAbandoned = false;
+    MaffsLock.newSession();
+    clearInterval(timerInt);
+    ['mainGame', 'solveGame'].forEach(id => $(id).classList.remove('active'));
+    showMenu();
+  }
+  window.exitGame = exitGame;
+
   function startSolve() {
     sQueue = buildQueue(sStage, sLen);
     sIdx = 0; sAnswered = 0; sScore = 0; sStreak = 0; sCorrect = 0;
@@ -1809,6 +1827,7 @@ waitForKaTeX(buildRefPanels);
     $('startScreen').style.display = 'none';
     ['mainGame', 'gameOver', 'solveOver'].forEach(id => $(id).classList.remove('visible'));
     $('solveGame').classList.add('visible');
+    $('solveGame').classList.add('active');   // stage-exit.js shows its button while this is .active
     window._ggAbandoned = true;
     if (!unloadBound) {
       unloadBound = true;
@@ -1932,7 +1951,7 @@ waitForKaTeX(buildRefPanels);
   const endSolve = MaffsLock.finishOnce(function () {
     window._ggAbandoned = false;
     cur = null;
-    $('solveGame').classList.remove('visible');
+    $('solveGame').classList.remove('visible', 'active');
     $('solveOver').classList.add('visible');
     if (window.MaffsInvite) MaffsInvite.place($('solveOver'));
     $('solveFinal').textContent = sScore;

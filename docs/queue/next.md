@@ -68,7 +68,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-EXIT-CONTROL claim 25 Dec 2026 00:10 (cloud): differentiation-duel, integration-duel, index-laws, log-laws, quadratic-factoriser.
 
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
