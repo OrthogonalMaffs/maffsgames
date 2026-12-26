@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-25T22:10:39Z",
+ "as_of": "2026-12-26T11:55:11Z",
  "games": {
   "3-gon-line-up": 118,
   "52dle": 59,
@@ -22,7 +22,7 @@
   "core-maths-paper2c": 4,
   "correlation-or-coincidence": 549,
   "curling-friction": 9,
-  "d-by-dx-why": 411,
+  "d-by-dx-why": 417,
   "decimal-detective": 209,
   "differentiation-duel": 108,
   "dimension-checker": 1,
@@ -71,7 +71,7 @@
   "i-dropped-my-ice-cream": 125,
   "i-found-a-mark": 255,
   "index-laws": 579,
-  "integration-duel": 153,
+  "integration-duel": 169,
   "its-a-sine": 75,
   "its-just-base-60-bruv": 133,
   "its-on-sale": 59,
@@ -134,5 +134,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 45186
+ "total": 45208
 }

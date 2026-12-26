@@ -1,13 +1,13 @@
 {
- "as_of": "2026-12-25T22:10:41Z",
+ "as_of": "2026-12-26T11:55:13Z",
  "countries": [
   {
    "country": "United Kingdom",
-   "sessions": 1533
+   "sessions": 1496
   },
   {
    "country": "United States",
-   "sessions": 387
+   "sessions": 385
   },
   {
    "country": "Singapore",
@@ -19,7 +19,7 @@
   },
   {
    "country": "Australia",
-   "sessions": 49
+   "sessions": 51
   },
   {
    "country": "Ireland",
@@ -31,31 +31,31 @@
   },
   {
    "country": "China",
-   "sessions": 42
+   "sessions": 40
   },
   {
    "country": "France",
-   "sessions": 37
-  },
-  {
-   "country": "New Zealand",
-   "sessions": 31
+   "sessions": 36
   },
   {
    "country": "Thailand",
-   "sessions": 30
+   "sessions": 31
   },
   {
    "country": "Argentina",
    "sessions": 29
   },
   {
-   "country": "India",
-   "sessions": 21
+   "country": "New Zealand",
+   "sessions": 29
   },
   {
    "country": "Hong Kong",
-   "sessions": 19
+   "sessions": 18
+  },
+  {
+   "country": "India",
+   "sessions": 18
   },
   {
    "country": "Netherlands",
@@ -63,7 +63,7 @@
   },
   {
    "country": "Brazil",
-   "sessions": 12
+   "sessions": 11
   },
   {
    "country": "Indonesia",
@@ -71,14 +71,10 @@
   },
   {
    "country": "Other countries",
-   "sessions": 135
+   "sessions": 128
   }
  ],
  "daily": [
-  {
-   "date": "2026-11-25",
-   "starts": 101
-  },
   {
    "date": "2026-11-26",
    "starts": 142
@@ -194,33 +190,37 @@
   {
    "date": "2026-12-24",
    "starts": 32
+  },
+  {
+   "date": "2026-12-25",
+   "starts": 15
   }
  ],
  "hours": {
   "weekday": [
-   52,
+   51,
    49,
    "<10",
    "<10",
-   10,
+   11,
    "<10",
-   36,
-   56,
-   56,
-   117,
-   246,
-   226,
-   174,
-   96,
-   119,
-   103,
-   78,
-   140,
-   175,
+   33,
+   51,
+   58,
+   97,
+   240,
+   221,
+   169,
+   92,
+   118,
+   102,
+   80,
+   139,
+   168,
    163,
    53,
-   40,
-   30,
+   36,
+   33,
    25
   ],
   "weekend": [
@@ -253,26 +253,26 @@
  "levels": [
   {
    "level": "gcse",
-   "starts": 100
-  },
-  {
-   "level": "year6",
-   "starts": 30
+   "starts": 86
   },
   {
    "level": "all",
-   "starts": 27
+   "starts": 25
   },
   {
    "level": "ks3",
-   "starts": 26
+   "starts": 19
   },
   {
-   "level": "core",
-   "starts": 17
+   "level": "year6",
+   "starts": 15
   },
   {
    "level": "alevel",
+   "starts": 10
+  },
+  {
+   "level": "core",
    "starts": "<10"
   },
   {
