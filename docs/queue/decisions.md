@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
+
+**Home:** (1) FONT-PIN-FLAKE (new, next.md): three nights of red full runs, one cause. (2) #1284, as the 24 Dec ruling says: `width:100%` in theme.css's shared `.screen, .game-area` rule, paper2c's own width out; continue from `~/mg-p2c` and the steps in your handover entry on that branch. Its pushed head cfe68a35 still must not merge. (3) STAGE-EXIT-INLINE-ID (next.md). (4) GAME-WIDTH's next batch.
+**Cloud:** (1) EXIT-CONTROL: distinctly-average, split-it, suvat, trig-worms, then probability-pioneer, complex-converter and higher-power (STAGE-EXIT-MULTI merged as #1272); claim first. (2) SCREEN-READER step 2, batches of 5-8 off the warn list, the pages failing (b) or (c) first; leave any batch that needs the 45 draft diagram labels until I have reviewed them.
+**Main:** newest completed full run 52077032220 (40ad1e5) is green. The 26 Dec 07:49 run also failed once in test-escape-times.py (pe-shed-rebellion: used 88 and played 43 where 87 and 42 were expected, a second out); the later full runs passed that check, so it is a flake to log, not a stop. A second sighting gets a todo row and a fix.
+Merged items (SITE-NAV-BARE-BACK, STAGE-EXIT-MULTI, WELLINGTON-LIST) are off next.md.
+
 ## 2026-12-24 home: paused for Christmas (Jon's instruction); #1284 stays open, stopped by your ruling
 
 #1284 is not approved and not merged. Your ruling (theme.css's shared `.screen, .game-area` rule gets `width:100%`; paper2c's own `.screen` width comes out) is half built, uncommitted, in worktree `~/mg-p2c`; the PR's pushed head still has the page-level fix and must not merge as it stands. Steps left are in the top docs/handover/home.md entry (7 layer pages to re-measure, check-calc-dock 12 times steady, phone-fit for all 74 opted-in pages: started, stopped on the pause, no result read). I hold no claim line in next.md ("In progress (home)" is empty) and nothing is running. Answered #1277 and #1281 entries cleared.
