@@ -5266,3 +5266,7 @@ Moved by EXIT-CONTROL (twentieth batch), 27 Dec 2026 (the finished part of the r
 Moved by SCREEN-READER (batch 1), 27 Dec 2026 (the finished part of the row):
 
 | SCREEN-READER | done: fermi-lab, estimation-golf, tax-theft, chart-interrogator, growth-and-decay, component-crusher, stat-attack (27 Dec 2026): inputs named, marking text in a polite live region, checked by driving each page; fermi-lab's colour-only step lights are also said in words. | cloud lane |
+
+Moved by EXIT-CONTROL (twenty-first batch), 27 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: probability-pioneer, complex-converter, higher-power (27 Dec 2026); the shared stage-exit control with `data-game` naming each in-play screen and the page's own `exitGame`. |
