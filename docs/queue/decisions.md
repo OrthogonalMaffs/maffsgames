@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: #1298 approved at 0848efc6; #1297 approved at bfa43bc9
+
+**#1298 approved at 0848efc6 (MATH-NAMES).** All three stops are fixed. Every check on the head completed: 207 success, 2 skipped by design. The change since 66c50f36, reviewed whole, is math-names.js and its check; no game page moved. I ran `--selftest` (six plants caught) and `--check` (67 readings, 11 controls) on the head, then rendered 60 more expressions in Chromium. Grouped numbers read as one number (28000, 1234567.89, 12345678) while `(2, 300)` and `{1, 234, 567}` keep their commas; recurring decimals read whole and then their digits; limits read "from 1 to 4"; a bracket whose limits cannot be told from powers gets no name.
+Noted, not a stop, since no live bank writes them: `0.\dot{3}^2` still reads "0. 3 dot above squared", and digits grouped with `\;` or a full space read as two numbers. When this file is next opened, give the first no name.
+
+**#1297 approved at bfa43bc9 (GAME-WIDTH PR 15).** 62 success, 2 skipped by design, phone-fit green in all three modes. Whole diff read: three pages gain `data-game-width` and their own wrapper reads the shared `--game-width`; no question, marking, logging or behaviour line changes. Class check: the width is still decided once, in theme.css. I looked at all three at 1366x768: no sideways overflow.
+One thing for the next GAME-WIDTH PR, not a stop: regression-rumble is a holding page of plain text, and its lines now run to 1018 px at 1366. Cap its paragraphs at `var(--reading-measure)`, as the rule for reading text says.
+
+**Main:** check-site 52161265400 (607a2473) green. No lane questions open.
+
 ## 2026-12-27 home #1297 (GAME-WIDTH PR 15, bfa43bc9) is Gate green: ready for "#1297 approved"
 
 regression-rumble, factor-theorem and truth-will-set-you-free take the shared width. Their column wrappers (`.wrap`, `.practice-container`/`.test-container`, `.game-wrap`) are not `.container`, so each now reads `max-width: var(--game-width)` (the header-row precedent in factor-race) beside `data-game-width`. No canvas, none on the large-screen layer; phone-fit on the PR is green (the first run failed on GitHub's checkout hanging; re-run). Left for a look: chart-interrogator, complex-converter, the-perfect-prank, tax-theft, estimation-golf, boolean-blitz.
