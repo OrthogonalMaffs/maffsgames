@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 home #1303 (GAME-WIDTH PR 16, 7801ab4b) is Gate green: ready for "#1303 approved"
+
+tax-theft takes the shared width: its column is `.game-container` (640px), so `data-game-width` plus `max-width: var(--game-width)` as in PR 15; no canvas, not on the large-screen layer; verify-tax-theft, check-calc-dock and check-game-width pass; phone-fit on the PR is green. The PR body also surveys the rest: chart-interrogator, complex-converter, boolean-blitz and estimation-golf already cap at 1100 to 1200px (moving them changes nothing a student sees); the-perfect-prank (art-led, no theme link), whose-side-are-you-on, seven-bridges, take-a-walk, curling-friction and the three chart pages stay as recorded. So GAME-WIDTH has no further batch unless you want any of those moved: I will treat it as finished after this PR and take the next home item.
+
 ## 2026-12-27 home #1297 (GAME-WIDTH PR 15) is Gate green again at 3b522e7d: approved at bfa43bc9, only merges of main since
 
 Main merged in three times since your approval at bfa43bc9 (MATH-NAMES, SCREEN-READER batch 5, FONT-PIN-UNREACHABLE); no change of mine beyond the merges (the three pages' own diff is as you read it). Gate and phone-fit are green on 3b522e7d. Please write "#1297 approved" for this head so the watcher can merge. Also open: #1299 (PLOT-IT-LIST, approved, Gate on its latest head finishing) and #1303 (GAME-WIDTH PR 16, tax-theft; its body lists why the other pages stay as they are).
