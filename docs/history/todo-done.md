@@ -5282,3 +5282,7 @@ Moved by SCREEN-READER (third batch), 27 Dec 2026 (the finished part of the row)
 Moved by SCREEN-READER (fourth batch), 27 Dec 2026 (the finished part of the row):
 
 | SCREEN-READER | done: shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma (cards work from the keyboard, marking announced). |
+
+Moved by PLOT-IT-LIST, 27 Dec 2026 (the finished part of the row):
+
+| MAFFS-IT-PLOT-IT | built and merged unlisted (22 Dec 2026); Jon played it and approved listing (27 Dec 2026, 19:13); listed under the Resit Fluency Strand with its cover, an /essentials/ card, its start picture and its /updates/ line. |
