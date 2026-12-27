@@ -91,7 +91,7 @@ body.pairs-wide .container{max-width:var(--pairs-wide,760px);padding-top:.5rem}
 body.pairs-wide .back-link{margin:.25rem 0}
 #pairsGame .hp-hud{margin-bottom:.5rem;padding:.5rem 1rem}
 .pairs-grid{display:grid;grid-template-columns:repeat(var(--pair-cols,5),var(--pair-w,120px));gap:10px;justify-content:center;margin:0 auto}
-.pair-card{width:var(--pair-w,120px);height:var(--pair-h,120px);perspective:600px;cursor:pointer}
+.pair-card{display:block;padding:0;border:0;background:none;font:inherit;color:inherit;position:relative;width:var(--pair-w,120px);height:var(--pair-h,120px);perspective:600px;cursor:pointer}
 .pair-card-inner{width:100%;height:100%;position:relative;transition:transform 0.5s;transform-style:preserve-3d}
 .pair-card-inner.flipped{transform:rotateY(180deg)}
 .pair-card-face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:14px;line-height:1.25}
@@ -152,6 +152,7 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
 /* Aa on a 320px phone: the buttons now follow the Aa font (theme tokens), so the HUD and back link sit closer to keep the options above the fold. */
 @media(max-width:360px){body.accessible .back-link{margin:.4rem 0}body.accessible .hp-hud{padding:.5rem .8rem;margin-bottom:.5rem}}
 .leaderboard-note{text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -647,6 +648,7 @@ function holAnswer(choice){
   else correctAnswer=choice; // equal = always correct
 
   const correct=(choice===correctAnswer);
+  document.getElementById('markStatus').textContent=correct?'Correct.':'Wrong. It was '+correctAnswer+'.';
 
   mfg('question_answered',{game_slug:'higher-power',level:currentLevel,mode:'higher-or-lower',question_id:holLeft.id+':'+holRight.id,question_index:holQuestionIndex,correct:correct});
 
@@ -740,12 +742,21 @@ function startPairs(){
   },250);
 }
 
+// The card's name says what a sighted player can see: its place, and its value only while it is face up.
+function pairName(card,i){
+  const up=pairsState[i].flipped||pairsState[i].matched;
+  card.querySelector('.pair-card-back').setAttribute('aria-hidden',String(!up));
+  card.querySelector('.pair-card-front').setAttribute('aria-hidden','true');
+  if(up)card.removeAttribute('aria-label'); else card.setAttribute('aria-label','Card '+(i+1)+', face down');
+}
+
 function renderPairsGrid(){
   const grid=document.getElementById('pairsGrid');
   grid.innerHTML='';
   // Use 4x5 layout (20 cards)
   pairsCards.forEach((pc,i)=>{
-    const card=document.createElement('div');
+    const card=document.createElement('button');
+    card.type='button';
     card.className='pair-card'+(pairsState[i].matched?' matched disabled':'');
     card.dataset.index=i;
 
@@ -771,6 +782,7 @@ function renderPairsGrid(){
     }
 
     grid.appendChild(card);
+    pairName(card,i);
 
     // Render KaTeX after DOM
     waitForKatex(()=>{
@@ -898,6 +910,7 @@ function pairsFlip(idx){
   pairsState[idx].flipped=true;
   const cards=document.querySelectorAll('.pair-card');
   cards[idx].querySelector('.pair-card-inner').classList.add('flipped');
+  pairName(cards[idx],idx);
 
   if(pairsFirst===null){
     pairsFirst=idx;
@@ -915,6 +928,7 @@ function pairsFlip(idx){
       pairsState[first].matched=true;
       pairsState[second].matched=true;
       pairsMatched++;
+      document.getElementById('markStatus').textContent='Match. '+pairsMatched+' of 10.';
       document.getElementById('pairsMatched').textContent=pairsMatched+'/10';
       MaffsLock.timer(()=>{
         cards[first].classList.add('matched','disabled');
@@ -924,11 +938,14 @@ function pairsFlip(idx){
       },500);
     } else {
       // No match
+      document.getElementById('markStatus').textContent='No match.';
       MaffsLock.timer(()=>{
         pairsState[first].flipped=false;
         pairsState[second].flipped=false;
         cards[first].querySelector('.pair-card-inner').classList.remove('flipped');
         cards[second].querySelector('.pair-card-inner').classList.remove('flipped');
+        pairName(cards[first],first);
+        pairName(cards[second],second);
         MaffsLock.fresh(grid);
       },1200);
     }
@@ -992,6 +1009,7 @@ function showMenu(){
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'higher-power');</script>
+<div class="vh" role="status" id="markStatus"></div>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>
