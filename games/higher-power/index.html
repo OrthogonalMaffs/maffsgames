@@ -688,7 +688,7 @@ const endHOL=MaffsLock.finishOnce(function(){
   const oldPB=parseInt(localStorage.getItem(pbKey))||0;
   const newPB=holStreak>oldPB;
 
-  mfg('game_completed',{game_slug:'higher-power',level:currentLevel,mode:'higher-or-lower',score:holStreak});
+  mfg('game_completed',{game_slug:'higher-power',level:currentLevel,mode:'higher-or-lower',score:holStreak,questions_answered:holQuestionIndex,questions_correct:holStreak});
 
   if(newPB&&holStreak>0){
     localStorage.setItem(pbKey,String(holStreak));

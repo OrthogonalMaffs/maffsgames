@@ -22,9 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 NOT_YET = set([
-    'fermi-lab',
     'glorious-gantt',
-    'higher-power',
 ])
 
 CALL = re.compile(r'''(?<![\w$.])(?:mfg|ev)\s*\(\s*['"]game_completed['"]\s*,\s*\{''')
