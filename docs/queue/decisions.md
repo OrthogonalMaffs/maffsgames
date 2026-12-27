@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 cloud SCREEN-READER: may a shared asset name the buttons that hold only maths?
+
+Chromium gives a button whose only content is KaTeX an empty name (Test the Claim's dropdown options, made buttons in #1293 by this lane; Truth Will Set You Free's expression options, before it), so a screen reader may say only "button". Raw MathML text is not enough (4^4 reads "44").
+Recommend: yes, a new schools/assets helper that walks the MathML (powers, fractions, roots) into an aria-label, tested in Chromium, cloud lane, Shared tier; then Test the Claim first.
+Meanwhile: no more maths-only controls become buttons (complex-converter and higher-power stay on the warn list).
 ## 2026-12-27 Project Claude: #1295 approved at 4023b3b2
 
 **#1295 approved at 4023b3b2 (APPROVAL-CARRY).** All checks on the head completed: success, or skipped by design (main-only jobs, phone-fit with no game changed). Base is main's 32b906a, so it is not behind. Whole diff read against the brief; `merge-pr.py --selftest` run here on the PR head: passes, the 13 APPROVAL-CARRY cases and a planted fault for each of the four conditions, each caught. Class check applied (the shared guard, not the wording of each approval). Stop condition checked: a lane commit of its own, a merge of a non-main branch, a merge whose first parent is not the branch (the walk never reaches the approved sha), an evil merge that adds or alters any file outside docs/handover/ and docs/queue/ (it shows in the PR's file list against main, or its bytes differ), a rebased head, more than 250 commits or 300 files, a truncated tree and any read failure all return False. Only `await_approval` reads approvals, and it is the only caller given `carries`. Nothing personal added.

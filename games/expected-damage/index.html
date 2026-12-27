@@ -127,7 +127,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Options */
 .options-row{display:flex;gap:16px;margin-bottom:12px}
-.option-card{flex:1;background:var(--surface);border-radius:14px;padding:20px;border:2px solid var(--border);cursor:pointer;transition:all 0.15s;position:relative}
+.option-card{font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;flex:1;background:var(--surface);border-radius:14px;padding:20px;border:2px solid var(--border);cursor:pointer;transition:all 0.15s;position:relative}
 .option-card:hover{border-color:var(--teal);background:var(--surface-alt)}
 .option-card.selected{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
 .option-card.disabled{pointer-events:none;opacity:0.6}
@@ -304,6 +304,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -414,21 +415,22 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="calc-host" id="calc" style="order:9"></div>
   <script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.getElementById('gameScreen')});</script>
 <div class="options-row" id="optionsRow">
-    <div class="option-card" id="optionA" onclick="selectOption('A')">
+    <button type="button" class="option-card" id="optionA" onclick="selectOption('A')">
       <div class="option-label">Track A</div>
       <div class="option-description" id="descA"></div>
       <div class="option-outcomes" id="outcomesA"></div>
-    </div>
-    <div class="option-card" id="optionB" onclick="selectOption('B')">
+    </button>
+    <button type="button" class="option-card" id="optionB" onclick="selectOption('B')">
       <div class="option-label">Track B</div>
       <div class="option-description" id="descB"></div>
       <div class="option-outcomes" id="outcomesB"></div>
-    </div>
+    </button>
   </div>
 
   <!-- Escape hint -->
   <div class="escape-hint" id="escapeHint" style="display:none"></div>
 
+  <div class="vh" role="status" id="markStatus"></div>
   <!-- Outcome display -->
   <div class="outcome-display" id="outcomeDisplay">
     <div class="outcome-text" id="outcomeText"></div>
@@ -837,6 +839,7 @@ function resolveOutcome(q, choice, chosen, chosenSide) {
 
   // Update scores
   totalScore += muppetsHit;
+  document.getElementById('markStatus').textContent = 'Track ' + choice + ': ' + muppetsHit + ' Muppets hit.';
 
   // Optimal play is compared on expected value, not on a second roll of the dice: a student who always chose the higher
   // E(X) is never told that optimal play would have done better (R3 / Part 2 #10, SWEEP-1 expected-damage-s1-002)
