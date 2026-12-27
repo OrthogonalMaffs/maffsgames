@@ -86,7 +86,9 @@ on stderr. (b) reads the runs on main's newest merge as (b') picks it, the watch
 
 The one rerun (CI-IMAGE, 14 Dec 2026): when the run being waited on (a PR's Gate or phone-fit run, or main's run after a merge) ends
 red and EVERY failed or cancelled job (the Gate and "Every mode passed" aside) died in "Set up job", "Initialize containers" or the
-pinned pip install (the first step of the job that did not succeed is one of them, so no check step started), and the run is on
+pinned pip install (the first step of the job that did not succeed is one of them, so no check step started), or in "Run
+actions/checkout@v4" when that step was CANCELLED (CHECKOUT-STALL, 27 Dec 2026: a hung checkout stopped at the job limit; a
+checkout that FAILED can be the PR's own doing and stays red), and the run is on
 run_attempt 1, the failed jobs are re-run once (POST actions/runs/<id>/rerun-failed-jobs), "flake: re-ran <jobs> on run <id> (died in
 <step>)" is printed, and the wait goes on. The same when the first step that did not succeed is an artifact upload ("Save this group's
 timings", "Upload the full report", FLAKE-UPLOAD): every step before it, the checks included, passed. Any other failure, or a second start-up failure, is red as before. A refused request (403, the
@@ -927,7 +929,8 @@ def smart_fresh(api, pr, waived=False):
 # that passes none (the selftests of the rules above) never reruns.
 
 PIP_STEP = "Python packages (pinned, requirements-ci.txt)"
-STARTUP_STEPS = ("Set up job", "Initialize containers", PIP_STEP)
+CHECKOUT_STEP = "Run actions/checkout@v4"   # the name GitHub gives an unnamed `uses:` step, as every workflow here writes it
+STARTUP_STEPS = ("Set up job", "Initialize containers", CHECKOUT_STEP, PIP_STEP)
 # FLAKE-UPLOAD (16 Dec 2026): the workflows' actions/upload-artifact steps (check-site.yml, phone-fit-full.yml), by the name the
 # workflow gives them. A job whose first unsuccessful step is one of these ran every check before it and passed: its upload
 # timed out, which says nothing about the page, so it is re-run once like a start-up death.
@@ -942,7 +945,7 @@ _ENDED_RED = re.compile(r" is (failure|cancelled|timed_out|action_required|start
 def startup_failure(api, run_id, jobs_of=None):
     """-> (names of the failed jobs, the steps they died in), or None. Only when every failed or cancelled job (the
     aggregate jobs excepted) has a step list whose first step that did not succeed is one of STARTUP_STEPS (the steps after
-    it did not run, so no check started) or UPLOAD_STEPS (every step before it, the checks, succeeded). A failed job with no step list, or that died in any other step, gives None."""
+    it did not run, so no check started; CHECKOUT_STEP only when cancelled, never when it failed) or UPLOAD_STEPS (every step before it, the checks, succeeded). A failed job with no step list, or that died in any other step, gives None."""
     jobs = (jobs_of or run_jobs)(api, run_id)
     failed = [j for j in jobs if j.get("status") == "completed" and j.get("conclusion") not in JOB_OK
               and j.get("name") not in AGGREGATES]
@@ -953,6 +956,8 @@ def startup_failure(api, run_id, jobs_of=None):
         bad = next((st for st in (j.get("steps") or []) if st.get("conclusion") not in JOB_OK), None)
         if bad is None or bad.get("name") not in REDO_STEPS:
             return None
+        if bad.get("name") == CHECKOUT_STEP and bad.get("conclusion") != "cancelled":
+            return None    # a checkout that failed, not hung: a bad ref is the PR's to fix
         names.append(j["name"])
         steps.append(bad["name"])
     return names, sorted(set(steps))
@@ -2604,7 +2609,7 @@ def direct_cases(conflict=check_conflict):
 # CI-IMAGE (14 Dec 2026): the rerun's cases, on faked job data. The run and job shapes are those of 14 Dec: #1063's run
 # 49305943833 lost "Content verifiers 159" and "34" in "Initialize containers" (the image's last layer never arrived).
 
-def _sjob(name, died=None, ok=False):
+def _sjob(name, died=None, ok=False, how=None):
     """A finished job. `died`: the step it stopped in (cancelled at a start-up step, failed in any other); the steps before it
     succeeded and the ones after it were skipped, as GitHub records them. ok: every step succeeded."""
     order = ["Set up job", "Initialize containers", "Run actions/checkout@v4", PIP_STEP, name]
@@ -2613,7 +2618,7 @@ def _sjob(name, died=None, ok=False):
         if ok:
             c = "success"
         elif st == died:
-            c, hit = ("cancelled" if st in STARTUP_STEPS else "failure"), True
+            c, hit = how or ("cancelled" if st in STARTUP_STEPS else "failure"), True
         else:
             c = "skipped" if hit else "success"
         steps.append({"number": i, "name": st, "status": "completed", "conclusion": c})
@@ -2711,6 +2716,18 @@ def rerun_cases(startup=None, first_only=True):
     v, posts, said = run_decide([_ujob("Content verifiers 7", up), GATE_JOB], run=dict(RRUN, conclusion="failure", run_attempt=2))
     case("FLAKE-UPLOAD: a second upload failure (run_attempt 2) is red, and nothing is re-run",
          v == [None] and not posts, "%s %s" % (v, posts), ("attempt",))
+    hung = [_sjob("Plan", CHECKOUT_STEP), GATE_JOB]
+    v, posts, said = run_decide(hung, run=dict(RRUN, conclusion="failure"))
+    case("CHECKOUT-STALL: a job cancelled in checkout is re-run once, and waited on",
+         v == ["wait"] and len(posts) == 1, "%s %s" % (v, posts))
+    case("CHECKOUT-STALL: the rerun line names the checkout step",
+         said == ["flake: re-ran Plan on run 49305943833 (died in %s)" % CHECKOUT_STEP], str(said))
+    v, posts, said = run_decide(hung, run=dict(RRUN, conclusion="failure", run_attempt=2))
+    case("CHECKOUT-STALL: the same stall twice (run_attempt 2) is red, and nothing is re-run",
+         v == [None] and not posts, "%s %s" % (v, posts), ("attempt",))
+    v, posts, said = run_decide([_sjob("Plan", CHECKOUT_STEP, how="failure"), GATE_JOB], run=dict(RRUN, conclusion="failure"))
+    case("CHECKOUT-STALL: a checkout that FAILED (a bad ref can be the PR's own) is red, not re-run",
+         v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
     failed_no_steps = [dict(_sjob("Content verifiers 3", "Initialize containers"), steps=[]), GATE_JOB]
     v, posts, said = run_decide(failed_no_steps)
     case("CI-IMAGE: a failed job with no step record is not guessed at: no rerun", v == [None] and not posts, "%s %s" % (v, posts), ("steps",))
