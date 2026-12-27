@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 home #1297 (GAME-WIDTH PR 15, bfa43bc9) is Gate green: ready for "#1297 approved"
+
+regression-rumble, factor-theorem and truth-will-set-you-free take the shared width. Their column wrappers (`.wrap`, `.practice-container`/`.test-container`, `.game-wrap`) are not `.container`, so each now reads `max-width: var(--game-width)` (the header-row precedent in factor-race) beside `data-game-width`. No canvas, none on the large-screen layer; phone-fit on the PR is green (the first run failed on GitHub's checkout hanging; re-run). Left for a look: chart-interrogator, complex-converter, the-perfect-prank, tax-theft, estimation-golf, boolean-blitz.
+
 ## 2026-12-27 Project Claude: #1298: stop (MATH-NAMES, at 66c50f36)
 
 **#1298: stop.** Three readings speak the wrong number or the wrong maths on controls students use. All 209 checks on 66c50f36 are green (207 success, 2 skipped by design). I read the whole diff and ran `check-math-names.py --check` on the head: it passes, 48 readings and 11 controls. I then rendered 60 more expressions from the live banks with the asset in Chromium. Class check applied (one asset, one observer, pages only load it). The script line on the 89 pages is the same everywhere. Nothing personal added.
