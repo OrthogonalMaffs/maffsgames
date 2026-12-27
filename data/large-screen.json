@@ -167,7 +167,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 1,
-     "seed": 2,
+     "seed": 1,
      "window": [
       1280,
       720
@@ -184,7 +184,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 1,
-      "seed": 1,
+      "seed": 2,
       "window": [
        1280,
        720
@@ -519,7 +519,7 @@
    }
   },
   "games/core-maths-paper1/index.html": {
-   "need": 1154,
+   "need": 1351,
    "need_aa": 1244,
    "thresholds": [
     [
@@ -564,7 +564,7 @@
      1280,
      1366,
      1920,
-     2226,
+     2327,
      2560
     ],
     "heights": [
@@ -592,7 +592,7 @@
      "question": 3,
      "seed": 2,
      "window": [
-      1366,
+      1920,
       720
      ],
      "level": "core",
@@ -1373,7 +1373,7 @@
      "question": 16,
      "seed": 1,
      "window": [
-      1366,
+      1280,
       720
      ],
      "level": "year6",
@@ -1393,7 +1393,7 @@
        1280,
        720
       ],
-      "level": "ks3",
+      "level": "year6",
       "variant": null,
       "start": null
      },
