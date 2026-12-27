@@ -70,15 +70,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 
 
-## MERGE-GUARD-NIGHT: a nightly red that a newer green full run has cleared stops blocking merges (lane: cloud; tier: Shared, a Gate file)
-
-What: Project Claude, 27 Dec 2026. scripts/merge-pr.py holds two rules that disagree. check_nightly() says a newer green full run clears a red one. check_main() judges main's newest merge by its newest push-or-manual run, so a red manual nightly on that commit replaces the commit's own green push run, and a later green full run cannot clear it when only skip-marker commits followed. That blocked every PR on 27 Dec (28abe42: push run 51695772113 green, nightly 51704377453 red, newer full run 52077032220 green).
-Class check: the fault is in the shared guard, so fix it there; no override and no routine of unblocking commits.
-Do: check_main() judges the newest merge by its push run, and by a manual run only when the commit has no push run. A red full run, manual or scheduled, stays check_nightly()'s to judge. Update the docstring's (b), (b') and (b'') and canon 7.8.3 to match.
-Self-test cases: push green, nightly on the same commit red, newer full run green: passes. The same with no newer full run: refused, by check_nightly(). Push run red: refused. No push run and a red manual run: refused. No push run and a green manual run: passes.
-Done when: --selftest passes, Gate green, Project Claude's approval, merged.
-Stop if: any case that is refused today for a real failure would pass.
-
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 Claim first (Jon's lanes collided twice, 24 Dec 2026): before building a batch, push a docs/queue/-only commit adding one line under "## In progress (cloud)" or "(home)": `EXIT-CONTROL claim <date time>: <slugs>`; skip every slug another claim names; remove your line when the batch merges. A claim older than 6 hours with no open PR is void. What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.

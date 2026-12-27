@@ -43,8 +43,9 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       read, (b') refuses and this adds nothing (under --override, which waives (b'), it refuses itself). GitHub's
       "require branches to be up to date" setting is not used: the bots commit to main with a skip marker several times
       a day (daily.json, answer counts, CI timings, REGISTER, handover archives) and it would force a re-run after each.
-  (b) main's check-site runs, counting only a push to main or a manual run on main (a pull request run is not main's full
-      run; the nightly manual run is one): none is queued or in progress, and the newest completed one is
+  (b) main's check-site runs: the push run of the commit judged (b'), or its manual run on main only when it has no
+      push run (MERGE-GUARD-NIGHT, 27 Dec 2026; a red or running full run beside a push run is (b'')'s to judge; a pull
+      request run is not main's run): none is queued or in progress, and the newest completed one is
       a success, AND every job of that run has finished and none failed (a run can read "completed success" in the
       list while GitHub's job records are still open, so the run's own status is not trusted alone): jobs are read
       from actions/runs/<id>/jobs, all pages, latest attempt; success, skipped and neutral pass; a job queued or in
@@ -55,7 +56,7 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
 
   (b') the run judged is main's newest MERGE's own (GATE-FIX, Jon 2 Nov 2026): the newest commit on main that is not a
       bot skip-marker commit (github-actions[bot]'s REGISTER, timings and answer-counts commits) must have its own
-      check-site run (push or manual), completed and green as above. A merge with no run is NOT green: #631's squash
+      check-site run (its push run; a manual one only when it has no push run), completed and green as above. A merge with no run is NOT green: #631's squash
       message carried a skip marker, GitHub started no run on main, and the guard went on judging the run before it.
       MERGE-GUARD-QUEUE (14 Dec 2026): LANE-FLOW lets either lane commit to docs/queue/ on main with a skip marker, so
       such a commit by a person has no run either. (b') and (a'') pass over a skip-marker commit whose files, read from
@@ -64,7 +65,9 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
   (b'') the nightly (CI-SPEED, 15 Dec 2026, Amendment 1): a push to main now checks only what it changed, so the full run is
       the nightly (the 01:47 UTC schedule, and optionally a workflow_dispatch on main from Project Claude's scheduled task; each counts the
       same). Refused while main's newest COMPLETED full run is failure, cancelled or timed out and no newer one passed,
-      naming its failed jobs; a newer green full run clears it (it is then the newest). A full run being re-run (attempt 2,
+      naming its failed jobs; a newer green full run clears it (it is then the newest). The full runs are those the filtered
+      listing shows plus the manual runs on main's newest merge, read directly (MERGE-GUARD-NIGHT: the listing can lag,
+      and (b) no longer judges a manual run that has a push run beside it). A full run being re-run (attempt 2,
       not finished) is waited on. The one start-up rerun applies to it as to a PR's run. If no full run has completed in the
       last 36 hours (or ever) it prints "warning: ..." naming the newest, and merges. --override waives it with (b).
   (c) the squash message it builds has GitHub's skip markers disarmed (GATE-FIX): the PR's title and body become the
@@ -426,9 +429,11 @@ def newest_merge(api, runs=None, queue=True):
     return None, "no commit on main in the last 50 that is not a bot skip-marker commit"
 
 
-def check_main(api, merge_of=newest_merge, jobs_of=run_jobs):
+def check_main(api, merge_of=newest_merge, jobs_of=run_jobs, push_first=True):
     """(b) -> (ok, why, run). Never guesses: an unfinished run or job, or no run at all, is not green; nor is a merge
-    with no run of its own (b'). A Transient read is raised, not judged: the guard counts it as not finished."""
+    with no run of its own (b'). The merge is judged by its push run, and by a manual run only when it has none
+    (MERGE-GUARD-NIGHT: a red nightly on the same commit is check_nightly()'s, which a newer green full run clears).
+    A Transient read is raised, not judged: the guard counts it as not finished. push_first=False is the planted fault."""
     sha, why = merge_of(api)
     if sha is None:
         return False, why, None
@@ -436,6 +441,8 @@ def check_main(api, merge_of=newest_merge, jobs_of=run_jobs):
     if not own:
         return False, ("main's newest merge %s has no check-site run of its own (push or manual): not green. A skip marker "
                        "in its message stops the push run; start one by hand (workflow_dispatch on main)" % sha[:7]), None
+    if push_first:
+        own = [r for r in own if r["event"] == "push"] or own
     going = [r for r in own if r["status"] != "completed"]
     if going:
         r = going[0]
@@ -471,17 +478,23 @@ def full_runs(api, event):
     return sorted(runs, key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
 
 
-def check_nightly(api, jobs_of=run_jobs, now=None):
+def check_nightly(api, jobs_of=run_jobs, now=None, direct=True):
     """(b'') -> (ok, why, run). CI-SPEED, 15 Dec 2026 (Amendment 1): a push to main now checks only what it changed, so the
     nightly full run is what catches the rest (started at 01:47 UK by Project Claude's scheduled task, a workflow_dispatch on
     main; a schedule run counts the same), and a red one must not be missed. Refused while main's newest COMPLETED full
     check-site run (workflow_dispatch or schedule) failed (failure, cancelled or timed out): a newer green full run is then the
     newest, so it clears it. A full run being re-run (attempt 2 not finished) is waited on. Green: passes. If no full run has
     completed in the last 36 hours (or ever), it passes and `why` starts "warning:", for the guard to print. A Transient read
-    is raised, not judged. `run` is the red run, for the guard's one start-up rerun."""
+    is raised, not judged. `run` is the red run, for the guard's one start-up rerun. The manual runs on main's newest
+    merge are read through its check runs as well as the listing, which can lag by hours (MERGE-GUARD-NIGHT);
+    direct=False is the planted fault: the listing alone."""
     now = time.time() if now is None else now
-    full = sorted(full_runs(api, "schedule") + full_runs(api, "workflow_dispatch"),
-                  key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
+    full = full_runs(api, "schedule") + full_runs(api, "workflow_dispatch")
+    merge = newest_merge(api)[0] if direct else None
+    if merge:
+        own = {r["id"]: r for r in main_runs(api, merge) if r["event"] == "workflow_dispatch"}
+        full = list(own.values()) + [r for r in full if r["id"] not in own]   # the run's own record beats the listing's
+    full = sorted(full, key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
     if full and full[0].get("status") != "completed" and int(full[0].get("run_attempt") or 1) > 1:
         return False, "main's full run %s is being re-run (attempt %s), not finished" % (full[0]["id"], full[0].get("run_attempt")), None
     done = [r for r in full if r.get("status") == "completed"]
@@ -2066,13 +2079,14 @@ def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGIST
     case("[robust] no --head, the checkout on another branch: nothing expected, as before",
          err is None and len(f.merged()) == 1 and not [l for l in logs if l.startswith("expected head")], err or repr(logs))
 
+    # Each script entry is one read of main's runs: before the merge, check_main() and check_nightly() each read once.
     def watch_merge(script, wait=0):
         f, lines, c = Fake(script=script), [], Clock()
         code = merge_and_report(retry(f, sleep=c.sleep), 473, wait=wait, watch=True, out=lines.append, sleep=c.sleep,
                                 clock=c, log=lambda *a: None, grace=grace)
         return code, lines, c, f
 
-    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, M_GREEN])
+    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, GREEN, M_GREEN])
     case("[robust] merge --watch, --wait 0: the squash commit's run registers after 60 s: GREEN, not NO RUN FOUND",
          code == 0 and len(f.merged()) == 1 and lines[-1] == "main mmmmmmm run 41615387944: GREEN" and c.t == 60,
          "%s %s t %s" % (code, lines, c.t), "grace")
@@ -2082,11 +2096,11 @@ def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGIST
          code == 1 and lines[-1] == "main mmmmmmm: NO RUN FOUND" and c.t == REGISTER_GRACE_S,
          "%s %s t %s" % (code, lines, c.t), "grace")
 
-    code, lines, c, f = watch_merge([GREEN, GREEN, M_GOING])
+    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, M_GOING])
     case("[robust] the grace waits for a run to register, never for it to finish (--wait governs that)",
          code == 1 and lines[-1] == "main mmmmmmm: NOT FINISHED after 30s", "%s %s t %s" % (code, lines, c.t))
 
-    code, lines, c, f = watch_merge([GREEN, GREEN, M_GREEN], wait=3600)
+    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, M_GREEN], wait=3600)
     case("[robust] a --wait longer than the grace is unchanged", code == 0 and c.t == 30, "%s %s t %s" % (code, lines, c.t))
 
     f = Fake(faults=[["GET", "/git/ref/heads/main", None, E502]], runs=M_GREEN)
@@ -2711,7 +2725,7 @@ def rerun_cases(startup=None, first_only=True):
     return out
 
 
-def nightly_cases(nightly=check_nightly):
+def nightly_cases(nightly=check_nightly, main=check_main):
     """-> [(name, ok, detail, planted-by keys)]: CI-SPEED (b''), the red nightly. `nightly` is how the selftest plants faults."""
     out = []
 
@@ -2731,7 +2745,7 @@ def nightly_cases(nightly=check_nightly):
         del said[:]
         try:
             guard(fake, 473, sleep=lambda s: None, log=lambda *a: said.append(" ".join(map(str, a))), clock=_ticker(), wait=wait,
-                  override=override, rerun=rerun, nightly_check=lambda api: nightly(api, jobs_of=lambda a, rid: jobs, now=NOW))
+                  override=override, rerun=rerun, main_check=main, nightly_check=lambda api: nightly(api, jobs_of=lambda a, rid: jobs, now=NOW))
             return None
         except Refused as e:
             return str(e)
@@ -2831,6 +2845,40 @@ def nightly_cases(nightly=check_nightly):
     err, fake, posts, said = nightly_rerun(stall, attempt=2)
     case("CI-SPEED: a nightly's second start-up failure (attempt 2) is refused, no further rerun", err and not posts and not fake.merged(),
          "%s %d" % (err, len(posts)), "none")
+
+    # MERGE-GUARD-NIGHT: main's newest merge ("a" * 40) has its own push run and a manual full run beside it
+    def mrun(i, event, concl, created):
+        return nrun(i, concl, created, event=event)
+
+    push_ok = mrun(9200, "push", "success", "2026-12-14T22:00:00Z")
+    push_red = mrun(9200, "push", "failure", "2026-12-14T22:00:00Z")
+    man_red = mrun(9201, "workflow_dispatch", "failure", "2026-12-15T01:47:10Z")
+    man_ok = mrun(9201, "workflow_dispatch", "success", "2026-12-15T01:47:10Z")
+    newer = mrun(9202, "schedule", "success", "2026-12-15T05:00:00Z")
+
+    f = Fake(runs=[man_red, push_ok], nightly=[newer], dispatched=[man_red])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: push run green, a red manual run on the same commit, a newer green full run: merges",
+         err is None and len(f.merged()) == 1, err or "", "any_event")
+    f = Fake(runs=[man_red, push_ok], dispatched=[man_red])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: the same with no newer full run is refused, by check_nightly()",
+         err and "newest full run 9201" in err and not f.merged(), err or "MERGED", "none")
+    f = Fake(runs=[push_red], nightly=[newer])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: a red push run is refused, a newer green full run or not",
+         err and "9200" in err and "failure" in err and not f.merged(), err or "MERGED")
+    f = Fake(runs=[man_red], nightly=[newer], dispatched=[man_red])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: no push run and a red manual run: refused",
+         err and "9201" in err and "failure" in err and not f.merged(), err or "MERGED")
+    f = Fake(runs=[man_ok], dispatched=[man_ok])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: no push run and a green manual run: merges", err is None and len(f.merged()) == 1, err or "")
+    f = Fake(runs=[man_red, push_ok], nightly=[mrun(9199, "schedule", "success", "2026-12-14T01:47:10Z")])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: a red manual run on the newest merge that the listing does not show yet still refuses",
+         err and "newest full run 9201" in err and not f.merged(), err or "MERGED", "listing_only")
     return out
 
 
@@ -3106,7 +3154,15 @@ def selftest():
         print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
         bad += not ok
     want = nightly_cases()
+    must = [n for n, _, _, ps in want if "any_event" in ps]
+    failed = {n for n, ok, _, _ in nightly_cases(main=lambda api: check_main(api, push_first=False)) if not ok}
+    caught = bool(must) and all(n in failed for n in must)
+    print("  %s  planted fault (a manual run beside a green push run judged as main's own): %s" % (
+        "PASS" if caught else "FAIL", "CAUGHT" if caught else "NOT CAUGHT"))
+    bad += not caught
     for key, label, planted in (
+            ("listing_only", "the full runs read from the filtered listing alone",
+             lambda api, jobs_of=None, now=None: check_nightly(api, jobs_of or run_jobs, now, direct=False)),
             ("none", "the nightly never read (always ok)", lambda api, jobs_of=None, now=None: (True, "mutant: no nightly check", None)),
             ("no_warning", "the 36-hour warning never printed",
              lambda api, jobs_of=None, now=None: (lambda r: (r[0], "" if r[1].startswith("warning:") else r[1], r[2]))(check_nightly(api, jobs_of or run_jobs, now))),

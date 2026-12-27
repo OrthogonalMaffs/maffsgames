@@ -541,7 +541,7 @@ BIG_JS = r"""([words, minText, minCard]) => {
         if (C.r > T.l + TOL && C.l < T.r - TOL && C.t < T.b - TOL && C.b > T.t + TOL) say('the tick overlaps its text');
       });
       out.ends = Math.max(out.ends, last);
-      const hud = document.querySelector('#pairsGame .hud').getBoundingClientRect();
+      const hud = document.querySelector('#pairsGame .hp-hud').getBoundingClientRect();
       if (hud.top < -TOL || !hud.height) out.bad.push([deal, 'the HUD is not on screen (top ' + Math.round(hud.top) + ')']);
       if (document.documentElement.scrollWidth > innerWidth + 1) out.bad.push([deal, 'the page scrolls sideways (' + document.documentElement.scrollWidth + ' in ' + innerWidth + ')']);
       if (last > fold + TOL) out.bad.push([deal, 'the last card ends at ' + Math.round(last) + ', below the fold (' + fold + ')']);
