@@ -56,7 +56,8 @@ SUITE = [
     # venn-diagrams-again added 2 Dec 2026 (Jon approved listing, 2 Dec 2026, 19:42; contract VENN-LIST, Jon's exception for this
     # file in the session): Number, after prime-factorisation (both N4); it picks a stage, never a level, so "One level".
     ("algebra", "Algebra", ["formula-plug-in", "like-terms-collector", "bracket-factor", "linear-equation-solver",
-        "equation-builder", "four-quadrant-explorer", "y-so-steep", "formula-unlocked", "formula-forge", "sequence-solver"]),
+        "equation-builder", "four-quadrant-explorer", "maffs-it-then-plot-it-bruv", "y-so-steep", "formula-unlocked", "formula-forge", "sequence-solver"]),
+    # maffs-it-then-plot-it-bruv added 27 Dec 2026 (Jon approved listing 27 Dec 2026, 19:13; contract PLOT-IT-LIST; the Essentials place is Project Claude's, told to Jon the same evening): Algebra, between four-quadrant-explorer and y-so-steep.
     # y-so-steep added 6 Dec 2026 (Jon approved listing after playing it, 6 Dec 2026, 16:41; contract Y-SO-STEEP-LIST, Jon's exception for
     # this file in the session): Algebra, after four-quadrant-explorer (coordinates, then straight lines); it picks a stage, never a level, so "One level".
     ("ratio", "Ratio, proportion and percentages", ["split-it", "proportion-blaster",
