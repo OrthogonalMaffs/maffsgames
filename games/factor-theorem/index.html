@@ -1084,7 +1084,7 @@ function renderPractice() {
 
   // One box per blank, marked by position (a step's boxes are matched together against its ACCEPTED entry, so
   // (x - 3)(x + 2) is never accepted as (x - 2)(x + 3)). units: what is marked, each with its boxes and key.
-  const box = (id, w, name, about) => `<input type="text" class="answer-input" id="${id}" aria-label="${name}" aria-describedby="${about}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="?" style="width:${w}px;display:inline-block;text-align:center;margin:0 2px">`;
+  const box = (id, w, say, about) => `<input type="text" class="answer-input" id="${id}" aria-label="${say}" aria-describedby="${about}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="?" style="width:${w}px;display:inline-block;text-align:center;margin:0 2px">`;
   const units = [];
   let body = '';
   if (hasScaffold) {
