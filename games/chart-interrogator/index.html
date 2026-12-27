@@ -940,7 +940,7 @@ function showCurrentQuestion(){
     html+='<div class="q-text">'+q.text+'</div>';
 
     if(q.type==='number'){
-      html+='<div class="q-input-row"><input type="text" inputmode="decimal" class="q-input" id="qInput" placeholder="Enter value" autocomplete="off">';
+      html+='<div class="q-input-row"><input type="text" inputmode="decimal" class="q-input" id="qInput" aria-label="Your value" placeholder="Enter value" autocomplete="off">';
       if(q.suffix)html+='<span style="color:var(--muted);font-weight:600;">'+q.suffix+'</span>';
       html+='<button class="q-submit" onclick="submitPhase1()">Check</button></div>';
     }else if(q.type==='mc'){
@@ -951,7 +951,7 @@ function showCurrentQuestion(){
       html+='</div>';
     }
 
-    html+='<div class="q-feedback" id="qFeedback"></div></div>';
+    html+='<div class="q-feedback" id="qFeedback" aria-live="polite"></div></div>';
     aq.innerHTML=html;
     MaffsLock.fresh(aq);   // a new question: a double Enter or double-click on the last one cannot answer it
 
@@ -1032,11 +1032,12 @@ function showPhase2(){
   }
 
   html+='</div><div class="scaffold-submit"><button class="q-submit" onclick="submitPhase2()">Submit Comparison</button></div>';
-  html+='<div class="q-feedback" id="p2Feedback"></div></div>';
+  html+='<div class="q-feedback" id="p2Feedback" aria-live="polite"></div></div>';
   aq.innerHTML=html;
   MaffsLock.fresh(aq);
 
   phase2Dropdowns=document.querySelectorAll('.scaffold-text select');
+  phase2Dropdowns.forEach(function(sel,i){sel.setAttribute('aria-label','Comparison choice '+(i+1));});   // a number each, for a screen reader
 }
 
 // data: optional extra data-* attributes for the select, e.g. {near:…, why:…}
@@ -1045,7 +1046,7 @@ function dd(id,options,correct,data){
   if(data)Object.keys(data).forEach(function(k){
     if(data[k]!=null)extra+=' data-'+k+'="'+String(data[k]).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"';
   });
-  var html='<select data-correct="'+correct+'" id="dd_'+id+'"'+extra+'>';
+  var html='<select aria-label="Comparison choice" data-correct="'+correct+'" id="dd_'+id+'"'+extra+'>';
   html+='<option value="">Choose...</option>';
   options.forEach(function(o){html+='<option value="'+o+'">'+o+'</option>';});
   html+='</select>';
