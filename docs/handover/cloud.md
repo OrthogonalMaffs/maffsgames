@@ -70,6 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-27 (cloud): SCREEN-READER batch 4, shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma
 Cards are native buttons, results announced; warn list 57 to 52. complex-converter and higher-power held back: Chromium names a button holding only KaTeX as empty, and #1293 did that to test-the-claim's dropdown. Question in decisions.md. Not yet heard with a real screen reader.
+Merged: #1296, squash deb72bb, by merge-pr.py, 27 Dec; main run 52153688724 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-27 (cloud): APPROVAL-CARRY, an approval carries over a merge of main (Shared tier; contract in docs/history/contracts/)
