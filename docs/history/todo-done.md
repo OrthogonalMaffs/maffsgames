@@ -5262,3 +5262,7 @@ Moved by EXIT-CONTROL (nineteenth batch), 24 Dec 2026 (the finished part of the 
 Moved by EXIT-CONTROL (twentieth batch), 27 Dec 2026 (the finished part of the row):
 
 | IN-PLAY-EXIT-GAP | done: distinctly-average, split-it, suvat, trig-worms (27 Dec 2026), the last four of the 14 pages given `back-link` by BACK-LINK-CLASS (24 Dec 2026); the shared stage-exit control, `exitGame` returning to the start screen with clocks and timers stopped and nothing recorded; trig-worms' shot animation steps on `MaffsLock.timer`, so leaving cancels a shot in flight. | cloud lane |
+
+Moved by SCREEN-READER (batch 1), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: fermi-lab, estimation-golf, tax-theft, chart-interrogator, growth-and-decay, component-crusher, stat-attack (27 Dec 2026): inputs named, marking text in a polite live region, checked by driving each page; fermi-lab's colour-only step lights are also said in words. | cloud lane |
