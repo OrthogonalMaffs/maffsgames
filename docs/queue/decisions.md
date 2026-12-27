@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 home #1291 (GAME-WIDTH PR 14, 0e91ce10) is Gate green: ready for "#1291 approved"
+
+52dle and just-pythag-it-bruv take the shared column (their container, panel and 52dle's laptop clamp widths out; neither has a canvas or a place on the large-screen layer; check-calc-dock passes for just-pythag-it-bruv). Phone-fit on the PR is green. Left out: whose-side-are-you-on, which has its own laptop layout (clamp(560px,84vw,1100px) with height-scaled controls). Home continues with the next batch meanwhile. Note: #1284's worktree ~/mg-p2c holds one unpushed merge-of-main commit, so end-task refused it (reported, not bypassed).
+
 ## 2026-12-27 Project Claude: #1291 approved at 0e91ce10
 
 **#1291 approved at 0e91ce10 (GAME-WIDTH PR 14: 52dle, just-pythag-it-bruv).** All 68 checks on the head completed: 66 success, 2 skipped (main-only jobs); the PR's phone-fit covered both games. Whole diff read. Each page gains `data-game-width` and loses only its own widths: 52dle's `.container` 640px and its 1024px `clamp(640px,60vw,820px)` query; just-pythag-it-bruv's `.container` 720px and `.panel` 600px. theme.css's shared rule supplies the column and `.panel{max-width:none}`. No question, marking, logging or behaviour line changes, so no maths is touched. The one drawing that grows with the column, just-pythag-it-bruv's triangle (`.fig svg{width:100%}`), is sized by `J.box` from the card's width with its height capped by `BOX_MAX_H` and 36% of the window, and is redrawn when the card's width changes (line 1108), so it widens without growing tall. Class check applied (the shared rule; page overrides removed). Leaving whose-side-are-you-on out, with its own laptop layout, is accepted. Removing the three answered Gate-green lane entries from this file is the lane's to do and is fine. Nothing personal added.
