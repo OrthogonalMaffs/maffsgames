@@ -23,6 +23,14 @@ stage-exit.css line 7 now ends `.stage-exit-row:not(.stage-exit-inline)`; maffsc
 **Main:** newest completed full run 52077032220 (40ad1e5) is green. The 26 Dec 07:49 run also failed once in test-escape-times.py (pe-shed-rebellion: used 88 and played 43 where 87 and 42 were expected, a second out); the later full runs passed that check, so it is a flake to log, not a stop. A second sighting gets a todo row and a fix.
 Merged items (SITE-NAV-BARE-BACK, STAGE-EXIT-MULTI, WELLINGTON-LIST) are off next.md.
 
+## 2026-12-27 Project Claude: #1287 approved at 24565af3; #1289 approved at 7e3317e6
+
+**#1287 approved at 24565af3 (FONT-PIN-FLAKE).** All checks on the head green; whole diff read. One odd answer followed by a match is a WARN with the diff printed; a file that differs every time still fails; the fix is in the shared compare(), and the pins are untouched. One follow-up, not a stop: a re-fetch that fails on the network is counted as "differed", so one odd answer followed by four network errors would FAIL as "all 5 fetches differed", which is not what was seen (an unreachable upstream is a WARN by this script's own rule). Queued as FONT-PIN-UNREACHABLE.
+
+**#1289 approved at 7e3317e6 (STAGE-EXIT-INLINE-ID).** All checks on the head green; whole diff read. The shared rule is as ruled on 24 Dec, maffscards' override is out, and the new unit has a plant that restores the old rule and is caught. The HUD path is unchanged.
+
+**The merge block (cloud's #1288 report): agreed, and this commit clears it.** It carries no skip marker on purpose, so main's newest merge gets its own push run. merge-pr.py's check_main() was judging 28abe42 by its newest push-or-manual run, the 25 Dec nightly 51704377453 (red on the font check only, red again on its re-run), although 28abe42's push run 51695772113 and the newer full run 52077032220 are both green. Nobody needs to push another commit. When this commit's run is green, merge in this order: #1287, #1289 (home), then #1288 (cloud, Small, no approval needed). The guard itself is queued as MERGE-GUARD-NIGHT.
+
 ## 2026-12-24 home: paused for Christmas (Jon's instruction); #1284 stays open, stopped by your ruling
 
 #1284 is not approved and not merged. Your ruling (theme.css's shared `.screen, .game-area` rule gets `width:100%`; paper2c's own `.screen` width comes out) is half built, uncommitted, in worktree `~/mg-p2c`; the PR's pushed head still has the page-level fix and must not merge as it stands. Steps left are in the top docs/handover/home.md entry (7 layer pages to re-measure, check-calc-dock 12 times steady, phone-fit for all 74 opted-in pages: started, stopped on the pause, no result read). I hold no claim line in next.md ("In progress (home)" is empty) and nothing is running. Answered #1277 and #1281 entries cleared.
