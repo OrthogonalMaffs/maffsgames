@@ -5286,3 +5286,7 @@ Moved by SCREEN-READER (fourth batch), 27 Dec 2026 (the finished part of the row
 Moved by PLOT-IT-LIST, 27 Dec 2026 (the finished part of the row):
 
 | MAFFS-IT-PLOT-IT | built and merged unlisted (22 Dec 2026); Jon played it and approved listing (27 Dec 2026, 19:13); listed under the Resit Fluency Strand with its cover, an /essentials/ card, its start picture and its /updates/ line. |
+
+Moved by SCREEN-READER (fifth batch), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: complex-converter, higher-power (cards work from the keyboard, marking announced, maths named by MATH-NAMES). |

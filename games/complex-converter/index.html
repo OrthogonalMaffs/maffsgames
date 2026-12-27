@@ -42,7 +42,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .level-pill.l4{background:var(--l4);}
 .level-pill.further{background:var(--further);}
 .mode-cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:1100px;}
-.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 24px;width:260px;cursor:pointer;transition:all .2s;text-align:left;}
+.mode-card{font:inherit;color:inherit;letter-spacing:inherit;word-spacing:inherit;display:block;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 24px;width:260px;cursor:pointer;transition:all .2s;text-align:left;}
 .mode-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px color-mix(in srgb,var(--text) 20%,transparent);}
 .mode-card h3{font-size:17px;font-weight:700;margin-bottom:8px;color:var(--accent);}
 .mode-card p{font-size:13px;color:var(--muted);line-height:1.6;}
@@ -66,7 +66,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .given-display .katex{font-size:1.6em;}
 .target-label{font-size:14px;color:var(--orange);font-weight:600;margin-top:4px;}
 .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.opt-btn{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;}
+.opt-btn{font:inherit;color:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;}
 .opt-btn:hover{border-color:var(--accent);}
 .opt-btn.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 12%,transparent);}
 .opt-btn.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 12%,transparent);}
@@ -79,7 +79,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .triples-area{padding:24px;max-width:1100px;margin:0 auto;}
 .triples-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
 .col-header{text-align:center;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:12px;}
-.triple-card{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;margin-bottom:10px;transition:all .15s;min-height:52px;display:flex;align-items:center;justify-content:center;}
+.triple-card{display:block;width:100%;font:inherit;color:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;margin-bottom:10px;transition:all .15s;min-height:52px;display:flex;align-items:center;justify-content:center;}
 .triple-card:hover{border-color:var(--accent);}
 .triple-card.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);}
 .triple-card.matched{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 12%,transparent);pointer-events:none;opacity:.4;}
@@ -169,6 +169,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -213,18 +214,18 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="level-pill l4" id="levelPill">Level 4</div>
   <div class="badges"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
   <div class="mode-cards">
-    <div class="mode-card" onclick="startMode('roulette')">
+    <button type="button" class="mode-card" onclick="startMode('roulette')">
       <h3>Form Roulette</h3>
       <p>A complex number appears in one form. Convert it to the target form. 20 questions.</p>
-    </div>
-    <div class="mode-card" onclick="startMode('triples')">
+    </button>
+    <button type="button" class="mode-card" onclick="startMode('triples')">
       <h3>Matching Triples</h3>
       <p>Match Cartesian, polar, and exponential cards that represent the same number. 5 rounds.</p>
-    </div>
-    <div class="mode-card" onclick="startMode('sniper')">
+    </button>
+    <button type="button" class="mode-card" onclick="startMode('sniper')">
       <h3>Argand Sniper</h3>
       <p>A complex number is shown. Tap where it lives on the Argand diagram. Accuracy is everything.</p>
-    </div>
+    </button>
   </div>
   <img class="start-art" src="/docs/art/covers/complex-converter-600.webp" srcset="/docs/art/covers/complex-converter-600.webp 600w, /docs/art/covers/complex-converter.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
@@ -292,7 +293,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
         <div id="colExp"></div>
       </div>
     </div>
-    <div class="triples-status" id="triplesStatus">Select one card from each column</div>
+    <div class="triples-status" id="triplesStatus" aria-live="polite">Select one card from each column</div>
     <div class="cx-calc" id="calcT"></div>
   </div>
 </div>
@@ -312,7 +313,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
     <div class="sniper-question">
       <div class="sniper-prompt" id="sPrompt"></div>
-      <div class="sniper-feedback" id="sFeedback">Tap the Argand diagram to place this number</div>
+      <div class="sniper-feedback" id="sFeedback" aria-live="polite">Tap the Argand diagram to place this number</div>
       <button class="sniper-btn" id="sNextBtn" style="display:none;" onclick="sniperNext()">Next</button>
       <div id="sNextMount"></div>
       <div class="cx-calc" id="calcS"></div>
@@ -563,7 +564,8 @@ function showRouletteQ() {
   const grid = document.getElementById('rOptions');
   grid.innerHTML = '';
   opts.forEach(o => {
-    const btn = document.createElement('div');
+    const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'opt-btn';
     btn.innerHTML = K(o);
     btn.dataset.val = o;
@@ -863,6 +865,7 @@ function rouletteAnswer(btn, q, val) {
   rDirStats[dir].total++;
 
   document.querySelectorAll('.opt-btn').forEach(b => b.classList.add('disabled'));
+  document.getElementById('markStatus').textContent = val === q.correctLatex ? 'Correct.' : 'Wrong. The right option is marked.';
 
   if(val === q.correctLatex) {
     mfg('question_answered',{game_slug:'complex-converter',level:LEVEL,correct:true,question_id:q.id,question_index:rIndex+1});
@@ -1055,7 +1058,8 @@ function renderTriplesCols() {
 
   cartOrder.forEach(id => {
     const d = tRoundData[id];
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'triple-card';
     card.innerHTML = K(d.cartLatex);
     card.dataset.id = id;
@@ -1066,7 +1070,8 @@ function renderTriplesCols() {
 
   polOrder.forEach(id => {
     const d = tRoundData[id];
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'triple-card';
     card.innerHTML = K(d.polarLatex);
     card.dataset.id = id;
@@ -1077,7 +1082,8 @@ function renderTriplesCols() {
 
   expOrder.forEach(id => {
     const d = tRoundData[id];
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'triple-card';
     card.innerHTML = K(d.expLatex);
     card.dataset.id = id;
@@ -1112,7 +1118,7 @@ function checkTriple() {
     document.getElementById('triplesStatus').textContent = `Matched! ${tMatched}/5`;
 
     // flash green
-    document.querySelectorAll('.triple-card.selected').forEach(c => c.classList.add('matched'));
+    document.querySelectorAll('.triple-card.selected').forEach(c => { c.classList.add('matched'); c.disabled = true; });
 
     tSelected = {cart:null, polar:null, exp:null};
 
@@ -1322,6 +1328,7 @@ showMenu();
 <script>(function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();</script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'complex-converter');</script>
+<div class="vh" role="status" id="markStatus"></div>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>
