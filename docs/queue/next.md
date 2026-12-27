@@ -17,6 +17,16 @@ Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTR
 
 
 
+## PLOT-IT-LIST: list "Maffs It, Then Plot It, Bruv" with its cover (lane: home; tier: Shared; NEXT, before another GAME-WIDTH batch; Jon's go-ahead given 27 Dec 2026, 19:13)
+
+What: Jon played maffs-it-then-plot-it-bruv and said, 27 Dec, 19:13: "maffs it, is working as it should. please list". Same steps as BRACKET-LIST (#1216).
+1. Merge the cover first: #1220 with merge-pr.py (docs/art/covers/ only; it passes the cover brief: 1200 x 630 and 600 x 315 WebP inside the size limits, no people or writing, the string a true parabola through all seven pins). If it is still a draft, the cloud session takes it out with the REST call in AGENTS.md; never ask Jon to.
+2. Then one listing PR. Roster row 121 moves from Unlisted to the Resit Fluency Strand, with "Look signed off by Jon, 2026-12-27." and the listed date and contract; the Unlisted and strand counts follow. Portal card (KS3 and GCSE, Algebra, New badge), hero count, sitemap, spec map (AQA A9, A11, A12 and A14, as far as the bank really covers each: check, do not copy this list), leaderboard hub (stage-1 to stage-4), /essentials/ card (data-calc non-calc: the roster tag is already "not allowed"), start picture from the cover by apply-start-art.py, launch date, /updates/ line dated the UK day of the merge. The page's UNLISTED comment goes. Every script that names this slug as unlisted, or uses it as its unlisted example, is updated.
+3. The todo row MAFFS-IT-PLOT-IT is rewritten to what is still owed: Jon's lines (`LINES` stays empty and shows nothing) and the conversion graphs left out of Stage 4.
+Limits: no change to questions, marking, logging or wording; write no jokes for `LINES`.
+Done when: the game is on the portal, /essentials/, the sitemap and the leaderboard hub; the start screen fits every phone size with the picture; Gate and phone-fit green; Project Claude's "#N approved"; merged.
+Stop if: the start picture pushes Start below the fold on a phone (write the figures in decisions.md).
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -64,6 +74,24 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 ## In progress (cloud)
 
 
+
+## PLOT-SCALE: graphs with a real scale in "Maffs It, Then Plot It, Bruv" (lane: cloud; tier: Shared, plot.js; daytime; only after PLOT-IT-LIST has merged)
+
+What: Jon, 27 Dec 2026, 19:18 and 19:19: a big graph needs a better scale and a wider margin, not leaving out; "yes, we allow a REASONABLE margin for clicking, but we don't have to keep the 1 square is 1 rule." It undoes departures (a) and (b) of MAFFS-IT-PLOT-IT (22 Dec): conversion graphs left out, cubics cut to x from -2 to 2.
+Root cause: one square is always one unit on both axes (plot-it-gen.js: `win` in whole units, YMAX 12, SPAN_Y 28; the page: `square: true, grid: 1`, a tap rounded to a whole unit), so a large value can only make a taller picture.
+Class check: the scale belongs to the graph, so plot.js gains it (a grid step for each axis, squares still drawn square) and the page and bank read it; no scaling trick in one stage. Y So Steep and d by dx draw exactly as now.
+Do:
+1. Each item carries a scale for each axis: what one square is worth, from 1, 2, 5, 10, 20, 50. The axes are numbered to it, and the plot step says it in plain words ("Up: 1 square is 10 km"). The 22 px square and the windows' size limits stay.
+2. Marking a tap: a point is right when its true value is within half a square of the crossing tapped, on both axes (a value exactly half way accepts both lines). So with 10 a square, 48 goes on 50 and 16 on 20. Once the step is marked, the point is drawn at its true place and the curve goes through the true values. The feedback says so when it moved ("48 is just under the 50 line."). Table x values always lie on grid lines.
+3. "One square out" and the swapped (y, x) slip are judged in squares, each on its own axis, and never fire on a point that was accepted. Lines never call a near value exact.
+4. Read-offs: accepted within half a square of that axis, as now where a square is 1 (the turning point's 0.25 stays).
+5. New items. Stage 4: miles to kilometres (5 miles = 8 km, k = 1.6m, 0 to 50 miles), pounds to euros (the question states its rate, £1 = €1.20), Celsius to Fahrenheit (F = 1.8C + 32, 0 to 40), and taxi and hire costs with realistic amounts. Stage 3: cubics with x from -3 to 3.
+6. The bank refuses an item where two neighbouring table points with different y values would go on the same grid line: the student could not show the shape. At 5 a square x^3 - x, x^3 - 4x, x^3 - 5x and x^3 - 7x pass; plain x^3 does not (-1, 0 and 1 all land on 0), so it keeps x from -2 to 2.
+7. The easiest questions of each stage keep 1 a square; scaled ones come later in the run. Stages 1 and 2 do not change.
+Verifier: recomputes each scaled item's accepted crossings from its formula. Plants: a tap one full square out is refused; a tap half a square out is accepted; an item breaking point 6 is refused; a point drawn at the tap and not at its true value is caught.
+Limits: no new event or field; the question ids of today's items do not change; `LINES` stays empty (Jon's). /updates/ line.
+Done when: every new item fits 320x568, 375x667 and a laptop, normal and Aa, no worse than today's tallest; Gate and phone-fit green; Project Claude's "#N approved"; merged.
+Stop if: Y So Steep or d by dx draws differently, or an axis cannot carry its numbers legibly at 320 px.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
