@@ -301,6 +301,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="question-card">
       <div class="question-text" id="questionText"></div>
     </div>
+    <div id="stepAnnounce" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
     <div class="chain-container" id="chainContainer"></div>
     <div class="chain-submit-row">
       <button class="chain-submit-btn" id="chainSubmitBtn" onclick="submitChain()" disabled>Calculate Estimate</button>
@@ -714,7 +715,7 @@ function loadQuestion() {
     html += '<div class="step-header"><div class="step-label">' + escapeHtml(step.label) + '</div>';
     html += '<div class="step-light" id="light-' + i + '"></div></div>';
     html += '<div class="step-input-row">';
-    html += '<input type="text" class="step-input" id="input-' + i + '" placeholder="Your estimate" inputmode="decimal" onkeydown="handleStepKey(event,' + i + ')">';
+    html += '<input type="text" class="step-input" id="input-' + i + '" aria-label="Your estimate, step ' + (i + 1) + '" placeholder="Your estimate" inputmode="decimal" onkeydown="handleStepKey(event,' + i + ')">';
     if (step.unit) html += '<span class="step-unit">' + escapeHtml(step.unit) + '</span>';
     html += '<button class="step-submit-btn" id="submitBtn-' + i + '" onclick="submitStep(' + i + ')">Lock</button>';
     html += '</div>';
@@ -741,6 +742,11 @@ function handleStepKey(e, idx) {
   if (e.key === 'Enter') submitStep(idx);
 }
 
+// The step's light is colour only: a screen reader hears it from a region nobody sees (SCREEN-READER, canon 7.6.3).
+function announceStep(idx, light) {
+  document.getElementById('stepAnnounce').textContent = 'Step ' + (idx + 1) + ': ' + light;
+}
+
 function submitStep(idx) {
   if (stepValues[idx] !== null) return;   // a step is locked once: Enter and a click on Lock no longer count it twice
   var input = document.getElementById('input-' + idx);
@@ -757,6 +763,7 @@ function submitStep(idx) {
   // Update UI
   var lightEl = document.getElementById('light-' + idx);
   lightEl.className = 'step-light ' + light;
+  announceStep(idx, light);
   input.disabled = true;
   input.style.borderColor = light === 'green' ? 'var(--correct)' : light === 'amber' ? 'var(--amber)' : 'var(--wrong)';
   document.getElementById('submitBtn-' + idx).disabled = true;
@@ -774,6 +781,7 @@ function skipStep(idx) {
 
   var lightEl = document.getElementById('light-' + idx);
   lightEl.className = 'step-light skipped';
+  announceStep(idx, 'skipped');
   var input = document.getElementById('input-' + idx);
   input.value = formatNum(step.reference);
   input.disabled = true;

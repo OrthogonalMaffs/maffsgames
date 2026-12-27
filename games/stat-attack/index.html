@@ -991,9 +991,9 @@ function renderModalQ(q,area){
   area.innerHTML=`
     <div class="q-label">Question 1 of 4</div>
     <div class="q-prompt">Write down the modal class.</div>
-    <input type="text" class="text-input" id="modalInput" placeholder="e.g. 40 ≤ x < 50">
+    <input type="text" class="text-input" id="modalInput" aria-label="Modal class" placeholder="e.g. 40 ≤ x < 50">
     <button class="check-btn" onclick="checkModal()">Check</button>
-    <div id="modalFb"></div>
+    <div id="modalFb" aria-live="polite"></div>
   `;
 }
 
@@ -1021,9 +1021,9 @@ function renderMedianQ(q,area){
   area.innerHTML=`
     <div class="q-label">Question 2 of 4</div>
     <div class="q-prompt">Identify the class interval containing the median. Use n ÷ 2 = ${n/2}: the median class is the first class whose cumulative frequency reaches ${n/2}. (n = ${n})</div>
-    <input type="text" class="text-input" id="medianInput" placeholder="e.g. 40 ≤ x < 50">
+    <input type="text" class="text-input" id="medianInput" aria-label="Median class" placeholder="e.g. 40 ≤ x < 50">
     <button class="check-btn" onclick="checkMedian()">Check</button>
-    <div id="medianFb"></div>
+    <div id="medianFb" aria-live="polite"></div>
   `;
 }
 
@@ -1053,9 +1053,9 @@ function renderMeanQ(q,area){
     <div class="q-label">Question 3 of 4</div>
     <div class="q-prompt">Calculate an estimate of the mean. Give your answer to 3 significant figures.</div>
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem">${K('\\text{Mean} = \\frac{\\Sigma fx}{\\Sigma f}')}</div>
-    <input type="text" inputmode="decimal" class="num-input" id="meanInput" placeholder="e.g. 46.4">
+    <input type="text" inputmode="decimal" class="num-input" id="meanInput" aria-label="Mean" placeholder="e.g. 46.4">
     <button class="check-btn" onclick="checkMean()">Check</button>
-    <div id="meanFb"></div>
+    <div id="meanFb" aria-live="polite"></div>
   `;
   saMoney(q,area,'#meanInput');
 }
@@ -1103,11 +1103,11 @@ function renderSD_midpoints(q,area){
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
     html+=`<div class="sd-row-label">${q.classes[i]}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="mp${i}" placeholder="x">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="mp${i}" aria-label="Midpoint, row ${i+1}" placeholder="x">`;
   }
   html+=`</div>
     <button class="check-btn" onclick="checkMidpoints()">Check</button>
-    <div id="sdFb"></div>`;
+    <div id="sdFb" aria-live="polite"></div>`;
   area.innerHTML=html;
   saMoney(q,area,'.sd-inputs input');
 }
@@ -1138,11 +1138,11 @@ function renderSD_fx(q,area){
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
     html+=`<div class="sd-row-label">${q.midpoints[i]} × ${q.freqs[i]}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="fx${i}" placeholder="fx">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="fx${i}" aria-label="f times x, row ${i+1}" placeholder="fx">`;
   }
   html+=`</div>
     <button class="check-btn" onclick="checkFx()">Check</button>
-    <div id="sdFb"></div>`;
+    <div id="sdFb" aria-live="polite"></div>`;
   area.innerHTML=html;
   saMoney(q,area,'.sd-inputs input');
 }
@@ -1173,11 +1173,11 @@ function renderSD_x2(q,area){
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
     html+=`<div class="sd-row-label">${q.midpoints[i]}²</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="x2_${i}" placeholder="x²">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="x2_${i}" aria-label="x squared, row ${i+1}" placeholder="x²">`;
   }
   html+=`</div>
     <button class="check-btn" onclick="checkX2()">Check</button>
-    <div id="sdFb"></div>`;
+    <div id="sdFb" aria-live="polite"></div>`;
   area.innerHTML=html;
 }
 
@@ -1207,11 +1207,11 @@ function renderSD_fx2(q,area){
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
     html+=`<div class="sd-row-label">${q.freqs[i]} × ${fmt(q.x2[i])}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="fx2_${i}" placeholder="fx²">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input sm" id="fx2_${i}" aria-label="f x squared, row ${i+1}" placeholder="fx²">`;
   }
   html+=`</div>
     <button class="check-btn" onclick="checkFx2()">Check</button>
-    <div id="sdFb"></div>`;
+    <div id="sdFb" aria-live="polite"></div>`;
   area.innerHTML=html;
 }
 
@@ -1244,9 +1244,9 @@ function renderSD_variance(q,area){
       <br>
       ${K(`= \\frac{${fmt(q.sumFx2)}}{${sumF}} - \\left(\\frac{${fmt(q.sumFx)}}{${sumF}}\\right)^2`)}
     </div>
-    <input type="text" inputmode="decimal" class="num-input" id="varInput" placeholder="Variance">
+    <input type="text" inputmode="decimal" class="num-input" id="varInput" aria-label="Variance" placeholder="Variance">
     <button class="check-btn" onclick="checkVariance()">Check</button>
-    <div id="sdFb"></div>
+    <div id="sdFb" aria-live="polite"></div>
   `;
 }
 
@@ -1279,9 +1279,9 @@ function renderSD_final(q,area){
     <div class="q-label">Question 4 — Step F</div>
     <div class="q-prompt">Calculate the standard deviation to 3 significant figures. Use your unrounded variance.</div>
     <div style="font-size:.82rem;color:var(--muted);margin-bottom:.5rem">${K('\\sigma = \\sqrt{\\sigma^2} = \\;?')}</div>
-    <input type="text" inputmode="decimal" class="num-input" id="sdInput" placeholder="σ">
+    <input type="text" inputmode="decimal" class="num-input" id="sdInput" aria-label="Standard deviation" placeholder="σ">
     <button class="check-btn" onclick="checkSD()">Check</button>
-    <div id="sdFb"></div>
+    <div id="sdFb" aria-live="polite"></div>
   `;
   saMoney(q,area,'#sdInput');
 }
@@ -1328,7 +1328,7 @@ function renderSD_interpret(q,area){
   shuffled.forEach((opt,i)=>{
     html+=`<button class="mcq-btn" id="interp${i}" onclick="checkInterp(${i})">${opt.text}</button>`;
   });
-  html+=`</div><div id="sdFb"></div>`;
+  html+=`</div><div id="sdFb" aria-live="polite"></div>`;
   area.innerHTML=html;
 }
 
