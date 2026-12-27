@@ -2080,9 +2080,11 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 
 - **(a)** the PR is open, aimed at main, and its `Gate (every job passed)` is a completed success on the PR's head commit
   (the newest Gate check on that commit wins, so a rerun that passed counts).
-- **(b)** of main's `check-site` runs, counting only `push` to main and `workflow_dispatch` on main (the API's `event` field
-  separates them from pull-request runs, which are selective, and from the nightly manual run's own, which is a full run), none is queued or in progress,
-  and the newest completed one is a success **and every job of that run has finished and none failed** (read from
+- **(b)** main's newest merge is judged by its `push` run, and by its `workflow_dispatch` run only when it has no push run
+  (MERGE-GUARD-NIGHT, 27 Dec 2026: on 27 Dec a red nightly on the merge commit replaced its green push run, and a later green
+  full run could not clear it). The full runs, nightly or manual, are (b'')'s, in `check_nightly()`: the newest completed one
+  must not be red, and the manual runs on the newest merge are read directly as well as from the listing, which can lag. Of
+  the runs judged here, none is queued or in progress, and the newest completed one is a success **and every job of that run has finished and none failed** (read from
   `actions/runs/<id>/jobs`, all pages: success, skipped and neutral pass; failure, cancelled, timed_out, action_required are red;
   no jobs, or a jobs call that errors, refuses). A run or job still going is NOT green: `--wait <seconds>` polls for it and is the
   ceiling (a job record GitHub never closes ends in a refusal naming the job, not a hang); nothing assumes it; a red or cancelled
