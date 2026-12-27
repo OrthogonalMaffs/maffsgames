@@ -70,6 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-27 (cloud): SCREEN-READER batch 3, factor-race, percentage-flip, better-value, spot-the-error, truth-will-set-you-free, negative-number-line, equation-builder
 Click-only controls are buttons (inline phrases and draggable tiles stay as elements with a button role), marking announced. Warn list 64 to 57. Two gaps in check-screen-reader.py are in the todo row. Not yet heard with a real screen reader.
+Merged: #1294, squash 32b906a, by merge-pr.py, 27 Dec; main run 52139775468 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-27 (cloud): SCREEN-READER batch 2, suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim
