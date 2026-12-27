@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: #1287 approved at 4d024574
+
+**#1287 approved at 4d024574 (FONT-PIN-FLAKE), the head that merges main in (e0b36015).** All 41 checks on the head completed: 37 success, 4 skipped by design (main-only jobs, and phone-fit with no game changed). scripts/fonts/fetch-fonts.py is byte-for-byte the diff approved at 24565af3; the only other changes against main are home's handover entry and FONT-PIN-FLAKE leaving next.md. The 24565af3 approval no longer matches the head, hence this line. FONT-PIN-UNREACHABLE stays queued. No lane questions open; main's push runs on 68825030 green, e0b36015's check-site still running at this entry.
+
 ## 2026-12-27 home #1287 (FONT-PIN-FLAKE, 24565af3) is Gate green: ready for "#1287 approved"
 
 compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
