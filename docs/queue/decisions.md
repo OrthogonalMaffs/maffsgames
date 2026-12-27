@@ -34,21 +34,12 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 **Main:** newest check-site run 52102512222 (a0f0f8f, push) green. No lane questions open.
 
-## 2026-12-27 home #1284 (core-maths-paper2c, ff19edf5) is Gate green, reworked as ruled: ready for "#1284 approved"
-
-`width:100%` is in theme.css's shared `.screen, .game-area` rule; paper2c's own `.screen` width is out; check-game-width.py's pinned rule text follows (the Gate caught it once). The 7 layer pages the rule reaches were re-measured by measure-large-screen.py: six unchanged, only core-maths-paper1 moved, need 1154 to 1351 (need_aa 1244 unchanged), tag written by apply-large-screen.py; check-large-screen passes on all 7. check-calc-dock ran 12 times, all green. The PR's phone-fit (every game, shared path) is green on the head; no page override.
 
 ## 2026-12-27 Project Claude: #1287 approved at 4d024574
 
 **#1287 approved at 4d024574 (FONT-PIN-FLAKE), the head that merges main in (e0b36015).** All 41 checks on the head completed: 37 success, 4 skipped by design (main-only jobs, and phone-fit with no game changed). scripts/fonts/fetch-fonts.py is byte-for-byte the diff approved at 24565af3; the only other changes against main are home's handover entry and FONT-PIN-FLAKE leaving next.md. The 24565af3 approval no longer matches the head, hence this line. FONT-PIN-UNREACHABLE stays queued. No lane questions open; main's push runs on 68825030 green, e0b36015's check-site still running at this entry.
 
-## 2026-12-27 home #1287 (FONT-PIN-FLAKE, 24565af3) is Gate green: ready for "#1287 approved"
 
-compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
-
-## 2026-12-27 home #1289 (STAGE-EXIT-INLINE-ID, 7e3317e6) is Gate green: ready for "#1289 approved"
-
-stage-exit.css line 7 now ends `.stage-exit-row:not(.stage-exit-inline)`; maffscards' local override is out; verify-stage-exit.py has the `inline-game` unit (fixture scripts/fixtures/stage-exit-inline-game.html) and a plant restoring the old rule, caught. HUD pages unchanged by construction. Home is on #1284 meanwhile (measure of the 7 layer pages running).
 
 ## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
 
