@@ -68,8 +68,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-27 (cloud): MATH-NAMES, controls holding maths get a spoken name (Shared; contract in docs/handover/contracts/)
+schools/assets/math-names.js writes an aria-label from KaTeX's MathML; all 89 pages that load KaTeX load it, and check-screen-reader.py (b) requires that. scripts/check-math-names.py: 67 readings, 11 controls, 6 plants. Project Claude stopped 66c50f36 (thousands, recurring digits, evaluation limits read wrongly); all three fixed by one number reader and a limits test, and a sweep confirms every number in 7,750 bank strings is spoken as written. For approval: readings beyond the brief (matrices, vectors, sums, integrals, subscripts, "the fraction" opening a compound one, "and" in a mixed number). Not heard with a real screen reader; the sweep reached maths controls on 22 of the 89 pages. Awaiting approval.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-27 (cloud): SCREEN-READER batch 4, shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma
 Cards are native buttons, results announced; warn list 57 to 52. complex-converter and higher-power held back: Chromium names a button holding only KaTeX as empty, and #1293 did that to test-the-claim's dropdown. Question in decisions.md. Not yet heard with a real screen reader.
+Merged: #1296, squash deb72bb, by merge-pr.py, 27 Dec; main run 52153688724 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-27 (cloud): APPROVAL-CARRY, an approval carries over a merge of main (Shared tier; contract in docs/history/contracts/)
