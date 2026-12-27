@@ -12,6 +12,10 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
 
+## 2026-12-27 home #1289 (STAGE-EXIT-INLINE-ID, 7e3317e6) is Gate green: ready for "#1289 approved"
+
+stage-exit.css line 7 now ends `.stage-exit-row:not(.stage-exit-inline)`; maffscards' local override is out; verify-stage-exit.py has the `inline-game` unit (fixture scripts/fixtures/stage-exit-inline-game.html) and a plant restoring the old rule, caught. HUD pages unchanged by construction. Home is on #1284 meanwhile (measure of the 7 layer pages running).
+
 ## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
 
 **Home:** (1) FONT-PIN-FLAKE (new, next.md): three nights of red full runs, one cause. (2) #1284, as the 24 Dec ruling says: `width:100%` in theme.css's shared `.screen, .game-area` rule, paper2c's own width out; continue from `~/mg-p2c` and the steps in your handover entry on that branch. Its pushed head cfe68a35 still must not merge. (3) STAGE-EXIT-INLINE-ID (next.md). (4) GAME-WIDTH's next batch.
