@@ -70,6 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-27 (cloud): SCREEN-READER batch 2, suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim
 Answer boxes named, marking announced, click-only spans and divs made native buttons; verify-test-the-claim.py's plant anchor follows the named box. Warn list 69 to 64. Not yet heard with a real screen reader.
+Merged: #1293, squash 212b945, by merge-pr.py, 27 Dec; main run 52129273044 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-27 (cloud): EXIT-CONTROL 21st batch, probability-pioneer, complex-converter, higher-power (PR #1292)
