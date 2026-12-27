@@ -743,28 +743,28 @@ function loadSQ(q){
   if(sq.type==='vec2'){
     box.innerHTML=`<div class="sq-label">${label}</div><div class="sq-prompt">${PQ(sq.prompt)}</div>
       <div class="input-row">
-        <span class="vec-label">${sq.labels[0]}:</span><input type="text" class="vec-input" id="v0" placeholder="?">
-        <span class="vec-label">${sq.labels[1]}:</span><input type="text" class="vec-input" id="v1" placeholder="?">
+        <span class="vec-label">${sq.labels[0]}:</span><input type="text" class="vec-input" id="v0" aria-label="${sq.labels[0]} component" placeholder="?">
+        <span class="vec-label">${sq.labels[1]}:</span><input type="text" class="vec-input" id="v1" aria-label="${sq.labels[1]} component" placeholder="?">
       </div>
-      <button class="check-btn" onclick="checkVec(2)">Check</button><div id="sqFb"></div>`;
+      <button class="check-btn" onclick="checkVec(2)">Check</button><div id="sqFb" aria-live="polite"></div>`;
   } else if(sq.type==='vec3'){
     box.innerHTML=`<div class="sq-label">${label}</div><div class="sq-prompt">${PQ(sq.prompt)}</div>
       <div class="input-row">
-        <span class="vec-label">${sq.labels[0]}:</span><input type="text" class="vec-input" id="v0" placeholder="?">
-        <span class="vec-label">${sq.labels[1]}:</span><input type="text" class="vec-input" id="v1" placeholder="?">
-        <span class="vec-label">${sq.labels[2]}:</span><input type="text" class="vec-input" id="v2" placeholder="?">
+        <span class="vec-label">${sq.labels[0]}:</span><input type="text" class="vec-input" id="v0" aria-label="${sq.labels[0]} component" placeholder="?">
+        <span class="vec-label">${sq.labels[1]}:</span><input type="text" class="vec-input" id="v1" aria-label="${sq.labels[1]} component" placeholder="?">
+        <span class="vec-label">${sq.labels[2]}:</span><input type="text" class="vec-input" id="v2" aria-label="${sq.labels[2]} component" placeholder="?">
       </div>
-      <button class="check-btn" onclick="checkVec(3)">Check</button><div id="sqFb"></div>`;
+      <button class="check-btn" onclick="checkVec(3)">Check</button><div id="sqFb" aria-live="polite"></div>`;
   } else if(sq.type==='num'){
     box.innerHTML=`<div class="sq-label">${label}</div><div class="sq-prompt">${PQ(sq.prompt)}</div>
-      <div class="input-row"><input type="text" class="vec-input" id="v0" placeholder="?" style="width:100px"></div>
-      <button class="check-btn" onclick="checkNum()">Check</button><div id="sqFb"></div>`;
+      <div class="input-row"><input type="text" class="vec-input" id="v0" aria-label="Your answer" placeholder="?" style="width:100px"></div>
+      <button class="check-btn" onclick="checkNum()">Check</button><div id="sqFb" aria-live="polite"></div>`;
   } else if(sq.type==='mcq'){
     const opts=[{text:sq.correct,c:true},...sq.wrong.map(w=>({text:w,c:false}))];
     for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
     let html=`<div class="sq-label">${label}</div><div class="sq-prompt">${PQ(sq.prompt)}</div><div class="mcq-grid">`;
     opts.forEach((o,i)=>{html+=`<button class="mcq-btn" id="mc${i}" onclick="checkMCQ(${i},${o.c})">${OPT(o.text)}</button>`;});
-    html+=`</div><div id="sqFb"></div>`;
+    html+=`</div><div id="sqFb" aria-live="polite"></div>`;
     box.innerHTML=html;box._opts=opts;
   }
   // Typed answers are text boxes (contract ANSWER-BOX-TEXT): components, scalar products and the like can be negative,

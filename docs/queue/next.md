@@ -15,13 +15,7 @@ Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTR
 
 ## In progress (home)
 
-## FONT-PIN-FLAKE: the nightly font comparison stops failing on a single odd answer from Google (lane: home; tier: Shared; FIRST, before GAME-WIDTH)
 
-What: Project Claude, 27 Dec 2026. The 01:48 full run on main was red on 25, 26 and 27 Dec, and the 07:49 run on 26 Dec, each time on "Pinned test assets" (scripts/fonts/fetch-fonts.py --compare). Shown: each run names one Google stylesheet of the 88 files, and not the same one (a980f1f8 on 25 and 27 Dec, cce86610 and 734ca1d2 on 26 Dec; jobs 159833170365, 160395887458, 160517511387, 160906904674); the runs of 25 Dec 08:06 and 27 Dec 07:46 passed against the same pins. So a file that "changed" was back to its pinned bytes hours later. Inferred, not shown: Google sometimes serves a differently written stylesheet for the same request; the log prints no difference, so nobody can tell. It matters because a red main stops the overnight lane.
-Class check: the fault is in the shared compare(), which takes one fetch as proof for every pinned file. Fix it there, not by refreshing the pins (that would only move the mismatch).
-Do: in compare(), a file whose bytes differ is fetched again, up to 4 more times, a few seconds apart. Any fetch that matches the pin: WARN naming the file and how many of the fetches differed, exit 0. Every fetch differs: FAIL as now. In both cases print a short unified diff for a stylesheet (first 20 lines), so the next one can be explained. HTTP 403/404/410 and unreachable files behave as now. Self-test plants: differs once then matches (WARN, exit 0); differs every time (FAIL, naming the file); no real sleeping in the self-test.
-Done when: --selftest passes, the PR's Gate is green, Project Claude's "#N approved", merged. Say in decisions.md what the first printed diff shows when one turns up.
-Stop if: a file differs on every fetch today: that is a real upstream change, so write the diff in decisions.md before refreshing anything.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -53,6 +47,11 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
+## FONT-PIN-UNREACHABLE: a re-fetch that fails on the network is not counted as a changed file (lane: home; tier: Small; after #1287)
+
+What: Project Claude's review of #1287, 27 Dec 2026. In fetch-fonts.py compare(), a re-fetch that raises is counted as "differed". Count only fetches that returned bytes. If the first fetch differed and no re-fetch returned anything, report the file as unreachable (WARN), not changed. A 403, 404 or 410 on a re-fetch still counts as gone (FAIL). Self-test plants: odd once, then network errors (WARN, exit 0); odd once, then 404s (FAIL).
+Done when: --selftest passes, Gate green, merged.
+
 ## STAGE-EXIT-INLINE-ID: the shared exit row is not hidden on a page whose play screen is `#game` with no HUD (lane: home; tier: Shared; after #1284)
 
 What: ruled 24 Dec 2026 (decisions.md, EXIT-CONTROL-INLINE-ID, which holds the full reasoning). schools/assets/stage-exit.css line 7 becomes `body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:none}`; verify-stage-exit.py gains a unit (an inline row on a page whose active screen is `#game` stays visible) and a plant restoring the old rule, caught; games/maffscards/index.html's local override (line 39) goes in the same PR.
@@ -70,6 +69,15 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 ## In progress (cloud)
 
 
+
+## MERGE-GUARD-NIGHT: a nightly red that a newer green full run has cleared stops blocking merges (lane: cloud; tier: Shared, a Gate file)
+
+What: Project Claude, 27 Dec 2026. scripts/merge-pr.py holds two rules that disagree. check_nightly() says a newer green full run clears a red one. check_main() judges main's newest merge by its newest push-or-manual run, so a red manual nightly on that commit replaces the commit's own green push run, and a later green full run cannot clear it when only skip-marker commits followed. That blocked every PR on 27 Dec (28abe42: push run 51695772113 green, nightly 51704377453 red, newer full run 52077032220 green).
+Class check: the fault is in the shared guard, so fix it there; no override and no routine of unblocking commits.
+Do: check_main() judges the newest merge by its push run, and by a manual run only when the commit has no push run. A red full run, manual or scheduled, stays check_nightly()'s to judge. Update the docstring's (b), (b') and (b'') and canon 7.8.3 to match.
+Self-test cases: push green, nightly on the same commit red, newer full run green: passes. The same with no newer full run: refused, by check_nightly(). Push run red: refused. No push run and a red manual run: refused. No push run and a green manual run: passes.
+Done when: --selftest passes, Gate green, Project Claude's approval, merged.
+Stop if: any case that is refused today for a real failure would pass.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 

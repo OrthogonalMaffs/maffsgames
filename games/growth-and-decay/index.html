@@ -753,23 +753,23 @@ function loadSQ(q){
     for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
     let html=`<div class="sq-label">${sqLabel}</div><div class="sq-prompt">${sq.prompt}</div><div class="mcq-grid">`;
     opts.forEach((o,i)=>{html+=`<button class="mcq-btn" id="mcq${i}" onclick="checkMCQ(${i},${o.correct})">${o.text}</button>`;});
-    html+=`</div><div id="sqFb"></div>`;
+    html+=`</div><div id="sqFb" aria-live="polite"></div>`;
     panel.innerHTML=html;
     // Store for highlighting
     panel._opts=opts;
   } else if(sqNum===4){
     let html=`<div class="sq-label">${sqLabel}</div><div class="sq-prompt">${sq.prompt}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" placeholder="Answer">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" aria-label="Your answer" placeholder="Answer">`;
     html+=`<button class="check-btn" onclick="checkSQ4()">Check</button>`;
     html+=`<button class="hint-btn" id="hintBtn" onclick="useHint(4)">Hint (−${G.hintPenalty} pts)</button>`;
-    html+=`<div id="sqFb"></div><div id="hintBox"></div>`;
+    html+=`<div id="sqFb" aria-live="polite"></div><div id="hintBox"></div>`;
     panel.innerHTML=html;
   } else {
     let html=`<div class="sq-label">${sqLabel}</div><div class="sq-prompt">${sq.prompt}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" placeholder="Answer">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" aria-label="Your answer" placeholder="Answer">`;
     html+=`<button class="check-btn" onclick="checkNumSQ(${sqNum})">Check</button>`;
     html+=`<button class="hint-btn" id="hintBtn" onclick="useHint(${sqNum})">Hint (−${G.hintPenalty} pts)</button>`;
-    html+=`<div id="sqFb"></div><div id="hintBox"></div>`;
+    html+=`<div id="sqFb" aria-live="polite"></div><div id="hintBox"></div>`;
     panel.innerHTML=html;
   }
   if(sqNum!==2)MaffsAnswer.moneyInput($('sqInput'),sqCur(sq));   // a money answer: the £ inside its box (MONEY-ANSWERS)

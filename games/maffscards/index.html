@@ -35,8 +35,6 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .hud b{color:var(--text);font-family:var(--font-num)}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
-/* EXIT-CONTROL: this page's play screen is #game, and stage-exit.css hides the row while #game is active (for a game whose controls sit in a .hud inside it); here the row is the inline one in the top bar, so it stays. */
-body:has(#game.active) .stage-exit-row.stage-exit-inline{display:flex}
 /* and the row keeps the top bar's own height (44px targets, no negative margins), so the menu's art and every fold measure as before. */
 .topbar .stage-exit-row.stage-exit-inline{margin:.1rem 0}
 .topbar .stage-exit-row.stage-exit-inline a.back-link,.topbar .stage-exit-row.stage-exit-inline .stage-exit-stages{margin:0}
