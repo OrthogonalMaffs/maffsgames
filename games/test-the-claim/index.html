@@ -142,12 +142,12 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 /* KaTeX in selects - render as spans */
 .katex-option{display:flex;align-items:center;gap:.3rem}
 .rendered-select{position:relative;width:100%}
-.rendered-select .display-box{width:100%;padding:.6rem .8rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:.84rem;cursor:pointer;min-height:40px;display:flex;align-items:center;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23687890' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;user-select:none}
+.rendered-select .display-box{font-family:inherit;text-align:left;line-height:inherit;width:100%;padding:.6rem .8rem;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:.84rem;cursor:pointer;min-height:40px;display:flex;align-items:center;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23687890' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;user-select:none}
 .rendered-select .display-box:hover{border-color:var(--primary)}
 .rendered-select .display-box.placeholder{color:var(--muted)}
 .rendered-select .dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;z-index:100;max-height:260px;overflow-y:auto;display:none;box-shadow:0 8px 32px color-mix(in srgb,var(--text) 30%,transparent)}
 .rendered-select .dropdown.open{display:block}
-.rendered-select .dropdown .option{padding:.55rem .8rem;cursor:pointer;font-size:.84rem;border-bottom:1px solid var(--border);display:flex;align-items:center;transition:background .1s}
+.rendered-select .dropdown .option{width:100%;background:none;border:0;color:inherit;font-family:inherit;line-height:inherit;text-align:left;padding:.55rem .8rem;cursor:pointer;font-size:.84rem;border-bottom:1px solid var(--border);display:flex;align-items:center;transition:background .1s}
 .rendered-select .dropdown .option:last-child{border-bottom:none}
 .rendered-select .dropdown .option:hover{background:var(--primary-dim)}
 .rendered-select .dropdown .option .katex{font-size:.88em!important}
@@ -1557,7 +1557,7 @@ function buildStep1(q) {
   html += '</div>';
 
   html += '<button class="check-btn" onclick="checkStep1()">Check</button>';
-  html += '<div id="step1Feedback"></div>';
+  html += '<div id="step1Feedback" aria-live="polite"></div>';
   return html;
 }
 
@@ -1606,10 +1606,10 @@ function buildStep2(q) {
     let html = stepHeader(2, 'Scale the parameter');
     html += `<div class="step-instruction">${PQ(q.scalingPrompt)}</div>`;
     html += '<div class="step-input-group"><div class="step-input-label">Scaled λ</div>';
-    html += '<input type="text" inputmode="decimal" class="num-input" id="scalingInput" placeholder="e.g. 12">';
+    html += '<input type="text" inputmode="decimal" class="num-input" id="scalingInput" aria-label="The scaled parameter" placeholder="e.g. 12">';
     html += '</div>';
     html += '<button class="check-btn" onclick="checkScaling()">Check</button>';
-    html += '<div id="step2Feedback"></div>';
+    html += '<div id="step2Feedback" aria-live="polite"></div>';
     return html;
   }
 
@@ -1622,7 +1622,7 @@ function buildStep2(q) {
   html += buildRenderedSelect('distSelect', s.options.map(o => K(o)), 'Select distribution...');
   html += '</div>';
   html += '<button class="check-btn" onclick="checkStep2()">Check</button>';
-  html += '<div id="step2Feedback"></div>';
+  html += '<div id="step2Feedback" aria-live="polite"></div>';
   return html;
 }
 
@@ -1685,10 +1685,10 @@ function buildStep3(q) {
       'z = \\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}'
     )}</div>`;
     html += '<div class="step-input-group"><div class="step-input-label">z-statistic (2 d.p.)</div>';
-    html += '<input type="text" class="num-input" id="zInput" placeholder="e.g. -2.00">';
+    html += '<input type="text" class="num-input" id="zInput" aria-label="z-statistic, 2 decimal places" placeholder="e.g. -2.00">';
     html += '</div>';
     html += '<button class="check-btn" onclick="checkZStat()">Check z</button>';
-    html += '<div id="step3Feedback"></div>';
+    html += '<div id="step3Feedback" aria-live="polite"></div>';
     return html;
   }
 
@@ -1696,20 +1696,20 @@ function buildStep3(q) {
     html += '<div class="step-instruction">State the critical region boundary value.</div>';
     if (state.mode === 'correlation') {
       html += '<div class="step-input-group"><div class="step-input-label">Critical value from table</div>';
-      html += '<input type="text" class="num-input" id="crInput" placeholder="e.g. 0.5140">';
+      html += '<input type="text" class="num-input" id="crInput" aria-label="Critical value or boundary" placeholder="e.g. 0.5140">';
     } else if (q.crDirection === 'two') {
       // A discrete two-tailed test can have no lower critical region (B11, P3, P9).
       // The label says so on every discrete item, so it never hints at the answer.
       html += `<div class="step-input-group"><div class="step-input-label">Lower boundary${state.mode==='normal'?'':' (leave blank if there is none)'}</div>`;
-      html += `<input type="text" class="num-input" id="crLowerInput" placeholder="e.g. ${state.mode==='normal'?'-1.96':'3'}">`;
+      html += `<input type="text" class="num-input" id="crLowerInput" aria-label="Lower boundary" placeholder="e.g. ${state.mode==='normal'?'-1.96':'3'}">`;
       html += '</div><div class="step-input-group"><div class="step-input-label">Upper boundary</div>';
-      html += `<input type="text" class="num-input" id="crUpperInput" placeholder="e.g. ${state.mode==='normal'?'1.96':'15'}">`;
+      html += `<input type="text" class="num-input" id="crUpperInput" aria-label="Upper boundary" placeholder="e.g. ${state.mode==='normal'?'1.96':'15'}">`;
     } else if (state.mode === 'normal') {
       html += '<div class="step-input-group"><div class="step-input-label">Critical value (2 d.p.)</div>';
-      html += '<input type="text" class="num-input" id="crInput" placeholder="e.g. 1.6449">';
+      html += '<input type="text" class="num-input" id="crInput" aria-label="Critical value or boundary" placeholder="e.g. 1.6449">';
     } else {
       html += '<div class="step-input-group"><div class="step-input-label">Boundary value (integer)</div>';
-      html += '<input type="text" class="num-input" id="crInput" placeholder="e.g. 3">';
+      html += '<input type="text" class="num-input" id="crInput" aria-label="Critical value or boundary" placeholder="e.g. 3">';
     }
     html += '</div>';
   } else {
@@ -1725,12 +1725,12 @@ function buildStep3(q) {
     }
     html += `<div class="step-instruction">State the ${pvName}.</div>`;
     html += `<div class="step-input-group"><div class="step-input-label">${pvName[0].toUpperCase() + pvName.slice(1)} (4 d.p.)</div>`;
-    html += '<input type="text" inputmode="decimal" class="num-input" id="pvInput" placeholder="e.g. 0.0424">';
+    html += '<input type="text" inputmode="decimal" class="num-input" id="pvInput" aria-label="p-value" placeholder="e.g. 0.0424">';
     html += '</div>';
   }
 
   html += '<button class="check-btn" onclick="checkStep3()">Check</button>';
-  html += '<div id="step3Feedback"></div>';
+  html += '<div id="step3Feedback" aria-live="polite"></div>';
 
   // Show z-stat if already computed for normal
   if (state.mode === 'normal' && q._zCalcDone) {
@@ -1853,7 +1853,7 @@ function buildStep4(q) {
   html += '<div class="step-instruction">Based on your calculation, select the correct comparison.</div>';
   html += buildRenderedSelect('step4Select', options, 'Select...');
   html += '<button class="check-btn" onclick="checkStep4()">Check</button>';
-  html += '<div id="step4Feedback"></div>';
+  html += '<div id="step4Feedback" aria-live="polite"></div>';
   q._step4Correct = correctOpt;
   return html;
 }
@@ -1889,7 +1889,7 @@ function buildStep5(q) {
   const options = ['Reject H₀', 'Do not reject H₀'];
   html += buildRenderedSelect('step5Select', options.map(o => o), 'Select decision...');
   html += '<button class="check-btn" onclick="checkStep5()">Check</button>';
-  html += '<div id="step5Feedback"></div>';
+  html += '<div id="step5Feedback" aria-live="polite"></div>';
   q._step5Correct = q.reject ? 0 : 1;
   return html;
 }
@@ -1963,7 +1963,7 @@ function buildStep6(q) {
   html += '</div>';
 
   html += '<button class="check-btn" onclick="checkStep6()">Check</button>';
-  html += '<div id="step6Feedback"></div>';
+  html += '<div id="step6Feedback" aria-live="polite"></div>';
   return html;
 }
 
@@ -2203,10 +2203,10 @@ function exitGame(){clearInterval(state.timerInterval);MaffsLock.newSession();sh
 // ============================================================
 function buildRenderedSelect(id, options, placeholder) {
   let html = `<div class="rendered-select" id="${id}" data-value="-1">`;
-  html += `<div class="display-box placeholder" onclick="toggleDropdown('${id}')">${placeholder}</div>`;
+  html += `<button type="button" class="display-box placeholder" aria-expanded="false" onclick="toggleDropdown('${id}')">${placeholder}</button>`;
   html += '<div class="dropdown">';
   options.forEach((opt, i) => {
-    html += `<div class="option" data-idx="${i}" onclick="selectOption('${id}', ${i})">${opt}</div>`;
+    html += `<button type="button" class="option" data-idx="${i}" onclick="selectOption('${id}', ${i})">${opt}</button>`;
   });
   html += '</div></div>';
   return html;
@@ -2220,6 +2220,7 @@ function toggleDropdown(id) {
   // Close all others
   document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
   if (!isOpen) dd.classList.add('open');
+  document.querySelectorAll('.rendered-select').forEach(r => r.querySelector('.display-box').setAttribute('aria-expanded', String(r.querySelector('.dropdown').classList.contains('open'))));
 }
 
 function selectOption(id, idx) {
@@ -2230,6 +2231,8 @@ function selectOption(id, idx) {
   display.innerHTML = option.innerHTML;
   display.classList.remove('placeholder');
   el.querySelector('.dropdown').classList.remove('open');
+  display.setAttribute('aria-expanded', 'false');
+  display.focus({preventScroll: true});
 }
 
 function getRenderedSelectValue(id) {

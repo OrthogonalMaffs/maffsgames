@@ -210,25 +210,25 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
       <div class="p0-inputs">
         <div class="p0-field">
           <span class="p0-label">u_x =</span>
-          <input type="text" inputmode="decimal" autocomplete="off" class="p0-input" id="p0ux" placeholder="?">
+          <input type="text" inputmode="decimal" autocomplete="off" class="p0-input" id="p0ux" placeholder="?" aria-label="Horizontal component, u_x, in metres per second">
           <span class="p0-unit">m/s</span>
         </div>
         <div class="p0-field">
           <span class="p0-label">u_y =</span>
-          <input type="text" inputmode="decimal" autocomplete="off" class="p0-input" id="p0uy" placeholder="?">
+          <input type="text" inputmode="decimal" autocomplete="off" class="p0-input" id="p0uy" placeholder="?" aria-label="Vertical component, u_y, in metres per second">
           <span class="p0-unit">m/s</span>
         </div>
       </div>
       <div id="p0Keypad"></div>
       <button class="calc-btn" onclick="submitPhase0()">CHECK</button>
-      <div class="feedback" id="fb0"></div>
+      <div class="feedback" id="fb0" aria-live="polite"></div>
     </div>
 
     <!-- "Does SUVAT apply?" (A-Level practice round) -->
     <div id="phaseA" style="display:none">
       <div class="phase-label" style="margin-bottom:10px;text-transform:none" id="paLabel"></div>
       <div class="eq-choices" id="paChoices"></div>
-      <div class="feedback" id="fbA"></div>
+      <div class="feedback" id="fbA" aria-live="polite"></div>
       <div class="explanation" id="expA"></div>
     </div>
 
@@ -236,18 +236,18 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     <div id="phase1" style="display:none">
       <div class="phase-label" style="margin-bottom:10px">WHICH EQUATION USES THESE VARIABLES?</div>
       <div class="eq-choices" id="eqChoices"></div>
-      <div class="feedback" id="fb1"></div>
+      <div class="feedback" id="fb1" aria-live="polite"></div>
     </div>
 
     <!-- Phase 2 -->
     <div class="calc-box" id="phase2" style="display:none">
       <div class="step-label" id="stepLabel" style="display:none"></div>
       <div class="calc-q" id="calcQ"></div>
-      <input type="text" inputmode="decimal" autocomplete="off" class="calc-input" id="calcInput" placeholder="?" onkeydown="if(event.key==='Enter')submitCalc()">
+      <input type="text" inputmode="decimal" autocomplete="off" class="calc-input" id="calcInput" placeholder="?" aria-label="Your answer" aria-describedby="calcQ" onkeydown="if(event.key==='Enter')submitCalc()">
       <div id="calcKeypad"></div>
       <br>
       <button class="calc-btn" onclick="submitCalc()">CHECK ANSWER</button>
-      <div class="feedback" id="fb2"></div>
+      <div class="feedback" id="fb2" aria-live="polite"></div>
       <div class="explanation" id="exp2"></div>
     </div>
     <div class="cm-calc" id="calc"></div>

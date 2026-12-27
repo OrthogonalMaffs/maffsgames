@@ -5270,3 +5270,7 @@ Moved by SCREEN-READER (batch 1), 27 Dec 2026 (the finished part of the row):
 Moved by EXIT-CONTROL (twenty-first batch), 27 Dec 2026 (the finished part of the row):
 
 | IN-PLAY-EXIT-GAP | done: probability-pioneer, complex-converter, higher-power (27 Dec 2026); the shared stage-exit control with `data-game` naming each in-play screen and the page's own `exitGame`. |
+
+Moved by SCREEN-READER (second batch), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim (inputs named, marking announced, click-only controls made buttons). |

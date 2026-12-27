@@ -177,7 +177,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .results .stats{color:var(--muted);margin-bottom:1.5rem;font-size:.88rem}
 .play-again{padding:.7rem 2rem;border-radius:8px;border:none;background:var(--primary);color:var(--on-primary);font-family:var(--font-text);font-size:.95rem;font-weight:600;cursor:pointer}
 .play-again:hover{transform:scale(1.03)}
-.review-link{display:inline-block;margin-top:.8rem;color:var(--accent);font-size:.82rem;cursor:pointer;text-decoration:underline}
+.review-link{background:none;border:0;padding:0;font-family:inherit;display:inline-block;margin-top:.8rem;color:var(--accent);font-size:.82rem;cursor:pointer;text-decoration:underline}
 
 /* ── Sections ── */
 .section{display:none}.section.active{display:block}
@@ -1084,7 +1084,7 @@ function renderPractice() {
 
   // One box per blank, marked by position (a step's boxes are matched together against its ACCEPTED entry, so
   // (x - 3)(x + 2) is never accepted as (x - 2)(x + 3)). units: what is marked, each with its boxes and key.
-  const box = (id, w) => `<input type="text" class="answer-input" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="?" style="width:${w}px;display:inline-block;text-align:center;margin:0 2px">`;
+  const box = (id, w, name, about) => `<input type="text" class="answer-input" id="${id}" aria-label="${name}" aria-describedby="${about}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="?" style="width:${w}px;display:inline-block;text-align:center;margin:0 2px">`;
   const units = [];
   let body = '';
   if (hasScaffold) {
@@ -1098,19 +1098,19 @@ function renderPractice() {
       const boxes = parts.slice(1).map((_, j) => `sinput-${i}-${j}`);
       units.push({ id: qid + '.' + i, boxes, key: s.answer.split(',').map(p => p.trim()), done: false });
       body += `<div class="scaffold-step" id="scaffold-${i}"><div class="scaffold-input">` +
-        parts.map((p, j) => `<span>${p}</span>` + (j < boxes.length ? box(boxes[j], 80) : '')).join('') + `</div></div>`;
+        parts.map((p, j) => `<span>${p}</span>` + (j < boxes.length ? box(boxes[j], 80, 'Blank ' + (j + 1) + ' of step ' + (i + 1), 'scaffold-' + i) : '')).join('') + `</div></div>`;
     });
   } else if (hasOptions) {
     body = '<div class="opt-group" id="p-options" role="group" aria-label="Answers"></div>';
   } else {
     units.push({ id: qid, boxes: ['final-answer'], key: [q.finalAnswer], done: false });
     body = `<div class="scaffold-input" style="justify-content:center;margin-top:1rem">
-        <span style="color:var(--body);font-size:.88rem">Answer:</span>${box('final-answer', 200)}</div>`;
+        <span style="color:var(--body);font-size:.88rem">Answer:</span>${box('final-answer', 200, 'Your answer', '')}</div>`;
   }
   area.innerHTML = `<div class="q-card"><div class="q-prompt">${PQ(q.prompt)}</div>${body}
     <div class="hint-bar"><button class="hint-btn" id="hintBtn">Hint (${q.hints.length} available)</button></div>
     <div id="hint-area"></div>
-    <div id="feedback" class="feedback-msg"></div>
+    <div id="feedback" class="feedback-msg" aria-live="polite"></div>
     <button class="submit-btn" id="checkBtn">Check</button>
     <button class="next-q-btn" id="nextQBtn" style="display:none" data-maffs-lock-skip>Next Question →</button>
   </div>`;
@@ -1265,7 +1265,7 @@ function renderTest() {
       <h2>Test Complete</h2>
       <div class="final-score">${testState.score} / ${testState.maxScore}</div>
       <div class="stats">${pct}% &middot; ${mins}:${secs.toString().padStart(2,'0')}</div>
-      ${testState.answers.some(a => !a.correct) ? '<div class="review-link" onclick="switchToLearn()">Review the worked examples for topics you found tricky</div>' : ''}
+      ${testState.answers.some(a => !a.correct) ? '<button type="button" class="review-link" onclick="switchToLearn()">Review the worked examples for topics you found tricky</button>' : ''}
       <br><button class="play-again" onclick="resetTest()">Try Again</button>`;
     if (window.MaffsInvite) MaffsInvite.place(resultsEl);
     finishTest();
@@ -1287,13 +1287,13 @@ function renderTest() {
       <div class="scaffold-label vocab-target" style="font-weight:600;color:var(--text)">${p.label} <span style="color:var(--muted);font-weight:400">[${p.marks}]</span></div>` +
       (p.options ? `<div class="opt-group" id="tpart-${i}" role="group" aria-label="Answers"></div>` :
       `<div class="scaffold-input" style="margin-top:.3rem">
-        <span style="color:var(--body);font-size:.85rem">${p.answerLabel}</span>
-        <input type="text" class="answer-input" id="tpart-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:200px">
+        <span id="tlabel-${i}" style="color:var(--body);font-size:.85rem">${p.answerLabel}</span>
+        <input type="text" class="answer-input" id="tpart-${i}" aria-label="Your answer, part ${i + 1}" aria-describedby="tlabel-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:200px">
       </div>`) + `
     </div>`;
   });
 
-  html += `<div id="t-feedback" class="feedback-msg"></div>
+  html += `<div id="t-feedback" class="feedback-msg" aria-live="polite"></div>
     <button class="submit-btn" id="tCheckBtn">Submit Answer</button>
     <button class="next-q-btn" id="tNextBtn" style="display:none" data-maffs-lock-skip>Next Question →</button>
   </div>`;

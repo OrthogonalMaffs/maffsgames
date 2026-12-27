@@ -437,16 +437,16 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     </div>
     <div class="ctrl-row" data-maffs-lock-skip>
       <span class="ctrl-lbl">ANGLE</span>
-      <input type="range" id="p1ang" min="5" max="85" value="45">
+      <input type="range" aria-label="Player 1 angle, degrees" id="p1ang" min="5" max="85" value="45">
       <span class="ctrl-val" id="p1angV">45°</span>
     </div>
     <div class="ctrl-row" data-maffs-lock-skip>
       <span class="ctrl-lbl">POWER</span>
-      <input type="range" id="p1pwr" min="20" max="100" value="60">
+      <input type="range" aria-label="Player 1 power" id="p1pwr" min="20" max="100" value="60">
       <span class="ctrl-val" id="p1pwrV">60</span>
     </div>
     <button class="fire-btn" id="p1fire" onclick="fire(1)">⦿ FIRE ⦿</button>
-    <div class="status-msg" id="p1msg"></div>
+    <div class="status-msg" id="p1msg" aria-live="polite"></div>
   </div>
 
   <!-- TRIG PANEL -->
@@ -470,16 +470,16 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
     </div>
     <div class="ctrl-row" data-maffs-lock-skip>
       <span class="ctrl-lbl">ANGLE</span>
-      <input type="range" id="p2ang" min="5" max="85" value="45">
+      <input type="range" aria-label="Player 2 angle, degrees" id="p2ang" min="5" max="85" value="45">
       <span class="ctrl-val" id="p2angV">45°</span>
     </div>
     <div class="ctrl-row" data-maffs-lock-skip>
       <span class="ctrl-lbl">POWER</span>
-      <input type="range" id="p2pwr" min="20" max="100" value="60">
+      <input type="range" aria-label="Player 2 power" id="p2pwr" min="20" max="100" value="60">
       <span class="ctrl-val" id="p2pwrV">60</span>
     </div>
     <button class="fire-btn p2-fire" id="p2fire" onclick="fire(2)">⦿ FIRE ⦿</button>
-    <div class="status-msg" id="p2msg"></div>
+    <div class="status-msg" id="p2msg" aria-live="polite"></div>
   </div>
 
 </div>
