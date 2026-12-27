@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-27T12:03:56Z",
+ "as_of": "2026-12-27T21:39:36Z",
  "games": {
   "3-gon-line-up": 118,
   "52dle": 59,
@@ -41,7 +41,7 @@
   "escape-heatwave-mutiny": 221,
   "escape-it-vengeance": 23,
   "escape-kiln-disaster": 1005,
-  "escape-library-jam": 457,
+  "escape-library-jam": 460,
   "escape-pe-shed-rebellion": 343,
   "escape-prom-budget": 185,
   "escape-rightful-king": 390,
@@ -80,8 +80,8 @@
   "like-terms-collector": 3864,
   "linear-equation-solver": 166,
   "log-laws": 23,
-  "maffs-it-then-plot-it-bruv": 11,
-  "maths-court": 146,
+  "maffs-it-then-plot-it-bruv": 18,
+  "maths-court": 149,
   "matrix-crunch": 44,
   "modular-battle": 53,
   "negative-number-line": 812,
@@ -134,5 +134,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 45244
+ "total": 45257
 }
