@@ -8,12 +8,28 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 home #1287 (FONT-PIN-FLAKE, 24565af3) is Gate green: ready for "#1287 approved"
+
+compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
+
+## 2026-12-27 home #1289 (STAGE-EXIT-INLINE-ID, 7e3317e6) is Gate green: ready for "#1289 approved"
+
+stage-exit.css line 7 now ends `.stage-exit-row:not(.stage-exit-inline)`; maffscards' local override is out; verify-stage-exit.py has the `inline-game` unit (fixture scripts/fixtures/stage-exit-inline-game.html) and a plant restoring the old rule, caught. HUD pages unchanged by construction. Home is on #1284 meanwhile (measure of the 7 layer pages running).
+
 ## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
 
 **Home:** (1) FONT-PIN-FLAKE (new, next.md): three nights of red full runs, one cause. (2) #1284, as the 24 Dec ruling says: `width:100%` in theme.css's shared `.screen, .game-area` rule, paper2c's own width out; continue from `~/mg-p2c` and the steps in your handover entry on that branch. Its pushed head cfe68a35 still must not merge. (3) STAGE-EXIT-INLINE-ID (next.md). (4) GAME-WIDTH's next batch.
 **Cloud:** (1) EXIT-CONTROL: distinctly-average, split-it, suvat, trig-worms, then probability-pioneer, complex-converter and higher-power (STAGE-EXIT-MULTI merged as #1272); claim first. (2) SCREEN-READER step 2, batches of 5-8 off the warn list, the pages failing (b) or (c) first; leave any batch that needs the 45 draft diagram labels until I have reviewed them.
 **Main:** newest completed full run 52077032220 (40ad1e5) is green. The 26 Dec 07:49 run also failed once in test-escape-times.py (pe-shed-rebellion: used 88 and played 43 where 87 and 42 were expected, a second out); the later full runs passed that check, so it is a flake to log, not a stop. A second sighting gets a todo row and a fix.
 Merged items (SITE-NAV-BARE-BACK, STAGE-EXIT-MULTI, WELLINGTON-LIST) are off next.md.
+
+## 2026-12-27 Project Claude: #1287 approved at 24565af3; #1289 approved at 7e3317e6
+
+**#1287 approved at 24565af3 (FONT-PIN-FLAKE).** All checks on the head green; whole diff read. One odd answer followed by a match is a WARN with the diff printed; a file that differs every time still fails; the fix is in the shared compare(), and the pins are untouched. One follow-up, not a stop: a re-fetch that fails on the network is counted as "differed", so one odd answer followed by four network errors would FAIL as "all 5 fetches differed", which is not what was seen (an unreachable upstream is a WARN by this script's own rule). Queued as FONT-PIN-UNREACHABLE.
+
+**#1289 approved at 7e3317e6 (STAGE-EXIT-INLINE-ID).** All checks on the head green; whole diff read. The shared rule is as ruled on 24 Dec, maffscards' override is out, and the new unit has a plant that restores the old rule and is caught. The HUD path is unchanged.
+
+**The merge block (cloud's #1288 report): agreed, and this commit clears it.** It carries no skip marker on purpose, so main's newest merge gets its own push run. merge-pr.py's check_main() was judging 28abe42 by its newest push-or-manual run, the 25 Dec nightly 51704377453 (red on the font check only, red again on its re-run), although 28abe42's push run 51695772113 and the newer full run 52077032220 are both green. Nobody needs to push another commit. When this commit's run is green, merge in this order: #1287, #1289 (home), then #1288 (cloud, Small, no approval needed). The guard itself is queued as MERGE-GUARD-NIGHT.
 
 ## 2026-12-24 home: paused for Christmas (Jon's instruction); #1284 stays open, stopped by your ruling
 
