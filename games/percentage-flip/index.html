@@ -36,7 +36,7 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .score-val{font-family:var(--font-num);font-size:1.3rem;font-weight:700;color:var(--text);margin-top:.2rem}
 
 /* Card flip */
-.card-scene{width:100%;max-width:340px;height:190px;perspective:800px;cursor:pointer;margin:0 auto}
+.card-scene{display:block;border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;word-spacing:inherit;width:100%;max-width:340px;height:190px;perspective:800px;cursor:pointer;margin:0 auto}
 .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s ease}
 .card.flipped{transform:rotateY(180deg)}
 .card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.8rem}
@@ -184,18 +184,18 @@ body.accessible .score-val,body.accessible .answer,body.accessible .answer-input
   <div class="main-game" id="mainGame">
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
 
-    <div class="card-scene" data-maffs-lock-skip onclick="flipCard()">
+    <button type="button" class="card-scene" data-maffs-lock-skip onclick="flipCard()" aria-label="Reveal the answer" aria-describedby="questionText">
       <div class="card" id="card">
         <div class="card-face card-front">
           <div class="hint">Tap to reveal</div>
           <div class="question" id="questionText">What is 50% of 80?</div>
         </div>
-        <div class="card-face card-back">
+        <div class="card-face card-back" aria-hidden="true">
           <div class="answer" id="answerText">40</div>
           <div class="workings" id="workingsText"></div>
         </div>
       </div>
-    </div>
+    </button>
     <div class="tap-hint" id="tapHint">Enter your answer below, then tap card to reveal</div>
 
     <div class="answer-area">
@@ -205,7 +205,7 @@ body.accessible .score-val,body.accessible .answer,body.accessible .answer-input
         <button class="btn btn-primary" onclick="checkAnswer()">Check</button>
         <button class="btn btn-skip" onclick="skipQ()">Skip</button>
       </div>
-      <div class="feedback" id="feedback"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
       <div id="nextMount"></div>
     </div>
   </div>
@@ -511,6 +511,8 @@ function record(isCorrect, typed, fromFlip) {
 function showBack(on) {
   flipped = on;
   document.getElementById('card').classList.toggle('flipped', on);
+  document.querySelector('.card-back').setAttribute('aria-hidden', String(!on));
+  document.querySelector('.card-scene').setAttribute('aria-label', on ? 'Show the question' : 'Reveal the answer');
 }
 
 // Tapping the card: with nothing typed it reveals the answer and the question counts wrong; with an answer typed, that

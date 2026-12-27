@@ -90,13 +90,14 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Conclusion cards */
 .conclusions-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.conclusion-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:16px 18px;font-size:14px;font-weight:500;line-height:1.55;cursor:pointer;transition:all 0.15s;color:var(--text)}
+.conclusion-card{display:block;width:100%;text-align:left;font-family:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:16px 18px;font-size:14px;font-weight:500;line-height:1.55;cursor:pointer;transition:all 0.15s;color:var(--text)}
 .conclusion-card:hover:not(.locked){border-color:var(--teal);background:var(--surface-alt)}
 .conclusion-card.locked{cursor:default}
 .conclusion-card.correct-pick{background:var(--green-dim);border-color:var(--green);color:var(--green)}
 .conclusion-card.incorrect-pick{background:var(--red-dim);border-color:var(--red);color:var(--red)}
 .conclusion-card.correct-reveal{border-color:var(--green);opacity:0.7}
 .conclusion-card .feedback-icon{font-weight:700;margin-right:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Explanation panel */
 .explanation-panel{background:var(--surface-alt);border-left:4px solid var(--amber);border-radius:8px;padding:20px 22px;margin-bottom:20px;opacity:0;transform:translateY(16px);transition:opacity 0.25s,transform 0.25s}
@@ -300,6 +301,7 @@ body.accessible #gameScreen.show-working #nextMount .maffs-next{margin-top:3px}
   <script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.scenario-card')});</script>
   <div class="options-row" id="optionsRow"></div>
   <div class="conclusions-grid" id="conclusionsGrid"></div>
+  <div class="vh" role="status" id="pickStatus"></div>
   <div class="explanation-panel" id="explanationPanel">
     <div class="explanation-label">Explanation</div>
     <div class="explanation-text" id="explanationText"></div>
@@ -1621,6 +1623,7 @@ function startGame() {
 //  RENDER QUESTION
 // ============================================================
 function renderQuestion() {
+  document.getElementById('pickStatus').textContent = '';
   const q = currentQuestions[qIndex];
 
   // Scenario
@@ -1640,7 +1643,7 @@ function renderQuestion() {
   const grid = document.getElementById('conclusionsGrid');
   const shuffledConclusions = shuffle(q.conclusions.map((c, i) => ({ ...c, origIndex: i })));
   grid.innerHTML = shuffledConclusions.map((c, i) =>
-    `<div class="conclusion-card" data-idx="${i}" data-correct="${c.correct}" onclick="pickConclusion(this)">${c.text}</div>`
+    `<button type="button" class="conclusion-card" data-idx="${i}" data-correct="${c.correct}" onclick="pickConclusion(this)">${c.text}</button>`
   ).join('');
 
   // Hide explanation
@@ -1694,6 +1697,9 @@ function pickConclusion(el) {
       }
     });
   }
+
+  document.getElementById('pickStatus').textContent = isCorrect ? 'Correct.'
+    : 'Wrong. The right answer is: ' + [...document.querySelectorAll('.conclusion-card')].find(c => c.dataset.correct === 'true').textContent.replace('\u2713', '').trim() + ' ' + q.explanation;
 
   updateScore();
 

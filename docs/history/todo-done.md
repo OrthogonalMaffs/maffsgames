@@ -5274,3 +5274,7 @@ Moved by EXIT-CONTROL (twenty-first batch), 27 Dec 2026 (the finished part of th
 Moved by SCREEN-READER (second batch), 27 Dec 2026 (the finished part of the row):
 
 | SCREEN-READER | done: suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim (inputs named, marking announced, click-only controls made buttons). |
+
+Moved by SCREEN-READER (third batch), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: factor-race, percentage-flip, better-value, spot-the-error, truth-will-set-you-free, negative-number-line, equation-builder (click-only controls work from the keyboard, marking announced). |

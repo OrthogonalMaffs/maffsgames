@@ -299,7 +299,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="calc-options" id="calcOptions"></div>
   </div>
 
-  <div class="feedback-bar" id="feedbackBar"></div>
+  <div class="feedback-bar" id="feedbackBar" aria-live="polite"></div>
   <div id="nextMount" data-maffs-lock-skip></div>
 </div>
 
@@ -730,6 +730,15 @@ function createTile(n) {
   tile.className = 'order-tile';
   tile.textContent = formatNum(n);
   tile.dataset.value = n;
+  tile.setAttribute('role', 'button');
+  tile.tabIndex = 0;
+  tile.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation();
+    tile.click();
+    tile.focus();   // moving the tile between zones drops focus
+  });
 
   // Click to move between zones
   tile.addEventListener('click', () => {
