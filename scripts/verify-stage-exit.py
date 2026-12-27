@@ -369,6 +369,7 @@ def fit_size(base, size, out):
 
 
 MULTI = 'scripts/fixtures/stage-exit-multi.html'
+INLINE_GAME = 'scripts/fixtures/stage-exit-inline-game.html'
 
 
 def multi_exit(base, slug, size, out, sources=None):
@@ -399,6 +400,39 @@ def multi_exit(base, slug, size, out, sources=None):
                 out.append('%s: after leaving from the second screen the page shows %s, not the start screen' % (where, page.evaluate(ACTIVE)))
             if page.evaluate(BTN_SHOWN):
                 out.append('%s: the Exit button still shows after leaving' % where)
+            out.extend('%s: page error %s' % (where, e) for e in errors)
+        finally:
+            br.close()
+
+
+def inline_game_exit(base, slug, size, out, sources=None):
+    """STAGE-EXIT-INLINE-ID: data-game="#game" on a page whose play screen is #game with no HUD. The inline row is the
+    page's only control there, so the shared rule that hides the header row while #game is active must leave it
+    showing: both the Exit button and the back link are on screen during play, and the button leaves."""
+    sources = dict(sources or {})
+    sources.setdefault('page', read(os.path.join(ROOT, INLINE_GAME)))
+    where = 'inline-row fixture (#game, no HUD) %dx%d' % size
+    with sync_playwright() as pw:
+        br, page, errors = open_page(pw, base, slug, size, sources)
+        try:
+            if page.evaluate(BTN_SHOWN):
+                out.append('%s: the Exit button shows on the start screen' % where)
+            page.evaluate("() => { MaffsLock.FRESH_MS = 0; }")
+            page.locator('#goGame').click()
+            page.wait_for_timeout(100)
+            if page.evaluate(ACTIVE) != 'game':
+                out.append('%s: the play screen did not open' % where)
+            if not page.evaluate("() => !!document.querySelector('.stage-exit-row.stage-exit-inline')"):
+                out.append('%s: the row is not the inline one, so the fixture does not test the case' % where)
+            if not page.evaluate(BTN_SHOWN):
+                out.append('%s: the Exit button does not show on #game (the shared rule hides the inline row)' % where)
+            if not page.evaluate(LINK_TXT):
+                out.append('%s: the Back to Games link is not on screen on #game' % where)
+            if page.evaluate(BTN_SHOWN):
+                page.locator('.stage-exit-row .stage-exit-stages').click()
+                page.wait_for_timeout(100)
+            if page.evaluate("() => window.__left || 0") != 1:
+                out.append('%s: the button did not run the page\'s own leave path once' % where)
             out.extend('%s: page error %s' % (where, e) for e in errors)
         finally:
             br.close()
@@ -440,8 +474,11 @@ PLANTS = [
      r'did not reach the picker'),
     ('a page that lost the script tag', 'i-found-a-mark', 'NOSCRIPT', r'no ".*" button on screen'),
     ('a stage game\'s header row shows during a question', 'its-on-sale',
-     dict(css=[('body:has(#game.active) .stage-exit-row{display:none}', 'body:has(#game.active) .stage-exit-row{display:flex}')]),
+     dict(css=[('body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:none}', 'body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:flex}')]),
      r'header row shows during a question'),
+    ('inline: the shared rule hides an inline row on #game again', 'its-on-sale',
+     dict(css=[('body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:none}', 'body:has(#game.active) .stage-exit-row{display:none}')]),
+     r'does not show on #game'),
     ('paper: a single tap leaves', 'core-maths-paper2a',
      dict(js=[('if (!secondTap) { leave(); return; }', 'leave(); return;')]),
      r'one tap left the paper'),
@@ -469,7 +506,7 @@ PLANTS = [
 def run_plant(p):
     what, slug, edit, want = p
     out = []
-    runner = multi_exit if what.startswith('multi:') else None
+    runner = multi_exit if what.startswith('multi:') else inline_game_exit if what.startswith('inline:') else None
     if isinstance(edit, tuple) and edit[0] == 'PAGE':
         page_src = read(os.path.join(ROOT, 'games', slug, 'index.html'))
         for old, new in edit[1]:
@@ -502,7 +539,7 @@ def main():
     except (AttributeError, ValueError):
         pass
     shard = bc.Shard(__file__, args)
-    units = (['exempt', 'multi'] + ['exit ' + g for g in GAMES] + ['paper ' + g for g in PAPERS] + ['fit %dx%d' % s for s in SIZES]
+    units = (['exempt', 'multi', 'inline-game'] + ['exit ' + g for g in GAMES] + ['paper ' + g for g in PAPERS] + ['fit %dx%d' % s for s in SIZES]
              + ['plant: ' + p[0] for p in PLANTS])
     if args.list_units:
         print('\n'.join(units))
@@ -522,6 +559,10 @@ def main():
             with shard.unit('multi'):
                 multi_exit(base, 'its-on-sale', (375, 667), out)
             print('stage-exit: a page with two in-play screens and no HUD (data-game a selector list): the button shows on each, leaves from the second')
+        if 'inline-game' in mine:
+            with shard.unit('inline-game'):
+                inline_game_exit(base, 'its-on-sale', (375, 667), out)
+            print('stage-exit: a play screen #game with no HUD keeps its inline row: the button shows and leaves')
         for g in GAMES:
             if 'exit ' + g in mine:
                 with shard.unit('exit ' + g):
