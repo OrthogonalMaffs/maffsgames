@@ -944,7 +944,7 @@ def colour_checks(fails, html):
 # the cards' order, Random Mix as random-mix (Enlargement, added 26 Oct 2026, sits before it).
 CARD_MODES = [('translation', 'translation'), ('reflection', 'reflection'), ('rotation', 'rotation'),
               ('enlargement', 'enlargement'), ('random-mix', 'mix')]
-CARD = re.compile(r'<div class="mode-card(?: [^"]*)?"([^>]*)>')   # a card, not the mode-cards row round them
+CARD = re.compile(r'<button type="button" class="mode-card(?: [^"]*)?"([^>]*)>')   # a card, not the mode-cards row round them
 # game_started recorded once per call however many wrappers stand round mfg (burst.js wraps it): the outermost call only.
 MFG_RECORDER = """(() => { let real = null, depth = 0; window.__starts = [];
   Object.defineProperty(window, 'mfg', { configurable: true,
@@ -1138,11 +1138,11 @@ PLANTS = [
      [("      const image = enlargeShape(c.shape, cx, cy, sfn, sfd);\n      if (!shapeOnGrid(image) || sameShape(image, c.shape)) continue;",
        "      const image = enlargeShape(c.shape, cx, cy, sfn, sfd);\n      if (sameShape(image, c.shape)) continue;")]),
     ('the Random Mix card without its data-mode (a burst lands on the menu)', 'mode cards',
-     [('<div class="mode-card mix" data-mode="random-mix" onclick="startGame(\'mix\')">',
-       '<div class="mode-card mix" onclick="startGame(\'mix\')">')]),
+     [('<button type="button" class="mode-card mix" data-mode="random-mix" onclick="startGame(\'mix\')">',
+       '<button type="button" class="mode-card mix" onclick="startGame(\'mix\')">')]),
     ('a card whose data-mode names another mode', 'mode cards',
-     [('<div class="mode-card" data-mode="rotation" onclick="startGame(\'rotation\')">',
-       '<div class="mode-card" data-mode="reflection" onclick="startGame(\'rotation\')">')]),
+     [('<button type="button" class="mode-card" data-mode="rotation" onclick="startGame(\'rotation\')">',
+       '<button type="button" class="mode-card" data-mode="reflection" onclick="startGame(\'rotation\')">')]),
     ('a reflection item that is its own image (the old t3-003 square)', 'reflection image is the shape itself',
      [("{ shape:[[-4,1],[-2,1],[-2,3],[-4,3]], axis:'x', desc:'Reflect in the x-axis', type:'rectangle' },",
        "{ shape:[[-4,-1],[-2,-1],[-2,1],[-4,1]], axis:'x', desc:'Reflect in the x-axis', type:'rectangle' },")]),

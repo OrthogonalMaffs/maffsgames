@@ -67,7 +67,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 /* Opponent select grid */
 .opponent-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
 @media(max-width:500px){.opponent-grid{grid-template-columns:1fr}}
-.opp-card{display:flex;align-items:center;gap:.8rem;padding:.8rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);cursor:pointer;transition:all .15s}
+.opp-card{width:100%;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;display:flex;align-items:center;gap:.8rem;padding:.8rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);cursor:pointer;transition:all .15s}
 .opp-card:hover{border-color:var(--primary);box-shadow:0 0 12px color-mix(in srgb,var(--primary) 20%,transparent)}
 .opp-card.locked{opacity:.45;pointer-events:none}
 .opp-card .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:var(--on-primary);flex-shrink:0}
@@ -202,6 +202,7 @@ body.accessible .choice-btn{padding:.7rem .5rem}
 }
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Prisoner&#x27;s Dilemma"></script>
@@ -281,6 +282,7 @@ body.accessible .choice-btn{padding:.7rem .5rem}
       </button>
     </div>
 
+    <div class="vh" role="status" id="markStatus"></div>
     <div class="reveal-area" id="revealArea" style="display:none">
       <div class="reveal-card">
         <div class="rc-label">You</div>
@@ -564,10 +566,10 @@ function renderMenu() {
   container.innerHTML = '<div class="opponent-grid">' + opps.map(opp => {
     const pb = getPB(currentLevel, opp.id);
     const pbStr = pb !== null ? '<div class="opp-pb">PB: ' + formatPts(pb) + '</div>' : '';
-    return '<div class="opp-card" onclick="selectOpponent(\'' + opp.id + '\')">' +
+    return '<button type="button" class="opp-card" onclick="selectOpponent(\'' + opp.id + '\')">' +
       '<div class="avatar" style="background:' + opp.color + '">' + opp.letter + '</div>' +
       '<div class="opp-info"><div class="opp-name">' + opp.name + '</div>' +
-      '<div class="opp-hint">' + opp.hint + '</div>' + pbStr + '</div></div>';
+      '<div class="opp-hint">' + opp.hint + '</div>' + pbStr + '</div></button>';
   }).join('') + '</div>';
 
   // Tournament unlock: need 3+ wins
@@ -683,6 +685,8 @@ function makeChoice(choice) {
     const payoffs = getPayoffs(choice, oppChoice);
     playerScore += payoffs.p;
     opponentScore += payoffs.o;
+    document.getElementById('markStatus').textContent = 'You ' + (choice === 'cooperate' ? 'cooperated' : 'defected') + ', they ' +
+      (oppChoice === 'cooperate' ? 'cooperated' : 'defected') + '. You ' + formatPts(payoffs.p) + ', them ' + formatPts(payoffs.o) + '.';
 
     document.getElementById('revealYouPts').textContent = '+' + formatPts(payoffs.p);
     document.getElementById('revealOppPts').textContent = '+' + formatPts(payoffs.o);

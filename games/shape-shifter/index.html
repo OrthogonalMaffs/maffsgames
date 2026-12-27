@@ -49,7 +49,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .start-title{font-size:32px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--accent)}
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.7;font-size:15px}
 .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.mode-card{background:var(--surface);border-radius:12px;padding:20px;border-left:3px solid var(--accent);cursor:pointer;transition:transform 0.15s,box-shadow 0.15s,border-color 0.15s;border:1px solid var(--border);border-left:3px solid var(--accent)}
+.mode-card{display:block;width:100%;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border-radius:12px;padding:20px;border-left:3px solid var(--accent);cursor:pointer;transition:transform 0.15s,box-shadow 0.15s,border-color 0.15s;border:1px solid var(--border);border-left:3px solid var(--accent)}
 .mode-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px color-mix(in srgb,var(--accent) 20%,transparent);border-color:var(--accent)}
 .mode-card:active{transform:translateY(0)}
 .mode-card h3{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--accent)}
@@ -195,31 +195,31 @@ body.accessible .instruction-bar,body.accessible .reveal-text,body.accessible .s
   <div class="start-title">Shape Shifter</div>
   <div class="start-sub">Transformations — moving, flipping, rotating and enlarging shapes — is one of the most visual topics in maths.</div>
   <div class="mode-cards">
-    <div class="mode-card" data-mode="translation" onclick="startGame('translation')">
+    <button type="button" class="mode-card" data-mode="translation" onclick="startGame('translation')">
       <h3>Translation</h3>
       <div class="mode-count">10 questions</div>
       <p>Move shapes by tapping where each vertex should land</p>
-    </div>
-    <div class="mode-card" data-mode="reflection" onclick="startGame('reflection')">
+    </button>
+    <button type="button" class="mode-card" data-mode="reflection" onclick="startGame('reflection')">
       <h3>Reflection</h3>
       <div class="mode-count">10 questions</div>
       <p>Reflect shapes in the axes and in lines like y = x and x = 2</p>
-    </div>
-    <div class="mode-card" data-mode="rotation" onclick="startGame('rotation')">
+    </button>
+    <button type="button" class="mode-card" data-mode="rotation" onclick="startGame('rotation')">
       <h3>Rotation</h3>
       <div class="mode-count">10 questions</div>
       <p>Pick the correctly rotated shape</p>
-    </div>
-    <div class="mode-card" data-mode="enlargement" onclick="startGame('enlargement')">
+    </button>
+    <button type="button" class="mode-card" data-mode="enlargement" onclick="startGame('enlargement')">
       <h3>Enlargement</h3>
       <div class="mode-count">10 questions</div>
       <p>Enlarge shapes from a centre, by a scale factor of 2, 3 or 1/2</p>
-    </div>
-    <div class="mode-card mix" data-mode="random-mix" onclick="startGame('mix')">
+    </button>
+    <button type="button" class="mode-card mix" data-mode="random-mix" onclick="startGame('mix')">
       <h3>Random Mix</h3>
       <div class="mode-count">10 questions</div>
       <p>A mix of translation, reflection and rotation</p>
-    </div>
+    </button>
   </div>
   <img class="start-art" src="/docs/art/covers/shape-shifter-600.webp" srcset="/docs/art/covers/shape-shifter-600.webp 600w, /docs/art/covers/shape-shifter.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
@@ -231,7 +231,7 @@ body.accessible .instruction-bar,body.accessible .reveal-text,body.accessible .s
   <div class="canvas-wrap">
     <canvas id="gridCanvas" width="560" height="560"></canvas>
   </div>
-  <div class="feedback-bar" id="feedbackBar"></div>
+  <div class="feedback-bar" id="feedbackBar" aria-live="polite"></div>
   <div class="btn-row" id="btnRow">
     <button class="game-btn secondary" id="undoBtn" onclick="undoVertex()" style="display:none">Undo</button>
   </div>
