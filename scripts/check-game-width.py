@@ -42,7 +42,7 @@ THEME_NEEDS = [
     (":root[data-game-width]{--game-width:min(1100px,100%);--reading-measure:70ch;}", "the --game-width and --reading-measure tokens"),
     (":root[data-game-width].container{max-width:var(--game-width);margin-inline:auto;}", "the container rule"),
     (":root[data-game-width].panel{max-width:none;}", "the panel rule"),
-    (":root[data-game-width].screen,:root[data-game-width].game-area{max-width:var(--game-width);margin-inline:auto;}", "the screen and game-area rule"),
+    (":root[data-game-width].screen,:root[data-game-width].game-area{width:100%;max-width:var(--game-width);margin-inline:auto;}", "the screen and game-area rule"),
     ("max-width:var(--reading-measure);}", "the reading-text cap"),
 ]
 
