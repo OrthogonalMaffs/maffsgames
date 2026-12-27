@@ -225,24 +225,29 @@ def compare(sums=None, fetch=None, sleep=time.sleep):
             continue
         if hashlib.sha256(data).hexdigest() == sums[rel]:
             continue
-        shown, differed, fetches = stylesheet_diff(rel, data), 1, 1
+        shown, differed, fetches = stylesheet_diff(rel, data), 1, 1      # counted: fetches that returned bytes
+        tail = ("\n" + shown) if shown else ""
         for _ in range(RETRIES):
             sleep(PAUSE)
             try:
                 again = fetch(urls[rel])
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 404, 410):               # gone on the re-fetch: as on a first fetch, a failure
+                    differ.append((rel, urls[rel], "HTTP %d on a re-fetch after its bytes differed once" % e.code + tail))
+                    break
+                continue                                    # 429, 5xx: the network's moment, not a fetch
             except Exception:
-                differed += 1
-                fetches += 1
-                continue
+                continue                                    # a timeout, a reset: not a fetch that returned bytes
             fetches += 1
             if hashlib.sha256(again).hexdigest() == sums[rel]:
-                flaky.append((rel, urls[rel], "%d of %d fetches differed, a later one matched the pin" % (differed, fetches)
-                              + ("\n" + shown if shown else "")))
+                flaky.append((rel, urls[rel], "%d of %d fetches differed, a later one matched the pin" % (differed, fetches) + tail))
                 break
             differed += 1
         else:
-            differ.append((rel, urls[rel], "its bytes differ from its SHA256SUMS entry on all %d fetches" % fetches
-                           + ("\n" + shown if shown else "")))
+            if fetches == 1:                                # nothing came back to confirm it: unreachable, not changed
+                unreachable.append((rel, urls[rel], "its first fetch differed and every re-fetch failed on the network" + tail))
+            else:
+                differ.append((rel, urls[rel], "its bytes differ from its SHA256SUMS entry on all %d fetches" % fetches + tail))
     return differ, unreachable, len(urls), flaky
 
 
@@ -319,7 +324,24 @@ def selftest():
     d2, u2, n2, f2 = compare(sums, odd_always, sleep=lambda s: None)
     pauses = []
     compare(sums, odd_always, sleep=pauses.append)
+    def odd_then(err):          # the first fetch of one stylesheet differs, every re-fetch raises err
+        def f(url):
+            if url == urls[css_victim]:
+                seen[url] = seen.get(url, 0) + 1
+                if seen[url] == 1:
+                    return odd_bytes(url)
+                raise err(url)
+            return serve(url)
+        return f
+
+    seen.clear()
+    d3, u3, n3, f3 = compare(sums, odd_then(down), sleep=lambda s: None)
+    seen.clear()
+    d4, u4, n4, f4 = compare(sums, odd_then(gone), sleep=lambda s: None)
     extra = (
+        ("planted: differs once, then network errors (WARN, unreachable, exit 0)",
+         not d3 and not f3 and [x[0] for x in u3] == [css_victim]),
+        ("planted: differs once, then 404s (FAIL naming the file)", [x[0] for x in d4] == [css_victim] and not u4),
         ("planted: differs once then matches (a flaky file, WARN)", not d and not u and [x[0] for x in f] == [css_victim]),
         ("planted: differs on every fetch (FAIL naming the file)", [x[0] for x in d2] == [css_victim] and not f2),
         ("the self-test's pauses are injected, never slept", len(pauses) == RETRIES),
@@ -337,6 +359,7 @@ def selftest():
     with contextlib.redirect_stdout(io.StringIO()) as out:
         code_altered = report(*compare(altered, serve, sleep=lambda s: None))
         code_down = report(*compare(sums, down, sleep=lambda s: None))
+        seen.clear()
         code_flaky = report(*compare(sums, odd_once, sleep=lambda s: None))
         code_odd = report(*compare(sums, odd_always, sleep=lambda s: None))
     text = out.getvalue()
