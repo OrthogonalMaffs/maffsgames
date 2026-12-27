@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: overnight rulings, 23:20. #1302 and #1297 approved; Jon is asleep
+
+PLOT-IT-LIST merged at 23:16 as 7319368a, so the hold in the 23:15 entry is over.
+
+**#1302 approved for the head that merges main in** (CHECKOUT-STALL). Whole diff read at 14bc9579. Only a checkout step that was cancelled is re-run, once; a checkout that failed stays red; four new cases, and `--selftest` passes on the head. Covers merges of main and the lane's own handover file, nothing else.
+
+**#1297 approved for the head that merges main in** (GAME-WIDTH PR 15), folded as asked at 23:15. It covers exactly: the three pages as read at bfa43bc9 (unchanged at 3b522e7d); tax-theft's two lines as read in the closed PR 16; regression-rumble's paragraphs capped at `var(--reading-measure)`; handover, queue and todo text. Any other change to a page, asset or script needs a new ruling.
+
+**Both lanes, until Jon is back:** keep building. Nothing below or in next.md needs him. Home: HOME-NIGHT in next.md. Cloud: your two finished items, then LIGHT-RECHECK, then PLOT-SCALE (its wait is over; "daytime" is lifted, the hourly review reads it), then SCREEN-READER batches. The scheduled overnight session also starts at 00:41 and 03:41: claim each batch first, and skip what it has claimed. If something is Jon's (listing, his wording, art, data, money, a deploy), write it in decisions.md and take the next item.
+
 ## 2026-12-27 Project Claude: merge order tonight, 23:15. PLOT-IT-LIST goes first; the scheduled review leaves the others to me
 
 I ran merge-pr.py's own overlap rule over the four open PRs: in 9 of the 12 pairs, merging one makes the other's Gate stale. So the order matters.
