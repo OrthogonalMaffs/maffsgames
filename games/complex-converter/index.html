@@ -162,7 +162,8 @@ body.accessible{font-family:'OpenDyslexic',sans-serif !important;letter-spacing:
 body.accessible p,body.accessible .question-text,body.accessible .statement-text,body.accessible .card-desc,body.accessible .reveal-text{line-height:2.0;max-width:65ch}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.top-row{display:flex;align-items:center;justify-content:space-between;padding-right:16px}
+.top-row{display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;min-height:44px}   /* holds the exit row's 44px targets */
+.top-row .stage-exit-row{flex:1}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 
@@ -194,6 +195,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Complex Converter"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#rouletteScreen, #triplesScreen, #sniperScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -490,12 +493,23 @@ function drawArgand(svgEl, re, im, size, opts={}) {
 function showScreen(id) {
   ['menuScreen','rouletteScreen','triplesScreen','sniperScreen','endScreen'].forEach(s => {
     document.getElementById(s).style.display = 'none';
+    document.getElementById(s).classList.toggle('active', s === id);   // stage-exit.js shows its button while a mode is .active
   });
   var el = document.getElementById(id);
   el.style.display = id === 'menuScreen' ? 'flex' : 'block';
   MaffsLock.screen(el);   // a screen change opens a fresh window: a second click never lands on its controls (PLAY-AGAIN-SCREEN)
 }
 function showMenu() { showScreen('menuScreen'); }
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  MaffsLock.newSession();
+  clearInterval(rTimerId);
+  clearInterval(tTimerId2);
+  window._ggAbandoned = false;
+  clearWhy();
+  showMenu();
+}
 
 // ==========================================
 // MODE 1: FORM ROULETTE

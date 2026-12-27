@@ -130,6 +130,9 @@ body.accessible .answer-panel .next-btn{min-height:38px;padding:6px;line-height:
 body.accessible p,body.accessible .prompt-bar,body.accessible .confidence-text,body.accessible .reveal-message{line-height:2.0;max-width:65ch}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+/* EXIT-CONTROL: on a phone the header's back link was one short link; with Exit game beside Games, the title and the score the header
+   is wider than the screen, so in play it keeps Exit game only, smaller, and drops its title (the start screen has both), as decimal-detective's header does. */
+@media (max-width:420px){body:has(#gameScreen.active) .stage-exit-row a.back-link{display:none}.stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -153,6 +156,8 @@ body.accessible p,body.accessible .prompt-bar,body.accessible .confidence-text,b
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Four Quadrant Explorer"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -547,6 +552,7 @@ function startGame() {
   document.getElementById('resultsScreen').classList.remove('active');
   document.getElementById('gameHeader').style.display = 'flex'; MaffsLock.fresh(document.getElementById('gameHeader'));
   document.getElementById('gameScreen').style.display = 'block';
+  document.getElementById('gameScreen').classList.add('active');   // stage-exit.js shows its button while this screen is .active
 
   MaffsLock.newSession();
   updateScoreDisplay();
@@ -828,6 +834,16 @@ function nextQuestion() {
   }
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+function exitGame() {
+  MaffsLock.newSession();
+  var g = document.getElementById('gameScreen');
+  g.style.display = 'none'; g.classList.remove('active');
+  document.getElementById('gameHeader').style.display = 'none';
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('startScreen').classList.add('active'); MaffsLock.screen(document.getElementById('startScreen'));
+}
+
 // ============================================================
 //  END GAME
 // ============================================================
@@ -835,6 +851,7 @@ function nextQuestion() {
 const endGame = MaffsLock.finishOnce(function () {
   document.getElementById('gameHeader').style.display = 'none';
   document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('gameScreen').classList.remove('active');
   document.getElementById('resultsScreen').classList.add('active'); MaffsLock.screen(document.getElementById('resultsScreen'));
   MaffsLock.screen(document.getElementById('resultsScreen'));
 

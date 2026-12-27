@@ -48,7 +48,8 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .back-link{display:inline-block;margin:1rem 0;color:var(--muted);text-decoration:none;font-size:.85rem}.back-link:hover{color:var(--text)}
 
 /* HUD */
-.hud{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:1rem}
+/* Not .hud: stage-exit.js would put its controls into the first mode's bar only; unnamed, both modes get the header row. */
+.hp-hud{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:1rem}
 .hud-item{text-align:center}.hud-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.hud-val{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700}
 
 /* === HIGHER OR LOWER === */
@@ -87,7 +88,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
    largest text it holds, from 24 px down to 14 px (scripts/verify-higher-power.py, Pairs big). */
 body.pairs-wide .container{max-width:var(--pairs-wide,760px);padding-top:.5rem}
 body.pairs-wide .back-link{margin:.25rem 0}
-#pairsGame .hud{margin-bottom:.5rem;padding:.5rem 1rem}
+#pairsGame .hp-hud{margin-bottom:.5rem;padding:.5rem 1rem}
 .pairs-grid{display:grid;grid-template-columns:repeat(var(--pair-cols,5),var(--pair-w,120px));gap:10px;justify-content:center;margin:0 auto}
 .pair-card{width:var(--pair-w,120px);height:var(--pair-h,120px);perspective:600px;cursor:pointer}
 .pair-card-inner{width:100%;height:100%;position:relative;transition:transform 0.5s;transform-style:preserve-3d}
@@ -148,7 +149,7 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
 }
 
 /* Aa on a 320px phone: the buttons now follow the Aa font (theme tokens), so the HUD and back link sit closer to keep the options above the fold. */
-@media(max-width:360px){body.accessible .back-link{margin:.4rem 0}body.accessible .hud{padding:.5rem .8rem;margin-bottom:.5rem}}
+@media(max-width:360px){body.accessible .back-link{margin:.4rem 0}body.accessible .hp-hud{padding:.5rem .8rem;margin-bottom:.5rem}}
 .leaderboard-note{text-align:center;color:var(--teal);font-size:13px;margin:12px 0;font-family:var(--font-text)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -169,8 +170,10 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Higher Power"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#holGame, #pairsGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="798" data-need-aa="796" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="799" data-need-aa="798" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -203,7 +206,7 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
 
   <!-- HIGHER OR LOWER SCREEN -->
   <div id="holGame" class="screen">
-    <div class="hud">
+    <div class="hp-hud">
       <div class="hud-item"><div class="hud-label">Streak</div><div class="hud-val" id="holStreak">0</div></div>
       <div class="hud-item"><div class="hud-label">Best</div><div class="hud-val" id="holBest">0</div></div>
       <div class="hud-item"><div class="hud-label">Level</div><div class="hud-val" id="holLevel">KS3</div></div>
@@ -242,7 +245,7 @@ body.accessible p,body.accessible .card-expr,body.accessible .card-val{line-heig
 
   <!-- PAIRS SCREEN -->
   <div id="pairsGame" class="screen">
-    <div class="hud">
+    <div class="hp-hud">
       <div class="hud-item"><div class="hud-label">Attempts</div><div class="hud-val" id="pairsAttempts">0</div></div>
       <div class="hud-item"><div class="hud-label">Matched</div><div class="hud-val" id="pairsMatched">0/10</div></div>
       <div class="hud-item"><div class="hud-label">Time</div><div class="hud-val" id="pairsTimer">0s</div></div>
@@ -962,6 +965,13 @@ const endPairs=MaffsLock.finishOnce(function(){
 
   MaffsLock.timer(()=>show('results'),800);
 });
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame(){
+  MaffsLock.newSession();
+  pairsFirst=null;
+  showMenu();
+}
 
 /* ===== MENU ===== */
 function showMenu(){

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-site-logo="off" data-theme="light">
+<html lang="en" data-site-logo="off" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,7 +26,7 @@
   --w1:#b91c1c;--w2:#c2410c;--w3:#a16207;--w4:#0e7490;--w5:#1d4ed8}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:640px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
 a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:.3rem 0}
@@ -121,12 +121,13 @@ a.back-link:hover{color:var(--text)}
   .card{padding:.5rem .55rem;gap:.35rem}
   .clues li{font-size:.95rem}
 }
-@media (min-width:1024px){.container{max-width:clamp(640px,60vw,820px)}}
 body.accessible p,body.accessible .fb-line,body.accessible .dyk,body.accessible .clues li{line-height:1.6}
 @media (max-width:420px){body.accessible .hud-label{display:none}body.accessible .clues li{font-size:.88rem}}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -149,6 +150,8 @@ body.accessible p,body.accessible .fb-line,body.accessible .dyk,body.accessible 
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="52-dle"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -1422,6 +1425,8 @@ var LADDERS = {
 
   /* ---------- play ---------- */
   var mode = 'run', items = [], qi = 0, Q = null, shown = 1, guesses = [], state = 'menu', total = 0, results = [], date = null;
+  // EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+  window.exitGame = function () { MaffsLock.newSession(); show('menu'); };
   function show(id) {
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     MaffsLock.screen($(id));

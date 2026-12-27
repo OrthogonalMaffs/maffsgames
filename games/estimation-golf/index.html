@@ -638,16 +638,18 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       <p class="question-text" id="questionText">Loading...</p>
       <div class="hint-text" id="hintText"></div>
       <div class="input-row">
-        <input type="text" inputmode="decimal" id="answerInput" placeholder="Your estimate..." autocomplete="off">
+        <input type="text" inputmode="decimal" id="answerInput" aria-label="Your estimate" aria-describedby="questionText" placeholder="Your estimate..." autocomplete="off">
         <button class="submit-btn" id="submitBtn" onclick="submitAnswer()">Swing ⛳</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:4px">
         <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Hint (−1 stroke)</button>
       </div>
+      <div aria-live="polite">   <!-- always rendered, so the result is read out when the panel appears -->
       <div class="result-panel" id="resultPanel">
         <div class="result-grade" id="resultGrade"></div>
         <div class="result-detail" id="resultDetail"></div>
         <button class="next-btn" id="nextBtn" data-maffs-lock-skip onclick="nextHole()">Next Hole →</button>
+      </div>
       </div>
     </div>
 

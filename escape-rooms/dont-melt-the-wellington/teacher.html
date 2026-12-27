@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Teacher page for Don&rsquo;t Melt the Wellington escape room: answers, hint ladder, misconceptions and timings.">
+<title>Don&rsquo;t Melt the Wellington — teacher page — MaffsGames</title>
+<script src="../../schools/assets/analytics.js"></script>
+<link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="../assets/engine.css">
+<script src="/schools/assets/site-nav.js"></script>
+</head>
+<body>
+<button class="a11y-toggle" onclick="toggleAa()" aria-label="Toggle easier-reading text">Aa</button>
+<div class="wrap">
+  <a class="back-link" href="../">&larr; All escape rooms</a>
+  <div id="app"></div>
+</div>
+<script src="room.js"></script>
+<!-- Labels carry no figures: teacher.js does not fill tokens in clueMap. -->
+<script>
+window.TEACH = {
+  "lockMeta": [
+    { "topic": "Scaling a recipe (proportion)", "minutes": 5, "misconception": "That's the recipe scaled the wrong way: more people need more mushrooms, not fewer." },
+    { "topic": "Celsius to Fahrenheit (a formula)", "minutes": 5, "misconception": "That's missing the + 32: multiplying by 1.8 is only half the formula." },
+    { "topic": "Cooking times (units and rates)", "minutes": 5, "misconception": "That's forgotten the pastry: the beef's time needs the pastry minutes on top." }
+  ],
+  "clueMap": {
+    "recipe-card": "The scale",
+    "entry-form": "The scale",
+    "sticky-note": "The panel",
+    "manual": "The panel",
+    "butcher-label": "The timer",
+    "method-card": "The timer"
+  },
+  "notes": ""
+};
+</script>
+<script src="../assets/rating.js"></script>
+<script src="../assets/teacher.js"></script>
+</body>
+</html>

@@ -68,27 +68,49 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-22 (cloud): POSSIBLY-MAYBE-PYTHAGORAS (Small tier, one unlisted game page and its verifier; branch claude/possibly-maybe-pythagoras)
-Claude Code, worktree ~/mg-pmp. Pythagoras the hamster's lines (Jon's words, 21 Dec) in `games/possibly-maybe/index.html`: the start line on the menu, a stage intro above each worked example, one right or wrong line above the game's own "Correct." or named-slip line (a shuffled deck per run, so none repeats until its pool is used up), a results line by marks (10, 7-9, 4-6, 0-3). Words only; the game's own feedback lines are unchanged and the game stays unlisted. Each line shows after a "Pythagoras:" label so a student knows who is talking (my addition; remove it if Jon would rather not). Root cause: none (new content); class check: the pool-dealing is local to this page, no other game shares it. `scripts/verify-possibly-maybe.py` gains a `lines` unit against its own verbatim copy of Jon's text (menu, five intros above the example, right and wrong pools, above-the-game's-line order, no repeats, the four result bands) and six planted faults, all caught; the existing fold checks at six sizes pass with the extra line. Next: PERCENTAGE-FLIP-ART.
+## 2026-12-27 (cloud): SCREEN-READER batch 4, shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma
+Cards are native buttons, results announced; warn list 57 to 52. complex-converter and higher-power held back: Chromium names a button holding only KaTeX as empty, and #1293 did that to test-the-claim's dropdown. Question in decisions.md. Not yet heard with a real screen reader.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-## 2026-12-22 (cloud): PERCENTAGE-FLIP-ART (Small tier, artwork only; branch claude/percentage-flip-art)
-Claude Code, worktree ~/mg-pfa. Took the three files from the head of art/percentage-flip (af6b23b4: the cover at 1200 and 600 px wide and its source under docs/art/percentage-flip/), the picture Jon approved on 18 Dec: four separate cards on the table, filled a quarter, a half, three-quarters and full. Updated its `covers.json` entry (alt, idea, made) to describe it; the home, /op/, /essentials/ cards and the game's start picture already point at the same files, so nothing else derives from it. `apply-covers.py --check` OK. No /updates/ line (a picture on a card; the game itself is unchanged). Row PERCENTAGE-FLIP-ART moved word for word to docs/history/todo-done.md. Next: AA-PHONE-FOLD-ADOPT.
+## 2026-12-27 (cloud): APPROVAL-CARRY, an approval carries over a merge of main (Shared tier; contract in docs/history/contracts/)
+merge-pr.py `approval_carries()`, one condition beyond the brief (main must not have changed the PR's files). #1291's real pair carries; #1287's does not (its c359b8c6 is the lane's own commit), for Project Claude to rule on: not widened. Merged: #1295, squash 6f8168c, by merge-pr.py, 27 Dec, approved by Project Claude; main run 52146370977 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-## 2026-12-22 (cloud): CLOSE-OUTS carried by AA-PHONE-FOLD-ADOPT's first commit
-PERCENTAGE-FLIP-ART (#1218) merged by merge-pr.py as a588ca5; main's run 51082387714 GREEN. No contract file to move.
-
-## 2026-12-22 (cloud): CLOSE-OUTS carried by PERCENTAGE-FLIP-ART's first commit
-POSSIBLY-MAYBE-PYTHAGORAS (#1217) merged by merge-pr.py as 6b46145; main's run 51071888363 GREEN. No contract file to move.
-
-## 2026-12-22 (cloud): CLOSE-OUTS carried by POSSIBLY-MAYBE-PYTHAGORAS's first commit
-MAFFS-IT-PLOT-IT (#1215) merged by merge-pr.py as 5f433ed; main's run 51057401037 GREEN. No contract file to move.
-
-## 2026-12-22 (cloud): MAFFS-IT-PLOT-IT (Medium tier, new game on shared parts, merged unlisted; branch claude/maffs-it-plot-it)
-Claude Code, worktree ~/mg-plot. Built `games/maffs-it-then-plot-it-bruv/`: three steps a question (table typed on MaffsKeypad, points tapped on MaffsPlot and snapped, the curve drawn then one read-off within half a small square), four stages from `schools/assets/plot-it-gen.js` (fixed seed; 240, 106, 120 and 66 items), a mark a step right first time, leaderboard stage-1..stage-4, calculator "not allowed", `LINES` empty. Root cause of nothing to fix: new build; class check: the generator is the one source, the page and the verifier read it separately. Verifier `scripts/verify-maffs-it-then-plot-it-bruv.py` (in CI, 2 parts) recomputes every table value, read-off, interval and named slip from the printed formula with exact fractions, plays each stage at 375 and 1366 px, sweeps all 532 items at 375 px (grid square never under 22 px), and catches 19 planted faults. Registered in the check lists, roster (row 121, Unlisted), help-audit, timer-policy, launch dates, data/games.json, large-screen data. No /updates/ line (unlisted). Deviations from the brief are in decisions.md. Next: Jon plays it; POSSIBLY-MAYBE-PYTHAGORAS.
+## 2026-12-27 (cloud): SCREEN-READER batch 3, factor-race, percentage-flip, better-value, spot-the-error, truth-will-set-you-free, negative-number-line, equation-builder
+Click-only controls are buttons (inline phrases and draggable tiles stay as elements with a button role), marking announced. Warn list 64 to 57. Two gaps in check-screen-reader.py are in the todo row. Not yet heard with a real screen reader.
+Merged: #1294, squash 32b906a, by merge-pr.py, 27 Dec; main run 52139775468 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
-## 2026-12-22 (cloud): CLOSE-OUTS carried by MAFFS-IT-PLOT-IT's first commit
-FLAKE-CONN-CLOSED (#1210) merged by merge-pr.py as 4921b34; main's run 50876800823 GREEN. No contract file to move.
+## 2026-12-27 (cloud): SCREEN-READER batch 2, suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim
+Answer boxes named, marking announced, click-only spans and divs made native buttons; verify-test-the-claim.py's plant anchor follows the named box. Warn list 69 to 64. Not yet heard with a real screen reader.
+Merged: #1293, squash 212b945, by merge-pr.py, 27 Dec; main run 52129273044 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): EXIT-CONTROL 21st batch, probability-pioneer, complex-converter, higher-power (PR #1292)
+higher-power's bars are `.hp-hud` (the shared script fills only the first `.hud`, so Pairs had no button); complex-converter's top row is 8px taller. todo IN-PLAY-EXIT-GAP 14 to 7 over today. Merged: #1292, squash 299c0bf, by merge-pr.py, 27 Dec; main run 52119136589 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): MERGE-GUARD-NIGHT (Shared tier; contract in docs/history/contracts/)
+merge-pr.py's check_main() judges main's newest merge by its push run (a manual run only when there is none); check_nightly() also reads that merge's manual runs directly, because the filtered listing lags and a red one there would otherwise pass. Merged: #1290, squash 869bbd5, by merge-pr.py, 27 Dec, approved by Project Claude; main run 52114276545 GREEN. Next: EXIT-CONTROL batch 21 (probability-pioneer, complex-converter, higher-power), built and tested in a worktree, pushed once this branch is free.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): SCREEN-READER batch 1, seven games (Small tier; rides in PR #1288 because this session may push one branch)
+fermi-lab, estimation-golf, tax-theft, chart-interrogator, growth-and-decay, component-crusher, stat-attack off the warn list (76 to 69). Each driven in Chromium: the marking text is announced. verify-component-crusher.py's plant anchor follows the named box.
+Merged: #1288, squash e0b3601, by merge-pr.py, 27 Dec; main run 52100054673 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): EXIT-CONTROL 20th batch, distinctly-average, split-it, suvat, trig-worms (PR #1288, with its claim; branch claude/fervent-babbage-hr203i)
+split-it's `.hud` is now `.split-hud` (in the HUD the two buttons made four labels overlap at 320px in Aa). trig-worms' shot steps on `MaffsLock.timer`, so an exit cancels it. suvat's practice round no longer also logs as abandoned. /updates/ lines added for this batch and batches 15, 16, 18, 19. todo 14 to 10.
+Merged: #1288, squash e0b3601, by merge-pr.py, 27 Dec; main run 52100054673 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-25 (cloud): Christmas pause: where the cloud lane stands (docs only; branch claude/christmas-handover)
+Done and merged, main GREEN on 5c9a679 (run 51691023501): BACK-LINK-CLASS #1275; EXIT-CONTROL batches 18 (#1282: factor-race, percentage-flip, prime-factorisation, modular-battle, fraction-equivalence) and 19 (#1285: differentiation-duel, integration-duel, index-laws, log-laws, quadratic-factoriser; its Gate needed two fixes of mine: the soft navy exit text as a `:root` variable for check-theme and contrast, and two stale sideways entries off scripts/phone-fit-state.json); SCREEN-READER step 1 #1277 (check-screen-reader.py, 76-page shrink-only warn list, canon 7.6.3; approved by Project Claude at cefe8278). Open PRs of mine: none. Claim lines of mine in docs/queue/next.md: none (#1283's was removed in #1285).
+Next, in order: (1) EXIT-CONTROL for the four back-link pages left (distinctly-average, split-it, suvat, trig-worms), then probability-pioneer, complex-converter and higher-power (STAGE-EXIT-MULTI is merged); claim first. todo IN-PLAY-EXIT-GAP counts 14 games. (2) SCREEN-READER step 2: batches of 5-8 games a Small PR off scripts/screen-reader-warn.json, the 31 pages failing (b) or (c) first; the 45 DIAGRAM-LABEL draft labels (docs/audits/diagram-label-audit-2026-12-20-dg1.md) need review before a batch uses them. Lesson for both: run check-theme, check-contrast (--only the slugs) and read phone-fit-state.json's stale entries before pushing a batch; the Gate found all three late.
+Record: agent Claude Code; wall n/a; review cycles 1 (#1277's stop); amendments 0; usage n/a.
+
+## 2026-12-25 (cloud): EXIT-CONTROL nineteenth batch, differentiation-duel, integration-duel, index-laws, log-laws and quadratic-factoriser (Small tier; claimed in #1283; branch claude/exit-batch-19; worktree /root/mg-exit19)
+Root cause: five more games had no way back to their start while playing. Class check: shared control, local wiring, as the eighteenth batch: each page toggles `.active` on `#mainGame` beside `.visible`; `exitGame()` clears the clock (`timerInt` where the page has one), `MaffsLock.newSession()`, `_ggAbandoned=false`, and shows the start screen, recording nothing. log-laws has two in-play screens, so its script tag names both (`data-game="#mainGame,#solveGame"`, home's STAGE-EXIT-MULTI) and its `exitGame` (in its solve scope) calls its own `showMenu`; both modes tested. In play on a phone the title, divider and level badge are hidden and, in Aa, the exit row's text is smaller: measured against main at 320/375/390, normal and Aa, over http, no header is taller or wider than main's (index-laws and log-laws were +15px sideways without the Aa rule); differentiation-duel's and quadratic-factoriser's Aa headers, which scrolled sideways by 18 and 28px on main, now fit. Chromium exit test (KaTeX served from scripts/fonts/katex) at 320x568, 375x667 and 1366x768, normal and Aa, six cases (log-laws in both modes): 0 fails. None is large-screen migrated. The five verify scripts, check-site-nav, check-asset-styles, check-theme and check-start-back-link pass. todo 19 to 14; four of the back-link pages remain: distinctly-average, split-it, suvat, trig-worms.
+CLOSE-OUTS: #1282 (eighteenth batch) merged 1673e04 (main run 51671253498 GREEN); #1283 (claim) merged.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 

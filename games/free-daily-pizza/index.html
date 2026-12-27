@@ -146,6 +146,9 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   body.playing a.back-link{margin:.15rem 0}
   .hud{margin-bottom:.45rem}
   .pizza{width:84px;height:84px}.grid100{width:80px;height:80px}.pic figcaption{max-width:130px}
+  /* Aa on a phone (AA-PHONE-FOLD-ADOPT): the pictures move below Next, as on a short screen (.maffs-fb-pic, fold.css). */
+  body.accessible #feedback{display:flex;flex-direction:column}
+  body.accessible.playing .header h1{font-size:min(1.15rem,5vw);letter-spacing:0;word-spacing:0}
 }
 @media (max-width:560px){
   body.playing .header .a11y-toggle{position:absolute;margin-top:0;top:.1rem}
@@ -154,7 +157,6 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 @media (max-width:360px){.opt{font-size:1.1rem}.hud{padding:.4rem .5rem}.hud-item{min-width:44px}}
 @media (max-height:600px){
   #feedback{display:flex;flex-direction:column}
-  #feedback .pics{order:1}
   .hud{padding-top:.25rem;padding-bottom:.25rem;margin-bottom:.35rem}
   .qcard{padding-top:.65rem}
   .qcard.fb-open .feedback{margin-top:.4rem}
@@ -926,7 +928,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   };
   FDP.pictureHtml = function (it) {
     if (!it.pictures.length) return '';
-    return '<div class="pics">' + it.pictures.map(function (sp) {
+    return '<div class="pics maffs-fb-pic">' + it.pictures.map(function (sp) {
       var body = sp.type === 'pizza' ? pizzaSvg(sp) : sp.type === 'grid' ? gridSvg(sp) : barHtml(sp);
       var cap = FDP.pictureCaption(sp);
       return '<figure class="pic" data-type="' + sp.type + '" role="img" aria-label="' + esc(cap) + '">' + body +

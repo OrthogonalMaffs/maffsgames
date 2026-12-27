@@ -161,20 +161,29 @@
     var big = 0;
     ys.forEach(function (y) { big = Math.max(big, Math.abs(y)); });
     if (big > (spec.ymax || YMAX)) return null;
-    var win = windowFor(spec, ys);
+    var rd = spec.ro({ x: [0, 0], y: [0, 0] }, ys);            // the read-off does not use the window; the window is built round it
+    if (!rd) return null;
+    var win = windowFor(spec, ys, rd);
     if (!win) return null;
     var it = {
       key: spec.key, fkey: spec.stage + ':' + spec.eq, stage: spec.stage, kind: spec.kind, difficulty: spec.difficulty, fn: fn, eq: spec.eq,
       xv: spec.xv || 'x', yv: spec.yv || 'y', xu: spec.xu || '', yu: spec.yu || '',
-      ctx: spec.ctx || null, xs: xs, ys: ys, given: spec.given, win: win, ro: spec.ro(win, ys)
+      ctx: spec.ctx || null, xs: xs, ys: ys, given: spec.given, win: win, ro: rd
     };
-    if (!it.ro) return null;
     return it;
   }
-  function windowFor(spec, ys) {
+  // The window holds the table's points and the read-off's answer point and its dashed legs (a point is 1 grid unit
+  // or more inside the edge), and no more than one grid unit beyond them: PLOT-SHAPE, Jon, 22 Dec 2026. The graph is
+  // drawn with square squares, so a window wider than it needs makes every square smaller.
+  function windowFor(spec, ys, rd) {
     var x0 = Math.min.apply(null, spec.xs), x1 = Math.max.apply(null, spec.xs);
     var y0 = Math.min.apply(null, ys.concat([0])), y1 = Math.max.apply(null, ys.concat([0]));
-    (spec.extra || []).forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+    var pts = [];
+    if (rd.geo) {
+      pts.push(rd.geo.pt);
+      rd.geo.legs.forEach(function (l) { pts.push(l[0]); pts.push(l[1]); });
+    }
+    pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
     x0 = Math.floor(x0) - 1; x1 = Math.ceil(x1) + 1; y0 = Math.floor(y0) - 1; y1 = Math.ceil(y1) + 1;
     if (spec.nonneg) { x0 = Math.max(x0, -1); y0 = Math.max(y0, -1); }
     if (x1 - x0 > SPAN_X || y1 - y0 > SPAN_Y) return null;

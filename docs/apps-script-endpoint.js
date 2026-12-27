@@ -289,6 +289,13 @@ function rptBuild(rows, col, kinds) {
 }
 
 function rptPct(n, d) { return d > 0 ? Math.round(100 * n / d) + '%' : 'n/a'; }
+// A completion rate that can never pass 100% (RUN-START, 23 Dec 2026). More completions than starts is a fault in the data (a
+// game that began a run without saying so: Equatle's email read "1 starts, 16 completed (1600%)"), so it is said as one in
+// place of the figure. Zero starts reads 0%, as before.
+function rptRate(comp, starts) {
+  if (starts > 0 && comp > starts) return 'DATA FAULT: ' + comp + ' completed, more than the ' + starts + ' started';
+  return (starts > 0 ? Math.round(100 * comp / starts) : 0) + '%';
+}
 
 // The report's lines, shared by the email and the Dashboard so the two always say the same thing.
 function rptKindsLine(rep) {
@@ -393,6 +400,13 @@ function sendDailyReport() {
   // FIRST-ANSWER: runs tried yesterday, shown only when the whole day has the flag (rptTriedGap)
   var gap = rptTriedGap(rptTriedSince(allRows, col), yesterday.getTime());
   var tried = answers.filter(function(r) { return rptFirst(r, col); });
+  // EMAIL-ANSWERS-SPLIT (Jon, 18 Dec 2026): the Dashboard's Daily Activity counts question and puzzle games only
+  // (rptCountsAnswers); the email says the same, and names the rooms' tries and the shot game's shots on lines of their own.
+  var answerKinds = {answered: 0, room: 0, shot: 0};
+  answers.forEach(function(r) {
+    var k = rptKind(String(r[col['game_slug']]), kinds);
+    if (rptCountsAnswers(k)) answerKinds.answered++; else if (k === 'room') answerKinds.room++; else if (k === 'shot') answerKinds.shot++;
+  });
 
   var gameCounts = rptMap(); var compCounts = rptMap(); var triedCounts = rptMap();
   starts.forEach(function(r) { rptAdd(gameCounts, r[col['game_slug']]); });
@@ -416,9 +430,11 @@ function sendDailyReport() {
   body += '  Games tried:        ' + (gap || tried.length) + '\n';
   body += '  Games completed:    ' + completions.length + '\n';
   body += '  Games abandoned:    ' + abandons.length + '\n';
-  body += '  Completion rate:    ' + (starts.length>0?Math.round(100*completions.length/starts.length):0) + '%\n';
+  body += '  Completion rate:    ' + rptRate(completions.length, starts.length) + '\n';
   body += '  Completion rate (of tried): ' + (gap || rptPct(completions.length, tried.length)) + '\n';
-  body += '  Questions answered: ' + answers.length + '\n';
+  body += '  Questions answered: ' + answerKinds.answered + '\n';
+  body += '  Escape-room attempts: ' + answerKinds.room + '\n';
+  if (answerKinds.shot > 0) body += '  Trig Wars shots:    ' + answerKinds.shot + '\n';
   body += '  Overall accuracy:   ' + rptPct(rep.overall.correct, rep.overall.total) + ' (question games, ' + rep.overall.total + ' marked answers)\n';
   body += '  Personal bests:     ' + pbs.length + '\n\n';
   body += 'TOP GAMES (by starts)\n';
@@ -426,7 +442,7 @@ function sendDailyReport() {
     var comp = rptGet(compCounts, slug, 0);
     var tr = rptGet(triedCounts, slug, 0);
     body += '  '+(i+1)+'. '+slug+' — '+gameCounts[slug]+' starts, '+comp+' completed ('+
-      (gameCounts[slug]>0?Math.round(100*comp/gameCounts[slug]):0)+'%)'+
+      rptRate(comp, gameCounts[slug])+')'+
       (gap ? ', tried: ' + gap : ', ' + tr + ' tried (' + rptPct(comp, tr) + ' completed)') + '\n';
   });
   body += '\nLEVEL BREAKDOWN\n';

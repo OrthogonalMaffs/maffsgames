@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -51,7 +51,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .progress-bar{height:100%;background:var(--teal);transition:width 0.3s ease;width:0}
 
 /* Screens */
-.screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
+.screen{display:none;margin:0 auto;padding:32px 20px}
 .screen.active{display:block}
 
 /* Start screen */
@@ -90,13 +90,14 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Conclusion cards */
 .conclusions-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.conclusion-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:16px 18px;font-size:14px;font-weight:500;line-height:1.55;cursor:pointer;transition:all 0.15s;color:var(--text)}
+.conclusion-card{display:block;width:100%;text-align:left;font-family:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:16px 18px;font-size:14px;font-weight:500;line-height:1.55;cursor:pointer;transition:all 0.15s;color:var(--text)}
 .conclusion-card:hover:not(.locked){border-color:var(--teal);background:var(--surface-alt)}
 .conclusion-card.locked{cursor:default}
 .conclusion-card.correct-pick{background:var(--green-dim);border-color:var(--green);color:var(--green)}
 .conclusion-card.incorrect-pick{background:var(--red-dim);border-color:var(--red);color:var(--red)}
 .conclusion-card.correct-reveal{border-color:var(--green);opacity:0.7}
 .conclusion-card .feedback-icon{font-weight:700;margin-right:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Explanation panel */
 .explanation-panel{background:var(--surface-alt);border-left:4px solid var(--amber);border-radius:8px;padding:20px 22px;margin-bottom:20px;opacity:0;transform:translateY(16px);transition:opacity 0.25s,transform 0.25s}
@@ -127,7 +128,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
    24 Nov 2026 (CALC-DOCK-COLUMN, Amendment 1): the calculator's dock now narrows this column to make room (756px at
    1280), so the spacing here is tighter to keep Next above the fold; spacing only, no type size changed. */
 @media(min-width:601px) and (max-height:800px){
-#gameScreen{padding-top:6px;max-width:1180px}
+#gameScreen{padding-top:6px}
 .scenario-card{padding:8px 18px;margin-bottom:8px}
 .scenario-text{font-size:1rem;line-height:1.55}
 .options-row{margin-bottom:8px}
@@ -202,6 +203,20 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .header{flex-wrap:wrap;row-gap:2px}
 .header-div,.header-title{display:none}
 .header-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+}
+/* Aa on a phone (AA-COMPACT, 24 Dec 2026; Jon's ruling (1) of 18 Dec 2026): after a wrong answer, Next ends above the fold
+   at 375x667. The header keeps one row (the back link's arrow and word at 15px, so OpenDyslexic's spacing no longer wraps
+   Aa and the score onto a second row), and the spacing above and around the working is trimmed. The reason, both cards'
+   words and every 44px target are unchanged. */
+@media(max-width:480px){
+body.accessible .header{padding-top:4px;padding-bottom:4px}
+body.accessible .header .stage-exit-row a.back-link{font-size:15px}
+body.accessible #gameScreen.show-working{padding-top:4px}
+body.accessible #gameScreen.show-working .conclusions-grid{gap:4px;margin-bottom:6px}
+body.accessible #gameScreen.show-working .conclusion-card{padding:6px 12px}
+body.accessible #gameScreen.show-working .explanation-panel{padding:6px 14px;margin-bottom:0}
+body.accessible #gameScreen.show-working .explanation-label{margin-bottom:2px}
+body.accessible #gameScreen.show-working #nextMount .maffs-next{margin-top:3px}
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -286,6 +301,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.querySelector('.scenario-card')});</script>
   <div class="options-row" id="optionsRow"></div>
   <div class="conclusions-grid" id="conclusionsGrid"></div>
+  <div class="vh" role="status" id="pickStatus"></div>
   <div class="explanation-panel" id="explanationPanel">
     <div class="explanation-label">Explanation</div>
     <div class="explanation-text" id="explanationText"></div>
@@ -1607,6 +1623,7 @@ function startGame() {
 //  RENDER QUESTION
 // ============================================================
 function renderQuestion() {
+  document.getElementById('pickStatus').textContent = '';
   const q = currentQuestions[qIndex];
 
   // Scenario
@@ -1626,7 +1643,7 @@ function renderQuestion() {
   const grid = document.getElementById('conclusionsGrid');
   const shuffledConclusions = shuffle(q.conclusions.map((c, i) => ({ ...c, origIndex: i })));
   grid.innerHTML = shuffledConclusions.map((c, i) =>
-    `<div class="conclusion-card" data-idx="${i}" data-correct="${c.correct}" onclick="pickConclusion(this)">${c.text}</div>`
+    `<button type="button" class="conclusion-card" data-idx="${i}" data-correct="${c.correct}" onclick="pickConclusion(this)">${c.text}</button>`
   ).join('');
 
   // Hide explanation
@@ -1680,6 +1697,9 @@ function pickConclusion(el) {
       }
     });
   }
+
+  document.getElementById('pickStatus').textContent = isCorrect ? 'Correct.'
+    : 'Wrong. The right answer is: ' + [...document.querySelectorAll('.conclusion-card')].find(c => c.dataset.correct === 'true').textContent.replace('\u2713', '').trim() + ' ' + q.explanation;
 
   updateScore();
 

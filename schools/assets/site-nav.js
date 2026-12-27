@@ -12,6 +12,8 @@
       "#kids/<name>" goes back to /class/#<name>. The name is read from this page's own location.hash through MaffsKids
       (schools/assets/kids-look.js, the one copy of the name rule), on pages that load it; only the hub's path is kept
       in sessionStorage, never the name or the fragment.
+      A bare "← Back" link (no .back-text span; its text, without the arrow, is "back" in any case) keeps its text
+      (SITE-NAV-BARE-BACK): it gets the hub's href and aria-label "Back to <label>"; every other link is rewritten as above.
    2. A MaffsGames logo, linking to "/", fixed top left in the empty margin beside the page, shown only while the
       measured gap between the viewport's left edge and everything the page paints fits it (no width guess), and only
       on a fine pointer (never phones or tablets). Re-measured on load, on resize and after each click, key or touch. A page that shows
@@ -132,6 +134,11 @@
       var a = links[i];
       a.setAttribute('href', nav.backHref);
       var span = a.querySelector('.back-text');       // "←<span class=back-text> Back to Games</span>": the span hides in some modes
+      // A bare "← Back" (any case, no span) keeps its text (SITE-NAV-BARE-BACK): the hub is named in its aria-label.
+      if (!span && /^back$/i.test(a.textContent.replace(/^\s*←/, '').trim())) {
+        a.setAttribute('aria-label', 'Back to ' + HUBS[hubPath]);
+        continue;
+      }
       if (span) span.textContent = ' Back to ' + HUBS[hubPath];
       else a.textContent = nav.backLabel;
       if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', 'Back to ' + HUBS[hubPath]);

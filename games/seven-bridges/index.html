@@ -135,6 +135,13 @@ body.accessible p,body.accessible .status-msg,body.accessible .hint-bar{line-hei
 .vertex-pulse{animation:pulse-vertex 1.2s ease-in-out infinite}
 @keyframes flash-edge{0%{stroke-opacity:1}50%{stroke-opacity:0.3}100%{stroke-opacity:1}}
 .edge-flash{animation:flash-edge 0.4s ease-in-out}
+/* EXIT-CONTROL (24 Dec 2026): in play on a phone the header row holds the exit button, the home link, Aa and the score;
+   the title is on the start screen (decimal-detective's and better-value's rule), so the row fits 320px in Aa too. */
+@media(max-width:480px){
+body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}
+body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
+.stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -156,6 +163,8 @@ body.accessible p,body.accessible .status-msg,body.accessible .hint-bar{line-hei
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Seven Bridges"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -823,6 +832,16 @@ function logAnswer(correct) {
 // ============================================================
 //  RESULTS
 // ============================================================
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 24 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame() {
+  MaffsLock.newSession();
+  document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('gameHeader').style.display = 'none';
+  document.getElementById('startScreen').classList.add('active');
+  MaffsLock.fresh(document.getElementById('startScreen'));
+}
+
 // Play Again returns to the start screen in the page (it reloaded the page until F1 batch 5): the same screen the student
 // saw, and a new MaffsLock session, so a double-click on it cannot reach a puzzle.
 function playAgain() {

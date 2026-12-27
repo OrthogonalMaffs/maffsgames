@@ -5181,3 +5181,104 @@ Moved by BEST-KEY-PER-LEVEL, 17 Dec 2026 (the row as it stood):
 Moved by EXIT-CONTROL (second batch), 18 Dec 2026 (the finished part of the row, word for word):
 
 | IN-PLAY-EXIT-GAP | done: formula-plug-in, better-value, new-shapes, shape-shifter (18 Dec 2026); the shared stage-exit control with data-game, data-leave and data-confirm. | cloud lane |
+
+Moved by EXIT-CONTROL (third batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: six-sevens-bruv, just-pythag-it-bruv, how-many-parts, take-a-walk, squared-squirrel (22 Dec 2026); the shared stage-exit control with its default leave (the page's own #againBtn) and data-confirm second-tap. | cloud lane |
+
+Moved by EXIT-CONTROL (fourth batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: sequence-solver, binomial-blaster, standard-form-blitz, surd-simplifier (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (first batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: proportion-blaster, scale-factor-scaling, formula-forge, formula-unlocked (their Aa "375x667 next" entries off the list) and index-laws (750 to 688; entry kept); fold.css's .maffs-spare on the options neither chosen nor right, .maffs-fb-open on their box. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (second batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: differentiation-duel (its Aa "375x667 next" entry off the list); log-laws, moments-master, eigenvector-engine and matrix-crunch folded their spare options (701 to 641, 694 to 629, 745 to 672, 765 to 700 against the 627 fold) and keep their entries; .maffs-spare on the options neither chosen nor right, .maffs-fb-open on their box. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (third batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: partial-fractions-duel folded its spare options; its 390x844 "next" entry is off the list (375x667 and 375x667 next stay). | cloud lane |
+
+Moved by EXIT-CONTROL (fifth batch), 22 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: formula-forge, formula-unlocked, proportion-blaster, trig-identity-duel, moments-master (22 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+
+Moved by AA-PHONE-FOLD-ADOPT (fourth batch), 23 Dec 2026 (the finished part of the row, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: prime-or-composite (its Aa phone rule tightens the page gap and the number card), six-sevens-bruv (the dot array) and free-daily-pizza (the pictures, and the title on one line during play): their Aa "375x667 next" entries off the list; the pictures moved after Next by .maffs-fb-pic (fold.css), the feedback box a flex column in Aa on a phone. | cloud lane |
+
+Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: eigenvalue-extractor, eigenvector-engine, force-resolver, matrix-crunch, partial-fractions-duel (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: bearing-blitz, characteristic-quest, coordinate-geometry-dash, dimension-checker, graph-transformer (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: normal-navigator, circle-theorem-spotter, probability-paradox, unit-converter, linear-equation-solver (23 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, and the Aa HUD rule. circle-theorem-spotter's Aa entries 320x568, 375x667 and 390x844 next are off the list (the exit control moved its back link into the HUD row). | cloud lane |
+| IN-PLAY-EXIT-GAP | done: gradient-hunter, test-the-claim, stat-attack, component-crusher, growth-and-decay (23 Dec 2026); the shared stage-exit control with data-game="#gameScreen", data-leave="exitGame" and data-confirm second-tap, `exitGame` clearing the page's clock before showMenu, and the Aa HUD rule. | cloud lane |
+| ANALYTICS-FIELDS | done: trig-wars (23 Dec 2026): `questions_correct` is the hits (Player 1's against the computer, both players' together in 2 PLAYER); `accuracy` dropped. | cloud lane |
+Moved by AA-PHONE-FOLD-ADOPT (fifth batch), 23 Dec 2026 (the finished part of the row, word for word):
+| AA-PHONE-FOLD-ADOPT | done: index-laws, log-laws and its-on-sale: their Aa "375x667 next" entries are off the list (Aa on a phone: the shared header one short row, smaller page gaps and card margins; its-on-sale's question and feedback lines tighter, inside an existing 420px breakpoint so its large-screen entry stays current). | cloud lane |
+
+Moved by EXIT-CONTROL (sixth batch), 23 Dec 2026, from the AA-PHONE-FOLD-ADOPT row (the finished part, word for word):
+
+| AA-PHONE-FOLD-ADOPT | done: partial-fractions-duel's Aa entries (375x667 and 375x667 next) are off the list: its exit control moved the back link into the HUD row; moments-master was already off (#1231). eigenvector-engine and matrix-crunch: their Aa "375x667 next" entries are off too (the HUD kept to one row on a phone, the exit and home links wrapping inside their own cells), and matrix-crunch's laptop "1280x720 next". | cloud lane |
+| IN-PLAY-EXIT-GAP | done: correlation-or-coincidence, estimation-engine, proof-builder (24 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's own screen switch (menu, MaffsLock.newSession first), the Aa HUD rule, and the header row hidden in play (these three keep their `#game` screen, so no data-game). | cloud lane |
+
+Moved by EXIT-CONTROL (eleventh batch), 24 Dec 2026 (the finished part of the row, word for word):
+
+| IN-PLAY-EXIT-GAP | done: word-problem-decoder, equation-builder, spot-the-error (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (their HUD sits outside that screen, so the header row holds the button), data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's showScreen (MaffsLock.newSession first), and in play on a phone the header title hidden so the row fits 320px in Aa. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: fermi-lab, screening-room (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (no `.hud`, so the header row holds the button in the back link's place), data-leave="exitGame" and data-confirm second-tap, and an Aa rule: on a phone in play the header keeps the Exit game button only, smaller, because Exit game beside Games is wider than the header holds. | cloud lane |
+
+Moved by QUESTION-ID-BUILD (tenth batch), 24 Dec 2026 (the finished part of the row, word for word):
+
+| QUESTION-ID-BUILD | Still owed: the rest, in batches, off `scripts/question-id-warn.json` (73 pages): `question_id` at the call site where a page holds an item id, `question_text` (hashed) where it holds the stem, a marked stem (`data-maffs-stem`) read by `analytics.js` only where neither is reachable (not built yet: no page so far needed it). Done by the later batches; batch 10 (24 Dec 2026): just-pythag-it-bruv, `question_id` from the question's numbers (round, context, side wanted, the given lengths, the unit). | cloud lane |
+| IN-PLAY-EXIT-GAP | done: 52dle, prisoners-dilemma, simultaneous-solver (24 Dec 2026); the shared stage-exit control with data-leave="exitGame" and data-confirm second-tap, `exitGame` returning to each page's own menu (prisoners-dilemma to its opponent menu, simultaneous-solver through its own `clearAll()` as `restart()` does), and the Aa HUD rule. | cloud lane |
+
+Moved by AA-COMPACT, 24 Dec 2026, from the AA-PHONE-FOLD-ADOPT row (the finished part, word for word, and what this PR did):
+
+| AA-PHONE-FOLD-ADOPT | Owed: the games still on the aa known-failures list with a "375x667 next" entry (recounted 23 Dec 2026, after the fifth batch): expected-damage (it passed on one local question but CI measured Next 645 against 627, so it stays on the list; its entry is not stale); better-value (its working sits above Next) |
+| AA-COMPACT | done: expected-damage and better-value: their Aa "375x667 next" entries are off the list (Jon's ruling (1) of 18 Dec 2026, per-page Aa compaction): better-value's header back to one row (the back link at 15px) and its working's spacing trimmed, Next 679 to 594 locally (CI measured 634 at the first push's 613, so the spacing was trimmed further); expected-damage's spacing (the gap under the scene, the outcome box, Next's padding, its 44px height kept), Next 626 to 596 locally (CI 645 before). | cloud lane |
+
+Moved by EXIT-CONTROL (thirteenth batch), 24 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: spot-the-muppet, terrible-advice, wrong-on-the-internet, maths-court, truth-buster (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (no `.hud`, so the header row holds the button in the back link's place), data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's own return to the start (MaffsLock.newSession first; truth-buster also clears its tier card), and in play on a phone the header title hidden so the row fits 320px in Aa (their Aa sideways entries, and two normal-mode entries, are off phone-fit-state.json). | cloud lane |
+
+Moved by EXIT-CONTROL (fourteenth batch), 24 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: seven-bridges, expectation-station (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen", data-leave="exitGame" and data-confirm second-tap, `exitGame` beside each page's own return to the start (MaffsLock.newSession first; expectation-station also closes its worked-example overlay), and in play on a phone the header title hidden so the row fits 320px in Aa. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: four-quadrant-explorer (24 Dec 2026); the shared stage-exit control with data-game="#gameScreen" (the page toggles `display`, so it now also sets and clears `.active` on that screen, which the shell watches), data-leave="exitGame" and data-confirm second-tap. On a phone, in play, the header keeps Exit game only, smaller, and drops its title (normal mode and Aa), as decimal-detective's header does. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: prime-or-composite and tax-theft (24 Dec 2026); the shared stage-exit control, each page toggling `.active` on its play element (`#arena`, `#gameContainer`) beside its own show/hide code, `data-leave="exitGame"` returning to the start (prime-or-composite) or the salary-band screen (tax-theft) with timers cleared and nothing recorded; in Aa on a phone prime-or-composite's header keeps Exit game only, smaller, in play. | cloud lane |
+| IN-PLAY-EXIT-GAP | done: chart-interrogator and maffscards (24 Dec 2026); the shared stage-exit control, chart-interrogator toggling `.active` on `#gameContainer` beside its own display code with `exitGame()` calling `backToMenu()` (timer cleared, nothing recorded); maffscards with its `#game` screen, `exitGame()` clearing the timers and returning to the menu, and a local rule that keeps the inline row visible and the top bar at its own height (stage-exit.css hides the row while `#game` is active). | cloud lane |
+
+Moved by EXIT-CONTROL (eighteenth batch), 24 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: factor-race, percentage-flip, prime-factorisation, modular-battle, fraction-equivalence (24 Dec 2026); the shared stage-exit control, each page toggling `.active` on its play element (`#questionArea`, `#mainGame`) beside its own `.visible`, `data-leave="exitGame"` returning to the start screen with the clock and timers cleared, nothing recorded or scored; in play on a phone the header title is hidden so the exit row keeps the header at its old height (normal mode and Aa; modular-battle's Aa header had scrolled sideways by 80px at 320 without it). | cloud lane |
+
+Moved by EXIT-CONTROL (nineteenth batch), 24 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: differentiation-duel, integration-duel, index-laws, log-laws, quadratic-factoriser (24 Dec 2026); the shared stage-exit control, each page toggling `.active` on `#mainGame` beside its own `.visible`, `data-leave="exitGame"` returning to the start screen with the clock cleared and nothing recorded or scored; log-laws names both its in-play screens (`data-game="#mainGame,#solveGame"`, STAGE-EXIT-MULTI) and its `exitGame` calls its own `showMenu`. In play on a phone the header title, divider and level badge are hidden, and in Aa the exit row's text is smaller, so no header is taller than main's and none scrolls sideways at 320 (differentiation-duel's and quadratic-factoriser's Aa headers already scrolled by 18 and 28px on main). | cloud lane |
+
+Moved by EXIT-CONTROL (twentieth batch), 27 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: distinctly-average, split-it, suvat, trig-worms (27 Dec 2026), the last four of the 14 pages given `back-link` by BACK-LINK-CLASS (24 Dec 2026); the shared stage-exit control, `exitGame` returning to the start screen with clocks and timers stopped and nothing recorded; trig-worms' shot animation steps on `MaffsLock.timer`, so leaving cancels a shot in flight. | cloud lane |
+
+Moved by SCREEN-READER (batch 1), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: fermi-lab, estimation-golf, tax-theft, chart-interrogator, growth-and-decay, component-crusher, stat-attack (27 Dec 2026): inputs named, marking text in a polite live region, checked by driving each page; fermi-lab's colour-only step lights are also said in words. | cloud lane |
+
+Moved by EXIT-CONTROL (twenty-first batch), 27 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: probability-pioneer, complex-converter, higher-power (27 Dec 2026); the shared stage-exit control with `data-game` naming each in-play screen and the page's own `exitGame`. |
+
+Moved by SCREEN-READER (second batch), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim (inputs named, marking announced, click-only controls made buttons). |
+
+Moved by SCREEN-READER (third batch), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: factor-race, percentage-flip, better-value, spot-the-error, truth-will-set-you-free, negative-number-line, equation-builder (click-only controls work from the keyboard, marking announced). |
+
+Moved by SCREEN-READER (fourth batch), 27 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma (cards work from the keyboard, marking announced). |

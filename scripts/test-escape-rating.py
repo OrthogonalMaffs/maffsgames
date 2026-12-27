@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Escape-room difficulty stars (every live room's start screen and teacher page show its hub card's rating, with the text equivalent; "Suits a top set" on 3-star teacher pages only; no sideways scroll at 320 px on the rooms, teacher pages, hub and front page) |
+# ci-line: Escape-room difficulty stars (every live room's start screen and teacher page show its hub card's rating, with the text equivalent; "Suits a top set" on 3-star teacher pages only; no sideways scroll at 320 px on the rooms, teacher pages, hub and front page) |  && --selftest
 # ci-deps: escape-rooms/ index.html scripts/check-teacher-invite.py
 """Browser test for the escape-room difficulty rating (contract ESCAPE-DIFFICULTY, 10 Oct 2026).
 
@@ -21,6 +21,10 @@ plays them in Chromium and holds them to the hub card:
            front page (the longest label is "★★★ Challenge · grades 6–9"). On a teacher page the answer
            tables (table.tt) are hidden first: they are its known overflow, allowlisted in check-site
            (todo §1.37), and this test is about everything else, the rating included
+  unlisted a room whose canon §11.1 State is Unlisted, whose index.html is noindex and which has no hub card is
+           skipped (it is merged for Jon to play before it is listed, ruling on #1213, Project Claude, 22 Dec 2026);
+           an Unlisted room with a hub card fails; the live rooms are still held to their hub card's rating.
+           `--selftest` plants both.
 """
 import asyncio
 import importlib.util
@@ -161,13 +165,75 @@ async def run(rooms, cards):
     return faults
 
 
+NOINDEX = re.compile(r"""<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*\bnoindex\b""", re.I)
+
+
+def unlisted_split(rooms, cards, canon_text, page_html):
+    """(rooms still held to a hub card, skipped slugs, faults). A room is skipped only when canon §11.1 says Unlisted,
+    its page is noindex and it has no hub card; Unlisted with a hub card is a fault."""
+    ci = importlib.util.spec_from_file_location("canon_rooms", os.path.join(HERE, "check-canon-rooms.py"))
+    cr = importlib.util.module_from_spec(ci)
+    ci.loader.exec_module(cr)
+    unlisted = {s for s, st in (cr.canon_rows(canon_text) or []) if st == "unlisted"}
+    keep, skipped, faults = [], [], []
+    for r in rooms:
+        if r not in unlisted:
+            keep.append(r)
+        elif r in cards:
+            faults.append("%s: Unlisted in canon but has a hub card" % r)
+            keep.append(r)
+        elif not NOINDEX.search(page_html(r) or ""):
+            faults.append("%s: Unlisted in canon but its page is not noindex" % r)
+            keep.append(r)
+        else:
+            skipped.append(r)
+    return keep, skipped, faults
+
+
+def real_page(slug):
+    f = ROOT / "escape-rooms" / slug / "index.html"
+    return f.read_text(encoding="utf-8") if f.exists() else None
+
+
+def selftest():
+    canon = (ROOT / "docs" / "canon.md").read_text(encoding="utf-8")
+    row = "| Planted | `planted-room` | GCSE | — | **Unlisted** (merged 01/01/2026) |\n"
+    i = canon.index("## 11.1 ")
+    i = canon.index("\n|", i) + 1
+    canon = canon[:i] + row + canon[i:]
+    noidx = '<meta name="robots" content="noindex, nofollow">'
+    card = {"stars": "1", "label": "x", "sr": "y"}
+    bad = []
+    k, s, f = unlisted_split(["planted-room", "other"], {"other": card}, canon, lambda slug: noidx)
+    if s != ["planted-room"] or k != ["other"] or f:
+        bad.append("an Unlisted noindex room with no card was not skipped: %s %s %s" % (k, s, f))
+    k, s, f = unlisted_split(["planted-room"], {"planted-room": card}, canon, lambda slug: noidx)
+    if s or not any("has a hub card" in x for x in f):
+        bad.append("an Unlisted room with a hub card was not a fault: %s %s %s" % (k, s, f))
+    k, s, f = unlisted_split(["planted-room"], {}, canon, lambda slug: "<html></html>")
+    if s or not any("not noindex" in x for x in f):
+        bad.append("an Unlisted room without noindex was not a fault: %s %s %s" % (k, s, f))
+    k, s, f = unlisted_split(["other"], {}, canon, lambda slug: noidx)
+    if s or f or k != ["other"]:
+        bad.append("a live room with no card was skipped or passed: %s %s %s" % (k, s, f))
+    for b in bad:
+        print("FAIL  selftest: " + b)
+    print("selftest: %s (4 plants)" % ("FAIL" if bad else "PASS"))
+    return 1 if bad else 0
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if "--selftest" in sys.argv:
+        return selftest()
     rooms = ti.live_rooms(ROOT)
     cards = hub_cards()
-    faults = asyncio.run(run(rooms, cards))
+    rooms, skipped, unlisted_faults = unlisted_split(
+        rooms, cards, (ROOT / "docs" / "canon.md").read_text(encoding="utf-8"), real_page)
+    faults = unlisted_faults + asyncio.run(run(rooms, cards))
     print("Escape-room difficulty (ESCAPE-DIFFICULTY): %d live room(s): %s" % (
         len(rooms), ", ".join("%s %s" % (r, "★" * int(cards[r]["stars"])) for r in rooms if r in cards)))
+    print("unlisted, skipped: " + (", ".join(skipped) or "none"))
     print("labelled rooms (STARTER-LABEL): " + (", ".join(labelled_rooms()) or "none"))
     for f in faults:
         print("  FAIL  " + f)

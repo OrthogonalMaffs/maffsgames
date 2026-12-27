@@ -60,8 +60,8 @@ WHAT IT ASSERTS (Jon's contract, docs/next-contract-just-pythag-it-bruv.md, poin
               reaches the box's edges (at least 90% of it in the tighter direction) and the triangle
               alone at least 70%, at 320, 375 and 390px and on a desktop; on screen the SVG is the
               figure's full width and 1:1 (one viewBox unit per pixel).
-  Header      the standard header (58 games, todo 3.20): "← Back to Games" linking ../../ on every
-              screen, above it; Aa on the start screen only, overlapping nothing, at every size.
+  Header      the standard header (58 games, todo 3.20): "← Games" (the exit shell's label, EXIT-CONTROL) linking ../../ on every
+              screen, above it (in play, the HUD's); Aa on the start screen only, overlapping nothing, at every size.
   Calculator  every question's text ends "Use a calculator."; the shared calculator (MaffsCalc) is on the
               page, closed at first, and shows only while the answer box does; the play-through
               works one question out on its keys; using it sends no event.
@@ -948,7 +948,7 @@ async def tap_step(page, q, out, where, wrong_first=False, keyboard=False):
 
 
 HEADER_JS = """() => { const vis = e => e && e.offsetParent !== null;
-  const back = [...document.querySelectorAll('a.back-link')].filter(vis);
+  const back = [...document.querySelectorAll('a.back-link, a.stage-exit-home')].filter(vis);   // the shared exit shell (EXIT-CONTROL): the row's link, in play the HUD's
   const aa = document.getElementById('a11yToggle'), r = vis(aa) ? aa.getBoundingClientRect() : null;
   const hits = [];
   if (r) document.querySelectorAll('body *').forEach(e => {
@@ -960,16 +960,16 @@ HEADER_JS = """() => { const vis = e => e && e.offsetParent !== null;
   });
   const scr = document.querySelector('.screen.active');
   return { back: back.map(a => [a.getAttribute('href'), a.textContent.trim()]), aa: !!r, hits: hits,
-           backAbove: !!(back.length && scr && back[0].getBoundingClientRect().bottom <= scr.getBoundingClientRect().top + 0.5) }; }"""
+           backAbove: !!(back.length && scr && (back[0].classList.contains('stage-exit-home') || back[0].getBoundingClientRect().bottom <= scr.getBoundingClientRect().top + 0.5)) }; }"""
 
 
 async def check_header(page, where, aa=False):
-    """The standard header: one "← Back to Games" to ../../, above the screen; Aa on the start screen
-    only, overlapping nothing."""
+    """The standard header: one "← Games" to ../../ (the exit shell's relabelled link: the row's, or the HUD's
+    in play), above the screen when it is the row's; Aa on the start screen only, overlapping nothing."""
     out = []
     h = await page.evaluate(HEADER_JS)
-    if h["back"] != [["../../", "← Back to Games"]]:
-        out.append("%s: back links %r, expected one '← Back to Games' to ../../" % (where, h["back"]))
+    if h["back"] != [["../../", "← Games"]]:
+        out.append("%s: back links %r, expected one '← Games' to ../../" % (where, h["back"]))
     elif not h["backAbove"]:
         out.append("%s: the back link is not above the screen" % where)
     if h["aa"] != aa:

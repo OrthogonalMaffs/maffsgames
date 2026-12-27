@@ -91,6 +91,8 @@ body.accessible .opt-btn{padding:.7rem .6rem;min-height:48px}
 }
 .work-row .wl{margin:.3rem 0;line-height:1.7;overflow-wrap:break-word}
 .work-row .wl .katex{font-size:1.05em!important}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -112,6 +114,8 @@ body.accessible .opt-btn{padding:.7rem .6rem;min-height:48px}
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Standard Form Blitz"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -347,6 +351,8 @@ function end(){finishGame()}
 const finishGame=MaffsLock.finishOnce(function(){clearInterval(timerInterval);const pct=Math.round(correctCount/totalQ*100);let t='Keep Practising!';if(pct>=90)t='Outstanding!';else if(pct>=70)t='Well Done!';else if(pct>=50)t='Good Effort!';document.getElementById('resultTitle').textContent=t;document.getElementById('finalScore').textContent=score;document.getElementById('statsLine').textContent=`${correctCount}/${totalQ} correct (${pct}%) · Best streak: ${bestStreak}`;window._ggAbandoned=false;mfg('game_completed',{game_slug:'standard-form-blitz',level:level,score:score,questions_answered:totalQ,questions_correct:correctCount});
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('standard-form-blitz',level,score,totalQ).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('standard-form-blitz',level,score);}}var _pbKey='standard-form-blitz_best_'+level;var _pbOld=parseInt(localStorage.getItem(_pbKey)||'0');if(score>_pbOld){mfg('personal_best_set',{game_slug:'standard-form-blitz',level:level,score:score,previous_best:_pbOld});localStorage.setItem(_pbKey,score);}show('results')});
 function showMenu(){show('menu')}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so cancel any pending advance and record nothing.
+function exitGame(){MaffsLock.newSession();showMenu()}
 (function(){var KEY='mfg_accessible',btn=document.getElementById('a11yToggle');if(!btn)return;function apply(on){document.body.classList.toggle('accessible',on);btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));}apply(localStorage.getItem(KEY)==='true');btn.addEventListener('click',function(){var on=!document.body.classList.contains('accessible');localStorage.setItem(KEY,String(on));apply(on);});})();
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>

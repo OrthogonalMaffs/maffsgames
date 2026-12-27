@@ -26,9 +26,15 @@ page is played to its results screen by scripts/check-large-screen.py's walk (th
 every time), once for each of SEEDS (each seed plays different questions), each level the roster lists (?level=)
 and each stage or mode the route names ("starts"), at each window in a small grid:
 
-  width   1280, the effective width the layer never goes below (rule b, the laptop floor), so the narrowest and
-          tallest layout a zoomed page is ever drawn at; and the first px of each of the page's own width regimes
-          above 1280.
+  width   1280, the effective width the layer never goes below (rule b, the laptop floor), the narrowest layout
+          a zoomed page is ever drawn at; the first px of each of the page's own width regimes above 1280; and each
+          effective width (window width / zoom) at which scripts/check-large-screen.py judges the page, read from the
+          check (judged_widths: its ZOOM_SIZES and FLAT_SIZES, at the zoom its own rule gives from the page's current
+          need and need_aa). The narrowest layout is not always the tallest: a page whose script sizes its layout
+          from the window, as calculator.js sizes a docked card from the room beside the column, can be taller wider.
+          core-maths-paper1 on the 1100px column has a docked card 716px wide at 1280 and 797px at 1400, its diagram
+          (div#qStem) scales with it, and it needs 1154px at 1400 against 1122px at 1280: a measure that played only
+          1280 and the CSS regime floors missed it (check-large-screen failed at 2560x1310, 24 Dec 2026).
   height  the first px of each of the page's own height regimes from FLOOR to TOP: 720 itself (rule b's floor: a
           zoomed page is never drawn shorter), then T for every
           min-height:T (or height < T) and T + 1 for every max-height:T (or height > T) in between. Rule c keeps a
@@ -38,8 +44,8 @@ and each stage or mode the route names ("starts"), at each window in a small gri
 
 The need is the largest reading over the grid, which also plays each of the page's ROUTES "variants" (another mode
 with its own route, as Higher Power's Pairs, or another look opened by its URL fragment, as #kids), each with its
-stages, wherever the variant is offered. What it cannot see: a question no seed served, and a stage, mode or look that
-neither the page's lock-hint nor ROUTES names. The check plays one more session per page, on a seed this never uses.
+stages, wherever the variant is offered. What it cannot see: a question no seed served, a stage, mode or look that
+neither the page's lock-hint nor ROUTES names, and a width the check does not judge the page at. The check plays one more session per page, on a seed this never uses.
 """
 import argparse
 import asyncio
@@ -57,6 +63,21 @@ cl = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cl)
 
 SEEDS = [1, 2, 3]
+
+
+def judged_widths(rel, facts):
+    """The effective widths (window width / zoom) at which check-large-screen.py judges this page: each of its windows
+    (ZOOM_SIZES and FLAT_SIZES), at the zoom its own reading of the rule gives from the page's current need and need_aa.
+    Everything is read from the check by import, never a copied list."""
+    entry = cl.load_data(BASE).get(rel) or {}
+    opted = bool(cl.OFF.search(cl.read(BASE / rel)))
+    pointer = cl.pointer_status(rel, facts)
+    out = set()
+    for W, H in list(cl.ZOOM_SIZES) + list(cl.FLAT_SIZES):
+        for need in (entry.get("need"), entry.get("need_aa")):
+            z, _ = cl.expected_zoom(W, H, facts, need, pointer, opted)
+            out.add(int(W / z))
+    return {w for w in out if w >= WIDTH}
 LEVELS = cl.mpf().bc.roster_levels()[0]         # {slug: [level key, ...]}: every level the roster lists is played (?level=)
 WIDTH, FLOOR, TOP, WIDE = cl.EFF_W, cl.EFF_H, 1400, 2560
 ABOUT = ("Written by scripts/measure-large-screen.py; never edit by hand. need: the height in CSS px each page's answer "
@@ -77,7 +98,7 @@ def regime_floors(facts, dim, lo, hi):
 
 async def measure(browser, base, rel, sem):
     facts = cl.page_facts(BASE, rel)
-    widths, heights = regime_floors(facts, "width", WIDTH, WIDE), regime_floors(facts, "height", FLOOR, TOP)
+    widths, heights = sorted(set(regime_floors(facts, "width", WIDTH, WIDE)) | judged_widths(rel, facts)), regime_floors(facts, "height", FLOOR, TOP)
     bests = {False: {"need": 0}, True: {"need": 0}}                      # by mode: normal, Aa
     tallies = {aa: {"question": 0, "answered": 0, "wrong": 0, "sessions": 0} for aa in (False, True)}
     notes = []

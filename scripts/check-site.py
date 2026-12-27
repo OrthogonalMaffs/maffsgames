@@ -50,7 +50,9 @@ Install once with:  pip install playwright && python -m playwright install chrom
 """
 import argparse
 import asyncio
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import random
@@ -135,6 +137,79 @@ def block_reason(url):
         if frag in path:
             return "telemetry path " + frag
     return None
+
+
+# TEST-ASSETS-LOCAL (22 Dec 2026): a browser check does not fetch KaTeX or the Google fonts from the internet. The live
+# files used to be let through (the allowed hosts above), so a page's load waited on jsdelivr and Google (FLAKE-CONN-CLOSED:
+# four ERR_CONNECTION_CLOSED hits in a month, always on a request to an outside file) and a font that arrived late showed
+# or hid a timing fault by chance. The copies are in scripts/fonts/ (bank_common.real_font_response: the bytes the CDNs
+# serve), and kept current by test-real-fonts.py and `fetch-fonts.py --compare`. The three routes in this file (tier 1,
+# tier 3, open_guarded_page) answer such a request through answer_font_cdn, and count every one that is let through
+# to the network anyway: the NETWORK GUARD report fails on any (note_font_cdn_network). A live run (--live) is the one
+# use of the real files, and is not counted.
+FONT_CDN_HOSTS = ("cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com")
+FONT_CDN_STATS = {"pinned": 0, "unpinned": [], "network": []}
+
+
+async def answer_font_cdn(route, live=False):
+    """"pinned" or "unpinned" when `route` is a request for KaTeX's CDN or Google Fonts and it was answered here (from
+    its pinned copy; a URL with no copy is aborted and listed, for the caller to report); None for any other request,
+    and for every request of a live run."""
+    url = route.request.url
+    if live or not bc.is_font_cdn(url):
+        return None
+    got = bc.real_font_response(url)
+    if got:
+        FONT_CDN_STATS["pinned"] += 1
+    else:
+        FONT_CDN_STATS["unpinned"].append(url)
+    try:
+        await (route.fulfill(**got) if got else route.abort())
+    except Exception:
+        pass
+    return "pinned" if got else "unpinned"
+
+
+def note_font_cdn_network(url, live=False):
+    """Call where a route is about to let `url` through to the network: a request for KaTeX's CDN or Google Fonts that
+    gets there is counted, and the NETWORK GUARD report fails on it."""
+    if not live and suffix_match(host_of(url), FONT_CDN_HOSTS):
+        FONT_CDN_STATS["network"].append(url)
+
+
+async def pass_or_pin(route, live, on_unpinned):
+    """The branch of a route handler for a request the guard does not block: a request for KaTeX's CDN or Google Fonts
+    is answered from its pinned copy (`on_unpinned(url)` when there is none: aborted, and the caller reports it);
+    any other goes on, and one that goes on to KaTeX's CDN or Google Fonts is counted. One function for tier 1, tier
+    3 and the self-test (FakeRoute), so what the self-test plants is what the checks run."""
+    url = route.request.url
+    kind = await answer_font_cdn(route, live)
+    if kind:
+        if kind == "unpinned":
+            on_unpinned(url)
+        return
+    note_font_cdn_network(url, live)
+    try:
+        await route.continue_()
+    except Exception:
+        pass
+
+
+def font_cdn_report(stats=None, live=False):
+    """Print the KaTeX and Google Fonts line of the NETWORK GUARD report; return the number of FAILs (requests that went
+    to the network). A URL with no pinned copy is a WARN naming it and the command that refreshes the copies."""
+    s = FONT_CDN_STATS if stats is None else stats
+    net, unp = sorted(set(s["network"])), sorted(set(s["unpinned"]))
+    if live:
+        print("  KaTeX and Google Fonts: a live run, the live files used (not counted)")
+        return 0
+    print("  KaTeX and Google Fonts: %d request(s) answered from scripts/fonts/, %d reached the network, %d with no pinned copy"
+          % (s["pinned"], len(s["network"]), len(s["unpinned"])))
+    for u in net[:10]:
+        print("    FAIL  went to the network: %s" % u)
+    for u in unp[:10]:
+        print("    WARN  no pinned copy, aborted: %s (python scripts/fonts/fetch-fonts.py fetches it)" % u)
+    return len(net)
 
 
 def is_write_host(url):
@@ -1150,8 +1225,9 @@ def shard_selftest(n, workflow=os.path.join(ROOT, ".github", "workflows", "check
     if os.path.exists(workflow):
         with open(workflow, encoding="utf-8") as fh:
             runs = re.findall(r"python scripts/check-site\.py\b([^\n|&]*)", fh.read())
-        # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's.
-        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r]
+        # Tier 3's own lines (its shards and its KaTeX self-test, contract KATEX-ERRORS) are not tier 1's, nor is the
+        # font-CDN self-test (it loads no page: TEST-ASSETS-LOCAL).
+        runs = [r for r in runs if "--tier 3" not in r and "--tier3-" not in r and "--font-cdn-selftest" not in r and "--run-start-selftest" not in r]
         shards = sorted(m.group(1) for m in (re.search(r"--shard (\d+/\d+)", r) for r in runs) if m)
         unsharded = [r.strip() for r in runs if "--shard" not in r]
         want = sorted("%d/%d" % (i, n) for i in range(1, n + 1))
@@ -1235,10 +1311,7 @@ async def check_one(context, base, label, rel, query, live, timeout_ms):
             except Exception:
                 pass
         else:
-            try:
-                await route.continue_()
-            except Exception:
-                pass
+            await pass_or_pin(route, live, lambda u: ext_fail.append("no pinned copy of %s" % u))
 
     await page.route("**/*", route_handler)
 
@@ -1521,19 +1594,18 @@ async def open_guarded_page(ctx, base, rel, timeout_ms, settle_ms=800, fonts=Non
                 await route.abort()
             except Exception:
                 pass
-        elif fonts and bc.is_font_cdn(route.request.url) and not (
+        elif bc.is_font_cdn(route.request.url) and not (
                 fonts == "fallback" and suffix_match(host_of(route.request.url), PHONE_FONT_HOSTS)):
-            got = bc.real_font_response(route.request.url)
-            try:
-                await (route.fulfill(**got) if got else route.abort())
-            except Exception:
-                pass
+            kind = await answer_font_cdn(route)       # TEST-ASSETS-LOCAL: fonts=None used to reach the network
+            if kind == "unpinned":
+                rec.setdefault("unpinned", []).append(route.request.url)
         elif fonts == "fallback" and suffix_match(host_of(route.request.url), PHONE_FONT_HOSTS):
             try:
                 await route.abort()
             except Exception:
                 pass
         else:
+            note_font_cdn_network(route.request.url)
             try:
                 await route.continue_()
             except Exception:
@@ -2410,6 +2482,25 @@ TIER3_INIT = r"""
     return label;
   };
 
+  // The control that begins the NEXT run once this one is over (RUN-START, 23 Dec 2026): "Play again", "Next puzzle",
+  // "New game". Pressed after the run has ended, to see whether a second run says it began. A start control on a title
+  // screen is not this (the page has already started); neither is a link to another page or the site chrome.
+  const AGAIN_RE = /^(play again|play again\?|again|try again|start again|new game|new puzzle|next puzzle|next game|another (game|go|puzzle)|restart|replay|play (once )?more|go again|one more)\b/;
+
+  window.__mfgClickEnd = function () {
+    let hit = null;
+    candidates().forEach(function (el) {
+      if (hit || isChrome(el)) return;
+      if (el.tagName === 'A' && el.getAttribute('href') && !/^(#|javascript:)/i.test(el.getAttribute('href')) &&
+          new URL(el.href, location.href).pathname !== location.pathname) return;
+      if (AGAIN_RE.test(textOf(el).toLowerCase())) hit = el;
+    });
+    if (!hit) return '';
+    const label = textOf(hit).slice(0, 30);
+    hit.click();
+    return label;
+  };
+
   // A start control, for games that open on a title screen rather than a question.
   //
   // A visible start control has to be pressed BEFORE anything is read as an
@@ -2552,10 +2643,7 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
             except Exception:
                 pass
         else:
-            try:
-                await route.continue_()
-            except Exception:
-                pass
+            await pass_or_pin(route, live, lambda u: ext_failed.append("no pinned copy of %s" % u))
 
     await page.route("**/*", route_handler)
 
@@ -2809,6 +2897,13 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
             res["played"] = q + 1
             if ended:
                 res["detail"] = "game ended after %d question(s)" % res["played"]
+                try:
+                    state, why = await second_run_probe(page, advance_ms)
+                except Exception as exc:
+                    state, why = "none", "probe error: " + str(exc).split("\n")[0][:80]
+                res["second_run"] = state
+                if state == "fail":
+                    fail(ascii_safe("RUN-START: " + why))
                 break
 
     except _Done:
@@ -2855,6 +2950,83 @@ async def play_one(context, base, label, rel, query, live, timeout_ms, n_questio
     except Exception:
         pass
     return res
+
+
+def run_start_selftest():
+    """The judgement fed events, no browser. The plants are the faults it must call: Equatle's old Next Puzzle (answers and
+    completions with no start between), and a start that arrives only after the first answer. The browser plant for the
+    same fault is verify-equatle.py's."""
+    cases = [
+        ("a new run that starts, then answers", ["game_started", "question_answered", "game_completed"], "ok"),
+        ("Equatle's old Next Puzzle: an answer with no start", ["question_answered", "game_completed"], "fail"),
+        ("a start that comes after the first answer", ["question_answered", "game_started", "question_answered"], "fail"),
+        ("a new run nothing was answered in", ["game_started"], "none"),
+        ("nothing sent at all", [], "none"),
+    ]
+    bad = 0
+    for what, names, want in cases:
+        got, why = second_run_verdict("Next puzzle", names)
+        mark = "ok" if got == want else "*** WANTED %s ***" % want
+        print("  self-test %-52s %-5s %s" % (what, got, mark))
+        bad += got != want
+    print("RUN-START self-test: %s" % ("FAIL" if bad else "PASS"))
+    return 1 if bad else 0
+
+
+async def second_run_probe(page, advance_ms=6000):
+    """RUN-START (23 Dec 2026): after a run has ended, begin the next one the way a student would and read what the page
+    says. Returns (state, text): "ok" (the new run's first answer came after a game_started), "fail" (a question was
+    answered in the new run with no game_started before it: Equatle's Next Puzzle, 1 start and 16 completions), or
+    "none" (this driver has no end control, no next question, or no marked answer to judge: coverage, never a verdict).
+    Events are read as the page sent them (`mfg`), so a start the shared layer renames later still counts as sent."""
+    # Only a run that sent game_completed is over: an end-looking control mid-run is a retry (growth-and-decay's "Try Again"
+    # reopens the same sub-question), and pressing it is no new run.
+    if not (await page.evaluate("window.__mfgStats()"))["completed"]:
+        return "none", "the run sent no game_completed"
+    n0 = await page.evaluate("(window.__mfgEvents || []).length")
+    label = await page.evaluate("window.__mfgClickEnd()")
+    if not label:
+        return "none", "no end control found"
+
+    async def ready():
+        p = await page.evaluate("window.__mfgProbe()")
+        return p["n"] >= 2 or await page.evaluate("window.__mfgHasInput()")
+
+    waited, pressed_start = 0, False
+    while waited < 3000 and not await ready():
+        await page.wait_for_timeout(250)
+        waited += 250
+        if not pressed_start and waited >= 500 and await page.evaluate("window.__mfgHasStart()"):
+            pressed_start = bool(await page.evaluate("window.__mfgClickStart()"))
+    if not await ready():
+        return "none", "after '%s' no question appeared" % label
+    p = await page.evaluate("window.__mfgProbe()")
+    if p["n"] >= 2:
+        await page.evaluate("(i) => window.__mfgClickOpt(i)", 0)
+    else:
+        await page.evaluate("(v) => window.__mfgTypeAnswer(v)", "1")
+    waited = 0
+    while waited < advance_ms:
+        await page.wait_for_timeout(250)
+        waited += 250
+        names = await page.evaluate("(n) => (window.__mfgEvents || []).slice(n).map(r => r.e)", n0)
+        if "question_answered" in names:
+            break
+        if waited == 1000:
+            await page.evaluate("window.__mfgClickSubmit()")
+    names = await page.evaluate("(n) => (window.__mfgEvents || []).slice(n).map(r => r.e)", n0)
+    return second_run_verdict(label, names)
+
+
+def second_run_verdict(label, names):
+    """The judgement alone, so a plant can feed it events without a browser."""
+    if "question_answered" not in names:
+        return "none", "after '%s' no answer was marked" % label
+    qa = names.index("question_answered")
+    if "game_started" in names[:qa]:
+        return "ok", "after '%s' the new run sent game_started" % label
+    return "fail", ("after '%s' a question was answered in the new run with no game_started before it (events: %s)"
+                    % (label, ", ".join(names[:6])))
 
 
 class _Done(Exception):
@@ -3199,6 +3371,88 @@ def tier3_resource_selftest():
 
 # ---------------------------------------------------------------------------
 
+class _FakeRoute:
+    """A Playwright Route that records what the handler did with it: fulfilled (the keyword arguments), aborted, or
+    continued to the network. No browser, no network."""
+    def __init__(self, url):
+        self.request = type("Req", (), {"url": url})()
+        self.did = None
+        self.fulfilled = None
+
+    async def fulfill(self, **kw):
+        self.did, self.fulfilled = "fulfill", kw
+
+    async def abort(self):
+        self.did = "abort"
+
+    async def continue_(self):
+        self.did = "continue"
+
+
+def font_cdn_selftest():
+    """TEST-ASSETS-LOCAL: the routes answer KaTeX and Google Fonts from the pinned copies, and count a request that
+    reaches the network anyway. Each plant is a fault the check must catch."""
+    css = bc.KATEX_CDN + "katex.min.css"
+    outfit = next(u for u in ("https://fonts.googleapis.com/css2?" + q for q in
+                              json.load(open(os.path.join(bc.FONTS_DIR, "google", "manifest.json"), encoding="utf-8"))
+                              if "family=Outfit" in q))
+    nocopy = "https://fonts.googleapis.com/css2?family=Outfit:wght@400;900&family=No+Such+Family&display=swap"
+    other = "https://example.test/x.png"
+
+    async def run(url, live=False, answer=None):
+        global answer_font_cdn
+        FONT_CDN_STATS.update({"pinned": 0, "unpinned": [], "network": []})
+        real, miss = answer_font_cdn, []
+        if answer is not None:
+            answer_font_cdn = answer
+        try:
+            r = _FakeRoute(url)
+            await pass_or_pin(r, live, miss.append)
+        finally:
+            answer_font_cdn = real
+        return r, dict(FONT_CDN_STATS), miss
+
+    async def no_pin(route, live=False):          # the old behaviour: everything allowed through
+        return None
+
+    lines, failures = [], []
+    quiet = io.StringIO()                       # font_cdn_report prints; its verdict is what is judged here
+
+    def verdict(st):
+        with contextlib.redirect_stdout(quiet):
+            return font_cdn_report(st)
+
+    def case(name, ok, detail):
+        lines.append("  %-6s %-56s %s" % ("OK" if ok else "FAILED", name, detail))
+        if not ok:
+            failures.append(name)
+
+    r, st, miss = asyncio.run(run(css))
+    case("KaTeX's stylesheet is answered from scripts/fonts/", r.did == "fulfill" and st["pinned"] == 1 and not st["network"]
+         and verdict(st) == 0, r.did)
+    r, st, miss = asyncio.run(run(outfit))
+    case("a Google Fonts stylesheet is answered from scripts/fonts/", r.did == "fulfill" and st["pinned"] == 1
+         and not st["network"], r.did)
+    r, st, miss = asyncio.run(run(nocopy))
+    case("planted: a family with no copy is aborted, listed, a WARN", r.did == "abort" and miss == [nocopy]
+         and st["unpinned"] == [nocopy] and not st["network"] and verdict(st) == 0, r.did)
+    r, st, miss = asyncio.run(run(css, answer=no_pin))
+    case("planted: the old route (KaTeX let through) is counted and fails", r.did == "continue" and st["network"] == [css]
+         and verdict(st) == 1, "%s, %d to the network" % (r.did, len(st["network"])))
+    r, st, miss = asyncio.run(run(outfit, answer=no_pin))
+    case("planted: the old route (Google Fonts let through) fails", st["network"] == [outfit] and verdict(st) == 1,
+         "%d to the network" % len(st["network"]))
+    r, st, miss = asyncio.run(run(other))
+    case("another outside host goes on, uncounted", r.did == "continue" and not st["network"] and not st["pinned"], r.did)
+    r, st, miss = asyncio.run(run(css, live=True))
+    case("a live run uses the live file, uncounted", r.did == "continue" and not st["network"] and not st["pinned"], r.did)
+    print("Tier 1 and 3 KaTeX and Google Fonts from the pinned copies, self-test")
+    print("\n".join(lines))
+    print("%s" % ("FAILED: " + "; ".join(failures) if failures else
+                  "OK: KaTeX and the fonts come from scripts/fonts/, a request that reaches the network is counted and fails"))
+    return 1 if failures else 0
+
+
 def site_nav_report():
     """The site-navigation static rule (contract SITE-NAV, 21 Nov 2026; scripts/check-site-nav.py holds it): every page
     with an a.back-link loads site-nav.js once, every page outside games/ that links to a game is one of its hubs, and
@@ -3316,6 +3570,12 @@ def main():
     ap.add_argument("--tier3-lock-selftest", action="store_true",
                     help="tier 3 on a planted page that uses the answer lock (contract TIER3-LOCK-FIX): it must play "
                          "every question, and must not without NO_LOCK_FRESH_INIT")
+    ap.add_argument("--font-cdn-selftest", action="store_true",
+                    help="the routes answer KaTeX and Google Fonts from scripts/fonts/ and count a request that reaches "
+                         "the network (contract TEST-ASSETS-LOCAL); no browser")
+    ap.add_argument("--run-start-selftest", action="store_true",
+                    help="tier 3's second-run judgement (contract RUN-START): a new run that answers a question with no "
+                         "game_started is a FAIL; no browser")
     ap.add_argument("--shard-selftest", type=int, metavar="N",
                     help="prove that N shards load every page exactly once and that the workflow "
                          "runs all N; loads nothing")
@@ -3324,6 +3584,10 @@ def main():
     PHONE_FONTS = args.phone_fonts
     if args.shard_selftest:
         return shard_selftest(args.shard_selftest)
+    if args.font_cdn_selftest:
+        return font_cdn_selftest()
+    if args.run_start_selftest:
+        return run_start_selftest()
     if args.tier3_katex_selftest:
         return tier3_katex_selftest()
     if args.tier3_lock_selftest:
@@ -3382,6 +3646,15 @@ def main():
               "%d questions played"
               % (len(t3_results) - len(f) - len(u) - len(w), len(f), len(w), len(u),
                  len(t3_results), played))
+        sr = {}
+        for r in t3_results:
+            if r.get("second_run"):
+                sr.setdefault(r["second_run"], set()).add(r["label"].split(":", 1)[-1])
+        print("  RUN-START: a second run played in %d game(s) (%d began with game_started, %d did not); no verdict on the "
+              "others (no end control, no next question, or not tier 3's shape)"
+              % (len(sr.get("ok", set()) | sr.get("fail", set())), len(sr.get("ok", set())), len(sr.get("fail", set()))))
+        if sr.get("ok"):
+            print("    ok: " + ", ".join(sorted(sr["ok"])))
 
     print("\n" + "=" * 78)
     print("NETWORK GUARD")
@@ -3401,6 +3674,7 @@ def main():
         fails += len(escaped)
     else:
         print("  escaped     0  - no write request reached the network.")
+    fails += font_cdn_report(live=args.live)
 
     print("\n%s  (%.1fs)" % ("FAILED - %d problem(s)" % fails if fails else "OK", time.time() - t0))
     return 1 if fails else 0

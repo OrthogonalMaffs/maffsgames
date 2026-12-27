@@ -1,0 +1,10 @@
+{
+ "judged": {
+  "seven-bridges": {
+   "playAgain": "Play Again returns to the start screen in the page; the run begins, and sends game_started, when Start is pressed (startGame)."
+  },
+  "normal-navigator": {
+   "startHypothesis": "The A-Level hypothesis-test practice round sends no analytics at all (no start, no question_answered, no game_completed), so it cannot inflate the completion rate; the silence is todo ANALYTICS-SILENT-QUESTIONS, not this check's."
+  }
+ }
+}

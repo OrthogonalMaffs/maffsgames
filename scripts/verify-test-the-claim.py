@@ -1147,8 +1147,8 @@ def main():
     print('answer boxes: %s' % ('every typed box a text box; "1,000" reaches MaffsAnswer and is not marked; a minus key on the '
                                 'phone keypad wherever the answer can be negative' if not boxes else '%d FAIL(s)' % len(boxes)))
     if not args.no_selftest:
-        planted = html.replace("""'<input type="text" class="num-input" id="zInput" placeholder="e.g. -2.00">'""",
-                               """'<input type="number" class="num-input" id="zInput" placeholder="e.g. -2.00">'""")
+        planted = html.replace("""'<input type="text" class="num-input" id="zInput" aria-label="z-statistic, 2 decimal places" placeholder="e.g. -2.00">'""",
+                               """'<input type="number" class="num-input" id="zInput" aria-label="z-statistic, 2 decimal places" placeholder="e.g. -2.00">'""")
         caught = planted != html and any('zInput is type="number"' in f for f in box_fails(planted))
         print('  fault injection ANSWER-BOX-TEXT: the z box back to type=number -> %s' % ('caught' if caught else 'MISSED'))
         if not caught:

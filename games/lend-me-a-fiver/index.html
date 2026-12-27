@@ -26,7 +26,9 @@
   --accent:#0f766e;--on-accent:#ffffff;--accent-dim:#ccfbf1;
   --wall:#fff7e3;--floor:#edb96a;--floor-line:#c98f3d;--floor-shade:#e3a850;
   --card:#fffdfa;--card-edge:#8f7b55;--star-off:#d6cdb8;--ring:#0f766e;--btn:#ffb83d;--btn-edge:#92400e;--btn-ink:#211c19;
-  --num:#fffdfa;--num-edge:#6b5a3a;--num-ink:#211c19;--num-right:#bbf7d0;--bead:#ef5843;--shadow:rgba(33,28,25,.22)
+  --num:#fffdfa;--num-edge:#6b5a3a;--num-ink:#211c19;--num-right:#bbf7d0;--bead:#ef5843;--shadow:rgba(33,28,25,.22);
+  --floor-bg:repeating-linear-gradient(90deg,transparent 0,transparent 23.5%,var(--floor-line) 23.5%,var(--floor-line) 24%),
+    linear-gradient(var(--floor-line) 0,var(--floor-line) 3px,var(--floor) 3px,var(--floor-shade) 100%)
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:var(--bg)}
@@ -43,9 +45,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 .header h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;line-height:1.05;color:var(--accent)}
 .sub{font-size:1.05rem;color:var(--muted);margin:.4rem auto;max-width:34em;text-align:center}
 .lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;max-width:760px;margin:1rem auto .6rem}
-.lvl{display:flex;flex-direction:column;align-items:center;gap:.4rem;min-height:132px;padding:.7rem .5rem;border-radius:16px;border:3px solid var(--card-edge);background:var(--card);font-size:1.3rem;font-weight:800}
+.lvl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-width:0;padding:.7rem .5rem;border-radius:16px;border:3px solid var(--card-edge);background:var(--card);font-size:1.3rem;font-weight:800;line-height:1.15}
+.lvl span{max-width:100%;overflow-wrap:anywhere}
 .lvl .mini{width:100%;max-width:230px;aspect-ratio:1000/190;pointer-events:none}
 .lvl[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 0 3px var(--accent)}
+/* On a phone one card a row (LMAF-PHONE): the beads, then the label beside them, so a label never meets the card's edge whatever the font. */
+@media (max-width:480px){.lvls{grid-template-columns:minmax(0,1fr);gap:.5rem}.lvl{flex-direction:row;justify-content:flex-start;gap:.8rem;padding:.5rem .8rem}.lvl .mini{flex:0 0 46%;width:46%;max-width:170px}.lvl span{flex:1;min-width:0;text-align:left;font-size:1.2rem}}
 .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem;max-width:760px;margin:.4rem auto 1rem}
 .stage-btn{display:flex;align-items:center;gap:.7rem;min-height:72px;padding:.6rem .9rem;border-radius:16px;border:3px solid var(--card-edge);background:var(--card);text-align:left;font-size:1.1rem;font-weight:700;line-height:1.2}
 .stage-btn .n{flex:none;display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:800}
@@ -57,9 +62,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 /* ---------- the playing screen: layers on one stage ---------- */
 #gameScreen.active{display:block}
 .stage{position:relative;overflow:hidden;width:100%;height:calc(100dvh - 44px - 4.2rem);min-height:380px;border-radius:18px;background:var(--wall);isolation:isolate}
-.floor{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:0;background:
-  repeating-linear-gradient(90deg,transparent 0,transparent 23.5%,var(--floor-line) 23.5%,var(--floor-line) 24%),
-  linear-gradient(var(--floor-line) 0,var(--floor-line) 3px,var(--floor) 3px,var(--floor-shade) 100%)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:0;background:var(--floor-bg)}
 .decor{position:absolute;z-index:1;pointer-events:none;display:none;height:auto}
 .win{left:1%;top:2%;width:clamp(70px,11vw,190px)}
 .shelf{right:1%;bottom:calc(22% - 5%);width:clamp(90px,14vw,260px)}
@@ -84,9 +87,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 .rkbox.on{display:block}
 .rkbox.r2{aspect-ratio:1000/360}.rkbox.r1{aspect-ratio:1000/190;max-height:60%}
 .below{flex:none;display:flex;flex-direction:column;align-items:center;gap:.5rem}
-.track{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.track{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:.3rem;width:min(100%,calc(var(--cols,6) * 100px));margin:0 auto}   /* --cols: trackCols(), so the rows are equal and never leave one tile alone */
+.track .num{min-width:0;width:100%}
 .track[hidden],.oe[hidden],.tickrow[hidden],.nextrow[hidden]{display:none}
 .num{min-width:clamp(44px,5.6vw,92px);min-height:clamp(48px,6.4vh,96px);padding:0 .3rem;border-radius:14px;border:3px solid var(--num-edge);background:var(--num);color:var(--num-ink);font-family:var(--font-num);font-weight:800;font-size:clamp(1.4rem,3.4vw,2.8rem)}
+.lmf-ring{fill:none;stroke:var(--ring);stroke-width:12;pointer-events:none}   /* the beads that were under the cloth, kept until Next (LMAF-PHONE) */
 .num.is-answer{background:var(--num-right);border-color:var(--ring);box-shadow:0 0 0 4px var(--ring)}
 .num:disabled{cursor:default}
 .oe{display:flex;gap:1rem;justify-content:center}
@@ -101,7 +106,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 .speak .cross{display:none}
 .speak.mute .cross{display:block}
 .nextrow{display:flex;justify-content:center}
-@media (orientation:portrait),(max-width:700px){
+@media (orientation:portrait){
+  /* LMAF-PHONE: on a phone the stage is a grid, not layers on percentages, so nothing can sit on another and no gap is left over:
+     the stars and Show me, the Rekencorn beside the question, the rekenrek, then the wooden panel round the tiles and buttons. */
+  .stage{height:auto;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"stars stars corner" "corn qcard qcard" "rk rk rk" "below below below";gap:.4rem .5rem;padding:.5rem .5rem .6rem;align-items:center}
+  .floor,.decor{display:none!important}
+  .col,.top{display:contents}
+  .stars{grid-area:stars;min-width:0;flex-wrap:nowrap}
+  .star{width:clamp(24px,7.5vw,44px);flex:0 1 auto;min-width:0}
+  .corner{grid-area:corner;justify-self:end}
+  .corn{position:static;grid-area:corn;width:clamp(64px,22vw,130px);align-self:end}
+  .qcard{grid-area:qcard;max-width:none;align-self:stretch;margin:0}
+  .qpic{font-size:clamp(1.4rem,7.4vw,3rem)}   /* beside the Rekencorn the box is narrower: "8 + ? = 10" in Aa at 320 */
+  .rkzone{grid-area:rk;padding:0}
+  .rkbox{height:auto;width:100%}
+  .below{grid-area:below;padding:.6rem .5rem;border-radius:14px;background:var(--floor-bg)}
+}
+/* A landscape phone or a narrow window keeps the layers: the Rekencorn above the beads, the question across the top (it fitted 667x375 before LMAF-PHONE). */
+@media (orientation:landscape) and (max-width:700px){
   .corn{left:2%;right:auto;top:27%;bottom:auto;width:clamp(64px,20vw,120px)}
   .rkzone{align-items:flex-end}
   .col{left:1.5%;right:1.5%}
@@ -141,7 +163,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="715" data-need-aa="718" data-pointer="held"></script>
+<script src="/schools/assets/large-screen.js" data-need="755" data-need-aa="758" data-pointer="held"></script>
 </head>
 <body>
 <div class="container">
@@ -210,7 +232,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   var SLUG = 'lend-me-a-fiver';
   var level = MaffsLevel.resolve({ slug: 'lend-me-a-fiver', levels: ['reception', 'year1', 'year2'], fallback: 'reception' });
   var LEVELS = [['reception', 'Reception'], ['year1', 'Year 1'], ['year2', 'Year 2']];
-  var STAGE_NAMES = { r1: 'Show me', r2: 'How many are hiding?', r3: 'How many?', r4: 'One more, one less', r5: 'Doubles', r6: 'Odd or even',
+  var STAGE_NAMES = { r1: 'Make the number', r2: 'How many are hiding?', r3: 'How many?', r4: 'One more, one less', r5: 'Doubles', r6: 'Odd or even',
     y1s1: 'Five and a bit, ten and a bit', y1s2: 'Make 10', y1s3: 'How many are hiding?', y1s4: 'Odd or even', y1s5: 'Two more, two less',
     y1s6: 'Odd and even parts', y2s1: 'Bonds to 10', y2s2: 'Bonds to 20', y2s3: 'Bridging: adding', y2s4: 'Bridging: taking away', y2s5: 'Missing number' };
   // The Rekencorn's own lines, Jon's, written and approved 18 Dec 2026 (REKENCORN-LINES): the wording is final, spoken,
@@ -429,6 +451,49 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
       b.addEventListener('click', onTrack);
       t.appendChild(b);
     }
+    layoutTrack();
+  }
+  // The tiles in rows of equal count where the number allows, never one tile alone (LMAF-PHONE): as many columns as the panel's width
+  // holds at a 44px tile, then the count of columns that gives the fewest rows, preferring rows that are all full (6 tiles: 3 + 3 where
+  // 6 will not fit; 11: 6 + 5, which no equal split can do).
+  function trackCols(n, w, tile, gap) {
+    var m = Math.max(1, Math.floor((w + gap) / (tile + gap)));
+    if (m >= n) return n;
+    var best = null;
+    for (var c = m; c >= 2; c--) {
+      var rem = n % c; if (rem === 1) continue;
+      var rows = Math.ceil(n / c);
+      if (!best || rows < best.rows || (rows === best.rows && rem === 0 && best.rem !== 0)) best = { c: c, rows: rows, rem: rem };
+    }
+    return best ? best.c : m;
+  }
+  function layoutTrack() {
+    var t = $('track'), n = t.children.length, par = t.parentElement;
+    if (!n || !par) return;
+    var cs = getComputedStyle(par), w = par.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (w <= 0) return;
+    t.style.setProperty('--cols', String(trackCols(n, w, Math.min(92, Math.max(44, .056 * window.innerWidth)), 5)));
+  }
+  window.addEventListener('resize', layoutTrack);
+  // The reveal of a hidden group: a ring on each bead that was under the cloth, kept until Next, so the child sees the hiding ones
+  // (the voice says "That's 2." and the picture shows the 2 beads ringed, not the whole group as the answer).
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function clearRings() {
+    document.querySelectorAll('#rkzone .lmf-ring').forEach(function (r) { r.parentNode.removeChild(r); });
+    document.querySelectorAll('#rkzone .lmf-hid').forEach(function (g) { g.classList.remove('lmf-hid'); });
+  }
+  function markHidden() {
+    clearRings();
+    if (!item || !item.cover) return;
+    var svg = $(item.rows === 1 ? 'rk1' : 'rk2').querySelector('svg.mrk');
+    var gs = svg ? svg.querySelectorAll('.mrk-bead') : [];
+    for (var i = item.cover[1]; i <= item.cover[2]; i++) {
+      var g = gs[item.cover[0] * 10 + i - 1];
+      if (!g) continue;
+      var r = document.createElementNS(SVGNS, 'ellipse');
+      r.setAttribute('cx', 0); r.setAttribute('cy', 0); r.setAttribute('rx', 36); r.setAttribute('ry', 44); r.setAttribute('class', 'lmf-ring');
+      g.appendChild(r); g.classList.add('lmf-hid');
+    }
   }
   var PAIRS = '<svg viewBox="0 0 120 50" aria-hidden="true"><g fill="var(--bead)" stroke="var(--text)" stroke-width="2"><circle cx="15" cy="14" r="9"/><circle cx="15" cy="36" r="9"/><circle cx="45" cy="14" r="9"/><circle cx="45" cy="36" r="9"/><circle cx="75" cy="14" r="9"/><circle cx="75" cy="36" r="9"/></g></svg>';
   var ALONE = '<svg viewBox="0 0 120 50" aria-hidden="true"><g fill="var(--bead)" stroke="var(--text)" stroke-width="2"><circle cx="15" cy="14" r="9"/><circle cx="15" cy="36" r="9"/><circle cx="45" cy="14" r="9"/><circle cx="45" cy="36" r="9"/><circle cx="85" cy="25" r="9"/></g></svg>';
@@ -448,6 +513,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     item = run[qi]; phase = 'A'; helped = false; qDone = false; moved = false;
     $('tickBtn').disabled = true;
     var rk = showRek(item.rows);
+    clearRings();
     rk.uncover(); rk.lock(); rk.set(item.start[0], item.start[1]);
     if (item.cover) rk.cover(item.cover[0], item.cover[1], item.cover[2]);
     $('qpic').textContent = questionPic(item);
@@ -518,7 +584,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
   function conclude(ok, chosen) {
     qDone = true; stopIdle();
     var rk = rekOf(item.rows);
-    rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]);
+    rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]); markHidden();
     document.querySelectorAll('#track .num, #oe button').forEach(function (b) {
       b.classList.toggle('is-answer', String(item.answer) === b.dataset.val);
     });
@@ -540,7 +606,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ring);outline-offse
     if (qDone || !item) return;
     qDone = true; helped = true; stopIdle();
     var rk = rekOf(item.rows);
-    rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]);
+    rk.lock(); rk.uncover(); rk.set(item.show[0], item.show[1]); markHidden();
     document.querySelectorAll('#track .num, #oe button').forEach(function (b) { b.classList.toggle('is-answer', String(item.answer) === b.dataset.val); });
     $('tickRow').hidden = true; $('showMe').disabled = true;
     if (item.track && $('track').hidden && $('oe').hidden) { trackButtons(item.track); $('track').hidden = false; }

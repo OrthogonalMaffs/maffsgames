@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -55,13 +55,13 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 /* Level pill */
 .level-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.04em;background:color-mix(in srgb,var(--amber-light) 18%,var(--navy));color:var(--amber-light);border:1px solid color-mix(in srgb,var(--amber-light) 40%,var(--navy))}
 
-.screen{display:none;max-width:760px;margin:0 auto;padding:32px 20px}
+.screen{display:none;margin:0 auto;padding:32px 20px}
 .screen.active{display:block}
 
 /* Start screen */
 .start-title{font-size:32px;font-weight:800;text-align:center;margin-bottom:8px}
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.7;font-size:15px}
-.level-card{background:var(--surface);border-radius:12px;padding:20px;margin-bottom:16px;cursor:pointer;border:2px solid var(--border);transition:border-color 0.15s}
+.level-card{display:block;width:100%;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border-radius:12px;padding:20px;margin-bottom:16px;cursor:pointer;border:2px solid var(--border);transition:border-color 0.15s}
 .level-card:hover{border-color:var(--amber)}
 .level-card.selected{border-color:var(--amber);background:var(--amber-wash)}
 .level-card h3{font-size:15px;font-weight:700;margin-bottom:4px}
@@ -86,6 +86,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 /* Argument cards */
 .arguments-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
 .argument-card{
+  display:block;width:100%;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;
   background:var(--surface);border-radius:14px;padding:20px 16px;
   border:2px solid var(--border);cursor:pointer;transition:border-color 0.15s,background 0.15s;
   display:flex;flex-direction:column;position:relative
@@ -163,6 +164,14 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--correct)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+/* EXIT-CONTROL (24 Dec 2026): in play on a phone the header row holds the exit button, the home link, Aa and the score;
+   the title is on the start screen (decimal-detective's and better-value's rule), so the row fits 320px in Aa too. */
+@media(max-width:480px){
+body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}
+body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
+.stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
+}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -183,6 +192,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Maths Court"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -209,18 +220,18 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="start-title">Maths Court</div>
   <div class="start-sub">Three arguments. The court judges the reasoning, not just the answer. You're the judge.<br>Read the working, find the truth, deliver the verdict.</div>
 
-  <div class="level-card selected" data-level="ks3" onclick="selectLevel('ks3')">
+  <button type="button" class="level-card selected" data-level="ks3" aria-pressed="true" onclick="selectLevel('ks3')">
     <h3>KS3</h3>
     <p>Year 7-9. BIDMAS, fractions, percentages, angles, sequences.</p>
-  </div>
-  <div class="level-card" data-level="gcse" onclick="selectLevel('gcse')">
+  </button>
+  <button type="button" class="level-card" data-level="gcse" aria-pressed="false" onclick="selectLevel('gcse')">
     <h3>GCSE</h3>
     <p>Year 10-11. Algebra, Pythagoras, probability, circle theorems, indices.</p>
-  </div>
-  <div class="level-card" data-level="core" onclick="selectLevel('core')">
+  </button>
+  <button type="button" class="level-card" data-level="core" aria-pressed="false" onclick="selectLevel('core')">
     <h3>Core Maths</h3>
     <p>AQA 1350. Expected value, normal distribution, cost-benefit, regression.</p>
-  </div>
+  </button>
 
   <div class="session-label">Session length</div>
   <div class="session-row">
@@ -619,6 +630,7 @@ function selectLevel(lvl){
   currentLevel = lvl;
   document.querySelectorAll('.level-card').forEach(c=>{
     c.classList.toggle('selected',c.dataset.level===lvl);
+    c.setAttribute('aria-pressed',String(c.dataset.level===lvl));
   });
 }
 function selectSession(len){
@@ -690,6 +702,7 @@ function loadQuestion(){
   // Render argument cards
   const row = document.getElementById('argumentsRow');
   row.innerHTML = '';
+  document.getElementById('markStatus').textContent = '';
   // Shuffle argument order — ensure correct answer doesn't cluster in same position
   function shuffleIndices(){
     const a=[0,1,2];
@@ -707,7 +720,8 @@ function loadQuestion(){
 
   indices.forEach((argIdx,displayIdx)=>{
     const arg = q.arguments[argIdx];
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'argument-card';
     card.dataset.idx = argIdx;
 
@@ -742,6 +756,8 @@ function handleTap(card, argIdx){
   if(!MaffsLock.lock(row)) return;
   const q = sessionQuestions[qIndex];
   const arg = q.arguments[argIdx];
+  document.getElementById('markStatus').textContent = arg.correct ? 'Correct. ' + q.judgesSummary
+    : attempts < 1 ? 'Wrong. One more try.' : 'Wrong. The right argument is marked. ' + q.judgesSummary;
 
   // Gavel animation
   const gavel = document.getElementById('gavelIcon');
@@ -864,6 +880,13 @@ const finishGame = MaffsLock.finishOnce(function(){
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('maths-court',currentLevel,score,sessionLength).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('maths-court',currentLevel,score);}}
 });
 
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 24 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame(){
+  MaffsLock.newSession();
+  resetToStart();
+}
+
 function resetToStart(){
   document.getElementById('gameHeader').style.display='none';
   showScreen('startScreen');
@@ -875,6 +898,7 @@ function resetToStart(){
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'maths-court');</script>
+<div class="vh" role="status" id="markStatus"></div>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>

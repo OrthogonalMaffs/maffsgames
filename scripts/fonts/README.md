@@ -24,5 +24,25 @@ Google families, as each font file's name table (ID 14) states, with the text in
 
 Both licences allow these files to be copied and redistributed, with their licence text, which is in `licences/`.
 
+## Kept current (TEST-ASSETS-LOCAL, Jon, 21 Dec 2026)
+
+Every browser check answers a request for KaTeX or the Google fonts from these copies, never from the internet
+(`check-site.py`'s tier 1, tier 3 and `open_guarded_page` count any that reach the network anyway and fail on one), so the
+copies must not drift from what the CDNs serve. Three checks keep them current, each with a plant:
+
+1. `test-real-fonts.py` fails a page, script or stylesheet that names a KaTeX CDN version other than the pinned one (so
+   there is one version): a KaTeX upgrade updates the copy in the same PR (`KATEX_TGZ` here, `KATEX_CDN` in
+   `bank_common.py`, then run `fetch-fonts.py`).
+2. `test-real-fonts.py` fails a page that asks Google for a stylesheet (a family or a weight) with no copy here.
+3. The workflow's `assets` job runs `fetch-fonts.py --compare`: every file a CDN serves from `SHA256SUMS`, fetched live
+   and hashed. On the nightly full run a changed or vanished file FAILS naming the file and this refresh command:
+
+   ```
+   python scripts/fonts/fetch-fonts.py
+   ```
+
+   then commit `scripts/fonts/`. An upstream that cannot be reached is a WARN. On a pull request or a push the same
+   comparison runs with `--warn-only`. `fetch-fonts.py --selftest` holds the plants (no network).
+
 **A page that asks for a stylesheet not pinned here** (a new `css2?` query) gets it blocked, as every check did
 before, and draws in the fallback font. Re-run `fetch-fonts.py` when a page changes its Google Fonts link.

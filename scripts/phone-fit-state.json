@@ -18,8 +18,7 @@
         "375x667"
       ],
       "circle-theorem-spotter": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "complex-converter": [
         "320x568",
@@ -48,8 +47,7 @@
         "390x844"
       ],
       "growth-and-decay": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "maths-court": [
         "320x568",
@@ -60,8 +58,7 @@
         "320x568"
       ],
       "partial-fractions-duel": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "quadratic-factoriser": [
         "320x568",
@@ -76,8 +73,7 @@
         "375x667"
       ],
       "spot-the-muppet": [
-        "320x568",
-        "375x667"
+        "320x568"
       ],
       "stat-attack": [
         "320x568"
@@ -104,44 +100,64 @@
       ],
       "wrong-on-the-internet": [
         "320x568",
-        "375x667",
-        "390x844"
+        "375x667"
       ]
     },
     "aa": {
+      "angle-ace": [
+        "375x667 next",
+        "390x844 next"
+      ],
       "better-value": [
         "320x568",
         "375x667",
         "390x844"
+      ],
+      "boolean-blitz": [
+        "375x667 next",
+        "390x844 next"
       ],
       "chart-interrogator": [
         "320x568",
         "375x667"
       ],
       "circle-theorem-spotter": [
-        "320x568",
-        "375x667"
+        "375x667 next"
       ],
       "complex-converter": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ],
       "constructions-lab": [
         "320x568",
         "375x667",
         "390x844"
       ],
+      "coordinate-geometry-dash": [
+        "375x667 next",
+        "390x844 next"
+      ],
       "correlation-or-coincidence": [
-        "375x667"
+        "375x667",
+        "375x667 next"
       ],
       "curling-friction": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next",
+        "390x844 next"
       ],
       "equation-builder": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next"
+      ],
+      "estimation-golf": [
+        "375x667 next",
+        "390x844 next"
       ],
       "expectation-station": [
         "320x568",
@@ -164,14 +180,22 @@
         "390x844"
       ],
       "modular-battle": [
-        "320x568"
+        "320x568",
+        "375x667 next"
       ],
-      "partial-fractions-duel": [
-        "375x667"
+      "normal-navigator": [
+        "375x667 next",
+        "390x844 next"
       ],
       "probability-paradox": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next",
+        "390x844 next"
+      ],
+      "proof-builder": [
+        "375x667 next",
+        "390x844 next"
       ],
       "quadratic-factoriser": [
         "320x568",
@@ -181,14 +205,20 @@
       "screening-room": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ],
       "shape-shifter": [
         "375x667"
       ],
+      "spot-the-error": [
+        "375x667 next"
+      ],
       "spot-the-muppet": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next"
       ],
       "stat-attack": [
         "320x568",
@@ -200,7 +230,8 @@
       ],
       "terrible-advice": [
         "320x568",
-        "375x667"
+        "375x667",
+        "375x667 next"
       ],
       "test-the-claim": [
         "320x568",
@@ -210,6 +241,14 @@
       "think-of-a-number": [
         "320x568"
       ],
+      "trig-worms": [
+        "375x667 next",
+        "390x844 next"
+      ],
+      "truth-buster": [
+        "375x667 next",
+        "390x844 next"
+      ],
       "truth-will-set-you-free": [
         "320x568",
         "375x667",
@@ -218,12 +257,16 @@
       "word-problem-decoder": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ],
       "wrong-on-the-internet": [
         "320x568",
         "375x667",
-        "390x844"
+        "390x844",
+        "375x667 next",
+        "390x844 next"
       ]
     },
     "laptop": {
@@ -236,8 +279,7 @@
       ],
       "circle-theorem-spotter": [
         "1366x768 next",
-        "1280x720 next",
-        "1280x720 option"
+        "1280x720 next"
       ],
       "constructions-lab": [
         "1366x768 option",
@@ -278,9 +320,6 @@
       "gradient-hunter": [
         "1280x720 option"
       ],
-      "matrix-crunch": [
-        "1280x720 next"
-      ],
       "new-shapes": [
         "1366x768 next",
         "1366x768 option",
@@ -289,8 +328,7 @@
       ],
       "normal-navigator": [
         "1366x768 next",
-        "1280x720 next",
-        "1280x720 option"
+        "1280x720 next"
       ],
       "probability-paradox": [
         "1366x768 next",
@@ -307,9 +345,6 @@
         "1366x768 option",
         "1280x720 option",
         "1366x768 next",
-        "1280x720 next"
-      ],
-      "truth-buster": [
         "1280x720 next"
       ],
       "truth-will-set-you-free": [
@@ -345,41 +380,9 @@
     }
   },
   "sideways": {
-    "normal": {
-    },
+    "normal": {},
     "aa": {
-      "differentiation-duel": [
-        "320x568"
-      ],
       "factor-theorem": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ],
-      "maths-court": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ],
-      "quadratic-factoriser": [
-        "320x568"
-      ],
-      "spot-the-muppet": [
-        "320x568"
-      ],
-      "terrible-advice": [
-        "320x568",
-        "375x667",
-        "390x844"
-      ],
-      "truth-buster": [
-        "320x568",
-        "375x667"
-      ],
-      "word-problem-decoder": [
-        "320x568"
-      ],
-      "wrong-on-the-internet": [
         "320x568",
         "375x667",
         "390x844"

@@ -4289,5 +4289,323 @@
    "parts": 13,
    "each": 4
   }
+ ],
+ "wellington-scale-mushrooms": [
+  {
+   "a": 4,
+   "M": 300,
+   "b": 6,
+   "each": 75,
+   "answer": 450,
+   "miss": 200
+  },
+  {
+   "a": 4,
+   "M": 500,
+   "b": 5,
+   "each": 125,
+   "answer": 625,
+   "miss": 400
+  },
+  {
+   "a": 2,
+   "M": 570,
+   "b": 3,
+   "each": 285,
+   "answer": 855,
+   "miss": 380
+  },
+  {
+   "a": 6,
+   "M": 450,
+   "b": 10,
+   "each": 75,
+   "answer": 750,
+   "miss": 270
+  },
+  {
+   "a": 2,
+   "M": 360,
+   "b": 3,
+   "each": 180,
+   "answer": 540,
+   "miss": 240
+  },
+  {
+   "a": 2,
+   "M": 150,
+   "b": 5,
+   "each": 75,
+   "answer": 375,
+   "miss": 60
+  },
+  {
+   "a": 4,
+   "M": 180,
+   "b": 6,
+   "each": 45,
+   "answer": 270,
+   "miss": 120
+  },
+  {
+   "a": 6,
+   "M": 450,
+   "b": 9,
+   "each": 75,
+   "answer": 675,
+   "miss": 300
+  },
+  {
+   "a": 6,
+   "M": 120,
+   "b": 9,
+   "each": 20,
+   "answer": 180,
+   "miss": 80
+  }
+ ],
+ "wellington-oven-temperature": [
+  {
+   "C": 200,
+   "mult": 360,
+   "answer": 392,
+   "miss": 360,
+   "misses": [
+    {
+     "value": 430,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  },
+  {
+   "C": 190,
+   "mult": 342,
+   "answer": 374,
+   "miss": 342,
+   "misses": [
+    {
+     "value": 410,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  },
+  {
+   "C": 160,
+   "mult": 288,
+   "answer": 320,
+   "miss": 288,
+   "misses": [
+    {
+     "value": 350,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  },
+  {
+   "C": 210,
+   "mult": 378,
+   "answer": 410,
+   "miss": 378,
+   "misses": [
+    {
+     "value": 450,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  },
+  {
+   "C": 180,
+   "mult": 324,
+   "answer": 356,
+   "miss": 324,
+   "misses": [
+    {
+     "value": 390,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  },
+  {
+   "C": 220,
+   "mult": 396,
+   "answer": 428,
+   "miss": 396,
+   "misses": [
+    {
+     "value": 470,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  },
+  {
+   "C": 170,
+   "mult": 306,
+   "answer": 338,
+   "miss": 306,
+   "misses": [
+    {
+     "value": 370,
+     "title": "That&rsquo;s the rough rule, not the formula.",
+     "says": "Double it and add 30 gets you close in a hurry. Close is not good enough for Mrs Whisk&rsquo;s pastry: use the formula."
+    }
+   ]
+  }
+ ],
+ "wellington-bake-time": [
+  {
+   "W": 1.5,
+   "r": 15,
+   "f": 10,
+   "g": 1500,
+   "lots": 3,
+   "meat": 45,
+   "answer": 55,
+   "miss": 45
+  },
+  {
+   "W": 2,
+   "r": 10,
+   "f": 10,
+   "g": 2000,
+   "lots": 4,
+   "meat": 40,
+   "answer": 50,
+   "miss": 40,
+   "misses": [
+    {
+     "value": 30,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  },
+  {
+   "W": 1,
+   "r": 10,
+   "f": 15,
+   "g": 1000,
+   "lots": 2,
+   "meat": 20,
+   "answer": 35,
+   "miss": 20,
+   "misses": [
+    {
+     "value": 25,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  },
+  {
+   "W": 2,
+   "r": 20,
+   "f": 10,
+   "g": 2000,
+   "lots": 4,
+   "meat": 80,
+   "answer": 90,
+   "miss": 80,
+   "misses": [
+    {
+     "value": 50,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  },
+  {
+   "W": 2,
+   "r": 10,
+   "f": 20,
+   "g": 2000,
+   "lots": 4,
+   "meat": 40,
+   "answer": 60,
+   "miss": 40
+  },
+  {
+   "W": 2.5,
+   "r": 15,
+   "f": 20,
+   "g": 2500,
+   "lots": 5,
+   "meat": 75,
+   "answer": 95,
+   "miss": 75
+  },
+  {
+   "W": 1.5,
+   "r": 10,
+   "f": 10,
+   "g": 1500,
+   "lots": 3,
+   "meat": 30,
+   "answer": 40,
+   "miss": 30,
+   "misses": [
+    {
+     "value": 25,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  },
+  {
+   "W": 1.5,
+   "r": 20,
+   "f": 15,
+   "g": 1500,
+   "lots": 3,
+   "meat": 60,
+   "answer": 75,
+   "miss": 60,
+   "misses": [
+    {
+     "value": 45,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  },
+  {
+   "W": 2,
+   "r": 10,
+   "f": 5,
+   "g": 2000,
+   "lots": 4,
+   "meat": 40,
+   "answer": 45,
+   "miss": 40,
+   "misses": [
+    {
+     "value": 25,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  },
+  {
+   "W": 1.5,
+   "r": 20,
+   "f": 10,
+   "g": 1500,
+   "lots": 3,
+   "meat": 60,
+   "answer": 70,
+   "miss": 60,
+   "misses": [
+    {
+     "value": 40,
+     "title": "That&rsquo;s per kilogram, not per 500 g.",
+     "says": "The card says per 500 g. A kilogram is two lots of 500 g, so count the 500s."
+    }
+   ]
+  }
  ]
 }

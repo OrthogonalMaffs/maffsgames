@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,7 +48,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .progress-bar{height:100%;background:var(--teal);border-radius:3px;transition:width 0.3s}
 .hud-count{font-size:13px;color:var(--muted);font-weight:500}
 
-.screen{display:none;max-width:640px;margin:0 auto;padding:32px 24px;width:100%}.screen.active{display:block}
+.screen{display:none;margin:0 auto;padding:32px 24px;width:100%}.screen.active{display:block}
 .start-title{font-size:28px;font-weight:800;margin-bottom:8px;text-align:center}
 .start-sub{color:var(--muted);text-align:center;margin-bottom:32px;line-height:1.5}
 .section-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
@@ -75,7 +75,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Steps */
 .steps-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.step-card{font-family:var(--font-num);font-size:14px;padding:14px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;transition:all 0.15s;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+.step-card{width:100%;text-align:left;line-height:inherit;letter-spacing:inherit;word-spacing:inherit;font-family:var(--font-num);font-size:14px;padding:14px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;transition:all 0.15s;display:flex;gap:10px;align-items:flex-start;min-height:48px}
 .step-card:hover{background:var(--hover-bg);border-color:var(--hover-edge)}
 .step-card.correct-pick{background:var(--green-bg);border-color:var(--green);color:var(--green)}
 .step-card.correct-pick::after{content:' \2713';font-weight:800;margin-left:8px}
@@ -85,6 +85,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .step-card.reveal::after{content:' \2713';font-weight:800;margin-left:8px}
 .step-card.disabled{pointer-events:none;opacity:0.7}
 .step-num{font-weight:700;color:var(--muted);min-width:20px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
@@ -128,6 +129,13 @@ body.accessible{--aa-lh:1.6}   /* the page keeps its own 1.6 for blocks without 
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+/* EXIT-CONTROL (24 Dec 2026): in play on a phone the header row holds the exit button, the home link, Aa and the level;
+   the title is on the start screen (decimal-detective's and better-value's rule), so the row fits 320px in Aa too. */
+@media(max-width:480px){
+body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}
+body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
+.stage-exit-row.stage-exit-inline a.back-link{font-size:13px;min-width:0}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -161,6 +169,8 @@ body.accessible{--aa-lh:1.6}   /* the page keeps its own 1.6 for blocks without 
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Spot the Error"></script>
+<script src="../../schools/assets/stage-exit.js" data-game="#gameScreen" data-leave="exitGame" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -205,7 +215,8 @@ body.accessible{--aa-lh:1.6}   /* the page keeps its own 1.6 for blocks without 
   <div id="stagePill" class="stage-pill s1">Stage 1: Find the error</div>
   <div class="question-card" id="questionCard"></div>
   <div id="stageContent"></div>
-  <div id="explanationBox"></div>
+  <div class="vh" role="status" id="pickStatus"></div>
+  <div id="explanationBox" aria-live="polite"></div>
 </div>
 
 <div class="screen" id="resultsScreen">
@@ -408,6 +419,10 @@ function showScreen(name){
   MaffsLock.screen(document.querySelector('#startScreen.active, #gameScreen.active, #resultsScreen.active'));
 }
 
+// "← Exit game" (stage-exit.js, data-leave; EXIT-CONTROL, 24 Dec 2026): back to the start screen mid-game. Leaving is not
+// finishing: nothing is sent, submitted or recorded.
+function exitGame(){MaffsLock.newSession();showScreen('start')}
+
 function startGame(){
   MaffsLock.newSession();
   let pool=Q.filter(q=>q.level===currentLevel);
@@ -438,7 +453,7 @@ function showStage1(){
   const sc=$('stageContent');sc.innerHTML='';
   const list=document.createElement('div');list.className='steps-list';
   currentQ.steps.forEach(s=>{
-    const card=document.createElement('div');card.className='step-card';
+    const card=document.createElement('button');card.type='button';card.className='step-card';
     card.innerHTML='<span class="step-num">'+s.id+'.</span><span>'+escapeHtml(s.content)+'</span>';
     card.addEventListener('click',()=>handleStage1(card,s));
     list.appendChild(card);
@@ -454,11 +469,13 @@ function handleStage1(card,step){
   if(isCorrect){
     if(!MaffsLock.lock($('stageContent')))return;   // stage 1 is marked: no further pick counts
     card.classList.add('correct-pick');
+    $('pickStatus').textContent='Correct step. Now find the misread.';
     document.querySelectorAll('.step-card').forEach(c=>c.classList.add('disabled'));
     if(typeof mfg==='function')mfg('question_answered',{game_slug:'spot-the-error',level:currentLevel,question_id:currentQ.id,question_index:qIndex+1,correct:true,attempts:s1Attempts,mode:'stage1'});
     MaffsLock.timer(()=>showStage2(),600);
   }else{
     card.classList.add('incorrect-pick');
+    $('pickStatus').textContent=s1Attempts<2?'Wrong step. One more try.':'Wrong. The right step is marked.';
     MaffsLock.timer(()=>card.classList.remove('incorrect-pick'),300);
     // the second pick is a new decision: the second click of a double-click must not spend it (canon 7.6.0)
     if(s1Attempts<2)MaffsLock.fresh($('stageContent'));
@@ -488,11 +505,12 @@ function showStage2(){
   sorted.forEach(p=>{
     const esc=escapeHtml(p.phrase);
     const id='phrase_'+Math.random().toString(36).substr(2,6);
-    html=html.replace(esc,'<span class="phrase-tap" data-id="'+id+'" data-error="'+p.isError+'">'+esc+'</span>');
+    html=html.replace(esc,'<span class="phrase-tap" role="button" tabindex="0" data-id="'+id+'" data-error="'+p.isError+'">'+esc+'</span>');
   });
   zone.innerHTML=html;
   zone.querySelectorAll('.phrase-tap').forEach(el=>{
     el.addEventListener('click',()=>handleStage2(el));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handleStage2(el);}});
   });
   sc.appendChild(zone);
   MaffsLock.fresh(sc);   // stage 2: the click that ended stage 1 cannot tap a phrase
@@ -505,6 +523,7 @@ function handleStage2(el){
   if(isError){
     if(!MaffsLock.lock($('stageContent')))return;   // stage 2 is marked
     el.classList.add('correct-pick');
+    $('pickStatus').textContent='Correct.';
     document.querySelectorAll('.phrase-tap').forEach(p=>p.classList.add('disabled'));
     if(s1Attempts<=1&&s2Attempts<=1){questionPoints=2;fullMarksCount++;}
     else questionPoints=1;
@@ -513,6 +532,7 @@ function handleStage2(el){
     showExplanation(()=>nextQuestion());
   }else{
     el.classList.add('incorrect-pick');
+    $('pickStatus').textContent=s2Attempts<2?'Wrong phrase. One more try.':'Wrong. The misread phrase is marked.';
     MaffsLock.timer(()=>el.classList.remove('incorrect-pick'),300);
     if(s2Attempts<2)MaffsLock.fresh($('stageContent'));
     if(s2Attempts>=2){
@@ -539,6 +559,7 @@ function showExplanation(callback){
 }
 
 function nextQuestion(){
+  $('pickStatus').textContent='';
   $('questionCard').classList.add('fade-out');
   $('stageContent').classList.add('fade-out');
   $('explanationBox').innerHTML='';

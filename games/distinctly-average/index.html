@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -81,7 +81,7 @@ body {
 .a11y-toggle { flex-shrink: 0; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 6px; width: 44px; height: 44px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .a11y-toggle.active, .a11y-toggle:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
-.game-area { width: 100%; max-width: 720px; padding: 22px 18px 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.game-area { width: 100%; padding: 22px 18px 48px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 
 .scorebar { display: flex; justify-content: space-between; width: 100%; background: var(--surface); border-radius: 14px; padding: 14px 22px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
 .score-item { text-align: center; }
@@ -231,6 +231,10 @@ body.accessible .q-prompt { font-size: 1.1em; }
 }
 .correct::after { content: ' \2713'; font-size: 0.85em; opacity: 0.8; }
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
+@media (max-width:360px){body.accessible .header{gap:3px;padding-left:3px;padding-right:3px}body.accessible .stage-exit-row a.back-link{font-size:.72rem;letter-spacing:0}body.accessible .header-level{padding:2px 3px}}
+/* In play on a phone the exit row takes the header; the title is on the start screen. */
+@media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level{display:none}}
+@media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -259,12 +263,14 @@ body.accessible .q-prompt { font-size: 1.1em; }
 <script src="../../schools/assets/options.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Distinctly Average"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
 
 <div class="header">
-  <a href="../../" class="back">&larr; Back</a>
+  <a href="../../" class="back back-link">&larr; Back</a>
   <div class="header-divider"></div>
   <h1 class="header-title">Distinctly Average</h1>
   <span class="header-level" id="headerLevel">Foundation</span>
@@ -1293,6 +1299,15 @@ function promptFor(item) {
    temporal-dead-zone error that halts the whole script). */
 window.DA_PROMPTS = { ks3: KS3_POOL.map(it => promptFor(it)), gcse: GCSE_POOL.map(it => promptFor(it)) };
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  MaffsLock.newSession();
+  MaffsNext.clear(document.getElementById('nextMount'));
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').style.display = 'none';
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame() {
   MaffsLock.newSession();
   const pool = poolFor(currentLevel);
@@ -1300,7 +1315,7 @@ function startGame() {
   score = 0; correctCount = 0; qIndex = 0;
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').style.display = 'none';
-  document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('visible', 'active');   // stage-exit.js shows its button while this is .active
   document.getElementById('score').textContent = '0';
   mfg('game_started', { game_slug: SLUG, level: currentLevel });
   loadQuestion();
@@ -1491,7 +1506,7 @@ function checkAnswer(selectedVal, btnEl) {
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 function endGame() { finishGame(); }
 const finishGame = MaffsLock.finishOnce(function () {
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').style.display = 'block';
   document.getElementById('finalScore').textContent = String(score);
   document.getElementById('goDetail').textContent = correctCount + ' out of ' + sessionQuestions.length + ' correct';

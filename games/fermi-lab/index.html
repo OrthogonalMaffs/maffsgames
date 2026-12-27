@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,7 +46,7 @@ body { background:var(--bg); font-family:var(--font-text); color:var(--text); mi
 .game-title span { color:var(--accent); }
 
 /* Container */
-.container { width:100%; max-width:760px; padding:20px; flex:1; display:flex; flex-direction:column; gap:16px; }
+.container { width:100%; padding:20px; flex:1; display:flex; flex-direction:column; gap:16px; }
 
 /* Screens */
 .screen { display:none; flex-direction:column; gap:16px; }
@@ -220,6 +220,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+/* EXIT-CONTROL: in Aa on a phone the header's back link was one short link; with Exit game beside Games the pair is wider than the header holds, so in play the header keeps Exit game only, smaller (Games is on the start and results screens). */
+@media (max-width:420px){body.accessible:has(#gameScreen.active) .stage-exit-row a.back-link{display:none}body.accessible .stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -246,6 +248,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Fermi Lab"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -297,6 +301,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="question-card">
       <div class="question-text" id="questionText"></div>
     </div>
+    <div id="stepAnnounce" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
     <div class="chain-container" id="chainContainer"></div>
     <div class="chain-submit-row">
       <button class="chain-submit-btn" id="chainSubmitBtn" onclick="submitChain()" disabled>Calculate Estimate</button>
@@ -710,7 +715,7 @@ function loadQuestion() {
     html += '<div class="step-header"><div class="step-label">' + escapeHtml(step.label) + '</div>';
     html += '<div class="step-light" id="light-' + i + '"></div></div>';
     html += '<div class="step-input-row">';
-    html += '<input type="text" class="step-input" id="input-' + i + '" placeholder="Your estimate" inputmode="decimal" onkeydown="handleStepKey(event,' + i + ')">';
+    html += '<input type="text" class="step-input" id="input-' + i + '" aria-label="Your estimate, step ' + (i + 1) + '" placeholder="Your estimate" inputmode="decimal" onkeydown="handleStepKey(event,' + i + ')">';
     if (step.unit) html += '<span class="step-unit">' + escapeHtml(step.unit) + '</span>';
     html += '<button class="step-submit-btn" id="submitBtn-' + i + '" onclick="submitStep(' + i + ')">Lock</button>';
     html += '</div>';
@@ -737,6 +742,11 @@ function handleStepKey(e, idx) {
   if (e.key === 'Enter') submitStep(idx);
 }
 
+// The step's light is colour only: a screen reader hears it from a region nobody sees (SCREEN-READER, canon 7.6.3).
+function announceStep(idx, light) {
+  document.getElementById('stepAnnounce').textContent = 'Step ' + (idx + 1) + ': ' + light;
+}
+
 function submitStep(idx) {
   if (stepValues[idx] !== null) return;   // a step is locked once: Enter and a click on Lock no longer count it twice
   var input = document.getElementById('input-' + idx);
@@ -753,6 +763,7 @@ function submitStep(idx) {
   // Update UI
   var lightEl = document.getElementById('light-' + idx);
   lightEl.className = 'step-light ' + light;
+  announceStep(idx, light);
   input.disabled = true;
   input.style.borderColor = light === 'green' ? 'var(--correct)' : light === 'amber' ? 'var(--amber)' : 'var(--wrong)';
   document.getElementById('submitBtn-' + idx).disabled = true;
@@ -770,6 +781,7 @@ function skipStep(idx) {
 
   var lightEl = document.getElementById('light-' + idx);
   lightEl.className = 'step-light skipped';
+  announceStep(idx, 'skipped');
   var input = document.getElementById('input-' + idx);
   input.value = formatNum(step.reference);
   input.disabled = true;
@@ -1030,6 +1042,9 @@ function finishDaily() {
   note.textContent = 'Today\u2019s Fermi: within \u00d7' + factor.toFixed(1) + ' \u00b7 follow-up ' + marks + '/10. Closer ranks higher; ties go to the follow-up marks, then to whoever answered first.';
   if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore('fermi-lab', 'day-' + d.date, sc, 1).catch(function(){});
 }
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+function exitGame() { MaffsLock.newSession(); backToStart(); }
 
 function backToStart() {
   showScreen('startScreen');

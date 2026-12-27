@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -77,6 +77,8 @@
     transition: color 0.15s;
   }
   .back:hover { color: var(--text); }
+  @media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
+  @media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 
   .header-divider {
     width: 1px;
@@ -107,7 +109,6 @@
   /* ── Game area ── */
   .game-area {
     width: 100%;
-    max-width: 760px;
     padding: 24px 20px 48px;
     display: flex;
     flex-direction: column;
@@ -208,6 +209,7 @@
   .bracket-sign { color: var(--muted); }
 
   .bracket-num {
+    background: none; border: 0; padding: 0; font: inherit; line-height: inherit;
     color: var(--navy);
     min-width: 24px;
     text-align: center;
@@ -699,12 +701,14 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 <script src="../../schools/assets/keypad.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Quadratic Factoriser"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
 
 <div class="header">
-  <a href="../../" class="back">&larr; Back</a>
+  <a href="../../" class="back back-link">&larr; Back</a>
   <div class="header-divider"></div>
   <div class="header-title">Quadratic Factoriser</div>
   <span class="header-level" id="headerLevel">GCSE</span>
@@ -744,17 +748,17 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
           <div class="bracket">
             <span class="bracket-var">x</span>
             <span class="bracket-sign" id="sign1">+</span>
-            <span class="bracket-num" id="num1" onclick="startEditing(1)">?</span>
+            <span id="num1Name" hidden>Number in the first bracket</span><button type="button" class="bracket-num" id="num1" aria-labelledby="num1Name num1" onclick="startEditing(1)">?</button>
           </div>
           <div class="times-symbol">&times;</div>
           <div class="bracket">
             <span class="bracket-var">x</span>
             <span class="bracket-sign" id="sign2">+</span>
-            <span class="bracket-num" id="num2" onclick="startEditing(2)">?</span>
+            <span id="num2Name" hidden>Number in the second bracket</span><button type="button" class="bracket-num" id="num2" aria-labelledby="num2Name num2" onclick="startEditing(2)">?</button>
           </div>
         </div>
         <div class="hint-chips" id="hintChips"></div>
-        <div class="feedback" id="feedback"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="hint-text" id="hintText"></div>
         <div class="next-mount" id="nextMount"></div>
       </div>
@@ -1252,6 +1256,16 @@ function selectNum(n) {
   gcseShowTarget();
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame() {
   MaffsLock.newSession();
   score = 0; correctCount = 0; qIndex = 0;
@@ -1260,6 +1274,7 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
   mfg('game_started', { game_slug: SLUG, level: GA_LEVEL, mode: currentLevel });
   window._qfAbandoned = true;
   if (!window._qfBeforeUnloadSet) {
@@ -1446,7 +1461,7 @@ function hfRenderStep() {
       ${reduced}
       <div class="hf-step-label">Step ${hfStep + extra} of ${6 + extra}</div>
       <div id="hfStepBody">${stepHtml}</div>
-      <div class="hf-feedback" id="hfFeedback"></div>
+      <div class="hf-feedback" id="hfFeedback" aria-live="polite"></div>
       <div class="next-mount" id="hfNextMount"></div>
     </div>`;
   MaffsLock.fresh(hfPanel());   // a new step: a double-click on the last one cannot pick here
@@ -1666,17 +1681,17 @@ function hfRenderIndependent() {
       <div class="q-label">Factorise</div>
       <div class="hf-quadratic">${tex(formatQuadratic(currentQ.b, currentQ.c, currentQ.a))}</div>
       <div class="hf-picker-row" id="hfIndepRow">
-        ${isHcf ? `<span class="hf-slot" data-slot="k" onclick="hfIndepEdit('k')">k=?</span>` : ''}
-        <span>(</span><span class="hf-slot" data-slot="p" onclick="hfIndepEdit('p')">?</span><span>x</span>
-        <span class="hf-slot" data-slot="q" onclick="hfIndepEdit('q')">?</span><span>)(</span>
-        <span class="hf-slot" data-slot="r" onclick="hfIndepEdit('r')">?</span><span>x</span>
-        <span class="hf-slot" data-slot="s" onclick="hfIndepEdit('s')">?</span><span>)</span>
+        ${isHcf ? `<span id="hfName-k" hidden>Blank k</span><button type="button" class="hf-slot" id="hfSlot-k" data-slot="k" aria-labelledby="hfName-k hfSlot-k" onclick="hfIndepEdit('k')">k=?</button>` : ''}
+        <span>(</span><span id="hfName-p" hidden>Blank p</span><button type="button" class="hf-slot" id="hfSlot-p" data-slot="p" aria-labelledby="hfName-p hfSlot-p" onclick="hfIndepEdit('p')">?</button><span>x</span>
+        <span id="hfName-q" hidden>Blank q</span><button type="button" class="hf-slot" id="hfSlot-q" data-slot="q" aria-labelledby="hfName-q hfSlot-q" onclick="hfIndepEdit('q')">?</button><span>)(</span>
+        <span id="hfName-r" hidden>Blank r</span><button type="button" class="hf-slot" id="hfSlot-r" data-slot="r" aria-labelledby="hfName-r hfSlot-r" onclick="hfIndepEdit('r')">?</button><span>x</span>
+        <span id="hfName-s" hidden>Blank s</span><button type="button" class="hf-slot" id="hfSlot-s" data-slot="s" aria-labelledby="hfName-s hfSlot-s" onclick="hfIndepEdit('s')">?</button><span>)</span>
       </div>
       <div class="picker-editing" id="hfIndepEditing">Tap a number for p</div>
       <div class="num-grid" id="hfIndepGrid"></div>
       <button class="check-btn" id="hfIndepCheckBtn" onclick="hfIndepCheck()">Check Factorisation</button>
       <button class="hf-show-method" onclick="hfShowMethod()">Show me the method</button>
-      <div class="hf-feedback" id="hfFeedback"></div>
+      <div class="hf-feedback" id="hfFeedback" aria-live="polite"></div>
       <div class="next-mount" id="hfNextMount"></div>
     </div>`;
   hfBuildIndepGrid();
@@ -1764,12 +1779,12 @@ function renderFormulaQuestion() {
       <div class="q-label">Solve (type a repeated root twice)</div>
       <div class="quadratic" id="formulaQuadratic">${tex(formatQuadratic(b, c, a) + ' = 0')}</div>
       <div class="formula-inputs">
-        <input type="text" inputmode="text" class="formula-input" id="fRoot1" placeholder="x₁" autocomplete="off">
-        <input type="text" inputmode="text" class="formula-input" id="fRoot2" placeholder="x₂" autocomplete="off">
+        <input type="text" inputmode="text" class="formula-input" id="fRoot1" aria-label="First solution" placeholder="x₁" autocomplete="off">
+        <input type="text" inputmode="text" class="formula-input" id="fRoot2" aria-label="Second solution" placeholder="x₂" autocomplete="off">
       </div>
       <div id="fKeypad"></div>
       <button type="button" class="no-real-btn" id="noRealBtn" onclick="submitNoReal()">No real solutions</button>
-      <div class="feedback" id="fFeedback"></div>
+      <div class="feedback" id="fFeedback" aria-live="polite"></div>
       <div class="hint-text" id="fHintText"></div>
       <div class="next-mount" id="fNextMount"></div>
     </div>
@@ -1864,7 +1879,7 @@ function submitFormulaAnswer(n1, n2, saidNoReal) {
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 function endGame() { finishGame(); }
 const finishGame = MaffsLock.finishOnce(function () {
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   document.getElementById('finalScore').textContent = score;
   const total = sessionQuestions.length;

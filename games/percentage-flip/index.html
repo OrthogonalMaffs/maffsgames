@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,18 +24,19 @@
 :root{--accent:#be185d;--accent-dim:#fce7f3;--on-accent:#ffffff;--card-back:#312e81}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.header{width:100%;max-width:640px;padding:.6rem 1rem 0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.header{width:100%;max-width:var(--game-width);padding:.6rem 1rem 0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:.9rem}
 .back:hover{color:var(--text)}
+@media (max-width:480px){body:has(#mainGame.active) .header .title{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
 .title{font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.15;margin-left:auto;margin-right:auto}
-.game-area{width:100%;max-width:640px;padding:1rem;flex:1;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.game-area{width:100%;padding:1rem;flex:1;display:flex;flex-direction:column;align-items:center;gap:1rem}
 .scorebar{display:flex;justify-content:space-between;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem 1.4rem}
 .score-item{text-align:center}
 .score-label{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .score-val{font-family:var(--font-num);font-size:1.3rem;font-weight:700;color:var(--text);margin-top:.2rem}
 
 /* Card flip */
-.card-scene{width:100%;max-width:340px;height:190px;perspective:800px;cursor:pointer;margin:0 auto}
+.card-scene{display:block;border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;word-spacing:inherit;width:100%;max-width:340px;height:190px;perspective:800px;cursor:pointer;margin:0 auto}
 .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s ease}
 .card.flipped{transform:rotateY(180deg)}
 .card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.8rem}
@@ -149,11 +150,13 @@ body.accessible .score-val,body.accessible .answer,body.accessible .answer-input
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Percentage Flip"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
 <div class="header">
-  <a href="../../" class="back">← Back</a>
+  <a href="../../" class="back back-link">← Back</a>
   <h1 class="title">Percentage Flip</h1>
   <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 </div>
@@ -181,18 +184,18 @@ body.accessible .score-val,body.accessible .answer,body.accessible .answer-input
   <div class="main-game" id="mainGame">
     <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
 
-    <div class="card-scene" data-maffs-lock-skip onclick="flipCard()">
+    <button type="button" class="card-scene" data-maffs-lock-skip onclick="flipCard()" aria-label="Reveal the answer" aria-describedby="questionText">
       <div class="card" id="card">
         <div class="card-face card-front">
           <div class="hint">Tap to reveal</div>
           <div class="question" id="questionText">What is 50% of 80?</div>
         </div>
-        <div class="card-face card-back">
+        <div class="card-face card-back" aria-hidden="true">
           <div class="answer" id="answerText">40</div>
           <div class="workings" id="workingsText"></div>
         </div>
       </div>
-    </div>
+    </button>
     <div class="tap-hint" id="tapHint">Enter your answer below, then tap card to reveal</div>
 
     <div class="answer-area">
@@ -202,7 +205,7 @@ body.accessible .score-val,body.accessible .answer,body.accessible .answer-input
         <button class="btn btn-primary" onclick="checkAnswer()">Check</button>
         <button class="btn btn-skip" onclick="skipQ()">Skip</button>
       </div>
-      <div class="feedback" id="feedback"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
       <div id="nextMount"></div>
     </div>
   </div>
@@ -434,6 +437,17 @@ function unmarked(result, raw, q) {
   fb.className = 'feedback';
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  MaffsLock.clearTimers();
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame() {
   score = 0; qNum = 0; correct = 0;
   MaffsLock.newSession();
@@ -441,6 +455,7 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
 
   window._ggAbandoned=true;
   if(!window._ggUnloadBound){window._ggUnloadBound=true;window.addEventListener('beforeunload',function(){if(window._ggAbandoned)mfg('game_abandoned',{game_slug:'percentage-flip',level:gameLevel,questions_answered:qNum});});}
@@ -496,6 +511,8 @@ function record(isCorrect, typed, fromFlip) {
 function showBack(on) {
   flipped = on;
   document.getElementById('card').classList.toggle('flipped', on);
+  document.querySelector('.card-back').setAttribute('aria-hidden', String(!on));
+  document.querySelector('.card-scene').setAttribute('aria-label', on ? 'Show the question' : 'Reveal the answer');
 }
 
 // Tapping the card: with nothing typed it reveals the answer and the question counts wrong; with an answer typed, that
@@ -531,7 +548,7 @@ function skipQ() { MaffsLock.clearTimers(); qNum++; loadQuestion(); }
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endGame = MaffsLock.finishOnce(function () {
   window._ggAbandoned=false;
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   MaffsLock.screen(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent = score;

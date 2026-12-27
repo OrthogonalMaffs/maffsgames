@@ -134,6 +134,9 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .hint-btn:hover{background:color-mix(in srgb,var(--slate) 10%,transparent);border-color:var(--accent);color:var(--accent)}
 .hint-btn.visible{display:inline-block;animation:fadeIn .3s}
 .hint-reveal{margin-top:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.82rem;line-height:1.5;background:color-mix(in srgb,var(--slate) 8%,transparent);border:1px solid var(--slate);color:var(--slate);animation:fadeIn .25s}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). In play the HUD carries Exit and Games, so the header row (a second back link, 44px tall) is hidden. */
+body:has(#gameScreen.active) .stage-exit-row{display:none}
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -170,6 +173,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 -->
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Growth and Decay"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#gameScreen"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -748,23 +753,23 @@ function loadSQ(q){
     for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
     let html=`<div class="sq-label">${sqLabel}</div><div class="sq-prompt">${sq.prompt}</div><div class="mcq-grid">`;
     opts.forEach((o,i)=>{html+=`<button class="mcq-btn" id="mcq${i}" onclick="checkMCQ(${i},${o.correct})">${o.text}</button>`;});
-    html+=`</div><div id="sqFb"></div>`;
+    html+=`</div><div id="sqFb" aria-live="polite"></div>`;
     panel.innerHTML=html;
     // Store for highlighting
     panel._opts=opts;
   } else if(sqNum===4){
     let html=`<div class="sq-label">${sqLabel}</div><div class="sq-prompt">${sq.prompt}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" placeholder="Answer">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" aria-label="Your answer" placeholder="Answer">`;
     html+=`<button class="check-btn" onclick="checkSQ4()">Check</button>`;
     html+=`<button class="hint-btn" id="hintBtn" onclick="useHint(4)">Hint (−${G.hintPenalty} pts)</button>`;
-    html+=`<div id="sqFb"></div><div id="hintBox"></div>`;
+    html+=`<div id="sqFb" aria-live="polite"></div><div id="hintBox"></div>`;
     panel.innerHTML=html;
   } else {
     let html=`<div class="sq-label">${sqLabel}</div><div class="sq-prompt">${sq.prompt}</div>`;
-    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" placeholder="Answer">`;
+    html+=`<input type="text" inputmode="decimal" class="num-input" id="sqInput" aria-label="Your answer" placeholder="Answer">`;
     html+=`<button class="check-btn" onclick="checkNumSQ(${sqNum})">Check</button>`;
     html+=`<button class="hint-btn" id="hintBtn" onclick="useHint(${sqNum})">Hint (−${G.hintPenalty} pts)</button>`;
-    html+=`<div id="sqFb"></div><div id="hintBox"></div>`;
+    html+=`<div id="sqFb" aria-live="polite"></div><div id="hintBox"></div>`;
     panel.innerHTML=html;
   }
   if(sqNum!==2)MaffsAnswer.moneyInput($('sqInput'),sqCur(sq));   // a money answer: the £ inside its box (MONEY-ANSWERS)
@@ -947,6 +952,8 @@ const endGame=MaffsLock.finishOnce(function(){
 });
 
 function showMenu(){$('resultsScreen').classList.remove('active');$('gameScreen').classList.remove('active');$('menuScreen').classList.add('active'); MaffsLock.screen($('menuScreen'));}
+// EXIT-CONTROL: the stage-exit button leaves to the menu; leaving is not finishing, so stop the clock and record nothing.
+function exitGame(){clearInterval(G.timerInterval);MaffsLock.newSession();showMenu()}
 
 window.addEventListener('DOMContentLoaded',()=>{parseURL();});
 // The scientific calculator (powers, ln, e^x): answers stay typed in each sub-question's own box, which is

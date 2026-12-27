@@ -175,6 +175,8 @@ body.accessible p,body.accessible .fb{line-height:2;max-width:65ch}
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -204,6 +206,8 @@ body.accessible p,body.accessible .fb{line-height:2;max-width:65ch}
 <script src="../../schools/assets/keypad.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Simultaneous Solver"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -874,6 +878,8 @@ var EqTiles = (function () {
   var level = 'gcse', stageKey = 'stage1', st = STAGES.stage1, pool = [], qIdx = 0, total = 0, marks = 0, maxMarks = 0,
     allRight = 0, q = null, state = 'menu', stepNo = 0, kp = null, P = null;
 
+  // EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so record nothing.
+  window.exitGame = function () { clearAll(); state = 'menu'; showS('menu'); };   // as restart() does
   function showS(id) { document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); }); $(id).classList.add('active'); MaffsLock.screen($(id)); }
   function scored(steps) { return steps.filter(function (s) { return s !== 'letter'; }).length; }
   function mode() { return level === 'alevel' ? 'choice' : stageKey; }

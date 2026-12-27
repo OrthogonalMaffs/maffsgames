@@ -7,6 +7,7 @@
     python scripts/merge-pr.py <number> --override "<Jon's ruling and date>"
     python scripts/merge-pr.py <number> --watch --wait 3600  # merge, then watch main's run on the squash commit
     python scripts/merge-pr.py <number> --head <sha> ...     # judge nothing until GitHub reports <sha> as the PR's head
+    python scripts/merge-pr.py <number> --await-approval --watch --wait 14400   # a Shared PR: wait for "#N approved", then merge
     python scripts/merge-pr.py --watch-main [<sha>] [--wait <s>]   # watch main's run on <sha> (default: main's newest merge)
     python scripts/merge-pr.py --selftest                    # recorded API fixtures; no network
 
@@ -42,8 +43,9 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
       read, (b') refuses and this adds nothing (under --override, which waives (b'), it refuses itself). GitHub's
       "require branches to be up to date" setting is not used: the bots commit to main with a skip marker several times
       a day (daily.json, answer counts, CI timings, REGISTER, handover archives) and it would force a re-run after each.
-  (b) main's check-site runs, counting only a push to main or a manual run on main (a pull request run is not main's full
-      run; the nightly manual run is one): none is queued or in progress, and the newest completed one is
+  (b) main's check-site runs: the push run of the commit judged (b'), or its manual run on main only when it has no
+      push run (MERGE-GUARD-NIGHT, 27 Dec 2026; a red or running full run beside a push run is (b'')'s to judge; a pull
+      request run is not main's run): none is queued or in progress, and the newest completed one is
       a success, AND every job of that run has finished and none failed (a run can read "completed success" in the
       list while GitHub's job records are still open, so the run's own status is not trusted alone): jobs are read
       from actions/runs/<id>/jobs, all pages, latest attempt; success, skipped and neutral pass; a job queued or in
@@ -54,7 +56,7 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
 
   (b') the run judged is main's newest MERGE's own (GATE-FIX, Jon 2 Nov 2026): the newest commit on main that is not a
       bot skip-marker commit (github-actions[bot]'s REGISTER, timings and answer-counts commits) must have its own
-      check-site run (push or manual), completed and green as above. A merge with no run is NOT green: #631's squash
+      check-site run (its push run; a manual one only when it has no push run), completed and green as above. A merge with no run is NOT green: #631's squash
       message carried a skip marker, GitHub started no run on main, and the guard went on judging the run before it.
       MERGE-GUARD-QUEUE (14 Dec 2026): LANE-FLOW lets either lane commit to docs/queue/ on main with a skip marker, so
       such a commit by a person has no run either. (b') and (a'') pass over a skip-marker commit whose files, read from
@@ -63,7 +65,9 @@ The guard, from the GitHub REST API through `gh api` (the credentials the lanes 
   (b'') the nightly (CI-SPEED, 15 Dec 2026, Amendment 1): a push to main now checks only what it changed, so the full run is
       the nightly (the 01:47 UTC schedule, and optionally a workflow_dispatch on main from Project Claude's scheduled task; each counts the
       same). Refused while main's newest COMPLETED full run is failure, cancelled or timed out and no newer one passed,
-      naming its failed jobs; a newer green full run clears it (it is then the newest). A full run being re-run (attempt 2,
+      naming its failed jobs; a newer green full run clears it (it is then the newest). The full runs are those the filtered
+      listing shows plus the manual runs on main's newest merge, read directly (MERGE-GUARD-NIGHT: the listing can lag,
+      and (b) no longer judges a manual run that has a push run beside it). A full run being re-run (attempt 2,
       not finished) is waited on. The one start-up rerun applies to it as to a PR's run. If no full run has completed in the
       last 36 hours (or ever) it prints "warning: ..." naming the newest, and merges. --override waives it with (b).
   (c) the squash message it builds has GitHub's skip markers disarmed (GATE-FIX): the PR's title and body become the
@@ -127,6 +131,7 @@ rather than by a red Gate or red main:
       bounds the wait for it to finish. --watch-main has no grace.
 """
 import argparse
+import base64
 import calendar
 import json
 import re
@@ -424,9 +429,11 @@ def newest_merge(api, runs=None, queue=True):
     return None, "no commit on main in the last 50 that is not a bot skip-marker commit"
 
 
-def check_main(api, merge_of=newest_merge, jobs_of=run_jobs):
+def check_main(api, merge_of=newest_merge, jobs_of=run_jobs, push_first=True):
     """(b) -> (ok, why, run). Never guesses: an unfinished run or job, or no run at all, is not green; nor is a merge
-    with no run of its own (b'). A Transient read is raised, not judged: the guard counts it as not finished."""
+    with no run of its own (b'). The merge is judged by its push run, and by a manual run only when it has none
+    (MERGE-GUARD-NIGHT: a red nightly on the same commit is check_nightly()'s, which a newer green full run clears).
+    A Transient read is raised, not judged: the guard counts it as not finished. push_first=False is the planted fault."""
     sha, why = merge_of(api)
     if sha is None:
         return False, why, None
@@ -434,6 +441,8 @@ def check_main(api, merge_of=newest_merge, jobs_of=run_jobs):
     if not own:
         return False, ("main's newest merge %s has no check-site run of its own (push or manual): not green. A skip marker "
                        "in its message stops the push run; start one by hand (workflow_dispatch on main)" % sha[:7]), None
+    if push_first:
+        own = [r for r in own if r["event"] == "push"] or own
     going = [r for r in own if r["status"] != "completed"]
     if going:
         r = going[0]
@@ -469,17 +478,23 @@ def full_runs(api, event):
     return sorted(runs, key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
 
 
-def check_nightly(api, jobs_of=run_jobs, now=None):
+def check_nightly(api, jobs_of=run_jobs, now=None, direct=True):
     """(b'') -> (ok, why, run). CI-SPEED, 15 Dec 2026 (Amendment 1): a push to main now checks only what it changed, so the
     nightly full run is what catches the rest (started at 01:47 UK by Project Claude's scheduled task, a workflow_dispatch on
     main; a schedule run counts the same), and a red one must not be missed. Refused while main's newest COMPLETED full
     check-site run (workflow_dispatch or schedule) failed (failure, cancelled or timed out): a newer green full run is then the
     newest, so it clears it. A full run being re-run (attempt 2 not finished) is waited on. Green: passes. If no full run has
     completed in the last 36 hours (or ever), it passes and `why` starts "warning:", for the guard to print. A Transient read
-    is raised, not judged. `run` is the red run, for the guard's one start-up rerun."""
+    is raised, not judged. `run` is the red run, for the guard's one start-up rerun. The manual runs on main's newest
+    merge are read through its check runs as well as the listing, which can lag by hours (MERGE-GUARD-NIGHT);
+    direct=False is the planted fault: the listing alone."""
     now = time.time() if now is None else now
-    full = sorted(full_runs(api, "schedule") + full_runs(api, "workflow_dispatch"),
-                  key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
+    full = full_runs(api, "schedule") + full_runs(api, "workflow_dispatch")
+    merge = newest_merge(api)[0] if direct else None
+    if merge:
+        own = {r["id"]: r for r in main_runs(api, merge) if r["event"] == "workflow_dispatch"}
+        full = list(own.values()) + [r for r in full if r["id"] not in own]   # the run's own record beats the listing's
+    full = sorted(full, key=lambda r: _when(r.get("created_at")) or 0, reverse=True)
     if full and full[0].get("status") != "completed" and int(full[0].get("run_attempt") or 1) > 1:
         return False, "main's full run %s is being re-run (attempt %s), not finished" % (full[0]["id"], full[0].get("run_attempt")), None
     done = [r for r in full if r.get("status") == "completed"]
@@ -1167,6 +1182,142 @@ def watch_main(api, sha, wait=0, state=watch_state, sleep=time.sleep, clock=time
         if log:
             log("waiting: main %s: %s" % (sha[:7], detail))
         sleep(min(POLL_S, limit - elapsed))
+
+
+APPROVAL_POLL_S = 600           # AWAIT-APPROVAL: how often docs/queue/decisions.md is read
+APPROVAL_WAIT_S = 4 * 3600      # ... and for how long when --wait is not given
+DECISIONS = "docs/queue/decisions.md"
+_NUM_AFTER = re.compile(r"#\d+")
+
+
+def approval_verdict(text, number, head, carries=None):
+    """AWAIT-APPROVAL (Jon, 23 Dec 2026). -> ("approved" | "stop" | None, the line) for PR `number` at `head`, read from
+    decisions.md as Project Claude writes it: newest entry first, so the first line that rules on the PR is the verdict.
+    Only a section whose heading names Project Claude rules (a lane's "awaiting #N approved" is a request, not a ruling).
+    A ruling is "#N approved" (also "#N (NAME) approved") or "#N: stop" / "#N stops" / "#N not approved" at the start of
+    its sentence: not inside quotation marks, not after awaiting/until/once/when/if, and "#N" never matches "#NN".
+    "approved at <sha>" counts only if <sha> is the head's (an approval for an older head is no approval for this one);
+    "for the head that merges main in" counts at any head; a bare "#N approved" counts.
+    APPROVAL-CARRY (27 Dec 2026): an older head's approval also counts when carries(<sha>) says nothing has changed since
+    but merges of main (approval_carries()). Rulings are read newest first, so a newer stop still wins."""
+    n = r"#%d(?!\d)" % number
+    ruling = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            ruling = "Project Claude" in line
+        if not ruling:
+            continue
+        for m in re.finditer(n, line):
+            before = line[max(0, m.start() - 60):m.start()]
+            if re.search(r"[\"\u201c\u2018'`]\s*$", before) or re.search(
+                    r"\b(awaiting|await|until|once|when|if|before|after)\b[^.;:]*$", before, re.I):
+                continue
+            rest = line[m.start():]
+            nxt = _NUM_AFTER.search(rest, 1)
+            seg = rest[:nxt.start()] if nxt else rest
+            if re.match(n + r"\)?\s*[:,;-]?\s*(\([^)]*\)\s*)?(stop\b|stops\b|stopped\b|not approved|is not approved|rejected)",
+                        seg, re.I):
+                return "stop", line.strip()
+            ap = re.match(n + r"[^;.\n]{0,60}?\bapproved\b", seg)
+            if not ap or re.search(r"\b(not|never|until|if|when)\b", ap.group(0)):
+                continue
+            after = seg[ap.end():]
+            if re.search(r"head that merges main in", after, re.I):
+                return "approved", line.strip()
+            sha = re.search(r"\b(?:at|head|sha)\s+([0-9a-f]{7,40})\b", after)
+            if sha and head and not (head.lower().startswith(sha.group(1)) or sha.group(1).startswith(head.lower())):
+                if carries is None or not carries(sha.group(1)):
+                    continue   # an older head's approval
+                return "approved", "%s (carried from %s to head %s: only merges of main since)" % (
+                    line.strip(), sha.group(1)[:8], head[:8])
+            return "approved", line.strip()
+    return None, ""
+
+
+def decisions_text(api):
+    """decisions.md as it stands on main, by the REST contents API (never GraphQL)."""
+    r = api("GET", "%s/contents/%s?ref=main" % (R, DECISIONS))
+    if r.get("encoding") != "base64" or "content" not in r:
+        raise Refused("%s could not be read from main (no base64 content)" % DECISIONS)
+    return base64.b64decode(r["content"]).decode("utf-8")
+
+
+CARRY_EXEMPT = ("docs/handover/", "docs/queue/")   # APPROVAL-CARRY: entries that change in every merge of main
+CARRY_MAX_FILES = 300                               # the compare API lists no more; a longer list cannot be read whole
+
+
+def approval_carries(api, approved, head, skip=()):
+    """APPROVAL-CARRY (Project Claude, 27 Dec 2026; `skip` is the self-test's planted faults only). -> True when an approval given at `approved` still covers `head`.
+    All of these must hold, and anything that cannot be read is False (a fresh ruling is needed):
+    1. every commit from `head` back along its first parents to `approved` is a two-parent merge whose second parent is
+       on main: the lane added nothing of its own (a rebase or unrelated head never reaches `approved`);
+    2. the PR changes no file at `head` that it did not change at `approved` (outside docs/handover/ and docs/queue/);
+    3. each of those files has the same blob and mode at both, and
+    4. main itself has not changed it between the two merge bases, so a merge that kept the branch's old copy cannot
+       undo main's change unreviewed."""
+    try:
+        old = api("GET", "%s/commits/%s" % (R, approved))["sha"]
+        since = api("GET", "%s/compare/%s...%s?per_page=250" % (R, old, head))
+        if since["status"] != "ahead" or since["total_commits"] != len(since["commits"]):
+            return False
+        parents = {c["sha"]: [p["sha"] for p in c["parents"]] for c in since["commits"]}
+        at = head
+        while at != old:
+            ps = parents[at]
+            if "merges" not in skip and (len(ps) != 2 or api("GET", "%s/compare/%s...main?per_page=1" % (R, ps[1]))
+                                         ["status"] not in ("ahead", "identical")):
+                return False
+            at = ps[0]
+        changed, bases = {}, {}
+        for sha in (old, head):
+            diff = api("GET", "%s/compare/main...%s?per_page=1" % (R, sha))
+            files = diff["files"]
+            if len(files) >= CARRY_MAX_FILES:
+                return False
+            bases[sha] = diff["merge_base_commit"]["sha"]
+            changed[sha] = {n for f in files for n in (f["filename"], f.get("previous_filename"))
+                            if n and not n.startswith(CARRY_EXEMPT)}
+        if "files" not in skip and not changed[head] <= changed[old]:
+            return False
+
+        def blobs(sha):
+            tree = api("GET", "%s/git/trees/%s?recursive=1" % (R, sha))
+            if tree["truncated"]:
+                raise Refused("the tree of %s is truncated" % sha[:7])
+            return {e["path"]: (e["sha"], e["mode"]) for e in tree["tree"] if e["type"] != "tree"}
+
+        a, b, a0, b0 = blobs(old), blobs(head), blobs(bases[old]), blobs(bases[head])
+        return all(("bytes" in skip or a.get(f) == b.get(f)) and ("main" in skip or a0.get(f) == b0.get(f))
+                   for f in changed[old])
+    except (Refused, KeyError, TypeError):
+        return False
+
+
+def await_approval(api, number, wait=APPROVAL_WAIT_S, verdict=approval_verdict, sleep=time.sleep, clock=time.time,
+                   log=print, poll=APPROVAL_POLL_S):
+    """Wait for Project Claude's ruling on PR `number`: read decisions.md every `poll` s for up to `wait` s.
+    -> (0, the approving line) | (1, "stopped #N: <the line>") | (1, "needs Project Claude: ...") on timeout. A PR that is
+    no longer open ends the wait with the guard's own refusal later, so it is returned as (1, ...) here too. A read that
+    fails is logged and tried again at the next poll (the timeout still ends it)."""
+    deadline = clock() + wait
+    while True:
+        try:
+            pr = api("GET", "%s/pulls/%d" % (R, number))
+            if pr["state"] != "open" or pr.get("merged"):
+                return 1, "PR #%d is not open (%s): nothing to wait for" % (number, "merged" if pr.get("merged") else pr["state"])
+            sha = pr["head"]["sha"]
+            kind, line = verdict(decisions_text(api), number, sha, lambda approved: approval_carries(api, approved, sha))
+            if kind == "approved":
+                return 0, line
+            if kind == "stop":
+                return 1, "stopped #%d: %s" % (number, line)
+            log("waiting for \"#%d approved\" in %s (head %s)" % (number, DECISIONS, pr["head"]["sha"][:7]))
+        except Refused as e:
+            log("waiting: decisions read failed (%s)" % e)
+        if clock() >= deadline:
+            return 1, ("needs Project Claude: no \"#%d approved\" for this head in %s on main after %ds; write decisions.md "
+                       "and take the next item" % (number, DECISIONS, wait))
+        sleep(poll)
 
 
 def merge_and_report(api, number, override=None, wait=0, watch=False, out=print, note=None, sleep=time.sleep,
@@ -1985,13 +2136,14 @@ def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGIST
     case("[robust] no --head, the checkout on another branch: nothing expected, as before",
          err is None and len(f.merged()) == 1 and not [l for l in logs if l.startswith("expected head")], err or repr(logs))
 
+    # Each script entry is one read of main's runs: before the merge, check_main() and check_nightly() each read once.
     def watch_merge(script, wait=0):
         f, lines, c = Fake(script=script), [], Clock()
         code = merge_and_report(retry(f, sleep=c.sleep), 473, wait=wait, watch=True, out=lines.append, sleep=c.sleep,
                                 clock=c, log=lambda *a: None, grace=grace)
         return code, lines, c, f
 
-    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, M_GREEN])
+    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, GREEN, M_GREEN])
     case("[robust] merge --watch, --wait 0: the squash commit's run registers after 60 s: GREEN, not NO RUN FOUND",
          code == 0 and len(f.merged()) == 1 and lines[-1] == "main mmmmmmm run 41615387944: GREEN" and c.t == 60,
          "%s %s t %s" % (code, lines, c.t), "grace")
@@ -2001,11 +2153,11 @@ def robust_cases(retry=with_retry, sizes=JOBS_SIZES, use_head=True, grace=REGIST
          code == 1 and lines[-1] == "main mmmmmmm: NO RUN FOUND" and c.t == REGISTER_GRACE_S,
          "%s %s t %s" % (code, lines, c.t), "grace")
 
-    code, lines, c, f = watch_merge([GREEN, GREEN, M_GOING])
+    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, M_GOING])
     case("[robust] the grace waits for a run to register, never for it to finish (--wait governs that)",
          code == 1 and lines[-1] == "main mmmmmmm: NOT FINISHED after 30s", "%s %s t %s" % (code, lines, c.t))
 
-    code, lines, c, f = watch_merge([GREEN, GREEN, M_GREEN], wait=3600)
+    code, lines, c, f = watch_merge([GREEN, GREEN, GREEN, M_GREEN], wait=3600)
     case("[robust] a --wait longer than the grace is unchanged", code == 0 and c.t == 30, "%s %s t %s" % (code, lines, c.t))
 
     f = Fake(faults=[["GET", "/git/ref/heads/main", None, E502]], runs=M_GREEN)
@@ -2630,7 +2782,7 @@ def rerun_cases(startup=None, first_only=True):
     return out
 
 
-def nightly_cases(nightly=check_nightly):
+def nightly_cases(nightly=check_nightly, main=check_main):
     """-> [(name, ok, detail, planted-by keys)]: CI-SPEED (b''), the red nightly. `nightly` is how the selftest plants faults."""
     out = []
 
@@ -2650,7 +2802,7 @@ def nightly_cases(nightly=check_nightly):
         del said[:]
         try:
             guard(fake, 473, sleep=lambda s: None, log=lambda *a: said.append(" ".join(map(str, a))), clock=_ticker(), wait=wait,
-                  override=override, rerun=rerun, nightly_check=lambda api: nightly(api, jobs_of=lambda a, rid: jobs, now=NOW))
+                  override=override, rerun=rerun, main_check=main, nightly_check=lambda api: nightly(api, jobs_of=lambda a, rid: jobs, now=NOW))
             return None
         except Refused as e:
             return str(e)
@@ -2750,6 +2902,188 @@ def nightly_cases(nightly=check_nightly):
     err, fake, posts, said = nightly_rerun(stall, attempt=2)
     case("CI-SPEED: a nightly's second start-up failure (attempt 2) is refused, no further rerun", err and not posts and not fake.merged(),
          "%s %d" % (err, len(posts)), "none")
+
+    # MERGE-GUARD-NIGHT: main's newest merge ("a" * 40) has its own push run and a manual full run beside it
+    def mrun(i, event, concl, created):
+        return nrun(i, concl, created, event=event)
+
+    push_ok = mrun(9200, "push", "success", "2026-12-14T22:00:00Z")
+    push_red = mrun(9200, "push", "failure", "2026-12-14T22:00:00Z")
+    man_red = mrun(9201, "workflow_dispatch", "failure", "2026-12-15T01:47:10Z")
+    man_ok = mrun(9201, "workflow_dispatch", "success", "2026-12-15T01:47:10Z")
+    newer = mrun(9202, "schedule", "success", "2026-12-15T05:00:00Z")
+
+    f = Fake(runs=[man_red, push_ok], nightly=[newer], dispatched=[man_red])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: push run green, a red manual run on the same commit, a newer green full run: merges",
+         err is None and len(f.merged()) == 1, err or "", "any_event")
+    f = Fake(runs=[man_red, push_ok], dispatched=[man_red])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: the same with no newer full run is refused, by check_nightly()",
+         err and "newest full run 9201" in err and not f.merged(), err or "MERGED", "none")
+    f = Fake(runs=[push_red], nightly=[newer])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: a red push run is refused, a newer green full run or not",
+         err and "9200" in err and "failure" in err and not f.merged(), err or "MERGED")
+    f = Fake(runs=[man_red], nightly=[newer], dispatched=[man_red])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: no push run and a red manual run: refused",
+         err and "9201" in err and "failure" in err and not f.merged(), err or "MERGED")
+    f = Fake(runs=[man_ok], dispatched=[man_ok])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: no push run and a green manual run: merges", err is None and len(f.merged()) == 1, err or "")
+    f = Fake(runs=[man_red, push_ok], nightly=[mrun(9199, "schedule", "success", "2026-12-14T01:47:10Z")])
+    err = go(f)
+    case("MERGE-GUARD-NIGHT: a red manual run on the newest merge that the listing does not show yet still refuses",
+         err and "newest full run 9201" in err and not f.merged(), err or "MERGED", "listing_only")
+    return out
+
+
+def approval_cases(verdict=approval_verdict):
+    """-> [(name, ok, detail, planted-by keys)]: AWAIT-APPROVAL. `verdict` is how the selftest plants faults."""
+    out = []
+
+    def case(name, ok, detail, *keys):
+        out.append((name, bool(ok), "" if ok else detail, set(keys)))
+
+    H = "d" * 40
+    OLD = "a" * 40
+
+    def decisions(*sections):
+        return "# Decisions\n\n" + "\n".join(sections) + "\n"
+
+    def fake(texts, head=H, state="open", fail_first=0):
+        """texts: the decisions.md read at each poll (the last repeats)."""
+        calls = {"n": 0, "reads": 0}
+
+        def api(method, path, **kw):
+            if "/pulls/" in path:
+                return {"state": state, "merged": state == "merged", "head": {"sha": head}}
+            calls["reads"] += 1
+            if calls["reads"] <= fail_first:
+                raise Transient("gh api GET %s failed: HTTP 502" % path, "502", path)
+            t = texts[min(calls["reads"] - 1 - fail_first, len(texts) - 1)]
+            return {"encoding": "base64", "content": base64.b64encode(t.encode("utf-8")).decode("ascii")}
+        return api, calls
+
+    def go(texts, number=1240, wait=3600, **kw):
+        api, calls = fake(texts, **kw)
+        slept, said = [], []
+        res = await_approval(api, number, wait, verdict=verdict, sleep=slept.append, clock=_ticker(), log=said.append)
+        return res, slept, said, calls
+
+    PC = "## 2026-12-23 Project Claude: "
+    appr = decisions(PC + "#1240 approved; next steps\n\n**#1240 (GAME-WIDTH PR 3) approved at %s** (Gate green).\n" % H[:7])
+    (code, line), slept, _, _ = go([appr])
+    case("AWAIT-APPROVAL: \"#N approved at <the head>\" in a Project Claude section ends the wait at once, exit 0, no sleep",
+         code == 0 and "approved" in line and not slept, "%s %s %s" % (code, line, slept))
+    (code, line), slept, _, _ = go([decisions(PC + "#1240 approved\n")])
+    case("a bare \"#N approved\" counts", code == 0 and not slept, "%s %s" % (code, line))
+    (code, line), slept, _, _ = go([decisions(PC + "#1241 approved; #12400 approved\n")], number=1240, wait=900)
+    case("an approval for another PR number (#1241, #12400) is not #1240's: it times out",
+         code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "number")
+    (code, line), slept, _, _ = go([decisions(PC + "#124 approved\n")], number=12, wait=900)
+    case("#12 does not match inside #124", code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "number")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 approved at %s\n" % OLD[:7])], wait=900)
+    case("an approval for an older head is no approval for this one: it times out, naming Project Claude",
+         code == 1 and line.startswith("needs Project Claude:") and "#1240" in line, "%s %s" % (code, line), "head")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 approved, for the head that merges main in.\n")])
+    case("\"for the head that merges main in\" counts at any head", code == 0, "%s %s" % (code, line))
+    (code, line), _, _, _ = go([decisions(PC + "#1240: stop. The check is wrong.\n")])
+    case("\"#N: stop\" ends the wait, exit 1, quoting its line", code == 1 and line.startswith("stopped #1240:") and "check is wrong" in line,
+         "%s %s" % (code, line), "stop")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 not approved: the maths in Q7\n")])
+    case("\"#N not approved\" is a stop, never an approval", code == 1 and line.startswith("stopped"), "%s %s" % (code, line), "stop")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 stops; read the entry\n\n" + PC + "#1240 approved\n")])
+    case("the newest ruling wins: a stop above an older approval stops", code == 1 and line.startswith("stopped"), "%s %s" % (code, line), "stop")
+    (code, line), _, _, _ = go([decisions(PC + "#1240 approved\n\n" + PC + "#1240: stop\n")])
+    case("the newest ruling wins: an approval above an older stop approves", code == 0, "%s %s" % (code, line))
+    req = decisions("## 2026-12-23 home GAME-WIDTH PR 3 (#1240) is Gate green, awaiting \"#1240 approved\"\n"
+                    "Waiting for \"#1240 approved\" from Project Claude; #1240 approved is what I need.\n")
+    (code, line), _, _, _ = go([req], wait=900)
+    case("a lane's request, quoting the phrase under its own heading, is not an approval",
+         code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "section")
+    quoted = decisions(PC + "the lane is awaiting \"#1240 approved\" (not written yet); until #1240 approved nothing merges\n")
+    (code, line), _, _, _ = go([quoted], wait=900)
+    case("under a Project Claude heading, a quoted or awaiting/until phrase is still no approval",
+         code == 1 and line.startswith("needs Project Claude:"), "%s %s" % (code, line), "quoted")
+    (code, line), slept, said, calls = go([decisions(), decisions(), appr], wait=7200)
+    case("an approval that arrives on the third poll is found: two sleeps of 600 s, exit 0",
+         code == 0 and slept == [APPROVAL_POLL_S, APPROVAL_POLL_S] and calls["reads"] == 3, "%s %s %s" % (code, slept, calls))
+    (code, line), slept, _, _ = go([decisions()], wait=3600)
+    case("nothing by --wait: exit 1 \"needs Project Claude:\", after polling up to the wait",
+         code == 1 and line.startswith("needs Project Claude:") and "3600" in line and len(slept) >= 2, "%s %s %s" % (code, line, slept))
+    (code, line), slept, said, _ = go([appr], fail_first=1, wait=3600)
+    case("a failed read is logged and the next poll reads again", code == 0 and slept == [APPROVAL_POLL_S] and
+         any("read failed" in m for m in said), "%s %s %s" % (code, slept, said))
+    (code, line), _, _, _ = go([appr], state="closed")
+    case("a PR that is not open ends the wait without reading", code == 1 and "not open" in line, "%s %s" % (code, line))
+    return out
+
+
+def carry_cases(carries=approval_carries, verdict=approval_verdict):
+    """-> [(name, ok, detail, planted-by keys)]: APPROVAL-CARRY. A little repository: the PR changes a.py, approved at
+    OLD; main then moves from M0 to M1; HEAD merges main in."""
+    out = []
+    OLD, HEAD, OWN, M0, M1 = "a" * 40, "d" * 40, "e" * 40, "1" * 40, "2" * 40
+
+    def repo(since=((HEAD, (OLD, M1)),), head_files=("a.py",), trees=None, on_main=(M0, M1), status="ahead",
+             broken=None, truncated=False):
+        base = {"a.py": "a0", "b.py": "b0"}
+        t = {OLD: dict(base, **{"a.py": "a1"}), M0: base, M1: dict(base, **{"b.py": "b1"}),
+             HEAD: {"a.py": "a1", "b.py": "b1", "docs/handover/cloud.md": "h1"}}
+        for k, v in (trees or {}).items():
+            t[k] = dict(t[k], **v)
+
+        def api(method, path, **kw):
+            rest = path[len(R) + 1:].split("?")[0]
+            if broken and broken in rest:
+                raise Refused("gh api GET %s failed: HTTP 404" % path)
+            if rest.startswith("commits/"):
+                return {"sha": OLD}
+            if rest.startswith("git/trees/"):
+                return {"truncated": truncated, "tree": [{"path": p, "sha": v, "mode": "100644", "type": "blob"}
+                                                         for p, v in t[rest.rsplit("/", 1)[1]].items()]}
+            left, right = rest[len("compare/"):].split("...")
+            if right == "main":
+                return {"status": "ahead" if left in on_main else "diverged"}
+            if left == "main":
+                names = ("a.py",) if right == OLD else head_files
+                return {"merge_base_commit": {"sha": M0 if right == OLD else M1},
+                        "files": [{"filename": n} for n in names]}
+            return {"status": status, "total_commits": len(since),
+                    "commits": [{"sha": c, "parents": [{"sha": x} for x in ps]} for c, ps in since]}
+        return api
+
+    def case(name, want, *keys, **kw):
+        got = carries(repo(**kw), OLD[:8], HEAD)
+        out.append(("APPROVAL-CARRY: " + name, got is want, "" if got is want else "got %s" % got, set(keys)))
+
+    case("a merge of main only, plus a handover entry: the approval counts", True,
+         head_files=("a.py", "docs/handover/cloud.md"))
+    case("one more commit of the lane's own: does not", False, "merges",
+         since=((OWN, (OLD,)), (HEAD, (OWN, M1))))
+    case("a merge of a branch that is not main: does not", False, "merges", on_main=(M0,))
+    case("a merge that changes one of the PR's files: does not", False, "bytes", trees={HEAD: {"a.py": "a2"}})
+    case("a merge that changes a file the PR did not: does not", False, "files",
+         head_files=("a.py", "b.py"), trees={HEAD: {"b.py": "b2"}})
+    case("a merge that keeps the branch's copy of a file main changed since (main's change undone): does not", False, "main",
+         trees={M1: {"a.py": "a9"}})
+    case("a rebased or unrelated head: does not", False, status="diverged")
+    case("an unreadable comparison: does not", False, broken="compare/main...")
+    case("an unreadable commit list: does not", False, broken="compare/" + OLD)
+    case("a truncated tree: does not", False, truncated=True)
+
+    PC = "## 2026-12-27 Project Claude: "
+    old = "# Decisions\n\n" + PC + "#1240 approved at %s\n" % OLD[:8]
+    for name, text, carried, want in (
+            ("the old head's approval, carried, is an approval and says so", old, True, "approved"),
+            ("an old head's approval that does not carry is none", old, False, None),
+            ("a stop written after the approval still stops",
+             "# Decisions\n\n" + PC + "#1240: stop. Wrong.\n\n" + old, True, "stop")):
+        kind, line = verdict(text, 1240, HEAD, lambda sha: carried)
+        out.append(("APPROVAL-CARRY: " + name, kind == want and (want != "approved" or "carried from" in line),
+                    "%s %s" % (kind, line), set()))
     return out
 
 
@@ -2943,7 +3277,15 @@ def selftest():
         print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
         bad += not ok
     want = nightly_cases()
+    must = [n for n, _, _, ps in want if "any_event" in ps]
+    failed = {n for n, ok, _, _ in nightly_cases(main=lambda api: check_main(api, push_first=False)) if not ok}
+    caught = bool(must) and all(n in failed for n in must)
+    print("  %s  planted fault (a manual run beside a green push run judged as main's own): %s" % (
+        "PASS" if caught else "FAIL", "CAUGHT" if caught else "NOT CAUGHT"))
+    bad += not caught
     for key, label, planted in (
+            ("listing_only", "the full runs read from the filtered listing alone",
+             lambda api, jobs_of=None, now=None: check_nightly(api, jobs_of or run_jobs, now, direct=False)),
             ("none", "the nightly never read (always ok)", lambda api, jobs_of=None, now=None: (True, "mutant: no nightly check", None)),
             ("no_warning", "the 36-hour warning never printed",
              lambda api, jobs_of=None, now=None: (lambda r: (r[0], "" if r[1].startswith("warning:") else r[1], r[2]))(check_nightly(api, jobs_of or run_jobs, now))),
@@ -2958,6 +3300,48 @@ def selftest():
                  else check_nightly(api, jobs_of or run_jobs, now)))):
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in nightly_cases(nightly=planted) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
+    # AWAIT-APPROVAL: the cases pass, and each planted fault is caught
+    for name, ok, detail, _ in approval_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want = approval_cases()
+    first_num = lambda t: int(re.search(r"#(\d+) approved", t).group(1)) if re.search(r"#(\d+) approved", t) else 0
+    for key, label, planted in (
+            ("number", "the PR number is ignored (any PR's approval counts)",
+             lambda text, number, head, carries: approval_verdict(text, first_num(text) or number, head, carries)),
+            ("head", "the head is ignored (an older head's approval counts)",
+             lambda text, number, head, carries: approval_verdict(text, number, None)),
+            ("stop", "a stop is never read",
+             lambda text, number, head, carries: approval_verdict(re.sub(r"\b(stop|stops|not approved)\b", "x", text), number, head,
+                                                                  carries)),
+            ("section", "every section rules, not only Project Claude's",
+             lambda text, number, head, carries: approval_verdict(
+                 re.sub(r"^## ", "## Project Claude ", text, flags=re.M), number, head, carries)),
+            ("quoted", "a quoted or awaiting phrase counts",
+             lambda text, number, head, carries: approval_verdict(re.sub(r"[\"\u201c]|\b(awaiting|until)\b", "", text), number,
+                                                                  head, carries))):
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in approval_cases(verdict=planted) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
+    # APPROVAL-CARRY: the cases pass, and each condition switched off is caught
+    for name, ok, detail, _ in carry_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want = carry_cases()
+    for key, label in (("merges", "any added commit is taken as a merge of main"), ("files", "the PR may gain files"),
+                       ("bytes", "the PR's files may change"), ("main", "main's changes to the PR's files are not looked at")):
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in carry_cases(
+            carries=lambda api, a, h: approval_carries(api, a, h, skip=(key,))) if not ok}
         missed = [n for n in must if n not in failed]
         print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
@@ -2979,6 +3363,9 @@ def main():
     ap.add_argument("--head", metavar="SHA",
                     help="the commit expected at the PR's head (default: this checkout's HEAD when it is on the PR's "
                          "branch); until GitHub reports it nothing is judged, and --wait is the ceiling")
+    ap.add_argument("--await-approval", action="store_true", dest="await_approval",
+                    help="AWAIT-APPROVAL: first wait for \"#N approved\" in docs/queue/decisions.md on main (read every 10 "
+                         "min for --wait seconds, default 4 h; \"#N: stop\" ends it), then merge as usual")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -3001,7 +3388,15 @@ def main():
     head = (a.head or "").strip().lower()
     if a.head is not None and not re.fullmatch(r"[0-9a-f]{7,40}", head):
         ap.error("--head takes a commit sha (7 to 40 hex digits)")
-    return merge_and_report(api, a.number, a.override, a.wait, a.watch, note=note, head=head or None, local=git_local,
+    wait = a.wait
+    if a.await_approval:
+        wait = a.wait or APPROVAL_WAIT_S
+        code, line = await_approval(api, a.number, wait, log=note)
+        if code:
+            print(line)
+            return 1
+        note("approved: " + line)
+    return merge_and_report(api, a.number, a.override, wait, a.watch, note=note, head=head or None, local=git_local,
                             rerun=Rerunner(api, note))
 
 

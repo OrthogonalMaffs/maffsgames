@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stage-exit fixture: several in-play screens</title>
+  <!-- verify-stage-exit.py (STAGE-EXIT-MULTI): a start screen and two in-play screens, none with a .hud, as in
+       probability-pioneer and complex-converter. data-game lists both in-play screens. A real game cannot be the
+       fixture: each page's own screens change. -->
+  <link rel="stylesheet" href="/schools/assets/theme.css">
+  <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+  <style>.screen{display:none}.screen.active{display:block}</style>
+  <script src="../../schools/assets/answer-lock.js"></script>
+  <script src="../../schools/assets/stage-exit.js" data-game="#screenA,#screenB" data-leave="leaveToStart"></script>
+</head>
+<body>
+<div class="container">
+  <a href="/games/" class="back-link">← Back to Games</a>
+  <div id="start" class="screen active"><button id="goA" type="button">Play A</button></div>
+  <div id="screenA" class="screen"><p>Screen A</p><button id="toB" type="button">On to B</button></div>
+  <div id="screenB" class="screen"><p>Screen B</p></div>
+</div>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('active',s.id===id);});}
+document.getElementById('goA').onclick=function(){show('screenA');};
+document.getElementById('toB').onclick=function(){show('screenB');};
+function leaveToStart(){window.__left=(window.__left||0)+1;show('start');}
+</script>
+</body>
+</html>

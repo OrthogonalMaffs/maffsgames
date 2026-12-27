@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,7 +30,7 @@
   --choc-body:#4a2a14;--choc-a:#9a6233;--choc-b:#5e361a;--choc-stripe:#dcb68b;--choc-pale:#f2e3d1;--gold:#b8901f}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:720px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 /* The standard game header: "← Back to Games" above every screen, then the start screen's title, subtitle and
    Aa (start screen only). The back link is padded to a 44px target. */
 a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
@@ -42,7 +42,7 @@ a.back-link:hover{color:var(--text)}
 .screen{display:none}.screen.active{display:block}
 
 /* Start screen */
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto;max-width:600px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto;}
 .panel h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:.6rem}
 .menu-info{color:var(--text);font-size:.95rem;line-height:1.65}
 .menu-info p+p{margin-top:.6rem}
@@ -211,6 +211,8 @@ a.back-link:hover{color:var(--text)}
 
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
+/* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
+@media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 body.accessible p,body.accessible .prompt,body.accessible .fb-line{line-height:2;max-width:65ch}
 body.accessible .prompt .sum{line-height:1.2}
 /* Aa spaces out text, not mathematics: KaTeX keeps its own spacing. */
@@ -264,6 +266,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/fraction-input.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="How Many Parts?"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 </head>
 <body>
 <div class="container">

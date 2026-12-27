@@ -18,172 +18,60 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
-## 2026-12-22 (home): VOICE-INSTRUCTION: Lend Me a Fiver's instruction line is recorded
+## 2026-12-24 (home): Christmas pause: 13 PRs merged today, #1284 left open, GAME-WIDTH PR 14 half-built
 
-"Push the beads, then press the tick." is now a teacher-mood recording (914383f1fef284e3.mp3, one line, under a penny, Jon signed in and out of Google for it); tools/voice/generate.py's strings() includes it and voice/index.json names it. verify-lend-me-a-fiver.py's exemption comment is gone and its timing test now releases two recordings and leaves the instruction playing. No wording changed. Jon is signed out (credentials revoked).
+**Done (merged, main green on each):** #1250 (PR 5), #1261 (PR 6), #1262 (PR 7), #1263 (PR 8), #1264 (PR 9), #1265 (PR 10), #1271 SITE-NAV-BARE-BACK, #1272 STAGE-EXIT-MULTI, #1276 MEASURE-JUDGED-WIDTHS (measure plays every width the check judges at; all 24 layer pages re-measured, 4.2 times the sessions), #1278 (PR 11), #1281 (PR 12, core-maths-paper1 on the wide column). All their branches are cleaned up with end-task.
 
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 9 (branch claude/question-id-batch-9)
+**Open: #1284 (core-maths-paper2c), NOT approved.** Its Gate was green at the head with `.screen{width:100%}` on the page and a check-calc-dock colMin-plant line for paper2c, but Project Claude ruled STOP: the shrink-to-fit comes from theme.css's shared `.screen, .game-area` rule (`margin-inline:auto` stops a flex child stretching), so the fix is `width:100%` there, not on the page. Do not merge #1284 as it stands. The rework is half done in `~/mg-p2c` (WSL, uncommitted): theme.css `width: 100%` and its comment line, and paper2c's page `.screen` back to as it was. Still to do for it, as the ruling says: (1) re-measure by the script the 7 layer pages the rule reaches (bracket-factor, core-maths-paper1, factor-race, its-on-sale, like-terms-collector, surd-simplifier, venn-diagrams-again), list each value that moves; (2) check-calc-dock 12 times steady for paper2c and the other docked opted-in pages; (3) phone-fit for every opted-in page (74), branch against main: I started it (12 processes, files ~/pfw-*.md) and stopped it when told to pause, so no result is read; (4) if any page's laptop or phone result goes red, stop and write the figures in decisions.md, no page override; (5) write decisions.md at Gate green. The branch also carries a main merge; push only after the theme.css commit.
 
-- Nine more pages name their question (13 to 4 on the warn list). question_id: glorious-gantt (scenario id + node, e.g. CM_A1:e3), graph-sketcher (scenario id + question number), tax-theft (step id + the salary shown), the-perfect-prank (lock id), truth-will-set-you-free (index in the question library), who-ate-all-the-pies (stage:slot, the template), the-6-ps (its bank question id). question_text (hashed, never sent): trig-worms (the stem as shown), y-so-steep (the generator's item key + step id, because keys can pass 40 characters and Stage 2's stems repeat).
-- Left on the warn list, with reasons: trig-wars (a question is a shot; the only text would be the student's angle and power), prisoners-dilemma (a round has no question), just-pythag-it-bruv (rounds 1-2 print no stem or id), escape-rooms/assets/engine.js.
-- verify-who-ate-all-the-pies.py allows question_id; verify-y-so-steep.py allows question_id and question_text.
-- play-answer-paths.py cannot play glorious-gantt, the-perfect-prank or who-ate-all-the-pies (same unedited); y-so-steep also times out (not tested unedited).
+**Next item:** finish #1284 as above; then GAME-WIDTH's remaining pages (about 45, in batches; classes the shared rule does not reach `.game-wrap`, `.game-container`, `.wrap`, `.page`, `.game-layout` need the rule extended, Shared); Given That at its turn (labels 11px or more at 1366x768 and 1280x720, normal and Aa, via verify-given-that.py); todo rows GAME-WIDTH-TAKE-A-WALK and GAME-WIDTH-SEVEN-BRIDGES; 52dle and Free Daily Pizza last. Leftover local worktrees `~/mg-np` and `~/mg-ea` need Jon's go-ahead.
 
-## 2026-12-21 (home): CALC-SKILLS 2 of 2 (branch claude/calc-skills-2)
+**Record:** GAME-WIDTH PRs 5 to 12 merged (65 to 74 of 123 game pages on the shared column); PR 13 (#1284) open and stopped by ruling; no claim lines held in docs/queue/next.md ("In progress (home)" is empty); no API spend today; nothing running.
 
-- Table mode (f(x) table from a Start, End and Step; f(x) beside g(x)) and Statistics mode (mean and standard deviation of a list; from a frequency table) added to /calculator-skills/: four walkthroughs, banks of 95 and 80 generated questions (Fractions, nothing rounded until the end). Still unlisted, every walkthrough still verified:false.
-- verify-calculator-skills.py recomputes every Table and Statistics answer from the printed question, checks the example numbers on each results screen, plays every topic at 375 px; 10 planted faults caught.
-- Jon, January: check all six walkthroughs on the fx-85GT CW (the Table g(x) setting is one of them), then set verified:true, list, add the /updates/ line.
+## 2026-12-27 (home): GAME-WIDTH PR 14: 52dle and just-pythag-it-bruv take the shared column (branch claude/game-width-14)
 
-## 2026-12-21 (home): CALC-SKILLS 1 of 2 (branch claude/calc-skills-1)
+After #1284 (7cc30cf, main green). Merged this session: #1287 FONT-PIN-FLAKE (a0f0f8f), #1289 STAGE-EXIT-INLINE-ID (6882503), #1284 (7cc30cf). `data-game-width` added; 52dle's `.container` 640px and its 1024px clamp(640px,60vw,820px) query are gone; just-pythag-it-bruv's `.container` 720px and `.panel` 600px are gone. Neither is on the large-screen layer, neither has a canvas. just-pythag-it-bruv has a calculator: check-calc-dock passes (1366x768, 1440x900). verify-52dle and verify-just-pythag-it-bruv pass; check-game-width and check-theme pass. **Left out:** whose-side-are-you-on: it already has its own laptop layout (`.container{max-width:clamp(560px,84vw,1100px)}` with controls scaled by height, stages 1-4), so moving it is a look of its own. Phone-fit on the PR. Local: ~/mg-p2c holds an unpushed merge-of-main commit, so end-task refused (reported, not bypassed); its branch merged as #1284.
 
-- /calculator-skills/ (noindex, unlisted, off every list): pick fx-83GT CW / fx-85GT CW, then the Set-up check topic: two walkthroughs on our own drawn calculator (schools/assets/calc-sim.js, .css) and a practice round of 10 from a 96-question generated bank (calc-skills-data.js, page logic calc-skills.js). Table and Statistics are PR 2.
-- Every walkthrough is verified:false with a note of what it assumes (key places, the SETTINGS key, the angle indicator are assumed: the guide shows keys as pictures). Jon checks each on his fx-85GT CW in January; only then set verified:true and list. verify-calculator-skills.py fails a listed page with an unverified walkthrough.
-- Page is not a game: no roster row. Plumbing: check-publish-scope SITE, ci-deps KNOWN_TOP, site-nav HUBS. No /updates/ line till listed.
+## 2026-12-27 (home): #1284 reworked as ruled: `width:100%` in theme.css's shared `.screen, .game-area` rule (branch claude/paper2c-wide)
 
+Done: theme.css rule and comment; paper2c's own `.screen` width out. (1) measure-large-screen.py re-run by the script for the 7 layer pages the rule reaches: only core-maths-paper1 moved, need 1154 to 1351 (need_aa 1244 unchanged; the tallest read is now at a 1920x720 window, effective width 2327); the other six unchanged. apply-large-screen.py wrote paper1's tag; check-large-screen --static and per-page (all 7) pass. (2) check-calc-dock: full run once, then paper2c, paper1 and its-on-sale 11 more times, all 12 exit 0. (3) Phone-fit for all opted-in pages is the PR's (theme.css is a shared path; AGENTS.md: not measured locally). Next: Gate, read phone-fit; any red page: stop, figures in decisions.md, no page override. Then decisions.md at Gate green.
 
+## 2026-12-24 (home): GAME-WIDTH PR 13: core-maths-paper2c takes the shared column; its unsteady docked card was the page's own .screen width, not calculator.js (branch claude/paper2c-wide)
 
-## 2026-12-21 (home): ROSTER-ROWS (branch claude/roster-rows)
+`data-game-width` added, `.container` 720px removed, and `.screen` gets `width:100%`. Cause of the unsteady card (802 px in most runs, 665 in some; at 1440x900 663, 821, 868, 873 and 911 seen under load), found by logging makeRoom's reads (host right edge, clientWidth, the column) and the host's ancestor widths: `#gameScreen.screen` is a flex column child of `.container` with theme.css's `margin:0 auto`, which stops it stretching, so it took the width of the question on screen (663 px for a short one, 873 for a long one) inside the 1100 px container; `#questionArea` and `.q-card` follow it. calculator.js read the card correctly each time (when the card is narrow there is room to dock without capping the column); the width itself moved with the question. So no change to calculator.js, and `.screen{width:100%}` makes the screen the column's width (as word-problem-decoder's `.screen` already has). Verified steady: 12 loaded runs in parallel, 802 px at 1366x768 and 876 px at 1440x900 every time (was 3 of 4 runs steady at 802, 1 at 665 on the first PR 8 try; 6 of 8 loaded runs unsteady today). check-calc-dock, verify-core-maths-paper2c and phone-fit normal, Aa and laptop identical to main. check-calc-dock.py's colMin-raised self-test plant now also lists core-maths-paper2c (OUTSIDE) among the games expected to fail (on the wide column it too needs the room made at 1366, as its-on-sale and scale-factor-scaling do); the Gate's first run caught it, the self-test passes (5 cases).
 
-- Probability Paradox's row names its 22 averages items and Normal Navigator's its 22 hypothesis tests (owed since #1198 and #1200 left the roster edit out for the Some Thingies timing unit, fixed in #1202). Fraction Snap's and Given That's rows were updated in their own PRs.
+## 2026-12-27 (home): FONT-PIN-FLAKE: fetch-fonts.py --compare re-fetches a differing file (branch claude/font-pin-flake)
 
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 8 (branch claude/question-id-batch-8)
+Root cause: compare() took one fetch as proof for each of the 88 pinned files, and Google sometimes serves a stylesheet worded differently for the same request. Fix in the shared compare(): a file whose bytes differ is fetched up to 4 more times, 3 s apart; a later fetch matching the pin is a WARN naming the file and how many fetches differed (exit 0); every fetch differing is a FAIL as before; both print the first 20 lines of a unified diff for a stylesheet. 403/404/410 and unreachable behave as before. Self-test plants: differs once then matches (WARN, exit 0), differs every time (FAIL naming the file), no real sleeping. `--selftest` and test-real-fonts.py's call pass locally. Next: Gate, then Project Claude's approval; when a diff turns up, record what it shows in decisions.md. Then #1284 from ~/mg-p2c.
+## 2026-12-27 (home): STAGE-EXIT-INLINE-ID: the shared exit row stays visible on an inline row whose play screen is #game (branch claude/stage-exit-inline-id)
 
-- Eleven more games name their question (24 to 13 on the warn list). question_id: as-you-can-see (stage:slot, the template), fermi-lab (its bank id), normal-navigator (index in the fixed bank), probability-paradox (mode letter + bank index; averages items a<i>), probability-pioneer (s1-, s2-, s3- + index), proof-builder (c/s/i + index; induction :stage, :done), shape-shifter (mode + index). question_text: split-it (the generated stem), squared-squirrel (the stem), suvat (the scenario, plus the step's prompt for Does SUVAT apply?), take-a-walk (its own long id, hashed in full as question_text so it is not cut at 40).
-- Left on the warn list: prisoners-dilemma (a strategy round has no question), just-pythag-it-bruv, glorious-gantt, graph-sketcher, the-6-ps, escape-rooms engine, and the games below.
-- verify-as-you-can-see.py allows question_id. play-answer-paths.py cannot finish squared-squirrel, take-a-walk or fermi-lab (time out, also unedited).
+Root cause: stage-exit.css line 7 hid every `.stage-exit-row` while `#game` was active, but the row is only a spare there when the controls moved into a `.hud`; an inline row (no HUD) is the page's only control. Fix at the shared layer as ruled 24 Dec: the rule now ends `.stage-exit-row:not(.stage-exit-inline)`; games/maffscards/index.html's local override (and its comment) is gone. verify-stage-exit.py: new unit `inline-game` (fixture scripts/fixtures/stage-exit-inline-game.html: `#game`, no HUD; button and back link show in play, the button leaves) and plant `inline: the shared rule hides an inline row on #game again`, caught; the existing header-row plant follows the new rule text. Unit and both plants run locally and pass; the full verifier is the Gate's. HUD pages unchanged by construction. No student-visible change (maffscards showed the row through its override), so no /updates/ line. Next: Gate, "#N approved", merge.
 
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 7 (branch claude/question-id-batch-7)
+## 2026-12-24 (home): GAME-WIDTH PR 12: core-maths-paper1 takes the shared column (branch claude/paper1-wide)
 
-- Twelve more games name their question and come off the warn list (36 to 24). question_id: chart-interrogator (scenario id:question key, :cmp), complex-converter (bank id; sniper prefixed s), free-daily-pizza, graph-transformer (base:target transform), log-laws solve mode, matrix-crunch (section:index), possibly-maybe (stage:slot, the template not the drawn numbers), prime-factorisation (the number). question_text (the stem): equatle (the day's target equation: the puzzle, not a student answer), log-laws laws mode, modular-battle, percentage-flip, quadratic-factoriser.
-- verify-possibly-maybe.py allows question_id. play-answer-paths.py cannot play log-laws solve stage 2 (driver error, same on main) or possibly-maybe (times out, also unedited).
+After MEASURE-JUDGED-WIDTHS (#1276). `data-game-width` added and `.container` 720px removed. Re-measured by the script (the measure now plays each judged window / zoom): need 1122 to 1154, need_aa 1197 to 1244; apply-large-screen.py wrote the page's tag. check-large-screen (Chromium, scoped) passes, including 2560x1310 \"answered 10\" that failed before; check-calc-dock passes at 1366x768, 1440x900 and zoomed at 1920x955, 2560x1310; verify-core-maths-paper1.py passes; phone-fit normal, Aa and laptop unchanged in verdict (scroll-exempt, reported). Also added a docs/todo.md row GAME-WIDTH-SEVEN-BRIDGES (Project Claude's ruling on #1278).
 
-## 2026-12-21 (home): QUESTION-ID-BUILD batch 6 (branch claude/question-id-batch-6)
+## 2026-12-24 (home): GAME-WIDTH PR 11: decimal-detective and word-problem-decoder take the shared column (branch claude/game-width-11)
 
-- Eleven games name their question in question_answered and come off the warn list: question_id (the bank's own id) in expected-damage, factor-theorem (p<n> practice, T<n> test), given-that (id:1, id:2, id:ef<n>), higher-power (the two cards' ids), angle-ace (index in the level bank:part), distinctly-average, how-many-parts (its own content id); question_text (the stem as shown, hashed) in bearing-blitz (the printed target bearing, a random draw), decimal-detective, i-found-a-mark, its-on-sale. just-pythag-it-bruv left on the warn list: rounds 1 and 2 print no stem or id (the numbers are in the diagram), so any id would merge questions.
-- verify-i-found-a-mark.py and verify-its-on-sale.py allow question_text now. play-answer-paths.py cannot play expected-damage (stuck at the session end), how-many-parts or its-on-sale (driver errors) on main either: found, not fixed (see decisions.md).
+`data-game-width` added, their own `.screen` 760px / 640px max-widths removed (theme.css reaches `.screen`). Neither has a canvas, a calculator or a place on the large-screen layer; word-problem-decoder's one width-ish read is a forced reflow. verify-decimal-detective.py and verify-word-problem-decoder.py pass; phone-fit normal and Aa identical to main, laptop shorter for word-problem-decoder (734 to 552 at 1366x768 normal, 960 to 778 Aa), decimal-detective unchanged. **Left out:** seven-bridges: its laptop phone-fit on the 1100px column becomes a HARD FAIL (1366x768: last option 865 / 728) where on main it is "PASS (asking only)" (the measure cannot get an answer marked on the narrow column), three runs each; the game needs a look at its own answer layout before it joins.
 
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 5 (branch claude/spec-gap-normal)
+## 2026-12-24 (home): MEASURE-JUDGED-WIDTHS: measure-large-screen.py also plays every width check-large-screen.py judges at (branch claude/measure-seeds)
 
-- Normal Navigator: A-Level hypothesis-test practice round (22 scenarios, hypotheses, probability, conclusion). scripts/gen-normal-hypothesis.py writes HT_BANK; verify-normal-navigator.py recomputes it (5 plants). Practice only: nothing sent.
+Why: core-maths-paper1 on the wide column failed check-large-screen at 2560x1310 ("answered 10", Next 14 px under the fold). Element named, from the check's own session (seed 7, question 10 answered): the docked card `div#gameScreen` is 716 px wide at 1280 and 797 px at 1400 while the 1100 px container stays put; `#calc.docked` is 420 at both; the diagram `div#qStem` scales with the card (551 to 583 px); the lowest element is the `a` in `div.fermi-signpost`; the container is 1202 px tall at 1280 and 1234 at 1400. So calculator.js sizes the docked card from the room beside the column, not a stray window read in a game script, and the measure (which played only 1280 and the CSS regime floors) missed it. Change: `judged_widths()` reads `check-large-screen.py`'s own `ZOOM_SIZES` and `FLAT_SIZES` (imported, no copied list) and the zoom its `expected_zoom()` gives from each page's current need and need_aa, and the measure plays each effective width (window / zoom) as well as the regime floors, keeping the largest need. Docstring: the width bullet rewritten and the "cannot see" line now names a width the check does not judge the page at. Every layer page re-measured by the script (data written only by measure/apply): needs moved on three pages, all down, and main's stored values were stale there (main's own script gives y-so-steep 354 / 468 too): y-so-steep need 406 to 354, need_aa 521 to 468; six-sevens-bruv need 707 to 672, need_aa 884 to 865; equatle need_aa 686 to 681; their page tags follow (apply-large-screen.py). Every other page's need is unchanged. core-maths-paper1's own need is unchanged until it joins the wide column (it joins in its own PR after this merges; measured on a temporary wide copy it needs 1154 / 1244, was 1122 / 1197). Run time: sessions across the 24 layer pages 1494 to 6288 (4.2 times), wall time about 4.8 h (with 8 to 10 workers, one page at a time, 6 pages 10 min or longer; d-by-dx-why alone 864 sessions, 64 min at 10 workers; its need is unchanged at 620 / 718). Added the GAME-WIDTH-TAKE-A-WALK row to docs/todo.md (Project Claude's ruling on #1265).
 
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 6 (branch claude/spec-gap-paradox)
+## 2026-12-24 (home): STAGE-EXIT-MULTI: stage-exit.js's data-game takes a selector list (branch claude/stage-exit-multi)
 
-- Fallacy Spotter: 22 items on averages that mislead (outlier, median against mean, average of averages), with a named slip per wrong option; 4 of the 12 in a round. scripts/gen-paradox-averages.py writes them; verify-probability-paradox.py recomputes them (5 plants).
+schools/assets/stage-exit.js reads `data-game` with `querySelectorAll`. With a `.hud` in any match, the HUD controls go to the first match that has one (as before); with no `.hud`, every match is marked `.stage-exit-play` and watched (MaffsLock fresh window on becoming active, disarm on leaving), so stage-exit.css's `body:has(.stage-exit-play.active)` shows the button while any is active. stage-exit.css is untouched. A single selector behaves as before: all 33 existing pages use one id (`#gameScreen` 31, `#arena`, `#gameContainer`). Header comment updated. verify-stage-exit.py gains a `multi` unit on a planted two-screen page (scripts/fixtures/stage-exit-multi.html: the button hides on the start screen, shows on each in-play screen, leaving from the second runs the page's own leave once) and two plants (the script reading only the first screen; the second screen not marked), both caught. All four shards pass. This unblocks probability-pioneer and complex-converter joining an EXIT-CONTROL batch.
 
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 4 of 6, Given That (branch claude/spec-gap-given)
+## 2026-12-24 (home): SITE-NAV-BARE-BACK: site-nav.js keeps a bare "← Back" link's text (branch claude/site-nav-bare-back)
 
-- Core 3.9: 24 expected-frequency asks on the Core tables and trees, 10 a round, practice only. The verifier holds its own answer per wording. Next: normal-navigator.
+`relink()` in schools/assets/site-nav.js still sets the hub `href` on every `a.back-link`; now a link with no `.back-text` span whose text, without the arrow, is "back" in any case keeps its text and gets `aria-label` "Back to <hub>". Every other link is rewritten exactly as before. Header comment point 1 updated. scripts/check-site-nav.py gains a `bare` case on a new fixture (scripts/fixtures/nav-bare-back.html: "← Back", "← BACK", "← Back to Games", and a `.back-text` link, opened from /op/) and a self-test plant (a site-nav.js that rewrites bare links is caught). No page with an `a.back-link` today has a bare "Back" text, so none changes its text or href from any hub. This unblocks BACK-LINK-CLASS.
 
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 3 of 6, Fraction Snap (branch claude/spec-gap-frac)
+## 2026-12-24 (home): GAME-WIDTH PR 10: five more one-by-one games take the shared column (branch claude/game-width-10)
 
-- GCSE N10: 34 fraction against decimal or percentage pairs, recurring shown with dots, near misses (3/8 and 0.38); practice only. Verifier recomputes each with Fraction. Next: given-that.
+how-many-parts, i-found-a-mark, squared-squirrel, spot-the-muppet, new-shapes: `data-game-width`, their `.container` 720px / `.screen` 760px and `.panel` 600px max-widths removed. Their width reads are harmless (a height read against window.innerHeight for the tight feedback, forced reflows, a label measured for its own text); none has a canvas or is on the large-screen layer. squared-squirrel mounts the calculator: docked card 802px at 1366 and 876px at 1440 over three runs, check-calc-dock passes. Column 720 / 760px to 1100px at 1280 to 1920, 375px unchanged, no overflow. verify-* for all five pass; phone-fit normal and Aa identical to main, laptop the same or shorter. **Left out:** take-a-walk (calculator, same pattern): on the 1100px column its laptop start screen falls into Jon's 12 Dec picture rule (Start ends above the fold without the cover picture and below it with it, 1366x768: Start 1048 / 728), so measure-phone-fit.py makes it a HARD FAIL where on main the screen was too tall either way (reported, not judged); the known-failures list only shrinks, so it needs its start picture handled first. curling-friction: does not link theme.css, so the shared rule cannot reach it (a NEW-LOOK page, not this contract's). as-you-can-see, possibly-maybe and who-ate-all-the-pies cap their own chart at 340px by reading the container width, a separate decision.
 
-## 2026-12-20 (home): CLOUD-FOREGROUND (branch claude/cloud-foreground)
+## 2026-12-24 (home): GAME-WIDTH PR 9: log-laws and quadratic-factoriser take the shared column (branch claude/game-width-9)
 
-- AGENTS.md: the cloud lane watches every merge in the foreground (canon §12).
-
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 2 of 6, SUVAT Selector (branch claude/spec-gap-suvat)
-
-- A-Level Q4: 24 "Does SUVAT apply?" items (scripts/gen-suvat-apply.py), 10 a round (5 with a velocity by integration), practice only; verifier integrates each a(t) again. Next: fraction-equivalence.
-
-## 2026-12-20 (home): SPEC-GAP-QUESTIONS 1 of 6, Differentiation Duel (branch claude/spec-gap-diff)
-
-- A-Level Q4: 24 kinematics items (scripts/gen-differentiation-kinematics.py), 14 a round, each wrong option a named slip; verifier reworks them from the displayed s(t). Practice round: no leaderboard or best score. Next: suvat.
-
-## 2026-12-20 (home): BRACKET-INTRO-KEYS (branch claude/bracket-intro-keys), Shared, waits for approval
-
-- Judge cards and Jon's lines on the start screen; MaffsExpr's row is x squared, power, ( and ); keypad gains the power key, + moves beside 0; Casio look (.maffs-casio in calculator.css). The game stays unlisted: no /updates/ line.
-
-## 2026-12-20 (home): XMAS-CARD (branch claude/xmas-card)
-
-- Card above Essentials and /christmas/ (noindex), both off from 1 Jan 2027 UK date (christmas/xmas.js). XMAS-REMOVE row in todo. Jon to look once on the live site.
-
-## 2026-12-20 (home): the answer-path check (branch claude/answer-paths)
-
-- `python -X utf8 scripts/play-answer-paths.py --changed` (or `--game SLUG`): run it in every batch PR that edits answer paths, before the next QUESTION-ID batch; `--selftest` plants a missing Next and a throwing handler. Put its NOT REACHED and NOT PLAYED lines in the PR and play those by hand or name the verifier that does.
-- Re-run over #1181, #1182 and #1184's 17 games: all pass. Simultaneous Solver stages 4 and 5 are not driven by it; its verifier passes. Some outcomes were not reached (mostly a right answer in choice games, since options are chosen blind).
-
-## 2026-12-20 (home): SPEC-LINKS (branch claude/spec-links)
-
-- Trig Worms and Trig Wars off A-Level E1–E7, Fraction Snap off GCSE N2, Probability Paradox off A-Level I1–I3, Chart Interrogator (A-Level) added there. schools/spec-map is a forwarding page, so one file. SAMPLING-GAME row in todo.
-
-## 2026-12-20 (home): content rulings from the audits (branch claude/content-rulings)
-
-- Project Claude, 20 Dec: better-value core_044 yearly saving 600.12; higher-power 2^32 wording; distinctly-average divide message for mean questions; test-the-claim 12 Poisson items offer X = n instead of mu = n, with its own slip line; word-problem-decoder two phrases also accept Forming Expressions; equation-builder eb_l4_023 accepts the summand after the limits. Lesson recorded: docs/history/lessons-growth-and-decay-2026-12-20.md.
-
-## 2026-12-20 (home): URGENT, unlisted games off /updates/ (branch claude/updates-unlisted)
-
-- Jon, 13:56. Removed the lines naming Lend Me a Fiver? (19 Dec) and The Bracket Factor (15 Dec). check-updates-months.py fails any line naming a never-listed Unlisted game; AGENTS.md and canon say the line waits for listing.
-
-## 2026-12-20 (home): GAME-WIDTH PR 2, 11 games on the shared width (branch claude/game-width-2, Shared tier)
-
-- The plainest MIGRATED games (one .container, no canvas, drawings or position reads): correlation-or-coincidence, estimation-engine, simultaneous-solver, surd-simplifier, standard-form-blitz, linear-equation-solver, partial-fractions-duel, characteristic-quest, eigenvalue-extractor, eigenvector-engine, matrix-crunch. Each gains data-game-width and loses its own column width. /updates/ line added; data/large-screen.json remeasured.
-- Left on their own width (contract's STOP IF): unit-converter, scale-factor-scaling, sequence-solver, formula-unlocked. At 1100px the calculator can no longer dock beside the card at 1366 or 1440 (Gate, "Calculator docks"). Calculator games need their own rule in theme.css before they can join.
-- Stops at Gate green for Project Claude's "#N approved". Later batches: game-area and screen pages need the rule to cover those classes, a choice for review.
-
-## 2026-12-20 (home): QUESTION-ID-BUILD batch 5, six games (branch claude/question-id-5)
-
-- component-crusher (item id and sub-question), seven-bridges, simultaneous-solver (stage 5 holds its item in fq; its verifier caught q.id there), expectation-station, new-shapes, screening-room. Every name in each call checked to be in scope. Off the warn list; nothing a student sees.
-
-## 2026-12-20 (home): Growth and Decay stuck after a wrong multiple-choice answer (branch claude/growth-decay-mcq)
-
-- My fault in #1182: checkMCQ's wrong-answer question_id named sqNum, which that function does not have, so it threw before MaffsNext mounted. Fixed to q.id+'-mcq'; reproduced before and after. The verifier never takes that path. Rule for the question_id batches: play a right and a wrong answer at every edited call site, not only run the verifiers.
-
-## 2026-12-20 (home): QUESTION-ID-BUILD batch 4, nine games (branch claude/question-id-4)
-
-- question_id at the call site, from the bank's own item id: estimation-engine, linear-equation-solver, stat-attack, test-the-claim, gradient-hunter, growth-and-decay (the sub-question added), wrong-on-the-internet, truth-buster, spot-the-error. Off scripts/question-id-warn.json. No new field, nothing a student sees. chart-interrogator left: its comparison question has no item id.
-
-## 2026-12-20 (home): ANALYTICS-FIELDS batch 7 (branch claude/analytics-fields-7)
-
-- prime-factorisation (new cleanCount: numbers with no wrong tap), quadratic-factoriser, stat-attack and test-the-claim send questions_correct; accuracy dropped. NOT_YET is 4: fermi-lab, higher-power and trig-wars need a ruling on what "correct" counts; glorious-gantt (unlisted) logs several answers a question and waits for GANTT-REBUILD.
-
-## 2026-12-20 (home): API-AUDITS-2, DISTRACTOR, GENERATOR and DRAWING (report only)
-
-- New scripts/audit-distractors.py, capture-generators.py and audit-generators.py. Two things for a ruling, in decisions.md (mu/lambda in Test the Claim; a Distinctly Average feedback line). Spend on all of today's audits about $38 of the $90.
-- Traps: data/banks is a local copy and goes stale after a page change (rerun extract-banks first); a screen scrape must say which item a right/wrong mark belongs to (a bare mark gave five false faults).
-
-## 2026-12-20 (home): API-AUDITS 3 and 4, SPEC-CLAIM and DIAGRAM-LABEL (report only)
-
-- New scripts/audit-spec.py and audit-diagrams.py. Spec: 10 claims nothing tests, 80 partly, 71 unlinked points ($3.60). Diagrams: 45 findings in 29 games, each with a draft label ($3.24), which also covers API-AUDITS-2 item 4. In decisions.md; nothing changed.
-
-## 2026-12-20 (home): API-AUDITS 2, READING-AUDIT (report only)
-
-- New scripts/audit-reading.py: 27 resit, Essentials and Year 6 games, the bank's and the page's own sentences; Sonnet flags, Opus re-reads. 32 lines kept, reading-audit-2026-12-20-rd1.md, $0.44 with a discarded first run. Jon approves any wording; nothing changed.
-- Limit: page sentences are read from source, so a sentence assembled from fragments is read in pieces.
-
-## 2026-12-20 (home): API-AUDITS 1, second FEEDBACK-AUDIT run (report only)
-
-- 2,071 questions on the games added since 18 Dec, $6.51 with the Higher Power rerun. Two real wording faults (Better Value's yearly saving, Higher Power's 32-bit line) and 12 Spot the Error phrase items; reports feedback-audit-2026-12-20-fb2*.md. No bank changed.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 16; audit-script faults fixed
-
-- word-problem-decoder 114 and component-crusher 104 solved ($0.41 with a rerun). Two arguable decoder phrases, in decisions.md.
-- Fixed: the audit no longer strips plain text such as "1/10 < 1/2" as a tag, and the feedback audit sends every accepted answer.
-- Every bank with stored answers is now audited. Left: generated games (GENERATOR-AUDIT) and drawn questions (DRAWING-AUDIT).
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 15
-
-- simultaneous-solver, i-dropped-my-ice-cream, estimation-golf solved ($0.33); five banks by computation.
-- No new fault. glorious-gantt's open findings (6 Oct, unlisted) confirmed. No bank changed.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 14
-
-- better-value 90, circle-theorem-spotter 55, equation-builder 120 solved; gradient-hunter 45 and stat-attack 36 by computation. $0.43.
-- One lead (Equation Builder's sigma order), in decisions.md. No bank changed.
-
-## 2026-12-20 (home): Test the Claim direction wording; Boolean Blitz lead withdrawn
-
-- N4, N7, N11 and P10 now state the direction, in Project Claude's words; keys unchanged.
-- Batch 7's Boolean Blitz lead was wrong: the page marks AB + BC right beside B(A + C) (Jon, 9 Oct; verify-boolean-blitz.py requires it). No change to that bank. Check a page's marking before reporting an equal distractor.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 13 (branch claude/answer-audit-widen-13, Medium tier)
-
-- audit-answers.py gained factor-theorem (a typed "expression" kind, order of factors ignored) and truth-will-set-you-free; audit-computed.py gained truth tables and expected-damage. Report docs/audits/answer-audit-2026-12-20-b13.md: no fault; $0.21, audit spend about $12.7 of the $90 cap.
-- 42 listed games remain unaudited.
-
-## 2026-12-20 (home): ANSWER-AUDIT-WIDEN batch 12 (branch claude/answer-audit-widen-12, Medium tier)
-
-- audit-answers.py gained suvat, probability-pioneer, spot-the-error and correlation-or-coincidence. Report docs/audits/answer-audit-2026-12-20-b12.md: 451 questions, $0.80; audit spend about $12.5 of the $90 cap.
-- One finding, in decisions.md: Spot the Error's stage 2 key is debatable on 30 of 125 problems. All stage 1 answers agree. No bank changed. 45 listed games remain unaudited.
+Two of the one-by-one games, each with only a `.game-area` 760px max-width, no canvas, no width read, no calculator and not on the large-screen layer: `data-game-width` on `<html>`, the `.game-area` max-width removed. Column at 1280 to 1920: 760px before, 1100px now; 375px unchanged; no sideways overflow. quadratic-factoriser has a container query on its number grid (`@container (min-width: 616px)` lets the blocks fill the row), so I looked at the page at 1366x768 (the number chips and the answer slots sit centred and look right). verify-log-laws.py and verify-quadratic-factoriser.py pass. Phone-fit (measured on main and on the branch): normal and Aa identical; laptop identical for quadratic-factoriser and log-laws a little shorter (840 to 822px, still over its 680 / 728 limits, so its known failure stays).
 

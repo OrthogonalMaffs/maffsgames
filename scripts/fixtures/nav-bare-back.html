@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nav fixture: bare back links</title>
+  <!-- check-site-nav.py (SITE-NAV-BARE-BACK): four back links, one of each kind. The two bare ones ("← Back", "← BACK")
+       keep their text and gain the hub's href and an aria-label; the "← Back to Games" link and the .back-text link are
+       rewritten as always. -->
+  <script src="/schools/assets/site-nav.js" data-game-name="Nav bare back"></script>
+</head>
+<body>
+  <p><a id="bare1" href="/games/" class="back-link">← Back</a></p>
+  <p><a id="bare2" href="/games/" class="back-link">← BACK</a></p>
+  <p><a id="long" href="/games/" class="back-link">← Back to Games</a></p>
+  <p><a id="span" href="/games/" class="back-link">←<span class="back-text"> Back to Games</span></a></p>
+</body>
+</html>

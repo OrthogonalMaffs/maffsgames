@@ -626,7 +626,7 @@ styled in `theme.css` (`.maffs-calc*`, tokens only; a game's `--accent` colours 
   about 1269px with a 17px desktop scrollbar; 1280px docks either way. Docked, it stays in view through the
   tap step and the feedback; only its toggle goes with the answer box. The constants are
   `MaffsCalc.DOCK`; the dock is in `theme.css` (`.maffs-calc.docked`, `.maffs-calc-host`).
-- **The column makes room (Jon, 24 Nov 2026).** If the room right of the card is short of 262px, MaffsCalc narrows the game column (the dock element's nearest centred ancestor with a max-width) just enough for the panel to dock, but never below a 640px column (`MaffsCalc.DOCK.colMin`); below that the panel stays in the flow. The cap is set at layout and on resize, never on opening or closing, so the column still never moves when the calculator opens. Every calculator game passes a `dock` element, and `scripts/check-calc-dock.py` checks in CI that each one docks at 1366 × 768 and 1440 × 900.
+- **The column makes room (Jon, 24 Nov 2026).** If the room right of the card is short of 262px, MaffsCalc narrows the game column (the dock element itself or its nearest centred ancestor with a max-width; a game that docks on its whole screen, as Expected Damage does, has the dock element as the column: GAME-WIDTH PR 6) just enough for the panel to dock, but never below a 640px column (`MaffsCalc.DOCK.colMin`); below that the panel stays in the flow. The cap is set at layout and on resize, never on opening or closing, so the column still never moves when the calculator opens. A game on the shared column (`data-game-width`, canon §7.5.10) has `max-width: var(--game-width)`, which computes to `min(1100px, 100%)`, not a pixel length; MaffsCalc counts that as the column too, so the card and the panel sit side by side inside the shared 1100px (a 1rem-padded game's card is 716px at 1280, 802px at 1366, 876px at 1440 and 1068px at 1920; GAME-WIDTH PR 5, Project Claude, 23 Dec 2026). Every calculator game passes a `dock` element, and `scripts/check-calc-dock.py` checks in CI that each one docks at 1366 × 768 and 1440 × 900.
 - **Feedback in view.** A game that carries it shows its feedback without scrolling at 1280×720,
   1366×768 and 1920×1080 with the calculator docked (layout, never a scroll), and on phones; below the
   breakpoint, if the feedback is ever not fully in view after Check, the page glides to it (smoothly,
@@ -1469,6 +1469,9 @@ known-failures list (§7.6.1).
   §7.6.1 governs the narrow screen. On a 1280 × 720 laptop a median item's Next sits at 931px against a
   680px fold even without the card (outside this rule; recorded, not fixed).
 
+### 7.6.3 Screen readers and keyboards (SCREEN-READER, Jon, 18 Dec 2026; the check, 24 Dec 2026)
+Visually impaired students use their own screen readers (VoiceOver, TalkBack, NVDA, JAWS); the site works with them and adds no voice of its own. Every game page has: **(a)** a polite live region (`aria-live="polite"`, or `role="status"`) that receives the marking feedback ("Correct", "Not quite" and the reason); **(b)** a name on every button and input (text, `aria-label`, `aria-labelledby`, `title`, or a `<label>`; a placeholder is not a name); **(c)** every answer control reachable and usable from the keyboard (a real `<button>` or `<input>`, or a `role` and `tabindex` with Enter and Space handled); **(d)** KaTeX left on its default output, so its MathML is present (never `output:'html'`). `scripts/check-screen-reader.py` (CI) reads (a) to (d) from each game page, with the warn-first list `scripts/screen-reader-warn.json` (shrink-only, canon 7.8.4); it is a static read, so a passing page still gets the occasional listening test. The fix batches (5-8 games a PR, easiest first) remove each page from the list and fix a shared shape in its shared asset, once. No spoken audio is added, no visual change except missing focus outlines, and the maths is never simplified.
+
 ## 7.5 Theme
 
 **Every game takes one register (Jon's ruling, 2 Oct 2026).** It replaces the three-row table
@@ -1776,7 +1779,7 @@ hub's own title), every `a.back-link` goes to that hub and reads "← Back to <l
 in `sessionStorage`, so a reload or a `?level=` switch keeps it. Opened directly, from another site or from another game,
 nothing changes: every link stays exactly as written. Nothing is sent anywhere. Other scripts read `window.MaffsNav`
 (`backHref`, `backLabel`, `shortLabel`): `stage-exit.js` gives its row link and HUD home link the hub, in its short form
-("← OP for Secondary", as its "← Games" is short: STAGE-EXIT-LABEL). No game's header or back-link markup is edited.
+("← OP for Secondary", as its "← Games" is short: STAGE-EXIT-LABEL). No game's header or back-link markup is edited, except that 14 games whose link was `<a class="back">` (differentiation-duel, distinctly-average, factor-race, fraction-equivalence, index-laws, integration-duel, log-laws, modular-battle, percentage-flip, prime-factorisation, quadratic-factoriser, split-it, suvat, trig-worms) now carry `class="back back-link"` (BACK-LINK-CLASS, 24 Dec 2026), so site-nav.js and stage-exit.js see them; their own `.back` look is unchanged.
 
 **The margin logo.** A MaffsGames logo (`schools/assets/favicon.svg`, the mark on its navy tile, one of check-logo.py's registered copies) links to "/",
 fixed top left, named "MaffsGames home". It shows only while nothing the page paints comes within its clear space
@@ -2077,9 +2080,11 @@ finished red at 07:13:43Z. It is now enforced by one command both lanes use for 
 
 - **(a)** the PR is open, aimed at main, and its `Gate (every job passed)` is a completed success on the PR's head commit
   (the newest Gate check on that commit wins, so a rerun that passed counts).
-- **(b)** of main's `check-site` runs, counting only `push` to main and `workflow_dispatch` on main (the API's `event` field
-  separates them from pull-request runs, which are selective, and from the nightly manual run's own, which is a full run), none is queued or in progress,
-  and the newest completed one is a success **and every job of that run has finished and none failed** (read from
+- **(b)** main's newest merge is judged by its `push` run, and by its `workflow_dispatch` run only when it has no push run
+  (MERGE-GUARD-NIGHT, 27 Dec 2026: on 27 Dec a red nightly on the merge commit replaced its green push run, and a later green
+  full run could not clear it). The full runs, nightly or manual, are (b'')'s, in `check_nightly()`: the newest completed one
+  must not be red, and the manual runs on the newest merge are read directly as well as from the listing, which can lag. Of
+  the runs judged here, none is queued or in progress, and the newest completed one is a success **and every job of that run has finished and none failed** (read from
   `actions/runs/<id>/jobs`, all pages: success, skipped and neutral pass; failure, cancelled, timed_out, action_required are red;
   no jobs, or a jobs call that errors, refuses). A run or job still going is NOT green: `--wait <seconds>` polls for it and is the
   ceiling (a job record GitHub never closes ends in a refusal naming the job, not a hang); nothing assumes it; a red or cancelled
@@ -2675,6 +2680,7 @@ four students round one screen. Not counted among the roster's games.
 | Roll for Initiative | `roll-for-initiative` | GCSE | Commandant Strictmane (invented; Mr Strictman cameos, never speaks). Built from Mrs Rogers's idea; she is credited | **Live** (16/10/2026; ★★) |
 | Big School Begins | `big-school-begins` | Starter | — (no antagonist; Daisy Reddington, the buddy, William Trembles, the lost new boy, and Mrs Barb Phile, the librarian, are the cast) | **Live** (18/10/2026; Starter, label not stars; four locks, 20 minutes) |
 | The Christmas Tree Fiasco | `christmas-tree-fiasco` | GCSE | — (no antagonist; Eric Ember, the fire safety officer, is an ally; the clock is the Christmaffs final, where the rival St Donald's goes next) | **Live** (05/11/2026; ★★) |
+| Don't Melt the Wellington | `dont-melt-the-wellington` | GCSE | — (no antagonist; Mrs Whisk, Food Technology, has performance anxiety and the students look after her; the clock is the bake) | **Live** (23/12/2026; ★) |
 | The IT Teacher's Vengeance | `it-vengeance` | GCSE Higher | — | Withdrawn (its URL redirects to The Rightful King) |
 
 Two further rooms, **A (Coach Trip Hijack) and B (Tuck Shop Heist)**, are narratives only. Their locks were
@@ -3857,3 +3863,42 @@ Reason (Jon, 18 Dec). Hints were free and handed over answers, and conversion fa
 ## UPDATES-UNLISTED: an unlisted game is not announced (20 Dec 2026)
 
 Jon, 13:56: "an unlisted game is showing on the what's changed, we have not announced this game". The rule that a student-visible change adds an /updates/ line had no exception for unlisted games and nothing checked it; two lines named Lend Me a Fiver? and The Bracket Factor. Both removed. `check-updates-months.py` now fails a line that links or names a game in the roster's Unlisted section, except those listed before (`LISTED_ONCE`).
+
+## UPDATES-DATE: an /updates/ line carries the date its PR merges (22 Dec 2026)
+
+Jon, 21 Dec 2026, 17:12. Three PRs written on 20 Dec (#1197, #1198, #1200) merged after midnight, so their lines said 20 Dec and the day's changes looked like yesterday's; Project Claude corrected the dates by hand. AGENTS.md now says the merging agent sets the line's date to the UK date of the merge before running merge-pr.py, keeping the month section right (check-updates-months.py already fails a line outside its month). No check was added for "a line dated before the PR's first commit": the merge day is in the future when the checks run, and CI's shallow checkout holds no reliable first-commit date, so a check could only guess; the rule is a habit, like the other dated lines. Listing a game on a later day than its look sign-off is the same rule (BRACKET-LIST, #1216: "Look signed off 2026-12-20" stays, "Listed" takes the merge day).
+
+## NIGHT-FLAKE: one rerun of a red full run on main when nothing it checks has changed (Jon, 23 Dec 2026)
+
+Jon, 23 Dec 2026, 09:58 ("yes please"), after "another night of zero activity". Main's nightly full run 51221843428 (01:48) failed: two jobs died in start-up and `verify-rekenrek.py --selftest` missed its plant, with rekenrek.js and the verifier unchanged since the green full run of 22 Dec. merge-pr.py then refused every merge, and AGENTS.md allowed a rerun by hand only on `needs Jon:` or Jon's word, so the overnight lane stopped with #1233 green and unmerged until the 07:51 scheduled run passed. The cause was a race in the verifier (REKENREK-FLAKE), not a fault in a game.
+
+The rule: when main's full run is red and none of the files its failing checks read (the check, its page and its shared assets, as ci-deps.py maps them) changed since main's last green full run, any lane may rerun its failed jobs, or dispatch one full run, once. It writes the run and the failing check in docs/queue/decisions.md and adds a docs/todo.md row to fix the flake at its root, so a rerun never hides it. If the rerun is red again, or anything those checks read did change, the lane stops for Jon as before. Two reruns are never made for one red run.
+
+Its own commit taught a second lesson (23 Dec 2026, 10:54, home's report): the rule went to main as c6422df with a skip marker and touched AGENTS.md and canon, outside docs/queue/, so merge-pr.py rightly took it as main's newest merge (MERGE-GUARD-QUEUE passes over only queue-only skip commits) and refused every PR until a commit with a run of its own landed. This commit, without a marker, is that run. Project Claude pushes a skip marker only on a commit that touches docs/queue/ alone; anything else goes to main unmarked, so check-site runs on it. Widening the pass-over to all of docs/ was considered and refused: checks read canon and AGENTS.md (check-context-size.py among them), so a change there must be checked.
+
+## KEEP-GOING: re-read the queue before each task; a report does not end the turn (Jon, 23 Dec 2026)
+
+Jon, 23 Dec 2026, 18:24 ("yes please"). Two slips the same day. The home lane ended its turn after reporting #1234 and #1235 with work queued and nothing blocking it (Jon had seen the same habit before: "you've gone to sleep again?"). Then, asked to carry on, it began rebuilding #1225's branch from its own memory of the queue, though the cloud lane had merged #1225 at 13:46 and TEST-ASSETS-LOCAL at 14:18. A promise in chat does not outlive the session, so the rule is in AGENTS.md: before each task a lane pulls main and reads docs/queue/next.md and the open PRs, and a report is a handover line, not the end of a turn. The lane stops only for a stop rule (AGENTS.md's list, a contract's STOP IF, a Shared PR at Gate green waiting for approval, or Jon).
+
+## AWAIT-APPROVAL: a Shared PR waits for its approval in the foreground; Project Claude reviews on a schedule (Jon, 23 Dec 2026)
+
+Jon, 23 Dec 2026, 19:57: "this is where we are failing, it sits there waiting for me, when you've already answered in the docs." #1240 waited at Gate green after Project Claude had written "#1240 approved": a lane that ends its turn cannot see a file change, and Project Claude reviewed only when Jon wrote to it. Both halves now run without Jon. A lane waits for an approval as the cloud lane waits for a merge (CLOUD-FOREGROUND): in the foreground, polling decisions.md on main every 10 minutes for up to 4 hours, taking meanwhile only work that touches none of the PR's files, then merging. merge-pr.py gains `--await-approval` to do the polling (queue item AWAIT-APPROVAL, cloud, Gate file); until it lands, the lane polls by hand. A stop written for the PR ends the wait. After 4 hours with nothing, the lane writes decisions.md and takes its next item. Project Claude's review runs as a scheduled task every two hours, around the clock: it reviews each Shared PR at Gate green and writes the approval or the stop, and answers lane questions that do not need Jon.
+
+APPROVAL-CARRY (27 Dec 2026): "approved at <sha>" also covers a later head when the only change since is merges of main. merge-pr.py checks that every commit back to the approved one, along the branch, is a merge whose other parent is on main; that the PR changes no file it did not change then; that each of its files has the same bytes; and that main itself has not changed those files since, so a merge that kept the branch's old copy cannot undo main's change unseen. docs/handover/ and docs/queue/ are left out of the file tests. Anything else, or anything that cannot be read, needs a fresh ruling, and a newer stop still wins. The Gate, phone-fit and freshness rules are unchanged.
+
+## ASK-THE-QUEUE: lane questions go to decisions.md and are answered there, not by Jon (Jon, 24 Dec 2026)
+
+Jon, 24 Dec 2026, 16:48: "why does the cloud lane keep doing this?", then "yes please". Twice that day (EXIT-CONTROL-SHELL, BACK-LINK-CLASS) the cloud lane stopped an item correctly, wrote decisions.md, then ended its turn asking Jon "shall I wait for your ruling?", while Project Claude's scheduled review (AWAIT-APPROVAL) had already answered in decisions.md. Nothing said who answers lane questions, and nothing had a lane look for the answer, so Jon relayed answers that already existed. The rule: a question that is not Jon's goes to decisions.md and is answered there by the hourly review; the lane takes other items meanwhile and reads decisions.md for an ANSWERED entry before each task (KEEP-GOING already has it pull main then). Jon is asked only what is his (listing or unlisting, wording in his voice, new data collection, deleting data, money, art approval, deploys, sign-ins), and a lane never ends a turn on a question to him otherwise.
+
+## KEEP-BUILDING: a lane builds while its PRs wait, up to three open at once (Jon, 27 Dec 2026)
+
+Jon, 27 Dec 2026, 19:39: "lanes are pausing all work whilst waiting for a green lane, surely the should continue working ... they should have a limit of things waiting to merge, but that limit should not be 1." CLOUD-FOREGROUND (20 Dec) and AWAIT-APPROVAL (23 Dec) told a lane to wait in the foreground, which cured idle sessions but made the limit one: a PR's Gate takes about 18 minutes and main's run after the merge about 18 more, so a lane built nothing for over half an hour per PR. AWAIT-APPROVAL allowed other work meanwhile, but a foreground command left no room for it.
+
+The rule: at most 3 unmerged PRs a lane (the number is Project Claude's; Jon set the principle). A lane never idles while next.md has an item it may take and it is under the limit.
+- **No overlap.** Two open PRs of a lane do not change the same game, shared asset or script. A shared asset and the pages it changes count as one piece of work.
+- **Watchers.** Each PR has its own background merge-pr.py, run from that PR's own worktree, which stays at the PR's head until it merges: check_overlap() refuses a checkout that is not at the head. The lane reads each watcher's output between steps. A finished watcher is acted on at once: a merge is recorded, a red Gate or a stop is fixed before new building.
+- **Order.** The oldest PR gets attention first. Merging stays one at a time: merge-pr.py already waits for main's run and re-runs a Gate only where main's changes overlap.
+- **Handover.** Only the lane's oldest open PR edits its handover file; the others would conflict at the same line. Their entries go in the lane's next PR, as close-outs do. Until then the PR body is the record.
+- **A session that may push only one branch** (some cloud sessions) keeps one PR open and up to two more items finished and committed in their own worktrees. It pushes the next as soon as the branch is free. It says in its handover what is built and not pushed.
+- **When to wait.** At the limit, or with nothing left to take, the lane waits in the foreground. This replaces only the "one at a time" part of CLOUD-FOREGROUND and AWAIT-APPROVAL. Never ending a turn with a PR unmerged still holds.
+- The scheduled overnight session keeps one PR at a time: nobody is awake to untangle a pile-up.
