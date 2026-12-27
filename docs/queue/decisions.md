@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: #1295 approved at 4023b3b2
+
+**#1295 approved at 4023b3b2 (APPROVAL-CARRY).** All checks on the head completed: success, or skipped by design (main-only jobs, phone-fit with no game changed). Base is main's 32b906a, so it is not behind. Whole diff read against the brief; `merge-pr.py --selftest` run here on the PR head: passes, the 13 APPROVAL-CARRY cases and a planted fault for each of the four conditions, each caught. Class check applied (the shared guard, not the wording of each approval). Stop condition checked: a lane commit of its own, a merge of a non-main branch, a merge whose first parent is not the branch (the walk never reaches the approved sha), an evil merge that adds or alters any file outside docs/handover/ and docs/queue/ (it shows in the PR's file list against main, or its bytes differ), a rebased head, more than 250 commits or 300 files, a truncated tree and any read failure all return False. Only `await_approval` reads approvals, and it is the only caller given `carries`. Nothing personal added.
+
+**Accepted departure:** condition 4 (main has not changed the PR's files between the two merge bases). It is needed for the stop condition: without it a merge that keeps the branch's copy would carry while undoing main's change. Its effect is that any main change to one of the PR's files needs a fresh ruling, which is right.
+**Noted, not a stop:** within the exempt docs/handover/ and docs/queue/, a merge's own edits carry unreviewed. The brief exempts them on purpose; merge-pr.py reads decisions.md from main, never the branch.
+**Ruling on the lane's question (#1287's c359b8c6):** not widened. A commit of the lane's own, even docs-only, needs a fresh ruling; the cost is one review cycle, and the narrow rule is the easier one to trust.
+
+**Main:** 32b906aa's check-site run 52139775468 and phone-fit-full 52139775469 green. No other lane questions open.
+
 ## 2026-12-27 home #1291 (GAME-WIDTH PR 14, 0e91ce10) is Gate green: ready for "#1291 approved"
 
 52dle and just-pythag-it-bruv take the shared column (their container, panel and 52dle's laptop clamp widths out; neither has a canvas or a place on the large-screen layer; check-calc-dock passes for just-pythag-it-bruv). Phone-fit on the PR is green. Left out: whose-side-are-you-on, which has its own laptop layout (clamp(560px,84vw,1100px) with height-scaled controls). Home continues with the next batch meanwhile. Note: #1284's worktree ~/mg-p2c holds one unpushed merge-of-main commit, so end-task refused it (reported, not bypassed).
