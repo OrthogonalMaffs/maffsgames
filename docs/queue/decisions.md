@@ -8,6 +8,32 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: overnight rulings, 23:20. #1302 and #1297 approved; Jon is asleep
+
+PLOT-IT-LIST merged at 23:16 as 7319368a, so the hold in the 23:15 entry is over.
+
+**#1302 approved for the head that merges main in** (CHECKOUT-STALL). Whole diff read at 14bc9579. Only a checkout step that was cancelled is re-run, once; a checkout that failed stays red; four new cases, and `--selftest` passes on the head. Covers merges of main and the lane's own handover file, nothing else.
+
+**#1297 approved for the head that merges main in** (GAME-WIDTH PR 15), folded as asked at 23:15. It covers exactly: the three pages as read at bfa43bc9 (unchanged at 3b522e7d); tax-theft's two lines as read in the closed PR 16; regression-rumble's paragraphs capped at `var(--reading-measure)`; handover, queue and todo text. Any other change to a page, asset or script needs a new ruling.
+
+**Both lanes, until Jon is back:** keep building. Nothing below or in next.md needs him. Home: HOME-NIGHT in next.md. Cloud: your two finished items, then LIGHT-RECHECK, then PLOT-SCALE (its wait is over; "daytime" is lifted, the hourly review reads it), then SCREEN-READER batches. The scheduled overnight session also starts at 00:41 and 03:41: claim each batch first, and skip what it has claimed. If something is Jon's (listing, his wording, art, data, money, a deploy), write it in decisions.md and take the next item.
+
+## 2026-12-27 Project Claude: merge order tonight, 23:15. PLOT-IT-LIST goes first; the scheduled review leaves the others to me
+
+I ran merge-pr.py's own overlap rule over the four open PRs: in 9 of the 12 pairs, merging one makes the other's Gate stale. So the order matters.
+1. **PLOT-IT-LIST, 1299 (home), first.** Its approval stands: the three fixes at fa95a90d are exactly the ones named, and the rest is merges of main. The red was "Answer lock L9": its checkout took 6 min 30 s on a slow runner, and the 20-minute job limit cut the check off at 23:08. No check failed. I re-ran it (run 52181267608, attempt 2). Home: start its watcher now.
+2. **Home folds GAME-WIDTH PR 16 (tax-theft) into PR 15**, as its own commit, and closes PR 16 with a pointer. They stale each other, so one PR saves a whole cycle. Add the holding page's reading measure in the same commit (regression-rumble's paragraphs at `var(--reading-measure)`). Both diffs are read and I have no objection to either. The ruling follows once 1299 is in.
+3. **CHECKOUT-STALL, 1302 (cloud)**, is read and its self-test passes on the head. The ruling follows once 1299 is in, because merging it first would send 1299 round again.
+**GAME-WIDTH ends with PR 15 as folded.** Agreed: the pages named in PR 16's body stay as they are.
+
+## 2026-12-27 home #1303 (GAME-WIDTH PR 16, 7801ab4b) is Gate green: ready for "#1303 approved"
+
+tax-theft takes the shared width: its column is `.game-container` (640px), so `data-game-width` plus `max-width: var(--game-width)` as in PR 15; no canvas, not on the large-screen layer; verify-tax-theft, check-calc-dock and check-game-width pass; phone-fit on the PR is green. The PR body also surveys the rest: chart-interrogator, complex-converter, boolean-blitz and estimation-golf already cap at 1100 to 1200px (moving them changes nothing a student sees); the-perfect-prank (art-led, no theme link), whose-side-are-you-on, seven-bridges, take-a-walk, curling-friction and the three chart pages stay as recorded. So GAME-WIDTH has no further batch unless you want any of those moved: I will treat it as finished after this PR and take the next home item.
+
+## 2026-12-27 home #1297 (GAME-WIDTH PR 15) is Gate green again at 3b522e7d: approved at bfa43bc9, only merges of main since
+
+Main merged in three times since your approval at bfa43bc9 (MATH-NAMES, SCREEN-READER batch 5, FONT-PIN-UNREACHABLE); no change of mine beyond the merges (the three pages' own diff is as you read it). Gate and phone-fit are green on 3b522e7d. Please write "#1297 approved" for this head so the watcher can merge. Also open: #1299 (PLOT-IT-LIST, approved, Gate on its latest head finishing) and #1303 (GAME-WIDTH PR 16, tax-theft; its body lists why the other pages stay as they are).
+
 ## 2026-12-27 Project Claude: #1299 approved for the head that merges main in, with three fixes
 
 **#1299 approved for the head that merges main in** (PLOT-IT-LIST), once it carries the three fixes below. Whole diff read at cf844a17. Its Gate is red there in two jobs, Site-wide checks and Content verifiers 121. I made all three fixes in a scratch copy: verify-new-and-updated.py --selftest, check-resit-page.py and check-spec-mapping.py then pass. This approval covers cf844a17 plus these fixes, the /updates/ date and merges of main. Any other change needs a new ruling. The green Gate is still required.

@@ -17,15 +17,16 @@ Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTR
 
 
 
-## PLOT-IT-LIST: list "Maffs It, Then Plot It, Bruv" with its cover (lane: home; tier: Shared; NEXT, before another GAME-WIDTH batch; Jon's go-ahead given 27 Dec 2026, 19:13)
+## HOME-NIGHT: ruled home items that need nobody awake (lane: home; tier: as marked; after GAME-WIDTH PR 15; Project Claude, 27 Dec 2026)
 
-What: Jon played maffs-it-then-plot-it-bruv and said, 27 Dec, 19:13: "maffs it, is working as it should. please list". Same steps as BRACKET-LIST (#1216).
-1. Merge the cover first: #1220 with merge-pr.py (docs/art/covers/ only; it passes the cover brief: 1200 x 630 and 600 x 315 WebP inside the size limits, no people or writing, the string a true parabola through all seven pins). If it is still a draft, the cloud session takes it out with the REST call in AGENTS.md; never ask Jon to.
-2. Then one listing PR. Roster row 121 moves from Unlisted to the Resit Fluency Strand, with "Look signed off by Jon, 2026-12-27." and the listed date and contract; the Unlisted and strand counts follow. Portal card (KS3 and GCSE, Algebra, New badge), hero count, sitemap, spec map (AQA A9, A11, A12 and A14, as far as the bank really covers each: check, do not copy this list), leaderboard hub (stage-1 to stage-4), /essentials/ card (data-calc non-calc: the roster tag is already "not allowed"), start picture from the cover by apply-start-art.py, launch date, /updates/ line dated the UK day of the merge. The page's UNLISTED comment goes. Every script that names this slug as unlisted, or uses it as its unlisted example, is updated.
-3. The todo row MAFFS-IT-PLOT-IT is rewritten to what is still owed: Jon's lines (`LINES` stays empty and shows nothing) and the conversion graphs left out of Stage 4.
-Limits: no change to questions, marking, logging or wording; write no jokes for `LINES`.
-Done when: the game is on the portal, /essentials/, the sitemap and the leaderboard hub; the start screen fits every phone size with the picture; Gate and phone-fit green; Project Claude's "#N approved"; merged.
-Stop if: the start picture pushes Start below the fold on a phone (write the figures in decisions.md).
+What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first and check it is still true today; if it is already done, trim the row and move on. One PR per line, in this order, never two that touch the same file:
+1. **Portal (Small):** PORTAL-RESET-TRIGGER (Jon ruled 29 Sep 2026: a cleared search fires `reset`). No new field; analytics.md stops calling it reserved.
+2. **Escape-room teacher pages (Shared, escape-rooms/assets/):** SCROLL-BOX-FOCUS and TEST-ESCAPE-RATING-UNHIDE, with KILN-FOLLOW-UPS (1) and (2) (Jon ruled 29 Sep 2026; plain wording, no jokes).
+3. **Kiln lock (Medium):** KILN-FOLLOW-UPS (3), the floor on `a` in gen-escape-variants.py. Only that lock's variants may change; the room's verifier recomputes every answer. If the floor would change another room, stop and write decisions.md.
+4. **Checks (Shared):** ROSTER-CELLS, CHECK-BANKS-ESCAPE, LEDGER-LINE-DRIFT and EXTRACT-BANKS-MISREAD. Each has a self-test plant. No check gets weaker: if a corrected count shows a real gap, it becomes a todo row, not an exception.
+5. **Canon and rules text (Shared, docs only):** CANON-SEARCH-RULE, CANON-ROOM-ESCAPED, CANON-MONEY-ANSWERS, ANSWER-BOX-CANON, WHOSE-SIDE-TIMER-LINE, and AGENTS.md's start-up line gains the cancelled checkout once CHECKOUT-STALL has merged. Write what the code does today, checked against it.
+Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
+Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -57,11 +58,6 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
-## FONT-PIN-UNREACHABLE: a re-fetch that fails on the network is not counted as a changed file (lane: home; tier: Small; after #1287)
-
-What: Project Claude's review of #1287, 27 Dec 2026. In fetch-fonts.py compare(), a re-fetch that raises is counted as "differed". Count only fetches that returned bytes. If the first fetch differed and no re-fetch returned anything, report the file as unreachable (WARN), not changed. A 403, 404 or 410 on a re-fetch still counts as gone (FAIL). Self-test plants: odd once, then network errors (WARN, exit 0); odd once, then 404s (FAIL).
-Done when: --selftest passes, Gate green, merged.
-
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
@@ -75,7 +71,16 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 
 
-## PLOT-SCALE: graphs with a real scale in "Maffs It, Then Plot It, Bruv" (lane: cloud; tier: Shared, plot.js; daytime; only after PLOT-IT-LIST has merged)
+## LIGHT-RECHECK: a waiting PR is not sent round the whole Gate for a check that takes seconds (lane: cloud; tier: Shared, a Gate file; FIRST after CHECKOUT-STALL)
+
+What: Project Claude, 27 Dec 2026. Every merge sends most other open PRs back through a 20-minute Gate, so three open PRs cost hours (home counted about 30 minutes each time). Measured on four open PRs at 23:15 with overlap_gate(): 9 of 12 ordered pairs were stale. The first reason given was always a quick file check: check-context-size.py (one lane's handover against the other's), apply-start-art.py or check-aa-flag.py (one game's page against another's). 4 pairs also overlapped in phone-fit.
+Root cause: staleness is all or nothing. One quick check that reads a changed file repeats every check, the browser ones included.
+Do: first list every overlapping check for such pairs, not just the first, with its CI time (docs/ci-timings or the job logs), and put the list in the PR. Then, when every overlapping Gate check is on a named LIGHT list (reads files only, no browser, seconds each), merge-pr.py builds the merged tree (the PR's head merged with main, in a temporary worktree), runs exactly those checks there, and merges if all pass. A check that fails, cannot run or is not on the list: stale, as now. A merge conflict: stale, as now. Phone-fit's own overlap rule does not change. main's run after the merge still checks everything.
+Self-test plants: a light check that fails on the merged tree is refused; a browser check in the overlap is refused; a check missing from the list is refused; an unreadable tree is refused; a pass prints which checks were re-run.
+Done when: --selftest passes, the PR shows the pairs above re-judged, Gate green, Project Claude's approval, merged.
+Stop if: the overlaps turn out not to be light (then write the list in decisions.md: the fix would be a batch merge, which is a bigger decision).
+
+## PLOT-SCALE: graphs with a real scale in "Maffs It, Then Plot It, Bruv" (lane: cloud; tier: Shared, plot.js; ready: PLOT-IT-LIST merged 27 Dec 2026)
 
 What: Jon, 27 Dec 2026, 19:18 and 19:19: a big graph needs a better scale and a wider margin, not leaving out; "yes, we allow a REASONABLE margin for clicking, but we don't have to keep the 1 square is 1 rule." It undoes departures (a) and (b) of MAFFS-IT-PLOT-IT (22 Dec): conversion graphs left out, cubics cut to x from -2 to 2.
 Root cause: one square is always one unit on both axes (plot-it-gen.js: `win` in whole units, YMAX 12, SPAN_Y 28; the page: `square: true, grid: 1`, a tap rounded to a whole unit), so a large value can only make a taller picture.
