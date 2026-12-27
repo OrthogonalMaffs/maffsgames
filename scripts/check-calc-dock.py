@@ -309,8 +309,8 @@ def selftest():
         ("DOCK.colMin raised above %s's column" % WIDE,
          lambda d: edit(d / "schools" / "assets" / "calculator.js", "colMin: 640 }", "colMin: 5000 }"),
          # NARROW sits on the shared 1100 px column since GAME-WIDTH PR 5, which also needs the room made at 1366;
-         # so does ZOOMED (its-on-sale) since GAME-WIDTH PR 8
-         (WIDE + " ", ZOOMED + " ", NARROW + " ")),
+         # so does ZOOMED (its-on-sale) since GAME-WIDTH PR 8, and OUTSIDE (core-maths-paper2c) since GAME-WIDTH PR 13
+         (WIDE + " ", ZOOMED + " ", NARROW + " ", OUTSIDE + " ")),
     ]
     bad = []
     for name, plant, want in cases:
