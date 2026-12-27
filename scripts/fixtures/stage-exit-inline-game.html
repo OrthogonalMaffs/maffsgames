@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stage-exit fixture: the play screen is #game with no HUD</title>
+  <!-- verify-stage-exit.py (STAGE-EXIT-INLINE-ID): a start screen and a play screen whose id is "game" with no .hud
+       inside it, as in maffscards. The row is the inline one, so the page's only controls sit in it and stage-exit.css
+       must not hide it while #game is active. A real game cannot be the fixture: each page's own screens change. -->
+  <link rel="stylesheet" href="/schools/assets/theme.css">
+  <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+  <style>.screen{display:none}.screen.active{display:block}</style>
+  <script src="../../schools/assets/answer-lock.js"></script>
+  <script src="../../schools/assets/stage-exit.js" data-game="#game" data-leave="leaveToStart"></script>
+</head>
+<body>
+<div class="container">
+  <a href="/games/" class="back-link">← Back to Games</a>
+  <div id="start" class="screen active"><button id="goGame" type="button">Play</button></div>
+  <div id="game" class="screen"><p>Playing</p></div>
+</div>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('active',s.id===id);});}
+document.getElementById('goGame').onclick=function(){show('game');};
+function leaveToStart(){window.__left=(window.__left||0)+1;show('start');}
+</script>
+</body>
+</html>

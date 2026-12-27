@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-27 (home): STAGE-EXIT-INLINE-ID: the shared exit row stays visible on an inline row whose play screen is #game (branch claude/stage-exit-inline-id)
+
+Root cause: stage-exit.css line 7 hid every `.stage-exit-row` while `#game` was active, but the row is only a spare there when the controls moved into a `.hud`; an inline row (no HUD) is the page's only control. Fix at the shared layer as ruled 24 Dec: the rule now ends `.stage-exit-row:not(.stage-exit-inline)`; games/maffscards/index.html's local override (and its comment) is gone. verify-stage-exit.py: new unit `inline-game` (fixture scripts/fixtures/stage-exit-inline-game.html: `#game`, no HUD; button and back link show in play, the button leaves) and plant `inline: the shared rule hides an inline row on #game again`, caught; the existing header-row plant follows the new rule text. Unit and both plants run locally and pass; the full verifier is the Gate's. HUD pages unchanged by construction. No student-visible change (maffscards showed the row through its override), so no /updates/ line. Next: Gate, "#N approved", merge.
+
 ## 2026-12-24 (home): GAME-WIDTH PR 12: core-maths-paper1 takes the shared column (branch claude/paper1-wide)
 
 After MEASURE-JUDGED-WIDTHS (#1276). `data-game-width` added and `.container` 720px removed. Re-measured by the script (the measure now plays each judged window / zoom): need 1122 to 1154, need_aa 1197 to 1244; apply-large-screen.py wrote the page's tag. check-large-screen (Chromium, scoped) passes, including 2560x1310 \"answered 10\" that failed before; check-calc-dock passes at 1366x768, 1440x900 and zoomed at 1920x955, 2560x1310; verify-core-maths-paper1.py passes; phone-fit normal, Aa and laptop unchanged in verdict (scroll-exempt, reported). Also added a docs/todo.md row GAME-WIDTH-SEVEN-BRIDGES (Project Claude's ruling on #1278).
