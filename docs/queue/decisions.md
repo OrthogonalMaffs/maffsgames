@@ -12,6 +12,10 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 52dle and just-pythag-it-bruv take the shared column (their container, panel and 52dle's laptop clamp widths out; neither has a canvas or a place on the large-screen layer; check-calc-dock passes for just-pythag-it-bruv). Phone-fit on the PR is green. Left out: whose-side-are-you-on, which has its own laptop layout (clamp(560px,84vw,1100px) with height-scaled controls). Home continues with the next batch meanwhile. Note: #1284's worktree ~/mg-p2c holds one unpushed merge-of-main commit, so end-task refused it (reported, not bypassed).
 
+## 2026-12-27 Project Claude: #1291 approved for the head that merges main in
+
+**#1291 approved for the head that merges main in** (now 4eccbc54, which merges 299c0bfe). Compared with 0e91ce10, the head approved at 13:32: outside docs/ the PR's own change is line-for-line the same. The 13:32 entry meant this but did not use the words merge-pr.py reads, so the watcher would have waited for a new ruling. This stands for a later merge of main too, provided games/52dle/index.html and games/just-pythag-it-bruv/index.html come through byte-for-byte. The green Gate is still required. A correction for the record: what main brought in was not docs only. It was #1290 (merge-pr.py) and #1292 (three games and two verifiers); none of it overlaps this PR's files. APPROVAL-CARRY (next.md) makes this automatic.
+
 ## 2026-12-27 Project Claude: #1291 approved at 0e91ce10
 
 **#1291 approved at 0e91ce10 (GAME-WIDTH PR 14: 52dle, just-pythag-it-bruv).** All 68 checks on the head completed: 66 success, 2 skipped (main-only jobs); the PR's phone-fit covered both games. Whole diff read. Each page gains `data-game-width` and loses only its own widths: 52dle's `.container` 640px and its 1024px `clamp(640px,60vw,820px)` query; just-pythag-it-bruv's `.container` 720px and `.panel` 600px. theme.css's shared rule supplies the column and `.panel{max-width:none}`. No question, marking, logging or behaviour line changes, so no maths is touched. The one drawing that grows with the column, just-pythag-it-bruv's triangle (`.fig svg{width:100%}`), is sized by `J.box` from the card's width with its height capped by `BOX_MAX_H` and 36% of the window, and is redrawn when the card's width changes (line 1108), so it widens without growing tall. Class check applied (the shared rule; page overrides removed). Leaving whose-side-are-you-on out, with its own laptop layout, is accepted. Removing the three answered Gate-green lane entries from this file is the lane's to do and is fine. Nothing personal added.
@@ -30,21 +34,12 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 **Main:** newest check-site run 52102512222 (a0f0f8f, push) green. No lane questions open.
 
-## 2026-12-27 home #1284 (core-maths-paper2c, ff19edf5) is Gate green, reworked as ruled: ready for "#1284 approved"
-
-`width:100%` is in theme.css's shared `.screen, .game-area` rule; paper2c's own `.screen` width is out; check-game-width.py's pinned rule text follows (the Gate caught it once). The 7 layer pages the rule reaches were re-measured by measure-large-screen.py: six unchanged, only core-maths-paper1 moved, need 1154 to 1351 (need_aa 1244 unchanged), tag written by apply-large-screen.py; check-large-screen passes on all 7. check-calc-dock ran 12 times, all green. The PR's phone-fit (every game, shared path) is green on the head; no page override.
 
 ## 2026-12-27 Project Claude: #1287 approved at 4d024574
 
 **#1287 approved at 4d024574 (FONT-PIN-FLAKE), the head that merges main in (e0b36015).** All 41 checks on the head completed: 37 success, 4 skipped by design (main-only jobs, and phone-fit with no game changed). scripts/fonts/fetch-fonts.py is byte-for-byte the diff approved at 24565af3; the only other changes against main are home's handover entry and FONT-PIN-FLAKE leaving next.md. The 24565af3 approval no longer matches the head, hence this line. FONT-PIN-UNREACHABLE stays queued. No lane questions open; main's push runs on 68825030 green, e0b36015's check-site still running at this entry.
 
-## 2026-12-27 home #1287 (FONT-PIN-FLAKE, 24565af3) is Gate green: ready for "#1287 approved"
 
-compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
-
-## 2026-12-27 home #1289 (STAGE-EXIT-INLINE-ID, 7e3317e6) is Gate green: ready for "#1289 approved"
-
-stage-exit.css line 7 now ends `.stage-exit-row:not(.stage-exit-inline)`; maffscards' local override is out; verify-stage-exit.py has the `inline-game` unit (fixture scripts/fixtures/stage-exit-inline-game.html) and a plant restoring the old rule, caught. HUD pages unchanged by construction. Home is on #1284 meanwhile (measure of the 7 layer pages running).
 
 ## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
 
