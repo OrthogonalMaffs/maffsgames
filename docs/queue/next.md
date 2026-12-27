@@ -17,6 +17,16 @@ Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTR
 
 
 
+## PLOT-IT-LIST: list "Maffs It, Then Plot It, Bruv" with its cover (lane: home; tier: Shared; NEXT, before another GAME-WIDTH batch; Jon's go-ahead given 27 Dec 2026, 19:13)
+
+What: Jon played maffs-it-then-plot-it-bruv and said, 27 Dec, 19:13: "maffs it, is working as it should. please list". Same steps as BRACKET-LIST (#1216).
+1. Merge the cover first: #1220 with merge-pr.py (docs/art/covers/ only; it passes the cover brief: 1200 x 630 and 600 x 315 WebP inside the size limits, no people or writing, the string a true parabola through all seven pins). If it is still a draft, the cloud session takes it out with the REST call in AGENTS.md; never ask Jon to.
+2. Then one listing PR. Roster row 121 moves from Unlisted to the Resit Fluency Strand, with "Look signed off by Jon, 2026-12-27." and the listed date and contract; the Unlisted and strand counts follow. Portal card (KS3 and GCSE, Algebra, New badge), hero count, sitemap, spec map (AQA A9, A11, A12 and A14, as far as the bank really covers each: check, do not copy this list), leaderboard hub (stage-1 to stage-4), /essentials/ card (data-calc non-calc: the roster tag is already "not allowed"), start picture from the cover by apply-start-art.py, launch date, /updates/ line dated the UK day of the merge. The page's UNLISTED comment goes. Every script that names this slug as unlisted, or uses it as its unlisted example, is updated.
+3. The todo row MAFFS-IT-PLOT-IT is rewritten to what is still owed: Jon's lines (`LINES` stays empty and shows nothing) and the conversion graphs left out of Stage 4.
+Limits: no change to questions, marking, logging or wording; write no jokes for `LINES`.
+Done when: the game is on the portal, /essentials/, the sitemap and the leaderboard hub; the start screen fits every phone size with the picture; Gate and phone-fit green; Project Claude's "#N approved"; merged.
+Stop if: the start picture pushes Start below the fold on a phone (write the figures in decisions.md).
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
