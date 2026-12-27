@@ -9,11 +9,19 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 ## OVERNIGHT: work a cloud session may do while no one is awake (kept by Project Claude; Jon, 22 Dec 2026, 11:20)
 
 A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from 23 Dec 2026) works down this list. A daytime lane may take these too; whoever starts an item first owns it.
-Order: 1 EXIT-CONTROL (next batch); 2 BACK-LINK-CLASS (it frees 14 EXIT-CONTROL pages; only after SITE-NAV-BARE-BACK, home's, has merged); 3 ANALYTICS-FIELDS (only the three waiting games are left); 4 QUESTION-ID-BUILD (the pages left on scripts/question-id-warn.json; overnight lane exception, home's item).
-Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTROL, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
+Order: 1 EXIT-CONTROL (next batch); 2 SCREEN-READER step 2 (next batch of 5-8 games off scripts/screen-reader-warn.json, the pages failing (b) or (c) first; no batch that needs the 45 draft diagram labels, which wait for Project Claude's review). BACK-LINK-CLASS is merged (#1275); ANALYTICS-FIELDS and QUESTION-ID-BUILD have nothing left that a night run can build (27 Dec 2026).
+Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTROL, SCREEN-READER, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
 ## In progress (home)
+
+## FONT-PIN-FLAKE: the nightly font comparison stops failing on a single odd answer from Google (lane: home; tier: Shared; FIRST, before GAME-WIDTH)
+
+What: Project Claude, 27 Dec 2026. The 01:48 full run on main was red on 25, 26 and 27 Dec, and the 07:49 run on 26 Dec, each time on "Pinned test assets" (scripts/fonts/fetch-fonts.py --compare). Shown: each run names one Google stylesheet of the 88 files, and not the same one (a980f1f8 on 25 and 27 Dec, cce86610 and 734ca1d2 on 26 Dec; jobs 159833170365, 160395887458, 160517511387, 160906904674); the runs of 25 Dec 08:06 and 27 Dec 07:46 passed against the same pins. So a file that "changed" was back to its pinned bytes hours later. Inferred, not shown: Google sometimes serves a differently written stylesheet for the same request; the log prints no difference, so nobody can tell. It matters because a red main stops the overnight lane.
+Class check: the fault is in the shared compare(), which takes one fetch as proof for every pinned file. Fix it there, not by refreshing the pins (that would only move the mismatch).
+Do: in compare(), a file whose bytes differ is fetched again, up to 4 more times, a few seconds apart. Any fetch that matches the pin: WARN naming the file and how many of the fetches differed, exit 0. Every fetch differs: FAIL as now. In both cases print a short unified diff for a stylesheet (first 20 lines), so the next one can be explained. HTTP 403/404/410 and unreachable files behave as now. Self-test plants: differs once then matches (WARN, exit 0); differs every time (FAIL, naming the file); no real sleeping in the self-test.
+Done when: --selftest passes, the PR's Gate is green, Project Claude's "#N approved", merged. Say in decisions.md what the first printed diff shows when one turns up.
+Stop if: a file differs on every fetch today: that is a real upstream change, so write the diff in decisions.md before refreshing anything.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -45,17 +53,10 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
-## SITE-NAV-BARE-BACK: site-nav.js keeps a bare "← Back" link's text (lane: home; tier: Shared; before BACK-LINK-CLASS)
+## STAGE-EXIT-INLINE-ID: the shared exit row is not hidden on a page whose play screen is `#game` with no HUD (lane: home; tier: Shared; after #1284)
 
-What: Project Claude, 24 Dec 2026 (decisions.md, BACK-LINK-CLASS answer). In schools/assets/site-nav.js `relink()`: always set the hub `href` as now; when the link has no `.back-text` span and its text, trimmed and without a leading "←", is "back" in any case, leave the visible text alone and set `aria-label` to "Back to " + the hub's name; every other link is rewritten exactly as today. Update the file's header comment (point 1). check-site-nav.py gains planted cases: a bare "← Back" and "← BACK" keep their text and get the hub href and aria-label; a "← Back to Games" link and a `.back-text` link are rewritten as today.
-Done when: Gate green, Project Claude's approval, merged; no page that has `a.back-link` today changes its text or href from any hub (say so in the PR). Then BACK-LINK-CLASS may be pushed.
-Stop if: any existing back-link page's visible label changes; the change needs a Gate file.
-
-## STAGE-EXIT-MULTI: stage-exit.js's data-game takes a selector list (lane: home; tier: Shared)
-
-What: Project Claude, 24 Dec 2026 (decisions.md, EXIT-CONTROL-SHELL). probability-pioneer (three stage screens) and complex-converter (roulette, triples, sniper) have several in-play screens and no `.hud`; `data-game` names one element. In schools/assets/stage-exit.js: read `data-game` with querySelectorAll; mark every match `.stage-exit-play` (stage-exit.css's `body:has(.stage-exit-play.active)` then shows the button while any is active, unchanged); observe each match (MaffsLock fresh window on becoming active, disarm on leaving); HUD controls go only to the first match that has a `.hud`. A single selector behaves exactly as today. verify-stage-exit.py gains a planted two-screen page (the button shows on each screen, hides on the start screen, leaving from the second screen works). Update the file's header comment.
-Done when: Gate green, Project Claude's approval, merged; every existing stage-exit page unchanged in behaviour. Then the two pages join an EXIT-CONTROL batch.
-Stop if: an existing stage-exit page's behaviour changes; the change needs stage-exit.css.
+What: ruled 24 Dec 2026 (decisions.md, EXIT-CONTROL-INLINE-ID, which holds the full reasoning). schools/assets/stage-exit.css line 7 becomes `body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:none}`; verify-stage-exit.py gains a unit (an inline row on a page whose active screen is `#game` stays visible) and a plant restoring the old rule, caught; games/maffscards/index.html's local override (line 39) goes in the same PR.
+Done when: Gate green, Project Claude's approval, merged. Stop if: a page whose controls sit in its HUD changes.
 
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
@@ -68,7 +69,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-EXIT-CONTROL claim 25 Dec 2026 00:10 (cloud): differentiation-duel, integration-duel, index-laws, log-laws, quadratic-factoriser.
 
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
@@ -83,12 +83,6 @@ What: Jon, 18 Dec 2026, 16:50 (docs/todo.md row SCREEN-READER; canon 7.6.3). The
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
 
-## WELLINGTON-LIST: list "Don't Melt the Wellington", with duxelles explained on the recipe card (lane: home; tier: Shared; Jon's go-ahead given 23 Dec 2026, 20:03)
-
-What: Jon played the unlisted room (#1213) on 23 Dec 2026 (3/3 locks, no wrong settings, no hints) and said, 20:03: "yes please, list and the duxelle explanation if you would". Two parts, one PR:
-1. List it: hub card, front-page ★ card in place of The Library Jam, sitemap url, /updates/ line (dated the UK merge day), canon §11.1 State to Live, counts 15. Markup is in the last amendment of docs/handover/contracts/2026-12-21-wellington-room.md (listed versions at 425256f on claude/wellington-room). The room page loses noindex.
-2. Mrs Whisk's recipe card (room.js line 49, the card's clue): "DUXELLES:" becomes "DUXELLES (MUSHROOM PASTE):", in her capitals, inside the bold; the lock bank's line (docs/lock-bank-batch14.txt) the same; regenerate the variants if they carry the text. Nothing else in the room's words changes (the slider label "MUSHROOMS FOR THE DUXELLES (g)" stays).
-Done when: the room is on the hub, the home page and the sitemap; the card reads as above in every variant; check-canon-rooms and test-escape-rating pass with the room Live; Gate green; Project Claude's "#N approved" (its scheduled review approves at Gate green; wait in the foreground, AWAIT-APPROVAL).
 ## GANTT-REBUILD: Glorious Gantt rebuilt with a verifier, then relisted (lane: either; tier: Medium; LAST: take only when it is the only item left for your lane)
 
 What: Jon, 16 Dec 2026, 09:28: rebuild it, but only "when we're bored and have literally nothing to do"; it matters from September 2027. Unlisted since 6 Oct 2026 (todo 1.71) with 13 open findings in docs/audits/findings/glorious-gantt.yml (1 CRITICAL: node-time keys contradict the drawn network in Level 4 mode A; 7 HIGH) and no verifier; the page carries its correction notice. Before building, write "GANTT-REBUILD starting" in decisions.md: Project Claude writes the spec (generated networks whose times, critical path and floats are computed, never typed) and the seven-field contract first. Relisting stays Jon's (the 1.71 checklist).

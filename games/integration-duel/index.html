@@ -75,6 +75,8 @@
     transition: color 0.15s;
   }
   .back:hover { color: var(--text); }
+  @media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
+  @media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 
   .header-divider {
     width: 1px;
@@ -573,6 +575,8 @@ body.accessible .a11y-toggle { flex-shrink: 0; }
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/fold.js" defer></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Integration Duel"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -924,6 +928,17 @@ if(currentLevel === 'level4'){
   document.querySelector('.level-btn.l4').classList.add('active');
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  clearInterval(timerInt);
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('explanation').parentNode);
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 let _ggCorrectCount=0;
 function startGame(){
   MaffsLock.newSession();
@@ -933,6 +948,7 @@ function startGame(){
   document.getElementById('startScreen').style.display='none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
   document.getElementById('score').textContent='0';
   document.getElementById('streak').textContent='0';
 
@@ -1015,7 +1031,7 @@ function guess(val, q, btn, div){
 const endGame=MaffsLock.finishOnce(function(){
   var _elapsed=Math.floor((Date.now()-(sessionStart||Date.now()))/1000),_m=Math.floor(_elapsed/60),_s=_elapsed%60;if(document.getElementById('timeStat'))document.getElementById('timeStat').textContent=(_m>0?_m+'m '+_s+'s':_s+'s');
   window._ggAbandoned=false;
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   MaffsLock.screen(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent = score;

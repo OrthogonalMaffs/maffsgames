@@ -74,6 +74,8 @@
     transition: color 0.15s;
   }
   .back:hover { color: var(--text); }
+  @media (max-width:480px){body:has(#mainGame.active) .header .header-title,body:has(#mainGame.active) .header .header-divider,body:has(#mainGame.active) .header .header-level{display:none}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
+  @media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 
   .header-divider {
     width: 1px;
@@ -523,6 +525,8 @@ body.accessible .a11y-toggle { flex-shrink: 0; }
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/fold.js" defer></script>
 <script src="/schools/assets/site-nav.js" data-game-name="Differentiation Duel"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -941,6 +945,16 @@ function selectWeighted(bank, count, currentStreak){
   return result;
 }
 
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('explanation').parentNode);
+  document.getElementById('mainGame').classList.remove('visible', 'active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display = '';
+}
+
 function startGame(kind){
   if(kind) round=kind;
   MaffsLock.newSession();
@@ -949,6 +963,7 @@ function startGame(kind){
   document.getElementById('startScreen').style.display='none';
   document.getElementById('gameOver').classList.remove('visible');
   document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('active');   // stage-exit.js shows its button while this is .active
   nextQ();
   window._ggAbandoned=true;
   mfg('game_started',{game_slug:'differentiation-duel',level:LEVEL});
@@ -1020,7 +1035,7 @@ function guess(val,q,btn,div){
 
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const endGame=MaffsLock.finishOnce(function(){
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible', 'active');
   document.getElementById('gameOver').classList.add('visible');
   MaffsLock.screen(document.getElementById('gameOver'));
   document.getElementById('finalScore').textContent=score;
