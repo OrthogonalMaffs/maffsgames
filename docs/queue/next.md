@@ -52,11 +52,6 @@ Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (i
 What: Project Claude's review of #1287, 27 Dec 2026. In fetch-fonts.py compare(), a re-fetch that raises is counted as "differed". Count only fetches that returned bytes. If the first fetch differed and no re-fetch returned anything, report the file as unreachable (WARN), not changed. A 403, 404 or 410 on a re-fetch still counts as gone (FAIL). Self-test plants: odd once, then network errors (WARN, exit 0); odd once, then 404s (FAIL).
 Done when: --selftest passes, Gate green, merged.
 
-## STAGE-EXIT-INLINE-ID: the shared exit row is not hidden on a page whose play screen is `#game` with no HUD (lane: home; tier: Shared; after #1284)
-
-What: ruled 24 Dec 2026 (decisions.md, EXIT-CONTROL-INLINE-ID, which holds the full reasoning). schools/assets/stage-exit.css line 7 becomes `body:has(#game.active) .stage-exit-row:not(.stage-exit-inline){display:none}`; verify-stage-exit.py gains a unit (an inline row on a page whose active screen is `#game` stays visible) and a plant restoring the old rule, caught; games/maffscards/index.html's local override (line 39) goes in the same PR.
-Done when: Gate green, Project Claude's approval, merged. Stop if: a page whose controls sit in its HUD changes.
-
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
@@ -69,6 +64,15 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 ## In progress (cloud)
 
 
+
+## APPROVAL-CARRY: an approval carries over when the only change since is a merge of main (lane: cloud; tier: Shared, a Gate file)
+
+What: Project Claude, 27 Dec 2026. merge-pr.py's approval_verdict() accepts "approved at <sha>" only for that exact head. When main moves and the lane merges it in, the approval stops counting although nothing in the PR changed, and the PR waits for another review. It happened twice on 27 Dec: #1287 (24565af3 to 4d024574) and #1291 (0e91ce10 to 4eccbc54).
+Class check: every Shared PR that falls behind main meets this, so the fix is in the shared guard, not in the wording of each approval.
+Do: when the approved sha is not the head, the approval still counts if all of these hold: the approved sha is an ancestor of the head; every commit added since on the PR's side is a merge of main; and every file the PR changes, outside docs/handover/ and docs/queue/, has the same bytes at the approved sha and at the head. Anything else, or anything that cannot be read, needs a fresh ruling as now. A newer "stop" still wins. The green Gate, phone-fit and freshness rules do not change. Update the docstring and canon's AWAIT-APPROVAL.
+Self-test cases: a merge of main only (counts); one more commit of the lane's own (does not); a merge that changes one of the PR's files (does not); a rebased or unrelated head (does not); a stop written after the approval (stops); an unreadable comparison (does not).
+Done when: --selftest passes, Gate green, Project Claude's approval, merged.
+Stop if: any code nobody has reviewed could merge under an old approval.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
