@@ -1711,8 +1711,8 @@
    }
   },
   "games/higher-power/index.html": {
-   "need": 798,
-   "need_aa": 796,
+   "need": 799,
+   "need_aa": 798,
    "thresholds": [
     [
      "height",
@@ -1728,6 +1728,11 @@
      "width",
      "le",
      360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
     ],
     [
      "width",
