@@ -115,6 +115,9 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 .incorrect::after { content: ' \2717'; font-size: 0.85em; opacity: 0.8; }
 .cm-calc{width:100%;max-width:420px;margin:0 auto}
 .badges{display:flex;justify-content:center;margin:0 0 1rem}
+/* In play on a phone the exit row takes the header; the title is on the start screen. */
+@media (max-width:480px){body:has(#mainGame.active) .header .title{display:none}}
+@media (max-width:420px){body.accessible:has(#mainGame.active) .stage-exit-row .stage-exit-stages,body.accessible:has(#mainGame.active) .stage-exit-row a.back-link{font-size:.72rem}}
 </style>
 <!-- Google Analytics -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -157,6 +160,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/fold.css">
 <script src="/schools/assets/site-nav.js" data-game-name="SUVAT Selector"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#mainGame"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -692,6 +697,16 @@ if(isALevel){
 }
 
 // The end screen runs once per session (MaffsLock.finishOnce): game_completed and submitScore are never sent twice.
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame(){
+  window._ggAbandoned=false;
+  MaffsLock.newSession();
+  stopTimer();
+  document.getElementById('mainGame').classList.remove('visible','active');
+  document.getElementById('gameOver').classList.remove('visible');
+  document.getElementById('startScreen').style.display='';
+}
+
 function startGame(kind){
   if(kind) round = kind;
   MaffsLock.newSession();
@@ -702,7 +717,7 @@ function startGame(kind){
     : shuffle(POOL).slice(0, GAME_SIZE);
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameOver').classList.remove('visible');
-  document.getElementById('mainGame').classList.add('visible');
+  document.getElementById('mainGame').classList.add('visible','active');   // stage-exit.js shows its button while this is .active
   document.getElementById('score').textContent = '0';
   mfg('game_started',{game_slug:'suvat',level:level});
   window._ggAbandoned=true;
@@ -1100,12 +1115,12 @@ function applyStep(prompt, options, key, slips, exp, points, next){
 var endGame = MaffsLock.finishOnce(function(){
   var _elapsed=Math.floor((Date.now()-(sessionStart||Date.now()))/1000),_m=Math.floor(_elapsed/60),_s=_elapsed%60;if(document.getElementById('timeStat'))document.getElementById('timeStat').textContent=(_m>0?_m+'m '+_s+'s':_s+'s');
   stopTimer();
-  document.getElementById('mainGame').classList.remove('visible');
+  document.getElementById('mainGame').classList.remove('visible','active');
   document.getElementById('gameOver').classList.add('visible');
   document.getElementById('finalScore').textContent = score;
   document.getElementById('goDetail').textContent = round === 'apply' ? APPLY_SIZE + ' situations. Practice: not on the leaderboard.' : GAME_SIZE + ' kinematics problems';
-  if(round === 'apply'){ mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:APPLY_SIZE,questions_correct:_svCorrectCount}); renderLB(); return; }
   window._ggAbandoned=false;
+  if(round === 'apply'){ mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:APPLY_SIZE,questions_correct:_svCorrectCount}); renderLB(); return; }
   var _svPct=GAME_SIZE>0?Math.round(_svCorrectCount/GAME_SIZE*100):0;
   mfg('game_completed',{game_slug:'suvat',level:level,score:score,questions_answered:GAME_SIZE,questions_correct:_svCorrectCount});
   if(window.MaffsScoreHistory){MaffsScoreHistory.record('suvat',level,score);}if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('suvat',level,score,GAME_SIZE).catch(function(){});}

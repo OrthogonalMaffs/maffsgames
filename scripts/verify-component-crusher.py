@@ -450,7 +450,7 @@ PLANTS = [
     ('AL2', 't4-004: the true option "C is on the perpendicular bisector"',
      "'C divides AB in the ratio 1 : 2'", "'C is on the perpendicular bisector'"),
     ('BOX', 'ANSWER-BOX-TEXT: the single-number box back to type=number',
-     '<input type="text" class="vec-input" id="v0" placeholder="?" style="width:100px">', '<input type="number" class="vec-input" id="v0" placeholder="?" style="width:100px">'),
+     '<input type="text" class="vec-input" id="v0" aria-label="Your answer" placeholder="?" style="width:100px">', '<input type="number" class="vec-input" id="v0" aria-label="Your answer" placeholder="?" style="width:100px">'),
     ('BOX', 'ANSWER-BOX-TEXT: the phone keypad without its minus key', "MaffsKeypad.mount(host,{targets:ins,keys:{minus:true},", "MaffsKeypad.mount(host,{targets:ins,keys:{},"),
 ]
 
