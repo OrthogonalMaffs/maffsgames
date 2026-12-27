@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-27 (home): FONT-PIN-FLAKE: fetch-fonts.py --compare re-fetches a differing file (branch claude/font-pin-flake)
+
+Root cause: compare() took one fetch as proof for each of the 88 pinned files, and Google sometimes serves a stylesheet worded differently for the same request. Fix in the shared compare(): a file whose bytes differ is fetched up to 4 more times, 3 s apart; a later fetch matching the pin is a WARN naming the file and how many fetches differed (exit 0); every fetch differing is a FAIL as before; both print the first 20 lines of a unified diff for a stylesheet. 403/404/410 and unreachable behave as before. Self-test plants: differs once then matches (WARN, exit 0), differs every time (FAIL naming the file), no real sleeping. `--selftest` and test-real-fonts.py's call pass locally. Next: Gate, then Project Claude's approval; when a diff turns up, record what it shows in decisions.md. Then #1284 from ~/mg-p2c.
+
 ## 2026-12-24 (home): GAME-WIDTH PR 12: core-maths-paper1 takes the shared column (branch claude/paper1-wide)
 
 After MEASURE-JUDGED-WIDTHS (#1276). `data-game-width` added and `.container` 720px removed. Re-measured by the script (the measure now plays each judged window / zoom): need 1122 to 1154, need_aa 1197 to 1244; apply-large-screen.py wrote the page's tag. check-large-screen (Chromium, scoped) passes, including 2560x1310 \"answered 10\" that failed before; check-calc-dock passes at 1366x768, 1440x900 and zoomed at 1920x955, 2560x1310; verify-core-maths-paper1.py passes; phone-fit normal, Aa and laptop unchanged in verdict (scroll-exempt, reported). Also added a docs/todo.md row GAME-WIDTH-SEVEN-BRIDGES (Project Claude's ruling on #1278).

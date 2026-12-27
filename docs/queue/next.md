@@ -15,6 +15,8 @@ Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTR
 
 ## In progress (home)
 
+FONT-PIN-FLAKE claim 27 Dec 2026: branch claude/font-pin-flake (worktree ~/mg-font-pin-flake), PR to follow.
+
 ## FONT-PIN-FLAKE: the nightly font comparison stops failing on a single odd answer from Google (lane: home; tier: Shared; FIRST, before GAME-WIDTH)
 
 What: Project Claude, 27 Dec 2026. The 01:48 full run on main was red on 25, 26 and 27 Dec, and the 07:49 run on 26 Dec, each time on "Pinned test assets" (scripts/fonts/fetch-fonts.py --compare). Shown: each run names one Google stylesheet of the 88 files, and not the same one (a980f1f8 on 25 and 27 Dec, cce86610 and 734ca1d2 on 26 Dec; jobs 159833170365, 160395887458, 160517511387, 160906904674); the runs of 25 Dec 08:06 and 27 Dec 07:46 passed against the same pins. So a file that "changed" was back to its pinned bytes hours later. Inferred, not shown: Google sometimes serves a differently written stylesheet for the same request; the log prints no difference, so nobody can tell. It matters because a red main stops the overnight lane.

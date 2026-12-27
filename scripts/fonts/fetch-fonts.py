@@ -19,7 +19,7 @@ every phone-fit measurement is taken in the fonts a phone draws, not in the runn
            (the workflow's "Pin fallback fonts" step), from here, so no job fetches them from Launchpad (contract SHARD,
            27 Oct 2026: that fetch, on every job, was what made job setup slow).
 """
-import hashlib, io, json, os, re, sys, tarfile, urllib.error, urllib.request
+import difflib, hashlib, io, json, os, re, sys, tarfile, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -151,7 +151,9 @@ def sums():
 # measured against bytes no student gets. Three checks keep them current: test-real-fonts.py fails a page that loads a KaTeX
 # version other than the copy's, or asks Google for a family or weight the copy does not hold (both in every PR's
 # checks); and this --compare, in the nightly full run, fetches every file a CDN serves from the copy's own list
-# (SHA256SUMS) and compares hashes. A difference fails, naming the file, its URL and the one command that refreshes
+# (SHA256SUMS) and compares hashes. A file that differs is fetched up to 4 more times, a few seconds apart: one that
+# matches its pin on a later fetch is a WARN (Google sometimes words a stylesheet differently; the diff is printed), one
+# that differs on every fetch fails, naming the file, its URL and the one command that refreshes
 # the copies (this script, no argument). An upstream that cannot be reached is a WARN, never a failure: the nightly
 # must not go red on GitHub's or Google's bad night, only on a file that really changed.
 # Not compared: katex/LICENSE and google/manifest.json (no CDN serves them to a page) and dejavu/ (Ubuntu's packages).
@@ -186,14 +188,32 @@ def upstream_urls(sums):
     return urls
 
 
-def compare(sums=None, fetch=None):
-    """(differ, unreachable, checked): [(rel, url, why)] for a file that changed upstream or is gone (HTTP 403, 404,
-    410), and for one that could not be fetched (a timeout, a refused connection, HTTP 429 or 5xx); how many files
-    were looked at. `sums` and `fetch` are injectable for the self-test."""
+RETRIES = 4          # a file whose bytes differ is fetched again this many times (FONT-PIN-FLAKE, 27 Dec 2026)
+PAUSE = 3            # seconds between those fetches
+
+
+def stylesheet_diff(rel, data):
+    """The first 20 lines of a unified diff of a pinned Google stylesheet against what was served, so the next odd
+    answer can be explained; "" for any other file."""
+    if not rel.startswith("google/css/"):
+        return ""
+    with open(os.path.join(HERE, rel), "rb") as fh:
+        old = fh.read().decode("utf-8", "replace").splitlines()
+    new = data.decode("utf-8", "replace").splitlines()
+    lines = list(difflib.unified_diff(old, new, "pinned", "served", lineterm="", n=1))
+    return "\n".join("      | " + ln for ln in lines[:20])
+
+
+def compare(sums=None, fetch=None, sleep=time.sleep):
+    """(differ, unreachable, checked, flaky): [(rel, url, why)] for a file that changed upstream or is gone (HTTP 403,
+    404, 410), and for one that could not be fetched (a timeout, a refused connection, HTTP 429 or 5xx); how many
+    files were looked at; and [(rel, url, why)] for a file that differed once but matched its pin on a later fetch
+    (Google sometimes words a stylesheet differently; a WARN, not a failure). `sums`, `fetch` and `sleep` are
+    injectable for the self-test."""
     sums = pinned_sums() if sums is None else sums
     fetch = fetch or get
     urls = upstream_urls(sums)
-    differ, unreachable = [], []
+    differ, unreachable, flaky = [], [], []
     for rel in sorted(urls):
         try:
             data = fetch(urls[rel])
@@ -203,17 +223,37 @@ def compare(sums=None, fetch=None):
         except Exception as e:                      # URLError, a timeout, a reset, TLS: the network's night, not the file's
             unreachable.append((rel, urls[rel], type(e).__name__))
             continue
-        if hashlib.sha256(data).hexdigest() != sums[rel]:
-            differ.append((rel, urls[rel], "its bytes differ from its SHA256SUMS entry"))
-    return differ, unreachable, len(urls)
+        if hashlib.sha256(data).hexdigest() == sums[rel]:
+            continue
+        shown, differed, fetches = stylesheet_diff(rel, data), 1, 1
+        for _ in range(RETRIES):
+            sleep(PAUSE)
+            try:
+                again = fetch(urls[rel])
+            except Exception:
+                differed += 1
+                fetches += 1
+                continue
+            fetches += 1
+            if hashlib.sha256(again).hexdigest() == sums[rel]:
+                flaky.append((rel, urls[rel], "%d of %d fetches differed, a later one matched the pin" % (differed, fetches)
+                              + ("\n" + shown if shown else "")))
+                break
+            differed += 1
+        else:
+            differ.append((rel, urls[rel], "its bytes differ from its SHA256SUMS entry on all %d fetches" % fetches
+                           + ("\n" + shown if shown else "")))
+    return differ, unreachable, len(urls), flaky
 
 
-def report(differ, unreachable, checked):
+def report(differ, unreachable, checked, flaky=()):
     """Print the result; the exit status: 1 when a file changed upstream, else 0 (unreachable ones are a WARN)."""
     for rel, url, why in unreachable[:20]:
         print("WARN  could not fetch %s (%s): %s" % (rel, why, url))
     if len(unreachable) > 20:
         print("WARN  ... and %d more could not be fetched" % (len(unreachable) - 20))
+    for rel, url, why in flaky:
+        print("WARN  scripts/fonts/%s: %s\n      upstream: %s" % (rel, why, url))
     for rel, url, why in differ:
         print("FAIL  scripts/fonts/%s: %s\n      upstream: %s" % (rel, why, url))
     if differ:
@@ -223,6 +263,8 @@ def report(differ, unreachable, checked):
         print("OK  %d pinned file(s) compared with upstream, none changed%s" % (
             checked - len(unreachable),
             "; %d could not be fetched (WARN above, not a failure)" % len(unreachable) if unreachable else ""))
+    if flaky and not differ:
+        print("OK  %d file(s) differed on a fetch but matched their pin on a later one (WARN above, not a failure)" % len(flaky))
     return 1 if differ else 0
 
 
@@ -244,6 +286,22 @@ def selftest():
     def gone(url):
         raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
 
+    css_victim = next(rel for rel in sorted(urls) if rel.startswith("google/css/"))
+    seen = {}
+
+    def odd_bytes(url):
+        return serve(url) + b"\n/* planted odd answer */"
+
+    def odd_once(url):          # the first fetch of one stylesheet differs, every later one matches
+        if url == urls[css_victim]:
+            seen[url] = seen.get(url, 0) + 1
+            if seen[url] == 1:
+                return odd_bytes(url)
+        return serve(url)
+
+    def odd_always(url):
+        return odd_bytes(url) if url == urls[css_victim] else serve(url)
+
     victim = next(rel for rel in sorted(urls) if rel.startswith("katex/dist/") and rel.endswith(".woff2"))
     altered = dict(sums)
     altered[victim] = "0" * 64
@@ -255,9 +313,20 @@ def selftest():
          lambda d, u, n: [x[0] for x in d] == [victim] and not u),
         ("planted: upstream unreachable", sums, down, lambda d, u, n: not d and len(u) == len(urls)),
     )
+    seen.clear()
+    d, u, n, f = compare(sums, odd_once, sleep=lambda s: None)
+    seen.clear()
+    d2, u2, n2, f2 = compare(sums, odd_always, sleep=lambda s: None)
+    pauses = []
+    compare(sums, odd_always, sleep=pauses.append)
+    extra = (
+        ("planted: differs once then matches (a flaky file, WARN)", not d and not u and [x[0] for x in f] == [css_victim]),
+        ("planted: differs on every fetch (FAIL naming the file)", [x[0] for x in d2] == [css_victim] and not f2),
+        ("the self-test's pauses are injected, never slept", len(pauses) == RETRIES),
+    )
     failures = []
     for name, sm, fetch, want in cases:
-        d, u, n = compare(sm, fetch)
+        d, u, n, _ = compare(sm, fetch, sleep=lambda s: None)
         ok = want(d, u, n)
         print("  %-6s %s (%d differ, %d unreachable, of %d)" % ("OK" if ok else "FAILED", name, len(d), len(u), n))
         if not ok:
@@ -266,10 +335,17 @@ def selftest():
     import contextlib
     import io
     with contextlib.redirect_stdout(io.StringIO()) as out:
-        code_altered = report(*compare(altered, serve))
-        code_down = report(*compare(sums, down))
+        code_altered = report(*compare(altered, serve, sleep=lambda s: None))
+        code_down = report(*compare(sums, down, sleep=lambda s: None))
+        code_flaky = report(*compare(sums, odd_once, sleep=lambda s: None))
+        code_odd = report(*compare(sums, odd_always, sleep=lambda s: None))
     text = out.getvalue()
-    for name, ok in (("an altered entry exits 1 and names the file and the refresh command",
+    flaky_text = text[text.index("WARN  scripts/fonts/" + css_victim):] if "WARN  scripts/fonts/" + css_victim in text else ""
+    seen.clear()
+    for name, ok in extra + (("a flaky file warns, exits 0 and prints a diff", code_flaky == 0 and "planted odd answer" in flaky_text
+                                                                              and "WARN" in text),
+                     ("a file that differs every time exits 1 with a diff", code_odd == 1 and "FAIL  scripts/fonts/" + css_victim in text),
+                     ("an altered entry exits 1 and names the file and the refresh command",
                       code_altered == 1 and victim in text and REFRESH in text),
                      ("an unreachable upstream exits 0 with a WARN", code_down == 0 and "WARN" in text)):
         print("  %-6s %s" % ("OK" if ok else "FAILED", name))
