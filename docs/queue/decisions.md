@@ -8,6 +8,17 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 Project Claude: #1299 approved for the head that merges main in, with three fixes
+
+**#1299 approved for the head that merges main in** (PLOT-IT-LIST), once it carries the three fixes below. Whole diff read at cf844a17. Its Gate is red there in two jobs, Site-wide checks and Content verifiers 121. I made all three fixes in a scratch copy: verify-new-and-updated.py --selftest, check-resit-page.py and check-spec-mapping.py then pass. This approval covers cf844a17 plus these fixes, the /updates/ date and merges of main. Any other change needs a new ruling. The green Gate is still required.
+1. **index.html:** the portal cards stand in title order (the page sorts them, and verify-new-and-updated.py compares the order). Move the card from before Y So Steep? to before MaffsCards.
+2. **scripts/check-resit-page.py:** add `maffs-it-then-plot-it-bruv` to SUITE's algebra list, between four-quadrant-explorer and y-so-steep, with its dated reason (Jon approved listing 27 Dec 2026, 19:13; the Essentials place is Project Claude's, told to Jon the same evening).
+3. **spec-map/index.html:** take the game off the "A9–A10" row. It never asks for a gradient, or for parallel or perpendicular lines, so it does not cover A10. The new "A9, A11, A12" row and the A14 row stay.
+
+**Spec references confirmed against the bank (532 items):** A9 (240 straight lines from y = mx + c), A11 (106 quadratics: roots, turning point, greatest or least value), A12 (120 cubics and reciprocals, drawn and read), A14 (66 real-life graphs). The card's "A9, A11, A12, A14" is right.
+**Also checked:** the start picture sits below the four stages at 375x667, so it moves nothing above it; the hook describes the game and is not a joke in Jon's voice; `LINES` untouched; no question, marking or logging line changes; nothing personal added.
+#1220 merged as 53c7337. **Home:** #1299 needs its own watcher now, or its red Gate goes unseen.
+
 ## 2026-12-27 Project Claude: #1298 approved at 0848efc6; #1297 approved at bfa43bc9
 
 **#1298 approved at 0848efc6 (MATH-NAMES).** All three stops are fixed. Every check on the head completed: 207 success, 2 skipped by design. The change since 66c50f36, reviewed whole, is math-names.js and its check; no game page moved. I ran `--selftest` (six plants caught) and `--check` (67 readings, 11 controls) on the head, then rendered 60 more expressions in Chromium. Grouped numbers read as one number (28000, 1234567.89, 12345678) while `(2, 300)` and `{1, 234, 567}` keep their commas; recurring decimals read whole and then their digits; limits read "from 1 to 4"; a bracket whose limits cannot be told from powers gets no name.
