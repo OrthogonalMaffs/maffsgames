@@ -179,6 +179,10 @@ body.accessible .header::after{content:"";order:1;flex-basis:100%}
 body.accessible .header-right>:not(.a11y-toggle){order:2}
 body.accessible .header-right>.a11y-toggle+*{margin-left:auto}
 }
+/* In play on a phone the exit row takes the header; the title is on the start screen. */
+@media(max-width:480px){body:has(.stage-exit-play.active) .header .header-title,body:has(.stage-exit-play.active) .header .header-div{display:none}}
+@media(max-width:420px){body.accessible:has(.stage-exit-play.active) .stage-exit-row .stage-exit-stages,body.accessible:has(.stage-exit-play.active) .stage-exit-row a.back-link{font-size:.72rem}}
+@media(max-width:360px){body.accessible .header{padding-left:12px;padding-right:12px;column-gap:6px}}
 /* PP-AA-STACK (Jon's ruling, 12 Nov 2026): in Aa mode on a phone the five scale labels are a column of full-width
    buttons, Impossible at the top to Certain at the bottom, under the coloured scale; each label's value and name share
    one line. Five across needed 388 px of OpenDyslexic in a 260 px row at 320, so stage 1 was 418 px wide at 320-390.
@@ -227,6 +231,8 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/score-history.js"></script>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Probability Pioneer"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#stage1Screen, #stage2Screen, #stage3Screen, #stageTransition"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -825,6 +831,15 @@ function updateScore() {
 // ============================================================
 //  RESULTS
 // ============================================================
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  MaffsLock.newSession();
+  waitTimer = null;
+  document.querySelectorAll('.next-btn').forEach(b => b.textContent = 'Next');
+  document.getElementById('gameHeader').style.display = 'none';
+  showScreen('startScreen');
+}
+
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
 const showResults = MaffsLock.finishOnce(function () {
   document.getElementById('gameHeader').style.display = 'none';

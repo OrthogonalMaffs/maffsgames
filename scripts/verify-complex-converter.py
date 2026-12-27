@@ -582,7 +582,8 @@ def live_why(fails, browser, base, html, page_url):
         page.wait_for_function('typeof startMode !== "undefined"', timeout=15000)
         for screen, what in page.evaluate(SCREENS_JS):
             fails.append('back link at %dx%d, %s screen: %s' % (w, h, screen, what))
-        label = page.evaluate("() => [document.querySelector('a.back-link').textContent, window.MaffsNav && MaffsNav.backLabel]")
+        # stage-exit.js (EXIT-CONTROL) gives the link site-nav's short label.
+        label = page.evaluate("() => [document.querySelector('a.back-link').textContent, window.MaffsNav && MaffsNav.shortLabel]")
         if label[1] and label[0] != label[1]:
             fails.append('back link at %dx%d: reads %r, site-nav says %r' % (w, h, label[0], label[1]))
         ctx.close()
