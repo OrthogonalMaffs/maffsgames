@@ -80,7 +80,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Equation zone */
 .equation-zone{display:flex;flex-wrap:wrap;gap:0;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;min-height:56px;align-items:center;justify-content:center}
-.slot{min-width:44px;min-height:44px;padding:8px 12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.15s;border-radius:6px;margin:3px;white-space:nowrap}
+.slot{line-height:inherit;letter-spacing:inherit;word-spacing:inherit;min-width:44px;min-height:44px;padding:8px 12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.15s;border-radius:6px;margin:3px;white-space:nowrap}
 .slot.empty{border:2px dashed var(--border);color:var(--muted);background:transparent}
 .slot.empty:hover{border-color:var(--teal)}
 .slot.empty.selected{border-color:var(--teal);background:var(--teal-dim);box-shadow:0 0 0 2px color-mix(in srgb,var(--teal) 30%,var(--surface))}
@@ -100,7 +100,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Tile bank */
 .tile-bank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;justify-content:center}
-.tile{font-family:var(--font-num);font-size:14px;font-weight:600;padding:10px 16px;border-radius:8px;border:1.5px solid var(--teal);background:var(--surface-alt);color:var(--text);cursor:pointer;transition:all 0.15s;white-space:nowrap;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.tile{line-height:inherit;letter-spacing:inherit;word-spacing:inherit;font-family:var(--font-num);font-size:14px;font-weight:600;padding:10px 16px;border-radius:8px;border:1.5px solid var(--teal);background:var(--surface-alt);color:var(--text);cursor:pointer;transition:all 0.15s;white-space:nowrap;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
 .tile:hover{background:color-mix(in srgb,var(--teal) 6%,var(--surface));border-color:var(--teal)}
 .tile.used{opacity:0.35;pointer-events:none}
 
@@ -513,15 +513,19 @@ function renderSlots(){
   const zone=$('equationZone');zone.innerHTML='';
   const pf=currentQ.prefilled||[];
   currentQ.slots.forEach((s,i)=>{
-    const el=document.createElement('div');
+    const el=document.createElement(pf.includes(i)?'div':'button');
+    if(!pf.includes(i))el.type='button';
     if(pf.includes(i)){
       el.className='slot prefilled';renderContent(s,el);slotValues[i]=s;
     }else if(slotValues[i]){
       el.className='slot filled';renderContent(slotValues[i],el);
+      el.setAttribute('aria-label','Slot '+(i+1)+': '+slotValues[i]+', remove');
       el.addEventListener('click',()=>clearSlot(i));
     }else{
       el.className='slot empty'+(selectedSlot===i?' selected':'');
       el.textContent='\u00a0';
+      el.setAttribute('aria-label','Slot '+(i+1)+', empty');
+      el.setAttribute('aria-pressed',String(selectedSlot===i));
       el.addEventListener('click',()=>selectSlot(i));
     }
     zone.appendChild(el);
@@ -544,20 +548,35 @@ function renderTiles(){
   const bank=$('tileBank');bank.innerHTML='';
   const pf=currentQ.prefilled||[];
   const usedTiles=slotValues.filter((v,i)=>v&&!pf.includes(i));
-  tileOrder.forEach(t=>{
-    const el=document.createElement('div');
-    el.className='tile';renderContent(t,el);
+  tileOrder.forEach((t,k)=>{
+    const el=document.createElement('button');
+    el.type='button';el.className='tile';renderContent(t,el);
     // Check if this tile is used (only count once per occurrence)
     const usedCount=usedTiles.filter(u=>u===t).length;
     const tileCount=currentQ.tiles.filter(x=>x===t).length;
-    if(usedCount>=tileCount)el.classList.add('used');
-    el.addEventListener('click',()=>placeTile(t));
+    if(usedCount>=tileCount){el.classList.add('used');el.disabled=true;}
+    el.addEventListener('click',()=>{placeTile(t);focusTile(k);});
     bank.appendChild(el);
   });
 }
 
+// Placing a tile rebuilds the bank: keep a keyboard user on the next tile still to use, or on the selected slot.
+function focusTile(k){
+  const tiles=[...$('tileBank').children];
+  const next=tiles.slice(k).concat(tiles.slice(0,k)).find(el=>!el.disabled);
+  if(selectedSlot!==null&&next)next.focus({preventScroll:true});
+  else if($('checkBtn').classList.contains('visible'))$('checkBtn').focus({preventScroll:true});
+  else{const b=$('equationZone').querySelector('button');if(b)b.focus({preventScroll:true});}   // full but unreadable: back to a slot to change it
+}
+
 function selectSlot(i){
   selectedSlot=i;renderSlots();
+  focusSlot(i);
+}
+
+function focusSlot(i){
+  const el=$('equationZone').children[i];
+  if(el)el.focus({preventScroll:true});
 }
 
 function clearSlot(i){
@@ -566,6 +585,7 @@ function clearSlot(i){
   slotValues[i]=null;selectedSlot=i;
   renderSlots();renderTiles();
   updateCheck();
+  focusSlot(i);
 }
 
 function placeTile(tile){

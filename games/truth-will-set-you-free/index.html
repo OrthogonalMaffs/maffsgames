@@ -149,6 +149,10 @@ body {
 .output-cell {
   cursor: pointer; background: var(--surface-alt); min-width: 48px; user-select: none; transition: all 0.15s;
 }
+.output-btn { display: block; width: 100%; min-height: calc(1lh + 0.8rem); padding: 0.4rem 0.75rem; border: 0; background: none; font: inherit; color: inherit; text-decoration: inherit; cursor: pointer; }
+.truth-table td.output-cell { padding: 0; }
+.truth-table td.output-cell.locked { padding: 0.4rem 0.75rem; }
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .output-cell:hover { background: var(--accent-dim); }
 .output-cell.filled { color: var(--text); font-weight: 600; }
 .output-cell.correct-cell { background: var(--correct-dim); color: var(--correct); }
@@ -219,6 +223,9 @@ body {
   .options { grid-template-columns: 1fr; }
   .truth-table { font-size: 0.8rem; }
   .truth-table th, .truth-table td { padding: 0.3rem 0.4rem; }
+  .output-btn { padding: 0.3rem 0.4rem; min-height: calc(1lh + 0.6rem); }
+  .truth-table td.output-cell { padding: 0; }
+  .truth-table td.output-cell.locked { padding: 0.3rem 0.4rem; }
   .res-grid { grid-template-columns: 1fr; }
 }
 
@@ -269,6 +276,7 @@ body {
 </div>
 
 <!-- RESULTS SCREEN -->
+<div class="vh" role="status" id="markStatus"></div>
 <div class="results-screen" id="resultsScreen">
   <h2>RESULTS</h2>
   <div class="res-grid">
@@ -742,7 +750,7 @@ function loadQuestion() {
   inputRows.forEach(function(row, idx) {
     html += '<tr>';
     row.forEach(function(v) { html += '<td class="input-col">' + v + '</td>'; });
-    html += '<td class="output-cell" id="out_' + idx + '" onclick="toggleOutput(' + idx + ')"></td>';
+    html += '<td class="output-cell" id="out_' + idx + '"><button type="button" class="output-btn" aria-label="Output, row ' + (idx + 1) + ': empty" onclick="toggleOutput(' + idx + ')"></button></td>';
     html += '</tr>';
   });
   html += '</tbody></table>';
@@ -758,17 +766,19 @@ function loadQuestion() {
 function toggleOutput(idx) {
   if (MaffsLock.isLocked(document.getElementById('truthTableSection'))) return;
   var cell = document.getElementById('out_' + idx);
+  var btn = cell.querySelector('.output-btn');
   if (userOutputs[idx] === null) { userOutputs[idx] = 0; }
   else if (userOutputs[idx] === 0) { userOutputs[idx] = 1; }
   else { userOutputs[idx] = null; }
 
   if (userOutputs[idx] !== null) {
-    cell.textContent = userOutputs[idx];
+    btn.textContent = userOutputs[idx];
     cell.classList.add('filled');
   } else {
-    cell.textContent = '';
+    btn.textContent = '';
     cell.classList.remove('filled');
   }
+  btn.setAttribute('aria-label', 'Output, row ' + (idx + 1) + ': ' + (userOutputs[idx] === null ? 'empty' : userOutputs[idx]));
 
   // Enable submit if all filled
   var allFilled = userOutputs.every(function(v) { return v !== null; });
@@ -802,6 +812,7 @@ function submitTruthTable() {
   var scoreLine = '<div class="score-line ' + cls + '">' + correct + ' / ' + q.outputs.length + ' correct (' + pct + '%)</div>';
 
   document.getElementById('truthTableSection').innerHTML += scoreLine;
+  document.getElementById('markStatus').textContent = correct + ' of ' + q.outputs.length + ' rows correct.';
   document.getElementById('btnRow').innerHTML = '<button class="btn btn-primary" onclick="showExpression()">Continue to Expression →</button>';
   freshRow();
 
@@ -858,6 +869,7 @@ function handleExprAnswer(btn, idx) {
   });
 
   if (correct) { exprCorrect++; totalPoints += 3; }
+  document.getElementById('markStatus').textContent = correct ? 'Correct.' : 'Wrong. The right expression is ticked.';
   document.getElementById('scoreDisplay').textContent = totalPoints + ' pts';
 
   // BB link

@@ -741,7 +741,7 @@ CHECK_CASES = [
 # The tile-order cases (name, plant): the clean copy passes, each plant fails.
 ORDER_CASES = [
     ('tile order: clean copy passes', None),
-    ('tile order: the bank laid out in bank order again', lambda s: s.replace('  tileOrder.forEach(t=>{', '  currentQ.tiles.forEach(t=>{', 1)),
+    ('tile order: the bank laid out in bank order again', lambda s: s.replace('  tileOrder.forEach((t,k)=>{', '  currentQ.tiles.forEach((t,k)=>{', 1)),
     ('tile order: no guard against the key coming first', lambda s: s.replace(
         "  if(need.every((s,i)=>t[i]===s)){const j=t.findIndex(x=>x!==t[0]);if(j>0)[t[0],t[j]]=[t[j],t[0]];}\n", '', 1)),
 ]
