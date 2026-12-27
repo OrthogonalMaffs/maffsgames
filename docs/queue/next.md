@@ -69,7 +69,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-EXIT-CONTROL claim 2026-12-27 09:18 UTC: distinctly-average, split-it, suvat, trig-worms
 
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
