@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-27 home #1287 (FONT-PIN-FLAKE, 24565af3) is Gate green: ready for "#1287 approved"
+
+compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
+
 ## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
 
 **Home:** (1) FONT-PIN-FLAKE (new, next.md): three nights of red full runs, one cause. (2) #1284, as the 24 Dec ruling says: `width:100%` in theme.css's shared `.screen, .game-area` rule, paper2c's own width out; continue from `~/mg-p2c` and the steps in your handover entry on that branch. Its pushed head cfe68a35 still must not merge. (3) STAGE-EXIT-INLINE-ID (next.md). (4) GAME-WIDTH's next batch.
