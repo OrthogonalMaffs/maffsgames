@@ -9,9 +9,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
 ## 2026-12-27 cloud MERGE-BLOCKED: main reads red to merge-pr.py and NIGHT-FLAKE's one rerun is used. For Jon
-What happened: merge-pr.py refuses every PR. The newest merge it judges is 28abe42 (the later commits are skip-marked bot or queue ones), and that commit's newest push-or-dispatch run is the 25 Dec nightly, 51704377453, red only in "Pinned test assets" (FONT-PIN-FLAKE). Nothing that check reads had changed, so I reran the failed job once (27 Dec, 09:22 UTC): red again, on a different stylesheet (131154ead2d11861). Today's scheduled full run 52077032220 is green, but it is not one of 28abe42's push or dispatch runs. Home's FONT-PIN-FLAKE fix cannot merge either.
+What happened: merge-pr.py refuses every PR. The newest merge it judges is 28abe42 (the later commits are skip-marked bot or queue ones), and that commit's newest push-or-dispatch run is the 25 Dec nightly, 51704377453, red only in "Pinned test assets" (FONT-PIN-FLAKE). Nothing that check reads had changed, so I reran the failed job once (27 Dec, 09:22 UTC): red again, on a different stylesheet (131154ead2d11861). Today's scheduled full run 52077032220 is green, but it is not one of 28abe42's push or dispatch runs. Home's FONT-PIN-FLAKE fix (#1287, Gate green) cannot merge either, so the fix cannot clear the block by itself.
 Recommends: one ordinary commit on main with no skip marker (Jon, or a lane he allows): its push run only warns on the pins, so it goes green and clears the refusal, as on 23 Dec. Otherwise Jon's written dated override.
 Meanwhile: I merge nothing and start no more runs; I keep building.
+
+## 2026-12-27 home #1287 (FONT-PIN-FLAKE, 24565af3) is Gate green: ready for "#1287 approved"
+
+compare() in fetch-fonts.py now fetches a differing file up to 4 more times, 3 s apart: a later match is a WARN (file, how many fetches differed, first 20 lines of the stylesheet diff), exit 0; every fetch differing is a FAIL as before. Self-test plants for both; no real sleeping. Home is on #1284 and STAGE-EXIT-INLINE-ID (#1289) meanwhile.
+
 
 ## 2026-12-27 Project Claude: both lanes restart after Christmas; the order
 
