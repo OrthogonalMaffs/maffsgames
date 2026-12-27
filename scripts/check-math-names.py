@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Maths spoken names (schools/assets/math-names.js: a table of readings from the live banks, and the names Chromium computes for controls holding maths; three plants) | --selftest && --check
+# ci-line: Maths spoken names (schools/assets/math-names.js: a table of readings from the live banks, and the names Chromium computes for controls holding maths; six plants) | --selftest && --check
 # ci-deps: schools/assets/math-names.js scripts/fonts/
 """Does schools/assets/math-names.js name a control that holds maths, and read the maths correctly?
 (MATH-NAMES, Project Claude, 27 Dec 2026.)
@@ -73,6 +73,25 @@ TABLE = [
     ('complex-converter', r'3e^{j\pi/6}', '3 e to the power j pi slash 6 end power'),
     ('factor-theorem', r'f\'(x) = 3x^2', None),     # filled below: the prime, written as the pages write it
     ('how-many-parts', r'2\frac{1}{2}', '2 and 1 over 2'),
+    ('test-the-claim', r'\mu = 28{,}000', 'mu equals 28000'),
+    ('higher-power', r'1{,}048{,}576', '1048576'),
+    ('its-on-sale', r'\pounds 1{,}250 - \pounds 125', 'pounds 1250 minus pounds 125'),
+    ('stat-attack', r'\sum fx^2 = 77\,400', 'the sum f x squared equals 77400'),
+    ('higher-power', r'10{,}000^2', '10000 squared'),
+    ('normal-navigator', r'B(20,100)', 'B open bracket 20, 100 close bracket'),
+    ('surd-simplifier', r'x_{1,234}', 'x sub 1, 234 end sub'),
+    ('free-daily-pizza', r'0.\dot{3}', '0.3, 3 recurring'),
+    ('free-daily-pizza', r'0.1\dot{6}', '0.16, 6 recurring'),
+    ('free-daily-pizza', r'0.\dot{1}2\dot{3}', '0.123, 1 2 3 recurring'),
+    ('free-daily-pizza', r'33.\dot{3}\%', '33.3, 3 recurring percent'),
+    ('sequence-solver', r'0.\overline{3}', '0.3, 3 recurring'),
+    ('boolean-blitz', r'\overline{0}', '0 bar'),
+    ('integration-duel', r'\left[x^2\right]_0^2', 'open square bracket x squared close square bracket from 0 to 2'),
+    ('integration-duel', r'[x^2]_1^{a+1}', 'open square bracket x squared close square bracket from 1 to a plus 1 end limit'),
+    ('integration-duel', r'\left. x^2 \right|_0^2', 'x squared vertical bar from 0 to 2'),
+    ('force-resolver', r'|v|_1^2', ''),
+    ('integration-duel', r'\left(x\right)_0^2', ''),
+    ('differentiation-duel', r'\lim_{x\to 0}', 'the limit as x to 0 of'),
 ]
 TABLE = [(g, "f'(x) = 3x^2", 'f prime open bracket x close bracket equals 3 x squared') if e is None else (g, t, e)
          for g, t, e in TABLE]
@@ -159,6 +178,9 @@ def run(asset_src):
 
 
 PLANTS = [
+    ('a thousands comma read as punctuation', "el.getAttribute('lspace') === '0em' &&", 'false &&'),
+    ('recurring digits read as marks', 'var rec = tail(els, end + 1);', 'var rec = null;'),
+    ('limits on a bracket read as sub and power', 'if (evaluated(el)) return', 'if (false) return'),
     ('a squared that says cubed', "return base + ' squared';", "return base + ' cubed';"),
     ('no end marker on a compound power', "' end power'", "''"),
     ('controls added later are not named', 'Array.prototype.forEach.call(r.addedNodes, function (n) { touched(n, found); });', ''),
