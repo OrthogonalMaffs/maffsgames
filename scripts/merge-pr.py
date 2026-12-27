@@ -1190,14 +1190,16 @@ DECISIONS = "docs/queue/decisions.md"
 _NUM_AFTER = re.compile(r"#\d+")
 
 
-def approval_verdict(text, number, head):
+def approval_verdict(text, number, head, carries=None):
     """AWAIT-APPROVAL (Jon, 23 Dec 2026). -> ("approved" | "stop" | None, the line) for PR `number` at `head`, read from
     decisions.md as Project Claude writes it: newest entry first, so the first line that rules on the PR is the verdict.
     Only a section whose heading names Project Claude rules (a lane's "awaiting #N approved" is a request, not a ruling).
     A ruling is "#N approved" (also "#N (NAME) approved") or "#N: stop" / "#N stops" / "#N not approved" at the start of
     its sentence: not inside quotation marks, not after awaiting/until/once/when/if, and "#N" never matches "#NN".
     "approved at <sha>" counts only if <sha> is the head's (an approval for an older head is no approval for this one);
-    "for the head that merges main in" counts at any head; a bare "#N approved" counts."""
+    "for the head that merges main in" counts at any head; a bare "#N approved" counts.
+    APPROVAL-CARRY (27 Dec 2026): an older head's approval also counts when carries(<sha>) says nothing has changed since
+    but merges of main (approval_carries()). Rulings are read newest first, so a newer stop still wins."""
     n = r"#%d(?!\d)" % number
     ruling = False
     for line in text.splitlines():
@@ -1224,7 +1226,10 @@ def approval_verdict(text, number, head):
                 return "approved", line.strip()
             sha = re.search(r"\b(?:at|head|sha)\s+([0-9a-f]{7,40})\b", after)
             if sha and head and not (head.lower().startswith(sha.group(1)) or sha.group(1).startswith(head.lower())):
-                continue   # an older head's approval
+                if carries is None or not carries(sha.group(1)):
+                    continue   # an older head's approval
+                return "approved", "%s (carried from %s to head %s: only merges of main since)" % (
+                    line.strip(), sha.group(1)[:8], head[:8])
             return "approved", line.strip()
     return None, ""
 
@@ -1235,6 +1240,57 @@ def decisions_text(api):
     if r.get("encoding") != "base64" or "content" not in r:
         raise Refused("%s could not be read from main (no base64 content)" % DECISIONS)
     return base64.b64decode(r["content"]).decode("utf-8")
+
+
+CARRY_EXEMPT = ("docs/handover/", "docs/queue/")   # APPROVAL-CARRY: entries that change in every merge of main
+CARRY_MAX_FILES = 300                               # the compare API lists no more; a longer list cannot be read whole
+
+
+def approval_carries(api, approved, head, skip=()):
+    """APPROVAL-CARRY (Project Claude, 27 Dec 2026; `skip` is the self-test's planted faults only). -> True when an approval given at `approved` still covers `head`.
+    All of these must hold, and anything that cannot be read is False (a fresh ruling is needed):
+    1. every commit from `head` back along its first parents to `approved` is a two-parent merge whose second parent is
+       on main: the lane added nothing of its own (a rebase or unrelated head never reaches `approved`);
+    2. the PR changes no file at `head` that it did not change at `approved` (outside docs/handover/ and docs/queue/);
+    3. each of those files has the same blob and mode at both, and
+    4. main itself has not changed it between the two merge bases, so a merge that kept the branch's old copy cannot
+       undo main's change unreviewed."""
+    try:
+        old = api("GET", "%s/commits/%s" % (R, approved))["sha"]
+        since = api("GET", "%s/compare/%s...%s?per_page=250" % (R, old, head))
+        if since["status"] != "ahead" or since["total_commits"] != len(since["commits"]):
+            return False
+        parents = {c["sha"]: [p["sha"] for p in c["parents"]] for c in since["commits"]}
+        at = head
+        while at != old:
+            ps = parents[at]
+            if "merges" not in skip and (len(ps) != 2 or api("GET", "%s/compare/%s...main?per_page=1" % (R, ps[1]))
+                                         ["status"] not in ("ahead", "identical")):
+                return False
+            at = ps[0]
+        changed, bases = {}, {}
+        for sha in (old, head):
+            diff = api("GET", "%s/compare/main...%s?per_page=1" % (R, sha))
+            files = diff["files"]
+            if len(files) >= CARRY_MAX_FILES:
+                return False
+            bases[sha] = diff["merge_base_commit"]["sha"]
+            changed[sha] = {n for f in files for n in (f["filename"], f.get("previous_filename"))
+                            if n and not n.startswith(CARRY_EXEMPT)}
+        if "files" not in skip and not changed[head] <= changed[old]:
+            return False
+
+        def blobs(sha):
+            tree = api("GET", "%s/git/trees/%s?recursive=1" % (R, sha))
+            if tree["truncated"]:
+                raise Refused("the tree of %s is truncated" % sha[:7])
+            return {e["path"]: (e["sha"], e["mode"]) for e in tree["tree"] if e["type"] != "tree"}
+
+        a, b, a0, b0 = blobs(old), blobs(head), blobs(bases[old]), blobs(bases[head])
+        return all(("bytes" in skip or a.get(f) == b.get(f)) and ("main" in skip or a0.get(f) == b0.get(f))
+                   for f in changed[old])
+    except (Refused, KeyError, TypeError):
+        return False
 
 
 def await_approval(api, number, wait=APPROVAL_WAIT_S, verdict=approval_verdict, sleep=time.sleep, clock=time.time,
@@ -1249,7 +1305,8 @@ def await_approval(api, number, wait=APPROVAL_WAIT_S, verdict=approval_verdict, 
             pr = api("GET", "%s/pulls/%d" % (R, number))
             if pr["state"] != "open" or pr.get("merged"):
                 return 1, "PR #%d is not open (%s): nothing to wait for" % (number, "merged" if pr.get("merged") else pr["state"])
-            kind, line = verdict(decisions_text(api), number, pr["head"]["sha"])
+            sha = pr["head"]["sha"]
+            kind, line = verdict(decisions_text(api), number, sha, lambda approved: approval_carries(api, approved, sha))
             if kind == "approved":
                 return 0, line
             if kind == "stop":
@@ -2964,6 +3021,72 @@ def approval_cases(verdict=approval_verdict):
     return out
 
 
+def carry_cases(carries=approval_carries, verdict=approval_verdict):
+    """-> [(name, ok, detail, planted-by keys)]: APPROVAL-CARRY. A little repository: the PR changes a.py, approved at
+    OLD; main then moves from M0 to M1; HEAD merges main in."""
+    out = []
+    OLD, HEAD, OWN, M0, M1 = "a" * 40, "d" * 40, "e" * 40, "1" * 40, "2" * 40
+
+    def repo(since=((HEAD, (OLD, M1)),), head_files=("a.py",), trees=None, on_main=(M0, M1), status="ahead",
+             broken=None, truncated=False):
+        base = {"a.py": "a0", "b.py": "b0"}
+        t = {OLD: dict(base, **{"a.py": "a1"}), M0: base, M1: dict(base, **{"b.py": "b1"}),
+             HEAD: {"a.py": "a1", "b.py": "b1", "docs/handover/cloud.md": "h1"}}
+        for k, v in (trees or {}).items():
+            t[k] = dict(t[k], **v)
+
+        def api(method, path, **kw):
+            rest = path[len(R) + 1:].split("?")[0]
+            if broken and broken in rest:
+                raise Refused("gh api GET %s failed: HTTP 404" % path)
+            if rest.startswith("commits/"):
+                return {"sha": OLD}
+            if rest.startswith("git/trees/"):
+                return {"truncated": truncated, "tree": [{"path": p, "sha": v, "mode": "100644", "type": "blob"}
+                                                         for p, v in t[rest.rsplit("/", 1)[1]].items()]}
+            left, right = rest[len("compare/"):].split("...")
+            if right == "main":
+                return {"status": "ahead" if left in on_main else "diverged"}
+            if left == "main":
+                names = ("a.py",) if right == OLD else head_files
+                return {"merge_base_commit": {"sha": M0 if right == OLD else M1},
+                        "files": [{"filename": n} for n in names]}
+            return {"status": status, "total_commits": len(since),
+                    "commits": [{"sha": c, "parents": [{"sha": x} for x in ps]} for c, ps in since]}
+        return api
+
+    def case(name, want, *keys, **kw):
+        got = carries(repo(**kw), OLD[:8], HEAD)
+        out.append(("APPROVAL-CARRY: " + name, got is want, "" if got is want else "got %s" % got, set(keys)))
+
+    case("a merge of main only, plus a handover entry: the approval counts", True,
+         head_files=("a.py", "docs/handover/cloud.md"))
+    case("one more commit of the lane's own: does not", False, "merges",
+         since=((OWN, (OLD,)), (HEAD, (OWN, M1))))
+    case("a merge of a branch that is not main: does not", False, "merges", on_main=(M0,))
+    case("a merge that changes one of the PR's files: does not", False, "bytes", trees={HEAD: {"a.py": "a2"}})
+    case("a merge that changes a file the PR did not: does not", False, "files",
+         head_files=("a.py", "b.py"), trees={HEAD: {"b.py": "b2"}})
+    case("a merge that keeps the branch's copy of a file main changed since (main's change undone): does not", False, "main",
+         trees={M1: {"a.py": "a9"}})
+    case("a rebased or unrelated head: does not", False, status="diverged")
+    case("an unreadable comparison: does not", False, broken="compare/main...")
+    case("an unreadable commit list: does not", False, broken="compare/" + OLD)
+    case("a truncated tree: does not", False, truncated=True)
+
+    PC = "## 2026-12-27 Project Claude: "
+    old = "# Decisions\n\n" + PC + "#1240 approved at %s\n" % OLD[:8]
+    for name, text, carried, want in (
+            ("the old head's approval, carried, is an approval and says so", old, True, "approved"),
+            ("an old head's approval that does not carry is none", old, False, None),
+            ("a stop written after the approval still stops",
+             "# Decisions\n\n" + PC + "#1240: stop. Wrong.\n\n" + old, True, "stop")):
+        kind, line = verdict(text, 1240, HEAD, lambda sha: carried)
+        out.append(("APPROVAL-CARRY: " + name, kind == want and (want != "approved" or "carried from" in line),
+                    "%s %s" % (kind, line), set()))
+    return out
+
+
 def _ticker():
     """A clock that moves 1 s a call, so a wait with a deadline ends."""
     t = [0.0]
@@ -3190,18 +3313,35 @@ def selftest():
     first_num = lambda t: int(re.search(r"#(\d+) approved", t).group(1)) if re.search(r"#(\d+) approved", t) else 0
     for key, label, planted in (
             ("number", "the PR number is ignored (any PR's approval counts)",
-             lambda text, number, head: approval_verdict(text, first_num(text) or number, head)),
+             lambda text, number, head, carries: approval_verdict(text, first_num(text) or number, head, carries)),
             ("head", "the head is ignored (an older head's approval counts)",
-             lambda text, number, head: approval_verdict(text, number, None)),
+             lambda text, number, head, carries: approval_verdict(text, number, None)),
             ("stop", "a stop is never read",
-             lambda text, number, head: approval_verdict(re.sub(r"\b(stop|stops|not approved)\b", "x", text), number, head)),
+             lambda text, number, head, carries: approval_verdict(re.sub(r"\b(stop|stops|not approved)\b", "x", text), number, head,
+                                                                  carries)),
             ("section", "every section rules, not only Project Claude's",
-             lambda text, number, head: approval_verdict(text.replace("## ", "## Project Claude ", 1) if False else
-                                                         re.sub(r"^## ", "## Project Claude ", text, flags=re.M), number, head)),
+             lambda text, number, head, carries: approval_verdict(
+                 re.sub(r"^## ", "## Project Claude ", text, flags=re.M), number, head, carries)),
             ("quoted", "a quoted or awaiting phrase counts",
-             lambda text, number, head: approval_verdict(re.sub(r"[\"\u201c]|\b(awaiting|until)\b", "", text), number, head))):
+             lambda text, number, head, carries: approval_verdict(re.sub(r"[\"\u201c]|\b(awaiting|until)\b", "", text), number,
+                                                                  head, carries))):
         must = [n for n, _, _, ps in want if key in ps]
         failed = {n for n, ok, _, _ in approval_cases(verdict=planted) if not ok}
+        missed = [n for n in must if n not in failed]
+        print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
+            "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
+            "" if not missed else "; NOT caught by " + str(missed)))
+        bad += bool(missed) or not must
+    # APPROVAL-CARRY: the cases pass, and each condition switched off is caught
+    for name, ok, detail, _ in carry_cases():
+        print("  %s  %s%s" % ("PASS" if ok else "FAIL", name, "" if ok else "   -> " + detail))
+        bad += not ok
+    want = carry_cases()
+    for key, label in (("merges", "any added commit is taken as a merge of main"), ("files", "the PR may gain files"),
+                       ("bytes", "the PR's files may change"), ("main", "main's changes to the PR's files are not looked at")):
+        must = [n for n, _, _, ps in want if key in ps]
+        failed = {n for n, ok, _, _ in carry_cases(
+            carries=lambda api, a, h: approval_carries(api, a, h, skip=(key,))) if not ok}
         missed = [n for n in must if n not in failed]
         print("  %s  planted fault (%s): %d of %d case(s) catch it%s" % (
             "PASS" if not missed else "FAIL", label, len(must) - len(missed), len(must),
