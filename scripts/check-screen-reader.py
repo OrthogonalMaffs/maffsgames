@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Screen reader and keyboard (every game page has a polite live region, a name on every button and input, keyboard-usable answer controls, KaTeX with MathML; scripts/screen-reader-warn.json lists the pages still to fix and only shrinks; four plants) | --selftest && --check
+# ci-line: Screen reader and keyboard (every game page has a polite live region, a name on every button and input, keyboard-usable answer controls, KaTeX with MathML and the asset that names maths on controls; scripts/screen-reader-warn.json lists the pages still to fix and only shrinks; planted faults) | --selftest && --check
 # ci-deps: games/ schools/assets/
 # ci-deps: per-page
 """Can a screen-reader and keyboard user play every game?
@@ -18,7 +18,10 @@ Four rules, read from each games/<slug>/index.html (markup and the script's temp
   (b) NAME   every <button> has a name (text, aria-label, aria-labelledby or title; an empty one whose id the script
              writes to is filled at run time and passes), and every <input>, <select> and <textarea> that is not
              hidden or a submit/button has aria-label, aria-labelledby, title, a <label for=> or a wrapping <label>.
-             A placeholder is not a name.
+             A placeholder is not a name. Chromium drops KaTeX from a control's name, so a page that loads KaTeX
+             also loads schools/assets/math-names.js, which writes the name from the MathML (MATH-NAMES, 27 Dec 2026;
+             its readings are verified by scripts/check-math-names.py). Every such page, because a static read cannot
+             tell which of its controls will be given maths.
   (c) KEYS   no answer control is a bare <div>/<span>/<td>/<svg shape> that only has a click handler: an
              onclick= attribute on a non-interactive element, or an element made with document.createElement('div')
              and given a click listener, needs a tabindex (a role alone does not put an element in the Tab order). The page
@@ -73,6 +76,8 @@ NON_INTERACTIVE = re.compile(
     r'<(div|span|li|td|th|p|svg|g|rect|circle|path|polygon|img|canvas|section|article)\b([^>]*)>', re.I)
 MADE = re.compile(
     r'''(?:const|let|var)\s+(\w+)\s*=\s*document\.createElement\(\s*['"](?:div|span|li|td|p|g|rect|circle|path)['"]\s*\)''')
+KATEX_JS = re.compile(r'''<script\b[^>]*\bsrc\s*=\s*["'][^"']*/katex(?:\.min)?\.js["']''', re.I)
+NAMES_JS = re.compile(r'''<script\b[^>]*\bsrc\s*=\s*["'][^"']*schools/assets/math-names\.js["']''', re.I)
 HTML_OUT = re.compile(r'''output\s*:\s*['"]html['"]''')
 
 
@@ -99,6 +104,9 @@ def faults(src):
         if bid and re.search(r'''['"#]%s\b''' % re.escape(bid.group(1)), elsewhere):
             continue    # filled at run time: the script names this button's id
         out['b'].append(line_of(s, m.start()))
+    katex = KATEX_JS.search(s)
+    if katex and not NAMES_JS.search(s):
+        out['b'].append(line_of(s, katex.start()))
     labelled = set(LABEL_FOR.findall(s))
     for m in FIELD.finditer(s):
         tag, attrs = m.group(1).lower(), m.group(2)
@@ -242,6 +250,10 @@ def selftest():
     case('PLANT (c): a created div given a role and a click, no tabIndex',
          LIVE_OK + "<script>const t=document.createElement('div');t.setAttribute('role','button');t.addEventListener('click',go);</script>",
          [], True)
+    KATEX = '<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>'
+    case('PLANT (b): KaTeX without the maths-names asset', LIVE_OK + KATEX, [], True)
+    case('KaTeX with the maths-names asset passes',
+         LIVE_OK + KATEX + '<script defer src="/schools/assets/math-names.js"></script>', [], False)
     case('a status region counts', '<div role="status"></div>', [], False)
     case('a comment is ignored', LIVE_OK + '<!-- <div onclick="x()"></div> -->', [], False)
     case('a listed page that fails warns, not fails', '<button></button>', [PAGE], False)
