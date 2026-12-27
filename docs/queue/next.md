@@ -15,15 +15,7 @@ Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTR
 
 ## In progress (home)
 
-FONT-PIN-FLAKE claim 27 Dec 2026: branch claude/font-pin-flake (worktree ~/mg-font-pin-flake), PR to follow.
 
-## FONT-PIN-FLAKE: the nightly font comparison stops failing on a single odd answer from Google (lane: home; tier: Shared; FIRST, before GAME-WIDTH)
-
-What: Project Claude, 27 Dec 2026. The 01:48 full run on main was red on 25, 26 and 27 Dec, and the 07:49 run on 26 Dec, each time on "Pinned test assets" (scripts/fonts/fetch-fonts.py --compare). Shown: each run names one Google stylesheet of the 88 files, and not the same one (a980f1f8 on 25 and 27 Dec, cce86610 and 734ca1d2 on 26 Dec; jobs 159833170365, 160395887458, 160517511387, 160906904674); the runs of 25 Dec 08:06 and 27 Dec 07:46 passed against the same pins. So a file that "changed" was back to its pinned bytes hours later. Inferred, not shown: Google sometimes serves a differently written stylesheet for the same request; the log prints no difference, so nobody can tell. It matters because a red main stops the overnight lane.
-Class check: the fault is in the shared compare(), which takes one fetch as proof for every pinned file. Fix it there, not by refreshing the pins (that would only move the mismatch).
-Do: in compare(), a file whose bytes differ is fetched again, up to 4 more times, a few seconds apart. Any fetch that matches the pin: WARN naming the file and how many of the fetches differed, exit 0. Every fetch differs: FAIL as now. In both cases print a short unified diff for a stylesheet (first 20 lines), so the next one can be explained. HTTP 403/404/410 and unreachable files behave as now. Self-test plants: differs once then matches (WARN, exit 0); differs every time (FAIL, naming the file); no real sleeping in the self-test.
-Done when: --selftest passes, the PR's Gate is green, Project Claude's "#N approved", merged. Say in decisions.md what the first printed diff shows when one turns up.
-Stop if: a file differs on every fetch today: that is a real upstream change, so write the diff in decisions.md before refreshing anything.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
