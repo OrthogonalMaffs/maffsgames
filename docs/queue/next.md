@@ -57,11 +57,6 @@ STOP IF: a page's layout breaks at the wider width in a way its own CSS can't ab
 
 Left on their own width so far (surveyed exceptions, 24 Dec 2026): Given That (its tree-diagram labels are SVG text that scales with the column, `.tree-branch-label` 12px; its short-laptop `#gameScreen` is 1200px, wider than the shared 1100px. Project Claude: no page-level override of the token; when its turn comes the labels stay at 11px or more on the shared column, measured by verify-given-that.py at 1366x768 and 1280x720, normal and Aa). core-maths-paper1 joined the column in #1281 (after the measure fix, #1276) and core-maths-paper2c is in #1284 (its unsteady card was its own `.screen` shrinking to the question; fixed on the page). Still on their own width: seven-bridges (todo GAME-WIDTH-SEVEN-BRIDGES), take-a-walk (todo GAME-WIDTH-TAKE-A-WALK), curling-friction (no theme.css), and as-you-can-see, possibly-maybe and who-ate-all-the-pies (their charts cap at 340px by reading the container).
 
-## FONT-PIN-UNREACHABLE: a re-fetch that fails on the network is not counted as a changed file (lane: home; tier: Small; after #1287)
-
-What: Project Claude's review of #1287, 27 Dec 2026. In fetch-fonts.py compare(), a re-fetch that raises is counted as "differed". Count only fetches that returned bytes. If the first fetch differed and no re-fetch returned anything, report the file as unreachable (WARN), not changed. A 403, 404 or 410 on a re-fetch still counts as gone (FAIL). Self-test plants: odd once, then network errors (WARN, exit 0); odd once, then 404s (FAIL).
-Done when: --selftest passes, Gate green, merged.
-
 ## ANALYTICS-FIELDS: game_completed sends the rule's three fields (lane: either; tier: Small, in batches)
 
 What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins: every game_completed sends score, questions_answered and questions_correct; 'accuracy' is dropped (the Sheet never stored it: docs/apps-script-endpoint.js:21). Fix the 52 games missing questions_correct in batches, and add a check so new games cannot omit it.
@@ -74,6 +69,15 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 ## In progress (cloud)
 
 
+
+## LIGHT-RECHECK: a waiting PR is not sent round the whole Gate for a check that takes seconds (lane: cloud; tier: Shared, a Gate file; FIRST after CHECKOUT-STALL)
+
+What: Project Claude, 27 Dec 2026. Every merge sends most other open PRs back through a 20-minute Gate, so three open PRs cost hours (home counted about 30 minutes each time). Measured on four open PRs at 23:15 with overlap_gate(): 9 of 12 ordered pairs were stale. The first reason given was always a quick file check: check-context-size.py (one lane's handover against the other's), apply-start-art.py or check-aa-flag.py (one game's page against another's). 4 pairs also overlapped in phone-fit.
+Root cause: staleness is all or nothing. One quick check that reads a changed file repeats every check, the browser ones included.
+Do: first list every overlapping check for such pairs, not just the first, with its CI time (docs/ci-timings or the job logs), and put the list in the PR. Then, when every overlapping Gate check is on a named LIGHT list (reads files only, no browser, seconds each), merge-pr.py builds the merged tree (the PR's head merged with main, in a temporary worktree), runs exactly those checks there, and merges if all pass. A check that fails, cannot run or is not on the list: stale, as now. A merge conflict: stale, as now. Phone-fit's own overlap rule does not change. main's run after the merge still checks everything.
+Self-test plants: a light check that fails on the merged tree is refused; a browser check in the overlap is refused; a check missing from the list is refused; an unreadable tree is refused; a pass prints which checks were re-run.
+Done when: --selftest passes, the PR shows the pairs above re-judged, Gate green, Project Claude's approval, merged.
+Stop if: the overlaps turn out not to be light (then write the list in decisions.md: the fix would be a batch merge, which is a bigger decision).
 
 ## PLOT-SCALE: graphs with a real scale in "Maffs It, Then Plot It, Bruv" (lane: cloud; tier: Shared, plot.js; daytime; only after PLOT-IT-LIST has merged)
 
