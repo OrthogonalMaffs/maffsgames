@@ -669,6 +669,7 @@ async def answered_check(browser, fault=None):
 
 async def run():
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     fails = []
     async with async_playwright() as p:
         browser = await p.chromium.launch()
@@ -880,6 +881,7 @@ async def run():
             fails.append('planted fault not caught: ' + OUTSIDE_DOCK_FAULT[0])
         # The answer target: Chromium and WebKit, touch phones and mouse
         from playwright.async_api import async_playwright as _ap   # noqa: F401 (same session)
+        import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
         engines = [browser]
         try:
             engines.append(await p.webkit.launch())

@@ -95,6 +95,7 @@ async def sample(browser, base, slug, level, per_level, shots=False):
 
 async def run(games, per_level, shots):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     os.makedirs(OUT, exist_ok=True)
     proc, base = bc.start_stub_server()
     levels, _ = bc.roster_levels()

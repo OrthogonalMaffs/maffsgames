@@ -92,6 +92,7 @@ def check(browser, base, room_js=None, css=None):
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     from playwright.sync_api import sync_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     room_js = (ROOT / "escape-rooms" / "comic-caper" / "room.js").read_text(encoding="utf-8")
     problems = []
     proc, base = ti._serve(ROOT)

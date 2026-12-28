@@ -229,6 +229,7 @@ def judge_fixed(got):
 
 async def run(engine_js, with_fixed):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     proc, base = ti._serve(ROOT)
     try:
         async with async_playwright() as p:

@@ -108,6 +108,7 @@ async def path(browser, base, slug, level, stage, plant, steps):
 
 async def play(games, plant='', steps=STEPS, quiet=False):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     proc, base = bc.start_stub_server()
     levels, _ = bc.roster_levels()
     lock.CHECK_SITE = lock.load_check_site()
