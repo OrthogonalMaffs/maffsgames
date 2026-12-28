@@ -35,7 +35,8 @@ import bank_common as bc  # noqa: E402
 
 SLUG = 'estimation-golf'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
-COUNTS = {'year6': 20, 'ks3': 9, 'gcse': 9, 'alevel': 9, 'level4': 9}
+COUNTS = {'year6': 40, 'ks3': 40, 'gcse': 40, 'alevel': 9, 'level4': 9}
+FIRST = {'year6': 20, 'ks3': 9, 'gcse': 9}   # ESTIMATION-GOLF-40: from this place on, an item's why must give a checkable method
 R = sp.Rational
 
 
@@ -114,6 +115,68 @@ KEYS = {
         ('0.1 m thick brick wall, area 2 m², thermal conductivity 0.6', R(1, 10) / (R(6, 10) * 2), 'own'),
     ],
 }
+# ESTIMATION-GOLF-40 PR 2: the 82 estimates, in the page's order. Each key is computed here from the numbers its
+# question gives; the words pin the item. Facts the questions use as given numbers, checked on 28 Dec 2026:
+#   Elizabeth Tower 96 m, 334 steps to the bell ..... parliament.uk
+#   Angel of the North, wings 54 m ................... gateshead.gov.uk
+#   Ben Nevis 1,345 m, Scafell Pike 978 m, Yr Wyddfa 1,085 m ... Ordnance Survey county tops
+#   Eiffel Tower 330 m; Blackpool Tower 158 m ........ theblackpooltower.com
+#   London Eye: 32 capsules, up to 25 people each, wheel 120 m across ... londoneye.com
+#   Channel Tunnel 50.5 km ........................... leshuttle.com, getlinkgroup.com
+#   Football goal 7.32 m by 2.44 m ................... thefa.com, Law 1
+#   GBP 1 coin 8.75 g, 2.8 mm thick .................. royalmint.com
+#   Moon, 384,400 km away on average ................. nasa.gov, rmg.co.uk
+PIE = R(314, 100)
+D = R   # D('7.32') is exact
+NEW_KEYS = {
+    'year6': [
+        ('21 × 6', 21 * 6), ('49 × 8', 49 * 8), ('298 + 403', 298 + 403), ('612 − 197', 612 - 197), ('99 × 7', 99 * 7),
+        ('half of 398', D(398, 2)), ('Four jumpers cost £29', 4 * 29), ('52 seats. About how many seats are there on 4', 52 * 4),
+        ('24 crayons. About how many crayons are in 5', 24 * 5), ('48 stickers. About how many stickers are in 5', 48 * 5),
+        ('Two equal stands hold 1,980', D(1980, 2)), ('296 m long. Your first shot goes 104 m', 296 - 104),
+        ('54 m from tip to tip. About how far would you walk, going from tip to tip 9', 54 * 9),
+        ('96 m tall. About how tall would 3', 96 * 3), ('7.32 m wide. About how wide are 5', D('7.32') * 5),
+        ('days are there in 51 weeks', 51 * 7), ('118 minutes and another lasts 93', 118 + 93),
+        ('5.1 cm every minute. About how far does it go in 8', D('5.1') * 8), ('148 g. About how much do 6', 148 * 6),
+        ('204 sweets are shared equally between 4', D(204, 4)),
+    ],
+    'ks3': [
+        ('31 × 48', 31 * 48), ('198 × 21', 198 * 21), ('6.1 × 4.9', D('6.1') * D('4.9')), ('812 ÷ 4', D(812, 4)),
+        ('8,232 ÷ 42', D(8232, 42)), ('1,995 + 3,012 + 4,988', 1995 + 3012 + 4988), ('7.1²', D('7.1') ** 2),
+        ('0.52 × 88', D('0.52') * 88), ('21% of 400', D(21, 100) * 400), ('49% of 620', D(49, 100) * 620),
+        ('26% of 80', D(26, 100) * 80), ('9.8% of 250 kg', D('9.8') / 100 * 250),
+        ('2.8 mm thick. About how tall is a stack of 52', D('2.8') * 52), ('8.75 g. About how much do 21', D('8.75') * 21),
+        ('up to 25 people. About how many people fit in 31', 25 * 31), ('1,345 m high and Scafell Pike is 978 m', 1345 - 978),
+        ('1,085 m high. About how high would 6', 1085 * 6), ('330 m tall and Blackpool Tower is 158 m', 330 - 158),
+        ('334 steps up to the bell, Big Ben. About how many steps is it to go up and down 3', 334 * 2 * 3),
+        ('50.5 km long. A train goes through it 19', D('50.5') * 19), ('rectangle 8.1 cm by 5.9 cm', D('8.1') * D('5.9')),
+        ('triangle with base 9.8 cm and height 6.1 cm', D('9.8') * D('6.1') / 2),
+        ('rectangle 19.7 m by 11.2 m', 2 * (D('19.7') + D('11.2'))), ('box 4.9 cm by 3.1 cm by 10 cm', D('4.9') * D('3.1') * 10),
+        ('61 mph for 2.9 hours', 61 * D('2.9')), ('£19 each. About how much do 41', 19 * 41),
+        ('47, 52, 49, 54 and 53', D(47 + 52 + 49 + 54 + 53, 5)), ('4 people uses 295 g of flour. About how much flour is needed for 12', D(295, 4) * 12),
+        ('minutes are there in 2.9 hours', D('2.9') * 60), ('12.2 m². About how much do 7', D('12.2') * 7),
+        ('9 holes with a mean length of 342 m', 342 * 9),
+    ],
+    'gcse': [
+        ('61.2 × 0.49', D('61.2') * D('0.49')), ('(205.2 × 3.9) ÷ 0.5', D('205.2') * D('3.9') / D('0.5')),
+        ('812 ÷ 0.4', 812 / D('0.4')), ('19.8 ÷ 0.048', D('19.8') / D('0.048')), ('5.9²', D('5.9') ** 2), ('98²', 98 ** 2),
+        ('10.1³', D('10.1') ** 3), ('(4.9 × 10³) × (2.1 × 10²)', D('4.9') * 10 ** 3 * D('2.1') * 10 ** 2),
+        ('0.98 × 0.51 × 41', D('0.98') * D('0.51') * 41), ('0.0199 × 5,050', D('0.0199') * 5050),
+        ('19.5% of 610', D('19.5') / 100 * 610), ('£8,100. It loses 20% of its value each year. Estimate its value after 2', 8100 * D(8, 10) ** 2),
+        ('£5,000 at 3.9% a year for 3 years', 5000 * D('3.9') / 100 * 3), ('rises from 5,000 to 6,050', D(6050 - 5000, 5000) * 100),
+        ('£1 buys €1.18. About how many euros do you get for £350', D('1.18') * 350), ('diameter 9.9 cm', PIE * D('9.9')),
+        ('London Eye is 120 m across', PIE * 120), ('circle with radius 10.1 cm', PIE * D('10.1') ** 2),
+        ('cylinder with radius 4.9 cm and height 10 cm', PIE * D('4.9') ** 2 * 10), ('7.32 m wide and 2.44 m high', D('7.32') * D('2.44')),
+        ('8.1 cm and 11.9 cm, and its height is 5.1 cm', (D('8.1') + D('11.9')) / 2 * D('5.1')),
+        ('49 cm by 20 cm by 30 cm', D(49 * 20 * 30, 1000)), ('7.9 g/cm³. Estimate the mass of a block with volume 51', D('7.9') * 51),
+        ('595 N acts on an area of 0.2 m²', 595 / D('0.2')), ('203 km in 2.5 hours', 203 / D('2.5')),
+        ('384,400 km away', D(384400, 5000)), ('412 miles and does 40 miles to the gallon', D(412, 40)),
+        ('1 : 50,000 map, two villages are 6.1 cm apart', D('6.1') * 50000 / 100), ('96 m tall. Estimate the height, in centimetres, of a 1 : 200', D(96 * 100, 200)),
+        ('lands on red is 0.21', D('0.21') * 300), ('15 breaths a minute', 15 * 60 * 24),
+    ],
+}
+for _lv, _items in NEW_KEYS.items():
+    KEYS[_lv] += [(w, R(v), 'exact') for w, v in _items]
 AUDIT = {('level4', 7): 'estimation-golf-r-001', ('alevel', 1): 'estimation-golf-r-002'}
 STATED = {('alevel', 1): 3, ('level4', 7): 2}      # the precision each audited key is held to
 SAYS = {('alevel', 1): ['(f(3 + h) − f(3)) ÷ h with h = 0.001', 'Give your answer to 3 decimal places'],   # method and precision stated (r-002)
@@ -144,19 +207,24 @@ WITHIN = R(5, 100)
 
 
 def arithmetic(text):
-    """The exact value of a sum written with numbers and + − × ÷, or None."""
-    t = text.replace(',', '').replace('×', '*').replace('÷', '/').replace('−', '-')
+    """The exact value of a sum written with numbers, + − × ÷, squares, cubes and "n% of", or None."""
+    t = text.replace(',', '').replace('×', '*').replace('÷', '/').replace('−', '-').replace('²', '**2').replace('³', '**3')
+    t = re.sub(r'([\d.]+)% of ', r'(\1/100)*', t)
     return sp.sympify(t, rational=True) if re.match(r'^[\d. ()+*/-]+$', t) else None
 
 
-def check_why(fails, w, q):
+# A mean has no one sum to round: "Every score is close to 50, so the mean is about 50. Exactly: 255 ÷ 5 = 51."
+MEAN = re.compile(r'^Every score is close to (([\d]+)), so the mean is about \2\. Exactly: (.+?) = ([\d,.]+)\.$')
+
+
+def check_why(fails, w, q, new=False):
     why = q.get('why', '').strip()
     if not why:
         fails.append('%s: no "why" to show after the swing' % w)
         return
-    if not why.startswith('One way:'):
+    if not why.startswith('One way:') and not new:
         return
-    m = METHOD.match(why)
+    m = METHOD.match(why) or MEAN.match(why)
     if not m or arithmetic(m[1]) is None or arithmetic(m[3]) is None:
         fails.append('%s: the method is not "One way: sum = n. Exactly: sum = n.": %r' % (w, why))
         return
@@ -193,7 +261,7 @@ def check_bank(fails, bank):
                 want = sp.nsimplify(exact)
             if key != want:
                 fails.append('%s: keyed %s, the answer is %s (%s)' % (w, q['answer'], want, sp.N(exact, 10)))
-            check_why(fails, w, q)
+            check_why(fails, w, q, new=i >= FIRST.get(lv, len(KEYS[lv])))
 
 
 SWEEP_JS = r"""(old) => {
@@ -420,7 +488,10 @@ PLANTS = [
     ('year6[3]', 'ESTIMATION-GOLF-40: a method 8% out', 'One way: 40 × 5 = 200.', 'One way: 37.8 × 5 = 189.'),
     ('year6[4]', 'ESTIMATION-GOLF-40: a wrong key', 'answer: 205, hint: "Round each number to the nearest hundred."',
      'answer: 215, hint: "Round each number to the nearest hundred."'),
-    ('year6[0] in Chromium', 'ESTIMATION-GOLF-40: the reason not shown', '<span class="result-why" id="resultWhy">${currentQ.why}</span>', ''),
+    ('ks3[9]', 'ESTIMATION-GOLF-40: a new method 8% out', 'One way: 30 × 50 = 1,500.', 'One way: 32 × 50 = 1,600.'),
+    ('gcse[9]', 'ESTIMATION-GOLF-40: a new wrong key', 'answer: 29.988,', 'answer: 29.89,'),
+    ('year6[20]', 'ESTIMATION-GOLF-40: a new item with no method', 'why: "One way: 20 × 6 = 120. Exactly: 21 × 6 = 126."', 'why: "It is about 126."'),
+    ('year6[0] in Chromium', 'ESTIMATION-GOLF-40: the reason not shown', '<div class="result-why" id="resultWhy">${currentQ.why}</div>', ''),
     ('gcse[0]', 'R3: a small key reads as a zero error', "const diffStr = diffText(diff);",
      "const diffStr = diff >= 0 ? `+${diff.toFixed(diff % 1 === 0 ? 0 : 2)}` : diff.toFixed(diff % 1 === 0 ? 0 : 2);"),
     ('level4[3]', 'R2: the beam with no stated support', "A simply supported beam of length 4 m", "A beam of length 4 m"),
