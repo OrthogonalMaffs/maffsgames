@@ -34,8 +34,7 @@ mfg('game_card_clicked',  { level, topic, fresh, search_used, search_length, sea
                             result_count, game_slug, section, filter_type, filter_value });
 ```
 
-`trigger` is `level` | `topic` | `fresh` | `search` | `reset` (`reset` reserved — no such control
-yet). `fresh` is sent when the New and updated view tab is chosen (a lesson tile sends `search`). With several
+`trigger` is `level` | `topic` | `fresh` | `search` | `reset` (sent when a typed search is emptied; Jon, 29 Sep 2026). `fresh` is sent when the New and updated view tab is chosen (a lesson tile sends `search`). With several
 chips pressed, `level` and `topic` are comma lists (`all` when none); `fresh` is true while the New and updated
 view is showing and nothing is filtered. Search is debounced 1000 ms and only sends when the trimmed query
 changed. `section` is the name of the view a card was in (`Most played`, `Daily`, `New and updated`,
