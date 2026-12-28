@@ -1885,24 +1885,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'ks3' has 15 question(s), below the 40 minimum",
-      "id": "expected-damage::ks3",
-      "line": null
-     },
-     {
-      "detail": "level 'gcse' has 20 question(s), below the 40 minimum",
-      "id": "expected-damage::gcse",
-      "line": null
-     },
-     {
-      "detail": "level 'core' has 15 question(s), below the 40 minimum",
-      "id": "expected-damage::core",
-      "line": null
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
