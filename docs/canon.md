@@ -2446,7 +2446,7 @@ this specific defect. The "4 collisions" count is a floor, not a guaranteed tota
 *Kept as a record of that session. Not a current to-do list.*
 
 - [x] Test the Claim — built and deployed (48 questions, 4 modes)
-- [x] Stat Attack — built and deployed (36 scenarios, 3 levels)
+- [x] Stat Attack — built and deployed (36 scenarios, 3 levels; 120, 40 a level, since 28 Dec 2026)
 - [x] Growth and Decay — built and deployed (45 scenarios, 3 levels)
 - [x] Graph Sketcher — built and deployed (45 scenarios, curve drawing)
 - [x] Glorious Gantt Game — built and deployed (15 scenarios, CPA + Gantt)

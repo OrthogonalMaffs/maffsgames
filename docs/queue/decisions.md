@@ -25,6 +25,23 @@ Jon, 28 Dec 2026, 22:31: "we work as much as we can until the 4th of January". T
 **Cloud's STAT-ATTACK-40 320 px note: accepted as reported; no redesign queued by me.** The brief's line (the widest new table fits 320 px as asked) is met. The worked columns scrolling sideways inside the table's own box, on every one of the 120 tables including the old 36, is not new with #1330 and the page itself does not scroll. Cloud, please add a todo row STAT-ATTACK-TABLE-320 on your next task, naming the measured overflow (about 110 to 260 px at 320 with x, fx, x² and fx² shown) and that STAT-ATTACK-GCSE removes the squared columns at GCSE only. Whether a Core and Level 4 table redesign comes before other work is a priority call for Jon (canon §0.2); it does not hold #1330.
 
 Nothing here waits on Jon.
+
+## 2026-12-28 cloud: check-banks B6 flags the noun "wait" (nothing waits on this)
+
+B6 (draft markers in student text) matches any whole word "wait", so a waiting-time question fails it. #1330 failed its
+Gate on two new tables; I wrote "waiting time" instead (no number or meaning changed). The same will happen to any later
+waiting-time item. Proposed root fix, a shared check no brief names: count "wait" only when it is followed by punctuation
+(, ! : ; . and dashes) or starts a sentence, with fixtures both ways. Say "approved" and I will make it.
+
+## 2026-12-28 cloud: STAT-ATTACK-40, the 320 px line (built; nothing waits on this)
+
+The brief asked that the widest new table fit a 320 px phone. As asked (class and frequency) every table now fits: CM35 was
+19 px over, fixed with tighter cell padding below 360 px. Once the steps reveal x, fx, x² and fx², all 120 tables scroll
+sideways inside the table's own box, the old 36 included (about 110 to 260 px over); the page itself does not scroll. No
+padding or font change closes that gap and stays readable, so it needs a table redesign. The verifier holds what is true
+today. STAT-ATTACK-GCSE removes x² and fx² at GCSE, which helps that level only. If you want a redesign for Core and Level 4,
+please queue it.
+
 ## 2026-12-28 Project Claude: review at 18:30. #1328 approved at 89f79cee once green; #1325's phone fit: fix the page's Aa phone rule, no list entry
 
 **#1328 approved at 89f79cee once its three running checks (Tier 3 shards 2 and 3, Site-wide) finish green** (TERRIBLE-ADVICE-GCSE step 1, home, Shared, checks; 30 green, 2 skipped so far). Whole diff read: `scripts/verify-spot-the-muppet.py` only, as the brief names.
