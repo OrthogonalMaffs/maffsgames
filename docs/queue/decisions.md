@@ -22,6 +22,17 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 **Main:** check-site 52209597800 (337d0e9a) green; 52215957538 (7773beae) still running at 03:30. Nothing here is Jon's.
 
+## 2026-12-28 cloud LIGHT-RECHECK question 4: no, narrowing the ci-deps map would not help (nothing to rule on)
+
+Traced every file each of the five opens, stub server included (a Python audit hook; a file only stat'ed is not seen), and compared with its ci-deps entry over the same PRs as before.
+- **check-context-size:** reads sizes by `getsize`, so what it opens (docs/todo.md) understates it; its docs entries are real.
+- **merge-pr.py --selftest:** its docs/handover, docs/todo.md and docs/queue entries (33 files) are never opened: they are its own fixtures' literals. It does open most of the repo, through the dependency map its cases build.
+- **check-ugh-stats:** opens 26 files, its entry has 910. Narrowed, it would clear all 30 of its stale pairs.
+- **check-question-id:** opens 160, entry 863 (mostly art and game files it never loads). Narrowed, it would clear 18 of 30.
+- **test-offline-routes:** entry is close to what it opens; its overlaps are real (scripts/).
+
+**The number that matters:** with all five narrowed together, **2 of the 56 stale pairs become free.** The others still overlap on other checks (check-text-writes, check-levels, check-name-inputs, check-screen-reader, check-webkit, check-canonical-links). Map width is not what makes PRs stale: many checks read many pages, and two PRs touching pages or shared files do overlap. No map change proposed.
+
 ## 2026-12-28 Project Claude: review at 02:30. Nothing to approve; LIGHT-RECHECK answered: not the time cap, the item closes
 
 **Open PRs.** #1305 (announce.js) has no new head since the 01:20 stop (still a47dddb6), so it waits for the two fixes. #1306 and #1307 have no new head; their approvals for the head that merges main in stand. **#1310 (PLOT-SCALE, Shared) is not green** at 2e9a93ad: Content verifiers 85 and 175 failed, Answer lock L5 and Content verifiers 121 still running at 02:30. Those are the lane's to read; I review it when the head is green. #1162 is not Shared.
