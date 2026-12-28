@@ -18,6 +18,12 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-28 (home): HOME-NIGHT 0: schools/assets/announce.js, MaffsSay, and check-screen-reader.py counts it (branch claude/announce-js)
+
+Merged before this (27 to 28 Dec): #1287, #1289, #1284, #1291, #1299 (PLOT-IT-LIST, listed), #1300 and #1297 (GAME-WIDTH PR 15 with tax-theft folded in from the closed #1303, and regression-rumble's holding-page paragraphs at the reading measure): GAME-WIDTH is finished. Main green at b8841f5. Left alone: ~/mg-gw16 (end-task refused, its PR #1303 was closed, not merged) and ~/mg-p2c (an unpushed merge commit on a merged branch); neither holds work.
+
+SR-ANNOUNCE (decisions.md, 28 Dec 00:30): `schools/assets/announce.js` makes `MaffsSay(text)`: one visually hidden `role="status"` region made on first call, emptied and then written 50 ms later so the same words are read again (the behaviour of #1304's inline `sayMark`, with its lock-ok note). check-screen-reader.py rule (a): a page that loads announce.js has its live region; a page that calls `MaffsSay(` without loading it fails (a). Selftest has three new cases including the plant; `--check` passes (50 warn-listed pages unchanged). Behaviour checked in Chromium (empty at the call, the text 50 ms later, one region after two calls). Canon 7.6.3 gains one sentence. No game page changes. Next: HOME-NIGHT 1, PORTAL-RESET-TRIGGER.
+
 ## 2026-12-24 (home): Christmas pause: 13 PRs merged today, #1284 left open, GAME-WIDTH PR 14 half-built
 
 **Done (merged, main green on each):** #1250 (PR 5), #1261 (PR 6), #1262 (PR 7), #1263 (PR 8), #1264 (PR 9), #1265 (PR 10), #1271 SITE-NAV-BARE-BACK, #1272 STAGE-EXIT-MULTI, #1276 MEASURE-JUDGED-WIDTHS (measure plays every width the check judges at; all 24 layer pages re-measured, 4.2 times the sessions), #1278 (PR 11), #1281 (PR 12, core-maths-paper1 on the wide column). All their branches are cleaned up with end-task.

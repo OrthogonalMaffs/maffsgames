@@ -15,6 +15,9 @@ Four rules, read from each games/<slug>/index.html (markup and the script's temp
   (a) LIVE   the page has a polite live region (aria-live="polite" or role="status", in the markup or set by the
              script), so a screen reader hears the marking feedback. An assertive region, role="alert" or role="log"
              does not count: a name-error alert is not the marking feedback.
+             A page that loads schools/assets/announce.js and calls MaffsSay(text) has one: the file makes a polite
+             region when the page is ready (SR-ANNOUNCE, 28 Dec 2026). A page that loads it and never calls it has
+             nothing to say, and a page that calls MaffsSay without loading it does nothing: both fail (a).
   (b) NAME   every <button> has a name (text, aria-label, aria-labelledby or title; an empty one whose id the script
              writes to is filled at run time and passes), and every <input>, <select> and <textarea> that is not
              hidden or a submit/button has aria-label, aria-labelledby, title, a <label for=> or a wrapping <label>.
@@ -78,6 +81,8 @@ MADE = re.compile(
     r'''(?:const|let|var)\s+(\w+)\s*=\s*document\.createElement\(\s*['"](?:div|span|li|td|p|g|rect|circle|path)['"]\s*\)''')
 KATEX_JS = re.compile(r'''<script\b[^>]*\bsrc\s*=\s*["'][^"']*/katex(?:\.min)?\.js["']''', re.I)
 NAMES_JS = re.compile(r'''<script\b[^>]*\bsrc\s*=\s*["'][^"']*schools/assets/math-names\.js["']''', re.I)
+ANNOUNCE_JS = re.compile(r'''<script\b[^>]*\bsrc\s*=\s*["'][^"']*schools/assets/announce\.js["']''', re.I)
+SAY_CALL = re.compile(r'\bMaffsSay\s*\(')
 HTML_OUT = re.compile(r'''output\s*:\s*['"]html['"]''')
 
 
@@ -93,8 +98,12 @@ def faults(src):
     """{rule: [line, ...]} for rules a, b and c, read from one page's source."""
     s = clean(src)
     out = {'a': [], 'b': [], 'c': []}
-    if not LIVE.search(s):
+    loads_announcer = bool(ANNOUNCE_JS.search(s))
+    say = SAY_CALL.search(s)
+    if not LIVE.search(s) and not (loads_announcer and say):    # loading the file alone gives a page nothing to say
         out['a'].append(1)
+    if say and not loads_announcer:
+        out['a'].append(line_of(s, say.start()))    # MaffsSay(...) with no schools/assets/announce.js: it does nothing
     for m in BTN.finditer(s):
         attrs, inner = m.group(1), m.group(2)
         if NAME.search(attrs) or re.sub(r'<[^>]*>', '', inner).strip() or '${' in inner:
@@ -254,6 +263,11 @@ def selftest():
     case('PLANT (b): KaTeX without the maths-names asset', LIVE_OK + KATEX, [], True)
     case('KaTeX with the maths-names asset passes',
          LIVE_OK + KATEX + '<script defer src="/schools/assets/math-names.js"></script>', [], False)
+    ANN = '<script src="/schools/assets/announce.js"></script>'
+    case('PLANT (a): loads announce.js, never calls MaffsSay, no other region', ANN + '<button>Go</button>', [], True)
+    case('a page that loads announce.js and calls it has its live region', ANN + '<script>MaffsSay("Correct")</script>', [], False)
+    case('PLANT (a): MaffsSay called without loading announce.js', LIVE_OK + '<script>MaffsSay("Correct")</script>', [], True)
+    case('MaffsSay called with announce.js loaded passes', ANN + '<script>MaffsSay("Correct")</script>', [], False)
     case('a status region counts', '<div role="status"></div>', [], False)
     case('a comment is ignored', LIVE_OK + '<!-- <div onclick="x()"></div> -->', [], False)
     case('a listed page that fails warns, not fails', '<button></button>', [PAGE], False)
