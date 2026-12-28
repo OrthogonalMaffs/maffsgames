@@ -203,6 +203,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
+<script src="../../schools/assets/announce.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -1001,6 +1002,7 @@ function recordAnswer(type, isCorrect, note) {
   fb.style.display = 'block';
   fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
   fb.textContent = isCorrect ? 'Correct! Case solved.' : 'Not quite. Check the evidence.';
+  MaffsSay(fb.textContent + (note ? ' ' + note : ''));
   if (note) {
     const n = document.createElement('div');
     n.className = 'feedback-note';
