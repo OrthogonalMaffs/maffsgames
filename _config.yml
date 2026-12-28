@@ -20,6 +20,7 @@ exclude:
   - docs/*.md
   - docs/*.txt
   - docs/*.js
+  - docs/queue
   - docs/apps-script-counts.appsscript.json
   - docs/screens
   - docs/screenshots

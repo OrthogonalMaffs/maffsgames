@@ -5326,4 +5326,8 @@ Moved by HOME-NIGHT 3 (the Kiln lock), 28 Dec 2026 (the last part of the row; th
 
 | KILN-FOLLOW-UPS | **The Kiln Disaster's follow-up, RULED 29 Sep 2026 (Jon); (1) and (2) done 28 Dec 2026 (HOME-NIGHT 2), still owed: (3) Set a floor on `a`.** Constrain the check-value lock generator so no future variant lands as lopsided as "2 + 48 ÷ 2" (`scripts/gen-escape-variants.py:638`; that variant is still in `room.js`). | home lane (the shared variant generator) |
 
+Moved by HOME-NIGHT 4a (ROSTER-CELLS), 28 Dec 2026 (the whole row):
+
+42. **ROSTER-CELLS** — a roster Description containing '|' splits its table row (#723 wrote '|k| > 1', found at listing by #724); the look sign-off check skips Unlisted rows, so the fault hid there. Add a check that every roster row in every section, Unlisted included, has the header's cell count. (Project Claude, 10 Nov 2026.) Owner: home lane.
+
 | TEST-ASSETS-CDN-GAP | **Some checks still fetch KaTeX from the public CDN**, so a CDN that does not answer turns their Gate red on any PR (#1313, 28 Dec 2026, docs only: `katex is not defined` in Tier 4 layer A, games never ending in the teacher-line check). `scripts/check-teacher-invite.py` and `scripts/extract-banks.py` open pages with no offline route; `gen-six-ps.py` was fixed the same way in #1310. Owed: one search for every script that opens a page without `bank_common.offline`, fixed at that shared layer, with a check that keeps it so. | Cloud lane, Medium | **Done 28 Dec 2026 (cloud):** importing bank_common now gives every browser the pinned KaTeX and Chromium cannot resolve the CDN; 33 scripts gained the import; test-offline-routes.py refuses a script without it.
