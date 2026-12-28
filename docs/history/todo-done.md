@@ -5300,6 +5300,9 @@ Moved by HOME-NIGHT 2 (escape-room teacher pages), 28 Dec 2026 (the finished par
 
 KILN-FOLLOW-UPS (1) and (2), moved word for word from the row: (1) **Name him.** Add Mr Stephen Mudge's real name to the teacher page alongside "Smudgey", so a teacher opening it cold isn't confused (the name is only in `escape-rooms/kiln-disaster/room.js:43`'s hook, which `teacher.js` does not show). (2) **Add the explanation.** Document on the teacher page (not just canon §11.3) that a group hitting only named misconceptions skips some of Smudgey's wrong-entry lines by design.
 =======
+Moved by HOME-NIGHT 1 (PORTAL-RESET-TRIGGER), 28 Dec 2026 (the whole row):
+
+- **PORTAL-RESET-TRIGGER** — `trigger: 'reset'`: **RULED 29 Sep 2026 (Jon): fire it on a cleared search.** Not yet built — wire `reportFilter('reset')` (or equivalent) into whatever clears the portal search box. On 11 Nov 2026 `index.html` calls `reportFilter` only with 'fresh', 'level', 'topic' and 'search' (`:3380`–`:3507`), and `.claude/rules/analytics.md` still calls `reset` reserved. Owner: home lane (portal).
 Moved by SCREEN-READER (batch 6), 28 Dec 2026 (the finished part of the row):
 
 | SCREEN-READER | done: batch 6 (split-it, proof-builder, fraction-equivalence): native buttons, named answer boxes, marks announced. |

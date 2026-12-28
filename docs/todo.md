@@ -396,7 +396,6 @@ Only what needs Jon: a ruling, a content review, or a task only he can do. Build
 - **ROOM-TIMES-READING:** read the room-time data, live from 7 Nov 16:41; exclude Jon's Comic Caper test, 16:42–16:45. Owner: Project Claude.
 - **TICKER-CLICKED-REVIEW (about 21 Nov):** review the `ticker_clicked` data from TICKER-LINKS (#704). Owner: Project Claude.
 - **BURST-CLEANUP:** remove `schools/assets/burst.js` and its hooks in a cleanup contract after The 6 P's launch (Jon, 25 Oct); until then do NOT remove them. The 6 P's v2 is built (SIX-PS-PLAYER, 25 Oct; `docs/history/contracts/2026-10-25-six-ps-player.md`). Owner: home lane (shared asset).
-- **PORTAL-RESET-TRIGGER** — `trigger: 'reset'`: **RULED 29 Sep 2026 (Jon): fire it on a cleared search.** Not yet built — wire `reportFilter('reset')` (or equivalent) into whatever clears the portal search box. On 11 Nov 2026 `index.html` calls `reportFilter` only with 'fresh', 'level', 'topic' and 'search' (`:3380`–`:3507`), and `.claude/rules/analytics.md` still calls `reset` reserved. Owner: home lane (portal).
 - **ESCAPE-FEEDBACK-LINK** — the escape-room feedback link, the remainder of "Footers everywhere" (**RULED 29 Sep 2026 (Jon): yes, standardise**). No room page has a footer, and the footer PR left `escape-rooms/` alone: a fixed bar over the room engine needs its own layout check, so it is exempt in `check-footer.py` until that is done. Owner: home lane.
 
 ## Parked, low priority
