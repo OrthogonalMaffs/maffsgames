@@ -15,8 +15,9 @@ Four rules, read from each games/<slug>/index.html (markup and the script's temp
   (a) LIVE   the page has a polite live region (aria-live="polite" or role="status", in the markup or set by the
              script), so a screen reader hears the marking feedback. An assertive region, role="alert" or role="log"
              does not count: a name-error alert is not the marking feedback.
-             A page that loads schools/assets/announce.js has one: its MaffsSay(text) makes a polite region on first
-             use (SR-ANNOUNCE, 28 Dec 2026). A page that calls MaffsSay without loading it fails (a).
+             A page that loads schools/assets/announce.js and calls MaffsSay(text) has one: the file makes a polite
+             region when the page is ready (SR-ANNOUNCE, 28 Dec 2026). A page that loads it and never calls it has
+             nothing to say, and a page that calls MaffsSay without loading it does nothing: both fail (a).
   (b) NAME   every <button> has a name (text, aria-label, aria-labelledby or title; an empty one whose id the script
              writes to is filled at run time and passes), and every <input>, <select> and <textarea> that is not
              hidden or a submit/button has aria-label, aria-labelledby, title, a <label for=> or a wrapping <label>.
@@ -98,9 +99,9 @@ def faults(src):
     s = clean(src)
     out = {'a': [], 'b': [], 'c': []}
     loads_announcer = bool(ANNOUNCE_JS.search(s))
-    if not LIVE.search(s) and not loads_announcer:
-        out['a'].append(1)
     say = SAY_CALL.search(s)
+    if not LIVE.search(s) and not (loads_announcer and say):    # loading the file alone gives a page nothing to say
+        out['a'].append(1)
     if say and not loads_announcer:
         out['a'].append(line_of(s, say.start()))    # MaffsSay(...) with no schools/assets/announce.js: it does nothing
     for m in BTN.finditer(s):
@@ -263,7 +264,8 @@ def selftest():
     case('KaTeX with the maths-names asset passes',
          LIVE_OK + KATEX + '<script defer src="/schools/assets/math-names.js"></script>', [], False)
     ANN = '<script src="/schools/assets/announce.js"></script>'
-    case('a page that loads announce.js has its live region', ANN + '<button>Go</button>', [], False)
+    case('PLANT (a): loads announce.js, never calls MaffsSay, no other region', ANN + '<button>Go</button>', [], True)
+    case('a page that loads announce.js and calls it has its live region', ANN + '<script>MaffsSay("Correct")</script>', [], False)
     case('PLANT (a): MaffsSay called without loading announce.js', LIVE_OK + '<script>MaffsSay("Correct")</script>', [], True)
     case('MaffsSay called with announce.js loaded passes', ANN + '<script>MaffsSay("Correct")</script>', [], False)
     case('a status region counts', '<div role="status"></div>', [], False)

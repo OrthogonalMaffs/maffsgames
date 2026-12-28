@@ -4,8 +4,10 @@
    hear a line that is not on screen (the mark and its reason after Check). Five pages of one SCREEN-READER batch each
    wrote the same few lines, so the announcer lives here once.
 
-   HOW. A page loads it: <script src="/schools/assets/announce.js"></script>, then calls MaffsSay(text). The first call
-   makes one visually hidden polite live region (role="status") at the end of <body>. Each call empties it and writes the
+   HOW. A page loads it: <script src="/schools/assets/announce.js"></script>, then calls MaffsSay(text). The region is
+   made when the page is ready (at once if the document has loaded, else on DOMContentLoaded), so it is already on the
+   page before its first text changes, which a screen reader needs; MaffsSay makes it as a fallback. It is one visually
+   hidden polite live region (role="status") at the end of <body>. Each call empties it and writes the
    text a moment later, so the same words are read again. It adds no sound of its own, changes nothing on screen, and
    marks and advances nothing. check-screen-reader.py counts a page that loads this file as having its polite live
    region (rule a), and fails a page that calls MaffsSay without loading it. */
@@ -31,6 +33,9 @@
     r.textContent = '';
     setTimeout(function () { r.textContent = String(text == null ? '' : text); }, DELAY);   // lock-ok: repeats a line to a screen reader; marks and advances nothing
   }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', make);
+  else make();
 
   root.MaffsSay = say;
 })(window);
