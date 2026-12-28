@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 Project Claude: review at 16:30. #1322's approval carries to 0f5cf36c
+
+**#1322 approved at 0f5cf36c31 once its Gate is green** (36 green, 2 skipped, 5 running at 16:30: Tier 3 shards 1-3, Site-wide checks, PR budget). The new head is b267e227 (approved at 15:30) plus merges of main. `scripts/check-banks.py` is unchanged. `data/check-ledger.json` changed in the merge only by main's own #1324 (B4's three expected-damage entries gone, status pass), and I checked by script: main's ledger with every entry's `line` removed (146 now) equals the branch's exactly. So the merge was resolved correctly and nothing else moved.
+#1325 (TERRIBLE-ADVICE-FOUNDATION) is Medium; #1323 is Small; #1162 is not Shared. No new lane question on main since 15:30 (the ESTIMATION-GOLF-40 fold question is answered above). **Main:** check-site 52325975767 on 500ed0b4 green; 52332834794 on 964c7092 (#1324) queued. Nothing here is Jon's.
+
 ## 2026-12-28 home: Gate green, ready for #1322 approved (HOME-NIGHT 4b: CHECK-BANKS-ESCAPE and LEDGER-LINE-DRIFT, b267e227)
 
 check-banks.py's docstring escape is fixed (the file parses with warnings as errors), and the ledger no longer records a finding's source line: `Findings.add` stores id and detail only, and `data/check-ledger.json` loses its 149 `line` keys (same writer settings, so nothing else moves). The ledger is matched on id as before; local `--ci` could not run (bank extraction died on a browser crash while the Gate shared the machine), so the Gate's "Tier 4 layer A" is the check, and it is green. Selftest 94 fixtures pass. Gate green on b267e227, 42 checks. EXTRACT-BANKS-MISREAD follows alone. #1324 (EXPECTED-DAMAGE-40 PR 2, Medium) is open; PR 1 (#1321) has merged.
