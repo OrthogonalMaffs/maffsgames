@@ -1,0 +1,842 @@
+[
+ {
+  "id": "ta_core_013",
+  "level": "core",
+  "topic": "Income Tax",
+  "character": {
+   "name": "Tamara Threshold",
+   "title": "Payslip Pessimist",
+   "huffyResponse": "I've turned the payslip to face the wall."
+  },
+  "advice": "I earn £30,000. The first £12,570 is tax-free and the rest is taxed at 20%. So that's 20% of £30,000, which is £6,000. I've framed my payslip. I visit it on Sundays.",
+  "options": [
+   {
+    "text": "Tamara is wrong — it's £3,486",
+    "correct": true
+   },
+   {
+    "text": "Tamara is correct — it's £6,000",
+    "correct": false
+   },
+   {
+    "text": "Tamara is wrong — it's £2,514",
+    "correct": false
+   },
+   {
+    "text": "Tamara is wrong — it's £17,430",
+    "correct": false
+   }
+  ],
+  "explanation": "Take off the tax-free part first: £30,000 − £12,570 = £17,430. Then 0.2 × £17,430 = £3,486."
+ },
+ {
+  "id": "ta_core_014",
+  "level": "core",
+  "topic": "Income Tax",
+  "character": {
+   "name": "Roland Payrise",
+   "title": "Reluctant High Earner",
+   "huffyResponse": "I live in this cupboard now. Please post my wages under the door."
+  },
+  "advice": "My pay rise put me £1,000 over the line for 40% tax. Now they'll take 40% of everything! I've begged my boss to take it back. I've hidden in the stationery cupboard.",
+  "options": [
+   {
+    "text": "Roland is wrong — only the £1,000 over is taxed at 40%",
+    "correct": true
+   },
+   {
+    "text": "Roland is correct — all of it is taxed at 40%",
+    "correct": false
+   },
+   {
+    "text": "Roland is wrong — the £1,000 isn't taxed at all",
+    "correct": false
+   },
+   {
+    "text": "Roland is wrong — the £1,000 is still taxed at 20%",
+    "correct": false
+   }
+  ],
+  "explanation": "A higher rate only applies to the pay above its line. On the extra £1,000 he pays 40%, which is £400, and he keeps £600."
+ },
+ {
+  "id": "ta_core_015",
+  "level": "core",
+  "topic": "Interest Rates",
+  "character": {
+   "name": "Minnie Monthly",
+   "title": "Interest Rate Fortune Teller",
+   "huffyResponse": "Gerald says sorry. He's a goldfish, so he's already forgotten why."
+  },
+  "advice": "The card charges 1% a month. There are 12 months, so that's 12% a year. I saw it in my crystal ball. It's actually a goldfish bowl. Gerald sees all.",
+  "options": [
+   {
+    "text": "Minnie is wrong — it's 12.68% a year",
+    "correct": true
+   },
+   {
+    "text": "Minnie is correct — it's 12% a year",
+    "correct": false
+   },
+   {
+    "text": "Minnie is wrong — it's 1.01% a year",
+    "correct": false
+   },
+   {
+    "text": "Minnie is wrong — it's 13% a year",
+    "correct": false
+   }
+  ],
+  "explanation": "Each month's interest earns interest too: 1.01¹² = 1.1268..., which is a rise of 12.68%."
+ },
+ {
+  "id": "ta_core_016",
+  "level": "core",
+  "topic": "Inflation",
+  "character": {
+   "name": "Sheila Shrinkflation",
+   "title": "Biscuit Economist",
+   "huffyResponse": "Next year they'll just sell me the wrapper."
+  },
+  "advice": "My pay went up 3% and prices went up 5%. I got a pay rise, so I'm 3% better off. I'm celebrating with a biscuit. It used to be a bigger biscuit.",
+  "options": [
+   {
+    "text": "Sheila is wrong — she's about 1.9% worse off",
+    "correct": true
+   },
+   {
+    "text": "Sheila is correct — she's 3% better off",
+    "correct": false
+   },
+   {
+    "text": "Sheila is wrong — she's 8% better off",
+    "correct": false
+   },
+   {
+    "text": "Sheila is wrong — she's about 2% better off",
+    "correct": false
+   }
+  ],
+  "explanation": "Compare pay with prices: 1.03 ÷ 1.05 = 0.981. Her pay buys about 98.1% of what it did, so she's about 1.9% worse off."
+ },
+ {
+  "id": "ta_core_017",
+  "level": "core",
+  "topic": "Depreciation",
+  "character": {
+   "name": "Clive Clutchburn",
+   "title": "Used Car Romantic",
+   "huffyResponse": "I'd sell her, but the garage is on the right."
+  },
+  "advice": "The car cost £20,000 and loses 15% of its value each year. After 3 years that's 45% gone, so it's worth £11,000. I don't mind. I love her. She only turns left.",
+  "options": [
+   {
+    "text": "Clive is wrong — it's £12,282.50",
+    "correct": true
+   },
+   {
+    "text": "Clive is correct — it's £11,000",
+    "correct": false
+   },
+   {
+    "text": "Clive is wrong — it's £17,000",
+    "correct": false
+   },
+   {
+    "text": "Clive is wrong — it's £9,000",
+    "correct": false
+   }
+  ],
+  "explanation": "Each year it keeps 85% of the year before: £20,000 × 0.85³ = £12,282.50."
+ },
+ {
+  "id": "ta_core_018",
+  "level": "core",
+  "topic": "Percentage Points",
+  "character": {
+   "name": "Mortimer Gage",
+   "title": "Doorstep Mortgage Mystic",
+   "huffyResponse": "My front door agreed with me. It's been wrong before."
+  },
+  "advice": "The interest rate on my loan went from 4% to 5%. That's 1 more, so the interest I pay went up 1%. I explained this to my front door. It's the only one who listens.",
+  "options": [
+   {
+    "text": "Mortimer is wrong — it went up 25%",
+    "correct": true
+   },
+   {
+    "text": "Mortimer is correct — it went up 1%",
+    "correct": false
+   },
+   {
+    "text": "Mortimer is wrong — it went up 20%",
+    "correct": false
+   },
+   {
+    "text": "Mortimer is wrong — it went up 125%",
+    "correct": false
+   }
+  ],
+  "explanation": "The rate rose by 1 percentage point, but compare it with the old rate: 1 ÷ 4 = 0.25, a 25% rise in the interest."
+ },
+ {
+  "id": "ta_core_019",
+  "level": "core",
+  "topic": "Expected Cost",
+  "character": {
+   "name": "Warrington Tee",
+   "title": "Extended Cover Evangelist",
+   "huffyResponse": "Fine, I'll cancel the kettle. The cat stays insured."
+  },
+  "advice": "There's a 10% chance my telly breaks, and a repair costs £500. So I expect to pay £500. The £40 cover is a bargain! I've also insured the kettle, the cat and the horizon.",
+  "options": [
+   {
+    "text": "Warrington is wrong — the expected cost is £50",
+    "correct": true
+   },
+   {
+    "text": "Warrington is correct — the expected cost is £500",
+    "correct": false
+   },
+   {
+    "text": "Warrington is wrong — the expected cost is £5",
+    "correct": false
+   },
+   {
+    "text": "Warrington is wrong — the expected cost is £450",
+    "correct": false
+   }
+  ],
+  "explanation": "Expected cost is probability × cost: 0.1 × £500 = £50. The £40 cover may still be worth it, but only just."
+ },
+ {
+  "id": "ta_core_020",
+  "level": "core",
+  "topic": "Stratified Sampling",
+  "character": {
+   "name": "Saffron Strata",
+   "title": "Sampling Buffet Host",
+   "huffyResponse": "So that's 12 sausages and 8 candles. Got it."
+  },
+  "advice": "A college has 200 students, and 120 are in Year 12. For a stratified sample of 20, I take 10 from each year. Fair's fair. I do my buffets this way too. Ten sausages, ten candles.",
+  "options": [
+   {
+    "text": "Saffron is wrong — Year 12 needs 12",
+    "correct": true
+   },
+   {
+    "text": "Saffron is correct — Year 12 needs 10",
+    "correct": false
+   },
+   {
+    "text": "Saffron is wrong — Year 12 needs 8",
+    "correct": false
+   },
+   {
+    "text": "Saffron is wrong — Year 12 needs 6",
+    "correct": false
+   }
+  ],
+  "explanation": "The sample should match the college: 120 out of 200 is 60%, and 60% of 20 is 12."
+ },
+ {
+  "id": "ta_core_021",
+  "level": "core",
+  "topic": "Grouped Data",
+  "character": {
+   "name": "Midge Middleton",
+   "title": "Class Interval Chaperone",
+   "huffyResponse": "The dentist was ready before I'd got the tent up."
+  },
+  "advice": "4 people waited 0 to 10 minutes and 6 waited 10 to 20. I use the top of each class: (4 × 10 + 6 × 20) ÷ 10 = 16 minutes. Always expect the worst. I've packed a tent for the dentist.",
+  "options": [
+   {
+    "text": "Midge is wrong — it's 11 minutes",
+    "correct": true
+   },
+   {
+    "text": "Midge is correct — it's 16 minutes",
+    "correct": false
+   },
+   {
+    "text": "Midge is wrong — it's 6 minutes",
+    "correct": false
+   },
+   {
+    "text": "Midge is wrong — it's 10 minutes",
+    "correct": false
+   }
+  ],
+  "explanation": "Use the middle of each class, 5 and 15: (4 × 5 + 6 × 15) ÷ 10 = 110 ÷ 10 = 11."
+ },
+ {
+  "id": "ta_core_022",
+  "level": "core",
+  "topic": "Histograms",
+  "character": {
+   "name": "Hester Gramm",
+   "title": "Bar Height Beautician",
+   "huffyResponse": "The bar's so short now, the hat covers all of it."
+  },
+  "advice": "In my histogram, the class from 10 to 30 has a frequency of 40, so the bar goes up to 40. Tall bars look elegant. I've given this one a hat and a small cocktail.",
+  "options": [
+   {
+    "text": "Hester is wrong — the height is 2",
+    "correct": true
+   },
+   {
+    "text": "Hester is correct — the height is 40",
+    "correct": false
+   },
+   {
+    "text": "Hester is wrong — the height is 20",
+    "correct": false
+   },
+   {
+    "text": "Hester is wrong — the height is 800",
+    "correct": false
+   }
+  ],
+  "explanation": "The height is frequency density: frequency ÷ class width = 40 ÷ 20 = 2. The area shows the frequency."
+ },
+ {
+  "id": "ta_core_023",
+  "level": "core",
+  "topic": "Box Plots",
+  "character": {
+   "name": "Boz Whisker",
+   "title": "Box Plot Cat Groomer",
+   "huffyResponse": "I asked the cat. She walked off."
+  },
+  "advice": "My box plot goes from 5 to 41. The box itself runs from 12 to 30. The interquartile range is 41 − 5 = 36. You always measure to the ends of the whiskers. Ask any cat.",
+  "options": [
+   {
+    "text": "Boz is wrong — it's 18",
+    "correct": true
+   },
+   {
+    "text": "Boz is correct — it's 36",
+    "correct": false
+   },
+   {
+    "text": "Boz is wrong — it's 25",
+    "correct": false
+   },
+   {
+    "text": "Boz is wrong — it's 29",
+    "correct": false
+   }
+  ],
+  "explanation": "The interquartile range is the width of the box: 30 − 12 = 18. The whiskers give the range."
+ },
+ {
+  "id": "ta_core_024",
+  "level": "core",
+  "topic": "Normal Distribution",
+  "character": {
+   "name": "Zedekiah Score",
+   "title": "Standardising Stage Hypnotist",
+   "huffyResponse": "Click. Oh no. It's me. I'm the chicken."
+  },
+  "advice": "The mean is 60 and the standard deviation is 8. You scored 76, so your z-score is 76 − 60 = 16. Look into my eyes. You are feeling sixteen. When I click, you'll think you're a chicken.",
+  "options": [
+   {
+    "text": "Zedekiah is wrong — it's 2",
+    "correct": true
+   },
+   {
+    "text": "Zedekiah is correct — it's 16",
+    "correct": false
+   },
+   {
+    "text": "Zedekiah is wrong — it's 8",
+    "correct": false
+   },
+   {
+    "text": "Zedekiah is wrong — it's 9.5",
+    "correct": false
+   }
+  ],
+  "explanation": "A z-score counts standard deviations from the mean: (76 − 60) ÷ 8 = 2."
+ },
+ {
+  "id": "ta_core_025",
+  "level": "core",
+  "topic": "Normal Distribution",
+  "character": {
+   "name": "Tabby Tailor",
+   "title": "Bell Curve Seamstress",
+   "huffyResponse": "The bell has asked for a refund."
+  },
+  "advice": "About 95% of a normal distribution is within 2 standard deviations of the mean. So 5% is more than 2 above it. I made a dress in this shape. It only fits a bell.",
+  "options": [
+   {
+    "text": "Tabby is wrong — it's about 2.5%",
+    "correct": true
+   },
+   {
+    "text": "Tabby is correct — it's about 5%",
+    "correct": false
+   },
+   {
+    "text": "Tabby is wrong — it's about 10%",
+    "correct": false
+   },
+   {
+    "text": "Tabby is wrong — it's about 47.5%",
+    "correct": false
+   }
+  ],
+  "explanation": "The 5% outside is shared between two equal tails. So about 5 ÷ 2 = 2.5% is above."
+ },
+ {
+  "id": "ta_core_026",
+  "level": "core",
+  "topic": "Confidence Intervals",
+  "character": {
+   "name": "Connor Fidence",
+   "title": "Overly Certain Life Coach",
+   "huffyResponse": "I believed in myself. That was the error."
+  },
+  "advice": "The sample mean is 50, the standard deviation is 10 and there were 100 people. The 95% confidence interval is 50 ± 1.96 × 10, so 30.4 to 69.6. I'm 95% sure and 100% loud.",
+  "options": [
+   {
+    "text": "Connor is wrong — it's 48.04 to 51.96",
+    "correct": true
+   },
+   {
+    "text": "Connor is correct — it's 30.4 to 69.6",
+    "correct": false
+   },
+   {
+    "text": "Connor is wrong — it's 49.8 to 50.2",
+    "correct": false
+   },
+   {
+    "text": "Connor is wrong — it's 40 to 60",
+    "correct": false
+   }
+  ],
+  "explanation": "Divide the standard deviation by √100 first: 10 ÷ 10 = 1. Then 50 ± 1.96 × 1 gives 48.04 to 51.96."
+ },
+ {
+  "id": "ta_core_027",
+  "level": "core",
+  "topic": "Confidence Intervals",
+  "character": {
+   "name": "Quincy Fourfold",
+   "title": "Survey Crowd Wrangler",
+   "huffyResponse": "So I rang all those doorbells for nothing."
+  },
+  "advice": "I asked 4 times as many people, so my confidence interval is 4 times narrower. If I ask everyone on Earth, it'll disappear. I've started. I've done my street. Next door said no.",
+  "options": [
+   {
+    "text": "Quincy is wrong — it's half as wide",
+    "correct": true
+   },
+   {
+    "text": "Quincy is correct — it's a quarter as wide",
+    "correct": false
+   },
+   {
+    "text": "Quincy is wrong — it's twice as wide",
+    "correct": false
+   },
+   {
+    "text": "Quincy is wrong — it stays the same width",
+    "correct": false
+   }
+  ],
+  "explanation": "The width depends on √n, not n. √4 = 2, so 4 times the people makes it 2 times narrower."
+ },
+ {
+  "id": "ta_core_028",
+  "level": "core",
+  "topic": "Correlation",
+  "character": {
+   "name": "Nell Negative",
+   "title": "Correlation Agony Aunt",
+   "huffyResponse": "I've booked the dots in for counselling."
+  },
+  "advice": "The correlation coefficient is −0.9. It's less than zero, so there's no relationship. I tell all my readers the same: if it's negative, leave. I've ended 40 marriages and a scatter graph.",
+  "options": [
+   {
+    "text": "Nell is wrong — it's a strong negative correlation",
+    "correct": true
+   },
+   {
+    "text": "Nell is correct — there's no correlation",
+    "correct": false
+   },
+   {
+    "text": "Nell is wrong — it's a weak negative correlation",
+    "correct": false
+   },
+   {
+    "text": "Nell is wrong — it's a strong positive correlation",
+    "correct": false
+   }
+  ],
+  "explanation": "The sign gives the direction, and the size gives the strength. −0.9 is close to −1, so as one goes up the other usually goes down."
+ },
+ {
+  "id": "ta_core_029",
+  "level": "core",
+  "topic": "Extrapolation",
+  "character": {
+   "name": "Stretch Armitage",
+   "title": "Lifelong Growth Forecaster",
+   "huffyResponse": "So who do I see about putting the doors back?"
+  },
+  "advice": "For children aged 2 to 10, height in cm is about 80 + 6 × age. I'm 40, so I must be 80 + 6 × 40 = 320 cm tall. I've had the doors raised. I still fit through the old ones. Suspicious.",
+  "options": [
+   {
+    "text": "Stretch is wrong — the line only works for ages 2 to 10",
+    "correct": true
+   },
+   {
+    "text": "Stretch is correct — he's 320 cm tall",
+    "correct": false
+   },
+   {
+    "text": "Stretch is wrong — he's 240 cm tall",
+    "correct": false
+   },
+   {
+    "text": "Stretch is wrong — the line only works for adults",
+    "correct": false
+   }
+  ],
+  "explanation": "Using a line outside its data is extrapolation. The pattern stops when people stop growing."
+ },
+ {
+  "id": "ta_core_030",
+  "level": "core",
+  "topic": "Linear Models",
+  "character": {
+   "name": "Nora Perhour",
+   "title": "Plumbing Bill Poet",
+   "huffyResponse": "Now I'll have to rewrite verse two."
+  },
+  "advice": "The cost is y = 2.5x + 20, in pounds, for x hours. So each extra hour costs £22.50. I wrote it as a poem. Nothing rhymes with 'call-out fee'. I've tried 'trout for tea'.",
+  "options": [
+   {
+    "text": "Nora is wrong — it's £2.50",
+    "correct": true
+   },
+   {
+    "text": "Nora is correct — it's £22.50",
+    "correct": false
+   },
+   {
+    "text": "Nora is wrong — it's £20",
+    "correct": false
+   },
+   {
+    "text": "Nora is wrong — it's £50",
+    "correct": false
+   }
+  ],
+  "explanation": "The gradient, 2.5, is the cost of each extra hour. The £20 is a fixed charge, paid once."
+ },
+ {
+  "id": "ta_core_031",
+  "level": "core",
+  "topic": "Rates of Change",
+  "character": {
+   "name": "Dash Chordley",
+   "title": "Speed Camera Enthusiast",
+   "huffyResponse": "The supermarket would like its trolley back."
+  },
+  "advice": "At 2 seconds I'd gone 10 m, and at 5 seconds I'd gone 40 m. My average speed between those times is 40 ÷ 5 = 8 m/s. I was in a shopping trolley. It had ideas of its own.",
+  "options": [
+   {
+    "text": "Dash is wrong — it's 10 m/s",
+    "correct": true
+   },
+   {
+    "text": "Dash is correct — it's 8 m/s",
+    "correct": false
+   },
+   {
+    "text": "Dash is wrong — it's 6 m/s",
+    "correct": false
+   },
+   {
+    "text": "Dash is wrong — it's 5 m/s",
+    "correct": false
+   }
+  ],
+  "explanation": "Use the change in each: (40 − 10) ÷ (5 − 2) = 30 ÷ 3 = 10."
+ },
+ {
+  "id": "ta_core_032",
+  "level": "core",
+  "topic": "Speed-Time Graphs",
+  "character": {
+   "name": "Vera Triangle",
+   "title": "Speed-Time Graph Gardener",
+   "huffyResponse": "So I only mowed 22 metres too far."
+  },
+  "advice": "My mower speeds up steadily from 0 to 12 m/s in 5 seconds. Distance is 12 × 5 = 60 m. The lawn is 8 m long. We've been through three fences and a christening.",
+  "options": [
+   {
+    "text": "Vera is wrong — it's 30 m",
+    "correct": true
+   },
+   {
+    "text": "Vera is correct — it's 60 m",
+    "correct": false
+   },
+   {
+    "text": "Vera is wrong — it's 2.4 m",
+    "correct": false
+   },
+   {
+    "text": "Vera is wrong — it's 17 m",
+    "correct": false
+   }
+  ],
+  "explanation": "Distance is the area under the speed-time graph. It's a triangle, so 5 × 12 ÷ 2 = 30."
+ },
+ {
+  "id": "ta_core_033",
+  "level": "core",
+  "topic": "Exponential Growth",
+  "character": {
+   "name": "Bacteria Barbara",
+   "title": "Fridge Biologist",
+   "huffyResponse": "I'm going to need a bigger fridge."
+  },
+  "advice": "I start with 100 bacteria and they double every hour. After 5 hours I've 100 × 2 × 5 = 1,000. I keep them in the fridge, next to the yoghurt. Some of them are the yoghurt.",
+  "options": [
+   {
+    "text": "Barbara is wrong — it's 3,200",
+    "correct": true
+   },
+   {
+    "text": "Barbara is correct — it's 1,000",
+    "correct": false
+   },
+   {
+    "text": "Barbara is wrong — it's 500",
+    "correct": false
+   },
+   {
+    "text": "Barbara is wrong — it's 6,400",
+    "correct": false
+   }
+  ],
+  "explanation": "Doubling 5 times means × 2⁵, not × 10: 100 × 2⁵ = 100 × 32 = 3,200."
+ },
+ {
+  "id": "ta_core_034",
+  "level": "core",
+  "topic": "Exponential Decay",
+  "character": {
+   "name": "Hal Flife",
+   "title": "Amateur Radium Dramatist",
+   "huffyResponse": "So the cast has to come back for the second half? They've gone home."
+  },
+  "advice": "There's 80 mg, and half of it goes every 6 hours. After 12 hours both halves have gone, so there's none. I've written a play about it. The cast leaves at the interval.",
+  "options": [
+   {
+    "text": "Hal is wrong — it's 20 mg",
+    "correct": true
+   },
+   {
+    "text": "Hal is correct — there's none left",
+    "correct": false
+   },
+   {
+    "text": "Hal is wrong — it's 40 mg",
+    "correct": false
+   },
+   {
+    "text": "Hal is wrong — it's 10 mg",
+    "correct": false
+   }
+  ],
+  "explanation": "It halves what's left each time: 80 → 40 after 6 hours, then 40 → 20 after 12 hours."
+ },
+ {
+  "id": "ta_core_035",
+  "level": "core",
+  "topic": "Probability",
+  "character": {
+   "name": "Ludo Snakes",
+   "title": "Board Game Prophet",
+   "huffyResponse": "I'll try again next Easter."
+  },
+  "advice": "I roll a fair dice twice. The chance of at least one six is ⅙ + ⅙ = 2/6. So with 6 rolls I'm certain to get one! I haven't left the start square since Easter.",
+  "options": [
+   {
+    "text": "Ludo is wrong — it's 11/36",
+    "correct": true
+   },
+   {
+    "text": "Ludo is correct — it's 2/6",
+    "correct": false
+   },
+   {
+    "text": "Ludo is wrong — it's 1/36",
+    "correct": false
+   },
+   {
+    "text": "Ludo is wrong — it's 25/36",
+    "correct": false
+   }
+  ],
+  "explanation": "Work out the chance of no sixes: ⅚ × ⅚ = 25/36. Then 1 − 25/36 = 11/36."
+ },
+ {
+  "id": "ta_core_036",
+  "level": "core",
+  "topic": "Critical Path",
+  "character": {
+   "name": "Gordon Gantley",
+   "title": "Kitchen Project Commander",
+   "huffyResponse": "I regret the whistles."
+  },
+  "advice": "The electrics take 3 days and the plumbing takes 5. They can happen at the same time. Then tiling takes 2. That's 3 + 5 + 2 = 10 days. I've given everyone a whistle.",
+  "options": [
+   {
+    "text": "Gordon is wrong — it's 7 days",
+    "correct": true
+   },
+   {
+    "text": "Gordon is correct — it's 10 days",
+    "correct": false
+   },
+   {
+    "text": "Gordon is wrong — it's 5 days",
+    "correct": false
+   },
+   {
+    "text": "Gordon is wrong — it's 8 days",
+    "correct": false
+   }
+  ],
+  "explanation": "The electrics are done while the plumbing carries on, so only the longer job counts: 5 + 2 = 7."
+ },
+ {
+  "id": "ta_core_037",
+  "level": "core",
+  "topic": "Compound Interest",
+  "character": {
+   "name": "Seventy-Two Sue",
+   "title": "Doubling Money Medium",
+   "huffyResponse": "The spirits told you so."
+  },
+  "advice": "How long does money take to double at 6% a year? 72 ÷ 6 = 12, so about 12 years. It's a shortcut and it works. The spirits taught me. The spirits have ISAs.",
+  "options": [
+   {
+    "text": "Sue is correct — it's about 12 years",
+    "correct": true
+   },
+   {
+    "text": "Sue is wrong — it's about 17 years",
+    "correct": false
+   },
+   {
+    "text": "Sue is wrong — it's about 6 years",
+    "correct": false
+   },
+   {
+    "text": "Sue is wrong — it's about 24 years",
+    "correct": false
+   }
+  ],
+  "explanation": "Check it: 1.06¹² = 2.012, so after 12 years the money has just about doubled."
+ },
+ {
+  "id": "ta_core_038",
+  "level": "core",
+  "topic": "Percentage Change",
+  "character": {
+   "name": "Bernard Boomerang",
+   "title": "Sale Sticker Sceptic",
+   "huffyResponse": "The lamp is still upset about the missing £1."
+  },
+  "advice": "The shop takes 10% off a £100 lamp, then puts 10% back on. You'd think that's £100 again. It isn't! It's £99. I told the lamp. It went very dim.",
+  "options": [
+   {
+    "text": "Bernard is correct — it's £99",
+    "correct": true
+   },
+   {
+    "text": "Bernard is wrong — it's £100",
+    "correct": false
+   },
+   {
+    "text": "Bernard is wrong — it's £101",
+    "correct": false
+   },
+   {
+    "text": "Bernard is wrong — it's £90",
+    "correct": false
+   }
+  ],
+  "explanation": "The second 10% is of a smaller price: £100 × 0.9 × 1.1 = £99."
+ },
+ {
+  "id": "ta_core_039",
+  "level": "core",
+  "topic": "Student Loans",
+  "character": {
+   "name": "Una Dergrad",
+   "title": "Student Loan Whisperer",
+   "huffyResponse": "It finally wrote back. It wants £180."
+  },
+  "advice": "My student loan takes 9% of everything I earn over £25,000. I earn £27,000, so I pay 9% of £2,000. That's £180 a year. I speak softly to it. It never writes back.",
+  "options": [
+   {
+    "text": "Una is correct — it's £180",
+    "correct": true
+   },
+   {
+    "text": "Una is wrong — it's £2,430",
+    "correct": false
+   },
+   {
+    "text": "Una is wrong — it's £2,250",
+    "correct": false
+   },
+   {
+    "text": "Una is wrong — it's £225",
+    "correct": false
+   }
+  ],
+  "explanation": "Only the pay above the line counts: £27,000 − £25,000 = £2,000, and 0.09 × £2,000 = £180."
+ },
+ {
+  "id": "ta_core_040",
+  "level": "core",
+  "topic": "Averages",
+  "character": {
+   "name": "Median Maureen",
+   "title": "Millionaire Party Crasher",
+   "huffyResponse": "She's bought the pub."
+  },
+  "advice": "Four of us earn £20,000, and a woman on £1,000,000 sits down. The mean jumps to £216,000, but the median stays at £20,000. Use the median. We've asked her to get the drinks.",
+  "options": [
+   {
+    "text": "Maureen is correct — the median is still £20,000",
+    "correct": true
+   },
+   {
+    "text": "Maureen is wrong — the median is £216,000",
+    "correct": false
+   },
+   {
+    "text": "Maureen is wrong — the median is £510,000",
+    "correct": false
+   },
+   {
+    "text": "Maureen is wrong — the median is £250,000",
+    "correct": false
+   }
+  ],
+  "explanation": "In order, the middle of the five is £20,000. The mean is £1,080,000 ÷ 5 = £216,000, pulled up by one person."
+ }
+]

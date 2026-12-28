@@ -50,6 +50,33 @@ What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Ter
 - This PR deletes its bank file.
 Done when: the PR is merged and GCSE has 40.
 
+## TERRIBLE-ADVICE-CORE: 28 new characters, 12 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-GCSE, before BIGGER-BIT; Project Claude, 28 Dec 2026)
+
+What: add the 28 items in `docs/queue/terrible-advice-core-bank.json.txt` to Terrible Advice's core list, ids ta_core_013 to ta_core_040, by script. Jon read and approved them on 28 Dec 2026, 18:19: his wording is not to be changed. The rules are the Foundation item's.
+- Four are right on purpose (037 Sue, 038 Bernard, 039 Una, 040 Maureen).
+- KEYS: each new item recomputed from its givens. CONCEPT, with a reason: 014 Roland (a higher rate applies only above its line), 027 Quincy (width goes with 1 over root n), 028 Nell (size gives strength, sign gives direction), 029 Stretch (extrapolation). I ran the bank check with these: no findings. 026 Connor keys both ends, 48.04 and 51.96.
+- Every tax, loan and interest figure is given inside its own question on purpose: do not swap in real ones.
+- COUNTS core 40; LEVEL_TOPICS core gains income tax, inflation, depreciation, percentage points, stratified sampling, histograms, box plots, normal distribution, confidence intervals, extrapolation, exponential growth and decay, critical path; roster count (120), comment, /updates/ line; LEDGER-B4-TERRIBLE-ADVICE closes.
+- Phone fit in Aa: follow the ruling given on #1325; never shorten a line to fit.
+- This PR deletes its bank file.
+Done when: the PR is merged and Core has 40.
+
+## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-CORE, before HOME-RULED; Project Claude, 28 Dec 2026)
+
+What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brief: six stages, two shared parts, three PRs in the order it gives. Jon's next new build (2 and 20 Dec 2026); he said yes to this spec being written and queued, 28 Dec 2026, 18:01.
+- PR 1 waits for "#N approved". While any of the three waits, take HOME-RULED items that touch none of its files.
+- Unlisted: no /updates/ line, no portal card, no spec-map entry until Jon lists it.
+- `LINES` stays empty and there is no start picture until Jon gives them. Do not write jokes for him.
+- Trim docs/todo.md row INEQUALITIES-GAME as parts merge. PR 3 moves the spec file to docs/history/.
+Done when: all three are merged, main is green, and decisions.md has one line telling Project Claude it is ready for Jon to play.
+
+## HOME-RULED: three jobs Jon has already ruled (lane: home; after BIGGER-BIT, or while one of its PRs waits; one PR each, in this order; Project Claude, 28 Dec 2026)
+
+Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
+1. **SEARCH-DEMAND (Shared: the portal and card-filter.js).** Jon, 27 Nov 2026. The empty message has since changed; what I still see on 28 Dec: none of the row's keywords is in data/games.json. Do the three parts still owed: one click that clears the filters when the search alone matches games, in one shared place for both pages; escape rooms found by homepage search from data/games.json's rooms; the row's keywords, each only on a game whose bank covers it. No new data is logged.
+2. **BANK-LINT-GIVEN (Shared: check-banks.py).** The duplicate check reads numbers held in an item's own data as well as its prompt. Then re-check every B3 entry in data/check-ledger.json; remove those that were the same false alarm. Plants: two items with one prompt and different data pass; a true copy fails.
+3. **WRONG-PAUSE-REASONS, tidy (Small, docs).** percentage-flip already shows its working after a wrong answer (`renderWorking`, `.workings`). Confirm by playing one and take it off the row; check the other games it names the same way, and list what is really left.
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -112,6 +139,38 @@ Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 
 
 Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
 Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
+
+## STAT-ATTACK-40: 28 new tables a level, 12 to 40 (lane: cloud; tier: Medium; after ESTIMATION-GOLF-40, before CLOUD-RULED; Project Claude, 28 Dec 2026)
+
+What: add the 84 tables in `docs/queue/stat-attack-bank.json.txt` to Stat Attack (`gcse` G13 to G40, `core` CM13 to CM40, `level4` L4_13 to L4_40), by script and not retyped. They are in the page's own shape. All 84 pass verify-stat-attack.py's check_bank; I also proved every new wrong interpretation false from its own table.
+- In 28 of them the modal class and the median class differ, on purpose: in most of the old tables they are the same, so a student could give one answer twice. Add that count to the verifier as a floor.
+- A run stays 6 tables, drawn without repeats. Add a length choice only if the page already has the control.
+- Verifier: 40 a level required; every new item played through the page as the old ones are; the widest new table (six classes, "hours of sleep") fits a 320 px phone.
+- Roster count (120 scenarios, 40 a level), canon's count line, the /updates/ line, and todo row LEDGER-B4-STAT-ATTACK closed.
+- This PR deletes the bank file.
+Limits: no old table changes in this PR. GCSE's standard deviation steps go in the next item, STAT-ATTACK-GCSE, not here.
+Done when: merged, main green, 40 at each level.
+
+## STAT-ATTACK-GCSE: the GCSE level stops at the mean (lane: cloud; tier: Medium; straight after STAT-ATTACK-40; Project Claude, 28 Dec 2026)
+
+What: standard deviation is not in the DfE GCSE Maths content (data/dfe-gcse-parts.json never names it; S4's spread is range and quartiles). Jon, 28 Dec 2026, 18:18: GCSE stops at the mean ("yes please").
+- GCSE only, the steps become five: 1 modal class, 2 median class, 3 the midpoint column, 4 the fx column, 5 the estimated mean, then the worked solution. Steps 3 and 4 are today's `renderSD_midpoints` and `renderSD_fx`, moved before the mean: they are how a student finds it, and today they come after it. Gone at GCSE: x², fx², variance and standard deviation, and their table columns.
+- Labels: "Question 1 of 5" to "Question 5 of 5" at GCSE; no "Step A" or "Step B" there. Core and Level 4 keep their order, labels and steps exactly.
+- The step list comes from one place per level, not from level checks spread through the render functions. Every GCSE slip costs 5 (`G_COST_Q`), never the SD step's 10.
+- The worked solution at GCSE shows Σfx ÷ Σf with its numbers and the mean, and no standard deviation.
+- G1 to G12 closing lines: keep the mean, cut everything from "with a standard deviation" on, end with a full stop ("The mean exam score is 46.4."). This also settles finding stat-attack-s1-010. G13 to G40 already say only the mean.
+- Student-facing words: the start screen's two lines (:209, :213) are true of all levels, or change with the level picked; the meta, og and data/games.json descriptions say standard deviation is for Core and Level 4; the Method Reference shows no SD formula at GCSE.
+- The `gcse` leaderboard stays: a table is still worth 100 and a run is still 6 tables.
+- Verifier: plays every GCSE table through the five steps to Next; fails if "standard deviation", "variance" or σ appears anywhere at GCSE; Core and Level 4 checks unchanged. Plants: a GCSE closing line with an SD put back; the mean asked before the fx column.
+- Roster row and an /updates/ line: "Stat Attack's GCSE level now stops at the estimated mean, because standard deviation isn't in GCSE Maths."
+Done when: merged and main green.
+
+## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-GCSE, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
+
+Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
+1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
+2. **BOOLEAN-BLITZ-LENGTH.** Jon, 9 Nov 2026: a start-screen choice of 10, 20 or all 42 questions, a leaderboard for each length (SR-22). If the boards need a Firebase rules change, build the rest, write decisions.md and leave the deploy to Jon.
+3. **SIX-PS-SHORT-WRONG.** Jon, 27 Oct 2026: on a short screen, after a wrong answer, shrink or hide the figure so that Next fits; the working is never shortened. Entries leave KNOWN_FAILURES as they pass; that list only shrinks.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 

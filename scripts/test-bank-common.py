@@ -188,7 +188,17 @@ def main():
             got, detail = False, "raised %r" % exc
         print("%-4s guard    %s: %s" % ("OK" if got else "FAIL", why, detail))
         fails += not got
-    total = len(EQUAL) + len(UNEQUAL) + len(REGEX_GUARDS)
+    # EXTRACT-BANKS-MISREAD: a list of bare values named ...QUESTIONS is a bank; nothing else of that shape is
+    for why, name, value, want in (
+            ("PLACE_QUESTIONS, 15 numbers (negative-number-line)", "PLACE_QUESTIONS", [-1, -5, 0.5, 8, 3, -4, -8, 6], True),
+            ("PLANT: the same numbers under a name that is not a question list", "PLACE_NUMBERS", [-1, -5, 0.5, 8, 3, -4, -8, 6], False),
+            ("two values are too few to be a bank", "PLACE_QUESTIONS", [1, 2], False),
+            ("a list holding a dict is not bare values", "PLACE_QUESTIONS", [1, 2, {"q": 3}], False),
+            ("a list of strings", "WORD_QUESTIONS", ["a", "b", "c"], True)):
+        got = bc.is_scalar_question_list(name, value)
+        print("%-4s scalar   %s" % ("OK" if got == want else "FAIL", why))
+        fails += got != want
+    total = len(EQUAL) + len(UNEQUAL) + len(REGEX_GUARDS) + 5
     print("\n%s: %d fixtures, %d failed" % ("PASS" if not fails else "FAILED", total, fails))
     return 1 if fails else 0
 
