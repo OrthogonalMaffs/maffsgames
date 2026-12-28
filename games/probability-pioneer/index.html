@@ -305,7 +305,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     </div>
   </div>
   <button class="scale-confirm-btn" id="scaleConfirmBtn" onclick="confirmScale()" disabled>Place on Scale</button>
-  <div class="feedback-panel" id="scaleFeedback">
+  <div class="feedback-panel" id="scaleFeedback" aria-live="polite">
     <div class="feedback-indicator" id="scaleFeedbackInd"></div>
     <div class="feedback-text" id="scaleFeedbackText"></div>
     <button class="next-btn" id="scaleNextBtn" data-maffs-lock-skip onclick="nextQuestion()">Next</button>
@@ -318,7 +318,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <div class="question-text" id="mcqQuestionText"></div>
   </div>
   <div class="mcq-grid" id="mcqGrid"></div>
-  <div class="feedback-panel" id="mcqFeedback">
+  <div class="feedback-panel" id="mcqFeedback" aria-live="polite">
     <div class="feedback-indicator" id="mcqFeedbackInd"></div>
     <div class="feedback-text" id="mcqFeedbackText"></div>
     <button class="next-btn" id="mcqNextBtn" data-maffs-lock-skip onclick="nextQuestion()">Next</button>
@@ -334,7 +334,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
     <button class="answer-btn btn-true" id="btnTrue" onclick="answerTF(true)">True</button>
     <button class="answer-btn btn-false" id="btnFalse" onclick="answerTF(false)">False</button>
   </div>
-  <div class="feedback-panel" id="tfFeedback">
+  <div class="feedback-panel" id="tfFeedback" aria-live="polite">
     <div class="feedback-indicator" id="tfFeedbackInd"></div>
     <div class="feedback-text" id="tfFeedbackText"></div>
     <button class="next-btn" id="tfNextBtn" data-maffs-lock-skip onclick="nextQuestion()">Next</button>
