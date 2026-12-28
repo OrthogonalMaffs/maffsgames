@@ -147,7 +147,6 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-text);transition:background 0.15s}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -666,7 +665,6 @@ function submitAnswer() {
   if (isCorrect) {
     // Right: one line in place of the answer, the pad stays, and its Enter key is Next (canon §7.6.1).
     display.innerHTML = `<span class="display-line">Correct! The number was ${q.answer}.</span>`;
-    sayMark(`Correct! The number was ${q.answer}.`);
     fb.className = 'feedback';
     fb.style.display = 'none';
     enableNumpad(false);
@@ -688,7 +686,6 @@ function submitAnswer() {
     undoHTML += `<strong>The number was ${q.answer}.</strong>`;
     undoHTML += '</div>';
     body.innerHTML = undoHTML;
-    sayMark(`Not quite. The number was ${q.answer}.`);
     // Wrong: the pad is hidden and the working and Next take its place, under the answer (canon §7.6.1).
     pad.style.display = 'none';
     fb.style.display = 'block';
@@ -806,11 +803,6 @@ function showScreen(id) {
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'think-of-a-number');</script>
-<div class="vh" role="status" id="markStatus"></div>
-<script>
-// Marking, told to a screen reader: the region stays rendered, emptied first so the same words are read again.
-function sayMark(text){const m=document.getElementById('markStatus');m.textContent='';setTimeout(()=>{m.textContent=text},50)}   // lock-ok: repeats the mark to a screen reader; marks and advances nothing
-</script>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>

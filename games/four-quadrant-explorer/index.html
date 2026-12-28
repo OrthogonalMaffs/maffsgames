@@ -133,7 +133,6 @@ body.accessible p,body.accessible .prompt-bar,body.accessible .confidence-text,b
 /* EXIT-CONTROL: on a phone the header's back link was one short link; with Exit game beside Games, the title and the score the header
    is wider than the screen, so in play it keeps Exit game only, smaller, and drops its title (the start screen has both), as decimal-detective's header does. */
 @media (max-width:420px){body:has(#gameScreen.active) .stage-exit-row a.back-link{display:none}.stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -811,7 +810,6 @@ function processShapeAnswer(cx, cy) {
 function showFeedback(correct, msg) {
   const bar = document.getElementById('feedbackBar');
   bar.textContent = (correct ? '\u2713 ' : '\u2717 ') + msg;
-  sayMark((correct ? 'Correct. ' : 'Not quite. ') + msg);
   bar.className = 'feedback-bar ' + (correct ? 'correct' : 'incorrect');
   bar.style.visibility = '';
   updateScoreDisplay();
@@ -916,11 +914,6 @@ window.addEventListener('resize', () => {
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'four-quadrant-explorer');</script>
-<div class="vh" role="status" id="markStatus"></div>
-<script>
-// Marking, told to a screen reader: the region stays rendered, emptied first so the same words are read again.
-function sayMark(text){const m=document.getElementById('markStatus');m.textContent='';setTimeout(()=>{m.textContent=text},50)}   // lock-ok: repeats the mark to a screen reader; marks and advances nothing
-</script>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>

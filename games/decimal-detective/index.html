@@ -202,7 +202,6 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--correct)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -1002,7 +1001,6 @@ function recordAnswer(type, isCorrect, note) {
   fb.style.display = 'block';
   fb.className = 'feedback ' + (isCorrect ? 'correct' : 'incorrect');
   fb.textContent = isCorrect ? 'Correct! Case solved.' : 'Not quite. Check the evidence.';
-  sayMark(fb.textContent + (note ? ' ' + note : ''));
   if (note) {
     const n = document.createElement('div');
     n.className = 'feedback-note';
@@ -1124,11 +1122,6 @@ showPB();
 </script>
 <script src="../../schools/assets/teacher-invite.js"></script>
 <script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'decimal-detective');</script>
-<div class="vh" role="status" id="markStatus"></div>
-<script>
-// Marking, told to a screen reader: the region stays rendered, emptied first so the same words are read again.
-function sayMark(text){const m=document.getElementById('markStatus');m.textContent='';setTimeout(()=>{m.textContent=text},50)}   // lock-ok: repeats the mark to a screen reader; marks and advances nothing
-</script>
 <footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
 </body>
 </html>
