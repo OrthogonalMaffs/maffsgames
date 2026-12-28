@@ -70,17 +70,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-EXIT-CONTROL claim 2026-12-28 00:50 (overnight run): boolean-blitz, truth-will-set-you-free
 
-
-## LIGHT-RECHECK: a waiting PR is not sent round the whole Gate for a check that takes seconds (lane: cloud; tier: Shared, a Gate file; FIRST after CHECKOUT-STALL)
-
-What: Project Claude, 27 Dec 2026. Every merge sends most other open PRs back through a 20-minute Gate, so three open PRs cost hours (home counted about 30 minutes each time). Measured on four open PRs at 23:15 with overlap_gate(): 9 of 12 ordered pairs were stale. The first reason given was always a quick file check: check-context-size.py (one lane's handover against the other's), apply-start-art.py or check-aa-flag.py (one game's page against another's). 4 pairs also overlapped in phone-fit.
-Root cause: staleness is all or nothing. One quick check that reads a changed file repeats every check, the browser ones included.
-Do: first list every overlapping check for such pairs, not just the first, with its CI time (docs/ci-timings or the job logs), and put the list in the PR. Then, when every overlapping Gate check is on a named LIGHT list (reads files only, no browser, seconds each), merge-pr.py builds the merged tree (the PR's head merged with main, in a temporary worktree), runs exactly those checks there, and merges if all pass. A check that fails, cannot run or is not on the list: stale, as now. A merge conflict: stale, as now. Phone-fit's own overlap rule does not change. main's run after the merge still checks everything.
-Self-test plants: a light check that fails on the merged tree is refused; a browser check in the overlap is refused; a check missing from the list is refused; an unreadable tree is refused; a pass prints which checks were re-run.
-Done when: --selftest passes, the PR shows the pairs above re-judged, Gate green, Project Claude's approval, merged.
-Stop if: the overlaps turn out not to be light (then write the list in decisions.md: the fix would be a batch merge, which is a bigger decision).
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
