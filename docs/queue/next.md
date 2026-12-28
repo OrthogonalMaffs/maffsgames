@@ -185,6 +185,25 @@ Files: this item has extract-banks.py and check-banks.py until it merges. Home: 
 Done when: with the CDN blocked, the scripts on the list still pass, the plant is caught, and the todo row is trimmed.
 After it: SCREEN-READER's next batch. Pages that need an announcer wait for announce.js (#1305); say so in the claim.
 
+## ESTIMATION-GOLF-40: a reason after every swing, then 40 questions at Starter, Foundation and GCSE (lane: cloud; tier: Medium; after TEST-ASSETS-CDN-GAP, before SCREEN-READER; Project Claude, 28 Dec 2026)
+
+Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 9 questions each and a round is 9 holes, so every round is the same nine. Jon said yes on 28 Dec 2026, 11:45. Everything is in `docs/queue/estimation-golf-bank.json`. Two PRs, please, one after the other.
+
+**PR 1, the reason.** The result panel says how far off the answer was, never why (docs/todo.md WRONG-PAUSE-REASONS; SR-36).
+- Give every one of the 56 existing items a `why`, from `why_for_existing` (matched by level and `q`), and show it in the result panel under the actual answer, after every swing, right or wrong. The question, key, unit and hint do not change.
+- The scoring, the strokes and the logging do not change. The result, with its `why`, is what a screen reader hears after a swing.
+- Next stays above the fold on a phone, normal and Aa. If the panel is too tall, put "Your answer" and "Actual answer" on one line first; if that does not do it, write decisions.md with the measurements.
+
+**PR 2, the bank.** Add the 82 items under `new`: Starter (year6) 20 to 40, Foundation (ks3) 9 to 40, GCSE 9 to 40. Copy them by script, never by hand.
+- Each asks for an estimate that can be done in the head. Its `why` gives one method, then the exact sum. Every method lands within 5% of the answer, so a student who rounds sensibly scores a Birdie or better and logs as correct. That is finding s1-001's complaint, met for the new items; the start screen's "there is no set method" stays true.
+- verify-estimation-golf.py recomputes every new key from the numbers in its question, and checks the method in its `why`: its arithmetic holds, and it scores 3 strokes or fewer. Plant a wrong key and a method that is 8% out.
+- Facts used as given numbers, with where each was checked on 28 Dec 2026 (put this table in the verifier's notes): Elizabeth Tower 96 m, 334 steps to the bell (parliament.uk); Angel of the North, wings 54 m (gateshead.gov.uk); Ben Nevis 1,345 m, Scafell Pike 978 m, Yr Wyddfa 1,085 m (Ordnance Survey county tops); Eiffel Tower 330 m, Blackpool Tower 158 m (theblackpooltower.com); London Eye, 32 capsules, up to 25 people each, wheel 120 m across (londoneye.com); Channel Tunnel 50.5 km (leshuttle.com, getlinkgroup.com); football goal 7.32 m by 2.44 m (thefa.com, Law 1); GBP 1 coin 8.75 g, 2.8 mm thick (royalmint.com); Moon 384,400 km on average (nasa.gov, rmg.co.uk).
+- Update COUNTS, the roster's Description (40 at Starter, Foundation and GCSE; 9 at A-Level and Level 4) and the /updates/ line. LEDGER-B4-ESTIMATION-GOLF keeps A-Level and Level 4 as still owed; this game leaves WRONG-PAUSE-REASONS.
+- This PR deletes `docs/queue/estimation-golf-bank.json`.
+
+Limits: no existing question or key changes. Findings r-003, r-004, r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
+Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
+
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 Claim first (Jon's lanes collided twice, 24 Dec 2026): before building a batch, push a docs/queue/-only commit adding one line under "## In progress (cloud)" or "(home)": `EXIT-CONTROL claim <date time>: <slugs>`; skip every slug another claim names; remove your line when the batch merges. A claim older than 6 hours with no open PR is void. What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
