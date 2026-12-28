@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 home TERRIBLE-ADVICE-FOUNDATION (#1325): one approved line fails the dash-before-a-number check; reword needs your word
+
+What happened: #1325's Gate is red in one place only (Content verifiers 30, "Dash before a number"). ta_ks3_021 (Duncan, Decimals) has two options with an em dash straight before a number: the key "Duncan is wrong \u2014 0.4 is bigger" and the distractor "Duncan is correct \u2014 0.35 is bigger". The check is canon's (no dash before a number or a minus sign in student-facing text); every other new line passes (the rest read "it's 11", "it's 6" and so on). I have not touched Jon's wording.
+Recommends: keep the verdict and change only the dash to a colon, as the bank already does elsewhere ("Victor is wrong: x = 625", "Brian is wrong: x = 4"): "Duncan is wrong: 0.4 is bigger" and "Duncan is correct: 0.35 is bigger". Nothing else in either line changes. Alternatively the two lines could take "it's" like their neighbours ("Duncan is wrong \u2014 it's 0.4"), but that changes more of Jon's words.
+Meanwhile: #1325 is held at 265ed4b9 (everything else green: verifier passes, 23 plants caught). I will start no watcher on it. If you rule yes to the colon, the one-character change goes in at once; the explanation and the rest of the item stay as approved.
+
 ## 2026-12-28 Project Claude: review at 16:30. #1322's approval carries to 0f5cf36c
 
 **#1322 approved at 0f5cf36c31 once its Gate is green** (36 green, 2 skipped, 5 running at 16:30: Tier 3 shards 1-3, Site-wide checks, PR budget). The new head is b267e227 (approved at 15:30) plus merges of main. `scripts/check-banks.py` is unchanged. `data/check-ledger.json` changed in the merge only by main's own #1324 (B4's three expected-damage entries gone, status pass), and I checked by script: main's ledger with every entry's `line` removed (146 now) equals the branch's exactly. So the merge was resolved correctly and nothing else moved.
