@@ -134,6 +134,7 @@ body.accessible p,body.accessible .prompt-bar,body.accessible .confidence-text,b
    is wider than the screen, so in play it keeps Exit game only, smaller, and drops its title (the start screen has both), as decimal-detective's header does. */
 @media (max-width:420px){body:has(#gameScreen.active) .stage-exit-row a.back-link{display:none}.stage-exit-row .stage-exit-stages{font-size:.72rem;line-height:1.15}body:has(#gameScreen.active) .header-div,body:has(#gameScreen.active) .header-title{display:none}}
 </style>
+<script src="../../schools/assets/announce.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -810,6 +811,7 @@ function processShapeAnswer(cx, cy) {
 function showFeedback(correct, msg) {
   const bar = document.getElementById('feedbackBar');
   bar.textContent = (correct ? '\u2713 ' : '\u2717 ') + msg;
+  MaffsSay((correct ? 'Correct. ' : 'Not quite. ') + msg);
   bar.className = 'feedback-bar ' + (correct ? 'correct' : 'incorrect');
   bar.style.visibility = '';
   updateScoreDisplay();

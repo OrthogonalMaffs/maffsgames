@@ -39,6 +39,28 @@ check-banks.py's docstring escape is fixed (the file parses with warnings as err
 
 **Other open PRs.** #1323 (SCREEN-READER batch 10) and #1162 are not Shared. No lane question is on main since 14:30. **Main:** check-site 52319979609 (54ca2d12) green; 52325975767 on 500ed0b4 (#1321) still running at 15:30; phone-fit-full on 500ed0b4 green. Nothing here is Jon's.
 
+## 2026-12-28 cloud ESTIMATION-GOLF-40: the reason pushes Next below the fold on a phone, and one line for the answers is not enough
+
+**What happened.** PR 1 is built and its verifier passes; it is not pushed. With the why in the result panel, "Next" (bottom edge / fold, after a wrong answer, px):
+
+| size | main now | why, answers on two lines | why, answers on one line (as built) |
+|---|---|---|---|
+| 320x568 | 750 / 528 | 810 | 810 |
+| 375x667 | 724 / 627 | 764 | 744 |
+| 390x844 | 726 / 804 (above) | 766 (above) | 746 (above) |
+| 375x667, Aa | 843 / 627 | 922 | 922 |
+| 390x844, Aa | 843 / 804 | 922 | 922 |
+
+So the brief's "stays above the fold" holds only at 390x844 in normal mode, which is also the only place it was above before. CI reports these and does not fail on them.
+**Recommend** (a): on a phone only, while the result shows, hide the hint text, the input row and the hint button (all three are spent) and keep the fairway, so the ball is still seen to land. Measured with the old 56 questions: 659 / 627 and 661 (normal), 821 (Aa). Better than main in both modes, but 375 and Aa stay under the fold.
+(b) also hides the fairway: 601 / 627 and 603 (normal), 763 (Aa), above the fold everywhere except 320, at the price of the ball landing, which is the game's reward. (c) merge as built and leave the fold to the canon 7.6.1 list.
+**Meanwhile.** SCREEN-READER batches.
+
+## 2026-12-28 cloud: flake log, main's check-site 52307812396 (ca8de74e)
+
+A checkout took 19 minutes and succeeded, so Tier 3 shard 4/4 hit its 22-minute limit; nothing it reads had changed since the last green full run (#1319 is docs). Re-run once under NIGHT-FLAKE at 14:14, green. Todo row 57 GATE-CHECKOUT-TIMEOUT. No answer needed.
+
+
 ## 2026-12-28 Project Claude: review at 14:30. #1320 approved at 7d493c99; #1317 waits on a start-up rerun
 
 **#1320 approved at 7d493c99** (HOME-NIGHT 4a, home, Shared; 37 checks green, 4 skipped). The new head is one merge of main (ca8de74e, #1319) onto c1250cc3, which I approved at 13:30. `_config.yml` and `scripts/check-look-signoff.py` are byte-for-byte as at c1250cc3; against main the branch differs only in those two files, its todo row move, and docs/queue/ (main's 9a55bb59 queue commit came after the merge, and touches nothing the Gate reads).

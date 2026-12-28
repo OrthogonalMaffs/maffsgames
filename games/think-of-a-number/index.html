@@ -148,6 +148,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 </style>
+<script src="../../schools/assets/announce.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -665,6 +666,7 @@ function submitAnswer() {
   if (isCorrect) {
     // Right: one line in place of the answer, the pad stays, and its Enter key is Next (canon §7.6.1).
     display.innerHTML = `<span class="display-line">Correct! The number was ${q.answer}.</span>`;
+    MaffsSay(`Correct! The number was ${q.answer}.`);
     fb.className = 'feedback';
     fb.style.display = 'none';
     enableNumpad(false);
@@ -686,6 +688,7 @@ function submitAnswer() {
     undoHTML += `<strong>The number was ${q.answer}.</strong>`;
     undoHTML += '</div>';
     body.innerHTML = undoHTML;
+    MaffsSay(`Not quite. The number was ${q.answer}.`);
     // Wrong: the pad is hidden and the working and Next take its place, under the answer (canon §7.6.1).
     pad.style.display = 'none';
     fb.style.display = 'block';
