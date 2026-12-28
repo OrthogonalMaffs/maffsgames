@@ -3211,15 +3211,16 @@ function reportFilter(trigger) {
   }));
 }
 
-// Search fires once, after typing stops, and only when the query actually moved.
+// Search fires once, after typing stops, and only when the query actually moved; emptying a typed search fires 'reset'.
 var mfgSearchTimer = null, mfgLastSearchSent = '';
 document.getElementById('searchInput').addEventListener('input', function() {
   clearTimeout(mfgSearchTimer);
   mfgSearchTimer = setTimeout(function() {
     var q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
     if (q === mfgLastSearchSent) return;
+    var cleared = q === '' && mfgLastSearchSent !== '';   // a typed search emptied: 'reset' (Jon, 29 Sep 2026)
     mfgLastSearchSent = q;
-    reportFilter('search');
+    reportFilter(cleared ? 'reset' : 'search');
   }, 1000);
 });
 

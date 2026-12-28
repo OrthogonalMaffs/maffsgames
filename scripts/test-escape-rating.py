@@ -143,12 +143,6 @@ async def run(rooms, cards):
                     try:
                         await page.goto(base + path, wait_until="load", timeout=20000)
                         await page.wait_for_timeout(200)
-                        if path.endswith("teacher.html"):
-                            # The answer tables are the teacher pages' known 320 px overflow, allowlisted in
-                            # check-site (scripts/checker-allowlist.json, todo §1.37). Hide them, so this
-                            # measures everything else on the page, the rating included.
-                            await page.add_style_tag(content="table.tt{display:none!important}")
-                            await page.wait_for_timeout(100)
                         over = await page.evaluate(WIDE)
                     finally:
                         await ctx.close()
