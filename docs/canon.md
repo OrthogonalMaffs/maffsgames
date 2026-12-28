@@ -331,7 +331,7 @@ after that date is the redirect stub (a hop, not a visit).
 2. **Level Split** — pie chart, KS3/GCSE/A-Level/Core/L4/Further
 3. **Accuracy by Game** — bar chart, question games only, at least 30 marked answers, sorted lowest first; overall accuracy from question games only
 4. **Hardest Questions** — table, question games only, by game + level + `question_id` (decode with `scripts/decode-question-ids.py`), at least 10 attempts; rows without a `question_id` left out, and the heading counts the games that send one
-5. **Escape Rooms** — table, per room: started, escaped (`game_completed`), escape rate, attempts per lock opened (marked answers ÷ correct answers), lowest escape rate first
+5. **Escape Rooms** — table, per room: started, escaped (a `game_completed` whose `questions_correct` equals its `questions_answered`, above 0: contract ROOM-ESCAPED, from endpoint `2026-11-04-a`; any other completion is timed out, its own column), escape rate, attempts per lock opened (marked answers ÷ correct answers), lowest escape rate first
 6. **Daily Activity** — line chart, 30-day trend: games started (left axis) and questions answered (right axis), series named from the header row, straight lines
 
 **At a glance (contract DASHBOARD-GLANCE, Jon, 18 Nov 2026).** Before the tables above, the Dashboard answers Jon's weekly questions, in this order: **is it growing** (the last 7 days against the previous 7: games started, questions answered, % correct in points and always grey, different games played, GA4 engaged sessions); **is anything broken** (questions under 10% right on 10+ marked answers, last 30 days, on red; where students quit, by `game_abandoned`'s question_index, with fresh and resumed starts apart, the median elapsed_s and the quits within 30 s, older quits with no time left out); **are teachers using it** (probable classes: 10+ starts of one game, each within 30 minutes of the one before; starts by school day, evening and weekend; portal filters); **did my posts bring visitors** (GA4 sources by channel: Google search, other search, LinkedIn, Facebook, Tes, direct, other; top landing pages); **who uses it** (UK share, top 5 countries, devices); **is my newest game landing** (games in `schools/assets/launch-dates.json` from the last 14 days, read from GitHub); then escape rooms (item 5 above, hints by lock, time per lock from `game_completed`'s `locks:`) and Misunderstood Maths. Order after that: Top Games, Accuracy by Game, Hardest Questions, Level Split, Daily Activity last. A missing GA4 tab or launch-dates file gives one line, never a failed Dashboard.
@@ -1057,6 +1057,21 @@ separately, and a wrong form is never a mark.**
     verifier's self-test can still patch it), `split-it`. The other money games move onto it under
     todo START (now in `docs/history/todo-done.md`) item 5. `scripts/test-answer-js.py` (CI) tests every outcome, and shows `money()`
     equal to tax-theft's old rule on every string a `type="number"` input can pass.
+  - **Any typed money answer gets a money box (MONEY-ANSWERS, 11 Nov 2026).** A typed answer that is an amount of
+    money gets `MaffsAnswer.moneyInput()` whichever marker the game uses. `decimal()` and `exact()` take
+    `opts.currency` (`'£'` or `'€'`) and then accept one leading sign of that currency, exactly as `money()` does; the
+    other currency's sign, or a second sign, is unreadable. A game that reads a money answer itself (`parseFloat`)
+    reads it through `MaffsAnswer.parse()` instead. `scripts/check-banks.py` fails a page with money answers by any
+    route (`money(`, a currency passed to `decimal(` or `exact(`, a `unit:'£'` or `'€'` question) that never calls
+    `moneyInput(`.
+  - **Every typed numeric answer is a text box (ANSWER-BOX-TEXT, Jon, 15 Nov 2026).** `<input type="text">`, never
+    `type="number"`: a number box changes on its arrows or the mouse wheel (Graph Sketcher's table marked and wiped the
+    answer), and it empties on anything it cannot parse ("1,000", a £), so `MaffsAnswer` would receive "" and could
+    never give its `'format'` message. On a phone the box takes `inputmode="decimal"`, or `MaffsKeypad` with
+    `{minus: true}` where the answer can be negative (the iPhone's decimal keypad has no minus key). A value read outside
+    `MaffsAnswer`'s marking goes through `MaffsAnswer.parse` first, so junk is refused. Held by
+    `scripts/check-answer-inputs.py` over `games/` and `schools/assets/`; the escape-room engine's "Or type the setting"
+    box is outside it by design (it sets an instrument and is never marked on change).
 
 ### 7.1.4 UK tax, NI and student loan rates in use
 
@@ -1150,6 +1165,25 @@ Built under contract FREE-TEXT (Jon approved the spec 15 Dec 2026); The Bracket 
 - **Keys on every device (EXPR-KEYS, Jon, 18 Dec 2026):** with `keypad: true` a row of x (the game's letter), x², ( and ) sits under the box on non-touch screens too (hidden on `(pointer: coarse)`, where MaffsKeypad's keys are); a key types at the cursor and the focus stays in the box. `setTarget(poly, form)` shows "For x squared, press x² or type x^2." when the answer has a power of 2 or more and is not a factorised form (brackets hold no square). "x2" stays unread.
 - An unreadable entry is `none`: it shows its reason, is never marked and never counts as an attempt; the Check button waits for an entry that reads. Nothing typed is ever sent.
 - Checked in CI: `scripts/test-expr-input.py` (every answer of The Bracket Factor's bank typed several ways, every form and reason, five planted faults) and `scripts/check-keypad.py` (the algebra keys).
+
+### 7.1.8 Searching the game cards: MaffsSearch
+
+One rule decides which cards a search shows: `MaffsSearch` in `schools/assets/search.js` (SEARCH-KEYWORDS, Jon,
+4 Nov 2026; made forgiving by NEW-LOOK-A3, 10 Dec 2026). The portal's `applyFilters()`, `MaffsCardFilter`
+(`card-filter.js`, used on /essentials/) and the feedback page's game menu all call it; no page keeps a rule of its own.
+
+- **The exact pass, `MaffsSearch.match(card, query)`:** the haystack is the card's text plus its `data-keywords`
+  (written from `data/games.json` by `scripts/apply-meta.py`, held there by `scripts/check-meta.py`). Query and haystack
+  are tidied the same way: lower case, no accents, "%" read as "percent", "&" as "and", other punctuation as a space,
+  and -ize, -izing, -ization, -ized read as -ise, -ising, -isation, -ised. Every query word must be found. A word of 3
+  letters or fewer must be a whole word, or that word plus "s", "e" or "es" ("sin" finds "sine", not "using"); a longer
+  word may sit inside another, and one ending in "s" also matches without it ("circles" finds "circle"). A word or
+  phrase in `SYNONYMS` is also found by any other name in its group, as a whole word. An empty query matches every card.
+- **The fuzzy pass, only when the exact pass finds nothing:** a word of 5 to 7 letters may be 1 edit from a word on the
+  card, one of 8 or more 2 edits (a letter added, dropped or changed, or two neighbours swapped); shorter words stay
+  exact. `MaffsSearch.filter(cards, query)` returns `{cards, fuzzy}`, and a page that gets `fuzzy: true` says "Did you
+  mean one of these?".
+- **Order:** cards whose title has a query word, or another name for it, come first; then the rest, each part in the order given.
 
 ## 7.2 KaTeX Reference — Common Patterns
 
