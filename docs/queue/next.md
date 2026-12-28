@@ -135,7 +135,7 @@ Done when: both PRs are merged, each level has 40, and the ledger row is gone.
 
 ## TERRIBLE-ADVICE-FOUNDATION: 22 new characters, 18 to 40 (lane: home; tier: Medium; after EXPECTED-DAMAGE-40; Project Claude, 28 Dec 2026)
 
-What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json` to Terrible Advice's ks3 list, ids ta_ks3_019 to ta_ks3_040, copied by script and not retyped. They are already in the page's own shape. Jon read them all and approved them on 28 Dec 2026, 11:51: his wording is not to be changed. If a line fails a check or does not fit, write decisions.md with the line; do not reword it.
+What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json.txt` to Terrible Advice's ks3 list, ids ta_ks3_019 to ta_ks3_040, copied by script and not retyped. They are already in the page's own shape. Jon read them all and approved them on 28 Dec 2026, 11:51: his wording is not to be changed. If a line fails a check or does not fit, write decisions.md with the line; do not reword it.
 - Three characters are right on purpose (029 Halvard, 039 Nanette, 040 Tippy). Every Foundation item is keyed "wrong" today, so a student could score by always picking "wrong". The start screen's or roster's words must not say that every advisor is wrong.
 - verify-terrible-advice.py: COUNTS ks3 40; each new item in KEYS, recomputed from its givens, or in CONCEPT with its reason (Duncan's comparison, Alma's 3a + 4b, Dolly's 3x + 12); each deliberate wrong sum in MUPPET_SUMS; a plant that swaps Halvard's key to "wrong".
 - LEVEL_TOPICS ks3 gains: order of operations, negative numbers, decimals, rounding, factors, time, speed, units, algebra, volume, range.
@@ -198,7 +198,7 @@ After it: SCREEN-READER's next batch. Pages that need an announcer wait for anno
 
 ## ESTIMATION-GOLF-40: a reason after every swing, then 40 questions at Starter, Foundation and GCSE (lane: cloud; tier: Medium; after TEST-ASSETS-CDN-GAP, before SCREEN-READER; Project Claude, 28 Dec 2026)
 
-Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 9 questions each and a round is 9 holes, so every round is the same nine. Jon said yes on 28 Dec 2026, 11:45. Everything is in `docs/queue/estimation-golf-bank.json`. Two PRs, please, one after the other.
+Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 9 questions each and a round is 9 holes, so every round is the same nine. Jon said yes on 28 Dec 2026, 11:45. Everything is in `docs/queue/estimation-golf-bank.json.txt`. Two PRs, please, one after the other.
 
 **PR 1, the reason.** The result panel says how far off the answer was, never why (docs/todo.md WRONG-PAUSE-REASONS; SR-36).
 - Swap eight Starter questions that are general knowledge, not maths (teeth, spider legs, continents and so on), for the estimates under `replace`, matched by `old_q` (Jon, 28 Dec 2026, 11:51; it answers finding r-005's eight, so say so there; its unit facts stay open).
@@ -211,7 +211,7 @@ Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 
 - verify-estimation-golf.py recomputes every new key from the numbers in its question, and checks the method in its `why`: its arithmetic holds, and it scores 3 strokes or fewer. Plant a wrong key and a method that is 8% out.
 - Facts used as given numbers, with where each was checked on 28 Dec 2026 (put this table in the verifier's notes): Elizabeth Tower 96 m, 334 steps to the bell (parliament.uk); Angel of the North, wings 54 m (gateshead.gov.uk); Ben Nevis 1,345 m, Scafell Pike 978 m, Yr Wyddfa 1,085 m (Ordnance Survey county tops); Eiffel Tower 330 m, Blackpool Tower 158 m (theblackpooltower.com); London Eye, 32 capsules, up to 25 people each, wheel 120 m across (londoneye.com); Channel Tunnel 50.5 km (leshuttle.com, getlinkgroup.com); football goal 7.32 m by 2.44 m (thefa.com, Law 1); GBP 1 coin 8.75 g, 2.8 mm thick (royalmint.com); Moon 384,400 km on average (nasa.gov, rmg.co.uk).
 - Update COUNTS, the roster's Description (40 at Starter, Foundation and GCSE; 9 at A-Level and Level 4) and the /updates/ line. LEDGER-B4-ESTIMATION-GOLF keeps A-Level and Level 4 as still owed; this game leaves WRONG-PAUSE-REASONS.
-- This PR deletes `docs/queue/estimation-golf-bank.json`.
+- This PR deletes `docs/queue/estimation-golf-bank.json.txt`.
 
 Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
 Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
