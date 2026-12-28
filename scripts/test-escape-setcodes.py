@@ -223,6 +223,7 @@ async def check_room(browser, base, slug, subs):
 
 async def run(subs, rooms):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     proc, base = ti._serve(ROOT)
     try:
         async with async_playwright() as p:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Checks stay offline (bank_common.offline: with the network dead a page still loads, its KaTeX from scripts/fonts/; no script's route leaves KaTeX to the CDN; the old route planted and caught) |
+# ci-line: Checks stay offline (bank_common.offline: with the network dead a page still loads, its KaTeX from scripts/fonts/; no script's route leaves KaTeX to the CDN; every browser gets the pinned KaTeX and cannot reach its CDN, and no script starts one without bank_common; the old route, a bare script and a passed-on request planted and caught) |
 # ci-deps: scripts/ games/trig-identity-duel/
 """No check waits on a third party (contract ANSWER-LOCK-FLAKE, 15 Nov 2026).
 
@@ -14,6 +14,11 @@ everything off the server aborted, KaTeX answered from the pinned copy in script
   static   no script under scripts/ registers a route that exempts KaTeX from the abort (the old line, in any
            spelling: "... and '/katex@' not in url", "... 'cdn.jsdelivr.net/npm/katex' not in url"). A self-test that
            plants the old route says so on that line: "# offline-ok: <reason>"
+  shared   no script under scripts/ imports sync_playwright or async_playwright without also importing bank_common,
+           which gives every browser the pinned KaTeX and stops it resolving the CDN (TEST-ASSETS-CDN-GAP, 28 Dec
+           2026: two scripts that opened pages with no route of their own turned a docs-only Gate red, #1313)
+  default  a browser with no route of the script's own reaches 'load' with KaTeX, served from the pin; a page route
+           that passes a CDN request on (continue_) fails to resolve it: the CDN is blocked, not merely unused
   pinned   a KaTeX CDN file with a pinned copy is answered from it; one without (another version, a file KaTeX does
            not ship) is aborted, never left for the network
   sync     the page of the game that failed, loaded over a DEAD network (a route registered first, so asked last,
@@ -63,6 +68,48 @@ def static(fails):
     if missed:
         fails.append("static: the rule does not see the old line: %s" % missed[0])
     return n
+
+
+# Any import that can start a browser; one that only takes TimeoutError or asks for the version cannot.
+STARTS = re.compile(r"^[ \t]*from playwright\.(?:sync|async)_api import [^\n#]*\b(?:sync|async)_playwright\b", re.M)
+SHARED = re.compile(r"^[ \t]*(?:import bank_common\b|from bank_common import )", re.M)
+
+
+def unshared(text):
+    """True for a script that can start a browser and does not get bank_common's pin."""
+    return bool(STARTS.search(text)) and not SHARED.search(text)
+
+
+def shared(fails):
+    n = 0
+    for path in sorted(glob.glob(os.path.join(HERE, "**", "*.py"), recursive=True)):
+        text = open(path, encoding="utf-8").read()
+        if unshared(text):
+            fails.append("shared: scripts/%s imports Playwright without bank_common: add 'import bank_common' beside it, "
+                         "so its browsers get the pinned KaTeX" % os.path.relpath(path, HERE).replace(os.sep, "/"))
+        n += bool(STARTS.search(text))
+    bare = "def run():\n    from playwright.sync_api import sync_playwright\n"
+    if not unshared(bare) or unshared(bare + "    import bank_common\n"):
+        fails.append("shared: the rule does not tell a bare script from one that imports bank_common")
+    return n
+
+
+def load_default(base, timeout):
+    """(state of a page loaded with no route of the script's own, why a passed-on CDN request failed)."""
+    from playwright.sync_api import sync_playwright
+    direct = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}      # a proxy would resolve the name itself
+    why = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(env=direct)
+        page = browser.new_page()
+        page.goto(base + GAME, wait_until="load", timeout=timeout)
+        state = page.evaluate(STATE_JS)
+        leak = browser.new_context().new_page()
+        leak.route("**/*", lambda r: r.continue_() if r.request.url.startswith((base, bc.CDN_ORIGIN)) else r.abort())
+        leak.on("requestfailed", lambda r: why.append(r.failure) if r.url.startswith(bc.CDN_ORIGIN) else None)
+        leak.goto(base + GAME, wait_until="load", timeout=timeout)
+        browser.close()
+    return state, why
 
 
 def pinned(fails):
@@ -147,6 +194,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     fails = []
     n = static(fails)
+    started = shared(fails)
     pinned(fails)
     proc, base = bc.start_stub_server()
     try:
@@ -154,10 +202,19 @@ def main():
         judge("sync", *s, fails)
         a = asyncio.run(load_async(base, 20000))
         judge("async", *a, fails)
+        d_state, d_why = load_default(base, 20000)
         p_loaded, _, p_waiting, _ = load_sync(base, old_route, 4000)     # (a short wait: the answer never comes)
     finally:
         proc.terminate()
         proc.wait()
+    print("shared: %d scripts can start a browser, all with bank_common; with no route of its own a page has KaTeX %s "
+          "(stylesheet applied %s); a passed-on CDN request: %s" % (started, d_state["katex"], d_state["styled"],
+                                                                   ", ".join(sorted(set(d_why))) or "not refused"))
+    if d_state["katex"] != "object" or not d_state["styled"]:
+        fails.append("default: a browser with no route of its own does not get the pinned KaTeX (%s)" % d_state)
+    if not d_why or any("NAME_NOT_RESOLVED" not in w for w in d_why):
+        fails.append("default: a CDN request passed on by a page route was not refused by name (%s): the CDN is not "
+                     "blocked" % (d_why or "it went through"))
     held = sorted(set(u.rsplit("/", 1)[-1] for u in p_waiting if "/katex@" in u))
     print("static: %d scripts, none registers a route that leaves KaTeX to the network" % n)
     print("dead network, offline(): loaded %s, KaTeX %s, stylesheet applied %s, %d request(s) left waiting; offline_async(): "

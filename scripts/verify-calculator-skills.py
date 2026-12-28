@@ -202,6 +202,7 @@ def read(p):
 
 def play(pw_port, problems):
     from playwright.sync_api import sync_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pg = b.new_page(viewport={"width": 375, "height": 667}); pg.set_default_timeout(5000)

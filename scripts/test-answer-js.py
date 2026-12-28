@@ -385,6 +385,7 @@ def number_input_strings():
 
 async def run():
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         page = await browser.new_page()

@@ -212,6 +212,7 @@ async def _game(cs, ctx, base, slug, timeout_ms):
 def check_browser(root, games=None, workers=4, timeout_ms=20000):
     """Load each game, find the mount shown on its start screen, press Start, find it gone."""
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     cs = _check_site()
     games = sorted(CONTAINERS) if games is None else games
     proc, base = _serve(root)

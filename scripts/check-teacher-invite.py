@@ -629,6 +629,7 @@ def check_browser(root, games=None, rooms=None, styled=None, widths=WIDTHS):
     """Play every function-route end state, and every live room to a win and a loss, in Chromium; measure every
     roster page's line (contrast, and not in a row)."""
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     games = list(FUNCTION_ROUTE) if games is None else games
     rooms = live_rooms(root) if rooms is None else rooms
     styled = roster(root) if styled is None else styled

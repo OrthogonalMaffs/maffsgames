@@ -1446,6 +1446,7 @@ def real_games_json():
 
 def main():
     from playwright.sync_api import sync_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     sys.stdout.reconfigure(encoding="utf-8")
     src = SRC.read_text(encoding="utf-8")
     failed = 0

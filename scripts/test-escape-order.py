@@ -6,6 +6,7 @@ import importlib.util
 import pathlib
 
 from playwright.sync_api import sync_playwright
+import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("teacher_invite", ROOT / "scripts" / "check-teacher-invite.py")
