@@ -22,7 +22,7 @@ back). Eleven rules, each with an ID:
       reach it rebuilt per question and rendered in the page through the
       site's own callee, a hit when a space the source has beside a word is
       gone from what the student sees (bank_common.katex_lost_word_spaces).
-      Plus MaffsText strings whose \( \) do not balance or do not render.
+      Plus MaffsText strings whose \\( \\) do not balance or do not render.
   B8  duplicate keys in one object literal (AST)
   B9  a hand-written `IDENT[literal] = ...` patch after the bank's literal
   B10 correct_override present
@@ -69,7 +69,7 @@ tracked. The ids, by rule:
   B11              <content_id>::B11::<the pair>
 
 Where a finding sits (bank path and index) goes in its detail, and its source
-line in "line"; neither is part of the id. Editing any field of a question
+line is not recorded (LEDGER-LINE-DRIFT: it went stale on every game edit); neither is part of the id. Editing any field of a question
 gives it a new id, as does renaming the function or variable a B8 object sits
 in: CI then reports one new and one stale entry, which is expected.
 
@@ -243,7 +243,9 @@ class Findings:
         if key in self._seen:
             return
         self._seen.add(key)
-        self.by_rule[rule].append({"id": entry_id, "detail": detail, "line": line})
+        # The source line is not recorded (LEDGER-LINE-DRIFT, 9 Nov 2026): it went stale on every edit to the game and
+        # nothing compares it; an entry is its id and its detail.
+        self.by_rule[rule].append({"id": entry_id, "detail": detail})
 
 
 def unit_correct_value(unit):
@@ -993,8 +995,8 @@ def ledger_write_fixtures():
                            "C": "none", "D": "none", "E": "none"},
                 "generator": generator, "rules": rules}
 
-    withdrawn = record(False, [{"id": "gone::core", "detail": "fixture", "line": None}] * 3)
-    known_b = record(False, [{"id": b + "::all", "detail": "fixture", "line": 7}])
+    withdrawn = record(False, [{"id": "gone::core", "detail": "fixture"}] * 3)
+    known_b = record(False, [{"id": b + "::all", "detail": "fixture"}])
     true_gen = record(True, [])
     tmp = tempfile.mkdtemp()
     saved = BANKS_DIR
