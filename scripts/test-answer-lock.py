@@ -309,6 +309,7 @@ async def suite(browser, lock_js, next_js):
 
 async def run(plants):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     lock_js = open(LOCK, encoding='utf-8').read()
     next_js = open(NEXT, encoding='utf-8').read()
     ok = True

@@ -68,6 +68,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-28 (cloud): TEST-ASSETS-CDN-GAP, no check depends on the KaTeX CDN (Shared)
+
+Merged: #1313 (LIGHT-RECHECK question 4 report), squash e1acd13, by merge-pr.py, 28 Dec; main run 52228877195 GREEN.
+
+The pin now sits in bank_common and applies on import: every new browser context answers cdn.jsdelivr.net from scripts/fonts/, and Chromium is started unable to resolve that host, so a route that passes a CDN request on fails on every run (through an HTTP proxy the proxy resolves it instead; CI has none). 33 scripts gained the import; test-offline-routes.py refuses one without it and plants both faults. Checked with the CDN blocked: check-teacher-invite.py exit 0 (exit 1 on unchanged main, the #1313 failures), extract-banks.py 0 parse errors. The rest is the Gate's to show.
+Done at merge; next: SCREEN-READER, pages that need no announcer until #1305.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 03:41)
 
 Agent Claude Code (cloud, scheduled overnight session); batch 7 and 8 worktrees removed by end-task.py; batch 9's is removed after its main run.

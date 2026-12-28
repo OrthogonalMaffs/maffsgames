@@ -138,6 +138,7 @@ async def run(served, only=None):
     """served: {repo path: replacement text}; only: the scenario names to play (all when None).
     -> {scenario: {"sheet": [...], "ga4": [...]} or an error string}"""
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     out = {}
     async with async_playwright() as p:
         browser = await p.chromium.launch()

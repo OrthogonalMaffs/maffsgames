@@ -228,6 +228,7 @@ async def _game(cs, browser, base, slug, stage, w, h, timeout_ms, zoomed=False):
 
 def check(root, only=None, workers=4, timeout_ms=20000):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     cs = SM._check_site()
     games = calc_games(root, only)
     if not games:

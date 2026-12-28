@@ -36,6 +36,7 @@ Apps Script endpoint is answered locally and recorded; every other host is abort
 import asyncio, json, mimetypes, os, re, sys
 from urllib.parse import urlsplit, unquote
 from playwright.async_api import async_playwright
+import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGIN = "https://maffsgames.co.uk"

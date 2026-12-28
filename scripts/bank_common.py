@@ -13,6 +13,7 @@ shape (an object is "keyed by level/topic" or "a flat list" — either way the
 walk finds every array of question-like dicts wherever it sits), not by a
 lookup table of game names.
 """
+import asyncio
 import functools
 import hashlib
 import json
@@ -366,6 +367,70 @@ async def offline_async(target, base):
         got = _offline_answer(route.request.url)
         await (route.fulfill(**got) if got else route.abort())
     await target.route(lambda url: not url.startswith(base), handle)
+
+# No check depends on the public KaTeX CDN (contract TEST-ASSETS-CDN-GAP, 28 Dec 2026). offline() is called by the
+# script that wants it, and two that did not (check-teacher-invite.py, extract-banks.py) turned a docs-only PR's Gate red
+# when the CDN did not answer (#1313). So the pinned copy is no longer something a script remembers to ask for: importing
+# this module gives it to every browser the script starts, and test-offline-routes.py refuses a script that imports
+# Playwright without this module.
+#   served    every new context (new_page() makes one) answers cdn.jsdelivr.net from scripts/fonts/. It is the first
+#             route registered, so asked last: a script's own routes still win.
+#   blocked   Chromium is started with cdn.jsdelivr.net resolving to nothing. A route of the script's own that passes a
+#             CDN request on (route.continue_() in a page-wide route) then fails on every run, not only on a bad day.
+# Only that host: Google Fonts and the rest behave as each script leaves them.
+CDN_ORIGIN = "https://cdn.jsdelivr.net/"
+CDN_BLOCK_ARG = "--host-resolver-rules=MAP cdn.jsdelivr.net ~NOTFOUND"
+
+
+def _pin_cdn():
+    """Wrap Playwright's implementation classes, which the sync and async APIs share. Does nothing without Playwright."""
+    try:
+        from playwright._impl._browser import Browser
+        from playwright._impl._browser_type import BrowserType
+    except ImportError:
+        return
+    if getattr(Browser, "_cdn_pinned", False):
+        return
+    running = set()
+    new_context, launch, persistent = Browser.new_context, BrowserType.launch, BrowserType.launch_persistent_context
+
+    async def serve(context):
+        # a plain function returning a task: the sync API calls a handler without awaiting what it returns
+        def handle(route, request=None):
+            got = _offline_answer(route.request.url)
+            if got:     # the implementation class spells content_type as contentType
+                got["contentType"] = got.pop("content_type")
+            task = asyncio.ensure_future(route.fulfill(**got) if got else route.abort())
+            running.add(task)
+            task.add_done_callback(running.discard)
+            return task
+        await context.route(lambda url: url.startswith(CDN_ORIGIN), handle)
+        return context
+
+    def blocked(browser_type, kwargs):
+        if browser_type.name == "chromium":
+            kwargs["args"] = list(kwargs.get("args") or []) + [CDN_BLOCK_ARG]
+        return kwargs
+
+    @functools.wraps(new_context)
+    async def pinned_context(self, *args, **kwargs):
+        return await serve(await new_context(self, *args, **kwargs))
+
+    @functools.wraps(launch)
+    async def pinned_launch(self, *args, **kwargs):
+        return await launch(self, *args, **blocked(self, kwargs))
+
+    @functools.wraps(persistent)
+    async def pinned_persistent(self, *args, **kwargs):
+        return await serve(await persistent(self, *args, **blocked(self, kwargs)))
+
+    Browser.new_context, BrowserType.launch = pinned_context, pinned_launch
+    BrowserType.launch_persistent_context = pinned_persistent
+    Browser._cdn_pinned = True
+
+
+_pin_cdn()
+
 
 # A dict is "question-like" if it carries an answer key at its own top level.
 # correct_override appears without `correct` in normal-navigator:222/:241

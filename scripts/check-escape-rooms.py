@@ -1047,6 +1047,7 @@ def compass_browser(engine_js=None):
     """(faults, what was played): the bearing line in every set that has one, and a single-miss room unchanged."""
     import importlib.util
     from playwright.sync_api import sync_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     spec = importlib.util.spec_from_file_location("teacher_invite", BASE / "scripts" / "check-teacher-invite.py")
     ti = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ti)

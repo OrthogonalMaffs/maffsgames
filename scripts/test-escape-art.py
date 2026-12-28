@@ -157,6 +157,7 @@ def judge_fixture(room, win, got):
 
 async def run(rooms, fixture_room, engine_js):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     proc, base = ti._serve(ROOT)
     out = {}
     try:

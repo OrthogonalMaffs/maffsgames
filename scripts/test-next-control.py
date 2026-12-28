@@ -298,6 +298,7 @@ FIXTURE = """<!doctype html><html><head><meta charset="utf-8"></head>
 
 async def run(helper_js, chromium):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     results = []
 
     def check(name, ok, detail=""):

@@ -49,6 +49,7 @@ def browser_present():
     """True if the installed Playwright's own Chromium is on disk, False if not, None if it cannot tell."""
     try:
         from playwright.sync_api import sync_playwright
+        import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
         with sync_playwright() as p:
             return os.path.exists(p.chromium.executable_path)
     except Exception:

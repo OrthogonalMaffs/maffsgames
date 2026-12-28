@@ -1490,6 +1490,7 @@ def launch_options(engine):
 
 async def run_units(units, shots=None):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     bc = mpf().bc
     fails, report, missing = [], [], []
     proc, base = bc.start_stub_server()
@@ -1688,6 +1689,7 @@ def layer_plants():
 
 async def run_plants(engine="chromium"):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     bc = mpf().bc
     bad = []
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="large-screen-selftest-"))

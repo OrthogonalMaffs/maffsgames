@@ -298,6 +298,7 @@ async def _check_headline(browser, base):
 
 def check_browser(root, slugs=None, home=True, workers=4):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     slugs = [s for s in (games(root) if slugs is None else slugs)
              if GAME_MOUNT in (root / "games" / s / "index.html").read_text(encoding="utf-8")]
     proc, base = _serve(root)
@@ -563,6 +564,7 @@ async ([src]) => {
 
 async def _loader_cases(src=None):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     src = (BASE / LOADER).read_text(encoding="utf-8") if src is None else src
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()

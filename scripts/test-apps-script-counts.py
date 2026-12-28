@@ -343,6 +343,7 @@ HARNESS = r"""
 
 async def main():
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     adv = (manifest.get("dependencies") or {}).get("enabledAdvancedServices")
     src = SRC.read_text(encoding="utf-8")

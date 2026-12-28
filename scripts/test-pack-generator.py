@@ -81,6 +81,7 @@ def hamster_plants():
     import lockcheck
     import plant_common as pc
     from playwright.sync_api import sync_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
 
     with sync_playwright() as p:
         browser = p.chromium.launch()

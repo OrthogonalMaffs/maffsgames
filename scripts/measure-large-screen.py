@@ -164,6 +164,7 @@ async def measure(browser, base, rel, sem):
 
 async def run(pages, workers):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     bc = cl.mpf().bc
     proc, base = bc.start_stub_server()
     try:

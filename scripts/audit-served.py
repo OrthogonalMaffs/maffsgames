@@ -533,6 +533,7 @@ def save_row(row):
 
 async def run_levels(jobs, workers, overrides=None, log=print, save=False):
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     srv, base = start_server(overrides)
     rows = []
     try:
@@ -570,6 +571,7 @@ async def estimate_levels(jobs, workers, log=print):
     """One session (seed 1) per level: its status, questions and seconds (contract STOP IF: a full run over 90
     minutes at --workers 4 is reported, with the slowest games first, before it is started)."""
     from playwright.async_api import async_playwright
+    import bank_common  # noqa: F401  (every browser gets the pinned KaTeX: TEST-ASSETS-CDN-GAP)
     srv, base = start_server()
     rows = []
     try:
