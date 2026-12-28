@@ -43,6 +43,7 @@ from fractions import Fraction as F
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
+import uk_rates as ur  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location('stm', os.path.join(HERE, 'verify-spot-the-muppet.py'))
 stm = importlib.util.module_from_spec(_spec)
@@ -110,7 +111,7 @@ KEYS = {
     'ta_core_008': (F(360) / F(120, 100),),
     'ta_core_009': (F(2000, 15 - 5),),
     'ta_core_012': (stm.amortised(12000, 0.06, 36),),
-    'ta_core_013': (F(2, 10) * (30000 - 12570),),          # 20% of the pay over the tax-free amount
+    'ta_core_013': (ur.BASIC_RATE * (30000 - ur.PERSONAL_ALLOWANCE),),   # 20% of the pay over the tax-free amount (uk_rates)
     'ta_core_015': ((1.01 ** 12 - 1) * 100,),              # 1% a month compounded
     'ta_core_016': ((1 - 1.03 / 1.05) * 100,),             # real pay change
     'ta_core_017': (20000 * 0.85 ** 3,),                   # 15% a year depreciation
@@ -132,7 +133,7 @@ KEYS = {
     'ta_core_036': (F(5 + 2),),                            # critical path
     'ta_core_037': (F(72, 6),),                            # rule of 72 (right on purpose)
     'ta_core_038': (F(100) * F(9, 10) * F(11, 10),),       # -10% then +10% (right on purpose)
-    'ta_core_039': (F(9, 100) * (27000 - 25000),),         # 9% of the pay over the line (right on purpose)
+    'ta_core_039': (ur.STUDENT_LOAN_RATES['plan2'] * (27000 - 25000),),   # 9% of the pay over the line (right on purpose)
     'ta_core_040': (F(20000),),                            # the median of five (right on purpose)
     # TERRIBLE-ADVICE-FOUNDATION (28 Dec 2026): each recomputed from its own givens
     'ta_ks3_019': (F(3) + F(4) * 2,),
@@ -434,11 +435,22 @@ def check_s1(fails, bank):
             fails.append('%ss1-007 %s: the option %r is in pounds as units, or gives the figure it calls wrong' % (TAG, by['core_009']['id'], o['text']))
 
 
+TAX_FIGURES = (   # the real rates the Core tax items rest on (canon 7.1.4); the thresholds not named here are given in the question
+    ('ta_core_013: the tax-free amount is the Personal Allowance', ur.PERSONAL_ALLOWANCE == 12570),
+    ('ta_core_013: the basic rate is 20%', ur.BASIC_RATE == F(20, 100)),
+    ('ta_core_014: the higher rate is 40%', ur.HIGHER_RATE == F(40, 100)),
+    ('ta_core_039: the loan takes 9% (a made-up £25,000 line, given in the question)', ur.STUDENT_LOAN_RATES['plan2'] == F(9, 100)),
+)
+
+
 def run(html, play=True):
     """play=False (a self-test plant in the bank's text): the bank checks only, no play in Chromium. Every text plant is
     caught by a bank check; replaying all 50 items for each one cost most of the verifier's CI time (14 Oct 2026)."""
     from playwright.sync_api import sync_playwright
     fails, opens = [], []
+    for what, ok in TAX_FIGURES:
+        if not ok:
+            fails.append('tax-year %s: no longer matches scripts/uk_rates.py (teaching year %s)' % (what, ur.TEACHING_YEAR))
     proc, base = bc.start_stub_server()
     try:
         with sync_playwright() as pw:

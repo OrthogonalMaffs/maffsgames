@@ -43,6 +43,12 @@ TAX_GAMES = {
         "what": "four §3.2 items print their own rates (income tax, NI, take-home budget, student "
                 "loan); verify-core-maths-paper1-tax.py checks them against uk_rates.py",
     },
+    "terrible-advice": {
+        "states_year": False,
+        "what": "two Core items (Tamara, Roland) use the Personal Allowance and the 20% and 40% rates and one (Una) the 9% "
+                "student loan rate; the other figures are given in the question; verify-terrible-advice.py checks them "
+                "against uk_rates.py",
+    },
     "better-value": {
         "states_year": False,
         "what": "a job comparison estimates tax and NI as roughly a sixth of gross; "
