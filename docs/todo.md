@@ -295,7 +295,7 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-REGRESSION-RUMBLE | **B4 ledger debt, `regression-rumble`: 3 levels below the 40-question minimum** (core 12, alevel 14, level4 14). | cloud lane |
 | LEDGER-B4-SCREENING-ROOM | **B4 ledger debt, `screening-room`: 4 levels below the 40-question minimum** (gcse 20, alevel 20, core 15, level4 15). | cloud lane |
 | LEDGER-B4-SEVEN-BRIDGES | **B4 ledger debt, `seven-bridges`: 3 levels below the 40-question minimum** (ks3 25, gcse 25, alevel 25). | cloud lane |
-| LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 2 levels below the 40-question minimum** (gcse 20, core 12; ks3 reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION). | cloud lane |
+| LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 1 level below the 40-question minimum** (core 12; ks3 and gcse reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION and TERRIBLE-ADVICE-GCSE). | cloud lane |
 | LEDGER-B4-TRUTH-WILL-SET-YOU-FREE | **B4 ledger debt, `truth-will-set-you-free`: 1 level below the 40-question minimum** (level4 32). | cloud lane |
 | LEDGER-B4-WRONG-ON-THE-INTERNET | **B4 ledger debt, `wrong-on-the-internet`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 10). | cloud lane |
 | LEDGER-B7-CHARACTERISTIC-QUEST | **B7 ledger debt, `characteristic-quest`: 7 rendered strings lose their spaces.** | cloud lane |

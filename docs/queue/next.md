@@ -40,16 +40,6 @@ What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json.txt` 
 Limits: no existing question changes; the engine and the look stay as they are.
 Done when: the PR is merged, Foundation has 40, and the start screen offers 10, 20, 30 and All 40.
 
-## TERRIBLE-ADVICE-GCSE: 20 new characters, 20 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-FOUNDATION; Project Claude, 28 Dec 2026)
-
-What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Terrible Advice's gcse list, ids ta_gcse_021 to ta_gcse_040, by script. Jon read and approved them on 28 Dec 2026, 14:10: his wording is not to be changed. The rules are the Foundation item's.
-- Three are right on purpose (038 Zelda, 039 Norbert, 040 Bertram).
-- First, one fault in the shared checker, found by running these through it: `numbers()` in verify-spot-the-muppet.py reads −½ as ½, because its minus is only tried before digits. Fix it there (it serves both games), with a self-test for −½ and −3; do not reword Barnaby (028).
-- KEYS: each new item recomputed from its givens. CONCEPT, with a reason: 026 Horace (x < −3), 027 Clementine (rearranging), 038 Zelda (an expression). I ran the bank check with these: apart from 028, no findings.
-- COUNTS gcse 40; LEVEL_TOPICS gcse gains surds, standard form, LCM, inequalities, rearranging, inverse proportion, average speed, density, similar shapes, polygons, frequency tables; roster count, comment, /updates/ line; LEDGER-B4-TERRIBLE-ADVICE keeps Core as still owed.
-- This PR deletes its bank file.
-Done when: the PR is merged and GCSE has 40.
-
 ## TERRIBLE-ADVICE-CORE: 28 new characters, 12 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-GCSE, before BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 What: add the 28 items in `docs/queue/terrible-advice-core-bank.json.txt` to Terrible Advice's core list, ids ta_core_013 to ta_core_040, by script. Jon read and approved them on 28 Dec 2026, 18:19: his wording is not to be changed. The rules are the Foundation item's.
@@ -69,6 +59,11 @@ What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brie
 - `LINES` stays empty and there is no start picture until Jon gives them. Do not write jokes for him.
 - Trim docs/todo.md row INEQUALITIES-GAME as parts merge. PR 3 moves the spec file to docs/history/.
 Done when: all three are merged, main is green, and decisions.md has one line telling Project Claude it is ready for Jon to play.
+
+## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
+
+What: build `docs/queue/bus-spec.md`, which is the whole brief. Unlisted; no jokes written for Jon; no start picture until he gives one. The PR also moves the spec to docs/history/ and updates its line in docs/todo.md.
+Done when: merged, main green, and one line in decisions.md says it is ready for Jon to play.
 
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
@@ -188,6 +183,21 @@ Each is a docs/todo.md row. Check it is still true today first; build only what 
 2. **BOOLEAN-BLITZ-LENGTH.** Jon, 9 Nov 2026: a start-screen choice of 10, 20 or all 42 questions, a leaderboard for each length (SR-22). If the boards need a Firebase rules change, build the rest, write decisions.md and leave the deploy to Jon.
 3. **SIX-PS-SHORT-WRONG.** Jon, 27 Oct 2026: on a short screen, after a wrong answer, shrink or hide the figure so that Next fits; the working is never shortened. Entries leave KNOWN_FAILURES as they pass; that list only shrinks.
 
+## RTFQ: Read The Full Question (lane: cloud; tier: PR 1 Shared, PR 2 Medium; after STAT-ATTACK-GCSE; Project Claude, 28 Dec 2026)
+
+What: build `docs/queue/rtfq-spec.md`, which is the whole brief. PR 1 is the bank and waits for "#N approved"; while it waits, take FEEDBACK-TEACHES batches. Unlisted; no jokes written for Jon.
+Done when: both are merged, main green, and one line in decisions.md says it is ready for Jon to play.
+
+## ICE-CREAM-GCSE: four more GCSE stages for I Dropped My Ice Cream (lane: cloud; tier: Medium; after RTFQ; Project Claude, 28 Dec 2026)
+
+What: build `docs/queue/ice-cream-gcse-spec.md`, which is the whole brief. The game stays unlisted.
+Done when: merged, main green, and one line in decisions.md says it is ready for Jon to play.
+
+## ITS-ALL-GREEK: It's All Greek to Me, and the Greek letters page (lane: cloud; tier: Medium, two PRs; after ICE-CREAM-GCSE; Project Claude, 28 Dec 2026)
+
+What: build `docs/queue/greek-spec.md`, which is the whole brief. Unlisted; the page stays out of the sitemap and the menus until Jon lists the game.
+Done when: both are merged, main green, and one line in decisions.md says it is ready for Jon to play.
+
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
 Priority: Jon wants the bigger jobs done before 4 Jan 2027 (28 Dec 2026, 18:34).
@@ -201,6 +211,17 @@ What: SR-36 (Jon, 1 Dec 2026): after a wrong answer, the mistake named where the
 - This also closes docs/todo.md row WRONG-PAUSE-REASONS as its games are reached. One /updates/ line per PR, naming its games.
 Limits: no question, option, key, score or event changes. If a worked reason shows a key is wrong, stop on that game and write decisions.md.
 Done when: all 57 pass, and the survey file has a dated line saying so.
+
+## NUMBER-TOPUPS: eight number-only games reach 40 a level (lane: cloud; tier: Shared, for the bank review only; one game a PR; after ITS-ALL-GREEK, or whenever every other cloud item is waiting; Project Claude, 28 Dec 2026)
+
+What: the LEDGER-B4 rows for moments-master (Level 4), force-resolver (Level 4), component-crusher, growth-and-decay, matrix-crunch, eigenvalue-extractor, eigenvector-engine and characteristic-quest, in that order. No jokes are involved: these are numbers in contexts.
+- New items use only the question shapes, diagrams and wording patterns the level already has, with new numbers and ordinary contexts, made by a small script with a fixed seed kept beside the verifier.
+- Harder is allowed only by the numbers. Answers stay as tidy as the present ones: whole eigenvalues, answers to the accuracy the page asks for, forces and lengths a real object could have.
+- No two items in a level share both shape and numbers; no new item repeats an old one. Wrong options are the page's present named slips, each different from the answer.
+- The verifier recomputes every new item from its givens and requires 40 a level.
+- Each PR prints its new items in full (question, answer, wrong options) and waits for "#N approved": Project Claude reads them all.
+Limits: no present item changes. If a level's shapes cannot make 40 without repeating themselves, stop at what is honest and say so in decisions.md.
+Done when: each game's LEDGER-B4 row is closed.
 
 ## KEYPAD-LAST: the last typed-answer games take the shared keypad (lane: cloud; tier: Medium, 2 games a PR; after FEEDBACK-TEACHES' first four batches; Project Claude, 28 Dec 2026)
 

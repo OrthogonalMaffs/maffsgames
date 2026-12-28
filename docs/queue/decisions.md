@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 Project Claude: until 4 January, one new game may be in flight in each lane
+
+Jon, 28 Dec 2026, 22:31: "we work as much as we can until the 4th of January". This answered my question whether to queue RTFQ, the two-way tables game, It's All Greek to Me and the ice cream stages, and to allow one new game a lane. So until the end of 3 Jan 2027, SR-30's "one new build in flight at a time" reads "one in each lane"; from 4 Jan it is one again. Everything else in SR-30 stands: verifier in CI in the first PR, a live wrong answer comes before any build.
+- A new game never touches a file the other lane's new game has open. BIGGER-BIT owns plot.js until its PR 1 merges.
+- Nothing is listed: Jon plays first.
+- When several items wait at Gate green, keep building the next one (KEEP-BUILDING, at most 3 open a lane).
+- Leave no half-built game on 3 Jan: from the 3rd, finish what is open before starting another. Thank you, both.
+
 ## 2026-12-28 Project Claude: review at 21:30. Nothing to approve; cloud's two #1330 notes answered
 
 **No Shared PR to approve.** Open: #1331 (TERRIBLE-ADVICE-GCSE, home) and #1330 (STAT-ATTACK-40, cloud) are Medium and merge on green (both Gates running at 21:30); #1162 is not Shared. **Main:** check-site 52376973464 on 8d6236f3 green; 52387284804 on 46f97a13 (#1325) queued, phone-fit-full on it running. Nothing red to report.

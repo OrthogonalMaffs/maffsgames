@@ -26,7 +26,7 @@ a game that only scrolls sideways comes after them.
 
 | Game | Status | Asking 390×844 | Wrong 390×844 | Sideways at 390 | Notes |
 |---|---|---|---|---|---|
-| `terrible-advice` | PASS | 789 / 804 ✓ | 713 / 804 ✓ | no |  |
+| `terrible-advice` | PASS | 726 / 804 ✓ | 691 / 804 ✓ | no |  |
 
 ## Start screen (phones: report only; laptop: judged only where the picture pushes Start below the fold, Jon, 12 Dec 2026)
 
@@ -34,7 +34,7 @@ Where the level picker (the option group on the start screen, if any) and the St
 
 | Game | Picker 390×844 | Start 390×844 |
 |---|---|---|
-| `terrible-advice` | 1498 / 804 ✗ | 1692 / 804 ✗ |
+| `terrible-advice` | 1750 / 804 ✗ | 1837 / 804 ✗ |
 
 ## Declared non-answer regions (`data-mfg-aside`)
 
