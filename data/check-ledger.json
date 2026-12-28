@@ -1711,18 +1711,6 @@
    "B4": {
     "entries": [
      {
-      "detail": "level 'year6' has 20 question(s), below the 40 minimum",
-      "id": "estimation-golf::year6"
-     },
-     {
-      "detail": "level 'ks3' has 9 question(s), below the 40 minimum",
-      "id": "estimation-golf::ks3"
-     },
-     {
-      "detail": "level 'gcse' has 9 question(s), below the 40 minimum",
-      "id": "estimation-golf::gcse"
-     },
-     {
       "detail": "level 'alevel' has 9 question(s), below the 40 minimum",
       "id": "estimation-golf::alevel"
      },
