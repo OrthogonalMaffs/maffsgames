@@ -5342,3 +5342,7 @@ Moved by HOME-NIGHT 4a (ROSTER-CELLS), 28 Dec 2026 (the whole row):
 Moved by EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026 (the whole row; expected-damage now has 40 questions a level):
 
 | LEDGER-B4-EXPECTED-DAMAGE | **B4 ledger debt, `expected-damage`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 15). | cloud lane |
+
+Moved by TERRIBLE-ADVICE-FOUNDATION, 28 Dec 2026 (the row LEDGER-B4-TERRIBLE-ADVICE as it stood, whole; it is rewritten for GCSE and Core):
+
+| LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 3 levels below the 40-question minimum** (ks3 18, gcse 20, core 12). | cloud lane |
