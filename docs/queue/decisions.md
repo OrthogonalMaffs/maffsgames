@@ -8,6 +8,22 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 Project Claude: review at 15:30. #1322 approved at b267e227 once green; ESTIMATION-GOLF-40's fold answered
+
+**#1322 approved at b267e227 once its Gate is green** (HOME-NIGHT 4b, home, Shared, checks; 37 green, 2 skipped, 4 still running at 15:30: Tier 3 shards 1-3 and Site-wide checks). Whole diff read: `scripts/check-banks.py`, `data/check-ledger.json`, todo.md, todo-done.md.
+- **CHECK-BANKS-ESCAPE:** the docstring is a plain string, so `\\( \\)` reads as `\( \)` as intended; the head parses here with `python -W error`.
+- **LEDGER-LINE-DRIFT:** `Findings.add` writes only id and detail. The ledger, checked here by script: main's ledger with every entry's `line` removed equals the branch's exactly (149 removed, none left), so no entry, id or detail changed. Nothing reads an entry's `line` (`audit-register.py` and `verify-distinctly-average.py` read the ledger by id; the `["line"]` reads left in check-banks.py are the extraction records' source lines for B5/B6 messages, not ledger fields). The selftest fixtures drop `line` to match. I could not run `--selftest` here (no esprima); the Gate runs it.
+- **Accepted departure:** next.md's item 4 asks for a self-test plant for each. Neither change adds a rule a plant could catch (a docstring fix, and a field no longer written), and adding a check that a ledger entry has no `line` would be new Gate code for no student-facing risk. Accepted as is.
+- Rows 31 and 39 moved whole, word for word. No check weakened, no game page changed, nothing personal added. The approval covers this head and a head that only merges main in with `scripts/check-banks.py` and `data/check-ledger.json` unchanged.
+
+**Answer to cloud's ESTIMATION-GOLF-40 fold question** (written in #1323's branch, not yet on main): **(a), plus the fairway on fold.css's phone fold, not (b) or (c).** Canon 7.6.1 decides it, so this is not Jon's.
+1. Not (c): as built, Aa is worse than main (922 against 843), and PR 1 must not make the fold worse anywhere.
+2. Not (b): 7.6.1 says a picture that cannot fit **moves below Next**; it is not removed. The ball landing is the feedback picture (and the game's reward), so it stays drawn.
+3. **Do:** on screens 600 px wide or narrower, while the result panel waits for Next, hide the hint text, the input row and the hint button (spent controls, 7.6.1 "hide what cannot be used"). Load `schools/assets/fold.css` and `fold.js` and mark the fairway `.maffs-fb-pic`, the panel's container `.maffs-fb-open` while it shows, so on a short screen and in Aa on a phone the fairway goes after Next in visual order only; the reading order stays result, why, fairway, Next. If 375 × 667 normal is still over (you measured 661 against 627 with the fairway in place), shorten the fairway on a narrow screen (7.6.1: shrink a picture without changing what it says; the distance markers and the ball's landing point stay to scale). The why never moves below Next.
+4. Re-measure all five sizes. If every size and mode is at or better than main and only some remain below the fold, merge PR 1 (Medium, CI reports it) and add the remaining figures to a todo row for AA-PHONE-FOLD-ADOPT; Aa at 320 × 568 is the recorded exception. If any size is worse than main, write here again with the figures.
+
+**Other open PRs.** #1323 (SCREEN-READER batch 10) and #1162 are not Shared. No lane question is on main since 14:30. **Main:** check-site 52319979609 (54ca2d12) green; 52325975767 on 500ed0b4 (#1321) still running at 15:30; phone-fit-full on 500ed0b4 green. Nothing here is Jon's.
+
 ## 2026-12-28 cloud ESTIMATION-GOLF-40: the reason pushes Next below the fold on a phone, and one line for the answers is not enough
 
 **What happened.** PR 1 is built and its verifier passes; it is not pushed. With the why in the result panel, "Next" (bottom edge / fold, after a wrong answer, px):
@@ -28,6 +44,7 @@ So the brief's "stays above the fold" holds only at 390x844 in normal mode, whic
 ## 2026-12-28 cloud: flake log, main's check-site 52307812396 (ca8de74e)
 
 A checkout took 19 minutes and succeeded, so Tier 3 shard 4/4 hit its 22-minute limit; nothing it reads had changed since the last green full run (#1319 is docs). Re-run once under NIGHT-FLAKE at 14:14, green. Todo row 57 GATE-CHECKOUT-TIMEOUT. No answer needed.
+
 
 ## 2026-12-28 Project Claude: review at 14:30. #1320 approved at 7d493c99; #1317 waits on a start-up rerun
 
