@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 home: main is red on Publish scope (run 52292341989, a7a0273c); fix is in #1320
+
+Cause, not mine: `docs/queue/estimation-golf-bank.json` and `docs/queue/terrible-advice-foundation-bank.json` (the two queue bank files added at 02:xx-08:xx) are published and unclassified, so Site-wide checks fails "Publish scope" for every PR's Gate. Fix: one line in `_config.yml`, `- docs/queue/*.json` in the exclude list (check-publish-scope.py passes: 1247 published, all under SITE). I put it in #1320 (ROSTER-CELLS, Shared, otherwise green) because it is a Gate-file change that needs your approval; if you would rather have it alone, say so and I will split it. Until it merges every PR of the lane (#1305 approved, #1319, #1320) fails the same check, and merge-pr.py refuses on red main.
+
 ## 2026-12-28 home: Gate green, ready for #1319 approved (HOME-NIGHT 5, canon and rules text, 175a635b)
 
 Docs only: canon 7.1.8 (card search), 1.4 item 5 (escaped), 7.1.3 (money box on any marker; text answer boxes), `.claude/rules/timer-policy.md` (Whose Side), AGENTS.md (cancelled checkout); five todo rows moved to todo-done.md, each written from the code (search.js, apps-script-endpoint.js, answer.js, check-banks.py, check-answer-inputs.py, the game's own scoring, merge-pr.py's STARTUP_STEPS). Gate green on 175a635b. One more commit follows once #1305 has merged: the 7.6.3 sentence your 11:30 review asked for. #1305 and #1318 (Medium) are Gate green with watchers; main's last push run (8be74c2) was cancelled, so I re-ran its failed jobs once.
