@@ -5314,3 +5314,7 @@ Batch 8, 27 Dec 2026: fermi-lab (`questions_correct` counts the final estimates 
 Moved by EXIT-CONTROL (twenty-second batch), 28 Dec 2026 (the finished part of the row):
 
 | IN-PLAY-EXIT-GAP | done: boolean-blitz, truth-will-set-you-free (28 Dec 2026); the shared stage-exit control in the header row (`data-game="#questionArea"`, no HUD), each page's back link `class="home-btn back-link"` so stage-exit.js and site-nav.js see it (EXIT-CONTROL-HOME-BTN), its own `exitGame` back to the start screen with nothing recorded; in play on a phone the header title is hidden and Aa's header text is smaller, so no header is taller than main's and none scrolls sideways at 320; truth-will-set-you-free keeps its "← Home" label (`data-home-label`). |
+
+Moved by HOME-NIGHT 3 (the Kiln lock), 28 Dec 2026 (the last part of the row; the rest is above):
+
+| KILN-FOLLOW-UPS | **The Kiln Disaster's follow-up, RULED 29 Sep 2026 (Jon); (1) and (2) done 28 Dec 2026 (HOME-NIGHT 2), still owed: (3) Set a floor on `a`.** Constrain the check-value lock generator so no future variant lands as lopsided as "2 + 48 ÷ 2" (`scripts/gen-escape-variants.py:638`; that variant is still in `room.js`). | home lane (the shared variant generator) |
