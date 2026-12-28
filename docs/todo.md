@@ -287,7 +287,6 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-MATHS-COURT | **B4 ledger debt, `maths-court`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 10). | cloud lane |
 | LEDGER-B4-MATRIX-CRUNCH | **B4 ledger debt, `matrix-crunch`: 2 levels below the 40-question minimum** (further 35, level4 18). | cloud lane |
 | LEDGER-B4-MOMENTS-MASTER | **B4 ledger debt, `moments-master`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
-| LEDGER-B4-NEGATIVE-NUMBER-LINE | **B4 ledger debt, `negative-number-line`: 1 level below the 40-question minimum** (year6 30). | cloud lane |
 | LEDGER-B4-PRISONERS-DILEMMA | **B4 ledger debt, `prisoners-dilemma`: 4 levels below the 40-question minimum** (ks3 9, gcse 9, alevel 9, core 9). | cloud lane |
 | LEDGER-B4-PROBABILITY-PARADOX | **B4 ledger debt, `probability-paradox`: 2 levels below the 40-question minimum** (gcse 38, core 38). | cloud lane |
 | LEDGER-B4-PROOF-BUILDER | **B4 ledger debt, `proof-builder`: 2 levels below the 40-question minimum** (alevel 33, further 10). | cloud lane |
