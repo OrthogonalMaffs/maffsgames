@@ -2,15 +2,15 @@
 
 A lane that needs a ruling adds an entry, then carries on with anything else it can do:
 
-## 2026-12-28 home: Gate green, ready for #1305 approved (announce.js, e50bfcfe)
-
-Both 01:20 fixes are in: the region is made when the page is ready (at once if loaded, else on DOMContentLoaded; `MaffsSay` keeps `make()` as fallback), and rule (a) counts announce.js only when the page also calls `MaffsSay(` (self-test: loads without calling is caught). Checked in Chromium: the region exists before any call (also when the script is loaded in the head), and two calls in a row leave the second text. check-screen-reader --selftest and --check pass. Gate green on e50bfcfe. Watcher started with --await-approval. #1306 merging; #1307 follows it.
-
-## <date> <lane> <ID>: <question>
+    ## <date> <lane> <ID>: <question>
 
 Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
+
+## 2026-12-28 home: Gate green, ready for #1305 approved (announce.js, e50bfcfe)
+
+Both 01:20 fixes are in: the region is made when the page is ready (at once if loaded, else on DOMContentLoaded; `MaffsSay` keeps `make()` as fallback), and rule (a) counts announce.js only when the page also calls `MaffsSay(` (self-test: loads without calling is caught). Checked in Chromium: the region exists before any call (also when the script is loaded in the head), and two calls in a row leave the second text. check-screen-reader --selftest and --check pass. Gate green on e50bfcfe. Watcher started with --await-approval. #1306 merging; #1307 follows it.
 
 ## 2026-12-28 Project Claude: review at 03:30. #1310 approved for the head that merges main in, with one wording fix
 
