@@ -5346,3 +5346,11 @@ Moved by HOME-NIGHT 4b (CHECK-BANKS-ESCAPE, LEDGER-LINE-DRIFT), 28 Dec 2026 (who
 Moved by EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026 (the whole row; expected-damage now has 40 questions a level):
 
 | LEDGER-B4-EXPECTED-DAMAGE | **B4 ledger debt, `expected-damage`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 15). | cloud lane |
+
+Moved by HOME-NIGHT 4c (EXTRACT-BANKS-MISREAD, the Place It part), 28 Dec 2026 (the row as it stood, whole; it is rewritten for what is left):
+
+| EXTRACT-BANKS-MISREAD | **`scripts/extract-banks.py` counts a level's fixed list for a generated level** (factor-race KS3 and fraction-equivalence KS3/GCSE were reported as 20) and missed negative-number-line's Place It list (45 items, reported 30); `data/check-ledger.json` B4 entries built on those counts are not real. Found 19 Nov 2026 (bank audit; FACTOR-RACE-Y6-40). | home lane |
+
+Moved by HOME-NIGHT 4c (the row LEDGER-B4-NEGATIVE-NUMBER-LINE, whole; fixed: the level counts 45), 28 Dec 2026:
+
+| LEDGER-B4-NEGATIVE-NUMBER-LINE | **B4 ledger debt, `negative-number-line`: 1 level below the 40-question minimum** (year6 30). | cloud lane |
