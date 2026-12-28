@@ -1,0 +1,602 @@
+[
+ {
+  "id": "ta_gcse_021",
+  "level": "gcse",
+  "topic": "Indices",
+  "character": {
+   "name": "Winifred Minus-Power",
+   "title": "Negative Energy Healer",
+   "huffyResponse": "Your aura is a decimal."
+  },
+  "advice": "2⁻³. Well, 2³ is 8, and there's a minus, so it's −8. I can feel the negativity from here. I've lit a candle. The candle has gone out in protest.",
+  "options": [
+   {
+    "text": "Winifred is wrong — it's ⅛",
+    "correct": true
+   },
+   {
+    "text": "Winifred is correct — it's −8",
+    "correct": false
+   },
+   {
+    "text": "Winifred is wrong — it's −6",
+    "correct": false
+   },
+   {
+    "text": "Winifred is wrong — it's 8",
+    "correct": false
+   }
+  ],
+  "explanation": "A negative power means one over: 2⁻³ is 1 over 2³, which is ⅛. It doesn't make the answer negative."
+ },
+ {
+  "id": "ta_gcse_022",
+  "level": "gcse",
+  "topic": "Surds",
+  "character": {
+   "name": "Rufus Rootley",
+   "title": "Square Root Vegetable Farmer",
+   "huffyResponse": "The turnips have asked me not to comment."
+  },
+  "advice": "√9 + √16. Pop them under one roof and you get √25, which is 5. I do the same with my turnips. They've formed a union.",
+  "options": [
+   {
+    "text": "Rufus is wrong — it's 7",
+    "correct": true
+   },
+   {
+    "text": "Rufus is correct — it's 5",
+    "correct": false
+   },
+   {
+    "text": "Rufus is wrong — it's 12",
+    "correct": false
+   },
+   {
+    "text": "Rufus is wrong — it's 25",
+    "correct": false
+   }
+  ],
+  "explanation": "Find each root first: √9 = 3 and √16 = 4, then 3 + 4 = 7. You can't add under one root."
+ },
+ {
+  "id": "ta_gcse_023",
+  "level": "gcse",
+  "topic": "Indices",
+  "character": {
+   "name": "Beryl Halfpenny",
+   "title": "Fractional Power Broker",
+   "huffyResponse": "Who said that? I can't see you."
+  },
+  "advice": "16 to the power of ½ is half of 16, so it's 8. It says 'half' right there. I also cut my electricity bill this way. I now live in the dark.",
+  "options": [
+   {
+    "text": "Beryl is wrong — it's 4",
+    "correct": true
+   },
+   {
+    "text": "Beryl is correct — it's 8",
+    "correct": false
+   },
+   {
+    "text": "Beryl is wrong — it's 32",
+    "correct": false
+   },
+   {
+    "text": "Beryl is wrong — it's 256",
+    "correct": false
+   }
+  ],
+  "explanation": "A power of ½ means the square root: √16 = 4, because 4 × 4 = 16."
+ },
+ {
+  "id": "ta_gcse_024",
+  "level": "gcse",
+  "topic": "Standard Form",
+  "character": {
+   "name": "Cuthbert Big",
+   "title": "Very Large Numbers Impresario",
+   "huffyResponse": "The elephant is non-refundable."
+  },
+  "advice": "3 × 10⁴ + 2 × 10³. Add the fronts, add the powers: 5 × 10⁷. Fifty million! I've booked a stadium for it. I've booked it an elephant.",
+  "options": [
+   {
+    "text": "Cuthbert is wrong — it's 3.2 × 10⁴",
+    "correct": true
+   },
+   {
+    "text": "Cuthbert is correct — it's 5 × 10⁷",
+    "correct": false
+   },
+   {
+    "text": "Cuthbert is wrong — it's 5 × 10⁴",
+    "correct": false
+   },
+   {
+    "text": "Cuthbert is wrong — it's 6 × 10⁷",
+    "correct": false
+   }
+  ],
+  "explanation": "Write them out: 30,000 + 2,000 = 32,000, which is 3.2 × 10⁴. You only add powers when you multiply."
+ },
+ {
+  "id": "ta_gcse_025",
+  "level": "gcse",
+  "topic": "LCM",
+  "character": {
+   "name": "Doris Overlap",
+   "title": "Bus Stop Philosopher",
+   "huffyResponse": "The goose has a pass."
+  },
+  "advice": "One bus comes every 12 minutes and one every 20. They've just left together. They'll next leave together in 12 × 20 = 240 minutes. I've brought a sleeping bag. I've brought a goose.",
+  "options": [
+   {
+    "text": "Doris is wrong — it's 60 minutes",
+    "correct": true
+   },
+   {
+    "text": "Doris is correct — it's 240 minutes",
+    "correct": false
+   },
+   {
+    "text": "Doris is wrong — it's 32 minutes",
+    "correct": false
+   },
+   {
+    "text": "Doris is wrong — it's 4 minutes",
+    "correct": false
+   }
+  ],
+  "explanation": "Find the lowest common multiple of 12 and 20. 60 is the first number in both tables: 12 × 5 = 60 and 20 × 3 = 60."
+ },
+ {
+  "id": "ta_gcse_026",
+  "level": "gcse",
+  "topic": "Inequalities",
+  "character": {
+   "name": "Horace Flippington",
+   "title": "Inequality Bouncer",
+   "huffyResponse": "Not in those brackets, sir."
+  },
+  "advice": "−2x > 6. Divide both sides by −2 and you get x > −3. The arrow's not on the list, so the arrow's not moving. I once turned away an equals sign for wearing trainers.",
+  "options": [
+   {
+    "text": "Horace is wrong: x < −3",
+    "correct": true
+   },
+   {
+    "text": "Horace is correct: x > −3",
+    "correct": false
+   },
+   {
+    "text": "Horace is wrong: x < 3",
+    "correct": false
+   },
+   {
+    "text": "Horace is wrong: x > 3",
+    "correct": false
+   }
+  ],
+  "explanation": "Dividing by a negative turns the sign round, so x < −3. Try x = −4: −2 × −4 = 8, and 8 is more than 6."
+ },
+ {
+  "id": "ta_gcse_027",
+  "level": "gcse",
+  "topic": "Rearranging Formulae",
+  "character": {
+   "name": "Clementine Shuffle",
+   "title": "Formula Furniture Mover",
+   "huffyResponse": "Pivot."
+  },
+  "advice": "Make a the subject of v = u + at. Everything else goes over there with a minus: a = v − u − t. Same as moving a sofa. I've been stuck in this doorway since 2019.",
+  "options": [
+   {
+    "text": "Clementine is wrong: a = (v − u) ÷ t",
+    "correct": true
+   },
+   {
+    "text": "Clementine is correct: a = v − u − t",
+    "correct": false
+   },
+   {
+    "text": "Clementine is wrong: a = v ÷ t − u",
+    "correct": false
+   },
+   {
+    "text": "Clementine is wrong: a = (v + u) ÷ t",
+    "correct": false
+   }
+  ],
+  "explanation": "Take u away: v − u = at. The a is multiplied by t, so divide both sides by t."
+ },
+ {
+  "id": "ta_gcse_028",
+  "level": "gcse",
+  "topic": "Perpendicular Lines",
+  "character": {
+   "name": "Barnaby Slope",
+   "title": "Perpendicular Ski Instructor",
+   "huffyResponse": "It's all downhill if you believe in yourself."
+  },
+  "advice": "A line has gradient 2. The one at right angles to it has gradient −2. Just ski the other way! I teach this on the mountain. I'm not allowed back on the mountain.",
+  "options": [
+   {
+    "text": "Barnaby is wrong — it's −½",
+    "correct": true
+   },
+   {
+    "text": "Barnaby is correct — it's −2",
+    "correct": false
+   },
+   {
+    "text": "Barnaby is wrong — it's ½",
+    "correct": false
+   },
+   {
+    "text": "Barnaby is wrong — it's 2",
+    "correct": false
+   }
+  ],
+  "explanation": "Perpendicular gradients multiply to make −1. Since 2 × −½ = −1, the gradient is −½."
+ },
+ {
+  "id": "ta_gcse_029",
+  "level": "gcse",
+  "topic": "Inverse Proportion",
+  "character": {
+   "name": "Hamish Manyhands",
+   "title": "Decorating Team Motivator",
+   "huffyResponse": "We're on the second coat of biscuits."
+  },
+  "advice": "4 painters take 6 days. So 8 painters take 12 days. Twice the painters, twice the days, twice the biscuits. I've hired 100. We'll be done by the next ice age.",
+  "options": [
+   {
+    "text": "Hamish is wrong — it's 3 days",
+    "correct": true
+   },
+   {
+    "text": "Hamish is correct — it's 12 days",
+    "correct": false
+   },
+   {
+    "text": "Hamish is wrong — it's 6 days",
+    "correct": false
+   },
+   {
+    "text": "Hamish is wrong — it's 2 days",
+    "correct": false
+   }
+  ],
+  "explanation": "More painters means less time. The job is 4 × 6 = 24 days of painting, and 24 ÷ 8 = 3 days."
+ },
+ {
+  "id": "ta_gcse_030",
+  "level": "gcse",
+  "topic": "Average Speed",
+  "character": {
+   "name": "Trudy Trundle",
+   "title": "There-and-Back Travel Agent",
+   "huffyResponse": "The lay-by has a pool. It's a puddle."
+  },
+  "advice": "It's 60 miles there at 30 mph, and 60 miles back at 60 mph. The average is 45 mph, halfway between. I sell holidays to halfway between. It's a lay-by.",
+  "options": [
+   {
+    "text": "Trudy is wrong — it's 40 mph",
+    "correct": true
+   },
+   {
+    "text": "Trudy is correct — it's 45 mph",
+    "correct": false
+   },
+   {
+    "text": "Trudy is wrong — it's 90 mph",
+    "correct": false
+   },
+   {
+    "text": "Trudy is wrong — it's 30 mph",
+    "correct": false
+   }
+  ],
+  "explanation": "Average speed is total distance ÷ total time. 120 miles takes 2 + 1 = 3 hours, and 120 ÷ 3 = 40."
+ },
+ {
+  "id": "ta_gcse_031",
+  "level": "gcse",
+  "topic": "Density",
+  "character": {
+   "name": "Monty Heavyside",
+   "title": "Density Life Model",
+   "huffyResponse": "I'm not heavy. I'm concentrated."
+  },
+  "advice": "The mass is 200 g and the volume is 50 cm³. Density is 50 ÷ 200 = 0.25. I've sat very still for hours to feel dense. It's working.",
+  "options": [
+   {
+    "text": "Monty is wrong — it's 4 g/cm³",
+    "correct": true
+   },
+   {
+    "text": "Monty is correct — it's 0.25 g/cm³",
+    "correct": false
+   },
+   {
+    "text": "Monty is wrong — it's 10,000 g/cm³",
+    "correct": false
+   },
+   {
+    "text": "Monty is wrong — it's 150 g/cm³",
+    "correct": false
+   }
+  ],
+  "explanation": "Grams per cm³ means grams ÷ cm³: 200 ÷ 50 = 4."
+ },
+ {
+  "id": "ta_gcse_032",
+  "level": "gcse",
+  "topic": "Similar Shapes",
+  "character": {
+   "name": "Ursula Embiggen",
+   "title": "Enlargement Enthusiast",
+   "huffyResponse": "The cat owns the loft."
+  },
+  "advice": "A sticker has an area of 10 cm². I enlarge it by scale factor 3, so the new area is 30 cm². I did this to my cat's portrait. The cat now charges rent.",
+  "options": [
+   {
+    "text": "Ursula is wrong — it's 90 cm²",
+    "correct": true
+   },
+   {
+    "text": "Ursula is correct — it's 30 cm²",
+    "correct": false
+   },
+   {
+    "text": "Ursula is wrong — it's 60 cm²",
+    "correct": false
+   },
+   {
+    "text": "Ursula is wrong — it's 270 cm²",
+    "correct": false
+   }
+  ],
+  "explanation": "Both the length and the width are 3 times as big, so the area is 3 × 3 = 9 times as big: 10 × 9 = 90."
+ },
+ {
+  "id": "ta_gcse_033",
+  "level": "gcse",
+  "topic": "Polygons",
+  "character": {
+   "name": "Agnes Pentathlon",
+   "title": "Five-Sided Fitness Coach",
+   "huffyResponse": "High five. And another four."
+  },
+  "advice": "The angles inside a pentagon: 5 sides, 180° each, 5 × 180 = 900°. I do everything in fives. Five squats, five sausages. I've lapped myself.",
+  "options": [
+   {
+    "text": "Agnes is wrong — it's 540°",
+    "correct": true
+   },
+   {
+    "text": "Agnes is correct — it's 900°",
+    "correct": false
+   },
+   {
+    "text": "Agnes is wrong — it's 360°",
+    "correct": false
+   },
+   {
+    "text": "Agnes is wrong — it's 720°",
+    "correct": false
+   }
+  ],
+  "explanation": "A pentagon splits into 3 triangles from one corner, and 3 × 180 = 540."
+ },
+ {
+  "id": "ta_gcse_034",
+  "level": "gcse",
+  "topic": "Semicircles",
+  "character": {
+   "name": "Percival Crust",
+   "title": "Half-Pizza Perimeter Inspector",
+   "huffyResponse": "Nobody warned me about the flat bit."
+  },
+  "advice": "A half pizza is 10 cm across. Its perimeter is half of 3.14 × 10, so it's 15.7 cm. I walked round the crust to check. I fell off the flat bit. There's a flat bit.",
+  "options": [
+   {
+    "text": "Percival is wrong — it's 25.7 cm",
+    "correct": true
+   },
+   {
+    "text": "Percival is correct — it's 15.7 cm",
+    "correct": false
+   },
+   {
+    "text": "Percival is wrong — it's 31.4 cm",
+    "correct": false
+   },
+   {
+    "text": "Percival is wrong — it's 41.4 cm",
+    "correct": false
+   }
+  ],
+  "explanation": "The curve is 3.14 × 10 ÷ 2 = 15.7 cm. Then add the straight edge: 15.7 + 10 = 25.7."
+ },
+ {
+  "id": "ta_gcse_035",
+  "level": "gcse",
+  "topic": "Frequency Tables",
+  "character": {
+   "name": "Ottoline Goalpost",
+   "title": "Football Average Whisperer",
+   "huffyResponse": "There's another half?"
+  },
+  "advice": "In 10 matches we scored 0 goals 4 times, 1 goal 5 times and 2 goals once. The mean is (0 + 1 + 2) ÷ 3 = 1. I also manage the team. We've never found the other half of the pitch.",
+  "options": [
+   {
+    "text": "Ottoline is wrong — it's 0.7",
+    "correct": true
+   },
+   {
+    "text": "Ottoline is correct — it's 1",
+    "correct": false
+   },
+   {
+    "text": "Ottoline is wrong — it's 3.3",
+    "correct": false
+   },
+   {
+    "text": "Ottoline is wrong — it's 0.3",
+    "correct": false
+   }
+  ],
+  "explanation": "Count every goal: 0 × 4 + 1 × 5 + 2 × 1 = 7 goals. Then 7 ÷ 10 = 0.7."
+ },
+ {
+  "id": "ta_gcse_036",
+  "level": "gcse",
+  "topic": "Conditional Probability",
+  "character": {
+   "name": "Ambrose Sockdrawer",
+   "title": "Laundry Probability Consultant",
+   "huffyResponse": "They were a pair once. It ended badly."
+  },
+  "advice": "3 red socks and 2 blue. I take out two without looking, and keep them. The chance both are red is ⅗ × ⅗ = 9/25. The first sock can't affect the second. They've never got on.",
+  "options": [
+   {
+    "text": "Ambrose is wrong — it's 3/10",
+    "correct": true
+   },
+   {
+    "text": "Ambrose is correct — it's 9/25",
+    "correct": false
+   },
+   {
+    "text": "Ambrose is wrong — it's 6/25",
+    "correct": false
+   },
+   {
+    "text": "Ambrose is wrong — it's 2/5",
+    "correct": false
+   }
+  ],
+  "explanation": "After one red sock is out, 2 of the 4 left are red. So it's ⅗ × 2/4 = 6/20 = 3/10."
+ },
+ {
+  "id": "ta_gcse_037",
+  "level": "gcse",
+  "topic": "Fractions and Decimals",
+  "character": {
+   "name": "Gladys Pointsworth",
+   "title": "Decimal-to-Fraction Interpreter",
+   "huffyResponse": "Mmf mmf mmf."
+  },
+  "advice": "0.3 as a fraction is ⅓. They both have a 3 and they both sound the same if you mumble. I'm a professional mumbler. I've mumbled for royalty.",
+  "options": [
+   {
+    "text": "Gladys is wrong — it's 3/10",
+    "correct": true
+   },
+   {
+    "text": "Gladys is correct — it's ⅓",
+    "correct": false
+   },
+   {
+    "text": "Gladys is wrong — it's 3/100",
+    "correct": false
+   },
+   {
+    "text": "Gladys is wrong — it's 1/30",
+    "correct": false
+   }
+  ],
+  "explanation": "The 3 is in the tenths column, so 0.3 is 3/10. ⅓ is 0.333..., which never stops."
+ },
+ {
+  "id": "ta_gcse_038",
+  "level": "gcse",
+  "topic": "Difference of Two Squares",
+  "character": {
+   "name": "Zelda Vanish",
+   "title": "Disappearing Middle Magician",
+   "huffyResponse": "Thank you. I'm here until the police arrive."
+  },
+  "advice": "(x + 5)(x − 5) = x² − 25. The middle? Gone. There's a +5x and a −5x, and they cancel. For my next trick I'll do the rabbit. The rabbit has asked for a solicitor.",
+  "options": [
+   {
+    "text": "Zelda is correct — it's x² − 25",
+    "correct": true
+   },
+   {
+    "text": "Zelda is wrong — it's x² + 25",
+    "correct": false
+   },
+   {
+    "text": "Zelda is wrong — it's x² − 10x − 25",
+    "correct": false
+   },
+   {
+    "text": "Zelda is wrong — it's x² + 10x − 25",
+    "correct": false
+   }
+  ],
+  "explanation": "Multiply out: x² − 5x + 5x − 25. The two middle terms cancel, which leaves x² − 25."
+ },
+ {
+  "id": "ta_gcse_039",
+  "level": "gcse",
+  "topic": "Percentage Multipliers",
+  "character": {
+   "name": "Norbert Onestep",
+   "title": "Efficiency Expert",
+   "huffyResponse": "The stairs were a waste of time."
+  },
+  "advice": "35% off an £80 coat? Don't find 35% and take it away. You keep 65%, so 0.65 × 80 = £52. One step. I do everything in one step. I live in a very short house.",
+  "options": [
+   {
+    "text": "Norbert is correct — it's £52",
+    "correct": true
+   },
+   {
+    "text": "Norbert is wrong — it's £28",
+    "correct": false
+   },
+   {
+    "text": "Norbert is wrong — it's £45",
+    "correct": false
+   },
+   {
+    "text": "Norbert is wrong — it's £51.65",
+    "correct": false
+   }
+  ],
+  "explanation": "100% − 35% = 65%, and 0.65 × 80 = 52. The long way agrees: 35% of £80 is £28, and £80 − £28 = £52."
+ },
+ {
+  "id": "ta_gcse_040",
+  "level": "gcse",
+  "topic": "Indices",
+  "character": {
+   "name": "Bertram Nought",
+   "title": "Zero Power Superhero",
+   "huffyResponse": "To the washing-up bowl!"
+  },
+  "advice": "7⁰ = 1. Not 0. Not 7. One! I have zero powers, and that makes me number one. My cape is a tea towel. My sidekick is also a tea towel.",
+  "options": [
+   {
+    "text": "Bertram is correct — it's 1",
+    "correct": true
+   },
+   {
+    "text": "Bertram is wrong — it's 0",
+    "correct": false
+   },
+   {
+    "text": "Bertram is wrong — it's 7",
+    "correct": false
+   },
+   {
+    "text": "Bertram is wrong — it's 70",
+    "correct": false
+   }
+  ],
+  "explanation": "Each time the power drops by 1, divide by 7: 7² = 49, 7¹ = 7, 7⁰ = 1."
+ }
+]
