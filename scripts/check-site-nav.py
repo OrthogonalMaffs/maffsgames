@@ -128,7 +128,8 @@ TITLE_GOES_DARK = TITLE_GOES
 # case would fail the day the page migrates. At 1920 the margin is 410 px whatever the page's column.
 TITLE_VP = (1920, 1080)
 DARK_BODY_CSS = 'body{background:#0b1220 !important;color:#e5e7eb !important}'
-NO_BACK_LINK_GAME = 'games/boolean-blitz/index.html'           # a roster game with no a.back-link: it loads site-nav.js by its roster row
+NO_BACK_LINK_GAME = 'games/boolean-blitz/index.html'           # a roster game whose planted copy drops site-nav.js and its back-link
+                                               # class (no page has another back link since EXIT-CONTROL-HOME-BTN): caught by its roster row alone
 PHONE = (360, 640)                             # the small phone every hub label must fit on one line at
 CLASS_PAGE = '/class/'                         # the class page (contract CLASS-PAGE): the documented example is #Example
 # The child-look games the class page lists, named here so scripts/ci-deps.py selects this check for each; held equal to
@@ -892,9 +893,11 @@ def selftest():
     fails += [] if hit else ['a data-game-name that differs from the roster passed']
     planted = dict(texts)
     planted[NO_BACK_LINK_GAME] = LOADS.sub('', planted[NO_BACK_LINK_GAME], 1)
+    # Its back link loses the back-link class too, so only the roster row can make the page need site-nav.js.
+    planted[NO_BACK_LINK_GAME] = re.sub(r'(<a\b[^>]*\bclass="[^"]*?)\s*\bback-link\b', r'\1', planted[NO_BACK_LINK_GAME])
     hit = [f for f in static_faults(planted, js) if f.startswith(NO_BACK_LINK_GAME) and 'roster game' in f and 'loads site-nav.js 0' in f]
-    if BACK_LINK.search(texts[NO_BACK_LINK_GAME]):
-        hit = []                                   # stale: the plant needs a roster game with no a.back-link
+    if planted[NO_BACK_LINK_GAME] == texts[NO_BACK_LINK_GAME] or BACK_LINK.search(planted[NO_BACK_LINK_GAME]):
+        hit = []                                   # stale: the plant needs a roster game page with no a.back-link
     print('  self-test a roster game page without site-nav.js %s' % ('caught: ' + hit[0][:100] if hit else '*** MISSED ***'))
     fails += [] if hit else ['a roster game page without site-nav.js passed']
     # In Chromium: a label shown whatever the page's own title does; a label placed over the game column.

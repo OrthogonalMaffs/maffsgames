@@ -554,8 +554,8 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
       <div class="q-text" id="qText"></div>
       <div class="q-sub" id="qSub">Select the correct simplified form</div>
       <div class="choices maffs-options" id="choices"></div>
-      <div class="feedback" id="feedback"></div>
-      <div class="explanation" id="explanation"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="explanation" id="explanation" aria-live="polite"></div>
       <!-- The reference card (canon §7.6.2, §7.5.7): collapsed below the options while asking; after a wrong answer,
            between the working and Next, open where it fits (.maffs-ref-fits) and collapsed elsewhere (.maffs-ref-phone). -->
       <details class="maffs-ref maffs-ref-phone">

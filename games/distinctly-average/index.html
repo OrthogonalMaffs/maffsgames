@@ -314,8 +314,8 @@ body.accessible .q-prompt { font-size: 1.1em; }
       <div class="calc-host" id="calc"></div>
       <script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.getElementById('mainGame')});</script>
 
-      <div class="feedback" id="feedback"></div>
-      <div class="explain-box" id="explainBox"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="explain-box" id="explainBox" aria-live="polite"></div>
       <div class="maffs-ref-row" id="refRow"><div class="next-mount" id="nextMount"></div></div>
     </div>
   </div>

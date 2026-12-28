@@ -4,6 +4,40 @@ History only, never loaded by default (contract CTX, 8 Oct 2026). `docs/handover
 and the last three entries; older entries move here, newest first, unchanged.
 
 
+## Moved 2026-12-28 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2026-12-27 (cloud): APPROVAL-CARRY, an approval carries over a merge of main (Shared tier; contract in docs/history/contracts/)
+merge-pr.py `approval_carries()`, one condition beyond the brief (main must not have changed the PR's files). #1291's real pair carries; #1287's does not (its c359b8c6 is the lane's own commit), for Project Claude to rule on: not widened. Merged: #1295, squash 6f8168c, by merge-pr.py, 27 Dec, approved by Project Claude; main run 52146370977 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): SCREEN-READER batch 3, factor-race, percentage-flip, better-value, spot-the-error, truth-will-set-you-free, negative-number-line, equation-builder
+Click-only controls are buttons (inline phrases and draggable tiles stay as elements with a button role), marking announced. Warn list 64 to 57. Two gaps in check-screen-reader.py are in the todo row. Not yet heard with a real screen reader.
+Merged: #1294, squash 32b906a, by merge-pr.py, 27 Dec; main run 52139775468 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): SCREEN-READER batch 2, suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim
+Answer boxes named, marking announced, click-only spans and divs made native buttons; verify-test-the-claim.py's plant anchor follows the named box. Warn list 69 to 64. Not yet heard with a real screen reader.
+Merged: #1293, squash 212b945, by merge-pr.py, 27 Dec; main run 52129273044 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): EXIT-CONTROL 21st batch, probability-pioneer, complex-converter, higher-power (PR #1292)
+higher-power's bars are `.hp-hud` (the shared script fills only the first `.hud`, so Pairs had no button); complex-converter's top row is 8px taller. todo IN-PLAY-EXIT-GAP 14 to 7 over today. Merged: #1292, squash 299c0bf, by merge-pr.py, 27 Dec; main run 52119136589 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): MERGE-GUARD-NIGHT (Shared tier; contract in docs/history/contracts/)
+merge-pr.py's check_main() judges main's newest merge by its push run (a manual run only when there is none); check_nightly() also reads that merge's manual runs directly, because the filtered listing lags and a red one there would otherwise pass. Merged: #1290, squash 869bbd5, by merge-pr.py, 27 Dec, approved by Project Claude; main run 52114276545 GREEN. Next: EXIT-CONTROL batch 21 (probability-pioneer, complex-converter, higher-power), built and tested in a worktree, pushed once this branch is free.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): SCREEN-READER batch 1, seven games (Small tier; rides in PR #1288 because this session may push one branch)
+fermi-lab, estimation-golf, tax-theft, chart-interrogator, growth-and-decay, component-crusher, stat-attack off the warn list (76 to 69). Each driven in Chromium: the marking text is announced. verify-component-crusher.py's plant anchor follows the named box.
+Merged: #1288, squash e0b3601, by merge-pr.py, 27 Dec; main run 52100054673 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-27 (cloud): EXIT-CONTROL 20th batch, distinctly-average, split-it, suvat, trig-worms (PR #1288, with its claim; branch claude/fervent-babbage-hr203i)
+split-it's `.hud` is now `.split-hud` (in the HUD the two buttons made four labels overlap at 320px in Aa). trig-worms' shot steps on `MaffsLock.timer`, so an exit cancels it. suvat's practice round no longer also logs as abandoned. /updates/ lines added for this batch and batches 15, 16, 18, 19. todo 14 to 10.
+Merged: #1288, squash e0b3601, by merge-pr.py, 27 Dec; main run 52100054673 GREEN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## Moved 2026-12-27 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
 ## 2026-12-25 (cloud): Christmas pause: where the cloud lane stands (docs only; branch claude/christmas-handover)

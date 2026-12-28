@@ -64,9 +64,9 @@ def reader(eq, xv):
     rhs = eq.split('=', 1)[1].strip()
     rhs = re.sub(r'\\frac\{([^{}]+)\}\{([^{}]+)\}', r'((\1)/(\2))', rhs)
     rhs = rhs.replace('^', '**')
-    rhs = re.sub(r'(\d+)', r'F(\1)', rhs)
-    rhs = re.sub(r'(\)|\d\))\s*(%s|\()' % re.escape(xv), r'\1*\2', rhs)
-    rhs = re.sub(r'(F\(\d+\))\s*(%s)' % re.escape(xv), r'\1*\2', rhs)
+    rhs = re.sub(r'(\d+(?:\.\d+)?)', r"F('\1')", rhs)
+    rhs = re.sub(r"(\)|'\))\s*(%s|\()" % re.escape(xv), r'\1*\2', rhs)
+    rhs = re.sub(r"(F\('[\d.]+'\))\s*(%s)" % re.escape(xv), r'\1*\2', rhs)
     code = compile(rhs, '<eq>', 'eval')
 
     def f(x):
@@ -105,7 +105,7 @@ def quad(f):
 
 
 def number_in(ask):
-    ask = ask.replace('\u00a3', '')
+    ask = ask.replace('\u00a3', '').replace('\u20ac', '')
     m = re.findall(r'(?<![\w.])-?\d+(?:\.\d+)?', ask.replace('\u00a7', ' '))
     return Fr(m[0]) if m else None
 
@@ -134,6 +134,81 @@ def expected_ro(it, f):
     if k in ('tpy', 'top'):
         return f(tx), (tx, f(tx)), 'pt'
     return 'unknown kind %s' % k, None, None
+
+
+def scale_of(it):
+    return tuple(it.get('sc') or (1, 1))
+
+
+RO_AXIS = {'yat': 1, 'hat': 1, 'half': 1, 'yint': 1, 'tpy': 1, 'top': 1, 'xat': 0, 'roots': 0, 'tmax': 0}
+
+# the crossings within two squares of each table point of a scaled item, with what the page's marking says of each
+TAP_JS = """() => { const out = {}; for (let s = 1; s <= 4; s++) for (const it of MaffsPlotIt.bank(s)) { if (!it.sc) continue;
+    const [gx, gy] = it.sc; out[it.key] = it.xs.map((x, i) => { const y = it.ys[i], rows = [];
+      for (let a = -2; a <= 2; a++) for (let b = -3; b <= 3; b++) { const p = [x + a * gx, (Math.floor(y / gy) + b) * gy];
+        rows.push([p[0], p[1], MaffsPlotIt.tapOk(it, x, y, p), MaffsPlotIt.tapSlip(it, x, y, p)]); }
+      return rows; }); } return out; }"""
+
+
+def accepted(x, y, sc):
+    """The crossings within half a square of the true point on both axes (half way: both lines)."""
+    gx, gy = sc
+    out = set()
+    for a in range(math.floor(Fr(x) / gx) - 1, math.ceil(Fr(x) / gx) + 2):
+        for b in range(math.floor(Fr(y) / gy) - 1, math.ceil(Fr(y) / gy) + 2):
+            if abs(a * gx - Fr(x)) <= Fr(gx, 2) and abs(b * gy - Fr(y)) <= Fr(gy, 2):
+                out.add((a * gx, b * gy))
+    return out
+
+
+def check_scales(data, taps, out):
+    """PLOT-SCALE: each scaled item's scale, grid and accepted crossings, worked out here from its formula."""
+    n = 0
+    for st in ('1', '2', '3', '4'):
+        for rec in data[st]:
+            it = rec['item']
+            sc = scale_of(it)
+            if 'sc' not in it:
+                continue
+            n += 1
+            tag, (gx, gy) = it['key'], sc
+            if st in ('1', '2'):
+                out.append('%s: Stages 1 and 2 keep 1 a square' % tag)
+            if gx not in (1, 2, 5, 10, 20, 50) or gy not in (1, 2, 5, 10, 20, 50):
+                out.append('%s: the scale %s is not 1, 2, 5, 10, 20 or 50' % (tag, sc))
+                continue
+            win = it['win']
+            if any(v % gx for v in win['x']) or any(v % gy for v in win['y']) or any(x % gx for x in it['xs']):
+                out.append('%s: the window %s or a table x is not on a grid line at %s' % (tag, win, sc))
+            f = reader(it['eq'], it['xv'])
+            ys = [f(x) for x in it['xs']]
+            for k in range(1, len(ys)):
+                if ys[k] != ys[k - 1] and math.floor(ys[k] / gy + Fr(1, 2)) == math.floor(ys[k - 1] / gy + Fr(1, 2)):
+                    out.append('%s: two neighbouring points, y = %s and %s, go on the same grid line at %s a square' % (tag, ys[k - 1], ys[k], gy))
+                    break
+            for i, (x, y) in enumerate(zip(it['xs'], ys)):
+                want = accepted(x, y, sc)
+                rows = taps[tag][i]
+                got = {(r[0], r[1]) for r in rows if r[2]}
+                if got != want:
+                    out.append('%s: at x = %s the page accepts %s, within half a square are %s' % (tag, x, sorted(got), sorted(want)))
+                    break
+                bad = None
+                for px, py, ok, slip in rows:
+                    if (px, py) in want:
+                        exp = ''
+                    elif x != y and (px, py) in accepted(y, x, sc):
+                        exp = 'swapped'
+                    elif any(Fr(abs(px - a), gx) + Fr(abs(py - b), gy) == 1 for a, b in want):
+                        exp = 'square'
+                    else:
+                        exp = ''
+                    if slip != exp:
+                        bad = '%s: the crossing (%s, %s) for (%s, %s) is named %r, it should be %r' % (tag, px, py, x, y, slip, exp)
+                if bad:
+                    out.append(bad)
+                    break
+    return n
 
 
 # ---------------------------------------------------------------- the page
@@ -236,8 +311,9 @@ def check_bank(page, out, info):
                     if Fr(str(ro['ans'])) != ans:
                         out.append('%s: the read-off answer is %s, the formula gives %s (%s)' % (tag, ro['ans'], ans, ro['ask']))
                     tol = Fr(str(ro['tol']))
-                    if not (0 < tol <= Fr(1, 2)) or Fr(str(ro['lo'])) != ans - tol or Fr(str(ro['hi'])) != ans + tol:
-                        out.append('%s: the interval [%s, %s] is not the answer %s plus and minus a half-width of at most 0.5 (%s)' % (tag, ro['lo'], ro['hi'], ans, tol))
+                    half = Fr(scale_of(it)[RO_AXIS.get(ro['kind'], 0)], 2)
+                    if ('sc' in it and ro['kind'] != 'tp' and tol != half) or not (0 < tol <= max(half, Fr(1, 2))) or Fr(str(ro['lo'])) != ans - tol or Fr(str(ro['hi'])) != ans + tol:
+                        out.append('%s: the interval [%s, %s] is not the answer %s plus and minus half a square (%s)' % (tag, ro['lo'], ro['hi'], ans, tol))
                     if not (Fr(str(ro['lo'])) <= ans <= Fr(str(ro['hi']))):
                         out.append('%s: the interval [%s, %s] misses the true value %s' % (tag, ro['lo'], ro['hi'], ans))
                     g = ro['geo']
@@ -280,6 +356,7 @@ def check_bank(page, out, info):
         if len(sess) != 6 or len(set(fk)) != 6 or [s[1] for s in sess] != sorted(s[1] for s in sess):
             out.append('stage %d seed %d: a session of %d with %d formulas, easiest first: %s' % (st, seed, len(sess), len(set(fk)), [s[1] for s in sess]))
             break
+    info['scaled'] = check_scales(data, page.evaluate(TAP_JS), out)
     info['bank'] = (n_items, n_slips)
 
 
@@ -425,10 +502,14 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
             pl = read_plot(page)
             if pl and pl['curves']:
                 out.append('%s: the curve is drawn before the points are marked' % where)
-            pts = [[x, y] for x, y in zip(Q['xs'], Q['ys'])]
+            gx, gy = scale_of(Q)
+            pts = [[x, int(math.floor(Fr(y, gy) + Fr(1, 2))) * gy] for x, y in zip(Q['xs'], Q['ys'])]   # the nearest crossings
+            true_y = {x: y for x, y in zip(Q['xs'], Q['ys'])}
             plot_mode = {2: 'swapped', 3: 'out'}.get(q, 'right')
             if q == 0:
                 targets_ok(page, where + ' plot', out)
+            if plot_mode == 'swapped' and (gx, gy) != (1, 1):
+                plot_mode = 'out'
             if plot_mode == 'swapped':
                 cand = [p for p in pts if p[0] != p[1] and (p[1], p[0]) not in [tuple(r) for r in pts] and win['x'][0] <= p[1] <= win['x'][1] and win['y'][0] <= p[0] <= win['y'][1]]
                 if not cand:
@@ -440,11 +521,12 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
                 tapped[tapped.index(lost)] = [lost[1], lost[0]]
             elif plot_mode == 'out':
                 lost = pts[len(pts) // 2]
-                moved = [lost[0], lost[1] + 1] if lost[1] + 1 <= win['y'][1] and [lost[0], lost[1] + 1] not in pts else [lost[0], lost[1] - 1]
+                up = lost[1] + gy
+                moved = [lost[0], up] if up <= win['y'][1] and (lost[0], up) not in accepted(lost[0], true_y[lost[0]], (gx, gy)) else [lost[0], lost[1] - gy]
                 tapped[tapped.index(lost)] = moved
             offs = [(-0.3, 0.3), (0.3, -0.3), (0.0, 0.25), (-0.25, 0.0)]
             for k, p in enumerate(tapped):
-                tap_crossing(page, p[0], p[1], offs[k % 4] if q < 2 else (0, 0), touch)
+                tap_crossing(page, p[0], p[1], (offs[k % 4][0] * gx, offs[k % 4][1] * gy) if q < 2 else (0, 0), touch)
             got = sorted(map(tuple, page.evaluate('MPI.ui.placed()')))
             if got != sorted(map(tuple, tapped)):
                 out.append('%s: tapping %s placed %s: a tap is not snapped to the nearest crossing' % (where, sorted(map(tuple, tapped)), got))
@@ -464,8 +546,9 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
                 planned.append('plot')
                 if st_now != 'wrong':
                     out.append('%s: a wrong plot (%s) was marked %s' % (where, plot_mode, st_now))
-                if '(%s, %s)' % (num(lost[0]), num(lost[1])) not in fb:
-                    out.append('%s: the column the wrong point belongs to, (%s, %s), is not named: %r' % (where, num(lost[0]), num(lost[1]), fb[:140]))
+                shown = true_y[lost[0]] if (gx, gy) != (1, 1) else lost[1]
+                if '(%s, %s)' % (num(lost[0]), num(shown)) not in fb:
+                    out.append('%s: the column the wrong point belongs to, (%s, %s), is not named: %r' % (where, num(lost[0]), num(shown), fb[:140]))
                 if plot_mode == 'swapped' and 'goes along first' not in fb:
                     out.append('%s: a point plotted as (y, x) is not named: %r' % (where, fb[:140]))
                 if plot_mode == 'out' and 'one square out' not in fb:
@@ -503,7 +586,7 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
                     out.append('%s: a choice question without three options' % where)
                 page.evaluate('([v]) => document.querySelectorAll(".opt")[v].click()', [(ro['right'] + 1) % 3 if read_wrong else ro['right']])
             else:
-                typed = ro['ans'] + 3 if read_wrong else ro['ans']
+                typed = ro['ans'] + max(3, 2 * ro['tol'] + 1) if read_wrong else ro['ans']   # outside the half square either side
                 if not read_wrong and q % 2:
                     typed = ro['ans'] + ro['tol']          # the edge of the interval is right
                 if not read_wrong and q == 4:
@@ -552,6 +635,60 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
             out.append('%s stage %d: board entries %s, one to stage-%d expected' % (where0, st, sub, st))
     info.setdefault('played', []).append(where0)
     out.extend('page error: %s' % e for e in errs if 'production host' not in e)
+
+
+def play_scaled(page, size, out, info, touch):
+    """One scaled item of each scale, at the plot step: the nearest crossings are right and the points are then drawn at
+    their true places; the other line of a half-way value is right; a tap one full square out is refused."""
+    items = page.evaluate("""() => { const seen = {}, out = []; for (let s = 3; s <= 4; s++) MaffsPlotIt.bank(s).forEach((it, i) => {
+        if (it.sc && !seen[it.eq]) { seen[it.eq] = 1; out.push([s, i, it]); } }); return out; }""")
+    moved_seen = half_seen = 0
+    for st, idx, it in items:
+        sc = scale_of(it)
+        gx, gy = sc
+        near = [[x, int(math.floor(Fr(y, gy) + Fr(1, 2))) * gy] for x, y in zip(it['xs'], it['ys'])]
+        other = [[x, int(math.ceil(Fr(y, gy) - Fr(1, 2))) * gy] for x, y in zip(it['xs'], it['ys'])]
+        far = [list(p) for p in near]
+        k = len(far) // 2
+        far[k][1] += gy if (far[k][0], far[k][1] + gy) not in accepted(it['xs'][k], it['ys'][k], sc) else -gy
+        runs = [('nearest', near, True), ('one square out', far, False)]
+        if other != near:
+            runs.append(('the other line', other, True))
+            half_seen += 1
+        for what, pts, right in runs:
+            where = '%dx%d %s (%s)' % (size[0], size[1], it['key'], what)
+            page.evaluate('([s, i]) => MPI.ui.load(s, i, 1)', [st, idx])
+            wait_ready(page)
+            text = page.inner_text('#answer')
+            if gy != 1 and 'Up: 1 square is' not in text:
+                out.append('%s: the scale up is not said in words' % where)
+            for n, p in enumerate(pts):
+                tap_crossing(page, p[0], p[1], (0.3 * gx if n % 2 else -0.3 * gx, 0.0), touch)
+            got = sorted(map(tuple, page.evaluate('MPI.ui.placed()')))
+            if got != sorted(map(tuple, pts)):
+                out.append('%s: tapping %s placed %s: a tap is not snapped to the nearest crossing' % (where, sorted(map(tuple, pts)), got))
+                continue
+            page.evaluate('document.getElementById("checkBtn").click()')
+            page.wait_for_function("['done', 'wrong'].includes(MPI.ui.state())", timeout=8000)
+            state = page.evaluate('MPI.ui.state()')
+            fb = page.inner_text('#feedback')
+            if (state == 'done') != right:
+                out.append('%s: marked %s: %r' % (where, state, fb[:120]))
+            if not right and 'one square out' not in fb:
+                out.append('%s: a point one square out is not named: %r' % (where, fb[:140]))
+            if right:
+                pl = read_plot(page)
+                drawn = sorted((round(a, 1), round(b, 1)) for a, b in (to_graph(pl, p['cx'], p['cy']) for p in pl['points'] if p['id'].startswith('c')))
+                true = sorted((float(x), float(y)) for x, y in zip(it['xs'], it['ys']))
+                if drawn != true:
+                    out.append('%s: after marking the points are drawn at %s, their true places are %s' % (where, drawn[:4], true[:4]))
+                if any(p[1] != y for p, y in zip(pts, it['ys'])):
+                    moved_seen += 1
+                    if not re.search(r'(under|over|half way between) the', fb):
+                        out.append('%s: a point moved to its true place with no word why: %r' % (where, fb[:140]))
+    if not items or not moved_seen or not half_seen:
+        out.append('scaled: %d items, %d with a moved point, %d with a half-way value: the unit did not reach its cases' % (len(items), moved_seen, half_seen))
+    info['scaled-play'] = len(items)
 
 
 def go_next(page, st_now):
@@ -668,6 +805,14 @@ def check(html, gen, units, out, sample=False):
                         sweep(page, out, info)
                     finally:
                         br.close()
+                elif u.startswith('scaled'):
+                    br, page, errs = open_page(pw, base, html, gen, PHONE)
+                    try:
+                        play_scaled(page, PHONE, out, info, touch=True)
+                    except Exception as e:  # noqa: BLE001
+                        out.append('%s threw: %s' % (u, str(e).splitlines()[0][:220]))
+                    finally:
+                        br.close()
                 elif u.startswith('play'):
                     size = PHONE if '375' in u else DESK
                     aa = u.endswith('Aa')
@@ -683,7 +828,7 @@ def check(html, gen, units, out, sample=False):
     return info
 
 
-UNITS = ['bank', 'sweep 375x667', 'fit 1280x720', 'fit 1366x768', 'fit 1920x1080', 'fit 960x1040', 'tables 390x844 Aa', 'tables 360x780 Aa',
+UNITS = ['bank', 'scaled 375x667', 'sweep 375x667', 'fit 1280x720', 'fit 1366x768', 'fit 1920x1080', 'fit 960x1040', 'tables 390x844 Aa', 'tables 360x780 Aa',
          'play 375x667', 'play 1366x768', 'play 375x667 Aa']
 
 # (what, target, [(old, new)], the unit it needs, the pattern its finding must match)
@@ -719,10 +864,10 @@ PLANTS = [
      [("var idx = +c.dataset.i, r = A.exact(c.value, String(Q.ys[idx]));", "var idx = +c.dataset.i, r = A.exact(c.value, String(Q.ys[idx])); if (r === 'wrong' && Math.abs(A.parse(c.value) - Q.ys[idx]) === 1) r = 'correct';")],
      'play 375x667', r'a wrong table cell \(offbyone\) was marked done'),
     ('the swapped point not named', 'page',
-     [("e[0] === m[1] && e[1] === m[0] && !(m[0] === m[1])", "false")],
+     [("G.tapSlip(Q, m[0], m[1], e) === 'swapped'", "false")],
      'play 375x667', r'a point plotted as \(y, x\) is not named|is not named'),
     ('a point one square out not named', 'page',
-     [("Math.abs(e[0] - m[0]) + Math.abs(e[1] - m[1]) === 1", "false")],
+     [("G.tapSlip(Q, m[0], m[1], e) === 'square'", "false")],
      'play 375x667', r'a point one square out is not named|is not named'),
     ('a wrong read-off accepted', 'page',
      [("ok = G.readOk(Q, x);", "ok = G.readOk(Q, x) || Math.abs(x - Q.ro.ans) <= 3.5;")],
@@ -734,7 +879,7 @@ PLANTS = [
      [("    $('figPlot').classList.add('tap');\n    plotClear();", "    $('figPlot').classList.add('tap');\n    plotClear();\n    plot.add('f', curveFn(), { tone: 1, label: '' });")],
      'play 375x667', r'the curve is drawn before the points are marked'),
     ('a tap not snapped to the nearest crossing', 'page',
-     [("var x = Math.round(gx), y = Math.round(gy);", "var x = Math.floor(gx), y = Math.floor(gy);")],
+     [("x = Math.round(gx / sc[0]) * sc[0], y = Math.round(gy / sc[1]) * sc[1];", "x = Math.floor(gx / sc[0]) * sc[0], y = Math.floor(gy / sc[1]) * sc[1];")],
      'play 375x667', r'is not snapped to the nearest crossing'),
     ('the question_id left out', 'page',
      [("question_id: qid(), ", "")],
@@ -757,6 +902,19 @@ PLANTS = [
     ('a control under 44 px', 'page',
      [("input.cell{width:2.75rem;height:2.75rem;", "input.cell{width:2.75rem;height:1.9rem;")],
      'play 375x667', r'controls under 44 px'),
+    ('a tap one full square out accepted', 'gen',
+     [("Math.abs(p[1] - y) <= g[1] / 2 + 1e-9", "Math.abs(p[1] - y) <= g[1] + 1e-9")],
+     'bank', r'the page accepts .*, within half a square are'),
+    ('a tap half a square out refused', 'gen',
+     [("Math.abs(p[1] - y) <= g[1] / 2 + 1e-9", "Math.abs(p[1] - y) < g[1] / 2 - 1e-9")],
+     'bank', r'the page accepts .*, within half a square are'),
+    ('two neighbouring points left on one grid line', 'gen',
+     [("[1, 4, 5, 7].forEach(function (k) {", "[0, 1, 4, 5, 7].forEach(function (k) {"),
+      ("Math.round(ys[i] / sc[1]) === Math.round(ys[i - 1] / sc[1]); })) return null;", "false; })) return null;")],
+     'bank', r'go on the same grid line'),
+    ('a point drawn at the tap and not at its true value', 'page',
+     [("plot.point('c' + i, x, Q.ys[i], { tone: 1 });", "plot.point('c' + i, x, Math.round(Q.ys[i] / G.scale(Q)[1]) * G.scale(Q)[1], { tone: 1 });")],
+     'scaled 375x667', r'their true places are'),
 ]
 
 

@@ -184,11 +184,14 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       <button class="ctrl-btn ctrl-skip" onclick="skipPuzzle()">Skip →</button>
     </div>
     </div>
+    <!-- SCREEN-READER: the live region is a wrapper that is always rendered; the panel inside is display:none until shown -->
+    <div aria-live="polite">
     <div class="success-msg" id="successMsg">
       <h3 id="successTitle">Matched!</h3>
       <div id="successText"></div>
       <button class="next-btn" id="matchNext" onclick="nextFromMatch()">Next Puzzle →</button>
       <div id="skipNext"></div>
+    </div>
     </div>
   </div>
 
