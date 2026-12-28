@@ -537,6 +537,7 @@ var sessionQuestions = [];
 var qIndex = 0;
 var totalScore = 0;
 var totalGreens = 0;
+var correctQuestions = 0;   // questions whose final estimate was right, as question_answered marks them
 var totalSteps = 0;
 var bestEstimateFactor = Infinity;
 var currentQ = null;
@@ -622,6 +623,7 @@ function startGame(count) {
   qIndex = 0;
   totalScore = 0;
   totalGreens = 0;
+  correctQuestions = 0;
   totalSteps = 0;
   bestEstimateFactor = Infinity;
   showScreen('gameScreen');
@@ -655,7 +657,7 @@ function startDaily() {
   currentTier = 'core';
   sessionQuestions = [dailyQuestion(date)];
   sessionLength = 1;
-  qIndex = 0; totalScore = 0; totalGreens = 0; totalSteps = 0; bestEstimateFactor = Infinity;
+  qIndex = 0; totalScore = 0; totalGreens = 0; correctQuestions = 0; totalSteps = 0; bestEstimateFactor = Infinity;
   // First attempt only: the attempt is claimed when it starts, so leaving and coming back does not give a second go.
   dailyState = { date: date, counts: !localStorage.getItem(dailyKey(date)) };
   try { localStorage.setItem(dailyKey(date), '1'); } catch (e) {}
@@ -826,6 +828,7 @@ function submitChain() {
   var finalPts = rating.points;
   var qScore = stepScore + finalPts;
   totalScore += qScore;
+  if (rating.factor <= 5) correctQuestions++;
   mfg('question_answered',{game_slug:'fermi-lab',level:currentTier,correct:rating.factor<=5,question_id:currentQ.id,question_index:qIndex+1});
 
   if (rating.factor < bestEstimateFactor) bestEstimateFactor = rating.factor;
@@ -1021,7 +1024,7 @@ var finishSession = MaffsLock.finishOnce(function () {
     '<div class="end-stat"><div class="end-stat-label">Best Estimate</div><div class="end-stat-val">' + bestFactor + '</div></div>';
 
   window._ggAbandoned=false;
-  mfg('game_completed',{game_slug:'fermi-lab',level:currentTier,score:totalScore,questions_answered:sessionLength,accuracy:greenPct});
+  mfg('game_completed',{game_slug:'fermi-lab',level:currentTier,score:totalScore,questions_answered:sessionLength,questions_correct:correctQuestions});
   if(dailyMode){ finishDaily(); return; }
   if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('fermi-lab',currentTier,totalScore,sessionLength).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('fermi-lab',currentTier,totalScore);}}
   var _pbScores=JSON.parse(localStorage.getItem(getLBKey())||'[]');var _pbOld=_pbScores.length?_pbScores[0].score:0;if(totalScore>_pbOld){mfg('personal_best_set',{game_slug:'fermi-lab',level:currentTier,score:totalScore,previous_best:_pbOld});}
