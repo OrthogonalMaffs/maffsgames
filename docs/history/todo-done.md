@@ -5343,3 +5343,6 @@ Moved by HOME-NIGHT 4b (CHECK-BANKS-ESCAPE, LEDGER-LINE-DRIFT), 28 Dec 2026 (who
 
 31. **CHECK-BANKS-ESCAPE** (Jon, 2 Nov): `scripts/check-banks.py:25` has an invalid escape `\(` (`ci-deps.py`'s `ast.parse` warns on Python 3.12+). Harmless. Owner: home lane.
 39. **LEDGER-LINE-DRIFT**: `data/check-ledger.json`'s `line` fields go stale on every game edit (on 9 Nov maths-court's two B6 entries said 444 and 516; the strings are at 461 and 533). Stop recording or comparing them. Recorded 9 Nov 2026 (DOCS-BUNDLE). Owner: home lane (`scripts/check-banks.py`).
+Moved by EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026 (the whole row; expected-damage now has 40 questions a level):
+
+| LEDGER-B4-EXPECTED-DAMAGE | **B4 ledger debt, `expected-damage`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 15). | cloud lane |
