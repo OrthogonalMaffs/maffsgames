@@ -5318,3 +5318,11 @@ Moved by EXIT-CONTROL (twenty-second batch), 28 Dec 2026 (the finished part of t
 Moved by HOME-NIGHT 3 (the Kiln lock), 28 Dec 2026 (the last part of the row; the rest is above):
 
 | KILN-FOLLOW-UPS | **The Kiln Disaster's follow-up, RULED 29 Sep 2026 (Jon); (1) and (2) done 28 Dec 2026 (HOME-NIGHT 2), still owed: (3) Set a floor on `a`.** Constrain the check-value lock generator so no future variant lands as lopsided as "2 + 48 ÷ 2" (`scripts/gen-escape-variants.py:638`; that variant is still in `room.js`). | home lane (the shared variant generator) |
+
+Moved by EXPECTED-DAMAGE-40 PR 1, 28 Dec 2026 (the finished part of the row WRONG-PAUSE-REASONS, word for word):
+
+**Answer shown, no reason:** curling-friction, force-resolver, moments-master, equation-builder, percentage-flip, estimation-golf, wrong-on-the-internet, expected-damage.
+
+The row it came from, whole, as it stood before that move:
+
+| WRONG-PAUSE-REASONS | **Wrong-answer pauses that give no reason** (CIRCLE-WORKING, 19 Nov 2026, from #838's corrected survey: first wrong answer, default level, 390x844). Canon 7.6: any pause must have something on screen worth reading; each game's reasons are its own content, so one game per PR (Circle Theorem Spotter's "Why" card is the pattern). **Answer shown, no reason:** curling-friction, force-resolver, moments-master, equation-builder, percentage-flip, estimation-golf, wrong-on-the-internet, expected-damage. **Marks and Next only:** proportion-blaster, standard-form-blitz (A-Level; GCSE has its working). **Not traced** (no `MaffsNext.wrong` call): expectation-station, maths-court, tax-theft. 41 games not driven by the survey. The four with no pause at all are a separate row. | Project Claude to queue |
