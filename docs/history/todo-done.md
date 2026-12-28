@@ -5315,6 +5315,7 @@ Moved by EXIT-CONTROL (twenty-second batch), 28 Dec 2026 (the finished part of t
 
 | IN-PLAY-EXIT-GAP | done: boolean-blitz, truth-will-set-you-free (28 Dec 2026); the shared stage-exit control in the header row (`data-game="#questionArea"`, no HUD), each page's back link `class="home-btn back-link"` so stage-exit.js and site-nav.js see it (EXIT-CONTROL-HOME-BTN), its own `exitGame` back to the start screen with nothing recorded; in play on a phone the header title is hidden and Aa's header text is smaller, so no header is taller than main's and none scrolls sideways at 320; truth-will-set-you-free keeps its "← Home" label (`data-home-label`). |
 
+<<<<<<< HEAD
 Moved by HOME-NIGHT 5 (canon and rules text), 28 Dec 2026 (whole rows, each written from the code):
 
 - **CANON-SEARCH-RULE** (SEARCH-KEYWORDS, 4 Nov): canon §7 records the one search rule, `MaffsSearch.match` (`schools/assets/search.js`: text plus `data-keywords`, every word, trailing s), called by the portal and card-filter.js; keywords in games.json via apply-meta.py, held by check-meta.py. Owner: home lane.
@@ -5322,3 +5323,8 @@ Moved by HOME-NIGHT 5 (canon and rules text), 28 Dec 2026 (whole rows, each writ
 - **CANON-MONEY-ANSWERS** (MONEY-ANSWERS, 11 Nov 2026, CLOUD-QUEUE-1111 PR 2): canon §7.1.3 records the widened rule. A typed answer that is an amount of money gets a money box (`MaffsAnswer.moneyInput`) whichever marker the game uses. `MaffsAnswer.decimal()` and `exact()` take `opts.currency` ('£' or '€') and then accept one leading sign of that currency, exactly as `money()` does. A reader of its own (`parseFloat`) reads a money answer through `MaffsAnswer.parse()`. `scripts/check-banks.py` fails a page with money answers by any route (`money(`, a currency passed to `decimal(`/`exact(`, a `unit:'£'`/`'€'` question) that never calls `moneyInput(`. Owner: home lane (canon).
 - **ANSWER-BOX-CANON** (ANSWER-BOX-TEXT, Jon 15 Nov 2026; the canon sentence waits for the home lane's next docs PR, Jon 17 Nov 12:00): canon §7.1.3 gains that every typed numeric answer is `type="text"`, never `type="number"`: (1) a number box changes on its arrows or the wheel (Graph Sketcher's table marked and wiped the answer); (2) it empties on what it cannot parse ("1,000", a £), so MaffsAnswer gets "". Phone rule: `inputmode="decimal"`, or MaffsKeypad `{minus: true}` where the answer can be negative. A value read outside MaffsAnswer's marking goes through `MaffsAnswer.parse` first, so junk is refused (Amendments 1-2, Jon 17 Nov). Held by `scripts/check-answer-inputs.py`. Wording: the saved contract, 2026-11-17-answer-box-text.md. Owner: home lane.
 - **WHOSE-SIDE-TIMER-LINE:** `.claude/rules/timer-policy.md` gains Whose Side's line from the code (counts up, no lives, a faster right answer scores more); docs only; Project Claude reviews. Owner: home lane.
+=======
+Moved by HOME-NIGHT 3 (the Kiln lock), 28 Dec 2026 (the last part of the row; the rest is above):
+
+| KILN-FOLLOW-UPS | **The Kiln Disaster's follow-up, RULED 29 Sep 2026 (Jon); (1) and (2) done 28 Dec 2026 (HOME-NIGHT 2), still owed: (3) Set a floor on `a`.** Constrain the check-value lock generator so no future variant lands as lopsided as "2 + 48 ÷ 2" (`scripts/gen-escape-variants.py:638`; that variant is still in `room.js`). | home lane (the shared variant generator) |
+>>>>>>> origin/main

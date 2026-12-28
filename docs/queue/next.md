@@ -29,6 +29,121 @@ What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first
 Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
 Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
+## EXPECTED-DAMAGE-40: Expected Damage says which track was better and why, then reaches 40 questions a level (lane: home; tier: Medium; after HOME-NIGHT; Project Claude, 28 Dec 2026)
+
+Jon said yes to the top-up on 28 Dec 2026, 11:40. Two PRs, in this order, please.
+
+**PR 1, the reason.** Today the game shows only how many Muppets the dice hit. It never says whether the student chose the better track, although it logs that as `correct` (selectOption, resolveOutcome). A good choice with an unlucky roll looks like a mistake. Canon's rule is that every marked answer shows why; docs/todo.md WRONG-PAUSE-REASONS names this game.
+- After the outcome (a hit, a miss or an escape), show the verdict and both sums in KaTeX. Right: "Correct. Track B hits more on average." Wrong: "Not this time. Track A hits more on average." Then one line a track, e.g. Track A: 0.4 × 12 + 0.6 × 0 = 4.8; Track B: 7 every time. Use the probabilities as the question shows them (fractions stay fractions; 16/3 also gives "about 5.33"). An escape track shows its missing chance as "0.3 × 0".
+- `#markStatus` says the verdict as well as the hits. The dice, the score, the results screen and the logging do not change. Next still waits after every outcome (Jon, 1 Oct 2026).
+- It must not push Next below the fold on a phone, normal or Aa. If it does, hide the trolley scene once the outcome has shown; if it still does not fit, write decisions.md with the measurements.
+- verify-expected-damage.py plays each question both ways and checks the verdict and both sums against its own exact values, with a plant for a wrong verdict.
+
+**PR 2, the bank.** Add the 70 questions below as `type:'numerical'`: Foundation 15 to 40, GCSE 20 to 40, Core 15 to 40. No stories, so no wording is needed from Jon.
+- "2/5: 10" is probability 2/5 of 10 Muppets; "certain 5" is probability 1. Keep the order printed. The certain track is sometimes B, on purpose. Set `questionType` as the page's existing ones do, and `ev`, `evDifference`, `higherEVOption` and `escapeEventPossible` from the exact fractions, by script, never by hand.
+- How they were made: a seeded generator with exact fractions, then every row re-checked from this table. No ties (SR-5) and no repeat of an existing question. In each level the biggest number is on the worse track about half the time, and A and B win about equally, so neither "pick the biggest" nor "pick A" works.
+- Correct the Core preview on the start screen: "Gaps under 0.2" is true of few of its questions. Write "Messier values. Some gaps are very small. No certain options."
+- Update COUNTS in the verifier, the roster's count and the page's own text, add the /updates/ line, and trim LEDGER-B4-EXPECTED-DAMAGE and this game's name in WRONG-PAUSE-REASONS.
+
+Limits: no existing question changes; nothing else on the page changes. Still open and Jon's: findings s1-005 and s1-006 (humour); r-002 is not part of this.
+Done when: both PRs are merged, each level has 40, and the ledger row is gone.
+
+**Foundation (ks3) (25 new, ids ed_ks3_016 to ed_ks3_040)**
+
+| id | Track A | Track B | E(A) | E(B) | Higher |
+|---|---|---|---|---|---|
+| 016 | certain 5 | 2/5: 10, 3/5: 0 | 5 | 4 | A |
+| 017 | 1/2: 8, 1/2: 0 | certain 2 | 4 | 2 | A |
+| 018 | 2/5: 12, 3/5: 0 | certain 7 | 4.8 | 7 | B |
+| 019 | certain 4 | 3/4: 6, 1/4: 0 | 4 | 4.5 | B |
+| 020 | certain 6 | 2/5: 10, 3/5: 0 | 6 | 4 | A |
+| 021 | 90%: 5, 10%: 0 | certain 4 | 4.5 | 4 | A |
+| 022 | 30%: 5, 70%: 0 | certain 4 | 1.5 | 4 | B |
+| 023 | certain 6 | 3/4: 12, 1/4: 0 | 6 | 9 | B |
+| 024 | certain 5 | 2/5: 11, 3/5: 0 | 5 | 4.4 | A |
+| 025 | 2/5: 9, 3/5: 0 | certain 2 | 3.6 | 2 | A |
+| 026 | 80%: 9, 20%: 0 | certain 8 | 7.2 | 8 | B |
+| 027 | certain 8 | 90%: 12, 10%: 0 | 8 | 10.8 | B |
+| 028 | certain 4 | 1/4: 10, 3/4: 0 | 4 | 2.5 | A |
+| 029 | 70%: 12, 30%: 0 | certain 8 | 8.4 | 8 | A |
+| 030 | 2/5: 6, 3/5: 0 | certain 4 | 2.4 | 4 | B |
+| 031 | certain 2 | 1/4: 14, 3/4: 0 | 2 | 3.5 | B |
+| 032 | certain 4 | 2/5: 5, 3/5: 0 | 4 | 2 | A |
+| 033 | certain 7 | 90%: 5, 10%: 0 | 7 | 4.5 | A |
+| 034 | 30%: 11, 70%: 0 | 3/4: 6, 1/4: 0 | 3.3 | 4.5 | B |
+| 035 | 2/5: 5, 3/5: 0 | 3/4: 6, 1/4: 0 | 2 | 4.5 | B |
+| 036 | 80%: 7, 20%: 0 | 3/5: 8, 2/5: 0 | 5.6 | 4.8 | A |
+| 037 | 3/5: 13, 2/5: 0 | 1/2: 10, 1/2: 0 | 7.8 | 5 | A |
+| 038 | 10%: 11, 90%: 0 | 1/2: 4, 1/2: 0 | 1.1 | 2 | B |
+| 039 | 1/4: 7, 3/4: 0 | 2/5: 8, 3/5: 0 | 1.75 | 3.2 | B |
+| 040 | 1/2: 4, 1/2: 0 | 20%: 6, 80%: 0 | 2 | 1.2 | A |
+
+**GCSE (20 new, ids ed_gcse_021 to ed_gcse_040)**
+
+| id | Track A | Track B | E(A) | E(B) | Higher |
+|---|---|---|---|---|---|
+| 021 | certain 5 | 10%: 7, 1/2: 4, 2/5: 1 | 5 | 3.1 | A |
+| 022 | 1/4: 10, 1/4: 7, 1/2: 2 | certain 4 | 5.25 | 4 | A |
+| 023 | 1/4: 11, 1/4: 8, 1/2: 4 | certain 8 | 6.75 | 8 | B |
+| 024 | certain 5 | 30%: 9, 1/2: 6, 20%: 2 | 5 | 6.1 | B |
+| 025 | certain 6 | 30%: 8, 2/5: 6, 30%: 1 | 6 | 5.1 | A |
+| 026 | 20%: 11, 30%: 7, 1/2: 3 | certain 5 | 5.8 | 5 | A |
+| 027 | 1/2: 12, 1/2: 0 | 2/3: 9, 1/3: 6 | 6 | 8 | B |
+| 028 | 30%: 6, 70%: 2 | 1/2: 8, 1/2: 1 | 3.2 | 4.5 | B |
+| 029 | 20%: 10, 80%: 6 | 1/2: 12, 1/2: 0 | 6.8 | 6 | A |
+| 030 | 30%: 11, 70%: 2 | 70%: 5, 30%: 0 | 4.7 | 3.5 | A |
+| 031 | 1/3: 12, 2/3: 2 | 2/3: 9, 1/3: 1 | 16/3 | 19/3 | B |
+| 032 | 2/5: 10, 3/5: 5 | 1/3: 12, 2/3: 7 | 7 | 26/3 | B |
+| 033 | 10%: 5, 90%: 3 | 10%: 8, 90%: 1 | 3.2 | 1.7 | A |
+| 034 | 3/5: 10, 2/5: 3 | 70%: 9, 30%: 1 | 7.2 | 6.6 | A |
+| 035 | 20%: 7, 80%: 1 | 30%: 6, 2/5: 5, 30%: 1 | 2.2 | 4.1 | B |
+| 036 | 20%: 2, 80%: 1 | 10%: 4, 2/5: 2, 1/2: 1 | 1.2 | 1.7 | B |
+| 037 | 10%: 10, 2/5: 5, 1/2: 3 | 20%: 11, 80%: 1 | 4.5 | 3 | A |
+| 038 | 70%: 10, 30%: 6 | 10%: 9, 2/5: 8, 1/2: 6 | 8.8 | 7.1 | A |
+| 039 | 2/5: 10, 30%: 3 | 30%: 8, 70%: 6 | 4.9 | 6.6 | B |
+| 040 | 1/2: 6, 30%: 5 | 80%: 7, 20%: 4 | 4.5 | 6.4 | B |
+
+**Core (25 new, ids ed_core_016 to ed_core_040)**
+
+| id | Track A | Track B | E(A) | E(B) | Higher |
+|---|---|---|---|---|---|
+| 016 | 48%: 5, 52%: 3 | 38%: 6, 62%: 2 | 3.96 | 3.52 | A |
+| 017 | 58%: 9, 42%: 0 | 58%: 8, 42%: 1 | 5.22 | 5.06 | A |
+| 018 | 55%: 11, 45%: 0 | 62%: 7, 38%: 5 | 6.05 | 6.24 | B |
+| 019 | 72%: 6, 28%: 0 | 42%: 7, 58%: 4 | 4.32 | 5.26 | B |
+| 020 | 48%: 4, 52%: 3 | 15%: 11, 85%: 1 | 3.48 | 2.5 | A |
+| 021 | 38%: 12, 62%: 2 | 85%: 6, 15%: 0 | 5.8 | 5.1 | A |
+| 022 | 45%: 8, 55%: 4 | 68%: 7, 32%: 4 | 5.8 | 6.04 | B |
+| 023 | 15%: 9, 85%: 7 | 65%: 11, 35%: 2 | 7.3 | 7.85 | B |
+| 024 | 55%: 8, 45%: 7 | 28%: 11, 47%: 8, 1/4: 1 | 7.55 | 7.09 | A |
+| 025 | 5%: 12, 55%: 7, 2/5: 6 | 65%: 7, 35%: 4 | 6.85 | 5.95 | A |
+| 026 | 28%: 11, 47%: 4, 1/4: 0 | 62%: 6, 38%: 4 | 4.96 | 5.24 | B |
+| 027 | 55%: 6, 45%: 2 | 15%: 8, 45%: 5, 2/5: 4 | 4.2 | 5.05 | B |
+| 028 | 85%: 6, 15%: 1 | 5%: 9, 55%: 7, 2/5: 2 | 5.25 | 5.1 | A |
+| 029 | 28%: 11, 47%: 8, 1/4: 3 | 72%: 8, 28%: 6 | 7.59 | 7.44 | A |
+| 030 | 15%: 9, 85%: 4 | 15%: 7, 45%: 6, 2/5: 3 | 4.75 | 4.95 | B |
+| 031 | 32%: 3, 68%: 1 | 12%: 4, 48%: 3, 2/5: 0 | 1.64 | 1.92 | B |
+| 032 | 52%: 10, 48%: 1 | 1/4: 12, 35%: 6, 2/5: 1 | 5.68 | 5.5 | A |
+| 033 | 15%: 12, 45%: 10, 2/5: 7 | 68%: 10, 32%: 6 | 9.1 | 8.72 | A |
+| 034 | 18%: 8, 52%: 6, 30%: 0 | 1/4: 7, 35%: 5, 2/5: 3 | 4.56 | 4.7 | B |
+| 035 | 28%: 10, 47%: 6, 1/4: 0 | 28%: 11, 47%: 5, 1/4: 3 | 5.62 | 6.18 | B |
+| 036 | 15%: 9, 45%: 8, 2/5: 6 | 18%: 10, 52%: 8, 30%: 4 | 7.35 | 7.16 | A |
+| 037 | 55%: 6, 35%: 4 | 32%: 5, 68%: 4 | 4.7 | 4.32 | A |
+| 038 | 48%: 10, 42%: 2 | 62%: 9, 38%: 1 | 5.64 | 5.96 | B |
+| 039 | 68%: 5, 32%: 0 | 45%: 7, 2/5: 1 | 3.4 | 3.55 | B |
+| 040 | 65%: 5, 35%: 4 | 45%: 6, 2/5: 4 | 4.65 | 4.3 | A |
+
+## TERRIBLE-ADVICE-FOUNDATION: 22 new characters, 18 to 40 (lane: home; tier: Medium; after EXPECTED-DAMAGE-40; Project Claude, 28 Dec 2026)
+
+What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json` to Terrible Advice's ks3 list, ids ta_ks3_019 to ta_ks3_040, copied by script and not retyped. They are already in the page's own shape. Jon read them all and approved them on 28 Dec 2026, 11:51: his wording is not to be changed. If a line fails a check or does not fit, write decisions.md with the line; do not reword it.
+- Three characters are right on purpose (029 Halvard, 039 Nanette, 040 Tippy). Every Foundation item is keyed "wrong" today, so a student could score by always picking "wrong". The start screen's or roster's words must not say that every advisor is wrong.
+- verify-terrible-advice.py: COUNTS ks3 40; each new item in KEYS, recomputed from its givens, or in CONCEPT with its reason (Duncan's comparison, Alma's 3a + 4b, Dolly's 3x + 12); each deliberate wrong sum in MUPPET_SUMS; a plant that swaps Halvard's key to "wrong".
+- LEVEL_TOPICS ks3 gains: order of operations, negative numbers, decimals, rounding, factors, time, speed, units, algebra, volume, range.
+- Roster count, the bank-size comment above updateSessionButtons, the /updates/ line, and LEDGER-B4-TERRIBLE-ADVICE (GCSE and Core still owed).
+- This PR deletes the bank file.
+Limits: no existing question changes; the engine and the look stay as they are.
+Done when: the PR is merged, Foundation has 40, and the start screen offers 10, 20, 30 and All 40.
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -80,6 +195,26 @@ Limits: no check gets weaker; pages keep their own CDN links; only scripts/ and 
 Files: this item has extract-banks.py and check-banks.py until it merges. Home: HOME-NIGHT 4 touches both, so take HOME-NIGHT 5 before 4 if this is still open.
 Done when: with the CDN blocked, the scripts on the list still pass, the plant is caught, and the todo row is trimmed.
 After it: SCREEN-READER's next batch. Pages that need an announcer wait for announce.js (#1305); say so in the claim.
+
+## ESTIMATION-GOLF-40: a reason after every swing, then 40 questions at Starter, Foundation and GCSE (lane: cloud; tier: Medium; after TEST-ASSETS-CDN-GAP, before SCREEN-READER; Project Claude, 28 Dec 2026)
+
+Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 9 questions each and a round is 9 holes, so every round is the same nine. Jon said yes on 28 Dec 2026, 11:45. Everything is in `docs/queue/estimation-golf-bank.json`. Two PRs, please, one after the other.
+
+**PR 1, the reason.** The result panel says how far off the answer was, never why (docs/todo.md WRONG-PAUSE-REASONS; SR-36).
+- Swap eight Starter questions that are general knowledge, not maths (teeth, spider legs, continents and so on), for the estimates under `replace`, matched by `old_q` (Jon, 28 Dec 2026, 11:51; it answers finding r-005's eight, so say so there; its unit facts stay open).
+- Give each of the other 48 existing items a `why`, from `why_for_existing` (matched by level and `q`). Their question, key, unit and hint do not change. Show the `why` in the result panel under the actual answer, after every swing, right or wrong.
+- The scoring, the strokes and the logging do not change. The result, with its `why`, is what a screen reader hears after a swing.
+- Next stays above the fold on a phone, normal and Aa. If the panel is too tall, put "Your answer" and "Actual answer" on one line first; if that does not do it, write decisions.md with the measurements.
+
+**PR 2, the bank.** Add the 82 items under `new`: Starter (year6) 20 to 40, Foundation (ks3) 9 to 40, GCSE 9 to 40. Copy them by script, never by hand.
+- Each asks for an estimate that can be done in the head. Its `why` gives one method, then the exact sum. Every method lands within 5% of the answer, so a student who rounds sensibly scores a Birdie or better and logs as correct. That is finding s1-001's complaint, met for the new items; the start screen's "there is no set method" stays true.
+- verify-estimation-golf.py recomputes every new key from the numbers in its question, and checks the method in its `why`: its arithmetic holds, and it scores 3 strokes or fewer. Plant a wrong key and a method that is 8% out.
+- Facts used as given numbers, with where each was checked on 28 Dec 2026 (put this table in the verifier's notes): Elizabeth Tower 96 m, 334 steps to the bell (parliament.uk); Angel of the North, wings 54 m (gateshead.gov.uk); Ben Nevis 1,345 m, Scafell Pike 978 m, Yr Wyddfa 1,085 m (Ordnance Survey county tops); Eiffel Tower 330 m, Blackpool Tower 158 m (theblackpooltower.com); London Eye, 32 capsules, up to 25 people each, wheel 120 m across (londoneye.com); Channel Tunnel 50.5 km (leshuttle.com, getlinkgroup.com); football goal 7.32 m by 2.44 m (thefa.com, Law 1); GBP 1 coin 8.75 g, 2.8 mm thick (royalmint.com); Moon 384,400 km on average (nasa.gov, rmg.co.uk).
+- Update COUNTS, the roster's Description (40 at Starter, Foundation and GCSE; 9 at A-Level and Level 4) and the /updates/ line. LEDGER-B4-ESTIMATION-GOLF keeps A-Level and Level 4 as still owed; this game leaves WRONG-PAUSE-REASONS.
+- This PR deletes `docs/queue/estimation-golf-bank.json`.
+
+Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
+Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 

@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 home: Gate green, ready for #1319 approved (HOME-NIGHT 5, canon and rules text, 175a635b)
+
+Docs only: canon 7.1.8 (card search), 1.4 item 5 (escaped), 7.1.3 (money box on any marker; text answer boxes), `.claude/rules/timer-policy.md` (Whose Side), AGENTS.md (cancelled checkout); five todo rows moved to todo-done.md, each written from the code (search.js, apps-script-endpoint.js, answer.js, check-banks.py, check-answer-inputs.py, the game's own scoring, merge-pr.py's STARTUP_STEPS). Gate green on 175a635b. One more commit follows once #1305 has merged: the 7.6.3 sentence your 11:30 review asked for. #1305 and #1318 (Medium) are Gate green with watchers; main's last push run (8be74c2) was cancelled, so I re-ran its failed jobs once.
+
 ## 2026-12-28 Project Claude: review at 11:30. #1305 approved at e50bfcfe; canon's "made on first use" to be corrected in home's next canon PR
 
 **#1305 (HOME-NIGHT 0, announce.js, home, Shared) approved at e50bfcfe** (46 checks green, 4 skipped). Whole diff read: schools/assets/announce.js, scripts/check-screen-reader.py, canon 7.6.3, home.md. Both 01:20 fixes are in.

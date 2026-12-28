@@ -686,14 +686,16 @@ V["kiln-fan-restart"] = store
 # a + b / c. Misconception: left to right, (a + b) / c, so a is a multiple of c too.
 # Non-calculator: b is capped at 60 so the division stays mental arithmetic.
 # b / c is at least 2, or the division does no work, and a != b, which reads
-# like a typo rather than a calculation.
+# like a typo rather than a calculation. a is at least 10 (KILN-FOLLOW-UPS (3), ruled
+# 29 Sep 2026): a lock of "2 + 48 / 2" has a that does nothing, and reads as lopsided.
+A_FLOOR = 10
 store = []
 cands = shuffled([(21, 45, 3)] + [(a, b, c) for c in range(2, 10)
                                   for a in range(c, 56, c) for b in range(c, 61, c)
                                   if (a, b, c) != (21, 45, 3)])
 for a, b, c in cands:
     ans, miss = a + b // c, (a + b) // c
-    if not (20 <= ans <= 55) or miss == ans or b // c < 2 or a == b:
+    if not (20 <= ans <= 55) or miss == ans or b // c < 2 or a == b or a < A_FLOOR:
         continue
     keep(store, "kiln-cancel-check",
          {"a": a, "b": b, "c": c, "answer": ans, "miss": miss})
