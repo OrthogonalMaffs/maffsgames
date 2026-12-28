@@ -5291,6 +5291,13 @@ Moved by SCREEN-READER (fifth batch), 27 Dec 2026 (the finished part of the row)
 
 | SCREEN-READER | done: complex-converter, higher-power (cards work from the keyboard, marking announced, maths named by MATH-NAMES). |
 
+Moved by HOME-NIGHT 2 (escape-room teacher pages), 28 Dec 2026 (the finished parts):
+
+| SCROLL-BOX-FOCUS | SCROLL-BOX-FOCUS — the .tt-scroll and .table-scroll boxes from #721 are not keyboard-focusable in Safari; add tabindex="0" (and an aria-label naming the table) where the wrapper is created (teacher.js, guide.js). (Project Claude's review of #721, 10 Nov 2026.) | home lane |
+
+41. **TEST-ESCAPE-RATING-UNHIDE** — scripts/test-escape-rating.py still hides the teacher tables before measuring; since #721 they scroll in their own box, so the hiding can go. (Code Claude, #722, 10 Nov 2026.) Owner: home lane.
+
+KILN-FOLLOW-UPS (1) and (2), moved word for word from the row: (1) **Name him.** Add Mr Stephen Mudge's real name to the teacher page alongside "Smudgey", so a teacher opening it cold isn't confused (the name is only in `escape-rooms/kiln-disaster/room.js:43`'s hook, which `teacher.js` does not show). (2) **Add the explanation.** Document on the teacher page (not just canon §11.3) that a group hitting only named misconceptions skips some of Smudgey's wrong-entry lines by design.
 Moved by HOME-NIGHT 1 (PORTAL-RESET-TRIGGER), 28 Dec 2026 (the whole row):
 
 - **PORTAL-RESET-TRIGGER** — `trigger: 'reset'`: **RULED 29 Sep 2026 (Jon): fire it on a cleared search.** Not yet built — wire `reportFilter('reset')` (or equivalent) into whatever clears the portal search box. On 11 Nov 2026 `index.html` calls `reportFilter` only with 'fresh', 'level', 'topic' and 'search' (`:3380`–`:3507`), and `.claude/rules/analytics.md` still calls `reset` reserved. Owner: home lane (portal).
