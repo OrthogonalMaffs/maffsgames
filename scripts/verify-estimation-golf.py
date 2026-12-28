@@ -61,12 +61,13 @@ def dp(v, k):
 KEYS = {
     'year6': [(w, R(a), 'exact') for w, a in [
         ('days are in a year', 365), ('minutes are in an hour', 60), ('centimetres are in a metre', 100),
-        ('players are on a football team', 11), ('teeth does an adult have', 32), ('legs does a spider have', 8),
-        ('hours are in a day', 24), ('weeks are in a year', 52), ('bones are in the human body', 206),
+        ('41 × 5', 41 * 5), ('503 − 298', 503 - 298), ('book has 196 pages. You have read half', R(196, 2)),
+        ('hours are in a day', 24), ('weeks are in a year', 52), ('sand weighs 24 kg. About how much do 4 bags', 24 * 4),
         ('seconds are in a minute', 60), ('sides does a hexagon have', 6), ('tall is a door in centimetres', 200),
         ('months have exactly 30 days', 4), ('grams are in a kilogram', 1000), ('millilitres are in a litre', 1000),
-        ('slices are in a typical large pizza', 8), ('letters are in the English alphabet', 26),
-        ('How many continents are there', 7), ('pupils are in a typical school class', 30),
+        ('pool is 25 m long. About how far do you swim in 39 lengths', 25 * 39), ('step on a staircase is 21 cm high. About how high are 9 steps', 21 * 9),
+        ('packet holds 102 sheets of paper. About how many sheets are in 7 packets', 102 * 7),
+        ('297 beads are shared equally between 3 necklaces', R(297, 3)),
         ('dots are on a standard die', sum(range(1, 7)))]],
     'ks3': [
         ('Round 3,847 to the nearest hundred', dp(3847, -2), 'exact'),
@@ -135,6 +136,37 @@ def value(lv, i, q, rule, v):
     return v
 
 
+# ESTIMATION-GOLF-40: the reason shown after every swing. "One way: 40 × 5 = 200. Exactly: 41 × 5 = 205." names a method a
+# student can do in their head: both sums must be true, the exact one must give the key, and the method must score a
+# Birdie or better (3 strokes, inside 5%: BANDS), so a student who rounds sensibly is logged as correct (s1-001).
+METHOD = re.compile(r'^One way: (.+?) = ([\d,.]+)\. Exactly: (.+?) = ([\d,.]+)\.$')
+WITHIN = R(5, 100)
+
+
+def arithmetic(text):
+    """The exact value of a sum written with numbers and + − × ÷, or None."""
+    t = text.replace(',', '').replace('×', '*').replace('÷', '/').replace('−', '-')
+    return sp.sympify(t, rational=True) if re.match(r'^[\d. ()+*/-]+$', t) else None
+
+
+def check_why(fails, w, q):
+    why = q.get('why', '').strip()
+    if not why:
+        fails.append('%s: no "why" to show after the swing' % w)
+        return
+    if not why.startswith('One way:'):
+        return
+    m = METHOD.match(why)
+    if not m or arithmetic(m[1]) is None or arithmetic(m[3]) is None:
+        fails.append('%s: the method is not "One way: sum = n. Exactly: sum = n.": %r' % (w, why))
+        return
+    near, said, exact, key = arithmetic(m[1]), arithmetic(m[2]), arithmetic(m[3]), R(str(q['answer']))
+    if near != said or exact != arithmetic(m[4]) or exact != key:
+        fails.append('%s: the arithmetic in the why does not hold, or does not give the key: %r' % (w, why))
+    elif abs(near - key) > WITHIN * abs(key):
+        fails.append('%s: the method lands %s from the key %s, more than 5%% out: it would not score a Birdie' % (w, near, key))
+
+
 def check_bank(fails, bank):
     counts = {lv: len(bank.get(lv, [])) for lv in COUNTS}
     if counts != COUNTS:
@@ -161,6 +193,7 @@ def check_bank(fails, bank):
                 want = sp.nsimplify(exact)
             if key != want:
                 fails.append('%s: keyed %s, the answer is %s (%s)' % (w, q['answer'], want, sp.N(exact, 10)))
+            check_why(fails, w, q)
 
 
 SWEEP_JS = r"""(old) => {
@@ -189,6 +222,8 @@ SWEEP_JS = r"""(old) => {
       const m = d2.match(/\(([+-][0-9.]+)/);
       if (!m || parseFloat(m[1]) === 0) out.push([lv, i, String(q.answer), 'a 2% miss reads as a zero error: ' + d2.replace(/\s+/g, ' ')]);
     }
+    const shownWhy = (document.getElementById('resultWhy') || {}).textContent;
+    if (!q.why || shownWhy !== q.why) out.push([lv, i, String(q.answer), 'the why is not in the result panel: ' + shownWhy]);
     if (document.querySelector('.hole-topic, #holeTopic') || /Topic/.test(document.getElementById('scoretable').textContent))
       out.push([lv, i, String(q.answer), 'a topic label is shown, but the questions are not grouped by topic (R3)']);
     const o = old[lv + '|' + i];
@@ -382,6 +417,10 @@ PLANTS = [
     ('alevel[3]', 'R3: a topic label back on the hole', '<span class="hole-num" id="holeNum">1</span>', '<span class="hole-num" id="holeNum">1</span><span class="hole-topic" id="holeTopic">Rounding</span>'),
     ('alevel[3]', 'R3: ln(10) shown as 2.3', "Actual answer: <strong>${keyText(answer, currentQ.q)}${unitStr}</strong>",
      "Actual answer: <strong>${answer}${unitStr}</strong>"),
+    ('year6[3]', 'ESTIMATION-GOLF-40: a method 8% out', 'One way: 40 × 5 = 200.', 'One way: 37.8 × 5 = 189.'),
+    ('year6[4]', 'ESTIMATION-GOLF-40: a wrong key', 'answer: 205, hint: "Round each number to the nearest hundred."',
+     'answer: 215, hint: "Round each number to the nearest hundred."'),
+    ('year6[0] in Chromium', 'ESTIMATION-GOLF-40: the reason not shown', '<span class="result-why" id="resultWhy">${currentQ.why}</span>', ''),
     ('gcse[0]', 'R3: a small key reads as a zero error', "const diffStr = diffText(diff);",
      "const diffStr = diff >= 0 ? `+${diff.toFixed(diff % 1 === 0 ? 0 : 2)}` : diff.toFixed(diff % 1 === 0 ? 0 : 2);"),
     ('level4[3]', 'R2: the beam with no stated support', "A simply supported beam of length 4 m", "A beam of length 4 m"),

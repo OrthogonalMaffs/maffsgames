@@ -5346,3 +5346,7 @@ Moved by HOME-NIGHT 4b (CHECK-BANKS-ESCAPE, LEDGER-LINE-DRIFT), 28 Dec 2026 (who
 Moved by EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026 (the whole row; expected-damage now has 40 questions a level):
 
 | LEDGER-B4-EXPECTED-DAMAGE | **B4 ledger debt, `expected-damage`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 15). | cloud lane |
+
+| TEST-ASSETS-CDN-GAP | **Some checks still fetch KaTeX from the public CDN**, so a CDN that does not answer turns their Gate red on any PR (#1313, 28 Dec 2026, docs only: `katex is not defined` in Tier 4 layer A, games never ending in the teacher-line check). `scripts/check-teacher-invite.py` and `scripts/extract-banks.py` open pages with no offline route; `gen-six-ps.py` was fixed the same way in #1310. Owed: one search for every script that opens a page without `bank_common.offline`, fixed at that shared layer, with a check that keeps it so. | Cloud lane, Medium | **Done 28 Dec 2026 (cloud):** importing bank_common now gives every browser the pinned KaTeX and Chromium cannot resolve the CDN; 33 scripts gained the import; test-offline-routes.py refuses a script without it.
+
+WRONG-PAUSE-REASONS, estimation-golf: **Done 28 Dec 2026 (cloud, ESTIMATION-GOLF-40):** every item has a reason, shown after every swing.
