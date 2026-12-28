@@ -154,7 +154,18 @@ What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Ter
 - This PR deletes its bank file.
 Done when: the PR is merged and GCSE has 40.
 
-## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-GCSE, before HOME-RULED; Project Claude, 28 Dec 2026)
+## TERRIBLE-ADVICE-CORE: 28 new characters, 12 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-GCSE, before BIGGER-BIT; Project Claude, 28 Dec 2026)
+
+What: add the 28 items in `docs/queue/terrible-advice-core-bank.json.txt` to Terrible Advice's core list, ids ta_core_013 to ta_core_040, by script. Jon read and approved them on 28 Dec 2026, 18:19: his wording is not to be changed. The rules are the Foundation item's.
+- Four are right on purpose (037 Sue, 038 Bernard, 039 Una, 040 Maureen).
+- KEYS: each new item recomputed from its givens. CONCEPT, with a reason: 014 Roland (a higher rate applies only above its line), 027 Quincy (width goes with 1 over root n), 028 Nell (size gives strength, sign gives direction), 029 Stretch (extrapolation). I ran the bank check with these: no findings. 026 Connor keys both ends, 48.04 and 51.96.
+- Every tax, loan and interest figure is given inside its own question on purpose: do not swap in real ones.
+- COUNTS core 40; LEVEL_TOPICS core gains income tax, inflation, depreciation, percentage points, stratified sampling, histograms, box plots, normal distribution, confidence intervals, extrapolation, exponential growth and decay, critical path; roster count (120), comment, /updates/ line; LEDGER-B4-TERRIBLE-ADVICE closes.
+- Phone fit in Aa: follow the ruling given on #1325; never shorten a line to fit.
+- This PR deletes its bank file.
+Done when: the PR is merged and Core has 40.
+
+## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-CORE, before HOME-RULED; Project Claude, 28 Dec 2026)
 
 What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brief: six stages, two shared parts, three PRs in the order it gives. Jon's next new build (2 and 20 Dec 2026); he said yes to this spec being written and queued, 28 Dec 2026, 18:01.
 - PR 1 waits for "#N approved". While any of the three waits, take HOME-RULED items that touch none of its files.
