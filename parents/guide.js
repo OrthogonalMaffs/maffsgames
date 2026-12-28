@@ -102,6 +102,15 @@
       if (t.parentElement && t.parentElement.classList.contains('table-scroll')) continue;
       var box = document.createElement('div');
       box.className = 'table-scroll';
+      /* A scroll box a keyboard user can reach and scroll (Safari does not focus one by itself): tabindex, a region
+         role and a name from the table's caption, else the heading above it. */
+      box.tabIndex = 0;
+      box.setAttribute('role', 'region');
+      var cap = t.querySelector('caption'), name = cap ? cap.textContent.trim() : '', h = t.previousElementSibling;
+      for (var n = 0; !name && h && n < 6; n++, h = h.previousElementSibling) {
+        if (/^H[1-6]$/.test(h.tagName)) name = h.textContent.trim();
+      }
+      box.setAttribute('aria-label', name ? name + ' (table)' : 'Table');
       t.parentNode.insertBefore(box, t);
       box.appendChild(t);
     }

@@ -2789,6 +2789,7 @@ usually six clues and two blanks (`comic-caper` has four and four); at least two
 - **`wrongLines`** — a room's escalating wrong-entry lines, `{head, body}` objects, indexed by
   `st.wrongs - 1` and clamped so the last repeats. A room without the array gets the original fixed string.
   A misconception hit consumes an index without printing a line, which is intended.
+- **`teacherNotes`** (HOME-NIGHT 2, 28 Dec 2026) — an optional array of plain sentences a room wants its teacher page to say; `teacher.js` shows them once, under the banner, as "Good to know". First user: The Kiln Disaster (the teacher's name for Smudgey, and why a group making only the named mistakes sees fewer of his wrong-entry lines).
 - **`misses`** (COMPASS-ROSE, 3 Dec 2026) — a lock or variant may name further misconceptions beside `miss`, a list of `{value, title, says}`: a wrong setting equal to one gets that line as `near` feedback, with the same penalty, wrong count and `question_answered`; `miss` is matched first, then the first listed, and the draw rules count the values as misconceptions. A lock without it is unchanged. First user: Big School Begins' compass lock (the bearing of the next stop).
 - **Instrument art is dropped set-wide.** Three pictures a room, not six; the engine draws the live control
   and emits no `<img>` at all where a lock has no `art`.

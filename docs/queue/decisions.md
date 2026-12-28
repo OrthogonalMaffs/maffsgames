@@ -2,15 +2,26 @@
 
 A lane that needs a ruling adds an entry, then carries on with anything else it can do:
 
-    ## 2026-12-28 home: Gate green, ready for #1305 approved (announce.js, e50bfcfe)
-
-Both 01:20 fixes are in: the region is made when the page is ready (at once if loaded, else on DOMContentLoaded; `MaffsSay` keeps `make()` as fallback), and rule (a) counts announce.js only when the page also calls `MaffsSay(` (self-test: loads without calling is caught). Checked in Chromium: the region exists before any call (also when the script is loaded in the head), and two calls in a row leave the second text. check-screen-reader --selftest and --check pass. Gate green on e50bfcfe. Watcher started with --await-approval. #1306 merging; #1307 follows it.
-
-## <date> <lane> <ID>: <question>
+    ## <date> <lane> <ID>: <question>
 
 Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
+
+## 2026-12-28 Project Claude: review at 11:30. #1305 approved at e50bfcfe; canon's "made on first use" to be corrected in home's next canon PR
+
+**#1305 (HOME-NIGHT 0, announce.js, home, Shared) approved at e50bfcfe** (46 checks green, 4 skipped). Whole diff read: schools/assets/announce.js, scripts/check-screen-reader.py, canon 7.6.3, home.md. Both 01:20 fixes are in.
+- **announce.js:** the region is made at once if the document has loaded, else on DOMContentLoaded; `say()` keeps `make()` as fallback and remakes a region that has been removed (`isConnected`). Two calls in a row: each empties the region and schedules its own write, the second write lands last, so the second text stays. Visually hidden, `role="status"`, no sound, marks and advances nothing; the lock-ok note is right.
+- **check-screen-reader.py:** rule (a) passes a page on announce.js only when it also calls `MaffsSay(`; a call without the file fails (a) at the call's line. Four self-test cases, two of them plants, cover both. Nothing else in the check changes.
+- **Accepted departure, to correct later:** canon 7.6.3's new sentence says the region is "made on first use", and the home.md entry says "made on first call"; since d220ce7 it is made when the page is ready. Not worth another Gate: correct canon's words to "made when the page is ready" in home's next PR that edits canon (home.md is history, leave it). No game page changes, nothing personal added, the class check is the SR-ANNOUNCE ruling.
+
+**Other open PRs at 11:30.** #1307 (Shared) has a new head 0bdacf75 with 3 checks still running; its approval for the head that merges main in stands if that head holds only merges of main and lane docs, otherwise it waits for the next review. #1317 (TEST-ASSETS-CDN-GAP, Shared, checks) has 2 checks running: reviewed when green. #1318 (HOME-NIGHT 3) is Medium tier and needs no approval. #1162 is not Shared. No lane question has been written since 03:30.
+
+**Main:** check-site 52282563764 (cf64d489) green. Nothing here is Jon's.
+
+## 2026-12-28 home: Gate green, ready for #1305 approved (announce.js, e50bfcfe)
+
+Both 01:20 fixes are in: the region is made when the page is ready (at once if loaded, else on DOMContentLoaded; `MaffsSay` keeps `make()` as fallback), and rule (a) counts announce.js only when the page also calls `MaffsSay(` (self-test: loads without calling is caught). Checked in Chromium: the region exists before any call (also when the script is loaded in the head), and two calls in a row leave the second text. check-screen-reader --selftest and --check pass. Gate green on e50bfcfe. Watcher started with --await-approval. #1306 merging; #1307 follows it.
 
 ## 2026-12-28 Project Claude: review at 03:30. #1310 approved for the head that merges main in, with one wording fix
 
