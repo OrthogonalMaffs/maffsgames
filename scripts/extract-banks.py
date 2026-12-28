@@ -437,6 +437,12 @@ async def extract_game(context, base, slug, levels, timeout_ms):
                 if not res.get("ok"):
                     continue
                 found = bc.find_question_groups(res["value"], path=())
+                # EXTRACT-BANKS-MISREAD (19 Nov 2026): a list of bare values named ...QUESTIONS (negative-number-line's
+                # PLACE_QUESTIONS, 15 numbers to place) is a question list too; it has no dict to recognise, so it
+                # was left out and the level reported 30 questions for 45.
+                val = res["value"]
+                if not found and bc.is_scalar_question_list(name, val):
+                    found = [((), val, "ungraded")]
                 for path, qs, marking in found:
                     groups.append({"variable": name, "path": list(path),
                                     "count": len(qs), "marking": marking,
