@@ -9,8 +9,8 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 ## OVERNIGHT: work a cloud session may do while no one is awake (kept by Project Claude; Jon, 22 Dec 2026, 11:20)
 
 A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from 23 Dec 2026) works down this list. A daytime lane may take these too; whoever starts an item first owns it.
-Order: 1 EXIT-CONTROL (next batch); 2 SCREEN-READER step 2 (next batch of 5-8 games off scripts/screen-reader-warn.json, the pages failing (b) or (c) first; no batch that needs the 45 draft diagram labels, which wait for Project Claude's review). BACK-LINK-CLASS is merged (#1275); ANALYTICS-FIELDS and QUESTION-ID-BUILD have nothing left that a night run can build (27 Dec 2026).
-Rules: Small or Medium items only, from this list only. A batch item (EXIT-CONTROL, SCREEN-READER, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
+Order: 1 FEEDBACK-TEACHES (next batch of 4, then another; Project Claude, 28 Dec 2026); 2 EXIT-CONTROL (next batch); 3 SCREEN-READER step 2 (next batch of 5-8 games off scripts/screen-reader-warn.json, the pages failing (b) or (c) first; no batch that needs the 45 draft diagram labels, which wait for Project Claude's review). BACK-LINK-CLASS is merged (#1275); ANALYTICS-FIELDS and QUESTION-ID-BUILD have nothing left that a night run can build (27 Dec 2026).
+Rules: Small or Medium items only, from this list only. A batch item (FEEDBACK-TEACHES, EXIT-CONTROL, SCREEN-READER, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
 ## In progress (home)
@@ -154,7 +154,18 @@ What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Ter
 - This PR deletes its bank file.
 Done when: the PR is merged and GCSE has 40.
 
-## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-GCSE, before HOME-RULED; Project Claude, 28 Dec 2026)
+## TERRIBLE-ADVICE-CORE: 28 new characters, 12 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-GCSE, before BIGGER-BIT; Project Claude, 28 Dec 2026)
+
+What: add the 28 items in `docs/queue/terrible-advice-core-bank.json.txt` to Terrible Advice's core list, ids ta_core_013 to ta_core_040, by script. Jon read and approved them on 28 Dec 2026, 18:19: his wording is not to be changed. The rules are the Foundation item's.
+- Four are right on purpose (037 Sue, 038 Bernard, 039 Una, 040 Maureen).
+- KEYS: each new item recomputed from its givens. CONCEPT, with a reason: 014 Roland (a higher rate applies only above its line), 027 Quincy (width goes with 1 over root n), 028 Nell (size gives strength, sign gives direction), 029 Stretch (extrapolation). I ran the bank check with these: no findings. 026 Connor keys both ends, 48.04 and 51.96.
+- Every tax, loan and interest figure is given inside its own question on purpose: do not swap in real ones.
+- COUNTS core 40; LEVEL_TOPICS core gains income tax, inflation, depreciation, percentage points, stratified sampling, histograms, box plots, normal distribution, confidence intervals, extrapolation, exponential growth and decay, critical path; roster count (120), comment, /updates/ line; LEDGER-B4-TERRIBLE-ADVICE closes.
+- Phone fit in Aa: follow the ruling given on #1325; never shorten a line to fit.
+- This PR deletes its bank file.
+Done when: the PR is merged and Core has 40.
+
+## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-CORE, before HOME-RULED; Project Claude, 28 Dec 2026)
 
 What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brief: six stages, two shared parts, three PRs in the order it gives. Jon's next new build (2 and 20 Dec 2026); he said yes to this spec being written and queued, 28 Dec 2026, 18:01.
 - PR 1 waits for "#N approved". While any of the three waits, take HOME-RULED items that touch none of its files.
@@ -162,6 +173,22 @@ What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brie
 - `LINES` stays empty and there is no start picture until Jon gives them. Do not write jokes for him.
 - Trim docs/todo.md row INEQUALITIES-GAME as parts merge. PR 3 moves the spec file to docs/history/.
 Done when: all three are merged, main is green, and decisions.md has one line telling Project Claude it is ready for Jon to play.
+
+## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
+
+Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
+- First PR: the list. For each game: width yes or no, layer yes or no, and why not (pointer-placed pages stay held under LARGE-SCREEN-POINTER; retired, withdrawn and forwarding pages are out). Order by answers since September, most played first.
+- Then batches. Skip a game named in an open FEEDBACK-TEACHES claim or PR; come back to it after that merges, so it is measured once.
+- Ruling on the row's open point: a measurement is current only for the layout it measured. A PR that changes a page's layout re-measures that page in the same PR.
+- Both needs measured (normal and Aa), every stage that starts, by measure-large-screen.py; never typed by hand.
+Limits: no game's questions, marking or behaviour. A page that breaks at the wider width in a way its own CSS cannot absorb stays as it is and is listed.
+Done when: check-large-screen.py's NOT_YET holds only listed exceptions.
+
+## PLOT-MIGRATE: Graph Transformer and Gradient Hunter draw with the shared plotter (lane: home; tier: Medium, one game a PR; after BIGGER-BIT PR 1, which changes plot.js; Project Claude, 28 Dec 2026)
+
+What: docs/todo.md row PLOT-MIGRATE (Jon, 27 Nov 2026): where these pages only draw, they draw with schools/assets/plot.js; tapping and dragging stay in the page. y-so-steep is already on it; graph-sketcher waits for its redesign (Sept 2027).
+Limits: every graph shows the same curve, window and marks as before: the verifier compares the drawn curve with the item's own function at 20 points on every item. If plot.js lacks something, it is added to plot.js, not worked round in the page.
+Done when: both are merged and neither has its own axis or curve drawing.
 
 ## HOME-RULED: three jobs Jon has already ruled (lane: home; after BIGGER-BIT, or while one of its PRs waits; one PR each, in this order; Project Claude, 28 Dec 2026)
 
@@ -241,15 +268,49 @@ What: add the 84 tables in `docs/queue/stat-attack-bank.json.txt` to Stat Attack
 - Verifier: 40 a level required; every new item played through the page as the old ones are; the widest new table (six classes, "hours of sleep") fits a 320 px phone.
 - Roster count (120 scenarios, 40 a level), canon's count line, the /updates/ line, and todo row LEDGER-B4-STAT-ATTACK closed.
 - This PR deletes the bank file.
-Limits: no old table changes. GCSE keeps its standard deviation steps in this PR: standard deviation is not in the GCSE Maths content, and whether GCSE should stop at the mean is with Jon. If decisions.md has his answer when you start, do it as a second PR.
+Limits: no old table changes in this PR. GCSE's standard deviation steps go in the next item, STAT-ATTACK-GCSE, not here.
 Done when: merged, main green, 40 at each level.
 
-## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-40, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
+## STAT-ATTACK-GCSE: the GCSE level stops at the mean (lane: cloud; tier: Medium; straight after STAT-ATTACK-40; Project Claude, 28 Dec 2026)
+
+What: standard deviation is not in the DfE GCSE Maths content (data/dfe-gcse-parts.json never names it; S4's spread is range and quartiles). Jon, 28 Dec 2026, 18:18: GCSE stops at the mean ("yes please").
+- GCSE only, the steps become five: 1 modal class, 2 median class, 3 the midpoint column, 4 the fx column, 5 the estimated mean, then the worked solution. Steps 3 and 4 are today's `renderSD_midpoints` and `renderSD_fx`, moved before the mean: they are how a student finds it, and today they come after it. Gone at GCSE: x², fx², variance and standard deviation, and their table columns.
+- Labels: "Question 1 of 5" to "Question 5 of 5" at GCSE; no "Step A" or "Step B" there. Core and Level 4 keep their order, labels and steps exactly.
+- The step list comes from one place per level, not from level checks spread through the render functions. Every GCSE slip costs 5 (`G_COST_Q`), never the SD step's 10.
+- The worked solution at GCSE shows Σfx ÷ Σf with its numbers and the mean, and no standard deviation.
+- G1 to G12 closing lines: keep the mean, cut everything from "with a standard deviation" on, end with a full stop ("The mean exam score is 46.4."). This also settles finding stat-attack-s1-010. G13 to G40 already say only the mean.
+- Student-facing words: the start screen's two lines (:209, :213) are true of all levels, or change with the level picked; the meta, og and data/games.json descriptions say standard deviation is for Core and Level 4; the Method Reference shows no SD formula at GCSE.
+- The `gcse` leaderboard stays: a table is still worth 100 and a run is still 6 tables.
+- Verifier: plays every GCSE table through the five steps to Next; fails if "standard deviation", "variance" or σ appears anywhere at GCSE; Core and Level 4 checks unchanged. Plants: a GCSE closing line with an SD put back; the mean asked before the fx column.
+- Roster row and an /updates/ line: "Stat Attack's GCSE level now stops at the estimated mean, because standard deviation isn't in GCSE Maths."
+Done when: merged and main green.
+
+## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-GCSE, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
 
 Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
 1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
 2. **BOOLEAN-BLITZ-LENGTH.** Jon, 9 Nov 2026: a start-screen choice of 10, 20 or all 42 questions, a leaderboard for each length (SR-22). If the boards need a Firebase rules change, build the rest, write decisions.md and leave the deploy to Jon.
 3. **SIX-PS-SHORT-WRONG.** Jon, 27 Oct 2026: on a short screen, after a wrong answer, shrink or hide the figure so that Next fits; the working is never shortened. Entries leave KNOWN_FAILURES as they pass; that list only shrinks.
+
+## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
+
+Priority: Jon wants the bigger jobs done before 4 Jan 2027 (28 Dec 2026, 18:34).
+What: SR-36 (Jon, 1 Dec 2026): after a wrong answer, the mistake named where the game knows it, then the working; after a right answer, one or two lines of reason, never just "Correct" or the answer again. `docs/audits/feedback-teaches-survey-2026-12-04.md` ranks the 57 listed games that fail, most answered first, with Jon's three rulings (a reason one tap away does not count).
+- Take the next 4 in rank order. Play each first: the survey is from 4 Dec, and a game that passes now is ticked off with no change. Skip estimation-golf and expected-damage (their own items). Skip any game in an open PR of either lane.
+- Claim a batch as EXIT-CONTROL's item says: `FEEDBACK-TEACHES claim <date time>: <slugs>`.
+- The line is computed from the question's own numbers wherever the bank holds them. Where an item needs a written reason, write it plain: short sentences, a method, no jokes. Jon's own lines, characters and comebacks are never changed or moved; the teaching line goes first and his line stays.
+- If the games in a batch share a template (the timed multiple-choice one has at least 4 on the list), fix the template once.
+- Every new line's sums are recomputed by that game's verifier, on every item of the bank, both right and wrong; a plant with one wrong figure is caught.
+- Next still fits the fold after a wrong answer (phone fit decides). The time a pause lasts is the student's: Next, never a timer.
+- This also closes docs/todo.md row WRONG-PAUSE-REASONS as its games are reached. One /updates/ line per PR, naming its games.
+Limits: no question, option, key, score or event changes. If a worked reason shows a key is wrong, stop on that game and write decisions.md.
+Done when: all 57 pass, and the survey file has a dated line saying so.
+
+## KEYPAD-LAST: the last typed-answer games take the shared keypad (lane: cloud; tier: Medium, 2 games a PR; after FEEDBACK-TEACHES' first four batches; Project Claude, 28 Dec 2026)
+
+What: docs/todo.md row 3.21 (Jon, 4 Oct 2026: one shared keypad, MaffsKeypad). Checked 28 Dec: 8 of its games still do not load keypad.js: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, like-terms-collector, percentage-flip, screening-room. (estimation-golf after its own item; glorious-gantt with its rebuild; tax-theft already loads it: check it is used, then take it off the row.)
+Limits: marking stays with MaffsAnswer exactly as it is; a game whose boxes take something the keypad cannot type (an inequality, a word) says so in the PR and keeps its box for that. Phone fit measured with the keypad open, normal and Aa.
+Done when: the row lists only glorious-gantt.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
