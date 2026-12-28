@@ -1,0 +1,916 @@
+{
+ "new": {
+  "year6": [
+   {
+    "q": "About how much is 21 × 6?",
+    "answer": 126,
+    "hint": "21 is very close to 20.",
+    "unit": "",
+    "why": "One way: 20 × 6 = 120. Exactly: 21 × 6 = 126."
+   },
+   {
+    "q": "About how much is 49 × 8?",
+    "answer": 392,
+    "hint": "49 is nearly 50.",
+    "unit": "",
+    "why": "One way: 50 × 8 = 400. Exactly: 49 × 8 = 392."
+   },
+   {
+    "q": "About how much is 298 + 403?",
+    "answer": 701,
+    "hint": "Round each number to the nearest hundred.",
+    "unit": "",
+    "why": "One way: 300 + 400 = 700. Exactly: 298 + 403 = 701."
+   },
+   {
+    "q": "About how much is 612 − 197?",
+    "answer": 415,
+    "hint": "Round each number to the nearest hundred.",
+    "unit": "",
+    "why": "One way: 600 − 200 = 400. Exactly: 612 − 197 = 415."
+   },
+   {
+    "q": "About how much is 99 × 7?",
+    "answer": 693,
+    "hint": "99 is nearly 100.",
+    "unit": "",
+    "why": "One way: 100 × 7 = 700. Exactly: 99 × 7 = 693."
+   },
+   {
+    "q": "About how much is half of 398?",
+    "answer": 199,
+    "hint": "398 is nearly 400.",
+    "unit": "",
+    "why": "One way: 400 ÷ 2 = 200. Exactly: 398 ÷ 2 = 199."
+   },
+   {
+    "q": "Four jumpers cost £29 each. About how much is that altogether, in pounds?",
+    "answer": 116,
+    "hint": "£29 is nearly £30.",
+    "unit": "pounds",
+    "why": "One way: 30 × 4 = 120. Exactly: 29 × 4 = 116."
+   },
+   {
+    "q": "A coach has 52 seats. About how many seats are there on 4 coaches?",
+    "answer": 208,
+    "hint": "52 is close to 50.",
+    "unit": "seats",
+    "why": "One way: 50 × 4 = 200. Exactly: 52 × 4 = 208."
+   },
+   {
+    "q": "A box holds 24 crayons. About how many crayons are in 5 boxes?",
+    "answer": 120,
+    "hint": "24 is nearly 25, and 25s are easy to count.",
+    "unit": "crayons",
+    "why": "One way: 25 × 5 = 125. Exactly: 24 × 5 = 120."
+   },
+   {
+    "q": "A pack holds 48 stickers. About how many stickers are in 5 packs?",
+    "answer": 240,
+    "hint": "48 is nearly 50.",
+    "unit": "stickers",
+    "why": "One way: 50 × 5 = 250. Exactly: 48 × 5 = 240."
+   },
+   {
+    "q": "Two equal stands hold 1,980 people altogether. About how many people does each stand hold?",
+    "answer": 990,
+    "hint": "1,980 is nearly 2,000.",
+    "unit": "people",
+    "why": "One way: 2,000 ÷ 2 = 1,000. Exactly: 1,980 ÷ 2 = 990."
+   },
+   {
+    "q": "A golf hole is 296 m long. Your first shot goes 104 m. About how far is left?",
+    "answer": 192,
+    "hint": "Round both distances to the nearest hundred.",
+    "unit": "m",
+    "why": "One way: 300 − 100 = 200. Exactly: 296 − 104 = 192."
+   },
+   {
+    "q": "The Angel of the North's wings measure 54 m from tip to tip. About how far would you walk, going from tip to tip 9 times?",
+    "answer": 486,
+    "hint": "Round one number down and the other up.",
+    "unit": "m",
+    "why": "One way: 50 × 10 = 500. Exactly: 54 × 9 = 486."
+   },
+   {
+    "q": "The Elizabeth Tower, home of Big Ben, is 96 m tall. About how tall would 3 of them be, stacked up?",
+    "answer": 288,
+    "hint": "96 is nearly 100.",
+    "unit": "m",
+    "why": "One way: 100 × 3 = 300. Exactly: 96 × 3 = 288."
+   },
+   {
+    "q": "A football goal is 7.32 m wide. About how wide are 5 goals side by side?",
+    "answer": 36.6,
+    "hint": "Round 7.32 to the nearest whole number.",
+    "unit": "m",
+    "why": "One way: 7 × 5 = 35. Exactly: 7.32 × 5 = 36.6."
+   },
+   {
+    "q": "About how many days are there in 51 weeks?",
+    "answer": 357,
+    "hint": "51 is close to 50, and there are 7 days in a week.",
+    "unit": "days",
+    "why": "One way: 50 × 7 = 350. Exactly: 51 × 7 = 357."
+   },
+   {
+    "q": "One film lasts 118 minutes and another lasts 93 minutes. About how many minutes is that altogether?",
+    "answer": 211,
+    "hint": "Round each time to the nearest ten.",
+    "unit": "minutes",
+    "why": "One way: 120 + 90 = 210. Exactly: 118 + 93 = 211."
+   },
+   {
+    "q": "A snail travels 5.1 cm every minute. About how far does it go in 8 minutes?",
+    "answer": 40.8,
+    "hint": "5.1 is very close to 5.",
+    "unit": "cm",
+    "why": "One way: 5 × 8 = 40. Exactly: 5.1 × 8 = 40.8."
+   },
+   {
+    "q": "An apple weighs 148 g. About how much do 6 of these apples weigh?",
+    "answer": 888,
+    "hint": "148 is nearly 150.",
+    "unit": "g",
+    "why": "One way: 150 × 6 = 900. Exactly: 148 × 6 = 888."
+   },
+   {
+    "q": "204 sweets are shared equally between 4 people. About how many does each person get?",
+    "answer": 51,
+    "hint": "204 is close to 200.",
+    "unit": "sweets",
+    "why": "One way: 200 ÷ 4 = 50. Exactly: 204 ÷ 4 = 51."
+   }
+  ],
+  "ks3": [
+   {
+    "q": "About how much is 31 × 48?",
+    "answer": 1488,
+    "hint": "Round each number to the nearest ten.",
+    "unit": "",
+    "why": "One way: 30 × 50 = 1,500. Exactly: 31 × 48 = 1,488."
+   },
+   {
+    "q": "About how much is 198 × 21?",
+    "answer": 4158,
+    "hint": "Round each number to 1 significant figure.",
+    "unit": "",
+    "why": "One way: 200 × 20 = 4,000. Exactly: 198 × 21 = 4,158."
+   },
+   {
+    "q": "About how much is 6.1 × 4.9?",
+    "answer": 29.89,
+    "hint": "Round each number to the nearest whole number.",
+    "unit": "",
+    "why": "One way: 6 × 5 = 30. Exactly: 6.1 × 4.9 = 29.89."
+   },
+   {
+    "q": "About how much is 812 ÷ 4?",
+    "answer": 203,
+    "hint": "812 is close to 800.",
+    "unit": "",
+    "why": "One way: 800 ÷ 4 = 200. Exactly: 812 ÷ 4 = 203."
+   },
+   {
+    "q": "About how much is 8,232 ÷ 42?",
+    "answer": 196,
+    "hint": "Round each number to 1 significant figure.",
+    "unit": "",
+    "why": "One way: 8,000 ÷ 40 = 200. Exactly: 8,232 ÷ 42 = 196."
+   },
+   {
+    "q": "About how much is 1,995 + 3,012 + 4,988?",
+    "answer": 9995,
+    "hint": "Round each number to the nearest thousand.",
+    "unit": "",
+    "why": "One way: 2,000 + 3,000 + 5,000 = 10,000. Exactly: 1,995 + 3,012 + 4,988 = 9,995."
+   },
+   {
+    "q": "About how much is 7.1²?",
+    "answer": 50.41,
+    "hint": "7.1 is close to 7, and squaring means times itself.",
+    "unit": "",
+    "why": "One way: 7² = 49. Exactly: 7.1² = 50.41."
+   },
+   {
+    "q": "About how much is 0.52 × 88?",
+    "answer": 45.76,
+    "hint": "0.52 is close to a half.",
+    "unit": "",
+    "why": "One way: 0.5 × 88 = 44. Exactly: 0.52 × 88 = 45.76."
+   },
+   {
+    "q": "About how much is 21% of 400?",
+    "answer": 84,
+    "hint": "21% is close to 20%, and 10% of 400 is 40.",
+    "unit": "",
+    "why": "One way: 20% of 400 = 80. Exactly: 21% of 400 = 84."
+   },
+   {
+    "q": "About how much is 49% of 620?",
+    "answer": 303.8,
+    "hint": "49% is nearly a half.",
+    "unit": "",
+    "why": "One way: 50% of 620 = 310. Exactly: 49% of 620 = 303.8."
+   },
+   {
+    "q": "About how much is 26% of 80?",
+    "answer": 20.8,
+    "hint": "26% is close to a quarter.",
+    "unit": "",
+    "why": "One way: 25% of 80 = 20. Exactly: 26% of 80 = 20.8."
+   },
+   {
+    "q": "About how much is 9.8% of 250 kg?",
+    "answer": 24.5,
+    "hint": "9.8% is nearly 10%.",
+    "unit": "kg",
+    "why": "One way: 10% of 250 = 25. Exactly: 9.8% of 250 = 24.5."
+   },
+   {
+    "q": "A £1 coin is 2.8 mm thick. About how tall is a stack of 52 of them?",
+    "answer": 145.6,
+    "hint": "Round one number up and the other down.",
+    "unit": "mm",
+    "why": "One way: 3 × 50 = 150. Exactly: 2.8 × 52 = 145.6."
+   },
+   {
+    "q": "A £1 coin weighs 8.75 g. About how much do 21 of them weigh?",
+    "answer": 183.75,
+    "hint": "Round one number up and the other down.",
+    "unit": "g",
+    "why": "One way: 9 × 20 = 180. Exactly: 8.75 × 21 = 183.75."
+   },
+   {
+    "q": "Each capsule on the London Eye holds up to 25 people. About how many people fit in 31 capsules?",
+    "answer": 775,
+    "hint": "31 is close to 30.",
+    "unit": "people",
+    "why": "One way: 25 × 30 = 750. Exactly: 25 × 31 = 775."
+   },
+   {
+    "q": "Ben Nevis is 1,345 m high and Scafell Pike is 978 m high. About how much higher is Ben Nevis?",
+    "answer": 367,
+    "hint": "Round 978 to the nearest hundred and 1,345 to the nearest fifty.",
+    "unit": "m",
+    "why": "One way: 1,350 − 1,000 = 350. Exactly: 1,345 − 978 = 367."
+   },
+   {
+    "q": "Yr Wyddfa (Snowdon) is 1,085 m high. About how high would 6 of them be, stacked up?",
+    "answer": 6510,
+    "hint": "Round 1,085 to the nearest hundred.",
+    "unit": "m",
+    "why": "One way: 1,100 × 6 = 6,600. Exactly: 1,085 × 6 = 6,510."
+   },
+   {
+    "q": "The Eiffel Tower is 330 m tall and Blackpool Tower is 158 m tall. About how much taller is the Eiffel Tower?",
+    "answer": 172,
+    "hint": "158 is close to 160.",
+    "unit": "m",
+    "why": "One way: 330 − 160 = 170. Exactly: 330 − 158 = 172."
+   },
+   {
+    "q": "It is 334 steps up to the bell, Big Ben. About how many steps is it to go up and down 3 times?",
+    "answer": 2004,
+    "hint": "Up and down 3 times is 6 trips.",
+    "unit": "steps",
+    "why": "One way: 330 × 6 = 1,980. Exactly: 334 × 6 = 2,004."
+   },
+   {
+    "q": "The Channel Tunnel is 50.5 km long. A train goes through it 19 times. About how far is that?",
+    "answer": 959.5,
+    "hint": "Round one number down and the other up.",
+    "unit": "km",
+    "why": "One way: 50 × 20 = 1,000. Exactly: 50.5 × 19 = 959.5."
+   },
+   {
+    "q": "Estimate the area of a rectangle 8.1 cm by 5.9 cm.",
+    "answer": 47.79,
+    "hint": "Round each length to the nearest whole number, then multiply.",
+    "unit": "cm²",
+    "why": "One way: 8 × 6 = 48. Exactly: 8.1 × 5.9 = 47.79."
+   },
+   {
+    "q": "Estimate the area of a triangle with base 9.8 cm and height 6.1 cm.",
+    "answer": 29.89,
+    "hint": "Round each length, multiply, then halve.",
+    "unit": "cm²",
+    "why": "One way: 10 × 6 ÷ 2 = 30. Exactly: 9.8 × 6.1 ÷ 2 = 29.89."
+   },
+   {
+    "q": "Estimate the perimeter of a rectangle 19.7 m by 11.2 m.",
+    "answer": 61.8,
+    "hint": "Round each length, add them, then double.",
+    "unit": "m",
+    "why": "One way: 2 × (20 + 11) = 62. Exactly: 2 × (19.7 + 11.2) = 61.8."
+   },
+   {
+    "q": "Estimate the volume of a box 4.9 cm by 3.1 cm by 10 cm.",
+    "answer": 151.9,
+    "hint": "Round the first two lengths, then multiply all three.",
+    "unit": "cm³",
+    "why": "One way: 5 × 3 × 10 = 150. Exactly: 4.9 × 3.1 × 10 = 151.9."
+   },
+   {
+    "q": "A car travels at 61 mph for 2.9 hours. About how far does it go?",
+    "answer": 176.9,
+    "hint": "Distance is speed × time. Round both first.",
+    "unit": "miles",
+    "why": "One way: 60 × 3 = 180. Exactly: 61 × 2.9 = 176.9."
+   },
+   {
+    "q": "Tickets cost £19 each. About how much do 41 tickets cost, in pounds?",
+    "answer": 779,
+    "hint": "Round each number to the nearest ten.",
+    "unit": "pounds",
+    "why": "One way: 20 × 40 = 800. Exactly: 19 × 41 = 779."
+   },
+   {
+    "q": "Five golf scores are 47, 52, 49, 54 and 53. Estimate the mean.",
+    "answer": 51,
+    "hint": "Every score is close to the same number.",
+    "unit": "",
+    "why": "Every score is close to 50, so the mean is about 50. Exactly: 255 ÷ 5 = 51."
+   },
+   {
+    "q": "A recipe for 4 people uses 295 g of flour. About how much flour is needed for 12 people?",
+    "answer": 885,
+    "hint": "12 people is 3 times as many as 4.",
+    "unit": "g",
+    "why": "One way: 300 × 3 = 900. Exactly: 295 × 3 = 885."
+   },
+   {
+    "q": "About how many minutes are there in 2.9 hours?",
+    "answer": 174,
+    "hint": "2.9 is nearly 3, and there are 60 minutes in an hour.",
+    "unit": "minutes",
+    "why": "One way: 3 × 60 = 180. Exactly: 2.9 × 60 = 174."
+   },
+   {
+    "q": "One tin of paint covers 12.2 m². About how much do 7 tins cover?",
+    "answer": 85.4,
+    "hint": "Round 12.2 to the nearest whole number.",
+    "unit": "m²",
+    "why": "One way: 12 × 7 = 84. Exactly: 12.2 × 7 = 85.4."
+   },
+   {
+    "q": "A golf course has 9 holes with a mean length of 342 m. About how long is the whole course?",
+    "answer": 3078,
+    "hint": "Total is the mean × the number of holes.",
+    "unit": "m",
+    "why": "One way: 340 × 9 = 3,060. Exactly: 342 × 9 = 3,078."
+   }
+  ],
+  "gcse": [
+   {
+    "q": "Estimate 61.2 × 0.49.",
+    "answer": 29.988,
+    "hint": "Round each number to 1 significant figure.",
+    "unit": "",
+    "why": "One way: 60 × 0.5 = 30. Exactly: 61.2 × 0.49 = 29.988."
+   },
+   {
+    "q": "Estimate (205.2 × 3.9) ÷ 0.5.",
+    "answer": 1600.56,
+    "hint": "Round to 1 significant figure. Dividing by 0.5 doubles.",
+    "unit": "",
+    "why": "One way: 200 × 4 ÷ 0.5 = 1,600. Exactly: 205.2 × 3.9 ÷ 0.5 = 1,600.56."
+   },
+   {
+    "q": "Estimate 812 ÷ 0.4.",
+    "answer": 2030,
+    "hint": "Round 812 to 1 significant figure. Make 0.4 a whole number by multiplying both by 10.",
+    "unit": "",
+    "why": "One way: 800 ÷ 0.4 = 2,000. Exactly: 812 ÷ 0.4 = 2,030."
+   },
+   {
+    "q": "Estimate 19.8 ÷ 0.048.",
+    "answer": 412.5,
+    "hint": "Round to 1 significant figure. Dividing by a small number makes the answer bigger.",
+    "unit": "",
+    "why": "One way: 20 ÷ 0.05 = 400. Exactly: 19.8 ÷ 0.048 = 412.5."
+   },
+   {
+    "q": "Estimate 5.9².",
+    "answer": 34.81,
+    "hint": "5.9 is nearly 6.",
+    "unit": "",
+    "why": "One way: 6² = 36. Exactly: 5.9² = 34.81."
+   },
+   {
+    "q": "Estimate 98².",
+    "answer": 9604,
+    "hint": "98 is nearly 100.",
+    "unit": "",
+    "why": "One way: 100² = 10,000. Exactly: 98² = 9,604."
+   },
+   {
+    "q": "Estimate 10.1³.",
+    "answer": 1030.301,
+    "hint": "10.1 is close to 10.",
+    "unit": "",
+    "why": "One way: 10³ = 1,000. Exactly: 10.1³ = 1,030.301."
+   },
+   {
+    "q": "Estimate (4.9 × 10³) × (2.1 × 10²). Give an ordinary number.",
+    "answer": 1029000,
+    "hint": "Round 4.9 and 2.1, then add the powers of 10.",
+    "unit": "",
+    "why": "One way: 5,000 × 200 = 1,000,000. Exactly: 4,900 × 210 = 1,029,000."
+   },
+   {
+    "q": "Estimate 0.98 × 0.51 × 41.",
+    "answer": 20.4918,
+    "hint": "Round each number to 1 significant figure.",
+    "unit": "",
+    "why": "One way: 1 × 0.5 × 40 = 20. Exactly: 0.98 × 0.51 × 41 = 20.4918."
+   },
+   {
+    "q": "Estimate 0.0199 × 5,050.",
+    "answer": 100.495,
+    "hint": "Round each number to 1 significant figure.",
+    "unit": "",
+    "why": "One way: 0.02 × 5,000 = 100. Exactly: 0.0199 × 5,050 = 100.495."
+   },
+   {
+    "q": "Estimate 19.5% of 610.",
+    "answer": 118.95,
+    "hint": "Round both numbers, then find 10% and double it.",
+    "unit": "",
+    "why": "One way: 20% of 600 = 120. Exactly: 19.5% of 610 = 118.95."
+   },
+   {
+    "q": "A car is worth £8,100. It loses 20% of its value each year. Estimate its value after 2 years, in pounds.",
+    "answer": 5184,
+    "hint": "Losing 20% leaves 80%, so multiply by 0.8 twice.",
+    "unit": "pounds",
+    "why": "One way: 8,000 × 0.8 × 0.8 = 5,120. Exactly: 8,100 × 0.8 × 0.8 = 5,184."
+   },
+   {
+    "q": "Estimate the simple interest, in pounds, on £5,000 at 3.9% a year for 3 years.",
+    "answer": 585,
+    "hint": "Find the interest for one year first, using 4%.",
+    "unit": "pounds",
+    "why": "One way: 5,000 × 4 ÷ 100 × 3 = 600. Exactly: 5,000 × 3.9 ÷ 100 × 3 = 585."
+   },
+   {
+    "q": "The number of people at a match rises from 5,000 to 6,050. Estimate the percentage increase.",
+    "answer": 21,
+    "hint": "Divide the rise by the first number.",
+    "unit": "%",
+    "why": "One way: (6,000 − 5,000) ÷ 5,000 × 100 = 20. Exactly: (6,050 − 5,000) ÷ 5,000 × 100 = 21."
+   },
+   {
+    "q": "£1 buys €1.18. About how many euros do you get for £350?",
+    "answer": 413,
+    "hint": "Round 1.18 to 1 decimal place.",
+    "unit": "euros",
+    "why": "One way: 1.2 × 350 = 420. Exactly: 1.18 × 350 = 413."
+   },
+   {
+    "q": "Estimate the circumference of a circle with diameter 9.9 cm. (π ≈ 3.14)",
+    "answer": 31.086,
+    "hint": "Circumference is π × diameter, and π is a bit more than 3.",
+    "unit": "cm",
+    "why": "One way: 3 × 10 = 30. Exactly: 3.14 × 9.9 = 31.086."
+   },
+   {
+    "q": "The wheel of the London Eye is 120 m across. Estimate the distance around it. (π ≈ 3.14)",
+    "answer": 376.8,
+    "hint": "Circumference is π × diameter, and π is a bit more than 3.",
+    "unit": "m",
+    "why": "One way: 3 × 120 = 360. Exactly: 3.14 × 120 = 376.8."
+   },
+   {
+    "q": "Estimate the area of a circle with radius 10.1 cm. (π ≈ 3.14)",
+    "answer": 320.3114,
+    "hint": "Area is π × radius². Round the radius first.",
+    "unit": "cm²",
+    "why": "One way: 3.14 × 10² = 314. Exactly: 3.14 × 10.1² = 320.3114."
+   },
+   {
+    "q": "Estimate the volume of a cylinder with radius 4.9 cm and height 10 cm. (π ≈ 3.14)",
+    "answer": 753.914,
+    "hint": "Volume is π × radius² × height. Square the radius first.",
+    "unit": "cm³",
+    "why": "One way: 3 × 5² × 10 = 750. Exactly: 3.14 × 4.9² × 10 = 753.914."
+   },
+   {
+    "q": "A football goal is 7.32 m wide and 2.44 m high. Estimate the area of the goal mouth.",
+    "answer": 17.8608,
+    "hint": "Round to numbers you can multiply in your head.",
+    "unit": "m²",
+    "why": "One way: 7 × 2.5 = 17.5. Exactly: 7.32 × 2.44 = 17.8608."
+   },
+   {
+    "q": "The parallel sides of a trapezium are 8.1 cm and 11.9 cm, and its height is 5.1 cm. Estimate its area.",
+    "answer": 51,
+    "hint": "Add the parallel sides, halve, then multiply by the height.",
+    "unit": "cm²",
+    "why": "One way: (8 + 12) ÷ 2 × 5 = 50. Exactly: (8.1 + 11.9) ÷ 2 × 5.1 = 51."
+   },
+   {
+    "q": "A tank is 49 cm by 20 cm by 30 cm. Estimate how many litres it holds. (1 litre = 1,000 cm³)",
+    "answer": 29.4,
+    "hint": "Find the volume in cm³, then divide by 1,000.",
+    "unit": "litres",
+    "why": "One way: 50 × 20 × 30 ÷ 1,000 = 30. Exactly: 49 × 20 × 30 ÷ 1,000 = 29.4."
+   },
+   {
+    "q": "Steel has a density of 7.9 g/cm³. Estimate the mass of a block with volume 51 cm³.",
+    "answer": 402.9,
+    "hint": "Mass is density × volume.",
+    "unit": "g",
+    "why": "One way: 8 × 50 = 400. Exactly: 7.9 × 51 = 402.9."
+   },
+   {
+    "q": "A force of 595 N acts on an area of 0.2 m². Estimate the pressure.",
+    "answer": 2975,
+    "hint": "Pressure is force ÷ area. Dividing by 0.2 is the same as multiplying by 5.",
+    "unit": "N/m²",
+    "why": "One way: 600 ÷ 0.2 = 3,000. Exactly: 595 ÷ 0.2 = 2,975."
+   },
+   {
+    "q": "A train travels 203 km in 2.5 hours. Estimate its average speed.",
+    "answer": 81.2,
+    "hint": "Speed is distance ÷ time.",
+    "unit": "km/h",
+    "why": "One way: 200 ÷ 2.5 = 80. Exactly: 203 ÷ 2.5 = 81.2."
+   },
+   {
+    "q": "The Moon is about 384,400 km away. Estimate how many hours a spacecraft would take to get there at 5,000 km/h.",
+    "answer": 76.88,
+    "hint": "Time is distance ÷ speed. Round the distance to 1 significant figure.",
+    "unit": "hours",
+    "why": "One way: 400,000 ÷ 5,000 = 80. Exactly: 384,400 ÷ 5,000 = 76.88."
+   },
+   {
+    "q": "A car travels 412 miles and does 40 miles to the gallon. Estimate how many gallons it uses.",
+    "answer": 10.3,
+    "hint": "Divide the miles by the miles for each gallon.",
+    "unit": "gallons",
+    "why": "One way: 400 ÷ 40 = 10. Exactly: 412 ÷ 40 = 10.3."
+   },
+   {
+    "q": "On a 1 : 50,000 map, two villages are 6.1 cm apart. Estimate the real distance in metres.",
+    "answer": 3050,
+    "hint": "1 cm on the map is 50,000 cm, which is 500 m.",
+    "unit": "m",
+    "why": "One way: 6 × 50,000 ÷ 100 = 3,000. Exactly: 6.1 × 50,000 ÷ 100 = 3,050."
+   },
+   {
+    "q": "The Elizabeth Tower is 96 m tall. Estimate the height, in centimetres, of a 1 : 200 scale model.",
+    "answer": 48,
+    "hint": "Change the height to centimetres, then divide by 200.",
+    "unit": "cm",
+    "why": "One way: 100 × 100 ÷ 200 = 50. Exactly: 96 × 100 ÷ 200 = 48."
+   },
+   {
+    "q": "The probability that a spinner lands on red is 0.21. Estimate how many reds you expect in 300 spins.",
+    "answer": 63,
+    "hint": "Expected number is probability × number of spins.",
+    "unit": "reds",
+    "why": "One way: 0.2 × 300 = 60. Exactly: 0.21 × 300 = 63."
+   },
+   {
+    "q": "A person takes about 15 breaths a minute. Estimate how many breaths they take in a day.",
+    "answer": 21600,
+    "hint": "There are 60 × 24 minutes in a day, which is about 1,500.",
+    "unit": "breaths",
+    "why": "One way: 15 × 1,500 = 22,500. Exactly: 15 × 60 × 24 = 21,600."
+   }
+  ]
+ },
+ "why_for_existing": [
+  {
+   "level": "year6",
+   "q": "How many days are in a year?",
+   "why": "Most years have 365 days. A leap year has 366."
+  },
+  {
+   "level": "year6",
+   "q": "How many minutes are in an hour?",
+   "why": "An hour is 60 minutes, and a clock face has 60 marks."
+  },
+  {
+   "level": "year6",
+   "q": "How many centimetres are in a metre?",
+   "why": "'Centi' means a hundredth, so 100 centimetres make a metre."
+  },
+  {
+   "level": "year6",
+   "q": "How many hours are in a day?",
+   "why": "The hour hand goes round twice: 2 × 12 = 24."
+  },
+  {
+   "level": "year6",
+   "q": "How many weeks are in a year?",
+   "why": "365 ÷ 7 is a little over 52."
+  },
+  {
+   "level": "year6",
+   "q": "How many seconds are in a minute?",
+   "why": "A minute is 60 seconds."
+  },
+  {
+   "level": "year6",
+   "q": "How many sides does a hexagon have?",
+   "why": "A hexagon has 6 sides. 'Hex' means six."
+  },
+  {
+   "level": "year6",
+   "q": "Roughly how tall is a door in centimetres?",
+   "why": "Most inside doors are close to 2 m tall, and 2 m = 200 cm."
+  },
+  {
+   "level": "year6",
+   "q": "How many months have exactly 30 days?",
+   "why": "April, June, September and November have 30 days: 4 months."
+  },
+  {
+   "level": "year6",
+   "q": "How many grams are in a kilogram?",
+   "why": "'Kilo' means a thousand, so 1 kilogram is 1,000 grams."
+  },
+  {
+   "level": "year6",
+   "q": "How many millilitres are in a litre?",
+   "why": "'Milli' means a thousandth, so 1,000 millilitres make a litre."
+  },
+  {
+   "level": "year6",
+   "q": "How many dots are on a standard die (total of all faces)?",
+   "why": "1 + 2 + 3 + 4 + 5 + 6 = 21."
+  },
+  {
+   "level": "ks3",
+   "q": "Round 3,847 to the nearest hundred.",
+   "why": "3,847 is between 3,800 and 3,900. The tens digit is 4, so it rounds down to 3,800."
+  },
+  {
+   "level": "ks3",
+   "q": "What is 15% of 200?",
+   "why": "10% of 200 is 20 and 5% is 10, so 15% is 30."
+  },
+  {
+   "level": "ks3",
+   "q": "Estimate the number of seconds in one day.",
+   "why": "60 × 60 = 3,600 seconds in an hour, and 3,600 × 24 = 86,400."
+  },
+  {
+   "level": "ks3",
+   "q": "Estimate √50 to 1 decimal place.",
+   "why": "7² = 49, so √50 is just above 7. It is 7.07..., which rounds to 7.1."
+  },
+  {
+   "level": "ks3",
+   "q": "How many millimetres in 3.5 metres?",
+   "why": "1 metre is 1,000 mm, so 3.5 × 1,000 = 3,500."
+  },
+  {
+   "level": "ks3",
+   "q": "If 8 pencils cost 96p, what does 1 pencil cost in pence?",
+   "why": "96 ÷ 8 = 12, so each pencil costs 12p."
+  },
+  {
+   "level": "ks3",
+   "q": "A car travels at 60 mph. How many miles in 30 minutes?",
+   "why": "30 minutes is half an hour, and half of 60 miles is 30 miles."
+  },
+  {
+   "level": "ks3",
+   "q": "Estimate the area of a rectangle 7 cm × 9 cm.",
+   "why": "Area is length × width: 7 × 9 = 63."
+  },
+  {
+   "level": "ks3",
+   "q": "A bag of 12 apples weighs about 1.8 kg. Estimate the weight of one apple in grams.",
+   "why": "1.8 kg is 1,800 g, and 1,800 ÷ 12 = 150."
+  },
+  {
+   "level": "gcse",
+   "q": "Round 0.004857 to 2 significant figures.",
+   "why": "The first two significant figures are 4 and 8. The next digit is 5, so 0.004857 rounds up to 0.0049."
+  },
+  {
+   "level": "gcse",
+   "q": "Estimate 23% of 840.",
+   "why": "20% of 840 is 168 and 3% is 25.2. Together that is 193.2."
+  },
+  {
+   "level": "gcse",
+   "q": "Estimate the number of heartbeats in a year (assume 70 bpm).",
+   "why": "70 × 60 × 24 × 365 = 36,792,000. One way to get close: 70 × 60 × 25 × 365 is about 38 million."
+  },
+  {
+   "level": "gcse",
+   "q": "Estimate ∛125.",
+   "why": "5 × 5 × 5 = 125, so ∛125 = 5."
+  },
+  {
+   "level": "gcse",
+   "q": "Convert 75 mph to km/h (1 mile ≈ 1.6 km).",
+   "why": "75 × 1.6 = 120."
+  },
+  {
+   "level": "gcse",
+   "q": "A recipe serves 4 and needs 320g flour. How much flour for 7 people?",
+   "why": "320 ÷ 4 = 80 g for each person, and 80 × 7 = 560."
+  },
+  {
+   "level": "gcse",
+   "q": "A tap fills a 90-litre bath at 6 litres/minute. How long in minutes?",
+   "why": "90 ÷ 6 = 15."
+  },
+  {
+   "level": "gcse",
+   "q": "Estimate the area of a circle with radius 7 cm. (π ≈ 3.14)",
+   "why": "3.14 × 7² = 3.14 × 49 = 153.86. One way to get close: 3 × 50 = 150."
+  },
+  {
+   "level": "gcse",
+   "q": "A factory makes 840 items per hour. Estimate output over a 7.5-hour shift.",
+   "why": "840 × 7.5 = 6,300. One way: 800 × 7.5 = 6,000."
+  },
+  {
+   "level": "alevel",
+   "q": "Give the value of e to 4 significant figures.",
+   "why": "e = 2.71828..., which is 2.718 to 4 significant figures."
+  },
+  {
+   "level": "alevel",
+   "q": "Estimate the gradient of y = x³ at x = 3 by first principles: (f(3 + h) − f(3)) ÷ h with h = 0.001. Give your answer to 3 decimal places.",
+   "why": "(3.001³ − 27) ÷ 0.001 = 27.009001, so 27.009. As h gets smaller this gets closer to 3 × 3² = 27."
+  },
+  {
+   "level": "alevel",
+   "q": "Estimate ∫₀¹ x² dx using the trapezium rule with 2 strips.",
+   "why": "h = 0.5, so the area is 0.25 × (0 + 2 × 0.25 + 1) = 0.375. The exact integral is ⅓: the curve bends upwards, so the trapezia overestimate."
+  },
+  {
+   "level": "alevel",
+   "q": "Give ln(10) to 2 decimal places.",
+   "why": "ln 10 = ln 2 + ln 5 ≈ 0.693 + 1.609 = 2.30."
+  },
+  {
+   "level": "alevel",
+   "q": "Estimate the speed (m/s) of sound in air at 20°C (≈ 343 m/s).",
+   "why": "Sound travels at about 343 m/s in air at 20 °C."
+  },
+  {
+   "level": "alevel",
+   "q": "A geometric series has a = 3, r = 0.5. Estimate the sum to infinity.",
+   "why": "S∞ = a ÷ (1 − r) = 3 ÷ 0.5 = 6."
+  },
+  {
+   "level": "alevel",
+   "q": "Estimate sin(30°) as a decimal.",
+   "why": "sin 30° is exactly ½, from half an equilateral triangle."
+  },
+  {
+   "level": "alevel",
+   "q": "A sphere has radius 4 cm. Estimate its volume to the nearest whole number. (V = 4/3πr³)",
+   "why": "4/3 × π × 4³ = 268.08..., which is 268 to the nearest whole number."
+  },
+  {
+   "level": "alevel",
+   "q": "Estimate the value of 8^(2/3).",
+   "why": "The cube root of 8 is 2, and 2² = 4."
+  },
+  {
+   "level": "level4",
+   "q": "Estimate the RMS value of a sinusoidal wave with peak voltage 325 V.",
+   "why": "325 ÷ √2 = 229.8 V. That is why 230 V mains has a peak near 325 V."
+  },
+  {
+   "level": "level4",
+   "q": "A steel rod of length 2 m expands by 0.0024 m when heated 100°C. Estimate the coefficient of linear expansion (×10⁻⁶ /°C).",
+   "why": "α = 0.0024 ÷ (2 × 100) = 0.000012, which is 12 × 10⁻⁶ per °C."
+  },
+  {
+   "level": "level4",
+   "q": "Estimate the frequency (Hz) of a wave with velocity 340 m/s and wavelength 0.5 m.",
+   "why": "f = v ÷ λ = 340 ÷ 0.5 = 680 Hz."
+  },
+  {
+   "level": "level4",
+   "q": "A simply supported beam of length 4 m has a UDL of 5 kN/m. Estimate the maximum bending moment at mid-span (kNm).",
+   "why": "M = wL² ÷ 8 = 5 × 4² ÷ 8 = 10 kNm."
+  },
+  {
+   "level": "level4",
+   "q": "Estimate the capacitive reactance (Ω) of a 100μF capacitor at 50 Hz.",
+   "why": "Xc = 1 ÷ (2π × 50 × 100 × 10⁻⁶) = 31.8 Ω."
+  },
+  {
+   "level": "level4",
+   "q": "An object falls from rest. Estimate the velocity (m/s) after 3 seconds (g = 9.81 m/s²).",
+   "why": "v = u + at = 0 + 9.81 × 3 = 29.43 m/s."
+  },
+  {
+   "level": "level4",
+   "q": "Estimate the efficiency (%) of a motor with input power 500 W and output power 375 W.",
+   "why": "375 ÷ 500 × 100 = 75%."
+  },
+  {
+   "level": "level4",
+   "q": "A cylinder has diameter 60 mm and length 200 mm. Estimate its volume in cm³.",
+   "why": "r = 3 cm and h = 20 cm, so V = π × 3² × 20 = 565.49 cm³."
+  },
+  {
+   "level": "level4",
+   "q": "Estimate the thermal resistance (K/W) of a 0.1 m thick brick wall, area 2 m², thermal conductivity 0.6 W/mK.",
+   "why": "R = 0.1 ÷ (0.6 × 2) = 0.0833 K/W."
+  }
+ ],
+ "replace": [
+  {
+   "level": "year6",
+   "old_q": "How many players are on a football team?",
+   "new": {
+    "q": "About how much is 41 × 5?",
+    "answer": 205,
+    "hint": "41 is close to 40.",
+    "unit": "",
+    "why": "One way: 40 × 5 = 200. Exactly: 41 × 5 = 205."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many teeth does an adult have?",
+   "new": {
+    "q": "About how much is 503 − 298?",
+    "answer": 205,
+    "hint": "Round each number to the nearest hundred.",
+    "unit": "",
+    "why": "One way: 500 − 300 = 200. Exactly: 503 − 298 = 205."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many legs does a spider have?",
+   "new": {
+    "q": "A book has 196 pages. You have read half of it. About how many pages is that?",
+    "answer": 98,
+    "hint": "196 is nearly 200.",
+    "unit": "pages",
+    "why": "One way: 200 ÷ 2 = 100. Exactly: 196 ÷ 2 = 98."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many bones are in the human body?",
+   "new": {
+    "q": "A bag of sand weighs 24 kg. About how much do 4 bags weigh?",
+    "answer": 96,
+    "hint": "24 is nearly 25.",
+    "unit": "kg",
+    "why": "One way: 25 × 4 = 100. Exactly: 24 × 4 = 96."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many slices are in a typical large pizza?",
+   "new": {
+    "q": "A swimming pool is 25 m long. About how far do you swim in 39 lengths?",
+    "answer": 975,
+    "hint": "39 is nearly 40.",
+    "unit": "m",
+    "why": "One way: 25 × 40 = 1,000. Exactly: 25 × 39 = 975."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many letters are in the English alphabet?",
+   "new": {
+    "q": "Each step on a staircase is 21 cm high. About how high are 9 steps?",
+    "answer": 189,
+    "hint": "21 is close to 20.",
+    "unit": "cm",
+    "why": "One way: 20 × 9 = 180. Exactly: 21 × 9 = 189."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many continents are there?",
+   "new": {
+    "q": "A packet holds 102 sheets of paper. About how many sheets are in 7 packets?",
+    "answer": 714,
+    "hint": "102 is close to 100.",
+    "unit": "sheets",
+    "why": "One way: 100 × 7 = 700. Exactly: 102 × 7 = 714."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "Roughly how many pupils are in a typical school class?",
+   "new": {
+    "q": "297 beads are shared equally between 3 necklaces. About how many beads go on each one?",
+    "answer": 99,
+    "hint": "297 is nearly 300.",
+    "unit": "beads",
+    "why": "One way: 300 ÷ 3 = 100. Exactly: 297 ÷ 3 = 99."
+   }
+  }
+ ]
+}

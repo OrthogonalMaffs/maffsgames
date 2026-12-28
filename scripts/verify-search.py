@@ -240,6 +240,16 @@ def check_page(br, base, which, sources, out, report=None):
         if (which == 'portal' and not titled) or (titled and TITLE_QUERY not in titles[0].lower()):
             out.append('%s: %r should list a title match first, lists %s' % (which, TITLE_QUERY, titles[:3]))
         # Clearing the search puts the page's own order back.
+        if which == 'portal':
+            # A typed search is reported once as 'search'; emptying it is reported once as 'reset' (PORTAL-RESET-TRIGGER).
+            page.evaluate('window.__ev.length = 0')
+            search(page, which, 'ratio')
+            page.wait_for_timeout(1300)
+            search(page, which, '')
+            page.wait_for_timeout(1300)
+            trig = page.evaluate("window.__ev.filter(e => e[0] === 'filter_applied').map(e => e[1].trigger)")
+            if trig != ['search', 'reset']:
+                out.append("portal: typing a search then emptying it should report 'search' then 'reset', got %s" % trig)
         search(page, which, '')
         if which == 'essentials' and page.evaluate(slugs, [cfg['cards']]) != as_loaded:
             out.append('%s: clearing the search does not restore the order of the cards' % which)
@@ -284,6 +294,8 @@ def plants():
     drop = lambda src: pc.apply_re_plant(src, r'(<a\b[^>]*better-value/[^>]*?)\s+data-keywords="[^"]*"', r'\1',
                                          'better-value card without data-keywords', count=0)
     return [
+        ("a cleared search is reported as 'search' again", lambda: {'portal': pc.apply_plant(
+            portal, "reportFilter(cleared ? 'reset' : 'search');", "reportFilter('search');", 'reset trigger removed')}),
         ('the matcher ignores data-keywords', lambda: {'search.js': pc.apply_plant(
             js, "var kw = (card.getAttribute && card.getAttribute('data-keywords')) || '';", "var kw = '';",
             'matcher ignores data-keywords')}),

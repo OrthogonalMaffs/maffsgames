@@ -46,6 +46,10 @@ window.ROOM = {
   brief: 'The kiln was already loaded and already programmed. It was only waiting for the lid. Now the countdown ' +
          'is running, your portfolios are inside, and the only safe way to stop it is the cancel code. Three ' +
          'locks on the controller, and IT left their paperwork all over the room.',
+  teacherNotes: [
+    'Smudgey is Mr Stephen Mudge, the Art teacher; the room uses the name his pupils use for him.',
+    'A group that makes only the mistakes the room names (the wrong answer to expect in the table) sees fewer of Smudgey\u2019s lines about wrong settings than a group making other mistakes. A named mistake gets its own feedback instead of the next line, so those lines are skipped by design.'
+  ],
   stakes: 'Smudgey hits the emergency stop. &ldquo;Soggy we can dry out. Ash we can&rsquo;t.&rdquo;',
   win: 'The controller beeps twice and the countdown clears. The lid comes up. Cold clay, and every portfolio dry.',
 
@@ -279,20 +283,20 @@ window.ROOM = {
           "quot": 19
         },
         {
-          "a": 2,
-          "b": 48,
-          "c": 2,
-          "answer": 26,
-          "miss": 25,
-          "quot": 24
-        },
-        {
           "a": 40,
           "b": 20,
           "c": 2,
           "answer": 50,
           "miss": 30,
           "quot": 10
+        },
+        {
+          "a": 20,
+          "b": 12,
+          "c": 2,
+          "answer": 26,
+          "miss": 16,
+          "quot": 6
         },
         {
           "a": 35,

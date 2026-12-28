@@ -5291,6 +5291,16 @@ Moved by SCREEN-READER (fifth batch), 27 Dec 2026 (the finished part of the row)
 
 | SCREEN-READER | done: complex-converter, higher-power (cards work from the keyboard, marking announced, maths named by MATH-NAMES). |
 
+Moved by HOME-NIGHT 2 (escape-room teacher pages), 28 Dec 2026 (the finished parts):
+
+| SCROLL-BOX-FOCUS | SCROLL-BOX-FOCUS — the .tt-scroll and .table-scroll boxes from #721 are not keyboard-focusable in Safari; add tabindex="0" (and an aria-label naming the table) where the wrapper is created (teacher.js, guide.js). (Project Claude's review of #721, 10 Nov 2026.) | home lane |
+
+41. **TEST-ESCAPE-RATING-UNHIDE** — scripts/test-escape-rating.py still hides the teacher tables before measuring; since #721 they scroll in their own box, so the hiding can go. (Code Claude, #722, 10 Nov 2026.) Owner: home lane.
+
+KILN-FOLLOW-UPS (1) and (2), moved word for word from the row: (1) **Name him.** Add Mr Stephen Mudge's real name to the teacher page alongside "Smudgey", so a teacher opening it cold isn't confused (the name is only in `escape-rooms/kiln-disaster/room.js:43`'s hook, which `teacher.js` does not show). (2) **Add the explanation.** Document on the teacher page (not just canon §11.3) that a group hitting only named misconceptions skips some of Smudgey's wrong-entry lines by design.
+Moved by HOME-NIGHT 1 (PORTAL-RESET-TRIGGER), 28 Dec 2026 (the whole row):
+
+- **PORTAL-RESET-TRIGGER** — `trigger: 'reset'`: **RULED 29 Sep 2026 (Jon): fire it on a cleared search.** Not yet built — wire `reportFilter('reset')` (or equivalent) into whatever clears the portal search box. On 11 Nov 2026 `index.html` calls `reportFilter` only with 'fresh', 'level', 'topic' and 'search' (`:3380`–`:3507`), and `.claude/rules/analytics.md` still calls `reset` reserved. Owner: home lane (portal).
 Moved by SCREEN-READER (batch 6), 28 Dec 2026 (the finished part of the row):
 
 | SCREEN-READER | done: batch 6 (split-it, proof-builder, fraction-equivalence): native buttons, named answer boxes, marks announced. |
@@ -5304,5 +5314,9 @@ Batch 8, 27 Dec 2026: fermi-lab (`questions_correct` counts the final estimates 
 Moved by EXIT-CONTROL (twenty-second batch), 28 Dec 2026 (the finished part of the row):
 
 | IN-PLAY-EXIT-GAP | done: boolean-blitz, truth-will-set-you-free (28 Dec 2026); the shared stage-exit control in the header row (`data-game="#questionArea"`, no HUD), each page's back link `class="home-btn back-link"` so stage-exit.js and site-nav.js see it (EXIT-CONTROL-HOME-BTN), its own `exitGame` back to the start screen with nothing recorded; in play on a phone the header title is hidden and Aa's header text is smaller, so no header is taller than main's and none scrolls sideways at 320; truth-will-set-you-free keeps its "← Home" label (`data-home-label`). |
+
+Moved by HOME-NIGHT 3 (the Kiln lock), 28 Dec 2026 (the last part of the row; the rest is above):
+
+| KILN-FOLLOW-UPS | **The Kiln Disaster's follow-up, RULED 29 Sep 2026 (Jon); (1) and (2) done 28 Dec 2026 (HOME-NIGHT 2), still owed: (3) Set a floor on `a`.** Constrain the check-value lock generator so no future variant lands as lopsided as "2 + 48 ÷ 2" (`scripts/gen-escape-variants.py:638`; that variant is still in `room.js`). | home lane (the shared variant generator) |
 
 | TEST-ASSETS-CDN-GAP | **Some checks still fetch KaTeX from the public CDN**, so a CDN that does not answer turns their Gate red on any PR (#1313, 28 Dec 2026, docs only: `katex is not defined` in Tier 4 layer A, games never ending in the teacher-line check). `scripts/check-teacher-invite.py` and `scripts/extract-banks.py` open pages with no offline route; `gen-six-ps.py` was fixed the same way in #1310. Owed: one search for every script that opens a page without `bank_common.offline`, fixed at that shared layer, with a check that keeps it so. | Cloud lane, Medium | **Done 28 Dec 2026 (cloud):** importing bank_common now gives every browser the pinned KaTeX and Chromium cannot resolve the CDN; 33 scripts gained the import; test-offline-routes.py refuses a script without it.
