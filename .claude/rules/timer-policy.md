@@ -15,6 +15,10 @@ given it a countdown; Jon ruled a visible count-up that feeds the score instead)
 the resit strand's pattern; the clock stops while feedback shows, so reading a worked example costs
 nothing).
 
+Also in this group: **Whose Side Are You On?** (added 28 Dec 2026, WHOSE-SIDE-TIMER-LINE, written from the code): a
+visible count-up that stops while feedback shows and only feeds the score; no lives and no countdown; a faster right
+answer scores more (`100 / (1 + 0.15 ln(1 + seconds))`, at least 1), and a slow right answer is still right.
+
 ## Hidden Count-Up
 Timer runs silently, no score multiplier, time shown on results screen only.
 
