@@ -449,7 +449,7 @@
     lin('taxi', 'taxi fare', 'A taxi charges a fixed fee and then a price for each mile.', 4, 3, 'd', 'C', 'miles', '£', range(0, 6), money, [1, 2], 9.2);
     lin('hire', 'hire cost', 'A shop hires out a carpet cleaner for a fixed fee and then a price for each day.', 20, 10, 't', 'C', 'days', '£', range(0, 6), money, [1, 10], 9.4);
     lin('hire', 'hire cost', 'A shop hires out a floor sander for a fixed fee and then a price for each day.', 30, 15, 't', 'C', 'days', '£', range(0, 6), money, [1, 10], 9.6);
-    lin('hire', 'hire cost', 'A firm hires out a van for a fixed fee and then a price for each day.', 40, 20, 't', 'C', 'days', '£', range(0, 6), money, [1, 20], 9.8);
+    lin('hire', 'hire cost', 'A firm hires out a van for a fixed fee and then a price for each day.', 40, 20, 't', 'C', 'days', '£', range(0, 6), money, [1, 20], 9.7);   // the last number is only the difficulty order
     return out;
   }
 

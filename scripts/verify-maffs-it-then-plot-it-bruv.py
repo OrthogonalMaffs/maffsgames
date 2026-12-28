@@ -586,7 +586,7 @@ def play(page, errs, size, stages, out, info, touch, aa=False):
                     out.append('%s: a choice question without three options' % where)
                 page.evaluate('([v]) => document.querySelectorAll(".opt")[v].click()', [(ro['right'] + 1) % 3 if read_wrong else ro['right']])
             else:
-                typed = ro['ans'] + 3 if read_wrong else ro['ans']
+                typed = ro['ans'] + max(3, 2 * ro['tol'] + 1) if read_wrong else ro['ans']   # outside the half square either side
                 if not read_wrong and q % 2:
                     typed = ro['ans'] + ro['tol']          # the edge of the interval is right
                 if not read_wrong and q == 4:
