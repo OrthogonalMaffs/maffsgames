@@ -241,10 +241,24 @@ What: add the 84 tables in `docs/queue/stat-attack-bank.json.txt` to Stat Attack
 - Verifier: 40 a level required; every new item played through the page as the old ones are; the widest new table (six classes, "hours of sleep") fits a 320 px phone.
 - Roster count (120 scenarios, 40 a level), canon's count line, the /updates/ line, and todo row LEDGER-B4-STAT-ATTACK closed.
 - This PR deletes the bank file.
-Limits: no old table changes. GCSE keeps its standard deviation steps in this PR: standard deviation is not in the GCSE Maths content, and whether GCSE should stop at the mean is with Jon. If decisions.md has his answer when you start, do it as a second PR.
+Limits: no old table changes in this PR. GCSE's standard deviation steps go in the next item, STAT-ATTACK-GCSE, not here.
 Done when: merged, main green, 40 at each level.
 
-## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-40, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
+## STAT-ATTACK-GCSE: the GCSE level stops at the mean (lane: cloud; tier: Medium; straight after STAT-ATTACK-40; Project Claude, 28 Dec 2026)
+
+What: standard deviation is not in the DfE GCSE Maths content (data/dfe-gcse-parts.json never names it; S4's spread is range and quartiles). Jon, 28 Dec 2026, 18:18: GCSE stops at the mean ("yes please").
+- GCSE only, the steps become five: 1 modal class, 2 median class, 3 the midpoint column, 4 the fx column, 5 the estimated mean, then the worked solution. Steps 3 and 4 are today's `renderSD_midpoints` and `renderSD_fx`, moved before the mean: they are how a student finds it, and today they come after it. Gone at GCSE: x², fx², variance and standard deviation, and their table columns.
+- Labels: "Question 1 of 5" to "Question 5 of 5" at GCSE; no "Step A" or "Step B" there. Core and Level 4 keep their order, labels and steps exactly.
+- The step list comes from one place per level, not from level checks spread through the render functions. Every GCSE slip costs 5 (`G_COST_Q`), never the SD step's 10.
+- The worked solution at GCSE shows Σfx ÷ Σf with its numbers and the mean, and no standard deviation.
+- G1 to G12 closing lines: keep the mean, cut everything from "with a standard deviation" on, end with a full stop ("The mean exam score is 46.4."). This also settles finding stat-attack-s1-010. G13 to G40 already say only the mean.
+- Student-facing words: the start screen's two lines (:209, :213) are true of all levels, or change with the level picked; the meta, og and data/games.json descriptions say standard deviation is for Core and Level 4; the Method Reference shows no SD formula at GCSE.
+- The `gcse` leaderboard stays: a table is still worth 100 and a run is still 6 tables.
+- Verifier: plays every GCSE table through the five steps to Next; fails if "standard deviation", "variance" or σ appears anywhere at GCSE; Core and Level 4 checks unchanged. Plants: a GCSE closing line with an SD put back; the mean asked before the fx column.
+- Roster row and an /updates/ line: "Stat Attack's GCSE level now stops at the estimated mean, because standard deviation isn't in GCSE Maths."
+Done when: merged and main green.
+
+## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-GCSE, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
 
 Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
 1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
