@@ -70,6 +70,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+SCREEN-READER claim 2026-12-28 03:45 (overnight run): seven-bridges, constructions-lab, expectation-station, differentiation-duel, integration-duel, index-laws
 
 
 ## LIGHT-RECHECK: a waiting PR is not sent round the whole Gate for a check that takes seconds (lane: cloud; tier: Shared, a Gate file; FIRST after CHECKOUT-STALL)
