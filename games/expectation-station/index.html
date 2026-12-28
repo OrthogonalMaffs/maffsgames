@@ -118,7 +118,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 /* Interpretation cards */
 .interp-cards{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
-.interp-card{padding:16px 20px;border-radius:10px;border:2px solid var(--border);background:var(--surface);font-size:14px;line-height:1.6;cursor:pointer;transition:all 0.15s;color:var(--text)}
+.interp-card{display:block;width:100%;font:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;padding:16px 20px;border-radius:10px;border:2px solid var(--border);background:var(--surface);font-size:14px;line-height:1.6;cursor:pointer;transition:all 0.15s;color:var(--text)}
 .interp-card:hover{border-color:var(--teal);background:var(--teal-dim)}
 .interp-card.selected-interp{border-color:var(--teal);background:var(--teal-dim)}
 .interp-card.correct-interp{border-color:var(--correct);background:var(--green-dim);color:var(--correct)}
@@ -340,7 +340,8 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
     <button class="check-btn" id="checkStage3" onclick="checkStage3()" disabled>Check Interpretation</button>
   </div>
 
-  <div class="stage-feedback" id="stageFeedback"></div>
+  <!-- SCREEN-READER: the live region is a wrapper that is always rendered; the message inside is display:none until shown -->
+  <div aria-live="polite"><div class="stage-feedback" id="stageFeedback"></div></div>
   <div class="explanation-panel" id="explanationPanel">
     <div class="explanation-title">Explanation</div>
     <div class="explanation-text" id="explanationText"></div>
@@ -747,7 +748,7 @@ function renderStage1() {
         // A cell written in terms of k shows its expression ("2k = ?"), so the student knows which multiple of k it
         // is: with "?" alone, other tiles fit the table (expectation-station-s1-001).
         const blank = /k/.test(String(r.p)) ? formatP(r.p) + ' = ?' : '?';
-        return '<td class="missing" id="cell_' + i + '" onclick="selectCell(' + i + ')">' +
+        return '<td class="missing" id="cell_' + i + '" tabindex="0" onclick="selectCell(' + i + ')">' +
           (filledCells[i] !== undefined ? filledCells[i] : blank) + '</td>';
       }
     }).join('') + '</tr>';
@@ -772,6 +773,15 @@ function renderStage1() {
   document.getElementById('checkStage1').style.display = '';
   document.getElementById('sumWarning').classList.remove('show');
 }
+
+// SCREEN-READER: a missing table cell and an E(X) slot are chosen with Enter or Space, as with a click.
+document.addEventListener('keydown', ev => {
+  const t = ev.target;
+  if (!t || !t.matches || !t.matches('td.missing, .ex-slot')) return;
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  ev.preventDefault();
+  t.click();
+});
 
 function selectCell(idx) {
   document.querySelectorAll('.missing').forEach(c => c.classList.remove('selected-cell'));
@@ -945,6 +955,7 @@ function renderStage2() {
     } else {
       slot.textContent = '?';
     }
+    slot.tabIndex = 0;   // SCREEN-READER: reachable by Tab; Enter or Space selects it (the keydown listener below)
     slot.addEventListener('click', () => selectSlot(i));
     line.appendChild(slot);
     formula.appendChild(line);
@@ -1117,14 +1128,17 @@ function renderStage3() {
   currentQ._shuffledInterps = shuffledInterps;
 
   shuffledInterps.forEach((interp, i) => {
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'interp-card';
+    card.setAttribute('aria-pressed', 'false');
     card.textContent = interp.text;
     card.id = 'interp_' + i;
     card.addEventListener('click', () => {
       if (card.classList.contains('disabled-interp')) return;
-      document.querySelectorAll('.interp-card').forEach(c => c.classList.remove('selected-interp'));
+      document.querySelectorAll('.interp-card').forEach(c => { c.classList.remove('selected-interp'); c.setAttribute('aria-pressed', 'false'); });
       card.classList.add('selected-interp');
+      card.setAttribute('aria-pressed', 'true');
       selectedInterp = i;
       document.getElementById('checkStage3').disabled = false;
     });
