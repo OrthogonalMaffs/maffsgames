@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -145,7 +145,7 @@ body {
 /* MAIN GAME LAYOUT */
 .game-container {
   display: none;
-  max-width: 640px;
+  max-width: var(--game-width);
   margin: 0 auto;
   padding: 28px 24px 64px;
 }
