@@ -11,6 +11,9 @@
  *   MaffsPlotIt.cellSlips(item, i)        [{v, name, line}]: the values a named slip gives in the item's table cell i
  *   MaffsPlotIt.cellWorked(item, i)       the working for cell i, as one line of text with TeX between the § marks
  *   MaffsPlotIt.readOk(item, n)           true when the number n lies in the read-off's accepted interval (lo to hi)
+ *   MaffsPlotIt.scale(item)               [gx, gy]: what one square is worth along and up
+ *   MaffsPlotIt.tapOk(item, x, y, p)      true when the crossing p = [a, b] is a right place for the table point (x, y)
+ *   MaffsPlotIt.tapSlip(item, x, y, p)    'swapped' | 'square' | '' for a crossing that is not right for (x, y)
  *
  * An item: {
  *   key, stage, kind, difficulty,
@@ -19,7 +22,9 @@
  *   xv, yv, xu, yu,           the variable letters and their units (the units are '' for a pure graph)
  *   ctx?,                     { title, line }: the real-life story, stage 4
  *   xs, ys, given,            the table: the x values, each y, and the indices of the y values the table gives
- *   win: { x: [a, b], y: [c, d] },   whole numbers: the grid is 1 and the points are at its crossings
+ *   win: { x: [a, b], y: [c, d] },   the grid's ends, each a whole number of squares
+ *   sc?: [gx, gy],             what one square is worth on each axis (1, 2, 5, 10, 20 or 50); absent: 1 and 1. Every
+ *                              table x is on a grid line; a y may fall between lines (PLOT-SCALE, Jon, 27 Dec 2026)
  *   ro: { kind, ask, ans, tol, lo, hi, unit }  or  { kind: 'choice', ask, options: [...], right }   the one read-off
  * }
  * Text with a pair of § marks holds TeX between them.
@@ -131,7 +136,7 @@
     if (fn.t === 'rec') return '§' + w + ' = \\frac{' + texNum(fn.k) + '}{' + xs + '} = ' + texNum(y) + '§';
     var ts = powers(fn, x), sub = '', vals = '';
     ts.forEach(function (t, n) {
-      var a = Math.abs(t.c), neg = t.c < 0;
+      var a = Math.abs(t.c) / (fn.den > 2 ? fn.den : 1), neg = t.c < 0;
       var base = t.p === 0 ? '' : (t.p === 1 ? xs : xs + '^' + t.p);
       var term = t.p === 0 ? String(a) : (a === 1 ? '' : String(a)) + (a === 1 || fn.den === 2 ? '' : '') + base;
       if (t.p > 0 && a !== 1) term = a + '\\times ' + base;
@@ -160,9 +165,18 @@
     if (ys.some(function (y) { return y === null; })) return null;
     var big = 0;
     ys.forEach(function (y) { big = Math.max(big, Math.abs(y)); });
-    if (big > (spec.ymax || YMAX)) return null;
+    var sc = spec.sc || [1, 1];
+    if (big / sc[1] > (spec.ymax || YMAX)) return null;
+    if (xs.some(function (x) { return x % sc[0] !== 0; })) return null;
+    // two neighbouring points with different y must not go on the same grid line: the shape could not be shown
+    if (xs.some(function (x, i) { return i > 0 && ys[i] !== ys[i - 1] && Math.round(ys[i] / sc[1]) === Math.round(ys[i - 1] / sc[1]); })) return null;
     var rd = spec.ro({ x: [0, 0], y: [0, 0] }, ys);            // the read-off does not use the window; the window is built round it
     if (!rd) return null;
+    // a read-off is accepted within half a square of the axis it is read from (the turning point's 0.25 stays)
+    if (spec.sc && rd.tol === 0.5) {
+      var half = sc[rd.kind === 'xat' || rd.kind === 'roots' || rd.kind === 'tmax' ? 0 : 1] / 2;
+      rd.tol = half; rd.lo = rd.ans - half; rd.hi = rd.ans + half;
+    }
     var win = windowFor(spec, ys, rd);
     if (!win) return null;
     var it = {
@@ -170,6 +184,7 @@
       xv: spec.xv || 'x', yv: spec.yv || 'y', xu: spec.xu || '', yu: spec.yu || '',
       ctx: spec.ctx || null, xs: xs, ys: ys, given: spec.given, win: win, ro: rd
     };
+    if (spec.sc) it.sc = spec.sc.slice();
     return it;
   }
   // The window holds the table's points and the read-off's answer point and its dashed legs (a point is 1 grid unit
@@ -184,9 +199,10 @@
       rd.geo.legs.forEach(function (l) { pts.push(l[0]); pts.push(l[1]); });
     }
     pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
-    x0 = Math.floor(x0) - 1; x1 = Math.ceil(x1) + 1; y0 = Math.floor(y0) - 1; y1 = Math.ceil(y1) + 1;
-    if (spec.nonneg) { x0 = Math.max(x0, -1); y0 = Math.max(y0, -1); }
-    if (x1 - x0 > SPAN_X || y1 - y0 > SPAN_Y) return null;
+    var gx = spec.sc ? spec.sc[0] : 1, gy = spec.sc ? spec.sc[1] : 1;   // the window is a whole number of squares
+    x0 = (Math.floor(x0 / gx) - 1) * gx; x1 = (Math.ceil(x1 / gx) + 1) * gx; y0 = (Math.floor(y0 / gy) - 1) * gy; y1 = (Math.ceil(y1 / gy) + 1) * gy;
+    if (spec.nonneg) { x0 = Math.max(x0, -gx); y0 = Math.max(y0, -gy); }
+    if ((x1 - x0) / gx > SPAN_X || (y1 - y0) / gy > SPAN_Y) return null;
     return { x: [x0, x1], y: [y0, y1] };
   }
   function pickGiven(n, rng, always) {
@@ -333,6 +349,22 @@
         });
         if (made) seen[key] = 1;
       });
+    // cubics from x = -3 to 3 (PLOT-SCALE): 5 a square where the values pass 12, else 1. After everything above, so
+    // no earlier item moves.
+    [1, 4, 5, 7].forEach(function (k) {
+      [[0, -k, 0, 1], [0, k, 0, -1]].forEach(function (co) {
+        var fn = { t: 'poly', co: co, den: 1 }, xs = range(-3, 3), big = 0;
+        xs.forEach(function (x) { big = Math.max(big, Math.abs(evalFn(fn, x))); });
+        [2, 3].forEach(function (at_) {
+          var item = build({
+            key: 's3-' + pad(n + 1), stage: 3, kind: 'cub', difficulty: 7 + (co[3] < 0 ? 1 : 0) + at_ * 0.3 + big * 0.02,
+            fn: fn, eq: 'y = ' + polyTex(co, 1, 'x'), xs: xs, given: pickGiven(xs.length, rng), extra: [], sc: big > 12 ? [1, 5] : [1, 1],
+            ro: function () { var x = rng() < 0.5 ? at_ : -at_, y = evalFn(fn, x); return ro('yat', 'Read the graph: what is §y§ when §x = ' + texNum(x) + '§?', y, 0.5, '', legs(x, y)); }
+          });
+          if (item) { out.push(item); n++; }
+        });
+      });
+    });
     return out;
   }
 
@@ -345,16 +377,17 @@
       [0, 1, 2].forEach(function (kk) {
       var item = build({
         key: 's4-' + pad(n + 1), stage: 4, kind: 'real', difficulty: spec.diff, fn: fn, eq: spec.eq, xv: spec.xv, yv: spec.yv, xu: spec.xu, yu: spec.yu,
-        ymax: spec.ymax, ctx: { title: spec.title, line: spec.line }, xs: spec.xs, given: pickGiven(spec.xs.length, rng, spec.always), extra: spec.extra || [], nonneg: true,
+        ymax: spec.ymax, sc: spec.sc, ctx: { title: spec.title, line: spec.line }, xs: spec.xs, given: pickGiven(spec.xs.length, rng, spec.always), extra: spec.extra || [], nonneg: true,
         ro: function (w, ys) { return spec.ro(fn, rng, kk); }
       });
       if (item && !out.some(function (o) { return o.fkey === item.fkey && o.ro.kind === item.ro.kind && o.ro.ask === item.ro.ask; })) { out.push(item); n++; made++; }
       });
       if (made) seen[key] = 1;
     }
-    function lin(cid, title, line, a, b, xv, yv, xu, yu, xs, asks) {
+    function lin(cid, title, line, a, b, xv, yv, xu, yu, xs, asks, sc, diff) {
       add({
-        cid: cid, co: [a, b], eq: yv + ' = ' + (a ? a + ' + ' : '') + (b === 1 ? '' : b) + xv, title: title, line: line, xv: xv, yv: yv, xu: xu, yu: yu, xs: xs, diff: 1 + b * 0.5 + a * 0.2,
+        sc: sc,
+        cid: cid, co: [a, b], eq: yv + ' = ' + (a ? a + ' + ' : '') + (b === 1 ? '' : b) + xv, title: title, line: line, xv: xv, yv: yv, xu: xu, yu: yu, xs: xs, diff: diff || 1 + b * 0.5 + a * 0.2,
         extra: [[Math.max.apply(null, xs) + 1, a + b * (Math.max.apply(null, xs) + 1)]],
         ro: function (fn, rng, k) {
           var kind = asks[k % asks.length], xmax = Math.max.apply(null, xs) + 1;
@@ -388,7 +421,60 @@
         }
       });
     });
+    // Graphs with a real scale (PLOT-SCALE, Jon, 27 Dec 2026): after everything above, so no earlier item moves.
+    // conversions: k = m x + c with m = num/10, asked forwards, backwards and (where it means something) at 0
+    function conv(cid, title, line, c10, m10, eq, xv, yv, xu, yu, xs, sc, fwd, back, zero) {
+      var fn = { t: 'poly', co: [c10, m10], den: 10 }, asks = [];
+      fwd.forEach(function (x) { asks.push(['yat', x]); }); back.forEach(function (x) { asks.push(['xat', x]); });
+      if (zero) asks.push(['yint', 0]);
+      asks.forEach(function (q, i) {
+        var x = q[1], y = evalFn(fn, x);
+        var item = build({
+          key: 's4-' + pad(n + 1), stage: 4, kind: 'real', difficulty: 8 + i * 0.1 + (c10 ? 1 : 0), fn: fn, eq: eq, xv: xv, yv: yv, xu: xu, yu: yu,
+          sc: sc, ctx: { title: title, line: line }, xs: xs, given: pickGiven(xs.length, rng), extra: [], nonneg: true,
+          ro: function () {
+            if (q[0] === 'yat') return ro('yat', 'Read the graph: what is ' + amount(x, xu) + ' in ' + unitName(yu) + '?', y, 0.5, yu, legs(x, y));
+            if (q[0] === 'xat') return ro('xat', 'Read the graph: what is ' + amount(y, yu) + ' in ' + unitName(xu) + '?', x, 0.5, xu, legs(x, y));
+            return ro('yint', 'What is ' + amount(0, xu) + ' in ' + unitName(yu) + '?', y, 0.5, yu, at(0, y));
+          }
+        });
+        if (item) { out.push(item); n++; }
+      });
+    }
+    conv('km', 'miles and kilometres', '5 miles is about 8 kilometres.', 0, 16, 'k = 1.6m', 'm', 'k', 'miles', 'km', [0, 10, 20, 30, 40, 50], [5, 10], [25, 35, 45], [15, 25, 45], false);
+    conv('eur', 'pounds and euros', 'The exchange rate is £1 = €1.20.', 0, 12, 'e = 1.2p', 'p', 'e', '£', '€', [0, 10, 20, 30, 40, 50], [5, 10], [25, 35, 45], [15, 25, 45], false);
+    conv('temp', 'temperature', 'This formula changes a temperature from Celsius to Fahrenheit.', 320, 18, 'F = 1.8C + 32', 'C', 'F', '°C', '°F', [0, 10, 20, 30, 40], [5, 10], [5, 15, 25, 35], [15, 25, 35], true);
+    var money = ['cost', 'fixed', 'back'];
+    lin('taxi', 'taxi fare', 'A taxi charges a fixed fee and then a price for each mile.', 4, 2, 'd', 'C', 'miles', '£', range(0, 6), money, [1, 2], 9);
+    lin('taxi', 'taxi fare', 'A taxi charges a fixed fee and then a price for each mile.', 4, 3, 'd', 'C', 'miles', '£', range(0, 6), money, [1, 2], 9.2);
+    lin('hire', 'hire cost', 'A shop hires out a carpet cleaner for a fixed fee and then a price for each day.', 20, 10, 't', 'C', 'days', '£', range(0, 6), money, [1, 10], 9.4);
+    lin('hire', 'hire cost', 'A shop hires out a floor sander for a fixed fee and then a price for each day.', 30, 15, 't', 'C', 'days', '£', range(0, 6), money, [1, 10], 9.6);
+    lin('hire', 'hire cost', 'A firm hires out a van for a fixed fee and then a price for each day.', 40, 20, 't', 'C', 'days', '£', range(0, 6), money, [1, 20], 9.8);
     return out;
+  }
+
+  // an amount with its unit, as a sentence says it: £5, 25 miles, 40 °C
+  function amount(v, u) { return u === '£' || u === '€' ? u + v : v + ' ' + u; }
+  function unitName(u) { return u === '£' ? 'pounds' : u === '€' ? 'euros' : u === 'km' ? 'kilometres' : u; }
+
+  /* ---------- the plot step: scale, accepted crossings and named slips ---------- */
+  function scale(item) { return item.sc || [1, 1]; }
+  // right when the true value is within half a square of the crossing, on both axes (half way accepts either line)
+  function tapOk(item, x, y, p) {
+    var g = scale(item);
+    return Math.abs(p[0] - x) <= g[0] / 2 + 1e-9 && Math.abs(p[1] - y) <= g[1] / 2 + 1e-9;
+  }
+  // judged in squares, each on its own axis; never fires on a right crossing
+  function tapSlip(item, x, y, p) {
+    var g = scale(item);
+    if (tapOk(item, x, y, p)) return '';
+    if (x !== y && tapOk(item, y, x, p)) return 'swapped';
+    for (var a = Math.floor(x / g[0]) - 1; a <= Math.ceil(x / g[0]) + 1; a++) {
+      for (var b = Math.floor(y / g[1]) - 1; b <= Math.ceil(y / g[1]) + 1; b++) {
+        if (tapOk(item, x, y, [a * g[0], b * g[1]]) && Math.abs(p[0] / g[0] - a) + Math.abs(p[1] / g[1] - b) === 1) return 'square';
+      }
+    }
+    return '';
   }
 
   var CACHE = {};
@@ -413,6 +499,6 @@
   }
 
   root.MaffsPlotIt = { STAGES: STAGES, LAST: LAST, bank: bank, session: session, evalFn: evalFn, cellSlips: cellSlips,
-    cellWorked: cellWorked, readOk: readOk, makeRng: makeRng, polyTex: polyTex, YMAX: YMAX };
+    cellWorked: cellWorked, readOk: readOk, scale: scale, tapOk: tapOk, tapSlip: tapSlip, makeRng: makeRng, polyTex: polyTex, YMAX: YMAX };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MaffsPlotIt;
 }(typeof window !== 'undefined' ? window : globalThis));

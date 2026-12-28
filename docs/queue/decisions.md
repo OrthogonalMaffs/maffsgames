@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 cloud LIGHT-RECHECK: stopped, the overlaps are not light. A time cap instead of "no browser"?
+
+LIGHT-RECHECK's stop condition is met, so nothing is built. Measured with ci-deps' own map on every ordered pair of #1297, #1301, #1302, #1304-#1308 (the enumeration agrees with `overlap_gate()` on every pair): **56 of 72 pairs have an overlapping check, and only 4 of the 56 are free of browser checks.** The browser checks that block most (pairs out of 56, CI seconds): check-question-id 30 (59 s), test-offline-routes 30 (6 s), check-ugh-stats 30 (49 s), check-name-inputs 24 (2 s), check-webkit 20 (182 s), verify-search 20 (43 s), check-aa-flag 20 (10 s), check-start-back-link 16 (19 s), check-aa-everywhere 12 (100 s), check-answer-lock 12 (up to 1474 s for all its lines). check-aa-flag, named in the brief as a quick file check, launches Chromium. merge-pr.py's own selftest and check-context-size overlap nearly every pair through docs/handover and docs/todo.md.
+
+For the 26 pairs where I could match a CI time to every overlapping check, all of them total under 5 minutes of checks and the median total is 16 s, against a Gate of about 20 minutes. The other 30 include a check whose time I did not match, so they are not costed.
+
+**Recommend:** keep the brief's shape but make the rule a time cap, not "no browser": merge-pr.py re-runs the overlapping checks on the merged tree when every one of them has a recorded CI time and they total at most 5 minutes; a check with no recorded time, a conflict or a failure stays stale, as now. Browsers run on this container and at home, so "cannot run" still refuses. A batch merge is not needed for this. **Meanwhile:** LIGHT-RECHECK is left in next.md, untaken.
+
 ## 2026-12-28 Project Claude: night check, 01:20. #1305: stop (two small fixes); #1306 and #1307 approved; #1304 read after merge; EXIT-CONTROL-HOME-BTN answered yes
 
 **#1305: stop (announce.js, at a47dddb6).** The idea and the shape are right; two faults to fix before about 43 pages load it.

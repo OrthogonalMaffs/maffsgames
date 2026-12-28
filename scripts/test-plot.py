@@ -119,6 +119,7 @@ PLANTS = [
     ("text not sent through KaTeX", "if (window.katex && typeof window.katex.render === 'function') {", "if (false) {"),
     ("a point drawn 1 unit off", "cx: num(X(m.x)), cy: num(Y(m.y)), r: 6", "cx: num(X(m.x)), cy: num(Y(m.y + 1)), r: 6"),
     ("a segment's label missing", "markLabel(m, 'segment', o.label, tone);", ""),
+    ("the scale for each axis ignored", "var scaled = Array.isArray(o.grid) &&", "var scaled = false &&"),
 ]
 
 
@@ -504,6 +505,18 @@ async def square_cases(page_for, check):
     check("square: a wide window gives a wide picture", got["wide"]["vb"][0] > got["wide"]["vb"][1], str(got["wide"]["vb"]))
     check("square: not asked, the picture is the fixed 480 x 340 box 364 x 280",
           got["plain"]["vb"] == [480, 340] and got["plain"]["box"] == [46, 28, 364, 280] and not got["plain"]["square"], str(got["plain"]["vb"]))
+    # ---- a scale for each axis (PLOT-SCALE, Jon, 27 Dec 2026): one square is worth 5 along and 10 up, still square
+    await page.evaluate("(o) => make(o)", {"x": [-10, 60], "y": [-10, 90], "square": True, "grid": [5, 10]})
+    r = await page.evaluate("read()")
+    st = await page.evaluate("plot.state()")
+    sx = st["box"][2] / 14.0            # 14 squares across, 10 up
+    sy = st["box"][3] / 10.0
+    tx = sorted(t["v"] for t in r["ticks"] if t["axis"] == "x")
+    ty = sorted(t["v"] for t in r["ticks"] if t["axis"] == "y")
+    check("scale: squares still square, each axis its own worth", abs(sx - sy) < 1e-6, "%.3f vs %.3f" % (sx, sy))
+    check("scale: a line a square, both axes numbered in their own units every same number of squares",
+          r["grid"].count("x") == 15 and r["grid"].count("y") == 11 and tx == [-10, 0, 10, 20, 30, 40, 50, 60] and ty == [0 + 20 * k for k in range(5)],
+          "%d x lines, %d y lines, ticks x %s y %s" % (r["grid"].count("x"), r["grid"].count("y"), tx, ty))
     check("square: no page error", not errors, "; ".join(errors[:1]))
     await ctx.close()
 
