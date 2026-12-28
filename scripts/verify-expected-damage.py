@@ -23,6 +23,12 @@ The bank is read from the live page (post any runtime patch), then for every que
     outcome line under each track is read back: the probability shown (a %, or a fraction such as
     a third) and the Muppet count must equal the stored outcome exactly, in order. No choice is
     made, so nothing is drawn, scored or submitted; every request off the stub server is aborted.
+  The reason (EXPECTED-DAMAGE-40 PR 1): every question is played choosing A and again choosing B; after
+    the outcome the page must say which track hits more on average, in the words "Correct. Track X hits
+    more on average." or "Not this time. Track X hits more on average.", with X the strictly higher
+    track, and show each gamble's sum: every "p x m" term is a stored outcome (its probability as the
+    question shows it), an escape's missing chance is "x 0", and the terms add up to that track's exact
+    E(X); a certain track says "m every time". #markStatus carries the same verdict.
 A fault-injection self-test (a tie, and a wrong higherEVOption, on patched copies of the bank) must
 FAIL each time; it runs unless --no-selftest. The file is never touched.
 
@@ -166,6 +172,78 @@ JS_PLAY = r"""([lv, mode, seed]) => {
           text: document.querySelector('.reveal-scores').textContent.replace(/\s+/g, ' ').trim()};
 }"""
 
+JS_WHY = r"""(pick) => {
+  window.setTimeout = function () { return 0; };
+  MaffsLock.timer = function (fn) { fn(); return 0; };
+  window.mfg = function () {};
+  const out = [];
+  for (let i = 0; i < sessionQuestions.length; i++) {
+    const q = sessionQuestions[i];
+    selectOption(pick);
+    MaffsLock.clearTimers();
+    const box = document.getElementById('outcomeWhy');
+    const tex = function (el) { const a = el.querySelector('annotation'); return a ? a.textContent : el.textContent; };
+    out.push({id: q.id, pick: pick, verdict: (box.querySelector('.verdict') || {textContent: ''}).textContent,
+              sums: Array.from(box.querySelectorAll('.sum')).map(function (d) {
+                const t = d.querySelector('.sum-tex'), c = d.querySelector('.sum-certain');
+                return {label: d.querySelector('.sum-label').textContent, tex: t ? tex(t) : null, certain: c ? c.textContent : null}; }),
+              status: document.getElementById('markStatus').textContent});
+    nextQuestion();
+  }
+  return out;
+}"""
+
+TERM = re.compile(r'(\\tfrac\{(\d+)\}\{(\d+)\}|(\d+)\\%|(\d+(?:\.\d+)?))\\times (\d+)')
+
+
+def check_why(rep, bank, got):
+    """One played question: its verdict and both sums, against the exact values."""
+    q = next(x for qs in bank.values() for x in qs if x['id'] == got['id'])
+    where = '%s chose %s' % (q['id'], got['pick'])
+    evs = {}
+    for side in 'AB':
+        evs[side] = sum(exact(o['probability']) * o['muppets'] for o in q['option' + side]['outcomes'])
+    better = 'A' if evs['A'] > evs['B'] else 'B'
+    want = ('Correct' if got['pick'] == better else 'Not this time') + '. Track %s hits more on average.' % better
+    if got['verdict'] != want:
+        rep.fail(where, 'reason', 'the page says %r; the exact values give %r' % (got['verdict'], want))
+    if want not in got['status']:
+        rep.fail(where, 'reason', 'the screen-reader status %r does not carry the verdict' % got['status'])
+    for side, row in zip('AB', got['sums']):
+        opt = q['option' + side]
+        outs = opt['outcomes']
+        if row['label'] != 'Track %s: ' % side:
+            rep.fail(where, 'reason', 'a sum is labelled %r, not Track %s' % (row['label'], side))
+        if len(outs) == 1 and outs[0]['probability'] == 1.0:
+            if row['certain'] != '%d every time' % outs[0]['muppets'] or row['tex'] is not None:
+                rep.fail(where, 'reason', 'Track %s is certain; the page shows %r' % (side, row['certain'] or row['tex']))
+            continue
+        if row['tex'] is None:
+            rep.fail(where, 'reason', 'Track %s is a gamble and shows no sum' % side)
+            continue
+        terms = [(m, m.group(0)) for m in TERM.finditer(row['tex'])]
+        shown = []
+        for m, _ in terms:
+            if m.group(2):
+                p = F(int(m.group(2)), int(m.group(3)))
+            elif m.group(4):
+                p = F(int(m.group(4)), 100)
+            else:
+                p = F(m.group(5))
+            shown.append((p, int(m.group(6))))
+        want_terms = [(exact(o['probability']), o['muppets']) for o in outs]
+        total = sum(p for p, _ in want_terms)
+        if total < 1:
+            want_terms.append((1 - total, 0))
+        if sorted(shown) != sorted(want_terms):
+            rep.fail(where, 'reason', 'Track %s shows terms %s; the question has %s' % (side, shown, want_terms))
+        val = re.search(r'(?:=|\\approx) *([0-9.]+)$', row['tex'])
+        if not val or abs(F(val.group(1)) - evs[side]) > F(1, 200):
+            rep.fail(where, 'reason', 'Track %s sum ends %r; E(X) is %s' % (side, row['tex'][-20:], float(evs[side])))
+        if sum(p * m for p, m in shown) != evs[side]:
+            rep.fail(where, 'reason', 'Track %s terms add to %s, not E(X) = %s' % (side, sum(p * m for p, m in shown), evs[side]))
+
+
 S1_HTML = (("the rest is an escape: nobody is hit", 'the start screen must say a track whose chances total under 100% leaves the rest as an escape (R2, expected-damage-s1-001)'),
            ('A certain track against a gamble, or two gambles.', 'the Foundation preview must describe its tracks truthfully (R3, expected-damage-s1-007)'),
            ('Gambles with two or three outcomes', "the GCSE preview must say gambles can have three outcomes (R3, expected-damage-s1-007)"),
@@ -232,6 +310,17 @@ def run_page(rep, chromium=None, verbose=False, html=None):
                             rep.fail(where, 'reveal', 'always choosing the higher E(X) shows %r against optimal %r' % (got['you'], got['opt']))
                         if mode == 'worst' and not got['chosen'] < got['best']:
                             rep.fail(where, 'reveal', 'always choosing the lower E(X) is not below optimal (%s v %s)' % (got['chosen'], got['best']))
+            # The reason: every question played choosing A, then choosing B (the dice differ by seed; the words must not)
+            why = 0
+            for pick in 'AB':
+                for level in bank:
+                    page.goto(base + '/games/' + SLUG + '/?cb=verify', wait_until='load', timeout=20000)
+                    page.wait_for_function('typeof QUESTIONS !== "undefined"', timeout=8000)
+                    page.evaluate('(lv) => { currentLevel = lv; startGame(); }', level)
+                    for got in page.evaluate(JS_WHY, pick):
+                        why += 1
+                        check_why(rep, bank, got)
+            lines += 0 * why
             browser.close()
             for e in errors:
                 rep.fail('page', 'error', e)
@@ -302,14 +391,16 @@ def main():
         for what, today, old, tag in (
                 ('optimal play rolled again (s1-002)', 'optimalScore += optOpt.ev;', 'optimalScore += (Math.random() < 0.5 ? 0 : 10);', 'reveal'),
                 ('the escape line removed (s1-001)', "<br>If a track's chances add up to less than 100%, the rest is an escape: nobody is hit.", '', 'wording'),
-                ('gcse_013 with the man uncounted again (s1-004)', ' (he is not counted)', '', 'wording')):
+                ('gcse_013 with the man uncounted again (s1-004)', ' (he is not counted)', '', 'wording'),
+                ('a wrong verdict (always "Correct")', 'const right = choice === better;', 'const right = true;', 'reason'),
+                ('a sum with a wrong chance (3/4 for 1/4)', "[1/4,'\\\\tfrac{1}{4}']", "[1/4,'\\\\tfrac{3}{4}']", 'reason')):
             if html.count(today) != 1:
                 lines.append('  self-test %-40s *** CANNOT PLANT ***' % what)
                 s_ok = False
                 continue
             planted = html.replace(today, old)
             r2 = Report()
-            if tag == 'reveal':
+            if tag in ('reveal', 'reason'):
                 run_page(r2, args.chromium, False, html=planted)
             else:
                 for need, why in S1_HTML:
