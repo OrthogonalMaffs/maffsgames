@@ -1493,9 +1493,9 @@ async def tier1(pages, live, workers, timeout_ms, site_wide=True):
 #     is pressed (glorious-gantt wants a data-mode before Start will go).
 #   * Then up to three passes of: Start if there is one, else the first entry of
 #     the largest clickable group -- prisoners-dilemma shows opponents after the
-#     level, proof-builder shows modes. That group is never clicked if it holds a
-#     level control, because choosing a DIFFERENT level would start the game and
-#     read a dead button as a pass.
+#     level, proof-builder shows modes. Level controls are left out before the
+#     groups are compared, because choosing a DIFFERENT level would start the game
+#     and read a dead button as a pass.
 # Measured 30 Sep 2026: 125 controls across 47 games, and every one reached a
 # started game except regression-rumble's Level 4, before its fix.
 
@@ -1560,11 +1560,10 @@ LEVEL_INIT = r"""
   };
 
   window.__mfgLevelMenuStep = function () {
-    window.__mfgProbe();
+    const levelEls = new Set(controls().map(function (x) { return x.el; }));
+    window.__mfgProbe(levelEls);
     const g = window.__mfgGroup || [];
     if (!g.length) return false;
-    const levelEls = new Set(controls().map(function (x) { return x.el; }));
-    if (g.some(function (e) { return levelEls.has(e); })) return false;
     g[0].click();
     return true;
   };
@@ -2311,8 +2310,9 @@ TIER3_INIT = r"""
   // The option group is the largest set of same-tag candidates sharing a parent.
   // Parent alone -- adding the class name splits prime-or-composite's
   // ans-prime / ans-composite pair into two groups of one.
-  window.__mfgProbe = function () {
-    const cands = candidates();
+  window.__mfgProbe = function (skip) {
+    // skip: elements left out before the groups are compared (LEVEL_INIT's level controls)
+    const cands = candidates().filter(function (e) { return !skip || !skip.has(e); });
     const byParent = new Map();
     cands.forEach(function (el) {
       const p = el.parentElement;
