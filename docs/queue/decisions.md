@@ -2,7 +2,7 @@
 
 A lane that needs a ruling adds an entry, then carries on with anything else it can do:
 
-    ## 2026-12-28 home: Gate green, ready for #1305 approved (announce.js, e50bfcfe)
+## 2026-12-28 home: Gate green, ready for #1305 approved (announce.js, e50bfcfe)
 
 Both 01:20 fixes are in: the region is made when the page is ready (at once if loaded, else on DOMContentLoaded; `MaffsSay` keeps `make()` as fallback), and rule (a) counts announce.js only when the page also calls `MaffsSay(` (self-test: loads without calling is caught). Checked in Chromium: the region exists before any call (also when the script is loaded in the head), and two calls in a row leave the second text. check-screen-reader --selftest and --check pass. Gate green on e50bfcfe. Watcher started with --await-approval. #1306 merging; #1307 follows it.
 
