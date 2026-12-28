@@ -50,7 +50,7 @@ _spec.loader.exec_module(stm)
 
 SLUG = 'terrible-advice'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
-COUNTS = {"ks3": 40, 'gcse': 40, 'core': 12}
+COUNTS = {"ks3": 40, 'gcse': 40, 'core': 40}
 TAG = 'terrible-advice-'
 
 KEYS = {
@@ -110,6 +110,30 @@ KEYS = {
     'ta_core_008': (F(360) / F(120, 100),),
     'ta_core_009': (F(2000, 15 - 5),),
     'ta_core_012': (stm.amortised(12000, 0.06, 36),),
+    'ta_core_013': (F(2, 10) * (30000 - 12570),),          # 20% of the pay over the tax-free amount
+    'ta_core_015': ((1.01 ** 12 - 1) * 100,),              # 1% a month compounded
+    'ta_core_016': ((1 - 1.03 / 1.05) * 100,),             # real pay change
+    'ta_core_017': (20000 * 0.85 ** 3,),                   # 15% a year depreciation
+    'ta_core_018': (F(25),),                               # 4% to 5% is a 25% rise
+    'ta_core_019': (F(1, 10) * 500,),                      # expected cost
+    'ta_core_020': (F(120 * 20, 200),),                    # stratified sample
+    'ta_core_021': (F(4 * 5 + 6 * 15, 10),),               # mean from class mid-points
+    'ta_core_022': (F(40, 20),),                           # frequency density
+    'ta_core_023': (F(30 - 12),),                          # interquartile range
+    'ta_core_024': (F(76 - 60, 8),),                       # z-score
+    'ta_core_025': (F(5, 2),),                             # one tail of the outer 5%
+    'ta_core_026': (50 - F(196, 100), 50 + F(196, 100)),   # 50 +- 1.96 x 10 / sqrt(100)
+    'ta_core_030': (F(5, 2),),                             # gradient of y = 2.5x + 20
+    'ta_core_031': (F(40 - 10, 5 - 2),),                   # average speed between two times
+    'ta_core_032': (F(5 * 12, 2),),                        # area under a speed-time triangle
+    'ta_core_033': (F(100 * 2 ** 5),),                     # doubling 5 times
+    'ta_core_034': (F(80, 4),),                            # two half-lives
+    'ta_core_035': (1 - F(5, 6) ** 2,),                    # at least one six in two rolls
+    'ta_core_036': (F(5 + 2),),                            # critical path
+    'ta_core_037': (F(72, 6),),                            # rule of 72 (right on purpose)
+    'ta_core_038': (F(100) * F(9, 10) * F(11, 10),),       # -10% then +10% (right on purpose)
+    'ta_core_039': (F(9, 100) * (27000 - 25000),),         # 9% of the pay over the line (right on purpose)
+    'ta_core_040': (F(20000),),                            # the median of five (right on purpose)
     # TERRIBLE-ADVICE-FOUNDATION (28 Dec 2026): each recomputed from its own givens
     'ta_ks3_019': (F(3) + F(4) * 2,),
     'ta_ks3_020': (F(-3) - 5,),
@@ -150,15 +174,20 @@ CONCEPT = {
     'ta_core_003': 'TVs and life expectancy: wealth drives both',
     'ta_core_010': 'a least-squares line passes through the mean point',
     'ta_core_011': 'bias towards heads is a one-tailed test',
+    'ta_core_014': 'Roland: a higher rate applies only to the pay above its line',
+    'ta_core_027': 'Quincy: the width goes with 1 over root n, so 4 times the people halves it',
+    'ta_core_028': 'Nell: the sign gives direction, the size gives strength (-0.9 is strong negative)',
+    'ta_core_029': 'Stretch: extrapolation, the line only fits the data range',
 }
 
 MUPPET_SUMS = {
     ('ta_ks3_003', '½ + ⅓ = ⅖'): 'adds the tops and the bottoms',
 }
 
-# Right on purpose (Jon, 28 Dec 2026): the advisor is correct, so the key says so; every other new Foundation and GCSE item is keyed wrong.
+# Right on purpose (Jon, 28 Dec 2026): the advisor is correct, so the key says so; every other new Foundation, GCSE and Core item is keyed wrong.
 RIGHT_ON_PURPOSE = {'ta_ks3_029': 'Halvard is correct', 'ta_ks3_039': 'Nanette is correct', 'ta_ks3_040': 'Tippy is correct',
-                    'ta_gcse_038': 'Zelda is correct', 'ta_gcse_039': 'Norbert is correct', 'ta_gcse_040': 'Bertram is correct'}
+                    'ta_gcse_038': 'Zelda is correct', 'ta_gcse_039': 'Norbert is correct', 'ta_gcse_040': 'Bertram is correct',
+                    'ta_core_037': 'Sue is correct', 'ta_core_038': 'Bernard is correct', 'ta_core_039': 'Una is correct', 'ta_core_040': 'Maureen is correct'}
 
 # An option that is true as written must not be keyed wrong: each named here was, and is gone.
 TRUE_OPTIONS = {
@@ -487,6 +516,10 @@ PLANTS = [
      "{text:'Norbert is correct " + D + " it\\'s \\u00a352',correct:true}", "{text:'Norbert is wrong " + D + " it\\'s \\u00a352',correct:true}"),
     ('ta_gcse_029', "ta_gcse_029: Hamish's explanation with a wrong division",
      "and 24 \\u00f7 8 = 3 days.", "and 24 \\u00f7 8 = 4 days."),
+    ('ta_core_026', 'ta_core_026: Connor keyed to the one end only',
+     "{text:'Connor is wrong " + D + " it\\'s 48.04 to 51.96',correct:true}", "{text:'Connor is wrong " + D + " it\\'s 48.04 to 61.96',correct:true}"),
+    ('ta_core_039', "ta_core_039: Una's key swapped to 'wrong' (right on purpose)",
+     "{text:'Una is correct " + D + " it\\'s \\u00a3180',correct:true}", "{text:'Una is wrong " + D + " it\\'s \\u00a3180',correct:true}"),
     ('SR-34', 'SR-34: ks3_001 with no explanation',
      ",explanation:'To find 30% of 80, multiply by 0.30, not divide by 30: 0.30 \\u00d7 80 = 24.'}", "}"),
     ('SR-34', 'SR-34: the explanation is never shown',
