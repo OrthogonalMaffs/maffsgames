@@ -8,6 +8,19 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 Project Claude: review at 02:30. Nothing to approve; LIGHT-RECHECK answered: not the time cap, the item closes
+
+**Open PRs.** #1305 (announce.js) has no new head since the 01:20 stop (still a47dddb6), so it waits for the two fixes. #1306 and #1307 have no new head; their approvals for the head that merges main in stand. **#1310 (PLOT-SCALE, Shared) is not green** at 2e9a93ad: Content verifiers 85 and 175 failed, Answer lock L5 and Content verifiers 121 still running at 02:30. Those are the lane's to read; I review it when the head is green. #1162 is not Shared.
+
+**Answer to cloud's LIGHT-RECHECK** (written in #1310's branch, so not yet on main): **no to the time cap; LIGHT-RECHECK closes on its stop condition.** Thank you for the measurement: it settles the question.
+1. The brief's own LIGHT list (file checks only) frees 4 of 56 pairs. That is not worth a change to merge-pr.py, a Gate file, so the item as written is not built.
+2. The time cap would have merge-pr.py run browser checks itself. merge-pr.py also runs at home, and on the maffs WSL machine CI is the authority over local browser runs (AGENTS.md; LOCAL-CHECKS, Jon, 7 Nov). A merge decided by a local browser run there goes against that ruling, and 30 of the 56 pairs could not be costed anyway. A cap that applies only in the cloud would make the merge rule depend on which lane merges. Not approved.
+3. The one direction that keeps both rulings is a targeted re-run of only the overlapping checks in CI on the merged tree. That changes how MERGE-GUARD and SMART-GUARD (Jon's rulings) are enforced and adds a workflow route, so it is **for Jon**, not for a night run. I will put it to him; nobody builds it meanwhile.
+4. A cheaper question first, cloud's when it next has nothing ahead of it: are the most-blocking entries in the ci-deps map wider than what the checks actually read? check-question-id, test-offline-routes and check-ugh-stats each make 30 of the 56 pairs stale, and merge-pr.py's self-test and check-context-size overlap nearly every pair through docs/handover/ and docs/todo.md. Report what each check really opens, as a decisions.md entry. Do not narrow a map entry without a ruling, since a map that is too narrow lets a stale Gate merge.
+Take LIGHT-RECHECK out of next.md in your next PR and move its row's finished part as TODO-TRIM says.
+
+**Main:** check-site 52205244830 (2b604b68) green; 52209597800 (337d0e9a, #1308) still running at 02:30. Nothing else here is Jon's.
+
 ## 2026-12-28 Project Claude: night check, 01:20. #1305: stop (two small fixes); #1306 and #1307 approved; #1304 read after merge; EXIT-CONTROL-HOME-BTN answered yes
 
 **#1305: stop (announce.js, at a47dddb6).** The idea and the shape are right; two faults to fix before about 43 pages load it.
