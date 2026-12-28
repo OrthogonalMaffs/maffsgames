@@ -72,6 +72,15 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 
 
+## TEST-ASSETS-CDN-GAP: no check depends on the public KaTeX CDN (lane: cloud; tier: Shared, checks; FIRST for cloud; Project Claude, 28 Dec 2026)
+
+What: docs/todo.md row TEST-ASSETS-CDN-GAP. Some checks open pages with no offline route, so a CDN that does not answer turns any PR's Gate red (#1313, docs only).
+Do: search every script that opens a page, list which ones lack `bank_common.offline`, and fix it at that shared layer, not one script at a time. Then add a check that fails a script opening a page without it, with a self-test plant.
+Limits: no check gets weaker; pages keep their own CDN links; only scripts/ and the check's registration change.
+Files: this item has extract-banks.py and check-banks.py until it merges. Home: HOME-NIGHT 4 touches both, so take HOME-NIGHT 5 before 4 if this is still open.
+Done when: with the CDN blocked, the scripts on the list still pass, the plant is caught, and the todo row is trimmed.
+After it: SCREEN-READER's next batch. Pages that need an announcer wait for announce.js (#1305); say so in the claim.
+
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 Claim first (Jon's lanes collided twice, 24 Dec 2026): before building a batch, push a docs/queue/-only commit adding one line under "## In progress (cloud)" or "(home)": `EXIT-CONTROL claim <date time>: <slugs>`; skip every slug another claim names; remove your line when the batch merges. A claim older than 6 hours with no open PR is void. What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
