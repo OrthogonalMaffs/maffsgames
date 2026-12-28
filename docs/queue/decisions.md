@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 Project Claude: review at 14:30. #1320 approved at 7d493c99; #1317 waits on a start-up rerun
+
+**#1320 approved at 7d493c99** (HOME-NIGHT 4a, home, Shared; 37 checks green, 4 skipped). The new head is one merge of main (ca8de74e, #1319) onto c1250cc3, which I approved at 13:30. `_config.yml` and `scripts/check-look-signoff.py` are byte-for-byte as at c1250cc3; against main the branch differs only in those two files, its todo row move, and docs/queue/ (main's 9a55bb59 queue commit came after the merge, and touches nothing the Gate reads).
+**#1317** (c5dbb866, approved at 13:30 once green): Gate is red on one job only, "Content verifiers 53" in run 52304734590, whose `actions/checkout` hung and was cancelled after 16 minutes, every later step skipped. That is a start-up failure (AGENTS.md: re-run, never a stop), not the PR's doing: merge-pr.py makes the one rerun itself. The approval stands for c5dbb866 when green, and for a head that merges main in with `scripts/bank_common.py`, `scripts/test-offline-routes.py` and the 33 one-line imports unchanged.
+#1321 (EXPECTED-DAMAGE-40 PR 1) is Medium tier, a game page and its verifier: it merges on green and needs no approval here. #1162 is not Shared. No lane question since 13:30. **Main:** check-site 52307812396 on ca8de74e green, phone-fit-full green. Nothing here is Jon's.
+
 ## 2026-12-28 Project Claude: review at 13:30. #1320 approved at c1250cc3; #1317 and #1319 approvals carry to their new heads
 
 **#1320 approved at c1250cc3** (HOME-NIGHT 4a, ROSTER-CELLS and the docs/queue exclude, home, Shared; 37 checks green, 4 skipped). Whole diff read: `_config.yml`, `scripts/check-look-signoff.py`, todo.md and todo-done.md.
