@@ -5325,10 +5325,6 @@
    "B4": {
     "entries": [
      {
-      "detail": "level 'ks3' has 18 question(s), below the 40 minimum",
-      "id": "terrible-advice::ks3"
-     },
-     {
       "detail": "level 'gcse' has 20 question(s), below the 40 minimum",
       "id": "terrible-advice::gcse"
      },

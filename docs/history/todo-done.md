@@ -5347,6 +5347,9 @@ Moved by EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026 (the whole row; expected-damage no
 
 | LEDGER-B4-EXPECTED-DAMAGE | **B4 ledger debt, `expected-damage`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 15). | cloud lane |
 
+Moved by TERRIBLE-ADVICE-FOUNDATION, 28 Dec 2026 (the row LEDGER-B4-TERRIBLE-ADVICE as it stood, whole; it is rewritten for GCSE and Core):
+
+| LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 3 levels below the 40-question minimum** (ks3 18, gcse 20, core 12). | cloud lane |
 Moved by HOME-NIGHT 4c (EXTRACT-BANKS-MISREAD, the Place It part), 28 Dec 2026 (the row as it stood, whole; it is rewritten for what is left):
 
 | EXTRACT-BANKS-MISREAD | **`scripts/extract-banks.py` counts a level's fixed list for a generated level** (factor-race KS3 and fraction-equivalence KS3/GCSE were reported as 20) and missed negative-number-line's Place It list (45 items, reported 30); `data/check-ledger.json` B4 entries built on those counts are not real. Found 19 Nov 2026 (bank audit; FACTOR-RACE-Y6-40). | home lane |

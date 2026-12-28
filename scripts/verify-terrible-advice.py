@@ -50,7 +50,7 @@ _spec.loader.exec_module(stm)
 
 SLUG = 'terrible-advice'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
-COUNTS = {'ks3': 18, 'gcse': 20, 'core': 12}
+COUNTS = {"ks3": 40, 'gcse': 20, 'core': 12}
 TAG = 'terrible-advice-'
 
 KEYS = {
@@ -94,6 +94,26 @@ KEYS = {
     'ta_core_008': (F(360) / F(120, 100),),
     'ta_core_009': (F(2000, 15 - 5),),
     'ta_core_012': (stm.amortised(12000, 0.06, 36),),
+    # TERRIBLE-ADVICE-FOUNDATION (28 Dec 2026): each recomputed from its own givens
+    'ta_ks3_019': (F(3) + F(4) * 2,),
+    'ta_ks3_020': (F(-3) - 5,),
+    'ta_ks3_022': (F(3, 10) * F(2, 10),),
+    'ta_ks3_023': (F(4000),),
+    'ta_ks3_024': (F(math.gcd(12, 18)),),
+    'ta_ks3_025': (F(1, 8) * 100,),
+    'ta_ks3_026': (F(50 - 40, 40) * 100,),
+    'ta_ks3_027': (F(2), F(1, 2) * 60),
+    'ta_ks3_028': (F(150) / F(5, 2),),
+    'ta_ks3_029': (F(6) / F(1, 2),),
+    'ta_ks3_030': (F(100) * 100,),
+    'ta_ks3_032': (F(14 - 6, 2),),
+    'ta_ks3_034': (F(2) * 3 ** 2,),
+    'ta_ks3_035': (F(5 * 4 * 3),),
+    'ta_ks3_036': (F(180 - 125),),
+    'ta_ks3_037': (F(3, 3 + 5),),
+    'ta_ks3_038': (F(11 - 2),),
+    'ta_ks3_039': (F(99 * 7),),
+    'ta_ks3_040': (F(15, 100) * 60,),
 }
 
 CONCEPT = {
@@ -104,6 +124,9 @@ CONCEPT = {
     'ta_gcse_015': '(x + 3)^2 = x^2 + 6x + 9',
     'ta_gcse_016': '5, 8, 11, 14: nth term 3n + 2',
     'ta_gcse_019': '0.00057 = 5.7 x 10^-4',
+    'ta_ks3_021': 'Duncan: 0.4 = 0.40 is bigger than 0.35 (a comparison)',
+    'ta_ks3_031': 'Alma: 3a + 4b has unlike terms, so it stays as 3a + 4b',
+    'ta_ks3_033': 'Dolly: 3(x + 4) = 3x + 12',
     'ta_core_003': 'TVs and life expectancy: wealth drives both',
     'ta_core_010': 'a least-squares line passes through the mean point',
     'ta_core_011': 'bias towards heads is a one-tailed test',
@@ -112,6 +135,9 @@ CONCEPT = {
 MUPPET_SUMS = {
     ('ta_ks3_003', '½ + ⅓ = ⅖'): 'adds the tops and the bottoms',
 }
+
+# Right on purpose (Jon, 28 Dec 2026): the advisor is correct, so the key says so; every other new Foundation item is keyed wrong.
+RIGHT_ON_PURPOSE = {'ta_ks3_029': 'Halvard is correct', 'ta_ks3_039': 'Nanette is correct', 'ta_ks3_040': 'Tippy is correct'}
 
 # An option that is true as written must not be keyed wrong: each named here was, and is gone.
 TRUE_OPTIONS = {
@@ -191,6 +217,8 @@ def check_bank(fails, opens, bank):
                                  'statement is never a wrong option' % (qid, o['text']))
         elif qid not in CONCEPT:
             fails.append('%s: in neither KEYS nor CONCEPT: recompute its answer, or review it and give the reason' % qid)
+        if qid in RIGHT_ON_PURPOSE and not key.startswith(RIGHT_ON_PURPOSE[qid]):
+            fails.append('%s: the advisor is right on purpose, so the key must say "%s"; it says "%s"' % (qid, RIGHT_ON_PURPOSE[qid], key))
         if qid in TRUE_OPTIONS:
             text, tag = TRUE_OPTIONS[qid]
             if any(o['text'] == text and not o['correct'] for o in opts):
@@ -430,6 +458,8 @@ PLANTS = [
      "it\\'s \\u00a3364.20 a month, \\u00a313,111.19 in total", "it\\'s \\u00a3397 a month, \\u00a314,292.19 in total"),
     (TAG + 't2-005', "t2-005: core_012's advice says 6% per year",
      'over 3 years at 6% APR.', 'over 3 years at 6% per year.'),
+    ('ta_ks3_029', "ta_ks3_029: Halvard's key swapped to 'wrong' (right on purpose)",
+     "{text:'Halvard is correct " + D + " it\\'s 12',correct:true}", "{text:'Halvard is wrong " + D + " it\\'s 12',correct:true}"),
     ('SR-34', 'SR-34: ks3_001 with no explanation',
      ",explanation:'To find 30% of 80, multiply by 0.30, not divide by 30: 0.30 \\u00d7 80 = 24.'}", "}"),
     ('SR-34', 'SR-34: the explanation is never shown',
