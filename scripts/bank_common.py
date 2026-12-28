@@ -564,6 +564,17 @@ def _id_like_bulk_content(d):
     return has_id and has_text
 
 
+SCALAR_BANK_MIN = 3     # a list of bare values named ...QUESTIONS is a bank from this many (EXTRACT-BANKS-MISREAD)
+
+
+def is_scalar_question_list(name, value):
+    """EXTRACT-BANKS-MISREAD (19 Nov 2026): a list of bare numbers or strings whose variable is named ...QUESTIONS
+    (negative-number-line's PLACE_QUESTIONS, 15 numbers to place) is a question list, though it has no dict to
+    recognise; it was left out, so the level reported 30 questions for 45."""
+    return (isinstance(value, list) and len(value) >= SCALAR_BANK_MIN and name.endswith("QUESTIONS")
+            and all(isinstance(x, (int, float, str)) and not isinstance(x, bool) for x in value))
+
+
 def find_question_groups(value, path=()):
     """Walk a live (JSON-decoded) value; return [(path_tuple, [question, ...],
     marking) ...] for every array whose elements are majority question-like

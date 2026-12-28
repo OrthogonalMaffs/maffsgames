@@ -5347,6 +5347,14 @@ Moved by EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026 (the whole row; expected-damage no
 
 | LEDGER-B4-EXPECTED-DAMAGE | **B4 ledger debt, `expected-damage`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 15). | cloud lane |
 
+Moved by HOME-NIGHT 4c (EXTRACT-BANKS-MISREAD, the Place It part), 28 Dec 2026 (the row as it stood, whole; it is rewritten for what is left):
+
+| EXTRACT-BANKS-MISREAD | **`scripts/extract-banks.py` counts a level's fixed list for a generated level** (factor-race KS3 and fraction-equivalence KS3/GCSE were reported as 20) and missed negative-number-line's Place It list (45 items, reported 30); `data/check-ledger.json` B4 entries built on those counts are not real. Found 19 Nov 2026 (bank audit; FACTOR-RACE-Y6-40). | home lane |
+
+Moved by HOME-NIGHT 4c (the row LEDGER-B4-NEGATIVE-NUMBER-LINE, whole; fixed: the level counts 45), 28 Dec 2026:
+
+| LEDGER-B4-NEGATIVE-NUMBER-LINE | **B4 ledger debt, `negative-number-line`: 1 level below the 40-question minimum** (year6 30). | cloud lane |
+
 | TEST-ASSETS-CDN-GAP | **Some checks still fetch KaTeX from the public CDN**, so a CDN that does not answer turns their Gate red on any PR (#1313, 28 Dec 2026, docs only: `katex is not defined` in Tier 4 layer A, games never ending in the teacher-line check). `scripts/check-teacher-invite.py` and `scripts/extract-banks.py` open pages with no offline route; `gen-six-ps.py` was fixed the same way in #1310. Owed: one search for every script that opens a page without `bank_common.offline`, fixed at that shared layer, with a check that keeps it so. | Cloud lane, Medium | **Done 28 Dec 2026 (cloud):** importing bank_common now gives every browser the pinned KaTeX and Chromium cannot resolve the CDN; 33 scripts gained the import; test-offline-routes.py refuses a script without it.
 
 WRONG-PAUSE-REASONS, estimation-golf: **Done 28 Dec 2026 (cloud, ESTIMATION-GOLF-40):** every item has a reason, shown after every swing.

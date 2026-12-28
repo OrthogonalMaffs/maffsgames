@@ -3617,13 +3617,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'year6' has 30 question(s), below the 40 minimum",
-      "id": "negative-number-line::year6"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
