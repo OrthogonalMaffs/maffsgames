@@ -5291,6 +5291,7 @@ Moved by SCREEN-READER (fifth batch), 27 Dec 2026 (the finished part of the row)
 
 | SCREEN-READER | done: complex-converter, higher-power (cards work from the keyboard, marking announced, maths named by MATH-NAMES). |
 
+<<<<<<< HEAD
 Moved by HOME-NIGHT 2 (escape-room teacher pages), 28 Dec 2026 (the finished parts):
 
 | SCROLL-BOX-FOCUS | SCROLL-BOX-FOCUS — the .tt-scroll and .table-scroll boxes from #721 are not keyboard-focusable in Safari; add tabindex="0" (and an aria-label naming the table) where the wrapper is created (teacher.js, guide.js). (Project Claude's review of #721, 10 Nov 2026.) | home lane |
@@ -5298,3 +5299,18 @@ Moved by HOME-NIGHT 2 (escape-room teacher pages), 28 Dec 2026 (the finished par
 41. **TEST-ESCAPE-RATING-UNHIDE** — scripts/test-escape-rating.py still hides the teacher tables before measuring; since #721 they scroll in their own box, so the hiding can go. (Code Claude, #722, 10 Nov 2026.) Owner: home lane.
 
 KILN-FOLLOW-UPS (1) and (2), moved word for word from the row: (1) **Name him.** Add Mr Stephen Mudge's real name to the teacher page alongside "Smudgey", so a teacher opening it cold isn't confused (the name is only in `escape-rooms/kiln-disaster/room.js:43`'s hook, which `teacher.js` does not show). (2) **Add the explanation.** Document on the teacher page (not just canon §11.3) that a group hitting only named misconceptions skips some of Smudgey's wrong-entry lines by design.
+=======
+Moved by SCREEN-READER (batch 6), 28 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: batch 6 (split-it, proof-builder, fraction-equivalence): native buttons, named answer boxes, marks announced. |
+
+Moved by ANALYTICS-FIELDS batch 8, 27 Dec 2026 (the finished part of the row):
+
+| ANALYTICS-FIELDS | **Every `game_completed` sends `score`, `questions_answered` and `questions_correct`; `accuracy` is dropped** (Jon ruled 14 Dec 2026: the rule wins; the Sheet never stored `accuracy`). Batch 1 done 15 Dec 2026 (angle-ace, binomial-blaster, circle-theorem-spotter, coordinate-geometry-dash, curling-friction, force-resolver). Batch 2 done 16 Dec 2026 (bearing-blitz, characteristic-quest, chart-interrogator, complex-converter, correlation-or-coincidence, differentiation-duel, dimension-checker, eigenvalue-extractor). Batch 3 done 16 Dec 2026 (eigenvector-engine, equatle, estimation-golf, factor-race, formula-forge, formula-unlocked, fraction-equivalence; fermi-lab waits: its `accuracy` is green steps, not questions answered right). Batch 4 done 16 Dec 2026 (graph-transformer, index-laws, integration-duel, linear-equation-solver, log-laws, modular-battle, moments-master; higher-power waits: its higher-or-lower mode scores a streak and has no question count). Batch 5 done 16 Dec 2026 (matrix-crunch, normal-navigator, partial-fractions-duel, proof-builder, proportion-blaster, scale-factor-scaling, sequence-solver, standard-form-blitz, surd-simplifier, trig-identity-duel, unit-converter). Batch 6 done 17 Dec 2026 (graph-sketcher, growth-and-decay, percentage-flip, suvat, tax-theft, trig-worms). Batch 7 done 23 Dec 2026 (trig-wars). `scripts/check-analytics-fields.py` (CI) stops a new game omitting the key; the games still to fix are its NOT_YET list (3 at the time: fermi-lab and higher-power, above; glorious-gantt waits for GANTT-REBUILD, whose scenarios of several steps and mixed points have no one count of questions right, so `questions_correct` beside `questions_answered` (scenarios) would mix units), which may only shrink. Per game, `questions_correct` is the count of questions answered right (a variable the page already holds, or an `accuracy` expression's numerator). | Home or cloud, batches |
+
+Batch 8, 27 Dec 2026: fermi-lab (`questions_correct` counts the final estimates its `question_answered` marks correct) and higher-power (higher-or-lower: comparisons answered, and the streak).
+
+Moved by EXIT-CONTROL (twenty-second batch), 28 Dec 2026 (the finished part of the row):
+
+| IN-PLAY-EXIT-GAP | done: boolean-blitz, truth-will-set-you-free (28 Dec 2026); the shared stage-exit control in the header row (`data-game="#questionArea"`, no HUD), each page's back link `class="home-btn back-link"` so stage-exit.js and site-nav.js see it (EXIT-CONTROL-HOME-BTN), its own `exitGame` back to the start screen with nothing recorded; in play on a phone the header title is hidden and Aa's header text is smaller, so no header is taller than main's and none scrolls sideways at 320; truth-will-set-you-free keeps its "← Home" label (`data-home-label`). |
+>>>>>>> origin/main

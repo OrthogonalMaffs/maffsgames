@@ -45,7 +45,7 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 
 .start-title{font-size:32px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--cyan)}
 .start-sub{color:var(--muted);text-align:center;margin-bottom:28px;line-height:1.7;font-size:15px}
-.level-card{background:var(--surface);border-radius:12px;padding:20px;margin-bottom:16px;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s}
+.level-card{display:block;width:100%;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border-radius:12px;padding:20px;margin-bottom:16px;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s}
 .level-card:hover{border-color:var(--cyan)}
 .level-card.selected{border-color:var(--cyan);background:var(--surface-alt)}
 .level-card h3{font-size:15px;font-weight:700;margin-bottom:4px;color:var(--cyan)}
@@ -129,6 +129,8 @@ body.accessible p,body.accessible .status-msg,body.accessible .hint-bar{line-hei
 .vertex-circle{fill:var(--cyan-fill);stroke:var(--cyan);stroke-width:3;cursor:pointer;transition:fill 0.15s}
 .vertex-circle:hover{fill:var(--cyan-fill-hover)}
 .vertex-circle.current{fill:var(--cyan-fill-hover);stroke:var(--cyan-strong);stroke-width:5}
+.vertex-circle:focus{outline:none}
+.vertex-circle:focus-visible{stroke:var(--text);stroke-width:5}
 .vertex-label{fill:var(--text);font-family:var(--font-num);font-size:14px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .degree-label{fill:var(--amber);font-family:var(--font-num);font-size:12px;font-weight:700;text-anchor:middle;pointer-events:none}
 @keyframes pulse-vertex{0%,100%{r:22}50%{r:26}}
@@ -198,18 +200,18 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
     </ol>
   </div>
 
-  <div class="level-card" data-level="ks3" onclick="selectLevel('ks3')">
+  <button type="button" class="level-card" data-level="ks3" aria-pressed="false" onclick="selectLevel('ks3')">
     <h3>KS3</h3>
     <p>3-5 vertices, simple graphs. Learn the basics of Eulerian paths.</p>
-  </div>
-  <div class="level-card" data-level="gcse" onclick="selectLevel('gcse')">
+  </button>
+  <button type="button" class="level-card" data-level="gcse" aria-pressed="false" onclick="selectLevel('gcse')">
     <h3>GCSE</h3>
     <p>5-8 vertices, multigraphs, real-world contexts. Harder route-finding.</p>
-  </div>
-  <div class="level-card" data-level="alevel" onclick="selectLevel('alevel')">
+  </button>
+  <button type="button" class="level-card" data-level="alevel" aria-pressed="false" onclick="selectLevel('alevel')">
     <h3>A-Level</h3>
     <p>6-12 vertices, complex multigraphs, circuit boards, delivery routes. Full Euler analysis.</p>
-  </div>
+  </button>
   <button class="start-btn" id="startBtn" onclick="startGame()" disabled>Choose a level to begin</button>
   <img class="start-art" src="/docs/art/covers/seven-bridges-600.webp" srcset="/docs/art/covers/seven-bridges-600.webp 600w, /docs/art/covers/seven-bridges.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
   <div class="maffs-start-note" data-maffs-start-note></div>
@@ -221,7 +223,7 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
     <div class="svg-wrap" id="svgWrap"></div>
     <div class="edge-progress">
       <div class="edge-bar"><div class="edge-bar-fill" id="edgeBarFill" style="width:0%"></div></div>
-      <div class="edge-count" id="edgeCount">0/0 edges</div>
+      <div class="edge-count" id="edgeCount" aria-live="polite">0/0 edges</div>
     </div>
     <div class="controls">
       <button class="ctrl-btn btn-undo" id="btnUndo" onclick="undoMove()" disabled>Undo</button>
@@ -233,7 +235,8 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
       <br>
       <button class="hint-btn" id="hintBtn" onclick="showHint()">Show Hint</button>
     </div>
-    <div class="status-msg" id="statusMsg"></div>
+    <!-- SCREEN-READER: the live region is a wrapper that is always rendered; the message inside is display:none until shown -->
+    <div aria-live="polite"><div class="status-msg" id="statusMsg"></div></div>
     <button class="next-puzzle-btn" id="nextPuzzleBtn" onclick="nextPuzzle()" data-maffs-lock-skip>Next Puzzle</button>
     <div id="nextMount"></div>
   </div>
@@ -322,8 +325,10 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 //  LEVEL SELECTION
 // ============================================================
 function selectLevel(level) {
-  document.querySelectorAll('.level-card').forEach(function(c) { c.classList.remove('selected'); });
-  document.querySelector('.level-card[data-level="'+level+'"]').classList.add('selected');
+  document.querySelectorAll('.level-card').forEach(function(c) { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
+  var card = document.querySelector('.level-card[data-level="'+level+'"]');
+  card.classList.add('selected');
+  card.setAttribute('aria-pressed', 'true');
   S.level = level;
   var btn = document.getElementById('startBtn');
   btn.disabled = false;
@@ -416,7 +421,7 @@ function renderGraph() {
   var vbW = (maxX - minX) + pad * 2;
   var vbH = (maxY - minY) + pad * 2;
 
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH + '" style="background:transparent">';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH + '" style="background:transparent" role="group" aria-label="The graph. Choose a starting vertex, then each vertex you travel to along an unused edge.">';
   svg += '<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
 
   // Count multi-edges between same vertex pairs
@@ -452,21 +457,28 @@ function renderGraph() {
       var ny = dx / dist;
       var cx = mx + nx * curvature;
       var cy = my + ny * curvature;
-      svg += '<path class="' + cls + '" d="M' + v1.x + ',' + v1.y + ' Q' + cx + ',' + cy + ' ' + v2.x + ',' + v2.y + '" data-edge="' + i + '" onclick="clickEdge(' + i + ')"' + filterAttr + '/>';
+      svg += '<path class="' + cls + '" d="M' + v1.x + ',' + v1.y + ' Q' + cx + ',' + cy + ' ' + v2.x + ',' + v2.y + '" data-edge="' + i + '" tabindex="-1" onclick="clickEdge(' + i + ')"' + filterAttr + '/>';
     } else {
-      svg += '<line class="' + cls + '" x1="' + v1.x + '" y1="' + v1.y + '" x2="' + v2.x + '" y2="' + v2.y + '" data-edge="' + i + '" onclick="clickEdge(' + i + ')"' + filterAttr + '/>';
+      svg += '<line class="' + cls + '" x1="' + v1.x + '" y1="' + v1.y + '" x2="' + v2.x + '" y2="' + v2.y + '" data-edge="' + i + '" tabindex="-1" onclick="clickEdge(' + i + ')"' + filterAttr + '/>';
     }
   });
 
-  // Render vertices
+  // Render vertices. SCREEN-READER: each vertex is a keyboard button (Enter or Space moves to it), named with
+  // its unused edges. An edge's click is a pointer shortcut to the vertex at its other end, so edges take
+  // tabindex -1 (out of the Tab order): every move an edge makes, its vertex makes from the keyboard.
   var currentVertex = S.path.length > 0 ? S.path[S.path.length - 1] : null;
   p.vertices.forEach(function(v) {
     var isCurrent = v.id === currentVertex;
     var r = isCurrent ? 24 : 22;
     var cls = 'vertex-circle' + (isCurrent ? ' current' : '');
     if (isCurrent && !reducedMotion) cls += ' vertex-pulse';
-    svg += '<circle class="' + cls + '" cx="' + v.x + '" cy="' + v.y + '" r="' + r + '" onclick="clickVertex(\'' + v.id + '\')"/>';
-    svg += '<text class="vertex-label" x="' + v.x + '" y="' + v.y + '">' + v.id + '</text>';
+    var unused = 0;
+    p.edges.forEach(function(e, i) {
+      if (S.traversedEdges.indexOf(i) === -1) unused += (e[0] === v.id) + (e[1] === v.id);
+    });
+    var name = 'Vertex ' + v.id + (isCurrent ? ', you are here' : '') + ', ' + unused + (unused === 1 ? ' unused edge' : ' unused edges');
+    svg += '<circle class="' + cls + '" cx="' + v.x + '" cy="' + v.y + '" r="' + r + '" data-vertex="' + v.id + '" role="button" tabindex="0" aria-label="' + name + '" onclick="clickVertex(\'' + v.id + '\')"/>';
+    svg += '<text class="vertex-label" x="' + v.x + '" y="' + v.y + '" aria-hidden="true">' + v.id + '</text>';
   });
 
   svg += '</svg>';
@@ -537,6 +549,18 @@ function clickVertex(vid) {
     puzzleSolved();
   }
 }
+
+// SCREEN-READER: Enter or Space on a vertex is a click; the graph is drawn again, so focus returns to that vertex.
+document.addEventListener('keydown', function(ev) {
+  var t = ev.target;
+  if (!t || !t.getAttribute || !t.getAttribute('data-vertex')) return;
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  ev.preventDefault();
+  var vid = t.getAttribute('data-vertex');
+  clickVertex(vid);
+  var again = document.querySelector('#svgWrap [data-vertex="' + vid + '"]');
+  if (again) again.focus();
+});
 
 function clickEdge(edgeIdx) {
   if (MaffsLock.isLocked(gameEl())) return;

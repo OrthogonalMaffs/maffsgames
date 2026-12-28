@@ -28,6 +28,9 @@
  *                                  the caller's window has equal units), and ticks at multiples of it (1, 2, 5 or 10 times
  *                                  it), the same step on both axes, at most nine gaps across the wider of the two spans.
  *                                  Grid lines closer than 7 viewBox units are left out. Without it, as above.
+ *     grid: [gx, gy],              a scale for each axis: one square is worth gx along and gy up, and is still drawn
+ *                                  square (with square: true the picture is shaped from the window counted in squares).
+ *                                  Ticks at the same number of squares on both axes, numbered in each axis's own units.
  *     xLabel: 't', yLabel: 's',    the axis letters, in TeX
  *     aria: 'Graph of ...'         what a screen reader is told (the picture is one image to it)
  *   });
@@ -238,11 +241,17 @@
     function build(o) {
       o = o || {};
       win = { x0: +o.x[0], x1: +o.x[1], y0: +o.y[0], y1: +o.y[1], ticks: o.ticks === 'pi' ? 'pi' : 'num', grid: +o.grid > 0 ? +o.grid : 0 };
+      var scaled = Array.isArray(o.grid) && +o.grid[0] > 0 && +o.grid[1] > 0;
+      win.gx = scaled ? +o.grid[0] : win.grid;
+      win.gy = scaled ? +o.grid[1] : win.grid;
+      if (scaled) win.grid = 1;
       if (o.square) {
         // One grid unit is as long on the y axis as on the x axis: the longer span is LONG viewBox units, the other
         // follows, and the margins stay as they are, so a tall window gives a tall picture.
-        var u = SQUARE_LONG / Math.max(win.x1 - win.x0, win.y1 - win.y0);
-        BOX.w = u * (win.x1 - win.x0); BOX.h = u * (win.y1 - win.y0);
+        // With a scale per axis the window is counted in squares; otherwise in units, as before.
+        var across = (win.x1 - win.x0) / (scaled ? win.gx : 1), up = (win.y1 - win.y0) / (scaled ? win.gy : 1);
+        var u = SQUARE_LONG / Math.max(across, up);
+        BOX.w = u * across; BOX.h = u * up;
         VW = BOX.l + BOX.w + (VW0 - BOX0.l - BOX0.w); VH = BOX.t + BOX.h + (VH0 - BOX0.t - BOX0.h);
         win.square = true;
       } else {
@@ -271,12 +280,14 @@
       var grid = svg('g', { 'class': 'maffs-plot-grid' }, el), axes = svg('g', { 'class': 'maffs-plot-axes' }, el);
       var b = BOX.t + BOX.h, r = BOX.l + BOX.w, i, t;
       if (win.grid) {                                   // a grid line at every multiple of the grid step; ticks at a step of it
-        var gs = gridStep(win.grid, Math.max(win.x1 - win.x0, win.y1 - win.y0));
-        xt = stepTicks(win.x0, win.x1, gs);
-        yt = stepTicks(win.y0, win.y1, gs);
-        var lines = BOX.w / (win.x1 - win.x0) * win.grid >= 7 ? win.grid : gs, k;
-        for (k = Math.ceil(win.x0 / lines - 1e-9); k * lines <= win.x1 + 1e-9; k++) svg('line', { x1: num(X(k * lines)), y1: BOX.t, x2: num(X(k * lines)), y2: b, 'data-grid': 'x' }, grid);
-        for (k = Math.ceil(win.y0 / lines - 1e-9); k * lines <= win.y1 + 1e-9; k++) svg('line', { x1: BOX.l, y1: num(Y(k * lines)), x2: r, y2: num(Y(k * lines)), 'data-grid': 'y' }, grid);
+        // Counted in squares along each axis (gx, gy), so the two axes are numbered every same number of squares.
+        var cols = (win.x1 - win.x0) / win.gx, rows = (win.y1 - win.y0) / win.gy;
+        var every = gridStep(1, Math.max(cols, rows));
+        xt = stepTicks(win.x0, win.x1, every * win.gx);
+        yt = stepTicks(win.y0, win.y1, every * win.gy);
+        var lx = BOX.w / cols >= 7 ? win.gx : every * win.gx, ly = BOX.h / rows >= 7 ? win.gy : every * win.gy, k;
+        for (k = Math.ceil(win.x0 / lx - 1e-9); k * lx <= win.x1 + 1e-9; k++) svg('line', { x1: num(X(k * lx)), y1: BOX.t, x2: num(X(k * lx)), y2: b, 'data-grid': 'x' }, grid);
+        for (k = Math.ceil(win.y0 / ly - 1e-9); k * ly <= win.y1 + 1e-9; k++) svg('line', { x1: BOX.l, y1: num(Y(k * ly)), x2: r, y2: num(Y(k * ly)), 'data-grid': 'y' }, grid);
       }
       for (i = 0; i < xt.length; i++) {
         t = xt[i];

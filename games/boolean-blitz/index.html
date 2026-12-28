@@ -87,6 +87,10 @@ body {
 .aa-btn:hover, .home-btn:hover { border-color: var(--accent); color: var(--text); }
 .aa-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
 .home-btn { text-decoration: none; }
+.header-right .stage-exit-row.stage-exit-inline{margin:0}
+.header-right .stage-exit-row.stage-exit-inline a.home-btn{min-height:0;margin:0}   /* the exit row keeps the link's own pill, as before */
+@media (max-width:480px){body:has(#questionArea.active) .header h1{display:none}body:has(#questionArea.active) .header-right{margin-left:auto}}   /* in play on a phone the exit row takes the header; the title is on the start screen */
+@media (max-width:420px){body.accessible-mode:has(#questionArea.active) .header-right .stage-exit-stages,body.accessible-mode:has(#questionArea.active) .header-right a.home-btn,body.accessible-mode:has(#questionArea.active) .aa-btn{font-size:.72rem}}
 
 /* ── Layout ──────────────────────────────────────── */
 .game-layout {
@@ -254,6 +258,8 @@ body {
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/site-nav.js" data-game-name="Boolean Blitz"></script>
+<script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#questionArea"></script>
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
 </head>
 <body>
@@ -262,7 +268,7 @@ body {
   <h1>Boolean Blitz</h1>
   <div class="header-right">
     <button class="aa-btn" id="aaBtn" onclick="toggleAccessible()" title="Toggle accessible font">Aa</button>
-    <a href="/" class="home-btn">← Games</a>
+    <a href="/" class="home-btn back-link">← Games</a>
   </div>
 </header>
 
@@ -781,6 +787,7 @@ function startGame() {
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('resultsScreen').style.display = 'none';
   document.getElementById('questionArea').style.display = 'flex';
+  document.getElementById('questionArea').classList.add('active');   // stage-exit.js shows its button while this is .active
   document.getElementById('cheatSheet').style.display = '';
 
   mfg('game_started', {game_slug:'boolean-blitz', level:resolvedLevel});
@@ -793,6 +800,21 @@ function startGame() {
   }
 
   loadQuestion();
+}
+
+// EXIT-CONTROL: the stage-exit button leaves to the start screen; leaving is not finishing, so nothing is recorded or scored.
+function exitGame() {
+  window._ggAbandoned = false;
+  MaffsLock.newSession();
+  document.getElementById('walkthrough').classList.remove('show');
+  if (window.MaffsNext) MaffsNext.clear(document.getElementById('walkthrough'));
+  document.getElementById('questionArea').style.display = 'none';
+  document.getElementById('questionArea').classList.remove('active');
+  document.getElementById('cheatSheet').style.display = '';   // as on first load
+  document.getElementById('cheatSheet').classList.remove('mobile-open');
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = '';
+  window.scrollTo(0, 0);
 }
 
 function loadQuestion() {
@@ -979,6 +1001,7 @@ const showResults = MaffsLock.finishOnce(function () {
   const secs = elapsed % 60;
 
   document.getElementById('questionArea').style.display = 'none';
+  document.getElementById('questionArea').classList.remove('active');
   document.getElementById('cheatSheet').style.display = 'none';
   document.getElementById('resultsScreen').style.display = 'flex';
 

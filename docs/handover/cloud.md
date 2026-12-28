@@ -68,6 +68,54 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 03:41)
+
+Agent Claude Code (cloud, scheduled overnight session); batch 7 and 8 worktrees removed by end-task.py; batch 9's is removed after its main run.
+Merged, each by merge-pr.py, 28 Dec:
+- #1312 (SCREEN-READER batch 7: seven-bridges, expectation-station, differentiation-duel, integration-duel, index-laws; constructions-lab partly), squash 4179c2c; main run 52223567358 GREEN.
+- #1314 (batch 8: modular-battle, trig-worms, distinctly-average, graph-transformer), squash 196d4e6; main run 52226394630 GREEN.
+- #1315 (batch 9: prime-factorisation, like-terms-collector, probability-pioneer), squash 3269080; main run 52231630757 in progress at writing.
+Warn list 47 to 35. Seven Bridges' vertices and Expectation Station's cells, slots and cards work from the keyboard; the others' existing feedback elements are polite live regions (a display:none panel sits in an always-rendered wrapper). verify-expectation-station.py's two Stage 2 plant anchors carry the new slot.tabIndex line. Each page driven by keyboard and its live text read back; start screens pixel-identical to main. No listening test.
+Not done, and why: constructions-lab stays listed for (a), reason rewritten: its canvas writes no text to announce, and the construction still needs a pointer. new-shapes waits for announce.js: a wrapper would break its short-screen `display:contents` layout. The other 33 pages mark only through classes, so they need announce.js (#1305, home); bearing-blitz, equatle and gradient-hunter would pass rule (a) without being playable by keyboard (canvas aiming, colour tiles, canvas points), so I left them. Nothing stopped; no decisions.md entry. EXIT-CONTROL had nothing a night run can build.
+Record: agent Claude Code; wall 2:05; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): LIGHT-RECHECK question 4, what the blocking checks open
+
+Merged: #1310 (PLOT-SCALE), squash df76f87, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52220390922 GREEN.
+
+Traced and written up in decisions.md: narrowing the ci-deps map would free 2 of 56 stale pairs, so no map change is proposed. Nothing else of cloud's is waiting on a PR.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): PLOT-SCALE, graphs with a real scale
+
+Merged: #1309 (ANALYTICS-FIELDS batch 8), squash 2b604b6, by merge-pr.py, 28 Dec; main run 52205244830.
+
+PLOT-SCALE built (Shared: plot.js takes `grid: [gx, gy]`; contract in docs/handover/contracts/): 51 new items in stages 3 and 4, today's 532 and their ids unchanged; Y So Steep and d by dx draw identically (nine plotter cases compared with main). A tall graph no longer cuts off its up-axis letter. LIGHT-RECHECK closed by Project Claude on its stop condition (decisions.md, 28 Dec 02:30), taken out of next.md; still asked of cloud when free: what check-question-id, test-offline-routes, check-ugh-stats, merge-pr's selftest and check-context-size really open. The first Gate run failed on three things, fixed: the verifier's wrong read-off, a 9.8 used as an order number, and the 6 P's generator fetching KaTeX from the CDN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 00:41)
+
+Agent Claude Code (cloud, scheduled overnight session); worktrees removed by end-task.py; no branch left open.
+Merged: #1308 (EXIT-CONTROL batch 22: boolean-blitz, truth-will-set-you-free), squash 337d0e9, by merge-pr.py, 28 Dec; main run 52209597800 GREEN (phone-fit-full 52209597942 green).
+Stopped once and resumed: both pages' back links were `<a class="home-btn">`, which canon §7.5.8 did not allow editing, so I asked in decisions.md (EXIT-CONTROL-HOME-BTN, 00:50) and built the branch meanwhile; Project Claude answered yes at 01:20. Both links now carry `back-link`; canon §7.5.8 names them; the class is closed (no page lacks `a.back-link`). check-site-nav.py's self-test planted on boolean-blitz as the one page without one, so its plant now removes the class itself (fixed in the PR).
+Not taken: SCREEN-READER (#1304, the daytime session's batch, held the warn list until it merged at about 01:20; after #1308 there was too little time left for a batch through the Gate queue; the 03:41 run is directed to it, pages needing no announcer until announce.js, #1305, merges). EXIT-CONTROL has nothing more a night run can build (angle-ace and scale-factor-scaling are check fixtures; expected-damage and given-that wait for a header design; the rest are unlisted). LIGHT-RECHECK and PLOT-SCALE are Shared.
+Record: agent Claude Code; wall 2:15; review cycles 1; amendments 0; usage n/a.
+
+
+## 2026-12-28 (cloud): ANALYTICS-FIELDS batch 8, fermi-lab and higher-power
+
+Merged: #1304 (SCREEN-READER batch 6), squash 109d3b4, by merge-pr.py, 28 Dec; main run 52200574193 GREEN.
+
+Fermi Lab's `game_completed` sends `questions_correct` (rated within a factor of 5) in place of the field the Sheet dropped; Higher Power's Higher or Lower sends `questions_answered` and `questions_correct`. Only Gantt is still owed. Both events played in a browser. PLOT-SCALE (Shared) is built and not pushed, next on this branch.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): SCREEN-READER batch 6, three pages
+
+Merged: #1302 (CHECKOUT-STALL), squash 3fd05ef, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52190068999 GREEN.
+
+split-it, proof-builder, fraction-equivalence: cards and sorter lines are native buttons, Split It's boxes named and its fraction on the shared MaffsFractionInput, marks announced; warn list 50 to 47. Four more pages were in the PR and came out by Project Claude's SR-ANNOUNCE ruling (no new inline announcer; they return loading home's announce.js). Proof Builder declares `start` in its lock hint, and check-site.py's menu step now leaves level controls out of its groups (its locked card is disabled, which had made a tie with the level row). Keyboard drive and screenshots match main. Not heard with a real screen reader. Built and not pushed: ANALYTICS-FIELDS batch 8 and PLOT-SCALE (Shared), in that order.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-27 (cloud): CHECKOUT-STALL, merge-pr.py re-runs a checkout that hung
 
 Merged: #1301 (SCREEN-READER batch 5), squash 6d385f3, by merge-pr.py, 27 Dec; main run 52176687809 GREEN.
@@ -85,37 +133,5 @@ Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
 ## 2026-12-27 (cloud): SCREEN-READER batch 4, shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma
 Cards are native buttons, results announced; warn list 57 to 52. complex-converter and higher-power held back: Chromium names a button holding only KaTeX as empty, and #1293 did that to test-the-claim's dropdown. Question in decisions.md. Not yet heard with a real screen reader.
 Merged: #1296, squash deb72bb, by merge-pr.py, 27 Dec; main run 52153688724 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): APPROVAL-CARRY, an approval carries over a merge of main (Shared tier; contract in docs/history/contracts/)
-merge-pr.py `approval_carries()`, one condition beyond the brief (main must not have changed the PR's files). #1291's real pair carries; #1287's does not (its c359b8c6 is the lane's own commit), for Project Claude to rule on: not widened. Merged: #1295, squash 6f8168c, by merge-pr.py, 27 Dec, approved by Project Claude; main run 52146370977 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): SCREEN-READER batch 3, factor-race, percentage-flip, better-value, spot-the-error, truth-will-set-you-free, negative-number-line, equation-builder
-Click-only controls are buttons (inline phrases and draggable tiles stay as elements with a button role), marking announced. Warn list 64 to 57. Two gaps in check-screen-reader.py are in the todo row. Not yet heard with a real screen reader.
-Merged: #1294, squash 32b906a, by merge-pr.py, 27 Dec; main run 52139775468 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): SCREEN-READER batch 2, suvat, trig-wars, factor-theorem, quadratic-factoriser, test-the-claim
-Answer boxes named, marking announced, click-only spans and divs made native buttons; verify-test-the-claim.py's plant anchor follows the named box. Warn list 69 to 64. Not yet heard with a real screen reader.
-Merged: #1293, squash 212b945, by merge-pr.py, 27 Dec; main run 52129273044 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): EXIT-CONTROL 21st batch, probability-pioneer, complex-converter, higher-power (PR #1292)
-higher-power's bars are `.hp-hud` (the shared script fills only the first `.hud`, so Pairs had no button); complex-converter's top row is 8px taller. todo IN-PLAY-EXIT-GAP 14 to 7 over today. Merged: #1292, squash 299c0bf, by merge-pr.py, 27 Dec; main run 52119136589 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): MERGE-GUARD-NIGHT (Shared tier; contract in docs/history/contracts/)
-merge-pr.py's check_main() judges main's newest merge by its push run (a manual run only when there is none); check_nightly() also reads that merge's manual runs directly, because the filtered listing lags and a red one there would otherwise pass. Merged: #1290, squash 869bbd5, by merge-pr.py, 27 Dec, approved by Project Claude; main run 52114276545 GREEN. Next: EXIT-CONTROL batch 21 (probability-pioneer, complex-converter, higher-power), built and tested in a worktree, pushed once this branch is free.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): SCREEN-READER batch 1, seven games (Small tier; rides in PR #1288 because this session may push one branch)
-fermi-lab, estimation-golf, tax-theft, chart-interrogator, growth-and-decay, component-crusher, stat-attack off the warn list (76 to 69). Each driven in Chromium: the marking text is announced. verify-component-crusher.py's plant anchor follows the named box.
-Merged: #1288, squash e0b3601, by merge-pr.py, 27 Dec; main run 52100054673 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): EXIT-CONTROL 20th batch, distinctly-average, split-it, suvat, trig-worms (PR #1288, with its claim; branch claude/fervent-babbage-hr203i)
-split-it's `.hud` is now `.split-hud` (in the HUD the two buttons made four labels overlap at 320px in Aa). trig-worms' shot steps on `MaffsLock.timer`, so an exit cancels it. suvat's practice round no longer also logs as abandoned. /updates/ lines added for this batch and batches 15, 16, 18, 19. todo 14 to 10.
-Merged: #1288, squash e0b3601, by merge-pr.py, 27 Dec; main run 52100054673 GREEN.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
