@@ -5367,3 +5367,11 @@ LEDGER-B4-ESTIMATION-GOLF, part: year6 20, ks3 9, gcse 9. **Done 28 Dec 2026 (cl
 Moved by TERRIBLE-ADVICE-GCSE (the row LEDGER-B4-TERRIBLE-ADVICE, whole; rewritten: gcse reached 40), 28 Dec 2026:
 
 | LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 2 levels below the 40-question minimum** (gcse 20, core 12; ks3 reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION). | cloud lane |
+
+### LEDGER-B4-STAT-ATTACK
+
+Done 28 Dec 2026 (STAT-ATTACK-40): 40 tables at each of GCSE, Core and Level 4.
+
+| Item | Detail | Owner |
+|---|---|---|
+| LEDGER-B4-STAT-ATTACK | **B4 ledger debt, `stat-attack`: 3 levels below the 40-question minimum** (gcse 12, core 12, level4 12). | cloud lane |

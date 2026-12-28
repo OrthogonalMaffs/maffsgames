@@ -5099,21 +5099,8 @@
     "status": "pass"
    },
    "B4": {
-    "entries": [
-     {
-      "detail": "level 'gcse' has 12 question(s), below the 40 minimum",
-      "id": "stat-attack::gcse"
-     },
-     {
-      "detail": "level 'core' has 12 question(s), below the 40 minimum",
-      "id": "stat-attack::core"
-     },
-     {
-      "detail": "level 'level4' has 12 question(s), below the 40 minimum",
-      "id": "stat-attack::level4"
-     }
-    ],
-    "status": "fail"
+    "entries": [],
+    "status": "pass"
    },
    "B5": {
     "entries": [],
