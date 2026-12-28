@@ -154,6 +154,13 @@ What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Ter
 - This PR deletes its bank file.
 Done when: the PR is merged and GCSE has 40.
 
+## HOME-RULED: three jobs Jon has already ruled (lane: home; after TERRIBLE-ADVICE-GCSE; one PR each, in this order; Project Claude, 28 Dec 2026)
+
+Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
+1. **SEARCH-DEMAND (Shared: the portal and card-filter.js).** Jon, 27 Nov 2026. The empty message has since changed; what I still see on 28 Dec: none of the row's keywords is in data/games.json. Do the three parts still owed: one click that clears the filters when the search alone matches games, in one shared place for both pages; escape rooms found by homepage search from data/games.json's rooms; the row's keywords, each only on a game whose bank covers it. No new data is logged.
+2. **BANK-LINT-GIVEN (Shared: check-banks.py).** The duplicate check reads numbers held in an item's own data as well as its prompt. Then re-check every B3 entry in data/check-ledger.json; remove those that were the same false alarm. Plants: two items with one prompt and different data pass; a true copy fails.
+3. **WRONG-PAUSE-REASONS, tidy (Small, docs).** percentage-flip already shows its working after a wrong answer (`renderWorking`, `.workings`). Confirm by playing one and take it off the row; check the other games it names the same way, and list what is really left.
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -216,6 +223,13 @@ Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 
 
 Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
 Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
+
+## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after ESTIMATION-GOLF-40, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
+
+Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
+1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
+2. **BOOLEAN-BLITZ-LENGTH.** Jon, 9 Nov 2026: a start-screen choice of 10, 20 or all 42 questions, a leaderboard for each length (SR-22). If the boards need a Firebase rules change, build the rest, write decisions.md and leave the deploy to Jon.
+3. **SIX-PS-SHORT-WRONG.** Jon, 27 Oct 2026: on a short screen, after a wrong answer, shrink or hide the figure so that Next fits; the working is never shortened. Entries leave KNOWN_FAILURES as they pass; that list only shrinks.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
