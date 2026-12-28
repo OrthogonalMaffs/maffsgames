@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 home: Gate green, ready for #1326 approved (HOME-NIGHT 4c: EXTRACT-BANKS-MISREAD, 024f472f)
+
+A list of at least 3 bare numbers or strings in a variable named `...QUESTIONS` is now a question list (`bank_common.is_scalar_question_list`, used by extract-banks.py), so negative-number-line's Place It list counts: 45, not 30, and its false B4 ledger entry is removed. The Gate's Tier 4 layer A (full extraction plus the lint against the ledger) is green, so no other game's count moved. `test-bank-common.py` gains five fixtures with a plant (the same numbers under another name must not count). The todo row is rewritten to what is left, the old row whole in todo-done.md. 223 checks green, 2 skipped. Still waiting for your word on #1325's one dash line (entry below, 17:00).
+
 ## 2026-12-28 home TERRIBLE-ADVICE-FOUNDATION (#1325): one approved line fails the dash-before-a-number check; reword needs your word
 
 What happened: #1325's Gate is red in one place only (Content verifiers 30, "Dash before a number"). ta_ks3_021 (Duncan, Decimals) has two options with an em dash straight before a number: the key "Duncan is wrong \u2014 0.4 is bigger" and the distractor "Duncan is correct \u2014 0.35 is bigger". The check is canon's (no dash before a number or a minus sign in student-facing text); every other new line passes (the rest read "it's 11", "it's 6" and so on). I have not touched Jon's wording.
