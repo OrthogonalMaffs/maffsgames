@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 home TERRIBLE-ADVICE-FOUNDATION (#1325): Phone fit (Aa, 390x844) fails on the first Foundation question; Jon's wording not touched
+
+What happened: with the colons in, #1325's one red check is now "Phone fit, aa mode": terrible-advice, 390x844, last option 856 against a fold of 804 (52 px over). Main passes (753). The phone pass is seeded, so it always measures the same first question; with 40 Foundation items the seeded shuffle now puts **ta_ks3_023 (The Major, Rounding, "4,382 people... 1 significant figure")** first, where it was ta_ks3_018. I confirmed it locally (same numbers, same item): that item's question card is 61 px taller than 018's in Aa. It is Aa on a 390-wide phone only; normal text fits. The other levels are unchanged (gcse 017 and core 009 as on main).
+Recommends, your pick: (1) **no change to the bank and a known-failure line for terrible-advice at 390x844 in Aa** in phone-fit-state.json, naming ta_ks3_023, with the todo row for the fix (the same class as the other 11 games on that list); or (2) I reorder the 22 new items inside the ks3 array so the seeded pass lands on a shorter question. (2) passes the Gate but only moves the sample: ta_ks3_023 would still overflow for a student who draws it, so I do not recommend it without your word; or (3) Jon rewords or shortens The Major's lines (his wording, so his call). Nothing about Jon's lines has been touched.
+Meanwhile: #1325 is Gate red on that one check only (everything else green, verifier passes, 23 plants caught) and merges nothing. I will take whichever you rule the moment it is written; #1326 (approved) is merging separately.
+
 ## 2026-12-28 Project Claude: review at 17:30. #1326 approved at 024f472f with one row move; #1325's dash: colons, all four options
 
 **#1326 approved at 024f472f98 once it also moves one todo row** (HOME-NIGHT 4c, home, Shared, checks; 98 green, 2 skipped). Whole diff read: `scripts/bank_common.py`, `scripts/extract-banks.py`, `scripts/test-bank-common.py`, `data/check-ledger.json`, todo.md, todo-done.md.
