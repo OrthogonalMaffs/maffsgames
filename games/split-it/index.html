@@ -85,9 +85,6 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .ratio-input.correct{border-color:var(--correct);background:color-mix(in srgb,var(--correct) 10%,var(--surface))}
 .ratio-input.wrong{border-color:var(--wrong);background:color-mix(in srgb,var(--wrong) 10%,var(--surface))}
 .colon{font-size:24px;font-weight:700;color:var(--text)}
-.frac-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:0}
-.frac-wrap .ratio-input{width:55px;font-size:16px;padding:6px}
-.frac-line{width:55px;height:3px;background:var(--text);border-radius:2px}
 .unit-label{font-size:14px;color:var(--muted);font-weight:600}
 .ingredient-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;justify-content:center}
 .ingredient-name{font-size:14px;color:var(--text);font-weight:600;min-width:120px;text-align:right}
@@ -136,6 +133,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/fraction-input.js"></script>
 <script src="../../schools/assets/firebase-leaderboard.js"></script>
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
@@ -530,13 +528,7 @@ function renderQ(q){
       <input type="text" inputmode="decimal" class="ratio-input" id="in2" placeholder="?" oninput="updateBar()" aria-label="Share for part 3">
     </div>`;
   } else if(q.type==='fraction'){
-    html+=`<div class="input-row">
-      <div class="frac-wrap">
-        <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" aria-label="Numerator, the top of the fraction">
-        <div class="frac-line"></div>
-        <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?" aria-label="Denominator, the bottom of the fraction">
-      </div>
-    </div>
+    html+=`<div class="input-row"><div id="fracHost"></div></div>
     <div style="font-size:11px;color:var(--muted)">Give your answer in simplest form</div>`;
   } else if(q.type==='scale'){
     q.items.forEach((item,i)=>{
@@ -562,6 +554,10 @@ function renderQ(q){
     html+=`<button class="check-btn" onclick="checkAnswer()">Check</button>`;
   }
   card.innerHTML=html;
+  if(q.type==='fraction'){   // the site's one typed fraction, stacked and labelled (schools/assets/fraction-input.js)
+    S._frac=MaffsFractionInput.mount($('fracHost'),{label:'Your answer as a fraction, in simplest form'});
+    S._frac.inputs.forEach((el,i)=>{el.id='in'+i;el.placeholder='?';});
+  }
   if(q.money)card.querySelectorAll('.ratio-input').forEach(el=>MaffsAnswer.moneyInput(el,q.money));   // £ or € inside the box
   MaffsLock.fresh(card);   // a new question: a double-click on Start, or a second Enter, cannot answer it
 
@@ -613,9 +609,9 @@ function checkAnswer(){
     results.forEach((r,i)=>{$('in'+i).classList.add(r==='wrong'?'wrong':'correct');});
     if(correct&&(q.type==='divide2'||q.type==='divide3'))document.querySelector('.ratio-bar').classList.add('correct');
   } else if(q.type==='fraction'){
-    const num=MaffsAnswer.parse($('in0').value),den=MaffsAnswer.parse($('in1').value);
-    if(num===null||den===null){showNotice('notice',MaffsAnswer.message('unreadable'));return;}
-    if(den===0)return;
+    const typed=S._frac.value();   // null: a box empty, or 0 on the bottom
+    if(!typed){if(!S._frac.filled())showNotice('notice',MaffsAnswer.message('unreadable'));return;}
+    const num=typed.num,den=typed.den;
     if(!MaffsLock.lock(card))return;
     S.attempts++;
     correct=num===q.answers[0]&&den===q.answers[1];
@@ -627,8 +623,7 @@ function checkAnswer(){
       MaffsLock.fresh(card);   // the student simplifies and checks again
       return;
     }
-    $('in0').classList.add(correct?'correct':'wrong');
-    $('in1').classList.add(correct?'correct':'wrong');
+    S._frac.mark(correct?'right':'wrong');
   }
 
   if(correct){
