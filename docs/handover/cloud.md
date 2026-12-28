@@ -110,36 +110,3 @@ Not taken: SCREEN-READER (#1304, the daytime session's batch, held the warn list
 Record: agent Claude Code; wall 2:15; review cycles 1; amendments 0; usage n/a.
 
 
-## 2026-12-28 (cloud): ANALYTICS-FIELDS batch 8, fermi-lab and higher-power
-
-Merged: #1304 (SCREEN-READER batch 6), squash 109d3b4, by merge-pr.py, 28 Dec; main run 52200574193 GREEN.
-
-Fermi Lab's `game_completed` sends `questions_correct` (rated within a factor of 5) in place of the field the Sheet dropped; Higher Power's Higher or Lower sends `questions_answered` and `questions_correct`. Only Gantt is still owed. Both events played in a browser. PLOT-SCALE (Shared) is built and not pushed, next on this branch.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): SCREEN-READER batch 6, three pages
-
-Merged: #1302 (CHECKOUT-STALL), squash 3fd05ef, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52190068999 GREEN.
-
-split-it, proof-builder, fraction-equivalence: cards and sorter lines are native buttons, Split It's boxes named and its fraction on the shared MaffsFractionInput, marks announced; warn list 50 to 47. Four more pages were in the PR and came out by Project Claude's SR-ANNOUNCE ruling (no new inline announcer; they return loading home's announce.js). Proof Builder declares `start` in its lock hint, and check-site.py's menu step now leaves level controls out of its groups (its locked card is disabled, which had made a tie with the level row). Keyboard drive and screenshots match main. Not heard with a real screen reader. Built and not pushed: ANALYTICS-FIELDS batch 8 and PLOT-SCALE (Shared), in that order.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): CHECKOUT-STALL, merge-pr.py re-runs a checkout that hung
-
-Merged: #1301 (SCREEN-READER batch 5), squash 6d385f3, by merge-pr.py, 27 Dec; main run 52176687809 GREEN.
-
-scripts/merge-pr.py treats a cancelled actions/checkout step as a start-up failure and re-runs it once, as it does an image pull; a checkout that failed any other way still stops. Selftest passes with its planted faults; the real hung run 52152755336 read back as a re-run. The AGENTS.md line naming start-up steps (home's) does not mention checkout yet.
-
-## 2026-12-27 (cloud): SCREEN-READER batch 5, complex-converter, higher-power
-Cards are native buttons, results announced, maths named by math-names.js; warn list 52 to 50. Not heard with a real screen reader.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): MATH-NAMES, controls holding maths get a spoken name (Shared; contract in docs/history/contracts/)
-schools/assets/math-names.js writes an aria-label from KaTeX's MathML; all 89 pages that load KaTeX load it, and check-screen-reader.py (b) requires that. scripts/check-math-names.py: 67 readings, 11 controls, 6 plants. Project Claude stopped 66c50f36 (thousands, recurring digits, evaluation limits read wrongly); all three fixed by one number reader and a limits test, and a sweep confirms every number in 7,750 bank strings is spoken as written. For approval: readings beyond the brief (matrices, vectors, sums, integrals, subscripts, "the fraction" opening a compound one, "and" in a mixed number). Not heard with a real screen reader; the sweep reached maths controls on 22 of the 89 pages. Merged: #1298, squash ac5301a, by merge-pr.py, 27 Dec, approved by Project Claude at 0848efc6; main run 52171243731 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
-
-## 2026-12-27 (cloud): SCREEN-READER batch 4, shape-shifter, probability-paradox, maths-court, expected-damage, prisoners-dilemma
-Cards are native buttons, results announced; warn list 57 to 52. complex-converter and higher-power held back: Chromium names a button holding only KaTeX as empty, and #1293 did that to test-the-claim's dropdown. Question in decisions.md. Not yet heard with a real screen reader.
-Merged: #1296, squash deb72bb, by merge-pr.py, 27 Dec; main run 52153688724 GREEN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
