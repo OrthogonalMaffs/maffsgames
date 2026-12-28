@@ -68,6 +68,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 /* EXIT-CONTROL: in Aa on a phone the HUD's exit button and home link are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
 </style>
+<script src="../../schools/assets/announce.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="../../schools/assets/level.js"></script>
@@ -257,7 +258,7 @@ function nextQ(){
 }
 // Answered once (t4-001): MaffsLock drops every later click, Enter or Space on the options; a right answer moves on
 // briskly, a wrong one shows the working and waits on Next (canon §7.6).
-function handleAnswer(btn){if(!MaffsLock.lock(document.getElementById('options')))return;const q=currentQ,ok=btn.dataset.val===q.c;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.c)b.classList.add('correct')});if(ok){btn.classList.add('correct');score+=PER_CORRECT;correctN++;updateHUD();MaffsLock.timer(nextQ,1000)}else{btn.classList.add('wrong');updateHUD();showExplain(q)}mfg('question_answered',{game_slug:'unit-converter',level:level,correct:ok,question_index:total,question_text:q.p+' | '+(q.ctx||'')});}
+function handleAnswer(btn){if(!MaffsLock.lock(document.getElementById('options')))return;const q=currentQ,ok=btn.dataset.val===q.c;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.c)b.classList.add('correct')});if(ok){btn.classList.add('correct');score+=PER_CORRECT;correctN++;updateHUD();MaffsLock.timer(nextQ,1000)}else{btn.classList.add('wrong');updateHUD();showExplain(q)}const right=document.querySelector('.opt-btn.correct');MaffsSay(ok?'Correct.':'Not quite. The answer is '+(right.getAttribute('aria-label')||right.textContent).trim());mfg('question_answered',{game_slug:'unit-converter',level:level,correct:ok,question_index:total,question_text:q.p+' | '+(q.ctx||'')});}
 function showExplain(q){const sol=document.getElementById('solution');let html='<h3>Worked solution</h3>';(q.s||[]).forEach(st=>{html+='<div class="step">'+fmt(st)+'</div>'});if(q.mc)html+='<div class="misconception">⚠ '+fmt(q.mc)+'</div>';sol.innerHTML=html;sol.className='solution show';MaffsNext.wrong({mount:sol,label:'Got it — next',onAdvance:nextQ})}
 function updateHUD(){document.getElementById('score').textContent=fmt(score);document.getElementById('correctCount').textContent=correctN}
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
