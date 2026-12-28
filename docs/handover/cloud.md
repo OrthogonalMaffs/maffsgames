@@ -68,6 +68,17 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 03:41)
+
+Agent Claude Code (cloud, scheduled overnight session); batch 7 and 8 worktrees removed by end-task.py; batch 9's is removed after its main run.
+Merged, each by merge-pr.py, 28 Dec:
+- #1312 (SCREEN-READER batch 7: seven-bridges, expectation-station, differentiation-duel, integration-duel, index-laws; constructions-lab partly), squash 4179c2c; main run 52223567358 GREEN.
+- #1314 (batch 8: modular-battle, trig-worms, distinctly-average, graph-transformer), squash 196d4e6; main run 52226394630 GREEN.
+- #1315 (batch 9: prime-factorisation, like-terms-collector, probability-pioneer), squash 3269080; main run 52231630757 in progress at writing.
+Warn list 47 to 35. Seven Bridges' vertices and Expectation Station's cells, slots and cards work from the keyboard; the others' existing feedback elements are polite live regions (a display:none panel sits in an always-rendered wrapper). verify-expectation-station.py's two Stage 2 plant anchors carry the new slot.tabIndex line. Each page driven by keyboard and its live text read back; start screens pixel-identical to main. No listening test.
+Not done, and why: constructions-lab stays listed for (a), reason rewritten: its canvas writes no text to announce, and the construction still needs a pointer. new-shapes waits for announce.js: a wrapper would break its short-screen `display:contents` layout. The other 33 pages mark only through classes, so they need announce.js (#1305, home); bearing-blitz, equatle and gradient-hunter would pass rule (a) without being playable by keyboard (canvas aiming, colour tiles, canvas points), so I left them. Nothing stopped; no decisions.md entry. EXIT-CONTROL had nothing a night run can build.
+Record: agent Claude Code; wall 2:05; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-28 (cloud): LIGHT-RECHECK question 4, what the blocking checks open
 
 Merged: #1310 (PLOT-SCALE), squash df76f87, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52220390922 GREEN.
