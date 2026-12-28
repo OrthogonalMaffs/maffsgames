@@ -270,10 +270,15 @@ class Harness:
         self.proc.terminate()
         self.proc.wait()
 
+    async def new_page(self):
+        pg = await self.browser.new_page()
+        await bc.offline_async(pg, self.base)   # the pinned KaTeX and fonts, never the CDN (TEST-ASSETS-LOCAL)
+        return pg
+
     async def page(self, slug, query):
         key = (slug, query)
         if key not in self.pages:
-            pg = await self.browser.new_page()
+            pg = await self.new_page()
             await pg.goto("%s/games/%s/?%s" % (self.base, slug, query), wait_until="load", timeout=30000)
             await pg.wait_for_timeout(600)
             self.pages[key] = pg
@@ -4005,7 +4010,7 @@ def pie_selftest(sample):
 
 async def pie_generate(h):
     """The generator's questions, 12 a stage, run in the browser, each slot from its own fixed seed."""
-    pg = await h.browser.new_page()
+    pg = await h.new_page()
     await pg.goto("about:blank")
     await pg.add_script_tag(content=open(PIE_JS, encoding="utf-8").read())
     js = ("() => { %s const out = []; for (const st of MaffsPieCharts.STAGES) for (let sl = 0; sl < MaffsPieCharts.SLOTS; sl++) "
@@ -4327,7 +4332,7 @@ def pm_selftest(sample):
 
 async def pm_generate(h):
     """The generator's questions, 12 a stage, run in the browser, each slot from its own fixed seed."""
-    pg = await h.browser.new_page()
+    pg = await h.new_page()
     await pg.goto("about:blank")
     await pg.add_script_tag(content=open(PM_JS, encoding="utf-8").read())
     js = ("() => { %s const out = []; for (const st of MaffsPercentagesMoney.STAGES) for (let sl = 0; sl < MaffsPercentagesMoney.SLOTS; sl++) "
@@ -4386,7 +4391,7 @@ HL_PLANT = ("function lcm(a, b) { return a / gcd(a, b) * b; }", "function lcm(a,
 
 async def hl_generate(h, js_text=None):
     """MaffsHcfLcm.bank(stage) for the five stages, run in the browser: the module's fixed seeds, so --check is stable."""
-    pg = await h.browser.new_page()
+    pg = await h.new_page()
     await pg.goto("about:blank")
     await pg.add_script_tag(content=js_text if js_text is not None else open(HL_JS, encoding="utf-8").read())
     data = await pg.evaluate("() => MaffsHcfLcm.STAGES.map(s => MaffsHcfLcm.bank(s.n)).flat()")

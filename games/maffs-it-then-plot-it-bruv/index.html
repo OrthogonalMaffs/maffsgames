@@ -105,6 +105,7 @@ input.cell:focus,input.cell.mk-active{border-color:var(--accent);outline:2px sol
 .fig-scroll{width:100%;max-width:560px;overflow:auto;border-radius:10px;-webkit-overflow-scrolling:touch}
 .fig-scroll:not(.tall){overflow:visible}
 .fig-scroll.tall{max-height:min(68vh,460px);border:1px dashed var(--border)}
+.fig-scroll.tall #figPlot{margin-top:10px}   /* the up axis's letter stands above the picture: a scroll box would cut it */
 .fig-plot{margin:0 auto;touch-action:pan-x pan-y}
 .fig-plot.tap{cursor:crosshair}
 .fig-key{font-size:.85rem;line-height:1.4;color:var(--muted);text-align:center}
@@ -298,7 +299,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function toPage(px) { return window.MaffsLargeScreen ? MaffsLargeScreen.toPage(px) : px; }
   function sizePlot(win) {
     var st = plot.state(), vw = st.viewBox[0], vh = st.viewBox[1];
-    var unitVb = st.box[2] / (win.x[1] - win.x[0]);              // viewBox units in one grid square
+    var unitVb = st.box[2] / ((win.x[1] - win.x[0]) / G.scale(Q)[0]);   // viewBox units in one grid square
     var box = $('figScroll'), hud = document.querySelector('.hud');
     var top = (hud ? hud.getBoundingClientRect().bottom : 0) + (window.pageYOffset || 0);
     var keyH = 48;                                                // the key line under the picture
@@ -311,7 +312,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return vw * k;
   }
   function freshPlot(win, aria) {
-    var o = { x: win.x, y: win.y, square: true, ticks: 'num', grid: 1, xLabel: Q.xv, yLabel: Q.yv, aria: aria };
+    var o = { x: win.x, y: win.y, square: true, ticks: 'num', grid: G.scale(Q), xLabel: Q.xv, yLabel: Q.yv, aria: aria };
     if (plot) plot.reset(o); else plot = MaffsPlot.create($('figPlot'), o);
     sizePlot(win);
     return plot;
@@ -325,7 +326,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var m = p.matrixTransform(svg.getScreenCTM().inverse()), win = Q.win;
     var bx = plot.state().box, L = bx[0], T = bx[1], BW = bx[2], BH = bx[3];
     var gx = win.x[0] + (m.x - L) / BW * (win.x[1] - win.x[0]), gy = win.y[1] - (m.y - T) / BH * (win.y[1] - win.y[0]);
-    var x = Math.round(gx), y = Math.round(gy);
+    var sc = G.scale(Q), x = Math.round(gx / sc[0]) * sc[0], y = Math.round(gy / sc[1]) * sc[1];
     if (x < win.x[0] || x > win.x[1] || y < win.y[0] || y > win.y[1]) return null;
     return [x, y];
   }
@@ -458,9 +459,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function filledCells() { return cells.length > 0 && cells.every(function (c) { return c.value.trim() !== ''; }); }
   function refreshCheck() { var b = $('checkBtn'); if (b && si === 0) b.disabled = !filledCells(); if (si === 0) say(''); }
 
+  // what one square is worth, in plain words, when it is not 1 on both axes
+  function scaleLine() {
+    var sc = G.scale(Q), out = [];
+    function worth(n, u) { return u === '£' || u === '€' ? u + n : u ? n + ' ' + u : 'worth ' + n; }
+    if (sc[0] !== 1) out.push('Along: 1 square is ' + worth(sc[0], Q.xu) + '.');
+    if (sc[1] !== 1) out.push('Up: 1 square is ' + worth(sc[1], Q.yu) + '.');
+    return out.length ? '<p class="box-help scale-line"><b>' + esc(out.join(' ')) + '</b></p>' : '';
+  }
   function buildPlot() {
     $('instr').textContent = 'Tap the grid to plot each point';
-    $('answer').innerHTML = '<p class="count" id="plotCount"></p><p class="box-help">Tap a crossing of the grid to put a point there. Tap a point again to take it off.</p>' +
+    $('answer').innerHTML = '<p class="count" id="plotCount"></p><p class="box-help">Tap a crossing of the grid to put a point there. Tap a point again to take it off.</p>' + scaleLine() +
       '<p class="box-msg" id="boxMsg" aria-live="polite" hidden></p><div class="actions"><button class="btn solid" id="checkBtn" type="button" disabled>Check</button></div>';
     noKeys();
     setFigure('plot', '');
@@ -535,19 +544,24 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     feedback(ok, lines.join(''), work, tableHtml(false, full));
   }
   function markPlot() {
-    var want = Q.xs.map(function (x, i) { return [x, Q.ys[i]]; }), lines = [], used = [], extra = [];
-    function key(p) { return p[0] + ',' + p[1]; }
-    var have = {}; placed.forEach(function (p) { have[key(p)] = true; });
-    var missing = want.filter(function (p) { return !have[key(p)]; });
-    var wantKeys = {}; want.forEach(function (p) { wantKeys[key(p)] = true; });
-    placed.forEach(function (p) { if (!wantKeys[key(p)]) extra.push(p); });
+    var want = Q.xs.map(function (x, i) { return [x, Q.ys[i]]; }), lines = [], extra = placed.slice(), missing = [], moved = [];
+    // one tap for each table point: right when the true value is within half a square of the crossing (G.tapOk)
+    want.forEach(function (m) {
+      for (var i = 0; i < extra.length; i++) {
+        if (G.tapOk(Q, m[0], m[1], extra[i])) {
+          if (extra[i][1] !== m[1]) moved.push(movedLine(m[1], extra[i][1]));
+          extra.splice(i, 1); return;
+        }
+      }
+      missing.push(m);
+    });
     var ok = missing.length === 0 && extra.length === 0;
     if (!MaffsLock.lock($('answer'))) return;
     addMark(ok);
     missing.forEach(function (m) {
       var why = '', xs = Q.xv, name = '§' + xs + ' = ' + (m[0] < 0 ? '-' + Math.abs(m[0]) : m[0]) + '§';
-      var swapped = extra.filter(function (e) { return e[0] === m[1] && e[1] === m[0] && !(m[0] === m[1]); })[0];
-      var near = extra.filter(function (e) { return Math.abs(e[0] - m[0]) + Math.abs(e[1] - m[1]) === 1; })[0];
+      var swapped = extra.filter(function (e) { return G.tapSlip(Q, m[0], m[1], e) === 'swapped'; })[0];
+      var near = extra.filter(function (e) { return G.tapSlip(Q, m[0], m[1], e) === 'square'; })[0];
       if (swapped) why = 'You plotted ' + '(' + num(swapped[0]) + ', ' + num(swapped[1]) + ')' + ' but it should be ' + '(' + num(m[0]) + ', ' + num(m[1]) + ')' + ': the ' + Q.xv + ' value goes along first, then the ' + Q.yv + ' value goes up or down.';
       else if (near) why = 'Your point (' + num(near[0]) + ', ' + num(near[1]) + ') is one square out: it should be (' + num(m[0]) + ', ' + num(m[1]) + ').';
       else why = 'There is no point at (' + num(m[0]) + ', ' + num(m[1]) + ').';
@@ -559,7 +573,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     extra.forEach(function (p, i) { plot.point('w' + i, p[0], p[1], { tone: 3, hollow: true }); });
     drawCorrect();
     $('figPlot').classList.remove('tap');
-    feedback(ok, lines.join(''), ['Plot each pair from the table: go along to the §' + Q.xv + '§ value, then up or down to the §' + Q.yv + '§ value.'], '');
+    // a tap that was right but not exact: the point is drawn at its true place, and the line says why it moved
+    var note = moved.filter(function (t, i) { return moved.indexOf(t) === i; });
+    var noteHtml = note.length ? '<div class="fb-line">' + esc(note.join(' ')) + '</div>' : '';
+    feedback(ok, lines.join('') + (ok ? '' : noteHtml), ['Plot each pair from the table: go along to the §' + Q.xv + '§ value, then up or down to the §' + Q.yv + '§ value.'], ok ? noteHtml : '');
+  }
+  // "48 is just under the 50 line." for a value that falls between two grid lines
+  function movedLine(y, on) {
+    var gy = G.scale(Q)[1], gap = Math.abs(y - on);
+    if (Math.abs(gap - gy / 2) < 1e-9) return num(y) + ' is half way between the ' + num(Math.min(on, 2 * y - on)) + ' and ' + num(Math.max(on, 2 * y - on)) + ' lines.';
+    return num(y) + ' is ' + (gap <= gy / 4 ? 'just ' : '') + (y < on ? 'under' : 'over') + ' the ' + num(on) + ' line.';
   }
   function markRead() {
     var ro = Q.ro, ok, why = '';
@@ -569,7 +592,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var x = A.parse(readInput.value);
       if (x == null || !isFinite(x)) { say(A.message('unreadable')); return; }
       ok = G.readOk(Q, x);
-      if (!ok) why = ro.unit && ro.unit !== '£' ? 'The answer is ' + num(ro.ans) + ' ' + ro.unit + '.' : 'The answer is ' + (ro.unit === '£' ? '\u00a3' : '') + num(ro.ans) + '.';
+      if (!ok) why = ro.unit === '£' || ro.unit === '€' ? 'The answer is ' + ro.unit + num(ro.ans) + '.' : 'The answer is ' + num(ro.ans) + (ro.unit ? ' ' + ro.unit : '') + '.';
     }
     if (!MaffsLock.lock($('answer'))) return;
     addMark(ok);
