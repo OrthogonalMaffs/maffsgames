@@ -153,6 +153,16 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .outcome-text.miss{color:var(--muted)}
 .outcome-text.escape{color:var(--amber)}
 .outcome-tooltip{font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+/* EXPECTED-DAMAGE-40 PR 1: which track was better on average, and both sums, after every outcome */
+.outcome-why{margin-top:8px;font-size:14px;line-height:1.5}
+.outcome-why:empty{display:none}
+.outcome-why .verdict{font-weight:600}
+.outcome-why .verdict.right{color:var(--green)}
+.outcome-why .verdict.wrong{color:var(--amber)}
+.outcome-why .sum{margin-top:2px;overflow-x:auto;overflow-y:hidden}
+/* On a phone the verdict and the sums need the room: once the outcome has shown, the scene (it has done its job, and
+   the outcome says the count) steps aside so Next stays above the fold (canon 7.6.1). */
+@media(max-width:600px){#gameScreen.outcome-shown .trolley-scene{display:none}}
 
 /* Escape event overlay */
 .escape-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--text) 55%,transparent);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity 0.15s}
@@ -436,6 +446,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
   <div class="outcome-display" id="outcomeDisplay">
     <div class="outcome-text" id="outcomeText"></div>
     <div class="outcome-tooltip" id="outcomeTooltip" style="display:none"></div>
+    <div class="outcome-why" id="outcomeWhy"></div>
   </div>
 
   <!-- Next button -->
@@ -674,6 +685,7 @@ function restartGame() {
 function loadQuestion() {
   const q = sessionQuestions[questionIndex];
   document.getElementById('gameScreen').classList.remove('answered');
+  document.getElementById('gameScreen').classList.remove('outcome-shown');
   window.scrollTo(0, 0);
 
   document.getElementById('questionCounter').textContent = 'Question ' + (questionIndex + 1) + ' / ' + sessionQuestions.length;
@@ -717,6 +729,7 @@ function loadQuestion() {
   document.getElementById('outcomeDisplay').classList.remove('show');
   document.getElementById('outcomeDisplay').style.display = '';
   document.getElementById('outcomeTooltip').style.display = 'none';
+  document.getElementById('outcomeWhy').innerHTML = '';
   document.getElementById('nextBtn').classList.remove('visible');
 
   // Update trolley display
@@ -755,6 +768,51 @@ function formatProb(p) {
     if (Math.abs(p - v) < 0.001) return s;
   }
   return Math.round(p * 100) + '%';
+}
+
+/* ======== WHY: which track hits more on average (EXPECTED-DAMAGE-40 PR 1) ======== */
+// A probability as the question shows it: a fraction stays a fraction, anything else is a percentage.
+function probTex(p) {
+  const fracs = [[1/3,'\\tfrac{1}{3}'],[2/3,'\\tfrac{2}{3}'],[1/4,'\\tfrac{1}{4}'],[3/4,'\\tfrac{3}{4}'],[1/2,'\\tfrac{1}{2}'],[3/5,'\\tfrac{3}{5}'],[2/5,'\\tfrac{2}{5}']];
+  for (const [v, s] of fracs) if (Math.abs(p - v) < 0.001) return s;
+  return Math.round(p * 100) + '\\%';
+}
+function numTex(x) {
+  const r = Math.round(x * 100) / 100;
+  return String(r);
+}
+// The sum for one track: "p x m + p x m = E". A certain track has no sum; an escape's missing chance is "0.3 x 0".
+function sumTex(opt) {
+  const ps = probSum(opt.outcomes);
+  if (opt.outcomes.length === 1 && opt.outcomes[0].probability === 1.0) return null;
+  const terms = opt.outcomes.map(o => probTex(o.probability) + '\\times ' + o.muppets);
+  if (ps < 0.999) terms.push(numTex(1 - ps) + '\\times 0');
+  let value = numTex(opt.ev);
+  let rel = '=';
+  if (Math.abs(opt.ev * 100 - Math.round(opt.ev * 100)) > 1e-6) {      // a value that does not end: show it as a fraction too
+    for (let d = 2; d <= 60; d++) {
+      if (Math.abs(opt.ev * d - Math.round(opt.ev * d)) < 1e-9) { value = '\\tfrac{' + Math.round(opt.ev * d) + '}{' + d + '} \\approx ' + numTex(opt.ev); break; }
+    }
+    if (value === numTex(opt.ev)) rel = '\\approx';
+  }
+  return terms.join(' + ') + ' ' + rel + ' ' + value;
+}
+function renderTex(tex) {
+  return (typeof katex !== 'undefined') ? katex.renderToString(tex, { throwOnError: false, displayMode: false }) : tex;
+}
+function explainChoice(q, choice) {
+  const better = q.higherEVOption;
+  const right = choice === better;
+  const verdict = right ? 'Correct. Track ' + better + ' hits more on average.' : 'Not this time. Track ' + better + ' hits more on average.';
+  const box = document.getElementById('outcomeWhy');
+  let html = '<div class="verdict ' + (right ? 'right' : 'wrong') + '">' + verdict + '</div>';
+  [['A', q.optionA], ['B', q.optionB]].forEach(function (t) {
+    const sum = sumTex(t[1]);
+    html += '<div class="sum"><span class="sum-label">Track ' + t[0] + ': </span>' +
+      (sum === null ? '<span class="sum-certain">' + t[1].outcomes[0].muppets + ' every time</span>' : '<span class="sum-tex">' + renderTex(sum) + '</span>') + '</div>';
+  });
+  box.innerHTML = html;
+  return verdict;
 }
 
 function probSum(outcomes) {
@@ -840,7 +898,8 @@ function resolveOutcome(q, choice, chosen, chosenSide) {
 
   // Update scores
   totalScore += muppetsHit;
-  document.getElementById('markStatus').textContent = 'Track ' + choice + ': ' + muppetsHit + ' Muppets hit.';
+  const verdictText = explainChoice(q, choice);
+  document.getElementById('markStatus').textContent = 'Track ' + choice + ': ' + muppetsHit + ' Muppets hit. ' + verdictText;
 
   // Optimal play is compared on expected value, not on a second roll of the dice: a student who always chose the higher
   // E(X) is never told that optimal play would have done better (R3 / Part 2 #10, SWEEP-1 expected-damage-s1-002)
@@ -906,6 +965,7 @@ function showOutcome(muppetsHit, escaped, q, side, pSum) {
       textEl.textContent = 'Miss! 0 Muppets hit.';
     }
     outcomeEl.classList.add('show');
+    document.getElementById('gameScreen').classList.add('outcome-shown');
     document.getElementById('nextBtn').classList.add('visible');
   }, 500);
 }
@@ -941,6 +1001,7 @@ function showEscapeEvent(q, pSum, side) {
     tooltipEl.textContent = 'The probabilities only added to ' + pctShown + '%. The remaining ' + (100 - pctShown) + '% was always the chance this would happen.';
     tooltipEl.style.display = 'block';
     outcomeEl.classList.add('show');
+    document.getElementById('gameScreen').classList.add('outcome-shown');
     document.getElementById('nextBtn').classList.add('visible');
   }, 2200);
 }
