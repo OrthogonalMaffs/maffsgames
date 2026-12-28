@@ -32,7 +32,7 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 
 /* Menu */
 .task-grid{display:flex;flex-direction:column;gap:.5rem;margin:1rem 0}
-.task-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;cursor:pointer;transition:all .15s;display:flex;justify-content:space-between;align-items:center}
+.task-card{width:100%;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;word-spacing:inherit;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;cursor:pointer;transition:all .15s;display:flex;justify-content:space-between;align-items:center}
 .task-card:hover{border-color:var(--accent);transform:translateX(3px)}
 .task-card h3{font-size:.88rem;font-weight:600;color:var(--primary)}
 .task-card .difficulty{font-size:.65rem;padding:2px 8px;border-radius:8px;font-weight:600}
@@ -58,6 +58,7 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair}
 
 /* Instructions panel */
 .instructions{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem;margin-bottom:.5rem}
+.instructions:focus{outline:none}
 .instructions h3{font-size:.82rem;color:var(--accent);margin-bottom:.3rem}
 .instructions .step-list{font-size:.78rem;color:var(--muted);line-height:1.6}
 .instructions .step-list .current{color:var(--primary);font-weight:600}
@@ -118,20 +119,20 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 
 <div class="section-title">Essential Constructions</div>
 <div class="task-grid">
-<div class="task-card" onclick="loadTask(0)"><div><h3>Perpendicular Bisector</h3></div><span class="difficulty diff-easy">Easy</span></div>
-<div class="task-card" onclick="loadTask(1)"><div><h3>Angle Bisector</h3></div><span class="difficulty diff-easy">Easy</span></div>
-<div class="task-card" onclick="loadTask(2)"><div><h3>Perpendicular from a Point to a Line</h3></div><span class="difficulty diff-med">Medium</span></div>
-<div class="task-card" onclick="loadTask(3)"><div><h3>Perpendicular at a Point on a Line</h3></div><span class="difficulty diff-med">Medium</span></div>
-<div class="task-card" onclick="loadTask(4)"><div><h3>60° Angle</h3></div><span class="difficulty diff-easy">Easy</span></div>
-<div class="task-card" onclick="loadTask(5)"><div><h3>Equilateral Triangle</h3></div><span class="difficulty diff-easy">Easy</span></div>
+<button type="button" class="task-card" onclick="loadTask(0)"><div><h3>Perpendicular Bisector</h3></div><span class="difficulty diff-easy">Easy</span></button>
+<button type="button" class="task-card" onclick="loadTask(1)"><div><h3>Angle Bisector</h3></div><span class="difficulty diff-easy">Easy</span></button>
+<button type="button" class="task-card" onclick="loadTask(2)"><div><h3>Perpendicular from a Point to a Line</h3></div><span class="difficulty diff-med">Medium</span></button>
+<button type="button" class="task-card" onclick="loadTask(3)"><div><h3>Perpendicular at a Point on a Line</h3></div><span class="difficulty diff-med">Medium</span></button>
+<button type="button" class="task-card" onclick="loadTask(4)"><div><h3>60° Angle</h3></div><span class="difficulty diff-easy">Easy</span></button>
+<button type="button" class="task-card" onclick="loadTask(5)"><div><h3>Equilateral Triangle</h3></div><span class="difficulty diff-easy">Easy</span></button>
 </div>
 
 <div class="section-title">Loci</div>
 <div class="task-grid">
-<div class="task-card" onclick="loadTask(6)"><div><h3>Locus: Fixed Distance from a Point</h3></div><span class="difficulty diff-easy">Easy</span></div>
-<div class="task-card" onclick="loadTask(7)"><div><h3>Locus: Equidistant from Two Points</h3></div><span class="difficulty diff-med">Medium</span></div>
-<div class="task-card" onclick="loadTask(8)"><div><h3>Locus: Equidistant from Two Lines</h3></div><span class="difficulty diff-med">Medium</span></div>
-<div class="task-card" onclick="loadTask(9)"><div><h3>Locus: Fixed Distance from a Line</h3></div><span class="difficulty diff-med">Medium</span></div>
+<button type="button" class="task-card" onclick="loadTask(6)"><div><h3>Locus: Fixed Distance from a Point</h3></div><span class="difficulty diff-easy">Easy</span></button>
+<button type="button" class="task-card" onclick="loadTask(7)"><div><h3>Locus: Equidistant from Two Points</h3></div><span class="difficulty diff-med">Medium</span></button>
+<button type="button" class="task-card" onclick="loadTask(8)"><div><h3>Locus: Equidistant from Two Lines</h3></div><span class="difficulty diff-med">Medium</span></button>
+<button type="button" class="task-card" onclick="loadTask(9)"><div><h3>Locus: Fixed Distance from a Line</h3></div><span class="difficulty diff-med">Medium</span></button>
 </div>
 <p id="teacherInvite"></p>
   <img class="start-art" src="/docs/art/covers/constructions-lab-600.webp" srcset="/docs/art/covers/constructions-lab-600.webp 600w, /docs/art/covers/constructions-lab.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
@@ -140,7 +141,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 
 <!-- CONSTRUCTION SCREEN -->
 <div id="construct" class="screen">
-<div class="instructions" id="instructions"></div>
+<div class="instructions" id="instructions" tabindex="-1"></div>
 <div class="canvas-area"><canvas id="cCanvas" width="700" height="600"></canvas></div>
 <div class="toolbar">
 <button class="tool-btn active" id="tbCompass" onclick="setTool('compass')">🔵 Compass</button>
@@ -472,6 +473,7 @@ function loadTask(idx){
   if(currentTask.video){html+='<a class="video-link" href="'+currentTask.video+'" target="_blank">🎬 Watch walkthrough video</a>'}
   else{html+='<span class="video-link" style="opacity:.4">🎬 Walkthrough video coming soon</span>'}
   inst.innerHTML=html;
+  inst.focus({preventScroll:true});   // SCREEN-READER: the card pressed is gone; the task's name and steps are read next
 
   redraw();
 }

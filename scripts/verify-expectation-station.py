@@ -2251,6 +2251,7 @@ STAGE2_LINES = r'''    const line = document.createElement('div');
     } else {
       slot.textContent = '?';
     }
+    slot.tabIndex = 0;   // SCREEN-READER: reachable by Tab; Enter or Space selects it (the keydown listener below)
     slot.addEventListener('click', () => selectSlot(i));
     line.appendChild(slot);
     formula.appendChild(line);
@@ -2273,6 +2274,7 @@ STAGE2_CHAINED = r'''    if (i > 0) {
     } else {
       slot.textContent = '?';
     }
+    slot.tabIndex = 0;   // SCREEN-READER: reachable by Tab; Enter or Space selects it (the keydown listener below)
     slot.addEventListener('click', () => selectSlot(i));
     formula.appendChild(slot);
 '''
