@@ -454,11 +454,12 @@ def holds(a, b):
 
 
 def numbers(text):
-    """Every number written in text, in order: £ and units dropped, a minus glued to it kept, a/b and ½ read."""
+    """Every number written in text, in order: £ and units dropped, a minus glued to it kept (before a digit or a vulgar
+    fraction: −3 and −½ are negative, as the TERRIBLE-ADVICE-GCSE brief found), a/b and ½ read."""
     out = []
-    for m in re.finditer(r'([−-])?£?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:/(\d+))?|([%s])' % ''.join(VULGAR), text):
+    for m in re.finditer(r'([−-])?(?:£?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:/(\d+))?|([%s]))' % ''.join(VULGAR), text):
         if m.group(4):
-            out.append((VULGAR[m.group(4)], None)); continue
+            out.append((-VULGAR[m.group(4)] if m.group(1) else VULGAR[m.group(4)], None)); continue
         if m.start() and text[m.start() - 1].isalpha():
             continue
         v = F(m.group(2).replace(',', ''))
@@ -888,6 +889,22 @@ PLANTS = [
 PLAYED = {'t2-005: no fresh window on a new question', 'SR-34: the explanation is never shown'}
 
 
+NUMBER_CASES = (   # (text, the values numbers() must read): a minus before a vulgar fraction or a digit is kept
+    ('x = −½', [F(-1, 2)]), ('x = -½', [F(-1, 2)]), ('x < −3', [F(-3)]), ('x = ½', [F(1, 2)]),
+    ('−3 and ¾', [F(-3), F(3, 4)]), ('£1,200 and −£5', [F(1200), F(-5)]))
+
+
+def numbers_selftest():
+    """numbers() read −½ as ½ (the minus was tried only before digits); each case must read back exactly."""
+    ok = True
+    for text, want in NUMBER_CASES:
+        got = [v for v, _ in numbers(text)]
+        good = got == want
+        ok = ok and good
+        print('  self-test numbers(%-16r) %s' % (text, 'ok' if good else '*** READ %s, wanted %s ***' % (got, want)))
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
@@ -901,6 +918,7 @@ def main():
         print('open  ' + o)
     ok = True
     if not args.no_selftest and not args.against:
+        ok = numbers_selftest()
         for tag, what, old, new in PLANTS:
             if html.count(old) != 1:
                 print('  self-test %-46s *** CANNOT PLANT ***' % what)
