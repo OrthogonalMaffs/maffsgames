@@ -46,8 +46,9 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .menu-sub{font-size:15px;color:var(--muted);text-align:center;max-width:400px}
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:500px}
 @media(max-width:480px){.mode-grid{grid-template-columns:1fr}}
-.mode-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;text-align:center;box-shadow:var(--shadow-sm)}
+.mode-card{display:block;width:100%;font:inherit;color:inherit;letter-spacing:inherit;word-spacing:inherit;line-height:inherit;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;text-align:center;box-shadow:var(--shadow-sm)}
 .mode-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mode-card>span{display:block}
 .mode-card .mc-icon{font-size:24px;margin-bottom:6px}
 .mode-card .mc-name{font-weight:700;font-size:16px;color:var(--text)}
 .mode-card .mc-desc{font-size:13px;color:var(--muted);margin-top:4px}
@@ -182,12 +183,12 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   <div class="menu-sub">Six ratio skills. Pick your mode and level.</div>
   <div class="calc-row" style="text-align:center;margin:.6rem 0"><span class="calc-badge" data-calc="optional">Calculator optional</span></div>
   <div class="mode-grid">
-    <div class="mode-card" onclick="pickMode('simplify')"><div class="mc-icon">✂️</div><div class="mc-name">Simplify</div><div class="mc-desc">Write the ratio in its simplest form</div></div>
-    <div class="mode-card" onclick="pickMode('equivalent')"><div class="mc-icon">⚖️</div><div class="mc-name">Equivalent</div><div class="mc-desc">Find the missing value</div></div>
-    <div class="mode-card" onclick="pickMode('divide')"><div class="mc-icon">🍕</div><div class="mc-name">Divide</div><div class="mc-desc">Share an amount in a given ratio</div></div>
-    <div class="mode-card" onclick="pickMode('fractions')"><div class="mc-icon">🥧</div><div class="mc-name">Fractions</div><div class="mc-desc">What fraction is each part?</div></div>
-    <div class="mode-card" onclick="pickMode('scale')"><div class="mc-icon">📏</div><div class="mc-name">Scale</div><div class="mc-desc">Scale a recipe up or down</div></div>
-    <div class="mode-card" onclick="pickMode('unitary')"><div class="mc-icon">💰</div><div class="mc-name">Unitary</div><div class="mc-desc">Find one, then find many</div></div>
+    <button type="button" class="mode-card" onclick="pickMode('simplify')"><span class="mc-icon">✂️</span><span class="mc-name">Simplify</span><span class="mc-desc">Write the ratio in its simplest form</span></button>
+    <button type="button" class="mode-card" onclick="pickMode('equivalent')"><span class="mc-icon">⚖️</span><span class="mc-name">Equivalent</span><span class="mc-desc">Find the missing value</span></button>
+    <button type="button" class="mode-card" onclick="pickMode('divide')"><span class="mc-icon">🍕</span><span class="mc-name">Divide</span><span class="mc-desc">Share an amount in a given ratio</span></button>
+    <button type="button" class="mode-card" onclick="pickMode('fractions')"><span class="mc-icon">🥧</span><span class="mc-name">Fractions</span><span class="mc-desc">What fraction is each part?</span></button>
+    <button type="button" class="mode-card" onclick="pickMode('scale')"><span class="mc-icon">📏</span><span class="mc-name">Scale</span><span class="mc-desc">Scale a recipe up or down</span></button>
+    <button type="button" class="mode-card" onclick="pickMode('unitary')"><span class="mc-icon">💰</span><span class="mc-name">Unitary</span><span class="mc-desc">Find one, then find many</span></button>
   </div>
   <div id="levelPicker" style="display:none;margin-top:12px">
     <div style="font-size:13px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:8px">SELECT LEVEL</div>
@@ -211,7 +212,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   <div class="q-card" id="qCard"></div>
   <div class="calc-host" id="calc"></div>
   <script>if(window.MaffsCalc)MaffsCalc.mount(document.getElementById('calc'),{dock:document.getElementById('qCard')});</script>
-<div id="fbArea"></div>
+<div id="fbArea" aria-live="polite"></div>
 </div>
 
 <!-- RESULTS -->
@@ -252,7 +253,9 @@ function pickMode(mode){
   S.mode=mode;
   $('levelPicker').style.display='block';
   document.querySelectorAll('.mode-card').forEach(c=>{
-    c.style.borderColor=c.onclick.toString().includes(mode)?'var(--accent)':'var(--border)';
+    const on=c.onclick.toString().includes(mode);
+    c.style.borderColor=on?'var(--accent)':'var(--border)';
+    c.setAttribute('aria-pressed',String(on));
   });
 }
 
@@ -498,40 +501,40 @@ function renderQ(q){
 
   if(q.type==='ratio2'){
     html+=`<div class="input-row">
-      <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" autofocus>
+      <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" autofocus aria-label="Ratio, part 1">
       <span class="colon">:</span>
-      <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?" aria-label="Ratio, part 2">
     </div>`;
   } else if(q.type==='ratio3'){
     html+=`<div class="input-row">
-      <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" aria-label="Ratio, part 1">
       <span class="colon">:</span>
-      <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?" aria-label="Ratio, part 2">
       <span class="colon">:</span>
-      <input type="text" inputmode="decimal" class="ratio-input" id="in2" placeholder="?">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in2" placeholder="?" aria-label="Ratio, part 3">
     </div>`;
   } else if(q.type==='divide2'){
     html+=`<div class="ratio-bar"><div class="bar-a" id="barA" style="flex:${q.ratio[0]}"></div><div class="bar-b" id="barB" style="flex:${q.ratio[1]}"></div></div>`;
     html+=`<div class="input-row">
-      <input ${inputType(q)} class="ratio-input" id="in0" placeholder="?" oninput="updateBar()">
+      <input ${inputType(q)} class="ratio-input" id="in0" placeholder="?" oninput="updateBar()" aria-label="Share for part 1">
       <span class="colon">and</span>
-      <input ${inputType(q)} class="ratio-input" id="in1" placeholder="?" oninput="updateBar()">
+      <input ${inputType(q)} class="ratio-input" id="in1" placeholder="?" oninput="updateBar()" aria-label="Share for part 2">
     </div>`;
   } else if(q.type==='divide3'){
     html+=`<div class="ratio-bar"><div class="bar-a" id="barA" style="flex:${q.ratio[0]}"></div><div class="bar-b" id="barB" style="flex:${q.ratio[1]}"></div><div class="bar-c" id="barC" style="flex:${q.ratio[2]}"></div></div>`;
     html+=`<div class="input-row">
-      <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" oninput="updateBar()">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" oninput="updateBar()" aria-label="Share for part 1">
       <span class="colon">,</span>
-      <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?" oninput="updateBar()">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?" oninput="updateBar()" aria-label="Share for part 2">
       <span class="colon">,</span>
-      <input type="text" inputmode="decimal" class="ratio-input" id="in2" placeholder="?" oninput="updateBar()">
+      <input type="text" inputmode="decimal" class="ratio-input" id="in2" placeholder="?" oninput="updateBar()" aria-label="Share for part 3">
     </div>`;
   } else if(q.type==='fraction'){
     html+=`<div class="input-row">
       <div class="frac-wrap">
-        <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?">
+        <input type="text" inputmode="decimal" class="ratio-input" id="in0" placeholder="?" aria-label="Numerator, the top of the fraction">
         <div class="frac-line"></div>
-        <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?">
+        <input type="text" inputmode="decimal" class="ratio-input" id="in1" placeholder="?" aria-label="Denominator, the bottom of the fraction">
       </div>
     </div>
     <div style="font-size:11px;color:var(--muted)">Give your answer in simplest form</div>`;
@@ -539,13 +542,13 @@ function renderQ(q){
     q.items.forEach((item,i)=>{
       html+=`<div class="ingredient-row">
         <span class="ingredient-name">${item.n} (${item.v}${item.u})</span>
-        <input type="text" inputmode="decimal" class="ratio-input" id="in${i}" placeholder="?">
+        <input type="text" inputmode="decimal" class="ratio-input" id="in${i}" placeholder="?" aria-label="${item.n}, in ${item.u}">
         <span class="unit-label">${item.u}</span>
       </div>`;
     });
   } else if(q.type==='single'){
     html+=`<div class="input-row">
-      <input ${inputType(q)} class="ratio-input" id="in0" placeholder="?" style="width:100px">
+      <input ${inputType(q)} class="ratio-input" id="in0" placeholder="?" style="width:100px" aria-label="Your answer${q.unit?', in '+q.unit:''}">
       ${q.unit&&q.unit!=='£'&&q.unit!=='€'?`<span class="unit-label">${q.unit}</span>`:''}
     </div>`;
   } else if(q.type==='bestvalue'){

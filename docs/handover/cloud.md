@@ -68,6 +68,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-28 (cloud): SCREEN-READER batch 6, seven pages
+
+Merged: #1302 (CHECKOUT-STALL), squash 3fd05ef, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52190068999 GREEN.
+
+split-it, proof-builder, fraction-equivalence, decimal-detective, think-of-a-number, formula-plug-in, four-quadrant-explorer: cards and sorter lines are native buttons, Split It's boxes named, marks announced; warn list 50 to 43. Proof Builder declares `start` in its lock hint (its locked card is now disabled, which left phone-fit's generic route picking the level buttons). Keyboard drive and screenshots match main. Not heard with a real screen reader. Built and not pushed: ANALYTICS-FIELDS batch 8 (fermi-lab, higher-power), next on this branch.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-27 (cloud): CHECKOUT-STALL, merge-pr.py re-runs a checkout that hung
 
 Merged: #1301 (SCREEN-READER batch 5), squash 6d385f3, by merge-pr.py, 27 Dec; main run 52176687809 GREEN.

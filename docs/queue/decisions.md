@@ -620,3 +620,10 @@ Needed, please, one of:
 - (b) Home looks into the plant: the press-ends-nudge check in verify-rekenrek.py, near line 248.
 
 Update (cloud, 2026-12-23, 03:41 firing): main is still red and nothing has merged. A possible cause, read from the code and not proved: the nudge-enders step (verify-rekenrek.py line 223) calls `rk.nudge(1); rk.flash(2, 2, 1)` and never waits for the flash. Its 1 ms timer (rekenrek.js, `flash`) ends with `api.set(0, 0)`, and `set()` calls `stopNudge()`. If a loaded CI runner delays that timer past line 248's `rk.nudge(0)`, the nudge is gone before the tap. The tap at bead 10 still gives top 10, so the planted run reads `[10, 0]` and MISSED. A tap made while the flash is still running is ignored (`flashing`), which would be caught, so only the late window misses, which would explain why it is rare. Suggested fix for home (the verifier is shared): wait for that flash (`await rk.flash(2, 2, 1)`) or call `rk.set(0, 0)` before the tap check, so no timer is left over. The same unawaited flash may also explain the MISSED read on 21 Dec (FLAKE-CONN-CLOSED (a)). Not changed here: it could not merge while main is red.
+
+## 2026-12-28 cloud SR-ANNOUNCE: may the screen-reader announcer become a shared asset?
+
+Batches so far put the same six-line announcer (an always-rendered status region and `sayMark()`) inline in each page; five pages in batch 6 alone, and about 43 pages are left. By the class check that belongs in one file, `schools/assets/`, which no cloud contract names.
+Recommend: a `schools/assets/announce.js` (`MaffsSay(text)`, makes its own region), named in the SCREEN-READER item so the cloud lane may add it; later batches load it and the inline copies move to it.
+Meanwhile: batches take pages where an existing feedback element only needs `aria-live`, and keep inline copies to what is already merged.
+

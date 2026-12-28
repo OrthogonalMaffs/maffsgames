@@ -5290,3 +5290,7 @@ Moved by PLOT-IT-LIST, 27 Dec 2026 (the finished part of the row):
 Moved by SCREEN-READER (fifth batch), 27 Dec 2026 (the finished part of the row):
 
 | SCREEN-READER | done: complex-converter, higher-power (cards work from the keyboard, marking announced, maths named by MATH-NAMES). |
+
+Moved by SCREEN-READER (batch 6), 28 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: batch 6 (split-it, proof-builder, fraction-equivalence, decimal-detective, think-of-a-number, formula-plug-in, four-quadrant-explorer): native buttons, named answer boxes, marks announced. |
