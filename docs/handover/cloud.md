@@ -68,6 +68,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 00:41)
+
+Agent Claude Code (cloud, scheduled overnight session); worktrees removed by end-task.py; no branch left open.
+Merged: #1308 (EXIT-CONTROL batch 22: boolean-blitz, truth-will-set-you-free), squash 337d0e9, by merge-pr.py, 28 Dec; main run 52209597800 GREEN (phone-fit-full 52209597942 green).
+Stopped once and resumed: both pages' back links were `<a class="home-btn">`, which canon §7.5.8 did not allow editing, so I asked in decisions.md (EXIT-CONTROL-HOME-BTN, 00:50) and built the branch meanwhile; Project Claude answered yes at 01:20. Both links now carry `back-link`; canon §7.5.8 names them; the class is closed (no page lacks `a.back-link`). check-site-nav.py's self-test planted on boolean-blitz as the one page without one, so its plant now removes the class itself (fixed in the PR).
+Not taken: SCREEN-READER (#1304, the daytime session's batch, held the warn list until it merged at about 01:20; after #1308 there was too little time left for a batch through the Gate queue; the 03:41 run is directed to it, pages needing no announcer until announce.js, #1305, merges). EXIT-CONTROL has nothing more a night run can build (angle-ace and scale-factor-scaling are check fixtures; expected-damage and given-that wait for a header design; the rest are unlisted). LIGHT-RECHECK and PLOT-SCALE are Shared.
+Record: agent Claude Code; wall 2:15; review cycles 1; amendments 0; usage n/a.
+
 ## 2026-12-28 (cloud): ANALYTICS-FIELDS batch 8, fermi-lab and higher-power
 
 Merged: #1304 (SCREEN-READER batch 6), squash 109d3b4, by merge-pr.py, 28 Dec; main run 52200574193 GREEN.
