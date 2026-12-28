@@ -5291,6 +5291,10 @@ Moved by SCREEN-READER (fifth batch), 27 Dec 2026 (the finished part of the row)
 
 | SCREEN-READER | done: complex-converter, higher-power (cards work from the keyboard, marking announced, maths named by MATH-NAMES). |
 
+Moved by SCREEN-READER (batch 6), 28 Dec 2026 (the finished part of the row):
+
+| SCREEN-READER | done: batch 6 (split-it, proof-builder, fraction-equivalence): native buttons, named answer boxes, marks announced. |
+
 Moved by EXIT-CONTROL (twenty-second batch), 28 Dec 2026 (the finished part of the row):
 
 | IN-PLAY-EXIT-GAP | done: boolean-blitz, truth-will-set-you-free (28 Dec 2026); the shared stage-exit control in the header row (`data-game="#questionArea"`, no HUD), each page's back link `class="home-btn back-link"` so stage-exit.js and site-nav.js see it (EXIT-CONTROL-HOME-BTN), its own `exitGame` back to the start screen with nothing recorded; in play on a phone the header title is hidden and Aa's header text is smaller, so no header is taller than main's and none scrolls sideways at 320; truth-will-set-you-free keeps its "← Home" label (`data-home-label`). |

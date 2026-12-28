@@ -106,6 +106,12 @@ BOXES = """([modes, levels]) => {
       if (q.type === 'bestvalue' || seen.has(q.type + (q.money ? ' money' : ''))) continue;
       seen.add(q.type + (q.money ? ' money' : ''));
       renderQ(q); S._currentQ = q; $('fbArea').innerHTML = '';
+      if (q.type === 'fraction') {   // the shared MaffsFractionInput: two digits-only boxes, not the number boxes below
+        const f = [...document.querySelectorAll('#qCard .mfi .mfi-in')];
+        if (f.length !== 2 || f.some(b => b.type !== 'text' || b.getAttribute('inputmode') !== 'numeric' || !b.getAttribute('aria-label')))
+          out.push('fraction: not the two labelled boxes of MaffsFractionInput');
+        continue;
+      }
       const boxes = [...document.querySelectorAll('#qCard .ratio-input')];
       boxes.forEach(b => {
         if (b.type !== 'text') out.push(q.type + ': a box is type="' + b.type + '", not a text box');
