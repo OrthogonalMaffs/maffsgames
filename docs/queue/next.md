@@ -98,13 +98,6 @@ Limits: no new event or field; the question ids of today's items do not change; 
 Done when: every new item fits 320x568, 375x667 and a laptop, normal and Aa, no worse than today's tallest; Gate and phone-fit green; Project Claude's "#N approved"; merged.
 Stop if: Y So Steep or d by dx draws differently, or an axis cannot carry its numbers legibly at 320 px.
 
-## CHECKOUT-STALL: a job that hung on its checkout is re-run like any other start-up failure (lane: cloud; tier: Shared, a Gate file; small)
-
-What: Project Claude, 27 Dec 2026. #1297's Gate went red at 18:41 only because the Plan job's "Run actions/checkout@v4" hung for 10 minutes and was cancelled at the job limit (run 52152755336). merge-pr.py's one automatic re-run covers STARTUP_STEPS ("Set up job", "Initialize containers", the pip install) and not the checkout, so the PR sat red for an hour until Project Claude re-ran the job. Nothing of the PR had run.
-Do: add the checkout step, by the name GitHub gives it, to STARTUP_STEPS and the docstring. A failure in any later step stays red. Self-test: a job cancelled in checkout is re-run once; the same twice is red; a job that passed checkout and failed a check is red.
-Done when: --selftest passes, Gate green, Project Claude's approval, merged.
-Stop if: a checkout failure can come from the PR's own change (a bad ref, a conflict) and would be hidden: re-run only a cancelled or timed-out checkout then.
-
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
 
 Claim first (Jon's lanes collided twice, 24 Dec 2026): before building a batch, push a docs/queue/-only commit adding one line under "## In progress (cloud)" or "(home)": `EXIT-CONTROL claim <date time>: <slugs>`; skip every slug another claim names; remove your line when the batch merges. A claim older than 6 hours with no open PR is void. What: docs/todo.md row IN-PLAY-EXIT-GAP and docs/audits/in-play-exit-gap-2026-11.md (89 games). Jon ruled (14 Dec 2026): the shared stage-exit control (schools/assets/stage-exit.js, as the Core Maths papers and the stage games use it) on every game, Essentials and the most-played first, 4-6 games a PR. A change to stage-exit.js itself is the home lane's.
