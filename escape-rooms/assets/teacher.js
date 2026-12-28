@@ -74,6 +74,12 @@
     return c ? '<p class="lede credit">' + c + '</p>' : '';
   }
 
+  // A room's own notes for the teacher (R.teacherNotes, plain sentences), shown once under the banner.
+  function notes() {
+    var list = Array.isArray(R.teacherNotes) ? R.teacherNotes : [];
+    return list.length ? '<div class="unlisted"><b>Good to know.</b> ' + list.map(esc).join(' ') + '</div>' : '';
+  }
+
   function ratingLabel() {
     var M = window.MaffsEscapeRating, r = M && M.rating(R);
     if (!r) return '';
@@ -156,6 +162,7 @@
         '<p class="lede">' + fill(R.brief) + '</p>' +
         creditNote() +
         banner +
+        notes() +
         '<div class="unlisted"><b>At a glance.</b> ' + R.locks.length + ' locks, ' +
           (totalTime ? totalTime + ' minutes of puzzle for a group of three or four, ' : '') +
           'on a ' + R.minutes + '-minute clock. A wrong setting costs ' + (R.penalty || 45) + ' seconds. ' +
@@ -165,7 +172,7 @@
           ' number sets, so the room can be replayed without repeating itself.</div>' +
 
         '<h2>The locks</h2>' +
-        '<div class="tt-scroll"><table class="tt"><thead><tr><th>Lock</th><th>Topic</th><th>Instrument</th><th>Answer</th>' +
+        '<div class="tt-scroll" tabindex="0" role="region" aria-label="The locks, with answers and wrong answers to expect"><table class="tt"><thead><tr><th>Lock</th><th>Topic</th><th>Instrument</th><th>Answer</th>' +
         '<th>Wrong answer to expect</th><th>Time</th></tr></thead><tbody>' +
         R.locks.map(function (l, i) {
           var m = meta[i] || {}, ins = l.instrument;
@@ -186,7 +193,7 @@
         (live ? '' : '<p class="print-note">With no game on this device, a clue below shows each lock&rsquo;s Set A figures, as an example.</p>') +
         '<p class="lede">The room deliberately does not tell students which note belongs to which lock &mdash; that ' +
           'is the first real piece of thinking, and it is where the difficulty lives. This table is for you.</p>' +
-        '<div class="tt-scroll"><table class="tt"><thead><tr><th>Object</th><th>Where</th><th>Feeds</th><th>What it says</th></tr></thead><tbody>' +
+        '<div class="tt-scroll" tabindex="0" role="region" aria-label="The objects in the room and what each one feeds"><table class="tt"><thead><tr><th>Object</th><th>Where</th><th>Feeds</th><th>What it says</th></tr></thead><tbody>' +
         R.objects.map(function (o) {
           var feeds = (T.clueMap && T.clueMap[o.id]) || (o.clue ? '' : 'nothing &mdash; a blank');
           return '<tr><td><b>' + esc(o.name) + '</b></td><td>' + esc(o.where) + '</td><td>' + feeds + '</td>' +
@@ -242,7 +249,7 @@
   function libraryTable(l) {
     var here = indexOf(l);
     return '<p style="margin-top:12px"><b>This lock’s library</b> — every set that can come up, by the letter on the lock screen:</p>' +
-      '<div class="tt-scroll"><table class="tt"><thead><tr><th>Set</th><th>Answer</th><th>Wrong answer</th></tr></thead><tbody>' +
+      '<div class="tt-scroll" tabindex="0" role="region" aria-label="This lock\u2019s library of number sets"><table class="tt"><thead><tr><th>Set</th><th>Answer</th><th>Wrong answer</th></tr></thead><tbody>' +
       l.variants.map(function (v, i) {
         var mark = live && i === here;
         return '<tr data-set="' + codeOf(i) + '"' + (mark ? ' style="outline:2px solid var(--accent);outline-offset:-2px"' : '') + '>' +
