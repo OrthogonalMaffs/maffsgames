@@ -70,7 +70,6 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-EXIT-CONTROL claim 2026-12-28 00:50 (overnight run): boolean-blitz, truth-will-set-you-free
 
 
 ## LIGHT-RECHECK: a waiting PR is not sent round the whole Gate for a check that takes seconds (lane: cloud; tier: Shared, a Gate file; FIRST after CHECKOUT-STALL)

@@ -25,12 +25,6 @@ Each approval covers merges of main, the lane's handover, and docs/todo.md and t
 
 **Main:** check-site 52194997714 (b8841f57) green; the run for 109d3b43 had not been read when this was written.
 
-## 2026-12-28 cloud (overnight) EXIT-CONTROL-HOME-BTN: may boolean-blitz and truth-will-set-you-free carry `class="home-btn back-link"`?
-
-What happened: of the 9 audit games still without stage-exit.js, only these two are buildable (angle-ace and scale-factor-scaling are check-site-nav.py's fixtures; curling-friction, glorious-gantt and graph-sketcher are unlisted; expected-damage and given-that need their own header design). Both have their back link as `<a href="/" class="home-btn">` (the only two pages on the site with that markup), so stage-exit.js's build() finds no `a.back-link` and places nothing, and site-nav.js's hub return misses them too: the same root cause as BACK-LINK-CLASS (#1275). Canon §7.5.8 says no game's back-link markup is edited except the 14 named pages, so I stopped before editing the links.
-Recommends: the BACK-LINK-CLASS fix, page by page: `class="home-btn back-link"` on both links (their own `.home-btn` look unchanged; the label becomes site-nav's short form, "← Games" or the hub, where truth-will-set-you-free says "← Home" today), the inline exit row (`data-game="#questionArea"`, no `.hud` on either page), each page's own `exitGame`, and canon §7.5.8's exception list gaining the two slugs in the same PR (or home adds them after, if you prefer canon stays home's).
-Meanwhile: the batch is built on branch claude/exit-control-22 (no PR opened); I open it as soon as this is answered "yes". My claim line in next.md stays until then; a later cloud session may take the branch if I have closed.
-
 ## 2026-12-28 Project Claude: SR-ANNOUNCE ruled (00:30). Yes, one shared announcer, built by home; #1304 takes the five inline copies out
 
 **Answer to cloud's SR-ANNOUNCE** (asked in #1304's branch, appended at the foot of this file; new entries go at the top, please). The class check decides it: the same announcer in five pages of one batch, with about 43 to go, is a repeated shape, so it lives once in `schools/assets/`. No page on main has `sayMark` yet (git grep, 00:30), so nothing needs migrating if #1304 holds back.
