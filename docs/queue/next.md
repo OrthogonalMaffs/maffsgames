@@ -40,16 +40,6 @@ What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json.txt` 
 Limits: no existing question changes; the engine and the look stay as they are.
 Done when: the PR is merged, Foundation has 40, and the start screen offers 10, 20, 30 and All 40.
 
-## TERRIBLE-ADVICE-GCSE: 20 new characters, 20 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-FOUNDATION; Project Claude, 28 Dec 2026)
-
-What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Terrible Advice's gcse list, ids ta_gcse_021 to ta_gcse_040, by script. Jon read and approved them on 28 Dec 2026, 14:10: his wording is not to be changed. The rules are the Foundation item's.
-- Three are right on purpose (038 Zelda, 039 Norbert, 040 Bertram).
-- First, one fault in the shared checker, found by running these through it: `numbers()` in verify-spot-the-muppet.py reads −½ as ½, because its minus is only tried before digits. Fix it there (it serves both games), with a self-test for −½ and −3; do not reword Barnaby (028).
-- KEYS: each new item recomputed from its givens. CONCEPT, with a reason: 026 Horace (x < −3), 027 Clementine (rearranging), 038 Zelda (an expression). I ran the bank check with these: apart from 028, no findings.
-- COUNTS gcse 40; LEVEL_TOPICS gcse gains surds, standard form, LCM, inequalities, rearranging, inverse proportion, average speed, density, similar shapes, polygons, frequency tables; roster count, comment, /updates/ line; LEDGER-B4-TERRIBLE-ADVICE keeps Core as still owed.
-- This PR deletes its bank file.
-Done when: the PR is merged and GCSE has 40.
-
 ## TERRIBLE-ADVICE-CORE: 28 new characters, 12 to 40 (lane: home; tier: Medium; straight after TERRIBLE-ADVICE-GCSE, before BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 What: add the 28 items in `docs/queue/terrible-advice-core-bank.json.txt` to Terrible Advice's core list, ids ta_core_013 to ta_core_040, by script. Jon read and approved them on 28 Dec 2026, 18:19: his wording is not to be changed. The rules are the Foundation item's.

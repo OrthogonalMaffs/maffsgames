@@ -50,7 +50,7 @@ _spec.loader.exec_module(stm)
 
 SLUG = 'terrible-advice'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
-COUNTS = {"ks3": 40, 'gcse': 20, 'core': 12}
+COUNTS = {"ks3": 40, 'gcse': 40, 'core': 12}
 TAG = 'terrible-advice-'
 
 KEYS = {
@@ -85,6 +85,22 @@ KEYS = {
     'ta_gcse_017': (F(10),),                               # sqrt(6^2 + 8^2)
     'ta_gcse_018': (F(1, 2) * F(1, 6),),
     'ta_gcse_020': (F(3), F(7, 2)),                        # 3x + 2y = 16, x + 2y = 10
+    'ta_gcse_021': (F(1, 8),),                             # 2^-3
+    'ta_gcse_022': (F(3 + 4),),                            # sqrt9 + sqrt16
+    'ta_gcse_023': (F(4),),                                # 16^(1/2)
+    'ta_gcse_025': (F(60),),                               # LCM of 12 and 20
+    'ta_gcse_028': (F(-1, 2),),                            # perpendicular to gradient 2
+    'ta_gcse_029': (F(4 * 6, 8),),                         # 4 painters, 6 days
+    'ta_gcse_030': (F(120, 3),),                           # 120 miles in 2 + 1 hours
+    'ta_gcse_031': (F(200, 50),),                          # mass / volume
+    'ta_gcse_032': (F(10 * 3 * 3),),                       # area scale factor 3
+    'ta_gcse_033': (F((5 - 2) * 180),),                    # interior angles of a pentagon
+    'ta_gcse_034': (F(314, 100) * 10 / 2 + 10,),           # semicircle perimeter plus its diameter
+    'ta_gcse_035': (F(0 * 4 + 1 * 5 + 2 * 1, 10),),        # mean from a frequency table
+    'ta_gcse_036': (F(3, 5) * F(2, 4),),                   # two reds without replacement
+    'ta_gcse_037': (F(3, 10),),                            # 0.3
+    'ta_gcse_039': (F(65, 100) * 80,),                     # 35% off 80 (right on purpose)
+    'ta_gcse_040': (F(1),),                                # 7^0 (right on purpose)
     'ta_core_001': (F(10) * F(1, 10) - 2,),
     'ta_core_002': (F(350, 500), F(480, 750)),
     'ta_core_004': (1000 * 1.05 ** 20,),
@@ -124,6 +140,10 @@ CONCEPT = {
     'ta_gcse_015': '(x + 3)^2 = x^2 + 6x + 9',
     'ta_gcse_016': '5, 8, 11, 14: nth term 3n + 2',
     'ta_gcse_019': '0.00057 = 5.7 x 10^-4',
+    'ta_gcse_024': '30,000 + 2,000 = 32,000 = 3.2 x 10^4',
+    'ta_gcse_026': 'Horace: dividing by a negative turns the sign, x < -3 (check x = -4)',
+    'ta_gcse_027': 'Clementine: v = u + at gives a = (v - u) / t',
+    'ta_gcse_038': 'Zelda: (x + 5)(x - 5) = x^2 - 25 (right on purpose)',
     'ta_ks3_021': 'Duncan: 0.4 = 0.40 is bigger than 0.35 (a comparison)',
     'ta_ks3_031': 'Alma: 3a + 4b has unlike terms, so it stays as 3a + 4b',
     'ta_ks3_033': 'Dolly: 3(x + 4) = 3x + 12',
@@ -136,8 +156,9 @@ MUPPET_SUMS = {
     ('ta_ks3_003', '½ + ⅓ = ⅖'): 'adds the tops and the bottoms',
 }
 
-# Right on purpose (Jon, 28 Dec 2026): the advisor is correct, so the key says so; every other new Foundation item is keyed wrong.
-RIGHT_ON_PURPOSE = {'ta_ks3_029': 'Halvard is correct', 'ta_ks3_039': 'Nanette is correct', 'ta_ks3_040': 'Tippy is correct'}
+# Right on purpose (Jon, 28 Dec 2026): the advisor is correct, so the key says so; every other new Foundation and GCSE item is keyed wrong.
+RIGHT_ON_PURPOSE = {'ta_ks3_029': 'Halvard is correct', 'ta_ks3_039': 'Nanette is correct', 'ta_ks3_040': 'Tippy is correct',
+                    'ta_gcse_038': 'Zelda is correct', 'ta_gcse_039': 'Norbert is correct', 'ta_gcse_040': 'Bertram is correct'}
 
 # An option that is true as written must not be keyed wrong: each named here was, and is gone.
 TRUE_OPTIONS = {
@@ -460,6 +481,12 @@ PLANTS = [
      'over 3 years at 6% APR.', 'over 3 years at 6% per year.'),
     ('ta_ks3_029', "ta_ks3_029: Halvard's key swapped to 'wrong' (right on purpose)",
      "{text:'Halvard is correct " + D + " it\\'s 12',correct:true}", "{text:'Halvard is wrong " + D + " it\\'s 12',correct:true}"),
+    ('ta_gcse_034', 'ta_gcse_034: Percival keyed to the curve alone (no straight edge)',
+     "{text:'Percival is wrong " + D + " it\\'s 25.7 cm',correct:true}", "{text:'Percival is wrong " + D + " it\\'s 15.7 cm',correct:true}"),
+    ('ta_gcse_039', "ta_gcse_039: Norbert's key swapped to 'wrong' (right on purpose)",
+     "{text:'Norbert is correct " + D + " it\\'s \\u00a352',correct:true}", "{text:'Norbert is wrong " + D + " it\\'s \\u00a352',correct:true}"),
+    ('ta_gcse_029', "ta_gcse_029: Hamish's explanation with a wrong division",
+     "and 24 \\u00f7 8 = 3 days.", "and 24 \\u00f7 8 = 4 days."),
     ('SR-34', 'SR-34: ks3_001 with no explanation',
      ",explanation:'To find 30% of 80, multiply by 0.30, not divide by 30: 0.30 \\u00d7 80 = 24.'}", "}"),
     ('SR-34', 'SR-34: the explanation is never shown',

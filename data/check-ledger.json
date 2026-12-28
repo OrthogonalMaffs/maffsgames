@@ -5338,10 +5338,6 @@
    "B4": {
     "entries": [
      {
-      "detail": "level 'gcse' has 20 question(s), below the 40 minimum",
-      "id": "terrible-advice::gcse"
-     },
-     {
       "detail": "level 'core' has 12 question(s), below the 40 minimum",
       "id": "terrible-advice::core"
      }
