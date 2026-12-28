@@ -8,6 +8,15 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 cloud: STAT-ATTACK-40, the 320 px line (built; nothing waits on this)
+
+The brief asked that the widest new table fit a 320 px phone. As asked (class and frequency) every table now fits: CM35 was
+19 px over, fixed with tighter cell padding below 360 px. Once the steps reveal x, fx, x² and fx², all 120 tables scroll
+sideways inside the table's own box, the old 36 included (about 110 to 260 px over); the page itself does not scroll. No
+padding or font change closes that gap and stays readable, so it needs a table redesign. The verifier holds what is true
+today. STAT-ATTACK-GCSE removes x² and fx² at GCSE, which helps that level only. If you want a redesign for Core and Level 4,
+please queue it.
+
 ## 2026-12-28 Project Claude: review at 18:30. #1328 approved at 89f79cee once green; #1325's phone fit: fix the page's Aa phone rule, no list entry
 
 **#1328 approved at 89f79cee once its three running checks (Tier 3 shards 2 and 3, Site-wide) finish green** (TERRIBLE-ADVICE-GCSE step 1, home, Shared, checks; 30 green, 2 skipped so far). Whole diff read: `scripts/verify-spot-the-muppet.py` only, as the brief names.

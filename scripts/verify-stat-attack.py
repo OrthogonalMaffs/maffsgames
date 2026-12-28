@@ -33,6 +33,11 @@ columns are marked exactly: the true column is right, and a non-integer entry ro
 whole number is not (s1-005). The median prompt states the n/2 rule (s1-001, SR-17), and a
 wrong median class must be answered with the n/2 position, never (n+1)/2.
 
+Floors (STAT-ATTACK-40, 28 Dec 2026): 40 tables a level; in DIFFER[level] of them the modal and median classes differ, so
+one answer cannot be typed twice. On a 320 px phone every table fits as it is asked (class and frequency), and the page
+never scrolls sideways; once the worked columns appear the table scrolls inside its own box (about 110 to 260 px over, the
+old tables included: docs/queue/decisions.md, 28 Dec 2026).
+
 A fault-injection self-test (a wrong variance, a wrong SD, a wrong median class, a wrong
 Σfx², stale prose, and the old mean, SD and fx marking and median prompt played in the page)
 must FAIL each time; it runs unless --no-selftest.
@@ -55,6 +60,9 @@ import bank_common as bc  # noqa: E402
 SLUG = 'stat-attack'
 CLASS_RE = re.compile(r'^\s*([\d.]+)\s*≤\s*x\s*<\s*([\d.]+)\s*$')
 NUM_RE = re.compile(r'\d[\d,]*(?:\.\d+)?')
+FLOOR = 40
+# tables whose modal and median classes differ, per level (STAT-ATTACK-40: the old twelve's own count plus the new ones')
+DIFFER = {'gcse': 12, 'core': 12, 'level4': 7}
 
 
 class Report:
@@ -194,6 +202,38 @@ def check_scenario(rep, s, verbose=False):
     if verbose:
         print('  %-5s n=%-3d mean %-8s var %-10s sd %-6s median %s'
               % (sid, t['n'], s['mean'], s['variance'], s['sd'], s['medianClass']))
+
+
+def check_floors(rep, bank):
+    for level, want in DIFFER.items():
+        tables = bank.get(level, [])
+        if len(tables) < FLOOR:
+            rep.fail(level, 'count', '%d tables, the floor is %d' % (len(tables), FLOOR))
+        got = sum(s['modalClass'] != s['medianClass'] for s in tables)
+        if got < want:
+            rep.fail(level, 'modal/median', '%d tables have different modal and median classes, the floor is %d' % (got, want))
+
+
+# every table on a 320 px phone: as asked the table fits; with every column the page still does not scroll sideways
+NARROW_JS = """() => {
+  const realTimeout = window.setTimeout; window.setTimeout = () => 0;
+  const out = [], area = document.getElementById('qArea');
+  G.level = 'gcse'; startGame();
+  for (const [level, tables] of Object.entries(SCENARIOS)) for (const q of tables) {
+    G.level = level; G.questions = [q]; G.qIdx = 0; loadScenario();
+    for (const all of [false, true]) {                    // as asked, then with every column the steps reveal
+      G.showX = G.showFx = G.showX2 = G.showFx2 = all; renderTable(q);
+      if (all) renderSD_fx2(q, area);
+      const wrap = document.querySelector('.table-wrap');
+      if (!wrap.clientWidth) { out.push(q.id + ': the table is not on screen'); break; }
+      if (all && document.querySelectorAll('#freqTable thead th:not(.col-hidden)').length !== 6) { out.push(q.id + ': not all six columns are shown'); break; }
+      const over = Math.max(all ? 0 : wrap.scrollWidth - wrap.clientWidth, document.documentElement.scrollWidth - innerWidth);
+      if (over > 0) { out.push(q.id + ': ' + over + ' px too wide at 320 (' + (all ? 'every column' : 'as asked') + ')'); break; }
+    }
+  }
+  window.setTimeout = realTimeout;
+  return out;
+}"""
 
 
 def check_bank(rep, bank, verbose=False):
@@ -389,6 +429,13 @@ def load(patch_js=None, play=True):
                 a = answers_for(s)
                 if a:
                     played[s['id']] = page.evaluate(PLAY_JS, a)
+            phone = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True, is_mobile=True)
+            phone.on('pageerror', lambda e: errors.append(str(e)))
+            phone.goto(base + '/games/' + SLUG + '/?cb=narrow', wait_until='load', timeout=20000)
+            phone.wait_for_function('typeof SCENARIOS !== "undefined" && typeof startGame === "function"', timeout=8000)
+            if patch_js:
+                phone.evaluate(patch_js)
+            played['__narrow__'] = phone.evaluate(NARROW_JS)
             browser.close()
             if errors:
                 sys.exit('page errors while playing: %s' % '; '.join(errors))
@@ -478,6 +525,20 @@ def selftest(bank, played):
     caught = bool(nb.get('__boxes__'))
     ok = ok and caught
     lines.append('  self-test %-36s %s' % ('ANSWER-BOX-TEXT: the mean box back to type=number', ('caught: ' + nb['__boxes__'][0][:80]) if caught else '*** MISSED ***'))
+    short = copy.deepcopy(bank)
+    short['core'].pop()
+    expect('a level one table short', lambda rep: check_floors(rep, short))
+
+    def same_classes(rep):
+        b = copy.deepcopy(bank)
+        next(s for s in b['level4'] if s['modalClass'] != s['medianClass'])['medianClass'] = \
+            next(s for s in b['level4'] if s['modalClass'] != s['medianClass'])['modalClass']
+        check_floors(rep, b)
+    expect('a modal/median difference lost', same_classes)
+    wide = load("""(() => { SCENARIOS.gcse[0].classes[0] = '1000000000 ≤ x < 2000000000 ≤ 3000000000 ≤ 4000000000'; })()""", play=False)[1]
+    caught = bool(wide.get('__narrow__'))
+    ok = ok and caught
+    lines.append('  self-test %-36s %s' % ('a table too wide for a 320 px phone', ('caught: ' + wide['__narrow__'][0]) if caught else '*** MISSED ***'))
     all_s = [s for lvl in bank.values() for s in lvl]
     for name, pick in (('old mean band (G10, 106 rejected)', 'G10 marking (mean_right)'),
                        ('old SD band (G10, 54.5 accepted)', 'G10 marking (sd_up)'),
@@ -508,6 +569,9 @@ def main():
     check_played(rep, scenarios, played)
     for f in played.get('__boxes__', []):
         rep.fail('BOX', 'answer box', f)
+    for f in played.get('__narrow__', []):
+        rep.fail('PHONE', 'width', f)
+    check_floors(rep, bank)
     for f in rep.fails:
         print('FAIL ' + f)
     ok = not rep.fails
