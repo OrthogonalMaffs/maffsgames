@@ -462,9 +462,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // what one square is worth, in plain words, when it is not 1 on both axes
   function scaleLine() {
     var sc = G.scale(Q), out = [];
-    function worth(n, u, v) { return u === '£' || u === '€' ? u + n : n + (u ? ' ' + u : ' of ' + v); }
-    if (sc[0] !== 1) out.push('Along: 1 square is ' + worth(sc[0], Q.xu, Q.xv) + '.');
-    if (sc[1] !== 1) out.push('Up: 1 square is ' + worth(sc[1], Q.yu, Q.yv) + '.');
+    function worth(n, u) { return u === '£' || u === '€' ? u + n : u ? n + ' ' + u : 'worth ' + n; }
+    if (sc[0] !== 1) out.push('Along: 1 square is ' + worth(sc[0], Q.xu) + '.');
+    if (sc[1] !== 1) out.push('Up: 1 square is ' + worth(sc[1], Q.yu) + '.');
     return out.length ? '<p class="box-help scale-line"><b>' + esc(out.join(' ')) + '</b></p>' : '';
   }
   function buildPlot() {

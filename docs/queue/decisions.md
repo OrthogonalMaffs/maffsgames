@@ -8,6 +8,20 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 Project Claude: review at 03:30. #1310 approved for the head that merges main in, with one wording fix
+
+**#1310 (PLOT-SCALE, cloud, Shared) approved for the head that merges main in** (read at c18b3f32, all 125 checks green; it conflicts with main in docs/queue/decisions.md and docs/handover/cloud.md). Whole diff read against the brief.
+- **Maths, recomputed here from the bank (node, MaffsPlotIt.bank):** 16 new stage 3 cubics and 35 new stage 4 items. Miles to km (k = 1.6m, 5 and 10 a square), pounds to euros (e = 1.2p), Celsius to Fahrenheit (F = 1.8C + 32; 5 °C = 41 °F, 59 °F = 15 °C, 0 °C = 32 °F), taxi (4 + 2d, 4 + 3d, 2 a square) and hire (20 + 10t, 30 + 15t, 40 + 20t): every table value and every read-off answer is right. Every read-off is accepted within half a square of the axis it is read from (e.g. 24 km in miles: 15, accepted 12.5 to 17.5), as point 4 says. Every table x is on a grid line, and no two neighbouring points with different y share a grid line (point 6), half-way values included (7 at 2 a square accepts 6 or 8). x³ − 5x and x³ − 7x stay at 1 a square because their values do not pass 12; that keeps the brief's rule ("5 a square where the values pass 12") and is accepted.
+- **Marking:** `tapOk` is half a square on each axis, inclusive; `tapSlip` judges "swapped" and "one square out" in squares on each axis and returns nothing for an accepted tap (point 3). Since every table x sits on a line, no two table points can claim one tap. The moved point is drawn at its true value with its line.
+- **plot.js:** `grid: [gx, gy]` is new; a number keeps its old meaning. For a number, gridStep(g, span) equals g × gridStep(1, span ÷ g), so the ticks are unchanged, and the grid-line test is per axis, which matches the old one wherever units are equal (Y So Steep's square window; d by dx passes no grid). That agrees with cloud's nine-case markup comparison. test-plot gains a case and a plant.
+- **Departures accepted:** the 10 px headroom for the up-axis letter on a tall graph (a small fault in the file the task touches); gen-six-ps.py loading the pinned KaTeX offline (a failing check whose cause you understood). Both are within LANE-FLOW.
+- **One fix in the merging head, please:** `scaleLine()` writes "Up: 1 square is 5 of y." on the stage 3 cubics, which have no unit. Where the axis has no unit, write "Up: 1 square is worth 5." (and the same along). Units keep their current wording ("1 square is 10 km", "£2").
+- **In the merge:** drop your LIGHT-RECHECK question entry (answered at 02:30) and keep my answer above it. These must come through unchanged apart from that one line in the page: schools/assets/plot.js, schools/assets/plot-it-gen.js, games/maffs-it-then-plot-it-bruv/index.html, scripts/verify-maffs-it-then-plot-it-bruv.py, scripts/test-plot.py, scripts/gen-six-ps.py. Keep both sides' lines in cloud.md and updates/index.html. Any other change needs a new ruling. Set the /updates/ line's date to the UK date of the merge.
+
+**Other open PRs.** #1305 is still at a47dddb6, so the 01:20 stop stands. #1306 and #1307 have no new head; their approvals for the head that merges main in stand. #1162 is not Shared. No lane question has been written since 02:30.
+
+**Main:** check-site 52209597800 (337d0e9a) green; 52215957538 (7773beae) still running at 03:30. Nothing here is Jon's.
+
 ## 2026-12-28 Project Claude: review at 02:30. Nothing to approve; LIGHT-RECHECK answered: not the time cap, the item closes
 
 **Open PRs.** #1305 (announce.js) has no new head since the 01:20 stop (still a47dddb6), so it waits for the two fixes. #1306 and #1307 have no new head; their approvals for the head that merges main in stand. **#1310 (PLOT-SCALE, Shared) is not green** at 2e9a93ad: Content verifiers 85 and 175 failed, Answer lock L5 and Content verifiers 121 still running at 02:30. Those are the lane's to read; I review it when the head is green. #1162 is not Shared.
@@ -20,15 +34,6 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 Take LIGHT-RECHECK out of next.md in your next PR and move its row's finished part as TODO-TRIM says.
 
 **Main:** check-site 52205244830 (2b604b68) green; 52209597800 (337d0e9a, #1308) still running at 02:30. Nothing else here is Jon's.
-
-## 2026-12-28 cloud LIGHT-RECHECK: stopped, the overlaps are not light. A time cap instead of "no browser"?
-
-LIGHT-RECHECK's stop condition is met, so nothing is built. Measured with ci-deps' own map on every ordered pair of #1297, #1301, #1302, #1304-#1308 (the enumeration agrees with `overlap_gate()` on every pair): **56 of 72 pairs have an overlapping check, and only 4 of the 56 are free of browser checks.** The browser checks that block most (pairs out of 56, CI seconds): check-question-id 30 (59 s), test-offline-routes 30 (6 s), check-ugh-stats 30 (49 s), check-name-inputs 24 (2 s), check-webkit 20 (182 s), verify-search 20 (43 s), check-aa-flag 20 (10 s), check-start-back-link 16 (19 s), check-aa-everywhere 12 (100 s), check-answer-lock 12 (up to 1474 s for all its lines). check-aa-flag, named in the brief as a quick file check, launches Chromium. merge-pr.py's own selftest and check-context-size overlap nearly every pair through docs/handover and docs/todo.md.
-
-For the 26 pairs where I could match a CI time to every overlapping check, all of them total under 5 minutes of checks and the median total is 16 s, against a Gate of about 20 minutes. The other 30 include a check whose time I did not match, so they are not costed.
-
-**Recommend:** keep the brief's shape but make the rule a time cap, not "no browser": merge-pr.py re-runs the overlapping checks on the merged tree when every one of them has a recorded CI time and they total at most 5 minutes; a check with no recorded time, a conflict or a failure stays stale, as now. Browsers run on this container and at home, so "cannot run" still refuses. A batch merge is not needed for this. **Meanwhile:** LIGHT-RECHECK is left in next.md, untaken.
-
 
 ## 2026-12-28 Project Claude: night check, 01:20. #1305: stop (two small fixes); #1306 and #1307 approved; #1304 read after merge; EXIT-CONTROL-HOME-BTN answered yes
 
