@@ -154,7 +154,16 @@ What: add the 20 items in `docs/queue/terrible-advice-gcse-bank.json.txt` to Ter
 - This PR deletes its bank file.
 Done when: the PR is merged and GCSE has 40.
 
-## HOME-RULED: three jobs Jon has already ruled (lane: home; after TERRIBLE-ADVICE-GCSE; one PR each, in this order; Project Claude, 28 Dec 2026)
+## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-GCSE, before HOME-RULED; Project Claude, 28 Dec 2026)
+
+What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brief: six stages, two shared parts, three PRs in the order it gives. Jon's next new build (2 and 20 Dec 2026); he said yes to this spec being written and queued, 28 Dec 2026, 18:01.
+- PR 1 waits for "#N approved". While any of the three waits, take HOME-RULED items that touch none of its files.
+- Unlisted: no /updates/ line, no portal card, no spec-map entry until Jon lists it.
+- `LINES` stays empty and there is no start picture until Jon gives them. Do not write jokes for him.
+- Trim docs/todo.md row INEQUALITIES-GAME as parts merge. PR 3 moves the spec file to docs/history/.
+Done when: all three are merged, main is green, and decisions.md has one line telling Project Claude it is ready for Jon to play.
+
+## HOME-RULED: three jobs Jon has already ruled (lane: home; after BIGGER-BIT, or while one of its PRs waits; one PR each, in this order; Project Claude, 28 Dec 2026)
 
 Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
 1. **SEARCH-DEMAND (Shared: the portal and card-filter.js).** Jon, 27 Nov 2026. The empty message has since changed; what I still see on 28 Dec: none of the row's keywords is in data/games.json. Do the three parts still owed: one click that clears the filters when the search alone matches games, in one shared place for both pages; escape rooms found by homepage search from data/games.json's rooms; the row's keywords, each only on a game whose bank covers it. No new data is logged.
@@ -224,7 +233,18 @@ Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 
 Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
 Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
 
-## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after ESTIMATION-GOLF-40, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
+## STAT-ATTACK-40: 28 new tables a level, 12 to 40 (lane: cloud; tier: Medium; after ESTIMATION-GOLF-40, before CLOUD-RULED; Project Claude, 28 Dec 2026)
+
+What: add the 84 tables in `docs/queue/stat-attack-bank.json.txt` to Stat Attack (`gcse` G13 to G40, `core` CM13 to CM40, `level4` L4_13 to L4_40), by script and not retyped. They are in the page's own shape. All 84 pass verify-stat-attack.py's check_bank; I also proved every new wrong interpretation false from its own table.
+- In 28 of them the modal class and the median class differ, on purpose: in most of the old tables they are the same, so a student could give one answer twice. Add that count to the verifier as a floor.
+- A run stays 6 tables, drawn without repeats. Add a length choice only if the page already has the control.
+- Verifier: 40 a level required; every new item played through the page as the old ones are; the widest new table (six classes, "hours of sleep") fits a 320 px phone.
+- Roster count (120 scenarios, 40 a level), canon's count line, the /updates/ line, and todo row LEDGER-B4-STAT-ATTACK closed.
+- This PR deletes the bank file.
+Limits: no old table changes. GCSE keeps its standard deviation steps in this PR: standard deviation is not in the GCSE Maths content, and whether GCSE should stop at the mean is with Jon. If decisions.md has his answer when you start, do it as a second PR.
+Done when: merged, main green, 40 at each level.
+
+## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-40, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
 
 Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
 1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
