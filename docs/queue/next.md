@@ -133,6 +133,17 @@ Done when: both PRs are merged, each level has 40, and the ledger row is gone.
 | 039 | 68%: 5, 32%: 0 | 45%: 7, 2/5: 1 | 3.4 | 3.55 | B |
 | 040 | 65%: 5, 35%: 4 | 45%: 6, 2/5: 4 | 4.65 | 4.3 | A |
 
+## TERRIBLE-ADVICE-FOUNDATION: 22 new characters, 18 to 40 (lane: home; tier: Medium; after EXPECTED-DAMAGE-40; Project Claude, 28 Dec 2026)
+
+What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json` to Terrible Advice's ks3 list, ids ta_ks3_019 to ta_ks3_040, copied by script and not retyped. They are already in the page's own shape. Jon read them all and approved them on 28 Dec 2026, 11:51: his wording is not to be changed. If a line fails a check or does not fit, write decisions.md with the line; do not reword it.
+- Three characters are right on purpose (029 Halvard, 039 Nanette, 040 Tippy). Every Foundation item is keyed "wrong" today, so a student could score by always picking "wrong". The start screen's or roster's words must not say that every advisor is wrong.
+- verify-terrible-advice.py: COUNTS ks3 40; each new item in KEYS, recomputed from its givens, or in CONCEPT with its reason (Duncan's comparison, Alma's 3a + 4b, Dolly's 3x + 12); each deliberate wrong sum in MUPPET_SUMS; a plant that swaps Halvard's key to "wrong".
+- LEVEL_TOPICS ks3 gains: order of operations, negative numbers, decimals, rounding, factors, time, speed, units, algebra, volume, range.
+- Roster count, the bank-size comment above updateSessionButtons, the /updates/ line, and LEDGER-B4-TERRIBLE-ADVICE (GCSE and Core still owed).
+- This PR deletes the bank file.
+Limits: no existing question changes; the engine and the look stay as they are.
+Done when: the PR is merged, Foundation has 40, and the start screen offers 10, 20, 30 and All 40.
+
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
@@ -190,7 +201,8 @@ After it: SCREEN-READER's next batch. Pages that need an announcer wait for anno
 Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 9 questions each and a round is 9 holes, so every round is the same nine. Jon said yes on 28 Dec 2026, 11:45. Everything is in `docs/queue/estimation-golf-bank.json`. Two PRs, please, one after the other.
 
 **PR 1, the reason.** The result panel says how far off the answer was, never why (docs/todo.md WRONG-PAUSE-REASONS; SR-36).
-- Give every one of the 56 existing items a `why`, from `why_for_existing` (matched by level and `q`), and show it in the result panel under the actual answer, after every swing, right or wrong. The question, key, unit and hint do not change.
+- Swap eight Starter questions that are general knowledge, not maths (teeth, spider legs, continents and so on), for the estimates under `replace`, matched by `old_q` (Jon, 28 Dec 2026, 11:51; it answers finding r-005's eight, so say so there; its unit facts stay open).
+- Give each of the other 48 existing items a `why`, from `why_for_existing` (matched by level and `q`). Their question, key, unit and hint do not change. Show the `why` in the result panel under the actual answer, after every swing, right or wrong.
 - The scoring, the strokes and the logging do not change. The result, with its `why`, is what a screen reader hears after a swing.
 - Next stays above the fold on a phone, normal and Aa. If the panel is too tall, put "Your answer" and "Actual answer" on one line first; if that does not do it, write decisions.md with the measurements.
 
@@ -201,7 +213,7 @@ Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 
 - Update COUNTS, the roster's Description (40 at Starter, Foundation and GCSE; 9 at A-Level and Level 4) and the /updates/ line. LEDGER-B4-ESTIMATION-GOLF keeps A-Level and Level 4 as still owed; this game leaves WRONG-PAUSE-REASONS.
 - This PR deletes `docs/queue/estimation-golf-bank.json`.
 
-Limits: no existing question or key changes. Findings r-003, r-004, r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
+Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
 Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)

@@ -599,21 +599,6 @@
   },
   {
    "level": "year6",
-   "q": "How many players are on a football team?",
-   "why": "Each side starts with 11 players, including the goalkeeper."
-  },
-  {
-   "level": "year6",
-   "q": "How many teeth does an adult have?",
-   "why": "A full adult set is 32, counting the 4 wisdom teeth."
-  },
-  {
-   "level": "year6",
-   "q": "How many legs does a spider have?",
-   "why": "Spiders have 8 legs, in 4 pairs. Insects have 6."
-  },
-  {
-   "level": "year6",
    "q": "How many hours are in a day?",
    "why": "The hour hand goes round twice: 2 × 12 = 24."
   },
@@ -621,11 +606,6 @@
    "level": "year6",
    "q": "How many weeks are in a year?",
    "why": "365 ÷ 7 is a little over 52."
-  },
-  {
-   "level": "year6",
-   "q": "How many bones are in the human body?",
-   "why": "An adult has 206 bones. More than half are in the hands and feet."
   },
   {
    "level": "year6",
@@ -656,26 +636,6 @@
    "level": "year6",
    "q": "How many millilitres are in a litre?",
    "why": "'Milli' means a thousandth, so 1,000 millilitres make a litre."
-  },
-  {
-   "level": "year6",
-   "q": "How many slices are in a typical large pizza?",
-   "why": "Four cuts straight across the middle make 8 slices."
-  },
-  {
-   "level": "year6",
-   "q": "How many letters are in the English alphabet?",
-   "why": "A to Z is 26 letters."
-  },
-  {
-   "level": "year6",
-   "q": "How many continents are there?",
-   "why": "Counted as 7 here: Europe, Asia, Africa, North America, South America, Oceania and Antarctica."
-  },
-  {
-   "level": "year6",
-   "q": "Roughly how many pupils are in a typical school class?",
-   "why": "A class is often close to 30 pupils."
   },
   {
    "level": "year6",
@@ -861,6 +821,96 @@
    "level": "level4",
    "q": "Estimate the thermal resistance (K/W) of a 0.1 m thick brick wall, area 2 m², thermal conductivity 0.6 W/mK.",
    "why": "R = 0.1 ÷ (0.6 × 2) = 0.0833 K/W."
+  }
+ ],
+ "replace": [
+  {
+   "level": "year6",
+   "old_q": "How many players are on a football team?",
+   "new": {
+    "q": "About how much is 41 × 5?",
+    "answer": 205,
+    "hint": "41 is close to 40.",
+    "unit": "",
+    "why": "One way: 40 × 5 = 200. Exactly: 41 × 5 = 205."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many teeth does an adult have?",
+   "new": {
+    "q": "About how much is 503 − 298?",
+    "answer": 205,
+    "hint": "Round each number to the nearest hundred.",
+    "unit": "",
+    "why": "One way: 500 − 300 = 200. Exactly: 503 − 298 = 205."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many legs does a spider have?",
+   "new": {
+    "q": "A book has 196 pages. You have read half of it. About how many pages is that?",
+    "answer": 98,
+    "hint": "196 is nearly 200.",
+    "unit": "pages",
+    "why": "One way: 200 ÷ 2 = 100. Exactly: 196 ÷ 2 = 98."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many bones are in the human body?",
+   "new": {
+    "q": "A bag of sand weighs 24 kg. About how much do 4 bags weigh?",
+    "answer": 96,
+    "hint": "24 is nearly 25.",
+    "unit": "kg",
+    "why": "One way: 25 × 4 = 100. Exactly: 24 × 4 = 96."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many slices are in a typical large pizza?",
+   "new": {
+    "q": "A swimming pool is 25 m long. About how far do you swim in 39 lengths?",
+    "answer": 975,
+    "hint": "39 is nearly 40.",
+    "unit": "m",
+    "why": "One way: 25 × 40 = 1,000. Exactly: 25 × 39 = 975."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many letters are in the English alphabet?",
+   "new": {
+    "q": "Each step on a staircase is 21 cm high. About how high are 9 steps?",
+    "answer": 189,
+    "hint": "21 is close to 20.",
+    "unit": "cm",
+    "why": "One way: 20 × 9 = 180. Exactly: 21 × 9 = 189."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "How many continents are there?",
+   "new": {
+    "q": "A packet holds 102 sheets of paper. About how many sheets are in 7 packets?",
+    "answer": 714,
+    "hint": "102 is close to 100.",
+    "unit": "sheets",
+    "why": "One way: 100 × 7 = 700. Exactly: 102 × 7 = 714."
+   }
+  },
+  {
+   "level": "year6",
+   "old_q": "Roughly how many pupils are in a typical school class?",
+   "new": {
+    "q": "297 beads are shared equally between 3 necklaces. About how many beads go on each one?",
+    "answer": 99,
+    "hint": "297 is nearly 300.",
+    "unit": "beads",
+    "why": "One way: 300 ÷ 3 = 100. Exactly: 297 ÷ 3 = 99."
+   }
   }
  ]
 }
