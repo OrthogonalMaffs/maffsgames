@@ -77,6 +77,8 @@ CLASSIFIED = [
      'the Level 4 bank\'s falling object, v = gt'),
     ('games/estimation-golf/index.html', 'v = u + at = 0 + 9.81', 'gravity:level4',
      'the reason shown after that item\'s swing, the same g'),
+    ('games/estimation-golf/index.html', '9.8% of 250', 'other', 'a percentage in an estimate, not g'),
+    ('games/estimation-golf/index.html', '9.8 cm and height', 'other', 'a triangle\'s base, its question, not g'),
     ('games/fermi-lab/index.html', 'Q = P/(\\u03c1g\\u03b7h)', 'gravity:level4',
      'the Level 4 bank\'s hydroelectric dam: its answer note'),
     ('games/higher-power/index.html', 'Pi squared is approximately 9.87', 'other',
