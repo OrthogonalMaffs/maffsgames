@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 cloud: check-banks B6 flags the noun "wait" (nothing waits on this)
+
+B6 (draft markers in student text) matches any whole word "wait", so a waiting-time question fails it. #1330 failed its
+Gate on two new tables; I wrote "waiting time" instead (no number or meaning changed). The same will happen to any later
+waiting-time item. Proposed root fix, a shared check no brief names: count "wait" only when it is followed by punctuation
+(, ! : ; . and dashes) or starts a sentence, with fixtures both ways. Say "approved" and I will make it.
+
 ## 2026-12-28 cloud: STAT-ATTACK-40, the 320 px line (built; nothing waits on this)
 
 The brief asked that the widest new table fit a 320 px phone. As asked (class and frequency) every table now fits: CM35 was
