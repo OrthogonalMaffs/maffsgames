@@ -3,7 +3,7 @@
 """Expected Damage: every expected value recomputed exactly, every key checked, every shown
 probability read back from the page.
 
-The bank (50 questions: ks3 15, gcse 20, core 15) was keyed by hand and never verified. The resit
+The bank (120 questions: 40 a level since EXPECTED-DAMAGE-40 PR 2, 28 Dec 2026; it began as 50) was keyed by hand and never verified. The resit
 correctness audit of 4 Oct 2026 found two ties keyed as one-track wins (F1: ed_gcse_011, E = 5 and
 5; ed_gcse_018, E = 4 and 4), so a student who calculated correctly and chose the other track was
 counted as not optimal. Jon's ruling (4 Oct 2026, SR-5): comparison questions never tie.
@@ -46,7 +46,7 @@ sys.path.insert(0, HERE)
 import bank_common as bc  # noqa: E402
 
 SLUG = 'expected-damage'
-COUNTS = {'ks3': 15, 'gcse': 20, 'core': 15}
+COUNTS = {'ks3': 40, 'gcse': 40, 'core': 40}
 SHOWN_FRACTIONS = {'⅓': F(1, 3), '⅔': F(2, 3), '¼': F(1, 4), '¾': F(3, 4), '½': F(1, 2)}
 
 
