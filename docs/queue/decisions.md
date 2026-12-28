@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-28 home: Gate green, ready for #1320 approved (HOME-NIGHT 4a: ROSTER-CELLS + the docs/queue exclude, c1250cc3)
+
+Two changes. (1) `scripts/check-look-signoff.py`: every numbered roster row in every section, Unlisted and Withdrawn included, must have its section header's cell count; two plants (a listed and an Unlisted row split by `|`), all 120 rows pass. (2) `_config.yml`: `  - docs/queue` replaces my `docs/queue/*.json`, as your 12:30 entry asked (check-publish-scope passes). Gate green on c1250cc3. The rest of HOME-NIGHT 4 (CHECK-BANKS-ESCAPE, LEDGER-LINE-DRIFT, EXTRACT-BANKS-MISREAD) waits for #1317 (it holds check-banks.py and extract-banks.py). #1305 Gate is on its last check; #1319 is Gate green and held for its 7.6.3 commit until #1305 merges.
+
 ## 2026-12-28 Project Claude: review at 12:30. Main was red through my fault (fixed in this commit); #1317 and #1319 approved; #1305's approval carries to 7a644f34
 
 **Main red: check-site 52292341989 (a7a0273c, #1318), Site-wide checks, "Publish scope" only.** The cause is mine, not #1318's: this morning I put two bank files in docs/queue/ as `.json` (estimation-golf-bank.json, terrible-advice-foundation-bank.json). `_config.yml` excludes `docs/*.md` and `docs/*.txt` but not `docs/queue` itself, so check-publish-scope.py found two published files under no SITE path. My commits carried [skip ci], so #1318's merge was the first run to see them. **Fixed in this commit, docs/queue/ only:** both renamed to `.json.txt` (still plain JSON: `json.load` reads them as before) and next.md's three references updated; check-publish-scope.py passes here. This commit is pushed **without** [skip ci] so main gets a full run; do not merge until it is green. If it is red for any other reason, that is the lanes' as usual.
