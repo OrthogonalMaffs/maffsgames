@@ -5325,3 +5325,7 @@ Moved by HOME-NIGHT 5 (canon and rules text), 28 Dec 2026 (whole rows, each writ
 Moved by HOME-NIGHT 3 (the Kiln lock), 28 Dec 2026 (the last part of the row; the rest is above):
 
 | KILN-FOLLOW-UPS | **The Kiln Disaster's follow-up, RULED 29 Sep 2026 (Jon); (1) and (2) done 28 Dec 2026 (HOME-NIGHT 2), still owed: (3) Set a floor on `a`.** Constrain the check-value lock generator so no future variant lands as lopsided as "2 + 48 ÷ 2" (`scripts/gen-escape-variants.py:638`; that variant is still in `room.js`). | home lane (the shared variant generator) |
+
+Moved by HOME-NIGHT 4a (ROSTER-CELLS), 28 Dec 2026 (the whole row):
+
+42. **ROSTER-CELLS** — a roster Description containing '|' splits its table row (#723 wrote '|k| > 1', found at listing by #724); the look sign-off check skips Unlisted rows, so the fault hid there. Add a check that every roster row in every section, Unlisted included, has the header's cell count. (Project Claude, 10 Nov 2026.) Owner: home lane.
