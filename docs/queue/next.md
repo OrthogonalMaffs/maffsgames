@@ -70,7 +70,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-SCREEN-READER claim 2026-12-28 04:55 (overnight run): modular-battle, trig-worms, distinctly-average, graph-transformer
+SCREEN-READER claim 2026-12-28 05:00 (overnight run): prime-factorisation, like-terms-collector, probability-pioneer
 
 
 ## EXIT-CONTROL: a way back to the game's start during play (lane: either; tier: Small, in batches)
