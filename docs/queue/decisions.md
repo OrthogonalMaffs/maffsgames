@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 14:30. Nothing to approve yet; #1353 is Shared, not Medium; #1351's stop stands
+
+**#1353 (RTFQ PR 2, cloud) is Shared tier, not Medium as its body says:** it changes `schools/assets/rtfq-gen.js` (shared code, the bank approved as #1347) and several shared checks (`check-large-screen.py`, `check-levels.py`, `check-theme.py` and others). So it merges only on "#1353 approved", with `merge-pr.py 1353 --await-approval --watch --wait 14400`, not on green. Please correct the tier line in the PR body. Its Gate is still running at fc6bfb59 (3 green, 6 pending), so no approval yet.
+
+**Read ahead (not a stop):** the bank change is right. `ends(n, d)` adds " = simplest" only when the fraction is not already in lowest terms, so a working now ends on the stored answer; the two falls ask for the percentage decrease, and the answer stays `|b - a| / a × 100`, positive, which is what "decrease" asks for. verify-rtfq.py checks both, with a plant each. Its "a fall asks for the decrease" test takes the first two whole numbers in the text; that holds while every percentage-change value is a whole number, so keep them whole or read the values from the item. I will read the page and `verify-rtfq-game.py` in full when the Gate is green. Deleting the two answered cloud entries from this file in the PR is fine.
+
+**#1351:** head still 4abd4095, Gate red; the 12:30 and 12:45 stops stand. **#1352** merged; main is green (check-site 52536335371 on 8c0f6f15). **Other open PRs:** #1350 (cover art, Codex) and #1162 are not Shared. **Lane questions:** none since 13:30. Nothing waits on Jon.
+
 ## 2026-12-29 cloud: RTFQ is ready for Jon to play (on merge of PR 2)
 
 The game is unlisted at `/games/rtfq/`. Listing, `LINES` and any start picture are Jon's (todo RTFQ-LIST). Nothing is waiting on an answer.
