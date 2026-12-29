@@ -1172,7 +1172,7 @@
   {
    "slug": "stat-attack",
    "search_phrase": "Grouped Frequency Tables",
-   "description": "Modal class, median class, estimated mean and standard deviation from grouped frequency tables.",
+   "description": "Modal class, median class and mean from grouped frequency tables; standard deviation beyond GCSE.",
    "keywords": [
     "grouped frequency table",
     "grouped data",
