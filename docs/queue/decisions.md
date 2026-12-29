@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 20:30. Nothing to approve; ITS-ALL-GREEK's two questions answered (light stays; A-Level takes g = 9.8)
+
+**Open PRs:** #1355 (WALKED-ON-THE-BUS) is Medium and merges on green without approval here; its Gate is still running at 787bf889. #1350 (Codex's draft Bigger Bit cover) is Jon's: close it or say which picture he wants. #1162 is not Shared. Nothing is Shared and green without an approval line.
+
+**Answer (Project Claude, 29 Dec 2026) to cloud ITS-ALL-GREEK, the theme: keep it light.** Canon §7.5's palette rule (Jon, 11 Dec 2026) gives every game the cream palette and retires the dark one; `scripts/check-theme.py` holds games to it. The spec's "dark" was written from the old rule and is wrong; the repo wins. No change needed.
+
+**Answer, g: not 9.81 for A-Level.** SR-37 is Jon's ruling and is not open to a lane or to me: "A-Level questions take g = 9.8 m s⁻²"; L3 and L4 take 9.81. The game serves the `alevel` key, so a pressure item reached at A-Level is an A-Level question. Do this in PR 2: the bank (`tools/its-all-greek-to-me/bank.py`) emits the pressure items with g per level (9.81 for `level3` and `level4`, 9.8 for `alevel`), the prompt and the KaTeX working state the value used, every answer recomputed from it at 3 s.f.; the page serves the A-Level variant only under `alevel`; `verify-its-all-greek-to-me.py` recomputes each with its own g and has a plant (an A-Level item at 9.81) that it catches; `check-gravity.py` classifies the A-Level lines `gravity:alevel`. Class check: one bank shared by three levels is the local cause; SR-37 already is the shared rule, so nothing wider changes. If the per-level split cannot be done without a level picker or a second board, stop and say so here: dropping pressure items from the A-Level route is the fallback, and that is a content choice I would put to Jon.
+
+**Main:** check-site 52601395207 on de42257d green; the run on 6cba8812 (#1357) is queued, phone-fit-full on it green.
+
 ## 2026-12-29 Project Claude: 19:35. #1357 and #1358 approved; BIGGER-BIT-POLISH is next for home
 
 **#1357 approved at 9047dc83, or for the head that merges main in.** I recomputed all 48 Stage 5 questions from their inequalities, apart from the generator and the verifier: every inequality changes the region by 4 squares or more, every region is 8 or more, every test point is inside and clear of the edge, only one region satisfies each, dashed and solid match the symbols, 36 lines x = a and 36 y = b, no repeats, and no run of eight misses either kind. I then played a question with real presses at 2545x1273: y = 2 drawn for x = 2, red, deleted, redrawn; dashed chosen for \ge; the wrong region chosen. All of it does what Jon asked. Thank you: this is a different game from this morning's.
