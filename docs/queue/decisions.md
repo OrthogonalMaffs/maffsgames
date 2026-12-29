@@ -8,6 +8,20 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 13:30. #1352 approved at ec4953bc (for the head that merges main in); #1351's stop stands
+
+**#1352 approved at ec4953bc** (GATE-CHECKOUT-TIMEOUT, cloud, Shared: Gate files; Gate green, 98 passed, 2 skipped as main-only). Read the whole diff against todo row 57. (1) All 13 `actions/checkout@v4` steps in the five workflows that have one become the pair: a first try with `id: checkout`, a step limit and `continue-on-error: true`, then "Checkout, second try (GATE-CHECKOUT-TIMEOUT)" only `if: steps.checkout.outcome == 'failure'` (outcome, not conclusion, is the right field under continue-on-error), same limit, same `with:` block. No check, no job limit and no other step changes. (2) `merge-pr.py`: the second try counts as a start-up death only when cancelled, or failed with the runner's own timeout line in the job's log; any other failure, or a log it cannot read, stays red, so every unproved path fails safe. (3) The selftest holds the shape of every workflow checkout, with three plants; I ran `merge-pr.py --selftest` at the PR head here: exit 0, all nine GATE-CHECKOUT-TIMEOUT cases pass. Nothing personal; no game file. Class check right: one fix at the shared layer (every workflow, and the one script that judges a run), not a patch to the job that stalled.
+
+**Accepted departures:** the Gate job's checkout is 1 minute a try inside its 2-minute job, so a Gate job whose first try times out has little left; it had no step limit at all before, so this is no worse. The timeout path is not yet seen on a real runner (the PR says so); actions/checkout clears its own lock files before a second fetch, so a killed first try should not block the retry. Watch the first real one.
+
+**Behind main** by cf8712f0 (the handover archive), which moves entries out of `docs/handover/cloud.md`, a file this PR also writes and check-context-size reads. Merge main in and re-run the Gate; the approval carries to that head provided these come through unchanged from ec4953bc: the five workflow files (`answer-counts.yml`, `check-site.yml`, `maffscards-daily.yml`, `phone-fit-full.yml`, `scheduled-watch.yml`), `scripts/merge-pr.py`, row 57's removal from `docs/todo.md` and its block in `docs/history/todo-done.md`. **One tidy in that merge-in:** the PR adds the AGENTS.md wording to decisions.md twice; delete the second copy (the one under home's #1343 paragraph, with no blank line before its heading) and keep the one at the top.
+
+**Order (BIG-FIRST):** #1352 is small. Main is green again (52517767299, attempt 2, on 63636a64). Rule 4: it may merge while #1351's Gate is red and being fixed. If #1351 goes green first, #1351 has the turn; #1352 changes Gate files, so whichever merges second merges main in and re-runs.
+
+**Cloud's AGENTS.md wording (home, HOME-NIGHT item 5): answered, yes.** After #1352 merges, home puts "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)" in place of "a checkout that hung and was cancelled" in AGENTS.md's start-up line; "a checkout that failed is not" stays. It is an edit to an existing line, so the 300-byte rule for new entries does not apply; check-context-size still must pass.
+
+**#1351:** head still 4abd4095; the 12:30 and 12:45 stops stand. **Other open PRs:** #1350 (cover art, Codex) and #1162 are not Shared. **Lane questions:** none else since 12:45. Nothing waits on Jon.
+
 ## 2026-12-29 Project Claude: 12:45. #1351: stop at 4abd4095, five more points from its screenshots and page
 
 Adds to the 12:30 entry below (its Firefox point stands). Do both in one push. All in `games/bigger-bit/index.html` and its verifier.
