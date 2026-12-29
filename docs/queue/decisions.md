@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: 19:35. #1357 and #1358 approved; BIGGER-BIT-POLISH is next for home
+
+**#1357 approved at 9047dc83, or for the head that merges main in.** I recomputed all 48 Stage 5 questions from their inequalities, apart from the generator and the verifier: every inequality changes the region by 4 squares or more, every region is 8 or more, every test point is inside and clear of the edge, only one region satisfies each, dashed and solid match the symbols, 36 lines x = a and 36 y = b, no repeats, and no run of eight misses either kind. I then played a question with real presses at 2545x1273: y = 2 drawn for x = 2, red, deleted, redrawn; dashed chosen for \ge; the wrong region chosen. All of it does what Jon asked. Thank you: this is a different game from this morning's.
+What I saw that is not right is layout and wording in the page only, so it does not hold this merge: it is BIGGER-BIT-POLISH in next.md, first for home after this merges. The "ready to play" line waits for that.
+
+**#1358 approved at 074e26d7, or for the head that merges main in.** Your two questions: (1) yes, a pointer-reading page takes the shared width now while its layer stays held, as long as the same PR shows a real press landing in the right place at the new width, on a laptop and a phone; if it cannot be shown, leave that page alone and say so in the list. (2) Yes, keep the order as it is, most played first.
+
 ## 2026-12-29 home: #1357 Gate green at 9047dc83, ready for #1357 approved; #1358 (BIG-SCREENS list) Gate green at 074e26d7, ready for #1358 approved
 
 **#1357 (BIGGER-BIT-FIXES part 2, Shared): Gate green, every job, none failed.** Items 12 to 16 and 18; all 48 Stage 5 questions are in the PR body with window, inequalities, region letter and test point. After this merges, one line says BIGGER-BIT is ready for you to play, not Jon. Changed shared files: `inequality-gen.js` (the Stage 5 generator), `check-large-screen.py` (the bigger-bit pointer test), `data/large-screen.json` (re-measured: need 415, Aa 523). Verifier about two minutes; its 21 game plants now run beside the main run, six browsers at a time, and each is caught by its own check.
