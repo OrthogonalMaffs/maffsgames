@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-game-width>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Read a two-way table, fill in the gaps, build one from words, then use it for fractions and percentages. For KS3 and GCSE. Free, no sign-up.">
+<link rel="canonical" href="https://maffsgames.co.uk/games/walked-on-the-bus/">
+<meta property="og:title" content="Two-way tables Game – KS3/GCSE Maths | MaffsGames">
+<meta property="og:description" content="Read a two-way table, fill in the gaps, build one from words, then use it for fractions and percentages. For KS3 and GCSE. Free, no sign-up.">
+<meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
+<meta property="og:url" content="https://maffsgames.co.uk/games/walked-on-the-bus/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
+<title>Two-way tables Game – KS3/GCSE Maths | MaffsGames</title>
+<link rel="stylesheet" href="/schools/assets/theme.css">
+<script src="../../schools/assets/analytics.js"></script>
+<script defer src="../../schools/assets/math-names.js"></script>
+<script src="../../schools/assets/answer-count.js" defer></script>
+<script src="/schools/assets/fold.js" defer></script>
+<link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+/* Theme: schools/assets/theme.css (canon §7.5), light row: the lowest tier served is KS3. The column is the shared game width
+   (canon §7.5.10): this page sets no max-width of its own on .container. */
+:root{--accent:#8a3b12;--accent-dim:#f8ece4;--on-accent:#ffffff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.container{width:100%;padding:1rem}
+a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
+a.back-link:hover{color:var(--text)}
+.header{text-align:center;padding:.4rem 0}
+.header h1{font-size:1.7rem;font-weight:700;color:var(--accent);line-height:1.15}
+.header .sub{font-size:.95rem;color:var(--muted);margin:.3rem 0 .5rem}
+@media (max-width:420px){.header h1{font-size:1.4rem}}
+.screen{display:none}.screen.active{display:block}
+[hidden]{display:none!important}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto}
+.menu-info{color:var(--text);font-size:.95rem;line-height:1.6}
+.menu-info p+p{margin-top:.6rem}
+.btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--accent-dim)}
+.btn.solid{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.res-btns,.btn-row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.btn-row{margin-top:.6rem}
+.lb-link{text-align:center;font-size:.88rem;margin:.6rem 0}.lb-link a{color:var(--accent)}
+.mode-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.9rem 0 .3rem}
+.stages{display:flex;flex-direction:column;gap:.5rem}
+.stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
+.stage-btn:hover{border-color:var(--accent)}
+.stage-btn .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700}
+.stage-btn .t{font-weight:700;font-size:.95rem;line-height:1.2}
+.stage-btn .d{display:block;font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.3}
+
+.hud{display:flex;justify-content:space-between;align-items:center;padding:.25rem .7rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.4rem;gap:.3rem}
+.hud-item{text-align:center;min-width:38px}
+.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hud-val{font-family:var(--font-num);font-size:.92rem;font-weight:700}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem}
+.ask{font-size:1.1rem;line-height:1.4;text-align:center;font-weight:600;min-height:1.4em}
+.ask .katex{font-size:1.15em}
+.step-note{font-size:.85rem;color:var(--muted);text-align:center}
+.work{display:flex;flex-direction:column;gap:.6rem;align-items:center;padding-top:.7rem}
+.work>*{max-width:100%}
+
+.entry{display:flex;align-items:flex-end;justify-content:center;gap:.6rem;flex-wrap:wrap;font-size:1.2rem;font-family:var(--font-num)}
+.entry label{display:flex;align-items:center;gap:.35rem}
+.numbox{width:7rem;min-height:48px;text-align:center;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;padding:0 .3rem}
+.numbox:focus{outline:3px solid var(--accent);outline-offset:1px}
+.kp{width:100%;max-width:340px}
+.entry-msg{font-size:.9rem;font-weight:700;text-align:center;min-height:0}
+.entry-msg:empty{display:none}
+.fb{border-radius:12px;padding:.55rem .7rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.45rem}
+/* Right and wrong are a symbol and a word in the text colour, never green or red. */
+.fb-head{font-weight:700;font-size:1.05rem;color:var(--text)}
+.fb-head .mark{font-family:var(--font-num);margin-right:.35rem}
+.fb-line{font-size:.95rem;line-height:1.45;color:var(--text)}
+.fb-line.slip{font-weight:600}
+.fb-work{display:flex;flex-direction:column;gap:.1rem;align-items:center}
+.fb-work .w{font-size:1.05rem;text-align:center}
+.fb-cap{font-size:.8rem;color:var(--muted);text-align:center}
+.fb-next{display:flex;justify-content:center}
+.feedback:empty{display:none}
+.results{text-align:center;padding:1rem 0}
+.results h2{font-size:1.35rem;margin-bottom:.3rem}
+.final-score{font-family:var(--font-num);font-size:2.6rem;font-weight:700;color:var(--accent);margin:.4rem 0 .1rem}
+.stats{color:var(--muted);line-height:1.9;font-size:.95rem;margin-bottom:.8rem}
+.stats b{color:var(--text)}
+
+/* Phone rule (canon §7.6.1): once a question is marked wrong, the controls that cannot be used go and the feedback takes their place. */
+.qcard.fb-open .work,.qcard.fb-open .step-note{display:none}
+@media (max-width:420px){
+  .container{padding:.5rem}
+  .qcard{padding:.5rem}
+  .fb-line{font-size:.92rem}
+}
+@media (max-height:620px){.hud-label{display:none}.fb-line{font-size:.9rem}.ask{font-size:1rem}}
+body.accessible{letter-spacing:.12em;word-spacing:.16em}
+body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
+body.accessible .hud{flex-wrap:wrap;justify-content:center}
+body.accessible p,body.accessible .fb-line,body.accessible .ex-line,body.accessible .ask,body.accessible .step-note{line-height:2;max-width:65ch}
+body.accessible .katex{letter-spacing:normal;word-spacing:normal}
+@media (max-width:420px){body.accessible .qcard{padding:.35rem}body.accessible .fb-line,body.accessible .ex-line{line-height:1.8}}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* The two-way table: a real table, row and column headers, cells at least 44px tall; labels are at most 9 letters. */
+.tablehost{width:100%;overflow-x:auto}
+body.accessible .tw{letter-spacing:0;word-spacing:0}
+.tablehost:empty{display:none}
+.tw{border-collapse:collapse;margin:0 auto;font-family:var(--font-num)}
+.tw caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tw th,.tw td{border:1px solid var(--border);padding:0;min-width:44px;height:44px;text-align:center;font-size:1.05rem;line-height:1.1}
+.tw thead th{background:var(--surface-alt);font-size:.76rem;font-weight:700;padding:0 .25rem}
+.tw tbody th{background:var(--surface-alt);font-size:.78rem;font-weight:700;text-align:left;padding:0 .4rem;white-space:nowrap}
+.tw .tot{font-weight:700;background:var(--surface-alt)}
+.tw td.hl{outline:3px solid var(--text);outline-offset:-3px;font-weight:700}
+.tw td.new{font-weight:700;background:var(--accent-dim)}
+.cellbtn{display:block;width:100%;height:100%;min-width:44px;min-height:44px;border:2px dashed var(--accent);background:transparent;color:var(--accent);font:inherit;cursor:pointer}
+.cellbtn[aria-pressed="true"]{border-style:solid;background:var(--accent-dim);box-shadow:inset 0 0 0 2px var(--accent)}
+.cellbtn:disabled{cursor:default;opacity:.7}
+.sents{display:flex;flex-direction:column;gap:.4rem;width:100%}
+.sent{min-height:48px;padding:.35rem .7rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:.98rem;text-align:left;cursor:pointer;display:flex;align-items:center;gap:.5rem}
+.sent .tick{flex:none;width:1.2em;font-family:var(--font-num);font-weight:700}
+.sent:hover:not(:disabled){border-color:var(--accent)}
+.sent[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim);font-weight:700}
+.sent:disabled{cursor:default;opacity:1;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:420px}
+.opt{min-height:48px;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:1}
+.opt.answer{border-width:3px;border-color:var(--text);font-weight:700}
+.pct{font-family:var(--font-num);font-size:1.2rem}
+.whole-q{font-size:.95rem;color:var(--muted);text-align:center}
+@media (max-width:420px){.tw th,.tw td{min-width:40px}.tw tbody th{padding:0 .25rem}}
+/* Phone rule (canon 7.6.1): the finished table and the feedback must leave Next on a 568 px screen, in Aa mode too, so once a question is marked the feedback and Next take the room of the question text (its slip and working repeat the words that matter). */
+@media (max-width:420px){.qcard.fb-open .ask{display:none}.qcard.fb-open{gap:.3rem}.qcard.fb-open .fb-work .w{font-size:.95rem}}
+@media (max-width:420px){body.accessible .tw th,body.accessible .tw td{height:44px}body.accessible .fb{gap:.25rem}body.accessible .fb-line,body.accessible .fb-work .w{line-height:1.45}body.accessible .fb-work .w{font-size:.95rem}body.accessible .qcard.fb-open{gap:.3rem}body.accessible .tw thead th{font-size:.68rem;padding:0 .15rem}body.accessible .tw tbody th{font-size:.7rem;padding:0 .2rem}}
+@media (max-width:360px){body.accessible .fb{padding:.4rem .5rem}body.accessible .fb-head,body.accessible .fb-line,body.accessible .fb-work .w{font-size:.85rem;letter-spacing:.06em;word-spacing:.1em}body.accessible .qcard{padding:.3rem}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/firebase-leaderboard.js"></script>
+<script src="../../schools/assets/score-history.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/fraction-input.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/two-way-gen.js"></script>
+<script src="/schools/assets/site-nav.js" data-game-name="But What If He Walked ON the Bus?"></script>
+<script src="../../schools/assets/stage-exit.js"></script>
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' with i = 0 gives the right answer to the step on screen, i >= 1 a wrong one (named, then Next).
+{
+  "start": "WB.ui.start(1)",
+  "ready": "!!window.WB && WB.ui.state() === 'asking'",
+  "answer": [
+    "WB.ui.answer(i === 0);"
+  ]
+}
+-->
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="482" data-need-aa="590" data-pointer="none"></script>
+</head>
+<body>
+<div class="container">
+  <a href="../../" class="back-link">← Back to Games</a>
+  <div id="menu" class="screen active">
+    <div class="header"><h1>But What If He Walked ON the Bus?</h1><div class="sub" id="subtitle">Two-way tables: read them, fill them in, use them.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="panel menu-info">
+      <p>A two-way table sorts the same people two ways at once, such as girls and boys, walk and bus and car. Each stage is eight questions: no clock, no lives, no calculator.</p>
+      <p>Every step you get right first time is a mark. When a step is wrong, you are told the slip it came from, and shown the working.</p>
+      <div class="mode-h">Stages</div>
+      <div class="stages" id="stageList"></div>
+    </div>
+    <div class="maffs-start-note" data-maffs-start-note></div>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="hud">
+      <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/8</div></div>
+      <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudMarks">0</div></div>
+      <div class="hud-item"><div class="hud-label">Right first time</div><div class="hud-val" id="hudRight">0</div></div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div id="qarea">
+        <div class="ask" id="ask" aria-live="polite"></div>
+        <div class="tablehost" id="tableHost"></div>
+        <div class="step-note" id="stepNote"></div>
+        <div class="work" id="work"></div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="results" class="screen">
+    <div class="results">
+      <h2 id="resTitle">Stage done</h2>
+      <div class="final-score" id="resScore">0</div>
+      <div class="stats" id="resStats"></div>
+      <div class="res-btns">
+        <button class="btn solid" id="nextStageBtn" type="button">Next stage</button>
+        <button class="btn" id="againBtn" type="button">Play this stage again</button>
+        <button class="btn" id="menuBtn" type="button">All stages</button>
+      </div>
+      <p id="teacherInvite"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'walked-on-the-bus', PER_ROUND = 8, LAST = 4, HOLD_MS = 2000, G = window.MaffsTwoWay, A = window.MaffsAnswer;
+  // One level of content (KS3 and GCSE read the same questions); the stages are boards, not levels.
+  var level = MaffsLevel.resolve({ slug: 'walked-on-the-bus', levels: ['ks3', 'gcse'], fallback: 'gcse', boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4'] });
+  var $ = function (id) { return document.getElementById(id); };
+  function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // The personality lines (the lad who asks "but what if...") are Jon's: left empty. The maths feedback is complete without them.
+  var LINES = {};
+
+  var STAGES = {
+    1: { name: 'Read it', blurb: 'Find one number in a full table, from a question in words.' },
+    2: { name: 'Fill the gaps', blurb: 'Work out the empty boxes from the totals, one step at a time.' },
+    3: { name: 'Build it from words', blurb: 'Put each fact in its box, then finish the table.' },
+    4: { name: 'Use it', blurb: 'Choose the right total, then give the fraction or percentage.' }
+  };
+  var MINUS = '\u2212', TIMES = '\u00d7', DIV = '\u00f7';
+
+  /* ---------- state ---------- */
+  var state = 'menu', stage = 1, deck = [], qi = 0, Q = null, R = null, marks = 0, rightQ = 0, qOpen = false;
+  var control = null;
+
+  function show(id) {
+    ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
+    document.body.classList.toggle('playing', id === 'game');
+    MaffsLock.screen($(id));
+  }
+  (function () {
+    var h = '';
+    for (var n = 1; n <= LAST; n++) {
+      h += '<button class="stage-btn" type="button" data-stage="' + n + '"><span class="n">' + n + '</span><span><span class="t">' + esc(STAGES[n].name) +
+        '</span><span class="d">' + esc(STAGES[n].blurb) + '</span></span></button>';
+    }
+    $('stageList').innerHTML = h;
+  })();
+
+  /* ---------- words about a table ---------- */
+  function kp(key) { return key.split(':'); }
+  function nm(t, key) {
+    var p = kp(key);
+    if (p[0] === 'c') return t.rows[+p[1]].label + ', ' + t.cols[+p[2]].label;
+    if (p[0] === 'r') return 'the ' + t.rows[+p[1]].label + ' total';
+    if (p[0] === 'k') return 'the ' + t.cols[+p[1]].label + ' total';
+    return 'the grand total';
+  }
+  function lineLabel(t, ln) {
+    var m = /^(row|column) (\d+)$/.exec(ln.name);
+    if (m) return m[1] === 'row' ? 'the ' + t.rows[+m[2]].label + ' row' : 'the ' + t.cols[+m[2]].label + ' column';
+    return ln.name;
+  }
+  function allKeys() { return G.entries(Q); }
+  function vOf(key) { return G.valueOf(Q.table, key); }
+  function lineFor(key) { return G.fillable(Q, R.known, key); }
+  function gapReason(key, ln) {
+    var t = Q.table, v = vOf(key), label = lineLabel(t, ln);
+    if (key === ln.total) return 'Add the parts of ' + label + ': ' + ln.parts.map(vOf).join(' + ') + ' = ' + v + '.';
+    var rest = ln.parts.filter(function (k) { return k !== key; }).map(vOf);
+    return 'In ' + label + ', total take away the parts you know: ' + vOf(ln.total) + (rest.length ? ' ' + MINUS + ' ' + rest.join(' ' + MINUS + ' ') : '') + ' = ' + v + '.';
+  }
+  function needed(key) {
+    var best = null, ls = G.lines(Q);
+    ls.forEach(function (ln) {
+      var all = ln.parts.concat([ln.total]);
+      if (all.indexOf(key) < 0) return;
+      var unk = all.filter(function (e) { return !R.known[e] && e !== key; });
+      if (unk.length && (!best || unk.length < best.length)) best = unk;
+    });
+    return best ? best[0] : null;
+  }
+
+  /* ---------- the table ---------- */
+  function drawTable(opts) {
+    opts = opts || {};
+    var t = Q.table, nr = t.rows.length, nc = t.cols.length, h = '', i, j;
+    h += '<table class="tw"><caption>' + esc(Q.intro) + ' A two-way table.</caption><thead><tr><td aria-hidden="true"></td>';
+    for (j = 0; j < nc; j++) h += '<th scope="col">' + esc(t.cols[j].label) + '</th>';
+    h += '<th scope="col">Total</th></tr></thead><tbody>';
+    function cell(key, cls) {
+      var v = vOf(key), c = (cls || '') + (R.hl === key ? ' hl' : '') + (R.fresh === key ? ' new' : '');
+      if (R.known[key]) return '<td class="' + c + '" data-key="' + key + '">' + v + '</td>';
+      if (opts.tap) {
+        var pressed = R.sel === key;
+        return '<td class="' + c + '"><button type="button" class="cellbtn" data-key="' + key + '" aria-pressed="' + pressed + '" aria-label="Empty box: ' + esc(nm(t, key)) + '">' + (pressed ? '?' : '') + '</button></td>';
+      }
+      return '<td class="' + c + '" data-key="' + key + '"></td>';
+    }
+    for (i = 0; i < nr; i++) {
+      h += '<tr><th scope="row">' + esc(t.rows[i].label) + '</th>';
+      for (j = 0; j < nc; j++) h += cell('c:' + i + ':' + j, '');
+      h += cell('r:' + i, 'tot') + '</tr>';
+    }
+    h += '<tr><th scope="row">Total</th>';
+    for (j = 0; j < nc; j++) h += cell('k:' + j, 'tot');
+    h += cell('g', 'tot') + '</tr></tbody></table>';
+    $('tableHost').innerHTML = h;
+    Array.prototype.forEach.call($('tableHost').querySelectorAll('.cellbtn'), function (b) {
+      b.addEventListener('click', function () { onCell(b.dataset.key); });
+    });
+  }
+
+  /* ---------- play ---------- */
+  function startStage(n) {
+    MaffsLock.newSession();
+    stage = n;
+    deck = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
+    qi = 0; marks = 0; rightQ = 0;
+    show('game');
+    ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + n });
+    nextQuestion();
+  }
+  function hud() { $('hudQ').textContent = qi + '/' + deck.length; $('hudMarks').textContent = marks; $('hudRight').textContent = rightQ; }
+  function nextQuestion() {
+    if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    $('feedback').innerHTML = '';
+    $('qcard').classList.remove('fb-open');
+    if (qi >= deck.length) { finish(); return; }
+    Q = deck[qi++]; qOpen = true;
+    R = { known: {}, sel: null, hl: null, fresh: null, placed: {}, pending: null, picked: null, sentSel: null, wrong: false };
+    var keys = allKeys();
+    if (Q.stage === 1 || Q.stage === 4) keys.forEach(function (k) { R.known[k] = true; });
+    else if (Q.stage === 2) keys.forEach(function (k) { R.known[k] = Q.gaps.indexOf(k) < 0; });
+    else keys.forEach(function (k) { R.known[k] = false; });
+    if (Q.stage === 1) R.hl = Q.kind === 'cell' ? 'c:' + Q.row + ':' + Q.col : Q.kind === 'rowTotal' ? 'r:' + Q.row : Q.kind === 'colTotal' ? 'k:' + Q.col : 'g';
+    hud();
+    renderStep();
+  }
+  function stepKind() {
+    if (Q.stage === 1) return 'read';
+    if (Q.stage === 4) return R.picked ? 'typed' : 'pick';
+    if (Q.stage === 3) {
+      if (R.pending) return 'work';
+      if (Q.sentences.some(function (s) { return !R.placed[s.key]; })) return 'place';
+    }
+    return 'gap';
+  }
+  function disposeControl() { control = null; $('work').innerHTML = ''; }
+  function renderStep() {
+    disposeControl();
+    $('stepNote').textContent = '';
+    var kind = stepKind(), work = $('work');
+    if (Q.stage === 1) {
+      $('ask').textContent = Q.intro + ' ' + Q.text;
+      drawTable({});
+      control = numControl(work, { label: 'Your answer', onCheck: function (raw) { doRead(raw); } });
+    } else if (Q.stage === 2) {
+      $('ask').textContent = Q.intro + ' Fill in the empty boxes.';
+      drawTable({ tap: true });
+      $('stepNote').textContent = 'Tap an empty box, type what goes in it, then Check. A box can be filled once the other numbers on its row or column are known.';
+      control = numControl(work, { label: 'Number for the box', onCheck: function (raw) { doGap(R.sel, raw); }, needsCell: true });
+    } else if (Q.stage === 3) {
+      $('ask').textContent = 'Build the table from these facts.';
+      if (kind === 'place') {
+        drawTable({ tap: true });
+        $('stepNote').textContent = 'Tap a sentence, then tap the box in the table where its number goes.';
+        sentenceList(work);
+      } else if (kind === 'work') {
+        var s = sentOf(R.pending);
+        R.sel = R.pending;
+        drawTable({});
+        $('stepNote').textContent = '"' + s.text + '" Work out the number for the box you chose.';
+        control = numControl(work, { label: 'Number for the box', onCheck: function (raw) { doWork(raw); } });
+      } else {
+        drawTable({ tap: true });
+        $('stepNote').textContent = 'Every fact is in its box. Now fill in the rest: tap an empty box, type the number, then Check.';
+        control = numControl(work, { label: 'Number for the box', onCheck: function (raw) { doGap(R.sel, raw); }, needsCell: true });
+      }
+    } else {
+      $('ask').textContent = Q.intro + ' ' + Q.text;
+      drawTable({});
+      if (kind === 'pick') {
+        $('stepNote').textContent = 'First: which total is it out of? Look for the words that say.';
+        pickControl(work);
+      } else {
+        $('stepNote').textContent = (Q.percent ? 'Now the percentage, out of ' : 'Now the fraction, out of ') + Q.totalValue + '.';
+        control = Q.percent ? numControl(work, { label: 'Your answer as a percentage', onCheck: function (raw) { doTyped(raw); }, unit: '%' }) : fracControl(work);
+      }
+    }
+    state = 'asking';
+    MaffsLock.fresh($('qarea'));
+    window.scrollTo(0, 0);
+  }
+  function sentOf(key) { return Q.sentences.filter(function (s) { return s.key === key; })[0]; }
+
+  /* ---------- controls ---------- */
+  function numControl(mount, o) {
+    var row = document.createElement('div'); row.className = 'entry';
+    var lab = document.createElement('label'), span = document.createElement('span'), inp = document.createElement('input');
+    span.textContent = o.needsCell ? (R.sel ? nm(Q.table, R.sel) + ':' : 'Tap a box first') : o.label + (o.unit ? ' (%)' : '') + ':';
+    inp.type = 'text'; inp.className = 'numbox'; inp.setAttribute('inputmode', 'decimal'); inp.autocomplete = 'off'; inp.maxLength = 6;
+    inp.setAttribute('aria-label', o.label); inp.dataset.box = '0';
+    lab.appendChild(span); lab.appendChild(inp); row.appendChild(lab); mount.appendChild(row);
+    var msg = document.createElement('div'); msg.className = 'entry-msg'; msg.id = 'entryMsg'; msg.setAttribute('role', 'status'); mount.appendChild(msg);
+    var keys = document.createElement('div'); keys.className = 'kp'; mount.appendChild(keys);
+    if (window.MaffsKeypad) MaffsKeypad.mount(keys, { targets: [inp], keys: { minus: false, fraction: false }, maxLength: 6 });
+    var chk = document.createElement('button'); chk.type = 'button'; chk.className = 'btn solid'; chk.id = 'checkBtn'; chk.textContent = 'Check'; chk.disabled = true;
+    mount.appendChild(chk);
+    function refresh() { chk.disabled = !inp.value.trim() || (o.needsCell && !R.sel); }
+    function go() { if (!chk.disabled) o.onCheck(inp.value.trim()); }
+    inp.addEventListener('input', refresh);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    chk.addEventListener('click', go);
+    refresh();
+    return { input: inp, msg: msg, check: chk, set: function (v) { inp.value = v; refresh(); } };
+  }
+  function note(text) { var m = $('entryMsg'); if (m) m.textContent = text; }
+  function fracControl(mount) {
+    var host = document.createElement('div'); host.className = 'fracbox'; mount.appendChild(host);
+    var f = MaffsFractionInput.mount(host, { label: 'Your answer as a fraction' });
+    var msg = document.createElement('div'); msg.className = 'entry-msg'; msg.id = 'entryMsg'; msg.setAttribute('role', 'status'); mount.appendChild(msg);
+    var keys = document.createElement('div'); keys.className = 'kp'; mount.appendChild(keys);
+    if (window.MaffsKeypad) MaffsKeypad.mount(keys, { targets: f.inputs, keys: { minus: false, fraction: false }, maxLength: 3 });
+    var chk = document.createElement('button'); chk.type = 'button'; chk.className = 'btn solid'; chk.id = 'checkBtn'; chk.textContent = 'Check'; chk.disabled = true;
+    mount.appendChild(chk);
+    function refresh() { chk.disabled = !f.filled(); }
+    function go() { if (!chk.disabled) doTyped(f.raw()); }
+    f.inputs.forEach(function (i) { i.addEventListener('input', refresh); });
+    host.addEventListener('fraction-submit', go);
+    chk.addEventListener('click', go);
+    return { frac: f, check: chk };
+  }
+  function pickControl(mount) {
+    var d = document.createElement('div'); d.className = 'opts'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Which total is it out of?');
+    Q.totals.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.key = o.key; b.textContent = o.label;
+      b.addEventListener('click', function () { doPick(o.key); });
+      d.appendChild(b);
+    });
+    mount.appendChild(d);
+  }
+  function sentenceList(mount) {
+    var d = document.createElement('div'); d.className = 'sents'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Facts to place');
+    Q.sentences.forEach(function (s, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sent'; b.dataset.i = i;
+      var done = !!R.placed[s.key];
+      b.innerHTML = '<span class="tick" aria-hidden="true">' + (done ? '\u2713' : '') + '</span><span>' + esc(s.text) + (done ? ' <span class="sr-only">(placed)</span>' : '') + '</span>';
+      b.disabled = done; b.setAttribute('aria-pressed', String(R.sentSel === s.key));
+      b.addEventListener('click', function () { R.sentSel = s.key; Array.prototype.forEach.call(d.querySelectorAll('.sent'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('stepNote').textContent = 'Now tap the box where this number goes.'; });
+      d.appendChild(b);
+    });
+    mount.appendChild(d);
+  }
+  function onCell(key) {
+    if (state !== 'asking') return;
+    if (stepKind() === 'place') {
+      if (!R.sentSel) { $('stepNote').textContent = 'Tap a sentence first, then the box where its number goes.'; return; }
+      doPlace(R.sentSel, key);
+      return;
+    }
+    R.sel = key;
+    Array.prototype.forEach.call($('tableHost').querySelectorAll('.cellbtn'), function (b) {
+      var on = b.dataset.key === key; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '?' : '';
+    });
+    var lab = $('work').querySelector('.entry label span');
+    if (lab) lab.textContent = nm(Q.table, key) + ':';
+    if (control && control.check) control.check.disabled = !control.input.value.trim();
+    note('');
+  }
+
+  /* ---------- marking ---------- */
+  function head(ok) {
+    return '<div class="fb-head" data-mark="' + (ok ? 'right' : 'wrong') + '"><span class="mark" aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>' + (ok ? 'Right' : 'Not quite') + '</div>';
+  }
+  function lockOut() {
+    Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
+    Array.prototype.forEach.call($('tableHost').querySelectorAll('button'), function (b) { b.disabled = true; });
+  }
+  // One step marked. r = { ok, reason (right) | slip + working[] (wrong), last }
+  function settle(r) {
+    var fb = $('feedback');
+    lockOut();
+    if (r.ok) {
+      marks++; hud();
+      state = 'right';
+      fb.innerHTML = '<div class="fb done">' + head(true) + '<div class="fb-line" data-help="reason">' + esc(r.reason) + '</div></div>';
+      if (r.last) { rightQ++; hud(); closeQuestion(true); }
+      MaffsLock.timer(function () { if (r.last) advance(); else { fb.innerHTML = ''; renderStep(); } }, HOLD_MS);
+    } else {
+      state = 'wrong';
+      R.wrong = true;
+      closeQuestion(false);
+      revealAll();
+      $('qcard').classList.add('fb-open');
+      fb.innerHTML = '<div class="fb wrong">' + head(false) + '<div class="fb-line slip" data-help="reason">' + esc(r.slip) + '</div>' +
+        '<div class="fb-work">' + (r.working || []).map(function (l) { return '<div class="w">' + esc(l) + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
+      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
+    }
+  }
+  function revealAll() {
+    var keys = allKeys();
+    keys.forEach(function (k) { R.known[k] = true; });
+    R.sel = null;
+    drawTable({});
+    Array.prototype.forEach.call($('tableHost').querySelectorAll('button'), function (b) { b.disabled = true; });
+  }
+  function closeQuestion(ok) {
+    if (!qOpen) return;
+    qOpen = false;
+    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, question_id: Q.key, correct: ok });
+  }
+  function advance() {
+    if (state === 'moving') return;
+    state = 'moving';
+    disposeControl();
+    nextQuestion();
+  }
+  function slipFor(list, v, wrapper) {
+    for (var i = 0; i < list.length; i++) if (list[i].value === v) return list[i].why;
+    return wrapper;
+  }
+
+  /* Stage 1 */
+  function readHow() {
+    var t = Q.table, i = Q.row, j = Q.col;
+    if (Q.kind === 'cell') return 'Go along the ' + t.rows[i].label + ' row and down the ' + t.cols[j].label + ' column to where they meet: ' + Q.answer + '.';
+    if (Q.kind === 'rowTotal') return 'The Total at the end of the ' + t.rows[i].label + ' row is ' + Q.answer + '.';
+    if (Q.kind === 'colTotal') return 'The Total at the foot of the ' + t.cols[j].label + ' column is ' + Q.answer + '.';
+    return 'The grand total, in the bottom right corner, counts everyone: ' + Q.answer + '.';
+  }
+  function doRead(raw) {
+    if (state !== 'asking') return;
+    var res = A.exact(raw, Q.answer);
+    if (res === 'unreadable') { note('Type a whole number.'); return; }
+    if (!MaffsLock.lock($('qarea'))) return;
+    if (res === 'correct') settle({ ok: true, last: true, reason: readHow() });
+    else {
+      var named = slipFor(Q.slips, Number(raw), null);
+      settle({ ok: false, slip: named || 'The answer is ' + Q.answer + '.', working: [readHow()] });
+    }
+  }
+
+  /* Stages 2 and 3: filling a box from its row or column */
+  function allGapsKnown() { return Q.gaps.every(function (g) { return R.known[g]; }); }
+  function doGap(key, raw) {
+    if (state !== 'asking') return;
+    if (!key) { note('Tap an empty box first.'); return; }
+    var res = A.exact(raw, vOf(key));
+    if (res === 'unreadable') { note('Type a whole number.'); return; }
+    var ln = lineFor(key);
+    if (!ln) {
+      var n = needed(key);
+      note('Not yet: to work out ' + nm(Q.table, key) + ' you need ' + (n ? nm(Q.table, n) : 'another box') + ' first. Try another box.');
+      return;
+    }
+    if (!MaffsLock.lock($('qarea'))) return;
+    if (res === 'correct') {
+      var reason = gapReason(key, ln);
+      R.known[key] = true; R.fresh = key; R.sel = null;
+      drawTable({});
+      settle({ ok: true, last: allGapsKnown(), reason: reason });
+    } else {
+      var all = Q.slips[key] || {}, v = Number(raw), why = null;
+      Object.keys(all).forEach(function (nmx) { if (!why) why = slipFor(all[nmx], v, null); });
+      settle({ ok: false, slip: why || 'That is not the number for ' + nm(Q.table, key) + '.', working: [gapReason(key, ln)] });
+    }
+  }
+
+  /* Stage 3: placing a fact */
+  function placeSlip(s, cell) {
+    var t = Q.table, sk = kp(s.key), ck = kp(cell);
+    if (sk[0] !== 'c' && ck[0] === 'c') return 'That fact is about a total, so it goes in a Total box, not inside the table.';
+    if (sk[0] === 'c' && ck[0] !== 'c') return 'That fact is about one group, so it goes in a box inside the table, not in a Total.';
+    if (sk[0] === 'c' && ck[0] === 'c' && sk[2] === ck[2]) return 'Right column, wrong row: the fact is about the ' + t.rows[+sk[1]].label + ' row, not the ' + t.rows[+ck[1]].label + ' row.';
+    if (sk[0] === 'c' && ck[0] === 'c' && sk[1] === ck[1]) return 'Right row, wrong column: the fact is about the ' + t.cols[+sk[2]].label + ' column, not the ' + t.cols[+ck[2]].label + ' column.';
+    return 'That fact does not belong in ' + nm(t, cell) + '. Read which row and which column it is about.';
+  }
+  function doPlace(sKey, cell) {
+    if (state !== 'asking') return;
+    var s = sentOf(sKey);
+    if (R.known[cell]) return;
+    if (!MaffsLock.lock($('qarea'))) return;
+    if (cell === sKey) {
+      R.placed[sKey] = true; R.sentSel = null;
+      var where = 'It is about ' + nm(Q.table, sKey) + ', so it goes in that box.';
+      if (s.form === 'number') {
+        R.known[sKey] = true; R.fresh = sKey; R.sel = null;
+        drawTable({});
+        settle({ ok: true, last: false, reason: where });
+      } else {
+        R.pending = sKey;
+        settle({ ok: true, last: false, reason: where + ' It is a fraction of ' + (s.ref === 'g' ? 'the total' : 'a row total') + ', so next work out the number.' });
+      }
+    } else {
+      settle({ ok: false, slip: placeSlip(s, cell), working: ['"' + s.text + '" goes in ' + nm(Q.table, sKey) + '.'] });
+    }
+  }
+  function workReason(s) {
+    var ref = s.ref === 'g' ? Q.table.grand : s.ref.charAt(0) === 'r' ? Q.table.rowTot[+kp(s.ref)[1]] : 0, h = s.how;
+    if (h.pct) return h.pct + '% of ' + ref + ' = ' + ref + ' ' + TIMES + ' ' + h.pct + ' ' + DIV + ' 100 = ' + s.value + '.';
+    return s.text.split(' of the ')[0] + ' of ' + ref + ' = ' + ref + ' ' + DIV + ' ' + h.den + (h.num > 1 ? ' ' + TIMES + ' ' + h.num : '') + ' = ' + s.value + '.';
+  }
+  function doWork(raw) {
+    if (state !== 'asking') return;
+    var s = sentOf(R.pending), res = A.exact(raw, s.value);
+    if (res === 'unreadable') { note('Type a whole number.'); return; }
+    if (!MaffsLock.lock($('qarea'))) return;
+    var key = R.pending;
+    if (res === 'correct') {
+      R.known[key] = true; R.fresh = key; R.pending = null; R.sel = null;
+      drawTable({});
+      settle({ ok: true, last: false, reason: workReason(s) });
+    } else {
+      settle({ ok: false, slip: 'Work out the fraction of the number: ' + workReason(s), working: [workReason(s)] });
+    }
+  }
+
+  /* Stage 4 */
+  function totalWords(key) {
+    var t = Q.table, p = kp(key);
+    return p[0] === 'g' ? 'everyone, ' + t.grand : p[0] === 'r' ? 'the ' + t.rows[+p[1]].label + ' row total, ' + vOf(key) : 'the ' + t.cols[+p[1]].label + ' column total, ' + vOf(key);
+  }
+  function doPick(key) {
+    if (state !== 'asking') return;
+    if (!MaffsLock.lock($('qarea'))) return;
+    if (key === Q.total) {
+      R.picked = key;
+      settle({ ok: true, last: false, reason: 'The question says "' + Q.says + '", so it is out of ' + totalWords(Q.total) + '.' });
+    } else {
+      settle({ ok: false, slip: 'The question says "' + Q.says + '", so it is out of ' + totalWords(Q.total) + ', not ' + totalWords(key) + '.',
+        working: [Q.num + ' out of ' + Q.totalValue + (Q.percent ? '' : ' = ' + Q.answer[0] + '/' + Q.answer[1]) + (Q.percent ? ' = ' + Q.answer + '%' : '')] });
+    }
+  }
+  function ansText() { return Q.percent ? Q.answer + '%' : Q.answer[0] + '/' + Q.answer[1]; }
+  function doTyped(raw) {
+    if (state !== 'asking') return;
+    var ok, v = null;
+    if (Q.percent) {
+      var res = A.exact(raw, Q.answer);
+      if (res === 'unreadable') { note('Type a whole number.'); return; }
+      ok = res === 'correct'; v = Number(raw);
+    } else {
+      v = A.fraction(raw);
+      if (!v || v.den === 0) { note('Fill in both boxes.'); return; }
+      ok = v.num * Q.answer[1] === Q.answer[0] * v.den;
+    }
+    if (!MaffsLock.lock($('qarea'))) return;
+    var how = Q.num + ' out of ' + Q.totalValue + (Q.percent ? ' is ' + Q.num + ' ' + DIV + ' ' + Q.totalValue + ' ' + TIMES + ' 100 = ' + Q.answer + '%.' : ', which is ' + Q.num + '/' + Q.totalValue + (Q.answer[1] !== Q.totalValue ? ', and in lowest terms ' + ansText() : '') + '.');
+    if (ok) settle({ ok: true, last: true, reason: how });
+    else {
+      var why = null;
+      Q.slips.forEach(function (s) {
+        if (why) return;
+        if (Q.percent ? s.value === v : (v.num * s.value[1] === s.value[0] * v.den)) why = s.why;
+      });
+      settle({ ok: false, slip: why || 'The ones we want go on top and the total goes underneath: ' + how, working: [how] });
+    }
+  }
+
+  var finish = MaffsLock.finishOnce(function () {
+    state = 'done';
+    var board = 'stage-' + stage;
+    ev('game_completed', { game_slug: SLUG, level: level, mode: board, score: marks, questions_answered: deck.length, questions_correct: rightQ });
+    if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, board, marks, deck.length).catch(function () {});
+    if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, board, marks);
+    var pbKey = 'wb_best_' + stage, prev = parseInt(lsGet(pbKey) || '0', 10) || 0, pb = marks > prev;
+    if (pb) { ev('personal_best_set', { game_slug: SLUG, level: level, mode: board, score: marks, previous_best: prev }); lsSet(pbKey, String(marks)); }
+    $('resTitle').textContent = 'Stage ' + stage + ' done: ' + STAGES[stage].name;
+    $('resScore').textContent = marks;
+    $('resStats').innerHTML = 'marks for steps right first time<br><b>' + rightQ + '</b> questions right first time out of <b>' + deck.length + '</b>' + (pb ? '<br>New personal best' : '');
+    $('nextStageBtn').hidden = stage >= LAST;
+    $('nextStageBtn').dataset.stage = stage + 1;
+    $('nextStageBtn').textContent = 'Stage ' + (stage + 1);
+    show('results');
+  });
+
+  /* ---------- wiring ---------- */
+  $('stageList').addEventListener('click', function (e) { var b = e.target.closest('[data-stage]'); if (b) startStage(parseInt(b.dataset.stage, 10)); });
+  $('nextStageBtn').addEventListener('click', function () { startStage(parseInt($('nextStageBtn').dataset.stage, 10)); });
+  $('againBtn').addEventListener('click', function () { startStage(stage); });
+  $('menuBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
+  (function () {
+    var KEY = 'mfg_accessible', btn = $('a11yToggle');
+    function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
+    apply(lsGet(KEY) === 'true');
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); });
+  })();
+
+  // Read-only views of live state and a way to answer the step on screen, for the lock hint above and scripts/verify-walked-game.py.
+  function wrongNumber(v) { return v + 1; }
+  window.WB = {
+    SLUG: SLUG, LINES: LINES, HOLD_MS: HOLD_MS, gen: G,
+    ui: {
+      state: function () { return state; },
+      stage: function () { return stage; },
+      question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
+      step: function () { return Q ? stepKind() : null; },
+      marks: function () { return marks; },
+      known: function () { return R ? JSON.parse(JSON.stringify(R.known)) : null; },
+      start: function (n) { startStage(n); },
+      load: function (item) { MaffsLock.newSession(); deck = [item]; qi = 0; marks = 0; rightQ = 0; stage = item.stage; show('game'); nextQuestion(); },
+      answer: function (right) {
+        if (state !== 'asking') return;
+        var kind = stepKind(), key, s;
+        if (kind === 'read') return doRead(String(right ? Q.answer : wrongNumber(Q.answer)));
+        if (kind === 'pick') return doPick(right ? Q.total : Q.totals.filter(function (o) { return o.key !== Q.total; })[0].key);
+        if (kind === 'typed') {
+          if (Q.percent) return doTyped(String(right ? Q.answer : Q.answer + 1));
+          return doTyped(right ? Q.answer[0] + '/' + Q.answer[1] : (Q.answer[1]) + '/' + (Q.answer[0]));
+        }
+        if (kind === 'place') {
+          s = Q.sentences.filter(function (x) { return !R.placed[x.key]; })[0];
+          key = right ? s.key : allKeys().filter(function (k) { return k !== s.key && !R.known[k] && kp(k)[0] === (kp(s.key)[0] === 'c' ? 'g' : 'c'); })[0];
+          return doPlace(s.key, key);
+        }
+        if (kind === 'work') { s = sentOf(R.pending); return doWork(String(right ? s.value : s.value + 1)); }
+        key = Q.gaps.filter(function (g) { return !R.known[g] && lineFor(g); })[0];
+        R.sel = key;
+        doGap(key, String(right ? vOf(key) : vOf(key) + 1));
+      }
+    }
+  };
+})();
+</script>
+<script src="../../schools/assets/teacher-invite.js"></script>
+<script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'walked-on-the-bus');</script>
+<footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
+</body>
+</html>
