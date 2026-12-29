@@ -38,6 +38,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .q-card .prompt{font-size:.85rem;color:var(--accent);font-weight:600;margin-top:.3rem}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem}
 .feedback{font-size:.9rem;font-weight:600;color:var(--text);margin:0 0 .6rem;min-height:0}.feedback:empty{display:none}
+.feedback .fb-why{font-weight:400;line-height:1.5;margin-top:.2rem;overflow-wrap:break-word}
 #nextMount{text-align:center}
 .opt-btn{padding:1rem;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-text);font-size:.9rem;cursor:pointer;transition:all .15s;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.3}
 .opt-btn:hover{border-color:var(--primary);box-shadow:0 0 16px var(--primary-glow)}
@@ -592,10 +593,14 @@ function clearWorking(){
 }
 function showQ(){const q=questions[qIdx];if(window.MaffsNext)MaffsNext.clear(document.getElementById('nextMount'));clearWorking();document.getElementById('feedback').textContent='';document.getElementById('qNum').textContent=`${qIdx+1}/${totalQ}`;document.getElementById('figure').innerHTML=FIG.render(q.fig);document.getElementById('context').textContent=q.ctx;document.getElementById('prompt').textContent=q.ask;const opts=shuffle([q.correct,...q.d]);const oEl=document.getElementById('options');oEl.innerHTML='';opts.forEach(v=>{const b=document.createElement('button');b.className='opt-btn';b.dataset.val=v;if(v.includes('\\')){rk(b,v)}else{b.textContent=v}b.addEventListener('click',()=>handle(b,q));oEl.appendChild(b)});MaffsLock.fresh(oEl);qStartTime=Date.now();clearInterval(timerInterval)}   // Hidden Count-Up (timer policy): the clock runs for the score and is never shown
 function handle(btn,q){if(!MaffsLock.lock(document.getElementById('options')))return;clearInterval(timerInterval);const s=(Date.now()-qStartTime)/1000;const ok=btn.dataset.val===q.correct;document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});mfg('question_answered',{game_slug:'circle-theorem-spotter',level:resolvedLevel,correct:ok,question_index:qIdx+1,question_text:q.ctx+' '+JSON.stringify(q.fig)});if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));streak++;correctCount++;if(streak>bestStreak)bestStreak=streak;pip('done')}else{btn.classList.add('wrong');streak=0;pip('fail')}document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
-  // canon §7.6: a right answer moves on briskly; a wrong one names the theorem and waits on Next.
-  if(ok){MaffsLock.timer(adv,1000);return}
-  document.getElementById('feedback').textContent='The answer: '+q.correct+'.';
-  showWorking(q);MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard})}
+  // SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): every answer shows the item's reason, the first line of its working, without a
+  // tap (ruling 3); the Why card holds the whole working. A wrong answer names the theorem first. Both wait on Next (canon
+  // 7.6: something new on screen); a right answer's floor is short, since it is only read.
+  const fb=document.getElementById('feedback');fb.textContent=ok?'':'The answer: '+q.correct+'.';
+  const why=workingFor(q);if(why.length){const r=workLine(why[0]);r.classList.add('fb-why');fb.appendChild(r)}
+  showWorking(q);
+  if(ok)MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard,floorMs:600});
+  else MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard})}
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.

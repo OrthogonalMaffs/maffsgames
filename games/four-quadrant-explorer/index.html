@@ -436,6 +436,21 @@ function slipLine(q, a, b) {
   return 'Start at (0, 0): go along to x first, then up or down to y.';
 }
 
+// SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): the reason under every mark, from the point's own numbers. How to get to (x, y)
+// from (0, 0), along first (a wrong plot has Jon's slip line instead); and, for a fourth corner, the two corners it lines up with.
+// Short, so the panel over the grid keeps its size (FQE-PANEL).
+function moveLine(x, y) {
+  const along = x > 0 ? x + ' right' : x < 0 ? (-x) + ' left' : 'none along';
+  const up = y > 0 ? y + ' up' : y < 0 ? (-y) + ' down' : 'none up';
+  return along + ', ' + up + '.';
+}
+// A missed read: the right pair and the way to it. The panel is laid out with this line before the answer (see showQuestion).
+function readMissLine(q) { return q.opts[q.correct] + ' is ' + moveLine(q.x, q.y); }
+function cornerLine(q) {
+  const a = q.answer, vx = q.verts.find(v => v.x === a.x), vy = q.verts.find(v => v.y === a.y);
+  return 'Same x as (' + vx.x + ', ' + vx.y + '), same y as (' + vy.x + ', ' + vy.y + '): (' + a.x + ', ' + a.y + ').';
+}
+
 function toCanvasX(graphX) { return canvasCentreX + graphX * gridSpacing; }
 function toCanvasY(graphY) { return canvasCentreY - graphY * gridSpacing; }
 function snapToGrid(cx, cy) {
@@ -619,7 +634,7 @@ function showQuestion() {
       optionsRow.appendChild(btn);
     });
     // The panel holds the answers from the start; its feedback line and Next are laid out, unseen, so it never grows over the point.
-    feedbackBar.textContent = '\u2717 The correct answer was ' + q.opts[q.correct];
+    feedbackBar.textContent = '\u2717 ' + readMissLine(q);   // the same line a miss shows, so the panel keeps its size
     feedbackBar.style.visibility = 'hidden';
     nextBtn.classList.add('reserve');
     nextBtn.style.display = 'block';
@@ -689,7 +704,7 @@ function processPlotAnswer(cx, cy) {
     score++;
     plotCorrect++;
     drawPoint(q.x, q.y, cv('--cv-right'), 8);
-    showFeedback(true, 'Correct!');
+    showFeedback(true, 'Correct! ' + moveLine(q.x, q.y));
   } else {
     drawPoint(q.x, q.y, cv('--cv-wrong'), 8);
     // Label the correct position
@@ -719,14 +734,14 @@ function handleReadAnswer(btn, correct) {
     score++;
     readCorrect++;
     btn.classList.add('correct');
-    showFeedback(true, 'Correct!');
+    showFeedback(true, 'Correct! ' + moveLine(questions[currentQ].x, questions[currentQ].y));
   } else {
     btn.classList.add('wrong');
     // Highlight correct
     document.querySelectorAll('.option-btn').forEach(b => {
       if (parseInt(b.dataset.idx) === questions[currentQ].correct) b.classList.add('correct');
     });
-    showFeedback(false, 'The correct answer was ' + questions[currentQ].opts[questions[currentQ].correct]);
+    showFeedback(false, readMissLine(questions[currentQ]));
   }
 
   mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: correct,
@@ -771,9 +786,9 @@ function processShapeAnswer(cx, cy) {
     if (shapeAttempt === 1) {
       score++;
       shapeCorrect++;
-      showFeedback(true, 'Correct! First attempt.');
+      showFeedback(true, 'Correct! First attempt. ' + cornerLine(q));
     } else {
-      showFeedback(true, 'Got it! (No point — not first attempt)');
+      showFeedback(true, 'Got it! (No point — not first attempt) ' + cornerLine(q));
     }
     mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: shapeAttempt === 1,
       question_id: 'shape:' + q.answer.x + ',' + q.answer.y, detail: 'tap:' + snapped.x + ',' + snapped.y });
@@ -794,7 +809,7 @@ function processShapeAnswer(cx, cy) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
       ctx.fillText('(' + q.answer.x + ', ' + q.answer.y + ')', toCanvasX(q.answer.x) + 10, toCanvasY(q.answer.y) - 4);
-      showFeedback(false, 'The fourth corner was (' + q.answer.x + ', ' + q.answer.y + ')');
+      showFeedback(false, 'The fourth corner was (' + q.answer.x + ', ' + q.answer.y + '). ' + cornerLine(q));
       mfg('question_answered', { game_slug: GAME_SLUG, level: LEVEL, question_index: currentQ + 1, correct: false,
         question_id: 'shape:' + q.answer.x + ',' + q.answer.y, detail: 'tap:' + snapped.x + ',' + snapped.y });
       showNextBtn([{x:q.answer.x, y:q.answer.y}, {x:snapped.x, y:snapped.y}]);
