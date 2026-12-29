@@ -89,6 +89,7 @@ body.accessible{--aa-lh:1.7}   /* blocks without a rule of their own: 1.7 (1.8 f
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. i = 0 picks the first option; i >= 1 the first that is not the key.
 {
   "answer": [
@@ -458,6 +459,8 @@ function handleAnswer(btn){
   if(ok){btn.classList.add('correct');const m=1/(1+T_K*Math.log(1+s));score+=Math.max(1,Math.round(BASE*m));correctN++}
   else{btn.classList.add('wrong')}
   updateHUD();showExplain(q,ok);
+  // SCREEN-READER: the mark, and after a wrong answer the answer and the working.
+  MaffsSay(ok?'Correct.':'Not quite. The correct answer is '+correctVal+'. '+Array.from(document.querySelectorAll('#solution .step,#solution .misconception'),e=>e.textContent).join(' '));
 }
 
 function showExplain(q,ok){

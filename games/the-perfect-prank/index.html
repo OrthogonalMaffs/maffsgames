@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
 <title>The Perfect Prank — MaffsGames</title>
 <script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script>MaffsLevel.resolve({slug:'the-perfect-prank',levels:['ks3'],fallback:'ks3'});</script>
 <script src="../../schools/assets/analytics.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
@@ -585,6 +586,8 @@ function showFeedback(kind,head,body){
   const f=document.getElementById('feedback');
   f.className='feedback show '+kind;
   f.innerHTML='<b>'+head+'</b>'+body;
+  const said=f.cloneNode(true);said.querySelectorAll('.btn-row,b').forEach(e=>e.remove());
+  MaffsSay(head+' '+said.textContent);   // SCREEN-READER: the mark and its reason, without the button's label
   requestAnimationFrame(()=>f.scrollIntoView({behavior:'smooth',block:'center'}));
 }
 function hideFeedback(){ document.getElementById('feedback').className='feedback'; }

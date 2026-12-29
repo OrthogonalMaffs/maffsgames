@@ -1,16 +1,12 @@
 {
   "pages": {
     "games/angle-ace/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/bearing-blitz/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/boolean-blitz/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/characteristic-quest/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/constructions-lab/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region (its canvas tools write no text to announce; the task cards became buttons, 28 Dec 2026).",
-    "games/coordinate-geometry-dash/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/curling-friction/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/dimension-checker/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/eigenvalue-extractor/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/eigenvector-engine/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/equatle/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/formula-forge/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/formula-unlocked/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/glorious-gantt/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region; a button or input without a name.",
@@ -19,7 +15,6 @@
     "games/matrix-crunch/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/normal-navigator/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/scale-factor-scaling/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/sequence-solver/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/the-perfect-prank/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region."
+    "games/sequence-solver/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region."
   }
 }

@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): TASK BOOLEAN-BLITZ-LENGTH closed; SCREEN-READER batch 12
+
+- BOOLEAN-BLITZ-LENGTH: Merged: #1344, squash 714f902, by merge-pr.py, 29 Dec 2026, under "#1344 approved". One checkout stall on the way, re-run by merge-pr.py. Main run on 714f902 pending when this was written.
+- SCREEN-READER batch 12: dimension-checker, coordinate-geometry-dash, bearing-blitz, equatle, the-perfect-prank announce through MaffsSay; 16 pages left on the warn list.
+- Next: GATE-CHECKOUT-TIMEOUT (built in a local branch, goes up when this merges).
+
 ## 2026-12-29 (cloud): TASK SIX-PS-SHORT-WRONG closed; BOOLEAN-BLITZ-LENGTH
 
 - SIX-PS-SHORT-WRONG: Merged: #1342, squash c393bbb, by merge-pr.py, 29 Dec 2026; main run on c393bbb pending when this was written.

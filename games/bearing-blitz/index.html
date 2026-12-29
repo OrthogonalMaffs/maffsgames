@@ -77,6 +77,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Start is double-clicked for real. A shot sets the needle and presses Fire: i = 0 on the target bearing (a hit); i >= 1 on the opposite bearing (a miss).
 {
   "start_sel": ".start-btn",
@@ -295,6 +296,7 @@ function fire(){
     msg.textContent=diff===0
       ? '💥 HIT! 0° off. The radar operator whispers: “this one is the GOAT.” +'+pts+' points'
       : '💥 HIT! Target was '+pad3(targetBearing)+'° — you were '+diff+'° off. +'+pts+' points';
+    MaffsSay(msg.textContent);
     mfg('question_answered',{game_slug:'bearing-blitz',level:'all',correct:true,question_text:pad3(targetBearing)+'°',question_index:totalShots});
     MaffsLock.timer(nextTarget,1800);
   } else {
@@ -308,10 +310,12 @@ function fire(){
     if(livesLeft>0){
       const warnings=['Depth charge dropped nearby!','They\'re getting closer!','Hull integrity compromised!'];
       msg.textContent='💣 '+warnings[2-livesLeft]+' You were '+diff+'° off. Target was '+pad3(targetBearing)+'°. '+livesLeft+' '+(livesLeft===1?'life':'lives')+' left!';
+      MaffsSay(msg.textContent);
       // canon 7.6: the miss (how far off, and the true bearing) stays up until Next.
       MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:nextTarget});
     } else {
       msg.textContent='HIT! Surface ships locked onto your position. You were '+diff+'° off the final bearing.';
+      MaffsSay(msg.textContent);
       gameActive=false;
       MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:endGame});
     }
