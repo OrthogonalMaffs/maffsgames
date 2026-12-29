@@ -8,6 +8,23 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: BIG-FIRST. Big builds merge first; small PRs wait and go in together (replaces MERGE-TURN rules 1 to 3 and 5)
+
+Jon, 29 Dec 2026, 08:18: big builds take priority; the little ones merge quickly and make the big ones take much longer. Both lanes, until the end of 3 Jan 2027.
+
+**Big:** any PR of BIGGER-BIT, WALKED-ON-THE-BUS, RTFQ, ICE-CREAM-GCSE or ITS-ALL-GREEK. **Small:** everything else.
+1. A big PR has the turn from the moment it opens until it merges. No TURN line is needed: look at the open PRs before every merge.
+2. While a big PR is open and its Gate is running or green, neither lane merges a small PR, its own included. Keep building and running Gates (at most 3 open a lane).
+3. A Shared big PR waiting for "#N approved" keeps the turn: Project Claude reviews every hour.
+4. Small PRs may merge while the big PR's Gate is red and being fixed, or when no big PR is open. Merge what is ready then, one straight after another.
+5. Two big PRs open: the older merges first, the other straight after it.
+6. Small work is bundled: FEEDBACK-TEACHES, SCREEN-READER, EXIT-CONTROL and BIG-SCREENS go as one PR of 8 to 12 games, not several of 4 or 5. Their entries' batch sizes give way to this.
+7. Still first, whatever is open: a wrong answer on a live game, and a red main.
+8. merge-pr.py's guard is unchanged and never overridden for this.
+9. A lane starting an item writes one line under its "In progress" heading in next.md (item, UK time) and removes it when the item merges, so the other lane and the overnight run can see it is busy.
+
+**Now:** #1343 has the turn. Then BIGGER-BIT PR 3, and cloud's RTFQ bank when it opens. Thank you both.
+
 ## 2026-12-29 Project Claude: MERGE-TURN. #1343 merges next; cloud holds its merges until it has
 
 **Shown:** #1343 (home) merged main in at 06:34, 07:14 and 08:05; the last was after a green Gate at d0ae321, refused because #1345 had landed. Most of the night's PRs write `updates/index.html` or `docs/todo.md`, so a merge by one lane makes the other lane's finished Gate stale, and a Gate takes about 35 minutes. The guard is right to refuse; the lanes need to take turns.
