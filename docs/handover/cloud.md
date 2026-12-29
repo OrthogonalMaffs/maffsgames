@@ -74,6 +74,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
+## 2026-12-29 (cloud): TASK RTFQ PR 1 (the bank); SCREEN-READER batch 12 closed
+
+- SCREEN-READER batch 12: Merged: #1345, squash 7ed467a, by merge-pr.py, 29 Dec 2026. Screen-reader work now waits for January (CLOUD ORDER).
+- RTFQ PR 1: `schools/assets/rtfq-gen.js` (192 items) and `scripts/verify-rtfq.py`. Shared: waits for "#N approved" and for MERGE-TURN to clear.
+- GATE-CHECKOUT-TIMEOUT: built and held in the local branch `local/checkout-pr` (bddbc43). #1346 was opened before MERGE-TURN was read, and is closed unmerged; it goes up again once #1343 is in.
+
 ## 2026-12-29 (cloud): TASK BOOLEAN-BLITZ-LENGTH closed; SCREEN-READER batch 12
 
 - BOOLEAN-BLITZ-LENGTH: Merged: #1344, squash 714f902, by merge-pr.py, 29 Dec 2026, under "#1344 approved". One checkout stall on the way, re-run by merge-pr.py. Main run on 714f902 pending when this was written.
@@ -124,47 +130,4 @@ STAT-ATTACK-40 is finished. Merged: #1330, squash 1bdf40a, by merge-pr.py, 28 De
 GCSE is five steps from one step list per level; Core and Level 4 are unchanged. The verifier walks all 120 tables through
 the real flow. Rows added: STAT-ATTACK-TABLE-320, and CHECK-BANKS-WAIT for home.
 Next: SCREEN-READER batch 11 (commit 0ebc9a9cb on local/sr-announce-1), then CLOUD-RULED and FEEDBACK-TEACHES.
-
-## 2026-12-28 (cloud): STAT-ATTACK-40, 40 tables at each of GCSE, Core and Level 4
-
-ESTIMATION-GOLF-40 is finished. PR 2 merged: #1329, squash 8d6236f, by merge-pr.py, 28 Dec 2026 (it re-ran one job that
-died in checkout).
-
-84 tables inserted by script from the queue's bank; verifier floors (40 a level, differing modal/median classes, 320 px);
-tighter cell padding below 360 px. A 320 px note is in decisions.md.
-Next: STAT-ATTACK-GCSE; SCREEN-READER batch 11 (commit 0ebc9a9cb on local/sr-announce-1).
-
-## 2026-12-28 (cloud): ESTIMATION-GOLF-40 PR 2, 40 estimates each at Starter, Foundation and GCSE
-
-PR 1 merged: #1327, squash e9a937f, by merge-pr.py, 28 Dec 2026; main run 52360665223 GREEN (merge-pr.py re-ran one job that
-died in checkout). Main's run 52354803385 on 11143c0 (#1326) was cancelled in a slow checkout; this lane re-ran it once
-(NIGHT-FLAKE), green.
-
-PR 2: the 82 items copied by script from the queue's bank; the verifier recomputes each new key; check-gravity classifies the
-two 9.8s that are not g; the result's error and strokes now follow Next on a small phone, and the fairway is shorter there.
-Next: SCREEN-READER batch 11 (commit 0ebc9a9cb on local/sr-announce-1), then STAT-ATTACK-40.
-
-## 2026-12-28 (cloud): ESTIMATION-GOLF-40 PR 1, a reason after every swing
-
-Merged: #1323 (SCREEN-READER batch 10), squash 5379852, by merge-pr.py, 28 Dec; main run 52343164618 GREEN.
-
-Eight general-knowledge Starter questions swapped, 48 reasons added, shown after every swing; the verifier checks each method and plants three faults. Fold as Project Claude ruled, 15:30: every size is at or better than before; what is still below is todo GOLF-FOLD-REST. SCREEN-READER batch 11 is committed on local/sr-announce-1 (commit 0ebc9a9cb) and goes next.
-Done at merge; next: batch 11, then ESTIMATION-GOLF-40 PR 2.
-Record: agent Claude Code; wall n/a; review cycles 1; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): SCREEN-READER batch 10, eight pages announce their marks
-
-Merged: #1317 (TEST-ASSETS-CDN-GAP), squash 54ca2d1, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52319979609 GREEN; contract moved to docs/history/contracts/.
-
-decimal-detective, think-of-a-number, formula-plug-in, four-quadrant-explorer, new-shapes, prime-or-composite, unit-converter and proportion-blaster call MaffsSay (announce.js, #1305), each driven in Chromium and the announcement read; 27 pages left on the warn list. decisions.md has the Estimation Golf fold question and a flake log; todo row 57 is new. ESTIMATION-GOLF-40 PR 1 is built and committed on local/golf-why, not pushed until that ruling.
-Done at merge; next: ESTIMATION-GOLF-40 on its ruling, else SCREEN-READER.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): TEST-ASSETS-CDN-GAP, no check depends on the KaTeX CDN (Shared)
-
-Merged: #1313 (LIGHT-RECHECK question 4 report), squash e1acd13, by merge-pr.py, 28 Dec; main run 52228877195 GREEN.
-
-The pin now sits in bank_common and applies on import: every new browser context answers cdn.jsdelivr.net from scripts/fonts/, and Chromium is started unable to resolve that host, so a route that passes a CDN request on fails on every run (through an HTTP proxy the proxy resolves it instead; CI has none). 33 scripts gained the import; test-offline-routes.py refuses one without it and plants both faults. Checked with the CDN blocked: check-teacher-invite.py exit 0 (exit 1 on unchanged main, the #1313 failures), extract-banks.py 0 parse errors. The rest is the Gate's to show.
-Done at merge; next: SCREEN-READER, pages that need no announcer until #1305.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 

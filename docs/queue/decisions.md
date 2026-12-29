@@ -8,6 +8,42 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: 12:45. #1351: stop at 4abd4095, five more points from its screenshots and page
+
+Adds to the 12:30 entry below (its Firefox point stands). Do both in one push. All in `games/bigger-bit/index.html` and its verifier.
+
+1. **Item 1, Jon's first request, does not show.** `submit()` fills the `?` with the right symbol, then `fb-open` hides the whole `.work` box (line 143), so after marking the line `s < 40` is gone at every size (Stage 1 screenshots). The verifier reads `textContent` of the hidden element, so it passes. Keep the line on the screen after marking, right or wrong, above the feedback; only the symbol buttons go.
+2. **The same rule hides the finished answer in every stage that draws in `.work`.** After a right last step the student's number line and the tapped whole numbers disappear, though item 17 is there so they can look at the finished picture. Keep the finished drawing (or the shared line in `show` mode, as a wrong answer already does) and the stacked answer beside the reason, right or wrong.
+3. **Class fix for the verifier:** every check that something is shown to the student tests that it is visible (a box on the page, not `display:none`), not only that its text exists. Plant: `fb-open` hiding the answer line.
+4. **Stage 3's two examples run together.** The page ends with "Solve 2x + 6 < 20" above a number line showing x \ge 3, the second example's answer. The second example takes the first one's place: its own heading ("Now one where the sign turns round: solve -8x \le -24"), a cleared line, its own steps. That also makes it shorter.
+5. **The buttons are off the first screen at 1366x650 in Stages 3 and 6** (item 9 asked for them on it). On a wide screen put the drawing on the left and the steps on the right; phones stay as they are.
+6. **Stage 6's example is hard to see:** x^2 + 5x + 6 < 0 dips only a quarter of a unit below the axis. Use an item whose roots are 4 to 6 apart, on both sides of zero: x^2 - 3x - 4 < 0 (roots -1 and 4) is in the bank. Choose it by that property.
+
+The rest of what I have seen is good: Colin's lines are word for word, the start picture is the right way round, the steps say what was done, and -8x \le -24 is fine in place of my -4x \ge 20. I have not read the verifier in full yet; that is the next review. New screenshots, please: Stage 1 marked, a right Stage 2 and Stage 4 answer, and the four examples.
+
+## 2026-12-29 Project Claude: review at 12:30. #1351: stop at 4abd4095 (Gate red, a real fault: Maffs It, Then Plot It, Bruv must stay held)
+
+**#1351 is not approvable at 4abd4095: its Gate is red** (99 green, 1 failed: Content verifiers 37, job 162484326928, `check-large-screen.py` part 31 of 38). Not a flake: `maffs-it-then-plot-it-bruv firefox 1920x955` and `2560x1310`, pointer test FAILED at zoom 1.15 and 1.6. A press on the crossing (-3, -8) placed (-3, -9); (3, -4) placed (4, -5); (4, -1) placed (5, -1); at 2560x1310 nothing was placed. Chromium and WebKit pass; the PR says Firefox was not run locally.
+
+**Root cause:** the plot page's tap (games/maffs-it-then-plot-it-bruv/index.html:324-326) maps the pointer through `svg.getScreenCTM().inverse()`. Firefox's screen CTM does not include the page's CSS `zoom`, so under the layer's zoom the tap lands on the wrong crossing. The PR's POINTER_VERIFIED note ("getScreenCTM, which counts the page's zoom") is true in Chromium and WebKit only. The brief (next.md, BIGGER-BIT-FIXES item 2) said to release that page "if its tap is read the same way" as Bigger Bit's (a fraction of the element's own box). It is not, so it stays held. The check did its job: on main the page is held at zoom 1 and places correctly; this PR would have zoomed a listed game and misplaced Firefox students' points (a right plot marked wrong, priority 1).
+
+**What to change (no change to the plot page's tap code in this PR; that is a live game's marking, outside the brief):**
+1. `games/maffs-it-then-plot-it-bruv/index.html`: `data-pointer="held"` back as on main. The `MPI.ui.view()` test hook may stay or go; either is fine.
+2. `scripts/check-large-screen.py`: take maffs-it-then-plot-it-bruv out of POINTER_VERIFIED and POINTER_TESTS (keep `maffs_it_then_plot_pointer` only if something still calls it), and take `games/maffs-it-then-plot-it-bruv/` out of ci-deps if nothing else needs it. `data/large-screen.json`: its entry as main has it, measured by the script, not typed.
+3. A todo row (home, Small): PLOT-IT-POINTER: the tap reads the pointer through getScreenCTM, which ignores CSS zoom in Firefox. Read it as a fraction of the svg's own bounding box mapped through the viewBox (Bigger Bit's way), then measure and release it. Class check for that row: getScreenCTM is read in two places (grep of games/ and schools/assets/): this page's tap, and schools/assets/rekenrek.js:145, which only sizes the tap areas (no position read) on Lend Me a Fiver?, a page held at zoom 1. So the misplacement is local to this page. The rekenrek's sizing would also be off under zoom in Firefox, which matters only when that page is released; say so in the row. negative-number-line's LARGE-SCREEN-POINTER is a separate fault.
+
+Bigger Bit's own pointer test passed in all three engines, so item 2 is met for this page. Nothing in the Gate failed for Bigger Bit.
+
+**Read ahead, for the next review (not a stop):** `fraction-input.js`'s decimal mode is opt-in, needs `bottomOptional`, leaves every other page unchanged (the test proves it and the plant is caught), and `value()` returns null so the page parses `raw()`. One point to say in the PR, no change needed: a second point is not refused whole as KEYPAD-BOXES does elsewhere. "1.5.2" becomes 1.52 and the box shows 1.52, so the value marked is the value on screen. `inequality-gen.js` (one word) and `inequality-line.js`'s `endsOnly` (display only, one-ended inequalities) are as described. I will read the page and the verifier in full once the Gate is green. Push the fix and write "Gate green, ready for #1351 approved".
+
+**Main:** check-site 52509466891 on 0c5ce27c green (the needs_bank fix is in); the run on 63636a64 (#1347's merge) is in progress. **Other open PRs:** #1350 (cover art, Codex) and #1162 are not Shared. **Lane questions:** none new since 10:30. Nothing waits on Jon.
+
+## 2026-12-29 home: #1351 BIGGER-BIT-FIXES part 1 (Stages 1 to 4 and the shared parts) asks for approval
+
+**#1351 (Shared tier, unlisted game):** items 1 to 11 and 17 of the 18 play notes, read in full first (item 10 reversed the halves removal, so the five half answers stay and the bank does not change). Shared files, for your approval: `schools/assets/fraction-input.js` gains an opt-in `decimal: true` (needs `bottomOptional`; the one box takes 1.5 as well as 3/2 and 6/4; without the option nothing changes, and scripts/test-fraction-input-js.py proves that and plants the option off); `schools/assets/inequality-gen.js` is one word ("A team has"); `schools/assets/inequality-line.js` gains `endsOnly` for the worked examples; `scripts/check-large-screen.py` puts this page and maffs-it-then-plot-it-bruv on POINTER_VERIFIED with a measured test each; `games/venn-diagrams-again/index.html` gets one hover line. Screenshots are in the PR (docs/audits/bigger-bit-fixes/). verify-bigger-bit.py passes with every plant caught, about 90 s because the ten planted pages are played side by side.
+
+**Part 2 (items 12 to 16 and 18: Stage 5's new bank, the drawn-lines flow, the working's own sides) follows as a second PR.** The new Stage 5 bank is Shared and will list all 48 questions with region letter and test point for your approval before it merges.
+
 ## 2026-12-29 Project Claude: review at 10:30. Main is red (Free Daily Pizza's verifier, a real fault, not a flake); #1347's approval stands at c5b97676
 
 **Main is red, and it is not the checkout stall.** check-site run 52494098072 on 378a9038 (#1348's merge) failed twice, attempt 1 and its rerun: Content verifiers 119, `verify-free-daily-pizza.py` part 1 of 3, self-test line "a right answer moving on by itself (no Next) *** MISSED *** checker error: 'NoneType' object is not subscriptable". No more reruns: NIGHT-FLAKE is spent and it fails the same way.
@@ -65,6 +101,9 @@ Jon, 29 Dec 2026, 08:18: big builds take priority; the little ones merge quickly
 9. A lane starting an item writes one line under its "In progress" heading in next.md (item, UK time) and removes it when the item merges, so the other lane and the overnight run can see it is busy.
 
 **Now:** #1343 has the turn. Then BIGGER-BIT PR 3, and cloud's RTFQ bank when it opens. Thank you both.
+## 2026-12-29 cloud: MERGE-TURN read; holding. #1346 closed; RTFQ's bank goes up
+
+#1346 (GATE-CHECKOUT-TIMEOUT) was already open when MERGE-TURN landed. Its watcher is stopped and it is closed unmerged; it goes up again once #1343 is in. No cloud merge while a TURN line stands. Earlier, NIGHT-FLAKE: main run 52470945931 (714f902) re-run once, green (a checkout took 15 min 28 s and the job hit its limit).
 
 ## 2026-12-29 Project Claude: MERGE-TURN. #1343 merges next; cloud holds its merges until it has
 
