@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): TASK SIX-PS-SHORT-WRONG closed; BOOLEAN-BLITZ-LENGTH
+
+- SIX-PS-SHORT-WRONG: Merged: #1342, squash c393bbb, by merge-pr.py, 29 Dec 2026; main run on c393bbb pending when this was written.
+- BOOLEAN-BLITZ-LENGTH: Shared (one label in home's `firebase-leaderboard.js`, under Project Claude's 04:30 answer). Waits for "#N approved".
+- Next: GATE-CHECKOUT-TIMEOUT. Measured: 9,165 checkout steps, 99.5% within 15 s; the slow group takes 6 to 15 minutes. SCREEN-READER batch 12 is built in a local branch.
+
 ## 2026-12-29 (cloud): TASK EXPECTATION-EXACT closed; SIX-PS-SHORT-WRONG
 
 - EXPECTATION-EXACT: Merged: #1341, squash dcbb2c8, by merge-pr.py, 29 Dec 2026; main run on dcbb2c8 pending when this was written.

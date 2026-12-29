@@ -21,7 +21,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="/schools/assets/level.js"></script>
-<script>var resolvedLevel=MaffsLevel.resolve({slug:'boolean-blitz',levels:['level4'],fallback:'level4'});</script>
+<script>var resolvedLevel=MaffsLevel.resolve({slug:'boolean-blitz',levels:['level4'],fallback:'level4',boards:['q10','q20','level4']});</script>
 <script src="/schools/assets/firebase-leaderboard.js"></script>
 <script src="/schools/assets/score-history.js"></script>
 <script src="/schools/assets/next-control.js"></script>
@@ -115,6 +115,12 @@ body {
   font-family:var(--font-num); margin-bottom: 0.5rem;
 }
 .start-screen p { color: var(--muted); font-size: 1.05rem; max-width: 500px; margin-bottom: 2rem; }
+.length-picker { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.25rem; }
+.length-btn {
+  background: var(--card); color: var(--text); border: 2px solid var(--border); border-radius: 8px;
+  min-height: 44px; padding: .5rem 1rem; font-size: 1rem; font-weight: 600; font-family: var(--font-text); cursor: pointer;
+}
+.length-btn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb,var(--accent) 15%,var(--card)); }
 .start-btn {
   background: var(--accent); color: var(--on-accent); border: none;
   padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: 600;
@@ -277,6 +283,11 @@ body {
   <div class="start-screen" id="startScreen">
     <h2>Boolean Blitz</h2>
     <p>Simplify Boolean expressions. Full walkthroughs on every question.</p>
+    <div class="length-picker" role="group" aria-label="How many questions">
+      <button type="button" class="length-btn" data-val="10" aria-pressed="false" onclick="chooseLength(10)">10 questions</button>
+      <button type="button" class="length-btn" data-val="20" aria-pressed="false" onclick="chooseLength(20)">20 questions</button>
+      <button type="button" class="length-btn" data-val="42" aria-pressed="true" onclick="chooseLength(42)">All 42</button>
+    </div>
     <button class="start-btn" onclick="startGame()">Start</button>
     <img class="start-art" src="/docs/art/covers/boolean-blitz-600.webp" srcset="/docs/art/covers/boolean-blitz-600.webp 600w, /docs/art/covers/boolean-blitz.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="" decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
@@ -320,6 +331,7 @@ body {
       <div class="result-card"><div class="val" id="resMax">126</div><div class="lbl">Maximum</div></div>
     </div>
     <button class="start-btn" onclick="startGame()" style="margin-top:1.5rem">Play Again</button>
+    <button type="button" class="length-btn" id="changeLength" onclick="exitGame()" style="margin-top:.75rem">Change length</button>
     <p id="teacherInvite"></p>
   </div>
 </div>
@@ -777,11 +789,20 @@ let startTime = 0;
 
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 
+// Run length (BOOLEAN-BLITZ-LENGTH): 10, 20 or all 42, with a board for each (SR-22). All 42 keeps the board and
+// score history it has always had, 'level4'; a key never changes (SR-11).
+const LENGTH_BOARDS = { 10: 'q10', 20: 'q20', 42: 'level4' };
+let runLength = 42;
+function chooseLength(n) {
+  runLength = n;
+  document.querySelectorAll('.length-picker .length-btn').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.val) === n)));
+}
+
 // ── GAME FLOW ─────────────────────────────────────────────────────────────────
 function startGame() {
   qIndex = 0; score = 0; points = 0;
   MaffsLock.newSession();
-  order = shuffle([...Array(QUESTIONS.length).keys()]);
+  order = shuffle([...Array(QUESTIONS.length).keys()]).slice(0, runLength);
   startTime = Date.now();
 
   document.getElementById('startScreen').style.display = 'none';
@@ -790,12 +811,12 @@ function startGame() {
   document.getElementById('questionArea').classList.add('active');   // stage-exit.js shows its button while this is .active
   document.getElementById('cheatSheet').style.display = '';
 
-  mfg('game_started', {game_slug:'boolean-blitz', level:resolvedLevel});
+  mfg('game_started', {game_slug:'boolean-blitz', level:resolvedLevel, mode:LENGTH_BOARDS[runLength]});
   window._ggAbandoned = true;
   if (!window._ggBeforeUnload) {
     window._ggBeforeUnload = true;
     window.addEventListener('beforeunload', function() {
-      if (window._ggAbandoned) mfg('game_abandoned', {game_slug:'boolean-blitz', level:resolvedLevel, questions_answered: qIndex});
+      if (window._ggAbandoned) mfg('game_abandoned', {game_slug:'boolean-blitz', level:resolvedLevel, mode:LENGTH_BOARDS[runLength], questions_answered: qIndex});
     });
   }
 
@@ -819,8 +840,8 @@ function exitGame() {
 
 function loadQuestion() {
   const q = QUESTIONS[order[qIndex]];
-  document.getElementById('qNum').textContent = `${qIndex + 1} / ${QUESTIONS.length}`;
-  document.getElementById('progressBar').style.width = `${((qIndex + 1) / QUESTIONS.length) * 100}%`;
+  document.getElementById('qNum').textContent = `${qIndex + 1} / ${order.length}`;
+  document.getElementById('progressBar').style.width = `${((qIndex + 1) / order.length) * 100}%`;
   document.getElementById('scoreDisplay').textContent = `${points} pts`;
   document.getElementById('questionExpr').innerHTML = K(q.expr);
 
@@ -840,7 +861,7 @@ function loadQuestion() {
   document.getElementById('walkthrough').classList.remove('show');
   if (window.MaffsNext) MaffsNext.clear(document.getElementById('walkthrough'));
   document.getElementById('nextBtn').style.display = '';
-  document.getElementById('nextBtn').textContent = qIndex < QUESTIONS.length - 1 ? 'Next Question →' : 'See Results →';
+  document.getElementById('nextBtn').textContent = qIndex < order.length - 1 ? 'Next Question →' : 'See Results →';
   MaffsLock.fresh(grid);   // a new question: a double-click on Next cannot answer it
 }
 
@@ -955,7 +976,7 @@ function handleAnswer(btn, selected, q) {
 
   document.getElementById('scoreDisplay').textContent = `${points} pts`;
 
-  mfg('question_answered', {game_slug:'boolean-blitz', level:resolvedLevel, question_index: qIndex + 1, correct: correct, question_text: q.expr});
+  mfg('question_answered', {game_slug:'boolean-blitz', level:resolvedLevel, question_index: qIndex + 1, correct: correct, question_text: q.expr, mode:LENGTH_BOARDS[runLength]});
 
   // Build walkthrough
   const stepsEl = document.getElementById('walkthroughSteps');
@@ -985,7 +1006,7 @@ function nextQuestion() {
   if (!document.getElementById('walkthrough').classList.contains('show')) return;
   document.getElementById('walkthrough').classList.remove('show');
   qIndex++;
-  if (qIndex >= QUESTIONS.length) {
+  if (qIndex >= order.length) {
     showResults();
   } else {
     loadQuestion();
@@ -1005,17 +1026,18 @@ const showResults = MaffsLock.finishOnce(function () {
   document.getElementById('cheatSheet').style.display = 'none';
   document.getElementById('resultsScreen').style.display = 'flex';
 
-  document.getElementById('resScore').textContent = `${score} / ${QUESTIONS.length}`;
-  document.getElementById('resPct').textContent = `${Math.round(score / QUESTIONS.length * 100)}%`;
+  document.getElementById('resScore').textContent = `${score} / ${order.length}`;
+  document.getElementById('resPct').textContent = `${Math.round(score / order.length * 100)}%`;
   document.getElementById('resTime').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
   document.getElementById('resPts').textContent = points;
-  document.getElementById('resMax').textContent = QUESTIONS.length * 3;
+  document.getElementById('resMax').textContent = order.length * 3;
 
   mfg('game_completed', {
-    game_slug: 'boolean-blitz', level: resolvedLevel,
-    score: points, questions_answered: QUESTIONS.length, questions_correct: score
+    game_slug: 'boolean-blitz', level: resolvedLevel, mode: LENGTH_BOARDS[runLength],
+    score: points, questions_answered: order.length, questions_correct: score
   });
-  if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('boolean-blitz','level4',points,QUESTIONS.length).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('boolean-blitz','level4',points);}}
+  const board = LENGTH_BOARDS[runLength];
+  if(window.MaffsLeaderboard){MaffsLeaderboard.submitScore('boolean-blitz',board,points,order.length).catch(function(){});if(window.MaffsScoreHistory){MaffsScoreHistory.record('boolean-blitz',board,points);}}
 });
 </script>
 </body>

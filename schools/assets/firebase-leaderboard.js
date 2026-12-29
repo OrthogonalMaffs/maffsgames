@@ -121,7 +121,7 @@
     'further':'Further','level3':'Level 3 (Engineering)','level4':'Level 4','l4':'Level 4',
     'core':'Core Maths','year6':'Year 6','all':'',
     'reception':'Reception','year1':'Year 1','year2':'Year 2',
-    'q20':'20 questions','q40':'40 questions',
+    'q10':'10 questions','q20':'20 questions','q40':'40 questions',
     'practice-q20':'Practice · 20','practice-q40':'Practice · 40',
     'higher':'GCSE Higher','formula':'Quadratic formula',
     // Simultaneous Solver: one board per Foundation stage (Jon, 6 Oct 2026).

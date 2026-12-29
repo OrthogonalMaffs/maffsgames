@@ -236,6 +236,47 @@ SWEEP_JS = r"""(acc) => {
 }"""
 KATEX_DIR = None
 
+# BOOLEAN-BLITZ-LENGTH: each run length, its board (SR-22). Every length is picked on the start screen and played to
+# its results; what submitScore and score history are given is recorded.
+LENGTHS = {10: 'q10', 20: 'q20', 42: 'level4'}
+RUN_JS = r"""(n) => {
+  const sent = [];
+  window.MaffsLeaderboard = { submitScore: (g, board, score, answered) => { sent.push(['board', g, board, score, answered]); return Promise.resolve(); } };
+  window.MaffsScoreHistory = { record: (g, board, score) => { sent.push(['history', g, board, score]); } };
+  window.setTimeout = () => 0;
+  exitGame();
+  document.querySelector('.length-picker [data-val="' + n + '"]').click();
+  const pressed = [...document.querySelectorAll('.length-picker [aria-pressed="true"]')].map(b => b.dataset.val);
+  document.querySelector('#startScreen .start-btn').click();
+  const seen = [], counters = [];
+  for (let i = 0; i < 50 && document.getElementById('resultsScreen').style.display !== 'flex'; i++) {
+    const q = QUESTIONS[order[qIndex]];
+    seen.push(order[qIndex]); counters.push(document.getElementById('qNum').textContent);
+    [...document.querySelectorAll('#optionsGrid .opt-btn')].find(b => b.dataset.val === q.answer).click();
+    nextQuestion();
+  }
+  return { pressed, seen, counters, sent, score: document.getElementById('resScore').textContent,
+           max: document.getElementById('resMax').textContent };
+}"""
+
+
+def length_fails(page):
+    out = []
+    for n, board in LENGTHS.items():
+        r = page.evaluate(RUN_JS, n)
+        w = 'a run of %d' % n
+        if r['pressed'] != [str(n)]:
+            out.append('%s: the start screen shows %s pressed' % (w, r['pressed']))
+        if len(r['seen']) != n or len(set(r['seen'])) != n or r['counters'] != ['%d / %d' % (i + 1, n) for i in range(n)]:
+            out.append('%s: %d questions asked (%d different), the counter ending %s'
+                       % (w, len(r['seen']), len(set(r['seen'])), r['counters'][-1:]))
+        if (r['score'], r['max']) != ('%d / %d' % (n, n), str(3 * n)):
+            out.append('%s: every answer right shows %s, maximum %s' % (w, r['score'], r['max']))
+        want = [['board', SLUG, board, 3 * n, n], ['history', SLUG, board, 3 * n]]
+        if r['sent'] != want:
+            out.append('%s: submitted %s, expected %s' % (w, r['sent'], want))
+    return out
+
 
 def page_for(pw, base, html, fresh_off):
     browser = pw.chromium.launch()
@@ -269,6 +310,10 @@ def play(fails, html):
             for n, pick, what in page.evaluate(SWEEP_JS, acc):
                 fails.append('Q%d in Chromium: option %s %s (accepted: %s)' % (n, pick, what, ', '.join(acc[n])))
             browser.close()
+            browser, page, more = page_for(pw, base, html, True)
+            fails.extend(length_fails(page))
+            browser.close()
+            errors = errors + more
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
             # t6-001: a real question, the real lock: one mark, then Enter x3 and Tab+Enter on another option.
@@ -310,6 +355,10 @@ PLANTS = [
      [("[`(A+B)(0+CD+\\\\overline{C}D+D)`, `D(A+B)`, 'Absorption + result'],", "[`D`, `D(A+B)`, 'Absorption + result'],")]),
     ('Q22 step', 'Q22 step 3 back: a no-op A!B -> A!B',
      [("[`0 + A\\\\overline{B}`, `A\\\\overline{B}`, 'Identity'],", "[`A\\\\overline{B}`, `A\\\\overline{B}`, 'Identity'],")]),
+    ('a run of 10', 'SR-22: a 10-question run submitted to the 42 board',
+     [("const LENGTH_BOARDS = { 10: 'q10',", "const LENGTH_BOARDS = { 10: 'level4',")]),
+    ('a run of 20', 'BOOLEAN-BLITZ-LENGTH: the choice ignored',
+     [('.slice(0, runLength);', ';')]),
     ('t6-001', 't6-001: a CSS-only lock (before F1 batch 11)',
      [("  if (!MaffsLock.lock(document.getElementById('optionsGrid'))) return;", "  // (no guard: the CSS class alone)")]),
 ]
