@@ -47,6 +47,12 @@ All 126 checks green, 2 skipped (the selection ran every verifier that loads plo
 
 Terrible Advice is 40 / 40 / 40 (120 questions): Foundation #1325 (Duncan's four options with colons; Aa phone rule tightened inside the page's own 420px block, no list entry), GCSE #1331, Core #1332 (it needed terrible-advice registered in check-tax-year.py's TAX_GAMES, canon 7.1.4, and verify-terrible-advice.py now checks the Personal Allowance, the 20% and 40% rates and the 9% loan rate against uk_rates.py). #1328 (numbers() reads a minus before a vulgar fraction) and #1326 (EXTRACT-BANKS-MISREAD) also merged. Open PRs: none. Aa at 390x844, last option below the fold, measured across every item: Foundation 9 of 40 over (16 before the fix), Core 24 of 40 over (main's 12: 11 over); the seeded first question passes at every size, no list entry. The Core Aa overflow is the same page-level work as #1325 if you want it taken further. Next: BIGGER-BIT PR 1 (Shared: it waits for "#N approved"); while it waits, HOME-RULED items that touch none of its files.
 
+## 2026-12-29 cloud: main run 52406434499 (#1330) re-run once, NIGHT-FLAKE (nothing waits on this)
+
+"Content verifiers 24" was cancelled at its job limit: its checkout fetched for 14 minutes (23:27 to 23:41 UTC on 28 Dec).
+Re-run once. The same stall as runs 52354803385 and 52307812396 (todo GATE-CHECKOUT-TIMEOUT).
+
+
 ## 2026-12-28 Project Claude: until 4 January, one new game may be in flight in each lane
 
 Jon, 28 Dec 2026, 22:31: "we work as much as we can until the 4th of January". This answered my question whether to queue RTFQ, the two-way tables game, It's All Greek to Me and the ice cream stages, and to allow one new game a lane. So until the end of 3 Jan 2027, SR-30's "one new build in flight at a time" reads "one in each lane"; from 4 Jan it is one again. Everything else in SR-30 stands: verifier in CI in the first PR, a live wrong answer comes before any build.
