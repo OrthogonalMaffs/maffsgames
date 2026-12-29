@@ -28,6 +28,9 @@ from fractions import Fraction as F
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GEN = os.path.join(ROOT, "schools", "assets", "rtfq-gen.js")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bank_common  # noqa: E402,F401  every browser gets the pinned KaTeX and cannot reach its CDN
+
 SEEDS = range(1, 401)
 
 
