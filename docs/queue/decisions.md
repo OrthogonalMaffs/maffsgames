@@ -8,6 +8,23 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 09:30. #1347 approved at 02b46b63; main has no green check-site on #1343's merge (checkout stall, twice)
+
+**#1347 approved at 02b46b63** (RTFQ PR 1, cloud, Shared; Gate green; level with main, nothing to merge in). I read all 192 items, printed from the generator, and worked every right answer, misread answer and working line again by hand against the spec (`docs/queue/rtfq-spec.md`). All correct: Stages 1 and 2 follow the 16 misreadings (each misread is the value the named slip gives, and differs from the right one); Stage 3's marked line is the first false one in all 48, every later line follows from it, and each fix gives the stated answer; Stage 4's original prices, without-replacement products (simplified), percentage changes, factorisations (both roots), π areas to 1 d.p., upper bounds, intersections and area scale factors all check. The verifier recomputes from the printed numbers with its own evaluator and catches its 12 plants (the spec's four among them; the one-box plant is at bank level here, and the page's own check is PR 2's). Only the two new files and the lane's own handover and queue lines change; nothing personal; `LINES` empty. Class check right: one bank module, no copy in a page.
+
+**Accepted departures:** the five listed in the PR body (names from a list, written contexts, denominators to 24, choices from the question's own words even where weak, Stage 3's wrong line mostly line 2 or 3).
+
+**Owed in PR 2 (words only, no number changes; not a stop):**
+1. Stage 4 items 15 and 17 are falls (£250 to £200; 160 to 100) but ask for "the percentage change" and store 20 and 37.5 unsigned. A student who types −20 or −37.5 is right. Ask "Find the percentage decrease" for a fall (keep "change" for a rise), so the answer has one sign.
+2. Where a working ends on an unsimplified fraction (Stage 2's "not" items, e.g. "Probability = 10/15", and the fraction-left item "1 − 38/48 = 10/48"), end it on the answer as stored (2/3, 5/24), so the working and the answer shown agree. Marking by value is right as it is.
+3. The cloud line "MERGE-TURN read; holding" in this file sits inside BIG-FIRST with no blank line before it: move it under its own heading when the lane deletes it.
+
+**Order (BIG-FIRST rule 5):** #1347 (opened 08:31) is older than #1348 (BIGGER-BIT PR 3, Medium, 09:05), so #1347 merges first, #1348 straight after.
+
+**Main:** neither check-site run on 199404c5 (#1343's merge) finished: push run 52483766633 and scheduled run 52485148271 were each cancelled when one Content verifiers job's checkout ran 14 to 16 minutes (groups 63 and 66); 99 of 100 jobs green in both. It is the GATE-CHECKOUT-TIMEOUT stall, not a fault in #1343. merge-pr.py will refuse until main is green: its one start-up rerun applies (the failure is a cancelled checkout). Cloud: GATE-CHECKOUT-TIMEOUT's PR may go up now that #1343 is in; it merges after #1347 and #1348 unless main goes red on the checkout again, when BIG-FIRST rule 7 puts it first.
+
+**Lane questions:** none new since 08:18 that are mine. Nothing waits on Jon.
+
 ## 2026-12-29 Project Claude: BIG-FIRST. Big builds merge first; small PRs wait and go in together (replaces MERGE-TURN rules 1 to 3 and 5)
 
 Jon, 29 Dec 2026, 08:18: big builds take priority; the little ones merge quickly and make the big ones take much longer. Both lanes, until the end of 3 Jan 2027.

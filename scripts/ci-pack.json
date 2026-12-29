@@ -17,6 +17,7 @@
   "Better Value (every keyed figure and explanation figure recomputed, one true card in four, every card marked in Chromium)": "16",
   "Better Value claims (every item's declared measure computed from its inputs; the key's claim true, every distractor's false; every text figure in its claim; KNOWN)": "28",
   "Better Value tax-and-NI rule of thumb (checked with uk_rates)": "49",
+  "Bigger Bit banks (all six stages' 288 items recomputed from each item's own numbers with exact fractions and code that shares nothing with the generator: keys, slips, regions, quadratics, sessions; eight planted faults caught)": "177",
   "Binomial Blaster (every key and option evaluated with SymPy, every item marked in Chromium)": "71",
   "Boolean Blitz (every key's truth table recomputed from its expression; an option right exactly when it has the key's truth table and no more literals; answer once; Chromium)": "112",
   "Burst mode (canon 7.5.6: burst.js loaded once in each adopted game and nowhere else; a 5-answer burst in Chromium shows the return bar after the 5th answer only, with the right score in its link; no score or history written; nothing changes without ?burst; &stage= presses button[data-stage]; fault-injection self-test: the stage, four-answer bar, without-?burst, score-submission and miscounted-score planted faults, each caught), part 1 of 4": "24",
@@ -223,8 +224,9 @@
   "Moments Master (every key recomputed with SymPy, options distinct in value, every option clicked in Chromium)": "34",
   "Name inputs (every box a student names themselves in takes three-letter initials under MaffsInitials, never a typed name; three plants)": "122",
   "Name inputs, stored names (Equatle, 52-dle and Prime or Composite in Chromium: a 20-character name and past days' lists seeded, the page loaded; past days gone, the name shown as ---, its score kept, other keys untouched; a long name typed keeps three letters, a blocked one refused, saved initials pre-filled)": "75",
-  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones), part 1 of 2": "165",
-  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones), part 2 of 2": "177",
+  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones), part 1 of 3": "185",
+  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones), part 2 of 3": "165",
+  "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones), part 3 of 3": "185",
   "New Shapes (every formula, key, substitution and working step recomputed; the figure's labels checked against the item; every item answered right and wrong in Chromium)": "18",
   "New and updated (the view's dated cards, ordering, cap, one card per game, expiry, badges, filter sets and phone compact controls; the strips' New flags expire on the same rule; four plants caught)": "121",
   "Normal Navigator (independent recomputation + rendered labels)": "51",
@@ -424,7 +426,7 @@
    "tier": "content"
   },
   "check-large-screen.py": {
-   "how": "chosen from 246 timed unit(s)",
+   "how": "kept from the pack (38 needed)",
    "label": "Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught)",
    "parts": 38,
    "tier": "content"
@@ -490,7 +492,7 @@
    "tier": "content"
   },
   "verify-equation-builder.py": {
-   "how": "kept from the pack (3 needed)",
+   "how": "kept from the pack (2 needed)",
    "label": "Equation Builder (every question's tile arrangements classified by SymPy, in twelve slices; the whole-question checks; the tile order in Chromium; self-test)",
    "parts": 3,
    "tier": "content"
@@ -532,7 +534,7 @@
    "tier": "content"
   },
   "verify-free-daily-pizza.py": {
-   "how": "kept from the pack (2 needed)",
+   "how": "kept from the pack (3 needed)",
    "label": "Free Daily Pizza (independent recomputation + daily seed + UI play + every item at three phone sizes + fault-injection self-test, the phone-fit plants included)",
    "parts": 3,
    "tier": "content"
@@ -610,9 +612,9 @@
    "tier": "content"
   },
   "verify-negative-number-line.py": {
-   "how": "kept from the pack (2 needed)",
+   "how": "chosen from 26 timed unit(s)",
    "label": "Negative Number Line (keys recomputed, every placement marked by real taps, every Calculate option on the line, every target reached on three phones)",
-   "parts": 2,
+   "parts": 3,
    "tier": "content"
   },
   "verify-possibly-maybe.py": {
@@ -628,13 +630,13 @@
    "tier": "content"
   },
   "verify-shape-shifter.py": {
-   "how": "kept from the pack (11 needed)",
+   "how": "kept from the pack (12 needed)",
    "label": "Shape Shifter (every translation, reflection (in the axes, y = x, y = -x, x = k and y = k), rotation (90° each way and 180°, about (0,0) and other points) and enlargement image recomputed from its words; every rotation option classified; every vertex and every letter tapped on the real canvas in Chromium; each mode card's data-mode its own mode, a burst at random-mix starting Random Mix once, each card starting its mode once without a burst; fault-injection self-test: every planted fault caught)",
    "parts": 12,
    "tier": "content"
   },
   "verify-some-thingies.py": {
-   "how": "kept from the pack (20 needed)",
+   "how": "kept from the pack (19 needed)",
    "label": "Some Thingies (the thingies' accessories by colour, a medal in pro, on the body and clear of every eye, mouth and accessory, nothing moving under reduced motion; the start screen's crowd, the conga line and Sarge never pushing Start or Next below the fold; the winner crowd growing and never scoring, every thingy drawn (CROWD-FILL: 16 px until the screen is full, then shrinking to fit, never under 6 px, nothing above it moving, the cheer by its size, the count on the results screen; at 1280x720, 1904x864 and 375x667 in both looks); Stage 4's thingy in glasses reacting beside every question and each fact drawn as plates only after marking, a plates of b, shrunk or dropped so Next stays above the fold and the crowd keeps its size (SOME-THINGIES-FACTS: all 192 items at 320x568, 375x667 and 1280x720, both looks, normal and Aa); the character beside the question, Sarge and the thingy in glasses, one measured size from 48 to 96 px beside the question where the room allows, else the top row at 22 px, the same before and after marking, never costing the fold, the fact picture or the crowd, the largest that fits (SOME-THINGIES-HOST: every Stage 3 and 4 item at 320x568, 375x667, 1366x768 and 1920x955, both looks, normal and Aa); Stage 3 drawn as thingies coloured by column with gaps after the 5th, fitting 360 px; the scaffold fading 3, 2, 1 steps, never scoring; winner stays on: at least 10, then to the first wrong or End; the bank's SHA-256 and counts against the contract's and the generator's; all 369 items recomputed: groups x each, the sum's terms, rows x cols, a x b, product / b; every decoy distinct and never the answer, no decoy sum with the answer's total, no groups decoy equal to the groups; the fragment never sent or stored; in both looks every item on screen with its picture counted, every option marked by dataset.val alone, right and wrong, one LINES string then the worked maths; the array turned round after marking; the greeting for each fragment; read aloud on local voices only against a mocked speechSynthesis; every item of every mode and stage above the fold at 360x640 in both looks, speaker showing, as question 1 and 11 (arrays also 5 and 8): every control at every step, then Next after every right-answer line and every decoy (fit_common's sweep, nothing sampled); every mode and stage played in both looks at 360x640, the largest picture, array and sum fitting 360 px; one board submission on stage-N or pro-stage-N, no payload naming the look; fault-injection self-test)",
    "parts": 20,
    "tier": "content"

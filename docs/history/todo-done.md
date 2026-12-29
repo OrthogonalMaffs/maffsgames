@@ -3,6 +3,14 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by BIGGER-BIT (done in full across PRs 1 to 3), 29 Dec 2026
+
+The row as it stood in `docs/todo.md`, word for word. Done: the game is merged unlisted, six stages; listing is Jon's (todo row BIGGER-BIT-LIST).
+
+| INEQUALITIES-GAME | **"But They've Got a Bigger Bit!", the inequalities game: the next new build** (Jon, 2 Dec 2026; scope and name 20 Dec 2026). Foundation: the symbols and listing integers (-2 < x ≤ 3); number lines, read and drawn (open or closed circle); solving one-sided inequalities (brackets, x both sides, dividing by a negative flips the sign); solving two-sided ones (Foundation, not Higher), shown on a number line with the integers listed. Higher: regions on a graph (the boundary lines go on once each is solved, solid or dashed chosen; the student taps the region they want, confirms, and it is shaded; the required region is shaded, not the unwanted one; marked on which side of each line, a wrong region names the inequality it breaks with a test point); quadratic inequalities. Set notation: a later version. The graph stage reuses plot.js; the number line is a new shared part (Shared tier). Spec: Project Claude. | Project Claude (spec) |
+
+| BIGGER-BIT-LIST | **But They've Got a Bigger Bit! (`bigger-bit`), merged unlisted** (contract BIGGER-BIT, `docs/queue/bigger-bit-spec.md`). Live by URL only: `/games/bigger-bit/` (GCSE; Stages 1 to 4, 48 items a stage). **Jon:** play it through and rule on listing and its look; the personality lines are his (`LINES` is empty). Stages 5 and 6 (regions on a graph, and quadratic inequalities from the curve) follow in PR 3. At listing (canon SR-21): the roster row moves from Unlisted, a portal card, the hub row, the sitemap, a spec-map entry and a dated /updates/ line. | Jon (play and rule); home lane (listing) |
+
 ## Moved by PERCENTAGE-FLIP-ART, 22 Dec 2026
 
 The row as it stood in `docs/todo.md`, word for word. Done: the cover is Jon's approved picture of four separate cards (a quarter, a half, three-quarters, full).
