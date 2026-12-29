@@ -159,6 +159,8 @@ MIGRATED = [
     "games/bigger-bit/index.html",
     # Contract RTFQ (29 Dec 2026).
     "games/rtfq/index.html",
+    # Contract ITS-ALL-GREEK (29 Dec 2026).
+    "games/its-all-greek-to-me/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -602,6 +604,12 @@ ROUTES = {
     },
     # Every question is two steps and one question_answered, so a marked step is read from the page's state; all four
     # stages are played (contract RTFQ, 29 Dec 2026).
+    "games/its-all-greek-to-me/index.html": {
+        "starts": ["GREEK.ui.start(%d)" % n for n in (1, 2, 3)],
+        "answer": "GREEK.ui.answer(i === 0);",
+        "marked": "GREEK.ui.state() === 'marked'",
+        "done": "GREEK.ui.state() === 'done'",
+    },
     "games/rtfq/index.html": {
         "starts": ["RTFQ.ui.start(%d)" % n for n in (1, 2, 3, 4)],
         "answer": "RTFQ.ui.answer(i === 0);",
