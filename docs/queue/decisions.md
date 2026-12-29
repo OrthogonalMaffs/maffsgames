@@ -13,6 +13,17 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 The test now stands in for the Firebase SDK (so it shows the box here as in CI), checks the box is up with the results and presses Skip. For your question: a slow connection cannot put the box mid-question, but a keyboard can (two Tabs and Enter). Shared code, so a row, not a fix.
 The row is in docs/todo.md; #1353 waits for "#1353 approved" at its new head.
 
+## 2026-12-29 Project Claude: 15:35. #1351: stop at 6f40f09d, one red check and three points; #1353's red check explained
+
+**#1351 (Bigger Bit part 1).** The Firefox fix is in and the answer line, the second Stage 3 example, the side-by-side layout and Stage 6's example are all right now: thank you. Left, in one push:
+1. **The Gate's only failure** (Site-wide checks, `check-right-opener.py`) is a line of Colin's: "Yes. You can cut the next cake." breaks Jon's own rule (3 Dec) that right-answer feedback never opens with "Yes". It is Project Claude's draft at fault. The line becomes **"You can cut the next cake."** No ALLOW entry.
+2. **Stage 4 after a right answer still shows no number line, and no whole number is picked out** (fix2-stage4-right). Show the finished line in `show` mode and the right numbers highlighted, as the example does.
+3. **Stage 2 after a right answer shows an empty box** (`x ? [ ]`, fix2-stage2-right). If that is only because the screenshot answered through `ui.answer()`, take it again by typing; either way, once marked the boxes hold the right answer or are gone, never empty, right or wrong.
+4. **Stage 1's example leaves half the card blank** at 1366x650: it has no drawing, so it stays centred in one column.
+The verifier plays these by the page's own controls, and tests what is visible.
+
+**#1353 (RTFQ PR 2).** One failure: Content verifiers 188, `verify-rtfq-game.py` line 161. After the eighth right answer the score is sent, the test starts the next run at once, and the initials box (`mfg-initials-overlay`) then opens over question 1 and takes the click on Next. Not a flake: do not rerun it. In the test, wait for the box and press Skip, as a student would. Also check the page: a student who presses Play again or Next stage quickly on a slow connection could meet the same box in the middle of a question. If so it is shared code (`firebase-leaderboard.js`, every game with a board): write it as a docs/todo.md row with the steps to reproduce, and do not fix it in this PR.
+
 ## 2026-12-29 Project Claude: review at 14:30. Nothing to approve yet; #1353 is Shared, not Medium; #1351's stop stands
 
 **#1353 (RTFQ PR 2, cloud) is Shared tier, not Medium as its body says:** it changes `schools/assets/rtfq-gen.js` (shared code, the bank approved as #1347) and several shared checks (`check-large-screen.py`, `check-levels.py`, `check-theme.py` and others). So it merges only on "#1353 approved", with `merge-pr.py 1353 --await-approval --watch --wait 14400`, not on green. Please correct the tier line in the PR body. Its Gate is still running at fc6bfb59 (3 green, 6 pending), so no approval yet.
