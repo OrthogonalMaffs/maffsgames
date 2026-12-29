@@ -162,6 +162,15 @@ Claim first (Jon's lanes collided twice, 24 Dec 2026): before building a batch, 
 
 What: Jon, 18 Dec 2026, 16:50 (docs/todo.md row SCREEN-READER; canon 7.6.3). The check is in (scripts/check-screen-reader.py, warn list scripts/screen-reader-warn.json). Fix in batches of 5-8 games a Small PR, easiest first (start with the 31 pages that fail (b) or (c), then the live regions), removing each from the warn list; where games share the shape, fix the shared asset once. Limits: no spoken audio added; no visual change except focus outlines where missing; the maths is never simplified. Claim each batch first.
 
+## SCORE-KEY: the leaderboards page says what the ticker's colours mean (lane: home; tier: Small; bundle it with UPDATES-LINES (1); Project Claude, 29 Dec 2026)
+
+What: Jon, 29 Dec 2026, 08:48: nothing on the site explains HIGH SCORE and WEEKLY BEST. A short key at the top of leaderboards/index.html, above the game cards, in the ticker's own look (index.html's `.high-score` yellow and `.weekly-best` blue on the same dark band, so each colour passes contrast), as real text:
+- HIGH SCORE: the best score ever for that game and stage.
+- WEEKLY BEST: the best in the last 7 days, but not the best ever.
+- No badge: a recent score. "best" shows the one to beat.
+Limits: the ticker itself does not change; the colours come from one place if both pages can share them; nothing below the key moves off a phone's first screen more than the key's own height.
+Done when: merged, with an /updates/ line. BIG-FIRST applies: it goes in with other small work.
+
 ## UPDATES-LINES: two lines owed on /updates/ (lane: home; tier: Small)
 
 What: Jon, 15 Dec 2026: changes students and teachers see get a line. (1) Now: a 15 Dec 2026 line for YEAR6-KS3-TAGS (#1081): Probability Pioneer, Like Terms Collector, New Shapes, Shape Shifter and Decimal Detective are now also under KS3. (2) Only after Jon has redeployed the counts Apps Script and the live counts file carries `recent` (the MOST-PLAYED-28D entry in decisions.md): a line dated that day, "Most played on the home page now shows what classes have played in the last 28 days." (1) DONE in #1090 (15 Dec 2026); only (2) remains. Rule for every lane from now: a PR that changes what a student or teacher sees adds its line in the same PR (AGENTS.md).
