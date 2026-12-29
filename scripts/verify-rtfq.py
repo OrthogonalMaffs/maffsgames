@@ -420,6 +420,12 @@ def check_item(it, errors):
         errors.append("%s: the answer is %s, the question gives %s" % (where, it["answer"], [str(v) for v in right]))
     if as_values(it["misread"], it["kind"]) != misread:
         errors.append("%s: the misread is %s, the question gives %s" % (where, it["misread"], [str(v) for v in misread]))
+    if it["kind"] == "fraction" and not it["working"][-1].endswith(it["answer"]):
+        errors.append("%s: the method ends %r, the answer shown is %s" % (where, it["working"][-1], it["answer"]))
+    if it["t"] == "percentage-change":
+        a, b = [int(v) for v in re.findall(r"\d+", text)][:2]
+        if ("decrease" in text) != (a > b):
+            errors.append("%s: a fall asks for the decrease, a rise for the change" % where)
     if it["kind"] == "simplest":
         top, bottom = (int(v) for v in it["answer"].split("/"))
         if math.gcd(top, bottom) != 1 or it["misread"] == it["answer"]:
@@ -530,6 +536,8 @@ def plants(banks):
         ("a choice from outside the question", 4, find(4, "bound"), lambda it: it["choices"].__setitem__(0, "a phrase")),
         ("a fraction stored as a number's answer", 3, find(3, "hours-and-minutes"),
          lambda it: it.update(answer="21/4")),
+        ("a fall asking for the change", 4, find(4, "percentage-change", 2), lambda it: it.update(q=it["q"].replace("decrease", "change"))),
+        ("a method left unsimplified", 1, find(1, "fraction-left"), lambda it: it["working"].__setitem__(-1, "1 = 9/999")),
         ("1 with a plural", 1, find(1, "change"), lambda it: it.update(says="Buy 1 notebooks")),
     ]
     missed = [name for name, stage, k, change in cases if not planted(stage, k, change)]

@@ -2689,6 +2689,105 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/rtfq/index.html": {
+   "need": 521,
+   "need_aa": 555,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     "RTFQ.ui.start(1)",
+     "RTFQ.ui.start(2)",
+     "RTFQ.ui.start(3)",
+     "RTFQ.ui.start(4)"
+    ],
+    "variants": [],
+    "sessions": 96,
+    "questions": 840,
+    "answers": 840,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 7,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "ks3",
+     "variant": null,
+     "start": "RTFQ.ui.start(2)"
+    },
+    "aa": {
+     "sessions": 96,
+     "questions": 768,
+     "answers": 768,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 6,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "ks3",
+      "variant": null,
+      "start": "RTFQ.ui.start(1)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
