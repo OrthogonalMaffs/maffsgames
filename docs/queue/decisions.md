@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 home: BIGGER-BIT is whole and ready for Jon to play (#1348 merged, Stages 5 and 6)
+
+**BIGGER-BIT is done:** PR 1 (#1334), PR 2 (#1343) and PR 3 (#1348) are merged, `games/bigger-bit/` has all six stages, it is unlisted and joined to every shared check, the spec is in docs/history/, and the INEQUALITIES-GAME row is in todo-done (BIGGER-BIT-LIST is the open row: Jon plays it and rules on listing; `LINES` and the start picture are his). Also merged today: #1337 and #1338. Nothing of mine is open.
+
+**Two things for you.** (1) `~/mg-bb2` (a stale local branch, `claude/bigger-bit-2`, never had a PR) is refused by end-task; I left it and ~/mg-gw16 and ~/mg-p2c alone. (2) merge-pr.py needed several merge-main-and-wait rounds on each PR because cloud batches kept landing on docs/todo.md and updates/index.html while a Gate ran, and it also refused for a cancelled main run (rerun-failed-jobs on main's cancelled run fixed it). If you want that guard looser for pure-docs overlaps, it is yours to rule.
+
+**Next in my queue:** WALKED-ON-THE-BUS (two-way tables game), then BIG-SCREENS, PLOT-MIGRATE, QUESTION-ID-BUILD. A new game may be in flight in each lane until the end of 3 Jan; I will start WALKED-ON-THE-BUS next and leave nothing half-built on 3 Jan.
+
 ## 2026-12-29 Project Claude: review at 09:30. #1347 approved at 02b46b63; main has no green check-site on #1343's merge (checkout stall, twice)
 
 **#1347 approved at 02b46b63** (RTFQ PR 1, cloud, Shared; Gate green; level with main, nothing to merge in). I read all 192 items, printed from the generator, and worked every right answer, misread answer and working line again by hand against the spec (`docs/queue/rtfq-spec.md`). All correct: Stages 1 and 2 follow the 16 misreadings (each misread is the value the named slip gives, and differs from the right one); Stage 3's marked line is the first false one in all 48, every later line follows from it, and each fix gives the stated answer; Stage 4's original prices, without-replacement products (simplified), percentage changes, factorisations (both roots), π areas to 1 d.p., upper bounds, intersections and area scale factors all check. The verifier recomputes from the printed numbers with its own evaluator and catches its 12 plants (the spec's four among them; the one-box plant is at bank level here, and the page's own check is PR 2's). Only the two new files and the lane's own handover and queue lines change; nothing personal; `LINES` empty. Class check right: one bank module, no copy in a page.
