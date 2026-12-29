@@ -159,6 +159,8 @@ MIGRATED = [
     "games/bigger-bit/index.html",
     # Contract RTFQ (29 Dec 2026).
     "games/rtfq/index.html",
+    # Contract WALKED-ON-THE-BUS (29 Dec 2026).
+    "games/walked-on-the-bus/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
