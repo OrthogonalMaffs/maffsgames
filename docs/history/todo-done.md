@@ -5404,3 +5404,11 @@ Done 29 Dec 2026 (cloud, CLOUD-RULED 3): tighter spacing in the wrong state on s
 | Item | Detail | Owner |
 |---|---|---|
 | SIX-PS-SHORT-WRONG | **The 6 P's wrong state on short screens (Jon's ruling, 27 Oct 2026): 14 questions at 320 x 568 have Next 1 to 208 px below the fold** (worked lines plus figure taller than the screen: area 5, basic-probability 3, pie-charts 3, percentages-money 2, simultaneous 1). Parked in `KNOWN_FAILURES` in `scripts/sweep-six-ps-wrong.py`, which only shrinks. The working is not shortened. **Later fix:** on short screens in the wrong state, shrink or hide the figure; then delete the entries. NEXT-IN-VIEW (19 Nov 2026, Jon's ruling): the reveal makes Next reachable, but the layout still does not fit; all 14 unchanged; main 150bd66 also has 5 not listed: area 3e3f8fa2, d5fa2c99, 38440508, 20b317e0 (Next 593 / 568), percentages-money 8f2c5cec (583). | cloud lane |
+
+### BOOLEAN-BLITZ-LENGTH
+
+Done 29 Dec 2026 (cloud, CLOUD-RULED 2): 10, 20 or all 42 questions, a board for each ('q10', 'q20', 'level4').
+
+| Item | Detail | Owner |
+|---|---|---|
+| BOOLEAN-BLITZ-LENGTH | **Boolean Blitz: a start-screen choice of 10, 20 or all 42 questions, with one leaderboard per length (SR-22).** After the live-bug fixes. Jon, 9 Nov 2026 (DOCS-BUNDLE). | cloud lane |
