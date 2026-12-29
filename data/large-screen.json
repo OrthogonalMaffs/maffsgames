@@ -2809,6 +2809,105 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/its-all-greek-to-me/index.html": {
+   "need": 554,
+   "need_aa": 659,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "ROUTES in check-large-screen.py",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "level3",
+     "level4",
+     "alevel"
+    ],
+    "starts": [
+     "GREEK.ui.start(1)",
+     "GREEK.ui.start(2)",
+     "GREEK.ui.start(3)"
+    ],
+    "variants": [],
+    "sessions": 108,
+    "questions": 1080,
+    "answers": 1080,
+    "wrong_answers": 0,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 8,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "level4",
+     "variant": null,
+     "start": "GREEK.ui.start(1)"
+    },
+    "aa": {
+     "sessions": 108,
+     "questions": 1080,
+     "answers": 1080,
+     "wrong_answers": 0,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 8,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "level3",
+      "variant": null,
+      "start": "GREEK.ui.start(1)"
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }

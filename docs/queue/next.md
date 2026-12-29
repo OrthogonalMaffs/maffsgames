@@ -187,13 +187,8 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-- ICE-CREAM-GCSE (29 Dec 2026)
+- ITS-ALL-GREEK PR 1 (29 Dec 2026)
 
-
-## ICE-CREAM-GCSE: four more GCSE stages for I Dropped My Ice Cream (lane: cloud; tier: Medium; after RTFQ; Project Claude, 28 Dec 2026)
-
-What: build `docs/queue/ice-cream-gcse-spec.md`, which is the whole brief. The game stays unlisted.
-Done when: merged, main green, and one line in decisions.md says it is ready for Jon to play.
 
 ## ITS-ALL-GREEK: It's All Greek to Me, and the Greek letters page (lane: cloud; tier: Medium, two PRs; after ICE-CREAM-GCSE; Project Claude, 28 Dec 2026)
 

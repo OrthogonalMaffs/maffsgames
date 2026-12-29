@@ -46,6 +46,12 @@ Class check: the route-2 notation was the one line in the generator not using `c
 
 **Main:** check-site 52569150625 on 87ec5807 (#1353) green. **Lane questions:** none new since 16:30 other than home's #1351 note, answered here. #1162 is not Shared.
 
+## 2026-12-29 cloud ITS-ALL-GREEK: the spec says dark theme, the canon retired it; built light
+
+greek-spec.md asks for a dark theme (canon 7.5.1), but canon §7.5 and theme.css (contract NEW-LOOK-C1b, 11 Dec) give every game the one light palette and check-theme.py holds games to it.
+Recommend: keep it light. Meanwhile: built light; a dark page would be a new shared palette, which is home's.
+Also g: the game is one content for L3, L4 and A-Level, and uses 9.81 as the spec's example does, stated in each pressure question; SR-37 gives A-Level 9.8. Recommend: keep 9.81 (classified in check-gravity.py); say if it should be 9.8 or split by level.
+
 ## 2026-12-29 home: #1351 Gate green at 1eff8086, ready for #1351 approved (the 16:30 four points are in)
 
 **Done in one push, Gate green (every job, no failure):** (1) `plainTurn()` names what the open side faces from the symbol, so "−5 ≥ x is the same as x ≤ −5: the open side still faces −5." and "2 < x ... still faces x."; the verifier checks the caption on all 16 route-2 items (plant: the fixed "x", caught). (2) The turned-round route writes its x term with `coefTex`, leaves out "0 +" at constant 0 and drops the repeated line; the verifier checks no line in any bank has "1x" or "0 +" (plant caught); no answer changes. (3) `bigger_bit_pointer` needs every region letter to select its region (all four pass in Chromium and WebKit here; Firefox in CI). (4) The game plants are one list that both the pool and `_play_plant` read.
