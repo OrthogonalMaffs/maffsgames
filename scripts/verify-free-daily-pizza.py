@@ -55,7 +55,9 @@ WHAT IT ASSERTS
               target shown), and with the SDK blocked (no target, no error). The option
               clicked as right is the one whose DISPLAY parses to the Python answer. No
               picture before answering; a wrong answer shows the true statement, the working,
-              the pictures, then Next, in that order, with the options hidden. Leaderboard
+              the pictures, then Next, in that order, with the options hidden; a right one
+              (SR-36, FEEDBACK-TEACHES, 29 Dec 2026) the true statement, the item's own working,
+              then Next, the options hidden (fault: a right answer moving on by itself). Leaderboard
               reads and writes are read from the stub's log: q20, q40 and the day's key, apart.
   Analytics   every event: game_slug, level 'all', mode practice-q20 | practice-q40 | daily |
               stage-sN-q20 / stage-sN-q40,
@@ -996,6 +998,29 @@ async def play(page, by_id, out, tag, policy, n_expected, events_mode, board, st
         ev = await page.evaluate("window.__events.filter(e => e[0] === 'question_answered').slice(-1)[0]")
         if not ev or ev[1].get("correct") is not right:
             out.append("%s q%d (%s): clicking %r was marked %r" % (tag, served, it["id"], labels[idx], ev and ev[1].get("correct")))
+        if right:
+            # SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): a right answer shows the true statement, then the item's own working
+            # (check_working holds it to the item), then waits for Next; the options go.
+            try:
+                await page.wait_for_selector("#feedback .maffs-next", timeout=5000)
+            except Exception:
+                out.append("%s q%d (%s): no Next after a right answer (its working must wait to be read)" % (tag, served, it["id"]))
+                continue
+            why = await page.evaluate("""(id) => {
+              const fb = document.getElementById('feedback'), it = FDP.item(id);
+              const r = fb.querySelector('.fb-right'), w = fb.querySelector('.fb-why'), n = fb.querySelector('.maffs-next-wrap');
+              const pos = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+              const body = w ? w.cloneNode(true) : null; if (body) body.querySelector('.rule').remove();
+              return { have: [!!r, !!w, !!n], order: pos(r, w) && pos(w, n),
+                       same: !!(body && it && body.innerHTML === FDP.mathHtml(it.working)),
+                       optionsShown: getComputedStyle(document.getElementById('options')).display !== 'none' }; }""", it["id"])
+            if not all(why["have"]) or not why["order"]:
+                out.append("%s q%d (%s): right-answer screen is not the statement, its working, Next %r" % (tag, served, it["id"], why["have"]))
+            elif not why["same"]:
+                out.append("%s q%d (%s): right-answer screen shows a working that is not the item's" % (tag, served, it["id"]))
+            if why["optionsShown"]:
+                out.append("%s q%d (%s): the options stay on screen after a right answer" % (tag, served, it["id"]))
+            await page.click("#feedback .maffs-next")
         if not right:
             await page.wait_for_selector("#feedback .maffs-next", timeout=5000)
             order = await page.evaluate("""() => {
@@ -1334,6 +1359,8 @@ FAULTS = [
      "ui", "(() => { const o = FDP.promptHtml; FDP.promptHtml = it => o(it) + FDP.pictureHtml(it); })()"),
     ("a fraction written with a slash (options shown as plain text)",
      "ui", "(() => { FDP.optionHtml = o => o.text; })()"),
+    ("a right answer moving on by itself (no Next)",
+     "right", "(() => { const o = MaffsNext.wrong; MaffsNext.wrong = (opts) => { if (opts.floorMs !== undefined) { setTimeout(opts.onAdvance, 50); return { advance() {} }; } return o(opts); }; })()"),
     ("a single-stage practice run submits to practice-q20",
      "stage", "(() => { FDP.boardFor = (m, st, n, d) => m === 'daily' ? 'daily-' + d : 'practice-q' + n; })()"),
 ]
@@ -1347,6 +1374,10 @@ async def selftest_fault(browser, by_id, name, kind, patch):
         await page.evaluate(patch)
         if kind in ("static", "sweep"):
             found, _, _, _, _ = await collect_static(page, n_dates=40, sweep=500 if kind == "sweep" else 0)
+        elif kind == "right":
+            await page.evaluate(SUBMITS_JS)
+            await start_practice(page, 1, 20)
+            await play(page, by_id, found, "fault", lambda i: True, 20, "stage-s1-q20", None)
         elif kind == "stage":
             await page.evaluate(SUBMITS_JS)
             await start_practice(page, 1, 20)

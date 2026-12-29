@@ -123,7 +123,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 /* ---- Phone layout (canon §7.6.1, the phone rule) ----
    On a wrong answer the reason to read and the Next control both sit above the fold.
    1. The four options cannot be used while the feedback shows, so they go and the feedback
-      takes their space. Wrong answers only: a right answer shows one line for a moment.
+      takes their space. A right answer too, since SR-36 (29 Dec 2026): it shows its working and waits for Next.
    2. There is no secondary panel during play to collapse; the HUD is one line, and on narrow
       screens the stage label goes while the feedback shows (the true statement restates the
       question). Fractions are never shrunk to make room (Jon: stacked, and big enough to read).
@@ -947,7 +947,6 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
   'use strict';
   var FDP = window.FDP;
   var SLUG = FDP.SLUG;
-  var CORRECT_DELAY = 900;
   var STAGE_NAME = { 1: 'Stage 1 · Benchmarks', 2: 'Stage 2 · Wider set', 3: 'Stage 3 · Of an amount', 4: 'Stage 4 · Out of' };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1097,8 +1096,12 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
       score += FDP.scoreFor(secs, true);
       $('hudScore').textContent = score;
       btn.classList.add('correct');
-      $('feedback').innerHTML = '<div class="fb-right">✓ ' + FDP.mathHtml(item.equation) + '</div>';
-      MaffsLock.timer(advanceFor(runId), CORRECT_DELAY);
+      // SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): a right answer shows why too, the item's own working, so it waits for Next
+      // (canon 7.6: it shows something new), on a short floor, since it is only read. The options go, as on a wrong answer.
+      $('qcard').classList.add('fb-open');
+      $('feedback').innerHTML = '<div class="fb-right">✓ ' + FDP.mathHtml(item.equation) + '</div>' +
+        '<div class="fb-work fb-why"><span class="rule">Why</span>' + FDP.mathHtml(item.working) + '</div>';
+      MaffsNext.wrong({ mount: $('feedback'), onAdvance: advanceFor(runId), floorMs: 600 });
     } else {
       missed.push(item.id);
       showWrong(chosen);
