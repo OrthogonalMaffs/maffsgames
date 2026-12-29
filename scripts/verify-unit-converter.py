@@ -320,6 +320,12 @@ SWEEP = """(groups) => {
       const right = b.classList.contains('correct') && !b.classList.contains('wrong');
       const wrong = b.classList.contains('wrong');
       item.options.push([v, right, wrong]);
+      if (right) {
+        item.rightSteps = [...document.querySelectorAll('#solution .step')].map(s => s.textContent);
+        item.rightShown = document.getElementById('solution').checkVisibility();
+        item.rightNext = !!document.querySelector('#solution .maffs-next');
+        item.rightMc = !!document.querySelector('#solution .misconception');
+      }
       if (wrong && !item.steps) {
         item.steps = [...document.querySelectorAll('#solution .step')].map(s => s.textContent);
         item.mc = (document.querySelector('#solution .misconception') || {}).textContent || '';
@@ -391,6 +397,13 @@ def check_display(rep, page, bank):
                                                                             else 'nothing', 'right' if want else 'wrong'))
         if it.get('steps') is not None and it['steps'] != [fmt(s) for s in q.get('s', [])]:
             rep[('t4-006', where)].append('worked steps shown as %s' % it['steps'])
+        # SR-36 (FEEDBACK-TEACHES): a right answer shows the item's own working, without a tap, and waits on Next.
+        if not q.get('s') or it.get('rightSteps') != [fmt(s) for s in q['s']] or not it.get('rightShown'):
+            rep[('SR-36', where)].append('answered right: the working shown is %s' % it.get('rightSteps'))
+        if not it.get('rightNext'):
+            rep[('SR-36', where)].append('answered right: no Next (the working waits to be read)')
+        if it.get('rightMc'):
+            rep[('SR-36', where)].append('answered right: the misconception warning is shown')
         for text in [it['prompt'], it['context'], it.get('visible') or ''] + [t for _, t in it['shown']]:
             for b in bare_thousands(text):
                 rep[('t4-006', where)].append('%s shown without commas' % b)
@@ -472,6 +485,9 @@ def check_level(rep, browser, base, src):
             page.evaluate("() => { startGame(); pool = pool.slice(0, 1); }")
             page.evaluate("() => { const k = currentQ.c; [...document.querySelectorAll('#options .opt-btn')]"
                           ".find(b => b.dataset.val === k).click(); }")
+            page.wait_for_function("(sel) => { const b = document.querySelector(sel); return b && !b.disabled; }",
+                                   arg=NEXT)
+            page.click(NEXT)
             page.wait_for_function("document.getElementById('results').classList.contains('active')", timeout=5000)
             sent = page.evaluate("""() => ({started: (__ev.find(e => e[0] === 'game_started') || [0, {}])[1].level,
               sub: __sub.map(s => s[1])})""")
@@ -512,11 +528,10 @@ def play_session(page, pattern, wait_ms):
         page.evaluate("(ms) => { window.__skew += ms; }", wait_ms)
         page.evaluate("""(r) => { const k = currentQ.c; [...document.querySelectorAll('#options .opt-btn')]
           .find(b => r ? b.dataset.val === k : b.dataset.val !== k).click(); }""", right)
-        if not right:
-            page.wait_for_selector(NEXT)
-            page.wait_for_function("(sel) => { const b = document.querySelector(sel); return b && !b.disabled; }",
-                                   arg=NEXT)
-            page.click(NEXT)
+        page.wait_for_selector(NEXT)
+        page.wait_for_function("(sel) => { const b = document.querySelector(sel); return b && !b.disabled; }",
+                               arg=NEXT)
+        page.click(NEXT)
     page.wait_for_function("document.getElementById('results').classList.contains('active')")
     return page.evaluate("() => ({score: score, correct: correctN})")
 
@@ -661,6 +676,8 @@ PLANTS = [
      "A hectare is a square 100 m by 100 m. Convert 1 hectare to m²", "Convert 1 hectare to m²"),
     ('a wrong key (60 mph keyed 26.9 m/s)', 'key', ('bank',),
      "c:'26.8 m/s',d:['60 m/s'", "c:'26.9 m/s',d:['60 m/s'"),
+    ('SR-36: a right answer moving on by itself', 'SR-36', ('display',),
+     "updateHUD();showExplain(q,true)}", "updateHUD();MaffsLock.timer(nextQ,1000)}"),
     ('the calculator not mounted', 'calculator', ('phone',),
      "if(window.MaffsCalc)MaffsCalc.mount(", "if(false)MaffsCalc.mount("),
 ]
