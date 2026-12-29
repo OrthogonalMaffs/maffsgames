@@ -336,6 +336,28 @@ def ctx_for(key):
     return F[key][1] + '.'
 
 
+def a_level(item):
+    """SR-37: A-Level takes g = 9.8, every other level 9.81. The same question with the same given values, worked at 9.8."""
+    if item['f'] != 'pressure':
+        return item
+    v_ = item['values']
+    if item['stage'] == 1:
+        z = v_['rho'] * 9.8 * v_['h']
+    else:
+        other = 'h' if item['find'] == 'rho' else 'rho'
+        z = v_['P'] / (9.8 * v_[other])
+    assert not near_boundary(z), 'choose another seed: %s sits on a rounding boundary at 9.8' % item['id']
+    a = sig3(z)
+    slips = [dict(s, v=sig3(1 / z)) if s['line'] == 'The fraction is upside down.' else s for s in item['slips']]
+    al = {'prompt': item['prompt'].replace('g = 9.81 m/s²', 'g = 9.8 m/s²'), 'answer': a, 'slips': slips}
+    assert al['prompt'] != item['prompt']
+    if item['sub']:
+        al['sub'] = item['sub'].replace(r'\times 9.81 ', r'\times 9.8 ')
+        assert al['sub'] != item['sub']
+    item['al'] = al
+    return item
+
+
 def make_two(key, target, n):
     right, expr, wrong = options((key, target))
     opts = [{'val': 'right', 'tex': right, 'expr': expr, 'line': ''}]
@@ -361,17 +383,23 @@ def bank():
         it['subject'] = '%s = %s' % (T[t], options((k, t))[0])
         three.append(it)
     assert len({it['prompt'] for it in one + three}) == 96, 'a repeated question'
-    return one + two + three
+    return [a_level(i) if i['stage'] != 2 else i for i in one] + two + [a_level(i) for i in three]
 
 
 if __name__ == '__main__':
     items = bank()
+    # the A-Level forms live apart, so each block of the page states one g (scripts/check-gravity.py, BANKS)
+    al = {it['id']: it.pop('al') for it in items if 'al' in it}
     text = ',\n'.join('      ' + json.dumps(it, ensure_ascii=False, separators=(',', ':')) for it in items)
+    al_text = ',\n'.join('      %s:%s' % (json.dumps(k), json.dumps(v, ensure_ascii=False, separators=(',', ':'))) for k, v in al.items())
     if '--write' in sys.argv:
         s = open(PAGE, encoding='utf-8').read()
         a = s.index('var BANK = [') + len('var BANK = [')
         b = s.index('\n  ];', a)
-        open(PAGE, 'w', encoding='utf-8').write(s[:a] + '\n' + text + s[b:])
+        s = s[:a] + '\n' + text + s[b:]
+        a = s.index('var BANK_ALEVEL = {') + len('var BANK_ALEVEL = {')
+        b = s.index('\n  };', a)
+        open(PAGE, 'w', encoding='utf-8').write(s[:a] + '\n' + al_text + s[b:])
         print('wrote', len(items))
     else:
         print(text)

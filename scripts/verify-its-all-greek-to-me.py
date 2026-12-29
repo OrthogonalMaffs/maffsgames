@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: It's All Greek to Me (answers and options recomputed with SymPy; every stage played; slips, 3 s.f. messages, one board submission; planted faults caught) |
-# ci-deps: games/its-all-greek-to-me/ tools/its-all-greek-to-me/ schools/assets/answer.js schools/assets/firebase-leaderboard.js schools/assets/keypad.js schools/assets/next-control.js
+# ci-deps: greek-letters/index.html games/its-all-greek-to-me/ tools/its-all-greek-to-me/ schools/assets/answer.js schools/assets/firebase-leaderboard.js schools/assets/keypad.js schools/assets/next-control.js
 r"""Independent verification of games/its-all-greek-to-me/ (docs/queue/greek-spec.md, PR 1).
 
 Nothing is trusted from tools/its-all-greek-to-me/bank.py: the formulas below are written here from the spec, each answer is
@@ -124,7 +124,14 @@ def sig3(x):
 
 def bank_of(html):
     block = re.search(r'var BANK = \[\n(.*?)\n  \];', html, re.S).group(1)
-    return [json.loads(ln.strip().rstrip(',')) for ln in block.split('\n')]
+    items = [json.loads(ln.strip().rstrip(',')) for ln in block.split('\n')]
+    # the A-Level forms, held apart in the page
+    al = re.search(r'var BANK_ALEVEL = \{\n(.*?)\n  \};', html, re.S)
+    forms = json.loads('{%s}' % al.group(1)) if al else {}
+    for q in items:
+        if q['id'] in forms:
+            q['al'] = forms[q['id']]
+    return items
 
 
 def solved(key, target, cache={}):
@@ -151,7 +158,7 @@ def stated(q, name, value):
 def slip_value(line, q, expr, env, ans):
     """What a student making the named mistake would get, worked here; None if the line is not one of the named slips."""
     if line.startswith('Change the units first'):
-        return float(sp.N(expr.subs(dict((S[n_], x_) for n_, x_ in q['values'].items()), simultaneous=True).subs(g, g_val)))
+        return float(sp.N(expr.subs(dict((S[n_], x_) for n_, x_ in q['values'].items()), simultaneous=True).subs(g, env[g])))
     if line.startswith('Square it'):
         # in the units as written (cm and cm² go together)
         if q['f'] == 'centa':
@@ -186,7 +193,15 @@ def check_bank(html, out):
         out.append('an id is used twice')
     if len(set(q['prompt'] for q in B_)) != len(B_):
         out.append('a question is asked twice')
+    # SR-37: a pressure question has an A-Level form at g = 9.8; every form is recomputed with its own g
+    extra = []
     for q in B_:
+        if q['f'] == 'pressure' and q['stage'] != 2:
+            if 'al' not in q or 'g = 9.81 m' not in q['prompt'] or 'g = 9.8 m' not in q['al'].get('prompt', ''):
+                out.append('%s: no A-Level form at g = 9.8 beside its 9.81 form' % q['id'])
+            else:
+                extra.append(dict(dict(q, **q['al']), id=q['id'] + '@alevel', _g=9.8))
+    for q in B_ + extra:
         iid, key = q['id'], q['f']
         lhs, rhs = EQ[key]
         shown_rhs = q['tex'].split('=', 1)[1]
@@ -230,7 +245,7 @@ def check_bank(html, out):
         else:
             expr = solved(key, find)
         env = dict((S[n_], val) for n_, val in si.items())
-        env[g] = g_val
+        env[g] = q.get('_g', g_val)
         missing = expr.free_symbols - set(env)
         if missing:
             out.append('%s: no value for %s' % (iid, sorted(map(str, missing))))
@@ -259,6 +274,70 @@ def check_bank(html, out):
             if val is not None and not lo * 0.98 <= val <= hi * 1.02:
                 out.append('%s: %s = %s is not a real material (%s to %s)' % (iid, name, val, lo, hi))
     return len(B_)
+
+
+# The spec's glossary, typed again here: letter -> the TeX of each formula, in order. "|B" marks Beyond.
+GLOSSARY = {
+    'alpha': [r'\omega = \omega_0 + \alpha t', r'\Delta L = \alpha L_0 \Delta T'],
+    'beta': [r'I_C = \beta I_B', r'\beta = P(\text{Type II error})|B'],
+    'gamma': [r'\tau = G\gamma', r'\gamma = \dfrac{1}{\sqrt{1 - v^2/c^2}}|B'],
+    'delta': [r'\Delta = b^2 - 4ac', r'\delta y \approx \dfrac{dy}{dx}\,\delta x'],
+    'epsilon': [r'\varepsilon = \dfrac{\Delta L}{L}', r'E = \dfrac{\sigma}{\varepsilon}', r'C = \dfrac{\varepsilon A}{d}'],
+    'zeta': [r"x'' + 2\zeta\omega_n x' + \omega_n^2 x = 0", r'\zeta(2) = \dfrac{\pi^2}{6}|B'],
+    'eta': [r'\eta = \dfrac{\text{useful output}}{\text{input}} \times 100\%'],
+    'theta': [r's = r\theta', r'A = \tfrac{1}{2}r^2\theta', r'\sin^2(\theta) + \cos^2(\theta) = 1'],
+    'iota': [], 'kappa': [], 'xi': [], 'omicron': [], 'upsilon': [],
+    'lambda': [r'v = f\lambda', r'N = N_0 e^{-\lambda t}', r'P(X = r) = \dfrac{e^{-\lambda}\lambda^r}{r!}', r'Av = \lambda v'],
+    'mu': [r'F \le \mu R', r'X \sim N(\mu, \sigma^2)'],
+    'nu': [r'E = h\nu|B'],
+    'pi': [r'C = 2\pi r', r'A = \pi r^2', r'e^{i\pi} + 1 = 0|B'],
+    'rho': [r'\rho = \dfrac{m}{V}', r'P = \rho g h', r'R = \dfrac{\rho L}{A}'],
+    'sigma': [r'\sigma = \dfrac{F}{A}', r'\sigma', r'\sum_{r=1}^{n} r = \dfrac{n(n+1)}{2}', r'P = \sigma A T^4|B'],
+    'tau': [r'\tau = Fr', r'\tau = RC', r'V = V_0 e^{-t/\tau}'],
+    'phi': [r'\Phi = BA', r'\Phi(z)', r'\varphi = \dfrac{1 + \sqrt{5}}{2}|B'],
+    'chi': [r'\chi^2 = \sum \dfrac{(O - E)^2}{E}'],
+    'psi': [r'i\hbar\,\dfrac{\partial\psi}{\partial t} = \hat{H}\psi|B'],
+    'omega': [r'\omega = 2\pi f', r'v = r\omega', r'a = r\omega^2', r'\Omega'],
+    'differential-equations': [r'\dfrac{dN}{dt} = -\lambda N', r'\dfrac{dV}{dt} = -\dfrac{V}{RC}', r'\dfrac{d^2x}{dt^2} = -\omega^2 x',
+        r"x'' + 2\zeta\omega_n x' + \omega_n^2 x = 0", r'\dfrac{\partial u}{\partial t} = \alpha \dfrac{\partial^2 u}{\partial x^2}|B',
+        r'\nabla^2 \varphi = 0|B', r'\rho\left(\dfrac{\partial \mathbf{u}}{\partial t} + (\mathbf{u}\cdot\nabla)\mathbf{u}\right) = -\nabla p + \mu\nabla^2\mathbf{u},\quad \nabla\cdot\mathbf{u} = 0|B',
+        r'i\hbar\,\dfrac{\partial\psi}{\partial t} = \hat{H}\psi|B'],
+}
+# The plain text search engines read starts with the same Greek letter or symbol as the formula sets.
+GLYPHS = {r'\alpha': 'α', r'\beta': 'β', r'\gamma': 'γ', r'\Delta': 'Δ', r'\delta': 'δ', r'\varepsilon': 'ε', r'\zeta': 'ζ', r'\eta': 'η',
+          r'\theta': 'θ', r'\lambda': 'λ', r'\mu': 'μ', r'\nu': 'ν', r'\pi': 'π', r'\rho': 'ρ', r'\sigma': 'σ', r'\tau': 'τ', r'\Phi': 'Φ',
+          r'\varphi': 'φ', r'\chi': 'χ', r'\psi': 'ψ', r'\omega': 'ω', r'\Omega': 'Ω', r'\nabla': '∇', r'\partial': '∂'}
+GPAGE = os.path.join(bc.ROOT, 'greek-letters', 'index.html')
+
+
+def check_glossary(page, game, out):
+    import html as H
+    secs = dict(re.findall(r'<section id="([a-z-]+)">(.*?)</section>', page, re.S))
+    if sorted(secs) != sorted(GLOSSARY):
+        out.append('glossary: the sections are %s' % sorted(set(secs) ^ set(GLOSSARY)))
+        return 0
+    total = 0
+    for name, want in GLOSSARY.items():
+        got = re.findall(r'<li><span class="f" data-tex="([^"]*)">([^<]*)</span>.*?<span class="tag (\w+)">', secs[name], re.S)
+        texs = [H.unescape(t) + ('|B' if tag == 'beyond' else '') for t, _, tag in got]
+        if texs != want:
+            out.append('glossary #%s: formulas differ: %s' % (name, sorted(set(texs) ^ set(want)) or 'order'))
+        for t, plain, _ in got:
+            t, plain = H.unescape(t), H.unescape(plain)
+            for macro, glyph in GLYPHS.items():
+                if re.search(re.escape(macro) + r'(?![A-Za-z])', t) and glyph not in plain:
+                    out.append('glossary #%s: the plain text %r has no %s' % (name, plain, glyph))
+        total += len(got)
+    # the game's panels show only formulas the page has, each under the same letter
+    for name, body in re.findall(r'^    (\w+): \[(\[.*\])\],?$', game, re.M):
+        page_set = [w_.replace('|B', '') for w_ in GLOSSARY[name]]
+        for t in re.findall(r"\['((?:[^'\\]|\\.)*)'|\[\"((?:[^\"\\]|\\.)*)\"", body):
+            tex_ = (t[0] or t[1]).replace('\\\\', '\\')
+            if tex_ not in page_set:
+                out.append('game panel %s: %s is not on the glossary page' % (name, tex_))
+    if 'href="/games/its-all-greek-to-me/"' not in page or 'href="/greek-letters/#\' + name' not in game:
+        out.append('the game and the page do not link each other')
+    return total
 
 
 def check_play(out, src, quick):
@@ -338,6 +417,24 @@ def check_play(out, src, quick):
                     want = 'right' if o['val'] == 'right' else 'wrong'
                     if got['mark'] != want or (o['line'] and got['why'].strip() != o['line']):
                         out.append('%s: option %s marked %s with %r' % (q['id'], o['val'], got['mark'], got['why']))
+            # SR-37: the A-Level route asks the same pressure questions at g = 9.8
+            pg.goto(base + URL + '?level=alevel')
+            pg.wait_for_function('!!window.GREEK')
+            for q in [x for x in B_ if x.get('al')]:
+                pg.evaluate('(i) => GREEK.ui.load(i)', q['id'])
+                if 'g = 9.8 m' not in pg.evaluate('GREEK.ui.question().prompt'):
+                    out.append('%s: the A-Level route does not say g = 9.8' % q['id'])
+                pg.locator('#work input').fill('%d' % q['al']['answer'] if q['al']['answer'] == int(q['al']['answer']) else repr(q['al']['answer']))
+                pg.locator('#checkBtn').click()
+                if pg.evaluate(read)['mark'] != 'right':
+                    out.append('%s: the A-Level answer %s is not marked right' % (q['id'], q['al']['answer']))
+            pg.evaluate('GREEK.ui.stage()')
+            pg.goto(base + URL + '?level=alevel')
+            pg.wait_for_function('!!window.GREEK')
+            pg.locator('.stage-btn[data-stage="1"]').click()
+            pg.locator('#stepBtn').click()
+            if '9.8 m' not in pg.locator('#work').inner_text() or '9.81' in pg.locator('#work').inner_text():
+                out.append('the A-Level worked example does not use g = 9.8')
             # every stage played: the worked example, ten questions, one submission
             for st in (1, 2, 3):
                 pg.goto(base + URL)
@@ -380,14 +477,40 @@ PLANTS = [
 ]
 
 
+def al_plant(html):
+    """An A-Level pressure item answered with g = 9.81."""
+    for q in bank_of(html):
+        a_ = q.get('al', {}).get('answer')
+        if a_ is not None and q['answer'] != a_:
+            line = next(ln for ln in html.split('\n') if ln.strip().startswith('"%s":{' % q['id']))
+            return html.replace(line, line.replace('"answer":%s' % a_, '"answer":%s' % q['answer'], 1), 1), q['id']
+    return None, None
+
+
 def main():
     html = open(PAGE, encoding='utf-8').read()
     out = []
     items = check_bank(html, out)
     print('%s: %d items; every answer and option recomputed' % (SLUG, items))
+    gpage = open(GPAGE, encoding='utf-8').read()
+    print('greek-letters: %d formulas match the list' % check_glossary(gpage, html, out))
+    changed = []
+    check_glossary(gpage.replace('data-tex="v = f\\lambda"', 'data-tex="v = f/\\lambda"', 1), html, changed)
+    if not any('#lambda' in c_ for c_ in changed):
+        out.append('self-test: a changed glossary formula was not caught')
+    else:
+        print('  self-test %-34s caught' % 'a glossary formula changed')
     n = check_play(out, html, False)
     print('%s: %d typed entries marked, every option clicked, three stages played' % (SLUG, n))
     caught = 0
+    planted, pid = al_plant(html)
+    got = []
+    if planted:
+        check_bank(planted, got)
+    hit = bool(planted) and any(g_.startswith(pid + '@alevel: answer') for g_ in got)
+    print('  self-test %-34s %s' % ('an A-Level item at g = 9.81', 'caught' if hit else '*** MISSED *** %s' % got[:2]))
+    if not hit:
+        out.append('self-test: an A-Level item at 9.81 was not caught')
     for what, old, new, want in PLANTS:
         if old not in html:
             out.append('self-test: stale plant %r' % what)
