@@ -49,7 +49,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 .opt-btn.correct{border-color:var(--primary);background:var(--primary-tint);animation:pop .3s}
 .opt-btn.wrong{border-color:var(--wrong);background:var(--wrong-tint);animation:shake .3s}
 .opt-btn.reveal{border-color:var(--primary);opacity:.7}.opt-btn.disabled{pointer-events:none;opacity:.5}
-/* Worked solution on a wrong answer (SEQ-SOLVER-WORKED): the house "How it goes" list, under the options, before Next */
+/* Worked solution after every answer (SEQ-SOLVER-WORKED; SR-36, FEEDBACK-TEACHES): the house "How it goes" list, under the options, before Next */
 .worked-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.6rem .8rem;margin:-.4rem 0 .8rem;text-align:left}
 .worked-box[hidden]{display:none}
 .worked-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
@@ -386,10 +386,12 @@ function handle(btn,q){
   else{btn.classList.add('wrong');streak=0;pip('fail')}
   mfg('question_answered',{game_slug:'sequence-solver',level:level,correct:ok,question_index:qIdx+1,question_text:[q.seq,q.q,q.ask].filter(Boolean).join(' | ')});   // which question, from the bank (QUESTION-ID): analytics.js sends only its hash
   document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
-  // canon 7.6: a right answer moves on briskly; a wrong one leaves the right answer shown until Next.
-  if(ok)MaffsLock.timer(adv,1000);else{showWorked(q);MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv})}
+  // SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): every answer shows how it goes, a right one too; so a right answer waits for Next
+  // as a wrong one does (canon 7.6: it shows something new), on a short floor, since it is only read.
+  showWorked(q);
+  if(ok)MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,floorMs:600});else MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv})
 }
-// A wrong answer: the right option is marked, then its worked solution, then Next (canon 7.6: something worth reading).
+// Every answer: the right option is marked, then its worked solution, then Next (canon 7.6: something worth reading; SR-36).
 function showWorked(q){const w=document.getElementById('worked');w.innerHTML='<div class="worked-h">How it goes</div><ol class="worked">'+q.worked.map(l=>'<li>'+MaffsText.html(l)+'</li>').join('')+'</ol>';w.hidden=false;document.getElementById('game').classList.add('fb-open')}
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}

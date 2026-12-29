@@ -23,16 +23,16 @@ items since SEQ-SOLVER-FIXES (Jon, 3 Nov 2026; sequence-solver-rr-002), each sti
 The clock follows the Hidden Count-Up policy (timer-policy.md; Jon, 3 Nov 2026, rr-001), checked in Chromium on a
 stubbed Date.now: the game screen does not change as time passes and has no Time label; every right answer scores
 the same however long it took (1 s or 90 s); the results screen shows the total answering time.
-Every item carries a worked solution (SEQ-SOLVER-WORKED, Jon, 3 Nov 2026), 1 to 3 steps, shown on a wrong answer under
-the options and before Next. check_worked() reads it against the item, not the game's code: each "a = b = c" in its
+Every item carries a worked solution (SEQ-SOLVER-WORKED, Jon, 3 Nov 2026), 1 to 3 steps, shown after every answer (a wrong
+one since 3 Nov 2026, a right one since SR-36, FEEDBACK-TEACHES, 29 Dec 2026) under the options and before Next. check_worked() reads it against the item, not the game's code: each "a = b = c" in its
 maths is one value; the last step states the key (and a numeric key is its last number); a difference ("go up by"),
 ratio ("multiplied by", "divided by", "common ratio is"), second difference or list of differences it states is
-recomputed from the item's own terms. In Chromium a wrong answer shows the right option, then the worked solution, then
-Next; a right answer shows none. The phone rule (canon 7.6.1) is measured on every wrong answer to every item.
+recomputed from the item's own terms. In Chromium every answer, right or wrong, shows the right option, then the worked
+solution, then Next (a right one waits for Next too: canon 7.6). The phone rule (canon 7.6.1) is measured on every wrong answer to every item.
 A self-test plants r-001 back (0.999... beside 1), the B11 pair, gcse[44]'s old untyped ask ('Fill in the gaps'),
 a negative ratio at GCSE, the HUD clock, a time multiplier in the score, a results line without the time, a missing
-worked field, a last step that contradicts the key, a wrong difference, the worked solution not shown, and the phone
-layout undone; each must FAIL naming its item.
+worked field, a last step that contradicts the key, a wrong difference, the worked solution not shown, a right answer that
+moves on by itself, and the phone layout undone; each must FAIL naming its item.
 
     python scripts/verify-sequence-solver.py [--no-selftest] [--against FILE]
 """
@@ -706,15 +706,14 @@ SWEEP_JS = r"""() => {
       btn.click();
       const right = btn.classList.contains('correct');
       if (right !== (pick === q.correct)) out.push([lv, i, pick, right ? 'marked right' : 'marked wrong']);
-      // SEQ-SOLVER-WORKED: a wrong answer shows the right option, then the worked solution, then Next; a right one shows none
+      // SEQ-SOLVER-WORKED, and SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): every answer, right or wrong, shows the right option,
+      // then the worked solution, then Next
       const wk = document.getElementById('worked'), nx = document.querySelector('#nextMount button');
-      if (pick === q.correct) {
-        if (!wk.hidden) out.push([lv, i, pick, 'a worked solution shown on a right answer']);
-      } else if (wk.hidden || wk.querySelectorAll('li').length !== (q.worked || []).length) {
-        out.push([lv, i, pick, 'no worked solution on screen after a wrong answer']);
+      if (wk.hidden || wk.querySelectorAll('li').length !== (q.worked || []).length) {
+        out.push([lv, i, pick, 'no worked solution on screen after a ' + (pick === q.correct ? 'right' : 'wrong') + ' answer']);
       } else {
         const key = document.querySelector('#options .opt-btn.correct').getBoundingClientRect(), wb = wk.getBoundingClientRect();
-        if (!nx) out.push([lv, i, pick, 'no Next after a wrong answer']);
+        if (!nx) out.push([lv, i, pick, 'no Next after a ' + (pick === q.correct ? 'right' : 'wrong') + ' answer']);
         else if (!(key.bottom <= wb.top + 1 && wb.bottom <= nx.getBoundingClientRect().top + 1))
           out.push([lv, i, pick, 'the order on screen is not: the right option, the worked solution, Next']);
         if (/\\/.test(vis(wk))) out.push([lv, i, pick, 'raw TeX in the worked solution: ' + vis(wk)]);
@@ -751,7 +750,10 @@ TIME_JS = r"""async () => {
     if (!btn) { out.push(['score', 'question ' + (i + 1) + ': the key is not on screen']); return out; }
     btn.click();
     gains.push(score - was);
+    // The worked solution, shown after every answer since SR-36, may say "each time" ("goes up by 2 each time"): not a clock.
+    const wk = document.getElementById('worked'), wkWas = wk.hidden; wk.hidden = true;
     if (/time/i.test(seen(game))) out.push(['clock', 'question ' + (i + 1) + ': the game screen mentions time: ' + seen(game).replace(/\s+/g, ' ').slice(0, 80)]);
+    wk.hidden = wkWas;
     adv();
   }
   if (new Set(gains).size !== 1 || gains[0] <= 0)
@@ -887,7 +889,9 @@ PLANTS = [
     ('ks3[1]', 'WORKED: last step contradicts the key', [("So the next term is \\\\(20 + 5 = 25\\\\).", "So the next term is \\\\(20 + 6 = 26\\\\).")]),
     ('ks3[2]', 'WORKED: a wrong difference', [("'The terms go up by 4 each time.','So the next term is \\\\(15 + 4 = 19\\\\).'",
                                               "'The terms go up by 3 each time.','So the next term is \\\\(15 + 4 = 19\\\\).'")]),
-    ('ks3[0]', 'WORKED: not shown on a wrong answer', [("else{showWorked(q);MaffsNext.wrong(", "else{MaffsNext.wrong(")]),
+    ('ks3[0]', 'WORKED: not shown on an answer', [("  showWorked(q);\n  if(ok)MaffsNext", "  if(ok)MaffsNext")]),
+    ('ks3[0]', 'SR-36: a right answer moves on by itself', [("if(ok)MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,floorMs:600});",
+     "if(ok)MaffsLock.timer(adv,1000);")]),
     # The whole phone block off (its media query made to match nothing), not one rule of it: the shared exit control (EXIT-CONTROL) moves the
     # back link into the HUD and frees a row, so undoing the options rule alone no longer pushes Next below the fold at 320 x 568.
     ('fit', 'WORKED: the phone rule undone', [("@media (max-width:600px),(max-height:740px){\n  #game.fb-open .hud{", "@media (max-width:1px) and (min-width:2px){\n  #game.fb-open .hud{")], True),

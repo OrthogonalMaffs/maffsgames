@@ -33,7 +33,9 @@ The bank is read from the page source (esprima), never from a copy. For every qu
     stripped; where the answer is an unknown it is replaced by the item's key: x, y, OP, AB or d, per
     UNKNOWNS); a lone capital letter in a chain names the angle being found (item 34's C and D).
     In Chromium, every item answered wrong with every wrong option shows its lines in the card titled
-    "Why", before Next, both copies alike; a right answer shows none. At each size in LAYOUT_SIZES,
+    "Why", before Next, both copies alike; a right answer shows the card too, and Next (SR-36, FEEDBACK-TEACHES,
+    29 Dec 2026). Every answer, right or wrong, shows the first line of the item's working under the mark,
+    without a tap (SR-36 ruling 3). At each size in LAYOUT_SIZES,
     normal and Aa, every item answered wrong in each of its three option pairings: with the open card,
     Next's bottom in page coordinates is within the fold (the viewport less the fixed footer); with the
     collapsed card, Next ends exactly where it ends with no card (Surd Simplifier's no-height rule).
@@ -709,6 +711,12 @@ SWEEP_JS = r"""() => {
       const shown = cards.filter(c => getComputedStyle(c).display !== 'none');
       const want = (WORKING[i + 1] || []).length;
       const next = document.querySelector('#nextMount .maffs-next');
+      // SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): every answer shows the first line of the item's working under the mark,
+      // without a tap, rendered as the card renders it.
+      const why = document.querySelector('#feedback .fb-why'), first = (WORKING[i + 1] || [])[0];
+      const side = pick === q.correct ? 'answered right' : 'answered wrong';
+      if (!first || !why || why.textContent !== workLine(first).textContent)
+        out.push([i + 1, pick, side + ': the reason under the mark is ' + (why ? JSON.stringify(why.textContent) : 'missing')]);
       if (pick !== q.correct) {
         const box = shown[0];
         const got = box ? box.querySelectorAll('.wl').length : 0;
@@ -726,7 +734,13 @@ SWEEP_JS = r"""() => {
         if (!next) out.push([i + 1, pick, 'answered wrong: no Next']);
         else if (box && !(box.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING))
           out.push([i + 1, pick, 'answered wrong: the card comes after Next (canon 7.6.1: feedback above Next)']);
-      } else if (shown.length) out.push([i + 1, pick, 'answered right: the card is shown']);
+      } else {
+        if (shown.length !== 1 || shown[0].querySelectorAll('.wl').length !== want)
+          out.push([i + 1, pick, 'answered right: ' + shown.length + ' cards show, expected the one with every line']);
+        if (document.getElementById('feedback').textContent.startsWith('The answer: '))
+          out.push([i + 1, pick, 'answered right: "The answer" is shown, as if wrong']);
+        if (!next) out.push([i + 1, pick, 'answered right: no Next (its reason waits to be read, canon 7.6)']);
+      }
     }
   });
   return out;
@@ -834,7 +848,13 @@ WORK_PLANTS = [
      "'180^\\\\circ - 72^\\\\circ = 118^\\\\circ'", 'item 12 line 2'),
 ]
 CARD_PLANTS = [
-    ('no card on a wrong answer', "showWorking(q);MaffsNext.wrong(", "MaffsNext.wrong(", 'the card shows 0'),
+    ('no card on a wrong answer', "  showWorking(q);\n  if(ok)MaffsNext", "  if(ok)MaffsNext", 'the card shows 0'),
+    ('no reason under a right mark', "const why=workingFor(q);if(why.length)", "const why=ok?[]:workingFor(q);if(why.length)",
+     'answered right: the reason under the mark is missing'),
+    ("a reason from the wrong item's working", "const why=workingFor(q);", "const why=WORKING[(QUESTIONS.gcse.indexOf(q)+1)%55+1]||[];",
+     'the reason under the mark is'),
+    ('a right answer moving on by itself', "if(ok)MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard,floorMs:600});",
+     "if(ok)MaffsLock.timer(adv,1000);", 'answered right: no Next'),
 ]
 # The card moved below Next (#nextMount taken out of the row and put before it).
 CARD_BELOW_NEXT = ('the card moved below Next', re.compile(
