@@ -2,7 +2,9 @@
  * One copy for "But They've Got a Bigger Bit!" and any later page that reads or draws an inequality on a line.
  *
  *   var line = MaffsInequalityLine.create(mount, {
- *     min: -8, max: 8,            the integers the line runs across (it snaps to them; every end sits on one)
+ *     min: -8, max: 8,            the integers the line runs across (every end sits on a step of it)
+ *     step: 1,                    1 (default) or 0.5: where a tap snaps and how far ◀ ▶ and the arrow keys move; any other step throws.
+ *                                 With 0.5 a short tick is drawn at each half; the labels stay on the integers.
  *     mode: 'draw' | 'show',      show: draws `ineq` and takes no input. draw: the student builds it
  *     ineq: {lo, hi},             show mode: the inequality drawn ({lo: {v: [n, d], strict} | null, hi: ...})
  *     aria: 'Number line ...',    what a screen reader is told
@@ -17,7 +19,7 @@
  *                   here, and no tolerance. The circle (open or filled) and the arrow's direction must match too.
  *
  * DRAWING (draw mode, nothing is marked until the page asks)
- *   1. Tap the line to place an end: it snaps to the nearest integer. Tap it again to move the end there.
+ *   1. Tap the line to place an end: it snaps to the nearest step (a whole number, or a half with step 0.5). Tap it again to move the end there.
  *   2. Tap the circle, or press "Open / filled", to change it. Open (hollow) is for < and >, filled for ≤ and ≥.
  *   3. Choose "Arrow left", "Arrow right" or "Second end". A second end is placed by tapping again, and a bar joins them.
  *   Every tap has a button: \u25c0 \u25b6 move the end one place, so a position a thumb cannot hit is reachable; the arrow keys do
@@ -95,6 +97,9 @@
     inject();
     opts = opts || {};
     var min = opts.min | 0, max = opts.max | 0, mode = opts.mode === 'draw' ? 'draw' : 'show';
+    var step = opts.step === undefined ? 1 : opts.step;
+    if (step !== 1 && step !== 0.5) throw new Error('MaffsInequalityLine: step must be 1 or 0.5, got ' + opts.step);
+    function frac(v) { return step === 0.5 && v % 1 !== 0 ? [Math.round(v * 2), 2] : [v, 1]; }
     var id = 'maffs-ineqline-' + (++uid);
     var root = el('div', 'maffs-ineqline', null, mount);
     var s = svg('svg', { 'class': 'maffs-ineqline-svg', viewBox: '0 0 ' + VW + ' ' + VH, role: 'img', 'aria-label': opts.aria || 'A number line' }, root);
@@ -104,7 +109,7 @@
     function nearest(clientX) {
       var r = s.getBoundingClientRect();
       var vx = (clientX - r.left) / r.width * VW;
-      return Math.max(min, Math.min(max, Math.round(min + (vx - PAD) / W * (max - min))));
+      return Math.max(min, Math.min(max, Math.round((min + (vx - PAD) / W * (max - min)) / step) * step));
     }
 
     var state = { ends: [], dir: null, selected: 0, awaitingSecond: false, disabled: false };
@@ -114,9 +119,10 @@
     function everyLabel() { return (max - min) > 18 ? 2 : 1; }
     function drawAxis() {
       svg('line', { 'class': 'maffs-ineqline-axis', x1: PAD - 8, y1: AXIS, x2: VW - PAD + 8, y2: AXIS }, s);
-      for (var v = min; v <= max; v++) {
-        svg('line', { 'class': 'maffs-ineqline-tick', x1: X(v), y1: AXIS - 6, x2: X(v), y2: AXIS + 6, 'data-tick': v }, s);
-        if ((v - min) % everyLabel() === 0) {
+      for (var v = min; v <= max; v += step) {
+        var whole = v % 1 === 0;
+        svg('line', { 'class': 'maffs-ineqline-tick' + (whole ? '' : ' maffs-ineqline-tick-half'), x1: X(v), y1: AXIS - (whole ? 6 : 4), x2: X(v), y2: AXIS + (whole ? 6 : 4), 'data-tick': v }, s);
+        if (whole && (v - min) % everyLabel() === 0) {
           var t = svg('text', { 'class': 'maffs-ineqline-num', x: X(v), y: AXIS + 22 }, s);
           t.textContent = minus(v);
         }
@@ -131,9 +137,9 @@
     function build() {
       var ends = state.ends.slice().sort(function (a, b) { return a.v - b.v; });
       if (!complete()) return null;
-      if (ends.length === 2) return { lo: { v: [ends[0].v, 1], strict: ends[0].strict }, hi: { v: [ends[1].v, 1], strict: ends[1].strict } };
+      if (ends.length === 2) return { lo: { v: frac(ends[0].v), strict: ends[0].strict }, hi: { v: frac(ends[1].v), strict: ends[1].strict } };
       var e = ends[0];
-      return state.dir === 'right' ? { lo: { v: [e.v, 1], strict: e.strict }, hi: null } : { lo: null, hi: { v: [e.v, 1], strict: e.strict } };
+      return state.dir === 'right' ? { lo: { v: frac(e.v), strict: e.strict }, hi: null } : { lo: null, hi: { v: frac(e.v), strict: e.strict } };
     }
     function render() {
       while (layer.firstChild) layer.removeChild(layer.firstChild);
@@ -185,7 +191,7 @@
     }
     function nudge(d) {
       if (state.disabled || !state.ends.length) return;
-      var e = state.ends[state.selected], v = Math.max(min, Math.min(max, e.v + d)), other = state.ends[1 - state.selected];
+      var e = state.ends[state.selected], v = Math.max(min, Math.min(max, e.v + d * step)), other = state.ends[1 - state.selected];
       if (other && other.v === v) return;
       e.v = v; changed();
     }
@@ -224,8 +230,8 @@
         b.addEventListener('click', fn);
         btn[name] = b;
       };
-      mk('left', '\u25c0', 'Move the end one place left', function () { nudge(-1); });
-      mk('right', '\u25b6', 'Move the end one place right', function () { nudge(1); });
+      mk('left', '\u25c0', 'Move the end one step left', function () { nudge(-1); });
+      mk('right', '\u25b6', 'Move the end one step right', function () { nudge(1); });
       mk('fill', 'Open / filled', 'Change the circle between open and filled', toggleFill);
       mk('arrow-left', 'Arrow \u25c0', 'Arrow pointing left', function () { chooseDir('left'); });
       mk('arrow-right', 'Arrow \u25b6', 'Arrow pointing right', function () { chooseDir('right'); });
@@ -246,7 +252,7 @@
     return {
       el: root, svg: s,
       get: build,
-      state: function () { return { mode: mode, ends: state.ends.map(function (e) { return { v: e.v, strict: e.strict }; }), dir: state.dir, selected: state.selected, complete: complete(), disabled: state.disabled, window: [min, max] }; },
+      state: function () { return { mode: mode, step: step, ends: state.ends.map(function (e) { return { v: e.v, strict: e.strict }; }), dir: state.dir, selected: state.selected, complete: complete(), disabled: state.disabled, window: [min, max] }; },
       set: setIneq, clear: clear,
       disable: function (on) { state.disabled = !!on; render(); },
       destroy: function () { if (root.parentNode) root.parentNode.removeChild(root); }

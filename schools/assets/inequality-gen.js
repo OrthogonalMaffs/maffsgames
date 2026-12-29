@@ -166,9 +166,9 @@
   /* ---------- Stage 2: on the line ---------- */
   function lineWindow(q) {
     var vals = [];
-    if (q.lo) vals.push(q.lo.v[0]);
-    if (q.hi) vals.push(q.hi.v[0]);
-    var lo = Math.min.apply(null, vals) - 3, hi = Math.max.apply(null, vals) + 3;
+    if (q.lo) vals.push(fnum(q.lo.v));
+    if (q.hi) vals.push(fnum(q.hi.v));
+    var lo = Math.floor(Math.min.apply(null, vals) - 3), hi = Math.ceil(Math.max.apply(null, vals) + 3);
     while (hi - lo < 8) { lo--; hi++; }
     return [lo, hi];
   }
@@ -213,7 +213,7 @@
           if (seen[key]) continue;
           seen[key] = true; made++;
           items.push({ stage: 2, kind: mode, key: key, bucket: (mode === 'read' ? 0 : 1) * 2 + (sides === 'one' ? 0 : 1), d: sides === 'one' ? 0 : 1,
-                       sides: sides, window: lineWindow(q), answer: { ineq: q }, slips: lineSlips(q) });
+                       sides: sides, window: lineWindow(q), step: 1, answer: { ineq: q }, slips: lineSlips(q) });
         }
       });
     });
@@ -330,6 +330,9 @@
         item.slips = slips3(item);
         item.working = workLines(item);
         item.test = { x: testPoint(ans.value, ans.sym) };
+        // the line the answer is drawn on: its window, and a half step where the end is a half (the shared line's `step`)
+        item.window = lineWindow(ans.sym === 'lt' || ans.sym === 'le' ? { lo: null, hi: { v: ans.value } } : { lo: { v: ans.value }, hi: null });
+        item.step = v[1] !== 1 ? 0.5 : 1;
         items.push(item);
       }
     });
@@ -367,6 +370,7 @@
       if (ls !== hs) slips.push({ ineq: ineq(F(xlo), hs, F(xhi), ls), why: 'The symbols were swapped between the ends: each end keeps its own symbol.' });
       items.push({ stage: 4, kind: 'twosided', key: key, bucket: a < 0 ? 1 : 0, d: Math.abs(a) + (b !== 0 ? 1 : 0), tex: tx,
                    a: a, b: b, lowE: lowE, highE: highE, lowStrict: lowS, highStrict: highS,
+                   window: lineWindow(xq), step: 1,
                    answer: { ineq: xq, list: list }, slips: dedupeSlips(slips, function (s) { return ineqKey(s.ineq); }, ineqKey(xq)),
                    listSlips: listSlips(xq, list) });
     }
@@ -558,6 +562,15 @@
   }
 
   /* ---------- Stage 6: quadratic inequalities ---------- */
+  // plain-text maths for a reason line: unicode minus, squares and the two signs
+  function plainMaths(t) { return t.replace(/\\le/g, '\u2264').replace(/\\ge/g, '\u2265').replace(/\^2/g, '\u00b2').replace(/-/g, '\u2212'); }
+  // the item's own reason for the reversed answer: the sign says whether the curve is below or above the axis, and that says where
+  function reverseWhy(type, lead, b, c, kk, sym, wantBetween) {
+    var curve = type === 'square' ? polyTex(1, 0, -kk) : polyTex(lead, b, c);
+    var stem = type === 'square' ? 'x^2 ' + SYMTEX[sym] + ' ' + kk : polyTex(lead, b, c) + ' ' + SYMTEX[sym] + ' 0';
+    return plainMaths(stem) + ' asks where the curve y = ' + plainMaths(curve) + ' is ' + (sym === 'lt' || sym === 'le' ? 'below' : 'above') + ' the x-axis: that is '
+      + (wantBetween ? 'between the roots, not outside them.' : 'outside the roots, not between them.');
+  }
   function polyTex(lead, b, c) {
     var s = lead === -1 ? '-x^2' : 'x^2';
     if (b !== 0) s += (b < 0 ? ' - ' : ' + ') + (Math.abs(b) === 1 ? '' : Math.abs(b)) + 'x';
@@ -593,9 +606,9 @@
                                  : [{ lo: null, hi: r1, loOpen: null, hiOpen: open }, { lo: r2, hi: null, loOpen: open, hiOpen: null }];
         var cands = [];
         var revSet = wantBetween ? [{ lo: null, hi: r1, loOpen: null, hiOpen: open }, { lo: r2, hi: null, loOpen: open, hiOpen: null }] : [{ lo: r1, hi: r2, loOpen: open, hiOpen: open }];
-        cands.push({ id: 'reverse', set: revSet, why: wantBetween ? 'Outside was chosen for between: the curve is on the right side of the axis between the roots.' : 'Between was chosen for outside: the curve is on the right side of the axis outside the roots.' });
+        cands.push({ id: 'reverse', set: revSet, why: reverseWhy(type, lead, b, c, kk, sym, wantBetween) });
         cands.push({ id: 'strictswap', set: keySet.map(function (iv) { return { lo: iv.lo, hi: iv.hi, loOpen: iv.loOpen === null ? null : !iv.loOpen, hiOpen: iv.hiOpen === null ? null : !iv.hiOpen }; }),
-                     why: 'The strict and "or equal to" signs were swapped: ' + (open ? 'the roots themselves are not in this answer' : 'the roots themselves are in this answer') + '.' });
+                     why: 'The strict and "or equal to" signs were swapped: the roots themselves are ' + (open ? 'not ' : '') + 'in the answer, so the signs are ' + (open ? '< and >' : '\u2264 and \u2265') + '.' });
         if (!wantBetween) cands.push({ id: 'onestatement', set: null, tex: r1 + ' ' + (open ? '>' : '\\ge') + ' x ' + (open ? '>' : '\\ge') + ' ' + r2,
                                        why: 'This is one statement, but no number is both below ' + r1 + ' and above ' + r2 + '. Outside the roots is two separate statements.' });
         if (type === 'square') cands.push({ id: 'pm', set: null, tex: 'x ' + (wantBetween ? (open ? '<' : '\\le') : (open ? '>' : '\\ge')) + ' \\pm ' + r2,

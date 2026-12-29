@@ -245,6 +245,7 @@ def check_stage2(bank):
             fails.append('stage 2 %s: the line does not run 2 past each end' % it['key'])
         if lo and hi and not lo[0] < hi[0]:
             fails.append('stage 2 %s: ends out of order' % it['key'])
+        fails += line_grid(it, 'stage 2', [fr(e[0]) if isinstance(e[0], list) else F(e[0]) for e in (lo, hi) if e])
         for s in it['slips']:
             if ineq_key(s['ineq']) == ineq_key(q) or not s.get('why'):
                 fails.append('stage 2 %s: a slip equals the answer or names no mistake' % it['key'])
@@ -258,6 +259,33 @@ def check_stage2(bank):
 def solve_side(L, R, rel):
     k, m = L[0] - R[0], R[1] - L[1]
     return (flip(rel) if k < 0 else rel), m / k, k
+
+
+def line_grid(it, label, ends):
+    """The line an item is drawn on (the shared line's min, max and step): every end the student must draw sits on the
+    item's step and inside its window, and the step is 0.5 only where an end is a half (MaffsInequalityLine takes 1 or 0.5)."""
+    out = []
+    step, win = it.get('step'), it.get('window')
+    if step not in (1, 0.5) or not win or len(win) != 2:
+        return ['%s %s: no step (1 or 0.5) and window for the line' % (label, it['key'])]
+    for e in ends:
+        e = F(e)
+        if (e / F(step).limit_denominator(2)).denominator != 1:
+            out.append('%s %s: the end %s is not on the line\'s step of %s' % (label, it['key'], e, step))
+        if e < win[0] + 1 or e > win[1] - 1:
+            out.append('%s %s: the end %s is not inside the line\'s window %s' % (label, it['key'], e, win))
+    if (step == 0.5) != any(e.denominator != 1 for e in map(F, ends)):
+        out.append('%s %s: the step is %s but the ends are %s' % (label, it['key'], step, [str(F(e)) for e in ends]))
+    return out
+
+
+def plain_poly(lead, b, c):
+    t = ('\u2212' if lead == -1 else '') + 'x\u00b2'
+    if b != 0:
+        t += (' \u2212 ' if b < 0 else ' + ') + ('' if abs(b) == 1 else str(abs(b))) + 'x'
+    if c != 0:
+        t += (' \u2212 ' if c < 0 else ' + ') + str(abs(c))
+    return t
 
 
 def check_stage3(bank):
@@ -287,6 +315,7 @@ def check_stage3(bank):
             halves += 1
             if val.denominator != 2:
                 fails.append('stage 3 %s: a value with denominator %s (integers or halves)' % (it['key'], val.denominator))
+        fails += line_grid(it, 'stage 3', [val])
         t = F(it['test']['x'])
         if not holds(rel, L[0] * t + L[1], R[0] * t + R[1]):
             fails.append('stage 3 %s: the test value %s does not satisfy the printed inequality' % (it['key'], t))
@@ -338,6 +367,7 @@ def check_stage4(bank):
         else:
             negs += 1
             want = ((x2, highStrict), (x1, lowStrict))
+        fails += line_grid(it, 'stage 4', [want[0][0], want[1][0]])
         got = ineq_pair(it['answer']['ineq'])
         if got != want:
             fails.append('stage 4 %s: the key is %s, the working gives %s' % (it['key'], ineq_key(it['answer']['ineq']), want))
@@ -594,6 +624,21 @@ def check_stage6(bank):
                 continue
             if not o.get('why'):
                 fails.append('stage 6 %s: option %s names no mistake' % (key, o['id']))
+            elif o['id'] == 'reverse':
+                # the reason is the item's own: its curve, below or above the axis (read from the symbol and checked at a probe
+                # point inside the answer), and between or outside the roots
+                inside = (roots[0] + roots[1]) / 2 if it['between'] else roots[1] + 1
+                value = lead * inside * inside + b * inside + c
+                word = 'below' if value < 0 else 'above'
+                if value == 0 or ('y = ' + plain_poly(lead, b, c) + ' is ' + word + ' the x-axis') not in o['why']:
+                    fails.append('stage 6 %s: the reverse reason %r does not say the curve y = %s is %s the axis' % (key, o['why'], plain_poly(lead, b, c), word))
+                if (('between the roots, not outside' in o['why']) != it['between']) or (('outside the roots, not between' in o['why']) == it['between']):
+                    fails.append('stage 6 %s: the reverse reason names the wrong region: %r' % (key, o['why']))
+            elif o['id'] == 'strictswap':
+                key_open = ans[0]['loOpen'] if ans[0]['loOpen'] is not None else ans[0]['hiOpen']
+                want = ('not in the answer, so the signs are < and >') if key_open else ('in the answer, so the signs are \u2264 and \u2265')
+                if want not in o['why'] or 'this answer' in o['why']:
+                    fails.append('stage 6 %s: the strict/or-equal reason %r does not say the roots are %s' % (key, o['why'], want))
             if o['set'] is None:
                 if o['id'] == 'onestatement':
                     m = re.fullmatch(r'(-?\d+) (\\ge|>) x (\\ge|>) (-?\d+)', o['tex'])
@@ -745,6 +790,49 @@ def check_shared():
             if calls != [True, False, 4]:
                 fails.append('inequality-line: matches() through placementCorrect gave %s (wanted [true, false, 4 calls])' % calls)
 
+            # a half step (Stage 3 has answers like x > 3/2): taps snap to halves, the step buttons and keys move by one half
+            half = pg.evaluate('''() => {
+              const m = document.getElementById("b"); m.innerHTML = "";
+              const L2 = MaffsInequalityLine.create(m, {min: -4, max: 6, mode: "draw", step: 0.5});
+              const out = {};
+              try { MaffsInequalityLine.create(document.createElement("div"), {min: 0, max: 4, mode: "draw", step: 0.25}); out.bad = "no throw"; } catch (e) { out.bad = "throws"; }
+              try { MaffsInequalityLine.create(document.createElement("div"), {min: 0, max: 4, mode: "draw", step: 2}); out.bad2 = "no throw"; } catch (e) { out.bad2 = "throws"; }
+              out.halfTicks = m.querySelectorAll(".maffs-ineqline-tick-half").length; out.ticks = m.querySelectorAll(".maffs-ineqline-tick").length;
+              out.labels = [...m.querySelectorAll(".maffs-ineqline-num")].map(t => t.textContent).join(",");
+              window.L2 = L2; return out; }''')
+            if half['bad'] != 'throws' or half['bad2'] != 'throws':
+                fails.append('inequality-line: a step other than 1 or 0.5 should throw (%s, %s)' % (half['bad'], half['bad2']))
+            if half['halfTicks'] != 10 or half['ticks'] != 21:
+                fails.append('inequality-line step 0.5: ticks %s (half %s), labels %s (21 ticks, 10 of them halves, labels on whole numbers)' % (half['ticks'], half['halfTicks'], half['labels']))
+            box = pg.eval_on_selector('#b svg', 'e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }')
+            def tap_half(v):
+                x = box[0] + (22 + (v + 4) / 10 * 316) / 360 * box[2]
+                pg.mouse.click(x, box[1] + 40 / 78 * box[3])
+            tap_half(1.5)
+            pg.click('#b [data-btn=fill]')
+            pg.click('#b [data-btn=arrow-right]')
+            q = pg.evaluate('window.L2.get()')
+            if q != {'lo': {'v': [3, 2], 'strict': False}, 'hi': None}:
+                fails.append('inequality-line step 0.5: a tap at 1.5 drawn as x >= 3/2 gave %s' % q)
+            if not pg.evaluate('() => MaffsInequalityLine.matches(window.L2.get(), {lo: {v: [3, 2], strict: false}, hi: null})') or \
+                    pg.evaluate('() => MaffsInequalityLine.matches(window.L2.get(), {lo: {v: [1, 1], strict: false}, hi: null})') or \
+                    pg.evaluate('() => MaffsInequalityLine.matches(window.L2.get(), {lo: {v: [2, 1], strict: false}, hi: null})'):
+                fails.append('inequality-line step 0.5: 3/2 must match 3/2 and neither 1 nor 2')
+            pg.click('#b [data-btn=right]')
+            if pg.evaluate('window.L2.state().ends[0].v') != 2:
+                fails.append('inequality-line step 0.5: the step button should move one half (1.5 to 2)')
+            pg.focus('#b svg')
+            pg.keyboard.press('ArrowLeft')
+            pg.keyboard.press('ArrowLeft')
+            pg.keyboard.press('ArrowLeft')
+            if pg.evaluate('window.L2.state().ends[0].v') != 0.5:
+                fails.append('inequality-line step 0.5: three arrow keys should move 2 to 0.5')
+            tap_half(-2.2)
+            if pg.evaluate('window.L2.state().ends[0].v') != -2:
+                fails.append('inequality-line step 0.5: a tap at -2.2 should snap to -2')
+            if pg.evaluate('window.L2.state().step') != 0.5:
+                fails.append('inequality-line: state().step')
+
             # plot.js: the shaded region
             info = pg.evaluate('''() => {
               const m = document.getElementById("p"); m.innerHTML = "";
@@ -883,7 +971,13 @@ def plant_slip_equals_answer(banks):
     return 3, 'a slip whose value equals the answer'
 
 
-PLANTS = [plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
+def plant_half_on_integer_line(banks):
+    it = next(i for i in banks[3] if i['step'] == 0.5)
+    it['step'] = 1
+    return 3, 'a half answer on a line that only snaps to whole numbers'
+
+
+PLANTS = [plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
           plant_outside_as_between, plant_slip_equals_answer]
 
 
