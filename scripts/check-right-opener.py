@@ -47,9 +47,6 @@ import plant_common as pc  # noqa: E402
 ALLOW = [
     ('prime-or-composite', '<div class="number-hint" id="number-hint">Yes. That 6 7.',
      'a hint shown with the number 67 before it is answered, not feedback on an answer'),
-    ('bigger-bit', "'Yes. You can cut the next cake.'",
-     "one of Colin's six right-answer lines, Jon's own wording (BIGGER-BIT-FIXES item 5, 'word for word'; his lines are never reworded); "
-     "this is the one right-answer line that opens with Yes, kept by Jon's wording until Project Claude rules (decisions.md, 29 Dec)"),
 ]
 
 # Text that opens with "Yes" as a whole word, any case: after a tag's ">" (white space allowed), or at the start of a

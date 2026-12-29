@@ -147,6 +147,7 @@ a.back-link:hover{color:var(--text)}
 /* A wide screen: the picture on the left, the steps and their buttons on the right, so the button is on the first screen. */
 @media (min-width:900px){
   #example .panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"host host" "ask ask" "fig steps" "fig btns";column-gap:1.4rem;align-items:start}
+  #example.no-fig .panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"host" "ask" "steps" "btns"}
   #example .host{grid-area:host}#example .ask{grid-area:ask}#example .ex-fig{grid-area:fig}#example .ex-steps{grid-area:steps}#example .btn-row{grid-area:btns}
 }
 @media (max-width:420px){
@@ -284,7 +285,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       5: "Draw the line. Stay on your side of it. That's how we share a sofa now.",
       6: 'Find where the curve crosses the line. I know where my brother crossed the line. It was at the cake.'
     },
-    right: ['Yes. You can cut the next cake.', "Correct. I'm keeping that as evidence.", 'Right. See how easy it is to be fair?', 'Extra icing on your slice for that answer.',
+    right: ['You can cut the next cake.', "Correct. I'm keeping that as evidence.", 'Right. See how easy it is to be fair?', 'Extra icing on your slice for that answer.',
       "Finally, someone who can tell which bit's bigger.", "Correct. Best news I've had since the cake came out."],
     wrong: ["Not quite. Have a crumb and look at the working. I've got one spare.", "Not that one. I'm not angry. I'm saving that for whoever cut the cake.",
       "No, but it's still a fairer mistake than that slice.", "Not this time. We've both been let down today.", 'Nope. Take your time. My slice only took one bite.'],
@@ -697,6 +698,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
           run: function () { shadeParts(reqParts()); showEnds([filled, filled]); } },
         { h: ln(wl[3]) }];
     }
+    $('example').classList.toggle('no-fig', !fig.firstChild);
     $('exTitle').textContent = 'Stage ' + n + ': ' + STAGES[n].name;
     $('exAsk').innerHTML = ask;
     $('exHost').innerHTML = '<b>Colin:</b> ' + esc(LINES.intro[n]);
@@ -992,7 +994,22 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       return { ineq: { lo: { v: v[1], strict: s2 === 'gt' }, hi: { v: v[0], strict: s1 === 'gt' } } };
     }
     draw();
-    return { answer: function () {
+    // Once marked the boxes hold the right answer (when it was right) or are gone if anything in them is empty: never a half-empty row.
+    function settle(ok) {
+      var k = Q.answer && Q.answer.ineq;
+      if (ok && !fi && k) {
+        var one = !two, num = function (e) { return String(e.v[1] === 1 ? e.v[0] : e.v[0] + '/' + e.v[1]); };
+        if (one) { var e1 = k.lo || k.hi; syms[0] = k.lo ? (k.lo.strict ? 'gt' : 'ge') : (k.hi.strict ? 'lt' : 'le'); vals[0] = num(e1); }
+        else { syms[0] = k.lo.strict ? 'lt' : 'le'; vals[0] = num(k.lo); syms[1] = k.hi.strict ? 'lt' : 'le'; vals[1] = num(k.hi); }
+        draw();
+      } else if (ok && fi && form === 'solve' && Q.answer && Q.answer.sym) {
+        syms[0] = Q.answer.sym; draw();
+      }
+      var n = two ? 2 : 1, empty = false, i;
+      for (i = 0; i < n; i++) if (!syms[i] || !String(fi ? fi.raw() : vals[i]).trim()) empty = true;
+      if (empty) row.style.display = 'none';
+    }
+    return { settle: settle, answer: function () {
       var a = readEntry();
       if (a && a.unreadable) { $('stepNote').textContent = 'That is not a number the game can read. Check the box and try again.'; return null; }
       if (a && a.mixed) return a;
@@ -1139,6 +1156,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var slot = $('work').querySelector('.qslot');
       if (slot) { slot.textContent = SYMS[Q.answer.sym][0]; slot.classList.add('is-answer'); slot.removeAttribute('aria-hidden'); slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', SYMS[Q.answer.sym][1]); }
     }
+    if (control && control.settle) control.settle(r.ok);
     Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
     var fb = $('feedback');
     if (r.ok) {
@@ -1150,6 +1168,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       // in the middle holds for 3 seconds, or until the student presses Carry on, whichever is sooner.
       fb.innerHTML = '<div class="fb done">' + head(true) + (last ? said(deal('right'), 'right') : '') + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div>' + (last ? answerBlock(Q) : '') +
         (last ? '<div class="fb-next"></div>' : '<div class="btn-row"><button class="btn solid" id="carryBtn" type="button">Carry on</button></div>') + '</div>';
+      if (last && (kind === 'list' || kind === 'listfinal')) {
+        // the whole numbers the answer picks out are marked, and a Stage 4 question shows its finished line (as the example does)
+        Array.prototype.forEach.call($('work').querySelectorAll('.strip .int'), function (b) { b.setAttribute('aria-pressed', String(Q.answer.list.indexOf(parseInt(b.dataset.int, 10)) >= 0)); });
+        if (Q.kind === 'twosided' && Q.window) {
+          var holder = document.createElement('div'); holder.style.width = '100%'; $('work').insertBefore(holder, $('work').firstChild);
+          MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'show', ineq: keyIneq(Q), aria: 'The finished number line' });
+        }
+      }
       if (last) {
         rightQ++; hud(); closeQuestion(true);
         $('qcard').classList.add('fb-open');

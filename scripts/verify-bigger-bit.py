@@ -997,6 +997,7 @@ def check_game(page_edit=None, quick=False, deep=()):
             fails += check_hover(pg)
             if 'shown' in deep or not quick:
                 fails += check_shown(pg)
+                fails += check_typed(pg)
             for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
                 for _ in range(400):
@@ -1121,12 +1122,46 @@ def check_shown(pg):
                     pg.wait_for_timeout(60)
                 step = pg.evaluate('BB.ui.step()')
                 want = LAST_STEP_SHOWS.get(step)
+                if not ok and step in ('read', 'type', 'solve'):
+                    want = None if not is_shown(pg, '#work .entry') else want      # an empty row is taken away, never left half empty (checked below)
+                    if want is None:
+                        want = '#feedback'
                 if want is None or not is_shown(pg, want):
                     fails.append('shown: %s: after the last step (%s) the student\'s own answer %s is not on the screen' % (tag, step, want))
                 # Stage 1's question line, with the symbol in it, is the finished answer
+                # a box the student sees once marked is never empty, and Stage 4's finished question shows its line and the right numbers
+                empties = pg.evaluate('''() => [...document.querySelectorAll("#work .entry .slot, #work .entry .numbox, #work .entry .mfi-in")].filter(e => (%s)(e))
+                                             .filter(e => e.classList.contains("slot") ? e.textContent.trim() === "?" : !String(e.value || "").trim() && !e.hidden).length''' % VISIBLE_JS)
+                if empties:
+                    fails.append('shown: %s: %d empty boxes are on the screen once the question is marked' % (tag, empties))
+                if stage == 4 and kind == 'twosided' and ok:
+                    if not is_shown(pg, '#work .maffs-ineqline') or pg.evaluate('document.querySelectorAll("#work .strip .int[aria-pressed=true]").length') != pg.evaluate('BB.ui.question().answer.list.length'):
+                        fails.append('shown: %s: the finished line, or the whole numbers it picks out, are not on the screen' % tag)
                 for what, sel in (('the reason', '#feedback [data-help=reason]'), ('the finished answer', '#feedback .fb-work .w' if kind != 'symbol' or not ok else '#work .qslot'), ('Next', '#feedback .fb-next button')):
                     if not is_shown(pg, sel):
                         fails.append('shown: %s: %s is not on the screen' % (tag, what))
+    return fails
+
+
+def check_typed(pg):
+    """Stage 2's one-ended read question played by the page's own controls: the symbol button, the typed number, Check. Once marked the row
+    holds what was typed, on the screen, and the student's number line of the question stays where it was."""
+    fails = []
+    pg.evaluate('() => { const o = document.getElementById("mfg-initials-overlay"); if (o) o.remove(); }')     # the leaderboard's box, opened by the run before
+    pg.evaluate('() => BB.ui.start(2)')
+    pg.evaluate('() => BB.ui.load(BB.gen.bank(2).find(i => i.kind === "read" && i.sides === "one"))')
+    pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+    q = pg.evaluate('BB.ui.question().answer.ineq')
+    e = q['lo'] or q['hi']
+    sym = ('gt' if e['strict'] else 'ge') if q['lo'] else ('lt' if e['strict'] else 'le')
+    pg.click('#work .symbols .sym[data-sym="%s"]' % sym)
+    pg.fill('#work .numbox', str(e['v'][0]))
+    pg.click('#checkBtn')
+    pg.wait_for_function('BB.ui.state() === "right"', timeout=3000)
+    got = pg.evaluate('({slot: document.querySelector("#work .entry .slot").textContent, box: document.querySelector("#work .entry .numbox").value})')
+    if got['box'] != str(e['v'][0]) or got['slot'] not in ('<', '>', '\u2264', '\u2265') or not is_shown(pg, '#work .entry'):
+        fails.append('typed: the row after the right answer shows %s, or is not on the screen (typed %s)' % (got, e['v'][0]))
+    go_on(pg)
     return fails
 
 
@@ -1154,7 +1189,7 @@ COLIN = {
               '4': "More than a crumb, less than a slice. That's not a question, that's my birthday.",
               '5': "Draw the line. Stay on your side of it. That's how we share a sofa now.",
               '6': 'Find where the curve crosses the line. I know where my brother crossed the line. It was at the cake.'},
-    'right': ['Yes. You can cut the next cake.', "Correct. I'm keeping that as evidence.", 'Right. See how easy it is to be fair?', 'Extra icing on your slice for that answer.',
+    'right': ['You can cut the next cake.', "Correct. I'm keeping that as evidence.", 'Right. See how easy it is to be fair?', 'Extra icing on your slice for that answer.',
               "Finally, someone who can tell which bit's bigger.", "Correct. Best news I've had since the cake came out."],
     'wrong': ["Not quite. Have a crumb and look at the working. I've got one spare.", "Not that one. I'm not angry. I'm saving that for whoever cut the cake.",
               "No, but it's still a fairer mistake than that slice.", "Not this time. We've both been let down today.", 'Nope. Take your time. My slice only took one bite.'],
@@ -1249,6 +1284,14 @@ def check_examples(pg):
             if size[0] > 900 and (bt[0] < 0 or bt[1] > bt[2]):
                 fails.append('example %d: at %dx%d the button is at %d to %d, off the first screen (%d high)' % (n, size[0], size[1], bt[0], bt[1], bt[2]))
         pg.set_viewport_size({'width': 390, 'height': 844})
+        if n == 1:
+            sw = pg.evaluate('(() => { const a = document.getElementById("exSteps").getBoundingClientRect(), b = document.querySelector("#example .panel").getBoundingClientRect(); return [a.width, b.width]; })()')
+            pg.set_viewport_size({'width': 1366, 'height': 650})
+            pg.wait_for_timeout(120)
+            sw = pg.evaluate('(() => { const a = document.getElementById("exSteps").getBoundingClientRect(), b = document.querySelector("#example .panel").getBoundingClientRect(); return [a.width, b.width]; })()')
+            pg.set_viewport_size({'width': 390, 'height': 844})
+            if sw[0] < sw[1] * 0.7:
+                fails.append('example 1: with no drawing the steps take %d of %d px, leaving the card half blank' % (sw[0], sw[1]))
         if n == 3:
             first = pg.evaluate('document.querySelector("#exSteps .ex-line").innerText')
             if not first.startswith('Now one where the sign turns round'):
@@ -1321,7 +1364,7 @@ def check_hover(pg):
     return fails
 
 
-DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_fb_open_hides_work': ('shown',)}
+DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
 
 
 def plant_game_marks_any_symbol(src):
@@ -1346,6 +1389,24 @@ def plant_game_example_keeps_first(src):
     a = "        host.innerHTML = ''; host.appendChild(head);\n"
     assert src.count(a) == 1
     return src.replace(a, "")
+
+
+def plant_game_settle_gone(src):
+    a = "    if (control && control.settle) control.settle(r.ok);\n"
+    assert src.count(a) == 1
+    return src.replace(a, "")
+
+
+def plant_game_no_finished_line(src):
+    a = "if (Q.kind === 'twosided' && Q.window) {\n          var holder"
+    assert src.count(a) == 1
+    return src.replace(a, "if (false) {\n          var holder")
+
+
+def plant_game_one_column_stays(src):
+    a = '#example.no-fig .panel{'
+    assert src.count(a) == 1
+    return src.replace(a, '#example.no-fig-off .panel{')
 
 
 def plant_game_slot_stays(src):
@@ -1533,7 +1594,8 @@ def main():
         import multiprocessing
         game_plants = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
                        plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
-                       plant_game_fb_open_hides_work, plant_game_example_keeps_first)
+                       plant_game_fb_open_hides_work, plant_game_example_keeps_first,
+                       plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays)
         with multiprocessing.get_context('fork').Pool(len(game_plants)) as pool:
             hits = pool.map(_play_plant, range(len(game_plants)))
         for plant, hit in zip(game_plants, hits):
@@ -1550,7 +1612,8 @@ def main():
 def _play_plant(i):
     plants = [plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
               plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
-              plant_game_fb_open_hides_work, plant_game_example_keeps_first]
+              plant_game_fb_open_hides_work, plant_game_example_keeps_first,
+              plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays]
     return check_game(plants[i], quick=True, deep=DEEP.get(plants[i].__name__, ()))
 
 
