@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): TASK Free Daily Pizza's right-answer plant, main red (run 52494098072)
+
+- Not a flake (re-run once, same failure). `needs_bank()` listed the units that load the bank and left out the "right" plant #1339 added; it passed while another unit in its shard loaded the bank, and failed once a repack dealt it a shard alone. A shard without the static unit now always loads the bank; the list is gone. All three shards pass.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-29 (cloud): TASK BOOLEAN-BLITZ-LENGTH closed; SCREEN-READER batch 12
 
 - BOOLEAN-BLITZ-LENGTH: Merged: #1344, squash 714f902, by merge-pr.py, 29 Dec 2026, under "#1344 approved". One checkout stall on the way, re-run by merge-pr.py. Main run on 714f902 pending when this was written.
