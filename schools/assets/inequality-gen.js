@@ -448,13 +448,46 @@
     }
     return false;
   }
+  // The whole-number point of a region to test: strictly inside, on no line, off the edge of the grid, and as far from every line
+  // and from the edge as it can be (so never a corner of the grid). null when the region holds none.
   function insideInt(lines, signs, win) {
+    var best = null, bestD = -1;
     for (var x = win[0]; x <= win[1]; x++) for (var y = win[0]; y <= win[1]; y++) {
-      var ok = true;
-      for (var i = 0; i < lines.length && ok; i++) if (signs[i] * lineValue(lines[i], x, y) <= 0) ok = false;
-      if (ok) return [x, y];
+      var ok = true, d = Math.min(x - win[0], win[1] - x, y - win[0], win[1] - y, Math.abs(x) + 0.5, Math.abs(y) + 0.5);   // the axes count as lines: the point is marked on the graph, and tick labels sit along them
+      for (var i = 0; i < lines.length && ok; i++) {
+        var v = signs[i] * lineValue(lines[i], x, y);
+        if (v <= 0) ok = false; else d = Math.min(d, v / Math.sqrt(lines[i].A * lines[i].A + lines[i].B * lines[i].B));
+      }
+      if (ok && d > bestD + 1e-9) { best = [x, y]; bestD = d; }
     }
-    return null;
+    return best && bestD > 0 ? best : null;
+  }
+  // Where a region's letter goes: the point of the region (on a quarter grid) furthest from every line and from the edge of the
+  // grid, and at least 1.2 from the region's test point where it can be, so a letter and a marked point never sit together.
+  function letterSpot(lines, signs, win, avoid) {
+    var best = null, bestD = -1, far = null, farD = -1;
+    for (var x = win[0]; x <= win[1] + 1e-9; x += 0.25) for (var y = win[0]; y <= win[1] + 1e-9; y += 0.25) {
+      var ok = true, d = Math.min(x - win[0], win[1] - x, y - win[0], win[1] - y);
+      for (var i = 0; i < lines.length && ok; i++) {
+        var v = signs[i] * lineValue(lines[i], x, y);
+        if (v <= 0) ok = false; else d = Math.min(d, v / Math.sqrt(lines[i].A * lines[i].A + lines[i].B * lines[i].B));
+      }
+      if (!ok) continue;
+      if (d > farD + 1e-9) { far = [x, y]; farD = d; }
+      if (avoid && Math.hypot(x - avoid[0], y - avoid[1]) < 1.2) continue;
+      if (d > bestD + 1e-9) { best = [x, y]; bestD = d; }
+    }
+    return best || far;
+  }
+  // The area of the window cut by every inequality but the one at `skip` (none skipped when skip is -1).
+  function areaWithout(lines, signs, win, skip) {
+    var poly = [[win[0], win[0]], [win[1], win[0]], [win[1], win[1]], [win[0], win[1]]];
+    for (var i = 0; i < lines.length; i++) {
+      if (i === skip) continue;
+      poly = clipPoly(poly, lines[i].A, lines[i].B, lines[i].C, signs[i]);
+      if (poly.length < 3) return 0;
+    }
+    return polyArea(poly);
   }
   function cellsOf(lines, win) {
     var n = lines.length, out = [];
@@ -466,32 +499,72 @@
     }
     return out;
   }
-  function randomLine(rng, win) {
-    for (var t = 0; t < 80; t++) {
-      var P = [ri(rng, win[0], win[1]), ri(rng, win[0], win[1])], Q = [ri(rng, win[0], win[1]), ri(rng, win[0], win[1])];
-      var want = pick(rng, ['x', 'y', 'mx', 'mx', 'sum', 'gen']), A, B, C;
-      if (want === 'x') { A = 1; B = 0; C = P[0]; }
-      else if (want === 'y') { A = 0; B = 1; C = P[1]; }
+  // One line of the kind asked for: "x" (x = a), "y" (y = b), or "slope" (y = mx + c, x + y = c, or ax + by = c). x = a and y = b
+  // keep a off the edge of the grid; a sloping line passes through at least three crossings inside the grid.
+  function lineOfKind(rng, win, want) {
+    for (var t = 0; t < 200; t++) {
+      var A, B, C, kd;
+      if (want === 'x') { A = 1; B = 0; C = ri(rng, win[0] + 1, win[1] - 1); }
+      else if (want === 'y') { A = 0; B = 1; C = ri(rng, win[0] + 1, win[1] - 1); }
       else {
+        var P = [ri(rng, win[0], win[1]), ri(rng, win[0], win[1])], Q = [ri(rng, win[0], win[1]), ri(rng, win[0], win[1])];
         A = Q[1] - P[1]; B = -(Q[0] - P[0]);
         if (!A || !B) continue;
         var g = gcd(A, B); A /= g; B /= g;
         if (B < 0) { A = -A; B = -B; }
         C = A * P[0] + B * P[1];
+        if (Math.abs(A) > 4 || B > 4) continue;
       }
-      if (Math.abs(A) > 4 || B > 4) continue;
-      var kd = lineKind(A, B);
-      if (kd !== want) continue;
+      kd = lineKind(A, B);
+      if (want === 'slope' && (kd === 'x' || kd === 'y')) continue;
       if (kd === 'mx' && Math.abs(A) > 3) continue;
       var cand = { A: A, B: B, C: C, kind: kd };
       if (!crosses(cand, win)) continue;
-      if (kd !== 'x' && kd !== 'y') {
-        var xs = {}; lattice(cand, win).forEach(function (p) { xs[p[0]] = 1; });
-        if (Object.keys(xs).length < 2) continue;
-      }
+      if (want === 'slope' && lattice(cand, win).length < 3) continue;
       return cand;
     }
     return null;
+  }
+  // The kinds of line each question has. A three-line question is always x = a, y = b and one sloping line, so a run of eight
+  // (four of each) always meets both an x = a and a y = b. A two-line question is, in turn: x = a and y = b; one of those and a
+  // sloping line; two sloping lines. No question has two lines on the same letter (a band needs its own rule).
+  function kindsFor(nLines, m) {
+    if (nLines === 3) return ['x', 'y', 'slope'];
+    var r = m % 3, axis = Math.floor(m / 3) % 2 ? 'x' : 'y';
+    return r === 0 ? ['x', 'y'] : r === 1 ? [axis, 'slope'] : ['slope', 'slope'];
+  }
+  // One Stage 5 item from its lines, the symbol of each, the side each wants, the window and the cells the lines make.
+  function assemble5(lines, syms, signs, win, cells, key, bucket, originIn, testPoint) {
+    cells.sort(function (a, b) { var ca = centroid(a.poly), cb = centroid(b.poly); return ca[0] - cb[0] || cb[1] - ca[1]; });
+    var rnd = function (v) { return Math.round(v * 1e6) / 1e6; };
+    var regions = cells.map(function (c, i) {
+      var req = c.signs.join() === signs.join();
+      if (req && testPoint) c.point = testPoint;
+      var spot = letterSpot(lines, c.signs, win, c.point);
+      return { letter: String.fromCharCode(65 + i), signs: c.signs, poly: c.poly.map(function (p) { return [rnd(p[0]), rnd(p[1])]; }),
+               area: rnd(c.area), point: c.point, spot: spot, required: req,
+               originIn: c.signs.every(function (s, i2) { return s * lineValue(lines[i2], 0, 0) > 0; }) };
+    });
+    regions.forEach(function (r) {
+      if (r.required) return;
+      var bad = -1;
+      for (var i = 0; i < lines.length; i++) if (r.signs[i] !== signs[i]) { bad = i; break; }
+      var s = sides(lines[bad], r.point[0], r.point[1]);
+      r.wrong = { line: bad, point: r.point, lhs: s.lhs, rhs: s.rhs, sym: syms[bad], text: lineForm(lines[bad], syms[bad]) };
+    });
+    var lineItems = lines.map(function (L, i) {
+      return { A: L.A, B: L.B, C: L.C, kind: L.kind, sym: syms[i], side: signs[i], dashed: isStrict(syms[i]), eq: lineEq(L),
+               tex: lineForm(L, syms[i]), cross: lattice(L, win) };
+    });
+    return { stage: 5, kind: 'region', key: key, bucket: bucket, d: lines.length + (originIn ? 0 : 0.5), win: win, lines: lineItems, regions: regions,
+             answer: { region: regions.filter(function (r) { return r.required; })[0].letter } };
+  }
+  // The worked example: x > 1 and x + y <= 5 on the -6 to 6 grid, tested at (2, 1). Not an item of the bank.
+  function exampleRegion() {
+    var lines = [{ A: 1, B: 0, C: 1, kind: 'x' }, { A: 1, B: 1, C: 5, kind: 'sum' }], syms = ['gt', 'le'], signs = [1, -1], win = [-6, 6];
+    var cells = cellsOf(lines, win);
+    cells.forEach(function (c) { c.point = insideInt(lines, c.signs, win) || letterSpot(lines, c.signs, win, null); });
+    return assemble5(lines, syms, signs, win, cells, 's5:example', 0, false, [2, 1]);
   }
   function stage5Items(rng) {
     var items = [], seen = {};
@@ -499,23 +572,24 @@
       var made = 0, tries = 0;
       while (made < 24 && tries < 60000) {
         tries++;
-        var win = rng() < 0.6 ? [-6, 6] : [0, 10], lines = [], ok = true;
+        var win = rng() < 0.6 ? [-6, 6] : [0, 10], lines = [], ok = true, kinds = kindsFor(nLines, made);
         for (var li = 0; li < nLines && ok; li++) {
-          var L = randomLine(rng, win);
+          var L = lineOfKind(rng, win, kinds[li]);
           if (!L || lines.some(function (o) { return o.A === L.A && o.B === L.B && o.C === L.C; })) ok = false; else lines.push(L);
         }
         if (!ok || threeMeet(lines)) continue;
         var syms = lines.map(function () { return pick(rng, ['lt', 'gt', 'le', 'ge']); });
-        // the side of A x + B y - C the inequality wants: y-form lines (B > 0) and x-form lines (A > 0) read as written
-        var signs = syms.map(function (s, i) {
-          var base = (s === 'gt' || s === 'ge') ? 1 : -1, L = lines[i];
-          if (L.kind === 'mx' || L.kind === 'sum' || L.kind === 'gen' || L.kind === 'y' || L.kind === 'x') return base;
-          return base;
-        });
+        // the side of A x + B y - C the inequality wants: every line is written with its x, or its y, or its y-form coefficient positive
+        var signs = syms.map(function (s) { return (s === 'gt' || s === 'ge') ? 1 : -1; });
         var cells = cellsOf(lines, win);
         if (cells.some(function (c) { return c.area < 1; })) continue;
         var req = cells.filter(function (c) { return c.signs.join() === signs.join(); })[0];
-        if (!req || req.area < 4) continue;
+        // (b) the region is at least 8 squares; (a) every inequality matters: leave any one out and the region grows by at least 4
+        if (!req || req.area < 8) continue;
+        var matters = true;
+        for (var k = 0; k < lines.length; k++) if (areaWithout(lines, signs, win, k) - req.area < 4 - 1e-9) matters = false;
+        if (!matters) continue;
+        // (c) the region holds a whole-number point that is on no line and not on the edge of the grid (insideInt)
         var good = true;
         cells.forEach(function (c) { c.point = insideInt(lines, c.signs, win); if (!c.point) good = false; });
         if (!good) continue;
@@ -524,40 +598,7 @@
         var key = 's5:' + win.join('_') + ':' + lines.map(function (l, i) { return l.A + ',' + l.B + ',' + l.C + SYM[syms[i]]; }).join('|');
         if (seen[key]) continue;
         seen[key] = true; made++;
-        cells.sort(function (a, b) { var ca = centroid(a.poly), cb = centroid(b.poly); return ca[0] - cb[0] || cb[1] - ca[1]; });
-        var rnd = function (v) { return Math.round(v * 1e6) / 1e6; };
-        var regions = cells.map(function (c, i) {
-          return { letter: String.fromCharCode(65 + i), signs: c.signs, poly: c.poly.map(function (p) { return [rnd(p[0]), rnd(p[1])]; }),
-                   area: rnd(c.area), point: c.point, required: c.signs.join() === signs.join(),
-                   originIn: c.signs.every(function (s, i2) { return s * lineValue(lines[i2], 0, 0) > 0; }) };
-        });
-        regions.forEach(function (r) {
-          if (r.required) return;
-          var bad = -1;
-          for (var i = 0; i < lines.length; i++) if (r.signs[i] !== signs[i]) { bad = i; break; }
-          var s = sides(lines[bad], r.point[0], r.point[1]);
-          r.wrong = { line: bad, point: r.point, lhs: s.lhs, rhs: s.rhs, sym: syms[bad], text: lineForm(lines[bad], syms[bad]) };
-        });
-        var lineItems = lines.map(function (L, i) {
-          var it = { A: L.A, B: L.B, C: L.C, kind: L.kind, sym: syms[i], side: signs[i], dashed: isStrict(syms[i]), eq: lineEq(L),
-                     tex: lineForm(L, syms[i]), points: null, slips: [] };
-          if (L.kind !== 'x' && L.kind !== 'y') {
-            var byX = {}; lattice(L, win).forEach(function (p) { byX[p[0]] = p; });
-            var xs = Object.keys(byX).map(Number), sh = shuffle(rng, xs);
-            if (rng() < 0.6 && xs.some(function (x) { return x < 0; })) sh.sort(function (a, b) { return (a < 0 ? 0 : 1) - (b < 0 ? 0 : 1); });
-            it.points = sh.slice(0, 2).sort(function (a, b) { return a - b; }).map(function (x) { return { x: x, y: byX[x][1] }; });
-            it.points.forEach(function (p) {
-              if (p.x < 0) {
-                var yw = (L.C - L.A * Math.abs(p.x)) / L.B;
-                if (Math.abs(yw - Math.round(yw)) < 1e-9 && Math.round(yw) !== p.y) it.slips.push({ x: p.x, y: Math.round(yw), why: 'The y value is wrong at a negative x: \u2212' + Math.abs(p.x) + ' was used as ' + Math.abs(p.x) + '.' });
-              }
-            });
-          }
-          return it;
-        });
-        items.push({ stage: 5, kind: 'region', key: key, bucket: nLines - 2, d: nLines + (originIn ? 0 : 0.5), win: win, lines: lineItems, regions: regions,
-                     answer: { region: regions.filter(function (r) { return r.required; })[0].letter },
-                     dashSlip: 'A solid line was drawn for < or >, or a dashed line for \u2264 or \u2265.' });
+        items.push(assemble5(lines, syms, signs, win, cells, key, nLines - 2, originIn));
       }
     });
     return items;
@@ -665,5 +706,5 @@
     return chosen.sort(function (a, b) { return a.bucket - b.bucket || a.d - b.d; });
   }
 
-  root.MaffsInequality = { STAGES: STAGES, bank: bank, session: session, tex: tex, makeRng: makeRng, SYM: SYM };
+  root.MaffsInequality = { STAGES: STAGES, bank: bank, session: session, tex: tex, makeRng: makeRng, SYM: SYM, sides: sides, exampleRegion: exampleRegion };
 })(typeof window !== 'undefined' ? window : globalThis);
