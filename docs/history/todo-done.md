@@ -5393,3 +5393,11 @@ Done 29 Dec 2026 (cloud, CLOUD-RULED 1): the P(X = x) formatters use the page's 
 | Item | Detail | Owner |
 |---|---|---|
 | EXPECTATION-EXACT | **Expectation Station: exact everywhere. RULED 29 Sep 2026 (Jon): go exact everywhere.** Retire `formatPNum` globally — all 42 decimal scenarios move from "0.50"-style padded output to exact ("0.5"), matching FRACTION mode. Not yet built: `formatPNum` still has 3 uses in `games/expectation-station/index.html` on 11 Nov 2026. | cloud lane |
+
+### SIX-PS-SHORT-WRONG
+
+Done 29 Dec 2026 (cloud, CLOUD-RULED 3): tighter spacing in the wrong state on short phones; all 2,073 questions have Next on screen at 320x568. The ruled fix (shrink or hide the figure) moved nothing: the figure is already scrolled off the top, and the feedback block alone was up to 792 px. KNOWN_FAILURES is deleted.
+
+| Item | Detail | Owner |
+|---|---|---|
+| SIX-PS-SHORT-WRONG | **The 6 P's wrong state on short screens (Jon's ruling, 27 Oct 2026): 14 questions at 320 x 568 have Next 1 to 208 px below the fold** (worked lines plus figure taller than the screen: area 5, basic-probability 3, pie-charts 3, percentages-money 2, simultaneous 1). Parked in `KNOWN_FAILURES` in `scripts/sweep-six-ps-wrong.py`, which only shrinks. The working is not shortened. **Later fix:** on short screens in the wrong state, shrink or hide the figure; then delete the entries. NEXT-IN-VIEW (19 Nov 2026, Jon's ruling): the reveal makes Next reachable, but the layout still does not fit; all 14 unchanged; main 150bd66 also has 5 not listed: area 3e3f8fa2, d5fa2c99, 38440508, 20b317e0 (Next 593 / 568), percentages-money 8f2c5cec (583). | cloud lane |
