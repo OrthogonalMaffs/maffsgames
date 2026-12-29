@@ -124,7 +124,14 @@ def sig3(x):
 
 def bank_of(html):
     block = re.search(r'var BANK = \[\n(.*?)\n  \];', html, re.S).group(1)
-    return [json.loads(ln.strip().rstrip(',')) for ln in block.split('\n')]
+    items = [json.loads(ln.strip().rstrip(',')) for ln in block.split('\n')]
+    # the A-Level forms, held apart in the page
+    al = re.search(r'var BANK_ALEVEL = \{\n(.*?)\n  \};', html, re.S)
+    forms = json.loads('{%s}' % al.group(1)) if al else {}
+    for q in items:
+        if q['id'] in forms:
+            q['al'] = forms[q['id']]
+    return items
 
 
 def solved(key, target, cache={}):
@@ -151,7 +158,7 @@ def stated(q, name, value):
 def slip_value(line, q, expr, env, ans):
     """What a student making the named mistake would get, worked here; None if the line is not one of the named slips."""
     if line.startswith('Change the units first'):
-        return float(sp.N(expr.subs(dict((S[n_], x_) for n_, x_ in q['values'].items()), simultaneous=True).subs(g, g_val)))
+        return float(sp.N(expr.subs(dict((S[n_], x_) for n_, x_ in q['values'].items()), simultaneous=True).subs(g, env[g])))
     if line.startswith('Square it'):
         # in the units as written (cm and cm² go together)
         if q['f'] == 'centa':
@@ -186,7 +193,15 @@ def check_bank(html, out):
         out.append('an id is used twice')
     if len(set(q['prompt'] for q in B_)) != len(B_):
         out.append('a question is asked twice')
+    # SR-37: a pressure question has an A-Level form at g = 9.8; every form is recomputed with its own g
+    extra = []
     for q in B_:
+        if q['f'] == 'pressure' and q['stage'] != 2:
+            if 'al' not in q or 'g = 9.81 m' not in q['prompt'] or 'g = 9.8 m' not in q['al'].get('prompt', ''):
+                out.append('%s: no A-Level form at g = 9.8 beside its 9.81 form' % q['id'])
+            else:
+                extra.append(dict(dict(q, **q['al']), id=q['id'] + '@alevel', _g=9.8))
+    for q in B_ + extra:
         iid, key = q['id'], q['f']
         lhs, rhs = EQ[key]
         shown_rhs = q['tex'].split('=', 1)[1]
@@ -230,7 +245,7 @@ def check_bank(html, out):
         else:
             expr = solved(key, find)
         env = dict((S[n_], val) for n_, val in si.items())
-        env[g] = g_val
+        env[g] = q.get('_g', g_val)
         missing = expr.free_symbols - set(env)
         if missing:
             out.append('%s: no value for %s' % (iid, sorted(map(str, missing))))
@@ -402,6 +417,24 @@ def check_play(out, src, quick):
                     want = 'right' if o['val'] == 'right' else 'wrong'
                     if got['mark'] != want or (o['line'] and got['why'].strip() != o['line']):
                         out.append('%s: option %s marked %s with %r' % (q['id'], o['val'], got['mark'], got['why']))
+            # SR-37: the A-Level route asks the same pressure questions at g = 9.8
+            pg.goto(base + URL + '?level=alevel')
+            pg.wait_for_function('!!window.GREEK')
+            for q in [x for x in B_ if x.get('al')]:
+                pg.evaluate('(i) => GREEK.ui.load(i)', q['id'])
+                if 'g = 9.8 m' not in pg.evaluate('GREEK.ui.question().prompt'):
+                    out.append('%s: the A-Level route does not say g = 9.8' % q['id'])
+                pg.locator('#work input').fill('%d' % q['al']['answer'] if q['al']['answer'] == int(q['al']['answer']) else repr(q['al']['answer']))
+                pg.locator('#checkBtn').click()
+                if pg.evaluate(read)['mark'] != 'right':
+                    out.append('%s: the A-Level answer %s is not marked right' % (q['id'], q['al']['answer']))
+            pg.evaluate('GREEK.ui.stage()')
+            pg.goto(base + URL + '?level=alevel')
+            pg.wait_for_function('!!window.GREEK')
+            pg.locator('.stage-btn[data-stage="1"]').click()
+            pg.locator('#stepBtn').click()
+            if '9.8 m' not in pg.locator('#work').inner_text() or '9.81' in pg.locator('#work').inner_text():
+                out.append('the A-Level worked example does not use g = 9.8')
             # every stage played: the worked example, ten questions, one submission
             for st in (1, 2, 3):
                 pg.goto(base + URL)
@@ -444,6 +477,16 @@ PLANTS = [
 ]
 
 
+def al_plant(html):
+    """An A-Level pressure item answered with g = 9.81."""
+    for q in bank_of(html):
+        a_ = q.get('al', {}).get('answer')
+        if a_ is not None and q['answer'] != a_:
+            line = next(ln for ln in html.split('\n') if ln.strip().startswith('"%s":{' % q['id']))
+            return html.replace(line, line.replace('"answer":%s' % a_, '"answer":%s' % q['answer'], 1), 1), q['id']
+    return None, None
+
+
 def main():
     html = open(PAGE, encoding='utf-8').read()
     out = []
@@ -460,6 +503,14 @@ def main():
     n = check_play(out, html, False)
     print('%s: %d typed entries marked, every option clicked, three stages played' % (SLUG, n))
     caught = 0
+    planted, pid = al_plant(html)
+    got = []
+    if planted:
+        check_bank(planted, got)
+    hit = bool(planted) and any(g_.startswith(pid + '@alevel: answer') for g_ in got)
+    print('  self-test %-34s %s' % ('an A-Level item at g = 9.81', 'caught' if hit else '*** MISSED *** %s' % got[:2]))
+    if not hit:
+        out.append('self-test: an A-Level item at 9.81 was not caught')
     for what, old, new, want in PLANTS:
         if old not in html:
             out.append('self-test: stale plant %r' % what)
