@@ -894,7 +894,7 @@ def check_shared():
 GAME_URL = '/games/bigger-bit/index.html'
 
 
-def check_game(page_edit=None):
+def check_game(page_edit=None, quick=False):
     """Play stages 1 to 4 of the page itself: every stage finishes after 8 questions with one question_answered each,
     a wrong step names its slip and shows the working with Next, and the page marks answers that are typed or drawn by hand
     (9 - 5x >= 34 solves to x <= -5; the independent expectation is written here, not read from the item's key)."""
@@ -909,6 +909,8 @@ def check_game(page_edit=None):
                 src = open(os.path.join(bc.ROOT, 'games', 'bigger-bit', 'index.html'), encoding='utf-8').read()
                 src = page_edit(src)
                 ctx.route(base + GAME_URL, lambda r: r.fulfill(body=src, content_type='text/html'))
+            # the two-second hold after a right step is cut to 50 ms: the page's own timer, not the marking, is what it shortens
+            ctx.add_init_script('(function(){var st=window.setTimeout;window.setTimeout=function(f,t){return st.apply(window,[f,(t>=1500&&t<=2500)?50:t].concat([].slice.call(arguments,2)));};})();')
             pg = ctx.new_page()
             errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
@@ -932,7 +934,7 @@ def check_game(page_edit=None):
                     fails.append('game: the wrong symbol (x >= -5) was marked right')
                 if mark_of(found, {'sym': 'le', 'value': [5, 1]}) != 'wrong':
                     fails.append('game: the wrong number (x <= 5) was marked right')
-            for stage in (1, 2, 3, 4):
+            for stage in (() if quick else (1, 2, 3, 4)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
                 for _ in range(400):
                     st = pg.evaluate('BB.ui.state()')
@@ -940,7 +942,7 @@ def check_game(page_edit=None):
                         break
                     if st == 'asking':
                         pg.evaluate('BB.ui.answer(true)')
-                    pg.wait_for_timeout(60 if st != 'right' else 2100)
+                    pg.wait_for_timeout(60 if st != 'right' else 150)
                 n = pg.evaluate('window.__ev.filter(e => e[0] === "question_answered").length')
                 c = pg.evaluate('window.__ev.filter(e => e[0] === "question_answered" && e[1].correct).length')
                 if pg.evaluate('BB.ui.state()') != 'done' or n != 8 or c != 8:
@@ -948,7 +950,7 @@ def check_game(page_edit=None):
                 if stage == 4:
                     continue
             # a wrong answer: the slip, the working, Next, and one question_answered with correct false
-            for stage in (1, 2, 3, 4):
+            for stage in (() if quick else (1, 2, 3, 4)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); BB.ui.answer(false); }', stage)
                 pg.wait_for_timeout(300)
                 got = pg.evaluate('({slip: (document.querySelector("[data-help=reason]") || {}).textContent || "", work: document.querySelectorAll(".fb-work .w").length, next: !!document.querySelector("#feedback .fb-next button, #feedback .fb-next [role=button]"), '
@@ -1084,7 +1086,7 @@ def main():
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     if not args.no_selftest:
         for plant in (plant_game_marks_any_symbol, plant_game_marks_any_number):
-            hit = check_game(plant)
+            hit = check_game(plant, quick=True)
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (plant.__name__, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     for f in fails:
