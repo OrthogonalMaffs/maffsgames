@@ -26,7 +26,7 @@ product, 9a 7b); a wrong answer's feedback ends "The answer is 9a + 7b." (Stage 
 
 The reason (SR-36, FEEDBACK-TEACHES, 29 Dec 2026), for every item: Stages 1-2 typed right and wrong, Stage 3 every
 option. A right answer reads the head ("Add the numbers of each fruit:" or "Collect the terms with the same letter:")
-and one line per fruit or letter, its terms as written and their total ("3 + 5 = 8 apples.", "5a \u2212 2a = 3a."),
+and one line per fruit or letter, its terms as written and their total ("3 + 5 = 8 apples. 2 + 4 = 6 tangerines.", one block),
 each total checked against SymPy; a wrong answer reads the slip where the game names one (every minus read as a plus:
 "The minus sign belongs to the term after it: ..."; two letters in one term, 10xy), the same lines, then the answer.
 Self-tests: a line that ignores the minus signs, a right answer with no reason, the slip named on any option.
@@ -296,6 +296,7 @@ def want_why(bank, r):
         # The total is SymPy's coefficient of that name, never the line's own sum alone.
         if not labels and int(expand(algebra(text)).coeff(Symbol(name))) != tot:
             work.append('(the line total disagrees with SymPy)')
+    work = [' '.join(work)]   # the lines are one block, side by side (they fit a large screen in Aa)
     if r['right']:
         head = 'Add the numbers of each fruit:' if labels else 'Collect the terms with the same letter:'
         return [head] + work
@@ -468,7 +469,7 @@ def main():
         print('  self-test %-40s %s' % ('ANSWER-BOX-TEXT: boxes back to type=number',
                                         ('caught: ' + [f for f in boxed if f.startswith('answer box: ')][0][:100]) if caught else '*** MISSED ***'))
         for what, swap in (('a working line that ignores the minus signs', ('g.total+=sign*coef;', 'g.total+=coef;')),
-                           ('a right answer with no reason', ('showFeedback(correct, correct?[work.head].concat(work.lines):(slip',
+                           ('a right answer with no reason', ("showFeedback(correct, correct?[work.head,work.lines.join(' ')]:(slip",
                                                               'showFeedback(correct, correct?null:(slip')),
                            ('the minus slip named on any option', ('if(work.firstNeg&&chosen===work.allPlus)',
                                                                    'if(work.firstNeg)'))):

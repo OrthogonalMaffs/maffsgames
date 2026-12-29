@@ -484,7 +484,7 @@ function checkInputAnswer(){
   updateScore();
   // SR-36 (FEEDBACK-TEACHES): the collecting, worked from the prompt's own terms, after a right answer and a wrong one.
   const work=collectTerms(q.prompt,currentStage===0?q.labels:null);
-  showFeedback(correct, correct?[work.head].concat(work.lines):(decimals.length?[`${decimals.join(' and ')} ${decimals.length>1?'are not whole numbers':'is not a whole number'}: you are counting, so each answer is a whole number.`]:[]).concat(work.lines,[`The answer is ${q.answers.map((a,k)=>a+(currentStage===0?' ':'')+q.labels[k]).join(' + ')}.`]));
+  showFeedback(correct, correct?[work.head,work.lines.join(' ')]:(decimals.length?[`${decimals.join(' and ')} ${decimals.length>1?'are not whole numbers':'is not a whole number'}: you are counting, so each answer is a whole number.`]:[]).concat([work.lines.join(' ')],[`The answer is ${q.answers.map((a,k)=>a+(currentStage===0?' ':'')+q.labels[k]).join(' + ')}.`]));
 
   if(typeof mfg==='function') mfg('question_answered',{game_slug:'like-terms-collector',level:resolvedLevel,question_index:questionIndex,correct:correct,question_text:q.prompt});
 }
@@ -506,7 +506,7 @@ function checkMCQ(btn,chosen,answer){
   // slip first where the option is one the game can recognise.
   const work=collectTerms(STAGE3[currentQ].expr,null);
   const slip=correct?null:termSlip(work,chosen);
-  showFeedback(correct, correct?[work.head].concat(work.lines):(slip?[slip]:[]).concat(work.lines,[`The correct answer is ${answer}.`]));
+  showFeedback(correct, correct?[work.head,work.lines.join(' ')]:(slip?[slip]:[]).concat([work.lines.join(' ')],[`The correct answer is ${answer}.`]));
 
   if(typeof mfg==='function') mfg('question_answered',{game_slug:'like-terms-collector',level:resolvedLevel,question_index:questionIndex,correct:correct,question_text:STAGE3[currentQ].expr});
 }
