@@ -59,11 +59,6 @@ What: docs/todo.md row PLOT-MIGRATE (Jon, 27 Nov 2026): where these pages only d
 Limits: every graph shows the same curve, window and marks as before: the verifier compares the drawn curve with the item's own function at 20 points on every item. If plot.js lacks something, it is added to plot.js, not worked round in the page.
 Done when: both are merged and neither has its own axis or curve drawing.
 
-## HOME-RULED: three jobs Jon has already ruled (lane: home; after BIGGER-BIT, or while one of its PRs waits; one PR each, in this order; Project Claude, 28 Dec 2026)
-
-Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
-1. **SEARCH-DEMAND (Shared: the portal and card-filter.js).** Jon, 27 Nov 2026. The empty message has since changed; what I still see on 28 Dec: none of the row's keywords is in data/games.json. Do the three parts still owed: one click that clears the filters when the search alone matches games, in one shared place for both pages; escape rooms found by homepage search from data/games.json's rooms; the row's keywords, each only on a game whose bank covers it. No new data is logged.
-
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
 What: Jon, 16 Dec 2026, 19:22-19:24, playing The HC Factor: "needs to use more screen space"; asked for every game at once.
