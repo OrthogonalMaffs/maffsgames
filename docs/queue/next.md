@@ -40,6 +40,18 @@ Why: Jon is playing it now (29 Dec, 10:57, Stage 1, a window 2545 px wide). More
 3. **Double full stop.** Context stems end in a full stop and the page adds another ("the number of sweets.. Which symbol"). Fix it where the stem is made or joined, once, and have verify-bigger-bit.py fail on ".." in any question text.
 4. **Wording.** "A team needs under 12 players" does not make sense: use "A team has". In every context stem the letter is set as maths, like the letter in the line below it.
 5. **Start picture.** Jon supplied it and is happy with it (29 Dec, 11:01): two slices of cake with a biscuit > between them. The files are on branch `art/bigger-bit-cover` (docs/art/covers/bigger-bit.webp, bigger-bit-600.webp and the covers.json entry). Take those three into this PR (named exception to the art lane's folder) and put the picture on the start screen as the other games do, Start still on the first screen on a laptop and a phone. Never crop or mirror it so the sign is lost or turned round: the open side faces the big slice. If the art lane opens its own PR for bigger-bit, do not merge both: this one stands.
+6. **Jon's lines (approved 29 Dec, 11:05; use them word for word).** Fill `LINES`; the speaker is Colin, who got the small slice (words only, no drawing of him). Same pattern as Pythagoras in Possibly, Maybe: right and wrong lines are dealt without repeats in a run, one a question, above the game's own reason or slip line, which never changes and always shows. A right answer's joke shows once, on the question's last step, held long enough to read both. On a phone the reason and Next stay on the screen; if they do not fit, the joke is what goes.
+   - Start: Look at the picture. Look at it. Mine's the one on the right.
+   - Stage intros, above the worked example:
+     - 1: The open side faces the bigger slice. It has never once faced me.
+     - 2: A filled circle means you can have that number. An open one means you can look but not touch. Like that cake.
+     - 3: Divide by a negative and the sign turns round. It's the only way I'm ever getting the big slice.
+     - 4: More than a crumb, less than a slice. That's not a question, that's my birthday.
+     - 5: Draw the line. Stay on your side of it. That's how we share a sofa now.
+     - 6: Find where the curve crosses the line. I know where my brother crossed the line. It was at the cake.
+   - Right: Yes. You can cut the next cake. | Correct. I'm keeping that as evidence. | Right. See how easy it is to be fair? | Extra icing on your slice for that answer. | Finally, someone who can tell which bit's bigger. | Correct. Best news I've had since the cake came out.
+   - Wrong: Not quite. Have a crumb and look at the working. I've got one spare. | Not that one. I'm not angry. I'm saving that for whoever cut the cake. | No, but it's still a fairer mistake than that slice. | Not this time. We've both been let down today. | Nope. Take your time. My slice only took one bite.
+   - Results, by questions right first time out of 8: 8: Eight out of eight. You got the whole cake. I'm fine about it. | 5 to 7: Most of the cake. That's more than I got. | 3 or 4: About half. Do you know what I'd do for half? | 0 to 2: A sliver. I know the feeling. Same again?
 Done when: merged; a screenshot of Stage 1 before and after marking at 2560x1310, 1366x650 and 390x844 is in the PR; one line in decisions.md says it is ready for Jon to play again. Still unlisted.
 
 ## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
