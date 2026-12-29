@@ -177,7 +177,7 @@ if __name__ == '__main__':
         end = s.index('\n]\n};', start)
         if 'torque wrench' in s[start:end]:
             raise SystemExit('already written')
-        open(GAME, 'w', encoding='utf-8').write(s[:end] + '\n' + '\n'.join(lines()) + s[end:])
+        open(GAME, 'w', encoding='utf-8', newline='').write(s[:end] + '\n' + '\n'.join(lines()) + s[end:])
         print('wrote', len(items()))
     else:
         print('\n'.join(lines()))

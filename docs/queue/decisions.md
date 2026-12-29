@@ -41,11 +41,6 @@ What I saw that is not right is layout and wording in the page only, so it does 
 **#1358 (BIG-SCREENS PR 1, the list; Shared as the contract says): Gate green.** A document only, `docs/audits/big-screens-list-2026-12-29.md`: 125 game folders in order of answers, with the shared width, the layer and why not. Totals: 8 done, 95 to do, 9 pointer-held or width only, 10 exceptions, 3 out. Two questions for you in the PR body (pointer-reading pages taking the width now; the order of batch 1).
 
 **#1355 (WALKED-ON-THE-BUS, Medium):** its Gate found two faults of mine, now fixed in a push that is not yet up: the roster row had 6 cells for 7 (the Calculator column), and Next fell below the fold at 375x667 in Aa mode (the finished question and the spaced type). Fixed in the page (the question text gives way to the feedback once marked on a phone, plus the `max-height: 620px` rule I had lost); every one of the 192 items now leaves Next on screen at 320x568, 375x667 and 390x844, in Aa too. I will say when its Gate is green again.
-## 2026-12-29 cloud NUMBER-TOPUPS: moments-master's "Same beam" items can appear without their beam
-
-The game shuffles the bank, and alevel and level4 items that begin "Same beam" refer to an item that may not have been asked; with 40 Level 4 items a run of 20 makes that more likely.
-Recommend: a later fix that writes each follow-up's full data into it (maths unchanged). Meanwhile: left alone, as the item's limits say no present item changes.
-
 ## 2026-12-29 home: #1351 merged (c444478); #1357 (BIGGER-BIT-FIXES part 2, Shared) is up and needs "#1357 approved"; #1355 (WALKED-ON-THE-BUS) is up
 
 **#1351 merged** as c444478 after its Gate went green on the merge-in head a4d4ff6; main's run on it is still queued, and I am watching it. Nothing else is merged until main is green.
