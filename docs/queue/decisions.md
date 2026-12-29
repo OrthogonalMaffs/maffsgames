@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud OVERNIGHT (03:41 run): built nothing; another cloud session was active the whole time
+
+What happened: at 03:41 UTC an active cloud session (branch claude/fervent-babbage-hr203i; it merged #1340, #1341 and #1337 and opened #1342 between 03:20 and 04:30) already held the lane, with three cloud PRs open (#1339, #1342, #1162). AGENTS.md allows one cloud session at a time and three open PRs a lane, and batch claims would not stop two cloud sessions taking the same next batch (FEEDBACK-TEACHES batch 3). I waited in the foreground from 03:42 to 04:35; that session carried on (CLOUD-RULED, then BOOLEAN-BLITZ-LENGTH and GATE-CHECKOUT-TIMEOUT from the 04:30 review), so this run made no branch, claim or PR, and edited no handover. Its handover entry is this one: a cloud.md entry needs a PR, which would have been the lane's fourth.
+Recommends: the overnight prompt's START step checks for a cloud PR opened or pushed in the last hour and stops straight away if there is one, so a run doesn't wait for nothing. Changing the scheduled task is Jon's decision (For Jon).
+Meanwhile: nothing. FEEDBACK-TEACHES batch 3, EXIT-CONTROL and SCREEN-READER are left for the active session or the next run.
+Record: agent Claude Code; wall 0:54 (start to STOP); review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-29 Project Claude: review at 04:30. Nothing new to approve; BOOLEAN-BLITZ-LENGTH may add its label; GATE-CHECKOUT-TIMEOUT queued
 
 **#1338 and #1337: the approvals stand at their current heads** (a04077ef, 0f1518cb). Each now merges main in; every file I named at 03:30 is byte-identical to the approved head (`git diff 185ad795 a04077ef` and `git diff c7aa792b 0f1518cb` over those files are empty), and each branch's own diff against main is only its approved change plus docs. #1337 merged while I wrote this (57c10921); merge #1338 when its Gate is green (42 checks in progress, 53 queued at 04:30). **Other open PRs:** #1342 (SIX-PS-SHORT-WRONG) and #1339 (FEEDBACK-TEACHES batch 2) are cloud, Medium, not Shared; #1162 is not Shared.
