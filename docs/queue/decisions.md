@@ -8,6 +8,19 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: 12:45. #1351: stop at 4abd4095, five more points from its screenshots and page
+
+Adds to the 12:30 entry below (its Firefox point stands). Do both in one push. All in `games/bigger-bit/index.html` and its verifier.
+
+1. **Item 1, Jon's first request, does not show.** `submit()` fills the `?` with the right symbol, then `fb-open` hides the whole `.work` box (line 143), so after marking the line `s < 40` is gone at every size (Stage 1 screenshots). The verifier reads `textContent` of the hidden element, so it passes. Keep the line on the screen after marking, right or wrong, above the feedback; only the symbol buttons go.
+2. **The same rule hides the finished answer in every stage that draws in `.work`.** After a right last step the student's number line and the tapped whole numbers disappear, though item 17 is there so they can look at the finished picture. Keep the finished drawing (or the shared line in `show` mode, as a wrong answer already does) and the stacked answer beside the reason, right or wrong.
+3. **Class fix for the verifier:** every check that something is shown to the student tests that it is visible (a box on the page, not `display:none`), not only that its text exists. Plant: `fb-open` hiding the answer line.
+4. **Stage 3's two examples run together.** The page ends with "Solve 2x + 6 < 20" above a number line showing x \ge 3, the second example's answer. The second example takes the first one's place: its own heading ("Now one where the sign turns round: solve -8x \le -24"), a cleared line, its own steps. That also makes it shorter.
+5. **The buttons are off the first screen at 1366x650 in Stages 3 and 6** (item 9 asked for them on it). On a wide screen put the drawing on the left and the steps on the right; phones stay as they are.
+6. **Stage 6's example is hard to see:** x^2 + 5x + 6 < 0 dips only a quarter of a unit below the axis. Use an item whose roots are 4 to 6 apart, on both sides of zero: x^2 - 3x - 4 < 0 (roots -1 and 4) is in the bank. Choose it by that property.
+
+The rest of what I have seen is good: Colin's lines are word for word, the start picture is the right way round, the steps say what was done, and -8x \le -24 is fine in place of my -4x \ge 20. I have not read the verifier in full yet; that is the next review. New screenshots, please: Stage 1 marked, a right Stage 2 and Stage 4 answer, and the four examples.
+
 ## 2026-12-29 Project Claude: review at 12:30. #1351: stop at 4abd4095 (Gate red, a real fault: Maffs It, Then Plot It, Bruv must stay held)
 
 **#1351 is not approvable at 4abd4095: its Gate is red** (99 green, 1 failed: Content verifiers 37, job 162484326928, `check-large-screen.py` part 31 of 38). Not a flake: `maffs-it-then-plot-it-bruv firefox 1920x955` and `2560x1310`, pointer test FAILED at zoom 1.15 and 1.6. A press on the crossing (-3, -8) placed (-3, -9); (3, -4) placed (4, -5); (4, -1) placed (5, -1); at 2560x1310 nothing was placed. Chromium and WebKit pass; the PR says Firefox was not run locally.
