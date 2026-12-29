@@ -1193,12 +1193,30 @@ async def bigger_bit_pointer(page):
         if not any(abs(e - x) <= step_px * 0.25 for e in ends):
             out.append("a press on the tick at %d (screen x %.0f) put the ends at %s" % (v, x, [round(e) for e in ends]))
     await page.evaluate("() => BB.ui.start(5)")
-    await page.evaluate("() => BB.ui.load(BB.gen.bank(5).find(i => i.kind === 'region'))")
+    await page.evaluate("() => BB.ui.load(BB.gen.bank(5).find(i => i.kind === 'region' && i.lines.some(L => L.kind !== 'x' && L.kind !== 'y')))")
     await page.wait_for_function("BB.ui.state() === 'asking'", timeout=8000)
+    await page.evaluate(QUIET_JS, [250, 5000, True])
+    # The line step: two real presses on two crossings of the line must place exactly those two points.
+    async def press(gx, gy):
+        g = await page.evaluate("() => BB.ui.graph()")
+        st, r, w = g["state"], g["rect"], g["win"]
+        vb, bx = st["viewBox"], st["box"]
+        px = r["left"] + (bx[0] + (gx - w["x"][0]) / (w["x"][1] - w["x"][0]) * bx[2]) / vb[0] * r["width"]
+        py = r["top"] + (bx[1] + (w["y"][1] - gy) / (w["y"][1] - w["y"][0]) * bx[3]) / vb[1] * r["height"]
+        await page.mouse.click(px, py)
+    await page.evaluate("() => document.querySelector('.maffs-plot').scrollIntoView({block: 'center'})")
+    first = await page.evaluate("() => (c => [c[0], c[c.length - 1]])(BB.ui.question().lines[0].cross)")
+    for gx, gy in first:
+        await press(gx, gy)
+    got = await page.evaluate("() => BB.ui.lineState().pts")
+    if sorted(map(tuple, got)) != sorted(map(tuple, first)):
+        out.append("presses on the crossings %s of the first line placed %s" % (first, got))
     for _ in range(12):
         if await page.evaluate("BB.ui.step()") == "region":
             break
         await page.evaluate("() => BB.ui.answer(true)")
+        await page.wait_for_timeout(200)
+        await page.evaluate("() => { const b = document.getElementById('carryBtn'); if (b) b.click(); }")
         await page.wait_for_function("BB.ui.state() === 'asking'", timeout=8000)
     await page.evaluate(QUIET_JS, [250, 5000, True])
     letters = await page.evaluate("() => BB.ui.question().regions.map(r => r.letter)")

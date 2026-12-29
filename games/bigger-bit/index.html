@@ -106,9 +106,31 @@ a.back-link:hover{color:var(--text)}
 .int:disabled{cursor:default}
 
 /* The graph (stages 5 and 6): one plot above the controls, taps read on it, every part also a button. */
-.plotbox{width:100%;max-width:520px;margin:0 auto;touch-action:manipulation}
+.plotbox{width:100%;max-width:min(520px,max(240px,calc(100vh - 380px)));margin:0 auto;touch-action:manipulation}
 .plotbox:empty{display:none}
-.plotbox .maffs-plot{cursor:crosshair}
+.plotbox .maffs-plot{cursor:crosshair;margin-top:.5rem}
+/* the lines the student draws: plain and faint until they are chosen solid or dashed; red or green once checked, with a cross or a tick */
+.plotbox .maffs-plot-seg[data-segment="U"],.plotbox .maffs-plot-seg[data-segment^="F"]{opacity:.5}
+.plotbox .maffs-plot-seg[data-segment="UR"]{stroke:var(--correct)!important}
+.plotbox .maffs-plot-seg[data-segment="UW"]{stroke:var(--wrong)!important}
+.plotbox .maffs-plot:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rg-layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.rg-label{position:absolute;white-space:nowrap;line-height:1;font-weight:700;font-size:1.45rem;color:var(--text);transform:translate(-50%,-50%);text-shadow:0 0 3px var(--surface),0 0 3px var(--surface)}
+.rg-label.rg-sel{color:var(--accent);text-decoration:underline}
+.rg-label.rg-r{font-size:2rem;color:var(--accent)}
+.rg-label.rg-eq{font-size:.72rem;padding:0 3px;border-radius:4px;border:1.5px solid currentColor;background:var(--surface);transform:none;text-shadow:none}
+.rg-label.rg-eq.is-right{color:var(--correct)}
+.rg-label.rg-eq.is-wrong{color:var(--wrong)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ln-head{font-size:1rem;line-height:1.5;text-align:center}
+.ln-head b{color:var(--accent)}
+.ln-how{font-size:.9rem;line-height:1.4;text-align:center;color:var(--text)}
+.ask .cur{background:var(--accent-dim);border-radius:6px;padding:0 .25rem;box-shadow:0 0 0 2px var(--accent)}
+.del-ask{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.95rem;font-weight:600}
+.del-ask[hidden]{display:none}
+.sym.dashpick{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.9rem;font-family:inherit;padding:.3rem .6rem;min-width:130px}
+.sym.dashpick svg{width:54px;height:20px;display:block}
+
 .pairs{display:flex;flex-direction:column;gap:.45rem;align-items:center}
 .pairs .entry{font-size:1.15rem}
 .opts{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:420px}
@@ -237,7 +259,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div id="qarea">
         <div class="ask" id="ask" aria-live="polite"></div>
         <div class="step-note" id="stepNote"></div>
-        <div class="plotbox" id="plotHolder"></div>
+        <div class="plotbox" id="plotHolder" data-maffs-lock-skip></div>
+        <div class="sr-only" id="gLive" aria-live="polite"></div>
         <div class="work" id="work"></div>
       </div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -380,9 +403,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     sym: 'Choose the symbol.', list: 'Tap every whole number that fits.', read: 'Type the inequality the line shows.',
     draw: 'Draw it on the line, then press Check.', solve: 'Solve it: choose the symbol and type the number.',
     type: 'Solve it: type the two ends and choose the symbols.', listfinal: 'Tap every whole number that fits.',
-    pts: 'Fill in the y value at each x to give two points on the line.', dash: 'Is the line solid or dashed?',
-    region: 'Tap the part you want on the graph (or choose its letter), then confirm.',
-    roots: 'Type the two roots, where the curve crosses the x-axis.', parts: 'Tap the part or parts of the x-axis you want, then choose open or filled for each root.', pick: 'Choose the way of writing the answer.'
+    line: 'Tap two points on the line, then press Check.', dash: 'Is the boundary part of the answer? Choose, and the game draws it.',
+    region: 'Tap the part of the graph where every inequality is true, or choose its letter. Then press Confirm.',
+    roots: 'Type the two roots, where the curve crosses the x-axis, then press Check. The curve and its roots appear.', parts: 'Tap the part or parts of the x-axis you want (the shading appears), then choose open or filled for each root and press Check.', pick: 'Choose the way of writing the answer.'
   };
   function keyIneq(Q) {
     if (Q.kind === 'solve') return symToIneq(Q.answer.sym, Q.answer.value);
@@ -394,7 +417,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function stepsOf(Q) {
     if (Q.kind === 'region') {
       var out = [];
-      Q.lines.forEach(function (L, i) { if (L.points) out.push({ k: 'pts', li: i }); out.push({ k: 'dash', li: i }); });
+      Q.lines.forEach(function (L, i) { out.push({ k: 'line', li: i }); out.push({ k: 'dash', li: i }); });
       out.push({ k: 'region' });
       return out;
     }
@@ -441,21 +464,16 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function regionOf(letter) { return Q.regions.filter(function (r) { return r.letter === letter; })[0]; }
   function judgeHigher(kind, a) {
     var st = stepAt(Q, si), L = st.li != null ? Q.lines[st.li] : null, ok, slip = null;
-    if (kind === 'pts') {
-      ok = L.points.every(function (pt, i) { return pairEq(a.ys[i], [pt.y, 1]); });
-      if (!ok) {
-        L.points.forEach(function (pt, i) {
-          if (slip || pairEq(a.ys[i], [pt.y, 1])) return;
-          var m = L.slips.filter(function (x) { return x.x === pt.x && pairEq(a.ys[i], [x.y, 1]); })[0];
-          slip = m ? m.why : 'The y value at x = ' + minus(pt.x) + ' does not fit ' + L.eq.replace(/-/g, '\u2212') + ': put the x value into the equation and work out y.';
-        });
-      }
+    if (kind === 'line') {
+      var S0 = lineThrough(a.pts[0], a.pts[1]);
+      ok = a.pts.every(function (pt) { return L.A * pt[0] + L.B * pt[1] === L.C; });
+      if (!ok) slip = lineSlip(L, a.pts, S0);
     } else if (kind === 'dash') {
       ok = a.dashed === L.dashed;
-      if (!ok) slip = Q.dashSlip;
+      if (!ok) slip = 'You chose ' + (a.dashed ? 'dashed' : 'solid') + '. ' + plainTex(L.tex) + (L.dashed ? ': the points on the line are not part of the answer, so the line is dashed.' : ': the points on the line are part of the answer, so the line is solid.');
     } else if (kind === 'region') {
       ok = a.letter === Q.answer.region;
-      if (!ok) { var w = regionOf(a.letter).wrong; slip = w ? ('Test (' + minus(w.point[0]) + ', ' + minus(w.point[1]) + ') in ' + plainTex(w.text) + ': that gives ' + minus(w.lhs) + ' ' + SYMS[w.sym][0] + ' ' + minus(w.rhs) + ', which is false, so this part is not it.') : null; }
+      if (!ok) { var w = regionOf(a.letter).wrong; slip = w ? ('You chose ' + a.letter + '. Test a point in ' + a.letter + ', (' + minus(w.point[0]) + ', ' + minus(w.point[1]) + '): ' + testWords(Q.lines[w.line], w) + ', so ' + a.letter + ' is not it.') : null; }
     } else if (kind === 'roots') {
       var got = a.roots.slice().sort(function (x, y) { return x - y; });
       ok = got[0] === Q.roots[0] && got[1] === Q.roots[1];
@@ -492,9 +510,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   /* ---------- the reason after a right step, and the working after a wrong one ---------- */
   function reasonFor(Q, kind) {
     if (kind === 'sym') return SYM_REASON[Q.answer.sym];
-    if (kind === 'pts') return 'Both points satisfy the equation, so the line goes through them.';
+    if (kind === 'line') return 'Both points are on the line, so the line goes through them.';
     if (kind === 'dash') { var d = Q.lines[stepAt(Q, si).li].dashed; return d ? '< and > mean the points on the line are not included, so the line is dashed.' : '\u2264 and \u2265 mean the points on the line are included, so the line is solid.'; }
-    if (kind === 'region') return 'This part is on the right side of every line, so it is the region R.';
+    if (kind === 'region') return 'In this part every inequality is true, so it is the region R.';
     if (kind === 'roots') return 'The curve crosses the x-axis at the roots.';
     if (kind === 'parts') return 'The curve is ' + ((Q.sym === 'lt' || Q.sym === 'le') === (Q.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (Q.between ? 'between the roots' : 'outside the roots') + ', and ' + (Q.sym === 'le' || Q.sym === 'ge' ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.');
     if (kind === 'pick') return 'That is the region written as inequalities.';
@@ -504,6 +522,84 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'read' || kind === 'draw') return circles + '. A < or > end is an open circle; \u2264 or \u2265 is filled.';
     if (kind === 'solve') return Q.answer.coef < 0 ? 'We divided by a negative, so the sign flips.' : 'Nothing negative was divided by, so the sign stays.';
     return 'Take ' + (Q.b ? Q.b + ' off every part' : 'nothing off') + ', then divide every part by ' + Q.a + (Q.a < 0 ? ', and reverse both symbols.' : '.');
+  }
+  /* ---------- Stage 5's lines: the line through two crossings, how it is written, the named slips, the tests ---------- */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  // A x + B y = C in lowest whole numbers with B > 0 (A > 0 when B is 0)
+  function lineNorm(A, B, C) {
+    var g = gcd(A, B); A /= g; B /= g; C /= g;
+    if (B < 0 || (B === 0 && A < 0)) { A = -A; B = -B; C = -C; }
+    return [A + 0, B + 0, C + 0];
+  }
+  function lineThrough(p, q) { var n = lineNorm(q[1] - p[1], p[0] - q[0], 0); return { A: n[0], B: n[1], C: n[0] * p[0] + n[1] * p[1] }; }
+  function sameLine(a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
+  function frac(n, d, asTex) {      // the number n/d, stacked in TeX or as n/d in plain text, with a real minus sign in plain text
+    var g = gcd(n, d); n /= g; d /= g;
+    if (d < 0) { n = -n; d = -d; }
+    if (d === 1) return String(n);
+    return asTex ? (n < 0 ? '-' : '') + '\\frac{' + Math.abs(n) + '}{' + d + '}' : n + '/' + d;
+  }
+  // The equation of a line {A, B, C}: x = k, y = k, or in the form the question's line has (y = mx + c, or ax + by = c).
+  function lineEqText(S, wantMx, asTex) {
+    var A = S.A, B = S.B, C = S.C, m, c, t;
+    if (B === 0) return 'x = ' + frac(C, A, asTex);
+    if (A === 0) return 'y = ' + frac(C, B, asTex);
+    if (wantMx) {
+      m = frac(-A, B, asTex); c = frac(C, B, asTex);
+      t = 'y = ' + (m === '1' ? '' : m === '-1' ? '-' : m) + 'x';
+      if (c !== '0') t += (c.charAt(0) === '-' ? ' - ' : ' + ') + c.replace(/^-/, '');
+      return t;
+    }
+    return (A === 1 ? '' : A === -1 ? '-' : A) + 'x' + (B > 0 ? ' + ' : ' - ') + (Math.abs(B) === 1 ? '' : Math.abs(B)) + 'y = ' + C;
+  }
+  function plainEq(S, wantMx) { return minus(lineEqText(S, wantMx, false)); }
+  // The question's line {A, B, C, kind}: its own equation, written as the question writes it.
+  function lineOwnEq(L) { return L.eq.replace(/-/g, '\u2212'); }
+  function paren(v) { return v < 0 ? '(' + minus(v) + ')' : String(v); }
+  // The right-hand side of a y = mx + c line at x = px, written out: -3(-2) + 20
+  function mxSub(L, px) {
+    var m = -L.A, c = L.C, t = m === 1 ? paren(px) : m === -1 ? '\u2212' + paren(px) : m + '(' + minus(px) + ')';
+    if (c !== 0) t += (c < 0 ? ' \u2212 ' : ' + ') + Math.abs(c);
+    return t;
+  }
+  function relWords(sym) { return { lt: 'less than', gt: 'greater than', le: 'less than or equal to', ge: 'greater than or equal to' }[sym]; }
+  // The named slip behind a line drawn wrong, worked out from the two points tapped (never from the question's own numbers alone).
+  function lineSlip(L, pts, S) {
+    var T = lineNorm(L.A, L.B, L.C), got = [S.A, S.B, S.C], mine = plainEq(S, L.kind === 'mx'), want = lineOwnEq(L);
+    if (L.kind === 'x' || L.kind === 'y') {
+      var other = L.kind === 'x' ? [0, 1, T[2]] : [1, 0, T[2]], flipped = L.kind === 'x' ? [0, 1, -T[2]] : [1, 0, -T[2]], neg = [T[0], T[1], -T[2]];
+      if (sameLine(got, other)) {
+        return L.kind === 'x'
+          ? 'Your line is ' + mine + ': every point on it is ' + minus(T[2]) + ' up. On ' + want + ' every point has an x of ' + minus(T[2]) + ', so it goes up and down through ' + minus(T[2]) + ' on the x-axis.'
+          : 'Your line is ' + mine + ': every point on it has an x of ' + minus(T[2]) + '. On ' + want + ' every point has a y of ' + minus(T[2]) + ', so it goes across through ' + minus(T[2]) + ' on the y-axis.';
+      }
+      if (sameLine(got, neg)) return 'Your line is ' + mine + ', but the question has ' + want + ': the sign of the number is the other way.';
+      if (sameLine(got, flipped)) return 'Your line is ' + mine + ': x and y are the wrong way round, and so is the sign. The question has ' + want + '.';
+      return 'Your line is ' + mine + ', not ' + want + '. Every point on ' + want + ' has ' + (L.kind === 'x' ? 'an x' : 'a y') + ' of ' + minus(T[2]) + '.';
+    }
+    var tp = pts[0];
+    if (sameLine(got, lineNorm(L.B, L.A, L.C))) return 'You tapped (y, x) the wrong way round: x comes first. (' + minus(tp[0]) + ', ' + minus(tp[1]) + ') should have been (' + minus(tp[1]) + ', ' + minus(tp[0]) + ').';
+    if (sameLine(got, lineNorm(-L.A, L.B, L.C))) return 'Your line is ' + mine + ': it slopes the wrong way. The question has ' + want + '.';
+    if (sameLine(got, lineNorm(L.A, L.B, -L.C))) return 'Your line is ' + mine + ': the sign of the number on its own was lost. The question has ' + want + '.';
+    var bad = pts.filter(function (q) { return L.A * q[0] + L.B * q[1] !== L.C; })[0] || tp;
+    if (L.kind === 'mx') return '(' + minus(bad[0]) + ', ' + minus(bad[1]) + ') is not on ' + want + ': when x is ' + minus(bad[0]) + ', y is ' + mxSub(L, bad[0]) + ' = ' + minus(-L.A * bad[0] + L.C) + '.';
+    return '(' + minus(bad[0]) + ', ' + minus(bad[1]) + ') is not on ' + want + ': at that point ' + want.split(' = ')[0] + ' is ' + minus(L.A * bad[0] + L.B * bad[1]) + ', not ' + minus(L.C) + '.';
+  }
+  // "is y < -4? -3 is not less than -4": a wrong region's test, in the question's own inequality (the sides come from the generator's sides())
+  function testWords(L, w) {
+    var lhs = minus(w.lhs), rhs = minus(w.rhs), words = relWords(w.sym), q = 'is ' + plainTex(w.text) + '?';
+    if (L.kind === 'x' || L.kind === 'y') return q + ' ' + lhs + ' is not ' + words + ' ' + rhs;
+    if (L.kind === 'mx') return q + ' y is ' + lhs + ' and ' + lineOwnEq(L).split(' = ')[1] + ' is ' + rhs + ', and ' + lhs + ' is not ' + words + ' ' + rhs;
+    return q + ' ' + lineOwnEq(L).split(' = ')[0] + ' is ' + lhs + ' there, and ' + lhs + ' is not ' + words + ' ' + rhs;
+  }
+  // A line's test at a point, shown with the substitution: y \le -3x + 20: is -6 \le -3(-2) + 20 = 26? Yes.
+  function testLineHtml(L, x, y) {
+    var sd = G.sides(L, x, y), S = SYMTEX[L.sym], sub;
+    if (L.kind === 'x' || L.kind === 'y') sub = String(sd.lhs) + '\\ ' + S + '\\ ' + sd.rhs;
+    else if (L.kind === 'mx') sub = sd.lhs + '\\ ' + S + '\\ ' + (-L.A === 1 ? '' : -L.A === -1 ? '-' : -L.A) + '(' + x + ') + ' + L.C + ' = ' + sd.rhs;
+    else sub = (L.A === 1 ? '' : L.A === -1 ? '-' : L.A) + '(' + x + ') + ' + (L.B === 1 ? '' : L.B) + '(' + y + ') = ' + sd.lhs + '\\ ' + S + '\\ ' + sd.rhs;
+    sub = sub.replace(/\+ -/g, '- ');
+    return '<span class="tst" data-lhs="' + sd.lhs + '" data-rhs="' + sd.rhs + '" data-sym="' + L.sym + '">' + tex('\\text{is }' + sub + '\\text{? Yes.}') + '</span>';
   }
   // "2 < x is the same as x > 2: the open side still faces x" (the plain text of two tex lines). The line turned round is "a SYM x":
   // < and \u2264 open towards x, > and \u2265 open towards a, so the caption names whichever the symbol says.
@@ -535,13 +631,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       out.push('<span class="fb-cap">Test one value in the original, x = ' + minus(t) + ':</span>');
       out.push(tex(lhs + ' ' + { lt: '<', gt: '>', le: '\\le', ge: '\\ge' }[Q.sym] + ' ' + rhs + '\\text{ is true}'));
     } else if (Q.kind === 'region') {
-      Q.lines.forEach(function (L) {
-        out.push(tex(L.tex));
-        out.push('<span class="fb-cap">' + esc('Boundary ' + L.eq.replace(/-/g, '\u2212') + (L.points ? ' through ' + L.points.map(function (p) { return '(' + minus(p.x) + ', ' + minus(p.y) + ')'; }).join(' and ') : '') + (L.dashed ? ', dashed' : ', solid')) + '</span>');
-      });
+      // one block a line: the inequality, its boundary, and the test of the question's own inequality at a point inside R
       var rr = regionOf(Q.answer.region), px = rr.point[0], py = rr.point[1];
-      out.push('<span class="fb-cap">' + esc('Test (' + minus(px) + ', ' + minus(py) + ') inside R:') + '</span>');
-      Q.lines.forEach(function (L) { out.push(tex((L.A * px + L.B * py) + ' ' + SYMTEX[L.sym] + ' ' + L.C + '\\text{ is true}')); });
+      out.push('<span class="fb-cap">' + esc('Test (' + minus(px) + ', ' + minus(py) + ') inside R in each inequality:') + '</span>');
+      Q.lines.forEach(function (L) {
+        out.push(tex(L.tex) + '<span class="fb-cap">' + esc('Boundary ' + L.eq.replace(/-/g, '\u2212') + (L.dashed ? ', dashed' : ', solid')) + '</span>' + testLineHtml(L, px, py));
+      });
     } else if (Q.kind === 'quadratic') {
       var fac = function (r) { return r === 0 ? 'x' : '(x ' + (r < 0 ? '+ ' + (-r) : '- ' + r) + ')'; };
       out.push(tex(Q.tex));
@@ -562,6 +657,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   /* ---------- screens ---------- */
   var state = 'menu', stage = 1, deck = [], qi = 0, Q = null, si = 0, marks = 0, rightQ = 0, answered = 0, qOpen = false;
+  var missed = false;       // the question has had a wrong step: it is no longer right first time
   var control = null;      // what the step on screen reads its answer from: { answer: fn -> the answer object or null, destroy: fn }
 
   function show(id) {
@@ -602,7 +698,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       pick(function (i) { return i.shape === 2 && i.L.p > 0 && i.L.q > 0 && (i.sym === 'lt' || i.sym === 'gt') && i.answer.value[1] === 1 && Math.abs(i.answer.value[0]) >= 2; }),
       pick(function (i) { return i.shape === 5 && i.L.q === 0 && i.R.p === 0 && i.L.p < 0 && (i.sym === 'le' || i.sym === 'ge') && i.answer.value[1] === 1 && Math.abs(i.answer.value[0]) >= 3; })];
     if (n === 4) return [pick(function (i) { return i.a > 0 && i.b !== 0 && i.answer.list.length >= 3 && i.answer.list.length <= 5; })];
-    if (n === 5) return [pick(function (i) { return i.lines.length === 2 && i.lines.some(function (L) { return L.points; }); })];
+    if (n === 5) return [G.exampleRegion()];
     // Stage 6: a U that dips well below the axis (roots 4 to 6 apart, one each side of zero), so the part below it can be seen.
     return [pick(function (i) { return i.type === 'quad' && i.lead > 0 && i.between && i.roots[0] < 0 && i.roots[1] > 0 && i.roots[1] - i.roots[0] >= 4 && i.roots[1] - i.roots[0] <= 6; })];
   }
@@ -639,7 +735,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return out;
   }
   function exampleFor(n) {
-    var its = exampleItems(n), it = its[0], steps = [], ask = '', fig = $('exFig');
+    var its = exampleItems(n), it = n === 5 ? G.exampleRegion() : its[0], steps = [], ask = '', fig = $('exFig');
     disposePlot();
     if (exLine) { exLine.destroy(); exLine = null; }
     fig.innerHTML = '';
@@ -682,21 +778,32 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         $('exFig').appendChild(d);
       } });
     } else if (n === 5) {
-      ask = 'Find the region R where ' + it.lines.map(function (L) { return tex(L.tex); }).join(' and ') + '.';
+      ask = regionAsk(-1);
       examplePlot(it);
-      it.lines.forEach(function (L, i) {
-        steps.push({ h: ln(tex(L.tex) + ' has the boundary line ' + esc(L.eq.replace(/-/g, '\u2212')) + (L.points ? ', through ' + L.points.map(function (pt) { return '(' + minus(pt.x) + ', ' + minus(pt.y) + ')'; }).join(' and ') : '') + '. ' + (L.dashed ? 'The line is dashed: points on it are not included.' : 'The line is solid: points on it are included.')),
-          run: function () { drawLine(i); } });
-      });
-      steps.push({ h: ln('Pick the part that is on the right side of every line. Test a whole-number point inside it in each inequality: all true, so that part is R.'),
-        run: function () { P.plot.shade('R', regionOf(it.answer.region).poly, { tone: 3, pattern: 'hatch', label: 'R' }); } });
+      var tapStep = function (i, pts, why) {
+        var L = it.lines[i];
+        return { h: ln('<b>Line ' + (i + 1) + ' of 2:</b> ' + tex(L.tex) + '. Its boundary is ' + tex(L.eq) + '.<br>Tap two points on the line ' + tex(L.eq) + ': ' + pts.map(function (q) { return '(' + q[0] + ', ' + q[1] + ')'; }).join(' and ') + '. ' + esc(why)),
+          run: function () { $('ask').innerHTML = ''; P.plot.point('T0', pts[0][0], pts[0][1], { tone: 3, hollow: false }); P.plot.point('T1', pts[1][0], pts[1][1], { tone: 3, hollow: false });
+            var e = lineEnds(L, it.win); P.plot.segment('U', e[0], e[1], { tone: 1 }); } };
+      };
+      var choose = function (i, word, why) {
+        var L = it.lines[i];
+        return { h: ln('<b>Is the boundary part of the answer?</b> ' + esc(why) + ' Choose <b>' + word + '</b> and the game draws it.'),
+          run: function () { ['T0', 'T1', 'U'].forEach(function (id) { P.plot.remove(id); }); drawLine(i); } };
+      };
+      steps = [tapStep(0, [[1, 0], [1, 3]], 'Every point on x = 1 has an x of 1, so the line goes up and down through 1 on the x-axis.'),
+        choose(0, 'Dashed', '> leaves the points on the line out.'),
+        tapStep(1, [[0, 5], [5, 0]], 'Pick an x, work out y, tap that point: x = 0 gives y = 5, and x = 5 gives y = 0.'),
+        choose(1, 'Solid', '\u2264 keeps the points on the line in.'),
+        { h: ln('<b>Tap the part where both are true.</b> Test (2, 1), a point in one part: is 2 > 1? Yes. Is 2 + 1 \u2264 5? Yes. So that part is R.'),
+          run: function () { drawLetters(); P.plot.shade('SEL', regionOf(it.answer.region).poly, { tone: 1, pattern: 'dots' }); showR(true); } }];
     } else {
       var wl = workLines(it), filled = it.sym === 'le' || it.sym === 'ge';
       ask = 'Solve ' + tex(it.tex) + ' using its graph.';
       examplePlot(it);
       P.plot.add('f', quadF, { tone: 1 });
-      steps = [{ h: ln('Make it equal to zero to find where the curve crosses the x-axis.<br>' + wl[1]), run: function () { Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } },
-        { h: ln('The curve is ' + (it.lead > 0 ? 'a U shape' : 'an n shape') + ', and it is ' + ((it.sym === 'lt' || it.sym === 'le') === (it.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (it.between ? 'between the roots' : 'outside the roots') + '. ' + (filled ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.')),
+      steps = [{ h: ln('<b>Type the two roots</b>, where the curve crosses the x-axis: make it equal to zero. The curve and its roots appear.<br>' + wl[1]), run: function () { Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } },
+        { h: ln('<b>Tap the part or parts of the x-axis you want</b> (the shading appears), then choose open or filled for each root. The curve is ' + (it.lead > 0 ? 'a U shape' : 'an n shape') + ', and it is ' + ((it.sym === 'lt' || it.sym === 'le') === (it.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (it.between ? 'between the roots' : 'outside the roots') + '. ' + (filled ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.')),
           run: function () { shadeParts(reqParts()); showEnds([filled, filled]); } },
         { h: ln(wl[3]) }];
     }
@@ -747,10 +854,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('feedback').innerHTML = '';
     $('qcard').classList.remove('fb-open');
     if (qi >= deck.length) { finish(); return; }
-    Q = deck[qi++]; si = 0; qOpen = true;
+    Q = deck[qi++]; si = 0; qOpen = true; missed = false;
     hud();
     renderStem();
     renderStep();
+  }
+  // "Find the region R where A and B." with the inequality being worked on picked out
+  function regionAsk(cur) {
+    return 'Find the region R where ' + Q.lines.map(function (L, i) { return i === cur ? '<span class="cur">' + tex(L.tex) + '</span>' : tex(L.tex); }).join(' and ') + '.';
   }
   function renderStem() {
     var h;
@@ -759,7 +870,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (Q.kind === 'read') h = 'Read the line and write the inequality it shows.';
     else if (Q.kind === 'draw') h = 'Draw ' + texIneq(Q.answer.ineq) + ' on the line.';
     else if (Q.kind === 'solve') h = 'Solve ' + tex(Q.tex) + ', then draw your answer.';
-    else if (Q.kind === 'region') h = 'Find the region R where ' + Q.lines.map(function (L) { return tex(L.tex); }).join(' and ') + '.';
+    else if (Q.kind === 'region') h = regionAsk(-1);
     else if (Q.kind === 'quadratic') h = 'Solve ' + tex(Q.tex) + ' using its graph.';
     else h = 'Solve ' + tex(Q.tex) + ', draw it, and list the whole numbers.';
     $('ask').innerHTML = h;
@@ -768,7 +879,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   /* ---------- the graph, stages 5 and 6 (schools/assets/plot.js; taps are read here, never by the plotter) ---------- */
   var P = null;     // { plot, root, tap: fn(x, y) | null, drawn: [line indexes], win }
-  function disposePlot() { if (P && P.plot) P.plot.destroy(); P = null; var h = $('plotHolder'); if (h) h.innerHTML = ''; }
+  function disposePlot() { glDispose(); LS = null; if (P && P.plot) P.plot.destroy(); P = null; var h = $('plotHolder'); if (h) h.innerHTML = ''; }
   function centroid(poly) {
     var a = 0, cx = 0, cy = 0, n = poly.length;
     for (var i = 0; i < n; i++) { var p = poly[i], q = poly[(i + 1) % n], f = p[0] * q[1] - q[0] * p[1]; a += f; cx += (p[0] + q[0]) * f; cy += (p[1] + q[1]) * f; }
@@ -784,7 +895,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function quadWindow() {
     var r0 = Q.roots[0], r1 = Q.roots[1], pad = Math.max(2, Math.ceil((r1 - r0) / 2));
-    var x0 = r0 - pad, x1 = r1 + pad, lo = 0, hi = 0, x;
+    var x0 = Math.min(r0 - pad, -2), x1 = Math.max(r1 + pad, 2), lo = 0, hi = 0, x;      // the y-axis is always inside the picture, so its tick labels never crowd the x-axis's
     for (x = x0; x <= x1; x += 0.5) { var v = quadF(x); lo = Math.min(lo, v); hi = Math.max(hi, v); }
     var padY = Math.max(1, Math.ceil((hi - lo) * 0.08));
     return { x: [x0, x1], y: [Math.floor(lo - padY), Math.ceil(hi + padY)] };
@@ -797,25 +908,145 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var opts = Q.kind === 'region' ? { x: w.x, y: w.y, square: true, grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph: the boundary lines as you draw them, and the regions they make' }
       : { x: w.x, y: w.y, ticks: 'num', grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph of the quadratic and its x-axis' };
     var plot = MaffsPlot.create(holder, opts);
-    P = { plot: plot, root: holder.firstChild, tap: null, drawn: [], win: w, sel: null };
+    P = { plot: plot, root: holder.firstChild, tap: null, key: null, drawn: [], win: w, sel: null };
+    glInit();
+    P.root.addEventListener('keydown', function (e) { if (P && P.key) P.key(e); });
     P.root.addEventListener('click', function (e) {
       if (!P || !P.tap) return;
       var st = P.plot.state(), r = P.root.getBoundingClientRect(), vb = st.viewBox, bx = st.box;
       var px = (e.clientX - r.left) / r.width * vb[0], py = (e.clientY - r.top) / r.height * vb[1];
       var x = P.win.x[0] + (px - bx[0]) / bx[2] * (P.win.x[1] - P.win.x[0]);
       var y = P.win.y[1] - (py - bx[1]) / bx[3] * (P.win.y[1] - P.win.y[0]);
-      if (x < P.win.x[0] || x > P.win.x[1] || y < P.win.y[0] || y > P.win.y[1]) return;
-      P.tap(x, y);
+      // a press on the very edge of the graph (a crossing on the axis, at the window's end) can land a pixel outside it
+      var tol = 0.3;
+      if (x < P.win.x[0] - tol || x > P.win.x[1] + tol || y < P.win.y[0] - tol || y > P.win.y[1] + tol) return;
+      x = Math.min(Math.max(x, P.win.x[0]), P.win.x[1]); y = Math.min(Math.max(y, P.win.y[0]), P.win.y[1]);
+      P.tap(x, y, e);
     });
   }
+  // The lines are drawn in three states: the student's own (faint and plain, 'U', then red or green), the question's line once the
+  // student has drawn it right (faint, 'F' + its number, while solid or dashed is being asked) and finished ('L' + its number).
   function drawLine(i) {
     if (!P || P.drawn.indexOf(i) >= 0) return;
     var L = Q.lines[i], e = lineEnds(L, Q.win);
     if (e.length === 2) P.plot.segment('L' + i, e[0], e[1], { tone: i % 3 + 1, dash: L.dashed });
     P.drawn.push(i);
   }
+  function fadeLine(i) {
+    if (!P) return;
+    var e = lineEnds(Q.lines[i], Q.win);
+    if (e.length === 2) P.plot.segment('F' + i, e[0], e[1], { tone: i % 3 + 1 });
+  }
+  // A point drawn over a tick label hides it, as the plot does for its own marks' labels.
+  function tidyTicks() {
+    if (!P) return;
+    var root = P.root.getBoundingClientRect(), pts = [];
+    P.root.querySelectorAll('.maffs-plot-point').forEach(function (e) { pts.push(e.getBoundingClientRect()); });
+    P.root.querySelectorAll('.maffs-plot-tick').forEach(function (t) {
+      if (t.hasAttribute('data-covered')) return;
+      var r = t.getBoundingClientRect(), hit = pts.some(function (q) { return r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; });
+      if (hit) { t.setAttribute('data-covered', ''); t.style.visibility = 'hidden'; t.setAttribute('data-bb-hid', ''); }
+    });
+  }
   function drawLetters() {
-    Q.regions.forEach(function (r) { var c = centroid(r.poly); P.plot.point('G' + r.letter, c[0], c[1], { tone: 3, hollow: true, label: r.letter, pos: 'ne' }); });
+    Q.regions.forEach(function (r) { glAdd('G' + r.letter, { kind: 'at', x: r.spot[0], y: r.spot[1], html: r.letter, cls: 'rg-label' }); });
+  }
+  // R takes the place of its region's letter. After a right answer the other letters go too; after a wrong one they stay, so the
+  // message about the region the student chose still makes sense.
+  function showR(dropOthers) {
+    var r = regionOf(Q.answer.region);
+    P.plot.remove('SEL');
+    P.plot.shade('R', r.poly, { tone: 3, pattern: 'hatch' });
+    glRemove('G' + r.letter);
+    if (dropOthers) Q.regions.forEach(function (o) { glRemove('G' + o.letter); });
+    glAdd('R', { kind: 'at', x: r.spot[0], y: r.spot[1], html: 'R', cls: 'rg-label rg-r' });
+  }
+
+  /* ---------- the graph's own labels: letters, R and the lines' equations ----------
+     HTML over the plot, placed from the plot's window and never on top of one another, a tick label, an axis letter or a point
+     (the plot hides a tick label its own marks cover, but it cannot know these). */
+  var GL = null;
+  function glInit() {
+    glDispose();
+    var layer = document.createElement('div'); layer.className = 'rg-layer'; layer.setAttribute('aria-hidden', 'true');
+    P.root.appendChild(layer);
+    GL = { layer: layer, items: [], ro: null };
+    if (window.ResizeObserver) { GL.ro = new ResizeObserver(function () { glPlace(); }); GL.ro.observe(P.root); }
+  }
+  function glDispose() {
+    if (GL) { if (GL.ro) GL.ro.disconnect(); if (GL.layer.parentNode) GL.layer.parentNode.removeChild(GL.layer); }
+    GL = null;
+  }
+  function glToPx(x, y) {
+    var st = P.plot.state(), r = P.root.getBoundingClientRect(), vb = st.viewBox, bx = st.box, w = P.win;
+    if (!r.width || !r.height) return null;
+    return [(bx[0] + (x - w.x[0]) / (w.x[1] - w.x[0]) * bx[2]) / vb[0] * r.width, (bx[1] + (w.y[1] - y) / (w.y[1] - w.y[0]) * bx[3]) / vb[1] * r.height];
+  }
+  function glAdd(id, spec) {
+    if (!GL || !P) return;
+    glRemove(id);
+    var el = document.createElement('span'); el.className = spec.cls; el.dataset.label = id; el.innerHTML = spec.html;
+    GL.layer.appendChild(el);
+    spec.id = id; spec.el = el; GL.items.push(spec);
+    if (GL.ro) GL.ro.observe(el);     // a label's size can change as the maths font arrives: place it again
+    glPlace();
+  }
+  function glRemove(id) {
+    if (!GL) return;
+    GL.items = GL.items.filter(function (it) { if (it.id !== id) return true; if (it.el.parentNode) it.el.parentNode.removeChild(it.el); return false; });
+  }
+  function relRect(el, root) { var r = el.getBoundingClientRect(); return { l: r.left - root.left, t: r.top - root.top, r: r.right - root.left, b: r.bottom - root.top }; }
+  function rectsHit(a, b) { return a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b; }
+  // Everything a label must stay clear of: the tick labels and axis letters the plot shows, its points, and the labels already placed.
+  function glObstacles(skip) {
+    var root = P.root.getBoundingClientRect(), out = [];
+    P.root.querySelectorAll('.maffs-plot-tick, .maffs-plot-letter, .maffs-plot-point, .maffs-plot-mark-label').forEach(function (e) {
+      if (e.hasAttribute('data-covered') || e.style.visibility === 'hidden') return;
+      out.push(relRect(e, root));
+    });
+    GL.items.forEach(function (it) { if (it !== skip && it.placed) out.push(relRect(it.el, root)); });
+    return out;
+  }
+  function glPlace() {
+    if (!GL || !P) return;
+    var root = P.root.getBoundingClientRect(), st = P.plot.state(), vb = st.viewBox, bx = st.box;
+    if (!root.width) return;
+    var box = { l: 1, t: 1, r: root.width - 1, b: root.height - 1 };
+    // Bounding boxes are in screen px, a style's left and top in the page's own px: they differ by the large-screen layer's zoom.
+    var zf = root.width / (P.root.offsetWidth || root.width);
+    GL.items.forEach(function (it) { it.placed = false; });
+    GL.items.forEach(function (it) {
+      var el = it.el, w = el.offsetWidth * zf, h = el.offsetHeight * zf, obst = glObstacles(it), cands = [], best = null, bestScore = 1e9, i;
+      if (it.kind === 'at') {
+        var c = glToPx(it.x, it.y);
+        if (!c) return;
+        [[0, 0], [0, -14], [0, 14], [-14, 0], [14, 0], [-14, -14], [14, -14], [-14, 14], [14, 14], [0, -28], [0, 28], [-28, 0], [28, 0]].forEach(function (o) {
+          cands.push({ cx: c[0] + o[0] * zf, cy: c[1] + o[1] * zf });
+        });
+        cands.forEach(function (k) { k.rect = { l: k.cx - w / 2, t: k.cy - h / 2, r: k.cx + w / 2, b: k.cy + h / 2 }; });
+      } else {
+        var p0 = glToPx(it.ends[0][0], it.ends[0][1]), p1 = glToPx(it.ends[1][0], it.ends[1][1]);
+        if (!p0 || !p1) return;
+        var dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+        var half = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + 6 * zf;
+        [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9, 0, 1].forEach(function (t) {
+          [1, -1, 1.6, -1.6, 2.3, -2.3, 3, -3].forEach(function (side) {
+            var m = [p0[0] + dx * t + nx * side * half, p0[1] + dy * t + ny * side * half];
+            cands.push({ rect: { l: m[0] - w / 2, t: m[1] - h / 2, r: m[0] + w / 2, b: m[1] + h / 2 }, cx: m[0], cy: m[1] });
+          });
+        });
+      }
+      cands.forEach(function (k) {
+        var sc = 0, outside = k.rect.l < box.l || k.rect.r > box.r || k.rect.t < box.t || k.rect.b > box.b;
+        if (outside) sc += 1000;
+        obst.forEach(function (o) { if (rectsHit(k.rect, o)) sc += 10; });
+        if (sc < bestScore) { bestScore = sc; best = k; }
+      });
+      if (!best) return;
+      if (it.kind === 'at') { el.style.left = best.cx / zf + 'px'; el.style.top = best.cy / zf + 'px'; }
+      else { el.style.left = best.rect.l / zf + 'px'; el.style.top = best.rect.t / zf + 'px'; }
+      it.placed = true;
+    });
   }
   function drawCurve() { if (P) { P.plot.add('f', quadF, { tone: 1 }); Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } }
   function shadeParts(list) {
@@ -829,24 +1060,28 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (!P) return;
     Q.roots.forEach(function (r, i) { P.plot.remove('Z' + i); P.plot.point('Z' + i, r, 0, { tone: 3, hollow: ends[i] !== true }); });
   }
-  // After a wrong step the whole answer goes on the graph: every line, R shaded; or the curve with the right parts.
-  function revealWrong() {
+  // After a wrong step: the right version of that step goes on the graph. Nothing is drawn before the student has had a go.
+  function revealWrong(kind, a) {
     if (!P) return;
     if (Q.kind === 'region') {
-      Q.lines.forEach(function (L, i) { drawLine(i); });
-      P.plot.remove('SEL');
-      P.plot.shade('R', regionOf(Q.answer.region).poly, { tone: 3, pattern: 'hatch', label: 'R' });
+      var st = stepAt(Q, si);
+      if (kind === 'dash') { P.plot.remove('F' + st.li); drawLine(st.li); }
+      else if (kind === 'region') {
+        showR(false);
+        var chosen = a && regionOf(a.letter);
+        if (chosen && chosen.point) { P.plot.point('TP', chosen.point[0], chosen.point[1], { tone: 2, hollow: false }); tidyTicks(); }
+      }
     } else {
       if (P.plot.state().curves.length === 0) drawCurve();
-      shadeParts(reqParts());
-      showEnds([Q.sym === 'le' || Q.sym === 'ge', Q.sym === 'le' || Q.sym === 'ge']);
+      if (kind !== 'roots') { shadeParts(reqParts()); showEnds([Q.sym === 'le' || Q.sym === 'ge', Q.sym === 'le' || Q.sym === 'ge']); }
     }
   }
   // After a right step: what the step puts on the graph.
   function afterRight(kind) {
     if (!P) return;
-    if (kind === 'dash') { drawLine(stepAt(Q, si).li); }
-    else if (kind === 'region') { P.plot.remove('SEL'); P.plot.shade('R', regionOf(Q.answer.region).poly, { tone: 3, pattern: 'hatch', label: 'R' }); }
+    if (kind === 'line') { if (control && control.mark) control.mark(true); }
+    else if (kind === 'dash') { P.plot.remove('F' + stepAt(Q, si).li); drawLine(stepAt(Q, si).li); }
+    else if (kind === 'region') { showR(true); }
     else if (kind === 'roots') { drawCurve(); }
   }
 
@@ -856,17 +1091,26 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var kind = stepKind(Q, si), work = $('work');
     work.innerHTML = '';
     var total = stepsOf(Q).length, many = total > 1;
-    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + STEP_NOTE[kind];
+    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality', 'all three') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality', 'both') : STEP_NOTE[kind]);
     if (kind === 'read') {
       var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
       MaffsInequalityLine.create(lh, { min: Q.window[0], max: Q.window[1], step: 1, mode: 'show', ineq: Q.answer.ineq, aria: 'Number line: read the inequality it shows' });
     }
-    if (kind === 'region' && P) { Q.lines.forEach(function (L, i) { drawLine(i); }); if (!P.letters) { P.letters = true; drawLetters(); } }
+    if (Q.kind === 'region') {
+      var cur = kind === 'line' || kind === 'dash' ? stepAt(Q, si).li : -1;
+      $('ask').innerHTML = regionAsk(cur);
+      if (kind === 'line' || kind === 'dash') work.appendChild(lineHead(cur, kind));
+      if (kind === 'dash' && P) {         // the line the student drew goes faint and plain while solid or dashed is asked
+        ['T0', 'T1', 'U', 'UR', 'UW'].forEach(function (id) { P.plot.remove(id); }); glRemove('EU'); glRemove('EV');
+        fadeLine(cur);
+      }
+      if (kind === 'region' && P) { Q.lines.forEach(function (L, i) { drawLine(i); }); if (!P.letters) { P.letters = true; drawLetters(); } }
+    }
     if (kind === 'sym') control = symbolControl(work);
     else if (kind === 'list' || kind === 'listfinal') control = stripControl(work);
     else if (kind === 'read' || kind === 'type') control = entryControl(work, kind === 'read' ? (Q.answer.ineq.lo && Q.answer.ineq.hi ? 'two' : 'one') : 'two', false);
     else if (kind === 'solve') control = entryControl(work, 'solve');
-    else if (kind === 'pts') control = ptsControl(work, stepAt(Q, si).li);
+    else if (kind === 'line') control = lineControl(work, stepAt(Q, si).li);
     else if (kind === 'dash') control = dashControl(work);
     else if (kind === 'region') control = regionControl(work);
     else if (kind === 'roots') control = rootsControl(work);
@@ -1042,18 +1286,118 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     function read() { var v = vals.map(readNum); return v.every(function (x) { return x && x[1] === 1; }) ? v.map(function (x) { return x[0]; }) : null; }
     return { read: read, check: chk, inputs: inputs };
   }
-  function ptsControl(mount, li) {
-    var L = Q.lines[li];
-    var tb = twoBoxes(mount, L.points.map(function (pt) { return { aria: 'y when x is ' + pt.x, x: pt.x }; }), function (row, lab, inp) {
-      var a = document.createElement('span'); a.textContent = 'x = ' + minus(lab.x) + ', y ='; row.appendChild(a); row.appendChild(inp);
-    });
-    var hint = document.createElement('div'); hint.className = 'hint'; hint.innerHTML = tex(L.tex.replace(/\\le|\\ge|<|>/, '=')); mount.insertBefore(hint, mount.firstChild);
-    return { answer: function () { var v = tb.read(); return v ? { ys: v.map(function (y) { return [y, 1]; }) } : null; }, check: tb.check };
+  // "Line 1 of 2: x <= 4. Its boundary is x = 4." and what to do, on the screen every time
+  function lineHead(li, kind) {
+    var L = Q.lines[li], d = document.createElement('div'); d.style.width = '100%';
+    var how = kind === 'line'
+      ? 'Tap two points on the line ' + tex(L.eq) + '.' + (L.kind === 'x' || L.kind === 'y' ? '' : ' Pick an x, work out y, tap that point.')
+      : 'Is the boundary part of the answer? Choose, and the game draws it.';
+    d.innerHTML = '<div class="ln-head"><b>Line ' + (li + 1) + ' of ' + Q.lines.length + ':</b> ' + tex(L.tex) + '. Its boundary is ' + tex(L.eq) + '.</div><div class="ln-how">' + how + '</div>';
+    return d;
+  }
+  var LS = null;      // the line step on screen: { li, pts: [[x, y], ...], marked, tried, done }
+  function live(t) { var g = $('gLive'); if (g) g.textContent = t; }
+  function lineControl(mount, li) {
+    var L = Q.lines[li], ls = LS = { li: li, pts: [], marked: false, tried: false, done: false }, kx = 0, ky = 0, kOn = false;
+    var chk = checkButton(mount, function () { return false; });
+    var box = document.createElement('div'); box.className = 'btn-row'; box.setAttribute('data-maffs-lock-skip', '');
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'btn'; del.id = 'delBtn'; del.textContent = 'Delete line'; del.disabled = true;
+    box.appendChild(del);
+    var ask = document.createElement('div'); ask.className = 'del-ask'; ask.id = 'delAsk'; ask.hidden = true; ask.setAttribute('role', 'group'); ask.setAttribute('aria-label', 'Delete this line?');
+    ask.innerHTML = '<span>Delete this line?</span><button type="button" class="btn solid" id="delYes">Delete</button><button type="button" class="btn" id="delNo">Keep</button>';
+    box.appendChild(ask);
+    mount.appendChild(box);
+    var win = P.win;
+    function clampX(v) { return Math.max(win.x[0], Math.min(win.x[1], v)); }
+    function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+    function endsOf(S) { return lineEnds(S, Q.win); }
+    function sync() {
+      chk.disabled = !(ls.pts.length === 2 && !ls.marked && !ls.done);
+      del.disabled = !((ls.pts.length > 0 || ls.marked) && !ls.done);
+    }
+    function redraw() {
+      ['T0', 'T1', 'U'].forEach(function (id) { P.plot.remove(id); });
+      ls.pts.forEach(function (pt, i) { P.plot.point('T' + i, pt[0], pt[1], { tone: 3, hollow: false }); });
+      if (ls.pts.length === 2 && !ls.marked) { var e = endsOf(lineThrough(ls.pts[0], ls.pts[1])); if (e.length === 2) P.plot.segment('U', e[0], e[1], { tone: 1 }); }
+      sync();
+    }
+    function nearLine(e, pt) {
+      if (!e) return ls.pts.some(function (q) { return same(q, pt); });
+      var r = P.root.getBoundingClientRect(), S = lineThrough(ls.pts[0], ls.pts[1]), en = endsOf(S);
+      if (en.length < 2) return false;
+      var a = glToPx(en[0][0], en[0][1]), b = glToPx(en[1][0], en[1][1]), x = e.clientX - r.left, y = e.clientY - r.top;
+      var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - (a[0] + t * dx), y - (a[1] + t * dy)) <= 22;
+    }
+    function tapAt(x, y, e) {
+      if (ls.done) return;
+      var pt = [clampX(Math.round(x)), clampX(Math.round(y))];
+      if (ls.pts.length === 2) { if (nearLine(e, pt)) { ask.hidden = false; $('delYes').focus(); } return; }
+      var i = -1;
+      ls.pts.forEach(function (q, k) { if (same(q, pt)) i = k; });
+      if (i >= 0) ls.pts.splice(i, 1); else ls.pts.push(pt);
+      redraw();
+      live(i >= 0 ? 'Point ' + minus(pt[0]) + ', ' + minus(pt[1]) + ' taken off.' : 'Point ' + minus(pt[0]) + ', ' + minus(pt[1]) + ' placed.' + (ls.pts.length === 2 ? ' The line is drawn. Press Check.' : ''));
+    }
+    function doDelete() {
+      if (ls.done) return;
+      var was = ls.marked;
+      ls.pts = []; ls.marked = false; ask.hidden = true;
+      ['UR', 'UW'].forEach(function (id) { P.plot.remove(id); }); glRemove('EU'); glRemove('EV');
+      if (was) { $('feedback').innerHTML = ''; state = 'asking'; MaffsLock.fresh($('qarea')); }
+      redraw();
+      live('Line deleted.');
+    }
+    del.addEventListener('click', doDelete);
+    $('delYes').addEventListener('click', doDelete);
+    $('delNo').addEventListener('click', function () { ask.hidden = true; });
+    P.tap = tapAt;
+    function marker() {
+      P.plot.remove('K');
+      if (kOn) P.plot.point('K', kx, ky, { tone: 2, hollow: true });
+    }
+    P.key = function (e) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (d) { e.preventDefault(); kOn = true; kx = clampX(kx + d[0]); ky = clampX(ky + d[1]); marker(); live(minus(kx) + ', ' + minus(ky)); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kOn = true; marker(); tapAt(kx, ky, null); }
+    };
+    P.root.setAttribute('tabindex', '0'); P.root.setAttribute('role', 'group');
+    P.root.setAttribute('aria-label', 'Graph. Arrow keys move a marker one crossing at a time; Enter or Space places or takes off a point.');
+    var onFocus = function () { kOn = true; marker(); live('Marker at ' + minus(kx) + ', ' + minus(ky)); }, onBlur = function () { kOn = false; marker(); };
+    P.root.addEventListener('focus', onFocus); P.root.addEventListener('blur', onBlur);
+    sync();
+    return {
+      answer: function () { return ls.pts.length === 2 && !ls.marked ? { pts: ls.pts.map(function (q) { return q.slice(); }) } : null; },
+      check: chk,
+      // Check's verdict on the line on the graph: its own equation beside it, red with a cross or green with a tick. The student's line
+      // when it is wrong (and, the second time, the right one beside it); the right line when it is right.
+      mark: function (ok, got) {
+        var S = ok ? { A: L.A, B: L.B, C: L.C } : lineThrough(got[0], got[1]);
+        P.plot.remove('U');
+        var e = endsOf(S);
+        P.plot.segment(ok ? 'UR' : 'UW', e[0], e[1], { tone: 1 });
+        glAdd(ok ? 'EV' : 'EU', { kind: 'eq', ends: e, html: tex(lineEqText(S, L.kind === 'mx', true)) + ' <span aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>', cls: 'rg-label rg-eq ' + (ok ? 'is-right' : 'is-wrong') });
+        live('Your line: ' + plainEq(S, L.kind === 'mx') + (ok ? ', right.' : ', not right.'));
+        ls.marked = ok ? 'right' : 'wrong';
+        if (ok) ls.done = true;
+        sync();
+      },
+      // The second wrong go: the right line is drawn beside the student's, in green, with its own equation.
+      showRight: function () {
+        var c = L.cross, S = { A: L.A, B: L.B, C: L.C }, e = endsOf(S);
+        P.plot.segment('UR', e[0], e[1], { tone: 1 });
+        glAdd('EV', { kind: 'eq', ends: e, html: tex(lineEqText(S, L.kind === 'mx', true)) + ' <span aria-hidden="true">\u2713</span>', cls: 'rg-label rg-eq is-right' });
+        ls.done = true; sync();
+      },
+      state: function () { return ls; },
+      destroy: function () { if (P) { P.tap = null; P.key = null; P.plot.remove('K'); P.root.removeEventListener('focus', onFocus); P.root.removeEventListener('blur', onBlur); P.root.removeAttribute('tabindex'); P.root.removeAttribute('role'); P.root.removeAttribute('aria-label'); } LS = null; }
+    };
   }
   function dashControl(mount) {
     var d = document.createElement('div'); d.className = 'symbols'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Solid or dashed');
-    [['Solid', false], ['Dashed', true]].forEach(function (o) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'sym'; b.style.fontSize = '1.05rem'; b.textContent = o[0]; b.dataset.dashed = o[1];
+    [['Solid', false, '\u2264 or \u2265, included', ''], ['Dashed', true, '< or >, not included', ' stroke-dasharray="6 5"']].forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sym dashpick'; b.dataset.dashed = o[1];
+      b.innerHTML = '<svg viewBox="0 0 54 20" aria-hidden="true"><line x1="3" y1="16" x2="51" y2="4" stroke="currentColor" stroke-width="3" stroke-linecap="butt"' + o[3] + '/></svg><span>' + o[0] + ': ' + o[2] + '</span>';
       b.addEventListener('click', function () { submit({ dashed: o[1] }); });
       d.appendChild(b);
     });
@@ -1066,7 +1410,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     function choose(letter) {
       sel = letter;
       Array.prototype.forEach.call(row.querySelectorAll('.tgl'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.letter === letter)); });
-      if (P) { P.plot.remove('SEL'); P.plot.shade('SEL', regionOf(letter).poly, { tone: 1, pattern: 'dots' }); }
+      if (P) { P.plot.remove('SEL'); P.plot.shade('SEL', regionOf(letter).poly, { tone: 1, pattern: 'dots' }); Q.regions.forEach(function (r) { var e = GL && GL.layer.querySelector('[data-label="G' + r.letter + '"]'); if (e) e.classList.toggle('rg-sel', r.letter === letter); }); }
       chk.disabled = false;
     }
     Q.regions.forEach(function (r) {
@@ -1138,6 +1482,25 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function head(ok) {
     return '<div class="fb-head" data-mark="' + (ok ? 'right' : 'wrong') + '"><span class="mark" aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>' + (ok ? 'Right' : 'Not quite') + '</div>';
   }
+  // A step that goes wrong: the question is no longer right first time and is logged once, at the first miss.
+  function miss() { missed = true; if (qOpen) closeQuestion(false); }
+  function workHtml() { return '<div class="fb-work">' + workLines(Q).map(function (l) { return '<div class="w">' + l + '</div>'; }).join('') + '</div>'; }
+  // Carry on to the next step: a button, and (after a right middle step) the 3 seconds that do it anyway.
+  function carryOn(auto) {
+    var went = false, fb = $('feedback'), go = function () {
+      if (went) return; went = true; $('qcard').classList.remove('fb-open'); si++; fb.innerHTML = ''; renderStep();
+    };
+    if (auto) MaffsLock.timer(go, HOLD_MS);
+    $('carryBtn').addEventListener('click', go);
+  }
+  var CARRY = '<div class="btn-row"><button class="btn solid" id="carryBtn" type="button">Carry on</button></div>';
+  function slipText(r, kind) {
+    if (r.slip) return esc(r.slip);
+    if (kind === 'roots') return esc('The roots are ' + Q.roots.map(minus).join(' and ') + '.');
+    if (kind === 'parts') return esc(reasonFor(Q, 'parts'));
+    if (Q.kind === 'region' || Q.kind === 'quadratic') return 'Check the working below.';
+    return 'The answer is ' + (kind === 'sym' ? esc(SYMS[Q.answer.sym][0]) : kind === 'list' || kind === 'listfinal' ? esc('the whole numbers ' + Q.answer.list.map(minus).join(', ')) : kind === 'solve' ? texIneq(symToIneq(Q.answer.sym, Q.answer.value)) : esc(plainIneq(keyIneq(Q)))) + '.';
+  }
   // The finished answer, typeset, shown under the reason of a right last step (a wrong answer shows its whole working).
   function answerBlock(q) {
     var l = '';
@@ -1147,29 +1510,40 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (q.answer && q.answer.ineq) l = texIneq(q.answer.ineq);
     return l ? '<div class="fb-work"><div class="w">' + l + '</div></div>' : '';
   }
+
   function submit(a) {
-    if (state !== 'asking' || !MaffsLock.lock($('qarea'))) return;
+    if (state !== 'asking') return;
     var kind = stepKind(Q, si), r;
     if (a.mixed) r = { ok: false, slip: 'One symbol points each way, so no number can fit both: both symbols have to point the same way.' };
     else r = judge(kind, a);
+    // A line drawn wrong gets one more go (delete it and draw it again): nothing locks until the step is over.
+    var again = kind === 'line' && !r.ok && LS && !LS.tried;
+    if (!again && !MaffsLock.lock($('qarea'))) return;
     answered++;
+    var last = si === stepsOf(Q).length - 1, fb = $('feedback');
     if (control && control.line) control.line.disable(true);
     if (kind === 'sym') {     // the question shows its answer: the right symbol takes the place of the ?
       var slot = $('work').querySelector('.qslot');
       if (slot) { slot.textContent = SYMS[Q.answer.sym][0]; slot.classList.add('is-answer'); slot.removeAttribute('aria-hidden'); slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', SYMS[Q.answer.sym][1]); }
     }
+    if (again) {
+      LS.tried = true; miss();
+      control.mark(false, a.pts);
+      fb.innerHTML = '<div class="fb wrong">' + head(false) + '<div class="fb-line slip" data-help="reason">' + slipText(r, kind) + '</div><div class="fb-line">Delete the line (tap it, or press Delete line) and draw it again.</div></div>';
+      return;
+    }
+    var retried = kind === 'line' && LS && LS.tried;
     if (control && control.settle) control.settle(r.ok);
     Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
-    var fb = $('feedback');
     if (r.ok) {
-      marks++; hud();
+      if (!retried) { marks++; hud(); } else miss();
       state = 'right';
-      var last = si === stepsOf(Q).length - 1;
       afterRight(kind);
       // The joke shows once, on the question's last step. The last step waits for the student, whose Next works at once; a step
-      // in the middle holds for 3 seconds, or until the student presses Carry on, whichever is sooner.
-      fb.innerHTML = '<div class="fb done">' + head(true) + (last ? said(deal('right'), 'right') : '') + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div>' + (last ? answerBlock(Q) : '') +
-        (last ? '<div class="fb-next"></div>' : '<div class="btn-row"><button class="btn solid" id="carryBtn" type="button">Carry on</button></div>') + '</div>';
+      // in the middle holds for 3 seconds, or until the student presses Carry on, whichever is sooner. A question that had a miss
+      // shows its full working after the last step.
+      fb.innerHTML = '<div class="fb done">' + head(true) + (last ? said(deal('right'), 'right') : '') + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div>' +
+        (last && missed ? workHtml() : last ? answerBlock(Q) : '') + (last ? '<div class="fb-next"></div>' : CARRY) + '</div>';
       if (last && (kind === 'list' || kind === 'listfinal')) {
         // the whole numbers the answer picks out are marked, and a Stage 4 question shows its finished line (as the example does)
         Array.prototype.forEach.call($('work').querySelectorAll('.strip .int'), function (b) { b.setAttribute('aria-pressed', String(Q.answer.list.indexOf(parseInt(b.dataset.int, 10)) >= 0)); });
@@ -1179,30 +1553,28 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         }
       }
       if (last) {
-        rightQ++; hud(); closeQuestion(true);
+        if (!missed) { rightQ++; hud(); closeQuestion(true); }
         $('qcard').classList.add('fb-open');
         MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: 0, label: 'Next \u2192' });
-      } else {
-        var went = false, carry = function () { if (went) return; went = true; si++; fb.innerHTML = ''; renderStep(); };
-        MaffsLock.timer(carry, HOLD_MS);
-        $('carryBtn').addEventListener('click', carry);
-      }
+      } else carryOn(!retried);
     } else {
       state = 'wrong';
-      closeQuestion(false);
-      revealWrong();
-      var slipHtml = r.slip ? esc(r.slip) : (Q.kind === 'region' || Q.kind === 'quadratic' ? 'Check the working below.' : ('The answer is ' + (kind === 'sym' ? esc(SYMS[Q.answer.sym][0]) : kind === 'list' || kind === 'listfinal' ? esc('the whole numbers ' + Q.answer.list.map(minus).join(', ')) : kind === 'solve' ? texIneq(symToIneq(Q.answer.sym, Q.answer.value)) : esc(plainIneq(keyIneq(Q)))) + '.'));
+      miss();
+      if (kind === 'line' && control && control.showRight) { if (!LS.marked || LS.marked === 'right') control.mark(false, a.pts); control.showRight(); }
+      revealWrong(kind, a);
       $('qcard').classList.add('fb-open');
-      fb.innerHTML = '<div class="fb wrong">' + head(false) + said(deal('wrong'), 'wrong') + '<div class="fb-line slip" data-help="reason">' + slipHtml + '</div>' +
-        '<div class="fb-work">' + workLines(Q).map(function (l) { return '<div class="w">' + l + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
-      var showLine = Q.kind === 'read' || Q.kind === 'draw' || Q.kind === 'solve' || Q.kind === 'twosided';
+      fb.innerHTML = '<div class="fb wrong">' + head(false) + said(deal('wrong'), 'wrong') + '<div class="fb-line slip" data-help="reason">' + slipText(r, kind) + '</div>' +
+        (last ? workHtml() : '') + (last ? '<div class="fb-next"></div>' : CARRY) + '</div>';
+      var showLine = kind === 'draw' || (last && (Q.kind === 'read' || Q.kind === 'solve' || Q.kind === 'twosided'));
       if (showLine && Q.window) {
         var cap = document.createElement('div'); cap.className = 'fb-cap'; cap.textContent = 'The answer on the line:';
         var holder = document.createElement('div'); holder.style.width = '100%';
-        fb.querySelector('.fb').insertBefore(cap, fb.querySelector('.fb-next')); fb.querySelector('.fb').insertBefore(holder, fb.querySelector('.fb-next'));
+        var anchor = fb.querySelector('.fb-next') || fb.querySelector('.btn-row');
+        anchor.parentNode.insertBefore(cap, anchor); anchor.parentNode.insertBefore(holder, anchor);
         MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'show', ineq: keyIneq(Q), aria: 'The correct answer on the number line' });
       }
-      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
+      if (last) MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
+      else carryOn(false);
     }
   }
   // One question_answered per question: correct is every step right first time.
@@ -1255,7 +1627,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function correctAnswer(kind) {
     var key = keyIneq(Q);
     if (kind === 'sym') return { sym: Q.answer.sym };
-    if (kind === 'pts') return { ys: Q.lines[stepAt(Q, si).li].points.map(function (p) { return [p.y, 1]; }) };
+    if (kind === 'line') { var c = Q.lines[stepAt(Q, si).li].cross; return { pts: [c[0].slice(), c[c.length - 1].slice()] }; }
     if (kind === 'dash') return { dashed: Q.lines[stepAt(Q, si).li].dashed };
     if (kind === 'region') return { letter: Q.answer.region };
     if (kind === 'roots') return { roots: Q.roots.slice() };
@@ -1266,7 +1638,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return { ineq: JSON.parse(JSON.stringify(key)) };
   }
   function wrongAnswer(kind) {
-    if (kind === 'pts') return { ys: Q.lines[stepAt(Q, si).li].points.map(function (p) { return [p.y + 1, 1]; }) };
+    if (kind === 'line') { var Lw = Q.lines[stepAt(Q, si).li], cw = Lw.cross, dx = Lw.kind === 'y' ? 0 : 1, dy = Lw.kind === 'y' ? 1 : 0, w0 = Q.win[0], w1 = Q.win[1], mv = function (q) { var x = q[0] + dx, y = q[1] + dy; return [x > w1 ? q[0] - dx : x, y > w1 ? q[1] - dy : y]; }; return { pts: [mv(cw[0]), mv(cw[cw.length - 1])] }; }
     if (kind === 'dash') return { dashed: !Q.lines[stepAt(Q, si).li].dashed };
     if (kind === 'region') return { letter: Q.regions.filter(function (r) { return r.letter !== Q.answer.region; })[0].letter };
     if (kind === 'roots') return { roots: [Q.roots[0] + 1, Q.roots[1] + 1] };
@@ -1291,6 +1663,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       stage: function () { return stage; },
       question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
       step: function () { return Q ? stepKind(Q, si) : null; },
+      graph: function () { if (!P) return null; var r = P.root.getBoundingClientRect(); return { state: P.plot.state(), win: P.win, rect: { left: r.left, top: r.top, width: r.width, height: r.height } }; },
+      lineState: function () { return LS ? JSON.parse(JSON.stringify({ pts: LS.pts, marked: LS.marked, tried: LS.tried, done: LS.done })) : null; },
+      missed: function () { return missed; },
       lastStep: function () { return Q ? stepKind(Q, stepsOf(Q).length - 1) : null; },
       marks: function () { return marks; },
       start: function (n) { startStage(n); },

@@ -53,9 +53,23 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bank_common as bc  # noqa: E402
+
+
+def timed(f):
+    def g(*a, **k):
+        t = time.time()
+        r = f(*a, **k)
+        if os.environ.get('VT'):
+            print('   [%s %.0fs]' % (f.__name__, time.time() - t), file=sys.stderr)
+        return r
+    g.__name__ = f.__name__
+    return g
+
+
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -434,6 +448,41 @@ def area(p):
     return abs(sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p)))) / 2
 
 
+def region_area(lines, win, skip=-1):
+    """The area of the window cut by every inequality but the one at `skip`, in exact arithmetic."""
+    poly = [(F(win[0]), F(win[0])), (F(win[1]), F(win[0])), (F(win[1]), F(win[1])), (F(win[0]), F(win[1]))]
+    for i, (A, B, C, s_) in enumerate(lines):
+        if i == skip:
+            continue
+        poly = clip(poly, A, B, C, s_)
+        if len(poly) < 3:
+            return F(0)
+    return F(area(poly))
+
+
+def region_rules(it, lines, key, win):
+    """Jon's bank rules for Stage 5 (29 Dec 2026), from the item's lines alone: (a) leave out any one inequality and the region grows
+    by at least 4 squares (every line matters); (b) the region is at least 8 squares; (c) it holds a whole-number point on no line and
+    off the edge of the grid; (d) two inequalities on the same letter are allowed only as a band (opposite ways)."""
+    fails = []
+    full = region_area(lines, win)
+    if full < 8:
+        fails.append('stage 5 %s: the region is %s squares, too small (8 wanted)' % (key, full))
+    for i in range(len(lines)):
+        grow = region_area(lines, win, i) - full
+        if grow < 4:
+            fails.append('stage 5 %s: line %d does nothing: leaving it out grows the region by only %s squares (4 wanted)' % (key, i + 1, grow))
+    inside = [(x, y) for x in range(win[0] + 1, win[1]) for y in range(win[0] + 1, win[1])
+              if all(s_ * (A * x + B * y - C) > 0 for (A, B, C, s_) in lines)]
+    if not inside:
+        fails.append('stage 5 %s: no whole-number point on no line and off the edge of the grid: nothing to test' % key)
+    for letter, zero in (('x', lambda A, B: B == 0), ('y', lambda A, B: A == 0)):
+        same = [l for l in lines if zero(l[0], l[1])]
+        if len(same) > 1 and not (len(same) == 2 and same[0][3] != same[1][3]):
+            fails.append('stage 5 %s: two inequalities on the same letter (%s) that are not a band' % (key, letter))
+    return fails
+
+
 def check_stage5(bank):
     fails = []
     if len(bank) != 48:
@@ -463,19 +512,17 @@ def check_stage5(bank):
             corners = [A * x + B * y - C for x in win for y in win]
             if not (min(corners) < 0 < max(corners)):
                 fails.append('stage 5 %s: %s does not cross the grid' % (key, L['tex']))
+            # the crossings the student can tap: every whole-number point of the line in the grid, recomputed here
+            cross = [[x, y] for x in range(win[0], win[1] + 1) for y in range(win[0], win[1] + 1) if A * x + B * y == C]
+            if sorted(map(list, L['cross'])) != cross:
+                fails.append('stage 5 %s: the crossings of %s are %s, not %s' % (key, L['tex'], L['cross'], cross))
             if L['kind'] in ('x', 'y'):
-                if L['points'] is not None:
-                    fails.append('stage 5 %s: a point step on a straight x or y line' % key)
-            else:
-                pts = L['points']
-                if not pts or len(pts) != 2 or pts[0]['x'] == pts[1]['x']:
-                    fails.append('stage 5 %s: %s needs two points with different x' % (key, L['tex']))
-                for p in pts or []:
-                    if A * p['x'] + B * p['y'] != C or not (win[0] <= p['x'] <= win[1] and win[0] <= p['y'] <= win[1]):
-                        fails.append('stage 5 %s: (%s, %s) is not a point of %s in the window' % (key, p['x'], p['y'], L['tex']))
-                for s in L['slips']:
-                    if A * s['x'] + B * s['y'] == C or s['x'] >= 0 or not s.get('why'):
-                        fails.append('stage 5 %s: a y-value slip that is right, or not at a negative x' % key)
+                k = C // A if L['kind'] == 'x' else C // B
+                if not (win[0] < k < win[1]):
+                    fails.append('stage 5 %s: %s is on the edge of the grid' % (key, L['tex']))
+            elif len(cross) < 3:
+                fails.append('stage 5 %s: %s passes through only %d crossings in the grid (3 wanted)' % (key, L['tex'], len(cross)))
+        fails += region_rules(it, lines, key, win)
         # no three lines through one point
         for i, j, k in itertools.combinations(range(len(lines)), 3):
             A1, B1, C1, _ = lines[i]
@@ -538,7 +585,7 @@ def check_stage5(bank):
             else:
                 w = r.get('wrong')
                 bad = [i for i in range(n) if r['signs'][i] != wanted[i]]
-                if not w or w['line'] != bad[0]:
+                if not w or not bad or w['line'] != bad[0]:
                     fails.append('stage 5 %s: region %s breaks line %s first, the item says %s' % (key, r['letter'], bad[0] if bad else None, w and w['line']))
                 else:
                     Lt = it['lines'][w['line']]
@@ -550,11 +597,14 @@ def check_stage5(bank):
                         fails.append('stage 5 %s: region %s\'s test says %s vs %s, the line gives %s vs %s' % (key, r['letter'], w['lhs'], w['rhs'], lhs, rhs))
                     if holds(ops[0], lhs, rhs):
                         fails.append('stage 5 %s: region %s\'s test point satisfies the line it is said to break' % (key, r['letter']))
-        # the required region holds a whole-number point strictly inside, at least partly inside the window
-        inside = [(x, y) for x in range(win[0], win[1] + 1) for y in range(win[0], win[1] + 1)
-                  if all(s * (A * x + B * y - C) > 0 for (A, B, C, s) in lines)]
-        if not inside:
-            fails.append('stage 5 %s: the required region holds no whole-number point strictly inside' % key)
+    nx = sum(1 for it in bank for L in it['lines'] if L['kind'] == 'x')
+    ny = sum(1 for it in bank for L in it['lines'] if L['kind'] == 'y')
+    neg = sum(1 for it in bank for L in it['lines'] if L['kind'] in ('x', 'y') and L['C'] < 0)
+    if nx < 12 or ny < 12 or neg < 8:
+        fails.append('stage 5: %d lines x = a, %d lines y = b, %d of them negative (12, 12 and 8 wanted)' % (nx, ny, neg))
+    for it in bank:
+        if len(it['lines']) == 3 and sorted(L['kind'] == 'x' for L in it['lines']).count(True) + sorted(L['kind'] == 'y' for L in it['lines']).count(True) < 2:
+            fails.append('stage 5 %s: a three-line question without both an x = a and a y = b' % it['key'])
     if nl.get(2) != 24 or nl.get(3) != 24:
         fails.append('stage 5: lines per item %s (24 with two, 24 with three wanted)' % nl)
     out_items = sum(1 for it in bank if not any(r['required'] and r['originIn'] for r in it['regions']))
@@ -696,6 +746,10 @@ def check_sessions(data):
                 fails.append('stage %d seed %d: not easiest first' % (s, sess['seed']))
             if ks != sess['again']:
                 fails.append('stage %d seed %d: not the same twice' % (s, sess['seed']))
+            if s == 5:
+                kinds = {L['kind'] for k in ks for L in bank[k]['lines']}
+                if 'x' not in kinds or 'y' not in kinds:
+                    fails.append('stage 5 seed %d: a run of eight without both an x = a and a y = b line (%s)' % (sess['seed'], sorted(kinds)))
     return fails
 
 
@@ -941,6 +995,14 @@ def check_game(page_edit=None, quick=False, deep=()):
             fails += check_fraction_box(pg)
             if 'hold' in deep or not quick:
                 fails += check_hold(pg)
+            if 'lines' in deep or not quick:
+                fails += check_lines(pg)
+            if 'tests' in deep or not quick:
+                fails += check_tests(pg)
+            if 'labels' in deep or not quick:
+                fails += check_labels(pg, 3 if quick else None)
+            if 'misses' in deep or not quick:
+                fails += check_misses(pg)
             # a typed and a drawn answer, marked against numbers written here
             def mark_of(stage_item_filter, answer):
                 pg.evaluate('(f) => { BB.ui.load(BB.gen.bank(3).find(i => i.tex === f)); }', stage_item_filter)
@@ -970,20 +1032,6 @@ def check_game(page_edit=None, quick=False, deep=()):
             st, why = quad([6, -2])
             if st != 'wrong' or 'wrong signs' not in why:
                 fails.append('game: the roots 6 and -2 were marked %s with %r (expected wrong, naming the signs)' % (st, why[:60]))
-            # Stage 5 by hand: for the line x + y = 5, y is 6 at x = -1 and 0 at x = 5
-            fnd = pg.evaluate('(() => { const it = BB.gen.bank(5).find(i => i.lines.some(L => L.eq === "x + y = 5" && L.points)); return it ? it.key : null; })()')
-            if fnd:
-                def pts(ys):
-                    pg.evaluate('(k) => BB.ui.load(BB.gen.bank(5).find(i => i.key === k))', fnd)
-                    pg.wait_for_function('BB.ui.state() === "asking"')
-                    for _ in range(6):
-                        if pg.evaluate('BB.ui.step()') == 'pts' and pg.evaluate('BB.ui.question().lines.findIndex(L => L.eq === "x + y = 5") === 0 || true'):
-                            break
-                        pg.evaluate('BB.ui.answer(true)'); pg.wait_for_timeout(120)
-                    pg.evaluate('(a) => BB.ui.submit(a)', {'ys': [[y, 1] for y in ys]})
-                    return pg.evaluate('BB.ui.state()')
-                if pts([6, 0]) != 'right' or pts([4, 0]) != 'wrong':
-                    fails.append('game: y values for x + y = 5 (6 and 0 right; 4 and 0 wrong) were not marked as expected')
             # Stage 1's symbol questions as shown: no ".." anywhere in the question, the letter set as maths, and once marked the
             # right symbol stands where the ? was (in the stage's own right-answer class) with a spoken name.
             names = {'lt': 'less than', 'gt': 'greater than', 'le': 'less than or equal to', 'ge': 'greater than or equal to'}
@@ -1026,7 +1074,7 @@ def check_game(page_edit=None, quick=False, deep=()):
                         break
                     if st == 'asking':
                         pg.evaluate('BB.ui.answer(true)')
-                    elif st == 'right':
+                    elif st in ('right', 'wrong'):
                         go_on(pg)
                     pg.wait_for_timeout(60 if st != 'right' else 150)
                 n = pg.evaluate('window.__ev.filter(e => e[0] === "question_answered").length')
@@ -1035,14 +1083,6 @@ def check_game(page_edit=None, quick=False, deep=()):
                     fails.append('game: stage %d played right all through gave state=%s, %d answered, %d right (expected done, 8, 8)' % (stage, pg.evaluate('BB.ui.state()'), n, c))
                 if stage == 4:
                     continue
-            # a wrong answer: the slip, the working, Next, and one question_answered with correct false
-            for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
-                pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); BB.ui.answer(false); }', stage)
-                pg.wait_for_timeout(300)
-                got = pg.evaluate('({slip: (document.querySelector("[data-help=reason]") || {}).textContent || "", work: document.querySelectorAll(".fb-work .w").length, next: !!document.querySelector("#feedback .fb-next button, #feedback .fb-next [role=button]"), '
-                                  'ev: window.__ev.filter(e => e[0] === "question_answered").map(e => e[1].correct)})')
-                if len(got['slip']) < 15 or got['work'] < 1 or not got['next'] or got['ev'] != [False]:
-                    fails.append('game: stage %d wrong answer gave slip %r, %d working lines, next=%s, events %s' % (stage, got['slip'][:40], got['work'], got['next'], got['ev']))
             if errors:
                 fails.append('game: page errors: %s' % errors[:3])
             browser.close()
@@ -1163,6 +1203,7 @@ def check_shown(pg):
     return fails
 
 
+@timed
 def check_typed(pg):
     """Stage 2's one-ended read question played by the page's own controls: the symbol button, the typed number, Check. Once marked the row
     holds what was typed, on the screen, and the student's number line of the question stays where it was."""
@@ -1185,13 +1226,6 @@ def check_typed(pg):
     return fails
 
 
-MINUS = '\u2212'
-
-
-def mn(v):
-    return str(v).replace('-', MINUS)
-
-
 def faces_of(line):
     """What the open side of "a SYM x" faces: < and <= open towards x, > and >= towards a."""
     m = re.match(r'^(.*?) *(\\le|\\ge|<|>) *x$', line)
@@ -1209,6 +1243,11 @@ def check_turn_caption(pg):
     for key, r2 in items:
         pg.evaluate('(k) => BB.ui.load(BB.gen.bank(3).find(i => i.key === k))', key)
         pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+        for _ in range(8):      # to the last step, right, then the last step wrong: the working shows with its captions
+            if pg.evaluate('BB.ui.step() === BB.ui.lastStep()'):
+                break
+            pg.evaluate('() => BB.ui.answer(true)')
+            go_on(pg)
         pg.evaluate('() => BB.ui.answer(false)')
         caps = pg.evaluate('[...document.querySelectorAll("#feedback .fb-work .fb-cap")].map(e => e.textContent)')
         cap = next((c for c in caps if 'the open side still faces' in c), None)
@@ -1308,7 +1347,7 @@ def check_examples(pg):
     for n in range(1, 7):
         keys = pg.evaluate('(n) => BB.ui.exampleKeys(n)', n)
         bank = pg.evaluate('(n) => BB.gen.bank(n)', n)
-        items = [next((i for i in bank if i['key'] == k), None) for k in keys]
+        items = [next((i for i in bank if i['key'] == k), None) for k in keys] if n != 5 else [pg.evaluate('BB.gen.exampleRegion()')]
         if any(i is None for i in items) or len(items) != (2 if n == 3 else 1):
             fails.append('example %d: its items %s are not in the bank (or the wrong number of them)' % (n, keys))
             continue
@@ -1326,6 +1365,8 @@ def check_examples(pg):
                 break
             pg.evaluate('document.getElementById("exNext").click()')
             pg.wait_for_timeout(150)
+            if n in (5, 6):
+                fails += overlaps(pg, 'example %d' % n)
         text = pg.evaluate('document.getElementById("exSteps").innerText')
         ex = pg.evaluate('BB.ui.example()')
         it = items[-1]
@@ -1374,9 +1415,18 @@ def check_examples(pg):
             pl = ex['plot'] or {}
             segs = [m for m in pl.get('marks', []) if m['kind'] == 'segment']
             sh = [x for x in pl.get('shades', []) if x['id'] == 'R']
-            want = next(r for r in it['regions'] if r['letter'] == it['answer']['region'])['poly']
-            if len(segs) != len(it['lines']) or len(sh) != 1 or sorted(map(tuple, sh[0]['points'])) != sorted(map(tuple, want)):
-                fails.append('example 5: the graph shows %d lines of %d and the region R %s (wanted %s)' % (len(segs), len(it['lines']), [x['points'] for x in sh], want))
+            want = [(1, -6), (6, -6), (6, -1), (1, 4)]       # x > 1 and x + y <= 5 on the -6 to 6 grid, worked out here
+            if [l['tex'] for l in it['lines']] != ['x > 1', 'x + y \\le 5']:
+                fails.append('example 5: the example is %s, not x > 1 and x + y <= 5' % [l['tex'] for l in it['lines']])
+            if len(segs) != 2 or len(sh) != 1 or sorted(map(tuple, sh[0]['points'])) != sorted(want):
+                fails.append('example 5: the graph shows %d lines of 2 and the region R %s (wanted %s)' % (len(segs), [x['points'] for x in sh], want))
+            dashed = pg.evaluate('document.querySelectorAll("#exFig .maffs-plot-seg[data-dash]").length')
+            if not (len(segs) == 2 and dashed == 1):
+                fails.append('example 5: one line should be dashed and one solid: %s' % segs)
+            if 'Dashed' not in text or 'Solid' not in text or 'Tap two points' not in text or '(1, 0)' not in text or '(0, 5)' not in text or 'Test (2, 1)' not in text or 'right side' in text:
+                fails.append('example 5: the steps do not show the screen the game uses: %r' % text[:120])
+            if pg.evaluate('[...document.querySelectorAll("#exFig .rg-label")].map(e => e.textContent.trim())') != ['R']:
+                fails.append('example 5: the finished graph should show R alone')
         elif n == 6:
             pl = ex['plot'] or {}
             roots = sorted(m['x'] for m in pl.get('marks', []) if m['kind'] == 'point')
@@ -1417,7 +1467,436 @@ def check_hover(pg):
     return fails
 
 
-DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
+DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_first_wrong_line_ends': ('lines',), 'plant_game_dash_both_cases': ('lines',),
+        'plant_game_test_rearranged': ('tests',), 'plant_game_r_on_letter': ('labels',), 'plant_game_miss_ends_question': ('misses',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
+MINUS = '\u2212'
+
+
+def mn(v):
+    return str(v).replace('-', MINUS)
+
+
+def norm3(A, B, C):
+    from math import gcd
+    g = gcd(abs(A), abs(B)) or 1
+    A, B, C = A // g, B // g, C // g
+    if B < 0 or (B == 0 and A < 0):
+        A, B, C = -A, -B, -C
+    return A, B, C
+
+
+def crossings(A, B, C, win):
+    return [[x, y] for x in range(win[0], win[1] + 1) for y in range(win[0], win[1] + 1) if A * x + B * y == C]
+
+
+def eq_text(A, B, C, want_mx):
+    """A line as the page writes it (plain text), worked out here: x = k, y = k, y = mx + c with stacked fractions as n/d, or ax + by = c."""
+    if B == 0:
+        return 'x = %s' % mn(F(C, A))
+    if A == 0:
+        return 'y = %s' % mn(F(C, B))
+    if want_mx:
+        m, c = F(-A, B), F(C, B)
+        ms = '' if m == 1 else '-' if m == -1 else str(m)
+        t = 'y = %sx' % ms
+        if c != 0:
+            t += (' - ' if c < 0 else ' + ') + str(abs(c))
+        return mn(t)
+    t = ('' if A == 1 else '-' if A == -1 else str(A)) + 'x' + (' + ' if B > 0 else ' - ') + ('' if abs(B) == 1 else str(abs(B))) + 'y = ' + str(C)
+    return mn(t)
+
+
+def two_points(A, B, C, win):
+    c = crossings(A, B, C, win)
+    return [c[0], c[-1]] if len(c) >= 2 else None
+
+
+RECTS_JS = """() => {
+  const out = [];
+  for (const root of document.querySelectorAll('.maffs-plot')) {
+    if (!root.getBoundingClientRect().width) continue;
+    const add = (name, el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; out.push({name, l: r.left, t: r.top, r: r.right, b: r.bottom}); };
+    root.querySelectorAll('.maffs-plot-tick').forEach(e => { if (e.hasAttribute('data-covered') || e.style.visibility === 'hidden') return; add('tick ' + e.textContent.trim().slice(0, 6), e); });
+    root.querySelectorAll('.maffs-plot-letter').forEach(e => add('axis ' + e.textContent.trim().slice(0, 3), e));
+    root.querySelectorAll('.maffs-plot-point').forEach(e => add('point ' + (e.getAttribute('data-point') || ''), e));
+    root.querySelectorAll('.maffs-plot-mark-label').forEach(e => add('mark ' + e.textContent.trim().slice(0, 6), e));
+    root.querySelectorAll('.rg-label').forEach(e => add('label ' + (e.dataset.label || '') + ' ' + e.textContent.trim().slice(0, 12), e));
+  }
+  for (const id of ['ask', 'stepNote']) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().height) { const r = e.getBoundingClientRect(); out.push({name: 'text ' + id, l: r.left, t: r.top, r: r.right, b: r.bottom}); } }
+  return out;
+}"""
+
+
+def overlaps(pg, where):
+    """Every pair of label boxes on the graph that overlap: letters, R, the lines' equations, tick labels, axis letters, points; and the
+    y label against the question's text above it."""
+    pg.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')     # the plot hides a tick label its marks cover on a frame
+    rs = pg.evaluate(RECTS_JS)
+    out = []
+    for i in range(len(rs)):
+        for j in range(i + 1, len(rs)):
+            a, b = rs[i], rs[j]
+            ta, tb = a['name'].startswith('text'), b['name'].startswith('text')
+            if (ta and tb) or (ta and not b['name'].startswith('axis')) or (tb and not a['name'].startswith('axis')):
+                continue
+            if a['name'].startswith('point') and b['name'].startswith('point'):
+                continue
+            if min(a['r'], b['r']) - max(a['l'], b['l']) > 1 and min(a['b'], b['b']) - max(a['t'], b['t']) > 1:
+                out.append('%s: %s overlaps %s' % (where, a['name'], b['name']))
+    return out
+
+
+@timed
+def check_labels(pg, limit=None):
+    """No two labels on the graph overlap, in Stages 5 and 6 (before and after marking, a wrong region too) and in the worked
+    examples, at 1366x650 and 390x844; and R never sits on a letter."""
+    fails = []
+    for size in ((1366, 650), (390, 844)):
+        pg.set_viewport_size({'width': size[0], 'height': size[1]})
+        for stage in (5, 6):
+            bank = pg.evaluate('(n) => BB.gen.bank(n).map(i => i.key)', stage)
+            # every fourth question of Stage 5 and every twelfth of Stage 6 at the wide size, every eighth of Stage 5 on the phone: the layout is the
+            # same code for all of them, and one after another all 96 take minutes
+            pick = bank[:limit] if limit else bank[::(4 if stage == 5 else 12) * (2 if size[0] < 900 else 1)]
+            for idx, key in enumerate(pick):
+                for wrong_region in ((False, True) if stage == 5 and idx % 2 == 0 else (False,)):
+                    pg.evaluate('(a) => BB.ui.load(BB.gen.bank(a[0]).find(i => i.key === a[1]))', [stage, key])
+                    pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+                    for _ in range(12):
+                        step = pg.evaluate('BB.ui.step()')
+                        tag = 'stage %d %s %dx%d step %s' % (stage, key, size[0], size[1], step)
+                        fails += overlaps(pg, tag)
+                        if stage == 5 and step == 'region':
+                            letters = pg.evaluate('[...document.querySelectorAll(".rg-label[data-label^=G]")].filter(e => (%s)(e)).length' % VISIBLE_JS)
+                            if letters != pg.evaluate('BB.ui.question().regions.length'):
+                                fails.append('%s: %d region letters are on the screen, not one for each of the regions' % (tag, letters))
+                        if stage == 5 and step == 'region' and wrong_region:
+                            pg.evaluate('() => BB.ui.answer(false)')
+                            fails += overlaps(pg, tag + ' marked wrong')
+                            labs = pg.evaluate('[...document.querySelectorAll(".rg-label")].map(e => e.textContent.trim())')
+                            if pg.evaluate('BB.ui.question().answer.region') in labs:
+                                fails.append('%s: the right region keeps its letter beside R after a wrong answer: %s' % (tag, labs))
+                            if labs.count('R') != 1 or len(set(labs)) != len(labs):
+                                fails.append('%s: the labels after a wrong region are %s' % (tag, labs))
+                            break
+                        pg.evaluate('() => BB.ui.answer(true)')
+                        fails += overlaps(pg, tag + ' marked right')
+                        if pg.evaluate('BB.ui.state()') == 'right' and pg.evaluate('!!document.querySelector("#feedback .fb-next button")'):
+                            labs = pg.evaluate('[...document.querySelectorAll(".rg-label")].map(e => e.textContent.trim())')
+                            if stage == 5 and labs != ['R']:
+                                fails.append('%s: after the right region the labels are %s (only R wanted)' % (tag, labs))
+                            if stage == 5 and not pg.evaluate('(%s)(document.querySelector(".rg-label"))' % VISIBLE_JS):
+                                fails.append('%s: R is not on the screen' % tag)
+                            break
+                        go_on(pg)
+                        if len(fails) > 60:
+                            return fails
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    return fails
+
+
+def stage5_items(pg):
+    return pg.evaluate('BB.gen.bank(5)')
+
+
+def find_line_item(items, want_kind, second=None):
+    for it in items:
+        if it['lines'][0]['kind'] == want_kind and (second is None or it['lines'][1]['kind'] == second):
+            return it
+    return None
+
+
+@timed
+def check_lines(pg):
+    """Stage 5's lines are drawn by the student: two taps (real mouse presses on the crossings, and the keyboard marker), the line's
+    own equation in red or green with a cross or a tick, a named slip for each way it can go wrong, delete and one more go, the right
+    line drawn beside the second wrong one, and no word in the instruction for x = a or y = b that says which way it runs."""
+    fails = []
+    items = stage5_items(pg)
+    pg.set_viewport_size({'width': 800, 'height': 1100})
+
+    def load(it):
+        pg.evaluate('(k) => BB.ui.load(BB.gen.bank(5).find(i => i.key === k))', it['key'])
+        pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+
+    def slip():
+        return pg.evaluate('(document.querySelector("#feedback [data-help=reason]") || {}).textContent || ""')
+
+    def eqs():
+        return pg.evaluate('[...document.querySelectorAll(".rg-eq")].map(e => [e.className, e.textContent])')
+    # --- named slips
+    variants = []
+    xit, yit, sit = find_line_item(items, 'x'), find_line_item(items, 'y'), find_line_item(items, 'slope') or find_line_item(items, 'mx')
+    sit = next((i for i in items if i['lines'][0]['kind'] in ('mx', 'sum', 'gen')), None)
+    for it, label in ((xit, 'x'), (yit, 'y'), (sit, 'sloping')):
+        if not it:
+            fails.append('lines: no item whose first line is %s' % label)
+            continue
+        L = it['lines'][0]
+        A, B, C, win = L['A'], L['B'], L['C'], it['win']
+        if L['kind'] == 'x':
+            cases = [((0, 1, C), 'up and down'), ((1, 0, -C), 'sign'), ((0, 1, -C), 'wrong way round')]
+        elif L['kind'] == 'y':
+            cases = [((1, 0, C), 'across'), ((0, 1, -C), 'sign'), ((1, 0, -C), 'wrong way round')]
+        else:
+            cases = [((B, A, C), 'wrong way round'), ((-A, B, C), 'slopes the wrong way'), ((A, B, -C), 'on its own was lost')]
+        for (a, b, c), word in cases:
+            n3 = norm3(a, b, c)
+            if n3 == norm3(A, B, C):
+                continue
+            pts = two_points(*n3, win)
+            if pts:
+                variants.append((it, pts, word, n3))
+    for it, pts, word, n3 in variants:
+        L = it['lines'][0]
+        load(it)
+        pg.evaluate('(a) => BB.ui.submit(a)', {'pts': pts})
+        sl = slip()
+        if word not in sl:
+            fails.append('lines: %s drawn as %s: the slip is %r (wanted it to say %r)' % (L['tex'], pts, sl[:90], word))
+        want = eq_text(*n3, L['kind'] == 'mx')
+        live = pg.evaluate('document.getElementById("gLive").textContent')
+        if live != 'Your line: %s, not right.' % want:
+            fails.append('lines: the line through %s is announced as %r, not %r' % (pts, live, 'Your line: %s, not right.' % want))
+        for what, sel in (('the slip', '#feedback [data-help=reason]'), ('the line\'s equation', '.rg-eq'), ('Delete line', '#delBtn')):
+            if not is_shown(pg, sel):
+                fails.append('lines: after a wrong line %s is not on the screen' % what)
+        e = eqs()
+        if len(e) != 1 or 'is-wrong' not in e[0][0] or '\u2717' not in e[0][1]:
+            fails.append('lines: the wrong line %s has labels %s (one red equation with a cross wanted)' % (pts, e))
+        if pg.evaluate('BB.ui.state()') != 'asking' or pg.evaluate('document.getElementById("checkBtn").disabled') is not True:
+            fails.append('lines: after a first wrong line the question must wait for the student to delete it (state %s)' % pg.evaluate('BB.ui.state()'))
+    # a random wrong point is named and tested
+    if sit:
+        L = sit['lines'][0]
+        load(sit)
+        good = two_points(L['A'], L['B'], L['C'], sit['win'])
+        bad = [[good[0][0], good[0][1]], [good[1][0], min(sit['win'][1], good[1][1] + 1) if good[1][1] + 1 <= sit['win'][1] else good[1][1] - 1]]
+        pg.evaluate('(a) => BB.ui.submit(a)', {'pts': bad})
+        if 'is not on' not in slip():
+            fails.append('lines: a point off the line is not named and tested: %r' % slip()[:100])
+    # --- delete, one more go, then the right line beside the second wrong one
+    if xit:
+        L = xit['lines'][0]
+        load(xit)
+        bad = two_points(0, 1, L['C'], xit['win'])
+        pg.evaluate('(a) => BB.ui.submit(a)', {'pts': bad})
+        pg.evaluate('document.getElementById("delBtn").click()')
+        st = pg.evaluate('BB.ui.lineState()')
+        marks = [m['id'] for m in (pg.evaluate('BB.ui.graph()')['state'].get('marks') or [])]
+        if st['pts'] or eqs() or pg.evaluate('BB.ui.state()') != 'asking' or slip() or any(m in ('UW', 'U') for m in marks):
+            fails.append('lines: Delete line left the line %s, labels %s, marks %s or a message %r' % (st, eqs(), marks, slip()[:30]))
+        pg.evaluate('(a) => BB.ui.submit(a)', {'pts': bad})
+        e = eqs()
+        kinds = sorted('right' if 'is-right' in k else 'wrong' for k, _ in e)
+        if pg.evaluate('BB.ui.state()') != 'wrong' or kinds != ['right', 'wrong'] or not pg.evaluate('!!document.getElementById("carryBtn")'):
+            fails.append('lines: wrong twice should leave the red line and the green one, with Carry on (state %s, labels %s)' % (pg.evaluate('BB.ui.state()'), e))
+        if not pg.evaluate('BB.ui.missed()'):
+            fails.append('lines: a wrong line did not make the question a miss')
+        # the instruction names no direction for x = a
+        load(xit)
+        if not is_shown(pg, '.ln-how'):
+            fails.append('lines: the instruction for the line is not on the screen')
+        how = pg.evaluate('document.querySelector(".ln-how").textContent')
+        if re.search(r'\b(up|down|across|vertical|horizontal)\b', how, re.I):
+            fails.append('lines: the instruction for %s says which way it runs: %r' % (L['tex'], how))
+    # --- real taps and the keyboard
+    if sit:
+        load(sit)
+        L = sit['lines'][0]
+        good = two_points(L['A'], L['B'], L['C'], sit['win'])
+        pg.evaluate('document.querySelector(".maffs-plot").scrollIntoView({block: "center"})')
+
+        def px(x, y):
+            g = pg.evaluate('BB.ui.graph()')
+            st, r, w = g['state'], g['rect'], g['win']
+            vb, bx = st['viewBox'], st['box']
+            return (r['left'] + (bx[0] + (x - w['x'][0]) / (w['x'][1] - w['x'][0]) * bx[2]) / vb[0] * r['width'],
+                    r['top'] + (bx[1] + (w['y'][1] - y) / (w['y'][1] - w['y'][0]) * bx[3]) / vb[1] * r['height'])
+        for q in good:
+            pg.mouse.click(*px(*q))
+        st = pg.evaluate('BB.ui.lineState()')
+        if sorted(map(tuple, st['pts'])) != sorted(map(tuple, good)):
+            fails.append('lines: two real taps on %s put the points %s' % (good, st['pts']))
+        if pg.evaluate('document.getElementById("checkBtn").disabled'):
+            fails.append('lines: Check is not ready with two points placed')
+        mid = ((good[0][0] + good[1][0]) / 2, (good[0][1] + good[1][1]) / 2)
+        pg.mouse.click(*px(*mid))
+        if pg.evaluate('document.getElementById("delAsk").hidden'):
+            fails.append('lines: a tap on the drawn line did not ask "Delete this line?"')
+        pg.click('#delNo')
+        if not pg.evaluate('document.getElementById("delAsk").hidden') or len(pg.evaluate('BB.ui.lineState()')['pts']) != 2:
+            fails.append('lines: Keep did not keep the line')
+        far = (sit['win'][0] + 1, sit['win'][1] - 1)
+        if all(abs(L['A'] * far[0] + L['B'] * far[1] - L['C']) > 3 for _ in [0]):
+            pg.mouse.click(*px(*far))
+            if not pg.evaluate('document.getElementById("delAsk").hidden') or len(pg.evaluate('BB.ui.lineState()')['pts']) != 2:
+                fails.append('lines: a tap away from a drawn line changed something')
+        pg.mouse.click(*px(*mid))
+        pg.click('#delYes')
+        if pg.evaluate('BB.ui.lineState()')['pts']:
+            fails.append('lines: Delete did not clear the line')
+        # the keyboard: the marker moves a crossing at a time, Enter places a point, and each move is read out
+        pg.focus('.maffs-plot')
+        pg.keyboard.press('ArrowRight'); pg.keyboard.press('ArrowUp')
+        said = pg.evaluate('document.getElementById("gLive").textContent')
+        if said != '1, 1':
+            fails.append('lines: the marker moved to %r, not "1, 1"' % said)
+        pg.keyboard.press('Enter')
+        if pg.evaluate('BB.ui.lineState()')['pts'] != [[1, 1]]:
+            fails.append('lines: Enter at the marker placed %s' % pg.evaluate('BB.ui.lineState()')['pts'])
+        pg.keyboard.press('Enter')
+        if pg.evaluate('BB.ui.lineState()')['pts']:
+            fails.append('lines: Enter on a placed point did not take it off')
+    # --- the solid or dashed step names only the choice made
+    if sit:
+        load(sit)
+        pg.evaluate('() => BB.ui.answer(true)')
+        go_on(pg)
+        if pg.evaluate('BB.ui.step()') != 'dash':
+            fails.append('lines: the step after a line is %s, not dash' % pg.evaluate('BB.ui.step()'))
+        L = sit['lines'][0]
+        pg.evaluate('(d) => BB.ui.submit({dashed: d})', not L['dashed'])
+        sl = slip()
+        chosen = 'dashed' if not L['dashed'] else 'solid'
+        other = 'solid' if not L['dashed'] else 'dashed'
+        if 'You chose %s' % chosen not in sl or other not in sl or ('dashed' in sl and 'solid' in sl and sl.count('line is') != 1):
+            fails.append('lines: the wrong choice %s said %r' % (chosen, sl))
+        if 'and' in sl.split('.')[0] and chosen in sl.split('.')[0] and other in sl.split('.')[0]:
+            fails.append('lines: the slip names both cases: %r' % sl)
+        if not pg.evaluate('!!document.getElementById("carryBtn")'):
+            fails.append('lines: no Carry on after a wrong dash')
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    return fails
+
+
+@timed
+def check_tests(pg):
+    """Stage 5's working tests the question's own inequality: for every line shown, both sides at the point equal the sides of the
+    printed inequality (not a rearranged form), and the wrong-region message gives the same sides."""
+    fails = []
+    items = pg.evaluate('BB.gen.bank(5)')
+    picks = []
+    for kind in ('x', 'y', 'mx', 'sum', 'gen'):
+        it = next((i for i in items if any(L['kind'] == kind for L in i['lines'])), None)
+        if it:
+            picks.append(it)
+    for it in picks:
+        pg.evaluate('(k) => BB.ui.load(BB.gen.bank(5).find(i => i.key === k))', it['key'])
+        pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+        for _ in range(12):
+            if pg.evaluate('BB.ui.step()') == 'region':
+                break
+            pg.evaluate('() => BB.ui.answer(true)')
+            go_on(pg)
+        pg.evaluate('() => BB.ui.answer(false)')
+        if not all(pg.evaluate('[...document.querySelectorAll("#feedback .tst")].map(e => (%s)(e))' % VISIBLE_JS)) or not is_shown(pg, '#feedback .tst'):
+            fails.append('tests %s: the tests of the working are not on the screen' % it['key'])
+        shown = pg.evaluate('[...document.querySelectorAll("#feedback .tst")].map(e => [e.dataset.lhs, e.dataset.rhs, e.dataset.sym, e.textContent])')
+        req = next(r for r in it['regions'] if r['required'])
+        px, py = req['point']
+        if len(shown) != len(it['lines']):
+            fails.append('tests %s: %d tests shown for %d lines' % (it['key'], len(shown), len(it['lines'])))
+            continue
+        for L, (lhs, rhs, sym, text) in zip(it['lines'], shown):
+            A, B, C, rel = line_from_tex(L['tex'])
+            parts, ops = split_rel(L['tex'])
+            lx, ly, lk = lin_terms(parts[0])
+            rx, ry, rk = lin_terms(parts[1])
+            wl, wr = lx * px + ly * py + lk, rx * px + ry * py + rk
+            if (F(lhs), F(rhs)) != (wl, wr) or sym != ops[0]:
+                fails.append('tests %s: the test of %s at (%s, %s) shows %s vs %s, the printed inequality gives %s vs %s' % (it['key'], L['tex'], px, py, lhs, rhs, wl, wr))
+            if mn(int(wl)) not in text.replace('\u2212', MINUS) or mn(int(wr)) not in text.replace('\u2212', MINUS):
+                fails.append('tests %s: the words of the test of %s do not show %s and %s: %r' % (it['key'], L['tex'], wl, wr, text[:60]))
+        # a wrong region's message tests the same inequality at its own point
+        wrong = next((r for r in it['regions'] if not r['required']), None)
+        pg.evaluate('(a) => BB.ui.load(BB.gen.bank(5).find(i => i.key === a))', it['key'])
+        pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+        for _ in range(12):
+            if pg.evaluate('BB.ui.step()') == 'region':
+                break
+            pg.evaluate('() => BB.ui.answer(true)')
+            go_on(pg)
+        pg.evaluate('(l) => BB.ui.submit({letter: l})', wrong['letter'])
+        msg = pg.evaluate('(document.querySelector("#feedback [data-help=reason]") || {}).textContent || ""')
+        if not is_shown(pg, '#feedback [data-help=reason]'):
+            fails.append('tests %s: the wrong-region message is not on the screen' % it['key'])
+        w = wrong['wrong']
+        if not msg.startswith('You chose %s. Test a point in %s, (%s, %s): is ' % (wrong['letter'], wrong['letter'], mn(wrong['point'][0]), mn(wrong['point'][1]))) \
+                or not msg.endswith('so %s is not it.' % wrong['letter']) or mn(w['lhs']) not in msg or mn(w['rhs']) not in msg:
+            fails.append('tests %s: the wrong-region message is %r' % (it['key'], msg))
+        if not pg.evaluate('document.querySelector("[data-point=TP]") !== null'):
+            fails.append('tests %s: the test point is not marked on the graph while the message shows' % it['key'])
+    return fails
+
+
+@timed
+def check_misses(pg):
+    """A wrong step does not end the question (Stages 3 to 6): the slip, the right version put on the graph or line, and Carry on to the
+    next step; one question_answered, correct false; the working and Next after the last step. Stages 1 and 2 (one step) end at once."""
+    fails = []
+    for stage in (1, 2, 3, 4, 5, 6):
+        pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
+        pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+        pg.evaluate('BB.ui.answer(false)')
+        got = pg.evaluate('({slip: (document.querySelector("#feedback [data-help=reason]") || {}).textContent || "", work: document.querySelectorAll(".fb-work .w").length, '
+                          'next: !!document.querySelector("#feedback .fb-next button"), carry: !!document.getElementById("carryBtn"), '
+                          'ev: window.__ev.filter(e => e[0] === "question_answered").map(e => e[1].correct)})')
+        multi = stage >= 3
+        if len(got['slip']) < 15 or got['ev'] != [False]:
+            fails.append('misses: stage %d first wrong step gave slip %r and events %s' % (stage, got['slip'][:40], got['ev']))
+        if not multi and (got['work'] < 1 or not got['next'] or got['carry']):
+            fails.append('misses: stage %d (one step) did not end with the working and Next: %s' % (stage, got))
+        if multi and stage != 5 and (not got['carry'] or got['next'] or got['work']):
+            fails.append('misses: stage %d did not carry on after a wrong step: %s' % (stage, got))
+        if stage == 5 and (got['carry'] or got['next'] or pg.evaluate('BB.ui.state()') != 'asking'):
+            fails.append('misses: stage 5 should offer another go at a wrong line, not Carry on or Next: %s' % got)
+        if not multi:
+            continue
+        # carry on to the end, answering everything right: the question stays a miss, one event, the working and Next at the end
+        for _ in range(30):
+            st = pg.evaluate('BB.ui.state()')
+            if st == 'asking':
+                pg.evaluate('() => BB.ui.answer(true)')
+            elif pg.evaluate('!!document.querySelector("#feedback .fb-next button")'):
+                break
+            else:
+                go_on(pg)
+        end = pg.evaluate('({work: document.querySelectorAll(".fb-work .w").length, next: !!document.querySelector("#feedback .fb-next button"), '
+                          'ev: window.__ev.filter(e => e[0] === "question_answered").map(e => e[1].correct), right: document.getElementById("hudRight").textContent})')
+        if end['work'] < 1 or not end['next'] or end['ev'] != [False] or end['right'] != '0':
+            fails.append('misses: stage %d after carrying on to the end: %s (the working, Next, one false event and no right-first-time wanted)' % (stage, end))
+    return fails
+
+
+def plant_game_first_wrong_line_ends(src):
+    a = "var again = kind === 'line' && !r.ok && LS && !LS.tried;"
+    assert src.count(a) == 1
+    return src.replace(a, "var again = false;")
+
+
+def plant_game_dash_both_cases(src):
+    a = "if (!ok) slip = 'You chose ' + (a.dashed ? 'dashed' : 'solid') + '. ' + plainTex(L.tex) + (L.dashed ? ': the points on the line are not part of the answer, so the line is dashed.' : ': the points on the line are part of the answer, so the line is solid.');"
+    assert src.count(a) == 1, src.count(a)
+    return src.replace(a, "if (!ok) slip = 'Solid is for \\u2264 and \\u2265 and dashed is for < and >.';")
+
+
+def plant_game_test_rearranged(src):
+    a = "var sd = G.sides(L, x, y), S = SYMTEX[L.sym], sub;"
+    assert src.count(a) == 1
+    return src.replace(a, "var sd = { lhs: L.A * x + L.B * y, rhs: L.C }, S = SYMTEX[L.sym], sub;")
+
+
+def plant_game_r_on_letter(src):
+    a = "    glRemove('G' + r.letter);\n    if (dropOthers)"
+    assert src.count(a) == 1
+    return src.replace(a, "    if (dropOthers)")
+
+
+def plant_game_miss_ends_question(src):
+    a = "var last = si === stepsOf(Q).length - 1, fb = $('feedback');"
+    assert src.count(a) == 1
+    return src.replace(a, "var last = si === stepsOf(Q).length - 1 || (!r.ok && Q.kind !== 'region'), fb = $('feedback');")
 
 
 def plant_game_marks_any_symbol(src):
@@ -1633,7 +2112,52 @@ def plant_half_on_integer_line(banks):
     return 3, 'a half answer on a line that only snaps to whole numbers'
 
 
-PLANTS = [plant_one_x, plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
+def s5_line(A, B, C, sym):
+    kind = 'x' if B == 0 else 'y' if A == 0 else 'mx' if B == 1 and A != 1 else 'sum' if (A, B) == (1, 1) else 'gen'
+    t = {'lt': '<', 'gt': '>', 'le': '\\le', 'ge': '\\ge'}[sym]
+    tex = ('x %s %d' % (t, C)) if kind == 'x' else ('y %s %d' % (t, C)) if kind == 'y' else 'x + y %s %d' % (t, C)
+    return {'A': A, 'B': B, 'C': C, 'kind': kind, 'sym': sym, 'side': 1 if sym in ('gt', 'ge') else -1, 'dashed': sym in ('lt', 'gt'), 'eq': '', 'tex': tex, 'cross': []}
+
+
+def s5_plant(banks, lines, win, tag, what):
+    it = banks[5][0]
+    it['win'] = win
+    it['lines'] = lines
+    return 5, what, tag
+
+
+def plant_s5_does_nothing(banks):
+    return s5_plant(banks, [s5_line(1, 0, 2, 'ge'), s5_line(1, 0, 4, 'ge')], [-6, 6], 'does nothing', 'a line that does nothing (x >= 2 and x >= 4)')
+
+
+def plant_s5_sliver(banks):
+    return s5_plant(banks, [s5_line(0, 1, 2, 'gt'), s5_line(1, 0, -5, 'lt')], [-6, 6], 'too small', 'a sliver of a region (y > 2 and x < -5)')
+
+
+def plant_s5_no_point(banks):
+    return s5_plant(banks, [s5_line(1, 0, 5, 'gt'), s5_line(1, 0, 6, 'lt')], [-6, 6], 'nothing to test', 'no whole-number point inside (5 < x < 6)')
+
+
+def plant_s5_same_letter(banks):
+    return s5_plant(banks, [s5_line(1, 0, 1, 'gt'), s5_line(1, 0, 3, 'gt')], [-6, 6], 'same letter', 'two inequalities on one letter that are not a band')
+
+
+def plant_s5_two_crossings(banks):
+    it = next(i for i in banks[5] if any(l['kind'] not in ('x', 'y') for l in i['lines']))
+    banks[5].remove(it); banks[5].insert(0, it)
+    L = next(l for l in it['lines'] if l['kind'] not in ('x', 'y'))
+    L['cross'] = L['cross'][:2]
+    return 5, 'a sloping line given two crossings', 'crossings'
+
+
+# The planted game pages, played side by side (the pool is started in main, so the list is read before it forks)
+GAME_PLANTS = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
+               plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
+               plant_game_first_wrong_line_ends, plant_game_dash_both_cases, plant_game_test_rearranged, plant_game_r_on_letter, plant_game_miss_ends_question,
+               plant_game_fb_open_hides_work, plant_game_example_keeps_first,
+               plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x)
+
+PLANTS = [plant_one_x, plant_s5_does_nothing, plant_s5_sliver, plant_s5_no_point, plant_s5_same_letter, plant_s5_two_crossings, plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
           plant_outside_as_between, plant_slip_equals_answer]
 
 
@@ -1643,6 +2167,15 @@ def main():
     args = ap.parse_args()
     data = load_banks()
     banks = {int(k): v for k, v in data['banks'].items()}
+    plant_pool = None
+    if not args.no_selftest:
+        # each planted page is played in its own process, side by side with the main run: they share nothing, and one after another
+        # they would take the time of twenty full browser runs (the wall clock is what the CI budget measures). Not all at once:
+        # a browser each for 21 plants starves the rest and a plant is then "caught" by a timeout, not by its own check.
+        import multiprocessing
+        pool = multiprocessing.get_context('fork').Pool(min(len(GAME_PLANTS), max(4, (os.cpu_count() or 4) // 2)))
+        plant_pool = pool.map_async(_play_plant, range(len(GAME_PLANTS)))
+        plant_pool.pool_ref = pool
     fails = run(banks) + check_sessions(data) + check_shared() + check_game()
     print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
           '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
@@ -1650,22 +2183,17 @@ def main():
     if not args.no_selftest:
         for plant in PLANTS:
             b = copy.deepcopy(banks)
-            stage, what = plant(b)
+            ret = plant(b)
+            stage, what = ret[0], ret[1]
             hit = CHECKS[stage](b[stage])
+            if hit and len(ret) > 2:       # the plant names the rule that must be the one to catch it
+                hit = [h for h in hit if ret[2] in h]
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     if not args.no_selftest:
-        # each planted page is played in its own process, side by side: they share nothing, and one after another they would
-        # take the time of ten full browser runs (the wall clock is what the CI budget measures)
-        import multiprocessing
-        global GAME_PLANTS
-        game_plants = GAME_PLANTS = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
-                       plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
-                       plant_game_fb_open_hides_work, plant_game_example_keeps_first,
-                       plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x)
-        with multiprocessing.get_context('fork').Pool(len(game_plants)) as pool:
-            hits = pool.map(_play_plant, range(len(game_plants)))
-        for plant, hit in zip(game_plants, hits):
+        hits = plant_pool.get()
+        plant_pool.pool_ref.close()
+        for plant, hit in zip(GAME_PLANTS, hits):
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (plant.__name__, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     for f in fails:
@@ -1676,7 +2204,6 @@ def main():
     return 1 if fails or not ok else 0
 
 
-GAME_PLANTS = None
 
 
 def _play_plant(i):
