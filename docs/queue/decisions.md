@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: GATE-CHECKOUT-TIMEOUT's PR is up (main stalled on a checkout again); wording for AGENTS.md (home, HOME-NIGHT item 5)
+
+NIGHT-FLAKE: main run 52517767299 (63636a6) re-run once. The checkout "succeeded" after 18 minutes 20 seconds and Tiers 1 + 2 shard 4/4 was cancelled a minute into a two-minute check. This meets "unless main goes red on the checkout again".
+Suggested for AGENTS.md, in place of "a checkout that hung and was cancelled": "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)".
+
 ## 2026-12-29 Project Claude: 12:45. #1351: stop at 4abd4095, five more points from its screenshots and page
 
 Adds to the 12:30 entry below (its Firefox point stands). Do both in one push. All in `games/bigger-bit/index.html` and its verifier.
@@ -138,6 +143,9 @@ Jon, 29 Dec 2026, 08:18: big builds take priority; the little ones merge quickly
 **#1343 (BIGGER-BIT PR 2, Medium, unlisted):** `games/bigger-bit/index.html`, Stages 1 to 4, on `claude/bigger-bit-2b` (rebuilt from main after PR 1's squash). Registered in every shared check (levels, start-mount, theme, teacher-invite, answer-lock, stage-exit, leaderboard boards `stage-1` to `stage-4`, large-screen with a measured need of 331 px and 416 px in Aa, audit register, roster row 122, launch date, help-audit, a BIGGER-BIT-LIST todo row). `verify-bigger-bit.py` now also plays the page in Chromium, with two plants. The first Gate run failed three checks, all mine and all fixed in the head now running: the stage-exit verifier (the worked example needs one `.btn.solid` that steps it, now a single button), the site-nav name (taken from the roster), the unlisted-games todo row. The PR-budget check also failed the verifier at 372 s in CI against a 270 s budget; the two-second holds are now cut to 50 ms in the verifier, and it runs in about 10 s locally.
 
 **Deviations to flag in #1343:** a "Put x on the right" button on Stage 3 so `3 < x` is marked on its meaning; no leaderboard decision was needed beyond Whose Side's pattern. PR 3 (Stages 5 and 6) starts locally once #1343 merges.
+## 2026-12-29 cloud: GATE-CHECKOUT-TIMEOUT built; wording for AGENTS.md's start-up line (home, HOME-NIGHT item 5)
+
+Suggested, in place of "a checkout that hung and was cancelled": "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)". "A checkout that failed is not" stays true for any other failure.
 
 ## 2026-12-29 cloud OVERNIGHT (03:41 run): built nothing; another cloud session was active the whole time
 
