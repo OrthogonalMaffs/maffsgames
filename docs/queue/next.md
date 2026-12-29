@@ -31,6 +31,16 @@ What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first
 Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
 Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
+## BIGGER-BIT-FIXES: Jon's play notes on But They've Got a Bigger Bit! (lane: home; tier: Medium; before WALKED-ON-THE-BUS, or straight after it if that is already started; Project Claude, 29 Dec 2026)
+
+Why: Jon is playing it now (29 Dec, 10:57, Stage 1, a window 2545 px wide). More notes may be added here while he plays: read this entry again before opening the PR.
+1. **The question shows its answer.** Stage 1's `s ? 40` keeps its `?` after marking (`symbolControl`, games/bigger-bit/index.html). Once the answer is marked, right or wrong, the correct symbol takes the place of the `?` in the question, in the right-answer colour and with a spoken name, so the line reads `s < 40`. Hold a right answer long enough to see it.
+2. **Too much empty cream on a big screen.** Cause: the page is on the large-screen layer but `data-pointer="held"`, so it never scales up. Its two pointer reads (`nearest()` in schools/assets/inequality-line.js, the graph tap in the page) are fractions of the element's own box, so zoom should cancel, as in Bearing Blitz. Prove it with a measured test under zoom for both (line and graph) in check-large-screen.py, then put the page on POINTER_VERIFIED. maffs-it-then-plot-it-bruv is held too: if its tap is read the same way, measure and release it in the same PR. negative-number-line is a different fault (LARGE-SCREEN-POINTER) and stays held.
+   Scaling alone leaves Stage 1's symbol question small, since nothing is drawn on it: also give that question larger type and larger symbol buttons where the window has room. Phones unchanged.
+3. **Double full stop.** Context stems end in a full stop and the page adds another ("the number of sweets.. Which symbol"). Fix it where the stem is made or joined, once, and have verify-bigger-bit.py fail on ".." in any question text.
+4. **Wording.** "A team needs under 12 players" does not make sense: use "A team has". In every context stem the letter is set as maths, like the letter in the line below it.
+Done when: merged; a screenshot of Stage 1 before and after marking at 2560x1310, 1366x650 and 390x844 is in the PR; one line in decisions.md says it is ready for Jon to play again. Still unlisted.
+
 ## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 What: build `docs/queue/bus-spec.md`, which is the whole brief. Unlisted; no jokes written for Jon; no start picture until he gives one. The PR also moves the spec to docs/history/ and updates its line in docs/todo.md.
