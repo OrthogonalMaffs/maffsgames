@@ -5382,3 +5382,11 @@ Done 28 Dec 2026 (STAT-ATTACK-40): 40 tables at each of GCSE, Core and Level 4.
 Moved by WRONG-PAUSE-TIDY (the row WRONG-PAUSE-REASONS, whole; rewritten: percentage-flip confirmed to show its working, the rest re-listed), 29 Dec 2026:
 
 | WRONG-PAUSE-REASONS | **Wrong-answer pauses that give no reason** (CIRCLE-WORKING, 19 Nov 2026, from #838's corrected survey: first wrong answer, default level, 390x844). Canon 7.6: any pause must have something on screen worth reading; each game's reasons are its own content, so one game per PR (Circle Theorem Spotter's "Why" card is the pattern). **Answer shown, no reason:** curling-friction, force-resolver, moments-master, equation-builder, percentage-flip, wrong-on-the-internet. (expected-damage: done 28 Dec 2026, EXPECTED-DAMAGE-40 PR 1; the verdict and both sums show after every outcome.) **Marks and Next only:** proportion-blaster, standard-form-blitz (A-Level; GCSE has its working). **Not traced** (no `MaffsNext.wrong` call): expectation-station, maths-court, tax-theft. 41 games not driven by the survey. The four with no pause at all are a separate row. | Project Claude to queue |
+
+### EXPECTATION-EXACT
+
+Done 29 Dec 2026 (cloud, CLOUD-RULED 1): the P(X = x) formatters use the page's one exact form; `formatPNum` is gone and the verifier refuses a padded value.
+
+| Item | Detail | Owner |
+|---|---|---|
+| EXPECTATION-EXACT | **Expectation Station: exact everywhere. RULED 29 Sep 2026 (Jon): go exact everywhere.** Retire `formatPNum` globally — all 42 decimal scenarios move from "0.50"-style padded output to exact ("0.5"), matching FRACTION mode. Not yet built: `formatPNum` still has 3 uses in `games/expectation-station/index.html` on 11 Nov 2026. | cloud lane |

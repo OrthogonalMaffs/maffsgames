@@ -2030,6 +2030,8 @@ SWEEP_JS = r"""() => {
     if (currentStage !== 2) { r.problems.push('the right tiles did not complete the table'); out.push(r); continue; }
     r.keys = productRats().map(ratKey);   // what the marking accepts in each slot
     r.lines = stage2Lines();                // Stage 2 as drawn, before anything is placed
+    // the P(X = x) row of the completed table, as a student reads it (EXPECTATION-EXACT)
+    r.pcells = [...document.querySelectorAll('#probTableFinal tr:nth-child(2) td')].slice(1).map(vis);
     const prods = productRats();
     prods.forEach((p, i) => { selectedSlot = i; placeTileInSlot(ratKey(p), 0); });
     checkStage2(); drain();
@@ -2215,6 +2217,9 @@ def play(fails, html):
                     fails.append('%s in Chromium: %s' % (where(r['id']), p))
                 q = next(q for lv in COUNTS for q in bank[lv] if q['id'] == r['id'])
                 fails.extend('%s Stage 2: %s' % (where(r['id']), p) for p in lines_fails(q, r))
+                for t in r.get('pcells') or []:
+                    if re.search(r'\.\d*0$', t):
+                        fails.append('%s in Chromium: P(X = x) shown padded as %s, not exact' % (where(r['id']), t))
                 if r['ex'] is not None:
                     n, dd = r['ex'].split('/')
                     if F(int(n), int(dd)) != D(dist(q)).E:
@@ -2281,6 +2286,8 @@ STAGE2_CHAINED = r'''    if (i > 0) {
 
 
 PLANTS = [
+    ('es_core_001', 'EXPECTATION-EXACT: a padded P(X = x) back', 'if (!valIsFrac(r.pr)) return valPlain(r.pr);',
+     'if (!valIsFrac(r.pr)) return r.p.toFixed(2);'),
     ('es_core_001', 's1-006: "Sigma" back', 'E(X) = \u03a3 xP(x)', 'E(X) = Sigma xP(x)'),
     ('es_gcse_021', 's1-008: "1 consoles" back', 'the mean is 1 console per home', 'the mean is 1 consoles per home'),
     ('es_alevel_001', 's1-002: the k explanation back on a numerical total',
