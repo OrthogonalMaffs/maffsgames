@@ -81,6 +81,7 @@ button.gl[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
 .gpanel h3{font-size:1rem;margin-bottom:.2rem}
 .gpanel li{list-style:none;padding:.25rem 0;border-top:1px solid var(--border);display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .gpanel li span.d{font-size:.85rem;color:var(--muted)}
+.gmore{display:inline-block;margin-top:.35rem;font-weight:600;color:var(--accent)}
 @media (max-width:420px){.alpha{grid-template-columns:repeat(4,1fr)}}
 
 .worked-step{font-size:1rem;line-height:1.6;text-align:center}
@@ -152,6 +153,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="calc-row"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
       <div class="stages" id="stageList"></div>
     </div>
+    <div class="lb-link"><a href="/greek-letters/">All 24 letters and their formulas</a></div>
     <div class="lb-link"><a href="/leaderboards/">Global leaderboard</a></div>
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
@@ -257,7 +259,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       b.setAttribute('aria-expanded', String(open));
       var name = b.dataset.letter;
       $('gpanel').innerHTML = open ? '<div class="gpanel"><h3>' + name + '</h3><ul>' + FORMULAS[name].map(function (f) {
-        return '<li><span>' + tex(f[0]) + '</span><span class="d">' + esc(f[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
+        return '<li><span>' + tex(f[0]) + '</span><span class="d">' + esc(f[1]) + '</span></li>'; }).join('') + '</ul><a class="gmore" href="/greek-letters/#' + name + '">More about ' + name + '</a></div>' : '';
     });
   })();
 
@@ -406,6 +408,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       {"id":"g3_048","stage":3,"f":"wave","find":"f","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. \\(v\\) = 996 m/s, \\(\\lambda\\) = 1.2 m. Find \\(f\\) in Hz, to 3 s.f.","values":{"lam":1.2,"v":996.0},"convert":[],"sub":null,"answer":830.0,"unit":"Hz","slips":[{"v":0.0012,"line":"The fraction is upside down."}],"subject":"f = \\dfrac{v}{\\lambda}"}
   ];
 
+  // The A-Level forms of the pressure questions (canon SR-37: A-Level's g differs from every other level's).
+  var BANK_ALEVEL = {
+      "g1_005":{"prompt":"A liquid of density 865 kg/m³ is 3.5 m deep. Take g = 9.8 m/s². Find \\(P\\) in Pa, to 3 s.f.","answer":29700.0,"slips":[],"sub":"P = 865 \\times 9.8 \\times 3.5"},
+      "g1_028":{"prompt":"A liquid of density 1280 kg/m³ is 15.5 m deep. Take g = 9.8 m/s². Find \\(P\\) in Pa, to 3 s.f.","answer":194000.0,"slips":[],"sub":"P = 1280 \\times 9.8 \\times 15.5"},
+      "g3_008":{"prompt":"Pressure in a liquid. \\(P\\) = 388000 Pa, \\(h\\) = 30 m. Take g = 9.8 m/s². Find \\(\\rho\\) in kg/m³, to 3 s.f.","answer":1320.0,"slips":[{"v":0.000758,"line":"The fraction is upside down."}]},
+      "g3_009":{"prompt":"Pressure in a liquid. \\(P\\) = 403000 Pa, \\(\\rho\\) = 1305 kg/m³. Take g = 9.8 m/s². Find \\(h\\) in m, to 3 s.f.","answer":31.5,"slips":[{"v":0.0317,"line":"The fraction is upside down."}]}
+  };
+  if (level === 'alevel') BANK.forEach(function (q) { if (BANK_ALEVEL[q.id]) Object.assign(q, BANK_ALEVEL[q.id]); });
+  // The worked example uses the same g as the level's own questions.
+  var G_TEXT = BANK.filter(function (q) { return q.f === 'pressure' && q.stage === 1; })[0].prompt.match(/g = ([0-9.]+)/)[1];
+  var PRESSURE = String(Math.round(1025 * Number(G_TEXT) * 12)).replace(/\B(?=(\d{3})+$)/g, '\\,');
+
   var STAGES = {
     1: { name: 'Substitute', blurb: 'A formula and the values: find the quantity.' },
     2: { name: 'Rearrange', blurb: 'Make the other letter the subject.' },
@@ -413,7 +427,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   };
   // One worked example a stage, a step a tap.
   var WORKED = {
-    1: ['\\(P = \\rho g h\\)', 'A liquid of density \\(\\rho\\) = 1025 kg/m³ is \\(h\\) = 12 m deep. Take \\(g\\) = 9.81 m/s².', 'Every value is in base units already, so put them in: \\(P = 1025 \\times 9.81 \\times 12\\)', '\\(P = 120\\,663\\) Pa, which is 121 000 Pa to 3 s.f.'],
+    1: ['\\(P = \\rho g h\\)', 'A liquid of density \\(\\rho\\) = 1025 kg/m³ is \\(h\\) = 12 m deep. Take \\(g\\) = ' + G_TEXT + ' m/s².', 'Every value is in base units already, so put them in: \\(P = 1025 \\times ' + G_TEXT + ' \\times 12\\)', '\\(P = ' + PRESSURE + '\\) Pa, which is 121 000 Pa to 3 s.f.'],
     2: ['\\(a = r\\omega^2\\)', 'Make \\(\\omega\\) the subject.', 'Undo the \\(\\times r\\): \\(\\omega^2 = \\dfrac{a}{r}\\)', 'Undo the square: \\(\\omega = \\sqrt{\\dfrac{a}{r}}\\)'],
     3: ['\\(N = N_0 e^{-\\lambda t}\\), and \\(\\lambda\\) is wanted.', '\\(N_0\\) = 800, \\(N\\) = 200, \\(t\\) = 30 s.', 'Divide, then take logs: \\(\\lambda = \\dfrac{\\ln(N_0 / N)}{t}\\)', '\\(\\lambda = \\dfrac{\\ln(4)}{30} = 0.0462\\) per second']
   };

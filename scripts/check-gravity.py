@@ -54,6 +54,8 @@ BANKS = {
     'games/force-resolver/index.html': OBJ,
     'games/curling-friction/index.html': OBJ,
     'games/moments-master/index.html': OBJ,
+    # one bank for L3, L4 and A-Level, with the A-Level forms of its pressure questions held apart
+    'games/its-all-greek-to-me/index.html': [('level4', r'var BANK = \[', r'\n  \];'), ('alevel', r'var BANK_ALEVEL = \{', r'\n  \};')],
     'games/suvat/index.html': [('level4', r'const QUESTIONS_LEVEL4 = \[', r'\n\];'),
                                ('alevel', r'const QUESTIONS_ALEVEL = \[', r'\n\];')],
 }
@@ -71,10 +73,6 @@ FALLING = re.compile(r'\b(falls?|falling|fell|dropped|drops|thrown|throws|projec
 
 # Every 9.8 or 9.81 outside the four games' banks: (file, a phrase within WINDOW characters of it, kind, reason)
 CLASSIFIED = [
-    ('games/its-all-greek-to-me/index.html', 'Take g = 9.81', 'gravity:level4',
-     'the pressure questions: one content for L3, L4 and A-Level, 9.81 as the contract gives it, stated in the question'),
-    ('games/its-all-greek-to-me/index.html', '\\\\times 9.81', 'gravity:level4',
-     'the same g in the substitution lines of those questions and the worked example'),
     ('games/suvat/index.html', 'Gravity alone', 'gravity:alevel',
      'the "Does SUVAT apply?" practice round (A-Level only): free fall, stated as 9.8'),
     ('games/estimation-golf/index.html', 'An object falls from rest', 'gravity:level4',
