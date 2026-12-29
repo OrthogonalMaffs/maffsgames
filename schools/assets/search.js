@@ -23,6 +23,13 @@
 
    The fuzzy pass: a word of 5 to 7 letters may be 1 edit from a word on the card, one of 8 or more 2 edits (a letter
    added, dropped or changed, or two neighbours swapped). Shorter words stay exact.
+
+   MaffsSearch.offerWithoutFilters(host, {query, count, onClear})
+     The one way out of an empty result the filters caused (SEARCH-DEMAND, Jon, 27 Nov 2026). When the typed words alone match
+     `count` games but the pressed filters hide every one, `host` gets a button, "Clear the filters to see 2 games for
+     "circle"", that calls onClear; with nothing to offer (count 0, or no words) host is hidden. Both pages use it, each
+     passing its own clear (the portal's chips, MaffsCardFilter's groups), so the wording, the 44 px button and the rule
+     are in this one place. The typed words go in as text, never as HTML.
    Plain script, no dependencies: load it before the code that filters. */
 (function () {
   'use strict';
@@ -186,5 +193,31 @@
     return { cards: titleFirst(close, units, true), fuzzy: close.length > 0 };
   }
 
-  window.MaffsSearch = { match: match, filter: filter };
+  var offerStyled = false;
+  function offerWithoutFilters(host, opts) {
+    if (!host) return;
+    var count = opts && opts.count, query = opts && String(opts.query || '').trim();
+    var button = host.querySelector('[data-without-filters]');
+    if (!count || !query) { host.hidden = true; return; }
+    if (!offerStyled) {
+      offerStyled = true;
+      var st = document.createElement('style');
+      st.textContent = '.search-without-filters{min-height:44px;max-width:100%;padding:8px 18px;border:2px solid var(--ink,#111);' +
+        'border-radius:999px;background:var(--yellow,#ffd84d);color:var(--ink,#111);font:inherit;font-weight:700;cursor:pointer;overflow-wrap:anywhere;}';
+      document.head.appendChild(st);
+    }
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'search-without-filters';
+      button.setAttribute('data-without-filters', '');
+      button.addEventListener('click', function () { if (typeof host._onClear === 'function') host._onClear(); });
+      host.appendChild(button);
+    }
+    host._onClear = opts.onClear;
+    button.textContent = 'Clear the filters to see ' + count + (count === 1 ? ' game' : ' games') + ' for "' + query + '"';
+    host.hidden = false;
+  }
+
+  window.MaffsSearch = { match: match, filter: filter, offerWithoutFilters: offerWithoutFilters };
 })();

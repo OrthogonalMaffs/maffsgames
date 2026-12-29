@@ -58,7 +58,29 @@ QUERIES = [
     ('coefficient of friction', 'force-resolver'),          # mechanics (curling-friction unlisted 4 Dec 2026)
     ('chain rule', 'differentiation-duel'),                 # calculus
     ('argand diagram', 'complex-converter'),                # further maths
+] + [
+    # SEARCH-DEMAND: the words the search log showed finding nothing, each now on a game whose bank covers it.
+    ('67', 'six-sevens-bruv'), ('open brackets', 'bracket-factor'), ('radicals', 'surd-simplifier'), ('slope', 'gradient-hunter'),
+    ('slope', 'y-so-steep'), ('common ratio', 'sequence-solver'), ('ks2', 'new-shapes'), ('ks2', 'decimal-detective'),
 ]
+# SEARCH-DEMAND: the escape rooms the portal's search finds (games.json "rooms", written into #roomResults by apply-meta.py).
+ROOM_QUERIES = [('kiln disaster', 'kiln-disaster'), ('arc', 'car-trap'), ('hcf', 'comic-caper'), ('multiples', 'kiln-disaster'),
+                ('circumference', 'hamster-heist'), ('reverse percentages', 'prom-budget')]
+ROOM_HITS = """() => { const box = document.getElementById('roomResults');
+  return { box: !!box && box.getClientRects().length > 0,
+           rooms: [...document.querySelectorAll('.room-hit')].filter(a => a.getClientRects().length > 0)
+                  .map(a => a.getAttribute('href').replace(/^escape-rooms\\//, '').replace(/\\/$/, '')) }; }"""
+# SEARCH-DEMAND: a typed search whose games a pressed chip hides: the one-click offer. (the chip pressed, the words)
+OFFER = {'portal': ("toggleLevel('alevel')", 'ks2'),
+         'essentials': ("document.querySelector('.cf-chip[data-cf-group=topic][data-cf-key=algebra]').click()", 'times tables')}
+OFFER_STATE = """([cardSel, inputSel, chipsSel]) => {
+  const btn = document.querySelector('[data-without-filters]');
+  const shown = btn && btn.getClientRects().length > 0;
+  return { shown: !!shown, text: shown ? btn.textContent : '', h: shown ? btn.getBoundingClientRect().height : 0,
+           visible: [...document.querySelectorAll(cardSel)].filter(c => c.getClientRects().length > 0).length,
+           words: document.querySelector(inputSel).value, pressed: document.querySelectorAll(chipsSel).length };
+}"""
+OFFER_PRESSED = {'portal': '.filter-btn.active, .topic-btn.active', 'essentials': '.cf-chip.cf-on:not([data-cf-key=all])'}
 # NEW-LOOK-A3's own list. Required on the portal; on /essentials/ wherever the game has a card.
 MUST_FIND = [
     ('pythagerus', 'just-pythag-it-bruv'), ('probabilty', 'given-that'), ('percentige', 'percentage-flip'),
@@ -277,6 +299,49 @@ def check_page(br, base, which, sources, out, report=None):
                 out.append('%s: %r shows %d cards, count %r, no-results message %s' % (which, q, len(st['shown']), st['count'], st['empty']))
             if said['message'] != NO_RESULTS[which] % q or said['injected']:
                 out.append('%s: %r message reads %r (%d elements made from the typed words)' % (which, q, said['message'], said['injected']))
+        # SEARCH-DEMAND (2): the portal's search finds the escape rooms, and only for the words that match them.
+        if which == 'portal':
+            for q, slug in ROOM_QUERIES:
+                search(page, which, q)
+                r = page.evaluate(ROOM_HITS)
+                if not r['box'] or slug not in r['rooms']:
+                    out.append('portal: %r should list the escape room %s (box shown %s, rooms %s)' % (q, slug, r['box'], r['rooms']))
+            search(page, which, NONSENSE)
+            r = page.evaluate(ROOM_HITS)
+            if r['box'] or r['rooms']:
+                out.append('portal: %r should list no escape room, lists %s' % (NONSENSE, r['rooms']))
+            search(page, which, '')
+            r = page.evaluate(ROOM_HITS)
+            if r['box']:
+                out.append('portal: with nothing typed the escape-room results should be hidden')
+        # SEARCH-DEMAND (1): the words alone match games and a pressed chip hides every one: one click clears the chips only.
+        press, words = OFFER[which]
+        search(page, which, '')
+        page.evaluate(press)
+        st = search(page, which, words)
+        want = page.evaluate("([sel, q]) => window.MaffsSearch.filter(document.querySelectorAll(sel), q).cards.length", [cfg['cards'], words])
+        o = page.evaluate(OFFER_STATE, [cfg['cards'], cfg['input'], OFFER_PRESSED[which]])
+        text = 'Clear the filters to see %d game%s for "%s"' % (want, '' if want == 1 else 's', words)
+        if st['shown'] or want < 1 or not o['pressed']:
+            out.append('%s: the offer test is set up wrong (%d cards shown with the chip pressed, %d match the words alone, %d chips pressed)' % (which, len(st['shown']), want, o['pressed']))
+        elif not o['shown'] or o['text'] != text:
+            out.append('%s: %r with a chip hiding every match should offer %r, offers %r' % (which, words, text, o['text']))
+        elif o['h'] < 43.9:
+            out.append('%s: the offer button is %.1f px tall (44 wanted)' % (which, o['h']))
+        else:
+            page.click('[data-without-filters]')
+            page.wait_for_timeout(200)
+            a = page.evaluate(OFFER_STATE, [cfg['cards'], cfg['input'], OFFER_PRESSED[which]])
+            if a['pressed'] or a['words'] != words or a['visible'] != want or a['shown']:
+                out.append('%s: the offer should clear the chips and keep the words and show %d games, got %d chips pressed, words %r, %d games, offer still shown %s'
+                           % (which, want, a['pressed'], a['words'], a['visible'], a['shown']))
+        # Words that match nothing get no offer, chip or not.
+        search(page, which, '')
+        page.evaluate(press)
+        search(page, which, NONSENSE)
+        if page.evaluate(OFFER_STATE, [cfg['cards'], cfg['input'], OFFER_PRESSED[which]])['shown']:
+            out.append('%s: %r matches nothing, so no offer to clear the filters' % (which, NONSENSE))
+        search(page, which, '')
         # The page's filter must call the shared rule: replace it, filter again, nothing may show.
         search(page, which, '')
         page.evaluate("window.MaffsSearch.filter = function () { return { cards: [], fuzzy: false }; }")
@@ -315,9 +380,24 @@ def plants():
         ('SYNONYMS emptied', lambda: {'search.js': pc.apply_re_plant(
             js, r'var SYNONYMS = \[[\s\S]*?\n  \];', 'var SYNONYMS = [];', 'SYNONYMS emptied')}),
         ('the query inserted as HTML', lambda: {
-            'portal': pc.apply_plant(portal, "document.getElementById('noResultsMain').textContent = search",
-                                     "document.getElementById('noResultsMain').innerHTML = search", 'portal innerHTML'),
-            'card-filter.js': pc.apply_plant(cf, "els.msg.textContent = q ?", "els.msg.innerHTML = q ?", 'card-filter innerHTML')}),
+            'portal': pc.apply_plant(portal, "document.getElementById('noResultsMain').textContent = alone",
+                                     "document.getElementById('noResultsMain').innerHTML = alone", 'portal innerHTML'),
+            'card-filter.js': pc.apply_plant(cf, "els.msg.textContent = q &&", "els.msg.innerHTML = q &&", 'card-filter innerHTML')}),
+        ('the offer never shown', lambda: {'search.js': pc.apply_plant(
+            js, "if (!count || !query) { host.hidden = true; return; }", "{ host.hidden = true; return; }", 'offer never shown')}),
+        ('the offer clears the typed words too', lambda: {'portal': pc.apply_plant(
+            portal, "onClear: function() { activeLevels = []; activeTopics = []; paintChips();",
+            "onClear: function() { activeLevels = []; activeTopics = []; document.getElementById('searchInput').value = ''; paintChips();",
+            'offer clears the words')}),
+        ("card-filter's offer leaves the chips pressed", lambda: {'card-filter.js': pc.apply_plant(
+            cf, "cfg.groups.forEach(function (g) { state[g.param] = 'all'; });\n          apply();\n          report('clear');",
+            "apply();\n          report('clear');", 'offer leaves chips')}),
+        ('the escape rooms left out of the portal', lambda: {'portal': pc.apply_plant(
+            portal, '<section class="room-results" id="roomResults" hidden>', '<section class="room-results" id="roomResultsGone" hidden>',
+            'room results section renamed')}),
+        ('every escape room listed whatever is typed', lambda: {'portal': pc.apply_plant(
+            portal, "var hit = !!search && !chipsOn && MaffsSearch.match(a, search);", "var hit = !!search && !chipsOn;",
+            'rooms not matched')}),
     ]
 
 

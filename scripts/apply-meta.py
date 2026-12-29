@@ -55,6 +55,12 @@ def main():
         except ValueError as e:
             print("REFUSED: %s: %s" % (path, e))
             return 1
+        if path == cm.ROOM_HITS_PAGE:
+            try:
+                new = cm.render_room_hits(new, BASE)
+            except ValueError as e:
+                print("REFUSED: %s: %s" % (path, e))
+                return 1
         if new != p.read_text(encoding="utf-8"):
             writes[p] = new
     for p, new in writes.items():
