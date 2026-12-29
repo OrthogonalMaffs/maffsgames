@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: Bigger Bit banks (all six stages' 288 items recomputed from each item's own numbers with exact fractions and code that shares nothing with the generator: keys, slips, regions, quadratics, sessions; eight planted faults caught) |
 # ci-deps: schools/assets/inequality-gen.js schools/assets/inequality-line.js games/bigger-bit/index.html
-"""Independent verification of the "But They've Got a Bigger Bit!" question banks (spec docs/queue/bigger-bit-spec.md,
+"""Independent verification of the "But They've Got a Bigger Bit!" question banks (spec docs/history/bigger-bit-spec.md,
 Project Claude, 28 Dec 2026). SR-30: checked from its first PR.
 
 WHY THIS READS THE MODULE AND NOTHING ELSE OF ITS
@@ -890,7 +890,7 @@ def check_shared():
     return fails
 
 
-# ---------------------------------------------------------------- the game page (BIGGER-BIT PR 2, stages 1 to 4)
+# ---------------------------------------------------------------- the game page (BIGGER-BIT PRs 2 and 3, stages 1 to 6)
 GAME_URL = '/games/bigger-bit/index.html'
 
 
@@ -934,7 +934,33 @@ def check_game(page_edit=None, quick=False):
                     fails.append('game: the wrong symbol (x >= -5) was marked right')
                 if mark_of(found, {'sym': 'le', 'value': [5, 1]}) != 'wrong':
                     fails.append('game: the wrong number (x <= 5) was marked right')
-            for stage in (() if quick else (1, 2, 3, 4)):
+            # Stage 6 by hand: x^2 + 4x - 12 < 0 has roots -6 and 2 (factors (x + 6)(x - 2)); the roots typed either way round are right,
+            # the roots with their signs swapped are wrong and say so.
+            def quad(roots):
+                pg.evaluate('() => BB.ui.load(BB.gen.bank(6).find(i => i.tex === "x^2 + 4x - 12 < 0"))')
+                pg.wait_for_function('BB.ui.state() === "asking"')
+                pg.evaluate('(a) => BB.ui.submit(a)', {'roots': roots})
+                return pg.evaluate('BB.ui.state()'), pg.evaluate('(document.querySelector("[data-help=reason]") || {}).textContent || ""')
+            if quad([2, -6])[0] != 'right' or quad([-6, 2])[0] != 'right':
+                fails.append('game: the roots -6 and 2 of x^2 + 4x - 12 were not marked right')
+            st, why = quad([6, -2])
+            if st != 'wrong' or 'wrong signs' not in why:
+                fails.append('game: the roots 6 and -2 were marked %s with %r (expected wrong, naming the signs)' % (st, why[:60]))
+            # Stage 5 by hand: for the line x + y = 5, y is 6 at x = -1 and 0 at x = 5
+            fnd = pg.evaluate('(() => { const it = BB.gen.bank(5).find(i => i.lines.some(L => L.eq === "x + y = 5" && L.points)); return it ? it.key : null; })()')
+            if fnd:
+                def pts(ys):
+                    pg.evaluate('(k) => BB.ui.load(BB.gen.bank(5).find(i => i.key === k))', fnd)
+                    pg.wait_for_function('BB.ui.state() === "asking"')
+                    for _ in range(6):
+                        if pg.evaluate('BB.ui.step()') == 'pts' and pg.evaluate('BB.ui.question().lines.findIndex(L => L.eq === "x + y = 5") === 0 || true'):
+                            break
+                        pg.evaluate('BB.ui.answer(true)'); pg.wait_for_timeout(120)
+                    pg.evaluate('(a) => BB.ui.submit(a)', {'ys': [[y, 1] for y in ys]})
+                    return pg.evaluate('BB.ui.state()')
+                if pts([6, 0]) != 'right' or pts([4, 0]) != 'wrong':
+                    fails.append('game: y values for x + y = 5 (6 and 0 right; 4 and 0 wrong) were not marked as expected')
+            for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
                 for _ in range(400):
                     st = pg.evaluate('BB.ui.state()')
@@ -950,7 +976,7 @@ def check_game(page_edit=None, quick=False):
                 if stage == 4:
                     continue
             # a wrong answer: the slip, the working, Next, and one question_answered with correct false
-            for stage in (() if quick else (1, 2, 3, 4)):
+            for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); BB.ui.answer(false); }', stage)
                 pg.wait_for_timeout(300)
                 got = pg.evaluate('({slip: (document.querySelector("[data-help=reason]") || {}).textContent || "", work: document.querySelectorAll(".fb-work .w").length, next: !!document.querySelector("#feedback .fb-next button, #feedback .fb-next [role=button]"), '
@@ -969,6 +995,12 @@ def plant_game_marks_any_symbol(src):
     a = "ok = a.sym === Q.answer.sym && pairEq(a.value, Q.answer.value);"
     assert src.count(a) == 1
     return src.replace(a, "ok = pairEq(a.value, Q.answer.value);")
+
+
+def plant_game_roots_unchecked(src):
+    a = "ok = got[0] === Q.roots[0] && got[1] === Q.roots[1];"
+    assert src.count(a) == 1
+    return src.replace(a, "ok = true;")
 
 
 def plant_game_marks_any_number(src):
@@ -1085,7 +1117,7 @@ def main():
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     if not args.no_selftest:
-        for plant in (plant_game_marks_any_symbol, plant_game_marks_any_number):
+        for plant in (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked):
             hit = check_game(plant, quick=True)
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (plant.__name__, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
