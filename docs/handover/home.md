@@ -18,6 +18,10 @@
 
 - Cloud owns Gate files and docs/handover/cloud.md; home does not edit them. GATE-FIX #634 merged as 16c40530; incorporated here by merge dd370c69. GATE-RESUME #630–#632 and root-image removal #633 are merged.
 
+## 2026-12-29 (home): BIGGER-BIT PR 1: the six banks, MaffsInequalityLine and plot.shade (branch claude/bigger-bit-1)
+
+Terrible Advice is finished (40 / 40 / 40: #1325, #1331, #1332; #1328 and #1326 also merged). PR 1 of the inequalities game (Shared; waits for "#N approved"): `schools/assets/inequality-gen.js` (MaffsInequality: six banks of 48, fixed seeds, answers and named slips from exact fractions, regions cut in the generator, no DOM), `schools/assets/inequality-line.js` (MaffsInequalityLine: show or draw an inequality on a number line, marked through MaffsNumberLine.placementCorrect), `plot.shade()` in plot.js (a patterned, labelled polygon under the curves; nothing else on plot.js changes), and `scripts/verify-bigger-bit.py` (every item recomputed with code of its own, the eight planted faults, the shared parts played in Chromium at 390 px). No game, page, listing or /updates/ line yet: PR 2 is Stages 1 to 4, PR 3 Stages 5 and 6. LINES stays empty and there is no start picture until Jon gives them.
+
 ## 2026-12-28 (home): HOME-NIGHT 0: schools/assets/announce.js, MaffsSay, and check-screen-reader.py counts it (branch claude/announce-js)
 
 Merged before this (27 to 28 Dec): #1287, #1289, #1284, #1291, #1299 (PLOT-IT-LIST, listed), #1300 and #1297 (GAME-WIDTH PR 15 with tax-theft folded in from the closed #1303, and regression-rumble's holding-page paragraphs at the reading measure): GAME-WIDTH is finished. Main green at b8841f5. Left alone: ~/mg-gw16 (end-task refused, its PR #1303 was closed, not merged) and ~/mg-p2c (an unpushed merge commit on a merged branch); neither holds work.

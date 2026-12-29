@@ -33,6 +33,16 @@ and lines), with Fractions, never from the module's answers, and never by callin
   Sessions  8 items, no repeats, easiest first (bucket, then difficulty), from the bank, the same for the same seed.
   Plants    eight faults, each caught by the check named for it (SELFTEST below).
 
+SHARED PARTS (the same run, in Chromium at 390 px)
+  inequality-line.js   show mode draws each end open or filled, the bar or the arrow the inequality needs; draw mode: a tap
+            places an end on the nearest integer, a tap on the circle (and the button) changes it, the arrow and second-end
+            buttons finish it, the arrow keys and the two step buttons move it, Clear starts again; get() is the inequality
+            drawn; every control and every circle's hit area is at least 44 px; matches() marks each end through
+            MaffsNumberLine.placementCorrect (counted) and a circle or an end one out is wrong.
+  plot.js shade        plot.shade() draws a polygon whose corners map back to the plot's own coordinates, with a pattern as
+            well as a tone, a label, under the curves, clipped to the box; the same id redraws, remove() takes it away; a
+            plot that never shades has none; curves still draw.
+
 Usage: python scripts/verify-bigger-bit.py [--no-selftest]
 """
 import argparse
@@ -43,6 +53,9 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bank_common as bc  # noqa: E402
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -623,6 +636,172 @@ def check_sessions(data):
     return fails
 
 
+TEST_PAGE = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><div id="a" style="width:358px"></div>' \
+            '<div id="b" style="width:358px"></div><div id="p" style="width:358px"></div>' \
+            '<script src="/schools/assets/number-line.js"></script><script src="/schools/assets/inequality-line.js"></script>' \
+            '<script src="/schools/assets/plot.js"></script></body>'
+
+
+def check_shared():
+    from playwright.sync_api import sync_playwright
+    fails = []
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx.route(base + '/__ineq.html', lambda r: r.fulfill(body=TEST_PAGE, content_type='text/html'))
+            pg = ctx.new_page()
+            errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            pg.goto(base + '/__ineq.html')
+            pg.wait_for_function('window.MaffsInequalityLine && window.MaffsPlot && window.MaffsNumberLine')
+
+            # show mode
+            def shown(q):
+                return pg.evaluate('''(q) => { const m = document.getElementById("a"); m.innerHTML = "";
+                  MaffsInequalityLine.create(m, {min: -8, max: 8, mode: "show", ineq: q});
+                  return {ends: [...m.querySelectorAll(".maffs-ineqline-end")].map(c => [+c.dataset.end, c.dataset.fill]),
+                          bar: !!m.querySelector("[data-part=bar]"), arrow: (m.querySelector("[data-part=arrow]") || {dataset: {}}).dataset.dir || null,
+                          buttons: m.querySelectorAll("button").length}; }''', q)
+            two = {'lo': {'v': [-2, 1], 'strict': True}, 'hi': {'v': [3, 1], 'strict': False}}
+            r = shown(two)
+            if sorted(r['ends']) != [[-2, 'open'], [3, 'filled']] or not r['bar'] or r['arrow'] or r['buttons']:
+                fails.append('inequality-line show -2 < x <= 3: %s' % r)
+            r = shown({'lo': {'v': [1, 1], 'strict': False}, 'hi': None})
+            if r['ends'] != [[1, 'filled']] or r['arrow'] != 'right':
+                fails.append('inequality-line show x >= 1: %s' % r)
+            r = shown({'lo': None, 'hi': {'v': [-1, 1], 'strict': True}})
+            if r['ends'] != [[-1, 'open']] or r['arrow'] != 'left':
+                fails.append('inequality-line show x < -1: %s' % r)
+
+            # draw mode, by real taps
+            pg.evaluate('''() => { const m = document.getElementById("b"); m.innerHTML = "";
+              window.L = MaffsInequalityLine.create(m, {min: -8, max: 8, mode: "draw", aria: "Draw it"}); window.changes = 0; }''')
+            pg.evaluate('window.L = (() => { const m = document.getElementById("b"); m.innerHTML = ""; return MaffsInequalityLine.create(m, {min: -8, max: 8, mode: "draw", onChange: () => { window.changes = (window.changes||0) + 1; }}); })()')
+
+            def tap(v):
+                box = pg.eval_on_selector('#b svg', 'e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }')
+                x = box[0] + (22 + (v + 8) / 16 * 316) / 360 * box[2]
+                pg.mouse.click(x, box[1] + 40 / 78 * box[3])
+
+            def st():
+                return pg.evaluate('window.L.state()')
+
+            def got():
+                return pg.evaluate('window.L.get()')
+            tap(2)
+            if st()['ends'] != [{'v': 2, 'strict': True}] or got() is not None:
+                fails.append('inequality-line: a tap at 2 should place an open end and leave the drawing incomplete: %s' % st())
+            pg.click('#b [data-btn=fill]')
+            pg.click('#b [data-btn=arrow-right]')
+            want = {'lo': {'v': [2, 1], 'strict': False}, 'hi': None}
+            if got() != want:
+                fails.append('inequality-line: x >= 2 drawn gave %s' % got())
+            if not pg.evaluate('(w) => MaffsInequalityLine.matches(window.L.get(), w)', want):
+                fails.append('inequality-line: matches() refused the inequality drawn')
+            for bad in ({'lo': {'v': [2, 1], 'strict': True}, 'hi': None}, {'lo': {'v': [3, 1], 'strict': False}, 'hi': None},
+                        {'lo': None, 'hi': {'v': [2, 1], 'strict': False}}, {'lo': {'v': [2, 1], 'strict': False}, 'hi': {'v': [5, 1], 'strict': False}}):
+                if pg.evaluate('(w) => MaffsInequalityLine.matches(window.L.get(), w)', bad):
+                    fails.append('inequality-line: matches() accepted %s for x >= 2' % bad)
+            # the step buttons and the keys
+            pg.click('#b [data-btn=right]')
+            pg.focus('#b svg')
+            pg.keyboard.press('ArrowRight')
+            pg.keyboard.press('ArrowLeft')
+            pg.keyboard.press('ArrowLeft')
+            if st()['ends'][0]['v'] != 2:
+                fails.append('inequality-line: step button and arrow keys should have moved 2 to 3 to 4 to 3 to 2: %s' % st())
+            pg.keyboard.press('Enter')
+            if st()['ends'][0]['strict'] is not True:
+                fails.append('inequality-line: Enter should change the circle')
+            # a tap on the circle changes it
+            c = pg.eval_on_selector('#b [data-hit]', 'e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }')
+            pg.mouse.click(c[0], c[1])
+            if st()['ends'][0]['strict'] is not False:
+                fails.append('inequality-line: a tap on the circle should change it')
+            if c[2] < 44 or c[3] < 44:
+                fails.append('inequality-line: the circle\'s hit area is %.1f x %.1f px at 390 wide (44 wanted)' % (c[2], c[3]))
+            # two ends
+            pg.click('#b [data-btn=clear]')
+            tap(-3)
+            pg.click('#b [data-btn=two]')
+            tap(4)
+            q = got()
+            if not q or q['lo']['v'] != [-3, 1] or q['hi']['v'] != [4, 1] or not st()['complete']:
+                fails.append('inequality-line: -3 and 4 drawn gave %s' % q)
+            if not pg.evaluate('() => !!document.querySelector("#b [data-part=bar]") && !document.querySelector("#b [data-part=arrow]")'):
+                fails.append('inequality-line: two ends should be joined by a bar with no arrow')
+            sizes = pg.evaluate('() => [...document.querySelectorAll("#b button")].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.btn, r.width, r.height]; })')
+            for name, w, h in sizes:
+                if w < 43.9 or h < 43.9:
+                    fails.append('inequality-line: the %s button is %.1f x %.1f px (44 wanted)' % (name, w, h))
+            # the marking goes through MaffsNumberLine.placementCorrect and nothing else
+            calls = pg.evaluate('''() => { let n = 0; const o = MaffsNumberLine.placementCorrect;
+              MaffsNumberLine.placementCorrect = (a) => { n++; return o(a); };
+              const ok = MaffsInequalityLine.matches(window.L.get(), {lo: {v: [-3, 1], strict: true}, hi: {v: [4, 1], strict: true}});
+              const off = MaffsInequalityLine.matches(window.L.get(), {lo: {v: [-3, 1], strict: true}, hi: {v: [5, 1], strict: true}});
+              MaffsNumberLine.placementCorrect = o; return [ok, off, n]; }''')
+            if calls != [True, False, 4]:
+                fails.append('inequality-line: matches() through placementCorrect gave %s (wanted [true, false, 4 calls])' % calls)
+
+            # plot.js: the shaded region
+            info = pg.evaluate('''() => {
+              const m = document.getElementById("p"); m.innerHTML = "";
+              const plain = MaffsPlot.create(m, {x: [-6, 6], y: [-6, 6], square: true, grid: 1});
+              const noShade = { groups: m.querySelectorAll(".maffs-plot-shades").length, polys: m.querySelectorAll(".maffs-plot-shade").length };
+              plain.add("f", x => x, {tone: 1});
+              plain.shade("R", [[0, 0], [4, 0], [0, 4]], {tone: 3, pattern: "hatch", label: "R"});
+              const first = m.querySelectorAll(".maffs-plot-shade").length;
+              plain.shade("R", [[0, 0], [4, 0], [4, 4], [0, 4]], {tone: 3, pattern: "dots", label: "R"});
+              const poly = m.querySelector(".maffs-plot-shade");
+              const box = poly.getAttribute("data-box").split(" ").map(Number);
+              const x0 = +poly.getAttribute("data-x0"), x1 = +poly.getAttribute("data-x1"), y0 = +poly.getAttribute("data-y0"), y1 = +poly.getAttribute("data-y1");
+              const back = poly.getAttribute("points").trim().split(/ +/).map(Number);
+              const pts = []; for (let i = 0; i < back.length; i += 2) pts.push([x0 + (back[i] - box[0]) / box[2] * (x1 - x0), y1 - (back[i + 1] - box[1]) / box[3] * (y1 - y0)]);
+              const pat = m.querySelector("pattern[data-pattern=dots]");
+              const order = [...m.querySelector("svg").children].map(c => c.getAttribute("class") || c.tagName);
+              const out = { noShade, first, again: m.querySelectorAll(".maffs-plot-shade").length, pts, fill: poly.getAttribute("fill"),
+                patChildren: pat ? [...pat.children].map(c => c.tagName) : null, label: (m.querySelector(".maffs-plot-shade-label") || {}).textContent,
+                state: plain.state().shades, curves: plain.state().curves.length, order,
+                clip: m.querySelector(".maffs-plot-shades").getAttribute("clip-path") };
+              plain.remove("R");
+              out.after = m.querySelectorAll(".maffs-plot-shade").length + m.querySelectorAll(".maffs-plot-shade-label").length + plain.state().shades.length;
+              plain.shade("A", [[0, 0], [1, 1]], {});
+              out.twoCorners = m.querySelectorAll(".maffs-plot-shade").length;
+              plain.shade("B", [[0, 0], [2, 0], [0, 2]], {}); plain.clear();
+              out.cleared = m.querySelectorAll(".maffs-plot-shade").length;
+              return out; }''')
+            if info['noShade'] != {'groups': 1, 'polys': 0}:
+                fails.append('plot.js: a plot that never shades should have an empty shades group: %s' % info['noShade'])
+            if info['first'] != 1 or info['again'] != 1:
+                fails.append('plot.js: shade() with the same id should redraw one region (%s, %s)' % (info['first'], info['again']))
+            want_pts = [[0, 0], [4, 0], [4, 4], [0, 4]]
+            if len(info['pts']) != 4 or any(abs(a - b) > 0.02 for p, w in zip(info['pts'], want_pts) for a, b in zip(p, w)):
+                fails.append('plot.js: the polygon\'s corners map back to %s, not %s' % (info['pts'], want_pts))
+            if not info['fill'] or '-pat-3-dots' not in info['fill'] or not info['patChildren'] or 'circle' not in info['patChildren'] or info['patChildren'][0] != 'rect':
+                fails.append('plot.js: a shade needs a pattern as well as a tone: fill %s, pattern %s' % (info['fill'], info['patChildren']))
+            if info['label'] != 'R' or info['state'][0]['label'] != 'R' or info['state'][0]['pattern'] != 'dots':
+                fails.append('plot.js: the shade\'s label or state: %s' % info['state'])
+            if info['curves'] != 1:
+                fails.append('plot.js: a curve should still draw beside a shade')
+            order = info['order']
+            sh = [i for i, c in enumerate(order) if c == 'maffs-plot-shades']
+            cu = [i for i, c in enumerate(order) if c == 'maffs-plot-curves']
+            if not sh or not cu or sh[0] > cu[0]:
+                fails.append('plot.js: the shades should be drawn under the curves (%s)' % order)
+            if not info['clip']:
+                fails.append('plot.js: the shades group is not clipped to the box')
+            if info['after'] != 0 or info['twoCorners'] != 0 or info['cleared'] != 0:
+                fails.append('plot.js: remove(), clear() or a two-corner polygon left a shade behind: %s' % {k: info[k] for k in ('after', 'twoCorners', 'cleared')})
+            if errors:
+                fails.append('page errors: %s' % errors[:3])
+            browser.close()
+    finally:
+        proc.terminate()
+    return fails
+
+
 CHECKS = {1: check_stage1, 2: check_stage2, 3: check_stage3, 4: check_stage4, 5: check_stage5, 6: check_stage6}
 
 
@@ -714,7 +893,7 @@ def main():
     args = ap.parse_args()
     data = load_banks()
     banks = {int(k): v for k, v in data['banks'].items()}
-    fails = run(banks) + check_sessions(data)
+    fails = run(banks) + check_sessions(data) + check_shared()
     print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
           '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
     ok = True

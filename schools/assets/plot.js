@@ -48,6 +48,10 @@
  *                                    side: -1; align: 'start' starts the label level with the segment's first end instead
  *                                    (a label longer than its segment then runs on past the second end, not the first)
  *                                    Marks have no reveal: they are there at once, so reduced motion changes nothing.
+ *   plot.shade('R', [[x, y], ...], { tone: 3, pattern: 'hatch' | 'dots' | 'cross', label: 'R' })   a filled region (a polygon in
+ *                                    the plot's coordinates) under every curve and mark, clipped to the box: the tone's colour at
+ *                                    low strength and a pattern in it, so it never relies on colour alone. Redrawn by id, removed
+ *                                    by plot.remove(id). A page that never calls it draws exactly as before.
  *   plot.remove(id)  plot.clear()  plot.reset(opts)  plot.finish()  plot.pause()  plot.resume()  plot.destroy()
  *   plot.describe(text)              change what a screen reader is told
  *   plot.state()                     the window, the box, each curve's progress and each mark (for a verifier)
@@ -84,7 +88,9 @@
  * A pen's tip is <circle class="maffs-plot-tip" data-curve="..."> at the same coordinates.
  * A point is <circle class="maffs-plot-point" data-point="id"> (its centre cx, cy), a segment <line class="maffs-plot-seg"
  * data-segment="id"> (x1 y1 x2 y2), each with data-tone and the same data-x0..data-y1 and data-box as a curve; a mark's
- * label is <span class="maffs-plot-mark-label"> with data-point or data-segment (its id), in the HTML layer.
+ * A shade is <polygon class="maffs-plot-shade" data-shade="id"> (data-tone, data-pattern, the points in viewBox units, the same
+ * data-x0..data-y1 and data-box), its label <text class="maffs-plot-shade-label">; plot.state().shades lists them in plot units.
+ * A mark's label is <span class="maffs-plot-mark-label"> with data-point or data-segment (its id), in the HTML layer.
  */
 (function () {
   'use strict';
@@ -132,6 +138,7 @@
       '.maffs-plot-seg[data-tone="2"]{stroke:var(--maffs-plot-2,currentColor);stroke-width:4.4;}' +
       '.maffs-plot-seg[data-tone="3"]{stroke:var(--maffs-plot-3,currentColor);stroke-width:3.4;}' +
       '.maffs-plot-seg[data-dash]{stroke-dasharray:7 5;stroke-linecap:butt;}' +
+      '.maffs-plot-shade-label{font-weight:700;font-size:22px;fill:var(--maffs-plot-1,currentColor);paint-order:stroke;stroke:var(--maffs-plot-halo,transparent);stroke-width:4px;stroke-linejoin:round;}' +
       '.maffs-plot-mark-label{font-weight:700;text-shadow:0 0 2px var(--maffs-plot-halo,transparent),0 0 3px var(--maffs-plot-halo,transparent),0 0 4px var(--maffs-plot-halo,transparent);}' +
       '.maffs-plot-mark-label[data-tone="1"]{color:var(--maffs-plot-1,currentColor);}' +
       '.maffs-plot-mark-label[data-tone="2"]{color:var(--maffs-plot-2,currentColor);}' +
@@ -222,7 +229,7 @@
 
     // This plot's picture: the fixed landscape one, or (square: true) one shaped from the window, see build().
     var VW = VW0, VH = VH0, BOX = { l: BOX0.l, t: BOX0.t, w: BOX0.w, h: BOX0.h };
-    var win, el, layer, curves = [], marks = [], anim = null, frame = 0, last = 0;
+    var win, el, layer, curves = [], marks = [], shades = [], anim = null, frame = 0, last = 0;
     var held = false, seen = true, destroyed = false, io = null, ro = null;
 
     function X(x) { return BOX.l + (x - win.x0) / (win.x1 - win.x0) * BOX.w; }
@@ -260,6 +267,7 @@
       stopAnim();
       curves = [];
       marks = [];
+      shades = [];
       root.innerHTML = '';
       root.setAttribute('aria-label', o.aria || 'A graph');
       el = svg('svg', { 'class': 'maffs-plot-svg', viewBox: '0 0 ' + VW + ' ' + VH, 'aria-hidden': 'true', focusable: 'false' }, root);
@@ -310,6 +318,7 @@
       if (o.xLabel != null) span('maffs-plot-letter maffs-plot-letter-x', r + 16, Y(ax), o.xLabel).setAttribute('data-axis', 'x');
       if (o.yLabel != null) span('maffs-plot-letter maffs-plot-letter-y', X(ay), BOX.t - 14, o.yLabel).setAttribute('data-axis', 'y');
 
+      el._shades = svg('g', { 'class': 'maffs-plot-shades', 'clip-path': 'url(#' + id + '-box)' }, el);   // under every curve and mark
       el._curves = svg('g', { 'class': 'maffs-plot-curves', 'clip-path': 'url(#' + id + '-box)' }, el);
       el._tips = svg('g', { 'class': 'maffs-plot-tips' }, el);
       el._segs = svg('g', { 'class': 'maffs-plot-segs', 'clip-path': 'url(#' + id + '-box)' }, el);
@@ -504,6 +513,47 @@
     }
 
 
+    // A filled region (REGION-SHADE, Bigger Bit PR 1): a polygon in the plot's coordinates, drawn under every curve and mark,
+    // clipped to the box. Tone 1 to 3 as marks; the fill is the tone's colour at low strength AND a pattern in the tone's
+    // colour (hatch, dots or cross), so the region never relies on colour alone. label: a short text (a letter) at the
+    // polygon's centre. Nothing is drawn for fewer than three corners.
+    function patternId(tone, pat) {
+      var pid = id + '-pat-' + tone + '-' + pat;
+      if (el._defs.querySelector('[id="' + pid + '"]')) return pid;
+      var p = svg('pattern', { id: pid, patternUnits: 'userSpaceOnUse', width: 10, height: 10, 'data-pattern': pat, 'data-tone': tone }, el._defs);
+      var col = 'var(--maffs-plot-' + tone + ',currentColor)';
+      svg('rect', { width: 10, height: 10, style: 'fill:' + col + ';fill-opacity:.12;stroke:none' }, p);
+      if (pat === 'dots') svg('circle', { cx: 5, cy: 5, r: 1.7, style: 'fill:' + col + ';stroke:none' }, p);
+      else if (pat === 'cross') {
+        svg('line', { x1: 0, y1: 5, x2: 10, y2: 5, style: 'stroke:' + col + ';stroke-width:1.6;stroke-opacity:.7' }, p);
+        svg('line', { x1: 5, y1: 0, x2: 5, y2: 10, style: 'stroke:' + col + ';stroke-width:1.6;stroke-opacity:.7' }, p);
+      } else {
+        svg('line', { x1: 0, y1: 10, x2: 10, y2: 0, style: 'stroke:' + col + ';stroke-width:2;stroke-opacity:.7' }, p);
+        svg('line', { x1: -2, y1: 2, x2: 2, y2: -2, style: 'stroke:' + col + ';stroke-width:2;stroke-opacity:.7' }, p);
+        svg('line', { x1: 8, y1: 12, x2: 12, y2: 8, style: 'stroke:' + col + ';stroke-width:2;stroke-opacity:.7' }, p);
+      }
+      return pid;
+    }
+    function shade(sid, poly, o) {
+      o = o || {};
+      remove(sid);
+      if (!poly || poly.length < 3) return api;
+      var tone = tone3(o.tone), pat = o.pattern === 'dots' || o.pattern === 'cross' ? o.pattern : 'hatch';
+      var g = svg('g', { 'class': 'maffs-plot-shade-g', 'data-shade': sid }, el._shades);
+      svg('polygon', markAttrs({ 'class': 'maffs-plot-shade', 'data-shade': sid, 'data-tone': tone, 'data-pattern': pat,
+        points: poly.map(function (p) { return num(X(+p[0])) + ' ' + num(Y(+p[1])); }).join(' '), fill: 'url(#' + patternId(tone, pat) + ')' }), g);
+      var s = { id: sid, kind: 'shade', tone: tone, pattern: pat, poly: poly.map(function (p) { return [+p[0], +p[1]]; }), g: g, label: o.label == null ? null : String(o.label) };
+      if (s.label !== null) {
+        var cx = 0, cy = 0;
+        s.poly.forEach(function (p) { cx += p[0]; cy += p[1]; });
+        var t = svg('text', { 'class': 'maffs-plot-shade-label', 'data-shade': sid, x: num(X(cx / s.poly.length)), y: num(Y(cy / s.poly.length)),
+          'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
+        t.textContent = s.label;
+      }
+      shades.push(s);
+      return api;
+    }
+
     // ---- animation: one at a time, on animation frames, only while the plot shows
     function paused() { return held || !seen || document.hidden; }
     function stopAnim() {
@@ -585,6 +635,11 @@
         if (c.name && c.name.parentNode) c.name.parentNode.removeChild(c.name);
         curves.splice(i, 1);
       }
+      for (var q = shades.length - 1; q >= 0; q--) {
+        if (shades[q].id !== cid) continue;
+        if (shades[q].g.parentNode) shades[q].g.parentNode.removeChild(shades[q].g);
+        shades.splice(q, 1);
+      }
       var gone = false;
       for (var j = marks.length - 1; j >= 0; j--) {
         var m = marks[j];
@@ -601,6 +656,7 @@
       stopAnim();
       while (curves.length) remove(curves[0].id);
       while (marks.length) remove(marks[0].id);
+      while (shades.length) remove(shades[0].id);
       return api;
     }
     function state() {
@@ -614,6 +670,7 @@
           if (m.kind === 'point') o.hollow = m.hollow;
           return o;
         }),
+        shades: shades.map(function (s) { return { id: s.id, tone: s.tone, pattern: s.pattern, points: s.poly, label: s.label }; }),
         animating: !!anim, landed: !!(anim && anim.landed), paused: paused(), still: reducedMotion()
       };
     }
@@ -628,7 +685,7 @@
     function onShow() { last = 0; }
 
     var api = {
-      el: root, add: add, pens: pens, point: point, segment: segment, remove: remove, clear: clear, finish: finish, state: state, destroy: destroy,
+      el: root, add: add, pens: pens, point: point, segment: segment, shade: shade, remove: remove, clear: clear, finish: finish, state: state, destroy: destroy,
       reset: function (o) { build(o); return api; },
       describe: function (text) { root.setAttribute('aria-label', text); return api; },
       pause: function () { held = true; return api; },
