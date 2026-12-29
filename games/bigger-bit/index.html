@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-game-width>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Pick the symbol, list the whole numbers, read and draw inequalities on a number line, then solve them. For GCSE. Free, no sign-up.">
+<link rel="canonical" href="https://maffsgames.co.uk/games/bigger-bit/">
+<meta property="og:title" content="Inequalities on a number line Game – GCSE Maths | MaffsGames">
+<meta property="og:description" content="Pick the symbol, list the whole numbers, read and draw inequalities on a number line, then solve them. For GCSE. Free, no sign-up.">
+<meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
+<meta property="og:url" content="https://maffsgames.co.uk/games/bigger-bit/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
+<title>Inequalities on a number line Game – GCSE Maths | MaffsGames</title>
+<link rel="stylesheet" href="/schools/assets/theme.css">
+<script src="../../schools/assets/analytics.js"></script>
+<script defer src="../../schools/assets/math-names.js"></script>
+<script src="../../schools/assets/answer-count.js" defer></script>
+<script src="/schools/assets/fold.js" defer></script>
+<link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+/* Theme: schools/assets/theme.css (canon §7.5), light row: the lowest tier served is GCSE. The column is the shared game width
+   (canon §7.5.10): this page sets no max-width of its own on .container. */
+:root{--accent:#0b5d6b;--accent-dim:#e3f1f3;--on-accent:#ffffff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.container{width:100%;padding:1rem}
+a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
+a.back-link:hover{color:var(--text)}
+.header{text-align:center;padding:.4rem 0}
+.header h1{font-size:1.7rem;font-weight:700;color:var(--accent);line-height:1.15}
+.header .sub{font-size:.95rem;color:var(--muted);margin:.3rem 0 .5rem}
+@media (max-width:420px){.header h1{font-size:1.4rem}}
+.screen{display:none}.screen.active{display:block}
+[hidden]{display:none!important}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto}
+.menu-info{color:var(--text);font-size:.95rem;line-height:1.6}
+.menu-info p+p{margin-top:.6rem}
+.btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--accent-dim)}
+.btn.solid{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.res-btns,.btn-row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.btn-row{margin-top:.6rem}
+.lb-link{text-align:center;font-size:.88rem;margin:.6rem 0}.lb-link a{color:var(--accent)}
+.mode-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.9rem 0 .3rem}
+.stages{display:flex;flex-direction:column;gap:.5rem}
+.stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
+.stage-btn:hover{border-color:var(--accent)}
+.stage-btn .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700}
+.stage-btn .t{font-weight:700;font-size:.95rem;line-height:1.2}
+.stage-btn .d{display:block;font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.3}
+
+.hud{display:flex;justify-content:space-between;align-items:center;padding:.25rem .7rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.4rem;gap:.3rem}
+.hud-item{text-align:center;min-width:38px}
+.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hud-val{font-family:var(--font-num);font-size:.92rem;font-weight:700}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem}
+.ask{font-size:1.1rem;line-height:1.4;text-align:center;font-weight:600;min-height:1.4em}
+.ask .katex{font-size:1.15em}
+.step-note{font-size:.85rem;color:var(--muted);text-align:center}
+.work{display:flex;flex-direction:column;gap:.6rem;align-items:center;padding-top:.7rem}
+.work>*{max-width:100%}
+
+/* The symbols: a button for each, never a keyboard key. */
+.symbols{display:flex;gap:.45rem;justify-content:center;flex-wrap:wrap}
+.sym{min-width:56px;min-height:48px;padding:.2rem .6rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:1.35rem;font-family:var(--font-num);cursor:pointer}
+.sym:hover:not(:disabled){border-color:var(--accent)}
+.sym:disabled{cursor:default}
+
+/* The answer row: x, a symbol slot and a number box. Slots are buttons: tap one, then a symbol. */
+.entry{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font-size:1.3rem;font-family:var(--font-num)}
+.entry .xv{font-style:italic;font-weight:700;min-width:1ch}
+.slot{min-width:48px;min-height:48px;border-radius:10px;border:2px dashed var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer}
+.slot.full{border-style:solid}
+.slot[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim)}
+.numbox{width:5.2rem;min-height:48px;text-align:center;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;padding:0 .3rem}
+.numbox:focus{outline:3px solid var(--accent);outline-offset:1px}
+.kp{width:100%;max-width:340px}
+
+/* The integers strip: each whole number a toggle, wrapping rather than shrinking. */
+.strip{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.int{min-width:48px;min-height:48px;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:1.1rem;font-family:var(--font-num);cursor:pointer}
+.int[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.int:disabled{cursor:default}
+
+/* Worked example */
+.ex-line{font-size:1rem;line-height:1.5;text-align:center;margin:.15rem 0}
+.ex-steps{min-height:5rem}
+
+.fb{border-radius:12px;padding:.55rem .7rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.45rem}
+/* Right and wrong are a symbol and a word in the text colour, never green or red. */
+.fb-head{font-weight:700;font-size:1.05rem;color:var(--text)}
+.fb-head .mark{font-family:var(--font-num);margin-right:.35rem}
+.fb-line{font-size:.95rem;line-height:1.45;color:var(--text)}
+.fb-line.slip{font-weight:600}
+.fb-work{display:flex;flex-direction:column;gap:.1rem;align-items:center}
+.fb-work .w{font-size:1.05rem;text-align:center}
+.fb-cap{font-size:.8rem;color:var(--muted);text-align:center}
+.fb-next{display:flex;justify-content:center}
+.feedback:empty{display:none}
+.results{text-align:center;padding:1rem 0}
+.results h2{font-size:1.35rem;margin-bottom:.3rem}
+.final-score{font-family:var(--font-num);font-size:2.6rem;font-weight:700;color:var(--accent);margin:.4rem 0 .1rem}
+.stats{color:var(--muted);line-height:1.9;font-size:.95rem;margin-bottom:.8rem}
+.stats b{color:var(--text)}
+
+/* Phone rule (canon §7.6.1): once a question is marked wrong, the controls that cannot be used go and the feedback takes their place. */
+.qcard.fb-open .work,.qcard.fb-open .step-note{display:none}
+@media (max-width:420px){
+  .container{padding:.5rem}
+  .qcard{padding:.5rem}
+  .fb-line{font-size:.92rem}
+}
+@media (max-height:620px){.hud-label{display:none}.fb-line{font-size:.9rem}.ask{font-size:1rem}}
+body.accessible{letter-spacing:.12em;word-spacing:.16em}
+body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
+body.accessible .hud{flex-wrap:wrap;justify-content:center}
+body.accessible p,body.accessible .fb-line,body.accessible .ex-line,body.accessible .ask,body.accessible .step-note{line-height:2;max-width:65ch}
+body.accessible .katex{letter-spacing:normal;word-spacing:normal}
+@media (max-width:420px){body.accessible .qcard{padding:.35rem}body.accessible .fb-line,body.accessible .ex-line{line-height:1.8}}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/firebase-leaderboard.js"></script>
+<script src="../../schools/assets/score-history.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/number-line.js"></script>
+<script src="../../schools/assets/inequality-gen.js"></script>
+<script src="../../schools/assets/inequality-line.js"></script>
+<script src="/schools/assets/site-nav.js" data-game-name="Inequalities"></script>
+<script src="../../schools/assets/stage-exit.js"></script>
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' with i = 0 gives the right answer to the step on screen, i >= 1 a wrong one (named, then Next).
+{
+  "start": "BB.ui.start(1)",
+  "ready": "!!window.BB && BB.ui.state() === 'asking'",
+  "answer": [
+    "BB.ui.answer(i === 0);"
+  ]
+}
+-->
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="331" data-need-aa="416" data-pointer="held"></script>
+</head>
+<body>
+<div class="container">
+  <a href="../../" class="back-link">← Back to Games</a>
+  <div id="menu" class="screen active">
+    <div class="header"><h1>But They've Got a Bigger Bit!</h1><div class="sub" id="subtitle">Inequalities, from the symbols to the number line.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="panel menu-info">
+      <p>An inequality says which number is bigger, or which numbers are allowed. Each stage starts with a worked example, then eight questions: no clock, no lives, no calculator.</p>
+      <p>Every step you get right first time is a mark. When a step is wrong, you are told the slip it came from, and shown the working.</p>
+      <div class="mode-h">Stages</div>
+      <div class="stages" id="stageList"></div>
+    </div>
+    <div class="maffs-start-note" data-maffs-start-note></div>
+  </div>
+
+  <div id="example" class="screen">
+    <div class="header"><h1 id="exTitle">Worked example</h1><div class="sub">Watch one go through, step by step.</div></div>
+    <div class="panel">
+      <div class="ask" id="exAsk"></div>
+      <div class="ex-steps" id="exSteps" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn" id="exNext" type="button">Show the next step</button>
+        <button class="btn solid" id="exGo" type="button" hidden>Start the questions</button>
+        <button class="btn" id="exBack" type="button">All stages</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="hud">
+      <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/8</div></div>
+      <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudMarks">0</div></div>
+      <div class="hud-item"><div class="hud-label">Right first time</div><div class="hud-val" id="hudRight">0</div></div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div id="qarea">
+        <div class="ask" id="ask" aria-live="polite"></div>
+        <div class="step-note" id="stepNote"></div>
+        <div class="work" id="work"></div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="results" class="screen">
+    <div class="results">
+      <h2 id="resTitle">Stage done</h2>
+      <div class="final-score" id="resScore">0</div>
+      <div class="stats" id="resStats"></div>
+      <div class="res-btns">
+        <button class="btn solid" id="nextStageBtn" type="button">Next stage</button>
+        <button class="btn" id="againBtn" type="button">Play this stage again</button>
+        <button class="btn" id="menuBtn" type="button">All stages</button>
+      </div>
+      <p id="teacherInvite"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'bigger-bit', PER_ROUND = 8, LAST = 4, HOLD_MS = 2000, G = window.MaffsInequality;
+  // One level of content, GCSE; the stages are boards, not levels.
+  var level = MaffsLevel.resolve({ slug: 'bigger-bit', levels: ['gcse'], fallback: 'gcse', boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4'] });
+  var $ = function (id) { return document.getElementById(id); };
+  function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // The personality lines are Jon's: left empty. The maths feedback is complete without them.
+  var LINES = {};
+
+  var STAGES = {
+    1: { name: "Which bit's bigger?", blurb: 'Put the symbol in, and list the whole numbers that fit.' },
+    2: { name: 'On the line', blurb: 'Read an inequality off a number line, and draw one.' },
+    3: { name: 'Sort it out', blurb: 'Solve one, then draw your answer on the line.' },
+    4: { name: 'Stuck in the middle', blurb: 'Solve one with two ends, draw it, and list the whole numbers.' }
+  };
+  var SYMS = { lt: ['<', 'less than'], gt: ['>', 'greater than'], le: ['\u2264', 'less than or equal to'], ge: ['\u2265', 'greater than or equal to'], eq: ['=', 'equals'] };
+  var SYMTEX = { lt: '<', gt: '>', le: '\\le', ge: '\\ge' };
+  var FLIP = { lt: 'gt', gt: 'lt', le: 'ge', ge: 'le' };
+  var SYM_REASON = {
+    lt: '< means smaller than, and the number itself is not allowed.',
+    gt: '> means bigger than, and the number itself is not allowed.',
+    le: '\u2264 means smaller than or equal to: the number itself is allowed.',
+    ge: '\u2265 means bigger than or equal to: the number itself is allowed.'
+  };
+
+  /* ---------- numbers and inequalities ---------- */
+  function pairEq(a, b) { return a[0] * b[1] === b[0] * a[1]; }
+  function endEq(a, b) {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    return pairEq(a.v, b.v) && !!a.strict === !!b.strict;
+  }
+  function ineqEq(a, b) { return !!a && !!b && endEq(a.lo, b.lo) && endEq(a.hi, b.hi); }
+  function minus(s) { return String(s).replace(/-/g, '\u2212'); }
+  function pstr(p) { return minus(p[1] === 1 ? p[0] : p[0] + '/' + p[1]); }
+  function sameList(a, b) { return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); }
+  // x SYM v as an inequality
+  function symToIneq(sym, v) {
+    if (sym === 'lt') return { lo: null, hi: { v: v, strict: true } };
+    if (sym === 'le') return { lo: null, hi: { v: v, strict: false } };
+    if (sym === 'gt') return { lo: { v: v, strict: true }, hi: null };
+    return { lo: { v: v, strict: false }, hi: null };
+  }
+  function plainIneq(q) {
+    var s = function (e, up) { return up ? (e.strict ? '<' : '\u2264') : (e.strict ? '>' : '\u2265'); };
+    if (q.lo && q.hi) return pstr(q.lo.v) + ' ' + s(q.lo, true) + ' x ' + s(q.hi, true) + ' ' + pstr(q.hi.v);
+    if (q.lo) return 'x ' + s(q.lo, false) + ' ' + pstr(q.lo.v);
+    return 'x ' + s(q.hi, true) + ' ' + pstr(q.hi.v);
+  }
+  function tex(t) {
+    if (window.katex) { try { return katex.renderToString(t, { throwOnError: false }); } catch (e) { /* fall through */ } }
+    return esc(t.replace(/\\le/g, '\u2264').replace(/\\ge/g, '\u2265').replace(/-/g, '\u2212'));
+  }
+  function texIneq(q) { return tex(G.tex(q)); }
+  // The typed number, read as an exact pair, or null when it is not a number (never marked: the page says so).
+  function readNum(raw) {
+    raw = String(raw || '').trim();
+    var f = window.MaffsAnswer ? MaffsAnswer.fraction(raw) : null;
+    if (f) return [f.num, f.den];
+    var m = /^(-?)(\d*)\.(\d+)$/.exec(raw);
+    if (m && m[3].length <= 3 && (m[2] || m[3])) {
+      var n = parseInt((m[2] || '0') + m[3], 10) * (m[1] ? -1 : 1), d = Math.pow(10, m[3].length);
+      var g = function (a, b) { return b ? g(b, a % b) : Math.abs(a); }, k = g(n, d) || 1;
+      return [n / k, d / k];
+    }
+    return null;
+  }
+  function listTex(list) { return tex(list.map(function (v) { return String(v); }).join(',\\ ')); }
+
+  /* ---------- the steps of each kind of item ---------- */
+  var STEPS = { symbol: ['sym'], list: ['list'], read: ['read'], draw: ['draw'], solve: ['solve', 'draw'], twosided: ['type', 'draw', 'list'] };
+  var STEP_NOTE = {
+    sym: 'Choose the symbol.', list: 'Tap every whole number that fits.', read: 'Type the inequality the line shows.',
+    draw: 'Draw it on the line, then press Check.', solve: 'Solve it: choose the symbol and type the number.',
+    type: 'Solve it: type the two ends and choose the symbols.', listfinal: 'Tap every whole number that fits.'
+  };
+  function keyIneq(Q) {
+    if (Q.kind === 'solve') return symToIneq(Q.answer.sym, Q.answer.value);
+    if (Q.kind === 'list') return Q.ineq;
+    return Q.answer.ineq || null;
+  }
+  function stepKind(Q, i) { var s = STEPS[Q.kind][i]; return Q.kind === 'twosided' && s === 'list' ? 'listfinal' : s; }
+
+  // The named slip behind a wrong answer: from the item's own slips where it has one, otherwise worked out here.
+  function drawSlip(got, key) {
+    var ge = [got.lo, got.hi].filter(Boolean), ke = [key.lo, key.hi].filter(Boolean);
+    if (ge.length < ke.length) return 'An end is missing: ' + plainIneq(key) + ' needs two ends, joined.';
+    if (ge.length > ke.length) return 'There is an extra end: ' + plainIneq(key) + ' has just one.';
+    if (ke.length === 1) {
+      var g = ge[0], k = ke[0], gdir = got.lo ? 'right' : 'left', kdir = key.lo ? 'right' : 'left';
+      if (!pairEq(g.v, k.v)) return 'The end is ' + (Math.abs(g.v[0] / g.v[1] - k.v[0] / k.v[1]) === 1 ? 'one place out' : 'in the wrong place') + ': it should be at ' + pstr(k.v) + '.';
+      if (!!g.strict !== !!k.strict) return 'The circle is the wrong way round: ' + (k.strict ? 'a < or > end is an open circle.' : 'a \u2264 or \u2265 end is a filled circle.');
+      if (gdir !== kdir) return 'The arrow points the wrong way: it should run towards the ' + (kdir === 'right' ? 'larger' : 'smaller') + ' numbers.';
+      return null;
+    }
+    for (var i = 0; i < 2; i++) {
+      var a = i ? got.hi : got.lo, b = i ? key.hi : key.lo;
+      if (!pairEq(a.v, b.v)) return 'An end is in the wrong place: it should be at ' + pstr(b.v) + '.';
+      if (!!a.strict !== !!b.strict) return 'A circle is the wrong way round: ' + (b.strict ? 'a < end is an open circle.' : 'a \u2264 end is a filled circle.');
+    }
+    return null;
+  }
+  function slipFor(Q, kind, a, key) {
+    if (kind === 'sym') { var s = Q.slips.filter(function (x) { return x.sym === a.sym; })[0]; return s ? s.why : null; }
+    if (kind === 'list') { var l = Q.slips.filter(function (x) { return sameList(x.list, a.list); })[0]; return l ? l.why : null; }
+    if (kind === 'listfinal') { var f = Q.listSlips.filter(function (x) { return sameList(x.list, a.list); })[0]; return f ? f.why : null; }
+    if (kind === 'solve') {
+      var m = Q.slips.filter(function (x) { return x.sym === a.sym && pairEq(x.value, a.value); })[0];
+      if (m) return m.why;
+      if (a.sym === Q.answer.sym) return 'The symbol is right but the number is not: check each step of the working.';
+      return pairEq(a.value, Q.answer.value) ? 'The number is right but the symbol is not: check when the sign flips.' : null;
+    }
+    var named = (Q.slips || []).filter(function (x) { return ineqEq(x.ineq, a.ineq); })[0];
+    if (named) return named.why;
+    return kind === 'draw' ? drawSlip(a.ineq, key) : null;
+  }
+  function judge(kind, a) {
+    var key = keyIneq(Q), ok;
+    if (kind === 'sym') ok = a.sym === Q.answer.sym;
+    else if (kind === 'list' || kind === 'listfinal') ok = sameList(a.list, Q.answer.list);
+    else if (kind === 'solve') ok = a.sym === Q.answer.sym && pairEq(a.value, Q.answer.value);
+    else if (kind === 'draw') ok = MaffsInequalityLine.matches(a.ineq, key);
+    else ok = ineqEq(a.ineq, key);     // read, type
+    return { ok: ok, slip: ok ? null : slipFor(Q, kind, a, key) };
+  }
+
+  /* ---------- the reason after a right step, and the working after a wrong one ---------- */
+  function reasonFor(Q, kind) {
+    if (kind === 'sym') return SYM_REASON[Q.answer.sym];
+    var q = keyIneq(Q), ends = [q.lo, q.hi].filter(Boolean);
+    var circles = ends.map(function (e) { return pstr(e.v) + (e.strict ? ' is open: not included' : ' is filled: included'); }).join('; ');
+    if (kind === 'list' || kind === 'listfinal') return circles + '.';
+    if (kind === 'read' || kind === 'draw') return circles + '. A < or > end is an open circle; \u2264 or \u2265 is filled.';
+    if (kind === 'solve') return Q.answer.coef < 0 ? 'We divided by a negative, so the sign flips.' : 'Nothing negative was divided by, so the sign stays.';
+    return 'Take ' + (Q.b ? Q.b + ' off every part' : 'nothing off') + ', then divide every part by ' + Q.a + (Q.a < 0 ? ', and reverse both symbols.' : '.');
+  }
+  function workLines(Q) {
+    var out = [];
+    if (Q.kind === 'symbol') {
+      out.push(tex('\\text{' + Q.stem + '}\\ \\Rightarrow\\ ' + Q.variable + ' ' + SYMTEX[Q.answer.sym] + ' ' + Q.n));
+    } else if (Q.kind === 'list') {
+      out.push(texIneq(Q.ineq)); out.push(tex('\\text{whole numbers: }' + Q.answer.list.join(',\\ ')));
+    } else if (Q.kind === 'read' || Q.kind === 'draw') {
+      out.push(texIneq(Q.answer.ineq));
+    } else if (Q.kind === 'solve') {
+      var w = Q.working, last = null;
+      w.lines.forEach(function (l) { if (l !== last) out.push(tex(l)); last = l; });
+      if (w.route2) {
+        out.push('<span class="fb-cap">Or add the x term to both sides, so it stays positive:</span>');
+        w.route2.forEach(function (l) { out.push(tex(l)); });
+      }
+      var t = Q.test.x, L = Q.L, R = Q.R, lhs = L.p * t + L.q, rhs = R.p * t + R.q;
+      out.push('<span class="fb-cap">Test one value in the original, x = ' + minus(t) + ':</span>');
+      out.push(tex(lhs + ' ' + { lt: '<', gt: '>', le: '\\le', ge: '\\ge' }[Q.sym] + ' ' + rhs + '\\text{ is true}'));
+    } else {
+      var sy = function (strict) { return strict ? '<' : '\\le'; };
+      var ts = function (n) { return String(n); };
+      out.push(tex(Q.tex));
+      if (Q.b !== 0) out.push(tex(ts(Q.lowE - Q.b) + ' ' + sy(Q.lowStrict) + ' ' + (Math.abs(Q.a) === 1 ? (Q.a < 0 ? '-' : '') : Q.a) + 'x ' + sy(Q.highStrict) + ' ' + ts(Q.highE - Q.b)));
+      if (Q.a < 0) out.push('<span class="fb-cap">Dividing by a negative reverses both symbols.</span>');
+      out.push(texIneq(Q.answer.ineq));
+      out.push(tex('\\text{whole numbers: }' + Q.answer.list.join(',\\ ')));
+    }
+    return out;
+  }
+
+  /* ---------- screens ---------- */
+  var state = 'menu', stage = 1, deck = [], qi = 0, Q = null, si = 0, marks = 0, rightQ = 0, answered = 0, qOpen = false;
+  var control = null;      // what the step on screen reads its answer from: { answer: fn -> the answer object or null, destroy: fn }
+
+  function show(id) {
+    ['menu', 'example', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
+    document.body.classList.toggle('playing', id === 'game');
+    MaffsLock.screen($(id));
+  }
+  (function () {
+    var h = '';
+    for (var n = 1; n <= LAST; n++) {
+      h += '<button class="stage-btn" type="button" data-stage="' + n + '"><span class="n">' + n + '</span><span><span class="t">' + esc(STAGES[n].name) +
+        '</span><span class="d">' + esc(STAGES[n].blurb) + '</span></span></button>';
+    }
+    $('stageList').innerHTML = h;
+  })();
+
+  /* ---------- the worked example that opens each stage: the stage's easiest item, shown step by step ---------- */
+  var exSteps = [], exShown = 0;
+  function exampleItem(n) {
+    var b = G.bank(n);
+    if (n === 1) return b.filter(function (i) { return i.kind === 'symbol'; })[0];
+    if (n === 2) return b.filter(function (i) { return i.kind === 'read'; })[0];
+    if (n === 3) return b.filter(function (i) { return i.shape === 2; })[0];
+    return b.filter(function (i) { return i.a > 0 && i.b !== 0; })[0];
+  }
+  function exampleFor(n) {
+    var it = exampleItem(n), steps = [], ask = '';
+    Q = it;
+    if (n === 1) {
+      ask = esc(it.stem) + '. Which symbol?';
+      steps = ['<div class="ex-line">' + esc('"' + it.phrase.charAt(0).toUpperCase() + it.phrase.slice(1) + '" has a meaning: ' + SYM_REASON[it.answer.sym]) + '</div>',
+        '<div class="ex-line">' + tex(it.variable + ' ' + { lt: '<', gt: '>', le: '\\le', ge: '\\ge' }[it.answer.sym] + ' ' + it.n) + '</div>'];
+    } else if (n === 2) {
+      ask = 'Read this number line and write the inequality.';
+      steps = ['<div class="ex-line">The end is at ' + pstr((it.answer.ineq.lo || it.answer.ineq.hi).v) + '. ' + esc(reasonFor(it, 'read')) + '</div>',
+        '<div class="ex-line">' + texIneq(it.answer.ineq) + '</div>'];
+    } else if (n === 3) {
+      ask = 'Solve ' + tex(it.tex) + ', then draw the answer.';
+      var seen = null;
+      it.working.lines.forEach(function (l) { if (l !== seen) steps.push('<div class="ex-line">' + tex(l) + '</div>'); seen = l; });
+      steps.push('<div class="ex-line">' + esc(reasonFor(it, 'solve')) + ' Then draw it: ' + esc(reasonFor(it, 'draw')) + '</div>');
+    } else {
+      ask = 'Solve ' + tex(it.tex) + ', draw it, and list the whole numbers.';
+      steps = workLines(it).map(function (l) { return '<div class="ex-line">' + l + '</div>'; });
+    }
+    Q = null;
+    $('exTitle').textContent = 'Stage ' + n + ': ' + STAGES[n].name;
+    $('exAsk').innerHTML = ask;
+    exSteps = steps; exShown = 0;
+    $('exSteps').innerHTML = '';
+    $('exNext').hidden = false; $('exGo').hidden = true;
+    nextExample();
+  }
+  function nextExample() {
+    if (exShown >= exSteps.length) return;
+    var d = document.createElement('div'); d.innerHTML = exSteps[exShown++]; $('exSteps').appendChild(d.firstChild);
+    if (exShown >= exSteps.length) { $('exNext').hidden = true; $('exGo').hidden = false; }
+  }
+  function openStage(n) {
+    stage = n; state = 'example';
+    exampleFor(n);
+    show('example');
+  }
+
+  /* ---------- play ---------- */
+  function startStage(n) {
+    MaffsLock.newSession();
+    stage = n;
+    deck = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
+    qi = 0; marks = 0; rightQ = 0; answered = 0;
+    show('game');
+    ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + n });
+    nextQuestion();
+  }
+  function hud() { $('hudQ').textContent = qi + '/' + deck.length; $('hudMarks').textContent = marks; $('hudRight').textContent = rightQ; }
+  function nextQuestion() {
+    if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    $('feedback').innerHTML = '';
+    $('qcard').classList.remove('fb-open');
+    if (qi >= deck.length) { finish(); return; }
+    Q = deck[qi++]; si = 0; qOpen = true;
+    hud();
+    renderStem();
+    renderStep();
+  }
+  function renderStem() {
+    var h;
+    if (Q.kind === 'symbol') h = esc(Q.stem) + '. Which symbol goes in?';
+    else if (Q.kind === 'list') h = 'List the whole numbers that satisfy ' + texIneq(Q.ineq);
+    else if (Q.kind === 'read') h = 'Read the line and write the inequality it shows.';
+    else if (Q.kind === 'draw') h = 'Draw ' + texIneq(Q.answer.ineq) + ' on the line.';
+    else if (Q.kind === 'solve') h = 'Solve ' + tex(Q.tex) + ', then draw your answer.';
+    else h = 'Solve ' + tex(Q.tex) + ', draw it, and list the whole numbers.';
+    $('ask').innerHTML = h;
+  }
+
+  function disposeControl() { if (control && control.destroy) control.destroy(); control = null; }
+  function renderStep() {
+    disposeControl();
+    var kind = stepKind(Q, si), work = $('work');
+    work.innerHTML = '';
+    var many = STEPS[Q.kind].length > 1;
+    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + STEPS[Q.kind].length + ': ' : '') + STEP_NOTE[kind];
+    if (kind === 'read') {
+      var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
+      MaffsInequalityLine.create(lh, { min: Q.window[0], max: Q.window[1], step: 1, mode: 'show', ineq: Q.answer.ineq, aria: 'Number line: read the inequality it shows' });
+    }
+    if (kind === 'sym') control = symbolControl(work);
+    else if (kind === 'list' || kind === 'listfinal') control = stripControl(work);
+    else if (kind === 'read' || kind === 'type') control = entryControl(work, kind === 'read' ? (Q.answer.ineq.lo && Q.answer.ineq.hi ? 'two' : 'one') : 'two', false);
+    else if (kind === 'solve') control = entryControl(work, 'solve', true);
+    else control = drawControl(work);
+    state = 'asking';
+    MaffsLock.fresh($('qarea'));
+    window.scrollTo(0, 0);
+  }
+
+  /* One component for each way of answering. Each returns { answer: fn -> the answer object or null, destroy }. */
+  function symbolControl(mount) {
+    var d = document.createElement('div'); d.className = 'symbols'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Choose the symbol');
+    if (Q.kind === 'symbol') {
+      var pre = document.createElement('div'); pre.className = 'entry'; pre.innerHTML = '<span class="xv">' + esc(Q.variable) + '</span><span aria-hidden="true">?</span><span>' + Q.n + '</span>';
+      mount.appendChild(pre);
+    }
+    Q.options.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sym'; b.dataset.sym = s;
+      b.textContent = SYMS[s][0]; b.setAttribute('aria-label', SYMS[s][1]);
+      b.addEventListener('click', function () { submit({ sym: s }); });
+      d.appendChild(b);
+    });
+    mount.appendChild(d);
+    return { answer: function () { return null; } };
+  }
+  function stripControl(mount) {
+    var from, to;
+    if (Q.kind === 'list') { from = Q.strip.from; to = Q.strip.to; }
+    else { from = Q.answer.ineq.lo.v[0] - 2; to = Q.answer.ineq.hi.v[0] + 2; }
+    var d = document.createElement('div'); d.className = 'strip'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Whole numbers');
+    for (var v = from; v <= to; v++) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'int'; b.dataset.int = v; b.textContent = minus(v);
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+      d.appendChild(b);
+    }
+    mount.appendChild(d);
+    var chk = checkButton(mount, function () { return true; });
+    return { answer: function () {
+      return { list: Array.prototype.filter.call(d.querySelectorAll('.int'), function (x) { return x.getAttribute('aria-pressed') === 'true'; }).map(function (x) { return parseInt(x.dataset.int, 10); }).sort(function (a, b) { return a - b; }) };
+    }, check: chk };
+  }
+  function checkButton(mount, ready) {
+    var row = document.createElement('div'); row.className = 'btn-row';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn solid'; b.id = 'checkBtn'; b.textContent = 'Check';
+    b.disabled = !ready();
+    b.addEventListener('click', function () { if (control && control.answer) { var a = control.answer(); if (a) submit(a); } });
+    row.appendChild(b); mount.appendChild(row);
+    return b;
+  }
+  function drawControl(mount) {
+    var holder = document.createElement('div'); holder.style.width = '100%'; mount.appendChild(holder);
+    var line = MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'draw', aria: 'Number line: draw your answer', onChange: function () { if (chk) chk.disabled = !line.get(); } });
+    var chk = checkButton(mount, function () { return false; });
+    return { answer: function () { var q = line.get(); return q ? { ineq: q } : null; }, line: line, check: chk, destroy: function () { line.destroy(); } };
+  }
+  // x SYM number, or number SYM x (the Swap button), or number SYM x SYM number.
+  function entryControl(mount, form, swappable) {
+    var two = form === 'two', xFirst = true, syms = [null, null], sel = 0, vals = ['', ''], kp = null;
+    var holder = document.createElement('div'); holder.style.width = '100%';
+    var row = document.createElement('div'); row.className = 'entry'; holder.appendChild(row);
+    var picker = document.createElement('div'); picker.className = 'symbols'; picker.setAttribute('role', 'group'); picker.setAttribute('aria-label', 'Choose the symbol');
+    var keys = document.createElement('div'); keys.className = 'kp';
+    mount.appendChild(holder); mount.appendChild(picker);
+    var symList = form === 'solve' ? ['lt', 'gt', 'le', 'ge', 'eq'] : ['lt', 'gt', 'le', 'ge'];
+    symList.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sym'; b.dataset.sym = s; b.textContent = SYMS[s][0]; b.setAttribute('aria-label', SYMS[s][1]);
+      b.addEventListener('click', function () { syms[sel] = s; if (two && sel === 0 && !syms[1]) sel = 1; draw(); });
+      picker.appendChild(b);
+    });
+    var swap = null;
+    if (swappable) {
+      swap = document.createElement('button'); swap.type = 'button'; swap.className = 'btn'; swap.id = 'swapBtn';
+      swap.addEventListener('click', function () { xFirst = !xFirst; draw(); });
+      var sr = document.createElement('div'); sr.className = 'btn-row'; sr.appendChild(swap); mount.appendChild(sr);
+    }
+    mount.appendChild(keys);
+    var chk = checkButton(mount, function () { return false; });
+    function box(i) {
+      var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'numbox'; inp.setAttribute('inputmode', 'decimal'); inp.autocomplete = 'off';
+      inp.maxLength = 6; inp.value = vals[i]; inp.dataset.box = i; inp.setAttribute('aria-label', two ? (i ? 'Right-hand number' : 'Left-hand number') : 'The number');
+      inp.addEventListener('input', function () { vals[i] = inp.value; refresh(); });
+      return inp;
+    }
+    function slot(i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (syms[i] ? ' full' : ''); b.dataset.slot = i;
+      b.textContent = syms[i] ? SYMS[syms[i]][0] : '?'; b.setAttribute('aria-label', 'Symbol' + (two ? (i ? ' on the right' : ' on the left') : '') + (syms[i] ? ': ' + SYMS[syms[i]][1] : ': not chosen'));
+      b.setAttribute('aria-pressed', String(sel === i));
+      b.addEventListener('click', function () { sel = i; draw(); });
+      return b;
+    }
+    function xs() { var s = document.createElement('span'); s.className = 'xv'; s.textContent = 'x'; return s; }
+    function draw() {
+      row.innerHTML = '';
+      var inputs = [];
+      if (two) { inputs.push(box(0)); row.appendChild(inputs[0]); row.appendChild(slot(0)); row.appendChild(xs()); row.appendChild(slot(1)); inputs.push(box(1)); row.appendChild(inputs[1]); }
+      else if (xFirst) { row.appendChild(xs()); row.appendChild(slot(0)); inputs.push(box(0)); row.appendChild(inputs[0]); }
+      else { inputs.push(box(0)); row.appendChild(inputs[0]); row.appendChild(slot(0)); row.appendChild(xs()); }
+      if (swap) swap.textContent = xFirst ? 'Put x on the right' : 'Put x on the left';
+      Array.prototype.forEach.call(picker.querySelectorAll('.sym'), function (b) { b.setAttribute('aria-pressed', String(syms[sel] === b.dataset.sym)); });
+      keys.innerHTML = '';
+      if (window.MaffsKeypad) kp = MaffsKeypad.mount(keys, { targets: inputs, keys: { minus: true, fraction: true }, maxLength: 6 });
+      refresh();
+    }
+    function refresh() { chk.disabled = !readEntry(); }
+    function readEntry() {
+      var n = two ? 2 : 1, i;
+      for (i = 0; i < n; i++) if (!syms[i] || !String(vals[i]).trim()) return null;
+      var v = vals.slice(0, n).map(readNum);
+      if (v.some(function (x) { return !x; })) return { unreadable: true };
+      if (!two) {
+        var s = xFirst ? syms[0] : (syms[0] === 'eq' ? 'eq' : FLIP[syms[0]]);
+        return form === 'solve' ? { sym: s, value: v[0] } : { ineq: symToIneq(s, v[0]) };
+      }
+      var s1 = syms[0], s2 = syms[1];
+      if (s1 === 'eq' || s2 === 'eq') return null;
+      var up1 = s1 === 'lt' || s1 === 'le', up2 = s2 === 'lt' || s2 === 'le';
+      if (up1 !== up2) return { mixed: true };
+      if (up1) return { ineq: { lo: { v: v[0], strict: s1 === 'lt' }, hi: { v: v[1], strict: s2 === 'lt' } } };
+      return { ineq: { lo: { v: v[1], strict: s2 === 'gt' }, hi: { v: v[0], strict: s1 === 'gt' } } };
+    }
+    draw();
+    return { answer: function () {
+      var a = readEntry();
+      if (a && a.unreadable) { $('stepNote').textContent = 'That is not a number the game can read. Check the box and try again.'; return null; }
+      if (a && a.mixed) return a;
+      return a;
+    }, check: chk };
+  }
+
+  /* ---------- marking ---------- */
+  function head(ok) {
+    return '<div class="fb-head" data-mark="' + (ok ? 'right' : 'wrong') + '"><span class="mark" aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>' + (ok ? 'Right' : 'Not quite') + '</div>';
+  }
+  function submit(a) {
+    if (state !== 'asking' || !MaffsLock.lock($('qarea'))) return;
+    var kind = stepKind(Q, si), r;
+    if (a.mixed) r = { ok: false, slip: 'One symbol points each way, so no number can fit both: both symbols have to point the same way.' };
+    else r = judge(kind, a);
+    answered++;
+    if (control && control.line) control.line.disable(true);
+    var fb = $('feedback');
+    if (r.ok) {
+      marks++; hud();
+      state = 'right';
+      var last = si === STEPS[Q.kind].length - 1;
+      fb.innerHTML = '<div class="fb done">' + head(true) + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div></div>';
+      if (last) { rightQ++; hud(); closeQuestion(true); }
+      MaffsLock.timer(function () { if (last) advance(); else { si++; fb.innerHTML = ''; renderStep(); } }, HOLD_MS);
+    } else {
+      state = 'wrong';
+      closeQuestion(false);
+      var slip = r.slip || ('The answer is ' + (kind === 'sym' ? SYMS[Q.answer.sym][0] : kind === 'list' || kind === 'listfinal' ? 'the whole numbers ' + Q.answer.list.map(minus).join(', ') : kind === 'solve' ? plainIneq(symToIneq(Q.answer.sym, Q.answer.value)) : plainIneq(keyIneq(Q))) + '.');
+      $('qcard').classList.add('fb-open');
+      fb.innerHTML = '<div class="fb wrong">' + head(false) + '<div class="fb-line slip" data-help="reason">' + esc(slip) + '</div>' +
+        '<div class="fb-work">' + workLines(Q).map(function (l) { return '<div class="w">' + l + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
+      var showLine = Q.kind === 'read' || Q.kind === 'draw' || Q.kind === 'solve' || Q.kind === 'twosided';
+      if (showLine && Q.window) {
+        var cap = document.createElement('div'); cap.className = 'fb-cap'; cap.textContent = 'The answer on the line:';
+        var holder = document.createElement('div'); holder.style.width = '100%';
+        fb.querySelector('.fb').insertBefore(cap, fb.querySelector('.fb-next')); fb.querySelector('.fb').insertBefore(holder, fb.querySelector('.fb-next'));
+        MaffsInequalityLine.create(holder, { min: Q.window[0], max: Q.window[1], step: Q.step || 1, mode: 'show', ineq: keyIneq(Q), aria: 'The correct answer on the number line' });
+      }
+      MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
+    }
+  }
+  // One question_answered per question: correct is every step right first time.
+  function closeQuestion(ok) {
+    if (!qOpen) return;
+    qOpen = false;
+    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, question_id: Q.key, correct: ok });
+  }
+  function advance() {
+    if (state === 'moving') return;
+    state = 'moving';
+    disposeControl();
+    nextQuestion();
+  }
+
+  var finish = MaffsLock.finishOnce(function () {
+    state = 'done';
+    var board = 'stage-' + stage;
+    ev('game_completed', { game_slug: SLUG, level: level, mode: board, score: marks, questions_answered: deck.length, questions_correct: rightQ });
+    if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, board, marks, deck.length).catch(function () {});
+    if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, board, marks);
+    var pbKey = 'bb_best_' + stage, prev = parseInt(lsGet(pbKey) || '0', 10) || 0, pb = marks > prev;
+    if (pb) { ev('personal_best_set', { game_slug: SLUG, level: level, mode: board, score: marks, previous_best: prev }); lsSet(pbKey, String(marks)); }
+    $('resTitle').textContent = 'Stage ' + stage + ' done: ' + STAGES[stage].name;
+    $('resScore').textContent = marks;
+    $('resStats').innerHTML = 'marks for steps right first time<br><b>' + rightQ + '</b> questions right first time out of <b>' + deck.length + '</b>' + (pb ? '<br>New personal best' : '');
+    $('nextStageBtn').hidden = stage >= LAST;
+    $('nextStageBtn').dataset.stage = stage + 1;
+    $('nextStageBtn').textContent = 'Stage ' + (stage + 1);
+    show('results');
+  });
+
+  /* ---------- wiring ---------- */
+  $('stageList').addEventListener('click', function (e) { var b = e.target.closest('[data-stage]'); if (b) openStage(parseInt(b.dataset.stage, 10)); });
+  $('exNext').addEventListener('click', nextExample);
+  $('exGo').addEventListener('click', function () { startStage(stage); });
+  $('exBack').addEventListener('click', function () { state = 'menu'; show('menu'); });
+  $('nextStageBtn').addEventListener('click', function () { openStage(parseInt($('nextStageBtn').dataset.stage, 10)); });
+  $('againBtn').addEventListener('click', function () { startStage(stage); });
+  $('menuBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
+  (function () {
+    var KEY = 'mfg_accessible', btn = $('a11yToggle');
+    function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
+    apply(lsGet(KEY) === 'true');
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); });
+  })();
+
+  // Read-only views of live state and a way to answer the step on screen, for scripts/verify-bigger-bit-game.py and the lock hint above.
+  function correctAnswer(kind) {
+    var key = keyIneq(Q);
+    if (kind === 'sym') return { sym: Q.answer.sym };
+    if (kind === 'list' || kind === 'listfinal') return { list: Q.answer.list.slice() };
+    if (kind === 'solve') return { sym: Q.answer.sym, value: Q.answer.value.slice() };
+    return { ineq: JSON.parse(JSON.stringify(key)) };
+  }
+  function wrongAnswer(kind) {
+    if (kind === 'sym') return { sym: Q.options.filter(function (s) { return s !== Q.answer.sym; })[0] };
+    if (kind === 'list' || kind === 'listfinal') { var l = Q.answer.list.slice(1); return { list: l.length ? l : [Q.answer.list[0] + 100] }; }
+    if (kind === 'solve') return { sym: Q.answer.sym === 'eq' ? 'lt' : 'eq', value: Q.answer.value.slice() };
+    var q = JSON.parse(JSON.stringify(keyIneq(Q))), e = q.lo || q.hi;
+    e.strict = !e.strict;
+    return { ineq: q };
+  }
+  window.BB = {
+    SLUG: SLUG, LINES: LINES, HOLD_MS: HOLD_MS,
+    gen: G,
+    ui: {
+      state: function () { return state; },
+      stage: function () { return stage; },
+      question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
+      step: function () { return Q ? stepKind(Q, si) : null; },
+      marks: function () { return marks; },
+      start: function (n) { startStage(n); },
+      // Play one given item of the stage on screen (the verifier's own deck).
+      load: function (item) { MaffsLock.newSession(); deck = [item]; qi = 0; marks = 0; rightQ = 0; show('game'); nextQuestion(); },
+      // Answer the step on screen: the right answer, or a wrong one.
+      answer: function (right) {
+        if (state !== 'asking') return;
+        var kind = stepKind(Q, si);
+        submit(right ? correctAnswer(kind) : wrongAnswer(kind));
+      },
+      // The answer to a step as the page would take it from its controls, for a named slip.
+      submit: function (a) { if (state === 'asking') submit(a); }
+    }
+  };
+})();
+</script>
+<script src="../../schools/assets/teacher-invite.js"></script>
+<script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'bigger-bit');</script>
+<footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
+</body>
+</html>

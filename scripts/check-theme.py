@@ -110,6 +110,7 @@ MIGRATED = [
     "its-a-sine",  # built to the theme, 17 Nov 2026; listed 17 Nov 2026 (Jon approved 17 Nov 2026)
     "i-dropped-my-ice-cream",  # built to the theme, 18 Nov 2026 (unlisted until Jon approves it)
     "lend-me-a-fiver",  # built to the theme, 18 Dec 2026 (contract LEND-ME-A-FIVER; unlisted until Jon approves it)
+    "bigger-bit",  # built to the theme, 29 Dec 2026 (contract BIGGER-BIT; unlisted until Jon approves it)
     "sums-in-disguise",  # built to the theme, 18 Nov 2026, both looks; listed 24 Nov 2026 (Jon approved 24 Nov 2026)
     "some-thingies",  # built to the theme, 21 Nov 2026, both looks (contract SOME-THINGIES); listed 24 Nov 2026 (Jon approved 24 Nov 2026)
     "maffscards",  # built to the theme, 20 Nov 2026 (contract MAFFSCARDS-GAME); listed 24 Nov 2026 (Jon approved 24 Nov 2026)
