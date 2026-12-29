@@ -96,6 +96,7 @@ a.back-link:hover{color:var(--text)}
   .qcard{padding:.5rem}
   .fb-line{font-size:.92rem}
 }
+@media (max-height:620px){.hud-label{display:none}.fb-line{font-size:.9rem}.ask{font-size:1rem}}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
 body.accessible .hud{flex-wrap:wrap;justify-content:center}
@@ -106,7 +107,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* The two-way table: a real table, row and column headers, cells at least 44px tall; labels are at most 9 letters. */
-.tablehost{width:100%;display:flex;justify-content:center;overflow-x:auto}
+.tablehost{width:100%;overflow-x:auto}
+body.accessible .tw{letter-spacing:0;word-spacing:0}
 .tablehost:empty{display:none}
 .tw{border-collapse:collapse;margin:0 auto;font-family:var(--font-num)}
 .tw caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -133,6 +135,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 .pct{font-family:var(--font-num);font-size:1.2rem}
 .whole-q{font-size:.95rem;color:var(--muted);text-align:center}
 @media (max-width:420px){.tw th,.tw td{min-width:40px}.tw tbody th{padding:0 .25rem}}
+/* Phone rule (canon 7.6.1): the finished table and the feedback must leave Next on a 568 px screen, in Aa mode too, so once a question is marked the feedback and Next take the room of the question text (its slip and working repeat the words that matter). */
+@media (max-width:420px){.qcard.fb-open .ask{display:none}.qcard.fb-open{gap:.3rem}.qcard.fb-open .fb-work .w{font-size:.95rem}}
+@media (max-width:420px){body.accessible .tw th,body.accessible .tw td{height:44px}body.accessible .fb{gap:.25rem}body.accessible .fb-line,body.accessible .fb-work .w{line-height:1.45}body.accessible .fb-work .w{font-size:.95rem}body.accessible .qcard.fb-open{gap:.3rem}body.accessible .tw thead th{font-size:.68rem;padding:0 .15rem}body.accessible .tw tbody th{font-size:.7rem;padding:0 .2rem}}
+@media (max-width:360px){body.accessible .fb{padding:.4rem .5rem}body.accessible .fb-head,body.accessible .fb-line,body.accessible .fb-work .w{font-size:.85rem;letter-spacing:.06em;word-spacing:.1em}body.accessible .qcard{padding:.3rem}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -159,7 +165,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="482" data-need-aa="651" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="482" data-need-aa="590" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -267,9 +273,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function lineFor(key) { return G.fillable(Q, R.known, key); }
   function gapReason(key, ln) {
     var t = Q.table, v = vOf(key), label = lineLabel(t, ln);
-    if (key === ln.total) return 'In ' + label + ' the parts add up to the total: ' + ln.parts.map(vOf).join(' + ') + ' = ' + v + '.';
+    if (key === ln.total) return 'Add the parts of ' + label + ': ' + ln.parts.map(vOf).join(' + ') + ' = ' + v + '.';
     var rest = ln.parts.filter(function (k) { return k !== key; }).map(vOf);
-    return 'In ' + label + ' the parts add up to the total, so take the parts you know away from it: ' + vOf(ln.total) + (rest.length ? ' ' + MINUS + ' ' + rest.join(' ' + MINUS + ' ') : '') + ' = ' + v + '.';
+    return 'In ' + label + ', total take away the parts you know: ' + vOf(ln.total) + (rest.length ? ' ' + MINUS + ' ' + rest.join(' ' + MINUS + ' ') : '') + ' = ' + v + '.';
   }
   function needed(key) {
     var best = null, ls = G.lines(Q);
@@ -536,7 +542,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (res === 'unreadable') { note('Type a whole number.'); return; }
     if (!MaffsLock.lock($('qarea'))) return;
     if (res === 'correct') settle({ ok: true, last: true, reason: readHow() });
-    else settle({ ok: false, slip: slipFor(Q.slips, Number(raw), 'The answer is ' + Q.answer + '. Read the table carefully: ' + readHow()), working: [readHow()] });
+    else {
+      var named = slipFor(Q.slips, Number(raw), null);
+      settle({ ok: false, slip: named || 'The answer is ' + Q.answer + '.', working: [readHow()] });
+    }
   }
 
   /* Stages 2 and 3: filling a box from its row or column */
@@ -561,7 +570,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     } else {
       var all = Q.slips[key] || {}, v = Number(raw), why = null;
       Object.keys(all).forEach(function (nmx) { if (!why) why = slipFor(all[nmx], v, null); });
-      settle({ ok: false, slip: why || 'That is not the number for ' + nm(Q.table, key) + '. Use ' + lineLabel(Q.table, ln) + ' and its total.', working: [gapReason(key, ln)] });
+      settle({ ok: false, slip: why || 'That is not the number for ' + nm(Q.table, key) + '.', working: [gapReason(key, ln)] });
     }
   }
 

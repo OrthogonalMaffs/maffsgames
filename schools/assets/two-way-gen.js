@@ -216,21 +216,21 @@
     var all = ln.parts.concat([ln.total]), others = all.filter(function (e) { return e !== key; });
     var tot = valueOf(t, ln.total), isTotal = key === ln.total, partsSum = ln.parts.filter(function (e) { return e !== key; }).reduce(function (a, e) { return a + valueOf(t, e); }, 0);
     if (!isTotal) {
-      add(tot + partsSum, 'The total was added in with the parts. A total is the parts added up, so a missing part is the total take away the parts you have.');
-      add(partsSum, 'The parts you have were added up, but the missing one is the total take away those parts, not their sum.');
+      add(tot + partsSum, 'The total was added in with the parts. Take the parts away from the total instead.');
+      add(partsSum, 'Those parts were added up, but the missing one is the total take away the parts.');
     } else {
       var vals = ln.parts.map(function (e) { return valueOf(t, e); }), big = Math.max.apply(null, vals), small = Math.min.apply(null, vals);
-      add(Math.abs(big - (partsSum + ans - big)), 'The parts were taken away from each other. A total is every part added together.');
-      add(ans - small, 'One part was left out. A total is every part added together.');
+      add(Math.abs(big - (partsSum + ans - big)), 'The parts were taken away from each other. A total is all the parts added.');
+      add(ans - small, 'One part was left out. A total is all the parts added.');
     }
     // row and column mixed: this line's total with the parts of the line that crosses it
     var px = key.split(':'), cross = null;
     if (px[0] === 'c') cross = ls.filter(function (l) { return l.name === (lineName.indexOf('row') === 0 ? 'column ' + px[2] : 'row ' + px[1]); })[0];
     if (cross) {
       var cs = cross.parts.filter(function (e) { return e !== key; }).reduce(function (a, e) { return a + valueOf(t, e); }, 0);
-      add(Math.abs(tot - cs), 'A row and a column were mixed: the total of one line was used with the parts of the line that crosses it.');
+      add(Math.abs(tot - cs), 'A row and a column were mixed: use one row or one column, with its own total.');
     }
-    if (out.length < 2 && others.length) add(ans + valueOf(t, others[0]), 'The wrong numbers were added: use only the parts of this one row or column and its total.');
+    if (out.length < 2 && others.length) add(ans + valueOf(t, others[0]), 'Wrong numbers were used: take just this row or column and its total.');
     return out;
   }
   function stage2Items() {

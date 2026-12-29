@@ -2812,12 +2812,17 @@
   },
   "games/walked-on-the-bus/index.html": {
    "need": 482,
-   "need_aa": 651,
+   "need_aa": 590,
    "thresholds": [
     [
      "height",
      "le",
      600.0
+    ],
+    [
+     "height",
+     "le",
+     620.0
     ],
     [
      "width",
@@ -2845,8 +2850,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -2876,7 +2881,7 @@
       1280,
       720
      ],
-     "level": "ks3",
+     "level": "gcse",
      "variant": null,
      "start": null
     },
