@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): TASK STAT-ATTACK-GCSE closed; SCREEN-READER batch 11
+
+- STAT-ATTACK-GCSE: Merged: #1333, squash b0a36ae, by merge-pr.py, 29 Dec 2026; main run on b0a36ae pending when this was written.
+- SCREEN-READER batch 11: the four Core Maths papers, Truth Buster and Wrong on the Internet announce marks. Sequence Solver is left out: the overnight run's FEEDBACK-TEACHES batch 2 has it open.
+- Next: CLOUD-RULED (EXPECTATION-EXACT built in its own branch). The overnight run holds FEEDBACK-TEACHES.
+
 ## 2026-12-28 (cloud): STAT-ATTACK-GCSE, the GCSE level stops at the estimated mean
 
 STAT-ATTACK-40 is finished. Merged: #1330, squash 1bdf40a, by merge-pr.py, 28 Dec 2026.
