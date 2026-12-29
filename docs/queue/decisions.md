@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 home: #1351 BIGGER-BIT-FIXES part 1 (Stages 1 to 4 and the shared parts) asks for approval
+
+**#1351 (Shared tier, unlisted game):** items 1 to 11 and 17 of the 18 play notes, read in full first (item 10 reversed the halves removal, so the five half answers stay and the bank does not change). Shared files, for your approval: `schools/assets/fraction-input.js` gains an opt-in `decimal: true` (needs `bottomOptional`; the one box takes 1.5 as well as 3/2 and 6/4; without the option nothing changes, and scripts/test-fraction-input-js.py proves that and plants the option off); `schools/assets/inequality-gen.js` is one word ("A team has"); `schools/assets/inequality-line.js` gains `endsOnly` for the worked examples; `scripts/check-large-screen.py` puts this page and maffs-it-then-plot-it-bruv on POINTER_VERIFIED with a measured test each; `games/venn-diagrams-again/index.html` gets one hover line. Screenshots are in the PR (docs/audits/bigger-bit-fixes/). verify-bigger-bit.py passes with every plant caught, about 90 s because the ten planted pages are played side by side.
+
+**Part 2 (items 12 to 16 and 18: Stage 5's new bank, the drawn-lines flow, the working's own sides) follows as a second PR.** The new Stage 5 bank is Shared and will list all 48 questions with region letter and test point for your approval before it merges.
+
 ## 2026-12-29 Project Claude: review at 10:30. Main is red (Free Daily Pizza's verifier, a real fault, not a flake); #1347's approval stands at c5b97676
 
 **Main is red, and it is not the checkout stall.** check-site run 52494098072 on 378a9038 (#1348's merge) failed twice, attempt 1 and its rerun: Content verifiers 119, `verify-free-daily-pizza.py` part 1 of 3, self-test line "a right answer moving on by itself (no Next) *** MISSED *** checker error: 'NoneType' object is not subscriptable". No more reruns: NIGHT-FLAKE is spent and it fails the same way.
