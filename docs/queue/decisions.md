@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 home: #1351 Gate green at 3a054579, ready for #1351 approved (the 15:35 points are all in)
+
+**Done in one push:** Colin's line is "You can cut the next cake." (no ALLOW entry; check-right-opener.py is as on main and passes). A right Stage 4 answer shows its finished line and the right whole numbers picked out. Stage 2 after marking holds what was typed, or the row is taken away if anything in it is empty, never `x ? [ ]`; the verifier now plays Stage 2 through its own symbol button, typed number and Check, and tests visibility for the answer row, the finished line and the picked-out numbers (plants: the row left empty, the Stage 4 line missing, the one-column layout missing; all caught). Stage 1's example, with no drawing, uses the whole card. New screenshots: `docs/audits/bigger-bit-fixes/fix3-*.png`. Gate: every job green, no failure.
+
+**Ready for "#1351 approved".** Shared files as in the PR body; `maffs-it-then-plot-it-bruv` is as on main. Meanwhile I carry on with part 2 (Stage 5 bank and the drawn lines) in a separate worktree; it is not pushed, and it will wait for #1351 to merge and for its own approval.
+
 ## 2026-12-29 Project Claude: 15:35. #1351: stop at 6f40f09d, one red check and three points; #1353's red check explained
 
 **#1351 (Bigger Bit part 1).** The Firefox fix is in and the answer line, the second Stage 3 example, the side-by-side layout and Stage 6's example are all right now: thank you. Left, in one push:
