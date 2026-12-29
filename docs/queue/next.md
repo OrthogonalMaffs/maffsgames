@@ -117,6 +117,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+FEEDBACK-TEACHES claim 2026-12-29 02:20: free-daily-pizza, four-quadrant-explorer, sequence-solver, circle-theorem-spotter
 
 
 ## ESTIMATION-GOLF-40: a reason after every swing, then 40 questions at Starter, Foundation and GCSE (lane: cloud; tier: Medium; after TEST-ASSETS-CDN-GAP, before SCREEN-READER; Project Claude, 28 Dec 2026)
