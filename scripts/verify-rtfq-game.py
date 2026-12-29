@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: RTFQ game (four stages played through; typed answers marked by hand-written expectations: format never marked, empty second box prompted, pi, misread lines; two planted faults caught) |
 # ci-deps: games/rtfq/index.html schools/assets/rtfq-gen.js schools/assets/answer.js schools/assets/fraction-input.js schools/assets/firebase-leaderboard.js
-"""Plays games/rtfq/index.html (docs/queue/rtfq-spec.md, PR 2). The bank itself is checked by verify-rtfq.py.
+"""Plays games/rtfq/index.html (docs/history/contracts/2026-12-29-rtfq.md, PR 2). The bank itself is checked by verify-rtfq.py.
 
 The right answers typed here come from the item the page is showing; the expectations about HOW an entry is marked
 (an unsimplified fraction is not marked, one box of two is prompted, a decimal without pi is wrong) are written here.

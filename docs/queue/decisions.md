@@ -1175,3 +1175,7 @@ Batch 1 took the survey's top four less estimation-golf. Two of them cannot meet
 2. **six-sevens-bruv (rank 1).** The right answer shows only the fact (`index.html:861`) and moves on after 700 ms (`CORRECT_DELAY`, :557). A reason (the hint rule the wrong answer already shows, `SSB.hint`) needs reading time, so canon 7.6 makes it wait for Next. The page's phone-layout note (Jon, 30 Sep 2026, CSS comment above `.qcard.fb-open`) keeps the keypad in place on a right answer on purpose: "hiding the keypad then would make it vanish and come back under the student's thumb on every right answer". So a Next on every right answer either hides the keypad (against that note) or puts Next below the keypad (below the fold on a phone). Options: (a) Next on every right answer with the keypad hidden, as on a wrong one, and the rule line (`h.rule`, e.g. "×10 is ten lots") plus `h.text`; (b) Next on every right answer, the keypad left in place, and Enter or the keypad's own ✓ key as Next; (c) a one-line rule name only (`h.rule`) on the brisk delay, ruled as enough for a recall drill. Please choose one.
 
 Both stay unclaimed in docs/queue/next.md: the next batch takes them once answered.
+
+## 2026-12-29 (cloud): ICE-CREAM-GCSE ready to play
+
+I Dropped My Ice Cream's GCSE stages 5-8 are ready for Jon to play once this is on main: /games/i-dropped-my-ice-cream/?level=gcse (still unlisted). Stage 5 diameter-given items name the diameter trap as before; new trap lines are plain and listed in the PR.

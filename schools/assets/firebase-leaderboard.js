@@ -149,6 +149,8 @@
     'level4-stage-1':'Level 4 · Stage 1','level4-stage-2':'Level 4 · Stage 2','level4-stage-3':'Level 4 · Stage 3','level4-all-three':'Level 4 · All three',
     // I Dropped My Ice Cream's fourth stage, one board per level and stage (contract I-DROPPED-MY-ICE-CREAM; Jon's lane exception, Amendment 1, 18 Nov 2026).
     'gcse-stage-4':'GCSE · Stage 4','level3-stage-4':'Level 3 · Stage 4',
+    // I Dropped My Ice Cream's GCSE-only stages (spec ice-cream-gcse, 28 Dec 2026).
+    'gcse-stage-5':'GCSE · Stage 5','gcse-stage-6':'GCSE · Stage 6','gcse-stage-7':'GCSE · Stage 7','gcse-stage-8':'GCSE · Stage 8',
     // MaffsCards: one board per deck and Marvin, first-to-10 wins, fewest rounds best (contract MAFFSCARDS-GAME; Jon's ruling on #853, 20 Nov 2026).
     'main-easy':'Main deck · Easy','main-hard':'Main deck · Hard','all48-easy':'All 48 · Easy','all48-hard':'All 48 · Hard',
     // Prisoner's Dilemma: one board per level, tournament totals only (SR-22).

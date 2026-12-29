@@ -1,4 +1,4 @@
-/* RTFQ: Read The Full Question: the question bank (docs/queue/rtfq-spec.md, PR 1; 29 Dec 2026).
+/* RTFQ: Read The Full Question: the question bank (docs/history/contracts/2026-12-29-rtfq.md, PR 1; 29 Dec 2026).
  *
  * One module, no DOM, fixed seed. scripts/verify-rtfq.py recomputes every right and misread answer from the numbers
  * PRINTED in the item's own question, with separate code.

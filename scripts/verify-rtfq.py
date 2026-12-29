@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ci-line: RTFQ (every right and misread answer of the 192 items worked out again from the printed question; fault plants) |
 # ci-deps: schools/assets/rtfq-gen.js
-"""RTFQ: Read The Full Question, the bank (docs/queue/rtfq-spec.md, PR 1; 29 Dec 2026).
+"""RTFQ: Read The Full Question, the bank (docs/history/contracts/2026-12-29-rtfq.md, PR 1; 29 Dec 2026).
 
 The bank is loaded from schools/assets/rtfq-gen.js in Chromium and checked here with separate code: each right and
 misread answer is worked out from the numbers PRINTED in the question, never from the generator's variables.
