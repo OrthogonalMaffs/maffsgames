@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Modal class, median class, estimated mean and standard deviation from grouped frequency tables. For GCSE, Level 4 and Core Maths. Free, no sign-up.">
+<meta name="description" content="Modal class, median class and mean from grouped frequency tables; standard deviation beyond GCSE. For GCSE, Level 4 and Core Maths. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/stat-attack/">
 <meta property="og:title" content="Grouped Frequency Tables Game – GCSE Maths | MaffsGames">
-<meta property="og:description" content="Modal class, median class, estimated mean and standard deviation from grouped frequency tables. For GCSE, Level 4 and Core Maths. Free, no sign-up.">
+<meta property="og:description" content="Modal class, median class and mean from grouped frequency tables; standard deviation beyond GCSE. For GCSE, Level 4 and Core Maths. Free, no sign-up.">
 <meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <meta property="og:url" content="https://maffsgames.co.uk/games/stat-attack/">
 <meta property="og:type" content="website">
@@ -173,15 +173,16 @@ body:has(#gameScreen.active) .stage-exit-row{display:none}
     "let slip = i >= 1;",
     "const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };",
     "const fill = () => {",
-    " if (G.currentQ === 0) set('modalInput', slip ? '0 to 1' : q.modalClass);",
-    " else if (G.currentQ === 1) set('medianInput', q.medianClass);",
-    " else if (G.currentQ === 2) set('meanInput', meanKey(q).key);",
-    " else if (G.sdStep === 0) q.midpoints.forEach((v, k) => set('mp' + k, v));",
-    " else if (G.sdStep === 1) q.fx.forEach((v, k) => set('fx' + k, v));",
-    " else if (G.sdStep === 2) q.x2.forEach((v, k) => set('x2_' + k, v));",
-    " else if (G.sdStep === 3) q.fx2.forEach((v, k) => set('fx2_' + k, v));",
-    " else if (G.sdStep === 4) set('varInput', varKey(q).key);",
-    " else if (G.sdStep === 5) set('sdInput', sdKey(q).key);",
+    " const n = STEPS[G.level][G.step];",
+    " if (n === 'modal') set('modalInput', slip ? '0 to 1' : q.modalClass);",
+    " else if (n === 'median') set('medianInput', q.medianClass);",
+    " else if (n === 'mean') set('meanInput', meanKey(q).key);",
+    " else if (n === 'midpoints') q.midpoints.forEach((v, k) => set('mp' + k, v));",
+    " else if (n === 'fx') q.fx.forEach((v, k) => set('fx' + k, v));",
+    " else if (n === 'x2') q.x2.forEach((v, k) => set('x2_' + k, v));",
+    " else if (n === 'fx2') q.fx2.forEach((v, k) => set('fx2_' + k, v));",
+    " else if (n === 'variance') set('varInput', varKey(q).key);",
+    " else if (n === 'sd') set('sdInput', sdKey(q).key);",
     " slip = false; };",
     "return new Promise(res => { const t0 = Date.now(); let last = null; (function w() {",
     " if (G.qIdx !== n0 || area.querySelector('.next-btn') || Date.now() - t0 > 15000) { res(); return; }",
@@ -207,12 +208,11 @@ body:has(#gameScreen.active) .stage-exit-row{display:none}
 <div id="menuScreen" class="screen active">
   <div class="header">
     <h1>Stat Attack</h1>
-    <div class="sub">Can you calculate the standard deviation from a frequency table?</div>
+    <div class="sub" id="menuSub">Can you get the statistics out of a grouped frequency table?</div>
     <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 </div>
-  <div class="menu-info">
-    Grouped frequency tables — modal class, median class, estimated mean, and standard deviation.
-    The SD calculation is built step-by-step: midpoints, fx, x², fx², variance, then the final answer.
+  <div class="menu-info" id="menuInfo">
+    Grouped frequency tables: modal class, median class and estimated mean, built step by step.
     Watch your working columns appear in the table as you go.
   </div>
   <div class="calc-row" style="text-align:center;margin:.6rem 0"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
@@ -289,7 +289,7 @@ gcse: [
    fx:[75,245,540,440,325],sumFx:1625,
    x2:[625,1225,2025,3025,4225],
    fx2:[1875,8575,24300,24200,21125],sumFx2:80075,
-   contextLine:'The mean exam score is 46.4 with a standard deviation of 11.5 — scores are fairly spread across the grade boundaries.'},
+   contextLine:'The mean exam score is 46.4.'},
   {id:'G2',title:'Heights of students (cm)',context:'35 students had their heights measured in PE.',
    unit:'cm',classLabel:'Height (cm)',
    classes:['150 ≤ x < 155','155 ≤ x < 160','160 ≤ x < 165','165 ≤ x < 170','170 ≤ x < 175'],
@@ -299,7 +299,7 @@ gcse: [
    fx:[610,1417.5,1787.5,1340,517.5],sumFx:5672.5,
    x2:[23256.25,24806.25,26406.25,28056.25,29756.25],
    fx2:[93025,223256.25,290468.75,224450,89268.75],sumFx2:920468.75,
-   contextLine:'The mean height is 162.1 cm with a standard deviation of 5.65 cm — most students are within about 6 cm of the average.'},
+   contextLine:'The mean height is 162.1 cm.'},
   {id:'G3',title:'Journey times to school (minutes)',context:'30 students recorded how long it takes them to get to school.',
    unit:'min',classLabel:'Time (min)',
    classes:['0 ≤ x < 10','10 ≤ x < 20','20 ≤ x < 30','30 ≤ x < 40','40 ≤ x < 50'],
@@ -309,7 +309,7 @@ gcse: [
    fx:[25,120,250,210,45],sumFx:650,
    x2:[25,225,625,1225,2025],
    fx2:[125,1800,6250,7350,2025],sumFx2:17550,
-   contextLine:'The mean journey time is 21.7 minutes with a standard deviation of 10.7 minutes.'},
+   contextLine:'The mean journey time is 21.7 minutes.'},
   {id:'G4',title:'Ages at a leisure centre',context:'40 people at a leisure centre were surveyed about their age.',
    unit:'',classLabel:'Age',
    classes:['10 ≤ x < 20','20 ≤ x < 30','30 ≤ x < 40','40 ≤ x < 50','50 ≤ x < 60'],
@@ -319,7 +319,7 @@ gcse: [
    fx:[90,350,350,315,165],sumFx:1270,
    x2:[225,625,1225,2025,3025],
    fx2:[1350,8750,12250,14175,9075],sumFx2:45600,
-   contextLine:'The mean age is 31.75 with a standard deviation of 11.5 years — visitors span a wide age range.'},
+   contextLine:'The mean age is 31.75.'},
   {id:'G5',title:'Text messages sent per day',context:'40 students recorded how many text messages they sent in one day.',
    unit:'',classLabel:'Messages',
    classes:['0 ≤ x < 20','20 ≤ x < 40','40 ≤ x < 60','60 ≤ x < 80','80 ≤ x < 100'],
@@ -329,7 +329,7 @@ gcse: [
    fx:[40,330,650,490,450],sumFx:1960,
    x2:[100,900,2500,4900,8100],
    fx2:[400,9900,32500,34300,40500],sumFx2:117600,
-   contextLine:'The mean is 49 messages with a standard deviation of 23.2 — there is a wide spread in texting habits.'},
+   contextLine:'The mean is 49 messages.'},
   {id:'G6',title:'Spelling test scores (out of 40)',context:'30 students took a spelling test marked out of 40.',
    unit:'',classLabel:'Score',
    classes:['0 ≤ x < 10','10 ≤ x < 20','20 ≤ x < 30','30 ≤ x < 40'],
@@ -339,7 +339,7 @@ gcse: [
    fx:[10,90,375,245],sumFx:720,
    x2:[25,225,625,1225],
    fx2:[50,1350,9375,8575],sumFx2:19350,
-   contextLine:'The mean spelling score is 24 out of 40 with a standard deviation of 8.31.'},
+   contextLine:'The mean spelling score is 24 out of 40.'},
   {id:'G7',title:'Distance thrown in PE (metres)',context:'35 students measured how far they could throw a ball in PE.',
    unit:'m',classLabel:'Distance (m)',
    classes:['5 ≤ x < 10','10 ≤ x < 15','15 ≤ x < 20','20 ≤ x < 25','25 ≤ x < 30'],
@@ -349,7 +349,7 @@ gcse: [
    fx:[22.5,100,210,202.5,82.5],sumFx:617.5,
    x2:[56.25,156.25,306.25,506.25,756.25],
    fx2:[168.75,1250,3675,4556.25,2268.75],sumFx2:11918.75,
-   contextLine:'The mean throw distance is 17.6 m with a standard deviation of 5.41 m.'},
+   contextLine:'The mean throw distance is 17.6 m.'},
   {id:'G8',title:'Weekly pocket money (£)',context:'35 students reported their weekly pocket money.',
    unit:'£',classLabel:'Amount (£)',
    classes:['0 ≤ x < 5','5 ≤ x < 10','10 ≤ x < 15','15 ≤ x < 20','20 ≤ x < 25'],
@@ -359,7 +359,7 @@ gcse: [
    fx:[12.5,90,125,105,45],sumFx:377.5,
    x2:[6.25,56.25,156.25,306.25,506.25],
    fx2:[31.25,675,1562.5,1837.5,1012.5],sumFx2:5118.75,
-   contextLine:'The mean pocket money is £10.79 with a standard deviation of £5.47.'},
+   contextLine:'The mean pocket money is £10.79.'},
   {id:'G9',title:'Time spent on homework (minutes)',context:'40 students recorded how long they spent on homework per night.',
    unit:'min',classLabel:'Time (min)',
    classes:['0 ≤ x < 15','15 ≤ x < 30','30 ≤ x < 45','45 ≤ x < 60','60 ≤ x < 75'],
@@ -369,7 +369,7 @@ gcse: [
    fx:[30,225,525,420,270],sumFx:1470,
    x2:[56.25,506.25,1406.25,2756.25,4556.25],
    fx2:[225,5062.5,19687.5,22050,18225],sumFx2:65250,
-   contextLine:'The mean homework time is 36.75 minutes with a standard deviation of 16.8 minutes.'},
+   contextLine:'The mean homework time is 36.75 minutes.'},
   {id:'G10',title:'Book pages read per week',context:'40 students recorded how many pages they read in a week.',
    unit:'',classLabel:'Pages',
    classes:['0 ≤ x < 50','50 ≤ x < 100','100 ≤ x < 150','150 ≤ x < 200','200 ≤ x < 250'],
@@ -379,7 +379,7 @@ gcse: [
    fx:[150,1050,1375,1225,450],sumFx:4250,
    x2:[625,5625,15625,30625,50625],
    fx2:[3750,78750,171875,214375,101250],sumFx2:570000,
-   contextLine:'The mean pages read is 106.25 with a standard deviation of 54.4 — a wide range of reading habits.'},
+   contextLine:'The mean pages read is 106.25.'},
   {id:'G11',title:'Steps walked per day (thousands)',context:'40 people tracked their daily step count using a pedometer.',
    unit:'k',classLabel:'Steps (thousands)',
    classes:['2 ≤ x < 4','4 ≤ x < 6','6 ≤ x < 8','8 ≤ x < 10','10 ≤ x < 12'],
@@ -389,7 +389,7 @@ gcse: [
    fx:[15,45,91,72,55],sumFx:278,
    x2:[9,25,49,81,121],
    fx2:[45,225,637,648,605],sumFx2:2160,
-   contextLine:'The mean is 6,950 steps with a standard deviation of 2,390 steps.'},
+   contextLine:'The mean is 6,950 steps.'},
   {id:'G12',title:'Time to complete a puzzle (seconds)',context:'40 students timed how long it took them to complete a logic puzzle.',
    unit:'s',classLabel:'Time (s)',
    classes:['30 ≤ x < 60','60 ≤ x < 90','90 ≤ x < 120','120 ≤ x < 150','150 ≤ x < 180'],
@@ -399,7 +399,7 @@ gcse: [
    fx:[135,675,1470,1080,990],sumFx:4350,
    x2:[2025,5625,11025,18225,27225],
    fx2:[6075,50625,154350,145800,163350],sumFx2:520200,
-   contextLine:'The mean completion time is 108.75 seconds with a standard deviation of 34.3 seconds.'},
+   contextLine:'The mean completion time is 108.75 seconds.'},
   {id:'G13',title:'Waiting time at a bus stop (minutes)',context:'30 passengers were asked how long they had waited for a bus.',
    unit:'min',classLabel:'Time (min)',
    classes:['0 ≤ x < 5','5 ≤ x < 10','10 ≤ x < 15','15 ≤ x < 20','20 ≤ x < 25'],
@@ -1970,12 +1970,17 @@ level4: [
 // ============================================================
 //  GAME STATE
 // ============================================================
+// The steps of a scenario, per level (STAT-ATTACK-GCSE): GCSE stops at the estimated mean, found through the midpoint and fx
+// columns; standard deviation is not GCSE content.
+const SD_STEPS=['modal','median','mean','midpoints','fx','x2','fx2','variance','sd','interpret'];
+const STEPS={gcse:['modal','median','midpoints','fx','mean'],core:SD_STEPS,level4:SD_STEPS};
+
 let G = {
   level:null, questions:[], qIdx:0,
   score:0, scenariosCorrect:0, totalScenarios:0,
   timerStart:0, timerElapsed:0, timerInterval:null,
-  currentQ:0, // 0=modal, 1=median, 2=mean, 3=sd
-  sdStep:0, penalties:0, qPenalties:0,
+  step:0,   // index into STEPS[level]
+  penalties:0, qPenalties:0,
   // Columns revealed
   showX:false, showFx:false, showX2:false, showFx2:false
 };
@@ -1994,6 +1999,17 @@ function selectLevel(btn){
   btn.classList.add('selected');
   G.level=btn.dataset.level;
   $('startBtn').classList.add('ready');
+  describeLevel();
+}
+
+// The start screen and the worked example say only what the chosen level does (STAT-ATTACK-GCSE).
+function describeLevel(){
+  const gcse=G.level==='gcse';
+  $('menuSub').textContent=gcse?'Can you estimate the mean from a grouped frequency table?':'Can you calculate the standard deviation from a frequency table?';
+  $('menuInfo').textContent=gcse
+    ?'Modal class, median class and estimated mean: midpoints, then fx, then the mean. Watch your working columns appear in the table as you go.'
+    :'Modal class, median class and estimated mean, then the standard deviation built step by step: midpoints, fx, x², fx², variance. Watch your working columns appear in the table as you go.';
+  $('methodMeanSD').hidden=gcse;
 }
 
 function parseURL(){
@@ -2043,7 +2059,7 @@ function updateTimer(){
 // ============================================================
 function loadScenario(){
   const q=G.questions[G.qIdx];
-  G.currentQ=0;G.sdStep=0;G.penalties=0;G.qPenalties=0;
+  G.step=0;G.penalties=0;G.qPenalties=0;
   G.showX=false;G.showFx=false;G.showX2=false;G.showFx2=false;
 
   $('hudQ').textContent=`${G.qIdx+1}/${G.totalScenarios}`;
@@ -2157,17 +2173,28 @@ function saMoney(q,area,sel){const c=saCur(q);if(c)area.querySelectorAll(sel).fo
 // ============================================================
 function renderQuestion(q){
   const area=$('qArea');
-  if(G.currentQ===0) renderModalQ(q,area);
-  else if(G.currentQ===1) renderMedianQ(q,area);
-  else if(G.currentQ===2) renderMeanQ(q,area);
-  else if(G.currentQ===3) renderSDQ(q,area);
+  const draw={modal:renderModalQ,median:renderMedianQ,midpoints:renderSD_midpoints,fx:renderSD_fx,mean:renderMeanQ,
+    x2:renderSD_x2,fx2:renderSD_fx2,variance:renderSD_variance,sd:renderSD_final,interpret:renderSD_interpret};
+  draw[STEPS[G.level][G.step]](q,area);
   MaffsLock.fresh(area);
+}
+// GCSE is numbered straight through; Core and Level 4 ask four questions, the fourth in lettered steps.
+function stepLabel(name){
+  const list=STEPS[G.level], i=list.indexOf(name);
+  if(G.level==='gcse') return `Question ${i+1} of ${list.length}`;
+  return i<3?`Question ${i+1} of 4`:`Question 4 — Step ${'ABCDEFG'[i-3]}`;
+}
+function nextStep(q){
+  G.step++;
+  const name=STEPS[G.level][G.step];
+  if(!name||(name==='interpret'&&!q.interpretOptions)) showCompletion(q);
+  else renderQuestion(q);
 }
 
 // Q1: Modal class
 function renderModalQ(q,area){
   area.innerHTML=`
-    <div class="q-label">Question 1 of 4</div>
+    <div class="q-label">${stepLabel('modal')}</div>
     <div class="q-prompt">Write down the modal class.</div>
     <input type="text" class="text-input" id="modalInput" aria-label="Modal class" placeholder="e.g. 40 ≤ x < 50">
     <button class="check-btn" onclick="checkModal()">Check</button>
@@ -2184,7 +2211,7 @@ function checkModal(){
   const fb=$('modalFb');
   if(correct){
     fb.innerHTML='<div class="feedback correct">Correct! The modal class has the highest frequency.</div>';
-    MaffsLock.timer(()=>{G.currentQ=1;renderQuestion(q);},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Incorrect. Look for the class interval with the highest frequency.</div>';
@@ -2197,7 +2224,7 @@ function checkModal(){
 function renderMedianQ(q,area){
   const n=q.freqs.reduce((a,b)=>a+b,0);
   area.innerHTML=`
-    <div class="q-label">Question 2 of 4</div>
+    <div class="q-label">${stepLabel('median')}</div>
     <div class="q-prompt">Identify the class interval containing the median. Use n ÷ 2 = ${n/2}: the median class is the first class whose cumulative frequency reaches ${n/2}. (n = ${n})</div>
     <input type="text" class="text-input" id="medianInput" aria-label="Median class" placeholder="e.g. 40 ≤ x < 50">
     <button class="check-btn" onclick="checkMedian()">Check</button>
@@ -2214,7 +2241,7 @@ function checkMedian(){
   const fb=$('medianFb');
   if(correct){
     fb.innerHTML='<div class="feedback correct">Correct!</div>';
-    MaffsLock.timer(()=>{G.currentQ=2;renderQuestion(q);},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     const n=q.freqs.reduce((a,b)=>a+b,0);
@@ -2228,7 +2255,7 @@ function checkMedian(){
 // Q3: Mean
 function renderMeanQ(q,area){
   area.innerHTML=`
-    <div class="q-label">Question 3 of 4</div>
+    <div class="q-label">${stepLabel('mean')}</div>
     <div class="q-prompt">Calculate an estimate of the mean. Give your answer to 3 significant figures.</div>
     <div style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem">${K('\\text{Mean} = \\frac{\\Sigma fx}{\\Sigma f}')}</div>
     <input type="text" inputmode="decimal" class="num-input" id="meanInput" aria-label="Mean" placeholder="e.g. 46.4">
@@ -2252,7 +2279,7 @@ function checkMean(){
   if(!MaffsLock.lock($('qArea')))return;   // one mark per attempt (canon 7.6.0)
   if(correct){
     fb.innerHTML=`<div class="feedback correct">Correct! Mean = ${k.key} (3 s.f.)</div>`;
-    MaffsLock.timer(()=>{G.currentQ=3;G.sdStep=0;renderQuestion(q);},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Incorrect. Use the midpoint of each class interval. Multiply each midpoint by its frequency, sum these products, then divide by the total frequency.</div>';
@@ -2261,22 +2288,10 @@ function checkMean(){
   }
 }
 
-// Q4: Standard deviation — step by step
-function renderSDQ(q,area){
-  if(G.sdStep===0) renderSD_midpoints(q,area);
-  else if(G.sdStep===1) renderSD_fx(q,area);
-  else if(G.sdStep===2) renderSD_x2(q,area);
-  else if(G.sdStep===3) renderSD_fx2(q,area);
-  else if(G.sdStep===4) renderSD_variance(q,area);
-  else if(G.sdStep===5) renderSD_final(q,area);
-  else if(G.sdStep===6) renderSD_interpret(q,area);
-  MaffsLock.fresh(area);
-}
-
 // Step 4a: Midpoints
 function renderSD_midpoints(q,area){
   const n=q.classes.length;
-  let html=`<div class="q-label">Question 4 — Step A</div>
+  let html=`<div class="q-label">${stepLabel('midpoints')}</div>
     <div class="q-prompt">Complete the midpoint (x) column.</div>
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
@@ -2299,7 +2314,7 @@ function checkMidpoints(){
   if(allCorrect){
     G.showX=true;renderTable(q);
     fb.innerHTML='<div class="feedback correct">Midpoints correct!</div>';
-    MaffsLock.timer(()=>{G.sdStep=1;renderSDQ(q,$('qArea'));},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Check your midpoints. Each midpoint = (lower + upper) / 2.</div>';
@@ -2311,7 +2326,7 @@ function checkMidpoints(){
 // Step 4b: fx
 function renderSD_fx(q,area){
   const n=q.classes.length;
-  let html=`<div class="q-label">Question 4 — Step B</div>
+  let html=`<div class="q-label">${stepLabel('fx')}</div>
     <div class="q-prompt">Complete the fx column (frequency × midpoint).</div>
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
@@ -2334,7 +2349,7 @@ function checkFx(){
   if(allCorrect){
     G.showFx=true;renderTable(q);
     fb.innerHTML=`<div class="feedback correct">fx column correct! Σfx = ${fmt(q.sumFx)}</div>`;
-    MaffsLock.timer(()=>{G.sdStep=2;renderSDQ(q,$('qArea'));},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Check your multiplication. fx = frequency × midpoint.</div>';
@@ -2346,7 +2361,7 @@ function checkFx(){
 // Step 4c: x²
 function renderSD_x2(q,area){
   const n=q.classes.length;
-  let html=`<div class="q-label">Question 4 — Step C</div>
+  let html=`<div class="q-label">${stepLabel('x2')}</div>
     <div class="q-prompt">Complete the x² column (midpoint squared).</div>
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
@@ -2368,7 +2383,7 @@ function checkX2(){
   if(allCorrect){
     G.showX2=true;renderTable(q);
     fb.innerHTML='<div class="feedback correct">x² column correct!</div>';
-    MaffsLock.timer(()=>{G.sdStep=3;renderSDQ(q,$('qArea'));},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Check your squares. x² = midpoint × midpoint.</div>';
@@ -2380,7 +2395,7 @@ function checkX2(){
 // Step 4d: fx²
 function renderSD_fx2(q,area){
   const n=q.classes.length;
-  let html=`<div class="q-label">Question 4 — Step D</div>
+  let html=`<div class="q-label">${stepLabel('fx2')}</div>
     <div class="q-prompt">Complete the fx² column (frequency × midpoint²).</div>
     <div class="sd-inputs">`;
   for(let i=0;i<n;i++){
@@ -2402,7 +2417,7 @@ function checkFx2(){
   if(allCorrect){
     G.showFx2=true;renderTable(q);
     fb.innerHTML=`<div class="feedback correct">fx² column correct! Σfx² = ${fmt(q.sumFx2)}</div>`;
-    MaffsLock.timer(()=>{G.sdStep=4;renderSDQ(q,$('qArea'));},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Check your multiplication. fx² = frequency × x².</div>';
@@ -2415,7 +2430,7 @@ function checkFx2(){
 function renderSD_variance(q,area){
   const sumF=q.freqs.reduce((a,b)=>a+b,0);
   area.innerHTML=`
-    <div class="q-label">Question 4 — Step E</div>
+    <div class="q-label">${stepLabel('variance')}</div>
     <div class="q-prompt">Calculate the variance. Give your answer to 3 significant figures.</div>
     <div style="font-size:.85rem;color:var(--muted);margin-bottom:.6rem;line-height:1.8">
       ${K('\\sigma^2 = \\frac{\\Sigma fx^2}{\\Sigma f} - \\left(\\frac{\\Sigma fx}{\\Sigma f}\\right)^2',true)}
@@ -2442,7 +2457,7 @@ function checkVariance(){
   if(!MaffsLock.lock($('qArea')))return;   // one mark per attempt (canon 7.6.0)
   if(correct){
     fb.innerHTML=`<div class="feedback correct">Correct! Variance = ${k.key} (3 s.f.)</div>`;
-    MaffsLock.timer(()=>{G.sdStep=5;renderSDQ(q,$('qArea'));},1000);
+    MaffsLock.timer(()=>nextStep(q),1000);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML='<div class="feedback wrong">Check your arithmetic. Compute Σfx²/Σf first, then subtract (Σfx/Σf)².</div>';
@@ -2454,7 +2469,7 @@ function checkVariance(){
 // Step 4f: SD
 function renderSD_final(q,area){
   area.innerHTML=`
-    <div class="q-label">Question 4 — Step F</div>
+    <div class="q-label">${stepLabel('sd')}</div>
     <div class="q-prompt">Calculate the standard deviation to 3 significant figures. Use your unrounded variance.</div>
     <div style="font-size:.82rem;color:var(--muted);margin-bottom:.5rem">${K('\\sigma = \\sqrt{\\sigma^2} = \\;?')}</div>
     <input type="text" inputmode="decimal" class="num-input" id="sdInput" aria-label="Standard deviation" placeholder="σ">
@@ -2478,12 +2493,7 @@ function checkSD(){
   if(!MaffsLock.lock($('qArea')))return;   // one mark per attempt (canon 7.6.0)
   if(correct){
     fb.innerHTML=`<div class="feedback correct">Correct! σ = ${k.key}</div>`;
-    // Check if interpretation step needed
-    if((G.level==='core'||G.level==='level4')&&q.interpretOptions){
-      MaffsLock.timer(()=>{G.sdStep=6;renderSDQ(q,$('qArea'));},1000);
-    } else {
-      MaffsLock.timer(()=>showCompletion(q),1200);
-    }
+    MaffsLock.timer(()=>nextStep(q),1200);
   } else {
     G.penalties++;G.qPenalties++;
     fb.innerHTML=`<div class="feedback wrong">Incorrect. σ = √(variance). Check your square root.</div>`;
@@ -2500,7 +2510,7 @@ function renderSD_interpret(q,area){
   for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
   q._interpShuffle=shuffled;
 
-  let html=`<div class="q-label">Question 4 — Step G</div>
+  let html=`<div class="q-label">${stepLabel('interpret')}</div>
     <div class="q-prompt">Interpret the standard deviation in context.</div>
     <div class="mcq-grid">`;
   shuffled.forEach((opt,i)=>{
@@ -2539,7 +2549,7 @@ function showCompletion(q){
   const G_COST_SD=10;
   const BASE=100;
   const T_K=0.3;
-  const penalty=G.qPenalties*(G.sdStep>0?G_COST_SD:G_COST_Q);
+  const penalty=G.qPenalties*(G.level==='gcse'?G_COST_Q:G_COST_SD);   // a slip costs more where the steps go on to the SD
   const seconds=G.timerElapsed;
   // multiplier removed — time no longer affects score
 const multiplier = 1;
@@ -2550,14 +2560,16 @@ const multiplier = 1;
   mfg('question_answered',{game_slug:'stat-attack',level:G.level,correct:G.qPenalties===0,question_id:q.id,question_index:G.qIdx+1});
 
   const area=$('qArea');
+  const n=q.freqs.reduce((a,b)=>a+b,0);
   area.innerHTML=`
     <div class="completion">
       <h3>Worked Solution</h3>
       <div class="stat-line">
         Modal class: <strong>${q.modalClass}</strong><br>
         Median class: <strong>${q.medianClass}</strong><br>
-        Mean: <strong>${q.mean}</strong><br>
-        Standard deviation: <strong>${q.sd}</strong>
+        ${G.level==='gcse'
+          ? `Mean: Σfx ÷ Σf = ${fmt(q.sumFx)} ÷ ${n} ${Math.abs(q.mean*n-q.sumFx)<1e-9?'=':'≈'} <strong>${q.mean}</strong>`
+          : `Mean: <strong>${q.mean}</strong><br>Standard deviation: <strong>${q.sd}</strong>`}
       </div>
       <div class="context-line">${q.contextLine}</div>
     </div>
@@ -2666,7 +2678,7 @@ window.addEventListener('DOMContentLoaded',()=>{parseURL();});
     '<b style="color:var(--primary)">Estimated mean:</b> '+k('\\bar{x} = \\frac{\\sum fx}{\\sum f} = \\frac{1380}{30} = 46');
 
   document.getElementById('methodMeanSD').innerHTML=
-    '<strong>Step 2 — Standard deviation</strong>'+
+    '<strong>Step 2 — Standard deviation (Core Maths and Level 4)</strong>'+
     'Build the extra columns:'+
     K('x^2: \\quad 100,\\; 900,\\; 2500,\\; 4900,\\; 8100')+
     K('fx^2: \\quad 400,\\; 6300,\\; 30000,\\; 24500,\\; 16200')+

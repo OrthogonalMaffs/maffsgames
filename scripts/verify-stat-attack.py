@@ -236,6 +236,82 @@ NARROW_JS = """() => {
 }"""
 
 
+# STAT-ATTACK-GCSE: every table walked through the game's own flow to Next, typing each key. GCSE: five steps, numbered
+# straight through, the midpoint and fx columns before the mean, and no standard deviation anywhere. Core and Level 4:
+# their four questions and lettered steps, unchanged.
+WALK = {'gcse': [('Question %d of 5' % (i + 1), step) for i, step in enumerate(['modal', 'median', 'midpoints', 'fx', 'mean'])],
+        'long': [('Question 1 of 4', 'modal'), ('Question 2 of 4', 'median'), ('Question 3 of 4', 'mean')]
+        + [('Question 4 — Step ' + c, step) for c, step in zip('ABCDEFG', ['midpoints', 'fx', 'x2', 'fx2', 'variance', 'sd', 'interpret'])]}
+SD_WORDS = re.compile(r'[Ss]tandard [Dd]eviation|STANDARD DEVIATION|[Vv]ariance|VARIANCE|σ')
+WALK_JS = """() => {
+  const real = window.setTimeout; let queue = [];
+  window.setTimeout = f => { queue.push(f); return 0; };
+  const area = document.getElementById('qArea'), out = [];
+  const $v = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+  G.level = 'gcse'; startGame();
+  for (const [level, tables] of Object.entries(SCENARIOS)) for (const q of tables) {
+    G.level = level; G.questions = [q]; G.qIdx = 0; queue = []; loadScenario();
+    const steps = [], seen = [];
+    for (let n = 0; n < 12 && !area.querySelector('.next-btn'); n++) {
+      const has = id => !!document.getElementById(id);
+      const step = has('modalInput') ? 'modal' : has('medianInput') ? 'median' : has('meanInput') ? 'mean' : has('mp0') ? 'midpoints'
+        : has('fx0') ? 'fx' : has('x2_0') ? 'x2' : has('fx2_0') ? 'fx2' : has('varInput') ? 'variance' : has('sdInput') ? 'sd'
+        : has('interp0') ? 'interpret' : '?';
+      steps.push([(area.querySelector('.q-label') || {}).textContent, step]);
+      if (step === 'modal') $v('modalInput', q.modalClass);
+      if (step === 'median') $v('medianInput', q.medianClass);
+      if (step === 'mean') $v('meanInput', meanKey(q).key);
+      if (step === 'midpoints') q.midpoints.forEach((v, i) => $v('mp' + i, v));
+      if (step === 'fx') q.fx.forEach((v, i) => $v('fx' + i, v));
+      if (step === 'x2') q.x2.forEach((v, i) => $v('x2_' + i, v));
+      if (step === 'fx2') q.fx2.forEach((v, i) => $v('fx2_' + i, v));
+      if (step === 'variance') $v('varInput', varKey(q).key);
+      if (step === 'sd') $v('sdInput', sdKey(q).key);
+      seen.push(area.textContent, document.getElementById('gameScreen').innerText);
+      queue = [];
+      const check = {modal: checkModal, median: checkMedian, mean: checkMean, midpoints: checkMidpoints, fx: checkFx,
+        x2: checkX2, fx2: checkFx2, variance: checkVariance, sd: checkSD}[step];   // called directly: a click here is a double-click to the guard
+      if (step === 'interpret') checkInterp(q._interpShuffle.findIndex(o => o.correct));
+      else if (check) check();
+      seen.push(area.textContent);
+      const due = queue; queue = []; due.forEach(f => f());
+    }
+    seen.push(area.textContent, document.getElementById('gameScreen').innerText);
+    out.push({id: q.id, level: level, steps: steps, done: !!area.querySelector('.next-btn'), text: seen.join('\\n'),
+      solution: (area.querySelector('.stat-line') || {}).textContent || '', mean: String(q.mean), slips: G.qPenalties});
+  }
+  // the start screen and the worked example with GCSE chosen
+  window.setTimeout = real;
+  showMenu(); selectLevel(document.querySelector('.level-btn[data-level="gcse"]'));
+  const menu = document.getElementById('menuScreen').innerText;
+  document.getElementById('methodOverlay').classList.add('show');
+  const method = document.getElementById('methodOverlay').innerText;
+  return {tables: out, menu: menu + '\\n' + method};
+}"""
+
+
+def check_walk(rep, walk):
+    for t in walk['tables']:
+        want = WALK['gcse'] if t['level'] == 'gcse' else WALK['long']
+        got = [tuple(x) for x in t['steps']]
+        if t['level'] != 'gcse':
+            want = want[:len(got)] if len(got) in (9, 10) else want
+        if got != want:
+            rep.fail(t['id'], 'steps', 'walked %s' % [s for _, s in got] if [s for _, s in got] != [s for _, s in want]
+                     else 'labelled %s' % [l for l, _ in got])
+        if not t['done'] or t['slips']:
+            rep.fail(t['id'], 'walk', 'typing every key did not reach Next cleanly (%d slips)' % t['slips'])
+        if t['level'] == 'gcse':
+            m = SD_WORDS.search(t['text'])
+            if m:
+                rep.fail(t['id'], 'GCSE shows SD', repr(t['text'][max(0, m.start() - 60):m.end() + 20]))
+            if 'Σfx ÷ Σf' not in t['solution'] or t['mean'] not in t['solution']:
+                rep.fail(t['id'], 'GCSE worked solution', 'no Σfx ÷ Σf with the mean: %r' % t['solution'])
+    m = SD_WORDS.search(walk['menu'])
+    if m:
+        rep.fail('MENU', 'GCSE shows SD', repr(walk['menu'][max(0, m.start() - 60):m.end() + 20]))
+
+
 def check_bank(rep, bank, verbose=False):
     scenarios = [s for lvl in bank.values() for s in lvl]
     ids = [s['id'] for s in scenarios]
@@ -252,6 +328,7 @@ def check_bank(rep, bank, verbose=False):
 PLAY_JS = """async (a) => {
   const all = Object.values(SCENARIOS).flat();
   const q = all.find(s => s.id === a.id);
+  G.level = Object.keys(SCENARIOS).find(l => SCENARIOS[l].includes(q));
   const area = document.getElementById('qArea');
   G.questions = [q]; G.qIdx = 0;
   // A correct answer schedules a re-render a second later; it must not land inside a
@@ -380,8 +457,8 @@ BOXES_JS = """() => {
   const out = [], raws = [], wrapped = {};
   for (const f of ['exact', 'decimal']) { wrapped[f] = MaffsAnswer[f]; MaffsAnswer[f] = function (raw) { raws.push(String(raw)); return wrapped[f].apply(this, arguments); }; }
   try {
-    const q = Object.values(SCENARIOS).flat()[0], area = document.getElementById('qArea');
-    G.questions = [q]; G.qIdx = 0;
+    const q = SCENARIOS.core[0], area = document.getElementById('qArea');   // Core has every answer box
+    G.level = 'core'; G.questions = [q]; G.qIdx = 0;
     const single = [['mean', renderMeanQ, 'meanInput', checkMean], ['variance', renderSD_variance, 'varInput', checkVariance], ['SD', renderSD_final, 'sdInput', checkSD]];
     const cols = [['midpoints', renderSD_midpoints, 'mp', checkMidpoints], ['fx', renderSD_fx, 'fx', checkFx], ['x²', renderSD_x2, 'x2_', checkX2], ['fx²', renderSD_fx2, 'fx2_', checkFx2]];
     for (const [what, render, id, check] of single) {
@@ -436,6 +513,13 @@ def load(patch_js=None, play=True):
             if patch_js:
                 phone.evaluate(patch_js)
             played['__narrow__'] = phone.evaluate(NARROW_JS)
+            walker = browser.new_page()
+            walker.on('pageerror', lambda e: errors.append(str(e)))
+            walker.goto(base + '/games/' + SLUG + '/?cb=walk', wait_until='load', timeout=20000)
+            walker.wait_for_function('typeof SCENARIOS !== "undefined" && typeof startGame === "function"', timeout=8000)
+            if patch_js:
+                walker.evaluate(patch_js)
+            played['__walk__'] = walker.evaluate(WALK_JS)
             browser.close()
             if errors:
                 sys.exit('page errors while playing: %s' % '; '.join(errors))
@@ -539,6 +623,14 @@ def selftest(bank, played):
     caught = bool(wide.get('__narrow__'))
     ok = ok and caught
     lines.append('  self-test %-36s %s' % ('a table too wide for a 320 px phone', ('caught: ' + wide['__narrow__'][0]) if caught else '*** MISSED ***'))
+    for name, patch, want in (
+            ('a GCSE closing line with an SD put back', "SCENARIOS.gcse[0].contextLine += ' Its standard deviation is 11.5.';", 'GCSE shows SD'),
+            ('the mean asked before the fx column', "STEPS.gcse.splice(2, 3, 'midpoints', 'mean', 'fx');", 'steps')):
+        rep = Report()
+        check_walk(rep, load('(() => { %s })()' % patch, play=False)[1]['__walk__'])
+        hit = [f for f in rep.fails if want in f]
+        ok = ok and bool(hit)
+        lines.append('  self-test %-36s %s' % (name, ('caught: ' + hit[0][:110]) if hit else '*** MISSED ***'))
     all_s = [s for lvl in bank.values() for s in lvl]
     for name, pick in (('old mean band (G10, 106 rejected)', 'G10 marking (mean_right)'),
                        ('old SD band (G10, 54.5 accepted)', 'G10 marking (sd_up)'),
@@ -572,6 +664,7 @@ def main():
     for f in played.get('__narrow__', []):
         rep.fail('PHONE', 'width', f)
     check_floors(rep, bank)
+    check_walk(rep, played['__walk__'])
     for f in rep.fails:
         print('FAIL ' + f)
     ok = not rep.fails

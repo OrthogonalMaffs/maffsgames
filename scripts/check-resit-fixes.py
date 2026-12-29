@@ -278,7 +278,8 @@ async def check_negative_number_line(browser, root, patches):
         await page.mouse.click(x, y)
         shown = await page.evaluate("placedValue")
         await page.evaluate("confirmPlace()")
-        return shown, await page.evaluate("document.getElementById('feedbackBar').textContent.trim() === 'Correct!'")
+        # The mark is the bar's own class, not its text: the bar also holds the reason's lines (SR-36, FEEDBACK-TEACHES).
+        return shown, await page.evaluate("document.getElementById('feedbackBar').classList.contains('correct')")
 
     for t in targets:
         where = "negative-number-line Place It %s" % t

@@ -187,6 +187,7 @@ What: SR-36 (Jon, 1 Dec 2026): after a wrong answer, the mistake named where the
 - This also closes docs/todo.md row WRONG-PAUSE-REASONS as its games are reached. One /updates/ line per PR, naming its games.
 Limits: no question, option, key, score or event changes. If a worked reason shows a key is wrong, stop on that game and write decisions.md.
 Done when: all 57 pass, and the survey file has a dated line saying so.
+Progress: batch 1 (cloud overnight, 29 Dec 2026): factor-race, like-terms-collector and negative-number-line pass. split-it and six-sevens-bruv wait for a ruling (decisions.md, 29 Dec 2026): take them only once it is answered. Next in rank order: free-daily-pizza, four-quadrant-explorer, sequence-solver, circle-theorem-spotter.
 
 ## NUMBER-TOPUPS: eight number-only games reach 40 a level (lane: cloud; tier: Shared, for the bank review only; one game a PR; after ITS-ALL-GREEK, or whenever every other cloud item is waiting; Project Claude, 28 Dec 2026)
 
