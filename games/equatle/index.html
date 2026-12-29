@@ -238,6 +238,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/score-history.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <script src="../../schools/assets/uk-day.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
 {
@@ -747,6 +748,10 @@ function submit(){
   const won=cur===G.target, lost=!won&&G.guesses.length>=MAX_G;
   mfg('question_answered',{game_slug:'equatle',level:'all',correct:won,question_text:G.target,question_index:G.guesses.length});
   if(won||lost) finishGame(won);
+  // SCREEN-READER: the tiles' colours are the mark, so each is said in words.
+  const SAID={correct:'right place',present:'in the equation, wrong place',absent:'not in it'};
+  MaffsSay('Guess '+G.guesses.length+': '+cur.split('').map((c,i)=>disp(c)+' '+SAID[sts[i]]).join(', ')+'.'+
+    (won?' Correct.':lost?' The equation was '+G.target.split('').map(disp).join('')+'.':''));
   saveG(); cur='';
   if(won) MaffsLock.timer(showEnd,1600);
   // canon §7.6: a lost puzzle shows the equation and waits for Next before the results.
