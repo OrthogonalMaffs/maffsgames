@@ -72,13 +72,20 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 The game, its bank generator and verifier. Built light, not dark: canon §7.5 and theme.css retired the dark palette (11 Dec 2026), so the spec's "Dark theme" line was not followed (noted in decisions.md). Next: PR 2, the /greek-letters/ page and the links from the letter panels, then the ready line in decisions.md.
 
+## 2026-12-29 (cloud): TASK ICE-CREAM-GCSE: I Dropped My Ice Cream stages 5-8
+
+GCSE gains cylinders, sectors, spheres and hemispheres, and the whole ice cream (48 items from `tools/i-dropped-my-ice-cream/bank.py`; the spec's worked values come out). Level 3 and stages 1-4 unchanged; unlisted, so no /updates/ line. No Firebase rules change (its board keys are the shape already allowed); four labels added in `firebase-leaderboard.js`. Next: Jon plays it.
+
+Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site run 52576435418 green.
+
 ## 2026-12-29 (cloud): TASK RTFQ PR 2, the game (unlisted)
 
 - #1352 (GATE-CHECKOUT-TIMEOUT): merged, squash 8c0f6f1, under "#1352 approved"; main run 52536335371 GREEN.
 - `games/rtfq/`: four stages from PR 1's bank, two steps a question, one question_answered each; `scripts/verify-rtfq-game.py` plays it.
 - Project Claude's two wording fixes from the #1347 review are in the bank (a fall asks for the decrease; a working ends on the answer as stored), each checked and planted; its MERGE-TURN line is deleted.
 - Choices the spec left open: after a wrong step 1 the right words or line are shown and the working waits for step 2 (it gives the answer away); no worked example (the spec asks for none); "in terms of π" has a π key beside the box, so leaving π out stays a mistake that can be made.
-- Next: Jon plays it (todo RTFQ-LIST). PR 3 moves the spec to docs/history/.
+- Merged: #1353 squash 87ec580 under "#1353 approved" (16:30), approval carried to the merge-in head; main run 52569150625. The spec is now `docs/history/contracts/2026-12-29-rtfq.md`.
+- Next: Jon plays it (todo RTFQ-LIST).
 
 ## 2026-12-29 (cloud): TASK GATE-CHECKOUT-TIMEOUT; #1349 and RTFQ PR 1 closed
 

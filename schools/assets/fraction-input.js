@@ -29,6 +29,12 @@
  *     the one box does what Enter in the bottom box does (fraction-submit). A script that writes digits into the hidden
  *     bottom box shows it. The readings are the same in both shapes: the one box is the top box with the bottom empty.
  *
+ * decimal: true (BIGGER-BIT-FIXES, 29 Dec 2026) is an opt-in for a page whose answer may also be typed as a decimal (an inequality
+ *     solved to x > 1.5). With bottomOptional, while the group is ONE box, the top box takes a decimal point (or comma, read as a
+ *     point), one of them, and up to three digits after it; raw() is then "1.5" ("-1.5" signed), filled() is true and value() is
+ *     null (the page reads raw() with its own parser). Once split by "/" the boxes are digits only as ever. Without decimal: true
+ *     nothing below changes.
+ *
  * A decimal point is never read (KEYPAD-BOXES, 4 Dec 2026): a "." or "," arriving in a box, typed, pasted or sent by the
  * keypad, is refused whole: the box keeps the value it had before, the sign is left alone, and DECIMAL_LINE shows under the
  * boxes (and is announced once, politely). The box is then HELD (KEYPAD-BOXES-HOLD): it takes no more digits, only
@@ -102,6 +108,7 @@
     bar.className = 'mfi-bar'; bar.setAttribute('aria-hidden', 'true');
     wrap.appendChild(top); wrap.appendChild(bar); wrap.appendChild(bot);
     var whole = opts.whole ? box('Whole number') : null, signed = !!opts.signed, minus = null, negative = false, bottomOptional = !!opts.bottomOptional && !opts.whole;
+    var decimal = !!opts.decimal && bottomOptional;
     var live = null;
     // The sign: the "−" before the boxes, the group's name, and (unless quiet) the polite live region.
     function setSign(v, quiet) {
@@ -183,6 +190,15 @@
       el.maffsFraction = { part: el === top ? 'top' : el === bot ? 'bottom' : 'whole', toggleSign: signed ? toggleSign : null,
         split: bottomOptional ? function () { return splitAt(''); } : null };
       el.addEventListener('input', function () {
+        if (decimal && el === top && !split && POINT.test(el.value)) {
+          if (signed && /-/.test(el.value)) toggleSign();
+          // the one box, in decimal mode: digits, then one point, then up to three digits (a comma is a point)
+          var dp = el.value.replace(/,/g, '.').replace(/[^0-9.]/g, '').split('.');
+          var dv = dp[0].slice(0, 3) + '.' + dp.slice(1).join('').slice(0, 3);
+          if (dv !== el.value) put(dv);
+          good = kept = dv;
+          return;
+        }
         if (POINT.test(el.value)) { put(good); kept = good; if (!held) { held = true; holds++; } said(DECIMAL_LINE); return; }
         if (signed && el.value.indexOf('-') !== -1) toggleSign();
         var typed = el.value, was = before;

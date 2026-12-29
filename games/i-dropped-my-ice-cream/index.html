@@ -173,7 +173,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     <div class="header"><h1>I Dropped My Ice Cream</h1><div class="sub" id="tagline">Am I painting it or am I filling it? Surface area, volume, length. 3 different dimensions, 3 different calculations. You can move from one to the other if you're careful.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <img class="start-art" src="assets/start.webp" width="1600" height="873" alt="A sad ice cream cone upside down on a school corridor floor, its point to the sky, in a round puddle of melted strawberry ice cream">
     <div class="panel menu-info">
-      <p>Circles and cones. Start from what you're given and work towards the rest: from the circumference back to the radius, then on to the area; from a cone's diameter and height to its volume, its slant height and the area of its whole surface.</p>
+      <p>Circles and cones, and at GCSE cylinders, sectors, spheres and the whole ice cream. Start from what you're given and work towards the rest: from the circumference back to the radius, then on to the area; from a cone's diameter and height to its volume, its slant height and the area of its whole surface.</p>
       <p>Every answer to 1 d.p., worked from full accuracy: keep the unrounded value in your calculator until the end.</p>
       <div class="mode-h">Level</div>
       <div class="levels" id="levelList">
@@ -187,6 +187,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
         <button class="stage-btn" type="button" data-stage="2" data-mode="stage-2"><span class="n">2</span><span><span class="t">Circumference to area</span><span class="d">(a) the radius, then (b) the area.</span></span></button>
         <button class="stage-btn" type="button" data-stage="3" data-mode="stage-3"><span class="n">3</span><span><span class="t">Cone volume</span><span class="d">How much does it hold? From the diameter and the height to the volume.</span></span></button>
         <button class="stage-btn" type="button" data-stage="4" data-mode="stage-4"><span class="n">4</span><span><span class="t">Slant height and surface area</span><span class="d">(a) the slant height, then (b) the total surface area of a solid cone.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="5" data-mode="stage-5"><span class="n">5</span><span><span class="t">Cylinders</span><span class="d">(a) the volume, then (b) the total surface area. No formulas given.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="6" data-mode="stage-6"><span class="n">6</span><span><span class="t">Arcs and sectors</span><span class="d">(a) the arc length, then (b) the area or the perimeter.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="7" data-mode="stage-7"><span class="n">7</span><span><span class="t">Spheres and hemispheres</span><span class="d">(a) the volume, then (b) the surface area.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="8" data-mode="stage-8"><span class="n">8</span><span><span class="t">The whole ice cream</span><span class="d">A cone with a hemisphere on top: its volume and its outside area.</span></span></button>
       </div>
       <p class="note">8 questions a run, from 12 in each stage at each level. A point for each answer right.</p>
     </div>
@@ -239,13 +243,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   'use strict';
   var SLUG = 'i-dropped-my-ice-cream', PER = 8, NS = 'http://www.w3.org/2000/svg';
   var LEVELS = ['gcse', 'level3'];
-  var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4'];
+  var MODES = ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6', 'stage-7', 'stage-8'];
+  // Stages 5 to 8 are GCSE only (spec ice-cream-gcse, 28 Dec 2026).
+  function modesOf(l) { return l === 'gcse' ? MODES : MODES.slice(0, 4); }
   // One board for each level and stage, as in It's a SINE!!: '<level>-<mode>', every key named in firebase-leaderboard.js
   // (gcse-stage-4 and level3-stage-4 added by Jon's lane exception, contract I-DROPPED-MY-ICE-CREAM, Amendment 1).
   var BOARDS = [];
-  LEVELS.forEach(function (l) { MODES.forEach(function (m) { BOARDS.push(l + '-' + m); }); });
+  LEVELS.forEach(function (l) { modesOf(l).forEach(function (m) { BOARDS.push(l + '-' + m); }); });
   var level = MaffsLevel.resolve({ slug: 'i-dropped-my-ice-cream', levels: ['gcse', 'level3'], fallback: 'gcse',
-    boards: ['gcse-stage-1', 'gcse-stage-2', 'gcse-stage-3', 'gcse-stage-4',
+    boards: ['gcse-stage-1', 'gcse-stage-2', 'gcse-stage-3', 'gcse-stage-4', 'gcse-stage-5', 'gcse-stage-6', 'gcse-stage-7', 'gcse-stage-8',
       'level3-stage-1', 'level3-stage-2', 'level3-stage-3', 'level3-stage-4'] });
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
@@ -320,7 +326,55 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       {"id":"gcse_045","stage":4,"given":{"d":7,"h":8},"unit":"cm","area_unit":"cm²","prompt":"A cone-shaped bath bomb is a solid cone with base diameter 7 cm and height 8 cm. Find (a) its slant height l and (b) its total surface area, each to 1 d.p.","answers":{"l":8.7,"A":134.5},"traps":{"l":{"diameter":10.6},"A":{"early_rounding":134.1,"curved_only":96.0}}},
       {"id":"gcse_046","stage":4,"given":{"d":8,"h":14},"unit":"cm","area_unit":"cm²","prompt":"A wooden Christmas tree ornament is a solid cone with base diameter 8 cm and height 14 cm. Find (a) its slant height l and (b) its total surface area, each to 1 d.p.","answers":{"l":14.6,"A":233.2},"traps":{"l":{"diameter":16.1},"A":{"early_rounding":233.7,"curved_only":183.0}}},
       {"id":"gcse_047","stage":4,"given":{"d":10,"h":8},"unit":"cm","area_unit":"cm²","prompt":"A cone-shaped paperweight is a solid cone with base diameter 10 cm and height 8 cm. Find (a) its slant height l and (b) its total surface area, each to 1 d.p.","answers":{"l":9.4,"A":226.7},"traps":{"l":{"diameter":12.8},"A":{"early_rounding":226.2,"curved_only":148.2}}},
-      {"id":"gcse_048","stage":4,"given":{"d":9,"h":7},"unit":"cm","area_unit":"cm²","prompt":"A cone of cheese is a solid cone with base diameter 9 cm and height 7 cm. Find (a) its slant height l and (b) its total surface area, each to 1 d.p.","answers":{"l":8.3,"A":181.3},"traps":{"l":{"diameter":11.4},"A":{"early_rounding":181.0,"curved_only":117.6}}}
+      {"id":"gcse_048","stage":4,"given":{"d":9,"h":7},"unit":"cm","area_unit":"cm²","prompt":"A cone of cheese is a solid cone with base diameter 9 cm and height 7 cm. Find (a) its slant height l and (b) its total surface area, each to 1 d.p.","answers":{"l":8.3,"A":181.3},"traps":{"l":{"diameter":11.4},"A":{"early_rounding":181.0,"curved_only":117.6}}},
+      {"id":"gcse_049","stage":5,"given":{"d":7,"h":11},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A tin of beans is a cylinder with diameter 7 cm and height 11 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":423.3,"A":318.9},"traps":{"V":{"diameter":1693.3},"A":{"diameter":791.7,"one_end":280.4,"curved_part":241.9}}},
+      {"id":"gcse_050","stage":5,"given":{"r":8.5,"h":19},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A paint tin is a cylinder with radius 8.5 cm and height 19 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":4312.6,"A":1468.7},"traps":{"V":{"diameter":17250.5},"A":{"diameter":3845.3,"one_end":1241.7,"curved_part":1014.7}}},
+      {"id":"gcse_051","stage":5,"given":{"d":30,"h":25},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A drum is a cylinder with diameter 30 cm and height 25 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":17671.5,"A":3769.9},"traps":{"V":{"diameter":70685.8},"A":{"diameter":10367.3,"one_end":3063.1,"curved_part":2356.2}}},
+      {"id":"gcse_052","stage":5,"given":{"r":3.5,"h":12},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A candle is a cylinder with radius 3.5 cm and height 12 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":461.8,"A":340.9},"traps":{"V":{"diameter":1847.3},"A":{"diameter":835.7,"one_end":302.4,"curved_part":263.9}}},
+      {"id":"gcse_053","stage":5,"given":{"d":8,"h":9},"unit":"dm","volume_unit":"dm³","area_unit":"dm²","prompt":"A water butt is a cylinder with diameter 8 dm and height 9 dm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":452.4,"A":326.7},"traps":{"V":{"diameter":1809.6},"A":{"diameter":854.5,"one_end":276.5,"curved_part":226.2}}},
+      {"id":"gcse_054","stage":5,"given":{"r":4,"h":24},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A tube of crisps is a cylinder with radius 4 cm and height 24 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":1206.4,"A":703.7},"traps":{"V":{"diameter":4825.5},"A":{"diameter":1608.5,"one_end":653.5,"curved_part":603.2}}},
+      {"id":"gcse_055","stage":5,"given":{"d":22,"h":8},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A round cake is a cylinder with diameter 22 cm and height 8 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":3041.1,"A":1313.2},"traps":{"V":{"diameter":12164.2},"A":{"diameter":4146.9,"one_end":933.1,"curved_part":552.9}}},
+      {"id":"gcse_056","stage":5,"given":{"r":3,"h":14},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A glass is a cylinder with radius 3 cm and height 14 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":395.8,"A":320.4},"traps":{"V":{"diameter":1583.4},"A":{"diameter":754.0,"one_end":292.2,"curved_part":263.9}}},
+      {"id":"gcse_057","stage":5,"given":{"d":12,"h":40},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A round post is a cylinder with diameter 12 cm and height 40 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":4523.9,"A":1734.2},"traps":{"V":{"diameter":18095.6},"A":{"diameter":3920.7,"one_end":1621.1,"curved_part":1508.0}}},
+      {"id":"gcse_058","stage":5,"given":{"r":4.5,"h":5},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A hockey puck is a cylinder with radius 4.5 cm and height 5 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":318.1,"A":268.6},"traps":{"V":{"diameter":1272.3},"A":{"diameter":791.7,"one_end":205.0,"curved_part":141.4}}},
+      {"id":"gcse_059","stage":5,"given":{"d":5,"h":32},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A rolling pin is a cylinder with diameter 5 cm and height 32 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":628.3,"A":541.9},"traps":{"V":{"diameter":2513.3},"A":{"diameter":1162.4,"one_end":522.3,"curved_part":502.7}}},
+      {"id":"gcse_060","stage":5,"given":{"r":6.5,"h":10},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A round pot is a cylinder with radius 6.5 cm and height 10 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":1327.3,"A":673.9},"traps":{"V":{"diameter":5309.3},"A":{"diameter":1878.7,"one_end":541.1,"curved_part":408.4}}},
+      {"id":"gcse_061","stage":6,"given":{"r":15,"theta":40},"unit":"cm","area_unit":"cm²","prompt":"A slice of pizza is a sector with radius 15 cm and angle 40°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":10.5,"A":78.5},"traps":{"s":{"swapped":78.5,"out_of_180":20.9},"A":{"swapped":10.5,"out_of_180":157.1}}},
+      {"id":"gcse_062","stage":6,"given":{"r":9,"theta":70},"unit":"cm","prompt":"A slice of cake is a sector with radius 9 cm and angle 70°. Find (a) the arc length and (b) the perimeter of the sector, each to 1 d.p.","answers":{"s":11.0,"P":29.0},"traps":{"s":{"swapped":49.5,"out_of_180":22.0},"P":{"no_radii":11.0,"out_of_180":40.0}}},
+      {"id":"gcse_063","stage":6,"given":{"r":14,"theta":115},"unit":"cm","area_unit":"cm²","prompt":"The sweep of a windscreen wiper is a sector with radius 14 cm and angle 115°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":28.1,"A":196.7},"traps":{"s":{"swapped":196.7,"out_of_180":56.2},"A":{"swapped":28.1,"out_of_180":393.4}}},
+      {"id":"gcse_064","stage":6,"given":{"r":11,"theta":130},"unit":"cm","prompt":"A paper fan is a sector with radius 11 cm and angle 130°. Find (a) the arc length and (b) the perimeter of the sector, each to 1 d.p.","answers":{"s":25.0,"P":47.0},"traps":{"s":{"swapped":137.3,"out_of_180":49.9},"P":{"no_radii":25.0,"out_of_180":71.9}}},
+      {"id":"gcse_065","stage":6,"given":{"r":5,"theta":210},"unit":"m","area_unit":"m²","prompt":"The patch a sprinkler waters is a sector with radius 5 m and angle 210°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":18.3,"A":45.8},"traps":{"s":{"swapped":45.8,"out_of_180":36.7},"A":{"swapped":18.3,"out_of_180":91.6}}},
+      {"id":"gcse_066","stage":6,"given":{"r":8,"theta":55},"unit":"cm","prompt":"A slice of cheese is a sector with radius 8 cm and angle 55°. Find (a) the arc length and (b) the perimeter of the sector, each to 1 d.p.","answers":{"s":7.7,"P":23.7},"traps":{"s":{"swapped":30.7,"out_of_180":15.4},"P":{"no_radii":7.7,"out_of_180":31.4}}},
+      {"id":"gcse_067","stage":6,"given":{"r":7,"theta":100},"unit":"m","area_unit":"m²","prompt":"A lawn in the shape of a sector is a sector with radius 7 m and angle 100°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":12.2,"A":42.8},"traps":{"s":{"swapped":42.8,"out_of_180":24.4},"A":{"swapped":12.2,"out_of_180":85.5}}},
+      {"id":"gcse_068","stage":6,"given":{"r":15,"theta":25},"unit":"cm","area_unit":"cm²","prompt":"The swing of a pendulum is a sector with radius 15 cm and angle 25°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":6.5,"A":49.1},"traps":{"s":{"swapped":49.1,"out_of_180":13.1},"A":{"swapped":6.5,"out_of_180":98.2}}},
+      {"id":"gcse_069","stage":6,"given":{"r":12,"theta":250},"unit":"cm","prompt":"A table mat is a sector with radius 12 cm and angle 250°. Find (a) the arc length and (b) the perimeter of the sector, each to 1 d.p.","answers":{"s":52.4,"P":76.4},"traps":{"s":{"swapped":314.2,"out_of_180":104.7},"P":{"no_radii":52.4,"out_of_180":128.7}}},
+      {"id":"gcse_070","stage":6,"given":{"r":10,"theta":65},"unit":"cm","area_unit":"cm²","prompt":"A slice of pie is a sector with radius 10 cm and angle 65°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":11.3,"A":56.7},"traps":{"s":{"swapped":56.7,"out_of_180":22.7},"A":{"swapped":11.3,"out_of_180":113.4}}},
+      {"id":"gcse_071","stage":6,"given":{"r":6,"theta":160},"unit":"m","area_unit":"m²","prompt":"A stage is a sector with radius 6 m and angle 160°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":16.8,"A":50.3},"traps":{"s":{"swapped":50.3,"out_of_180":33.5},"A":{"swapped":16.8,"out_of_180":100.5}}},
+      {"id":"gcse_072","stage":6,"given":{"r":4.5,"theta":300},"unit":"cm","area_unit":"cm²","prompt":"A pie chart slice is a sector with radius 4.5 cm and angle 300°. Find (a) the arc length and (b) its area, each to 1 d.p.","answers":{"s":23.6,"A":53.0},"traps":{"s":{"swapped":53.0,"out_of_180":47.1},"A":{"swapped":23.6,"out_of_180":106.0}}},
+      {"id":"gcse_073","stage":7,"shape":"sphere","given":{"d":22},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A football is a sphere with diameter 22 cm. Find (a) its volume and (b) its surface area, each to 1 d.p.","answers":{"V":5575.3,"A":1520.5},"traps":{"V":{"diameter":44602.2},"A":{"diameter":6082.1}}},
+      {"id":"gcse_074","stage":7,"shape":"sphere","given":{"r":9},"unit":"mm","volume_unit":"mm³","area_unit":"mm²","prompt":"A marble is a sphere with radius 9 mm. Find (a) its volume and (b) its surface area, each to 1 d.p.","answers":{"V":3053.6,"A":1017.9},"traps":{"V":{"diameter":24429.0},"A":{"diameter":4071.5}}},
+      {"id":"gcse_075","stage":7,"shape":"sphere","given":{"d":8},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An orange is a sphere with diameter 8 cm. Find (a) its volume and (b) its surface area, each to 1 d.p.","answers":{"V":268.1,"A":201.1},"traps":{"V":{"diameter":2144.7},"A":{"diameter":804.2}}},
+      {"id":"gcse_076","stage":7,"shape":"sphere","given":{"r":3.5},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A tennis ball is a sphere with radius 3.5 cm. Find (a) its volume and (b) its surface area, each to 1 d.p.","answers":{"V":179.6,"A":153.9},"traps":{"V":{"diameter":1436.8},"A":{"diameter":615.8}}},
+      {"id":"gcse_077","stage":7,"shape":"sphere","given":{"d":30},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A globe is a sphere with diameter 30 cm. Find (a) its volume and (b) its surface area, each to 1 d.p.","answers":{"V":14137.2,"A":2827.4},"traps":{"V":{"diameter":113097.3},"A":{"diameter":11309.7}}},
+      {"id":"gcse_078","stage":7,"shape":"sphere","given":{"r":5},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A snowball is a sphere with radius 5 cm. Find (a) its volume and (b) its surface area, each to 1 d.p.","answers":{"V":523.6,"A":314.2},"traps":{"V":{"diameter":4188.8},"A":{"diameter":1256.6}}},
+      {"id":"gcse_079","stage":7,"shape":"hemisphere","given":{"r":9},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A bowl is a solid hemisphere with radius 9 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":1526.8,"A":763.4},"traps":{"V":{"diameter":12214.5,"not_halved":3053.6},"A":{"diameter":3053.6,"no_face":508.9}}},
+      {"id":"gcse_080","stage":7,"shape":"hemisphere","given":{"d":12},"unit":"m","volume_unit":"m³","area_unit":"m²","prompt":"A dome is a solid hemisphere with diameter 12 m. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":452.4,"A":339.3},"traps":{"V":{"diameter":3619.1,"not_halved":904.8},"A":{"diameter":1357.2,"no_face":226.2}}},
+      {"id":"gcse_081","stage":7,"shape":"hemisphere","given":{"r":2.5},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A scoop of ice cream is a solid hemisphere with radius 2.5 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":32.7,"A":58.9},"traps":{"V":{"diameter":261.8,"not_halved":65.4},"A":{"diameter":235.6,"no_face":39.3}}},
+      {"id":"gcse_082","stage":7,"shape":"hemisphere","given":{"d":4},"unit":"m","volume_unit":"m³","area_unit":"m²","prompt":"An igloo is a solid hemisphere with diameter 4 m. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":16.8,"A":37.7},"traps":{"V":{"diameter":134.0,"not_halved":33.5},"A":{"diameter":150.8,"no_face":25.1}}},
+      {"id":"gcse_083","stage":7,"shape":"hemisphere","given":{"r":7},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"Half a melon is a solid hemisphere with radius 7 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":718.4,"A":461.8},"traps":{"V":{"diameter":5747.0,"not_halved":1436.8},"A":{"diameter":1847.3,"no_face":307.9}}},
+      {"id":"gcse_084","stage":7,"shape":"hemisphere","given":{"d":13},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"A paperweight is a solid hemisphere with diameter 13 cm. Find (a) its volume and (b) its total surface area, each to 1 d.p.","answers":{"V":575.2,"A":398.2},"traps":{"V":{"diameter":4601.4,"not_halved":1150.3},"A":{"diameter":1592.8,"no_face":265.5}}},
+      {"id":"gcse_085","stage":8,"given":{"r":3,"h":11},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An ice cream is a cone with radius 3 cm and height 11 cm, with a hemisphere on top. Find (a) its total volume and (b) its total outside area, each to 1 d.p.","answers":{"V":160.2,"A":164.0},"traps":{"V":{"whole_sphere":216.8,"no_third":367.6},"A":{"h_for_l":160.2,"circle_counted":192.3,"whole_sphere":220.6}}},
+      {"id":"gcse_086","stage":8,"given":{"d":7,"h":12},"unit":"cm","volume_unit":"cm³","prompt":"An ice cream is a cone with diameter 7 cm and height 12 cm, with a hemisphere on top. Find its total volume, to 1 d.p.","answers":{"V":243.7},"traps":{"V":{"whole_sphere":333.5,"no_third":551.6}}},
+      {"id":"gcse_087","stage":8,"given":{"r":4,"h":10},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An ice cream is a cone with radius 4 cm and height 10 cm, with a hemisphere on top. Find (a) its total volume and (b) its total outside area, each to 1 d.p.","answers":{"V":301.6,"A":235.9},"traps":{"V":{"whole_sphere":435.6,"no_third":636.7},"A":{"h_for_l":226.2,"circle_counted":286.1,"whole_sphere":336.4}}},
+      {"id":"gcse_088","stage":8,"given":{"d":5,"h":9},"unit":"cm","volume_unit":"cm³","prompt":"An ice cream is a cone with diameter 5 cm and height 9 cm, with a hemisphere on top. Find its total volume, to 1 d.p.","answers":{"V":91.6},"traps":{"V":{"whole_sphere":124.4,"no_third":209.4}}},
+      {"id":"gcse_089","stage":8,"given":{"r":2,"h":8},"unit":"cm","volume_unit":"cm³","prompt":"An ice cream is a cone with radius 2 cm and height 8 cm, with a hemisphere on top. Find its total volume, to 1 d.p.","answers":{"V":50.3},"traps":{"V":{"whole_sphere":67.0,"no_third":117.3}}},
+      {"id":"gcse_090","stage":8,"given":{"d":8,"h":14},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An ice cream is a cone with diameter 8 cm and height 14 cm, with a hemisphere on top. Find (a) its total volume and (b) its total outside area, each to 1 d.p.","answers":{"V":368.6,"A":283.5},"traps":{"V":{"whole_sphere":502.7,"no_third":837.8},"A":{"h_for_l":276.5,"circle_counted":333.8,"whole_sphere":384.0}}},
+      {"id":"gcse_091","stage":8,"given":{"r":3.5,"h":14},"unit":"cm","volume_unit":"cm³","prompt":"An ice cream is a cone with radius 3.5 cm and height 14 cm, with a hemisphere on top. Find its total volume, to 1 d.p.","answers":{"V":269.4},"traps":{"V":{"whole_sphere":359.2,"no_third":628.6}}},
+      {"id":"gcse_092","stage":8,"given":{"d":9,"h":15},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An ice cream is a cone with diameter 9 cm and height 15 cm, with a hemisphere on top. Find (a) its total volume and (b) its total outside area, each to 1 d.p.","answers":{"V":508.9,"A":348.6},"traps":{"V":{"whole_sphere":699.8,"no_third":1145.1},"A":{"h_for_l":339.3,"circle_counted":412.2,"whole_sphere":475.9}}},
+      {"id":"gcse_093","stage":8,"given":{"r":5,"h":16},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An ice cream is a cone with radius 5 cm and height 16 cm, with a hemisphere on top. Find (a) its total volume and (b) its total outside area, each to 1 d.p.","answers":{"V":680.7,"A":420.4},"traps":{"V":{"whole_sphere":942.5,"no_third":1518.4},"A":{"h_for_l":408.4,"circle_counted":498.9,"whole_sphere":577.5}}},
+      {"id":"gcse_094","stage":8,"given":{"d":6,"h":9},"unit":"cm","volume_unit":"cm³","prompt":"An ice cream is a cone with diameter 6 cm and height 9 cm, with a hemisphere on top. Find its total volume, to 1 d.p.","answers":{"V":141.4},"traps":{"V":{"whole_sphere":197.9,"no_third":311.0}}},
+      {"id":"gcse_095","stage":8,"given":{"r":2.5,"h":12},"unit":"cm","volume_unit":"cm³","area_unit":"cm²","prompt":"An ice cream is a cone with radius 2.5 cm and height 12 cm, with a hemisphere on top. Find (a) its total volume and (b) its total outside area, each to 1 d.p.","answers":{"V":111.3,"A":135.5},"traps":{"V":{"whole_sphere":144.0,"no_third":268.3},"A":{"h_for_l":133.5,"circle_counted":155.2,"whole_sphere":174.8}}},
+      {"id":"gcse_096","stage":8,"given":{"d":11,"h":19},"unit":"cm","volume_unit":"cm³","prompt":"An ice cream is a cone with diameter 11 cm and height 19 cm, with a hemisphere on top. Find its total volume, to 1 d.p.","answers":{"V":950.3},"traps":{"V":{"whole_sphere":1298.8,"no_third":2154.1}}}
     ],
     level3: [
       {"id":"level3_001","stage":1,"given":{"C":309},"unit":"mm","prompt":"The circumference of a circular steel plate is 309 mm. Find its radius, to 1 d.p.","answers":{"r":49.2},"traps":{"r":{"diameter":98.4}}},
@@ -377,19 +431,25 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   /* =====================================================================================================
      THE STAGES, THE FORMULAS AND JON'S LINES
      ===================================================================================================== */
-  // Each stage's boxes, in order: (a) then (b) where there are two (Jon's Q6 and Q7).
+  // An item's boxes are its answers, in order: (a) then (b) where there are two (Jon's Q6 and Q7).
   var MODE_INFO = {
-    'stage-1': { n: '1', name: 'Circumference to radius', boxes: ['r'] },
-    'stage-2': { n: '2', name: 'Circumference to area', boxes: ['r', 'A'] },
-    'stage-3': { n: '3', name: 'Cone volume', boxes: ['V'] },
-    'stage-4': { n: '4', name: 'Slant height and surface area', boxes: ['l', 'A'] }
+    'stage-1': { n: '1', name: 'Circumference to radius' },
+    'stage-2': { n: '2', name: 'Circumference to area' },
+    'stage-3': { n: '3', name: 'Cone volume' },
+    'stage-4': { n: '4', name: 'Slant height and surface area' },
+    'stage-5': { n: '5', name: 'Cylinders' },
+    'stage-6': { n: '6', name: 'Arcs and sectors' },
+    'stage-7': { n: '7', name: 'Spheres and hemispheres' },
+    'stage-8': { n: '8', name: 'The whole ice cream' }
   };
+  function boxesOf(q) { return Object.keys(q.answers); }
   var LEVEL_NAME = { gcse: 'GCSE', level3: 'Level 3' };
   // The formulas each stage uses. GCSE students recall the circle's two (no panel in Stages 1 and 2); the cone's are shown
   // under the prompt, as on GCSE papers. Level 3 shows every stage's, as on Jon's paper.
-  var FORMULA_TEX = { C: 'C = 2\\pi r', Acircle: 'A = \\pi r^2', V: 'V = \\tfrac{1}{3}\\pi r^2 h', l: 'l = \\sqrt{r^2 + h^2}', Acone: 'A = \\pi r^2 + \\pi r l' };
-  var FORMULAS = { 'stage-1': ['C'], 'stage-2': ['C', 'Acircle'], 'stage-3': ['V'], 'stage-4': ['l', 'Acone'] };
-  function formulasShown(lv, m) { return lv === 'level3' || m === 'stage-3' || m === 'stage-4'; }
+  var FORMULA_TEX = { Vs: 'V = \\tfrac{4}{3}\\pi r^3', As: 'A = 4\\pi r^2', Acurved: '\\text{curved cone} = \\pi r l', C: 'C = 2\\pi r', Acircle: 'A = \\pi r^2', V: 'V = \\tfrac{1}{3}\\pi r^2 h', l: 'l = \\sqrt{r^2 + h^2}', Acone: 'A = \\pi r^2 + \\pi r l' };
+  var FORMULAS = { 'stage-1': ['C'], 'stage-2': ['C', 'Acircle'], 'stage-3': ['V'], 'stage-4': ['l', 'Acone'],
+    'stage-5': [], 'stage-6': [], 'stage-7': ['Vs', 'As'], 'stage-8': ['V', 'l', 'Acurved', 'Vs', 'As'] };
+  function formulasShown(lv, m) { return lv === 'level3' || m === 'stage-3' || m === 'stage-4' || m === 'stage-7' || m === 'stage-8'; }
   // Jon's feedback lines (17 Nov 2026, verbatim), keyed '<box>.<trap>' as the bank names its traps.
   var HALF_THAT = 'calm down bro, it\'s half that.';
   var TRAP_LINE = {
@@ -398,9 +458,26 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     'A.early_rounding': 'save your rounding energy bruv, too soon, too soon.',
     'V.no_third': 'just because we don\'t like fractions, that doesn\'t mean we can ignore them dude',
     'l.diameter': 'well it\'s definitely a number you calculated, it\'s just not what the question asked my friend',
-    'A.curved_only': 'just cos you can\'t see the bottom, doesn\'t mean it aint there my man.'
+    'A.curved_only': 'just cos you can\'t see the bottom, doesn\'t mean it aint there my man.',
+    // Stages 5 to 8: Jon's lines where they say the same thing (diameter, the third left out); the rest plain teaching lines.
+    'A.diameter': HALF_THAT,
+    'A.one_end': 'Count both ends: 2 \u00d7 \u03c0r\u00b2.',
+    'A.curved_part': 'That is only the curved part. Add the two circular ends.',
+    's.swapped': 'That is the area. The arc length is a length round the edge: \u03b8/360 \u00d7 2\u03c0r.',
+    's.out_of_180': 'A full turn is 360\u00b0, so the fraction is the angle out of 360.',
+    'A.swapped': 'That is the arc length. The area is \u03b8/360 \u00d7 \u03c0r\u00b2.',
+    'A.out_of_180': 'A full turn is 360\u00b0, so the fraction is the angle out of 360.',
+    'P.out_of_180': 'A full turn is 360\u00b0, so the fraction is the angle out of 360.',
+    'P.no_radii': 'The perimeter goes all the way round: add the two radii to the arc.',
+    'V.not_halved': 'A hemisphere is half a sphere: halve it.',
+    'A.no_face': 'A solid hemisphere has a flat face too: add \u03c0r\u00b2.',
+    'V.whole_sphere': 'Only half a sphere sits on the cone: a hemisphere.',
+    'A.whole_sphere': 'Only half a sphere sits on the cone: a hemisphere.',
+    'A.h_for_l': 'The curved surface of a cone uses the slant height l, not the height h.',
+    'A.circle_counted': 'The circle where they join is inside the ice cream: do not count it.'
   };
-  var BOX_NAME = { r: 'the radius', A: 'the area', V: 'the volume', l: 'the slant height' };
+  var BOX_NAME = { r: 'the radius', A: 'the area', V: 'the volume', l: 'the slant height', s: 'the arc length', P: 'the perimeter' };
+  function boxName(q, k) { return k === 'A' && q.stage === 8 ? 'the total outside area' : k === 'A' && (q.stage === 5 || q.stage === 7) ? 'the total surface area' : BOX_NAME[k]; }
 
   /* ---------- the numbers: worked from "given", never from a rounded value ---------- */
   var PI = Math.PI;
@@ -413,12 +490,24 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function num(x) { return String(x); }
   function uTex(u, p) { return '\\text{ ' + u + '}' + (p ? '^' + p : ''); }
-  function boxUnit(q, k) { return k === 'r' || k === 'l' ? q.unit : k === 'V' ? q.volume_unit : q.area_unit; }
+  function boxUnit(q, k) { return k === 'V' ? q.volume_unit : k === 'A' ? q.area_unit : q.unit; }
   function boxPow(k) { return k === 'V' ? '3' : k === 'A' ? '2' : ''; }
   function values(q) {
     var g = q.given, o = {};
-    if (g.C !== undefined) { o.r = g.C / (2 * PI); o.A = PI * o.r * o.r; }
-    else { o.r = g.d / 2; o.V = PI * o.r * o.r * g.h / 3; o.l = Math.sqrt(o.r * o.r + g.h * g.h); o.A = PI * o.r * o.r + PI * o.r * o.l; }
+    if (g.C !== undefined) { o.r = g.C / (2 * PI); o.A = PI * o.r * o.r; return o; }
+    o.r = g.d !== undefined ? g.d / 2 : g.r;
+    var r = o.r;
+    if (q.stage === 5) { o.V = PI * r * r * g.h; o.A = 2 * PI * r * r + 2 * PI * r * g.h; }
+    else if (q.stage === 6) { o.s = g.theta / 360 * 2 * PI * r; o.A = g.theta / 360 * PI * r * r; o.P = o.s + 2 * r; }
+    else if (q.stage === 7) {
+      var half = q.shape === 'hemisphere';
+      o.V = (half ? 2 : 4) / 3 * PI * r * r * r; o.A = (half ? 3 : 4) * PI * r * r;
+    } else {
+      o.l = Math.sqrt(r * r + g.h * g.h);
+      o.cone = PI * r * r * g.h / 3; o.hemi = 2 / 3 * PI * r * r * r;
+      o.V = q.stage === 8 ? o.cone + o.hemi : o.cone;
+      o.A = q.stage === 8 ? PI * r * o.l + 2 * PI * r * r : PI * r * r + PI * r * o.l;
+    }
     return o;
   }
   function answerTex(q, k) { return k + ' = ' + dec1(q.answers[k]) + uTex(q.unit, boxPow(k)); }
@@ -433,7 +522,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       W.push('\\(A = ' + dec1(q.answers.A) + uTex(u, '2') + '\\) to 1 d.p.');
       return W;
     }
-    W.push('\\(r = d \\div 2 = ' + num(g.d) + ' \\div 2 = ' + num(v.r) + uTex(u) + '\\)');
+    if (g.d !== undefined) W.push('\\(r = d \\div 2 = ' + num(g.d) + ' \\div 2 = ' + num(v.r) + uTex(u) + '\\)');
+    if (q.stage >= 5) return workingGcse(q, k, v, W);
     if (k === 'V') {
       W.push('\\(V = \\tfrac{1}{3}\\pi r^2 h = \\tfrac{1}{3} \\times \\pi \\times ' + num(v.r) + '^2 \\times ' + num(g.h) + ' = ' + cut(v.V) + '\\)');
       W.push('\\(V = ' + dec1(q.answers.V) + uTex(u, '3') + '\\) to 1 d.p.');
@@ -445,6 +535,45 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     W.push('\\(A = \\pi r^2 + \\pi r l = \\pi \\times ' + num(v.r) + '^2 + \\pi \\times ' + num(v.r) + ' \\times ' + cut(v.l) + ' = ' + cut(v.A) + '\\)');
     W.push('\\(A = ' + dec1(q.answers.A) + uTex(u, '2') + '\\) to 1 d.p.');
     return W;
+  }
+  // Stages 5 to 8: the working for one box, on the item's own numbers.
+  function workingGcse(q, k, v, W) {
+    var g = q.given, u = q.unit, r = num(v.r);
+    var end = function () { W.push('\\(' + k + ' = ' + dec1(q.answers[k]) + uTex(u, boxPow(k)) + '\\) to 1 d.p.'); return W; };
+    if (q.stage === 5) {
+      if (k === 'V') W.push('\\(V = \\pi r^2 h = \\pi \\times ' + r + '^2 \\times ' + num(g.h) + ' = ' + cut(v.V) + '\\)');
+      else W.push('Two circular ends and the curved part.', '\\(A = 2\\pi r^2 + 2\\pi r h = 2 \\times \\pi \\times ' + r + '^2 + 2 \\times \\pi \\times ' + r + ' \\times ' + num(g.h) + ' = ' + cut(v.A) + '\\)');
+      return end();
+    }
+    if (q.stage === 6) {
+      var frac = '\\dfrac{' + g.theta + '}{360}';
+      if (k === 's') W.push('\\(s = ' + frac + ' \\times 2\\pi r = ' + frac + ' \\times 2 \\times \\pi \\times ' + r + ' = ' + cut(v.s) + '\\)');
+      else if (k === 'A') W.push('\\(A = ' + frac + ' \\times \\pi r^2 = ' + frac + ' \\times \\pi \\times ' + r + '^2 = ' + cut(v.A) + '\\)');
+      else W.push('The arc and the two radii. Keep the unrounded arc.', '\\(P = s + 2r = ' + cut(v.s) + ' + 2 \\times ' + r + ' = ' + cut(v.P) + '\\)');
+      return end();
+    }
+    if (q.stage === 7) {
+      var half = q.shape === 'hemisphere';
+      if (k === 'V') {
+        if (half) W.push('Half a sphere.');
+        W.push('\\(V = \\tfrac{' + (half ? 2 : 4) + '}{3}\\pi r^3 = \\tfrac{' + (half ? 2 : 4) + '}{3} \\times \\pi \\times ' + r + '^3 = ' + cut(v.V) + '\\)');
+      } else {
+        if (half) W.push('The curved half, \\(2\\pi r^2\\), and the flat circle, \\(\\pi r^2\\).');
+        W.push('\\(A = ' + (half ? 3 : 4) + '\\pi r^2 = ' + (half ? 3 : 4) + ' \\times \\pi \\times ' + r + '^2 = ' + cut(v.A) + '\\)');
+      }
+      return end();
+    }
+    if (k === 'V') {
+      W.push('A cone and a hemisphere.');
+      W.push('\\(\\text{cone} = \\tfrac{1}{3}\\pi r^2 h = \\tfrac{1}{3} \\times \\pi \\times ' + r + '^2 \\times ' + num(g.h) + ' = ' + cut(v.cone) + '\\)');
+      W.push('\\(\\text{hemisphere} = \\tfrac{2}{3}\\pi r^3 = \\tfrac{2}{3} \\times \\pi \\times ' + r + '^3 = ' + cut(v.hemi) + '\\)');
+      W.push('\\(V = ' + cut(v.cone) + ' + ' + cut(v.hemi) + ' = ' + cut(v.V) + '\\)');
+      return end();
+    }
+    W.push('\\(l = \\sqrt{r^2 + h^2} = \\sqrt{' + r + '^2 + ' + num(g.h) + '^2} = ' + cut(v.l) + '\\)');
+    W.push('Outside: the cone\'s curved surface and the dome. Keep the unrounded \\(l\\).');
+    W.push('\\(A = \\pi r l + 2\\pi r^2 = \\pi \\times ' + r + ' \\times ' + cut(v.l) + ' + 2 \\times \\pi \\times ' + r + '^2 = ' + cut(v.A) + '\\)');
+    return end();
   }
   // The trap a wrong answer falls into: the box's trap whose value it equals to 1 d.p. (MaffsAnswer.decimal reads it the
   // same way it reads the answer: the trap to 1 d.p., or a longer value that rounds to it).
@@ -549,8 +678,87 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }
     return { svg: svg };
   }
+  // Stages 5 to 8, each to the true ratio of its given values.
+  function frame(host, H, text) {
+    var svg = el('svg', { viewBox: '0 0 ' + VW + ' ' + f1(H), role: 'img', 'aria-label': text });
+    host.appendChild(svg);
+    return svg;
+  }
+  function half(svg, cx, cy, rx, ry, front, cls) {   // half an ellipse: the front (lower) half or the back
+    el('path', { d: 'M' + f1(cx - rx) + ' ' + f1(cy) + ' A' + f1(rx) + ' ' + f1(ry) + ' 0 0 ' + (front ? 0 : 1) + ' ' + f1(cx + rx) + ' ' + f1(cy), class: cls }, svg);
+  }
+  function seg(svg, x1, y1, x2, y2, cls) { el('line', { x1: f1(x1), y1: f1(y1), x2: f1(x2), y2: f1(y2), class: cls }, svg); }
+  function across(svg, q, cx, cy, rx, dy) {   // the radius (centre to edge) or the diameter (edge to edge), labelled
+    var u = q.unit, isD = q.given.d !== undefined;
+    seg(svg, isD ? cx - rx : cx, cy, cx + rx, cy, 'c-thin');
+    el('circle', { cx: f1(cx), cy: f1(cy), r: 2.5, class: 'c-dot' }, svg);
+    label(svg, cx, cy + dy, isD ? 'diameter = ' + q.given.d + ' ' + u : 'r = ' + q.given.r + ' ' + u, '', 'middle', isD ? 'd' : 'r');
+  }
+  function heightArrow(svg, x, y1, y2, q) {
+    seg(svg, x, y1, x, y2, 'c-thin'); seg(svg, x - 5, y1, x + 5, y1, 'c-thin'); seg(svg, x - 5, y2, x + 5, y2, 'c-thin');
+    arrowHead(svg, { x: x, y: y1 }, 0, -1); arrowHead(svg, { x: x, y: y2 }, 0, 1);
+    label(svg, x + 8, (y1 + y2) / 2, 'h = ' + q.given.h + ' ' + q.unit, '', 'start', 'h');
+  }
+  function radiusOf(q) { return q.given.d !== undefined ? q.given.d / 2 : q.given.r; }
+  function drawCylinder(host, q) {
+    var r = radiusOf(q), h = q.given.h, sc = Math.min(180 / (2 * r), 150 / h), rx = r * sc, hh = h * sc;
+    var ry = Math.max(5, Math.min(rx * 0.25, 20, hh * 0.3)), cx = 140, top = 24 + ry, base = top + hh;
+    var svg = frame(host, base + ry + 10, 'A cylinder with ' + (q.given.d !== undefined ? 'diameter ' + q.given.d : 'radius ' + q.given.r) + ' ' + q.unit + ' and height ' + h + ' ' + q.unit);
+    el('ellipse', { cx: f1(cx), cy: f1(top), rx: f1(rx), ry: f1(ry), class: 'c-line' }, svg);
+    seg(svg, cx - rx, top, cx - rx, base, 'c-line c-side'); seg(svg, cx + rx, top, cx + rx, base, 'c-line c-side');
+    half(svg, cx, base, rx, ry, false, 'c-back'); half(svg, cx, base, rx, ry, true, 'c-line');
+    across(svg, q, cx, top, rx, -ry - 12);
+    heightArrow(svg, cx + rx + 14, top, base, q);
+    return { svg: svg };
+  }
+  function drawSector(host, q) {
+    var t = q.given.theta, a1 = (90 - t / 2) * Math.PI / 180, a2 = (90 + t / 2) * Math.PI / 180;
+    var pts = [[0, 0]];
+    for (var i = 0; i <= 60; i++) { var a = a1 + (a2 - a1) * i / 60; pts.push([Math.cos(a), -Math.sin(a)]); }
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    var R = Math.min(220 / (maxX - minX), 160 / (maxY - minY)), cx = VW / 2 - R * (minX + maxX) / 2, cy = 24 - R * minY;
+    var H = cy + R * maxY + 24;
+    var svg = frame(host, H, 'A sector with radius ' + q.given.r + ' ' + q.unit + ' and angle ' + t + ' degrees');
+    var at = function (a, d) { return { x: cx + d * Math.cos(a), y: cy - d * Math.sin(a) }; };
+    var p1 = at(a1, R), p2 = at(a2, R);
+    el('path', { d: 'M' + f1(cx) + ' ' + f1(cy) + ' L' + f1(p1.x) + ' ' + f1(p1.y) + ' A' + f1(R) + ' ' + f1(R) + ' 0 ' + (t > 180 ? 1 : 0) + ' 0 ' + f1(p2.x) + ' ' + f1(p2.y) + ' Z', class: 'c-line' }, svg);
+    var s1 = at(a1, 16), s2 = at(a2, 16);
+    el('path', { d: 'M' + f1(s1.x) + ' ' + f1(s1.y) + ' A16 16 0 ' + (t > 180 ? 1 : 0) + ' 0 ' + f1(s2.x) + ' ' + f1(s2.y), class: 'c-thin' }, svg);
+    var ang = at(Math.PI / 2, t < 60 ? R * 0.55 : 32);
+    label(svg, ang.x, ang.y, t + '°', '', 'middle', 'theta');
+    // The radius's label: beside the right-hand radius, outside the sector, or inside it where the sector is reflex.
+    // In a reflex sector there is room inside it: centred, well clear of that radius and of the arc.
+    var reflex = t > 180, mid = at(a1, R * (reflex ? 0.55 : 0.6)), n = a1 + (reflex ? 1 : -1) * Math.PI / 2;
+    var ox = Math.cos(n), oy = -Math.sin(n), off = reflex ? 30 : 14;
+    label(svg, mid.x + ox * off, mid.y + oy * off, q.given.r + ' ' + q.unit, '', reflex ? 'middle' : ox > 0.35 ? 'start' : ox < -0.35 ? 'end' : 'middle', 'r');
+    return { svg: svg };
+  }
+  function drawBall(host, q) {
+    var dome = q.shape === 'hemisphere', R = dome ? 100 : 80, ry = R * 0.26, cx = VW / 2, cy = dome ? R + 16 : R + 14;
+    var H = dome ? cy + ry + 34 : cy + R + 14;
+    var svg = frame(host, H, (dome ? 'A solid hemisphere' : 'A sphere') + ' with ' + (q.given.d !== undefined ? 'diameter ' + q.given.d : 'radius ' + q.given.r) + ' ' + q.unit);
+    if (dome) el('path', { d: 'M' + f1(cx - R) + ' ' + f1(cy) + ' A' + R + ' ' + R + ' 0 0 1 ' + f1(cx + R) + ' ' + f1(cy), class: 'c-line' }, svg);
+    else el('circle', { cx: cx, cy: cy, r: R, class: 'c-line' }, svg);
+    half(svg, cx, cy, R, ry, false, 'c-back'); half(svg, cx, cy, R, ry, true, 'c-line');
+    across(svg, q, cx, cy, R, ry + (dome ? 18 : 16));   // under the equator, clear of both its halves
+    return { svg: svg };
+  }
+  function drawIce(host, q) {
+    var r = radiusOf(q), h = q.given.h, sc = Math.min(150 / (2 * r), 180 / (h + r)), rx = r * sc, hh = h * sc;
+    var ry = Math.max(4, Math.min(rx * 0.22, 16)), cx = 135, join = 34 + rx, tip = join + hh;
+    var svg = frame(host, tip + 14, 'An ice cream: a cone with ' + (q.given.d !== undefined ? 'diameter ' + q.given.d : 'radius ' + q.given.r) + ' ' + q.unit + ' and height ' + h + ' ' + q.unit + ', with a hemisphere on top');
+    el('path', { d: 'M' + f1(cx - rx) + ' ' + f1(join) + ' A' + f1(rx) + ' ' + f1(rx) + ' 0 0 1 ' + f1(cx + rx) + ' ' + f1(join), class: 'c-line' }, svg);
+    half(svg, cx, join, rx, ry, false, 'c-back'); half(svg, cx, join, rx, ry, true, 'c-line');
+    seg(svg, cx - rx, join, cx, tip, 'c-line c-side'); seg(svg, cx + rx, join, cx, tip, 'c-line c-side');
+    across(svg, q, cx, join, rx, -rx - 16);   // above the dome, clear of every line
+    seg(svg, cx, join, cx, tip, 'c-dash');
+    heightArrow(svg, cx + rx + 14, join, tip, q);
+    return { svg: svg };
+  }
   function draw(host, q, m) {
     host.innerHTML = '';
+    if (q.stage >= 5) return [drawCylinder, drawSector, drawBall, drawIce][q.stage - 5](host, q);
     return q.given.C !== undefined ? drawCircle(host, q, m) : drawCone(host, q, m);
   }
 
@@ -561,7 +769,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   function stageItems(lv, m) { var n = Number(m.slice(-1)); return QUESTIONS[lv].filter(function (q) { return q.stage === n; }); }
   // A run: PER items from the stage's 12 at this level, without repeats (a Fisher-Yates shuffle, then the first PER).
-  function run() { return MaffsOptions.shuffle(stageItems(level, mode).slice()).slice(0, PER); }
+  // Stage 8 takes four items with the outside area and four without, so every run is out of the same marks.
+  function run() {
+    var all = MaffsOptions.shuffle(stageItems(level, mode).slice());
+    if (mode !== 'stage-8') return all.slice(0, PER);
+    var of = function (n) { return all.filter(function (q) { return boxesOf(q).length === n; }).slice(0, PER / 2); };
+    return MaffsOptions.shuffle(of(1).concat(of(2)));
+  }
   function show(id) {
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id !== 'menu');
@@ -577,6 +791,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     level = l;
     var bs = $('levelList').querySelectorAll('.lvl-btn');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].dataset.level === level));
+    var st = $('stageList').querySelectorAll('.stage-btn');
+    for (var j = 0; j < st.length; j++) st[j].hidden = modesOf(level).indexOf(st[j].dataset.mode) === -1;
   }
   function board() { return level + '-' + mode; }
   function begin(m, list) {
@@ -589,7 +805,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ev('game_started', { game_slug: SLUG, level: level, mode: mode });
     nextQuestion();
   }
-  function startMode(m) { if (MODE_INFO[m]) { mode = m; begin(m, run()); } }
+  function startMode(m) { if (MODE_INFO[m] && modesOf(level).indexOf(m) !== -1) { mode = m; begin(m, run()); } }
   function nextQuestion() {
     if (window.MaffsNext) MaffsNext.clear($('feedback'));
     $('feedback').innerHTML = '';
@@ -602,18 +818,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('formulas').innerHTML = f.map(function (k) { return '<span data-formula="' + k + '">' + tex(FORMULA_TEX[k]) + '</span>'; }).join('');
     ask();
   }
-  function box() { return MODE_INFO[mode].boxes[bi]; }
+  function box() { return boxesOf(Q)[bi]; }
   function ask() {
-    var k = box(), two = MODE_INFO[mode].boxes.length > 1, part = two ? '(' + 'ab'.charAt(bi) + ') ' : '';
+    var k = box(), two = boxesOf(Q).length > 1, part = two ? '(' + 'ab'.charAt(bi) + ') ' : '';
     $('hudScore').textContent = score;
     $('stageLabel').textContent = 'Stage ' + MODE_INFO[mode].n + ' · ' + MODE_INFO[mode].name + ' · ' + LEVEL_NAME[level];
     $('ask').innerHTML = esc(Q.prompt);
     $('msg').textContent = ''; delete $('msg').dataset.why;
-    $('prompt').textContent = (two ? 'Part ' + part.trim() + ': ' : '') + 'find ' + BOX_NAME[k] + ', to 1 d.p.';
+    $('prompt').textContent = (two ? 'Part ' + part.trim() + ': ' : '') + 'find ' + boxName(Q, k) + ', to 1 d.p.';
     $('boxLab').innerHTML = esc(part) + tex(k + ' =');
     $('ans').value = '';
     $('unit').innerHTML = tex(uTex(Q.unit, boxPow(k)).replace(/^\\text\{ /, '\\text{'));
-    $('ans').setAttribute('aria-label', 'Your answer: ' + BOX_NAME[k] + ', to 1 decimal place, in ' + boxUnit(Q, k));
+    $('ans').setAttribute('aria-label', 'Your answer: ' + boxName(Q, k) + ', to 1 decimal place, in ' + boxUnit(Q, k));
     MaffsLock.fresh($('ansBlock'));
     state = 'asking';
   }
@@ -630,7 +846,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     settle(r === 'correct', raw);
   }
   function settle(right, raw) {
-    var k = box(), last = bi === MODE_INFO[mode].boxes.length - 1;
+    var k = box(), last = bi === boxesOf(Q).length - 1;
     state = right ? 'done' : 'wrong';
     if (right) score++; else itemRight = false;
     $('hudScore').textContent = score;
@@ -658,7 +874,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (state !== 'done' && state !== 'wrong') return;
     state = 'moving';
     if (window.MaffsNext) MaffsNext.clear($('feedback'));
-    if (bi < MODE_INFO[mode].boxes.length - 1) {
+    if (bi < boxesOf(Q).length - 1) {
       bi++;
       $('feedback').innerHTML = '';
       $('qcard').classList.remove('fb-open');
@@ -670,7 +886,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   // Once per run (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.
   var finish = MaffsLock.finishOnce(function () {
     state = 'over';
-    var b = board(), outOf = qs.length * MODE_INFO[mode].boxes.length;
+    var b = board(), outOf = qs.reduce(function (n, q) { return n + boxesOf(q).length; }, 0);
     ev('game_completed', { game_slug: SLUG, level: level, mode: mode, score: score, questions_answered: qs.length, questions_correct: rightCount });
     if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, b, score, qs.length).catch(function () {});
     if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, b, score);
@@ -681,7 +897,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('resOf').textContent = 'out of ' + outOf + ' · ' + LEVEL_NAME[level];
     $('resStats').innerHTML = '<b>' + rightCount + '</b> of <b>' + qs.length + '</b> questions with every answer right' + (pb ? '<br>New personal best' : '');
     var i = MODES.indexOf(mode);
-    $('nextStageBtn').hidden = i >= MODES.length - 1;
+    $('nextStageBtn').hidden = i >= modesOf(level).length - 1;
     $('nextStageBtn').textContent = 'Next: Stage ' + (i + 2);
     show('results');
   });
@@ -691,7 +907,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   $('stageList').addEventListener('click', function (e) { var b = e.target.closest('.stage-btn[data-mode]'); if (b) startMode(b.dataset.mode); });
   $('typeRow').addEventListener('submit', function (e) { e.preventDefault(); onCheck(); });
   $('feedback').addEventListener('click', function (e) { if (e.target.closest('#nextBtn') && state === 'done') advance(); });
-  $('nextStageBtn').addEventListener('click', function () { var i = MODES.indexOf(mode); startMode(MODES[Math.min(i + 1, MODES.length - 1)]); });
+  $('nextStageBtn').addEventListener('click', function () { var m = modesOf(level); startMode(m[Math.min(m.indexOf(mode) + 1, m.length - 1)]); });
   $('againBtn').addEventListener('click', function () { startMode(mode); });
   $('menuBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
   (function () {

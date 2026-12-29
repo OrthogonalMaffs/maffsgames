@@ -86,7 +86,7 @@
     ['A minibus holds', 'pupils', 'p', 'at least', 'ge'], ['A lift can carry', 'people', 'n', 'at most', 'le'],
     ['A club has', 'members', 'm', 'over', 'gt'], ['A bag holds', 'sweets', 's', 'fewer than', 'lt'],
     ['A tray carries', 'cups', 'c', 'no more than', 'le'], ['A class has', 'students', 'k', 'a minimum of', 'ge'],
-    ['A bus is allowed', 'children', 'b', 'up to', 'le'], ['A team needs', 'players', 'q', 'under', 'lt']];
+    ['A bus is allowed', 'children', 'b', 'up to', 'le'], ['A team has', 'players', 'q', 'under', 'lt']];
   var STAGE1_WHY = {
     ge: { gt: 'It includes the number itself, so it needs "or equal to": \u2265, not >.', le: 'The symbol points the wrong way: "at least" means this big or bigger.', lt: '"At least" was read as <: it means this big or bigger.' },
     le: { lt: 'It includes the number itself, so it needs "or equal to": \u2264, not <.', ge: 'The symbol points the wrong way: "at most" means this big or smaller.', gt: '"At most" was read as >: it means this big or smaller.' },
@@ -257,7 +257,9 @@
     var route2 = null;
     if (a.coef < 0) {
       var kk = -a.coef, mm = a.rhs;
-      route2 = ['0 ' + S[sym] + ' ' + mm + ' + ' + kk + 'x', (-mm) + ' ' + S[sym] + ' ' + kk + 'x', ftex(F(-mm, kk)) + ' ' + S[sym] + ' x', 'x ' + S[a.sym] + ' ' + ftex(a.value)];
+      // the x term is written with coefTex (never "1x"), "0 +" is left out when the constant is 0, and a line that repeats the one before is dropped
+      var r2 = ['0 ' + S[sym] + ' ' + (mm === 0 ? '' : mm + ' + ') + coefTex(kk), (-mm) + ' ' + S[sym] + ' ' + coefTex(kk), ftex(F(-mm, kk)) + ' ' + S[sym] + ' x', 'x ' + S[a.sym] + ' ' + ftex(a.value)];
+      route2 = r2.filter(function (l, i) { return i === 0 || l !== r2[i - 1]; });
     }
     return { lines: lines, route2: route2 };
   }
