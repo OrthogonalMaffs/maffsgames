@@ -108,6 +108,16 @@ a.back-link:hover{color:var(--text)}
 /* The graph (stages 5 and 6): one plot above the controls, taps read on it, every part also a button. */
 .plotbox{width:100%;max-width:min(520px,max(240px,calc(100vh - 380px)));margin:0 auto;touch-action:manipulation}
 .plotbox:empty{display:none}
+/* Stages 5 and 6 on a wide screen: the graph on the left, the words, buttons and feedback on the right, as the examples are. */
+@media (min-width:900px) and (min-height:480px){
+  .qcard:has(.plotbox .maffs-plot){display:grid;grid-template-columns:minmax(0,min(54%,calc(100vh - 150px))) minmax(0,1fr);grid-template-areas:"plot ask" "plot note" "plot work" "plot fb";grid-template-rows:auto auto auto 1fr;column-gap:1.4rem;row-gap:.4rem;align-items:start}
+  .qcard:has(.plotbox .maffs-plot) #qarea{display:contents}
+  .qcard:has(.plotbox .maffs-plot) #ask{grid-area:ask;align-self:end}
+  .qcard:has(.plotbox .maffs-plot) #stepNote{grid-area:note}
+  .qcard:has(.plotbox .maffs-plot) #plotHolder{grid-area:plot;max-width:none;margin:0}
+  .qcard:has(.plotbox .maffs-plot) #work{grid-area:work;padding-top:.3rem}
+  .qcard:has(.plotbox .maffs-plot) #feedback{grid-area:fb}
+}
 .plotbox .maffs-plot{cursor:crosshair;margin-top:.5rem}
 /* the lines the student draws: plain and faint until they are chosen solid or dashed; red or green once checked, with a cross or a tick */
 .plotbox .maffs-plot-seg[data-segment="U"],.plotbox .maffs-plot-seg[data-segment^="F"]{opacity:.5}
@@ -143,6 +153,8 @@ a.back-link:hover{color:var(--text)}
 /* Worked example */
 .ex-line{font-size:1rem;line-height:1.5;text-align:center;margin:.15rem 0}
 .ex-steps{min-height:5rem}
+@media (max-width:600px){.ex-steps .ex-folded{display:none}}
+@media (max-width:600px) and (max-height:620px){.ex-fig .plotbox{max-width:215px}.ex-line{font-size:.92rem;line-height:1.35}body.accessible .ex-line{line-height:1.5;font-size:.88rem;letter-spacing:.06em;word-spacing:.1em}}
 
 .fb{border-radius:12px;padding:.55rem .7rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.45rem}
 /* Right and wrong are a symbol and a word in the text colour, never green or red. */
@@ -153,6 +165,9 @@ a.back-link:hover{color:var(--text)}
 .fb-work{display:flex;flex-direction:column;gap:.1rem;align-items:center}
 .fb-work .w{font-size:1.05rem;text-align:center}
 .fb-cap{font-size:.8rem;color:var(--muted);text-align:center}
+.fb-work .w .fb-cap,.fb-work .w .tst{display:block}
+.fb-work .w .fb-cap{margin-top:.1rem}
+.fb-work .w .tst{margin-bottom:.35rem}
 .fb-next{display:flex;justify-content:center}
 .feedback:empty{display:none}
 .results{text-align:center;padding:1rem 0}
@@ -793,7 +808,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       };
       steps = [tapStep(0, [[1, 0], [1, 3]], 'Every point on x = 1 has an x of 1, so the line goes up and down through 1 on the x-axis.'),
         choose(0, 'Dashed', '> leaves the points on the line out.'),
-        tapStep(1, [[0, 5], [5, 0]], 'Pick an x, work out y, tap that point: x = 0 gives y = 5, and x = 5 gives y = 0.'),
+        Object.assign(tapStep(1, [[0, 5], [5, 0]], 'Pick an x, work out y, tap that point: x = 0 gives y = 5, and x = 5 gives y = 0.'), { fold: true }),
         choose(1, 'Solid', '\u2264 keeps the points on the line in.'),
         { h: ln('<b>Tap the part where both are true.</b> Test (2, 1), a point in one part: is 2 > 1? Yes. Is 2 + 1 \u2264 5? Yes. So that part is R.'),
           run: function () { drawLetters(); P.plot.shade('SEL', regionOf(it.answer.region).poly, { tone: 1, pattern: 'dots' }); showR(true); } }];
@@ -818,7 +833,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function nextExample() {
     if (exShown >= exSteps.length) return;
-    var st = exSteps[exShown++], d = document.createElement('div'); d.innerHTML = st.h; $('exSteps').appendChild(d.firstChild);
+    var st = exSteps[exShown++], d = document.createElement('div'); d.innerHTML = st.h;
+    // On a phone the steps already done fold away when the next line starts, so the picture, the step and the button share the screen.
+    if (st.fold || (stage === 5 && exShown > 1)) Array.prototype.forEach.call($('exSteps').children, function (c) { c.classList.add('ex-folded'); });
+    $('exSteps').appendChild(d.firstChild);
     if (st.run) st.run();
     if (exShown >= exSteps.length) $('exNext').textContent = 'Start the questions';
   }
@@ -1007,6 +1025,29 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     GL.items.forEach(function (it) { if (it !== skip && it.placed) out.push(relRect(it.el, root)); });
     return out;
   }
+  // The question's lines as pixel segments in the plot's own box, for keeping a region letter off them.
+  function glLineSegs(zf) {
+    var out = [];
+    if (!Q || Q.kind !== 'region' || !Q.lines) return out;
+    Q.lines.forEach(function (L) {
+      var e = lineEnds(L, Q.win), a = e.length === 2 && glToPx(e[0][0], e[0][1]), b = e.length === 2 && glToPx(e[1][0], e[1][1]);
+      if (a && b) out.push([a, b]);
+    });
+    return out;
+  }
+  // How many of the segments run through the rectangle (grown by a couple of px, the line's own width).
+  function segHits(rect, segs) {
+    var n = 0, g = 3;
+    segs.forEach(function (sg) {
+      var len = Math.hypot(sg[1][0] - sg[0][0], sg[1][1] - sg[0][1]), steps = Math.max(2, Math.ceil(len / 2)), hit = false;
+      for (var i = 0; i <= steps && !hit; i++) {
+        var t = i / steps, x = sg[0][0] + (sg[1][0] - sg[0][0]) * t, y = sg[0][1] + (sg[1][1] - sg[0][1]) * t;
+        if (x > rect.l - g && x < rect.r + g && y > rect.t - g && y < rect.b + g) hit = true;
+      }
+      if (hit) n++;
+    });
+    return n;
+  }
   function glPlace() {
     if (!GL || !P) return;
     var root = P.root.getBoundingClientRect(), st = P.plot.state(), vb = st.viewBox, bx = st.box;
@@ -1015,8 +1056,33 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     // Bounding boxes are in screen px, a style's left and top in the page's own px: they differ by the large-screen layer's zoom.
     var zf = root.width / (P.root.offsetWidth || root.width);
     GL.items.forEach(function (it) { it.placed = false; });
+    var segs = glLineSegs(zf);
     GL.items.forEach(function (it) {
       var el = it.el, w = el.offsetWidth * zf, h = el.offsetHeight * zf, obst = glObstacles(it), cands = [], best = null, bestScore = 1e9, i;
+      // A region letter keeps clear of every line: in a thin region it is moved, then made smaller, as far as it stays readable.
+      if (it.kind === 'at' && segs.length) {
+        if (!it.baseSize) { it.baseSize = parseFloat(getComputedStyle(el).fontSize) || 23; el.style.fontSize = ''; }
+        var scales = [1, .85, .72, .6, .5], si2, bestAt = null;
+        for (si2 = 0; si2 < scales.length; si2++) {
+          el.style.fontSize = (it.baseSize * scales[si2]) + 'px';
+          var w2 = el.offsetWidth * zf, h2 = el.offsetHeight * zf, c0 = glToPx(it.x, it.y), found = null, fs = 1e9;
+          if (!c0) break;
+          [[0, 0], [0, -6], [0, 6], [-6, 0], [6, 0], [-6, -6], [6, -6], [-6, 6], [6, 6], [0, -14], [0, 14], [-14, 0], [14, 0], [-14, -14], [14, -14], [-14, 14], [14, 14], [0, -28], [0, 28], [-28, 0], [28, 0]].forEach(function (o) {
+            var cx = c0[0] + o[0] * zf, cy = c0[1] + o[1] * zf, rc = { l: cx - w2 / 2, t: cy - h2 / 2, r: cx + w2 / 2, b: cy + h2 / 2 };
+            var sc = segHits(rc, segs) * 100 + (rc.l < box.l || rc.r > box.r || rc.t < box.t || rc.b > box.b ? 1000 : 0);
+            obst.forEach(function (ob) { if (rectsHit(rc, ob)) sc += 10; });
+            sc += Math.hypot(o[0], o[1]) * .01;
+            if (sc < fs) { fs = sc; found = { cx: cx, cy: cy }; }
+          });
+          if (found && (!bestAt || fs < bestAt.sc)) bestAt = { sc: fs, cx: found.cx, cy: found.cy, size: it.baseSize * scales[si2] };
+          if (found && fs < 10) break;
+        }
+        if (bestAt) {
+          el.style.fontSize = bestAt.size + 'px';
+          el.style.left = bestAt.cx / zf + 'px'; el.style.top = bestAt.cy / zf + 'px'; it.placed = true;
+        }
+        return;
+      }
       if (it.kind === 'at') {
         var c = glToPx(it.x, it.y);
         if (!c) return;
@@ -1091,7 +1157,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var kind = stepKind(Q, si), work = $('work');
     work.innerHTML = '';
     var total = stepsOf(Q).length, many = total > 1;
-    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality', 'all three') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality', 'both') : STEP_NOTE[kind]);
+    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality is true', 'all three are true') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality is true', 'both are true') : STEP_NOTE[kind]);
     if (kind === 'read') {
       var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
       MaffsInequalityLine.create(lh, { min: Q.window[0], max: Q.window[1], step: 1, mode: 'show', ineq: Q.answer.ineq, aria: 'Number line: read the inequality it shows' });
