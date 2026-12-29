@@ -88,7 +88,8 @@ The one rerun (CI-IMAGE, 14 Dec 2026): when the run being waited on (a PR's Gate
 red and EVERY failed or cancelled job (the Gate and "Every mode passed" aside) died in "Set up job", "Initialize containers" or the
 pinned pip install (the first step of the job that did not succeed is one of them, so no check step started), or in "Run
 actions/checkout@v4" when that step was CANCELLED (CHECKOUT-STALL, 27 Dec 2026: a hung checkout stopped at the job limit; a
-checkout that FAILED can be the PR's own doing and stays red), and the run is on
+checkout that FAILED can be the PR's own doing and stays red), or in the checkout's second try when the job's log says it
+timed out (GATE-CHECKOUT-TIMEOUT, 29 Dec 2026), and the run is on
 run_attempt 1, the failed jobs are re-run once (POST actions/runs/<id>/rerun-failed-jobs), "flake: re-ran <jobs> on run <id> (died in
 <step>)" is printed, and the wait goes on. The same when the first step that did not succeed is an artifact upload ("Save this group's
 timings", "Upload the full report", FLAKE-UPLOAD): every step before it, the checks included, passed. Any other failure, or a second start-up failure, is red as before. A refused request (403, the
@@ -136,6 +137,7 @@ import argparse
 import base64
 import calendar
 import json
+import os
 import re
 import subprocess
 import sys
@@ -930,7 +932,12 @@ def smart_fresh(api, pr, waived=False):
 
 PIP_STEP = "Python packages (pinned, requirements-ci.txt)"
 CHECKOUT_STEP = "Run actions/checkout@v4"   # the name GitHub gives an unnamed `uses:` step, as every workflow here writes it
-STARTUP_STEPS = ("Set up job", "Initialize containers", CHECKOUT_STEP, PIP_STEP)
+# GATE-CHECKOUT-TIMEOUT (29 Dec 2026): every checkout in the workflows has its own step limit and one retry under this name.
+# The first try never shows as failed (continue-on-error). The second FAILS either because it timed out too, which is GitHub's
+# fault, or for the PR's own reasons; only the job's log says which, so the log is read (timed_out()).
+SECOND_CHECKOUT_STEP = "Checkout, second try (GATE-CHECKOUT-TIMEOUT)"
+TIMED_OUT_LINE = "The action '%s' has timed out after " % SECOND_CHECKOUT_STEP     # the runner's own words (StepsRunner.cs)
+STARTUP_STEPS = ("Set up job", "Initialize containers", CHECKOUT_STEP, SECOND_CHECKOUT_STEP, PIP_STEP)
 # FLAKE-UPLOAD (16 Dec 2026): the workflows' actions/upload-artifact steps (check-site.yml, phone-fit-full.yml), by the name the
 # workflow gives them. A job whose first unsuccessful step is one of these ran every check before it and passed: its upload
 # timed out, which says nothing about the page, so it is re-run once like a start-up death.
@@ -942,10 +949,24 @@ RERUN_GRACE_POLLS = 4   # polls to wait for GitHub to show the new attempt befor
 _ENDED_RED = re.compile(r" is (failure|cancelled|timed_out|action_required|startup_failure|stale)$")
 
 
-def startup_failure(api, run_id, jobs_of=None):
+def job_log(job_id, sleep=time.sleep):
+    """The plain-text log of a job, or "" if GitHub will not give it (the run then stays red)."""
+    for wait in RETRY_BACKOFF_S + (None,):
+        p = subprocess.run(["gh", "api", "%s/actions/jobs/%s/logs" % (R, job_id)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        if p.returncode == 0:
+            return p.stdout
+        if wait is None or _HTTP4.search(p.stderr or ""):
+            return ""
+        sleep(wait)
+    return ""
+
+
+def startup_failure(api, run_id, jobs_of=None, log_of=None):
     """-> (names of the failed jobs, the steps they died in), or None. Only when every failed or cancelled job (the
     aggregate jobs excepted) has a step list whose first step that did not succeed is one of STARTUP_STEPS (the steps after
-    it did not run, so no check started; CHECKOUT_STEP only when cancelled, never when it failed) or UPLOAD_STEPS (every step before it, the checks, succeeded). A failed job with no step list, or that died in any other step, gives None."""
+    it did not run, so no check started; CHECKOUT_STEP only when cancelled, never when it failed; SECOND_CHECKOUT_STEP when
+    cancelled, or failed with the runner's timeout line in the job's log) or UPLOAD_STEPS (every step before it, the checks, succeeded). A failed job with no step list, or that died in any other step, gives None."""
     jobs = (jobs_of or run_jobs)(api, run_id)
     failed = [j for j in jobs if j.get("status") == "completed" and j.get("conclusion") not in JOB_OK
               and j.get("name") not in AGGREGATES]
@@ -958,9 +979,35 @@ def startup_failure(api, run_id, jobs_of=None):
             return None
         if bad.get("name") == CHECKOUT_STEP and bad.get("conclusion") != "cancelled":
             return None    # a checkout that failed, not hung: a bad ref is the PR's to fix
+        if (bad.get("name") == SECOND_CHECKOUT_STEP and bad.get("conclusion") != "cancelled"
+                and TIMED_OUT_LINE not in (log_of or job_log)(j.get("id"))):
+            return None    # both tries failed for a reason that was not the clock: the PR's to fix
         names.append(j["name"])
         steps.append(bad["name"])
     return names, sorted(set(steps))
+
+
+def checkout_faults(files=None):
+    """-> every workflow checkout that is not the guarded pair: a first try with a step limit and continue-on-error, then
+    SECOND_CHECKOUT_STEP, run only if the first failed, with the same limit and the same `with:` block."""
+    if files is None:
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows")
+        files = {}
+        for n in sorted(os.listdir(d)):
+            with open(os.path.join(d, n), encoding="utf-8") as fh:
+                files[n] = fh.read()
+    pair = re.compile(
+        r"^( +)- uses: actions/checkout@v4\n\1  id: checkout\n\1  timeout-minutes: (\d+)\n\1  continue-on-error: true\n"
+        r"((?:\1  with:\n(?:\1    .*\n)+)?)"
+        r"\1- name: %s\n\1  if: steps\.checkout\.outcome == 'failure'\n\1  uses: actions/checkout@v4\n"
+        r"\1  timeout-minutes: \2\n\3(?!\1  )" % re.escape(SECOND_CHECKOUT_STEP), re.M)
+    out = []
+    for name, text in files.items():
+        uses = len(re.findall(r"uses: actions/checkout@", text))
+        good = 2 * len(pair.findall(text if text.endswith("\n") else text + "\n"))
+        if uses != good:
+            out.append("%s: %d checkout step(s), %d in the guarded pair" % (name, uses, good))
+    return out
 
 
 class Rerunner:
@@ -2613,6 +2660,8 @@ def _sjob(name, died=None, ok=False, how=None):
     """A finished job. `died`: the step it stopped in (cancelled at a start-up step, failed in any other); the steps before it
     succeeded and the ones after it were skipped, as GitHub records them. ok: every step succeeded."""
     order = ["Set up job", "Initialize containers", "Run actions/checkout@v4", PIP_STEP, name]
+    if died == SECOND_CHECKOUT_STEP:   # the step exists only in the runs that reach it
+        order.insert(3, SECOND_CHECKOUT_STEP)
     steps, hit = [], False
     for i, st in enumerate(order, 1):
         if ok:
@@ -2716,6 +2765,26 @@ def rerun_cases(startup=None, first_only=True):
     v, posts, said = run_decide([_ujob("Content verifiers 7", up), GATE_JOB], run=dict(RRUN, conclusion="failure", run_attempt=2))
     case("FLAKE-UPLOAD: a second upload failure (run_attempt 2) is red, and nothing is re-run",
          v == [None] and not posts, "%s %s" % (v, posts), ("attempt",))
+    # GATE-CHECKOUT-TIMEOUT: the second try failed. The log tells a timed-out checkout from one the PR broke.
+    two = [dict(_sjob("Plan", SECOND_CHECKOUT_STEP, how="failure"), id=7), GATE_JOB]
+    for said_log, want, what in (("##[error]" + TIMED_OUT_LINE + "2 minutes.\n", ("Plan",), "a second checkout that timed out is start-up"),
+                                 ("##[error]fatal: couldn't find remote ref refs/heads/gone\n", None, "a second checkout that failed for its own reason is not"),
+                                 ("", None, "a second checkout whose log cannot be read is not")):
+        got = startup_failure(None, 1, lambda a, r: two, lambda jid: said_log if jid == 7 else "")
+        case("GATE-CHECKOUT-TIMEOUT: " + what, (got and tuple(got[0])) == want, str(got))
+    case("GATE-CHECKOUT-TIMEOUT: a second checkout cancelled at the job's limit is start-up, no log needed",
+         startup_failure(None, 1, lambda a, r: [_sjob("Plan", SECOND_CHECKOUT_STEP), GATE_JOB], lambda jid: "") is not None, "")
+    # every checkout in the workflows has the limit, the retry and the same inputs: the shared layer, held here
+    case("GATE-CHECKOUT-TIMEOUT: every workflow checkout has a step limit and the one retry",
+         not checkout_faults(), "; ".join(checkout_faults()))
+    good = ("      - uses: actions/checkout@v4\n        id: checkout\n        timeout-minutes: 2\n        continue-on-error: true\n"
+            "      - name: %s\n        if: steps.checkout.outcome == 'failure'\n        uses: actions/checkout@v4\n"
+            "        timeout-minutes: 2\n" % SECOND_CHECKOUT_STEP)
+    case("GATE-CHECKOUT-TIMEOUT: the right shape passes", not checkout_faults({"w.yml": good}), str(checkout_faults({"w.yml": good})))
+    for label, bad_text in (("a bare checkout", "      - uses: actions/checkout@v4\n"),
+                            ("no retry", good.split("      - name:")[0]),
+                            ("a retry with other inputs", good + "        with:\n          ref: other\n")):
+        case("GATE-CHECKOUT-TIMEOUT: PLANT: %s fails" % label, bool(checkout_faults({"w.yml": bad_text})), "not refused")
     hung = [_sjob("Plan", CHECKOUT_STEP), GATE_JOB]
     v, posts, said = run_decide(hung, run=dict(RRUN, conclusion="failure"))
     case("CHECKOUT-STALL: a job cancelled in checkout is re-run once, and waited on",

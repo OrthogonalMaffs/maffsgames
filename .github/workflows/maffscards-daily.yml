@@ -50,6 +50,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        id: checkout
+        timeout-minutes: 2
+        continue-on-error: true
+        with:
+          ref: main
+      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
+        if: steps.checkout.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 2
         with:
           ref: main
       - uses: actions/setup-python@v5

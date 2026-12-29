@@ -22,6 +22,11 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 **#1351:** head still 4abd4095; the 12:30 and 12:45 stops stand. **Other open PRs:** #1350 (cover art, Codex) and #1162 are not Shared. **Lane questions:** none else since 12:45. Nothing waits on Jon.
 
+## 2026-12-29 cloud: GATE-CHECKOUT-TIMEOUT's PR is up (main stalled on a checkout again); wording for AGENTS.md (home, HOME-NIGHT item 5)
+
+NIGHT-FLAKE: main run 52517767299 (63636a6) re-run once. The checkout "succeeded" after 18 minutes 20 seconds and Tiers 1 + 2 shard 4/4 was cancelled a minute into a two-minute check. This meets "unless main goes red on the checkout again".
+Suggested for AGENTS.md, in place of "a checkout that hung and was cancelled": "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)".
+
 ## 2026-12-29 Project Claude: 12:45. #1351: stop at 4abd4095, five more points from its screenshots and page
 
 Adds to the 12:30 entry below (its Firefox point stands). Do both in one push. All in `games/bigger-bit/index.html` and its verifier.
