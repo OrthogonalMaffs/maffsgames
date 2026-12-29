@@ -23,9 +23,16 @@ The bank is read from the live page, then:
     three, so no question is padded; then every item is drawn with SEEDS seeded draws and the four
     buttons read back: four, all different, the key once, every one on the line, each showing its
     own value.
-  Moving on (canon 7.6), for Place It, Order Them and Calculate: a right answer shows "Correct!",
-    mounts no Next and moves on by itself after RIGHT_ADVANCE_MS (1000); a wrong answer shows the
-    answer and MaffsNext's Next, stays put, and moves on once when Next is pressed.
+  Moving on (canon 7.6), for Place It, Order Them and Calculate: a right answer shows "Correct!" and
+    its reason, and waits on MaffsNext's Next (floor RIGHT_FLOOR_MS, 600); a wrong answer shows the
+    answer and Next, stays put, and moves on once when Next is pressed.
+  Reasons (SR-36, FEEDBACK-TEACHES, 29 Dec 2026), each worked out here: Place It, at every position
+    for every target, "T is |T| to the left/right of 0." (0: the middle), after "Negative/Positive
+    numbers are ..." when the marker is on T's mirror image; Order Them, every item ordered right
+    (the rule and the chain "a < b < c < d"), reversed and with each neighbouring pair swapped (the
+    first pair out of order named: "Y is smaller than X: ..."); Calculate, every item with the key
+    and every wrong answer it can offer picked, the move ("From S, move V right to reach A."),
+    after the wrong-way or wrong-side slip when the pick is that one.
   The helper, in the page: snapped placements match exactly (0.1 + 0.2 counts as 0.3; 0 and 1 do
     not count as 0.5; nothing placed is false); any other mode ('continuous') throws "must snap (canon
     §7.1.2)": the mode was removed on Jon's ruling on audit DD F4 (5 Oct 2026).
@@ -81,7 +88,7 @@ POSITIONS = [F(k, 2) for k in range(2 * LO, 2 * HI + 1)]
 PHONES = [(320, 568), (375, 667), (390, 844)]
 MARGIN = 8   # px between Confirm, the feedback or Next and the fold (the footer's top), every phone (FONT-FIT, Jon 10 Oct 2026)
 SEEDS = range(1, 41)   # seeded draws of each Calculate item's options
-RIGHT_ADVANCE_MS = 1000
+RIGHT_FLOOR_MS = 600   # a right answer's Next floor (SR-36: it shows a reason, so it waits for Next; canon 7.6)
 HELPER = 'schools/assets/number-line.js'
 PAGE = 'games/%s/index.html' % SLUG
 EXACT_RULE = 'return Math.abs(opts.placed - opts.target) < EPS;'
@@ -93,12 +100,22 @@ PAGE_PLANTS = [
     ('Calculate wrongs kept to -12..12 (an option at 11)',
      'w !== correct && w >= LINE_MIN && w <= LINE_MAX);',
      'w !== correct && w >= -12 && w <= 12);'),
-    ('a right answer waits (no advance)',
-     'if (correct) MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);\n  else MaffsNext.wrong(',
-     'if (correct) { /* planted: waits */ }\n  else MaffsNext.wrong('),
+    ('a right answer moves on by itself (no Next)',
+     'if (correct) MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, floorMs: RIGHT_FLOOR_MS });',
+     'if (correct) MaffsLock.timer(nextQuestion, 1000);'),
     ('a wrong answer moves on by itself (no Next)',
      'else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion });',
-     'else MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);'),
+     'else MaffsLock.timer(nextQuestion, 1000);'),
+    # SR-36 (FEEDBACK-TEACHES): the reasons, each recomputed here.
+    ('Place It: the distance from 0 one out',
+     "`${formatNum(target)} is ${formatNum(Math.abs(target))} to the",
+     "`${formatNum(target)} is ${formatNum(Math.abs(target) + 1)} to the"),
+    ('Calculate: the wrong-way slip named on any pick',
+     'if (selected === (add ? data.start - data.val : data.start + data.val))',
+     'if (selected !== data.answer)'),
+    ('Order Them: the pair out of order named the wrong way round',
+     ": `${formatNum(y)} is smaller than ${formatNum(x)}: it is further left on the line.`];",
+     ": `${formatNum(x)} is smaller than ${formatNum(y)}: it is further left on the line.`];"),
     # NNL-PHONE-NEXT (9 Dec 2026): a wrong answer hides the spent controls, so Next fits a phone.
     ("Order Them's spent controls left on screen after a wrong answer",
      '#orderArea.answered-wrong #sourceZone,#orderArea.answered-wrong .check-row{display:none}\n', ''),
@@ -165,9 +182,12 @@ def check_bank(rep, bank, verbose=False):
 JS_LOAD = '''(t) => { questions = [{type: 'place', data: t}]; qIndex = 0; showQuestion(); }'''
 JS_X = '''(v) => { const s = document.getElementById('placeNL').getBoundingClientRect();
   return [s.left + valueToX(v) / 680 * s.width, s.top + s.height / 2]; }'''
+# The feedback bar: its mark line (.fb-mark) and, under it, the reason's lines (.fb-why; SR-36, FEEDBACK-TEACHES).
+JS_FB = '''feedback: ((document.querySelector('#feedbackBar .fb-mark') || {}).textContent || '').trim(),
+  why: [...document.querySelectorAll('#feedbackBar .fb-why')].map(d => d.textContent)'''
 JS_STATE = '''() => ({placed: placedValue,
   readout: (document.querySelector('#placeReadout b') || {}).textContent || null,
-  feedback: document.getElementById('feedbackBar').textContent.trim()})'''
+  ''' + JS_FB + '''})'''
 JS_HELPER = '''() => {
   const pc = (p, t) => MaffsNumberLine.placementCorrect({placed: p, target: t, mode: 'snapped'});
   const out = {cases: [[0.5, 0.5, pc(0.5, 0.5)], [0, 0.5, pc(0, 0.5)], [1, 0.5, pc(1, 0.5)],
@@ -186,7 +206,7 @@ JS_TICKS = '''() => [...document.querySelectorAll('#calcNL .nl-tick-label, #calc
 JS_OPTIONS = '''() => [...document.querySelectorAll('#calcOptions .calc-option')]
   .map(b => ({val: b.dataset.value, text: b.textContent}))'''
 JS_NEXT_STATE = '''() => ({q: qIndex, next: document.querySelectorAll('#gameScreen .maffs-next').length,
-  feedback: document.getElementById('feedbackBar').textContent.trim(),
+  ''' + JS_FB + ''',
   shown: document.getElementById('feedbackBar').classList.contains('show')})'''
 # Answer the question on screen right (ok) or wrong, by the game's own controls.
 JS_ANSWER = '''(ok) => { const q = questions[qIndex];
@@ -243,6 +263,79 @@ def close(browser, page):
     browser.close()
 
 
+# SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): the reason under every mark, worked out here from the question's numbers.
+def why_place(placed, target):
+    t, p = F(target), F(placed)
+    where = '0 is in the middle of the line.' if t == 0 else '%s is %s to the %s of 0.' % (
+        fmt(t), fmt(abs(t)), 'left' if t < 0 else 'right')
+    if p != t and t != 0 and p == -t:
+        return ['Negative numbers are left of 0; you placed it on the right.' if t < 0
+                else 'Positive numbers are right of 0; you placed it on the left.', where]
+    return [where]
+
+
+def why_order(user, answer):
+    order = sorted(F(str(x)) for x in answer)
+    chain = 'The further left on the line, the smaller: %s.' % ' < '.join(fmt(x) for x in order)
+    u = [F(str(x)) for x in user]
+    if u == order:
+        return [chain]
+    for x, y in zip(u, u[1:]):
+        if x > y:
+            if x < 0 and y < 0:
+                return ['%s is smaller than %s: it is further left of 0, even though %s is more than %s.'
+                        % (fmt(y), fmt(x), fmt(-y), fmt(-x))]
+            return ['%s is smaller than %s: it is further left on the line.' % (fmt(y), fmt(x))]
+    return [chain]
+
+
+def why_calc(picked, q):
+    s, v, add = F(str(q['start'])), F(str(q['val'])), q['op'] == 'add'
+    a = s + v if add else s - v
+    p = F(str(picked))
+    move = 'From %s, move %s %s to reach %s.' % (fmt(s), fmt(v), 'right' if add else 'left', fmt(a))
+    if p == a:
+        return [move]
+    if p == (s - v if add else s + v):
+        return ['That moves the wrong way: adding moves right, subtracting moves left.', move]
+    if a != 0 and p == -a:
+        return ['Right distance from 0, wrong side: %s is %s of 0.' % (fmt(a), 'left' if a < 0 else 'right'), move]
+    return [move]
+
+
+JS_ORDER = '''(want) => { want.forEach(v => [...document.querySelectorAll('#sourceZone .order-tile')]
+  .find(t => parseFloat(t.dataset.value) === v).click()); document.getElementById('orderCheck').click(); }'''
+JS_PICK = '''(v) => [...document.querySelectorAll('#calcOptions .calc-option')].find(b => parseFloat(b.dataset.value) === v).click()'''
+# A Calculate item served with these four options exactly (the key and up to three wrongs), so every wrong pick can be read.
+JS_LOAD_CALC = '''(a) => { const [q, opts] = a; const real = shuffle; shuffle = (xs) => xs.includes(q.answer) ? opts.slice() : real(xs);
+  try { questions = [{type: 'calc', data: q}, {type: 'calc', data: q}]; qIndex = 0; showQuestion(); } finally { shuffle = real; } }'''
+
+
+def reasons_pass(rep, page, bank):
+    """Order Them: every item ordered right, reversed and with each neighbouring pair swapped; Calculate: every item
+    with the key and every wrong answer it can offer picked. Each reason is checked against the one worked out here."""
+    for i, q in enumerate(bank['ORDER'], 1):
+        key = q['answer']
+        tries = [key, key[::-1]] + [key[:j] + [key[j + 1], key[j]] + key[j + 2:] for j in range(len(key) - 1)]
+        for user in tries:
+            page.evaluate(JS_LOAD_Q, {'type': 'order', 'data': q})
+            page.evaluate(JS_ORDER, user)
+            st = page.evaluate(JS_NEXT_STATE)
+            if st['why'] != why_order(user, key):
+                rep.fail('Order Them %d' % i, 'reason', 'ordered %s: %r, expected %r' % (user, st['why'], why_order(user, key)))
+    for i, q in enumerate(bank['CALC'], 1):
+        pool = page.evaluate('(q) => calcWrongs(q)', q)
+        for pick in [q['answer']] + pool:
+            others = [w for w in pool if w != pick][:3 if pick == q['answer'] else 2]
+            opts = [q['answer']] + ([] if pick == q['answer'] else [pick]) + others
+            page.evaluate(JS_LOAD_CALC, [q, opts[:4]])
+            page.evaluate(JS_PICK, pick)
+            st = page.evaluate(JS_NEXT_STATE)
+            if st['why'] != why_calc(pick, q):
+                rep.fail('Calculate %d (%s %s %s)' % (i, q['start'], q['op'], q['val']), 'reason',
+                         'picked %s: %r, expected %r' % (pick, st['why'], why_calc(pick, q)))
+
+
 def desktop_pass(rep, page, targets, verbose):
     """Every target, a real click on every position, then Confirm. Returns the number of clicks."""
     clicks = 0
@@ -262,6 +355,8 @@ def desktop_pass(rep, page, targets, verbose):
             want = 'Correct!' if v == tf else 'You placed %s; %s is here.' % (fmt(v), fmt(tf))
             if st['feedback'] != want:
                 rep.fail(where, 'marking', 'the marker on %s shows %r, expected %r' % (fmt(v), st['feedback'], want))
+            elif st['why'] != why_place(v, tf):
+                rep.fail(where, 'reason', 'the marker on %s gives %r, expected %r' % (fmt(v), st['why'], why_place(v, tf)))
     if verbose:
         print('  %d clicks marked at 1000px' % clicks)
     return clicks
@@ -315,27 +410,32 @@ def calc_options_pass(rep, page, calc):
 
 
 def advance_pass(rep, page, bank):
-    """Canon 7.6 for each question type: a right answer moves on by itself, a wrong one waits on Next."""
-    got = page.evaluate('RIGHT_ADVANCE_MS')
-    if got != RIGHT_ADVANCE_MS:
-        rep.fail('moving on', 'right answer', 'RIGHT_ADVANCE_MS is %s, expected %d' % (got, RIGHT_ADVANCE_MS))
+    """Canon 7.6 for each question type: every answer now shows a reason (SR-36), so a right answer waits on Next too,
+    on a short floor; a wrong one waits on Next. Then every Order Them and Calculate reason (reasons_pass)."""
+    got = page.evaluate('RIGHT_FLOOR_MS')
+    if got != RIGHT_FLOOR_MS:
+        rep.fail('moving on', 'right answer', 'RIGHT_FLOOR_MS is %s, expected %d' % (got, RIGHT_FLOOR_MS))
     samples = (('place', bank['PLACE'][0]), ('order', bank['ORDER'][0]), ('calc', bank['CALC'][0]))
     for kind, data in samples:
         where = {'place': 'Place It', 'order': 'Order Them', 'calc': 'Calculate'}[kind]
-        # Right: "Correct!", no Next, and the second question arrives by itself.
+        # Right: "Correct!", its reason and Next; it stays put; Next moves on once.
         page.evaluate(JS_LOAD_Q, {'type': kind, 'data': data})
         page.evaluate(JS_ANSWER, True)
         st = page.evaluate(JS_NEXT_STATE)
-        if st['feedback'] != 'Correct!' or not st['shown']:
-            rep.fail(where, 'right answer', 'shows %r, expected "Correct!"' % st['feedback'])
-        if st['next']:
-            rep.fail(where, 'right answer', 'a Next control is mounted: a right answer must not wait (canon 7.6)')
-        if st['q'] != 0:
-            rep.fail(where, 'right answer', 'moved on before the feedback could be read')
-        try:
-            page.wait_for_function('qIndex === 1', timeout=RIGHT_ADVANCE_MS + 4000)
-        except Exception:
-            rep.fail(where, 'right answer', 'did not move on by itself within %d ms (canon 7.6)' % (RIGHT_ADVANCE_MS + 4000))
+        if st['feedback'] != 'Correct!' or not st['shown'] or not st['why']:
+            rep.fail(where, 'right answer', 'shows %r with reason %r, expected "Correct!" and a reason' % (st['feedback'], st['why']))
+        if kind == 'place' and st['why'] != why_place(data, data):
+            rep.fail(where, 'reason', 'a right answer gives %r, expected %r' % (st['why'], why_place(data, data)))
+        if st['next'] != 1:
+            rep.fail(where, 'right answer', '%d MaffsNext controls, expected 1: it shows a reason, so it waits (canon 7.6)' % st['next'])
+        page.wait_for_timeout(1500)
+        if page.evaluate('qIndex') != 0:
+            rep.fail(where, 'right answer', 'moved on by itself: its reason waits for Next (SR-36, canon 7.6)')
+        elif st['next'] == 1:
+            page.wait_for_timeout(RIGHT_FLOOR_MS)
+            page.click('#nextMount .maffs-next')
+            if page.evaluate('qIndex') != 1:
+                rep.fail(where, 'right answer', 'Next did not move on')
         # Wrong: the answer and Next; it stays put for longer than a right answer takes; Next moves on once.
         page.evaluate(JS_LOAD_Q, {'type': kind, 'data': data})
         page.evaluate(JS_ANSWER, False)
@@ -344,7 +444,7 @@ def advance_pass(rep, page, bank):
             rep.fail(where, 'wrong answer', 'shows %r, expected the answer' % st['feedback'])
         if st['next'] != 1:
             rep.fail(where, 'wrong answer', '%d MaffsNext controls, expected 1 (canon 7.6)' % st['next'])
-        page.wait_for_timeout(RIGHT_ADVANCE_MS + 500)
+        page.wait_for_timeout(1500)
         if page.evaluate('qIndex') != 0:
             rep.fail(where, 'wrong answer', 'moved on by itself: a wrong answer waits for Next (canon 7.6)')
         elif st['next'] == 1:
@@ -353,6 +453,7 @@ def advance_pass(rep, page, bank):
             if after['q'] != 1 or after['next'] or after['shown']:
                 rep.fail(where, 'wrong answer', 'Next left question %d, %d control(s), feedback %r'
                          % (after['q'] + 1, after['next'], after['feedback']))
+    reasons_pass(rep, page, bank)
 
 
 def keys_pass(rep, page):
