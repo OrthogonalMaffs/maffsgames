@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/ games/as-you-can-see/ games/y-so-steep/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/bigger-bit/ games/maffs-it-then-plot-it-bruv/ schools/assets/inequality-line.js games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/ games/as-you-can-see/ games/y-so-steep/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -188,6 +188,12 @@ NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 # Pages that read the pointer's position and may be zoomed all the same: each has a measured test under zoom in
 # POINTER_TESTS, run by this check. A page that reads the pointer and is not here is held at zoom 1 (rule e).
 POINTER_VERIFIED = {
+    "games/maffs-it-then-plot-it-bruv/index.html": "a tap is placed through the picture's own screen-to-graph matrix (getScreenCTM, which counts the page's zoom), so a "
+                                                    "press lands on the crossing under it at any zoom; measured by maffs_it_then_plot_pointer: presses on "
+                                                    "three crossings each place that crossing",
+    "games/bigger-bit/index.html": "both pointer reads are fractions of an element's own box (the number line's nearest(): clientX - rect.left over "
+                                   "rect.width; the graph tap: the same on the plot's root), so both are in screen px and zoom cancels; measured by "
+                                   "bigger_bit_pointer: presses on three ticks put an end on each, presses on each region's letter select that region",
     "games/bearing-blitz/index.html": "the needle's bearing is worked out from the pointer as a fraction of the canvas's own "
                                       "box (clientX - rect.left over rect.width), so both are in screen px and zoom cancels; "
                                       "measured by bearing_blitz_pointer: 8 clicks and a drag, each within 1 degree",
@@ -1148,7 +1154,75 @@ async def bearing_blitz_pointer(page):
     return out
 
 
-POINTER_TESTS = {"games/bearing-blitz/index.html": bearing_blitz_pointer}
+async def bigger_bit_pointer(page):
+    """Real mouse presses on the page's two pointer reads, at the page's zoom. The number line (Stage 2's draw question):
+    a press on a tick must put an end on that tick. The graph (Stage 5's region step): a press on a region's letter must
+    select that region. Where to press comes from Playwright's own boxes of the page's elements (screen px), never from the
+    page's arithmetic."""
+    out = []
+    await page.evaluate("() => { MaffsLock.timer = (fn) => setTimeout(fn, 20); }")      # the two-second hold after a right step
+    await page.evaluate("() => BB.ui.start(2)")
+    await page.evaluate("() => BB.ui.load(BB.gen.bank(2).find(i => i.kind === 'draw'))")
+    await page.wait_for_function("BB.ui.state() === 'asking'", timeout=8000)
+    await page.evaluate(QUIET_JS, [250, 5000, True])
+    lo, hi = await page.evaluate("[BB.ui.question().window[0], BB.ui.question().window[1]]")
+    for v in (lo + 2, (lo + hi) // 2, hi - 2):
+        tick = await page.locator('.maffs-ineqline-svg line[data-tick="%d"]' % v).bounding_box()
+        await page.evaluate("() => { const b = document.querySelector('[data-btn=clear]'); if (b) b.click(); }")
+        x, y = tick["x"] + tick["width"] / 2, tick["y"] + tick["height"] / 2
+        await page.mouse.click(x, y)
+        ends = await page.evaluate("() => [...document.querySelectorAll('.maffs-ineqline-end')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; })")
+        step_px = (await page.locator('.maffs-ineqline-svg').bounding_box())["width"] * (1 / (hi - lo)) * 0.8
+        if not any(abs(e - x) <= step_px * 0.25 for e in ends):
+            out.append("a press on the tick at %d (screen x %.0f) put the ends at %s" % (v, x, [round(e) for e in ends]))
+    await page.evaluate("() => BB.ui.start(5)")
+    await page.evaluate("() => BB.ui.load(BB.gen.bank(5).find(i => i.kind === 'region'))")
+    await page.wait_for_function("BB.ui.state() === 'asking'", timeout=8000)
+    for _ in range(12):
+        if await page.evaluate("BB.ui.step()") == "region":
+            break
+        await page.evaluate("() => BB.ui.answer(true)")
+        await page.wait_for_function("BB.ui.state() === 'asking'", timeout=8000)
+    await page.evaluate(QUIET_JS, [250, 5000, True])
+    letters = await page.evaluate("() => BB.ui.question().regions.map(r => r.letter)")
+    hit = 0
+    for L in letters:
+        lab = await page.locator('#plotHolder :text-is("%s")' % L).first.bounding_box(timeout=5000)
+        await page.mouse.click(lab["x"] + lab["width"] / 2, lab["y"] + lab["height"] / 2)
+        got = await page.evaluate("() => { const b = document.querySelector('.tgl[aria-pressed=true]'); return b ? b.dataset.letter : null; }")
+        hit += got == L
+    if hit < len(letters) - 1:
+        out.append("presses on the region letters %s selected the right region %d times" % (letters, hit))
+    return out
+
+
+async def maffs_it_then_plot_pointer(page):
+    """Real mouse presses on three crossings of the graph step, at the page's zoom: each must place exactly that crossing.
+    Where to press comes from Playwright's own box of the picture (screen px) and the plot's window; the page's tap code is
+    what is being measured."""
+    out = []
+    await page.evaluate("() => MPI.ui.load(1, 0, 1)")
+    await page.wait_for_function("MPI.ui.state() === 'asking' && !!MPI.ui.view()", timeout=8000)
+    await page.evaluate(QUIET_JS, [250, 5000, True])
+    win = (await page.evaluate("MPI.ui.question()"))["win"]
+    view = await page.evaluate("MPI.ui.view()")
+    svg = await page.locator("#figPlot svg").bounding_box()
+    bx, vb = view["box"], view["viewBox"]
+    for gx, gy in ((-3, -8), (3, -4), (4, -1)):
+        if not (win["x"][0] <= gx <= win["x"][1] and win["y"][0] <= gy <= win["y"][1]):
+            continue
+        px = svg["x"] + (bx[0] + (gx - win["x"][0]) / (win["x"][1] - win["x"][0]) * bx[2]) / vb[0] * svg["width"]
+        py = svg["y"] + (bx[1] + (win["y"][1] - gy) / (win["y"][1] - win["y"][0]) * bx[3]) / vb[1] * svg["height"]
+        await page.evaluate("() => MPI.ui.load(1, 0, 1)")
+        await page.mouse.click(px, py)
+        got = await page.evaluate("MPI.ui.placed()")
+        if [[round(a, 6) + 0.0 for a in p] for p in got] != [[float(gx), float(gy)]]:
+            out.append("a press on the crossing (%d, %d) at screen (%.0f, %.0f) placed %s" % (gx, gy, px, py, got))
+    return out
+
+
+POINTER_TESTS = {"games/bearing-blitz/index.html": bearing_blitz_pointer, "games/bigger-bit/index.html": bigger_bit_pointer,
+                 "games/maffs-it-then-plot-it-bruv/index.html": maffs_it_then_plot_pointer}
 
 
 # ---------------------------------------------------------------------------------------------------- the browser check

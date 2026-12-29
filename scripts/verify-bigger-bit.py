@@ -960,6 +960,32 @@ def check_game(page_edit=None, quick=False):
                     return pg.evaluate('BB.ui.state()')
                 if pts([6, 0]) != 'right' or pts([4, 0]) != 'wrong':
                     fails.append('game: y values for x + y = 5 (6 and 0 right; 4 and 0 wrong) were not marked as expected')
+            # Stage 1's symbol questions as shown: no ".." anywhere in the question, the letter set as maths, and once marked the
+            # right symbol stands where the ? was (in the stage's own right-answer class) with a spoken name.
+            names = {'lt': 'less than', 'gt': 'greater than', 'le': 'less than or equal to', 'ge': 'greater than or equal to'}
+            marks = {'lt': '<', 'gt': '>', 'le': '\u2264', 'ge': '\u2265'}
+            for key in pg.evaluate('BB.gen.bank(1).filter(i => i.kind === "symbol").map(i => i.key)'):
+                pg.evaluate('(k) => BB.ui.load(BB.gen.bank(1).find(i => i.key === k))', key)
+                pg.wait_for_function('BB.ui.state() === "asking"')
+                shown = pg.evaluate('document.getElementById("ask").innerText')
+                if '..' in shown or '. .' in shown:
+                    fails.append('game: stage 1 %s shows a double full stop: %r' % (key, shown))
+                if not pg.evaluate('!!document.querySelector("#ask .katex")') and pg.evaluate('!window.katex') is False:
+                    fails.append('game: stage 1 %s: the letter in the question is not set as maths: %r' % (key, shown))
+                if 'needs under' in shown:
+                    fails.append('game: stage 1 %s still says "needs under": %r' % (key, shown))
+                want = pg.evaluate('BB.ui.question().answer.sym')
+                pg.evaluate('(a) => BB.ui.submit(a)', {'sym': want})
+                slot = pg.evaluate('(() => { const e = document.querySelector("#work .qslot"); return e ? [e.textContent, e.getAttribute("aria-label"), e.classList.contains("is-answer")] : null; })()')
+                if slot != [marks[want], names[want], True]:
+                    fails.append('game: stage 1 %s marked right left the question showing %r (wanted %s, %r, in the answer class)' % (key, slot, marks[want], names[want]))
+                pg.wait_for_function('BB.ui.state() !== "right"', timeout=5000)
+            pg.evaluate('() => BB.ui.load(BB.gen.bank(1).find(i => i.kind === "symbol"))')
+            pg.wait_for_function('BB.ui.state() === "asking"')
+            pg.evaluate('(a) => BB.ui.submit(a)', {'sym': 'lt' if pg.evaluate('BB.ui.question().answer.sym') != 'lt' else 'gt'})
+            slot = pg.evaluate('(document.querySelector("#work .qslot") || {}).textContent')
+            if slot not in ('<', '>', '\u2264', '\u2265') or slot != marks[pg.evaluate('BB.ui.question().answer.sym')]:
+                fails.append('game: stage 1 marked wrong left the question showing %r, not the right symbol' % slot)
             for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
                 for _ in range(400):
@@ -995,6 +1021,18 @@ def plant_game_marks_any_symbol(src):
     a = "ok = a.sym === Q.answer.sym && pairEq(a.value, Q.answer.value);"
     assert src.count(a) == 1
     return src.replace(a, "ok = pairEq(a.value, Q.answer.value);")
+
+
+def plant_game_double_stop(src):
+    a = ".replace(/\\.\\s*$/, '')"
+    assert src.count(a) == 1
+    return src.replace(a, "")
+
+
+def plant_game_slot_stays(src):
+    a = "slot.textContent = SYMS[Q.answer.sym][0];"
+    assert src.count(a) == 1
+    return src.replace(a, "")
 
 
 def plant_game_roots_unchecked(src):
@@ -1117,7 +1155,7 @@ def main():
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     if not args.no_selftest:
-        for plant in (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked):
+        for plant in (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays):
             hit = check_game(plant, quick=True)
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (plant.__name__, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))

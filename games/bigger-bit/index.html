@@ -70,6 +70,12 @@ a.back-link:hover{color:var(--text)}
 .sym{min-width:56px;min-height:48px;padding:.2rem .6rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:1.35rem;font-family:var(--font-num);cursor:pointer}
 .sym:hover:not(:disabled){border-color:var(--accent)}
 .sym:disabled{cursor:default}
+.qslot.is-answer{color:var(--accent);font-weight:700}
+/* Stage 1's symbol question has nothing drawn on it, so where the window has room it gets larger type and buttons. */
+@media (min-width:900px) and (min-height:600px){
+  .entry.s1{font-size:2.4rem;gap:.8rem}
+  .symbols.s1 .sym{min-width:96px;min-height:80px;font-size:2.2rem}
+}
 
 /* The answer row: x, a symbol slot and a number box. Slots are buttons: tap one, then a symbol. */
 .entry{display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font-size:1.3rem;font-family:var(--font-num)}
@@ -166,7 +172,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="331" data-need-aa="416" data-pointer="held"></script>
+<script src="/schools/assets/large-screen.js" data-need="331" data-need-aa="416" data-pointer="verified"></script>
 </head>
 <body>
 <div class="container">
@@ -437,7 +443,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function workLines(Q) {
     var out = [];
     if (Q.kind === 'symbol') {
-      out.push(tex('\\text{' + Q.stem + '}\\ \\Rightarrow\\ ' + Q.variable + ' ' + SYMTEX[Q.answer.sym] + ' ' + Q.n));
+      out.push(tex(stemTex(Q) + '\\ \\Rightarrow\\ ' + Q.variable + ' ' + SYMTEX[Q.answer.sym] + ' ' + Q.n));
     } else if (Q.kind === 'list') {
       out.push(texIneq(Q.ineq)); out.push(tex('\\text{whole numbers: }' + Q.answer.list.join(',\\ ')));
     } else if (Q.kind === 'read' || Q.kind === 'draw') {
@@ -498,6 +504,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   /* ---------- the worked example that opens each stage: the stage's easiest item, shown step by step ---------- */
   var exSteps = [], exShown = 0;
+  // A stem is plain text from the generator. It is shown without its closing full stop (the question adds its own) and with
+  // its letter set as maths, like the letter in the line below it.
+  function stemBits(it) {
+    var t = String(it.stem).replace(/\.\s*$/, ''), m = /^(.*\. Let )(\w)( be .*)$/.exec(t) || /^()(\w)( is .*)$/.exec(t);
+    return m ? [m[1], m[2], m[3]] : [t];
+  }
+  function stemHtml(it) { var b = stemBits(it); return b.length === 1 ? esc(b[0]) : esc(b[0]) + tex(b[1]) + esc(b[2]); }
+  function stemTex(it) { var b = stemBits(it); return b.length === 1 ? '\\text{' + b[0] + '}' : (b[0] ? '\\text{' + b[0] + '}' : '') + b[1] + '\\text{' + b[2] + '}'; }
   function exampleItem(n) {
     var b = G.bank(n);
     if (n === 1) return b.filter(function (i) { return i.kind === 'symbol'; })[0];
@@ -511,7 +525,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var it = exampleItem(n), steps = [], ask = '';
     Q = it;
     if (n === 1) {
-      ask = esc(it.stem) + '. Which symbol?';
+      ask = stemHtml(it) + '. Which symbol?';
       steps = ['<div class="ex-line">' + esc('"' + it.phrase.charAt(0).toUpperCase() + it.phrase.slice(1) + '" has a meaning: ' + SYM_REASON[it.answer.sym]) + '</div>',
         '<div class="ex-line">' + tex(it.variable + ' ' + { lt: '<', gt: '>', le: '\\le', ge: '\\ge' }[it.answer.sym] + ' ' + it.n) + '</div>'];
     } else if (n === 2) {
@@ -579,7 +593,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function renderStem() {
     var h;
-    if (Q.kind === 'symbol') h = esc(Q.stem) + '. Which symbol goes in?';
+    if (Q.kind === 'symbol') h = stemHtml(Q) + '. Which symbol goes in?';
     else if (Q.kind === 'list') h = 'List the whole numbers that satisfy ' + texIneq(Q.ineq);
     else if (Q.kind === 'read') h = 'Read the line and write the inequality it shows.';
     else if (Q.kind === 'draw') h = 'Draw ' + texIneq(Q.answer.ineq) + ' on the line.';
@@ -707,7 +721,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function symbolControl(mount) {
     var d = document.createElement('div'); d.className = 'symbols'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Choose the symbol');
     if (Q.kind === 'symbol') {
-      var pre = document.createElement('div'); pre.className = 'entry'; pre.innerHTML = '<span class="xv">' + esc(Q.variable) + '</span><span aria-hidden="true">?</span><span>' + Q.n + '</span>';
+      var pre = document.createElement('div'); pre.className = 'entry'; pre.innerHTML = '<span class="xv">' + esc(Q.variable) + '</span><span class="qslot" aria-hidden="true">?</span><span>' + Q.n + '</span>';
+      pre.classList.add('s1'); d.classList.add('s1');
       mount.appendChild(pre);
     }
     Q.options.forEach(function (s) {
@@ -950,6 +965,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else r = judge(kind, a);
     answered++;
     if (control && control.line) control.line.disable(true);
+    if (kind === 'sym') {     // the question shows its answer: the right symbol takes the place of the ?
+      var slot = $('work').querySelector('.qslot');
+      if (slot) { slot.textContent = SYMS[Q.answer.sym][0]; slot.classList.add('is-answer'); slot.removeAttribute('aria-hidden'); slot.setAttribute('role', 'img'); slot.setAttribute('aria-label', SYMS[Q.answer.sym][1]); }
+    }
     Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
     var fb = $('feedback');
     if (r.ok) {

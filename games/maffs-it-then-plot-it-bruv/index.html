@@ -189,7 +189,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="690" data-need-aa="1272" data-pointer="held"></script>
+<script src="/schools/assets/large-screen.js" data-need="690" data-need-aa="1272" data-pointer="verified"></script>
 </head>
 <body>
 <div class="container">
@@ -701,6 +701,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
       score: function () { return marks; },
       placed: function () { return placed.map(function (p) { return p.slice(); }); },
+      // Where the plot's window sits in its picture (viewBox units), so a test can work out where on the screen a crossing is.
+      view: function () { var st = plot && plot.state(); return st ? { box: st.box.slice(), viewBox: st.viewBox.slice() } : null; },
       start: function (n) { startStage(n); },
       // Put any bank item on screen at a step (for the verifier's sweep of every bank): no events, no score.
       load: function (n, idx, step) {

@@ -86,7 +86,7 @@
     ['A minibus holds', 'pupils', 'p', 'at least', 'ge'], ['A lift can carry', 'people', 'n', 'at most', 'le'],
     ['A club has', 'members', 'm', 'over', 'gt'], ['A bag holds', 'sweets', 's', 'fewer than', 'lt'],
     ['A tray carries', 'cups', 'c', 'no more than', 'le'], ['A class has', 'students', 'k', 'a minimum of', 'ge'],
-    ['A bus is allowed', 'children', 'b', 'up to', 'le'], ['A team needs', 'players', 'q', 'under', 'lt']];
+    ['A bus is allowed', 'children', 'b', 'up to', 'le'], ['A team has', 'players', 'q', 'under', 'lt']];
   var STAGE1_WHY = {
     ge: { gt: 'It includes the number itself, so it needs "or equal to": \u2265, not >.', le: 'The symbol points the wrong way: "at least" means this big or bigger.', lt: '"At least" was read as <: it means this big or bigger.' },
     le: { lt: 'It includes the number itself, so it needs "or equal to": \u2264, not <.', ge: 'The symbol points the wrong way: "at most" means this big or smaller.', gt: '"At most" was read as >: it means this big or smaller.' },

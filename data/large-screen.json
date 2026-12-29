@@ -2601,6 +2601,11 @@
    "thresholds": [
     [
      "height",
+     "ge",
+     600.0
+    ],
+    [
+     "height",
      "le",
      600.0
     ],
@@ -2608,6 +2613,11 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "width",
+     "ge",
+     900.0
     ],
     [
      "width",
@@ -2635,8 +2645,8 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1476,
+     1600
     ],
     "heights": [
      720
@@ -2660,7 +2670,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
-     "seed": 1,
+     "seed": 3,
      "window": [
       1280,
       720
@@ -2677,7 +2687,7 @@
      "tallest": {
       "what": "Next after an answer",
       "question": 3,
-      "seed": 1,
+      "seed": 3,
       "window": [
        1280,
        720
