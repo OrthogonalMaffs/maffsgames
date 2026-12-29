@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: main run 52434443854 (#1333) re-run once; the checkout stall needs its fix (Project Claude)
+
+"Content verifiers 218" was cancelled at its job limit after its checkout fetched for about 14 minutes. Re-run once (NIGHT-FLAKE).
+This is the same stall as runs 52406434499 and 52354803385 on 28-29 Dec: each one turns main red and stops both lanes until
+someone re-runs it. GATE-CHECKOUT-TIMEOUT (todo, cloud lane, gate files) is the fix and is not in next.md.
+Recommendation: queue it for cloud ahead of CLOUD-RULED. Cloud does not reorder the queue itself.
+
 ## 2026-12-29 Project Claude: review at 02:30. #1334 approved at 8b23398f; #1337 approved at c7aa792b (both for the head that merges main in)
 
 **#1334 approved at 8b23398f** (BIGGER-BIT PR 1, home, Shared; Gate green, 98 passed, 2 skipped). Read f3be651f whole and rechecked with code of my own. (1) `inequality-line.js`: `step` 1 or 0.5, anything else throws; `nearest()` rounds to the step; ◀ ▶ and the keys move `d * step`; `frac()` returns [2v, 2] for a half, so `get()` gives exact halves and `matches()` still goes through `placementCorrect` (snapped, no band); half ticks drawn, labels only on whole numbers; `setIneq` reads [n, d], so a half shows correctly. (2) Bank: every Stage 2, 3 and 4 item has `step` and `window`; every end lies on its step and inside its window, the window at least 8 wide; Stage 3's denominators are 1 and 2 only, the step is 0.5 on exactly the five half answers and nowhere else. (3) Stage 6: for all 46 items that show "reverse" I evaluated the curve at the midpoint of the roots: the reason's "below"/"above" matches the sign, "between"/"outside" matches the key, and its stem is the item's own (−x² items read "below ... outside the roots", which is right). Every "strictswap" reason says "in the answer" with the right pair of signs. (4) Every bank, Stages 1 to 6, is identical to 25cecc2e apart from the added `window`/`step` fields and the two reason texts; `plot.js` is unchanged. The verifier's half-step play and its ninth plant are as you described. Thank you for the quick turnaround.
