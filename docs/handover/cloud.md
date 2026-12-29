@@ -75,6 +75,18 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 - Held: BOOLEAN-BLITZ-LENGTH is built in a local branch and waits on the board label (decisions.md, 29 Dec).
 - Next: SCREEN-READER. The overnight run holds FEEDBACK-TEACHES.
 
+## 2026-12-29 (cloud): OVERNIGHT run (scheduled, 00:41), FEEDBACK-TEACHES batches 1 and 2
+
+Agent Claude Code (cloud, scheduled overnight session). OVERNIGHT item 1, FEEDBACK-TEACHES (SR-36), in rank order from the survey.
+Merged by merge-pr.py:
+- #1336 (batch 1: factor-race, like-terms-collector, negative-number-line), squash 350a87b; main run 52429625718 GREEN. Also fixed in it: check-resit-fixes.py read NNL's mark from the bar's class, not its whole text.
+- #1339 (batch 2: free-daily-pizza, four-quadrant-explorer, sequence-solver, circle-theorem-spotter): this PR; its merge and main run are the next cloud task's close-out.
+Every right answer in these seven games now waits for Next (600 ms floor), as canon 7.6 asks of a right answer that shows something new; each verifier recomputes the new lines on every item, right and wrong, with plants.
+Stopped, decisions.md 29 Dec 2026: split-it (its retry loop: working on screen gives the retry away, dropping the retry changes the score) and six-sevens-bruv (a Next on every right answer conflicts with the page's keypad note of 30 Sep 2026). Both wait for a ruling; next.md's item says so.
+Found, not changed: check-burst for circle-theorem-spotter fails locally on main as well (no bar after answer 5); CI is the authority.
+Next for the item: unit-converter, tax-theft, percentage-flip, seven-bridges.
+Record: agent Claude Code; wall 3:30; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-29 (cloud): TASK SCREEN-READER batch 11 closed; EXPECTATION-EXACT
 
 - SCREEN-READER batch 11: Merged: #1340, squash db67871, by merge-pr.py, 29 Dec 2026; main run on db67871 pending when this was written. STAT-ATTACK-GCSE's run on b0a36ae was 52434443854, GREEN on its re-run.
