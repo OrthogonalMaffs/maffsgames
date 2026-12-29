@@ -391,10 +391,18 @@ def check_slip(it, errors):
 
 
 # ---------- one item, then the bank ----------
+# The form each kind's answer is stored in: what the box for that kind can take (a number box has no "/").
+FORMS = {"number": r"-?\d+(\.\d+)?", "money": r"-?\d+(\.\d\d)?", "fraction": r"-?\d+(/\d+)?",
+         "simplest": r"-?\d+(/\d+)?", "pi": r"\d+(\.\d+)?π?", "roots": r"-?\d+(/\d+)?", "point": r"-?\d+(/\d+)?"}
+
+
 def check_item(it, errors):
     where = it["key"]
     q = it["q"]
     text = plain(q)
+    for value in (it["answer"] if isinstance(it["answer"], list) else [it["answer"]]):
+        if not re.fullmatch(FORMS[it["kind"]], value):
+            errors.append("%s: a %s answer the page cannot take: %s" % (where, it["kind"], value))
     if not it.get("says") or (it["stage"] != 3 and not it.get("why")):
         errors.append("%s: no line for the slip or no reason" % where)
     for s in [text] + [it["says"]]:
@@ -520,6 +528,8 @@ def plants(banks):
         ("the wrong line numbered wrongly", 3, find(3, "mean-count"), lambda it: it.update(wrong=0)),
         ("x² = bx + c answered with one box", 4, find(4, "both-solutions"), lambda it: it.update(answer=it["answer"][:1])),
         ("a choice from outside the question", 4, find(4, "bound"), lambda it: it["choices"].__setitem__(0, "a phrase")),
+        ("a fraction stored as a number's answer", 3, find(3, "hours-and-minutes"),
+         lambda it: it.update(answer="21/4")),
         ("1 with a plural", 1, find(1, "change"), lambda it: it.update(says="Buy 1 notebooks")),
     ]
     missed = [name for name, stage, k, change in cases if not planted(stage, k, change)]

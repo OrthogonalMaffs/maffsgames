@@ -562,7 +562,7 @@
     'negative-square': ['4', '50', '21', '14'], 'adding-bottoms': ['7/12', '9/10', '9/10', '7/12'],
     'expand-first-only': ['5', '4', '8', '5'], 'sign-when-moving': ['8', '8', '7', '7'],
     'five-percent': ['252', '3', '76', '315'], 'triangle-half': ['36', '35', '90', '54'],
-    'mean-count': ['8', '6', '20', '7'], 'hours-and-minutes': ['6', '29', '21/4', '6'],
+    'mean-count': ['8', '6', '20', '7'], 'hours-and-minutes': ['6', '29', '5.25', '6'],
     'angles-360': ['60', '55', '70', '30'], 'ratio-one-part': ['36', '36', '30', '50']
   };
 
