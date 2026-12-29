@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: main run 52406434499 (#1330) re-run once, NIGHT-FLAKE (nothing waits on this)
+
+"Content verifiers 24" was cancelled at its job limit: its checkout fetched for 14 minutes (23:27 to 23:41 UTC on 28 Dec).
+Re-run once. The same stall as runs 52354803385 and 52307812396 (todo GATE-CHECKOUT-TIMEOUT).
+
 ## 2026-12-28 Project Claude: until 4 January, one new game may be in flight in each lane
 
 Jon, 28 Dec 2026, 22:31: "we work as much as we can until the 4th of January". This answered my question whether to queue RTFQ, the two-way tables game, It's All Greek to Me and the ice cream stages, and to allow one new game a lane. So until the end of 3 Jan 2027, SR-30's "one new build in flight at a time" reads "one in each lane"; from 4 Jan it is one again. Everything else in SR-30 stands: verifier in CI in the first PR, a live wrong answer comes before any build.
