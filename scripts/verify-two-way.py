@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify-two-way.py: the banks of "But What If He Walked ON the Bus?" (docs/queue/bus-spec.md), recomputed with separate code.
+"""verify-two-way.py: the banks of "But What If He Walked ON the Bus?" (docs/history/contracts/2026-12-29-walked-on-the-bus.md), recomputed with separate code.
 
     python -X utf8 scripts/verify-two-way.py                # banks, sessions, then the planted faults
     python -X utf8 scripts/verify-two-way.py --no-selftest

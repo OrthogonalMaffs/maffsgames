@@ -1,4 +1,4 @@
-/* "But What If He Walked ON the Bus?": the question banks (spec docs/queue/bus-spec.md, Project Claude, 28 Dec 2026).
+/* "But What If He Walked ON the Bus?": the question banks (spec docs/history/contracts/2026-12-29-walked-on-the-bus.md, Project Claude, 28 Dec 2026).
  *
  * One module, no DOM. games/walked-on-the-bus/ imports it; scripts/verify-two-way.py recomputes every item with separate
  * code, from the item's own cells, never from this file's answers.

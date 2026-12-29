@@ -111,11 +111,6 @@ Why: Jon is playing it now (29 Dec, 10:57, Stage 1, a window 2545 px wide). More
    - verify-bigger-bit.py checks that both sides of every test shown equal the question's own two sides at that point, with a plant that puts the rearranged form back.
 Done when: merged; a screenshot of Stage 1 before and after marking at 2560x1310, 1366x650 and 390x844 is in the PR; one line in decisions.md says it is ready for Jon to play again. Still unlisted.
 
-## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
-
-What: build `docs/queue/bus-spec.md`, which is the whole brief. Unlisted; no jokes written for Jon; no start picture until he gives one. The PR also moves the spec to docs/history/ and updates its line in docs/todo.md.
-Done when: merged, main green, and one line in decisions.md says it is ready for Jon to play.
-
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
