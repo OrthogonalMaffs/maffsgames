@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: RTFQ game (four stages played through; typed answers marked by hand-written expectations: format never marked, empty second box prompted, pi, misread lines; two planted faults caught) |
-# ci-deps: games/rtfq/index.html schools/assets/rtfq-gen.js schools/assets/answer.js schools/assets/fraction-input.js
+# ci-deps: games/rtfq/index.html schools/assets/rtfq-gen.js schools/assets/answer.js schools/assets/fraction-input.js schools/assets/firebase-leaderboard.js
 """Plays games/rtfq/index.html (docs/queue/rtfq-spec.md, PR 2). The bank itself is checked by verify-rtfq.py.
 
 The right answers typed here come from the item the page is showing; the expectations about HOW an entry is marked
@@ -59,6 +59,13 @@ def right_values(q):
     return a, False
 
 
+# A stand-in for the Firebase SDK, so the initials box opens here as it does wherever the SDK loads (nothing is written:
+# the host is not the live site). Without it a network that blocks the SDK shows no box, and the run passes by luck.
+FAKE_SDK = """window.firebase = { initializeApp: function () { return {}; }, app: function () { return {}; },
+  database: function () { return { ref: function () { return { push: function () { return Promise.resolve(); },
+    once: function () { return Promise.resolve({ val: function () { return null; } }); } }; } }; } };"""
+
+
 def next_button(pg):
     pg.locator('#feedback .fb-next button').click()
 
@@ -73,6 +80,8 @@ def check(page_edit=None, quick=False):
             ctx = browser.new_context(viewport={'width': 360, 'height': 640})
             ctx.add_init_script(bc.NO_LOCK_FRESH_INIT)
             ctx.add_init_script(bc.NO_NEXT_FLOOR_INIT)
+            ctx.route('**/firebasejs/**', lambda r: r.fulfill(content_type='application/javascript',
+                      body=FAKE_SDK if 'firebase-app' in r.request.url else ''))
             if page_edit:
                 src = page_edit(open(PAGE, encoding='utf-8').read())
                 ctx.route(base + URL, lambda r: r.fulfill(body=src, content_type='text/html'))
@@ -152,6 +161,14 @@ def check(page_edit=None, quick=False):
                 done = pg.evaluate('({s: RTFQ.ui.state(), m: RTFQ.ui.marks(), ev: window.__ev.filter(e => e[0] === "question_answered").map(e => e[1].correct)})')
                 if done != {'s': 'done', 'm': 16, 'ev': [True] * 8}:
                     fails.append('stage %d played right gave %s' % (stage, done))
+                # the initials box is up as soon as the results are, over Play again and Next stage, so it cannot open later
+                # over a question; Skip it, as a student would, before anything else is pressed
+                skip = pg.locator('#mfg-initials-overlay .mfg-ini-skip')
+                if skip.count() != 1:
+                    fails.append('stage %d finished: %d initials boxes over the results, expected 1' % (stage, skip.count()))
+                    break
+                skip.click()
+                pg.wait_for_selector('#mfg-initials-overlay', state='detached')
                 # both steps wrong: the slip and Next each time, the working only once the answer can be shown, one event
                 pg.evaluate('(n) => { window.__ev.length = 0; RTFQ.ui.start(n); RTFQ.ui.answer(false); }', stage)
                 below(stage, 1)

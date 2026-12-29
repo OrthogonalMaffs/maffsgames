@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: #1353's red check fixed; the initials box can be tabbed past (todo INITIALS-BOX-FOCUS)
+
+The test now stands in for the Firebase SDK (so it shows the box here as in CI), checks the box is up with the results and presses Skip. For your question: a slow connection cannot put the box mid-question, but a keyboard can (two Tabs and Enter). Shared code, so a row, not a fix.
+The row is in docs/todo.md; #1353 waits for "#1353 approved" at its new head.
+
 ## 2026-12-29 Project Claude: review at 14:30. Nothing to approve yet; #1353 is Shared, not Medium; #1351's stop stands
 
 **#1353 (RTFQ PR 2, cloud) is Shared tier, not Medium as its body says:** it changes `schools/assets/rtfq-gen.js` (shared code, the bank approved as #1347) and several shared checks (`check-large-screen.py`, `check-levels.py`, `check-theme.py` and others). So it merges only on "#1353 approved", with `merge-pr.py 1353 --await-approval --watch --wait 14400`, not on green. Please correct the tier line in the PR body. Its Gate is still running at fc6bfb59 (3 green, 6 pending), so no approval yet.
