@@ -1441,17 +1441,10 @@ function texInto(el, tex, plain) {
   }
 }
 function xTex(x) { return (x < 0 ? '-' + Math.abs(x) : '' + x); }
-// P(X = x) as TeX / text, in exactly the form pDisplayHTML shows it.
-function pTex(r) {
-  if (displayMode === 'FRACTION' && r.pr.d !== 1) return ratTex(r.pr);
-  if (displayMode === 'FRACTION') return ratDecimalString(r.pr).replace('\u2212', '-');
-  return formatPNum(r.p);
-}
-function pPlain(r) {
-  if (displayMode === 'FRACTION' && r.pr.d !== 1) return r.pr.n + '/' + r.pr.d;
-  if (displayMode === 'FRACTION') return ratDecimalString(r.pr);
-  return formatPNum(r.p);
-}
+// P(X = x) as TeX / text, in exactly the form pDisplayHTML shows it: the same exact form as every product and total
+// (EXPECTATION-EXACT, Jon, 29 Sep 2026: exact everywhere, so 0.50 reads 0.5).
+function pTex(r) { return valTex(r.pr); }
+function pPlain(r) { return valPlain(r.pr); }
 // A product or total as TeX / text, in the form renderValue draws a tile or slot.
 function valIsFrac(a) { return a.d !== 1 && (displayMode === 'FRACTION' || !ratIsDecimal(a)); }
 function valTex(a) { return valIsFrac(a) ? ratTex(a) : ratDecimalString(a).replace('\u2212', '-'); }
@@ -1462,30 +1455,11 @@ function formatP(p) {
   return '' + p;
 }
 
-// P(X = x) as HTML, under the scenario's mode. In DECIMAL mode this is
-// formatPNum's long-standing output, untouched; only FRACTION-mode scenarios
-// stop going through its independent rounding, which is what produced rows
-// reading "1 x 0.1667 = 1/6".
+// P(X = x) as HTML: a stacked fraction where the value is shown as one, otherwise the exact decimal.
 function pDisplayHTML(r) {
-  if (displayMode === 'FRACTION' && r.pr.d !== 1) {
-    if (typeof katex !== 'undefined') {
-      return katex.renderToString(ratTex(r.pr), { throwOnError: false });
-    }
-    return r.pr.n + '/' + r.pr.d;
-  }
-  if (displayMode === 'FRACTION') return ratDecimalString(r.pr);
-  return formatPNum(r.p);
-}
-
-function formatPNum(p) {
-  // Format a numeric probability for display
-  if (Number.isInteger(p * 10000) && !Number.isInteger(p * 100)) {
-    return p.toFixed(4).replace(/0+$/, '');
-  }
-  if (Number.isInteger(p * 100)) {
-    return p.toFixed(2);
-  }
-  return parseFloat(p.toFixed(4)).toString();
+  if (!valIsFrac(r.pr)) return valPlain(r.pr);
+  if (typeof katex !== 'undefined') return katex.renderToString(ratTex(r.pr), { throwOnError: false });
+  return r.pr.n + '/' + r.pr.d;
 }
 
 function formatProduct(p) {

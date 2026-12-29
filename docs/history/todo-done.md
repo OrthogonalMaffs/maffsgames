@@ -5386,3 +5386,10 @@ Moved by WRONG-PAUSE-TIDY (the row WRONG-PAUSE-REASONS, whole; rewritten: percen
 Moved by BANK-LINT-GIVEN (done in full: check-banks.py's B3 signature reads the item's own data; its four ledger entries cleared), 29 Dec 2026:
 
 | BANK-LINT-GIVEN | **`scripts/check-banks.py` B3 reads numbers held outside the prompt as nothing** (Jon, 17 Nov 2026, SINE-NOT-SINE Amendment 1). `question_signature()` is the prompt text plus the answer, so two different items whose prompts are a shared instruction and whose answers coincide read as duplicates. Found on #810: its-a-sine's level3_014 (a 9, b 12.4, A 40°: B = 117.672°) and level3_015 (a 6.5, b 8, A 46°: B = 117.706°) both read "Angle B is obtuse. Find angle B, to 1 d.p." and both keyed 117.7; the Gate's Tier 4 layer A raised `its-a-sine::B3` (job 133993593172). Settled for that PR by changing level3_015's data (Amendment 1), not by a ledger entry. The fix: the signature also reads the item's own data held outside the prompt (diagram data such as its-a-sine's `given`), in its own contract; then re-check every B3 entry in `data/check-ledger.json` (angle-ace, moments-master), since some may be the same false positive. | Code Claude (own contract) |
+### EXPECTATION-EXACT
+
+Done 29 Dec 2026 (cloud, CLOUD-RULED 1): the P(X = x) formatters use the page's one exact form; `formatPNum` is gone and the verifier refuses a padded value.
+
+| Item | Detail | Owner |
+|---|---|---|
+| EXPECTATION-EXACT | **Expectation Station: exact everywhere. RULED 29 Sep 2026 (Jon): go exact everywhere.** Retire `formatPNum` globally — all 42 decimal scenarios move from "0.50"-style padded output to exact ("0.5"), matching FRACTION mode. Not yet built: `formatPNum` still has 3 uses in `games/expectation-station/index.html` on 11 Nov 2026. | cloud lane |
