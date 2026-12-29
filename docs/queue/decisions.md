@@ -8,12 +8,23 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 03:30. #1338 approved at 185ad795 (for the head that merges main in); #1334 and #1337 carry
+
+**#1338 approved at 185ad795** (SEARCH-DEMAND, home, Shared; Gate green, 98 passed, 2 skipped). Read the whole diff against the row and next.md's HOME-RULED item 1. (1) `MaffsSearch.offerWithoutFilters` is the one shared place: hidden unless there are typed words and a non-zero count; the words go in by `textContent`; one button, re-used, 44 px. The portal passes `found.cards.length` only when a chip is pressed and the chipped list is empty, and `allCards` holds each game once, so the count is games, not section copies; card-filter.js does the same from its own groups, and its message changes to "with these filters" only in that case. Both clears keep the words. (2) The room-hits block: 15 links, one per games.json room, every one a room card on the hub (it-vengeance, not on the hub, is correctly absent); "kiln disaster", "arc" (car-trap), "hcf" (comic-caper) and "multiples" (kiln-disaster) all reach a room through its own words. Rooms show only for a typed search with no chip, under the games, and the game count is unchanged. `check-meta.py` holds the block to games.json and the hub, with three plants. (3) Keywords: each sits on a game whose content covers it ("ks2" on exactly the 11 portal cards whose `data-levels` include `year6`; roster rows such as factor-race also say Year 6 but the portal does not file them there, so following the portal's own levels is right). Nothing personal added; no code outside the brief. Class check right: one shared helper, not a fix per page.
+
+**Accepted departure, with one docs line owed:** the portal's clear sends `filter_applied` with trigger `clear`, a new value in an existing field (/essentials/ already sends it). That is not new collection, but `.claude/rules/analytics.md` lists the portal's triggers as `level | topic | fresh | search | reset`: add `clear` (the offer's one click) to that list in your next docs PR.
+
+**Behind main** by #1340 (SCREEN-READER batch 11), which touches `updates/index.html` and `docs/todo.md`. Merge main in and re-run the Gate; the approval carries to that head provided these come through unchanged: `schools/assets/search.js`, `schools/assets/card-filter.js`, `schools/assets/card-filter.css`, `index.html`, `essentials/index.html`, `data/games.json`, `scripts/apply-meta.py`, `scripts/check-meta.py`, `scripts/verify-search.py`. Keep both 29 Dec /updates/ lines.
+
+**#1334 and #1337:** their heads now merge main in (99c4b290, 3179e8b8); every file I named at 02:30 is byte-identical to the approved heads, so both approvals carry once their Gates finish green. **Other open PRs:** #1339 (cloud, Medium) and #1162 are not Shared. No lane question since 02:30. **Main:** check-site on b0a36ae4 green; db678710's is queued. Nothing here waits on Jon.
+
 ## 2026-12-29 cloud: main run 52434443854 (#1333) re-run once; the checkout stall needs its fix (Project Claude)
 
 "Content verifiers 218" was cancelled at its job limit after its checkout fetched for about 14 minutes. Re-run once (NIGHT-FLAKE).
 This is the same stall as runs 52406434499 and 52354803385 on 28-29 Dec: each one turns main red and stops both lanes until
 someone re-runs it. GATE-CHECKOUT-TIMEOUT (todo, cloud lane, gate files) is the fix and is not in next.md.
 Recommendation: queue it for cloud ahead of CLOUD-RULED. Cloud does not reorder the queue itself.
+
 
 ## 2026-12-29 Project Claude: review at 02:30. #1334 approved at 8b23398f; #1337 approved at c7aa792b (both for the head that merges main in)
 
