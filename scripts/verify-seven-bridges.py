@@ -197,7 +197,7 @@ def play(fails, html):
                 const deg = {}; for (const [a, b] of p.edges) { deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; }
                 const odd = Object.keys(deg).filter(v => deg[v] % 2).sort();
                 if (odd.length > 2) continue;
-                MaffsLock.newSession(); if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+                MaffsLock.newSession(); MaffsLock.screen(gameEl()); if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
                 S.puzzle = p; S.scores = []; S.hintsUsed = 0; puzzleSolved();
                 const t = document.getElementById('statusMsg').textContent;
                 const want = odd.length ? 'Only ' + odd.join(' and ') : 'Every vertex has an even degree';
