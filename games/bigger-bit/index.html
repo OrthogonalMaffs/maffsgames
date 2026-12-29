@@ -505,10 +505,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'solve') return Q.answer.coef < 0 ? 'We divided by a negative, so the sign flips.' : 'Nothing negative was divided by, so the sign stays.';
     return 'Take ' + (Q.b ? Q.b + ' off every part' : 'nothing off') + ', then divide every part by ' + Q.a + (Q.a < 0 ? ', and reverse both symbols.' : '.');
   }
-  // "2 < x is the same as x > 2: the open side still faces x" (the plain text of two tex lines)
+  // "2 < x is the same as x > 2: the open side still faces x" (the plain text of two tex lines). The line turned round is "a SYM x":
+  // < and \u2264 open towards x, > and \u2265 open towards a, so the caption names whichever the symbol says.
   function plainTurn(a, b) {
     var f = function (t) { return t.replace(/\\le/g, '\u2264').replace(/\\ge/g, '\u2265').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').replace(/-/g, '\u2212'); };
-    return f(a) + ' is the same as ' + f(b) + ': the open side still faces x.';
+    var m = /^(.*?)\s*(\\le|\\ge|<|>)\s*x$/.exec(a), faces = m && (m[2] === '>' || m[2] === '\\ge') ? f(m[1]) : 'x';
+    return f(a) + ' is the same as ' + f(b) + ': the open side still faces ' + faces + '.';
   }
   function workLines(Q) {
     var out = [];

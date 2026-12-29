@@ -288,8 +288,26 @@ def plain_poly(lead, b, c):
     return t
 
 
+def ugly_tex(v, path=''):
+    """Every string in a bank item that writes a coefficient of 1 as "1x" or a sum that starts "0 +"."""
+    out = []
+    if isinstance(v, str):
+        if re.search(r'(?<![0-9.])1x', v) or re.search(r'(?<![0-9.])0 \+ ', v):
+            out.append('%s: %r' % (path, v))
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            out += ugly_tex(x, path + '.' + k)
+    elif isinstance(v, list):
+        for i, x in enumerate(v):
+            out += ugly_tex(x, path + '[%d]' % i)
+    return out
+
+
 def check_stage3(bank):
     fails = []
+    for it in bank:
+        for u in ugly_tex(it.get('working'), it['key'] + '.working')[:2]:
+            fails.append('stage 3 %s: a line writes "1x" or "0 +": %s' % (it['key'], u))
     if len(bank) != 48:
         fails.append('stage 3: %d items, 48 wanted' % len(bank))
     negs = halves = 0
@@ -995,6 +1013,8 @@ def check_game(page_edit=None, quick=False, deep=()):
                 fails.append('game: stage 1 marked wrong left the question showing %r, not the right symbol' % slot)
             fails += check_examples(pg)
             fails += check_hover(pg)
+            if 'turn' in deep or not quick:
+                fails += check_turn_caption(pg)
             if 'shown' in deep or not quick:
                 fails += check_shown(pg)
                 fails += check_typed(pg)
@@ -1162,6 +1182,39 @@ def check_typed(pg):
     if got['box'] != str(e['v'][0]) or got['slot'] not in ('<', '>', '\u2264', '\u2265') or not is_shown(pg, '#work .entry'):
         fails.append('typed: the row after the right answer shows %s, or is not on the screen (typed %s)' % (got, e['v'][0]))
     go_on(pg)
+    return fails
+
+
+MINUS = '\u2212'
+
+
+def mn(v):
+    return str(v).replace('-', MINUS)
+
+
+def faces_of(line):
+    """What the open side of "a SYM x" faces: < and <= open towards x, > and >= towards a."""
+    m = re.match(r'^(.*?) *(\\le|\\ge|<|>) *x$', line)
+    if not m:
+        return None
+    return mn(m.group(1)) if m.group(2) in ('>', '\\ge') else 'x'
+
+
+def check_turn_caption(pg):
+    """Stage 3's turned-round route says which side the open side faces, worked out from the symbol, on every item that has one."""
+    fails = []
+    items = pg.evaluate('BB.gen.bank(3).filter(i => i.working.route2).map(i => [i.key, i.working.route2])')
+    if len(items) < 12:
+        fails.append('turn caption: only %d items have the turned-round route' % len(items))
+    for key, r2 in items:
+        pg.evaluate('(k) => BB.ui.load(BB.gen.bank(3).find(i => i.key === k))', key)
+        pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+        pg.evaluate('() => BB.ui.answer(false)')
+        caps = pg.evaluate('[...document.querySelectorAll("#feedback .fb-work .fb-cap")].map(e => e.textContent)')
+        cap = next((c for c in caps if 'the open side still faces' in c), None)
+        want = faces_of(r2[-2])
+        if cap is None or want is None or not cap.endswith('the open side still faces %s.' % want):
+            fails.append('turn caption: %s: the caption is %r, wanted it to end "faces %s."' % (key, cap, want))
     return fails
 
 
@@ -1364,7 +1417,7 @@ def check_hover(pg):
     return fails
 
 
-DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
+DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
 
 
 def plant_game_marks_any_symbol(src):
@@ -1407,6 +1460,12 @@ def plant_game_one_column_stays(src):
     a = '#example.no-fig .panel{'
     assert src.count(a) == 1
     return src.replace(a, '#example.no-fig-off .panel{')
+
+
+def plant_game_turn_fixed_x(src):
+    a = "faces = m && (m[2] === '>' || m[2] === '\\\\ge') ? f(m[1]) : 'x';"
+    assert src.count(a) == 1
+    return src.replace(a, "faces = 'x';")
 
 
 def plant_game_slot_stays(src):
@@ -1491,6 +1550,13 @@ def run(banks):
 
 
 # ---------------------------------------------------------------- the planted faults
+def plant_one_x(banks):
+    it = next(i for i in banks[3] if i['working']['route2'])
+    r = it['working']['route2']
+    r[1] = '0 + 1x'
+    return 3, 'a coefficient of 1 written "1x" in the turned-round route'
+
+
 def plant_unflipped(banks):
     it = next(i for i in banks[3] if i['answer']['coef'] < 0)
     it['answer']['sym'] = it['sym']
@@ -1567,7 +1633,7 @@ def plant_half_on_integer_line(banks):
     return 3, 'a half answer on a line that only snaps to whole numbers'
 
 
-PLANTS = [plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
+PLANTS = [plant_one_x, plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
           plant_outside_as_between, plant_slip_equals_answer]
 
 
@@ -1592,10 +1658,11 @@ def main():
         # each planted page is played in its own process, side by side: they share nothing, and one after another they would
         # take the time of ten full browser runs (the wall clock is what the CI budget measures)
         import multiprocessing
-        game_plants = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
+        global GAME_PLANTS
+        game_plants = GAME_PLANTS = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
                        plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
                        plant_game_fb_open_hides_work, plant_game_example_keeps_first,
-                       plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays)
+                       plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x)
         with multiprocessing.get_context('fork').Pool(len(game_plants)) as pool:
             hits = pool.map(_play_plant, range(len(game_plants)))
         for plant, hit in zip(game_plants, hits):
@@ -1609,12 +1676,12 @@ def main():
     return 1 if fails or not ok else 0
 
 
+GAME_PLANTS = None
+
+
 def _play_plant(i):
-    plants = [plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
-              plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
-              plant_game_fb_open_hides_work, plant_game_example_keeps_first,
-              plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays]
-    return check_game(plants[i], quick=True, deep=DEEP.get(plants[i].__name__, ()))
+    plant = GAME_PLANTS[i]
+    return check_game(plant, quick=True, deep=DEEP.get(plant.__name__, ()))
 
 
 if __name__ == '__main__':

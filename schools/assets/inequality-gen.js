@@ -257,7 +257,9 @@
     var route2 = null;
     if (a.coef < 0) {
       var kk = -a.coef, mm = a.rhs;
-      route2 = ['0 ' + S[sym] + ' ' + mm + ' + ' + kk + 'x', (-mm) + ' ' + S[sym] + ' ' + kk + 'x', ftex(F(-mm, kk)) + ' ' + S[sym] + ' x', 'x ' + S[a.sym] + ' ' + ftex(a.value)];
+      // the x term is written with coefTex (never "1x"), "0 +" is left out when the constant is 0, and a line that repeats the one before is dropped
+      var r2 = ['0 ' + S[sym] + ' ' + (mm === 0 ? '' : mm + ' + ') + coefTex(kk), (-mm) + ' ' + S[sym] + ' ' + coefTex(kk), ftex(F(-mm, kk)) + ' ' + S[sym] + ' x', 'x ' + S[a.sym] + ' ' + ftex(a.value)];
+      route2 = r2.filter(function (l, i) { return i === 0 || l !== r2[i - 1]; });
     }
     return { lines: lines, route2: route2 };
   }

@@ -1182,14 +1182,15 @@ async def bigger_bit_pointer(page):
         await page.wait_for_function("BB.ui.state() === 'asking'", timeout=8000)
     await page.evaluate(QUIET_JS, [250, 5000, True])
     letters = await page.evaluate("() => BB.ui.question().regions.map(r => r.letter)")
-    hit = 0
+    missed = []
     for L in letters:
         lab = await page.locator('#plotHolder :text-is("%s")' % L).first.bounding_box(timeout=5000)
         await page.mouse.click(lab["x"] + lab["width"] / 2, lab["y"] + lab["height"] / 2)
         got = await page.evaluate("() => { const b = document.querySelector('.tgl[aria-pressed=true]'); return b ? b.dataset.letter : null; }")
-        hit += got == L
-    if hit < len(letters) - 1:
-        out.append("presses on the region letters %s selected the right region %d times" % (letters, hit))
+        if got != L:
+            missed.append("%s (selected %s)" % (L, got))
+    if missed:
+        out.append("a press on the region letter must select its region every time; it did not for %s of %s" % (", ".join(missed), letters))
     return out
 
 
