@@ -894,7 +894,7 @@ def check_shared():
 GAME_URL = '/games/bigger-bit/index.html'
 
 
-def check_game(page_edit=None, quick=False, hold=None):
+def check_game(page_edit=None, quick=False, deep=()):
     """Play stages 1 to 4 of the page itself: every stage finishes after 8 questions with one question_answered each,
     a wrong step names its slip and shows the working with Next, and the page marks answers that are typed or drawn by hand
     (9 - 5x >= 34 solves to x <= -5; the independent expectation is written here, not read from the item's key)."""
@@ -921,7 +921,7 @@ def check_game(page_edit=None, quick=False, hold=None):
             pg.evaluate('window.__ev = []; window.mfg = function (n, p) { window.__ev.push([n, p]); };')   # after analytics.js, which defines it
             fails += check_colin(pg)       # first: its dealt decks have not been drawn from yet
             fails += check_fraction_box(pg)
-            if hold or (hold is None and not quick):
+            if 'hold' in deep or not quick:
                 fails += check_hold(pg)
             # a typed and a drawn answer, marked against numbers written here
             def mark_of(stage_item_filter, answer):
@@ -983,7 +983,7 @@ def check_game(page_edit=None, quick=False, hold=None):
                 want = pg.evaluate('BB.ui.question().answer.sym')
                 pg.evaluate('(a) => BB.ui.submit(a)', {'sym': want})
                 slot = pg.evaluate('(() => { const e = document.querySelector("#work .qslot"); return e ? [e.textContent, e.getAttribute("aria-label"), e.classList.contains("is-answer")] : null; })()')
-                if slot != [marks[want], names[want], True]:
+                if slot != [marks[want], names[want], True] or not is_shown(pg, '#work .qslot'):
                     fails.append('game: stage 1 %s marked right left the question showing %r (wanted %s, %r, in the answer class)' % (key, slot, marks[want], names[want]))
                 go_on(pg)
                 pg.wait_for_function('BB.ui.state() !== "right"', timeout=5000)
@@ -991,10 +991,12 @@ def check_game(page_edit=None, quick=False, hold=None):
             pg.wait_for_function('BB.ui.state() === "asking"')
             pg.evaluate('(a) => BB.ui.submit(a)', {'sym': 'lt' if pg.evaluate('BB.ui.question().answer.sym') != 'lt' else 'gt'})
             slot = pg.evaluate('(document.querySelector("#work .qslot") || {}).textContent')
-            if slot not in ('<', '>', '\u2264', '\u2265') or slot != marks[pg.evaluate('BB.ui.question().answer.sym')]:
+            if slot not in ('<', '>', '\u2264', '\u2265') or slot != marks[pg.evaluate('BB.ui.question().answer.sym')] or not is_shown(pg, '#work .qslot'):
                 fails.append('game: stage 1 marked wrong left the question showing %r, not the right symbol' % slot)
             fails += check_examples(pg)
             fails += check_hover(pg)
+            if 'shown' in deep or not quick:
+                fails += check_shown(pg)
             for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
                 for _ in range(400):
@@ -1068,6 +1070,63 @@ def check_fraction_box(pg):
         shapes.append(pg.evaluate('[...document.querySelectorAll("#work .mfi-in")].filter(e => !e.hidden).length + ":" + document.querySelectorAll("#work .numbox").length'))
     if shapes[0] != shapes[1] or shapes[0] != '1:0':
         fails.append('fraction box: the box differs between questions or is not the shared one: %s' % shapes)
+    return fails
+
+
+# "Is it shown?" is a box on the page, not display:none anywhere up the tree: text that is in a hidden element is not shown.
+VISIBLE_JS = """(sel) => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!e) return false;
+  const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false;
+  for (let n = e; n && n !== document.documentElement; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || n.hidden) return false; }
+  return true; }"""
+
+
+def is_shown(pg, sel):
+    return pg.evaluate('(a) => (%s)(a)' % VISIBLE_JS, sel)
+
+
+# the student's own answer, as it must still be on the screen once the last step is marked
+LAST_STEP_SHOWS = {'sym': '#work .qslot', 'read': '#work .entry', 'type': '#work .entry', 'solve': '#work .entry', 'list': '#work .strip',
+                   'listfinal': '#work .strip', 'draw': '#work .maffs-ineqline'}
+
+
+def check_shown(pg):
+    """After the last step is marked, right or wrong, what the student did is on the screen (the question with its symbol, the typed
+    answer, the ticked whole numbers, the number line) with the reason and the finished answer, and Next."""
+    fails = []
+    for stage in (1, 2, 3, 4):
+        kinds = pg.evaluate('[...new Set(BB.gen.bank(%d).map(i => i.kind))]' % stage)
+        for kind in kinds:
+            for ok in (True, False):
+                pg.evaluate('(a) => BB.ui.load(BB.gen.bank(a[0]).find(i => i.kind === a[1]))', [stage, kind])
+                pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+                for _ in range(8):
+                    if not ok:
+                        break
+                    pg.evaluate('() => BB.ui.answer(true)')
+                    pg.wait_for_timeout(60)
+                    if pg.evaluate('!!document.querySelector("#feedback .fb-next button")') or pg.evaluate('BB.ui.state()') == 'wrong':
+                        break
+                    go_on(pg)
+                tag = 'stage %d %s %s' % (stage, kind, 'right' if ok else 'wrong')
+                if not ok:
+                    pg.evaluate('(a) => BB.ui.load(BB.gen.bank(a[0]).find(i => i.kind === a[1]))', [stage, kind])
+                    pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+                    for _ in range(8):
+                        last = pg.evaluate('BB.ui.step() === BB.ui.lastStep()')
+                        if last:
+                            break
+                        pg.evaluate('() => BB.ui.answer(true)')
+                        go_on(pg)
+                    pg.evaluate('() => BB.ui.answer(false)')
+                    pg.wait_for_timeout(60)
+                step = pg.evaluate('BB.ui.step()')
+                want = LAST_STEP_SHOWS.get(step)
+                if want is None or not is_shown(pg, want):
+                    fails.append('shown: %s: after the last step (%s) the student\'s own answer %s is not on the screen' % (tag, step, want))
+                # Stage 1's question line, with the symbol in it, is the finished answer
+                for what, sel in (('the reason', '#feedback [data-help=reason]'), ('the finished answer', '#feedback .fb-work .w' if kind != 'symbol' or not ok else '#work .qslot'), ('Next', '#feedback .fb-next button')):
+                    if not is_shown(pg, sel):
+                        fails.append('shown: %s: %s is not on the screen' % (tag, what))
     return fails
 
 
@@ -1182,7 +1241,23 @@ def check_examples(pg):
         text = pg.evaluate('document.getElementById("exSteps").innerText')
         ex = pg.evaluate('BB.ui.example()')
         it = items[-1]
-        if n in (3,) and ('sign turns round' not in text or 'from both sides' not in text or 'circle' not in text):
+        # the buttons are on the first screen, wide or narrow
+        for size in ((1366, 650), (390, 844)):
+            pg.set_viewport_size({'width': size[0], 'height': size[1]})
+            pg.wait_for_timeout(120)
+            bt = pg.evaluate('(() => { const r = document.getElementById("exNext").getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; })()')
+            if size[0] > 900 and (bt[0] < 0 or bt[1] > bt[2]):
+                fails.append('example %d: at %dx%d the button is at %d to %d, off the first screen (%d high)' % (n, size[0], size[1], bt[0], bt[1], bt[2]))
+        pg.set_viewport_size({'width': 390, 'height': 844})
+        if n == 3:
+            first = pg.evaluate('document.querySelector("#exSteps .ex-line").innerText')
+            if not first.startswith('Now one where the sign turns round'):
+                fails.append('example 3: the second example does not take the first one\'s place; the steps begin %r' % first[:50])
+            if pg.evaluate('document.querySelectorAll("#exSteps .ex-line").length') > 7:
+                fails.append('example 3: the steps of both examples are still on the page')
+        if n == 6 and not (it['roots'][0] < 0 < it['roots'][1] and 4 <= it['roots'][1] - it['roots'][0] <= 6):
+            fails.append('example 6: roots %s: wanted one each side of zero, 4 to 6 apart, so the dip can be seen' % it['roots'])
+        if n in (3,) and ('sign turns round' not in text or 'circle' not in text):
             fails.append('example 3: the steps do not say in words what was done (%r)' % text[:80])
         if n == 4 and ('circle' not in text or 'whole numbers' not in text or 'from every part' not in text):
             fails.append('example 4: the steps do not say in words what was done (%r)' % text[:80])
@@ -1246,6 +1321,9 @@ def check_hover(pg):
     return fails
 
 
+DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_fb_open_hides_work': ('shown',)}
+
+
 def plant_game_marks_any_symbol(src):
     a = "ok = a.sym === Q.answer.sym && pairEq(a.value, Q.answer.value);"
     assert src.count(a) == 1
@@ -1254,6 +1332,18 @@ def plant_game_marks_any_symbol(src):
 
 def plant_game_double_stop(src):
     a = ".replace(/\\.\\s*$/, '')"
+    assert src.count(a) == 1
+    return src.replace(a, "")
+
+
+def plant_game_fb_open_hides_work(src):
+    a = ".qcard.fb-open .work .symbols,"
+    assert src.count(a) == 1
+    return src.replace(a, ".qcard.fb-open .work,.qcard.fb-open .work .symbols,")
+
+
+def plant_game_example_keeps_first(src):
+    a = "        host.innerHTML = ''; host.appendChild(head);\n"
     assert src.count(a) == 1
     return src.replace(a, "")
 
@@ -1442,7 +1532,8 @@ def main():
         # take the time of ten full browser runs (the wall clock is what the CI budget measures)
         import multiprocessing
         game_plants = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
-                       plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on)
+                       plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
+                       plant_game_fb_open_hides_work, plant_game_example_keeps_first)
         with multiprocessing.get_context('fork').Pool(len(game_plants)) as pool:
             hits = pool.map(_play_plant, range(len(game_plants)))
         for plant, hit in zip(game_plants, hits):
@@ -1458,8 +1549,9 @@ def main():
 
 def _play_plant(i):
     plants = [plant_game_marks_any_symbol, plant_game_marks_any_number, plant_game_roots_unchecked, plant_game_double_stop, plant_game_slot_stays,
-              plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on]
-    return check_game(plants[i], quick=True, hold=(plants[i] is plant_game_right_moves_on))
+              plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
+              plant_game_fb_open_hides_work, plant_game_example_keeps_first]
+    return check_game(plants[i], quick=True, deep=DEEP.get(plants[i].__name__, ()))
 
 
 if __name__ == '__main__':

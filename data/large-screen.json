@@ -2596,8 +2596,8 @@
    }
   },
   "games/bigger-bit/index.html": {
-   "need": 364,
-   "need_aa": 450,
+   "need": 415,
+   "need_aa": 523,
    "thresholds": [
     [
      "height",
@@ -2681,7 +2681,7 @@
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
-     "seed": 2,
+     "seed": 1,
      "window": [
       1280,
       720

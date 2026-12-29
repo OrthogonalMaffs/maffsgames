@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-shards: Large-screen layer (schools/assets/large-screen.js: every MIGRATED page carries the layer's tag once, written from data/large-screen.json; each page's zoom at 1920x955, 2560x1310, 1366x650 and 390x844 equal to this script's own reading of rules a-f; a session played on each page at each size, and in Aa at the two large sizes, with the answer controls and Next above the fold, no sideways scroll and every media query answering as on the unzoomed page; the zoom following Aa switched during play and the page told when the zoom changes; planted faults caught) | | 12
-# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/bigger-bit/ games/maffs-it-then-plot-it-bruv/ schools/assets/inequality-line.js games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/ games/as-you-can-see/ games/y-so-steep/
+# ci-deps: .claude/rules/game-roster.md schools/assets/large-screen.js data/large-screen.json scripts/apply-large-screen.py scripts/measure-large-screen.py scripts/measure-phone-fit.py scripts/check-site.py scripts/check-answer-lock.py scripts/plant_common.py games/maffscards/ games/factor-race/ games/surd-simplifier/ games/negative-number-line/ games/bearing-blitz/ games/bigger-bit/ schools/assets/inequality-line.js games/core-maths-paper1/ games/its-just-base-60-bruv/ games/d-by-dx-why/ schools/assets/plot.js games/its-on-sale/ games/equatle/ games/3-gon-line-up/ games/six-sevens-bruv/ games/like-terms-collector/ games/prime-or-composite/ games/free-daily-pizza/ games/sums-in-disguise/ games/higher-power/ games/some-thingies/ games/venn-diagrams-again/ games/as-you-can-see/ games/y-so-steep/
 """The large-screen layer: who loads it, what each page's zoom must be, and that a zoomed page still works
 (SR-34's goal; contract LARGE-SCREEN-LAYER, 26 Nov 2026).
 
@@ -188,9 +188,6 @@ NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 # Pages that read the pointer's position and may be zoomed all the same: each has a measured test under zoom in
 # POINTER_TESTS, run by this check. A page that reads the pointer and is not here is held at zoom 1 (rule e).
 POINTER_VERIFIED = {
-    "games/maffs-it-then-plot-it-bruv/index.html": "a tap is placed through the picture's own screen-to-graph matrix (getScreenCTM, which counts the page's zoom), so a "
-                                                    "press lands on the crossing under it at any zoom; measured by maffs_it_then_plot_pointer: presses on "
-                                                    "three crossings each place that crossing",
     "games/bigger-bit/index.html": "both pointer reads are fractions of an element's own box (the number line's nearest(): clientX - rect.left over "
                                    "rect.width; the graph tap: the same on the plot's root), so both are in screen px and zoom cancels; measured by "
                                    "bigger_bit_pointer: presses on three ticks put an end on each, presses on each region's letter select that region",
@@ -1196,33 +1193,7 @@ async def bigger_bit_pointer(page):
     return out
 
 
-async def maffs_it_then_plot_pointer(page):
-    """Real mouse presses on three crossings of the graph step, at the page's zoom: each must place exactly that crossing.
-    Where to press comes from Playwright's own box of the picture (screen px) and the plot's window; the page's tap code is
-    what is being measured."""
-    out = []
-    await page.evaluate("() => MPI.ui.load(1, 0, 1)")
-    await page.wait_for_function("MPI.ui.state() === 'asking' && !!MPI.ui.view()", timeout=8000)
-    await page.evaluate(QUIET_JS, [250, 5000, True])
-    win = (await page.evaluate("MPI.ui.question()"))["win"]
-    view = await page.evaluate("MPI.ui.view()")
-    svg = await page.locator("#figPlot svg").bounding_box()
-    bx, vb = view["box"], view["viewBox"]
-    for gx, gy in ((-3, -8), (3, -4), (4, -1)):
-        if not (win["x"][0] <= gx <= win["x"][1] and win["y"][0] <= gy <= win["y"][1]):
-            continue
-        px = svg["x"] + (bx[0] + (gx - win["x"][0]) / (win["x"][1] - win["x"][0]) * bx[2]) / vb[0] * svg["width"]
-        py = svg["y"] + (bx[1] + (win["y"][1] - gy) / (win["y"][1] - win["y"][0]) * bx[3]) / vb[1] * svg["height"]
-        await page.evaluate("() => MPI.ui.load(1, 0, 1)")
-        await page.mouse.click(px, py)
-        got = await page.evaluate("MPI.ui.placed()")
-        if [[round(a, 6) + 0.0 for a in p] for p in got] != [[float(gx), float(gy)]]:
-            out.append("a press on the crossing (%d, %d) at screen (%.0f, %.0f) placed %s" % (gx, gy, px, py, got))
-    return out
-
-
-POINTER_TESTS = {"games/bearing-blitz/index.html": bearing_blitz_pointer, "games/bigger-bit/index.html": bigger_bit_pointer,
-                 "games/maffs-it-then-plot-it-bruv/index.html": maffs_it_then_plot_pointer}
+POINTER_TESTS = {"games/bearing-blitz/index.html": bearing_blitz_pointer, "games/bigger-bit/index.html": bigger_bit_pointer}
 
 
 # ---------------------------------------------------------------------------------------------------- the browser check
