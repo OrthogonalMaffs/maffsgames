@@ -177,6 +177,7 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
+- RTFQ PR 2 (29 Dec 2026)
 
 
 ## GATE-CHECKOUT-TIMEOUT: a slow checkout is stopped and retried, not left to eat the job (lane: cloud; tier: Shared, Gate files; straight after CLOUD-RULED's BOOLEAN-BLITZ-LENGTH, before RTFQ; Project Claude, 29 Dec 2026)
