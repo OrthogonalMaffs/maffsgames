@@ -20,13 +20,17 @@ Checks:
     ("CORRECT!", the card styled correct, 10 points); the other is marked wrong ("WRONG! a has X factors; b has Y."
     with the recomputed counts, the key card styled correct). Both cards then read "X factors" and "Y factors". A time-out
     reads "TOO SLOW! a has X factors; b has Y." and scores nothing.
+  The reason (SR-36, FEEDBACK-TEACHES, 29 Dec 2026), after every mark and time-out: "Factors of a: 1, ..., a (X)." and
+    the same for b, the lists recomputed here; a wrong tap on the bigger number first reads "<n> is bigger, but a bigger
+    number does not always have more factors."; then Next, after a right answer too (canon 7.6: it shows something new).
   Start screen: the time it states per question is the countdown's, TIME_PER_Q (it said 5 seconds against a 30 s
     countdown: factor-race-t3-001).
 No analytics or leaderboard request leaves the stub server (every other request is aborted).
 
 A self-test plants faults in a copy of the page and each must FAIL: a tie in the Year 6 bank (12 against 18, both with
 6 factors), a wrong answer marked right (any card), a wrong factor count shown (the divisor loop drops n itself), a
-bad pair table (equal counts admitted) and the start screen's old "5 seconds".
+bad pair table (equal counts admitted), the slip named on the wrong card, a factor list one short, a right answer
+moving on by itself, and the start screen's old "5 seconds".
 
     python scripts/verify-factor-race.py [--no-selftest] [--against FILE]
 """
@@ -95,13 +99,34 @@ MARK_JS = r"""(args) => {
   MaffsLock.clearTimers();
   return {fb: document.getElementById('feedback').textContent, cls: document.getElementById('feedback').className,
           score: score, ca: document.getElementById('cardA').className, cb: document.getElementById('cardB').className,
-          fa: document.getElementById('factorsA').textContent, fbb: document.getElementById('factorsB').textContent};
+          fa: document.getElementById('factorsA').textContent, fbb: document.getElementById('factorsB').textContent,
+          why: Array.from(document.getElementById('fbWhy').children).map(d => d.textContent),
+          next: !!document.querySelector('#nextMount .maffs-next')};
 }"""
 DEAL_JS = r"""() => { const out = [];
   for (let k = 0; k < %d; k++) { startGame(); const d = [[currentPair.a, currentPair.b]];
     for (let i = 1; i < %d; i++) { const p = generatePair(); d.push([p.a, p.b]); }
     out.push(d); MaffsLock.clearTimers(); }
   return out; }""" % (SESSIONS, SESSION)
+
+
+def divisors(n):
+    """Every divisor of n, in order, by trying every integer from 1 to n."""
+    return [d for d in range(1, n + 1) if n % d == 0]
+
+
+def want_why(a, b, choice, right):
+    """SR-36 (FEEDBACK-TEACHES): the lines under the mark, recomputed here. A wrong tap on the bigger number names the
+    slip first; then both numbers' factors, listed, with their counts."""
+    out = []
+    if not right and choice >= 0:
+        picked, other = (a, b) if choice == 0 else (b, a)
+        if picked > other:
+            out.append('%d is bigger, but a bigger number does not always have more factors.' % picked)
+    for n in (a, b):
+        f = divisors(n)
+        out.append('Factors of %d: %s (%d).' % (n, ', '.join(map(str, f)), len(f)))
+    return out
 
 
 def mark(fails, page, pairs, tag):
@@ -124,10 +149,17 @@ def mark(fails, page, pairs, tag):
                 if not (got['fb'] == want and 'wrong' in got['cls'] and got['score'] == 0
                         and 'wrong' in mine and 'correct' in keycard):
                     fails.append('%s: the wrong card was not marked wrong as %r (%r)' % (where, want, got))
+            why = want_why(a, b, choice, choice == key)
+            if got['why'] != why or not got['next']:
+                fails.append('%s: the reason reads %r and Next %s; expected %r and Next' % (
+                    where, got['why'], 'shows' if got['next'] else 'is missing', why))
             if got['fa'] != '%d factors' % ca or got['fbb'] != '%d factors' % cb:
                 fails.append('%s: the cards read %r / %r, not %d / %d factors' % (where, got['fa'], got['fbb'], ca, cb))
         got = page.evaluate(MARK_JS, [a, b, 0, True])
         want = 'TOO SLOW! %d has %d factors; %d has %d.' % (a, ca, b, cb)
+        if got['why'] != want_why(a, b, -1, False):
+            fails.append('%s %d vs %d, time-out: the reason reads %r, expected %r' % (
+                tag, a, b, got['why'], want_why(a, b, -1, False)))
         if got['fb'] != want or got['score'] != 0:
             fails.append('%s %d vs %d, time-out: %r, expected %r' % (tag, a, b, got['fb'], want))
 
@@ -206,6 +238,13 @@ PLANTS = [
      [('for(let i = 1; i <= n; i++) if(n % i === 0) f.push(i);', 'for(let i = 1; i < n; i++) if(n % i === 0) f.push(i);')]),
     ('a bad pair table (equal counts admitted)', 'KS3 table',
      [('if (counts[a] !== counts[b]) pairs.push([a, b]);', 'if (true) pairs.push([a, b]);')]),
+    ('the slip named on the wrong card (smaller picked)', 'the reason reads',
+     [('if (picked > other) slip', 'if (picked < other) slip')]),
+    ('a factor list one short (the last factor dropped)', 'the reason reads',
+     [('${f.join(\', \')} (${f.length})', '${f.slice(0, -1).join(\', \')} (${f.length})')]),
+    ('a right answer moving on by itself (no Next)', 'Next is missing',
+     [("if(correct) MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion, floorMs: 600 });",
+       'if(correct) MaffsLock.timer(nextQuestion, 1600);')]),
     ('the start screen\'s old "5 seconds"', 'start screen states',
      [('You have 30 seconds per question', 'You have 5 seconds per question')]),
 ]
