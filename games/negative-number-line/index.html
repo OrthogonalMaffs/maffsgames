@@ -133,6 +133,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .feedback-bar.show{opacity:1}
 .feedback-bar.correct{background:var(--green-dim);color:var(--green)}
 .feedback-bar.incorrect{background:var(--red-dim);color:var(--red)}
+/* SR-36 (FEEDBACK-TEACHES): the reason under the mark, in the bar, plainer than the mark. */
+.feedback-bar .fb-why{font-weight:500;font-size:14px;line-height:1.45;color:var(--text);margin-top:4px}
 
 /* Reveal screen */
 .reveal-overlay{display:none;position:fixed;inset:0;background:color-mix(in srgb,var(--text) 80%,transparent);z-index:100;justify-content:center;align-items:center;padding:24px}
@@ -176,6 +178,9 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
 .calc-option{padding:12px;font-size:1rem}
 .number-line-wrap{padding:20px 12px 28px}
 .nl-tick-label,.nl-zero-label{font-size:9px}
+/* The reason under the mark (SR-36): a tighter bar, so it and Next stay above the fold (canon 7.6.1). */
+.feedback-bar{padding:8px 10px;margin:10px 0 6px}
+.feedback-bar .fb-why{font-size:13px;line-height:1.35;margin-top:2px}
 /* Aa: the buttons now follow Aa's font (theme.css), whose line is taller; keep them as tall as before. */
 body.accessible .confirm-btn,body.accessible .check-btn,body.accessible .reset-order-btn{line-height:1.2}
 }
@@ -187,6 +192,10 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 .a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .correct::after,[data-feedback="correct"]::after{content:' ✓';font-size:0.85em;opacity:0.8}
 .incorrect::after,.wrong::after,[data-feedback="incorrect"]::after{content:' ✗';font-size:0.85em;opacity:0.8}
+/* The bar holds lines now (SR-36): its tick or cross goes on the mark line, not on a line of its own. */
+.feedback-bar.correct::after,.feedback-bar.incorrect::after{content:none}
+.feedback-bar.correct .fb-mark::after{content:' ✓';font-size:0.85em;opacity:0.8}
+.feedback-bar.incorrect .fb-mark::after{content:' ✗';font-size:0.85em;opacity:0.8}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -389,7 +398,7 @@ let placedValue = null;
 let currentType = ''; // 'place','order','calc'
 const gameEl = document.getElementById('gameScreen');   // MaffsLock's container (canon 7.6.0)
 const nextMount = document.getElementById('nextMount'); // where MaffsNext puts Next after a wrong answer
-const RIGHT_ADVANCE_MS = 1000;                          // a right answer moves on by itself (canon 7.6)
+const RIGHT_FLOOR_MS = 600;                             // a right answer's Next floor: its reason is only read (canon 7.6)
 const LINE_MIN = -10, LINE_MAX = 10;                    // the drawn line: every tick, target and option is on it
 let orderedTiles = [];
 let dragState = null;
@@ -693,7 +702,8 @@ function confirmPlace() {
   svg.innerHTML += `<circle class="nl-answer-marker" cx="${ax}" cy="${y}" r="7"/>`;
   svg.innerHTML += `<text x="${ax}" y="${y + 36}" text-anchor="middle" fill="var(--green)" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">${formatNum(target)}</text>`;
 
-  showFeedback(correct, correct ? 'Correct!' : `You placed ${formatNum(placedValue)}; ${formatNum(target)} is here.`);
+  showFeedback(correct, correct ? 'Correct!' : `You placed ${formatNum(placedValue)}; ${formatNum(target)} is here.`,
+    whyPlace(placedValue, target, correct));
   document.getElementById('placeConfirm').disabled = true;
   setStepButtons();
   document.getElementById('placeItArea').classList.add('answered');
@@ -904,7 +914,8 @@ function checkOrder() {
   totalAnswered++;
   if (allCorrect) { score++; totalCorrect++; }
 
-  showFeedback(allCorrect, allCorrect ? 'Correct!' : `Correct order: ${correctOrder.map(formatNum).join(', ')}`);
+  showFeedback(allCorrect, allCorrect ? 'Correct!' : `Correct order: ${correctOrder.map(formatNum).join(', ')}`,
+    whyOrder(userOrder, correctOrder, allCorrect));
   document.getElementById('orderCheck').disabled = true;
   if (!allCorrect) document.getElementById('orderArea').classList.add('answered-wrong');
 
@@ -993,7 +1004,8 @@ function selectCalcOption(btn, selected, data) {
   });
 
   // A wrong pick hides the options, so the feedback names the pick, in Place It's form.
-  showFeedback(isCorrect, isCorrect ? 'Correct!' : `You chose ${formatNum(selected)}; ${formatNum(data.start)} ${data.op === 'add' ? '+' : '\u2212'} ${data.val} = ${formatNum(correct)}.`);
+  showFeedback(isCorrect, isCorrect ? 'Correct!' : `You chose ${formatNum(selected)}; ${formatNum(data.start)} ${data.op === 'add' ? '+' : '\u2212'} ${data.val} = ${formatNum(correct)}.`,
+    whyCalc(selected, data, isCorrect));
   if (!isCorrect) document.getElementById('calcArea').classList.add('answered-wrong');
 
   fireAnswerEvent(isCorrect);
@@ -1003,13 +1015,54 @@ function selectCalcOption(btn, selected, data) {
 // ============================================================
 //  FEEDBACK & NAVIGATION
 // ============================================================
-// Canon 7.6: a right answer moves on after a moment; a wrong one shows the answer (msg) and waits
-// for the student on MaffsNext.
-function showFeedback(correct, msg) {
+// SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): the reason under every mark, worked from the question's own numbers. A wrong
+// answer names the slip first where the game can tell it; then the reason a right answer gets.
+function whyPlace(placed, target, correct) {
+  const where = target === 0 ? '0 is in the middle of the line.'
+    : `${formatNum(target)} is ${formatNum(Math.abs(target))} to the ${target < 0 ? 'left' : 'right'} of 0.`;
+  if (!correct && target !== 0 && placed === -target)
+    return [target < 0 ? 'Negative numbers are left of 0; you placed it on the right.'
+                       : 'Positive numbers are right of 0; you placed it on the left.', where];
+  return [where];
+}
+function whyOrder(user, order, correct) {
+  // A right order gets the rule and the chain; a wrong one gets the first pair out of order, named (the mark line
+  // above it already gives the right order).
+  const chain = `The further left on the line, the smaller: ${order.map(formatNum).join(' < ')}.`;
+  if (correct) return [chain];
+  for (let i = 0; i + 1 < user.length; i++) {
+    const x = user[i], y = user[i + 1];
+    if (x > y) {
+      return [x < 0 && y < 0
+        ? `${formatNum(y)} is smaller than ${formatNum(x)}: it is further left of 0, even though ${formatNum(-y)} is more than ${formatNum(-x)}.`
+        : `${formatNum(y)} is smaller than ${formatNum(x)}: it is further left on the line.`];
+    }
+  }
+  return [chain];
+}
+function whyCalc(selected, data, correct) {
+  const add = data.op === 'add';
+  const move = `From ${formatNum(data.start)}, move ${data.val} ${add ? 'right' : 'left'} to reach ${formatNum(data.answer)}.`;
+  if (correct) return [move];
+  if (selected === (add ? data.start - data.val : data.start + data.val))
+    return ['That moves the wrong way: adding moves right, subtracting moves left.', move];
+  if (data.answer !== 0 && selected === -data.answer)
+    return [`Right distance from 0, wrong side: ${formatNum(data.answer)} is ${data.answer < 0 ? 'left' : 'right'} of 0.`, move];
+  return [move];
+}
+
+// Canon 7.6: every answer now shows its reason (something new on screen), so a right answer waits for Next too, on a
+// short floor (it is only read); a wrong one shows the answer and the working and waits on the full floor.
+function showFeedback(correct, msg, why) {
   const fb = document.getElementById('feedbackBar');
   fb.className = 'feedback-bar show ' + (correct ? 'correct' : 'incorrect');
-  fb.textContent = msg;
-  if (correct) MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);
+  fb.textContent = '';
+  const head = document.createElement('div');
+  head.className = 'fb-mark';
+  head.textContent = msg;
+  fb.appendChild(head);
+  (why || []).forEach(line => { const d = document.createElement('div'); d.className = 'fb-why'; d.textContent = line; fb.appendChild(d); });
+  if (correct) MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, floorMs: RIGHT_FLOOR_MS });
   else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion });
 }
 
