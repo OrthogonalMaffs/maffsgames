@@ -1001,6 +1001,7 @@ def check_game(page_edit=None, quick=False, deep=()):
                 fails += check_tests(pg)
             if 'labels' in deep or not quick:
                 fails += check_labels(pg, 3 if quick else None)
+                fails += check_wide(pg)
             if 'misses' in deep or not quick:
                 fails += check_misses(pg)
             # a typed and a drawn answer, marked against numbers written here
@@ -1367,7 +1368,7 @@ def check_examples(pg):
             pg.wait_for_timeout(150)
             if n in (5, 6):
                 fails += overlaps(pg, 'example %d' % n)
-        text = pg.evaluate('document.getElementById("exSteps").innerText')
+        text = pg.evaluate('document.getElementById("exSteps").textContent')      # a phone folds the steps done away: they are still in the page
         ex = pg.evaluate('BB.ui.example()')
         it = items[-1]
         # the buttons are on the first screen, wide or narrow
@@ -1432,6 +1433,8 @@ def check_examples(pg):
             roots = sorted(m['x'] for m in pl.get('marks', []) if m['kind'] == 'point')
             if len(pl.get('curves', [])) != 1 or roots != sorted(it['roots']) or not pl.get('shades'):
                 fails.append('example 6: the graph shows %d curves, roots %s (wanted %s) and %d shaded parts' % (len(pl.get('curves', [])), roots, sorted(it['roots']), len(pl.get('shades', []))))
+        if n == 5:
+            fails += example5_phone(pg)
         pg.evaluate('document.getElementById("exBack").click()')
         # not dealt in the run that follows
         for _ in range(12):
@@ -1468,7 +1471,7 @@ def check_hover(pg):
 
 
 DEEP = {'plant_game_right_moves_on': ('hold',), 'plant_game_first_wrong_line_ends': ('lines',), 'plant_game_dash_both_cases': ('lines',),
-        'plant_game_test_rearranged': ('tests',), 'plant_game_r_on_letter': ('labels',), 'plant_game_miss_ends_question': ('misses',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
+        'plant_game_test_rearranged': ('tests',), 'plant_game_r_on_letter': ('labels',), 'plant_game_letter_on_line': ('labels',), 'plant_game_wide_stacked': ('labels',), 'plant_game_miss_ends_question': ('misses',), 'plant_game_fb_open_hides_work': ('shown',), 'plant_game_turn_fixed_x': ('turn',), 'plant_game_settle_gone': ('shown',), 'plant_game_no_finished_line': ('shown',)}
 MINUS = '\u2212'
 
 
@@ -1527,12 +1530,67 @@ RECTS_JS = """() => {
 }"""
 
 
+def example5_phone(pg):
+    """Stage 5's example on a phone, in normal and Aa type: at every step the picture, the step and the button are on the screen together
+    (the steps done fold away when the next line starts)."""
+    out = []
+    old = pg.viewport_size
+    for aa in (False, True):
+        for w, h in ((320, 568), (375, 667), (390, 844)):
+            pg.set_viewport_size({'width': w, 'height': h})
+            pg.evaluate('(aa) => document.body.classList.toggle("accessible", aa)', aa)
+            pg.evaluate('document.getElementById("exBack").click()')
+            pg.wait_for_timeout(900)
+            pg.evaluate('document.querySelector(\'.stage-btn[data-stage="5"]\').click()')
+            for step in range(8):
+                pg.wait_for_timeout(120)
+                span = pg.evaluate('document.getElementById("exNext").getBoundingClientRect().bottom - document.getElementById("exFig").getBoundingClientRect().top')
+                if span > h + 0.5:
+                    out.append('example 5 on a phone %dx%d%s: step %d: the picture, the step and the button take %d px, the screen has %d' % (w, h, ' in Aa' if aa else '', step + 1, span, h))
+                    break
+                if pg.evaluate('document.getElementById("exNext").textContent').startswith('Start'):
+                    break
+                pg.evaluate('document.getElementById("exNext").click()')
+    pg.evaluate('() => document.body.classList.remove("accessible")')
+    pg.set_viewport_size(old)
+    pg.evaluate('document.getElementById("exBack").click()')
+    pg.wait_for_timeout(900)
+    pg.evaluate('document.querySelector(\'.stage-btn[data-stage="5"]\').click()')
+    return out
+
+
+LETTER_LINES_JS = """() => {
+  const out = [];
+  for (const root of document.querySelectorAll('.maffs-plot')) {
+    if (!root.getBoundingClientRect().width) continue;
+    const segs = [];
+    root.querySelectorAll('line.maffs-plot-seg').forEach(e => {
+      const m = e.getScreenCTM(); if (!m) return;
+      const p = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(m); return [q.x, q.y]; };
+      segs.push([p(+e.getAttribute('x1'), +e.getAttribute('y1')), p(+e.getAttribute('x2'), +e.getAttribute('y2'))]);
+    });
+    const host = root.parentElement || root;
+    host.querySelectorAll('.rg-label:not(.rg-eq)').forEach(l => {
+      const r = l.getBoundingClientRect(); if (r.width < 1) return;
+      for (const [a, b] of segs) {
+        const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+        for (let i = 0; i <= n; i++) {
+          const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n;
+          if (x > r.left && x < r.right && y > r.top && y < r.bottom) { out.push((l.dataset.label || '') + ' ' + l.textContent.trim().slice(0, 6)); i = n + 1; break; }
+        }
+      }
+    });
+  }
+  return out;
+}"""
+
+
 def overlaps(pg, where):
     """Every pair of label boxes on the graph that overlap: letters, R, the lines' equations, tick labels, axis letters, points; and the
     y label against the question's text above it."""
     pg.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')     # the plot hides a tick label its marks cover on a frame
     rs = pg.evaluate(RECTS_JS)
-    out = []
+    out = ['%s: the letter %s sits on a line' % (where, n) for n in pg.evaluate(LETTER_LINES_JS)]
     for i in range(len(rs)):
         for j in range(i + 1, len(rs)):
             a, b = rs[i], rs[j]
@@ -1558,6 +1616,11 @@ def check_labels(pg, limit=None):
             # every fourth question of Stage 5 and every twelfth of Stage 6 at the wide size, every eighth of Stage 5 on the phone: the layout is the
             # same code for all of them, and one after another all 96 take minutes
             pick = bank[:limit] if limit else bank[::(4 if stage == 5 else 12) * (2 if size[0] < 900 else 1)]
+            if limit and stage == 5:
+                # the item with the thinnest region always goes in: that is where a letter is nearest a line
+                thin = pg.evaluate('(() => { let best = null, m = 1e9; BB.gen.bank(5).forEach(i => { const a = Math.min(...i.regions.map(r => r.area)); if (a < m) { m = a; best = i.key; } }); return best; })()')
+                if thin and thin not in pick:
+                    pick = list(pick) + [thin]
             for idx, key in enumerate(pick):
                 for wrong_region in ((False, True) if stage == 5 and idx % 2 == 0 else (False,)):
                     pg.evaluate('(a) => BB.ui.load(BB.gen.bank(a[0]).find(i => i.key === a[1]))', [stage, key])
@@ -1591,6 +1654,61 @@ def check_labels(pg, limit=None):
                         go_on(pg)
                         if len(fails) > 60:
                             return fails
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    return fails
+
+
+WIDE_JS = """() => {
+  const g = BB.ui.graph(); if (!g) return null;
+  const st = g.state, vb = st.viewBox, bx = st.box, sq = g.rect.width * (bx[2] / vb[0]) / (g.win.x[1] - g.win.x[0]);
+  const fb = document.getElementById('feedback').getBoundingClientRect(), btn = document.querySelector('#feedback .fb-next button, #feedback button');
+  const nb = btn ? btn.getBoundingClientRect() : null, pl = g.rect;
+  const foot = document.querySelector('.site-footer'), ft = foot ? foot.getBoundingClientRect().top : innerHeight;
+  const c = document.getElementById('qcard').getBoundingClientRect();
+  return {sq: sq, plotLeft: pl.left, plotRight: pl.left + pl.width, fbLeft: fb.left, fbBottom: fb.bottom, btnBottom: nb ? nb.bottom : null, btnTop: nb ? nb.top : null,
+          limit: Math.min(innerHeight, ft), cardBottom: c.bottom, askLeft: document.getElementById('ask').getBoundingClientRect().left};
+}"""
+
+
+def check_wide(pg):
+    """Stages 5 and 6 on a wide screen (1366x650, 1190x1086, 2545x1273): the graph on the left and the words, buttons and feedback on the
+    right, every wrong step shows the whole message and its button above the footer without scrolling, and a grid square is at least 22 px."""
+    fails = []
+    for w, h in ((1366, 650), (1190, 1086), (2545, 1273)):
+        pg.set_viewport_size({'width': w, 'height': h})
+        for stage, picks in ((5, (0, 21, 40)), (6, (0, 25))):
+            bank = pg.evaluate('(n) => BB.gen.bank(n).map(i => i.key)', stage)
+            for idx in picks:
+                key = bank[idx]
+                tag = 'wide %dx%d stage %d %s' % (w, h, stage, key)
+                pg.evaluate('(a) => BB.ui.load(BB.gen.bank(a[0]).find(i => i.key === a[1]))', [stage, key])
+                pg.wait_for_function('BB.ui.state() === "asking"', timeout=5000)
+                pg.wait_for_timeout(250)
+                for _ in range(12):
+                    step = pg.evaluate('BB.ui.step()')
+                    pg.evaluate('() => BB.ui.answer(false)')
+                    if pg.evaluate('BB.ui.state()') == 'wrong':
+                        pg.wait_for_function('!!document.querySelector("#feedback button:not(:disabled)")', timeout=6000)      # the button fills in after a moment
+                    pg.wait_for_timeout(250)
+                    pg.evaluate('window.scrollTo(0, 0)')
+                    r = pg.evaluate(WIDE_JS)
+                    if r:
+                        if r['sq'] < 22:
+                            fails.append('%s step %s: a grid square is %.1f px, 22 wanted' % (tag, step, r['sq']))
+                        if not (r['plotRight'] <= r['fbLeft'] + 1 and r['plotRight'] <= r['askLeft'] + 1):
+                            fails.append('%s step %s: the graph and the words are not side by side' % (tag, step))
+                        ended = pg.evaluate('BB.ui.state()') == 'wrong'       # a wrong line is drawn again: no button, only its message
+                        if (ended and r['btnBottom'] is None) or (r['btnBottom'] or 0) > r['limit'] + 0.5 or r['fbBottom'] > r['limit'] + 0.5:
+                            fails.append('%s step %s: the message or its button ends at %s, past the footer at %s' % (tag, step, r['btnBottom'], r['limit']))
+                    if pg.evaluate('BB.ui.state()') == 'wrong' and pg.evaluate('BB.ui.lastStep() === BB.ui.step()') or step == 'region' or step == 'roots':
+                        break
+                    pg.evaluate('() => BB.ui.answer(true)')
+                    go_on(pg)
+                    if pg.evaluate('BB.ui.state()') != 'asking':
+                        break
+                if len(fails) > 40:
+                    pg.set_viewport_size({'width': 390, 'height': 844})
+                    return fails
     pg.set_viewport_size({'width': 390, 'height': 844})
     return fails
 
@@ -1893,6 +2011,24 @@ def plant_game_r_on_letter(src):
     return src.replace(a, "    if (dropOthers)")
 
 
+def plant_game_letter_on_line(src):
+    a = "var segs = glLineSegs(zf);"
+    assert src.count(a) == 1
+    return src.replace(a, "var segs = [];")
+
+
+def plant_game_example_unfolded(src):
+    a = "if (st.fold || (stage === 5 && exShown > 1)) Array.prototype"
+    assert src.count(a) == 1
+    return src.replace(a, "if (false) Array.prototype")
+
+
+def plant_game_wide_stacked(src):
+    a = ".qcard:has(.plotbox .maffs-plot){display:grid;"
+    assert src.count(a) == 1
+    return src.replace(a, ".qcard:has(.plotbox .maffs-plot){display:flex;")
+
+
 def plant_game_miss_ends_question(src):
     a = "var last = si === stepsOf(Q).length - 1, fb = $('feedback');"
     assert src.count(a) == 1
@@ -2155,7 +2291,8 @@ GAME_PLANTS = (plant_game_marks_any_symbol, plant_game_marks_any_number, plant_g
                plant_game_example_not_drawn, plant_game_example_dealt, plant_game_hover_unreadable, plant_game_joke_every_step, plant_game_right_moves_on,
                plant_game_first_wrong_line_ends, plant_game_dash_both_cases, plant_game_test_rearranged, plant_game_r_on_letter, plant_game_miss_ends_question,
                plant_game_fb_open_hides_work, plant_game_example_keeps_first,
-               plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x)
+               plant_game_settle_gone, plant_game_no_finished_line, plant_game_one_column_stays, plant_game_turn_fixed_x,
+               plant_game_letter_on_line, plant_game_example_unfolded, plant_game_wide_stacked)
 
 PLANTS = [plant_one_x, plant_s5_does_nothing, plant_s5_sliver, plant_s5_no_point, plant_s5_same_letter, plant_s5_two_crossings, plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
           plant_outside_as_between, plant_slip_equals_answer]
