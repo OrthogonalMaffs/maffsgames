@@ -24,6 +24,13 @@ Notation (LIKE-TERMS-PLUS, Jon, 25 Nov 2026): for every Stage 1 and Stage 2 item
 product, 9a 7b); a wrong answer's feedback ends "The answer is 9a + 7b." (Stage 2) or "The answer is 8 apples +
 6 tangerines." (Stage 1), on the item's own keys. A self-test removes the "+" span and must FAIL.
 
+The reason (SR-36, FEEDBACK-TEACHES, 29 Dec 2026), for every item: Stages 1-2 typed right and wrong, Stage 3 every
+option. A right answer reads the head ("Add the numbers of each fruit:" or "Collect the terms with the same letter:")
+and one line per fruit or letter, its terms as written and their total ("3 + 5 = 8 apples.", "5a \u2212 2a = 3a."),
+each total checked against SymPy; a wrong answer reads the slip where the game names one (every minus read as a plus:
+"The minus sign belongs to the term after it: ..."; two letters in one term, 10xy), the same lines, then the answer.
+Self-tests: a line that ignores the minus signs, a right answer with no reason, the slip named on any option.
+
 A self-test plants the parseInt marking back into the served page and must FAIL; it runs unless
 --no-selftest.
 
@@ -216,6 +223,111 @@ def check_notation(fails, rows, bank):
             fails.append('%s: the feedback %r does not end %r' % (where, r['fb'][-80:], want_fb))
 
 
+# SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): the lines under every mark, read for every item: Stage 1-2 typed right (the
+# keys) and wrong (the first key plus 1), Stage 3 every option tapped. Each line is a block of #feedbackDetail.
+WHY_JS = """async () => {
+  const out = [], lines = () => [...document.getElementById('feedbackDetail').children].map(d => d.textContent);
+  for (const [stage, bank] of [[0, STAGE1], [1, STAGE2]]) {
+    for (let q = 0; q < bank.length; q++) {
+      for (const right of [true, false]) {
+        currentStage = stage; currentQ = q; loadQuestion();
+        const k = bank[q].answers;
+        document.getElementById('ans0').value = String(right ? k[0] : k[0] + 1);
+        document.getElementById('ans1').value = String(k[1]);
+        document.getElementById('checkBtn').click();
+        for (let t = 0; MARK() === null && t < 250; t++) await new Promise(r => setTimeout(r, 20));
+        out.push({stage, q, right, chosen: null, mark: MARK(), lines: lines()});
+      }
+    }
+  }
+  for (let q = 0; q < STAGE3.length; q++) {
+    for (const opt of [STAGE3[q].answer].concat(STAGE3[q].distractors)) {
+      currentStage = 2; currentQ = q; loadQuestion();
+      const b = [...document.querySelectorAll('#mcqGrid .mcq-btn')].find(x => x.textContent === opt);
+      if (b) b.click();
+      for (let t = 0; MARK() === null && t < 250; t++) await new Promise(r => setTimeout(r, 20));
+      out.push({stage: 2, q, right: opt === STAGE3[q].answer, chosen: opt, mark: MARK(), lines: lines()});
+    }
+  }
+  return out;
+}"""
+MINUS = '\u2212'
+
+
+def term_groups(text):
+    """The terms of a prompt as written, grouped by name in order of first appearance: [(name, [(sign, count, as
+    written)])]. Read here with its own tokeniser, never the page's."""
+    groups, sign = [], 1
+    for tok in re.split(r'\s([+%s])\s' % MINUS, text.strip()):
+        if tok in ('+', MINUS):
+            sign = 1 if tok == '+' else -1
+            continue
+        m = re.match(r'^(\d*)\s*(.+)$', tok.strip())
+        n, name = (int(m.group(1)) if m.group(1) else 1), m.group(2)
+        g = next((g for g in groups if g[0] == name), None)
+        if g is None:
+            g = (name, [])
+            groups.append(g)
+        g[1].append((sign, n, tok.strip()))
+        sign = 1
+    return groups
+
+
+def term(n, name):
+    return '0' if n == 0 else (MINUS if n < 0 else '') + ('' if abs(n) == 1 else str(abs(n))) + name
+
+
+def want_why(bank, r):
+    """The lines a mark must show, recomputed from the prompt: the head (right) or the slip (wrong, where the game
+    names one), each name's terms with their total, then (wrong) the answer line."""
+    if r['stage'] < 2:
+        item = bank['STAGE1' if r['stage'] == 0 else 'STAGE2'][r['q']]
+        text, labels = item['prompt'], (item['labels'] if r['stage'] == 0 else None)
+    else:
+        item = bank['STAGE3'][r['q']]
+        text, labels = item['expr'], None
+    groups = term_groups(text)
+    work = []
+    for k, (name, ts) in enumerate(groups):
+        tot = sum(sg * n for sg, n, _ in ts)
+        shown = ''.join((('' if sg > 0 else MINUS) if j == 0 else (' + ' if sg > 0 else ' %s ' % MINUS))
+                        + (str(n) if labels else w) for j, (sg, n, w) in enumerate(ts))
+        work.append('%s = %d %s.' % (shown, tot, labels[k]) if labels else '%s = %s.' % (shown, term(tot, name)))
+        # The total is SymPy's coefficient of that name, never the line's own sum alone.
+        if not labels and int(expand(algebra(text)).coeff(Symbol(name))) != tot:
+            work.append('(the line total disagrees with SymPy)')
+    if r['right']:
+        head = 'Add the numbers of each fruit:' if labels else 'Collect the terms with the same letter:'
+        return [head] + work
+    if r['stage'] < 2:
+        sep = ' ' if r['stage'] == 0 else ''
+        k = item['answers']
+        return work + ['The answer is %d%s%s + %d%s%s.' % (k[0], sep, item['labels'][0], k[1], sep, item['labels'][1])]
+    slip = []
+    plus = [(name, sum(n for _, n, _ in ts)) for name, ts in groups]
+    neg = next((w for _, ts in groups for sg, _, w in ts if sg < 0), None)
+    if neg and r['chosen'] == ' + '.join(term(n, name) for name, n in plus if n):
+        slip = ['The minus sign belongs to the term after it: %s%s takes %s away. It is not added.' % (MINUS, neg, neg)]
+    elif re.match(r'^\d*[a-z]{2}$', r['chosen']) and len(groups) > 1:
+        slip = ['%s and %s are different letters, so they are not like terms and cannot be added into one term.'
+                % (groups[0][0], groups[1][0])]
+    return slip + work + ['The correct answer is %s.' % item['answer']]
+
+
+def check_why(fails, rows, bank):
+    slips = 0
+    for r in rows:
+        want = want_why(bank, r)
+        where = 'reason: stage %d item %d %s' % (r['stage'] + 1, r['q'] + 1,
+                                                  'right' if r['right'] else 'wrong (%s)' % (r['chosen'] or 'typed'))
+        if r['mark'] is not r['right']:
+            fails.append('%s: marked correct=%s' % (where, r['mark']))
+        elif r['lines'] != want:
+            fails.append('%s: the feedback reads %r, expected %r' % (where, r['lines'], want))
+        slips += bool(r['chosen']) and not r['right'] and want[0].startswith(('The minus', 'x and'))
+    return slips
+
+
 BOX_SWAP = ("inp.type='text';inp.setAttribute('inputmode','decimal');", "inp.type='number';")
 
 
@@ -316,6 +428,7 @@ def play(fails, against=None, planted=False, deferred=None, swap=None):
                 if g is not want:
                     fails.append('%s: typed %s, marked correct=%s, expected %s' % (where, typed, g, want))
             check_notation(fails, page.evaluate(NOTATION_JS), bank)
+            check_why(fails, page.evaluate(WHY_JS), bank)
             fails.extend('answer box: ' + f for f in page.evaluate(BOXES_JS))
             browser.close()
             if errors:
@@ -354,6 +467,16 @@ def main():
         ok = ok and caught
         print('  self-test %-40s %s' % ('ANSWER-BOX-TEXT: boxes back to type=number',
                                         ('caught: ' + [f for f in boxed if f.startswith('answer box: ')][0][:100]) if caught else '*** MISSED ***'))
+        for what, swap in (('a working line that ignores the minus signs', ('g.total+=sign*coef;', 'g.total+=coef;')),
+                           ('a right answer with no reason', ('showFeedback(correct, correct?[work.head].concat(work.lines):(slip',
+                                                              'showFeedback(correct, correct?null:(slip')),
+                           ('the minus slip named on any option', ('if(work.firstNeg&&chosen===work.allPlus)',
+                                                                   'if(work.firstNeg)'))):
+            got = []
+            play(got, swap=swap)
+            hit = [f for f in got if f.startswith('reason: ')]
+            ok = ok and bool(hit)
+            print('  self-test %-40s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
         noplus = []
         play(noplus, swap=PLUS_SWAP)
         caught = any(f.startswith('notation: ') for f in noplus)
