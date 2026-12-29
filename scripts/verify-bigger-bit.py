@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: Bigger Bit banks (all six stages' 288 items recomputed from each item's own numbers with exact fractions and code that shares nothing with the generator: keys, slips, regions, quadratics, sessions; eight planted faults caught) |
+# ci-shards: Bigger Bit banks (all six stages' 288 items recomputed from each item's own numbers with exact fractions and code that shares nothing with the generator: keys, slips, regions, quadratics, sessions; eight planted faults caught) | | 4
 # ci-deps: schools/assets/inequality-gen.js schools/assets/inequality-line.js games/bigger-bit/index.html
 """Independent verification of the "But They've Got a Bigger Bit!" question banks (spec docs/history/bigger-bit-spec.md,
 Project Claude, 28 Dec 2026). SR-30: checked from its first PR.
@@ -966,7 +966,7 @@ def check_shared():
 GAME_URL = '/games/bigger-bit/index.html'
 
 
-def check_game(page_edit=None, quick=False, deep=()):
+def check_game(page_edit=None, quick=False, deep=(), part='all'):
     """Play stages 1 to 4 of the page itself: every stage finishes after 8 questions with one question_answered each,
     a wrong step names its slip and shows the working with Next, and the page marks answers that are typed or drawn by hand
     (9 - 5x >= 34 solves to x <= -5; the independent expectation is written here, not read from the item's key)."""
@@ -991,83 +991,87 @@ def check_game(page_edit=None, quick=False, deep=()):
             pg.goto(base + GAME_URL)
             pg.wait_for_function('window.BB')
             pg.evaluate('window.__ev = []; window.mfg = function (n, p) { window.__ev.push([n, p]); };')   # after analytics.js, which defines it
-            fails += check_colin(pg)       # first: its dealt decks have not been drawn from yet
-            fails += check_fraction_box(pg)
-            if 'hold' in deep or not quick:
-                fails += check_hold(pg)
-            if 'lines' in deep or not quick:
-                fails += check_lines(pg)
-            if 'tests' in deep or not quick:
-                fails += check_tests(pg)
-            if 'labels' in deep or not quick:
-                fails += check_labels(pg, 3 if quick else None)
+            if part == 'labels':       # only the labels and the wide layout, in their own CI unit
+                fails += check_labels(pg, None)
                 fails += check_wide(pg)
-            if 'misses' in deep or not quick:
-                fails += check_misses(pg)
-            # a typed and a drawn answer, marked against numbers written here
-            def mark_of(stage_item_filter, answer):
-                pg.evaluate('(f) => { BB.ui.load(BB.gen.bank(3).find(i => i.tex === f)); }', stage_item_filter)
+            elif part != 'play':       # 'checks' and 'all': the page's own checks; 'play': only the stages played through, below
+                fails += check_colin(pg)       # first: its dealt decks have not been drawn from yet
+                fails += check_fraction_box(pg)
+                if 'hold' in deep or not quick:
+                    fails += check_hold(pg)
+                if 'lines' in deep or not quick:
+                    fails += check_lines(pg)
+                if 'tests' in deep or not quick:
+                    fails += check_tests(pg)
+                if 'labels' in deep or (not quick and part == 'all'):
+                    fails += check_labels(pg, 3 if quick else None)
+                    fails += check_wide(pg)
+                if 'misses' in deep or not quick:
+                    fails += check_misses(pg)
+                # a typed and a drawn answer, marked against numbers written here
+                def mark_of(stage_item_filter, answer):
+                    pg.evaluate('(f) => { BB.ui.load(BB.gen.bank(3).find(i => i.tex === f)); }', stage_item_filter)
+                    pg.wait_for_function('BB.ui.state() === "asking"')
+                    pg.evaluate('(a) => BB.ui.submit(a)', answer)
+                    return pg.evaluate('BB.ui.state()')
+                tex = None
+                found = pg.evaluate('(BB.gen.bank(3).find(i => i.answer && i.answer.sym === "le" && i.answer.value[0] === -5 && i.answer.value[1] === 1) || {}).tex || null')
+                if not found:
+                    fails.append('game: no Stage 3 item solves to x <= -5 to mark by hand')
+                else:
+                    if mark_of(found, {'sym': 'le', 'value': [-5, 1]}) != 'right':
+                        fails.append('game: the right typed answer x <= -5 was not marked right')
+                    if mark_of(found, {'sym': 'ge', 'value': [-5, 1]}) != 'wrong':
+                        fails.append('game: the wrong symbol (x >= -5) was marked right')
+                    if mark_of(found, {'sym': 'le', 'value': [5, 1]}) != 'wrong':
+                        fails.append('game: the wrong number (x <= 5) was marked right')
+                # Stage 6 by hand: x^2 + 4x - 12 < 0 has roots -6 and 2 (factors (x + 6)(x - 2)); the roots typed either way round are right,
+                # the roots with their signs swapped are wrong and say so.
+                def quad(roots):
+                    pg.evaluate('() => BB.ui.load(BB.gen.bank(6).find(i => i.tex === "x^2 + 4x - 12 < 0"))')
+                    pg.wait_for_function('BB.ui.state() === "asking"')
+                    pg.evaluate('(a) => BB.ui.submit(a)', {'roots': roots})
+                    return pg.evaluate('BB.ui.state()'), pg.evaluate('(document.querySelector("[data-help=reason]") || {}).textContent || ""')
+                if quad([2, -6])[0] != 'right' or quad([-6, 2])[0] != 'right':
+                    fails.append('game: the roots -6 and 2 of x^2 + 4x - 12 were not marked right')
+                st, why = quad([6, -2])
+                if st != 'wrong' or 'wrong signs' not in why:
+                    fails.append('game: the roots 6 and -2 were marked %s with %r (expected wrong, naming the signs)' % (st, why[:60]))
+                # Stage 1's symbol questions as shown: no ".." anywhere in the question, the letter set as maths, and once marked the
+                # right symbol stands where the ? was (in the stage's own right-answer class) with a spoken name.
+                names = {'lt': 'less than', 'gt': 'greater than', 'le': 'less than or equal to', 'ge': 'greater than or equal to'}
+                marks = {'lt': '<', 'gt': '>', 'le': '\u2264', 'ge': '\u2265'}
+                for key in pg.evaluate('BB.gen.bank(1).filter(i => i.kind === "symbol").map(i => i.key)'):
+                    pg.evaluate('(k) => BB.ui.load(BB.gen.bank(1).find(i => i.key === k))', key)
+                    pg.wait_for_function('BB.ui.state() === "asking"')
+                    shown = pg.evaluate('document.getElementById("ask").innerText')
+                    if '..' in shown or '. .' in shown:
+                        fails.append('game: stage 1 %s shows a double full stop: %r' % (key, shown))
+                    if not pg.evaluate('!!document.querySelector("#ask .katex")') and pg.evaluate('!window.katex') is False:
+                        fails.append('game: stage 1 %s: the letter in the question is not set as maths: %r' % (key, shown))
+                    if 'needs under' in shown:
+                        fails.append('game: stage 1 %s still says "needs under": %r' % (key, shown))
+                    want = pg.evaluate('BB.ui.question().answer.sym')
+                    pg.evaluate('(a) => BB.ui.submit(a)', {'sym': want})
+                    slot = pg.evaluate('(() => { const e = document.querySelector("#work .qslot"); return e ? [e.textContent, e.getAttribute("aria-label"), e.classList.contains("is-answer")] : null; })()')
+                    if slot != [marks[want], names[want], True] or not is_shown(pg, '#work .qslot'):
+                        fails.append('game: stage 1 %s marked right left the question showing %r (wanted %s, %r, in the answer class)' % (key, slot, marks[want], names[want]))
+                    go_on(pg)
+                    pg.wait_for_function('BB.ui.state() !== "right"', timeout=5000)
+                pg.evaluate('() => BB.ui.load(BB.gen.bank(1).find(i => i.kind === "symbol"))')
                 pg.wait_for_function('BB.ui.state() === "asking"')
-                pg.evaluate('(a) => BB.ui.submit(a)', answer)
-                return pg.evaluate('BB.ui.state()')
-            tex = None
-            found = pg.evaluate('(BB.gen.bank(3).find(i => i.answer && i.answer.sym === "le" && i.answer.value[0] === -5 && i.answer.value[1] === 1) || {}).tex || null')
-            if not found:
-                fails.append('game: no Stage 3 item solves to x <= -5 to mark by hand')
-            else:
-                if mark_of(found, {'sym': 'le', 'value': [-5, 1]}) != 'right':
-                    fails.append('game: the right typed answer x <= -5 was not marked right')
-                if mark_of(found, {'sym': 'ge', 'value': [-5, 1]}) != 'wrong':
-                    fails.append('game: the wrong symbol (x >= -5) was marked right')
-                if mark_of(found, {'sym': 'le', 'value': [5, 1]}) != 'wrong':
-                    fails.append('game: the wrong number (x <= 5) was marked right')
-            # Stage 6 by hand: x^2 + 4x - 12 < 0 has roots -6 and 2 (factors (x + 6)(x - 2)); the roots typed either way round are right,
-            # the roots with their signs swapped are wrong and say so.
-            def quad(roots):
-                pg.evaluate('() => BB.ui.load(BB.gen.bank(6).find(i => i.tex === "x^2 + 4x - 12 < 0"))')
-                pg.wait_for_function('BB.ui.state() === "asking"')
-                pg.evaluate('(a) => BB.ui.submit(a)', {'roots': roots})
-                return pg.evaluate('BB.ui.state()'), pg.evaluate('(document.querySelector("[data-help=reason]") || {}).textContent || ""')
-            if quad([2, -6])[0] != 'right' or quad([-6, 2])[0] != 'right':
-                fails.append('game: the roots -6 and 2 of x^2 + 4x - 12 were not marked right')
-            st, why = quad([6, -2])
-            if st != 'wrong' or 'wrong signs' not in why:
-                fails.append('game: the roots 6 and -2 were marked %s with %r (expected wrong, naming the signs)' % (st, why[:60]))
-            # Stage 1's symbol questions as shown: no ".." anywhere in the question, the letter set as maths, and once marked the
-            # right symbol stands where the ? was (in the stage's own right-answer class) with a spoken name.
-            names = {'lt': 'less than', 'gt': 'greater than', 'le': 'less than or equal to', 'ge': 'greater than or equal to'}
-            marks = {'lt': '<', 'gt': '>', 'le': '\u2264', 'ge': '\u2265'}
-            for key in pg.evaluate('BB.gen.bank(1).filter(i => i.kind === "symbol").map(i => i.key)'):
-                pg.evaluate('(k) => BB.ui.load(BB.gen.bank(1).find(i => i.key === k))', key)
-                pg.wait_for_function('BB.ui.state() === "asking"')
-                shown = pg.evaluate('document.getElementById("ask").innerText')
-                if '..' in shown or '. .' in shown:
-                    fails.append('game: stage 1 %s shows a double full stop: %r' % (key, shown))
-                if not pg.evaluate('!!document.querySelector("#ask .katex")') and pg.evaluate('!window.katex') is False:
-                    fails.append('game: stage 1 %s: the letter in the question is not set as maths: %r' % (key, shown))
-                if 'needs under' in shown:
-                    fails.append('game: stage 1 %s still says "needs under": %r' % (key, shown))
-                want = pg.evaluate('BB.ui.question().answer.sym')
-                pg.evaluate('(a) => BB.ui.submit(a)', {'sym': want})
-                slot = pg.evaluate('(() => { const e = document.querySelector("#work .qslot"); return e ? [e.textContent, e.getAttribute("aria-label"), e.classList.contains("is-answer")] : null; })()')
-                if slot != [marks[want], names[want], True] or not is_shown(pg, '#work .qslot'):
-                    fails.append('game: stage 1 %s marked right left the question showing %r (wanted %s, %r, in the answer class)' % (key, slot, marks[want], names[want]))
-                go_on(pg)
-                pg.wait_for_function('BB.ui.state() !== "right"', timeout=5000)
-            pg.evaluate('() => BB.ui.load(BB.gen.bank(1).find(i => i.kind === "symbol"))')
-            pg.wait_for_function('BB.ui.state() === "asking"')
-            pg.evaluate('(a) => BB.ui.submit(a)', {'sym': 'lt' if pg.evaluate('BB.ui.question().answer.sym') != 'lt' else 'gt'})
-            slot = pg.evaluate('(document.querySelector("#work .qslot") || {}).textContent')
-            if slot not in ('<', '>', '\u2264', '\u2265') or slot != marks[pg.evaluate('BB.ui.question().answer.sym')] or not is_shown(pg, '#work .qslot'):
-                fails.append('game: stage 1 marked wrong left the question showing %r, not the right symbol' % slot)
-            fails += check_examples(pg)
-            fails += check_hover(pg)
-            if 'turn' in deep or not quick:
-                fails += check_turn_caption(pg)
-            if 'shown' in deep or not quick:
-                fails += check_shown(pg)
-                fails += check_typed(pg)
-            for stage in (() if quick else (1, 2, 3, 4, 5, 6)):
+                pg.evaluate('(a) => BB.ui.submit(a)', {'sym': 'lt' if pg.evaluate('BB.ui.question().answer.sym') != 'lt' else 'gt'})
+                slot = pg.evaluate('(document.querySelector("#work .qslot") || {}).textContent')
+                if slot not in ('<', '>', '\u2264', '\u2265') or slot != marks[pg.evaluate('BB.ui.question().answer.sym')] or not is_shown(pg, '#work .qslot'):
+                    fails.append('game: stage 1 marked wrong left the question showing %r, not the right symbol' % slot)
+                fails += check_examples(pg)
+                fails += check_hover(pg)
+                if 'turn' in deep or not quick:
+                    fails += check_turn_caption(pg)
+                if 'shown' in deep or not quick:
+                    fails += check_shown(pg)
+                    fails += check_typed(pg)
+            for stage in (() if quick or part in ('checks', 'labels') else (1, 2, 3, 4, 5, 6)):
                 pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
                 for _ in range(400):
                     st = pg.evaluate('BB.ui.state()')
@@ -2301,36 +2305,42 @@ PLANTS = [plant_one_x, plant_s5_does_nothing, plant_s5_sliver, plant_s5_no_point
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
+    bc.shard_args(ap)
     args = ap.parse_args()
     data = load_banks()
     banks = {int(k): v for k, v in data['banks'].items()}
-    plant_pool = None
+    # The units: the banks and their planted faults, the page played through, then each planted page (every one in its own browser).
+    units = ['banks', 'game: checks', 'game: labels', 'game: play']
     if not args.no_selftest:
-        # each planted page is played in its own process, side by side with the main run: they share nothing, and one after another
-        # they would take the time of twenty full browser runs (the wall clock is what the CI budget measures). Not all at once:
-        # a browser each for 21 plants starves the rest and a plant is then "caught" by a timeout, not by its own check.
-        import multiprocessing
-        pool = multiprocessing.get_context('fork').Pool(min(len(GAME_PLANTS), max(4, (os.cpu_count() or 4) // 2)))
-        plant_pool = pool.map_async(_play_plant, range(len(GAME_PLANTS)))
-        plant_pool.pool_ref = pool
-    fails = run(banks) + check_sessions(data) + check_shared() + check_game()
-    print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
-          '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
+        units += ['plant: ' + p.__name__ for p in GAME_PLANTS]
+    shard = bc.Shard(__file__, args)
+    mine = shard.pick(units)
+    fails = []
     ok = True
-    if not args.no_selftest:
-        for plant in PLANTS:
-            b = copy.deepcopy(banks)
-            ret = plant(b)
-            stage, what = ret[0], ret[1]
-            hit = CHECKS[stage](b[stage])
-            if hit and len(ret) > 2:       # the plant names the rule that must be the one to catch it
-                hit = [h for h in hit if ret[2] in h]
-            ok = ok and bool(hit)
-            print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
-    if not args.no_selftest:
-        hits = plant_pool.get()
-        plant_pool.pool_ref.close()
-        for plant, hit in zip(GAME_PLANTS, hits):
+    if 'banks' in mine:
+        with shard.unit('banks'):
+            fails += run(banks) + check_sessions(data) + check_shared()
+            print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
+                  '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
+            if not args.no_selftest:
+                for plant in PLANTS:
+                    b = copy.deepcopy(banks)
+                    ret = plant(b)
+                    stage, what = ret[0], ret[1]
+                    hit = CHECKS[stage](b[stage])
+                    if hit and len(ret) > 2:       # the plant names the rule that must be the one to catch it
+                        hit = [h for h in hit if ret[2] in h]
+                    ok = ok and bool(hit)
+                    print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+    for part in ('checks', 'labels', 'play'):
+        if 'game: ' + part in mine:
+            with shard.unit('game: ' + part):
+                fails += check_game(part=part)
+    for plant in GAME_PLANTS:
+        if 'plant: ' + plant.__name__ not in mine:
+            continue
+        with shard.unit('plant: ' + plant.__name__):
+            hit = _play_plant(GAME_PLANTS.index(plant))
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (plant.__name__, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     for f in fails:
@@ -2339,8 +2349,6 @@ def main():
         print('FAIL  self-test: a planted fault was not caught')
     print('FAILED' if fails or not ok else 'PASS')
     return 1 if fails or not ok else 0
-
-
 
 
 def _play_plant(i):
