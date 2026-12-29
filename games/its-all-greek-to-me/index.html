@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-game-width>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="When normal letters are not cool enough for your equation. Greek-letter formulas. For A-Level, Level 3 and Level 4. Free, no sign-up.">
+<link rel="canonical" href="https://maffsgames.co.uk/games/its-all-greek-to-me/">
+<meta property="og:title" content="It's All Greek to Me Game – A-Level Maths | MaffsGames">
+<meta property="og:description" content="When normal letters are not cool enough for your equation. Greek-letter formulas. For A-Level, Level 3 and Level 4. Free, no sign-up.">
+<meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
+<meta property="og:url" content="https://maffsgames.co.uk/games/its-all-greek-to-me/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
+<title>It's All Greek to Me Game – A-Level Maths | MaffsGames</title>
+<link rel="stylesheet" href="/schools/assets/theme.css">
+<script src="../../schools/assets/analytics.js"></script>
+<script defer src="../../schools/assets/math-names.js"></script>
+<script src="../../schools/assets/answer-count.js" defer></script>
+<script src="/schools/assets/fold.js" defer></script>
+<link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+/* Theme: schools/assets/theme.css (canon §7.5), light row: the levels served are Level 3, Level 4 and A-Level. The column is the shared game width
+   (canon §7.5.10): this page sets no max-width of its own on .container. */
+:root{--accent:#4c1d95;--accent-dim:#ede9fe;--on-accent:#ffffff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.container{width:100%;padding:1rem}
+a.back-link{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}
+a.back-link:hover{color:var(--text)}
+.header{text-align:center;padding:.4rem 0}
+.header h1{font-size:1.7rem;font-weight:700;color:var(--accent);line-height:1.15}
+.header .sub{font-size:.95rem;color:var(--muted);margin:.3rem 0 .5rem}
+@media (max-width:420px){.header h1{font-size:1.4rem}}
+.screen{display:none}.screen.active{display:block}
+[hidden]{display:none!important}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto}
+.menu-info{color:var(--text);font-size:.95rem;line-height:1.6}
+.menu-info p+p{margin-top:.6rem}
+.btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--accent-dim)}
+.btn.solid{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.res-btns,.btn-row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.btn-row{margin-top:.6rem}
+.lb-link{text-align:center;font-size:.88rem;margin:.6rem 0}.lb-link a{color:var(--accent)}
+.mode-h{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.9rem 0 .3rem}
+.stages{display:flex;flex-direction:column;gap:.5rem}
+.stage-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;min-height:56px;padding:.45rem .8rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit}
+.stage-btn:hover{border-color:var(--accent)}
+.stage-btn .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-weight:700}
+.stage-btn .t{font-weight:700;font-size:.95rem;line-height:1.2}
+.stage-btn .d{display:block;font-weight:400;font-size:.8rem;color:var(--muted);line-height:1.3}
+
+.hud{display:flex;justify-content:space-between;align-items:center;padding:.25rem .7rem;background:var(--surface);border-radius:10px;border:1px solid var(--border);margin-bottom:.4rem;gap:.3rem}
+.hud-item{text-align:center;min-width:38px}
+.hud-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hud-val{font-family:var(--font-num);font-size:.92rem;font-weight:700}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem}
+.ask{font-size:1.1rem;line-height:1.4;text-align:center;font-weight:600;min-height:1.4em}
+.ask .katex{font-size:1.15em}
+.step-note{font-size:.85rem;color:var(--muted);text-align:center}
+.work{display:flex;flex-direction:column;gap:.6rem;align-items:center;padding-top:.7rem}
+.work>*{max-width:100%}
+
+.formula{font-size:1.2rem;text-align:center;padding:.3rem .5rem;border-radius:8px;background:var(--surface-alt);border:1px dashed var(--border)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;width:100%}
+.opt{min-height:64px;padding:.35rem .6rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:1.05rem;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:1;color:var(--text)}
+.opt.answer{border-width:3px;border-color:var(--text);font-weight:700}
+
+.alpha{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.6rem 0}
+.gl{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;padding:.2rem;border-radius:9px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;line-height:1.2;text-align:center}
+button.gl{cursor:pointer;border:2px solid var(--accent);background:var(--accent-dim)}
+button.gl[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
+.gl .sy{font-size:1.25rem}.gl .nm{font-size:.72rem;font-weight:700}.gl .say{font-size:.62rem;opacity:.85}
+.gpanel{border:1px solid var(--accent);border-radius:12px;padding:.6rem .8rem;margin:.4rem 0;background:var(--surface)}
+.gpanel h3{font-size:1rem;margin-bottom:.2rem}
+.gpanel li{list-style:none;padding:.25rem 0;border-top:1px solid var(--border);display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.gpanel li span.d{font-size:.85rem;color:var(--muted)}
+@media (max-width:420px){.alpha{grid-template-columns:repeat(4,1fr)}}
+
+.worked-step{font-size:1rem;line-height:1.6;text-align:center}
+.qcard.fb-open .work,.qcard.fb-open .step-note,.qcard.fb-open #calcWrap{display:none}
+.entry{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;font-size:1.2rem;font-family:var(--font-num)}
+.entry label{display:flex;align-items:center;gap:.35rem}
+.numbox{width:9rem;min-height:48px;text-align:center;border-radius:10px;border:2px solid var(--border);background:var(--surface);color:var(--text);font:inherit;padding:0 .3rem}
+.numbox:focus{outline:3px solid var(--accent);outline-offset:1px}
+.kp{width:100%;max-width:340px}
+.entry-msg{font-size:.9rem;font-weight:700;text-align:center}.entry-msg:empty{display:none}
+.fb{border-radius:12px;padding:.55rem .7rem;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:.45rem}
+.fb-head{font-weight:700;font-size:1.05rem}.fb-head .mark{font-family:var(--font-num);margin-right:.35rem}
+.fb-line{font-size:.95rem;line-height:1.45}.fb-line.slip{font-weight:600}
+.fb-work{display:flex;flex-direction:column;gap:.15rem;align-items:center}.fb-work .w{font-size:1rem;text-align:center}
+.fb-next{display:flex;justify-content:center}
+.feedback:empty{display:none}
+.results{text-align:center;padding:1rem 0}.results h2{font-size:1.35rem;margin-bottom:.3rem}
+.final-score{font-family:var(--font-num);font-size:2.6rem;font-weight:700;color:var(--accent);margin:.4rem 0 .1rem}
+.stats{color:var(--muted);line-height:1.9;font-size:.95rem;margin-bottom:.8rem}.stats b{color:var(--text)}
+@media (max-width:420px){.container{padding:.5rem}.qcard{padding:.5rem}.fb-line{font-size:.92rem}}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+@media (max-height:620px){.hud-label{display:none}.fb-line{font-size:.9rem}.ask{font-size:1rem}.opt{min-height:48px}}
+body.accessible{letter-spacing:.12em;word-spacing:.16em}
+body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
+body.accessible .hud{flex-wrap:wrap;justify-content:center}
+body.accessible p,body.accessible .fb-line,body.accessible .worked-step,body.accessible .ask{line-height:2;max-width:65ch}
+body.accessible .katex{letter-spacing:normal;word-spacing:normal}
+.a11y-toggle{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);border-radius:6px;width:36px;height:36px;font-size:12px;font-weight:700;cursor:pointer}
+.a11y-toggle.active,.a11y-toggle:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script src="../../schools/assets/level.js"></script>
+<script src="../../schools/assets/firebase-leaderboard.js"></script>
+<script src="../../schools/assets/score-history.js"></script>
+<script src="../../schools/assets/next-control.js"></script>
+<script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/answer.js"></script>
+<script src="../../schools/assets/options.js"></script>
+<script src="../../schools/assets/scroll.js"></script>
+<script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
+<script src="/schools/assets/site-nav.js" data-game-name="It's All Greek to Me"></script>
+<script src="../../schools/assets/stage-exit.js"></script>
+<!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game.
+{
+  "start": "GREEK.ui.start(1)",
+  "ready": "!!window.GREEK && GREEK.ui.state() === 'asking'",
+  "answer": [
+    "GREEK.ui.answer(i === 0);"
+  ]
+}
+-->
+<link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="554" data-need-aa="659" data-pointer="none"></script>
+</head>
+<body>
+<div class="container">
+  <a href="../../" class="back-link">← Back to Games</a>
+  <div id="menu" class="screen active">
+    <div class="header"><h1>It's All Greek to Me</h1><div class="sub" id="tagline">When normal letters are not cool enough for your equation</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
+    <div class="alpha" id="alpha" role="group" aria-label="The Greek alphabet: the highlighted letters have formulas"></div>
+    <div id="gpanel"></div>
+    <div class="panel menu-info">
+      <p>Formulas written with Greek letters. Each stage opens with a worked example, then ten questions, easiest first. No clock.</p>
+      <div class="mode-h">Stages</div>
+      <div class="calc-row"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
+      <div class="stages" id="stageList"></div>
+    </div>
+    <div class="lb-link"><a href="/leaderboards/">Global leaderboard</a></div>
+    <div class="maffs-start-note" data-maffs-start-note></div>
+  </div>
+
+  <div id="game" class="screen">
+    <div class="hud">
+      <div class="hud-item"><div class="hud-label">Stage</div><div class="hud-val" id="hudStage">1</div></div>
+      <div class="hud-item"><div class="hud-label">Question</div><div class="hud-val" id="hudQ">1/10</div></div>
+      <div class="hud-item"><div class="hud-label">Score</div><div class="hud-val" id="hudScore">0</div></div>
+    </div>
+    <div class="qcard" id="qcard">
+      <div id="qarea">
+        <div class="formula" id="formula"></div>
+        <div class="ask" id="ask" aria-live="polite"></div>
+        <div class="work" id="work"></div>
+        <div id="calcWrap" hidden><div id="calc"></div></div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="results" class="screen">
+    <div class="results">
+      <h2 id="resTitle">Stage done</h2>
+      <div class="final-score" id="resScore">0</div>
+      <div class="stats" id="resStats"></div>
+      <div class="res-btns">
+        <button class="btn solid" id="nextStageBtn" type="button">Next stage</button>
+        <button class="btn" id="againBtn" type="button">Play this stage again</button>
+        <button class="btn" id="menuBtn" type="button">All stages</button>
+      </div>
+      <p id="teacherInvite"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SLUG = 'its-all-greek-to-me', PER = 10, LAST = 3, A = window.MaffsAnswer;
+  var level = MaffsLevel.resolve({ slug: 'its-all-greek-to-me', levels: ['level3', 'level4', 'alevel'], fallback: 'level3', boards: ['stage-1', 'stage-2', 'stage-3'] });
+  var $ = function (id) { return document.getElementById(id); };
+  function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // The player's own lines: Jon's to write.
+  var LINES = [];
+  function tex(t) {
+    if (window.katex) { try { return katex.renderToString(t, { throwOnError: false }); } catch (e) { /* fall through */ } }
+    return esc(t.replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}]/g, ''));
+  }
+  // Text with its maths between \( and \).
+  function line(s) { return String(s).split(/\\\(|\\\)/).map(function (p, i) { return i % 2 ? tex(p) : esc(p); }).join(''); }
+
+  /* =====================================================================================================
+     THE ALPHABET: name, how to say it, and the formulas of the highlighted letters (the spec's list).
+     ===================================================================================================== */
+  var LETTERS = [
+    ['Α', 'α', 'alpha', 'AL-fuh'], ['Β', 'β', 'beta', 'BEE-tuh'], ['Γ', 'γ', 'gamma', 'GAM-uh'], ['Δ', 'δ', 'delta', 'DEL-tuh'],
+    ['Ε', 'ε', 'epsilon', 'EP-sih-lon'], ['Ζ', 'ζ', 'zeta', 'ZEE-tuh'], ['Η', 'η', 'eta', 'EE-tuh'], ['Θ', 'θ', 'theta', 'THEE-tuh'],
+    ['Ι', 'ι', 'iota', 'eye-OH-tuh'], ['Κ', 'κ', 'kappa', 'KAP-uh'], ['Λ', 'λ', 'lambda', 'LAM-duh'], ['Μ', 'μ', 'mu', 'MYOO'],
+    ['Ν', 'ν', 'nu', 'NYOO'], ['Ξ', 'ξ', 'xi', 'KSYE'], ['Ο', 'ο', 'omicron', 'OH-mih-kron'], ['Π', 'π', 'pi', 'PIE'],
+    ['Ρ', 'ρ', 'rho', 'ROE'], ['Σ', 'σ', 'sigma', 'SIG-muh'], ['Τ', 'τ', 'tau', 'TOR, or TOW to rhyme with cow'], ['Υ', 'υ', 'upsilon', 'UP-sih-lon'],
+    ['Φ', 'φ', 'phi', 'FYE'], ['Χ', 'χ', 'chi', 'KYE'], ['Ψ', 'ψ', 'psi', 'SYE'], ['Ω', 'ω', 'omega', 'OH-meg-uh']
+  ];
+  var TEX_LETTER = { 'α': '\\alpha', 'β': '\\beta', 'γ': '\\gamma', 'δ': '\\delta', 'ε': '\\varepsilon', 'ζ': '\\zeta', 'η': '\\eta', 'θ': '\\theta', 'ι': '\\iota', 'κ': '\\kappa',
+    'λ': '\\lambda', 'μ': '\\mu', 'ν': '\\nu', 'ξ': '\\xi', 'ο': 'o', 'π': '\\pi', 'ρ': '\\rho', 'σ': '\\sigma', 'τ': '\\tau', 'υ': '\\upsilon', 'φ': '\\phi', 'χ': '\\chi', 'ψ': '\\psi', 'ω': '\\omega',
+    'Α': 'A', 'Β': 'B', 'Γ': '\\Gamma', 'Δ': '\\Delta', 'Ε': 'E', 'Ζ': 'Z', 'Η': 'H', 'Θ': '\\Theta', 'Ι': 'I', 'Κ': 'K', 'Λ': '\\Lambda', 'Μ': 'M', 'Ν': 'N', 'Ξ': '\\Xi', 'Ο': 'O', 'Π': '\\Pi',
+    'Ρ': 'P', 'Σ': '\\Sigma', 'Τ': 'T', 'Υ': '\\Upsilon', 'Φ': '\\Phi', 'Χ': 'X', 'Ψ': '\\Psi', 'Ω': '\\Omega' };
+  var FORMULAS = {
+    alpha: [['\\omega = \\omega_0 + \\alpha t', 'angular speed'], ['\\Delta L = \\alpha L_0 \\Delta T', 'thermal expansion']],
+    beta: [['I_C = \\beta I_B', 'transistor current'], ['\\beta = P(\\text{Type II error})', 'beyond your course']],
+    gamma: [['\\tau = G\\gamma', 'shear stress'], ['\\gamma = \\dfrac{1}{\\sqrt{1 - v^2/c^2}}', 'the Lorentz factor, beyond your course']],
+    delta: [['\\Delta = b^2 - 4ac', 'the discriminant'], ['\\delta y \\approx \\dfrac{dy}{dx}\\,\\delta x', 'a small change']],
+    epsilon: [['\\varepsilon = \\dfrac{\\Delta L}{L}', 'strain'], ['E = \\dfrac{\\sigma}{\\varepsilon}', "Young's modulus"], ['C = \\dfrac{\\varepsilon A}{d}', 'capacitance']],
+    zeta: [["x'' + 2\\zeta\\omega_n x' + \\omega_n^2 x = 0", 'the damping ratio'], ['\\zeta(2) = \\dfrac{\\pi^2}{6}', 'beyond your course']],
+    eta: [['\\eta = \\dfrac{\\text{useful output}}{\\text{input}} \\times 100\\%', 'efficiency']],
+    theta: [['s = r\\theta', 'arc length'], ['A = \\tfrac{1}{2}r^2\\theta', 'sector area'], ['\\sin^2(\\theta) + \\cos^2(\\theta) = 1', 'identity']],
+    lambda: [['v = f\\lambda', 'wave speed'], ['N = N_0 e^{-\\lambda t}', 'decay'], ['P(X = r) = \\dfrac{e^{-\\lambda}\\lambda^r}{r!}', 'Poisson'], ['Av = \\lambda v', 'eigenvalue']],
+    mu: [['F \\le \\mu R', 'friction'], ['X \\sim N(\\mu, \\sigma^2)', 'the mean']],
+    nu: [['E = h\\nu', 'photon energy, beyond your course']],
+    pi: [['C = 2\\pi r', 'circumference'], ['A = \\pi r^2', 'area of a circle'], ['e^{i\\pi} + 1 = 0', 'beyond your course']],
+    rho: [['\\rho = \\dfrac{m}{V}', 'density'], ['P = \\rho g h', 'pressure'], ['R = \\dfrac{\\rho L}{A}', 'resistance']],
+    sigma: [['\\sigma = \\dfrac{F}{A}', 'stress'], ['\\sigma', 'standard deviation'], ['\\sum_{r=1}^{n} r = \\dfrac{n(n+1)}{2}', 'a sum'], ['P = \\sigma A T^4', 'a perfect black body, beyond your course']],
+    tau: [['\\tau = Fr', 'torque'], ['\\tau = RC', 'time constant'], ['V = V_0 e^{-t/\\tau}', 'capacitor discharge']],
+    phi: [['\\Phi = BA', 'magnetic flux'], ['\\Phi(z)', 'the normal distribution'], ['\\varphi = \\dfrac{1 + \\sqrt{5}}{2}', 'the golden ratio, beyond your course']],
+    chi: [['\\chi^2 = \\sum \\dfrac{(O - E)^2}{E}', 'the chi-squared statistic']],
+    psi: [['i\\hbar\\,\\dfrac{\\partial\\psi}{\\partial t} = \\hat{H}\\psi', 'Schr\u00f6dinger, beyond your course']],
+    omega: [['\\omega = 2\\pi f', 'angular frequency'], ['v = r\\omega', 'speed round a circle'], ['a = r\\omega^2', 'acceleration towards the centre'], ['\\Omega', 'the ohm']]
+  };
+
+  (function () {
+    $('alpha').innerHTML = LETTERS.map(function (l) {
+      var cap = tex(TEX_LETTER[l[0]]), sm = tex(TEX_LETTER[l[1]]), inner = '<span class="sy" aria-hidden="true">' + cap + ' ' + sm + '</span><span class="nm">' + l[2] + '</span><span class="say">' + l[3] + '</span>';
+      return FORMULAS[l[2]] ? '<button type="button" class="gl" data-letter="' + l[2] + '" aria-expanded="false">' + inner + '</button>' : '<div class="gl">' + inner + '</div>';
+    }).join('');
+    $('alpha').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-letter]');
+      if (!b) return;
+      var open = b.getAttribute('aria-expanded') !== 'true';
+      Array.prototype.forEach.call($('alpha').querySelectorAll('button'), function (x) { x.setAttribute('aria-expanded', 'false'); });
+      b.setAttribute('aria-expanded', String(open));
+      var name = b.dataset.letter;
+      $('gpanel').innerHTML = open ? '<div class="gpanel"><h3>' + name + '</h3><ul>' + FORMULAS[name].map(function (f) {
+        return '<li><span>' + tex(f[0]) + '</span><span class="d">' + esc(f[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
+    });
+  })();
+
+  /* =====================================================================================================
+     THE BANK: tools/its-all-greek-to-me/bank.py. scripts/verify-its-all-greek-to-me.py recomputes every answer.
+     ===================================================================================================== */
+  var BANK = [
+      {"id":"g1_001","stage":1,"f":"arc","find":"s","title":"Arc length","tex":"s = r\\theta","prompt":"A wheel of radius 4.6 m turns through 4.6 rad. Find \\(s\\) in m, to 3 s.f.","values":{"r":4.6,"th":4.6},"convert":[],"sub":"s = 4.6 \\times 4.6","answer":21.2,"unit":"m","slips":[{"v":0.369,"line":"θ is already in radians: do not change it as if it were degrees."}]},
+      {"id":"g1_002","stage":1,"f":"sector","find":"A","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"A sector has radius 29.5 cm and angle 1.8 rad. Find \\(A\\) in cm², to 3 s.f.","values":{"r":29.5,"th":1.8},"convert":[],"sub":"A = \\tfrac{1}{2} \\times 29.5^2 \\times 1.8","answer":783.0,"unit":"cm²","slips":[{"v":26.6,"line":"Square it: the formula has a squared term."},{"v":13.7,"line":"θ is already in radians: do not change it as if it were degrees."}]},
+      {"id":"g1_003","stage":1,"f":"wave","find":"v","title":"Wave speed","tex":"v = f\\lambda","prompt":"A wave has frequency 895 Hz and wavelength 3.4 m. Find \\(v\\) in m/s, to 3 s.f.","values":{"f":895,"lam":3.4},"convert":[],"sub":"v = 895 \\times 3.4","answer":3040.0,"unit":"m/s","slips":[]},
+      {"id":"g1_004","stage":1,"f":"density","find":"rho","title":"Density","tex":"\\rho = \\dfrac{m}{V}","prompt":"A block has mass 26 kg and volume 0.045 m³. Find \\(\\rho\\) in kg/m³, to 3 s.f.","values":{"m":26.0,"V":0.045},"convert":[],"sub":"\\rho = \\dfrac{26}{0.045}","answer":578.0,"unit":"kg/m³","slips":[]},
+      {"id":"g1_005","stage":1,"f":"pressure","find":"P","title":"Pressure in a liquid","tex":"P = \\rho g h","prompt":"A liquid of density 865 kg/m³ is 3.5 m deep. Take g = 9.81 m/s². Find \\(P\\) in Pa, to 3 s.f.","values":{"rho":865,"h":3.5},"convert":[],"sub":"P = 865 \\times 9.81 \\times 3.5","answer":29700.0,"unit":"Pa","slips":[]},
+      {"id":"g1_006","stage":1,"f":"resist","find":"R","title":"Resistance of a wire","tex":"R = \\dfrac{\\rho L}{A}","prompt":"A copper-alloy wire has resistivity 2.4 × 10⁻⁸ Ω m, length 80 m and cross-section 1 mm². Find \\(R\\) in Ω, to 3 s.f.","values":{"rho":2.4,"L":80,"A":1.0},"convert":["\\(\\rho\\) = 2.4 × 10⁻⁸ Ω m = \\(2.4 \\times 10^{-8}\\) Ω m","\\(A\\) = 1 mm² = \\(1 \\times 10^{-6}\\) m²"],"sub":"R = \\dfrac{(2.4 \\times 10^{-8}) \\times 80}{(1 \\times 10^{-6})}","answer":1.92,"unit":"Ω","slips":[{"v":192.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_007","stage":1,"f":"stress","find":"sig","title":"Stress","tex":"\\sigma = \\dfrac{F}{A}","prompt":"A tie carries a force of 75 kN on a cross-section of 110 mm². Find \\(\\sigma\\) in MPa, to 3 s.f.","values":{"F":75,"A":110},"convert":["\\(F\\) = 75 kN = \\(75000\\) N","\\(A\\) = 110 mm² = \\(1.1 \\times 10^{-4}\\) m²"],"sub":"\\sigma = \\dfrac{75000}{(1.1 \\times 10^{-4})}","answer":682.0,"unit":"MPa","slips":[{"v":0.682,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_008","stage":1,"f":"young","find":"E","title":"Young's modulus","tex":"E = \\dfrac{\\sigma}{\\varepsilon}","prompt":"A sample is under a stress of 152 MPa with a strain of 0.0013. Find \\(E\\) in GPa, to 3 s.f.","values":{"sig":152.0,"eps":0.0013},"convert":["\\(\\sigma\\) = 152 MPa = \\(1.52 \\times 10^{8}\\) Pa"],"sub":"E = \\dfrac{(1.52 \\times 10^{8})}{0.0013}","answer":117.0,"unit":"GPa","slips":[{"v":117000.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_009","stage":1,"f":"capac","find":"C","title":"Capacitance","tex":"C = \\dfrac{\\varepsilon A}{d}","prompt":"A capacitor has plates of area 280 cm², 2.6 mm apart, with permittivity 32.5 pF/m. Find \\(C\\) in pF, to 3 s.f.","values":{"eps":32.5,"A":280,"d":2.6},"convert":["\\(\\varepsilon\\) = 32.5 pF/m = \\(3.25 \\times 10^{-11}\\) F/m","\\(A\\) = 280 cm² = \\(0.028\\) m²","\\(d\\) = 2.6 mm = \\(0.0026\\) m"],"sub":"C = \\dfrac{(3.25 \\times 10^{-11}) \\times 0.028}{0.0026}","answer":350.0,"unit":"pF","slips":[{"v":3500.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_010","stage":1,"f":"torque","find":"tau","title":"Torque","tex":"\\tau = Fr","prompt":"A force of 255 N acts at 560 mm from the pivot. Here τ is the torque. Find \\(\\tau\\) in N m, to 3 s.f.","values":{"F":255,"r":560},"convert":["\\(r\\) = 560 mm = \\(0.56\\) m"],"sub":"\\tau = 255 \\times 0.56","answer":143.0,"unit":"N m","slips":[{"v":143000.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_011","stage":1,"f":"timec","find":"tau","title":"Time constant","tex":"\\tau = RC","prompt":"A circuit has resistance 56 kΩ and capacitance 370 μF. Here τ is the time constant. Find \\(\\tau\\) in s, to 3 s.f.","values":{"R":56,"C":370},"convert":["\\(R\\) = 56 kΩ = \\(56000\\) Ω","\\(C\\) = 370 μF = \\(3.7 \\times 10^{-4}\\) F"],"sub":"\\tau = 56000 \\times (3.7 \\times 10^{-4})","answer":20.7,"unit":"s","slips":[{"v":20700.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_012","stage":1,"f":"angf","find":"w","title":"Angular frequency","tex":"\\omega = 2\\pi f","prompt":"An alternator runs at a frequency of 70 Hz. Find \\(\\omega\\) in rad/s, to 3 s.f.","values":{"f":70},"convert":[],"sub":"\\omega = 2\\pi \\times 70","answer":440.0,"unit":"rad/s","slips":[]},
+      {"id":"g1_013","stage":1,"f":"tang","find":"v","title":"Speed round a circle","tex":"v = r\\omega","prompt":"A point 2 m from the centre turns at 8 rad/s. Find \\(v\\) in m/s, to 3 s.f.","values":{"r":2.0,"w":8},"convert":[],"sub":"v = 2 \\times 8","answer":16.0,"unit":"m/s","slips":[]},
+      {"id":"g1_014","stage":1,"f":"centa","find":"a","title":"Acceleration towards the centre","tex":"a = r\\omega^2","prompt":"A point 2.25 m from the centre turns at 7 rad/s. Find \\(a\\) in m/s², to 3 s.f.","values":{"r":2.25,"w":7},"convert":[],"sub":"a = 2.25 \\times 7^2","answer":110.0,"unit":"m/s²","slips":[{"v":15.8,"line":"Square it: the formula has a squared term."}]},
+      {"id":"g1_015","stage":1,"f":"angacc","find":"w","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"A flywheel starting at 18 rad/s accelerates at 7.5 rad/s² for 5 s. Find \\(\\omega\\) in rad/s, to 3 s.f.","values":{"w0":18,"al":7.5,"t":5},"convert":[],"sub":"\\omega = 18 + 7.5 \\times 5","answer":55.5,"unit":"rad/s","slips":[]},
+      {"id":"g1_016","stage":1,"f":"expand","find":"dL","title":"Thermal expansion","tex":"\\Delta L = \\alpha L_0 \\Delta T","prompt":"A rail of length 32 m warms by 25 °C. Its expansion coefficient is 19.5 × 10⁻⁶ /°C. Find \\(\\Delta L\\) in mm, to 3 s.f.","values":{"al":19.5,"L0":32,"dT":25},"convert":["\\(\\alpha\\) = 19.5 × 10⁻⁶ /°C = \\(1.95 \\times 10^{-5}\\) /°C"],"sub":"\\Delta L = (1.95 \\times 10^{-5}) \\times 32 \\times 25","answer":15.6,"unit":"mm","slips":[{"v":15600.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_017","stage":1,"f":"decay","find":"N","title":"Radioactive decay","tex":"N = N_0 e^{-\\lambda t}","prompt":"A sample starts with 450 nuclei and decays at 0.05 per second. Find how many are left after 25 s. Find \\(N\\), to 3 s.f.","values":{"N0":450,"lam":0.05,"t":25},"convert":[],"sub":"N = 450\\,e^{-0.05 \\times 25}","answer":129.0,"unit":"","slips":[]},
+      {"id":"g1_018","stage":1,"f":"disch","find":"Vv","title":"Capacitor discharge","tex":"V = V_0 e^{-t/\\tau}","prompt":"A capacitor at 40 V discharges with time constant 4 s. Time passed: 7 s. Find \\(V\\) in V, to 3 s.f.","values":{"V0":40,"t":7.0,"tau":4.0},"convert":[],"sub":"V = 40\\,e^{-7/4}","answer":6.95,"unit":"V","slips":[]},
+      {"id":"g1_019","stage":1,"f":"flux","find":"Phi","title":"Magnetic flux","tex":"\\Phi = BA","prompt":"A coil of area 330 cm² sits in a field of 760 mT. Find \\(\\Phi\\) in mWb, to 3 s.f.","values":{"B":760,"A":330},"convert":["\\(B\\) = 760 mT = \\(0.76\\) T","\\(A\\) = 330 cm² = \\(0.033\\) m²"],"sub":"\\Phi = 0.76 \\times 0.033","answer":25.1,"unit":"mWb","slips":[{"v":251000.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_020","stage":1,"f":"trans","find":"IC","title":"Transistor current","tex":"I_C = \\beta I_B","prompt":"A transistor has current gain β = 295 and base current 185 μA. Find \\(I_C\\) in mA, to 3 s.f.","values":{"b":295,"IB":185},"convert":["\\(I_B\\) = 185 μA = \\(1.85 \\times 10^{-4}\\) A"],"sub":"I_C = 295 \\times (1.85 \\times 10^{-4})","answer":54.6,"unit":"mA","slips":[{"v":54600.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_021","stage":1,"f":"shear","find":"tau","title":"Shear stress","tex":"\\tau = G\\gamma","prompt":"A shaft has shear modulus 66 GPa and shear strain 2.1 × 10⁻³ rad. Here τ is the shear stress. Find \\(\\tau\\) in MPa, to 3 s.f.","values":{"G":66,"gam":2.1},"convert":["\\(G\\) = 66 GPa = \\(6.6 \\times 10^{10}\\) Pa","\\(\\gamma\\) = 2.1 × 10⁻³ rad = \\(0.0021\\) rad"],"sub":"\\tau = (6.6 \\times 10^{10}) \\times 0.0021","answer":139.0,"unit":"MPa","slips":[]},
+      {"id":"g1_022","stage":1,"f":"frict","find":"F","title":"Friction","tex":"F = \\mu R","prompt":"A box on the point of slipping has μ = 0.35 and normal reaction 200 N. Find \\(F\\) in N, to 3 s.f.","values":{"mu":0.35,"R0":200},"convert":[],"sub":"F = 0.35 \\times 200","answer":70.0,"unit":"N","slips":[]},
+      {"id":"g1_023","stage":1,"f":"effic","find":"eta","title":"Efficiency","tex":"\\eta = \\dfrac{\\text{output}}{\\text{input}}","prompt":"A motor gets 1500 J of energy in and gives 580 J of useful energy out. Find \\(\\eta\\), to 3 s.f.","values":{"Out":580,"In":1500},"convert":[],"sub":"\\eta = \\dfrac{580}{1500}","answer":0.387,"unit":"","slips":[]},
+      {"id":"g1_024","stage":1,"f":"arc","find":"s","title":"Arc length","tex":"s = r\\theta","prompt":"A wheel of radius 1.6 m turns through 2 rad. Find \\(s\\) in m, to 3 s.f.","values":{"r":1.6,"th":2.0},"convert":[],"sub":"s = 1.6 \\times 2","answer":3.2,"unit":"m","slips":[{"v":0.0559,"line":"θ is already in radians: do not change it as if it were degrees."}]},
+      {"id":"g1_025","stage":1,"f":"sector","find":"A","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"A sector has radius 28.5 cm and angle 1 rad. Find \\(A\\) in cm², to 3 s.f.","values":{"r":28.5,"th":1.0},"convert":[],"sub":"A = \\tfrac{1}{2} \\times 28.5^2 \\times 1","answer":406.0,"unit":"cm²","slips":[{"v":14.3,"line":"Square it: the formula has a squared term."},{"v":7.09,"line":"θ is already in radians: do not change it as if it were degrees."}]},
+      {"id":"g1_026","stage":1,"f":"wave","find":"v","title":"Wave speed","tex":"v = f\\lambda","prompt":"A wave has frequency 875 Hz and wavelength 2 m. Find \\(v\\) in m/s, to 3 s.f.","values":{"f":875,"lam":2.0},"convert":[],"sub":"v = 875 \\times 2","answer":1750.0,"unit":"m/s","slips":[]},
+      {"id":"g1_027","stage":1,"f":"density","find":"rho","title":"Density","tex":"\\rho = \\dfrac{m}{V}","prompt":"A block has mass 19.5 kg and volume 0.05 m³. Find \\(\\rho\\) in kg/m³, to 3 s.f.","values":{"m":19.5,"V":0.05},"convert":[],"sub":"\\rho = \\dfrac{19.5}{0.05}","answer":390.0,"unit":"kg/m³","slips":[]},
+      {"id":"g1_028","stage":1,"f":"pressure","find":"P","title":"Pressure in a liquid","tex":"P = \\rho g h","prompt":"A liquid of density 1280 kg/m³ is 15.5 m deep. Take g = 9.81 m/s². Find \\(P\\) in Pa, to 3 s.f.","values":{"rho":1280,"h":15.5},"convert":[],"sub":"P = 1280 \\times 9.81 \\times 15.5","answer":195000.0,"unit":"Pa","slips":[]},
+      {"id":"g1_029","stage":1,"f":"resist","find":"R","title":"Resistance of a wire","tex":"R = \\dfrac{\\rho L}{A}","prompt":"A copper-alloy wire has resistivity 2.5 × 10⁻⁸ Ω m, length 120 m and cross-section 0.75 mm². Find \\(R\\) in Ω, to 3 s.f.","values":{"rho":2.5,"L":120,"A":0.75},"convert":["\\(\\rho\\) = 2.5 × 10⁻⁸ Ω m = \\(2.5 \\times 10^{-8}\\) Ω m","\\(A\\) = 0.75 mm² = \\(7.5 \\times 10^{-7}\\) m²"],"sub":"R = \\dfrac{(2.5 \\times 10^{-8}) \\times 120}{(7.5 \\times 10^{-7})}","answer":4.0,"unit":"Ω","slips":[{"v":400.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_030","stage":1,"f":"stress","find":"sig","title":"Stress","tex":"\\sigma = \\dfrac{F}{A}","prompt":"A tie carries a force of 2 kN on a cross-section of 260 mm². Find \\(\\sigma\\) in MPa, to 3 s.f.","values":{"F":2,"A":260},"convert":["\\(F\\) = 2 kN = \\(2000\\) N","\\(A\\) = 260 mm² = \\(2.6 \\times 10^{-4}\\) m²"],"sub":"\\sigma = \\dfrac{2000}{(2.6 \\times 10^{-4})}","answer":7.69,"unit":"MPa","slips":[{"v":0.00769,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_031","stage":1,"f":"young","find":"E","title":"Young's modulus","tex":"E = \\dfrac{\\sigma}{\\varepsilon}","prompt":"A sample is under a stress of 320 MPa with a strain of 0.0016. Find \\(E\\) in GPa, to 3 s.f.","values":{"sig":320.0,"eps":0.0016},"convert":["\\(\\sigma\\) = 320 MPa = \\(3.2 \\times 10^{8}\\) Pa"],"sub":"E = \\dfrac{(3.2 \\times 10^{8})}{0.0016}","answer":200.0,"unit":"GPa","slips":[{"v":200000.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_032","stage":1,"f":"capac","find":"C","title":"Capacitance","tex":"C = \\dfrac{\\varepsilon A}{d}","prompt":"A capacitor has plates of area 220 cm², 2.6 mm apart, with permittivity 36.1 pF/m. Find \\(C\\) in pF, to 3 s.f.","values":{"eps":36.1,"A":220,"d":2.6},"convert":["\\(\\varepsilon\\) = 36.1 pF/m = \\(3.61 \\times 10^{-11}\\) F/m","\\(A\\) = 220 cm² = \\(0.022\\) m²","\\(d\\) = 2.6 mm = \\(0.0026\\) m"],"sub":"C = \\dfrac{(3.61 \\times 10^{-11}) \\times 0.022}{0.0026}","answer":305.0,"unit":"pF","slips":[{"v":3050.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_033","stage":1,"f":"torque","find":"tau","title":"Torque","tex":"\\tau = Fr","prompt":"A force of 230 N acts at 540 mm from the pivot. Here τ is the torque. Find \\(\\tau\\) in N m, to 3 s.f.","values":{"F":230,"r":540},"convert":["\\(r\\) = 540 mm = \\(0.54\\) m"],"sub":"\\tau = 230 \\times 0.54","answer":124.0,"unit":"N m","slips":[{"v":124000.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_034","stage":1,"f":"timec","find":"tau","title":"Time constant","tex":"\\tau = RC","prompt":"A circuit has resistance 46 kΩ and capacitance 170 μF. Here τ is the time constant. Find \\(\\tau\\) in s, to 3 s.f.","values":{"R":46,"C":170},"convert":["\\(R\\) = 46 kΩ = \\(46000\\) Ω","\\(C\\) = 170 μF = \\(1.7 \\times 10^{-4}\\) F"],"sub":"\\tau = 46000 \\times (1.7 \\times 10^{-4})","answer":7.82,"unit":"s","slips":[{"v":7820.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_035","stage":1,"f":"angf","find":"w","title":"Angular frequency","tex":"\\omega = 2\\pi f","prompt":"An alternator runs at a frequency of 73 Hz. Find \\(\\omega\\) in rad/s, to 3 s.f.","values":{"f":73},"convert":[],"sub":"\\omega = 2\\pi \\times 73","answer":459.0,"unit":"rad/s","slips":[]},
+      {"id":"g1_036","stage":1,"f":"tang","find":"v","title":"Speed round a circle","tex":"v = r\\omega","prompt":"A point 1 m from the centre turns at 34 rad/s. Find \\(v\\) in m/s, to 3 s.f.","values":{"r":1.0,"w":34},"convert":[],"sub":"v = 1 \\times 34","answer":34.0,"unit":"m/s","slips":[]},
+      {"id":"g1_037","stage":1,"f":"centa","find":"a","title":"Acceleration towards the centre","tex":"a = r\\omega^2","prompt":"A point 2.1 m from the centre turns at 30 rad/s. Find \\(a\\) in m/s², to 3 s.f.","values":{"r":2.1,"w":30},"convert":[],"sub":"a = 2.1 \\times 30^2","answer":1890.0,"unit":"m/s²","slips":[{"v":63.0,"line":"Square it: the formula has a squared term."}]},
+      {"id":"g1_038","stage":1,"f":"angacc","find":"w","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"A flywheel starting at 13 rad/s accelerates at 6.5 rad/s² for 5 s. Find \\(\\omega\\) in rad/s, to 3 s.f.","values":{"w0":13,"al":6.5,"t":5},"convert":[],"sub":"\\omega = 13 + 6.5 \\times 5","answer":45.5,"unit":"rad/s","slips":[]},
+      {"id":"g1_039","stage":1,"f":"expand","find":"dL","title":"Thermal expansion","tex":"\\Delta L = \\alpha L_0 \\Delta T","prompt":"A rail of length 16 m warms by 100 °C. Its expansion coefficient is 21.5 × 10⁻⁶ /°C. Find \\(\\Delta L\\) in mm, to 3 s.f.","values":{"al":21.5,"L0":16,"dT":100},"convert":["\\(\\alpha\\) = 21.5 × 10⁻⁶ /°C = \\(2.15 \\times 10^{-5}\\) /°C"],"sub":"\\Delta L = (2.15 \\times 10^{-5}) \\times 16 \\times 100","answer":34.4,"unit":"mm","slips":[{"v":34400.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_040","stage":1,"f":"decay","find":"N","title":"Radioactive decay","tex":"N = N_0 e^{-\\lambda t}","prompt":"A sample starts with 260 nuclei and decays at 0.035 per second. Find how many are left after 25 s. Find \\(N\\), to 3 s.f.","values":{"N0":260,"lam":0.035,"t":25},"convert":[],"sub":"N = 260\\,e^{-0.035 \\times 25}","answer":108.0,"unit":"","slips":[]},
+      {"id":"g1_041","stage":1,"f":"disch","find":"Vv","title":"Capacitor discharge","tex":"V = V_0 e^{-t/\\tau}","prompt":"A capacitor at 39 V discharges with time constant 8 s. Time passed: 3 s. Find \\(V\\) in V, to 3 s.f.","values":{"V0":39,"t":3.0,"tau":8.0},"convert":[],"sub":"V = 39\\,e^{-3/8}","answer":26.8,"unit":"V","slips":[]},
+      {"id":"g1_042","stage":1,"f":"flux","find":"Phi","title":"Magnetic flux","tex":"\\Phi = BA","prompt":"A coil of area 320 cm² sits in a field of 40 mT. Find \\(\\Phi\\) in mWb, to 3 s.f.","values":{"B":40,"A":320},"convert":["\\(B\\) = 40 mT = \\(0.04\\) T","\\(A\\) = 320 cm² = \\(0.032\\) m²"],"sub":"\\Phi = 0.04 \\times 0.032","answer":1.28,"unit":"mWb","slips":[{"v":12800.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_043","stage":1,"f":"trans","find":"IC","title":"Transistor current","tex":"I_C = \\beta I_B","prompt":"A transistor has current gain β = 105 and base current 80 μA. Find \\(I_C\\) in mA, to 3 s.f.","values":{"b":105,"IB":80},"convert":["\\(I_B\\) = 80 μA = \\(8 \\times 10^{-5}\\) A"],"sub":"I_C = 105 \\times (8 \\times 10^{-5})","answer":8.4,"unit":"mA","slips":[{"v":8400.0,"line":"Change the units first: the formula wants the base units."}]},
+      {"id":"g1_044","stage":1,"f":"shear","find":"tau","title":"Shear stress","tex":"\\tau = G\\gamma","prompt":"A shaft has shear modulus 66 GPa and shear strain 1.1 × 10⁻³ rad. Here τ is the shear stress. Find \\(\\tau\\) in MPa, to 3 s.f.","values":{"G":66,"gam":1.1},"convert":["\\(G\\) = 66 GPa = \\(6.6 \\times 10^{10}\\) Pa","\\(\\gamma\\) = 1.1 × 10⁻³ rad = \\(0.0011\\) rad"],"sub":"\\tau = (6.6 \\times 10^{10}) \\times 0.0011","answer":72.6,"unit":"MPa","slips":[]},
+      {"id":"g1_045","stage":1,"f":"frict","find":"F","title":"Friction","tex":"F = \\mu R","prompt":"A box on the point of slipping has μ = 0.15 and normal reaction 860 N. Find \\(F\\) in N, to 3 s.f.","values":{"mu":0.15,"R0":860},"convert":[],"sub":"F = 0.15 \\times 860","answer":129.0,"unit":"N","slips":[]},
+      {"id":"g1_046","stage":1,"f":"effic","find":"eta","title":"Efficiency","tex":"\\eta = \\dfrac{\\text{output}}{\\text{input}}","prompt":"A motor gets 1050 J of energy in and gives 210 J of useful energy out. Find \\(\\eta\\), to 3 s.f.","values":{"Out":210,"In":1050},"convert":[],"sub":"\\eta = \\dfrac{210}{1050}","answer":0.2,"unit":"","slips":[]},
+      {"id":"g1_047","stage":1,"f":"arc","find":"s","title":"Arc length","tex":"s = r\\theta","prompt":"A wheel of radius 4.8 m turns through 2 rad. Find \\(s\\) in m, to 3 s.f.","values":{"r":4.8,"th":2.0},"convert":[],"sub":"s = 4.8 \\times 2","answer":9.6,"unit":"m","slips":[{"v":0.168,"line":"θ is already in radians: do not change it as if it were degrees."}]},
+      {"id":"g1_048","stage":1,"f":"sector","find":"A","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"A sector has radius 7.5 cm and angle 1.5 rad. Find \\(A\\) in cm², to 3 s.f.","values":{"r":7.5,"th":1.5},"convert":[],"sub":"A = \\tfrac{1}{2} \\times 7.5^2 \\times 1.5","answer":42.2,"unit":"cm²","slips":[{"v":5.63,"line":"Square it: the formula has a squared term."},{"v":0.736,"line":"θ is already in radians: do not change it as if it were degrees."}]},
+      {"id":"g2_001","stage":2,"f":"arc","find":"th","title":"Arc length","tex":"s = r\\theta","prompt":"Arc length. Make \\(\\theta\\) the subject.","options":[{"val":"right","tex":"\\dfrac{s}{r}","expr":"(s)/(r)","line":""},{"val":"w1","tex":"\\dfrac{r}{s}","expr":"(r)/(s)","line":"The fraction is upside down."},{"val":"w2","tex":"s \\times r","expr":"(s)*(r)","line":"You multiplied where you should divide."},{"val":"w3","tex":"s - r","expr":"(s)-(r)","line":"You took away where you should divide."}]},
+      {"id":"g2_002","stage":2,"f":"sector","find":"th","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"Area of a sector. Make \\(\\theta\\) the subject.","options":[{"val":"right","tex":"\\dfrac{2A}{r^2}","expr":"(2*A)/(r**2)","line":""},{"val":"w1","tex":"\\dfrac{r^2}{2A}","expr":"(r**2)/(2*A)","line":"The fraction is upside down."},{"val":"w2","tex":"2A \\times r^2","expr":"(2*A)*(r**2)","line":"You multiplied where you should divide."},{"val":"w3","tex":"2A - r^2","expr":"(2*A)-(r**2)","line":"You took away where you should divide."}]},
+      {"id":"g2_003","stage":2,"f":"sector","find":"r","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"Area of a sector. Make \\(r\\) the subject.","options":[{"val":"right","tex":"\\sqrt{\\dfrac{2A}{\\theta}}","expr":"sqrt((2*A)/(th))","line":""},{"val":"w1","tex":"\\dfrac{2A}{\\theta}","expr":"(2*A)/(th)","line":"The square root is missing."},{"val":"w2","tex":"\\sqrt{2A \\theta}","expr":"sqrt((2*A)*(th))","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\left(\\dfrac{2A}{\\theta}\\right)^2","expr":"((2*A)/(th))**2","line":"You squared where you should take the root."}]},
+      {"id":"g2_004","stage":2,"f":"wave","find":"lam","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. Make \\(\\lambda\\) the subject.","options":[{"val":"right","tex":"\\dfrac{v}{f}","expr":"(v)/(f)","line":""},{"val":"w1","tex":"\\dfrac{f}{v}","expr":"(f)/(v)","line":"The fraction is upside down."},{"val":"w2","tex":"v \\times f","expr":"(v)*(f)","line":"You multiplied where you should divide."},{"val":"w3","tex":"v - f","expr":"(v)-(f)","line":"You took away where you should divide."}]},
+      {"id":"g2_005","stage":2,"f":"wave","find":"f","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. Make \\(f\\) the subject.","options":[{"val":"right","tex":"\\dfrac{v}{\\lambda}","expr":"(v)/(lam)","line":""},{"val":"w1","tex":"\\dfrac{\\lambda}{v}","expr":"(lam)/(v)","line":"The fraction is upside down."},{"val":"w2","tex":"v \\times \\lambda","expr":"(v)*(lam)","line":"You multiplied where you should divide."},{"val":"w3","tex":"v - \\lambda","expr":"(v)-(lam)","line":"You took away where you should divide."}]},
+      {"id":"g2_006","stage":2,"f":"density","find":"m","title":"Density","tex":"\\rho = \\dfrac{m}{V}","prompt":"Density. Make \\(m\\) the subject.","options":[{"val":"right","tex":"\\rho\\,V","expr":"(rho)*(V)","line":""},{"val":"w1","tex":"\\dfrac{\\rho}{V}","expr":"(rho)/(V)","line":"You divided where you should multiply."},{"val":"w2","tex":"\\dfrac{V}{\\rho}","expr":"(V)/(rho)","line":"You divided where you should multiply."},{"val":"w3","tex":"\\rho + V","expr":"(rho)+(V)","line":"You added where you should multiply."}]},
+      {"id":"g2_007","stage":2,"f":"density","find":"V","title":"Density","tex":"\\rho = \\dfrac{m}{V}","prompt":"Density. Make \\(V\\) the subject.","options":[{"val":"right","tex":"\\dfrac{m}{\\rho}","expr":"(m)/(rho)","line":""},{"val":"w1","tex":"\\dfrac{\\rho}{m}","expr":"(rho)/(m)","line":"The fraction is upside down."},{"val":"w2","tex":"m \\times \\rho","expr":"(m)*(rho)","line":"You multiplied where you should divide."},{"val":"w3","tex":"m - \\rho","expr":"(m)-(rho)","line":"You took away where you should divide."}]},
+      {"id":"g2_008","stage":2,"f":"pressure","find":"rho","title":"Pressure in a liquid","tex":"P = \\rho g h","prompt":"Pressure in a liquid. Make \\(\\rho\\) the subject.","options":[{"val":"right","tex":"\\dfrac{P}{gh}","expr":"(P)/(g*h)","line":""},{"val":"w1","tex":"\\dfrac{gh}{P}","expr":"(g*h)/(P)","line":"The fraction is upside down."},{"val":"w2","tex":"P \\times gh","expr":"(P)*(g*h)","line":"You multiplied where you should divide."},{"val":"w3","tex":"P - gh","expr":"(P)-(g*h)","line":"You took away where you should divide."}]},
+      {"id":"g2_009","stage":2,"f":"pressure","find":"h","title":"Pressure in a liquid","tex":"P = \\rho g h","prompt":"Pressure in a liquid. Make \\(h\\) the subject.","options":[{"val":"right","tex":"\\dfrac{P}{\\rho g}","expr":"(P)/(rho*g)","line":""},{"val":"w1","tex":"\\dfrac{\\rho g}{P}","expr":"(rho*g)/(P)","line":"The fraction is upside down."},{"val":"w2","tex":"P \\times \\rho g","expr":"(P)*(rho*g)","line":"You multiplied where you should divide."},{"val":"w3","tex":"P - \\rho g","expr":"(P)-(rho*g)","line":"You took away where you should divide."}]},
+      {"id":"g2_010","stage":2,"f":"resist","find":"rho","title":"Resistance of a wire","tex":"R = \\dfrac{\\rho L}{A}","prompt":"Resistance of a wire. Make \\(\\rho\\) the subject.","options":[{"val":"right","tex":"\\dfrac{RA}{L}","expr":"(R*A)/(L)","line":""},{"val":"w1","tex":"\\dfrac{L}{RA}","expr":"(L)/(R*A)","line":"The fraction is upside down."},{"val":"w2","tex":"RA \\times L","expr":"(R*A)*(L)","line":"You multiplied where you should divide."},{"val":"w3","tex":"RA - L","expr":"(R*A)-(L)","line":"You took away where you should divide."}]},
+      {"id":"g2_011","stage":2,"f":"resist","find":"L","title":"Resistance of a wire","tex":"R = \\dfrac{\\rho L}{A}","prompt":"Resistance of a wire. Make \\(L\\) the subject.","options":[{"val":"right","tex":"\\dfrac{RA}{\\rho}","expr":"(R*A)/(rho)","line":""},{"val":"w1","tex":"\\dfrac{\\rho}{RA}","expr":"(rho)/(R*A)","line":"The fraction is upside down."},{"val":"w2","tex":"RA \\times \\rho","expr":"(R*A)*(rho)","line":"You multiplied where you should divide."},{"val":"w3","tex":"RA - \\rho","expr":"(R*A)-(rho)","line":"You took away where you should divide."}]},
+      {"id":"g2_012","stage":2,"f":"stress","find":"F","title":"Stress","tex":"\\sigma = \\dfrac{F}{A}","prompt":"Stress. Make \\(F\\) the subject.","options":[{"val":"right","tex":"\\sigma\\,A","expr":"(sig)*(A)","line":""},{"val":"w1","tex":"\\dfrac{\\sigma}{A}","expr":"(sig)/(A)","line":"You divided where you should multiply."},{"val":"w2","tex":"\\dfrac{A}{\\sigma}","expr":"(A)/(sig)","line":"You divided where you should multiply."},{"val":"w3","tex":"\\sigma + A","expr":"(sig)+(A)","line":"You added where you should multiply."}]},
+      {"id":"g2_013","stage":2,"f":"stress","find":"A","title":"Stress","tex":"\\sigma = \\dfrac{F}{A}","prompt":"Stress. Make \\(A\\) the subject.","options":[{"val":"right","tex":"\\dfrac{F}{\\sigma}","expr":"(F)/(sig)","line":""},{"val":"w1","tex":"\\dfrac{\\sigma}{F}","expr":"(sig)/(F)","line":"The fraction is upside down."},{"val":"w2","tex":"F \\times \\sigma","expr":"(F)*(sig)","line":"You multiplied where you should divide."},{"val":"w3","tex":"F - \\sigma","expr":"(F)-(sig)","line":"You took away where you should divide."}]},
+      {"id":"g2_014","stage":2,"f":"young","find":"eps","title":"Young's modulus","tex":"E = \\dfrac{\\sigma}{\\varepsilon}","prompt":"Young's modulus. Make \\(\\varepsilon\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\sigma}{E}","expr":"(sig)/(E)","line":""},{"val":"w1","tex":"\\dfrac{E}{\\sigma}","expr":"(E)/(sig)","line":"The fraction is upside down."},{"val":"w2","tex":"\\sigma \\times E","expr":"(sig)*(E)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\sigma - E","expr":"(sig)-(E)","line":"You took away where you should divide."}]},
+      {"id":"g2_015","stage":2,"f":"young","find":"sig","title":"Young's modulus","tex":"E = \\dfrac{\\sigma}{\\varepsilon}","prompt":"Young's modulus. Make \\(\\sigma\\) the subject.","options":[{"val":"right","tex":"E\\,\\varepsilon","expr":"(E)*(eps)","line":""},{"val":"w1","tex":"\\dfrac{E}{\\varepsilon}","expr":"(E)/(eps)","line":"You divided where you should multiply."},{"val":"w2","tex":"\\dfrac{\\varepsilon}{E}","expr":"(eps)/(E)","line":"You divided where you should multiply."},{"val":"w3","tex":"E + \\varepsilon","expr":"(E)+(eps)","line":"You added where you should multiply."}]},
+      {"id":"g2_016","stage":2,"f":"capac","find":"eps","title":"Capacitance","tex":"C = \\dfrac{\\varepsilon A}{d}","prompt":"Capacitance. Make \\(\\varepsilon\\) the subject.","options":[{"val":"right","tex":"\\dfrac{Cd}{A}","expr":"(C*d)/(A)","line":""},{"val":"w1","tex":"\\dfrac{A}{Cd}","expr":"(A)/(C*d)","line":"The fraction is upside down."},{"val":"w2","tex":"Cd \\times A","expr":"(C*d)*(A)","line":"You multiplied where you should divide."},{"val":"w3","tex":"Cd - A","expr":"(C*d)-(A)","line":"You took away where you should divide."}]},
+      {"id":"g2_017","stage":2,"f":"capac","find":"d","title":"Capacitance","tex":"C = \\dfrac{\\varepsilon A}{d}","prompt":"Capacitance. Make \\(d\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\varepsilon A}{C}","expr":"(eps*A)/(C)","line":""},{"val":"w1","tex":"\\dfrac{C}{\\varepsilon A}","expr":"(C)/(eps*A)","line":"The fraction is upside down."},{"val":"w2","tex":"\\varepsilon A \\times C","expr":"(eps*A)*(C)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\varepsilon A - C","expr":"(eps*A)-(C)","line":"You took away where you should divide."}]},
+      {"id":"g2_018","stage":2,"f":"torque","find":"F","title":"Torque","tex":"\\tau = Fr","prompt":"Here \\(\\tau\\) is the torque. Make \\(F\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\tau}{r}","expr":"(tau)/(r)","line":""},{"val":"w1","tex":"\\dfrac{r}{\\tau}","expr":"(r)/(tau)","line":"The fraction is upside down."},{"val":"w2","tex":"\\tau \\times r","expr":"(tau)*(r)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\tau - r","expr":"(tau)-(r)","line":"You took away where you should divide."}]},
+      {"id":"g2_019","stage":2,"f":"torque","find":"r","title":"Torque","tex":"\\tau = Fr","prompt":"Here \\(\\tau\\) is the torque. Make \\(r\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\tau}{F}","expr":"(tau)/(F)","line":""},{"val":"w1","tex":"\\dfrac{F}{\\tau}","expr":"(F)/(tau)","line":"The fraction is upside down."},{"val":"w2","tex":"\\tau \\times F","expr":"(tau)*(F)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\tau - F","expr":"(tau)-(F)","line":"You took away where you should divide."}]},
+      {"id":"g2_020","stage":2,"f":"timec","find":"C","title":"Time constant","tex":"\\tau = RC","prompt":"Here \\(\\tau\\) is the time constant. Make \\(C\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\tau}{R}","expr":"(tau)/(R)","line":""},{"val":"w1","tex":"\\dfrac{R}{\\tau}","expr":"(R)/(tau)","line":"The fraction is upside down."},{"val":"w2","tex":"\\tau \\times R","expr":"(tau)*(R)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\tau - R","expr":"(tau)-(R)","line":"You took away where you should divide."}]},
+      {"id":"g2_021","stage":2,"f":"timec","find":"R","title":"Time constant","tex":"\\tau = RC","prompt":"Here \\(\\tau\\) is the time constant. Make \\(R\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\tau}{C}","expr":"(tau)/(C)","line":""},{"val":"w1","tex":"\\dfrac{C}{\\tau}","expr":"(C)/(tau)","line":"The fraction is upside down."},{"val":"w2","tex":"\\tau \\times C","expr":"(tau)*(C)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\tau - C","expr":"(tau)-(C)","line":"You took away where you should divide."}]},
+      {"id":"g2_022","stage":2,"f":"angf","find":"f","title":"Angular frequency","tex":"\\omega = 2\\pi f","prompt":"Angular frequency. Make \\(f\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\omega}{2\\pi}","expr":"w/(2*pi)","line":""},{"val":"w1","tex":"2\\pi \\omega","expr":"2*pi*w","line":"You multiplied by 2π where you should divide."},{"val":"w2","tex":"\\dfrac{2\\pi}{\\omega}","expr":"2*pi/w","line":"The fraction is upside down."},{"val":"w3","tex":"\\omega - 2\\pi","expr":"w-2*pi","line":"You took away where you should divide."}]},
+      {"id":"g2_023","stage":2,"f":"tang","find":"w","title":"Speed round a circle","tex":"v = r\\omega","prompt":"Speed round a circle. Make \\(\\omega\\) the subject.","options":[{"val":"right","tex":"\\dfrac{v}{r}","expr":"(v)/(r)","line":""},{"val":"w1","tex":"\\dfrac{r}{v}","expr":"(r)/(v)","line":"The fraction is upside down."},{"val":"w2","tex":"v \\times r","expr":"(v)*(r)","line":"You multiplied where you should divide."},{"val":"w3","tex":"v - r","expr":"(v)-(r)","line":"You took away where you should divide."}]},
+      {"id":"g2_024","stage":2,"f":"tang","find":"r","title":"Speed round a circle","tex":"v = r\\omega","prompt":"Speed round a circle. Make \\(r\\) the subject.","options":[{"val":"right","tex":"\\dfrac{v}{\\omega}","expr":"(v)/(w)","line":""},{"val":"w1","tex":"\\dfrac{\\omega}{v}","expr":"(w)/(v)","line":"The fraction is upside down."},{"val":"w2","tex":"v \\times \\omega","expr":"(v)*(w)","line":"You multiplied where you should divide."},{"val":"w3","tex":"v - \\omega","expr":"(v)-(w)","line":"You took away where you should divide."}]},
+      {"id":"g2_025","stage":2,"f":"centa","find":"w","title":"Acceleration towards the centre","tex":"a = r\\omega^2","prompt":"Acceleration towards the centre. Make \\(\\omega\\) the subject.","options":[{"val":"right","tex":"\\sqrt{\\dfrac{a}{r}}","expr":"sqrt((a)/(r))","line":""},{"val":"w1","tex":"\\dfrac{a}{r}","expr":"(a)/(r)","line":"The square root is missing."},{"val":"w2","tex":"\\sqrt{a r}","expr":"sqrt((a)*(r))","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\left(\\dfrac{a}{r}\\right)^2","expr":"((a)/(r))**2","line":"You squared where you should take the root."}]},
+      {"id":"g2_026","stage":2,"f":"centa","find":"r","title":"Acceleration towards the centre","tex":"a = r\\omega^2","prompt":"Acceleration towards the centre. Make \\(r\\) the subject.","options":[{"val":"right","tex":"\\dfrac{a}{\\omega^2}","expr":"(a)/(w**2)","line":""},{"val":"w1","tex":"\\dfrac{\\omega^2}{a}","expr":"(w**2)/(a)","line":"The fraction is upside down."},{"val":"w2","tex":"a \\times \\omega^2","expr":"(a)*(w**2)","line":"You multiplied where you should divide."},{"val":"w3","tex":"a - \\omega^2","expr":"(a)-(w**2)","line":"You took away where you should divide."}]},
+      {"id":"g2_027","stage":2,"f":"angacc","find":"al","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"Angular speed. Make \\(\\alpha\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\omega - \\omega_0}{t}","expr":"(w-w0)/(t)","line":""},{"val":"w1","tex":"\\dfrac{\\omega + \\omega_0}{t}","expr":"(w+w0)/(t)","line":"ω₀ comes off both sides: take it away."},{"val":"w2","tex":"\\omega - \\dfrac{\\omega_0}{t}","expr":"w-w0/(t)","line":"All of ω − ω₀ is divided, not just ω₀."},{"val":"w3","tex":"\\dfrac{t}{\\omega - \\omega_0}","expr":"(t)/(w-w0)","line":"The fraction is upside down."}]},
+      {"id":"g2_028","stage":2,"f":"angacc","find":"t","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"Angular speed. Make \\(t\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\omega - \\omega_0}{\\alpha}","expr":"(w-w0)/(al)","line":""},{"val":"w1","tex":"\\dfrac{\\omega + \\omega_0}{\\alpha}","expr":"(w+w0)/(al)","line":"ω₀ comes off both sides: take it away."},{"val":"w2","tex":"\\omega - \\dfrac{\\omega_0}{\\alpha}","expr":"w-w0/(al)","line":"All of ω − ω₀ is divided, not just ω₀."},{"val":"w3","tex":"\\dfrac{\\alpha}{\\omega - \\omega_0}","expr":"(al)/(w-w0)","line":"The fraction is upside down."}]},
+      {"id":"g2_029","stage":2,"f":"expand","find":"al","title":"Thermal expansion","tex":"\\Delta L = \\alpha L_0 \\Delta T","prompt":"Thermal expansion. Make \\(\\alpha\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\Delta L}{L_0 \\Delta T}","expr":"(dL)/(L0*dT)","line":""},{"val":"w1","tex":"\\dfrac{L_0 \\Delta T}{\\Delta L}","expr":"(L0*dT)/(dL)","line":"The fraction is upside down."},{"val":"w2","tex":"\\Delta L \\times L_0 \\Delta T","expr":"(dL)*(L0*dT)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\Delta L - L_0 \\Delta T","expr":"(dL)-(L0*dT)","line":"You took away where you should divide."}]},
+      {"id":"g2_030","stage":2,"f":"expand","find":"dT","title":"Thermal expansion","tex":"\\Delta L = \\alpha L_0 \\Delta T","prompt":"Thermal expansion. Make \\(\\Delta T\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\Delta L}{\\alpha L_0}","expr":"(dL)/(al*L0)","line":""},{"val":"w1","tex":"\\dfrac{\\alpha L_0}{\\Delta L}","expr":"(al*L0)/(dL)","line":"The fraction is upside down."},{"val":"w2","tex":"\\Delta L \\times \\alpha L_0","expr":"(dL)*(al*L0)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\Delta L - \\alpha L_0","expr":"(dL)-(al*L0)","line":"You took away where you should divide."}]},
+      {"id":"g2_031","stage":2,"f":"decay","find":"lam","title":"Radioactive decay","tex":"N = N_0 e^{-\\lambda t}","prompt":"Radioactive decay. Make \\(\\lambda\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\ln(N_0 / N)}{t}","expr":"log(N0/N)/(t)","line":""},{"val":"w1","tex":"\\dfrac{\\ln(N / N_0)}{t}","expr":"log(N/N0)/(t)","line":"The sign is wrong: a decay needs ln(N₀ ÷ N)."},{"val":"w2","tex":"\\dfrac{t}{\\ln(N_0 / N)}","expr":"(t)/log(N0/N)","line":"The fraction is upside down."},{"val":"w3","tex":"\\dfrac{N_0 / N}{t}","expr":"(N0/N)/(t)","line":"The exponential needs a logarithm to undo it."}]},
+      {"id":"g2_032","stage":2,"f":"decay","find":"t","title":"Radioactive decay","tex":"N = N_0 e^{-\\lambda t}","prompt":"Radioactive decay. Make \\(t\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\ln(N_0 / N)}{\\lambda}","expr":"log(N0/N)/(lam)","line":""},{"val":"w1","tex":"\\dfrac{\\ln(N / N_0)}{\\lambda}","expr":"log(N/N0)/(lam)","line":"The sign is wrong: a decay needs ln(N₀ ÷ N)."},{"val":"w2","tex":"\\dfrac{\\lambda}{\\ln(N_0 / N)}","expr":"(lam)/log(N0/N)","line":"The fraction is upside down."},{"val":"w3","tex":"\\dfrac{N_0 / N}{\\lambda}","expr":"(N0/N)/(lam)","line":"The exponential needs a logarithm to undo it."}]},
+      {"id":"g2_033","stage":2,"f":"disch","find":"tau","title":"Capacitor discharge","tex":"V = V_0 e^{-t/\\tau}","prompt":"Capacitor discharge. Make \\(\\tau\\) the subject.","options":[{"val":"right","tex":"\\dfrac{t}{\\ln(V_0 / V)}","expr":"t/log(V0/V)","line":""},{"val":"w1","tex":"\\dfrac{\\ln(V_0 / V)}{t}","expr":"log(V0/V)/t","line":"The fraction is upside down."},{"val":"w2","tex":"\\dfrac{t}{\\ln(V / V_0)}","expr":"t/log(V/V0)","line":"The sign is wrong: a discharge needs ln(V₀ ÷ V)."},{"val":"w3","tex":"t \\ln(V_0 / V)","expr":"t*log(V0/V)","line":"You multiplied where you should divide."}]},
+      {"id":"g2_034","stage":2,"f":"flux","find":"B","title":"Magnetic flux","tex":"\\Phi = BA","prompt":"Magnetic flux. Make \\(B\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\Phi}{A}","expr":"(Phi)/(A)","line":""},{"val":"w1","tex":"\\dfrac{A}{\\Phi}","expr":"(A)/(Phi)","line":"The fraction is upside down."},{"val":"w2","tex":"\\Phi \\times A","expr":"(Phi)*(A)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\Phi - A","expr":"(Phi)-(A)","line":"You took away where you should divide."}]},
+      {"id":"g2_035","stage":2,"f":"trans","find":"b","title":"Transistor current","tex":"I_C = \\beta I_B","prompt":"Transistor current. Make \\(\\beta\\) the subject.","options":[{"val":"right","tex":"\\dfrac{I_C}{I_B}","expr":"(IC)/(IB)","line":""},{"val":"w1","tex":"\\dfrac{I_B}{I_C}","expr":"(IB)/(IC)","line":"The fraction is upside down."},{"val":"w2","tex":"I_C \\times I_B","expr":"(IC)*(IB)","line":"You multiplied where you should divide."},{"val":"w3","tex":"I_C - I_B","expr":"(IC)-(IB)","line":"You took away where you should divide."}]},
+      {"id":"g2_036","stage":2,"f":"shear","find":"gam","title":"Shear stress","tex":"\\tau = G\\gamma","prompt":"Here \\(\\tau\\) is the shear stress. Make \\(\\gamma\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\tau}{G}","expr":"(tau)/(G)","line":""},{"val":"w1","tex":"\\dfrac{G}{\\tau}","expr":"(G)/(tau)","line":"The fraction is upside down."},{"val":"w2","tex":"\\tau \\times G","expr":"(tau)*(G)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\tau - G","expr":"(tau)-(G)","line":"You took away where you should divide."}]},
+      {"id":"g2_037","stage":2,"f":"frict","find":"mu","title":"Friction","tex":"F = \\mu R","prompt":"Friction. Make \\(\\mu\\) the subject.","options":[{"val":"right","tex":"\\dfrac{F}{R}","expr":"(F)/(R0)","line":""},{"val":"w1","tex":"\\dfrac{R}{F}","expr":"(R0)/(F)","line":"The fraction is upside down."},{"val":"w2","tex":"F \\times R","expr":"(F)*(R0)","line":"You multiplied where you should divide."},{"val":"w3","tex":"F - R","expr":"(F)-(R0)","line":"You took away where you should divide."}]},
+      {"id":"g2_038","stage":2,"f":"effic","find":"Out","title":"Efficiency","tex":"\\eta = \\dfrac{\\text{output}}{\\text{input}}","prompt":"Efficiency. Make \\(\\text{output}\\) the subject.","options":[{"val":"right","tex":"\\eta\\,\\text{input}","expr":"(eta)*(In)","line":""},{"val":"w1","tex":"\\dfrac{\\eta}{\\text{input}}","expr":"(eta)/(In)","line":"You divided where you should multiply."},{"val":"w2","tex":"\\dfrac{\\text{input}}{\\eta}","expr":"(In)/(eta)","line":"You divided where you should multiply."},{"val":"w3","tex":"\\eta + \\text{input}","expr":"(eta)+(In)","line":"You added where you should multiply."}]},
+      {"id":"g2_039","stage":2,"f":"effic","find":"In","title":"Efficiency","tex":"\\eta = \\dfrac{\\text{output}}{\\text{input}}","prompt":"Efficiency. Make \\(\\text{input}\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\text{output}}{\\eta}","expr":"(Out)/(eta)","line":""},{"val":"w1","tex":"\\dfrac{\\eta}{\\text{output}}","expr":"(eta)/(Out)","line":"The fraction is upside down."},{"val":"w2","tex":"\\text{output} \\times \\eta","expr":"(Out)*(eta)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\text{output} - \\eta","expr":"(Out)-(eta)","line":"You took away where you should divide."}]},
+      {"id":"g2_040","stage":2,"f":"angacc","find":"w0","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"Angular speed. Make \\(\\omega_0\\) the subject.","options":[{"val":"right","tex":"\\omega - \\alpha t","expr":"w-al*t","line":""},{"val":"w1","tex":"\\omega + \\alpha t","expr":"w+al*t","line":"αt is added to ω₀, so take it away from ω."},{"val":"w2","tex":"\\dfrac{\\omega}{\\alpha t}","expr":"w/(al*t)","line":"You divided where you should take away."},{"val":"w3","tex":"\\alpha t - \\omega","expr":"al*t-w","line":"The subtraction is the wrong way round."}]},
+      {"id":"g2_041","stage":2,"f":"flux","find":"A","title":"Magnetic flux","tex":"\\Phi = BA","prompt":"Magnetic flux. Make \\(A\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\Phi}{B}","expr":"(Phi)/(B)","line":""},{"val":"w1","tex":"\\dfrac{B}{\\Phi}","expr":"(B)/(Phi)","line":"The fraction is upside down."},{"val":"w2","tex":"\\Phi \\times B","expr":"(Phi)*(B)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\Phi - B","expr":"(Phi)-(B)","line":"You took away where you should divide."}]},
+      {"id":"g2_042","stage":2,"f":"shear","find":"G","title":"Shear stress","tex":"\\tau = G\\gamma","prompt":"Here \\(\\tau\\) is the shear stress. Make \\(G\\) the subject.","options":[{"val":"right","tex":"\\dfrac{\\tau}{\\gamma}","expr":"(tau)/(gam)","line":""},{"val":"w1","tex":"\\dfrac{\\gamma}{\\tau}","expr":"(gam)/(tau)","line":"The fraction is upside down."},{"val":"w2","tex":"\\tau \\times \\gamma","expr":"(tau)*(gam)","line":"You multiplied where you should divide."},{"val":"w3","tex":"\\tau - \\gamma","expr":"(tau)-(gam)","line":"You took away where you should divide."}]},
+      {"id":"g2_043","stage":2,"f":"frict","find":"R0","title":"Friction","tex":"F = \\mu R","prompt":"Friction. Make \\(R\\) the subject.","options":[{"val":"right","tex":"\\dfrac{F}{\\mu}","expr":"(F)/(mu)","line":""},{"val":"w1","tex":"\\dfrac{\\mu}{F}","expr":"(mu)/(F)","line":"The fraction is upside down."},{"val":"w2","tex":"F \\times \\mu","expr":"(F)*(mu)","line":"You multiplied where you should divide."},{"val":"w3","tex":"F - \\mu","expr":"(F)-(mu)","line":"You took away where you should divide."}]},
+      {"id":"g3_001","stage":3,"f":"arc","find":"th","title":"Arc length","tex":"s = r\\theta","prompt":"Arc length. \\(s\\) = 3.85 m, \\(r\\) = 3.5 m. Find \\(\\theta\\) in rad, to 3 s.f.","values":{"r":3.5,"s":3.85},"convert":[],"sub":null,"answer":1.1,"unit":"rad","slips":[{"v":0.909,"line":"The fraction is upside down."},{"v":63.0,"line":"That is the angle in degrees: θ is in radians here."}],"subject":"\\theta = \\dfrac{s}{r}"},
+      {"id":"g3_002","stage":3,"f":"sector","find":"th","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"Area of a sector. \\(A\\) = 670 cm², \\(r\\) = 21.5 cm. Find \\(\\theta\\) in rad, to 3 s.f.","values":{"r":21.5,"A":670.0},"convert":[],"sub":null,"answer":2.9,"unit":"rad","slips":[{"v":0.345,"line":"The fraction is upside down."},{"v":166.0,"line":"That is the angle in degrees: θ is in radians here."}],"subject":"\\theta = \\dfrac{2A}{r^2}"},
+      {"id":"g3_003","stage":3,"f":"sector","find":"r","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"Area of a sector. \\(A\\) = 184 cm², \\(\\theta\\) = 1.2 rad. Find \\(r\\) in cm, to 3 s.f.","values":{"th":1.2,"A":184.0},"convert":[],"sub":null,"answer":17.5,"unit":"cm","slips":[{"v":0.0571,"line":"The fraction is upside down."},{"v":307.0,"line":"The square root is missing."},{"v":16.0,"line":"The whole fraction goes under the root."}],"subject":"r = \\sqrt{\\dfrac{2A}{\\theta}}"},
+      {"id":"g3_004","stage":3,"f":"wave","find":"lam","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. \\(v\\) = 2730 m/s, \\(f\\) = 455 Hz. Find \\(\\lambda\\) in m, to 3 s.f.","values":{"f":455,"v":2730.0},"convert":[],"sub":null,"answer":6.0,"unit":"m","slips":[{"v":0.167,"line":"The fraction is upside down."}],"subject":"\\lambda = \\dfrac{v}{f}"},
+      {"id":"g3_005","stage":3,"f":"wave","find":"f","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. \\(v\\) = 2400 m/s, \\(\\lambda\\) = 3 m. Find \\(f\\) in Hz, to 3 s.f.","values":{"lam":3.0,"v":2400.0},"convert":[],"sub":null,"answer":800.0,"unit":"Hz","slips":[{"v":0.00125,"line":"The fraction is upside down."}],"subject":"f = \\dfrac{v}{\\lambda}"},
+      {"id":"g3_006","stage":3,"f":"density","find":"m","title":"Density","tex":"\\rho = \\dfrac{m}{V}","prompt":"Density. \\(\\rho\\) = 1590 kg/m³, \\(V\\) = 0.017 m³. Find \\(m\\) in kg, to 3 s.f.","values":{"V":0.017,"rho":1590.0},"convert":[],"sub":null,"answer":27.0,"unit":"kg","slips":[{"v":0.037,"line":"The fraction is upside down."}],"subject":"m = \\rho\\,V"},
+      {"id":"g3_007","stage":3,"f":"density","find":"V","title":"Density","tex":"\\rho = \\dfrac{m}{V}","prompt":"Density. \\(\\rho\\) = 1070 kg/m³, \\(m\\) = 45 kg. Find \\(V\\) in m³, to 3 s.f.","values":{"m":45.0,"rho":1070.0},"convert":[],"sub":null,"answer":0.0421,"unit":"m³","slips":[{"v":23.8,"line":"The fraction is upside down."}],"subject":"V = \\dfrac{m}{\\rho}"},
+      {"id":"g3_008","stage":3,"f":"pressure","find":"rho","title":"Pressure in a liquid","tex":"P = \\rho g h","prompt":"Pressure in a liquid. \\(P\\) = 388000 Pa, \\(h\\) = 30 m. Take g = 9.81 m/s². Find \\(\\rho\\) in kg/m³, to 3 s.f.","values":{"h":30.0,"P":388000.0},"convert":[],"sub":null,"answer":1320.0,"unit":"kg/m³","slips":[{"v":0.000759,"line":"The fraction is upside down."}],"subject":"\\rho = \\dfrac{P}{gh}"},
+      {"id":"g3_009","stage":3,"f":"pressure","find":"h","title":"Pressure in a liquid","tex":"P = \\rho g h","prompt":"Pressure in a liquid. \\(P\\) = 403000 Pa, \\(\\rho\\) = 1305 kg/m³. Take g = 9.81 m/s². Find \\(h\\) in m, to 3 s.f.","values":{"rho":1305,"P":403000.0},"convert":[],"sub":null,"answer":31.5,"unit":"m","slips":[{"v":0.0318,"line":"The fraction is upside down."}],"subject":"h = \\dfrac{P}{\\rho g}"},
+      {"id":"g3_010","stage":3,"f":"resist","find":"rho","title":"Resistance of a wire","tex":"R = \\dfrac{\\rho L}{A}","prompt":"Resistance of a wire. \\(R\\) = 0.675 Ω, \\(L\\) = 110 m, \\(A\\) = 3.75 mm². Find \\(\\rho\\) in × 10⁻⁸ Ω m, to 3 s.f.","values":{"L":110,"A":3.75,"R":0.675},"convert":["\\(A\\) = 3.75 mm² = \\(3.75 \\times 10^{-6}\\) m²"],"sub":null,"answer":2.3,"unit":"× 10⁻⁸ Ω m","slips":[{"v":0.435,"line":"The fraction is upside down."}],"subject":"\\rho = \\dfrac{RA}{L}"},
+      {"id":"g3_011","stage":3,"f":"resist","find":"L","title":"Resistance of a wire","tex":"R = \\dfrac{\\rho L}{A}","prompt":"Resistance of a wire. \\(R\\) = 0.464 Ω, \\(\\rho\\) = 2.9 × 10⁻⁸ Ω m, \\(A\\) = 2.5 mm². Find \\(L\\) in m, to 3 s.f.","values":{"rho":2.9,"A":2.5,"R":0.464},"convert":["\\(\\rho\\) = 2.9 × 10⁻⁸ Ω m = \\(2.9 \\times 10^{-8}\\) Ω m","\\(A\\) = 2.5 mm² = \\(2.5 \\times 10^{-6}\\) m²"],"sub":null,"answer":40.0,"unit":"m","slips":[{"v":0.025,"line":"The fraction is upside down."}],"subject":"L = \\dfrac{RA}{\\rho}"},
+      {"id":"g3_012","stage":3,"f":"stress","find":"F","title":"Stress","tex":"\\sigma = \\dfrac{F}{A}","prompt":"Stress. \\(\\sigma\\) = 172 MPa, \\(A\\) = 500 mm². Find \\(F\\) in kN, to 3 s.f.","values":{"A":500,"sig":172.0},"convert":["\\(A\\) = 500 mm² = \\(5 \\times 10^{-4}\\) m²","\\(\\sigma\\) = 172 MPa = \\(1.72 \\times 10^{8}\\) Pa"],"sub":null,"answer":86.0,"unit":"kN","slips":[{"v":0.0116,"line":"The fraction is upside down."}],"subject":"F = \\sigma\\,A"},
+      {"id":"g3_013","stage":3,"f":"stress","find":"A","title":"Stress","tex":"\\sigma = \\dfrac{F}{A}","prompt":"Stress. \\(\\sigma\\) = 65 MPa, \\(F\\) = 52 kN. Find \\(A\\) in mm², to 3 s.f.","values":{"F":52,"sig":65.0},"convert":["\\(F\\) = 52 kN = \\(52000\\) N","\\(\\sigma\\) = 65 MPa = \\(6.5 \\times 10^{7}\\) Pa"],"sub":null,"answer":800.0,"unit":"mm²","slips":[{"v":0.00125,"line":"The fraction is upside down."}],"subject":"A = \\dfrac{F}{\\sigma}"},
+      {"id":"g3_014","stage":3,"f":"young","find":"eps","title":"Young's modulus","tex":"E = \\dfrac{\\sigma}{\\varepsilon}","prompt":"Young's modulus. \\(E\\) = 70 GPa, \\(\\sigma\\) = 105 MPa. Find \\(\\varepsilon\\), to 3 s.f.","values":{"sig":105.0,"E":70.0},"convert":["\\(\\sigma\\) = 105 MPa = \\(1.05 \\times 10^{8}\\) Pa","\\(E\\) = 70 GPa = \\(7 \\times 10^{10}\\) Pa"],"sub":null,"answer":0.0015,"unit":"","slips":[{"v":667.0,"line":"The fraction is upside down."}],"subject":"\\varepsilon = \\dfrac{\\sigma}{E}"},
+      {"id":"g3_015","stage":3,"f":"young","find":"sig","title":"Young's modulus","tex":"E = \\dfrac{\\sigma}{\\varepsilon}","prompt":"Young's modulus. \\(E\\) = 70 GPa, \\(\\varepsilon\\) = 0.0006. Find \\(\\sigma\\) in MPa, to 3 s.f.","values":{"eps":0.0006,"E":70.0},"convert":["\\(E\\) = 70 GPa = \\(7 \\times 10^{10}\\) Pa"],"sub":null,"answer":42.0,"unit":"MPa","slips":[{"v":0.0238,"line":"The fraction is upside down."}],"subject":"\\sigma = E\\,\\varepsilon"},
+      {"id":"g3_016","stage":3,"f":"capac","find":"eps","title":"Capacitance","tex":"C = \\dfrac{\\varepsilon A}{d}","prompt":"Capacitance. \\(C\\) = 2990 pF, \\(A\\) = 700 cm², \\(d\\) = 0.6 mm. Find \\(\\varepsilon\\) in pF/m, to 3 s.f.","values":{"A":700,"d":0.6,"C":2990.0},"convert":["\\(A\\) = 700 cm² = \\(0.07\\) m²","\\(d\\) = 0.6 mm = \\(6 \\times 10^{-4}\\) m","\\(C\\) = 2990 pF = \\(2.99 \\times 10^{-9}\\) F"],"sub":null,"answer":25.6,"unit":"pF/m","slips":[{"v":0.039,"line":"The fraction is upside down."}],"subject":"\\varepsilon = \\dfrac{Cd}{A}"},
+      {"id":"g3_017","stage":3,"f":"capac","find":"d","title":"Capacitance","tex":"C = \\dfrac{\\varepsilon A}{d}","prompt":"Capacitance. \\(C\\) = 680 pF, \\(\\varepsilon\\) = 16.2 pF/m, \\(A\\) = 630 cm². Find \\(d\\) in mm, to 3 s.f.","values":{"eps":16.2,"A":630,"C":680.0},"convert":["\\(\\varepsilon\\) = 16.2 pF/m = \\(1.62 \\times 10^{-11}\\) F/m","\\(A\\) = 630 cm² = \\(0.063\\) m²","\\(C\\) = 680 pF = \\(6.8 \\times 10^{-10}\\) F"],"sub":null,"answer":1.5,"unit":"mm","slips":[{"v":0.666,"line":"The fraction is upside down."}],"subject":"d = \\dfrac{\\varepsilon A}{C}"},
+      {"id":"g3_018","stage":3,"f":"torque","find":"F","title":"Torque","tex":"\\tau = Fr","prompt":"Here \\(\\tau\\) is the torque. \\(\\tau\\) = 99 N m, \\(r\\) = 360 mm. Find \\(F\\) in N, to 3 s.f.","values":{"r":360,"tau":99.0},"convert":["\\(r\\) = 360 mm = \\(0.36\\) m"],"sub":null,"answer":275.0,"unit":"N","slips":[{"v":0.00364,"line":"The fraction is upside down."}],"subject":"F = \\dfrac{\\tau}{r}"},
+      {"id":"g3_019","stage":3,"f":"torque","find":"r","title":"Torque","tex":"\\tau = Fr","prompt":"Here \\(\\tau\\) is the torque. \\(\\tau\\) = 33.5 N m, \\(F\\) = 305 N. Find \\(r\\) in mm, to 3 s.f.","values":{"F":305,"tau":33.5},"convert":[],"sub":null,"answer":110.0,"unit":"mm","slips":[{"v":0.0091,"line":"The fraction is upside down."}],"subject":"r = \\dfrac{\\tau}{F}"},
+      {"id":"g3_020","stage":3,"f":"timec","find":"C","title":"Time constant","tex":"\\tau = RC","prompt":"Here \\(\\tau\\) is the time constant. \\(\\tau\\) = 3.75 s, \\(R\\) = 25 kΩ. Find \\(C\\) in μF, to 3 s.f.","values":{"R":25,"tau":3.75},"convert":["\\(R\\) = 25 kΩ = \\(25000\\) Ω"],"sub":null,"answer":150.0,"unit":"μF","slips":[{"v":0.00667,"line":"The fraction is upside down."}],"subject":"C = \\dfrac{\\tau}{R}"},
+      {"id":"g3_021","stage":3,"f":"timec","find":"R","title":"Time constant","tex":"\\tau = RC","prompt":"Here \\(\\tau\\) is the time constant. \\(\\tau\\) = 5.94 s, \\(C\\) = 270 μF. Find \\(R\\) in kΩ, to 3 s.f.","values":{"C":270,"tau":5.94},"convert":["\\(C\\) = 270 μF = \\(2.7 \\times 10^{-4}\\) F"],"sub":null,"answer":22.0,"unit":"kΩ","slips":[{"v":0.0455,"line":"The fraction is upside down."}],"subject":"R = \\dfrac{\\tau}{C}"},
+      {"id":"g3_022","stage":3,"f":"angf","find":"f","title":"Angular frequency","tex":"\\omega = 2\\pi f","prompt":"Angular frequency. \\(\\omega\\) = 327 rad/s. Find \\(f\\) in Hz, to 3 s.f.","values":{"w":327.0},"convert":[],"sub":null,"answer":52.0,"unit":"Hz","slips":[{"v":0.0192,"line":"The fraction is upside down."},{"v":2050.0,"line":"Divide by 2π, do not multiply."}],"subject":"f = \\dfrac{\\omega}{2\\pi}"},
+      {"id":"g3_023","stage":3,"f":"tang","find":"w","title":"Speed round a circle","tex":"v = r\\omega","prompt":"Speed round a circle. \\(v\\) = 108 m/s, \\(r\\) = 2.85 m. Find \\(\\omega\\) in rad/s, to 3 s.f.","values":{"r":2.85,"v":108.0},"convert":[],"sub":null,"answer":37.9,"unit":"rad/s","slips":[{"v":0.0264,"line":"The fraction is upside down."}],"subject":"\\omega = \\dfrac{v}{r}"},
+      {"id":"g3_024","stage":3,"f":"tang","find":"r","title":"Speed round a circle","tex":"v = r\\omega","prompt":"Speed round a circle. \\(v\\) = 30.8 m/s, \\(\\omega\\) = 28 rad/s. Find \\(r\\) in m, to 3 s.f.","values":{"w":28,"v":30.8},"convert":[],"sub":null,"answer":1.1,"unit":"m","slips":[{"v":0.909,"line":"The fraction is upside down."}],"subject":"r = \\dfrac{v}{\\omega}"},
+      {"id":"g3_025","stage":3,"f":"centa","find":"w","title":"Acceleration towards the centre","tex":"a = r\\omega^2","prompt":"Acceleration towards the centre. \\(a\\) = 240 m/s², \\(r\\) = 0.25 m. Find \\(\\omega\\) in rad/s, to 3 s.f.","values":{"r":0.25,"a":240.0},"convert":[],"sub":null,"answer":31.0,"unit":"rad/s","slips":[{"v":0.0323,"line":"The fraction is upside down."},{"v":960.0,"line":"The square root is missing."},{"v":62.0,"line":"The whole fraction goes under the root."}],"subject":"\\omega = \\sqrt{\\dfrac{a}{r}}"},
+      {"id":"g3_026","stage":3,"f":"centa","find":"r","title":"Acceleration towards the centre","tex":"a = r\\omega^2","prompt":"Acceleration towards the centre. \\(a\\) = 194 m/s², \\(\\omega\\) = 13 rad/s. Find \\(r\\) in m, to 3 s.f.","values":{"w":13,"a":194.0},"convert":[],"sub":null,"answer":1.15,"unit":"m","slips":[{"v":0.871,"line":"The fraction is upside down."}],"subject":"r = \\dfrac{a}{\\omega^2}"},
+      {"id":"g3_027","stage":3,"f":"angacc","find":"al","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"Angular speed. \\(\\omega\\) = 28 rad/s, \\(\\omega_0\\) = 8 rad/s, \\(t\\) = 4 s. Find \\(\\alpha\\) in rad/s², to 3 s.f.","values":{"w0":8,"t":4,"w":28.0},"convert":[],"sub":null,"answer":5.0,"unit":"rad/s²","slips":[{"v":0.2,"line":"The fraction is upside down."}],"subject":"\\alpha = \\dfrac{\\omega - \\omega_0}{t}"},
+      {"id":"g3_028","stage":3,"f":"angacc","find":"t","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"Angular speed. \\(\\omega\\) = 32.5 rad/s, \\(\\omega_0\\) = 23 rad/s, \\(\\alpha\\) = 0.5 rad/s². Find \\(t\\) in s, to 3 s.f.","values":{"w0":23,"al":0.5,"w":32.5},"convert":[],"sub":null,"answer":19.0,"unit":"s","slips":[{"v":0.0526,"line":"The fraction is upside down."}],"subject":"t = \\dfrac{\\omega - \\omega_0}{\\alpha}"},
+      {"id":"g3_029","stage":3,"f":"expand","find":"al","title":"Thermal expansion","tex":"\\Delta L = \\alpha L_0 \\Delta T","prompt":"Thermal expansion. \\(\\Delta L\\) = 38.2 mm, \\(L_0\\) = 25 m, \\(\\Delta T\\) = 65 °C. Find \\(\\alpha\\) in × 10⁻⁶ /°C, to 3 s.f.","values":{"L0":25,"dT":65,"dL":38.2},"convert":["\\(\\Delta L\\) = 38.2 mm = \\(0.0382\\) m"],"sub":null,"answer":23.5,"unit":"× 10⁻⁶ /°C","slips":[{"v":0.0425,"line":"The fraction is upside down."}],"subject":"\\alpha = \\dfrac{\\Delta L}{L_0 \\Delta T}"},
+      {"id":"g3_030","stage":3,"f":"expand","find":"dT","title":"Thermal expansion","tex":"\\Delta L = \\alpha L_0 \\Delta T","prompt":"Thermal expansion. \\(\\Delta L\\) = 22.3 mm, \\(\\alpha\\) = 17.5 × 10⁻⁶ /°C, \\(L_0\\) = 51 m. Find \\(\\Delta T\\) in °C, to 3 s.f.","values":{"al":17.5,"L0":51,"dL":22.3},"convert":["\\(\\alpha\\) = 17.5 × 10⁻⁶ /°C = \\(1.75 \\times 10^{-5}\\) /°C","\\(\\Delta L\\) = 22.3 mm = \\(0.0223\\) m"],"sub":null,"answer":25.0,"unit":"°C","slips":[{"v":0.04,"line":"The fraction is upside down."}],"subject":"\\Delta T = \\dfrac{\\Delta L}{\\alpha L_0}"},
+      {"id":"g3_031","stage":3,"f":"decay","find":"lam","title":"Radioactive decay","tex":"N = N_0 e^{-\\lambda t}","prompt":"Radioactive decay. \\(N\\) = 141, \\(N_0\\) = 210, \\(t\\) = 20 s. Find \\(\\lambda\\) in per second, to 3 s.f.","values":{"N0":210,"t":20,"N":141},"convert":[],"sub":null,"answer":0.0199,"unit":"per second","slips":[{"v":50.2,"line":"The fraction is upside down."},{"v":-0.0199,"line":"The sign is wrong: a decay has a positive λ."}],"subject":"\\lambda = \\dfrac{\\ln(N_0 / N)}{t}"},
+      {"id":"g3_032","stage":3,"f":"decay","find":"t","title":"Radioactive decay","tex":"N = N_0 e^{-\\lambda t}","prompt":"Radioactive decay. \\(N\\) = 351, \\(N_0\\) = 550, \\(\\lambda\\) = 0.045 per second. Find \\(t\\) in s, to 3 s.f.","values":{"N0":550,"lam":0.045,"N":351},"convert":[],"sub":null,"answer":9.98,"unit":"s","slips":[{"v":0.1,"line":"The fraction is upside down."},{"v":-9.98,"line":"The sign is wrong: a decay has a positive λ."}],"subject":"t = \\dfrac{\\ln(N_0 / N)}{\\lambda}"},
+      {"id":"g3_033","stage":3,"f":"disch","find":"tau","title":"Capacitor discharge","tex":"V = V_0 e^{-t/\\tau}","prompt":"Capacitor discharge. \\(V\\) = 0.029 V, \\(V_0\\) = 6 V, \\(t\\) = 8 s. Find \\(\\tau\\) in s, to 3 s.f.","values":{"V0":6,"t":8.0,"Vv":0.029},"convert":[],"sub":null,"answer":1.5,"unit":"s","slips":[{"v":0.667,"line":"The fraction is upside down."}],"subject":"\\tau = \\dfrac{t}{\\ln(V_0 / V)}"},
+      {"id":"g3_034","stage":3,"f":"flux","find":"B","title":"Magnetic flux","tex":"\\Phi = BA","prompt":"Magnetic flux. \\(\\Phi\\) = 9.72 mWb, \\(A\\) = 270 cm². Find \\(B\\) in mT, to 3 s.f.","values":{"A":270,"Phi":9.72},"convert":["\\(A\\) = 270 cm² = \\(0.027\\) m²","\\(\\Phi\\) = 9.72 mWb = \\(0.00972\\) Wb"],"sub":null,"answer":360.0,"unit":"mT","slips":[{"v":0.00278,"line":"The fraction is upside down."}],"subject":"B = \\dfrac{\\Phi}{A}"},
+      {"id":"g3_035","stage":3,"f":"trans","find":"b","title":"Transistor current","tex":"I_C = \\beta I_B","prompt":"Transistor current. \\(I_C\\) = 10.1 mA, \\(I_B\\) = 45 μA. Find \\(\\beta\\), to 3 s.f.","values":{"IB":45,"IC":10.1},"convert":["\\(I_B\\) = 45 μA = \\(4.5 \\times 10^{-5}\\) A","\\(I_C\\) = 10.1 mA = \\(0.0101\\) A"],"sub":null,"answer":224.0,"unit":"","slips":[{"v":0.00446,"line":"The fraction is upside down."}],"subject":"\\beta = \\dfrac{I_C}{I_B}"},
+      {"id":"g3_036","stage":3,"f":"shear","find":"gam","title":"Shear stress","tex":"\\tau = G\\gamma","prompt":"Here \\(\\tau\\) is the shear stress. \\(\\tau\\) = 109 MPa, \\(G\\) = 78 GPa. Find \\(\\gamma\\) in × 10⁻³ rad, to 3 s.f.","values":{"G":78,"tau":109.0},"convert":["\\(G\\) = 78 GPa = \\(7.8 \\times 10^{10}\\) Pa","\\(\\tau\\) = 109 MPa = \\(1.09 \\times 10^{8}\\) Pa"],"sub":null,"answer":1.4,"unit":"× 10⁻³ rad","slips":[{"v":0.716,"line":"The fraction is upside down."}],"subject":"\\gamma = \\dfrac{\\tau}{G}"},
+      {"id":"g3_037","stage":3,"f":"frict","find":"mu","title":"Friction","tex":"F = \\mu R","prompt":"Friction. \\(F\\) = 413 N, \\(R\\) = 750 N. Find \\(\\mu\\), to 3 s.f.","values":{"R0":750,"F":413.0},"convert":[],"sub":null,"answer":0.551,"unit":"","slips":[{"v":1.82,"line":"The fraction is upside down."}],"subject":"\\mu = \\dfrac{F}{R}"},
+      {"id":"g3_038","stage":3,"f":"effic","find":"Out","title":"Efficiency","tex":"\\eta = \\dfrac{\\text{output}}{\\text{input}}","prompt":"Efficiency. \\(\\eta\\) = 0.573, \\(\\text{input}\\) = 1100 J. Find \\(\\text{output}\\) in J, to 3 s.f.","values":{"In":1100,"eta":0.573},"convert":[],"sub":null,"answer":630.0,"unit":"J","slips":[{"v":0.00159,"line":"The fraction is upside down."}],"subject":"\\text{output} = \\eta\\,\\text{input}"},
+      {"id":"g3_039","stage":3,"f":"effic","find":"In","title":"Efficiency","tex":"\\eta = \\dfrac{\\text{output}}{\\text{input}}","prompt":"Efficiency. \\(\\eta\\) = 0.491, \\(\\text{output}\\) = 540 J. Find \\(\\text{input}\\) in J, to 3 s.f.","values":{"Out":540,"eta":0.491},"convert":[],"sub":null,"answer":1100.0,"unit":"J","slips":[{"v":0.000909,"line":"The fraction is upside down."}],"subject":"\\text{input} = \\dfrac{\\text{output}}{\\eta}"},
+      {"id":"g3_040","stage":3,"f":"angacc","find":"w0","title":"Angular speed","tex":"\\omega = \\omega_0 + \\alpha t","prompt":"Angular speed. \\(\\omega\\) = 34 rad/s, \\(\\alpha\\) = 1.5 rad/s², \\(t\\) = 18 s. Find \\(\\omega_0\\) in rad/s, to 3 s.f.","values":{"al":1.5,"t":18,"w":34.0},"convert":[],"sub":null,"answer":7.0,"unit":"rad/s","slips":[{"v":0.143,"line":"The fraction is upside down."}],"subject":"\\omega_0 = \\omega - \\alpha t"},
+      {"id":"g3_041","stage":3,"f":"flux","find":"A","title":"Magnetic flux","tex":"\\Phi = BA","prompt":"Magnetic flux. \\(\\Phi\\) = 6.9 mWb, \\(B\\) = 230 mT. Find \\(A\\) in cm², to 3 s.f.","values":{"B":230,"Phi":6.9},"convert":["\\(B\\) = 230 mT = \\(0.23\\) T","\\(\\Phi\\) = 6.9 mWb = \\(0.0069\\) Wb"],"sub":null,"answer":300.0,"unit":"cm²","slips":[{"v":0.00333,"line":"The fraction is upside down."}],"subject":"A = \\dfrac{\\Phi}{B}"},
+      {"id":"g3_042","stage":3,"f":"shear","find":"G","title":"Shear stress","tex":"\\tau = G\\gamma","prompt":"Here \\(\\tau\\) is the shear stress. \\(\\tau\\) = 108 MPa, \\(\\gamma\\) = 2 × 10⁻³ rad. Find \\(G\\) in GPa, to 3 s.f.","values":{"gam":2.0,"tau":108.0},"convert":["\\(\\gamma\\) = 2 × 10⁻³ rad = \\(0.002\\) rad","\\(\\tau\\) = 108 MPa = \\(1.08 \\times 10^{8}\\) Pa"],"sub":null,"answer":54.0,"unit":"GPa","slips":[{"v":0.0185,"line":"The fraction is upside down."}],"subject":"G = \\dfrac{\\tau}{\\gamma}"},
+      {"id":"g3_043","stage":3,"f":"frict","find":"R0","title":"Friction","tex":"F = \\mu R","prompt":"Friction. \\(F\\) = 39 N, \\(\\mu\\) = 0.3. Find \\(R\\) in N, to 3 s.f.","values":{"mu":0.3,"F":39.0},"convert":[],"sub":null,"answer":130.0,"unit":"N","slips":[{"v":0.00769,"line":"The fraction is upside down."}],"subject":"R = \\dfrac{F}{\\mu}"},
+      {"id":"g3_044","stage":3,"f":"arc","find":"th","title":"Arc length","tex":"s = r\\theta","prompt":"Arc length. \\(s\\) = 0.5 m, \\(r\\) = 1 m. Find \\(\\theta\\) in rad, to 3 s.f.","values":{"r":1.0,"s":0.5},"convert":[],"sub":null,"answer":0.5,"unit":"rad","slips":[{"v":2.0,"line":"The fraction is upside down."},{"v":28.6,"line":"That is the angle in degrees: θ is in radians here."}],"subject":"\\theta = \\dfrac{s}{r}"},
+      {"id":"g3_045","stage":3,"f":"sector","find":"th","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"Area of a sector. \\(A\\) = 21.1 cm², \\(r\\) = 6.5 cm. Find \\(\\theta\\) in rad, to 3 s.f.","values":{"r":6.5,"A":21.1},"convert":[],"sub":null,"answer":0.999,"unit":"rad","slips":[{"v":1.0,"line":"The fraction is upside down."},{"v":57.2,"line":"That is the angle in degrees: θ is in radians here."}],"subject":"\\theta = \\dfrac{2A}{r^2}"},
+      {"id":"g3_046","stage":3,"f":"sector","find":"r","title":"Area of a sector","tex":"A = \\tfrac{1}{2}r^2\\theta","prompt":"Area of a sector. \\(A\\) = 633 cm², \\(\\theta\\) = 2.5 rad. Find \\(r\\) in cm, to 3 s.f.","values":{"th":2.5,"A":633.0},"convert":[],"sub":null,"answer":22.5,"unit":"cm","slips":[{"v":0.0444,"line":"The fraction is upside down."},{"v":506.0,"line":"The square root is missing."},{"v":14.2,"line":"The whole fraction goes under the root."}],"subject":"r = \\sqrt{\\dfrac{2A}{\\theta}}"},
+      {"id":"g3_047","stage":3,"f":"wave","find":"lam","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. \\(v\\) = 1480 m/s, \\(f\\) = 705 Hz. Find \\(\\lambda\\) in m, to 3 s.f.","values":{"f":705,"v":1480.0},"convert":[],"sub":null,"answer":2.1,"unit":"m","slips":[{"v":0.476,"line":"The fraction is upside down."}],"subject":"\\lambda = \\dfrac{v}{f}"},
+      {"id":"g3_048","stage":3,"f":"wave","find":"f","title":"Wave speed","tex":"v = f\\lambda","prompt":"Wave speed. \\(v\\) = 996 m/s, \\(\\lambda\\) = 1.2 m. Find \\(f\\) in Hz, to 3 s.f.","values":{"lam":1.2,"v":996.0},"convert":[],"sub":null,"answer":830.0,"unit":"Hz","slips":[{"v":0.0012,"line":"The fraction is upside down."}],"subject":"f = \\dfrac{v}{\\lambda}"}
+  ];
+
+  var STAGES = {
+    1: { name: 'Substitute', blurb: 'A formula and the values: find the quantity.' },
+    2: { name: 'Rearrange', blurb: 'Make the other letter the subject.' },
+    3: { name: 'Solve', blurb: 'Rearrange, then put the numbers in.' }
+  };
+  // One worked example a stage, a step a tap.
+  var WORKED = {
+    1: ['\\(P = \\rho g h\\)', 'A liquid of density \\(\\rho\\) = 1025 kg/m³ is \\(h\\) = 12 m deep. Take \\(g\\) = 9.81 m/s².', 'Every value is in base units already, so put them in: \\(P = 1025 \\times 9.81 \\times 12\\)', '\\(P = 120\\,663\\) Pa, which is 121 000 Pa to 3 s.f.'],
+    2: ['\\(a = r\\omega^2\\)', 'Make \\(\\omega\\) the subject.', 'Undo the \\(\\times r\\): \\(\\omega^2 = \\dfrac{a}{r}\\)', 'Undo the square: \\(\\omega = \\sqrt{\\dfrac{a}{r}}\\)'],
+    3: ['\\(N = N_0 e^{-\\lambda t}\\), and \\(\\lambda\\) is wanted.', '\\(N_0\\) = 800, \\(N\\) = 200, \\(t\\) = 30 s.', 'Divide, then take logs: \\(\\lambda = \\dfrac{\\ln(N_0 / N)}{t}\\)', '\\(\\lambda = \\dfrac{\\ln(4)}{30} = 0.0462\\) per second']
+  };
+  // Easiest first: a product, a quotient, a power or root, then an exponential.
+  var HARD = { arc: 1, wave: 1, angf: 1, tang: 1, torque: 1, trans: 1, frict: 1, flux: 2, density: 2, stress: 2, young: 2, pressure: 2, shear: 2, timec: 2, effic: 2, sector: 3, centa: 3, angacc: 3, resist: 3, capac: 3, expand: 3, decay: 4, disch: 4 };
+
+  /* ---------- play ---------- */
+  var state = 'menu', stage = 1, deck = [], qi = 0, Q = null, marks = 0, rightQ = 0, control = null, calc = null, started = 0, wi = 0;
+
+  function show(id) {
+    ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
+    document.body.classList.toggle('playing', id === 'game');
+    MaffsLock.screen($(id));
+  }
+  (function () {
+    var h = '';
+    for (var n = 1; n <= LAST; n++) {
+      h += '<button class="stage-btn" type="button" data-stage="' + n + '"><span class="n">' + n + '</span><span><span class="t">' + STAGES[n].name +
+        '</span><span class="d">' + esc(STAGES[n].blurb) + '</span></span></button>';
+    }
+    $('stageList').innerHTML = h;
+  })();
+  // PER items from the stage's bank, no formula twice until every one has had a turn, then easiest first.
+  function pickDeck(n) {
+    var all = MaffsOptions.shuffle(BANK.filter(function (q) { return q.stage === n; }).slice()), seen = {}, first = [], rest = [];
+    all.forEach(function (q) { if (seen[q.f]) rest.push(q); else { seen[q.f] = 1; first.push(q); } });
+    return first.concat(rest).slice(0, PER).sort(function (a, b) { return HARD[a.f] - HARD[b.f]; });
+  }
+  function calculator(on) {
+    if (on && !calc && window.MaffsCalc) calc = MaffsCalc.mount($('calc'), { keys: 'scientific', dock: $('qcard') });
+    $('calcWrap').hidden = !on;
+    if (calc) { calc.close(); calc.clear(); }
+  }
+  function startStage(n) {
+    MaffsLock.newSession();
+    stage = n; deck = pickDeck(n); qi = 0; marks = 0; rightQ = 0;
+    show('game');
+    $('hudStage').textContent = n;
+    calculator(n !== 2);
+    wi = 0;
+    worked();
+  }
+  // The worked example: a step a tap, then the questions.
+  function worked() {
+    state = 'worked';
+    clearFeedback();
+    $('hudQ').textContent = 'Example';
+    $('hudScore').textContent = marks;
+    $('formula').innerHTML = '';
+    $('ask').innerHTML = 'Worked example';
+    var work = $('work');
+    work.innerHTML = WORKED[stage].slice(0, wi + 1).map(function (s) { return '<div class="worked-step">' + line(s) + '</div>'; }).join('') +
+      '<div class="btn-row"><button class="btn solid" type="button" id="stepBtn">' + (wi < WORKED[stage].length - 1 ? 'Next step' : 'Start the questions') + '</button></div>';
+    $('stepBtn').addEventListener('click', function () {
+      if (state !== 'worked') return;
+      if (wi < WORKED[stage].length - 1) { wi++; worked(); return; }
+      started = performance.now();
+      ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + stage });
+      nextQuestion();
+    });
+  }
+  function hud() { $('hudQ').textContent = qi + '/' + deck.length; $('hudScore').textContent = marks; }
+  function clearFeedback() {
+    if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    $('feedback').innerHTML = '';
+    $('qcard').classList.remove('fb-open');
+  }
+  function nextQuestion() {
+    clearFeedback();
+    if (qi >= deck.length) { finish(); return; }
+    Q = deck[qi++];
+    hud();
+    $('formula').innerHTML = tex(Q.tex);
+    $('ask').innerHTML = line(Q.prompt);
+    var work = $('work');
+    work.innerHTML = '';
+    control = null;
+    if (Q.stage === 2) options(work); else control = typedControl(work);
+    state = 'asking';
+    MaffsLock.fresh($('qarea'));
+    window.scrollTo(0, 0);
+  }
+  function options(work) {
+    var opts = MaffsOptions.shuffle(Q.options.slice());
+    work.innerHTML = '<div class="opts" role="group" aria-label="Which is right?">' + opts.map(function (o) {
+      return '<button type="button" class="opt" data-val="' + o.val + '">' + tex(Q.find && subjectTex(o.tex)) + '</button>';
+    }).join('') + '</div>';
+    Array.prototype.forEach.call(work.querySelectorAll('.opt'), function (b) { b.addEventListener('click', function () { submitPick(b.dataset.val); }); });
+  }
+  var FIND_TEX = { s: 's', r: 'r', th: '\\theta', A: 'A', v: 'v', f: 'f', lam: '\\lambda', rho: '\\rho', m: 'm', V: 'V', P: 'P', h: 'h', R: 'R', L: 'L', sig: '\\sigma', F: 'F', E: 'E', eps: '\\varepsilon',
+    C: 'C', d: 'd', tau: '\\tau', w: '\\omega', a: 'a', al: '\\alpha', t: 't', dL: '\\Delta L', dT: '\\Delta T', N: 'N', Vv: 'V', Phi: '\\Phi', B: 'B', IC: 'I_C', b: '\\beta', gam: '\\gamma', mu: '\\mu', Out: '\\text{output}', eta: '\\eta' };
+  function subjectTex(t) { return FIND_TEX[Q.find] + ' = ' + t; }
+
+  function typedControl(mount) {
+    var row = document.createElement('div'); row.className = 'entry';
+    var msg = document.createElement('div'); msg.className = 'entry-msg'; msg.setAttribute('role', 'status');
+    var keys = document.createElement('div'); keys.className = 'kp';
+    var lab = document.createElement('label'); lab.innerHTML = tex(FIND_TEX[Q.find] + ' =');
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'numbox'; inp.setAttribute('inputmode', 'decimal'); inp.autocomplete = 'off';
+    inp.maxLength = 12; inp.setAttribute('aria-label', 'Your answer' + (Q.unit ? ', in ' + Q.unit : '') + ', to 3 significant figures');
+    var unit = document.createElement('span'); unit.textContent = Q.unit;
+    lab.appendChild(inp); row.appendChild(lab); row.appendChild(unit);
+    var btns = document.createElement('div'); btns.className = 'btn-row';
+    var chk = document.createElement('button'); chk.type = 'button'; chk.className = 'btn solid'; chk.id = 'checkBtn'; chk.textContent = 'Check'; chk.disabled = true;
+    btns.appendChild(chk);
+    mount.appendChild(row); mount.appendChild(msg); mount.appendChild(keys); mount.appendChild(btns);
+    function send() { if (state === 'asking' && !chk.disabled) submitTyped(); }
+    chk.addEventListener('click', send);
+    inp.addEventListener('input', function () { msg.textContent = ''; chk.disabled = !inp.value.trim(); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    if (window.MaffsKeypad) MaffsKeypad.mount(keys, { targets: [inp], keys: { minus: true, fraction: false }, maxLength: 12 });
+    return {
+      message: function (t) { msg.textContent = t; },
+      read: function () { return inp.value.trim(); },
+      set: function (v) { inp.value = v; chk.disabled = !v; }
+    };
+  }
+
+  /* ---------- marking: to 3 significant figures, by value ---------- */
+  function places(a) { return Math.max(0, 2 - Math.floor(Math.log(Math.abs(a)) / Math.LN10)); }
+  function sig3(x) {
+    if (!x) return 0;
+    var e = Math.floor(Math.log(Math.abs(x)) / Math.LN10), f = Math.pow(10, e - 2);
+    return Number((Math.round(Math.abs(x) / f + 1e-9) * f * (x < 0 ? -1 : 1)).toFixed(Math.max(0, 2 - e)));
+  }
+  // {mark} or {message}: a value that is right but not written to 3 s.f. is never marked (SR-3).
+  function judge(raw) {
+    var r = A.decimal(raw, Q.answer, places(Q.answer));
+    if (r === 'unreadable') return { message: A.message('unreadable', raw) };
+    if (r === 'correct') return { mark: 'right' };
+    var n = A.parse(raw);
+    if (n !== null && sig3(n) === Q.answer) return { message: 'Right value: now write it to 3 significant figures.' };
+    return { mark: 'wrong' };
+  }
+
+  /* ---------- feedback ---------- */
+  function head(ok) {
+    return '<div class="fb-head" data-mark="' + (ok ? 'right' : 'wrong') + '"><span class="mark" aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>' + (ok ? 'Right' : 'Not quite') + '</div>';
+  }
+  function show3(v) { var s = String(v); return s; }
+  function workLines() {
+    if (Q.stage === 2) return ['\\(' + subjectTex(Q.options.filter(function (o) { return o.val === 'right'; })[0].tex) + '\\)'];
+    var L = [];
+    if (Q.subject) L.push('\\(' + Q.subject + '\\)');
+    else L.push('\\(' + Q.tex + '\\)');
+    L = L.concat(Q.convert);
+    if (Q.sub) L.push('\\(' + Q.sub + '\\)');
+    L.push('\\(' + FIND_TEX[Q.find] + '\\) = ' + show3(Q.answer) + (Q.unit ? ' ' + Q.unit : '') + ' to 3 s.f.');
+    return L;
+  }
+  function slipFor(v) {
+    var n = A.parse(v);
+    var hit = (Q.slips || []).filter(function (s) { return n !== null && sig3(n) === s.v; })[0];
+    return hit ? hit.line : 'The answer is ' + Q.answer + (Q.unit ? ' ' + Q.unit : '') + '.';
+  }
+  function submitPick(val) {
+    if (state !== 'asking') return;
+    if (!MaffsLock.lock($('qarea'))) return;
+    var ok = val === 'right';
+    Array.prototype.forEach.call($('work').querySelectorAll('.opt'), function (b) { if (b.dataset.val === 'right') b.classList.add('answer'); });
+    var chosen = Q.options.filter(function (o) { return o.val === val; })[0];
+    mark(ok, ok ? 'Both sides were treated the same way.' : chosen.line);
+  }
+  function submitTyped() {
+    var raw = control.read(), r = judge(raw);
+    if (r.message) { control.message(r.message); return; }
+    if (!MaffsLock.lock($('qarea'))) return;
+    mark(r.mark === 'right', r.mark === 'right' ? (Q.stage === 1 ? 'Every value goes in in the base units.' : 'Rearranged first, then the numbers in.') : slipFor(raw));
+  }
+  function mark(ok, why) {
+    state = 'marked';
+    if (ok) { marks++; rightQ++; }
+    hud();
+    ev('question_answered', { game_slug: SLUG, level: level, mode: 'stage-' + stage, question_index: qi, question_id: Q.id, correct: ok });
+    if (!ok) $('qcard').classList.add('fb-open');
+    var fb = $('feedback');
+    fb.innerHTML = '<div class="fb ' + (ok ? 'done' : 'wrong') + '">' + head(ok) + '<div class="fb-line' + (ok ? '' : ' slip') + '" data-help="reason">' + line(why) + '</div>' +
+      '<div class="fb-work">' + workLines().map(function (l) { return '<div class="w">' + line(l) + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
+    MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: ok ? 600 : undefined });
+  }
+  function advance() {
+    if (state !== 'marked') return;
+    state = 'moving';
+    nextQuestion();
+  }
+
+  var finish = MaffsLock.finishOnce(function () {
+    state = 'done';
+    var board = 'stage-' + stage, secs = Math.round((performance.now() - started) / 1000);
+    ev('game_completed', { game_slug: SLUG, level: level, mode: board, score: marks, questions_answered: deck.length, questions_correct: rightQ });
+    if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, board, marks, deck.length).catch(function () {});
+    if (window.MaffsScoreHistory) MaffsScoreHistory.record(SLUG, board, marks);
+    var pbKey = 'greek_best_' + stage, prev = parseInt(lsGet(pbKey) || '0', 10) || 0, pb = marks > prev;
+    if (pb) { ev('personal_best_set', { game_slug: SLUG, level: level, mode: board, score: marks, previous_best: prev }); lsSet(pbKey, String(marks)); }
+    $('resTitle').textContent = 'Stage ' + stage + ' done: ' + STAGES[stage].name;
+    $('resScore').textContent = marks;
+    $('resStats').innerHTML = 'right out of <b>' + deck.length + '</b><br>Time: <b>' + Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2) + '</b>' + (pb ? '<br>New personal best' : '');
+    $('nextStageBtn').hidden = stage >= LAST;
+    $('nextStageBtn').dataset.stage = stage + 1;
+    $('nextStageBtn').textContent = 'Stage ' + (stage + 1);
+    show('results');
+  });
+
+  /* ---------- wiring ---------- */
+  $('stageList').addEventListener('click', function (e) { var b = e.target.closest('[data-stage]'); if (b) startStage(parseInt(b.dataset.stage, 10)); });
+  $('nextStageBtn').addEventListener('click', function () { startStage(parseInt($('nextStageBtn').dataset.stage, 10)); });
+  $('againBtn').addEventListener('click', function () { startStage(stage); });
+  $('menuBtn').addEventListener('click', function () { state = 'menu'; show('menu'); });
+  (function () {
+    var KEY = 'mfg_accessible', btn = $('a11yToggle');
+    function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
+    apply(lsGet(KEY) === 'true');
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); });
+  })();
+
+  window.GREEK = {
+    SLUG: SLUG, LINES: LINES, FORMULAS: FORMULAS, LETTERS: LETTERS,
+    bank: function () { return JSON.parse(JSON.stringify(BANK)); },
+    ui: {
+      state: function () { return state; },
+      stage: function () { return stage; },
+      question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
+      marks: function () { return marks; },
+      // Straight to the first question, past the worked example (the verifier and the lock check).
+      start: function (n) { startStage(n); while (state === 'worked') $('stepBtn').click(); },
+      load: function (id) { MaffsLock.newSession(); var q = BANK.filter(function (x) { return x.id === id; })[0]; stage = q.stage; deck = [q]; qi = 0; marks = 0; rightQ = 0; started = performance.now(); show('game'); calculator(stage !== 2); nextQuestion(); },
+      answer: function (right) {
+        if (state !== 'asking') return;
+        if (Q.stage === 2) { submitPick(right ? 'right' : 'w1'); return; }
+        control.set(right ? String(Q.answer) : String(sig3(Q.answer * 1.37))); submitTyped();
+      }
+    }
+  };
+})();
+</script>
+<script src="../../schools/assets/teacher-invite.js"></script>
+<script>MaffsInvite.mount(document.getElementById('teacherInvite'), 'its-all-greek-to-me');</script>
+<footer class="site-footer"><a href="/about/">About</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/leaderboards/">Leaderboards</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/spec-map/">Spec Map</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/parents/">Parent guides</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/updates/">What's changed</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/ugh-stats/">Ugh, stats</a><span class="sep sf-wide">&middot;</span><a class="sf-wide" href="/printables/">Printable packs</a><span class="sep">&middot;</span><a href="mailto:contact@maffsgames.co.uk">Contact</a><span class="sep">&middot;</span><a href="/privacy/">Privacy</a><span class="sep">&middot;</span><a href="/feedback/">Feedback</a></footer>
+</body>
+</html>

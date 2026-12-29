@@ -208,6 +208,7 @@ const LEVEL_OVERRIDES = {
   'bigger-bit': [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'], "board = 'stage-' + stage: one board per stage, stage-1..stage-6 (contract BIGGER-BIT, 29 Dec 2026)"],
   'rtfq': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board per stage, stage-1..stage-4 (contract RTFQ, 29 Dec 2026)"],
   'walked-on-the-bus': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board per stage, stage-1..stage-4 (contract WALKED-ON-THE-BUS, 29 Dec 2026)"],
+  'its-all-greek-to-me': [['stage-1', 'stage-2', 'stage-3'], "board = 'stage-' + stage: one board per stage, stage-1..stage-3 (contract ITS-ALL-GREEK, 29 Dec 2026)"],
   'whose-side-are-you-on': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board per stage, stage-1..stage-4 (contract WHOSE-SIDE, 5 Nov 2026)"],
   'maffs-it-then-plot-it-bruv': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = boardOf(stage): one board per stage, stage-1..stage-4 (contract MAFFS-IT-PLOT-IT, 22 Dec 2026)"],
   'y-so-steep':           [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'], "board = boardOf(stage): one board per stage, stage-1..stage-6 (contract Y-SO-STEEP, 27 Oct 2026; stage-6 added by Y-SO-STEEP-FRACTIONS, 3 Dec 2026)"],
