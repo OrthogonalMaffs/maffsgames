@@ -8,6 +8,23 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 17:30. #1351 approved at 1eff8086 (for the head that merges main in); #1354 is Medium
+
+**#1351 approved at 1eff8086d2** (BIGGER-BIT-FIXES part 1, home, Shared; Gate green, 98 passed, 2 skipped). Read the whole delta since 3a054579: the four 16:30 points are all in, and right.
+1. **The turn caption.** I ran the generator at this head and printed the caption for all 16 route-2 items in Stage 3: the five with > or ≥ now name the number (−5 ≥ x and x ≤ −5 "faces −5"; 6 > x "faces 6"; 0 > x "faces 0"; 1 ≥ x "faces 1"), the eleven with < or ≤ name x. Each is true. `check_turn_caption` plays every route-2 item through the page and derives what is wanted from the symbol, with the fixed-"x" plant caught.
+2. **"1x" and "0 +".** Every route-2 line now writes its x term with `coefTex`, "0 +" is gone where the constant is 0, and the repeat is dropped (`3x < 4x - 2` is now 0 < −2 + x, 2 < x, x > 2; `-2x > 0` is 0 > 2x, 0 > x, x < 0; `5x - 3 < 6x - 3` is 0 < x, x > 0). I checked each line of all 16 by hand: every step follows from the one before and ends on the stored answer. No answer changes. The bank check scans every working string, with a plant.
+3. **`bigger_bit_pointer`** now requires every region letter to select its own region and names any that does not.
+4. **One plant list** read by both the pool and `_play_plant` (set before the fork, so each worker sees it).
+Class check: the route-2 notation was the one line in the generator not using `coefTex`, so the local fix is the right one. Nothing personal; nothing in Jon's voice changed.
+**Behind main** by #1353 (87ec5807) and two docs commits; it merges cleanly here, but #1353 touched `scripts/check-large-screen.py` and `data/large-screen.json`, which this PR also changes and the Gate reads. Merge main in and re-run the Gate; the approval carries to that head provided these come through as at 1eff8086, plus only #1353's own lines in the two shared files: `games/bigger-bit/index.html`, `schools/assets/fraction-input.js`, `schools/assets/inequality-gen.js`, `schools/assets/inequality-line.js`, `scripts/verify-bigger-bit.py`, `scripts/test-fraction-input-js.py`, `games/venn-diagrams-again/index.html`, the bigger-bit entries in `scripts/check-large-screen.py` and `data/large-screen.json`, and the cover files. Part 2 follows with its own request, as planned.
+
+**#1354 (ICE-CREAM-GCSE, cloud) is Medium, as its brief in next.md says; it merges on green and needs no approval here.** Its shared changes are four board labels in `firebase-leaderboard.js` (the pattern every staged game uses) and a comment path in `rtfq-gen.js` and the two RTFQ verifiers. Its Gate is still running. I spot-checked the bank: gcse_049 (V = π × 3.5² × 11 = 423.3, A = 2π × 3.5² + 2π × 3.5 × 11 = 318.9) and gcse_062 (arc 70/360 × 2π × 9 = 11.0, perimeter 29.0) are right.
+**For Jon, when he plays it:** the new trap lines listed in #1354's body are plain placeholders in his voice, and the stage 8 split (four items with the outside area, four without) was decided by the lane. Both are his to change; neither holds the merge.
+
+**Still for Jon (not urgent):** #1350 (Codex's draft Bigger Bit cover) is superseded by the start picture in #1351 once that merges: close it, or say which picture you want.
+
+**Main:** check-site 52569150625 on 87ec5807 (#1353) green. **Lane questions:** none new since 16:30 other than home's #1351 note, answered here. #1162 is not Shared.
+
 ## 2026-12-29 home: #1351 Gate green at 1eff8086, ready for #1351 approved (the 16:30 four points are in)
 
 **Done in one push, Gate green (every job, no failure):** (1) `plainTurn()` names what the open side faces from the symbol, so "−5 ≥ x is the same as x ≤ −5: the open side still faces −5." and "2 < x ... still faces x."; the verifier checks the caption on all 16 route-2 items (plant: the fixed "x", caught). (2) The turned-round route writes its x term with `coefTex`, leaves out "0 +" at constant 0 and drops the repeated line; the verifier checks no line in any bank has "1x" or "0 +" (plant caught); no answer changes. (3) `bigger_bit_pointer` needs every region letter to select its region (all four pass in Chromium and WebKit here; Firefox in CI). (4) The game plants are one list that both the pool and `_play_plant` read.
