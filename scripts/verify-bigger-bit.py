@@ -1,0 +1,1010 @@
+#!/usr/bin/env python3
+# ci-line: Bigger Bit banks (all six stages' 288 items recomputed from each item's own numbers with exact fractions and code that shares nothing with the generator: keys, slips, regions, quadratics, sessions; eight planted faults caught) |
+# ci-deps: schools/assets/inequality-gen.js
+"""Independent verification of the "But They've Got a Bigger Bit!" question banks (spec docs/queue/bigger-bit-spec.md,
+Project Claude, 28 Dec 2026). SR-30: checked from its first PR.
+
+WHY THIS READS THE MODULE AND NOTHING ELSE OF ITS
+-------------------------------------------------------------------------------
+schools/assets/inequality-gen.js makes every item. This script asks Node for each stage's bank, then recomputes every
+answer HERE from the item's own numbers (its printed TeX, parsed by a reader of this file's own; its coefficients, ends
+and lines), with Fractions, never from the module's answers, and never by calling anything of its.
+
+  Stage 1   16 symbol items (the phrase read here, its symbol chosen from the four) and 32 listing items (the integers in
+            lo < x <= hi counted here; 3 to 7 of them; at least half cross zero; all four mixes of < and <= at the ends; the
+            strip at least 2 past each end); every slip a different answer from the key.
+  Stage 2   24 read and 24 draw items, half one-sided and half two-sided, the key an inequality whose own key string
+            matches the item, the window at least 2 past each end, no slip equal to the key.
+  Stage 3   48 items: the printed inequality parsed, solved, the sign flipped exactly when a negative was divided by; the
+            value and symbol equal the item's; a test value strictly inside the answer and true in the printed inequality;
+            16 with a negative x term; halves in at most 8; every slip different from the key; the negative route (add the
+            x term to both sides) arrives at the same answer.
+  Stage 4   48 items: the printed two-sided inequality parsed and solved; ends, symbols and the integers listed; at most 8
+            with a negative x term; every slip different from the key.
+  Stage 5   48 items (24 with two lines, 24 with three): each line parsed from its printed form and equal to the item's
+            A, B, C; crossing the window; no three through one point; the window cut by the lines in exact arithmetic and
+            every region (its sign pattern, polygon, area, whole-number point strictly inside and off every line) equal to
+            the item's; the required region the one the inequalities pick; the origin NOT in the required region in at
+            least 16 items; the points asked (on the line, in the window, different x), the "wrong region" tests
+            (the point inside that region, the first line it breaks, the numbers on each side, the statement false).
+  Stage 6   48 items: the printed quadratic parsed, its roots found here, the answer set equal to the quadratic's truth at
+            every probe point (the roots, halves, midpoints), exactly one option the key and no other option equal to it;
+            half between the roots, half outside; 8 with -x^2; a "one statement" option really empty.
+  Sessions  8 items, no repeats, easiest first (bucket, then difficulty), from the bank, the same for the same seed.
+  Plants    eight faults, each caught by the check named for it (SELFTEST below).
+
+SHARED PARTS (the same run, in Chromium at 390 px)
+  inequality-line.js   show mode draws each end open or filled, the bar or the arrow the inequality needs; draw mode: a tap
+            places an end on the nearest integer, a tap on the circle (and the button) changes it, the arrow and second-end
+            buttons finish it, the arrow keys and the two step buttons move it, Clear starts again; get() is the inequality
+            drawn; every control and every circle's hit area is at least 44 px; matches() marks each end through
+            MaffsNumberLine.placementCorrect (counted) and a circle or an end one out is wrong.
+  plot.js shade        plot.shade() draws a polygon whose corners map back to the plot's own coordinates, with a pattern as
+            well as a tone, a label, under the curves, clipped to the box; the same id redraws, remove() takes it away; a
+            plot that never shades has none; curves still draw.
+
+Usage: python scripts/verify-bigger-bit.py [--no-selftest]
+"""
+import argparse
+import copy
+import itertools
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bank_common as bc  # noqa: E402
+from fractions import Fraction as F
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GEN = os.path.join(os.path.dirname(HERE), 'schools', 'assets', 'inequality-gen.js')
+
+LOAD = r"""
+require(%s);
+const M = globalThis.MaffsInequality, out = {banks: {}, sessions: {}};
+for (let s = 1; s <= 6; s++) {
+  out.banks[s] = M.bank(s);
+  out.sessions[s] = [];
+  for (let seed = 1; seed <= 25; seed++) out.sessions[s].push({seed: seed, keys: M.session(s, seed).map(i => i.key), again: M.session(s, seed).map(i => i.key)});
+}
+out.stages = M.STAGES;
+console.log(JSON.stringify(out));
+"""
+
+
+def load_banks():
+    js = LOAD % json.dumps(GEN)
+    r = subprocess.run(['node', '-e', js], capture_output=True, text=True, encoding='utf-8')
+    if r.returncode:
+        sys.exit('node could not load the generator: ' + r.stderr[:600])
+    return json.loads(r.stdout)
+
+
+# ---------------------------------------------------------------- readers of this file's own
+REL = {'\\le': 'le', '\\ge': 'ge', '<': 'lt', '>': 'gt'}
+
+
+def split_rel(s):
+    parts = re.split(r'\s*(\\le|\\ge|<|>)\s*', s.strip())
+    return parts[0::2], [REL[o] for o in parts[1::2]]
+
+
+def lin_terms(s):
+    """Terms of a linear expression in x and y: returns (cx, cy, const), Fractions."""
+    s = s.replace(' ', '')
+    cx = cy = k = F(0)
+    for m in re.finditer(r'([+-]?)(\d*)([xy]?)', s):
+        sign, dig, var = m.groups()
+        if not (dig or var):
+            continue
+        v = F(int(dig)) if dig else F(1)
+        if sign == '-':
+            v = -v
+        if var == 'x':
+            cx += v
+        elif var == 'y':
+            cy += v
+        else:
+            k += v
+    return cx, cy, k
+
+
+def side_px(s):
+    """a side of a one-variable inequality as (p, q): p x + q. Reads a(x + b) as a bracket."""
+    m = re.fullmatch(r'\s*(\d+)\(x\s*([+-])\s*(\d+)\)\s*', s)
+    if m:
+        a, b = int(m.group(1)), int(m.group(3)) * (1 if m.group(2) == '+' else -1)
+        return F(a), F(a * b)
+    cx, cy, k = lin_terms(s)
+    assert cy == 0, s
+    return cx, k
+
+
+def holds(rel, lhs, rhs):
+    return {'lt': lhs < rhs, 'gt': lhs > rhs, 'le': lhs <= rhs, 'ge': lhs >= rhs}[rel]
+
+
+def flip(rel):
+    return {'lt': 'gt', 'gt': 'lt', 'le': 'ge', 'ge': 'le'}[rel]
+
+
+def fr(pair):
+    return F(pair[0], pair[1])
+
+
+def ineq_pair(q):
+    """an inequality in one variable (as the module writes it) as comparable plain data."""
+    def end(e):
+        return None if e is None else (fr(e['v']), bool(e['strict']))
+    return (end(q.get('lo')), end(q.get('hi')))
+
+
+def in_ineq(q, x):
+    (lo, hi) = ineq_pair(q)
+    if lo is not None and not (x > lo[0] if lo[1] else x >= lo[0]):
+        return False
+    if hi is not None and not (x < hi[0] if hi[1] else x <= hi[0]):
+        return False
+    return True
+
+
+def ints_in(q):
+    (lo, hi) = ineq_pair(q)
+    return [x for x in range(int(lo[0]) - 1, int(hi[0]) + 2) if in_ineq(q, F(x))]
+
+
+def ineq_key(q):
+    lo, hi = ineq_pair(q)
+
+    def f(v):
+        return str(v.numerator) if v.denominator == 1 else '%d/%d' % (v.numerator, v.denominator)
+    a = ('(' if lo[1] else '[') + f(lo[0]) if lo else '(-inf'
+    b = f(hi[0]) + (')' if hi[1] else ']') if hi else '+inf)'
+    return a + ',' + b
+
+
+# ---------------------------------------------------------------- Stage 1
+PHRASES = [('a minimum of', 'ge'), ('a maximum of', 'le'), ('no more than', 'le'), ('no less than', 'ge'), ('no fewer than', 'ge'),
+           ('fewer than', 'lt'), ('more than', 'gt'), ('less than', 'lt'), ('at least', 'ge'), ('at most', 'le'), ('up to', 'le'),
+           ('over', 'gt'), ('under', 'lt')]
+
+
+def check_stage1(bank):
+    fails = []
+    sym = [i for i in bank if i['kind'] == 'symbol']
+    lst = [i for i in bank if i['kind'] == 'list']
+    if len(bank) != 48 or len(sym) != 16 or len(lst) != 32:
+        fails.append('stage 1: %d items (%d symbol, %d listing): wanted 48 (16 and 32)' % (len(bank), len(sym), len(lst)))
+    for it in sym:
+        stem = it['stem']
+        got = [(p, s) for p, s in PHRASES if re.search(r'\b' + p + r'\b', stem)]
+        if not got:
+            fails.append('stage 1 %s: no reading of the phrase in "%s"' % (it['key'], stem))
+            continue
+        want = max(got, key=lambda g: len(g[0]))[1]
+        nums = [int(n) for n in re.findall(r'\d+', stem)]
+        if it['answer']['sym'] != want:
+            fails.append('stage 1 %s: the symbol is %s, the phrase "%s" means %s' % (it['key'], it['answer']['sym'], got[0][0], want))
+        if it['n'] not in nums:
+            fails.append('stage 1 %s: the number %s is not in the stem' % (it['key'], it['n']))
+        if sorted(it['options']) != ['ge', 'gt', 'le', 'lt']:
+            fails.append('stage 1 %s: the four symbols are not the options' % it['key'])
+        sl = sorted(s['sym'] for s in it['slips'])
+        if sl != sorted(s for s in ('lt', 'gt', 'le', 'ge') if s != want):
+            fails.append('stage 1 %s: the slips are not the three other symbols' % it['key'])
+        for s in it['slips']:
+            if not s.get('why'):
+                fails.append('stage 1 %s: a slip names no mistake' % it['key'])
+    mixes, cross = set(), 0
+    for it in lst:
+        q = it['ineq']
+        lo, hi = ineq_pair(q)
+        if lo is None or hi is None:
+            fails.append('stage 1 %s: a listing item needs two ends' % it['key'])
+            continue
+        mixes.add((lo[1], hi[1]))
+        want = ints_in(q)
+        if it['answer']['list'] != want:
+            fails.append('stage 1 %s: the integers listed are %s, the inequality %s has %s' % (it['key'], it['answer']['list'], ineq_key(q), want))
+        if not 3 <= len(want) <= 7:
+            fails.append('stage 1 %s: %d integers (3 to 7 wanted)' % (it['key'], len(want)))
+        if lo[0] < 0 < hi[0]:
+            cross += 1
+        if it['strip']['from'] > lo[0] - 2 or it['strip']['to'] < hi[0] + 2:
+            fails.append('stage 1 %s: the strip does not run 2 past each end' % it['key'])
+        for s in it['slips']:
+            if s['list'] == want or not s.get('why'):
+                fails.append('stage 1 %s: a slip equals the answer or names no mistake: %s' % (it['key'], s['list']))
+    if len(mixes) != 4:
+        fails.append('stage 1: the four mixes of < and <= at the ends are not all there (%s)' % sorted(mixes))
+    if lst and cross * 2 < len(lst):
+        fails.append('stage 1: only %d of %d listing items cross zero' % (cross, len(lst)))
+    return fails
+
+
+# ---------------------------------------------------------------- Stage 2
+def check_stage2(bank):
+    fails = []
+    if len(bank) != 48:
+        fails.append('stage 2: %d items, 48 wanted' % len(bank))
+    count = {}
+    for it in bank:
+        q = it['answer']['ineq']
+        lo, hi = ineq_pair(q)
+        sides = 'two' if lo and hi else 'one'
+        count[(it['kind'], sides)] = count.get((it['kind'], sides), 0) + 1
+        if sides != it['sides']:
+            fails.append('stage 2 %s: sides %s, the inequality has %s' % (it['key'], it['sides'], sides))
+        if it['key'] != 's2:%s:%s' % (it['kind'], ineq_key(q)):
+            fails.append('stage 2 %s: the key string does not say the answer (%s)' % (it['key'], ineq_key(q)))
+        ends = [e[0] for e in (lo, hi) if e]
+        w0, w1 = it['window']
+        if w0 > min(ends) - 2 or w1 < max(ends) + 2:
+            fails.append('stage 2 %s: the line does not run 2 past each end' % it['key'])
+        if lo and hi and not lo[0] < hi[0]:
+            fails.append('stage 2 %s: ends out of order' % it['key'])
+        fails += line_grid(it, 'stage 2', [fr(e[0]) if isinstance(e[0], list) else F(e[0]) for e in (lo, hi) if e])
+        for s in it['slips']:
+            if ineq_key(s['ineq']) == ineq_key(q) or not s.get('why'):
+                fails.append('stage 2 %s: a slip equals the answer or names no mistake' % it['key'])
+    for k in [('read', 'one'), ('read', 'two'), ('draw', 'one'), ('draw', 'two')]:
+        if count.get(k) != 12:
+            fails.append('stage 2: %s %s-sided items: %s (12 wanted)' % (k[0], k[1], count.get(k)))
+    return fails
+
+
+# ---------------------------------------------------------------- Stage 3
+def solve_side(L, R, rel):
+    k, m = L[0] - R[0], R[1] - L[1]
+    return (flip(rel) if k < 0 else rel), m / k, k
+
+
+def line_grid(it, label, ends):
+    """The line an item is drawn on (the shared line's min, max and step): every end the student must draw sits on the
+    item's step and inside its window, and the step is 0.5 only where an end is a half (MaffsInequalityLine takes 1 or 0.5)."""
+    out = []
+    step, win = it.get('step'), it.get('window')
+    if step not in (1, 0.5) or not win or len(win) != 2:
+        return ['%s %s: no step (1 or 0.5) and window for the line' % (label, it['key'])]
+    for e in ends:
+        e = F(e)
+        if (e / F(step).limit_denominator(2)).denominator != 1:
+            out.append('%s %s: the end %s is not on the line\'s step of %s' % (label, it['key'], e, step))
+        if e < win[0] + 1 or e > win[1] - 1:
+            out.append('%s %s: the end %s is not inside the line\'s window %s' % (label, it['key'], e, win))
+    if (step == 0.5) != any(e.denominator != 1 for e in map(F, ends)):
+        out.append('%s %s: the step is %s but the ends are %s' % (label, it['key'], step, [str(F(e)) for e in ends]))
+    return out
+
+
+def plain_poly(lead, b, c):
+    t = ('\u2212' if lead == -1 else '') + 'x\u00b2'
+    if b != 0:
+        t += (' \u2212 ' if b < 0 else ' + ') + ('' if abs(b) == 1 else str(abs(b))) + 'x'
+    if c != 0:
+        t += (' \u2212 ' if c < 0 else ' + ') + str(abs(c))
+    return t
+
+
+def check_stage3(bank):
+    fails = []
+    if len(bank) != 48:
+        fails.append('stage 3: %d items, 48 wanted' % len(bank))
+    negs = halves = 0
+    for it in bank:
+        parts, ops = split_rel(it['tex'])
+        if len(parts) != 2:
+            fails.append('stage 3 %s: not one inequality' % it['key'])
+            continue
+        L, R, rel = side_px(parts[0]), side_px(parts[1]), ops[0]
+        if (L[0], L[1]) != (it['L']['p'], it['L']['q']) or (R[0], R[1]) != (it['R']['p'], it['R']['q']) or rel != it['sym']:
+            fails.append('stage 3 %s: the printed inequality is not the item\'s numbers' % it['key'])
+        rel2, val, k = solve_side(L, R, rel)
+        a = it['answer']
+        if a['sym'] != rel2 or fr(a['value']) != val:
+            fails.append('stage 3 %s: the key is x %s %s, the inequality gives x %s %s' % (it['key'], a['sym'], fr(a['value']), rel2, val))
+        if k < 0:
+            negs += 1
+            if a['sym'] == rel:
+                fails.append('stage 3 %s: the sign was not flipped after dividing by a negative' % it['key'])
+        elif a['sym'] != rel:
+            fails.append('stage 3 %s: the sign was flipped when nothing negative was divided by' % it['key'])
+        if val.denominator != 1:
+            halves += 1
+            if val.denominator != 2:
+                fails.append('stage 3 %s: a value with denominator %s (integers or halves)' % (it['key'], val.denominator))
+        fails += line_grid(it, 'stage 3', [val])
+        t = F(it['test']['x'])
+        if not holds(rel, L[0] * t + L[1], R[0] * t + R[1]):
+            fails.append('stage 3 %s: the test value %s does not satisfy the printed inequality' % (it['key'], t))
+        if not holds(rel2, t, val):
+            fails.append('stage 3 %s: the test value %s is not inside the answer' % (it['key'], t))
+        for s in it['slips']:
+            same = s['sym'] == rel2 and fr(s['value']) == val
+            if same or not s.get('why'):
+                fails.append('stage 3 %s: a slip equals the answer or names no mistake (%s %s)' % (it['key'], s['sym'], fr(s['value'])))
+        if k < 0 and not any(s['sym'] == rel and fr(s['value']) == val for s in it['slips']):
+            fails.append('stage 3 %s: the unflipped sign is not among the slips' % it['key'])
+        r2 = it['working'].get('route2')
+        if k < 0:
+            if not r2 or not r2[-1].startswith('x ') or ftex_value(val) not in r2[-1]:
+                fails.append('stage 3 %s: the second route does not end at the answer' % it['key'])
+        elif r2:
+            fails.append('stage 3 %s: a second route where nothing negative is divided by' % it['key'])
+    if negs != 16:
+        fails.append('stage 3: %d items with a negative x term, 16 wanted' % negs)
+    if halves > 8:
+        fails.append('stage 3: %d items with halves, at most 8' % halves)
+    return fails
+
+
+def ftex_value(v):
+    return str(v.numerator) if v.denominator == 1 else '\\frac{%d}{%d}' % (abs(v.numerator), v.denominator)
+
+
+# ---------------------------------------------------------------- Stage 4
+def check_stage4(bank):
+    fails = []
+    if len(bank) != 48:
+        fails.append('stage 4: %d items, 48 wanted' % len(bank))
+    negs = 0
+    for it in bank:
+        parts, ops = split_rel(it['tex'])
+        if len(parts) != 3:
+            fails.append('stage 4 %s: not a two-sided inequality' % it['key'])
+            continue
+        lowE, mid, highE = F(int(parts[0])), parts[1], F(int(parts[2]))
+        cx, cy, b = lin_terms(mid)
+        a = cx
+        if (a, b) != (it['a'], it['b']):
+            fails.append('stage 4 %s: the middle is not the item\'s a and b' % it['key'])
+        lowStrict, highStrict = ops[0] == 'lt', ops[1] == 'lt'
+        x1, x2 = (lowE - b) / a, (highE - b) / a
+        if a > 0:
+            want = ((x1, lowStrict), (x2, highStrict))
+        else:
+            negs += 1
+            want = ((x2, highStrict), (x1, lowStrict))
+        fails += line_grid(it, 'stage 4', [want[0][0], want[1][0]])
+        got = ineq_pair(it['answer']['ineq'])
+        if got != want:
+            fails.append('stage 4 %s: the key is %s, the working gives %s' % (it['key'], ineq_key(it['answer']['ineq']), want))
+        lst = [x for x in range(-60, 61) if (want[0][0] < x if want[0][1] else want[0][0] <= x) and (x < want[1][0] if want[1][1] else x <= want[1][0])]
+        if it['answer']['list'] != lst or not 2 <= len(lst) <= 8:
+            fails.append('stage 4 %s: the integers are %s, wanted %s (2 to 8)' % (it['key'], it['answer']['list'], lst))
+        # every integer in the list satisfies the printed inequality; the neighbours outside it do not
+        for x in lst:
+            v = a * x + b
+            if not (holds('lt' if lowStrict else 'le', lowE, v) and holds('lt' if highStrict else 'le', v, highE)):
+                fails.append('stage 4 %s: %s is listed but does not satisfy the printed inequality' % (it['key'], x))
+        for s in it['slips']:
+            if ineq_pair(s['ineq']) == want or not s.get('why'):
+                fails.append('stage 4 %s: a slip equals the answer or names no mistake' % it['key'])
+        for s in it['listSlips']:
+            if s['list'] == lst or not s.get('why'):
+                fails.append('stage 4 %s: a listing slip equals the answer or names no mistake' % it['key'])
+    if negs > 8:
+        fails.append('stage 4: %d items with a negative x term, at most 8' % negs)
+    return fails
+
+
+# ---------------------------------------------------------------- Stage 5
+def line_from_tex(tex):
+    parts, ops = split_rel(tex)
+    lx, ly, lk = lin_terms(parts[0])
+    rx, ry, rk = lin_terms(parts[1])
+    A, B, C = lx - rx, ly - ry, rk - lk          # A x + B y - C  REL  0
+    return A, B, C, ops[0]
+
+
+def clip(poly, A, B, C, s):
+    out = []
+    for i in range(len(poly)):
+        P, Q = poly[i], poly[(i + 1) % len(poly)]
+        vp, vq = s * (A * P[0] + B * P[1] - C), s * (A * Q[0] + B * Q[1] - C)
+        if vp >= 0:
+            out.append(P)
+        if (vp >= 0) != (vq >= 0):
+            t = vp / (vp - vq)
+            out.append((P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])))
+    return out
+
+
+def area(p):
+    return abs(sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p)))) / 2
+
+
+def check_stage5(bank):
+    fails = []
+    if len(bank) != 48:
+        fails.append('stage 5: %d items, 48 wanted' % len(bank))
+    nl = {2: 0, 3: 0}
+    origin_out = 0
+    for it in bank:
+        key = it['key']
+        win = it['win']
+        if win not in ([-6, 6], [0, 10]):
+            fails.append('stage 5 %s: the window %s' % (key, win))
+        n = len(it['lines'])
+        nl[n] = nl.get(n, 0) + 1
+        lines = []
+        for L in it['lines']:
+            A, B, C, rel = line_from_tex(L['tex'])
+            if (A, B, C) != (L['A'], L['B'], L['C']):
+                fails.append('stage 5 %s: the printed line %s is not the item\'s A, B, C' % (key, L['tex']))
+            if rel != L['sym']:
+                fails.append('stage 5 %s: the symbol of %s' % (key, L['tex']))
+            want_side = 1 if rel in ('gt', 'ge') else -1
+            if L['side'] != want_side:
+                fails.append('stage 5 %s: the side of %s is %s, the symbol wants %s' % (key, L['tex'], L['side'], want_side))
+            if L['dashed'] != (rel in ('lt', 'gt')):
+                fails.append('stage 5 %s: %s is %s' % (key, L['tex'], 'dashed' if L['dashed'] else 'solid'))
+            lines.append((F(A), F(B), F(C), want_side))
+            corners = [A * x + B * y - C for x in win for y in win]
+            if not (min(corners) < 0 < max(corners)):
+                fails.append('stage 5 %s: %s does not cross the grid' % (key, L['tex']))
+            if L['kind'] in ('x', 'y'):
+                if L['points'] is not None:
+                    fails.append('stage 5 %s: a point step on a straight x or y line' % key)
+            else:
+                pts = L['points']
+                if not pts or len(pts) != 2 or pts[0]['x'] == pts[1]['x']:
+                    fails.append('stage 5 %s: %s needs two points with different x' % (key, L['tex']))
+                for p in pts or []:
+                    if A * p['x'] + B * p['y'] != C or not (win[0] <= p['x'] <= win[1] and win[0] <= p['y'] <= win[1]):
+                        fails.append('stage 5 %s: (%s, %s) is not a point of %s in the window' % (key, p['x'], p['y'], L['tex']))
+                for s in L['slips']:
+                    if A * s['x'] + B * s['y'] == C or s['x'] >= 0 or not s.get('why'):
+                        fails.append('stage 5 %s: a y-value slip that is right, or not at a negative x' % key)
+        # no three lines through one point
+        for i, j, k in itertools.combinations(range(len(lines)), 3):
+            A1, B1, C1, _ = lines[i]
+            A2, B2, C2, _ = lines[j]
+            det = A1 * B2 - A2 * B1
+            if det != 0:
+                px, py = (C1 * B2 - C2 * B1) / det, (A1 * C2 - A2 * C1) / det
+                A3, B3, C3, _ = lines[k]
+                if A3 * px + B3 * py == C3:
+                    fails.append('stage 5 %s: three lines meet at (%s, %s)' % (key, px, py))
+        # the cells, in exact arithmetic
+        cells = []
+        for signs in itertools.product((-1, 1), repeat=n):
+            poly = [(F(win[0]), F(win[0])), (F(win[1]), F(win[0])), (F(win[1]), F(win[1])), (F(win[0]), F(win[1]))]
+            for (A, B, C, _), s in zip(lines, signs):
+                poly = clip(poly, A, B, C, s)
+                if len(poly) < 3:
+                    break
+            if len(poly) >= 3 and area(poly) > 0:
+                cells.append((signs, poly))
+        wanted = tuple(l[3] for l in lines)
+        if len(cells) != len(it['regions']):
+            fails.append('stage 5 %s: %d regions, the lines make %d' % (key, len(it['regions']), len(cells)))
+        letters = [r['letter'] for r in it['regions']]
+        if letters != [chr(65 + i) for i in range(len(letters))]:
+            fails.append('stage 5 %s: the letters %s' % (key, letters))
+        required = [r for r in it['regions'] if r['required']]
+        if len(required) != 1 or it['answer']['region'] != (required[0]['letter'] if required else None):
+            fails.append('stage 5 %s: not exactly one required region, or the answer is another' % key)
+        for r in it['regions']:
+            mine = [c for c in cells if c[0] == tuple(r['signs'])]
+            if not mine:
+                fails.append('stage 5 %s: region %s (signs %s) is not a region of these lines' % (key, r['letter'], r['signs']))
+                continue
+            poly = mine[0][1]
+            if abs(float(area(poly)) - r['area']) > 1e-4:
+                fails.append('stage 5 %s: region %s has area %s, not %.4f' % (key, r['letter'], r['area'], float(area(poly))))
+            have = sorted((round(x, 4), round(y, 4)) for x, y in r['poly'])
+            wantv = sorted((round(float(x), 4), round(float(y), 4)) for x, y in poly)
+            if have != wantv:
+                fails.append('stage 5 %s: region %s has the wrong corners' % (key, r['letter']))
+            if r['required'] != (tuple(r['signs']) == wanted):
+                fails.append('stage 5 %s: region %s is %smarked required, the inequalities %s it' % (key, r['letter'], '' if r['required'] else 'not ', 'pick' if tuple(r['signs']) == wanted else 'do not pick'))
+            px, py = r['point']
+            vals = [A * px + B * py - C for A, B, C, _ in lines]
+            if any(v == 0 for v in vals):
+                fails.append('stage 5 %s: region %s\'s test point (%s, %s) is on a line' % (key, r['letter'], px, py))
+            if tuple(1 if v > 0 else -1 for v in vals) != tuple(r['signs']):
+                fails.append('stage 5 %s: region %s\'s point (%s, %s) is not inside it' % (key, r['letter'], px, py))
+            if not (win[0] <= px <= win[1] and win[0] <= py <= win[1]):
+                fails.append('stage 5 %s: region %s\'s point is outside the grid' % (key, r['letter']))
+            origin_in = all(s * (-C) > 0 for (A, B, C, _), s in zip(lines, r['signs']))
+            if r['originIn'] != origin_in:
+                fails.append('stage 5 %s: region %s originIn is wrong' % (key, r['letter']))
+            if r['required']:
+                if origin_in:
+                    pass
+                else:
+                    origin_out += 1
+            else:
+                w = r.get('wrong')
+                bad = [i for i in range(n) if r['signs'][i] != wanted[i]]
+                if not w or w['line'] != bad[0]:
+                    fails.append('stage 5 %s: region %s breaks line %s first, the item says %s' % (key, r['letter'], bad[0] if bad else None, w and w['line']))
+                else:
+                    Lt = it['lines'][w['line']]
+                    parts, ops = split_rel(Lt['tex'])
+                    lx, ly, lk = lin_terms(parts[0])
+                    rx, ry, rk = lin_terms(parts[1])
+                    lhs, rhs = lx * px + ly * py + lk, rx * px + ry * py + rk
+                    if (F(w['lhs']), F(w['rhs'])) != (lhs, rhs) or w['sym'] != ops[0] or [w['point'][0], w['point'][1]] != [px, py]:
+                        fails.append('stage 5 %s: region %s\'s test says %s vs %s, the line gives %s vs %s' % (key, r['letter'], w['lhs'], w['rhs'], lhs, rhs))
+                    if holds(ops[0], lhs, rhs):
+                        fails.append('stage 5 %s: region %s\'s test point satisfies the line it is said to break' % (key, r['letter']))
+        # the required region holds a whole-number point strictly inside, at least partly inside the window
+        inside = [(x, y) for x in range(win[0], win[1] + 1) for y in range(win[0], win[1] + 1)
+                  if all(s * (A * x + B * y - C) > 0 for (A, B, C, s) in lines)]
+        if not inside:
+            fails.append('stage 5 %s: the required region holds no whole-number point strictly inside' % key)
+    if nl.get(2) != 24 or nl.get(3) != 24:
+        fails.append('stage 5: lines per item %s (24 with two, 24 with three wanted)' % nl)
+    out_items = sum(1 for it in bank if not any(r['required'] and r['originIn'] for r in it['regions']))
+    if out_items < 16:
+        fails.append('stage 5: the origin is outside the required region in only %d items (16 wanted)' % out_items)
+    return fails
+
+
+# ---------------------------------------------------------------- Stage 6
+def quad_from_tex(tex):
+    parts, ops = split_rel(tex)
+    s = parts[0].replace(' ', '')
+    lead = F(-1) if s.startswith('-x^2') else F(1)
+    s2 = s.replace('x^2', 'Q')
+    b = c = F(0)
+    for m in re.finditer(r'([+-]?)(\d*)([xQ]?)', s2):
+        sign, dig, var = m.groups()
+        if not (dig or var):
+            continue
+        v = F(int(dig)) if dig else F(1)
+        if sign == '-':
+            v = -v
+        if var == 'Q':
+            continue
+        if var == 'x':
+            b += v
+        else:
+            c += v
+    rhs = F(int(parts[1]))
+    return lead, b, c - rhs, ops[0]
+
+
+def in_set(set_, x):
+    if set_ is None:
+        return False
+    for iv in set_:
+        lo_ok = iv['lo'] is None or (x > iv['lo'] if iv['loOpen'] else x >= iv['lo'])
+        hi_ok = iv['hi'] is None or (x < iv['hi'] if iv['hiOpen'] else x <= iv['hi'])
+        if lo_ok and hi_ok:
+            return True
+    return False
+
+
+def check_stage6(bank):
+    fails = []
+    if len(bank) != 48:
+        fails.append('stage 6: %d items, 48 wanted' % len(bank))
+    negs = between = 0
+    for it in bank:
+        key = it['key']
+        lead, b, c, rel = quad_from_tex(it['tex'])
+        if rel != it['sym']:
+            fails.append('stage 6 %s: the symbol' % key)
+        if lead == -1:
+            negs += 1
+        disc = b * b - 4 * lead * c
+        roots = []
+        if disc > 0:
+            sq = F(int(round(float(disc) ** 0.5)))
+            if sq * sq == disc:
+                roots = sorted([(-b - sq) / (2 * lead), (-b + sq) / (2 * lead)])
+        if [F(r) for r in it['roots']] != roots or len(roots) != 2:
+            fails.append('stage 6 %s: roots %s, the quadratic has %s' % (key, it['roots'], roots))
+            continue
+        probes = set(F(k, 2) for k in range(-30, 31)) | set(roots) | {roots[0] - F(1, 2), roots[1] + F(1, 2), (roots[0] + roots[1]) / 2}
+        truth = {x: holds(rel, lead * x * x + b * x + c, F(0)) for x in probes}
+        keyopts = [o for o in it['options'] if o['id'] == 'key']
+        if len(it['options']) != 4 or len(keyopts) != 1 or len(set(o['id'] for o in it['options'])) != 4:
+            fails.append('stage 6 %s: not four options with exactly one key' % key)
+            continue
+        ans = it['answer']['set']
+        norm = lambda s: [{'lo': None if iv['lo'] is None else F(iv['lo']), 'hi': None if iv['hi'] is None else F(iv['hi']),
+                           'loOpen': iv['loOpen'], 'hiOpen': iv['hiOpen']} for iv in s]
+        if any(in_set(norm(ans), x) != t for x, t in truth.items()):
+            fails.append('stage 6 %s: the answer %s is not the quadratic\'s solution' % (key, it['answer']['tex']))
+        mid_true = truth[(roots[0] + roots[1]) / 2]
+        if it['between'] != mid_true:
+            fails.append('stage 6 %s: keyed as %s, the solution is %s the roots' % (key, 'between' if it['between'] else 'outside', 'between' if mid_true else 'outside'))
+        else:
+            between += 1 if mid_true else 0
+        if keyopts and keyopts[0]['set'] != ans:
+            fails.append('stage 6 %s: the key option is not the answer' % key)
+        for o in it['options']:
+            if o['id'] == 'key':
+                continue
+            if not o.get('why'):
+                fails.append('stage 6 %s: option %s names no mistake' % (key, o['id']))
+            elif o['id'] == 'reverse':
+                # the reason is the item's own: its curve, below or above the axis (read from the symbol and checked at a probe
+                # point inside the answer), and between or outside the roots
+                inside = (roots[0] + roots[1]) / 2 if it['between'] else roots[1] + 1
+                value = lead * inside * inside + b * inside + c
+                word = 'below' if value < 0 else 'above'
+                if value == 0 or ('y = ' + plain_poly(lead, b, c) + ' is ' + word + ' the x-axis') not in o['why']:
+                    fails.append('stage 6 %s: the reverse reason %r does not say the curve y = %s is %s the axis' % (key, o['why'], plain_poly(lead, b, c), word))
+                if (('between the roots, not outside' in o['why']) != it['between']) or (('outside the roots, not between' in o['why']) == it['between']):
+                    fails.append('stage 6 %s: the reverse reason names the wrong region: %r' % (key, o['why']))
+            elif o['id'] == 'strictswap':
+                key_open = ans[0]['loOpen'] if ans[0]['loOpen'] is not None else ans[0]['hiOpen']
+                want = ('not in the answer, so the signs are < and >') if key_open else ('in the answer, so the signs are \u2264 and \u2265')
+                if want not in o['why'] or 'this answer' in o['why']:
+                    fails.append('stage 6 %s: the strict/or-equal reason %r does not say the roots are %s' % (key, o['why'], want))
+            if o['set'] is None:
+                if o['id'] == 'onestatement':
+                    m = re.fullmatch(r'(-?\d+) (\\ge|>) x (\\ge|>) (-?\d+)', o['tex'])
+                    if not m or int(m.group(1)) >= int(m.group(4)):
+                        fails.append('stage 6 %s: the "one statement" option is not an impossible statement (%s)' % (key, o['tex']))
+                elif o['id'] == 'pm':
+                    if '\\pm' not in o['tex'] or it['type'] != 'square':
+                        fails.append('stage 6 %s: a \u00b1 option off a squares item' % key)
+                else:
+                    fails.append('stage 6 %s: option %s has no set but is not a malformed statement' % (key, o['id']))
+            else:
+                same = all(in_set(norm(o['set']), x) == t for x, t in truth.items())
+                if same:
+                    fails.append('stage 6 %s: option %s (%s) is also correct' % (key, o['id'], o['tex']))
+    if negs != 8:
+        fails.append('stage 6: %d items with -x^2, 8 wanted' % negs)
+    if not 20 <= between <= 28:
+        fails.append('stage 6: %d of 48 are between the roots (half wanted)' % between)
+    return fails
+
+
+# ---------------------------------------------------------------- sessions
+def check_sessions(data):
+    fails = []
+    for s in range(1, 7):
+        bank = {i['key']: i for i in data['banks'][str(s)]}
+        keys = list(bank)
+        if len(keys) != len(set(keys)):
+            fails.append('stage %d: a key is used twice' % s)
+        for sess in data['sessions'][str(s)]:
+            ks = sess['keys']
+            if len(ks) != 8 or len(set(ks)) != 8 or any(k not in bank for k in ks):
+                fails.append('stage %d seed %d: %d items, repeats or items not in the bank' % (s, sess['seed'], len(ks)))
+                continue
+            order = [(bank[k]['bucket'], bank[k]['d']) for k in ks]
+            if order != sorted(order):
+                fails.append('stage %d seed %d: not easiest first' % (s, sess['seed']))
+            if ks != sess['again']:
+                fails.append('stage %d seed %d: not the same twice' % (s, sess['seed']))
+    return fails
+
+
+TEST_PAGE = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><div id="a" style="width:358px"></div>' \
+            '<div id="b" style="width:358px"></div><div id="p" style="width:358px"></div>' \
+            '<script src="/schools/assets/number-line.js"></script><script src="/schools/assets/inequality-line.js"></script>' \
+            '<script src="/schools/assets/plot.js"></script></body>'
+
+
+def check_shared():
+    from playwright.sync_api import sync_playwright
+    fails = []
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx.route(base + '/__ineq.html', lambda r: r.fulfill(body=TEST_PAGE, content_type='text/html'))
+            pg = ctx.new_page()
+            errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            pg.goto(base + '/__ineq.html')
+            pg.wait_for_function('window.MaffsInequalityLine && window.MaffsPlot && window.MaffsNumberLine')
+
+            # show mode
+            def shown(q):
+                return pg.evaluate('''(q) => { const m = document.getElementById("a"); m.innerHTML = "";
+                  MaffsInequalityLine.create(m, {min: -8, max: 8, mode: "show", ineq: q});
+                  return {ends: [...m.querySelectorAll(".maffs-ineqline-end")].map(c => [+c.dataset.end, c.dataset.fill]),
+                          bar: !!m.querySelector("[data-part=bar]"), arrow: (m.querySelector("[data-part=arrow]") || {dataset: {}}).dataset.dir || null,
+                          buttons: m.querySelectorAll("button").length}; }''', q)
+            two = {'lo': {'v': [-2, 1], 'strict': True}, 'hi': {'v': [3, 1], 'strict': False}}
+            r = shown(two)
+            if sorted(r['ends']) != [[-2, 'open'], [3, 'filled']] or not r['bar'] or r['arrow'] or r['buttons']:
+                fails.append('inequality-line show -2 < x <= 3: %s' % r)
+            r = shown({'lo': {'v': [1, 1], 'strict': False}, 'hi': None})
+            if r['ends'] != [[1, 'filled']] or r['arrow'] != 'right':
+                fails.append('inequality-line show x >= 1: %s' % r)
+            r = shown({'lo': None, 'hi': {'v': [-1, 1], 'strict': True}})
+            if r['ends'] != [[-1, 'open']] or r['arrow'] != 'left':
+                fails.append('inequality-line show x < -1: %s' % r)
+
+            # draw mode, by real taps
+            pg.evaluate('''() => { const m = document.getElementById("b"); m.innerHTML = "";
+              window.L = MaffsInequalityLine.create(m, {min: -8, max: 8, mode: "draw", aria: "Draw it"}); window.changes = 0; }''')
+            pg.evaluate('window.L = (() => { const m = document.getElementById("b"); m.innerHTML = ""; return MaffsInequalityLine.create(m, {min: -8, max: 8, mode: "draw", onChange: () => { window.changes = (window.changes||0) + 1; }}); })()')
+
+            def tap(v):
+                box = pg.eval_on_selector('#b svg', 'e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }')
+                x = box[0] + (22 + (v + 8) / 16 * 316) / 360 * box[2]
+                pg.mouse.click(x, box[1] + 40 / 78 * box[3])
+
+            def st():
+                return pg.evaluate('window.L.state()')
+
+            def got():
+                return pg.evaluate('window.L.get()')
+            tap(2)
+            if st()['ends'] != [{'v': 2, 'strict': True}] or got() is not None:
+                fails.append('inequality-line: a tap at 2 should place an open end and leave the drawing incomplete: %s' % st())
+            pg.click('#b [data-btn=fill]')
+            pg.click('#b [data-btn=arrow-right]')
+            want = {'lo': {'v': [2, 1], 'strict': False}, 'hi': None}
+            if got() != want:
+                fails.append('inequality-line: x >= 2 drawn gave %s' % got())
+            if not pg.evaluate('(w) => MaffsInequalityLine.matches(window.L.get(), w)', want):
+                fails.append('inequality-line: matches() refused the inequality drawn')
+            for bad in ({'lo': {'v': [2, 1], 'strict': True}, 'hi': None}, {'lo': {'v': [3, 1], 'strict': False}, 'hi': None},
+                        {'lo': None, 'hi': {'v': [2, 1], 'strict': False}}, {'lo': {'v': [2, 1], 'strict': False}, 'hi': {'v': [5, 1], 'strict': False}}):
+                if pg.evaluate('(w) => MaffsInequalityLine.matches(window.L.get(), w)', bad):
+                    fails.append('inequality-line: matches() accepted %s for x >= 2' % bad)
+            # the step buttons and the keys
+            pg.click('#b [data-btn=right]')
+            pg.focus('#b svg')
+            pg.keyboard.press('ArrowRight')
+            pg.keyboard.press('ArrowLeft')
+            pg.keyboard.press('ArrowLeft')
+            if st()['ends'][0]['v'] != 2:
+                fails.append('inequality-line: step button and arrow keys should have moved 2 to 3 to 4 to 3 to 2: %s' % st())
+            pg.keyboard.press('Enter')
+            if st()['ends'][0]['strict'] is not True:
+                fails.append('inequality-line: Enter should change the circle')
+            # a tap on the circle changes it
+            c = pg.eval_on_selector('#b [data-hit]', 'e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }')
+            pg.mouse.click(c[0], c[1])
+            if st()['ends'][0]['strict'] is not False:
+                fails.append('inequality-line: a tap on the circle should change it')
+            if c[2] < 44 or c[3] < 44:
+                fails.append('inequality-line: the circle\'s hit area is %.1f x %.1f px at 390 wide (44 wanted)' % (c[2], c[3]))
+            # two ends
+            pg.click('#b [data-btn=clear]')
+            tap(-3)
+            pg.click('#b [data-btn=two]')
+            tap(4)
+            q = got()
+            if not q or q['lo']['v'] != [-3, 1] or q['hi']['v'] != [4, 1] or not st()['complete']:
+                fails.append('inequality-line: -3 and 4 drawn gave %s' % q)
+            if not pg.evaluate('() => !!document.querySelector("#b [data-part=bar]") && !document.querySelector("#b [data-part=arrow]")'):
+                fails.append('inequality-line: two ends should be joined by a bar with no arrow')
+            sizes = pg.evaluate('() => [...document.querySelectorAll("#b button")].map(b => { const r = b.getBoundingClientRect(); return [b.dataset.btn, r.width, r.height]; })')
+            for name, w, h in sizes:
+                if w < 43.9 or h < 43.9:
+                    fails.append('inequality-line: the %s button is %.1f x %.1f px (44 wanted)' % (name, w, h))
+            # the marking goes through MaffsNumberLine.placementCorrect and nothing else
+            calls = pg.evaluate('''() => { let n = 0; const o = MaffsNumberLine.placementCorrect;
+              MaffsNumberLine.placementCorrect = (a) => { n++; return o(a); };
+              const ok = MaffsInequalityLine.matches(window.L.get(), {lo: {v: [-3, 1], strict: true}, hi: {v: [4, 1], strict: true}});
+              const off = MaffsInequalityLine.matches(window.L.get(), {lo: {v: [-3, 1], strict: true}, hi: {v: [5, 1], strict: true}});
+              MaffsNumberLine.placementCorrect = o; return [ok, off, n]; }''')
+            if calls != [True, False, 4]:
+                fails.append('inequality-line: matches() through placementCorrect gave %s (wanted [true, false, 4 calls])' % calls)
+
+            # a half step (Stage 3 has answers like x > 3/2): taps snap to halves, the step buttons and keys move by one half
+            half = pg.evaluate('''() => {
+              const m = document.getElementById("b"); m.innerHTML = "";
+              const L2 = MaffsInequalityLine.create(m, {min: -4, max: 6, mode: "draw", step: 0.5});
+              const out = {};
+              try { MaffsInequalityLine.create(document.createElement("div"), {min: 0, max: 4, mode: "draw", step: 0.25}); out.bad = "no throw"; } catch (e) { out.bad = "throws"; }
+              try { MaffsInequalityLine.create(document.createElement("div"), {min: 0, max: 4, mode: "draw", step: 2}); out.bad2 = "no throw"; } catch (e) { out.bad2 = "throws"; }
+              out.halfTicks = m.querySelectorAll(".maffs-ineqline-tick-half").length; out.ticks = m.querySelectorAll(".maffs-ineqline-tick").length;
+              out.labels = [...m.querySelectorAll(".maffs-ineqline-num")].map(t => t.textContent).join(",");
+              window.L2 = L2; return out; }''')
+            if half['bad'] != 'throws' or half['bad2'] != 'throws':
+                fails.append('inequality-line: a step other than 1 or 0.5 should throw (%s, %s)' % (half['bad'], half['bad2']))
+            if half['halfTicks'] != 10 or half['ticks'] != 21:
+                fails.append('inequality-line step 0.5: ticks %s (half %s), labels %s (21 ticks, 10 of them halves, labels on whole numbers)' % (half['ticks'], half['halfTicks'], half['labels']))
+            box = pg.eval_on_selector('#b svg', 'e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }')
+            def tap_half(v):
+                x = box[0] + (22 + (v + 4) / 10 * 316) / 360 * box[2]
+                pg.mouse.click(x, box[1] + 40 / 78 * box[3])
+            tap_half(1.5)
+            pg.click('#b [data-btn=fill]')
+            pg.click('#b [data-btn=arrow-right]')
+            q = pg.evaluate('window.L2.get()')
+            if q != {'lo': {'v': [3, 2], 'strict': False}, 'hi': None}:
+                fails.append('inequality-line step 0.5: a tap at 1.5 drawn as x >= 3/2 gave %s' % q)
+            if not pg.evaluate('() => MaffsInequalityLine.matches(window.L2.get(), {lo: {v: [3, 2], strict: false}, hi: null})') or \
+                    pg.evaluate('() => MaffsInequalityLine.matches(window.L2.get(), {lo: {v: [1, 1], strict: false}, hi: null})') or \
+                    pg.evaluate('() => MaffsInequalityLine.matches(window.L2.get(), {lo: {v: [2, 1], strict: false}, hi: null})'):
+                fails.append('inequality-line step 0.5: 3/2 must match 3/2 and neither 1 nor 2')
+            pg.click('#b [data-btn=right]')
+            if pg.evaluate('window.L2.state().ends[0].v') != 2:
+                fails.append('inequality-line step 0.5: the step button should move one half (1.5 to 2)')
+            pg.focus('#b svg')
+            pg.keyboard.press('ArrowLeft')
+            pg.keyboard.press('ArrowLeft')
+            pg.keyboard.press('ArrowLeft')
+            if pg.evaluate('window.L2.state().ends[0].v') != 0.5:
+                fails.append('inequality-line step 0.5: three arrow keys should move 2 to 0.5')
+            tap_half(-2.2)
+            if pg.evaluate('window.L2.state().ends[0].v') != -2:
+                fails.append('inequality-line step 0.5: a tap at -2.2 should snap to -2')
+            if pg.evaluate('window.L2.state().step') != 0.5:
+                fails.append('inequality-line: state().step')
+
+            # plot.js: the shaded region
+            info = pg.evaluate('''() => {
+              const m = document.getElementById("p"); m.innerHTML = "";
+              const plain = MaffsPlot.create(m, {x: [-6, 6], y: [-6, 6], square: true, grid: 1});
+              const noShade = { groups: m.querySelectorAll(".maffs-plot-shades").length, polys: m.querySelectorAll(".maffs-plot-shade").length };
+              plain.add("f", x => x, {tone: 1});
+              plain.shade("R", [[0, 0], [4, 0], [0, 4]], {tone: 3, pattern: "hatch", label: "R"});
+              const first = m.querySelectorAll(".maffs-plot-shade").length;
+              plain.shade("R", [[0, 0], [4, 0], [4, 4], [0, 4]], {tone: 3, pattern: "dots", label: "R"});
+              const poly = m.querySelector(".maffs-plot-shade");
+              const box = poly.getAttribute("data-box").split(" ").map(Number);
+              const x0 = +poly.getAttribute("data-x0"), x1 = +poly.getAttribute("data-x1"), y0 = +poly.getAttribute("data-y0"), y1 = +poly.getAttribute("data-y1");
+              const back = poly.getAttribute("points").trim().split(/ +/).map(Number);
+              const pts = []; for (let i = 0; i < back.length; i += 2) pts.push([x0 + (back[i] - box[0]) / box[2] * (x1 - x0), y1 - (back[i + 1] - box[1]) / box[3] * (y1 - y0)]);
+              const pat = m.querySelector("pattern[data-pattern=dots]");
+              const order = [...m.querySelector("svg").children].map(c => c.getAttribute("class") || c.tagName);
+              const out = { noShade, first, again: m.querySelectorAll(".maffs-plot-shade").length, pts, fill: poly.getAttribute("fill"),
+                patChildren: pat ? [...pat.children].map(c => c.tagName) : null, label: (m.querySelector(".maffs-plot-shade-label") || {}).textContent,
+                state: plain.state().shades, curves: plain.state().curves.length, order,
+                clip: m.querySelector(".maffs-plot-shades").getAttribute("clip-path") };
+              plain.remove("R");
+              out.after = m.querySelectorAll(".maffs-plot-shade").length + m.querySelectorAll(".maffs-plot-shade-label").length + plain.state().shades.length;
+              plain.shade("A", [[0, 0], [1, 1]], {});
+              out.twoCorners = m.querySelectorAll(".maffs-plot-shade").length;
+              plain.shade("B", [[0, 0], [2, 0], [0, 2]], {}); plain.clear();
+              out.cleared = m.querySelectorAll(".maffs-plot-shade").length;
+              return out; }''')
+            if info['noShade'] != {'groups': 1, 'polys': 0}:
+                fails.append('plot.js: a plot that never shades should have an empty shades group: %s' % info['noShade'])
+            if info['first'] != 1 or info['again'] != 1:
+                fails.append('plot.js: shade() with the same id should redraw one region (%s, %s)' % (info['first'], info['again']))
+            want_pts = [[0, 0], [4, 0], [4, 4], [0, 4]]
+            if len(info['pts']) != 4 or any(abs(a - b) > 0.02 for p, w in zip(info['pts'], want_pts) for a, b in zip(p, w)):
+                fails.append('plot.js: the polygon\'s corners map back to %s, not %s' % (info['pts'], want_pts))
+            if not info['fill'] or '-pat-3-dots' not in info['fill'] or not info['patChildren'] or 'circle' not in info['patChildren'] or info['patChildren'][0] != 'rect':
+                fails.append('plot.js: a shade needs a pattern as well as a tone: fill %s, pattern %s' % (info['fill'], info['patChildren']))
+            if info['label'] != 'R' or info['state'][0]['label'] != 'R' or info['state'][0]['pattern'] != 'dots':
+                fails.append('plot.js: the shade\'s label or state: %s' % info['state'])
+            if info['curves'] != 1:
+                fails.append('plot.js: a curve should still draw beside a shade')
+            order = info['order']
+            sh = [i for i, c in enumerate(order) if c == 'maffs-plot-shades']
+            cu = [i for i, c in enumerate(order) if c == 'maffs-plot-curves']
+            if not sh or not cu or sh[0] > cu[0]:
+                fails.append('plot.js: the shades should be drawn under the curves (%s)' % order)
+            if not info['clip']:
+                fails.append('plot.js: the shades group is not clipped to the box')
+            if info['after'] != 0 or info['twoCorners'] != 0 or info['cleared'] != 0:
+                fails.append('plot.js: remove(), clear() or a two-corner polygon left a shade behind: %s' % {k: info[k] for k in ('after', 'twoCorners', 'cleared')})
+            if errors:
+                fails.append('page errors: %s' % errors[:3])
+            browser.close()
+    finally:
+        proc.terminate()
+    return fails
+
+
+CHECKS = {1: check_stage1, 2: check_stage2, 3: check_stage3, 4: check_stage4, 5: check_stage5, 6: check_stage6}
+
+
+def run(banks):
+    fails = []
+    for s in range(1, 7):
+        fails += CHECKS[s](banks[s])
+    return fails
+
+
+# ---------------------------------------------------------------- the planted faults
+def plant_unflipped(banks):
+    it = next(i for i in banks[3] if i['answer']['coef'] < 0)
+    it['answer']['sym'] = it['sym']
+    return 3, 'a flipped sign left unflipped in a key'
+
+
+def plant_circle(banks):
+    it = next(i for i in banks[2] if i['kind'] == 'draw')
+    q = it['answer']['ineq']
+    e = q['lo'] or q['hi']
+    e['strict'] = not e['strict']
+    return 2, "a circle's fill swapped"
+
+
+def plant_missing_integer(banks):
+    it = banks[1][-1]
+    del it['answer']['list'][1]
+    return 1, 'a listed integer missing'
+
+
+def plant_region_side(banks):
+    it = banks[5][0]
+    it['lines'][0]['side'] = -it['lines'][0]['side']
+    return 5, "a region's side swapped"
+
+
+def plant_point_on_line(banks):
+    for it in banks[5]:
+        for r in it['regions']:
+            L = it['lines'][0]
+            for x in range(it['win'][0], it['win'][1] + 1):
+                for y in range(it['win'][0], it['win'][1] + 1):
+                    if L['A'] * x + L['B'] * y == L['C']:
+                        r['point'] = [x, y]
+                        return 5, 'a test point on a line'
+    raise SystemExit('no plant site')
+
+
+def plant_three_lines(banks):
+    for it in banks[5]:
+        if len(it['lines']) != 3:
+            continue
+        A1, B1, C1 = [it['lines'][0][k] for k in 'ABC']
+        A2, B2, C2 = [it['lines'][1][k] for k in 'ABC']
+        det = A1 * B2 - A2 * B1
+        if det == 0:
+            continue
+        px, py = F(C1 * B2 - C2 * B1, det), F(A1 * C2 - A2 * C1, det)
+        if px.denominator == 1:
+            it['lines'][2].update({'A': 1, 'B': 0, 'C': int(px), 'kind': 'x', 'tex': 'x \\ge %d' % px, 'sym': 'ge', 'side': 1, 'dashed': False})
+            return 5, 'three lines through one point'
+    raise SystemExit('no plant site')
+
+
+def plant_outside_as_between(banks):
+    it = next(i for i in banks[6] if not i['between'])
+    ans = it['answer']['set']
+    lo, hi = ans[0]['hi'], ans[1]['lo']
+    op = ans[0]['hiOpen']
+    between_set = [{'lo': lo, 'hi': hi, 'loOpen': op, 'hiOpen': op}]
+    it['answer']['set'] = between_set
+    return 6, '"outside" keyed as "between"'
+
+
+def plant_slip_equals_answer(banks):
+    it = banks[3][0]
+    it['slips'].append({'sym': it['answer']['sym'], 'value': it['answer']['value'], 'why': 'a slip that is the answer'})
+    return 3, 'a slip whose value equals the answer'
+
+
+def plant_half_on_integer_line(banks):
+    it = next(i for i in banks[3] if i['step'] == 0.5)
+    it['step'] = 1
+    return 3, 'a half answer on a line that only snaps to whole numbers'
+
+
+PLANTS = [plant_half_on_integer_line, plant_unflipped, plant_circle, plant_missing_integer, plant_region_side, plant_point_on_line, plant_three_lines,
+          plant_outside_as_between, plant_slip_equals_answer]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--no-selftest', action='store_true')
+    args = ap.parse_args()
+    data = load_banks()
+    banks = {int(k): v for k, v in data['banks'].items()}
+    fails = run(banks) + check_sessions(data) + check_shared()
+    print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
+          '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
+    ok = True
+    if not args.no_selftest:
+        for plant in PLANTS:
+            b = copy.deepcopy(banks)
+            stage, what = plant(b)
+            hit = CHECKS[stage](b[stage])
+            ok = ok and bool(hit)
+            print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+    for f in fails:
+        print('FAIL  ' + f)
+    if not ok:
+        print('FAIL  self-test: a planted fault was not caught')
+    print('FAILED' if fails or not ok else 'PASS')
+    return 1 if fails or not ok else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
