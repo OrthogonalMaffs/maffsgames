@@ -81,6 +81,7 @@ button.gl[aria-expanded="true"]{background:var(--accent);color:var(--on-accent)}
 .gpanel h3{font-size:1rem;margin-bottom:.2rem}
 .gpanel li{list-style:none;padding:.25rem 0;border-top:1px solid var(--border);display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .gpanel li span.d{font-size:.85rem;color:var(--muted)}
+.gmore{display:inline-block;margin-top:.35rem;font-weight:600;color:var(--accent)}
 @media (max-width:420px){.alpha{grid-template-columns:repeat(4,1fr)}}
 
 .worked-step{font-size:1rem;line-height:1.6;text-align:center}
@@ -152,6 +153,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="calc-row"><span class="calc-badge" data-calc="scientific">Scientific calculator required</span></div>
       <div class="stages" id="stageList"></div>
     </div>
+    <div class="lb-link"><a href="/greek-letters/">All 24 letters and their formulas</a></div>
     <div class="lb-link"><a href="/leaderboards/">Global leaderboard</a></div>
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
@@ -257,7 +259,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       b.setAttribute('aria-expanded', String(open));
       var name = b.dataset.letter;
       $('gpanel').innerHTML = open ? '<div class="gpanel"><h3>' + name + '</h3><ul>' + FORMULAS[name].map(function (f) {
-        return '<li><span>' + tex(f[0]) + '</span><span class="d">' + esc(f[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
+        return '<li><span>' + tex(f[0]) + '</span><span class="d">' + esc(f[1]) + '</span></li>'; }).join('') + '</ul><a class="gmore" href="/greek-letters/#' + name + '">More about ' + name + '</a></div>' : '';
     });
   })();
 
