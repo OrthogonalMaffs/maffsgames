@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'schools/assets/fraction-input.js'
 FIXTURE = ROOT / 'scripts/fixtures/fraction-input.html'
 PLANTS = [
+    ('decimal mode off', "if (decimal && el === top && !split && POINT.test(el.value)) {", "if (false && decimal && el === top && !split && POINT.test(el.value)) {"),
     ('whole omitted', "if (whole) inputs.unshift(whole);", "if (false) inputs.unshift(whole);"),
     ('whole dropped from raw', "var raw = w && f ? w + ' ' + f : w || f;", "var raw = f;"),
     ('sign dropped from raw', "return raw && negative ? '-' + raw : raw;", "return raw;"),
@@ -274,6 +275,45 @@ SPLIT_SNAP = r"""() => { const host=document.getElementById('host'), f=window.__
     topLeft: f.inputs[0].getBoundingClientRect().left,
     stack: vis(f.inputs[1]) ? f.inputs[0].getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + .5 && bar.getBoundingClientRect().bottom <= f.inputs[1].getBoundingClientRect().top + .5 : null,
     h: Math.round(host.querySelector('.mfi').getBoundingClientRect().height) }; }"""
+
+
+def decimal_mode_check(page, script):
+    """BIGGER-BIT-FIXES: decimal: true (with bottomOptional) lets the one box take 1.5 and -1.5; a comma is a point; a second point
+    and a fourth decimal place are refused; a "/" still splits and the boxes are digits only after it. Without the option a point
+    is refused as ever (decimal_check)."""
+    errors = []
+
+    def eq(got, want, what):
+        if got != want:
+            errors.append('decimal mode: %s: %r != %r' % (what, got, want))
+    page.set_content(FIXTURE.read_text(encoding='utf-8'))
+    page.add_script_tag(content=(ROOT / 'schools/assets/answer.js').read_text(encoding='utf-8'))
+    page.add_script_tag(content=(ROOT / 'schools/assets/keypad.js').read_text(encoding='utf-8'))
+    page.add_script_tag(content=script)
+    got = page.evaluate("""() => {
+      const out = {}, host = document.getElementById('host');
+      const type = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); };
+      const f = MaffsFractionInput.mount(host, {bottomOptional: true, signed: true, decimal: true});
+      const t = f.inputs[0];
+      type(t, '1.5'); out.a = [f.raw(), f.filled(), t.value, host.querySelector('.mfi-msg').hidden];
+      type(t, '1.5.2'); out.b = [t.value, f.raw()];
+      type(t, '2,25'); out.c = [t.value, f.raw()];
+      type(t, '1.2345'); out.d = t.value;
+      type(t, '-1.5'); out.e = [f.raw(), t.value];
+      f.clear(); type(t, '3/'); out.f = [f.raw(), f.inputs[1].hidden === false];
+      type(f.inputs[1], '2'); out.g = [f.raw(), JSON.stringify(f.value())];
+      f.clear(); type(t, '3'); out.h = [f.raw(), f.filled()];
+      return out;
+    }""")
+    eq(got['a'], ['1.5', True, '1.5', True], 'typing 1.5 (no refusal line)')
+    eq(got['b'], ['1.52', '1.52'], 'a second point is refused (the digits join the first)')
+    eq(got['c'], ['2.25', '2.25'], 'a comma is a point')
+    eq(got['d'], '1.234', 'at most three digits after the point')
+    eq(got['e'], ['-1.5', '1.5'], 'a signed decimal')
+    eq(got['f'], ['3', True], '/ still splits')
+    eq(got['g'], ['3/2', '{"num":3,"den":2}'], 'the split boxes read as a fraction')
+    eq(got['h'], ['3', True], 'a whole number')
+    return errors
 
 
 def split_check(page, script):
@@ -556,6 +596,9 @@ def main():
                     dec = decimal_check(page, script)
                     print('decimal points (keyboard, paste, keypad; %d modes; 320x568 and 1280x800): %s' % (len(MODES), 'PASS' if not dec else dec))
                     errors.extend(dec)
+                    dm = decimal_mode_check(page, script)
+                    print('decimal mode (opt-in): %s' % ('PASS' if not dm else dm))
+                    errors.extend(dm)
                 if (width, height) in ((320, 568), (1280, 700)):
                     context.grant_permissions(['clipboard-read', 'clipboard-write'])
                     sp = split_check(page, script)
@@ -570,7 +613,7 @@ def main():
             page.goto(base+'/?cb=fraction-plants')
             for name, before, after in PLANTS:
                 planted = pc.apply_plant(script,before,after,name=name)
-                caught = check(page,planted) or split_check(page, planted) or decimal_check(page, planted, sizes=((320, 568),))
+                caught = check(page,planted) or split_check(page, planted) or decimal_check(page, planted, sizes=((320, 568),)) or decimal_mode_check(page, planted)
                 print('PLANT %s: %s'%(name,'CAUGHT (%s)'%str(caught[0])[:110] if caught else 'MISSED'))
                 if not caught: errors.append('plant missed: '+name)
             browser.close()
