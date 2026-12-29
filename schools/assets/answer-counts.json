@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-29T01:14:59Z",
+ "as_of": "2026-12-29T13:56:38Z",
  "games": {
   "3-gon-line-up": 118,
   "52dle": 59,
@@ -7,6 +7,7 @@
   "as-you-can-see": 157,
   "bearing-blitz": 130,
   "better-value": 40,
+  "bigger-bit": 29,
   "binomial-blaster": 19,
   "boolean-blitz": 33,
   "bracket-factor": 12,
@@ -60,7 +61,7 @@
   "formula-unlocked": 220,
   "four-quadrant-explorer": 1016,
   "fraction-equivalence": 485,
-  "free-daily-pizza": 824,
+  "free-daily-pizza": 826,
   "given-that": 219,
   "gradient-hunter": 1,
   "graph-transformer": 198,
@@ -89,7 +90,7 @@
   "normal-navigator": 17,
   "percentage-flip": 509,
   "possibly-maybe": 20,
-  "prime-factorisation": 171,
+  "prime-factorisation": 179,
   "prime-or-composite": 2392,
   "prisoners-dilemma": 364,
   "probability-paradox": 45,
@@ -134,5 +135,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 45277
+ "total": 45316
 }

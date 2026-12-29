@@ -255,7 +255,6 @@ Each idea is one line here and nowhere else in the repo; detail goes in its spec
 54. **VERIFIER-GROWTH**: A verifier that grows past the per-line limit passes its own PR (judged on its old median) and fails the next PR that selects it: #913 took verify-maffscards.py from 76 s to 231 s; #915 failed Plan (run 45672202038). Fixed for MaffsCards by VERIFIER-SPLIT; the gap remains. Owner: Project Claude (scope).
 55. **INVITE-SELFTEST** (new-look build, 11 Dec 2026): `scripts/check-teacher-invite.py`'s selftest plants faults into `estimation-golf`'s literal `--ink` and `--cream` names, so it breaks when Golf's page is touched. Plant into a test copy of the page instead, then drop Golf's two alias tokens (`--ink`, `--cream`) in Golf's own PR. Cloud lane.
 56. **FQE-POINT** (new-look build, 11 Dec 2026): `scripts/verify-four-quadrant-explorer.py` hard-codes the point's pixel colour `#6366f1`. Read the colour from the game's token instead, so a palette change cannot fail the verifier with the maths right. Cloud lane.
-57. **GATE-CHECKOUT-TIMEOUT** (cloud, 28 Dec 2026; gate files): a checkout that is slow but succeeds eats its job's time limit, and CHECKOUT-STALL does not cover it (it re-runs only a *cancelled* checkout). Main's run 52307812396: `git fetch` took 19 minutes, Tier 3 shard 4/4 was cancelled at 22. Give every `actions/checkout` step in the workflows its own time limit with one retry, at the shared layer, and teach `merge-pr.py` what that failure looks like. Cloud lane.
 
 ### Check-ledger debt (DOCS-BUNDLE, 9 Nov 2026)
 
