@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-28T14:49:39Z",
+ "as_of": "2026-12-29T01:14:59Z",
  "games": {
   "3-gon-line-up": 118,
   "52dle": 59,
@@ -51,7 +51,7 @@
   "estimation-golf": 863,
   "expectation-station": 2,
   "expected-damage": 83,
-  "factor-race": 2419,
+  "factor-race": 2429,
   "factor-theorem": 9,
   "fermi-lab": 136,
   "force-resolver": 33,
@@ -134,5 +134,5 @@
   "y-so-steep": 61
  },
  "since": "2026-09-01",
- "total": 45267
+ "total": 45277
 }
