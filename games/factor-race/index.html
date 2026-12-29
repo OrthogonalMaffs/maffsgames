@@ -63,6 +63,10 @@ body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;ali
 .feedback{font-weight:700;font-size:1rem;min-height:32px;text-align:center;margin-top:.6rem}
 .feedback.correct{color:var(--correct)}
 .feedback.wrong{color:var(--wrong)}
+/* SR-36 (FEEDBACK-TEACHES): the reason under the mark, both numbers' factors listed. */
+.fb-why{font-size:.9rem;line-height:1.45;text-align:center;color:var(--text);max-width:34rem;margin:.3rem auto 0}
+.fb-why:empty{display:none}
+.fb-why .slip{font-weight:700}
 .timer-bar{width:100%;height:10px;background:var(--border);border-radius:5px;overflow:hidden}
 .timer-fill{height:100%;background:var(--accent);transition:width 0.1s linear;border-radius:5px}
 .timer-fill.warn{background:var(--hint)}
@@ -114,6 +118,7 @@ body.accessible .score-val,body.accessible .num-big,body.accessible .go-score{le
   .num-big{font-size:clamp(26px,9vw,40px)}
   .factors-reveal{margin-top:.15rem;font-size:.75rem}
   .feedback{min-height:0;margin-top:.4rem;font-size:.9rem}
+  .fb-why{font-size:.8rem;margin-top:.15rem}
   body.accessible{letter-spacing:.06em;word-spacing:.1em}
   body.accessible .question-text{line-height:1.4}
 }
@@ -197,6 +202,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
       </button>
     </div>
     <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="fb-why" id="fbWhy" aria-live="polite"></div>
     <div id="nextMount"></div>
   </div>
 
@@ -352,6 +358,7 @@ function nextQuestion() {
   document.getElementById('questionNum').textContent = `Question ${qNum} of ${QUESTIONS}`;
   document.getElementById('feedback').textContent = '';
   document.getElementById('feedback').className = 'feedback';
+  document.getElementById('fbWhy').innerHTML = '';
 
   const cardA = document.getElementById('cardA');
   const cardB = document.getElementById('cardB');
@@ -382,6 +389,7 @@ function timeOut() {
   const fb = document.getElementById('feedback');
   fb.textContent = `TOO SLOW! ${factorCounts()}`;
   fb.className = 'feedback wrong';
+  showWhy(-1, false);
   updateDisplay();
   // canon §7.6: a wrong answer (or none) shows the factor counts and waits for Next.
   MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion });
@@ -413,11 +421,26 @@ function guess(choice) {
     document.getElementById(choice === 0 ? 'cardA' : 'cardB').classList.add('wrong');
     document.getElementById(choice === 0 ? 'cardB' : 'cardA').classList.add('correct');
   }
+  showWhy(choice, correct);
 
   updateDisplay();
-  // canon §7.6: a right answer moves on briskly; a wrong one shows the factor counts and waits for Next.
-  if(correct) MaffsLock.timer(nextQuestion, 1600);
+  // canon §7.6 and SR-36: every answer now shows both factor lists, something new on screen, so a right answer waits
+  // for Next too, on a short floor (it only needs reading); a wrong one keeps the full floor.
+  if(correct) MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion, floorMs: 600 });
   else MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextQuestion });
+}
+
+// SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): the reason under every mark. Both numbers' factors, listed from the pair's own
+// factor lists. After a wrong tap on the bigger number, the slip is named first: bigger is not more factors.
+function showWhy(choice, correct) {
+  const p = currentPair, why = document.getElementById('fbWhy');
+  const list = (n, f) => `Factors of ${n}: ${f.join(', ')} (${f.length}).`;
+  let slip = '';
+  if (!correct && choice >= 0) {
+    const picked = choice === 0 ? p.a : p.b, other = choice === 0 ? p.b : p.a;
+    if (picked > other) slip = `${picked} is bigger, but a bigger number does not always have more factors.`;
+  }
+  why.innerHTML = (slip ? `<div class="slip">${slip}</div>` : '') + `<div>${list(p.a, p.fa)}</div><div>${list(p.b, p.fb)}</div>`;
 }
 
 function factorCounts() {
