@@ -25,6 +25,10 @@ Checks, independent of the game's code:
     all 121 points as a first try (the fourth corner scores 1 and reads "Correct! First attempt."; any other reads
     "Not quite - try once more"), then fourth corner after a miss ("Got it! (No point - not first
     attempt)", no score) and two misses (shows "The fourth corner was (x, y)").
+  Reasons (SR-36, FEEDBACK-TEACHES, 29 Dec 2026), worked out here: after a right plot and every read mark the way to the
+    point from (0, 0), "a right, b down." (along first; "none along" or "none up" for 0; a wrong read reads "(x,y)
+    is ..."); a wrong plot keeps Jon's slip line; after every final shape mark "Same x as (p, q), same y as (r, s): (x, y)." from the two
+    given corners the fourth lines up with.
   Labels (four-quadrant-explorer-r-001), in Chromium at 320, 390 and 1280 px wide (Outfit served from the pinned copy):
     every piece of text drawGrid() writes on the canvas is measured where it is drawn (measureText's bounding box at
     its alignment); the tick labels -5..5 on both axes are all there, the origin label "(0,0)" once, and no two
@@ -95,6 +99,23 @@ SLIPS = {
     'y': 'Right distance, wrong way up. Negative y is below 0, positive y is above.',
     'other': 'Start at (0, 0): go along to x first, then up or down to y.',
 }
+
+
+def move(x, y):
+    """SR-36 (FEEDBACK-TEACHES, 29 Dec 2026): the way to (x, y) from the origin, along first, worked out here."""
+    along = '%d right' % x if x > 0 else '%d left' % -x if x < 0 else 'none along'
+    up = '%d up' % y if y > 0 else '%d down' % -y if y < 0 else 'none up'
+    return '%s, %s.' % (along, up)
+
+
+def corner(q):
+    """The two given corners a fourth corner lines up with: the one sharing its x, the one sharing its y."""
+    a = (q['answer']['x'], q['answer']['y'])
+    vx = next((v for v in q['verts'] if v['x'] == a[0]), None)
+    vy = next((v for v in q['verts'] if v['y'] == a[1]), None)
+    if vx is None or vy is None:          # not a rectangle's fourth corner: check_banks reports the key
+        return '(no given corner lines up with (%d, %d))' % a
+    return 'Same x as (%d, %d), same y as (%d, %d): (%d, %d).' % (vx['x'], vx['y'], vy['x'], vy['y'], a[0], a[1])
 
 
 def slip(x, y, a, b):
@@ -308,7 +329,7 @@ def play_checks(fails, page, plots, reads, shapes):
                                                    [p['x'], p['y'], 0.55, 0], [p['x'], p['y'], 0, -0.55]]])
         for c in res['cells']:
             hit = (c['gx'], c['gy']) == (p['x'], p['y'])
-            want = '✓ Correct!' if hit else '✗ The correct position was (%d, %d). %s' % (
+            want = '✓ Correct! %s' % move(p['x'], p['y']) if hit else '✗ The correct position was (%d, %d). %s' % (
                 p['x'], p['y'], slip(p['x'], p['y'], c['gx'], c['gy']))
             if c['fb'] != want or c['score'] != (1 if hit else 0):
                 fails.append('plot (%d, %d), tapped (%d, %d): %r score %d, expected %r' % (
@@ -326,7 +347,7 @@ def play_checks(fails, page, plots, reads, shapes):
             fails.append('read %r: the point is drawn at grid points %s, not just %s' % (key, res['hits'], key))
         for i, a in enumerate(res['answers']):
             right = pair(q['opts'][i]) == key
-            want = '✓ Correct!' if right else '✗ The correct answer was %s' % ('(%d,%d)' % key)
+            want = ('✓ Correct! %s' % move(*key)) if right else '✗ %s is %s' % ('(%d,%d)' % key, move(*key))
             if a['fb'] != want or a['score'] != (1 if right else 0) or a['text'] != q['opts'][i]:
                 fails.append('read %r, option %d (%s): %r score %d, expected %r' % (key, i, q['opts'][i], a['fb'], a['score'], want))
     for q in shapes:
@@ -334,7 +355,7 @@ def play_checks(fails, page, plots, reads, shapes):
         res = page.evaluate(SWEEP_JS, [q, 'shape', None])
         for c in res['cells']:
             hit = (c['gx'], c['gy']) == ans
-            want = '✓ Correct! First attempt.' if hit else '✗ Not quite — try once more'
+            want = '✓ Correct! First attempt. %s' % corner(q) if hit else '✗ Not quite — try once more'
             if c['fb'] != want or c['score'] != (1 if hit else 0):
                 fails.append('shape %r, tapped (%d, %d) first: %r score %d, expected %r' % (
                     q['verts'], c['gx'], c['gy'], c['fb'], c['score'], want))
@@ -343,10 +364,10 @@ def play_checks(fails, page, plots, reads, shapes):
         miss = [m for m in miss if m != ans][:2]
         s1 = page.evaluate(SHAPE_SEQ_JS, [q, [miss[0], ans]])
         if not (s1[0]['fb'] == '✗ Not quite — try once more' and
-                s1[1]['fb'] == '✓ Got it! (No point — not first attempt)' and s1[1]['score'] == 0):
+                s1[1]['fb'] == '✓ Got it! (No point — not first attempt) %s' % corner(q) and s1[1]['score'] == 0):
             fails.append('shape %r: a miss then the fourth corner reads %r' % (q['verts'], s1))
         s2 = page.evaluate(SHAPE_SEQ_JS, [q, [miss[0], miss[1]]])
-        if not (s2[1]['fb'] == '✗ The fourth corner was (%d, %d)' % ans and s2[1]['score'] == 0):
+        if not (s2[1]['fb'] == '✗ The fourth corner was (%d, %d). %s' % (ans + (corner(q),)) and s2[1]['score'] == 0):
             fails.append('shape %r: two misses read %r' % (q['verts'], s2))
 
 
@@ -521,6 +542,10 @@ PLANTS = [
      [(".answer-panel.bottom{bottom:6px}", ".answer-panel.bottom{bottom:-140px}")]),
     ('the wrong slip line for both signs flipped', 'slip',
      [("return 'Both signs flipped. Negative x is left of 0, negative y is below it.';", "return 'Right distance, wrong way up. Negative y is below 0, positive y is above.';")]),
+    ('the way to the point with up and along swapped', 'tapped',
+     [("return along + ', ' + up + '.';", "return up + ', ' + along + '.';")]),
+    ('a fourth corner lined up with the wrong given corner', 'shape',
+     [("vx = q.verts.find(v => v.x === a.x)", "vx = q.verts.find(v => v.x !== a.x)")]),
     ('a wrong plot question_id', 'question_id',
      [("question_id: 'plot:' + q.x + ',' + q.y,", "question_id: 'plt:' + q.x + ',' + q.y,")]),
     ('the origin label back over the -1 labels (r-001)', 'covers',
