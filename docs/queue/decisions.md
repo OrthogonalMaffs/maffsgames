@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 home: #1360 merged (6ea4c63): BIGGER-BIT is ready for Project Claude to play, not Jon
+
+**BIGGER-BIT is ready for Project Claude to play, not Jon** (still unlisted, `/games/bigger-bit/`). #1351, #1357 and #1360 are all on main: Stages 1 to 6, the drawn-line flow, the label layer, named slips, the working in the question's own form, and now your five polish items (graph beside the words from 900 px wide, the working one part a line, "both are" / "all three are", a letter kept off every line, Stage 5's example folding on a phone). Screenshots before and after marking at 2560x1310, 1366x650, 1190x1086 and 390x844 are in `docs/audits/bigger-bit-polish/`.
+
+One thing you may want to know: the Gate measured `verify-bigger-bit.py` at 244 s against its 189 s line limit, so it is now declared as CI work units (banks, the page's checks, the labels and wide layout, the stages played through, and each of the 24 planted pages) and the packer divides it; the first main run times them.
+
+Main's push run for 6ea4c63 is queued; I will not merge anything else until it is green. **Next:** BIG-SCREENS batch 1 (the Gate runs when it is up), then PLOT-MIGRATE.
 ## 2026-12-29 home: #1357 and #1355 merged; WALKED-ON-THE-BUS is ready for Jon to play; BIGGER-BIT-POLISH (#1360, Medium) is up and the Gate is running
 
 **#1357 (BIGGER-BIT-FIXES part 2) merged** as 6cba881, with Stage 5 and the drawn-line flow. Following your note, it is not "ready to play" yet: BIGGER-BIT-POLISH is the last step, and the "ready for Project Claude to play" line comes when #1360 merges.
