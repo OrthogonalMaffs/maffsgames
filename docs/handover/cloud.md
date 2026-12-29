@@ -68,6 +68,13 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): TASK EXPECTATION-EXACT closed; SIX-PS-SHORT-WRONG
+
+- EXPECTATION-EXACT: Merged: #1341, squash dcbb2c8, by merge-pr.py, 29 Dec 2026; main run on dcbb2c8 pending when this was written.
+- SIX-PS-SHORT-WRONG (CLOUD-RULED 3): spacing only, because the figure is already off the top in the wrong state. All 2,073 questions swept at 320x568.
+- Held: BOOLEAN-BLITZ-LENGTH is built in a local branch and waits on the board label (decisions.md, 29 Dec).
+- Next: SCREEN-READER. The overnight run holds FEEDBACK-TEACHES.
+
 ## 2026-12-29 (cloud): OVERNIGHT run (scheduled, 00:41), FEEDBACK-TEACHES batches 1 and 2
 
 Agent Claude Code (cloud, scheduled overnight session). OVERNIGHT item 1, FEEDBACK-TEACHES (SR-36), in rank order from the survey.

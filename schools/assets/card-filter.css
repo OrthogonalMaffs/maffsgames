@@ -64,6 +64,8 @@ html { scroll-padding-top: var(--cf-bar-h); }   /* focus and anchors land under 
 .cf-empty { padding: 1.5rem 0; text-align: center; }
 .cf-empty[hidden] { display: none; }
 .cf-empty-msg { margin-bottom: 0.75rem; color: var(--cf-muted); }
+.cf-offer { margin-bottom: 0.75rem; }
+.cf-offer[hidden] { display: none; }
 .cf-clear {
   min-height: 44px;
   padding: 0 1.25rem;
