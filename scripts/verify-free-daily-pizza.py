@@ -1462,12 +1462,6 @@ def units(no_phone=False, no_selftest=False):
     return out
 
 
-def needs_bank(uid):
-    """Whether a unit other than STATIC uses the recomputed bank: the UI, the phone check and its plants, a stage plant."""
-    kind = {UNIT_FAULT + name: k for name, k, _ in FAULTS}.get(uid)
-    return uid != STATIC and kind in (None, "stage")
-
-
 def selftest_report(ok, lines, what):
     print()
     print("Fault-injection self-test%s (patched into a fresh page; the file is never touched):" % what)
@@ -1522,9 +1516,10 @@ async def run_all(args, shard, todo):
                         fail("KaTeX: " + b)
                     if not kbad:
                         print("KaTeX: every option, prompt, working and equation segment renders")
-        elif any(needs_bank(u) for u in todo):
-            # The bank is read and recomputed as in the static unit (the UI, the phone check and the stage plant need the
-            # recomputed right answers), and what it finds is reported.
+        else:
+            # A shard without the static unit reads and recomputes the bank the same way, whatever units it was dealt: a
+            # unit must pass alone (a list of "units that need the bank" left the right-answer plant out, and main went
+            # red when a repack dealt it a shard to itself, 29 Dec 2026). What it finds is reported.
             ctx, page, errors = await new_page(browser)
             data = await page.evaluate(COLLECT_JS)
             found = []
