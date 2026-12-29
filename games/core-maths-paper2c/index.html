@@ -171,7 +171,11 @@ body.accessible p,body.accessible .q-stem,body.accessible .option-text{line-heig
         </div>
         <div class="q-stem" id="qStem"></div>
         <div class="options" id="optionsContainer"></div>
-        <div class="working-note" id="workingNote"></div>
+        <!-- Screen readers (SCREEN-READER): always on the page, so the mark, the answer and the working are read out. -->
+        <div aria-live="polite">
+          <div id="srMark" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+          <div class="working-note" id="workingNote"></div>
+        </div>
         <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
       </div>
       <div class="cm-calc" id="calc"></div>
@@ -566,6 +570,7 @@ function showQuestion() {
   });
   MaffsLock.fresh(container);   // a new question: a double-click on Next cannot pick an option
   document.getElementById('workingNote').classList.remove('visible');
+  document.getElementById('srMark').textContent = '';
   document.getElementById('nextBtn').classList.remove('visible');
 }
 
@@ -583,6 +588,8 @@ function selectAnswer(idx) {
     if (ok.indexOf(val) !== -1) { btn.classList.add(val===idx?'correct':'reveal'); btn.querySelector('.option-letter').textContent='\u2713'; }
     if (val === idx && !isCorrect) { btn.classList.add('incorrect'); btn.querySelector('.option-letter').textContent='\u2717'; }
   });
+  document.getElementById('srMark').innerHTML = isCorrect ? 'Correct.' :
+    'Not quite. The answer is ' + document.querySelector('.option-btn[data-val="' + q.correct + '"] .option-text').innerHTML;
   var note = document.getElementById('workingNote');
   note.innerHTML = MaffsText.html(q.working);
   note.classList.add('visible');
