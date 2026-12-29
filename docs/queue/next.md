@@ -29,17 +29,6 @@ What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first
 Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
 Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
-## TERRIBLE-ADVICE-FOUNDATION: 22 new characters, 18 to 40 (lane: home; tier: Medium; after EXPECTED-DAMAGE-40; Project Claude, 28 Dec 2026)
-
-What: add the 22 items in `docs/queue/terrible-advice-foundation-bank.json.txt` to Terrible Advice's ks3 list, ids ta_ks3_019 to ta_ks3_040, copied by script and not retyped. They are already in the page's own shape. Jon read them all and approved them on 28 Dec 2026, 11:51: his wording is not to be changed. If a line fails a check or does not fit, write decisions.md with the line; do not reword it.
-- Three characters are right on purpose (029 Halvard, 039 Nanette, 040 Tippy). Every Foundation item is keyed "wrong" today, so a student could score by always picking "wrong". The start screen's or roster's words must not say that every advisor is wrong.
-- verify-terrible-advice.py: COUNTS ks3 40; each new item in KEYS, recomputed from its givens, or in CONCEPT with its reason (Duncan's comparison, Alma's 3a + 4b, Dolly's 3x + 12); each deliberate wrong sum in MUPPET_SUMS; a plant that swaps Halvard's key to "wrong".
-- LEVEL_TOPICS ks3 gains: order of operations, negative numbers, decimals, rounding, factors, time, speed, units, algebra, volume, range.
-- Roster count, the bank-size comment above updateSessionButtons, the /updates/ line, and LEDGER-B4-TERRIBLE-ADVICE (GCSE and Core still owed).
-- This PR deletes the bank file.
-Limits: no existing question changes; the engine and the look stay as they are.
-Done when: the PR is merged, Foundation has 40, and the start screen offers 10, 20, 30 and All 40.
-
 ## BIGGER-BIT: "But They've Got a Bigger Bit!", the inequalities game (lane: home; tier: PR 1 Shared, PRs 2 and 3 Medium; after TERRIBLE-ADVICE-CORE, before HOME-RULED; Project Claude, 28 Dec 2026)
 
 What: build the game in `docs/queue/bigger-bit-spec.md`, which is the whole brief: six stages, two shared parts, three PRs in the order it gives. Jon's next new build (2 and 20 Dec 2026); he said yes to this spec being written and queued, 28 Dec 2026, 18:01.
@@ -74,7 +63,6 @@ Done when: both are merged and neither has its own axis or curve drawing.
 
 Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
 1. **SEARCH-DEMAND (Shared: the portal and card-filter.js).** Jon, 27 Nov 2026. The empty message has since changed; what I still see on 28 Dec: none of the row's keywords is in data/games.json. Do the three parts still owed: one click that clears the filters when the search alone matches games, in one shared place for both pages; escape rooms found by homepage search from data/games.json's rooms; the row's keywords, each only on a game whose bank covers it. No new data is logged.
-2. **BANK-LINT-GIVEN (Shared: check-banks.py).** The duplicate check reads numbers held in an item's own data as well as its prompt. Then re-check every B3 entry in data/check-ledger.json; remove those that were the same false alarm. Plants: two items with one prompt and different data pass; a true copy fails.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
@@ -170,6 +158,14 @@ Each is a docs/todo.md row. Check it is still true today first; build only what 
 1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
 2. **BOOLEAN-BLITZ-LENGTH.** Jon, 9 Nov 2026: a start-screen choice of 10, 20 or all 42 questions, a leaderboard for each length (SR-22). If the boards need a Firebase rules change, build the rest, write decisions.md and leave the deploy to Jon.
 3. **SIX-PS-SHORT-WRONG.** Jon, 27 Oct 2026: on a short screen, after a wrong answer, shrink or hide the figure so that Next fits; the working is never shortened. Entries leave KNOWN_FAILURES as they pass; that list only shrinks.
+
+## GATE-CHECKOUT-TIMEOUT: a slow checkout is stopped and retried, not left to eat the job (lane: cloud; tier: Shared, Gate files; straight after CLOUD-RULED's BOOLEAN-BLITZ-LENGTH, before RTFQ; Project Claude, 29 Dec 2026)
+
+What: docs/todo.md row GATE-CHECKOUT-TIMEOUT. Main went red on a checkout that fetched for 14 to 19 minutes on 28-29 Dec (runs 52307812396, 52354803385, 52406434499, 52434443854); each stopped both lanes until a re-run. Do it at the shared layer, once for every `actions/checkout` in the workflows: a step time limit well under the job's, then one retry of the checkout.
+- merge-pr.py makes its one start-up rerun of a run whose only failure is that timed-out checkout, and tells it apart from a checkout that failed for the PR's own reasons by what the log says, not by the conclusion alone. Selftest plants for both.
+- Measure first: the slowest normal checkout in the last 50 Gate runs sets the limit, with room; write the figure in the PR body.
+Limits: no check's own work changes; no other job's time limit. AGENTS.md's start-up line is home's: write the wording in decisions.md for home's HOME-NIGHT item 5.
+Done when: merged, main green, and the todo row moved to todo-done.
 
 ## RTFQ: Read The Full Question (lane: cloud; tier: PR 1 Shared, PR 2 Medium; after STAT-ATTACK-GCSE; Project Claude, 28 Dec 2026)
 

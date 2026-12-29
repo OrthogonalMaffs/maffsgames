@@ -376,6 +376,9 @@ def lint_value_equal(slug, groups, findings, allowed, allowed_seen):
 # per-game knowledge of where the real parameters live is prose long enough
 # to be an actual scenario, not a label -- so that's what this checks.
 MIN_SCENARIO_LEN = 30
+# Fields that hold what a question is drawn from rather than what it says (a diagram, the givens, the scenario and ask
+# beside a shared instruction): B3 reads them with the prompt, so only an item with the same data reads as a copy.
+SIGNATURE_DATA_KEYS = ("fig", "given", "ctx", "ask", "data", "diagram", "figure", "params", "points", "shape")
 
 
 def question_signature(q):
@@ -397,6 +400,11 @@ def question_signature(q):
     if not text or len(text.strip()) < MIN_SCENARIO_LEN:
         return None
     parts = [text]
+    # The item's own data held outside the prompt (BANK-LINT-GIVEN): two items that read alike and key alike but
+    # are drawn from different figures, givens or set-ups are different questions. A true copy repeats all of it.
+    for key in SIGNATURE_DATA_KEYS:
+        if key in q and q[key] not in (None, "", [], {}):
+            parts.append("%s=%s" % (key, json.dumps(q[key], sort_keys=True, ensure_ascii=False)))
     for _label, unit in bc.sub_answer_units(q):
         if "_valid_letters" not in unit:
             val = unit_correct_value(unit)
@@ -937,7 +945,24 @@ def run_selftest():
         print("OK   money boxes: a page with money answers (money(, decimal(/exact( with a currency, a currency "
               "unit) without MaffsAnswer.moneyInput( is caught")
     ok = ok and not money_errs
-    total = (total_b7[0] + len(MATHTEXT_BALANCE_FIXTURES)
+    # B3 (BANK-LINT-GIVEN): the signature reads the item's own data. Two items with one prompt and one key but
+    # different data are not copies; a true copy, and a copy that differs only in its prose, still are.
+    prompt = "Angle B is obtuse. Find angle B, to 1 d.p. (a shared instruction)"
+    mk = lambda **kw: dict(dict(prompt=prompt, answer=117.7), **kw)
+    b3_cases = [
+        ("one prompt, one key, different `given` data: not a copy",
+         question_signature(mk(given={"a": 9, "b": 12.4, "A": 40})) != question_signature(mk(given={"a": 6.5, "b": 8, "A": 46}))),
+        ("one prompt, one key, different `fig`: not a copy",
+         question_signature(mk(fig={"t": "par", "m": [["T", "ur", 50]]})) != question_signature(mk(fig={"t": "par", "m": [["T", "ul", 65]]}))),
+        ("a true copy (same prompt, key and data) still reads the same",
+         question_signature(mk(given={"a": 9, "b": 12.4})) == question_signature(mk(given={"a": 9, "b": 12.4}))),
+        ("a copy whose only difference is its explanation still reads the same",
+         question_signature(mk(given={"a": 9}, explanation="one way")) == question_signature(mk(given={"a": 9}, explanation="another"))),
+    ]
+    for why, got in b3_cases:
+        print("%-4s B3 signature: %s" % ("OK" if got else "FAIL", why))
+        ok = ok and got
+    total = (total_b7[0] + len(b3_cases) + len(MATHTEXT_BALANCE_FIXTURES)
              + len(bc.VALUE_FIXTURES_EQUAL) + len(bc.VALUE_FIXTURES_UNEQUAL)
              + len(content_id_fixtures()) + len(ledger_results) + 1)
     print("\n%s: %d fixture(s)" % ("ALL PASS" if ok else "FAILED", total))
