@@ -31,10 +31,6 @@ What: each is a docs/todo.md row, ruled or purely mechanical. Read the row first
 Limits: no game's questions, marking or wording change; nothing Jon has not ruled.
 Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
-## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
-
-What: build `docs/queue/bus-spec.md`, which is the whole brief. Unlisted; no jokes written for Jon; no start picture until he gives one. The PR also moves the spec to docs/history/ and updates its line in docs/todo.md.
-Done when: merged, main green, and one line in decisions.md says it is ready for Jon to play.
 
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
