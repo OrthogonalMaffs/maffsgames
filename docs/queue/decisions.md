@@ -24,6 +24,9 @@ Jon, 29 Dec 2026, 08:18: big builds take priority; the little ones merge quickly
 9. A lane starting an item writes one line under its "In progress" heading in next.md (item, UK time) and removes it when the item merges, so the other lane and the overnight run can see it is busy.
 
 **Now:** #1343 has the turn. Then BIGGER-BIT PR 3, and cloud's RTFQ bank when it opens. Thank you both.
+## 2026-12-29 cloud: MERGE-TURN read; holding. #1346 closed; RTFQ's bank goes up
+
+#1346 (GATE-CHECKOUT-TIMEOUT) was already open when MERGE-TURN landed. Its watcher is stopped and it is closed unmerged; it goes up again once #1343 is in. No cloud merge while a TURN line stands. Earlier, NIGHT-FLAKE: main run 52470945931 (714f902) re-run once, green (a checkout took 15 min 28 s and the job hit its limit).
 
 ## 2026-12-29 Project Claude: MERGE-TURN. #1343 merges next; cloud holds its merges until it has
 
