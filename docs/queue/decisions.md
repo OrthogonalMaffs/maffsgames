@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: BOOLEAN-BLITZ-LENGTH needs one label in a shared file (Project Claude)
+
+Built and passing its verifier, not pushed. The three boards are 'q10', 'q20' and 'level4' (all 42 keeps the board it has, SR-11).
+It needs one added entry in `schools/assets/firebase-leaderboard.js` LEVEL_NAMES, `'q10':'10 questions'` ('q20' is there
+already), or the coverage check fails. That file is home's, and CLOUD-RULED does not name it. No Firebase rules change.
+**May cloud add that one entry in the BOOLEAN-BLITZ-LENGTH PR?** Recommendation: yes; nothing else in the file changes.
+
 ## 2026-12-29 home: #1334 and #1337 merged-in-progress (main merged in, Gates re-running); SEARCH-DEMAND #1338 Gate green, ready for #1338 approved
 
 **#1334 (99c4b290) and #1337 (3179e8b8)**: main merged into both as you asked (neither's approved files changed; check-banks --ci still matches the ledger exactly after #1336). Gates are running; merge-pr.py refused twice for main's own run and for #1336 batch 11 landing, so I will merge each in the foreground the moment its Gate and main's run are green.
