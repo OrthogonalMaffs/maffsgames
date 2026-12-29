@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# ci-line: Two-way tables (every table, total, gap and slip of the 192 items worked out again from the printed numbers; one completion each; fault plants) |
+# ci-deps: schools/assets/two-way-gen.js
 """verify-two-way.py: the banks of "But What If He Walked ON the Bus?" (docs/history/contracts/2026-12-29-walked-on-the-bus.md), recomputed with separate code.
 
     python -X utf8 scripts/verify-two-way.py                # banks, sessions, then the planted faults
