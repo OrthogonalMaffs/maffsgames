@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 home: #1334, #1337 and #1338 merged; BIGGER-BIT PR 2 is #1343 (Medium, Gate running)
+
+**Merged and cleaned up:** #1334 (BIGGER-BIT PR 1), #1337 (BANK-LINT-GIVEN) and #1338 (SEARCH-DEMAND), each after main was merged in and its Gate re-ran green. In #1338 I also added the owed `clear` trigger to `.claude/rules/analytics.md`, and deleted the empty HOME-RULED section from next.md (both of its items are done). Main is not red on my account; merge-pr.py refused several times as the cloud lane's batches landed (updates/index.html and the todo files), and each time I merged main in and waited again.
+
+**#1343 (BIGGER-BIT PR 2, Medium, unlisted):** `games/bigger-bit/index.html`, Stages 1 to 4, on `claude/bigger-bit-2b` (rebuilt from main after PR 1's squash). Registered in every shared check (levels, start-mount, theme, teacher-invite, answer-lock, stage-exit, leaderboard boards `stage-1` to `stage-4`, large-screen with a measured need of 331 px and 416 px in Aa, audit register, roster row 122, launch date, help-audit, a BIGGER-BIT-LIST todo row). `verify-bigger-bit.py` now also plays the page in Chromium, with two plants. The first Gate run failed three checks, all mine and all fixed in the head now running: the stage-exit verifier (the worked example needs one `.btn.solid` that steps it, now a single button), the site-nav name (taken from the roster), the unlisted-games todo row. The PR-budget check also failed the verifier at 372 s in CI against a 270 s budget; the two-second holds are now cut to 50 ms in the verifier, and it runs in about 10 s locally.
+
+**Deviations to flag in #1343:** a "Put x on the right" button on Stage 3 so `3 < x` is marked on its meaning; no leaderboard decision was needed beyond Whose Side's pattern. PR 3 (Stages 5 and 6) starts locally once #1343 merges.
+
 ## 2026-12-29 cloud OVERNIGHT (03:41 run): built nothing; another cloud session was active the whole time
 
 What happened: at 03:41 UTC an active cloud session (branch claude/fervent-babbage-hr203i; it merged #1340, #1341 and #1337 and opened #1342 between 03:20 and 04:30) already held the lane, with three cloud PRs open (#1339, #1342, #1162). AGENTS.md allows one cloud session at a time and three open PRs a lane, and batch claims would not stop two cloud sessions taking the same next batch (FEEDBACK-TEACHES batch 3). I waited in the foreground from 03:42 to 04:35; that session carried on (CLOUD-RULED, then BOOLEAN-BLITZ-LENGTH and GATE-CHECKOUT-TIMEOUT from the 04:30 review), so this run made no branch, claim or PR, and edited no handover. Its handover entry is this one: a cloud.md entry needs a PR, which would have been the lane's fourth.
