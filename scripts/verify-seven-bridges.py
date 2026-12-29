@@ -192,7 +192,7 @@ def play(fails, html):
                     fails.append('%s (t4-001): after Next on %s, %s opened with %d vertices and %d edges traced, and '
                                  'was redrawn %d times with no input' % (lv, first, now, traced, edges, draws - opened))
             # SR-36 (FEEDBACK-TEACHES): a solved puzzle says why a path exists, from this graph's own degrees.
-            got = page.evaluate('''() => { window.setTimeout = f => { f(); return 0; }; const out = [];
+            got = page.evaluate('''() => { animateSuccess = done => done(); const out = [];   // no flash: the message is read at once
               for (const lv in PUZZLE_BANKS) for (const p of PUZZLE_BANKS[lv]) {
                 const deg = {}; for (const [a, b] of p.edges) { deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; }
                 const odd = Object.keys(deg).filter(v => deg[v] % 2).sort();
