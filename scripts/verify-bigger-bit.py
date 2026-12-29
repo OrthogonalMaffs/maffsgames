@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ci-line: Bigger Bit banks (all six stages' 288 items recomputed from each item's own numbers with exact fractions and code that shares nothing with the generator: keys, slips, regions, quadratics, sessions; eight planted faults caught) |
-# ci-deps: schools/assets/inequality-gen.js
+# ci-deps: schools/assets/inequality-gen.js schools/assets/inequality-line.js games/bigger-bit/index.html
 """Independent verification of the "But They've Got a Bigger Bit!" question banks (spec docs/queue/bigger-bit-spec.md,
 Project Claude, 28 Dec 2026). SR-30: checked from its first PR.
 
@@ -890,6 +890,92 @@ def check_shared():
     return fails
 
 
+# ---------------------------------------------------------------- the game page (BIGGER-BIT PR 2, stages 1 to 4)
+GAME_URL = '/games/bigger-bit/index.html'
+
+
+def check_game(page_edit=None, quick=False):
+    """Play stages 1 to 4 of the page itself: every stage finishes after 8 questions with one question_answered each,
+    a wrong step names its slip and shows the working with Next, and the page marks answers that are typed or drawn by hand
+    (9 - 5x >= 34 solves to x <= -5; the independent expectation is written here, not read from the item's key)."""
+    from playwright.sync_api import sync_playwright
+    fails = []
+    proc, base = bc.start_stub_server()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+            if page_edit:
+                src = open(os.path.join(bc.ROOT, 'games', 'bigger-bit', 'index.html'), encoding='utf-8').read()
+                src = page_edit(src)
+                ctx.route(base + GAME_URL, lambda r: r.fulfill(body=src, content_type='text/html'))
+            # the two-second hold after a right step is cut to 50 ms: the page's own timer, not the marking, is what it shortens
+            ctx.add_init_script('(function(){var st=window.setTimeout;window.setTimeout=function(f,t){return st.apply(window,[f,(t>=1500&&t<=2500)?50:t].concat([].slice.call(arguments,2)));};})();')
+            pg = ctx.new_page()
+            errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            pg.goto(base + GAME_URL)
+            pg.wait_for_function('window.BB')
+            pg.evaluate('window.__ev = []; window.mfg = function (n, p) { window.__ev.push([n, p]); };')   # after analytics.js, which defines it
+            # a typed and a drawn answer, marked against numbers written here
+            def mark_of(stage_item_filter, answer):
+                pg.evaluate('(f) => { BB.ui.load(BB.gen.bank(3).find(i => i.tex === f)); }', stage_item_filter)
+                pg.wait_for_function('BB.ui.state() === "asking"')
+                pg.evaluate('(a) => BB.ui.submit(a)', answer)
+                return pg.evaluate('BB.ui.state()')
+            tex = None
+            found = pg.evaluate('(BB.gen.bank(3).find(i => i.answer && i.answer.sym === "le" && i.answer.value[0] === -5 && i.answer.value[1] === 1) || {}).tex || null')
+            if not found:
+                fails.append('game: no Stage 3 item solves to x <= -5 to mark by hand')
+            else:
+                if mark_of(found, {'sym': 'le', 'value': [-5, 1]}) != 'right':
+                    fails.append('game: the right typed answer x <= -5 was not marked right')
+                if mark_of(found, {'sym': 'ge', 'value': [-5, 1]}) != 'wrong':
+                    fails.append('game: the wrong symbol (x >= -5) was marked right')
+                if mark_of(found, {'sym': 'le', 'value': [5, 1]}) != 'wrong':
+                    fails.append('game: the wrong number (x <= 5) was marked right')
+            for stage in (() if quick else (1, 2, 3, 4)):
+                pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); }', stage)
+                for _ in range(400):
+                    st = pg.evaluate('BB.ui.state()')
+                    if st == 'done':
+                        break
+                    if st == 'asking':
+                        pg.evaluate('BB.ui.answer(true)')
+                    pg.wait_for_timeout(60 if st != 'right' else 150)
+                n = pg.evaluate('window.__ev.filter(e => e[0] === "question_answered").length')
+                c = pg.evaluate('window.__ev.filter(e => e[0] === "question_answered" && e[1].correct).length')
+                if pg.evaluate('BB.ui.state()') != 'done' or n != 8 or c != 8:
+                    fails.append('game: stage %d played right all through gave state=%s, %d answered, %d right (expected done, 8, 8)' % (stage, pg.evaluate('BB.ui.state()'), n, c))
+                if stage == 4:
+                    continue
+            # a wrong answer: the slip, the working, Next, and one question_answered with correct false
+            for stage in (() if quick else (1, 2, 3, 4)):
+                pg.evaluate('(n) => { window.__ev.length = 0; BB.ui.start(n); BB.ui.answer(false); }', stage)
+                pg.wait_for_timeout(300)
+                got = pg.evaluate('({slip: (document.querySelector("[data-help=reason]") || {}).textContent || "", work: document.querySelectorAll(".fb-work .w").length, next: !!document.querySelector("#feedback .fb-next button, #feedback .fb-next [role=button]"), '
+                                  'ev: window.__ev.filter(e => e[0] === "question_answered").map(e => e[1].correct)})')
+                if len(got['slip']) < 15 or got['work'] < 1 or not got['next'] or got['ev'] != [False]:
+                    fails.append('game: stage %d wrong answer gave slip %r, %d working lines, next=%s, events %s' % (stage, got['slip'][:40], got['work'], got['next'], got['ev']))
+            if errors:
+                fails.append('game: page errors: %s' % errors[:3])
+            browser.close()
+    finally:
+        proc.terminate()
+    return fails
+
+
+def plant_game_marks_any_symbol(src):
+    a = "ok = a.sym === Q.answer.sym && pairEq(a.value, Q.answer.value);"
+    assert src.count(a) == 1
+    return src.replace(a, "ok = pairEq(a.value, Q.answer.value);")
+
+
+def plant_game_marks_any_number(src):
+    a = "ok = a.sym === Q.answer.sym && pairEq(a.value, Q.answer.value);"
+    return src.replace(a, "ok = a.sym === Q.answer.sym;")
+
+
 CHECKS = {1: check_stage1, 2: check_stage2, 3: check_stage3, 4: check_stage4, 5: check_stage5, 6: check_stage6}
 
 
@@ -987,7 +1073,7 @@ def main():
     args = ap.parse_args()
     data = load_banks()
     banks = {int(k): v for k, v in data['banks'].items()}
-    fails = run(banks) + check_sessions(data) + check_shared()
+    fails = run(banks) + check_sessions(data) + check_shared() + check_game()
     print('bigger-bit: %s items (%s); every answer, slip, region and quadratic recomputed from the item\'s own numbers; '
           '25 seeds of every stage\'s session' % (sum(len(v) for v in banks.values()), ', '.join('%d: %d' % (k, len(v)) for k, v in banks.items())))
     ok = True
@@ -998,6 +1084,11 @@ def main():
             hit = CHECKS[stage](b[stage])
             ok = ok and bool(hit)
             print('  self-test %-46s %s' % (what, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
+    if not args.no_selftest:
+        for plant in (plant_game_marks_any_symbol, plant_game_marks_any_number):
+            hit = check_game(plant, quick=True)
+            ok = ok and bool(hit)
+            print('  self-test %-46s %s' % (plant.__name__, ('caught: ' + hit[0][:90]) if hit else '*** MISSED ***'))
     for f in fails:
         print('FAIL  ' + f)
     if not ok:

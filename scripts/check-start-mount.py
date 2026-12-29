@@ -52,7 +52,7 @@ CONTAINERS = {
     "proportion-blaster": "#menu", "quadratic-factoriser": "#startScreen", "scale-factor-scaling": "#menu",
     "screening-room": "#startScreen", "sequence-solver": "#menu", "seven-bridges": "#startScreen",
     "shape-shifter": "#startScreen", "simultaneous-solver": "#menu", "six-sevens-bruv": "#menu",
-    "i-found-a-mark": "#menu", "y-so-steep": "#menu", "maffs-it-then-plot-it-bruv": "#menu", "whose-side-are-you-on": "#menu", "who-ate-all-the-pies": "#menu", "its-on-sale": "#menu", "as-you-can-see": "#menu", "possibly-maybe": "#menu", "cast-away": "#menu", "its-a-sine": "#menu", "maffscards": "#menu", "i-dropped-my-ice-cream": "#menu", "lend-me-a-fiver": "#menu", "52dle": "#menu", "sums-in-disguise": "#menu", "some-thingies": "#menu", "its-just-base-60-bruv": "#menu", "d-by-dx-why": "#menu", "3-gon-line-up": "#menu", "venn-diagrams-again": "#menu", "split-it": "#menuScreen", "bracket-factor": "#menu", "squared-squirrel": "#menu", "spot-the-error": "#startScreen", "spot-the-muppet": "#startScreen",
+    "i-found-a-mark": "#menu", "y-so-steep": "#menu", "maffs-it-then-plot-it-bruv": "#menu", "whose-side-are-you-on": "#menu", "who-ate-all-the-pies": "#menu", "its-on-sale": "#menu", "as-you-can-see": "#menu", "possibly-maybe": "#menu", "cast-away": "#menu", "its-a-sine": "#menu", "maffscards": "#menu", "i-dropped-my-ice-cream": "#menu", "bigger-bit": "#menu", "lend-me-a-fiver": "#menu", "52dle": "#menu", "sums-in-disguise": "#menu", "some-thingies": "#menu", "its-just-base-60-bruv": "#menu", "d-by-dx-why": "#menu", "3-gon-line-up": "#menu", "venn-diagrams-again": "#menu", "split-it": "#menuScreen", "bracket-factor": "#menu", "squared-squirrel": "#menu", "spot-the-error": "#startScreen", "spot-the-muppet": "#startScreen",
     "standard-form-blitz": "#menu", "stat-attack": "#menuScreen", "surd-simplifier": "#menu",
     "suvat": "#startScreen", "take-a-walk": "#menu", "tax-theft": "#diffScreen",
     "terrible-advice": "#startScreen", "test-the-claim": "#menuScreen", "the-perfect-prank": "#scrBrief",
@@ -74,6 +74,7 @@ START_STEPS = {
     "test-the-claim": [".mode-btn", "#tailPills .pill", "#sigPills .pill", "#startBtn"],
     "trig-worms": ["#startScreen .btn-primary"],
     "bracket-factor": ["#stageList .stage-btn"],     # contract HC-FACTOR, 27 Oct 2026: a round is chosen from the menu
+    "bigger-bit": ["#stageList .stage-btn"],     # contract BIGGER-BIT, 29 Dec 2026: a stage is chosen from the menu
     "whose-side-are-you-on": ["#stageList .stage-btn"],     # contract WHOSE-SIDE, 5 Nov 2026: a stage is chosen from the menu
     "y-so-steep": ["#stageListF .stage-btn"],
     "maffs-it-then-plot-it-bruv": ["#stageList .stage-btn"],     # contract MAFFS-IT-PLOT-IT, 22 Dec 2026: a stage is chosen from the menu
