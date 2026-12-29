@@ -2596,9 +2596,14 @@
    }
   },
   "games/bigger-bit/index.html": {
-   "need": 331,
-   "need_aa": 416,
+   "need": 415,
+   "need_aa": 523,
    "thresholds": [
+    [
+     "height",
+     "ge",
+     600.0
+    ],
     [
      "height",
      "le",
@@ -2608,6 +2613,21 @@
      "height",
      "le",
      620.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     900.0
     ],
     [
      "width",
@@ -2635,11 +2655,12 @@
     "widths": [
      1280,
      1366,
-     1920,
-     2560
+     1600,
+     1669
     ],
     "heights": [
-     720
+     720,
+     801
     ],
     "seeds": [
      1,
@@ -2653,14 +2674,14 @@
      null
     ],
     "variants": [],
-    "sessions": 12,
-    "questions": 96,
-    "answers": 96,
-    "wrong_answers": 96,
+    "sessions": 24,
+    "questions": 192,
+    "answers": 192,
+    "wrong_answers": 192,
     "tallest": {
      "what": "Next after an answer",
      "question": 5,
-     "seed": 1,
+     "seed": 3,
      "window": [
       1280,
       720
@@ -2670,10 +2691,10 @@
      "start": null
     },
     "aa": {
-     "sessions": 12,
-     "questions": 96,
-     "answers": 96,
-     "wrong_answers": 96,
+     "sessions": 24,
+     "questions": 192,
+     "answers": 192,
+     "wrong_answers": 192,
      "tallest": {
       "what": "Next after an answer",
       "question": 3,

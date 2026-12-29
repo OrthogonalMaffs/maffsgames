@@ -253,7 +253,8 @@
       el: root, svg: s,
       get: build,
       state: function () { return { mode: mode, step: step, ends: state.ends.map(function (e) { return { v: e.v, strict: e.strict }; }), dir: state.dir, selected: state.selected, complete: complete(), disabled: state.disabled, window: [min, max] }; },
-      set: setIneq, clear: clear,
+      // set(ineq, { endsOnly: true }) shows a one-ended inequality's circle alone, with no bar or arrow yet (a worked example's step)
+      set: function (q, o) { setIneq(q); if (o && o.endsOnly && state.ends.length === 1) { state.dir = null; render(); } }, clear: clear,
       disable: function (on) { state.disabled = !!on; render(); },
       destroy: function () { if (root.parentNode) root.parentNode.removeChild(root); }
     };
