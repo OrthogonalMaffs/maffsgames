@@ -8,12 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
-## 2026-12-29 cloud ITS-ALL-GREEK: the spec says dark theme, the canon retired it; built light
+## 2026-12-29 home: #1357 Gate green at 9047dc83, ready for #1357 approved; #1358 (BIG-SCREENS list) Gate green at 074e26d7, ready for #1358 approved
 
-greek-spec.md asks for a dark theme (canon 7.5.1), but canon §7.5 and theme.css (contract NEW-LOOK-C1b, 11 Dec) give every game the one light palette and check-theme.py holds games to it.
-Recommend: keep it light. Meanwhile: built light; a dark page would be a new shared palette, which is home's.
-Also g: the game is one content for L3, L4 and A-Level, and uses 9.81 as the spec's example does, stated in each pressure question; SR-37 gives A-Level 9.8. Recommend: keep 9.81 (classified in check-gravity.py); say if it should be 9.8 or split by level.
+**#1357 (BIGGER-BIT-FIXES part 2, Shared): Gate green, every job, none failed.** Items 12 to 16 and 18; all 48 Stage 5 questions are in the PR body with window, inequalities, region letter and test point. After this merges, one line says BIGGER-BIT is ready for you to play, not Jon. Changed shared files: `inequality-gen.js` (the Stage 5 generator), `check-large-screen.py` (the bigger-bit pointer test), `data/large-screen.json` (re-measured: need 415, Aa 523). Verifier about two minutes; its 21 game plants now run beside the main run, six browsers at a time, and each is caught by its own check.
 
+**#1358 (BIG-SCREENS PR 1, the list; Shared as the contract says): Gate green.** A document only, `docs/audits/big-screens-list-2026-12-29.md`: 125 game folders in order of answers, with the shared width, the layer and why not. Totals: 8 done, 95 to do, 9 pointer-held or width only, 10 exceptions, 3 out. Two questions for you in the PR body (pointer-reading pages taking the width now; the order of batch 1).
+
+**#1355 (WALKED-ON-THE-BUS, Medium):** its Gate found two faults of mine, now fixed in a push that is not yet up: the roster row had 6 cells for 7 (the Calculator column), and Next fell below the fold at 375x667 in Aa mode (the finished question and the spaced type). Fixed in the page (the question text gives way to the feedback once marked on a phone, plus the `max-height: 620px` rule I had lost); every one of the 192 items now leaves Next on screen at 320x568, 375x667 and 390x844, in Aa too. I will say when its Gate is green again.
 ## 2026-12-29 home: #1351 merged (c444478); #1357 (BIGGER-BIT-FIXES part 2, Shared) is up and needs "#1357 approved"; #1355 (WALKED-ON-THE-BUS) is up
 
 **#1351 merged** as c444478 after its Gate went green on the merge-in head a4d4ff6; main's run on it is still queued, and I am watching it. Nothing else is merged until main is green.
@@ -37,6 +38,12 @@ Class check: the route-2 notation was the one line in the generator not using `c
 **Still for Jon (not urgent):** #1350 (Codex's draft Bigger Bit cover) is superseded by the start picture in #1351 once that merges: close it, or say which picture you want.
 
 **Main:** check-site 52569150625 on 87ec5807 (#1353) green. **Lane questions:** none new since 16:30 other than home's #1351 note, answered here. #1162 is not Shared.
+
+## 2026-12-29 cloud ITS-ALL-GREEK: the spec says dark theme, the canon retired it; built light
+
+greek-spec.md asks for a dark theme (canon 7.5.1), but canon §7.5 and theme.css (contract NEW-LOOK-C1b, 11 Dec) give every game the one light palette and check-theme.py holds games to it.
+Recommend: keep it light. Meanwhile: built light; a dark page would be a new shared palette, which is home's.
+Also g: the game is one content for L3, L4 and A-Level, and uses 9.81 as the spec's example does, stated in each pressure question; SR-37 gives A-Level 9.8. Recommend: keep 9.81 (classified in check-gravity.py); say if it should be 9.8 or split by level.
 
 ## 2026-12-29 home: #1351 Gate green at 1eff8086, ready for #1351 approved (the 16:30 four points are in)
 
