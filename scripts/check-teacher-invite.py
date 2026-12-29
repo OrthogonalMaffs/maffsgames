@@ -95,7 +95,7 @@ RESULTS = {
     "cast-away": "results",
     "its-a-sine": "results",
     "i-dropped-my-ice-cream": "results",
-    "lend-me-a-fiver": "results", "bigger-bit": "results",
+    "lend-me-a-fiver": "results", "bigger-bit": "results", "rtfq": "results",
     "sums-in-disguise": "results",
     "some-thingies": "results",
     "its-just-base-60-bruv": "results",

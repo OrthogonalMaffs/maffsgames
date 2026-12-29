@@ -1,4 +1,4 @@
-/* RTFQ: Read The Full Question: the question bank (docs/queue/rtfq-spec.md, PR 1; 29 Dec 2026).
+/* RTFQ: Read The Full Question: the question bank (docs/history/contracts/2026-12-29-rtfq.md, PR 1; 29 Dec 2026).
  *
  * One module, no DOM, fixed seed. scripts/verify-rtfq.py recomputes every right and misread answer from the numbers
  * PRINTED in the item's own question, with separate code.
@@ -43,6 +43,8 @@
   function shuffle(r, a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
   function frac(n, d) { var g = gcd(n, d); if (d < 0) g = -g; n /= g; d /= g; return d === 1 ? String(n) : n + '/' + d; }
+  // where a working ends on a fraction: as the answer is stored, so 10/15 is followed by 2/3
+  function ends(n, d) { var s = n + '/' + d; return frac(n, d) === s ? s : s + ' = ' + frac(n, d); }
   // a decimal without floating-point tails
   function dec(x) { return String(Math.round(x * 1e6) / 1e6); }
   // money from pence: £12, £6.95
@@ -227,7 +229,7 @@
         function (v) { return 'A pot has [[' + v.a + ' yellow]], [[' + v.b + ' purple]] and ' + v.c + ' pink pegs. One is taken [[at random]]. What is the probability that it is [[not]] yellow?'; }
       ],
       right: function (v) { return frac(v.b + v.c, v.a + v.b + v.c); }, wrong: function (v) { return frac(v.a, v.a + v.b + v.c); },
-      working: function (v) { var t = v.a + v.b + v.c; return [v.b + ' + ' + v.c + ' = ' + (v.b + v.c), v.a + ' + ' + v.b + ' + ' + v.c + ' = ' + t, 'Probability = ' + (v.b + v.c) + '/' + t]; },
+      working: function (v) { var t = v.a + v.b + v.c; return [v.b + ' + ' + v.c + ' = ' + (v.b + v.c), v.a + ' + ' + v.b + ' + ' + v.c + ' = ' + t, 'Probability = ' + ends(v.b + v.c, t)]; },
       student: function (v) { var t = v.a + v.b + v.c; return [v.a + ' + ' + v.b + ' + ' + v.c + ' = ' + t, 'Probability = ' + v.a + '/' + t]; },
       says: function (v) { return 'That is the chance of the colour or kind named. The question says NOT.'; },
       why: 'Count everything except the one named, over the total.' },
@@ -248,7 +250,7 @@
       ],
       right: function (v) { var top = v.n1 * v.d2 + v.n2 * v.d1, bot = v.d1 * v.d2; return frac(bot - top, bot); },
       wrong: function (v) { return frac(v.n1 * v.d2 + v.n2 * v.d1, v.d1 * v.d2); },
-      working: function (v) { var top = v.n1 * v.d2 + v.n2 * v.d1, bot = v.d1 * v.d2; return [v.n1 + '/' + v.d1 + ' + ' + v.n2 + '/' + v.d2 + ' = ' + top + '/' + bot, '1 − ' + top + '/' + bot + ' = ' + (bot - top) + '/' + bot]; },
+      working: function (v) { var top = v.n1 * v.d2 + v.n2 * v.d1, bot = v.d1 * v.d2; return [v.n1 + '/' + v.d1 + ' + ' + v.n2 + '/' + v.d2 + ' = ' + top + '/' + bot, '1 − ' + top + '/' + bot + ' = ' + ends(bot - top, bot)]; },
       student: function (v) { var top = v.n1 * v.d2 + v.n2 * v.d1, bot = v.d1 * v.d2; return [v.n1 + '/' + v.d1 + ' + ' + v.n2 + '/' + v.d2 + ' = ' + top + '/' + bot]; },
       says: function (v) { return 'That is the part used. The question asks what IS LEFT.'; },
       why: 'Add the two parts, then take them from one whole.' },
@@ -365,9 +367,9 @@
       text: [
         function (v) { return 'A [[club]] [[grows]] [[from ' + v.a + ' members]] to [[' + v.b + ' members]]. Find the [[percentage]] change.'; },
         function (v) { return 'The [[crowd]] at a match [[rises]] [[from ' + v.a + ']] to [[' + v.b + ']]. Find the [[percentage]] change.'; },
-        function (v) { return 'The [[price]] of a season pass [[falls]] [[from £' + v.a + ']] to [[£' + v.b + ']]. Find the [[percentage]] change.'; },
+        function (v) { return 'The [[price]] of a season pass [[falls]] [[from £' + v.a + ']] to [[£' + v.b + ']]. Find the [[percentage]] decrease.'; },
         function (v) { return 'A [[plant]] [[grows]] [[from ' + v.a + ' mm]] to [[' + v.b + ' mm]]. Find the [[percentage]] change.'; },
-        function (v) { return 'A [[shop]] sees weekly sales [[fall]] [[from ' + v.a + ']] to [[' + v.b + ']]. Find the [[percentage]] change.'; },
+        function (v) { return 'A [[shop]] sees weekly sales [[fall]] [[from ' + v.a + ']] to [[' + v.b + ']]. Find the [[percentage]] decrease.'; },
         function (v) { return 'A [[video]] [[climbs]] [[from ' + v.a + ' views]] to [[' + v.b + ' views]]. Find the [[percentage]] change.'; }
       ],
       right: function (v) { return dec(Math.abs(v.b - v.a) * 100 / v.a); }, wrong: function (v) { return dec(Math.abs(v.b - v.a) * 100 / v.b); },

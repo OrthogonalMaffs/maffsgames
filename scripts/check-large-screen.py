@@ -157,6 +157,8 @@ MIGRATED = [
     "games/maffs-it-then-plot-it-bruv/index.html",
     # Contract BIGGER-BIT (29 Dec 2026): a new game joins the layer in the PR that adds it (canon 7.5.9).
     "games/bigger-bit/index.html",
+    # Contract RTFQ (29 Dec 2026).
+    "games/rtfq/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -597,6 +599,14 @@ ROUTES = {
         "controls": "#tickBtn, #track .num, #oe button",
         "next": "#nextBtn",
         "done": "document.getElementById('results').classList.contains('active')",
+    },
+    # Every question is two steps and one question_answered, so a marked step is read from the page's state; all four
+    # stages are played (contract RTFQ, 29 Dec 2026).
+    "games/rtfq/index.html": {
+        "starts": ["RTFQ.ui.start(%d)" % n for n in (1, 2, 3, 4)],
+        "answer": "RTFQ.ui.answer(i === 0);",
+        "marked": "RTFQ.ui.state() === 'marked'",
+        "done": "RTFQ.ui.state() === 'done'",
     },
     # A card game: no question_answered, no option group (phone-fit's unmeasurable list says the same).
     "games/maffscards/index.html": {

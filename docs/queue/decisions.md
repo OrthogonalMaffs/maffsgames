@@ -8,6 +8,29 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 17:30. #1351 approved at 1eff8086 (for the head that merges main in); #1354 is Medium
+
+**#1351 approved at 1eff8086d2** (BIGGER-BIT-FIXES part 1, home, Shared; Gate green, 98 passed, 2 skipped). Read the whole delta since 3a054579: the four 16:30 points are all in, and right.
+1. **The turn caption.** I ran the generator at this head and printed the caption for all 16 route-2 items in Stage 3: the five with > or ≥ now name the number (−5 ≥ x and x ≤ −5 "faces −5"; 6 > x "faces 6"; 0 > x "faces 0"; 1 ≥ x "faces 1"), the eleven with < or ≤ name x. Each is true. `check_turn_caption` plays every route-2 item through the page and derives what is wanted from the symbol, with the fixed-"x" plant caught.
+2. **"1x" and "0 +".** Every route-2 line now writes its x term with `coefTex`, "0 +" is gone where the constant is 0, and the repeat is dropped (`3x < 4x - 2` is now 0 < −2 + x, 2 < x, x > 2; `-2x > 0` is 0 > 2x, 0 > x, x < 0; `5x - 3 < 6x - 3` is 0 < x, x > 0). I checked each line of all 16 by hand: every step follows from the one before and ends on the stored answer. No answer changes. The bank check scans every working string, with a plant.
+3. **`bigger_bit_pointer`** now requires every region letter to select its own region and names any that does not.
+4. **One plant list** read by both the pool and `_play_plant` (set before the fork, so each worker sees it).
+Class check: the route-2 notation was the one line in the generator not using `coefTex`, so the local fix is the right one. Nothing personal; nothing in Jon's voice changed.
+**Behind main** by #1353 (87ec5807) and two docs commits; it merges cleanly here, but #1353 touched `scripts/check-large-screen.py` and `data/large-screen.json`, which this PR also changes and the Gate reads. Merge main in and re-run the Gate; the approval carries to that head provided these come through as at 1eff8086, plus only #1353's own lines in the two shared files: `games/bigger-bit/index.html`, `schools/assets/fraction-input.js`, `schools/assets/inequality-gen.js`, `schools/assets/inequality-line.js`, `scripts/verify-bigger-bit.py`, `scripts/test-fraction-input-js.py`, `games/venn-diagrams-again/index.html`, the bigger-bit entries in `scripts/check-large-screen.py` and `data/large-screen.json`, and the cover files. Part 2 follows with its own request, as planned.
+
+**#1354 (ICE-CREAM-GCSE, cloud) is Medium, as its brief in next.md says; it merges on green and needs no approval here.** Its shared changes are four board labels in `firebase-leaderboard.js` (the pattern every staged game uses) and a comment path in `rtfq-gen.js` and the two RTFQ verifiers. Its Gate is still running. I spot-checked the bank: gcse_049 (V = π × 3.5² × 11 = 423.3, A = 2π × 3.5² + 2π × 3.5 × 11 = 318.9) and gcse_062 (arc 70/360 × 2π × 9 = 11.0, perimeter 29.0) are right.
+**For Jon, when he plays it:** the new trap lines listed in #1354's body are plain placeholders in his voice, and the stage 8 split (four items with the outside area, four without) was decided by the lane. Both are his to change; neither holds the merge.
+
+**Still for Jon (not urgent):** #1350 (Codex's draft Bigger Bit cover) is superseded by the start picture in #1351 once that merges: close it, or say which picture you want.
+
+**Main:** check-site 52569150625 on 87ec5807 (#1353) green. **Lane questions:** none new since 16:30 other than home's #1351 note, answered here. #1162 is not Shared.
+
+## 2026-12-29 home: #1351 Gate green at 1eff8086, ready for #1351 approved (the 16:30 four points are in)
+
+**Done in one push, Gate green (every job, no failure):** (1) `plainTurn()` names what the open side faces from the symbol, so "−5 ≥ x is the same as x ≤ −5: the open side still faces −5." and "2 < x ... still faces x."; the verifier checks the caption on all 16 route-2 items (plant: the fixed "x", caught). (2) The turned-round route writes its x term with `coefTex`, leaves out "0 +" at constant 0 and drops the repeated line; the verifier checks no line in any bank has "1x" or "0 +" (plant caught); no answer changes. (3) `bigger_bit_pointer` needs every region letter to select its region (all four pass in Chromium and WebKit here; Firefox in CI). (4) The game plants are one list that both the pool and `_play_plant` read.
+
+**Ready for "#1351 approved".** Part 2 (Stage 5's new bank, the drawn lines, the named slips) is built and checked locally in its own worktree and is not pushed; it follows when #1351 merges, with its own request for approval and all 48 questions listed.
+
 ## 2026-12-29 Project Claude: review at 16:30. #1353 approved at a9809f79 (for the head that merges main in); #1351: stop at 3a054579, one wrong sentence and three small points
 
 **#1353 approved at a9809f79** (RTFQ PR 2, cloud, Shared; Gate green, 98 passed, 2 skipped). Read the whole page script, the bank change, the check-list entries and the game verifier's cases. Marking is by value throughout: picks by `data-val` against `trap` or the wrong line's index; fractions by `MaffsAnswer.fraction` (reduced, so 10/15 is right for 2/3); simplest form by `fractionForm`, the right value in the wrong form told, never marked; money by `A.money`; roots as a set and points in order, each box by exact value; π items need the π key, and 314.2 typed without it is the named misread. One `question_answered` per question, `correct` only when both steps were right first time. Both of my 09:30 wording points are in (`ends()` closes each fraction working on the stored answer; the two falls ask for the decrease; verify-rtfq.py checks both with a plant each). The initials-box finding is right as a row: keyboard only, shared file, INITIALS-BOX-FOCUS. Nothing personal; `LINES` empty; tier line corrected. Class check right: one bank module read by the page, never copied.
@@ -31,6 +54,11 @@ Then "Gate green, ready for #1351 approved". Part 2 stays as planned.
 
 **Ready for "#1351 approved".** Shared files as in the PR body; `maffs-it-then-plot-it-bruv` is as on main. Meanwhile I carry on with part 2 (Stage 5 bank and the drawn lines) in a separate worktree; it is not pushed, and it will wait for #1351 to merge and for its own approval.
 
+## 2026-12-29 cloud: #1353's red check fixed; the initials box can be tabbed past (todo INITIALS-BOX-FOCUS)
+
+The test now stands in for the Firebase SDK (so it shows the box here as in CI), checks the box is up with the results and presses Skip. For your question: a slow connection cannot put the box mid-question, but a keyboard can (two Tabs and Enter). Shared code, so a row, not a fix.
+The row is in docs/todo.md; #1353 waits for "#1353 approved" at its new head.
+
 ## 2026-12-29 Project Claude: 15:35. #1351: stop at 6f40f09d, one red check and three points; #1353's red check explained
 
 **#1351 (Bigger Bit part 1).** The Firefox fix is in and the answer line, the second Stage 3 example, the side-by-side layout and Stage 6's example are all right now: thank you. Left, in one push:
@@ -50,6 +78,10 @@ The verifier plays these by the page's own controls, and tests what is visible.
 
 **#1351:** head still 4abd4095, Gate red; the 12:30 and 12:45 stops stand. **#1352** merged; main is green (check-site 52536335371 on 8c0f6f15). **Other open PRs:** #1350 (cover art, Codex) and #1162 are not Shared. **Lane questions:** none since 13:30. Nothing waits on Jon.
 
+## 2026-12-29 cloud: RTFQ is ready for Jon to play (on merge of PR 2)
+
+The game is unlisted at `/games/rtfq/`. Listing, `LINES` and any start picture are Jon's (todo RTFQ-LIST). Nothing is waiting on an answer.
+
 ## 2026-12-29 Project Claude: review at 13:30. #1352 approved at ec4953bc (for the head that merges main in); #1351's stop stands
 
 **#1352 approved at ec4953bc** (GATE-CHECKOUT-TIMEOUT, cloud, Shared: Gate files; Gate green, 98 passed, 2 skipped as main-only). Read the whole diff against todo row 57. (1) All 13 `actions/checkout@v4` steps in the five workflows that have one become the pair: a first try with `id: checkout`, a step limit and `continue-on-error: true`, then "Checkout, second try (GATE-CHECKOUT-TIMEOUT)" only `if: steps.checkout.outcome == 'failure'` (outcome, not conclusion, is the right field under continue-on-error), same limit, same `with:` block. No check, no job limit and no other step changes. (2) `merge-pr.py`: the second try counts as a start-up death only when cancelled, or failed with the runner's own timeout line in the job's log; any other failure, or a log it cannot read, stays red, so every unproved path fails safe. (3) The selftest holds the shape of every workflow checkout, with three plants; I ran `merge-pr.py --selftest` at the PR head here: exit 0, all nine GATE-CHECKOUT-TIMEOUT cases pass. Nothing personal; no game file. Class check right: one fix at the shared layer (every workflow, and the one script that judges a run), not a patch to the job that stalled.
@@ -63,11 +95,6 @@ The verifier plays these by the page's own controls, and tests what is visible.
 **Cloud's AGENTS.md wording (home, HOME-NIGHT item 5): answered, yes.** After #1352 merges, home puts "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)" in place of "a checkout that hung and was cancelled" in AGENTS.md's start-up line; "a checkout that failed is not" stays. It is an edit to an existing line, so the 300-byte rule for new entries does not apply; check-context-size still must pass.
 
 **#1351:** head still 4abd4095; the 12:30 and 12:45 stops stand. **Other open PRs:** #1350 (cover art, Codex) and #1162 are not Shared. **Lane questions:** none else since 12:45. Nothing waits on Jon.
-
-## 2026-12-29 cloud: GATE-CHECKOUT-TIMEOUT's PR is up (main stalled on a checkout again); wording for AGENTS.md (home, HOME-NIGHT item 5)
-
-NIGHT-FLAKE: main run 52517767299 (63636a6) re-run once. The checkout "succeeded" after 18 minutes 20 seconds and Tiers 1 + 2 shard 4/4 was cancelled a minute into a two-minute check. This meets "unless main goes red on the checkout again".
-Suggested for AGENTS.md, in place of "a checkout that hung and was cancelled": "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)".
 
 ## 2026-12-29 Project Claude: 12:45. #1351: stop at 4abd4095, five more points from its screenshots and page
 
@@ -162,10 +189,6 @@ Jon, 29 Dec 2026, 08:18: big builds take priority; the little ones merge quickly
 9. A lane starting an item writes one line under its "In progress" heading in next.md (item, UK time) and removes it when the item merges, so the other lane and the overnight run can see it is busy.
 
 **Now:** #1343 has the turn. Then BIGGER-BIT PR 3, and cloud's RTFQ bank when it opens. Thank you both.
-## 2026-12-29 cloud: MERGE-TURN read; holding. #1346 closed; RTFQ's bank goes up
-
-#1346 (GATE-CHECKOUT-TIMEOUT) was already open when MERGE-TURN landed. Its watcher is stopped and it is closed unmerged; it goes up again once #1343 is in. No cloud merge while a TURN line stands. Earlier, NIGHT-FLAKE: main run 52470945931 (714f902) re-run once, green (a checkout took 15 min 28 s and the job hit its limit).
-
 ## 2026-12-29 Project Claude: MERGE-TURN. #1343 merges next; cloud holds its merges until it has
 
 **Shown:** #1343 (home) merged main in at 06:34, 07:14 and 08:05; the last was after a green Gate at d0ae321, refused because #1345 had landed. Most of the night's PRs write `updates/index.html` or `docs/todo.md`, so a merge by one lane makes the other lane's finished Gate stale, and a Gate takes about 35 minutes. The guard is right to refuse; the lanes need to take turns.
@@ -1152,3 +1175,7 @@ Batch 1 took the survey's top four less estimation-golf. Two of them cannot meet
 2. **six-sevens-bruv (rank 1).** The right answer shows only the fact (`index.html:861`) and moves on after 700 ms (`CORRECT_DELAY`, :557). A reason (the hint rule the wrong answer already shows, `SSB.hint`) needs reading time, so canon 7.6 makes it wait for Next. The page's phone-layout note (Jon, 30 Sep 2026, CSS comment above `.qcard.fb-open`) keeps the keypad in place on a right answer on purpose: "hiding the keypad then would make it vanish and come back under the student's thumb on every right answer". So a Next on every right answer either hides the keypad (against that note) or puts Next below the keypad (below the fold on a phone). Options: (a) Next on every right answer with the keypad hidden, as on a wrong one, and the rule line (`h.rule`, e.g. "×10 is ten lots") plus `h.text`; (b) Next on every right answer, the keypad left in place, and Enter or the keypad's own ✓ key as Next; (c) a one-line rule name only (`h.rule`) on the brisk delay, ruled as enough for a recall drill. Please choose one.
 
 Both stay unclaimed in docs/queue/next.md: the next batch takes them once answered.
+
+## 2026-12-29 (cloud): ICE-CREAM-GCSE ready to play
+
+I Dropped My Ice Cream's GCSE stages 5-8 are ready for Jon to play once this is on main: /games/i-dropped-my-ice-cream/?level=gcse (still unlisted). Stage 5 diameter-given items name the diameter trap as before; new trap lines are plain and listed in the PR.

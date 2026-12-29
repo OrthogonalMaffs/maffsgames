@@ -30,6 +30,7 @@ These have dedicated how-to sections, worked examples, tutorials, or reference t
 | Index Laws | `index-laws` | KaTeX how-to listing all 6 laws + in-game Quick Reference |
 | Integration Duel | `integration-duel` | KaTeX how-to rules list + in-game Quick Reference |
 | But They've Got a Bigger Bit! | `bigger-bit` | Start screen: what an inequality is and the four stages; each stage opens with a worked example shown step by step, and every right step names its reason (SR-36) | 2026-12-29 |
+| RTFQ: Read The Full Question | `rtfq` | Start screen: why the question is read twice, how a mark is won, and the four stages, each saying its two steps; each step names its job on screen, and a wrong step says what was missed |
 | Lend Me a Fiver? | `lend-me-a-fiver` | Start screen: the level picker with a mini rekenrek each, the stages in order, and a line telling an adult when the device has no voice; in play the Rekencorn says each question and a Show me button (teacher) lays out the answer |
 | Maffs It, Then Plot It, Bruv | `maffs-it-then-plot-it-bruv` | Start screen: the three steps in order (complete the table, plot the points, read the graph) and the four stages; each step names its job on screen, the plot step says how to place and take off a point, and a wrong step shows the named slip and the working |
 | Like Terms Collector | `like-terms-collector` | Motivational framing + 3 stage-preview cards (Fruit->Letters->Full) |
