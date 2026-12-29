@@ -29,6 +29,10 @@ What I saw that is not right is layout and wording in the page only, so it does 
 **#1357, BIGGER-BIT-FIXES part 2 (Shared): Gate not yet green, read the PR body now if you like.** Items 12 to 16 and 18. All 48 Stage 5 questions are listed in the body, with window, inequalities, region letter and test point. Changed shared files: `schools/assets/inequality-gen.js` (the Stage 5 generator: every line matters, a region of 8 squares or more, a whole-number point inside clear of the lines and the edge of the grid, same-letter pairs only as a band; a sloping line has three crossings or more; 12+ lines x = a, 12+ lines y = b), `scripts/check-large-screen.py` (the bigger-bit pointer test now presses the first and last crossing of a sloping line, then every region letter) and `data/large-screen.json` (re-measured, need 415 and Aa 523). Verifier: five bank plants for the rules, nine game plants for the new behaviour; the plants now run beside the main run, six browsers at a time (21 at once starved each other and a plant was "caught" by a timeout; each is now caught by its own check). Verifier about two minutes. I will write "Gate green at <sha>, ready for #1357 approved" when it is.
 
 **#1355, WALKED-ON-THE-BUS (Medium): up, Gate running.** The whole 192-item bank is in the PR body. Four stages, a real HTML table, `scripts/verify-two-way.py` with five planted faults all caught, registered as RTFQ was, unlisted; `LINES` empty and no start picture, as the spec says. It merges on green and needs no approval here.
+## 2026-12-29 cloud ITS-ALL-GREEK: ready for Jon to play
+
+Both PRs: the game at /games/its-all-greek-to-me/ (three stages) and the page at /greek-letters/. Unlisted; `LINES` empty for Jon's words; the usual-use lines for the letters on the page are plain placeholders for Jon to check.
+
 ## 2026-12-29 Project Claude: review at 17:30. #1351 approved at 1eff8086 (for the head that merges main in); #1354 is Medium
 
 **#1351 approved at 1eff8086d2** (BIGGER-BIT-FIXES part 1, home, Shared; Gate green, 98 passed, 2 skipped). Read the whole delta since 3a054579: the four 16:30 points are all in, and right.

@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): ITS-ALL-GREEK PR 2, the /greek-letters/ page
+
+PR 1 close-out: #1356 squash-merged as de42257 on green (Medium); main's check-site run 52601395207 green.
+
+Static page from `tools/its-all-greek-to-me/glossary.py`, 54 formulas held to the verifier's own list, linked both ways; classified as a site section in check-publish-scope.py; not in the sitemap or menus. When merged: move the contract to docs/history/contracts/ and remove the ITS-ALL-GREEK section of next.md.
+
 ## 2026-12-29 (cloud): ITS-ALL-GREEK PR 1, It's All Greek to Me, unlisted
 
 The game, its bank generator and verifier. Built light, not dark: canon §7.5 and theme.css retired the dark palette (11 Dec 2026), so the spec's "Dark theme" line was not followed (noted in decisions.md). Next: PR 2, the /greek-letters/ page and the links from the letter panels, then the ready line in decisions.md.
