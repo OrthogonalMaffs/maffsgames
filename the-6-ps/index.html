@@ -169,6 +169,15 @@
     .container { padding: 1rem 1rem 3.5rem; }   /* clear of the fixed 40 px footer */
     .card { padding: 1rem; }
   }
+  /* SIX-PS-SHORT-WRONG (Jon, 27 Oct 2026): on a short phone the wrong state's Next must be on the screen; the working is
+     never shortened. Spacing only: the figure is already scrolled off the top here, so shrinking it moved nothing. */
+  @media (max-width: 480px) and (max-height: 600px) {
+    .fb[data-verdict=wrong]{padding:.35rem .6rem;margin:.25rem 0}
+    .fb[data-verdict=wrong] .slip,.fb[data-verdict=wrong] .worked li,.fb[data-verdict=wrong] .answer-line{line-height:1.35;margin-top:.1rem;margin-bottom:.1rem}
+    .fb[data-verdict=wrong] .worked{margin-top:.1rem;margin-bottom:.1rem}
+    .fb[data-verdict=wrong] .katex{padding:0;line-height:1.2}
+    .fb[data-verdict=wrong] .next{margin-top:0}
+  }
 </style>
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="/schools/assets/mathtext.js"></script>
