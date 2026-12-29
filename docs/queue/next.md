@@ -9,11 +9,13 @@ A lane takes the first item for its lane and, in the same direct commit, moves i
 ## OVERNIGHT: work a cloud session may do while no one is awake (kept by Project Claude; Jon, 22 Dec 2026, 11:20)
 
 A scheduled cloud session ("MaffsGames overnight lane", 00:41 and 03:41 UK, from 23 Dec 2026) works down this list. A daytime lane may take these too; whoever starts an item first owns it.
-Order: 1 FEEDBACK-TEACHES (next batch of 4, then another; Project Claude, 28 Dec 2026); 2 EXIT-CONTROL (next batch); 3 SCREEN-READER step 2 (next batch of 5-8 games off scripts/screen-reader-warn.json, the pages failing (b) or (c) first; no batch that needs the 45 draft diagram labels, which wait for Project Claude's review). BACK-LINK-CLASS is merged (#1275); ANALYTICS-FIELDS and QUESTION-ID-BUILD have nothing left that a night run can build (27 Dec 2026).
-Rules: Small or Medium items only, from this list only. A batch item (FEEDBACK-TEACHES, EXIT-CONTROL, SCREEN-READER, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
+Order: 1 FEEDBACK-TEACHES (next batch of 8, one PR; Project Claude, 29 Dec 2026); 2 EXIT-CONTROL (next batch); 3 SCREEN-READER step 2 (next batch of 5-8 games off scripts/screen-reader-warn.json, the pages failing (b) or (c) first; no batch that needs the 45 draft diagram labels, which wait for Project Claude's review). BACK-LINK-CLASS is merged (#1275); ANALYTICS-FIELDS and QUESTION-ID-BUILD have nothing left that a night run can build (27 Dec 2026).
+First (Jon, 29 Dec 2026): if a cloud session is already working, the run stops at once; the test is in the scheduled task. BIG-FIRST (decisions.md, 29 Dec) binds the run: no small PR merges while a big one is open. Rules: Small or Medium items only, from this list only. A batch item (FEEDBACK-TEACHES, EXIT-CONTROL, SCREEN-READER, ANALYTICS-FIELDS, QUESTION-ID-BUILD, AA-COMPACT) is claimed per batch, as EXIT-CONTROL's item says, and claimed slugs are skipped. Skip an item that has an open PR, a claude/ branch for it pushed in the last 24 hours, or a line under "In progress". Never a Shared item, nothing that needs Jon (listing or unlisting, wording in his voice, sign-ins, deploys, art he has not approved, data, money). A STOP IF, a decisions.md stop or the same failure after two fixes: write decisions.md, leave the branch, take the next item. Merge only with merge-pr.py --watch in the foreground; resolve a red main before new work. Each finished item leaves this list (the batch items stay until done) and gets its todo row trimmed as AGENTS.md says. End every run with one docs/handover/cloud.md entry: what merged, what stopped and why, the Record line.
 
 
 ## In progress (home)
+
+- BIGGER-BIT PR 2, #1343 (29 Dec 2026)
 
 
 
@@ -98,61 +100,13 @@ What: docs/todo.md row ANALYTICS-FIELDS. Jon ruled (14 Dec 2026): the rule wins:
 
 What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026-12-04.md §5. Jon approved (14 Dec 2026). First PR: the 12 high-volume pages (§5.2). A call-site id where the page already holds an item id; a marked stem (data-maffs-stem) read by analytics.js where not. Each game comes off scripts/question-id-warn.json. No new field beyond question_id (the privacy page already lists "which question was asked"). Then the rest in batches as later items.
 
+## CLOUD ORDER (Project Claude, 29 Dec 2026, 08:20; replaces every "after ..." in the cloud items below until 3 Jan)
+
+1 RTFQ PR 1 (the bank); 2 GATE-CHECKOUT-TIMEOUT, its PR opened only once #1343 has merged; 3 FEEDBACK-TEACHES batches while a PR waits; 4 RTFQ PR 2; 5 ICE-CREAM-GCSE; 6 ITS-ALL-GREEK; 7 NUMBER-TOPUPS; 8 KEYPAD-LAST; 9 SCREEN-READER and EXIT-CONTROL. New games first: they are what has to be finished by 3 Jan. SCREEN-READER keeps for January.
+
 ## In progress (cloud)
 
 
-
-## ESTIMATION-GOLF-40: a reason after every swing, then 40 questions at Starter, Foundation and GCSE (lane: cloud; tier: Medium; after TEST-ASSETS-CDN-GAP, before SCREEN-READER; Project Claude, 28 Dec 2026)
-
-Why: 863 questions answered here since 1 Sep 2026, but Foundation and GCSE have 9 questions each and a round is 9 holes, so every round is the same nine. Jon said yes on 28 Dec 2026, 11:45. Everything is in `docs/queue/estimation-golf-bank.json.txt`. Two PRs, please, one after the other.
-
-**PR 1, the reason.** The result panel says how far off the answer was, never why (docs/todo.md WRONG-PAUSE-REASONS; SR-36).
-- Swap eight Starter questions that are general knowledge, not maths (teeth, spider legs, continents and so on), for the estimates under `replace`, matched by `old_q` (Jon, 28 Dec 2026, 11:51; it answers finding r-005's eight, so say so there; its unit facts stay open).
-- Give each of the other 48 existing items a `why`, from `why_for_existing` (matched by level and `q`). Their question, key, unit and hint do not change. Show the `why` in the result panel under the actual answer, after every swing, right or wrong.
-- The scoring, the strokes and the logging do not change. The result, with its `why`, is what a screen reader hears after a swing.
-- Next stays above the fold on a phone, normal and Aa. If the panel is too tall, put "Your answer" and "Actual answer" on one line first; if that does not do it, write decisions.md with the measurements.
-
-**PR 2, the bank.** Add the 82 items under `new`: Starter (year6) 20 to 40, Foundation (ks3) 9 to 40, GCSE 9 to 40. Copy them by script, never by hand.
-- Each asks for an estimate that can be done in the head. Its `why` gives one method, then the exact sum. Every method lands within 5% of the answer, so a student who rounds sensibly scores a Birdie or better and logs as correct. That is finding s1-001's complaint, met for the new items; the start screen's "there is no set method" stays true.
-- verify-estimation-golf.py recomputes every new key from the numbers in its question, and checks the method in its `why`: its arithmetic holds, and it scores 3 strokes or fewer. Plant a wrong key and a method that is 8% out.
-- Facts used as given numbers, with where each was checked on 28 Dec 2026 (put this table in the verifier's notes): Elizabeth Tower 96 m, 334 steps to the bell (parliament.uk); Angel of the North, wings 54 m (gateshead.gov.uk); Ben Nevis 1,345 m, Scafell Pike 978 m, Yr Wyddfa 1,085 m (Ordnance Survey county tops); Eiffel Tower 330 m, Blackpool Tower 158 m (theblackpooltower.com); London Eye, 32 capsules, up to 25 people each, wheel 120 m across (londoneye.com); Channel Tunnel 50.5 km (leshuttle.com, getlinkgroup.com); football goal 7.32 m by 2.44 m (thefa.com, Law 1); GBP 1 coin 8.75 g, 2.8 mm thick (royalmint.com); Moon 384,400 km on average (nasa.gov, rmg.co.uk).
-- Update COUNTS, the roster's Description (40 at Starter, Foundation and GCSE; 9 at A-Level and Level 4) and the /updates/ line. LEDGER-B4-ESTIMATION-GOLF keeps A-Level and Level 4 as still owed; this game leaves WRONG-PAUSE-REASONS.
-- This PR deletes `docs/queue/estimation-golf-bank.json.txt`.
-
-Limits: apart from the eight swapped, no existing question or key changes. Findings r-003, r-004, the rest of r-005 and s1-007 stay open and are Jon's. The leaderboard stays held.
-Done when: both PRs are merged, Starter, Foundation and GCSE have 40 each, every item has a `why`, and the bank file is gone.
-
-## STAT-ATTACK-40: 28 new tables a level, 12 to 40 (lane: cloud; tier: Medium; after ESTIMATION-GOLF-40, before CLOUD-RULED; Project Claude, 28 Dec 2026)
-
-What: add the 84 tables in `docs/queue/stat-attack-bank.json.txt` to Stat Attack (`gcse` G13 to G40, `core` CM13 to CM40, `level4` L4_13 to L4_40), by script and not retyped. They are in the page's own shape. All 84 pass verify-stat-attack.py's check_bank; I also proved every new wrong interpretation false from its own table.
-- In 28 of them the modal class and the median class differ, on purpose: in most of the old tables they are the same, so a student could give one answer twice. Add that count to the verifier as a floor.
-- A run stays 6 tables, drawn without repeats. Add a length choice only if the page already has the control.
-- Verifier: 40 a level required; every new item played through the page as the old ones are; the widest new table (six classes, "hours of sleep") fits a 320 px phone.
-- Roster count (120 scenarios, 40 a level), canon's count line, the /updates/ line, and todo row LEDGER-B4-STAT-ATTACK closed.
-- This PR deletes the bank file.
-Limits: no old table changes in this PR. GCSE's standard deviation steps go in the next item, STAT-ATTACK-GCSE, not here.
-Done when: merged, main green, 40 at each level.
-
-## STAT-ATTACK-GCSE: the GCSE level stops at the mean (lane: cloud; tier: Medium; straight after STAT-ATTACK-40; Project Claude, 28 Dec 2026)
-
-What: standard deviation is not in the DfE GCSE Maths content (data/dfe-gcse-parts.json never names it; S4's spread is range and quartiles). Jon, 28 Dec 2026, 18:18: GCSE stops at the mean ("yes please").
-- GCSE only, the steps become five: 1 modal class, 2 median class, 3 the midpoint column, 4 the fx column, 5 the estimated mean, then the worked solution. Steps 3 and 4 are today's `renderSD_midpoints` and `renderSD_fx`, moved before the mean: they are how a student finds it, and today they come after it. Gone at GCSE: x², fx², variance and standard deviation, and their table columns.
-- Labels: "Question 1 of 5" to "Question 5 of 5" at GCSE; no "Step A" or "Step B" there. Core and Level 4 keep their order, labels and steps exactly.
-- The step list comes from one place per level, not from level checks spread through the render functions. Every GCSE slip costs 5 (`G_COST_Q`), never the SD step's 10.
-- The worked solution at GCSE shows Σfx ÷ Σf with its numbers and the mean, and no standard deviation.
-- G1 to G12 closing lines: keep the mean, cut everything from "with a standard deviation" on, end with a full stop ("The mean exam score is 46.4."). This also settles finding stat-attack-s1-010. G13 to G40 already say only the mean.
-- Student-facing words: the start screen's two lines (:209, :213) are true of all levels, or change with the level picked; the meta, og and data/games.json descriptions say standard deviation is for Core and Level 4; the Method Reference shows no SD formula at GCSE.
-- The `gcse` leaderboard stays: a table is still worth 100 and a run is still 6 tables.
-- Verifier: plays every GCSE table through the five steps to Next; fails if "standard deviation", "variance" or σ appears anywhere at GCSE; Core and Level 4 checks unchanged. Plants: a GCSE closing line with an SD put back; the mean asked before the fx column.
-- Roster row and an /updates/ line: "Stat Attack's GCSE level now stops at the estimated mean, because standard deviation isn't in GCSE Maths."
-Done when: merged and main green.
-
-## CLOUD-RULED: three jobs Jon has already ruled (lane: cloud; tier: Medium; after STAT-ATTACK-GCSE, taken in turn with SCREEN-READER batches; one PR each; Project Claude, 28 Dec 2026)
-
-Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
-1. **EXPECTATION-EXACT.** Jon, 29 Sep 2026: exact everywhere. `formatPNum` still has 5 mentions in games/expectation-station/index.html. Retire it, so 0.50 reads 0.5. No value, key or marking changes; the verifier plays every scenario before and after.
-2. **BOOLEAN-BLITZ-LENGTH.** Jon, 9 Nov 2026: a start-screen choice of 10, 20 or all 42 questions, a leaderboard for each length (SR-22). If the boards need a Firebase rules change, build the rest, write decisions.md and leave the deploy to Jon.
-3. **SIX-PS-SHORT-WRONG.** Jon, 27 Oct 2026: on a short screen, after a wrong answer, shrink or hide the figure so that Next fits; the working is never shortened. Entries leave KNOWN_FAILURES as they pass; that list only shrinks.
 
 ## GATE-CHECKOUT-TIMEOUT: a slow checkout is stopped and retried, not left to eat the job (lane: cloud; tier: Shared, Gate files; straight after CLOUD-RULED's BOOLEAN-BLITZ-LENGTH, before RTFQ; Project Claude, 29 Dec 2026)
 
