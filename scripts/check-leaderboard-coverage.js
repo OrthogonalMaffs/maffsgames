@@ -205,6 +205,7 @@ const LEVEL_OVERRIDES = {
   'take-a-walk':          [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = mode: one board per stage, stage-1..stage-4 (contract TAKE-A-WALK, 23 Oct 2026)"],
   'squared-squirrel':     [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board = mode: one board per stage, stage-1..stage-5 (contract FOOTBALL-PITCHES, 23 Oct 2026)"],
   'bracket-factor':            [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'], "board = boardOf(stage): one board per round, stage-1..stage-5; round 6 submits nothing (its key needs a label in firebase-leaderboard.js; contract HC-FACTOR, 27 Oct 2026)"],
+  'bigger-bit': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board per stage, stage-1..stage-4 (contract BIGGER-BIT, 29 Dec 2026; stages 5 and 6 follow)"],
   'whose-side-are-you-on': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = 'stage-' + stage: one board per stage, stage-1..stage-4 (contract WHOSE-SIDE, 5 Nov 2026)"],
   'maffs-it-then-plot-it-bruv': [['stage-1', 'stage-2', 'stage-3', 'stage-4'], "board = boardOf(stage): one board per stage, stage-1..stage-4 (contract MAFFS-IT-PLOT-IT, 22 Dec 2026)"],
   'y-so-steep':           [['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'], "board = boardOf(stage): one board per stage, stage-1..stage-6 (contract Y-SO-STEEP, 27 Oct 2026; stage-6 added by Y-SO-STEEP-FRACTIONS, 3 Dec 2026)"],
