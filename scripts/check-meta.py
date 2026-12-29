@@ -466,6 +466,64 @@ def page_errors(text, values):
 # ---------------------------------------------------------------------------
 # Each page's cards, by the class every card carries. A game appears in several portal sections: every copy is held.
 CARD_PAGES = {"index.html": "game-card", "essentials/index.html": "card"}
+
+# SEARCH-DEMAND: the portal's search also finds the escape rooms. The rooms' words are games.json's "rooms" (search_phrase,
+# topics, level) and the room's name is its card's heading on the hub; both are written into index.html between these
+# two lines by apply-meta.py, and held there by this check (data/games.json is not published, so the page carries them).
+ROOM_HITS_START = ('<!-- room-hits: written by scripts/apply-meta.py from data/games.json "rooms" and the hub\'s room names '
+                   '(SEARCH-DEMAND); the portal\'s search finds the escape rooms through these. Do not edit by hand. -->')
+ROOM_HITS_END = "<!-- /room-hits -->"
+ROOM_HITS_PAGE = "index.html"
+HUB_CARD = re.compile(r'<a class="room-card" href="([^"/]+)/"[^>]*>.*?<h3>(.*?)</h3>', re.S)
+
+
+def room_names(root):
+    """{slug: name} from the hub's room cards (the rooms' own headings)."""
+    text = (root / HUB).read_text(encoding="utf-8")
+    return {m.group(1): html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip() for m in HUB_CARD.finditer(text)}
+
+
+def room_hits_block(root):
+    """(the block, [errors]): one link per games.json room, its words in data-keywords, its name as the text."""
+    names, errs, items = room_names(root), [], []
+    for r in load(root).get("rooms", []):
+        slug = r.get("slug")
+        if slug not in names:
+            errs.append("games.json: room %s has no card with a heading on the hub, so the portal's search cannot name it" % slug)
+            continue
+        kw = KW_SEP.join(x for x in (r.get("search_phrase"), r.get("topics"), r.get("level")) if x)
+        items.append('    <li><a class="room-hit" href="escape-rooms/%s/" data-keywords="%s">%s</a></li>'
+                     % (slug, _esc(kw, True), _esc(names[slug], False)))
+    block = (ROOM_HITS_START + '\n<section class="room-results" id="roomResults" hidden>\n'
+             '  <h2 class="room-results-head">Escape rooms that match</h2>\n  <ul class="room-hit-list">\n'
+             + "\n".join(items) + '\n  </ul>\n</section>\n' + ROOM_HITS_END)
+    return block, errs
+
+
+def _room_hits_span(text):
+    a = text.find(ROOM_HITS_START)
+    b = text.find(ROOM_HITS_END, a + 1) if a != -1 else -1
+    return (a, b + len(ROOM_HITS_END)) if a != -1 and b != -1 else None
+
+
+def render_room_hits(text, root):
+    """The page with the room-hits block rewritten from games.json and the hub. Raises when the page has no block."""
+    block, errs = room_hits_block(root)
+    if errs:
+        raise ValueError("; ".join(errs))
+    span = _room_hits_span(text)
+    if not span:
+        raise ValueError("%s has no room-hits block (the start and end comments are missing)" % ROOM_HITS_PAGE)
+    return text[:span[0]] + block + text[span[1]:]
+
+
+def room_hits_errors(root):
+    text = (root / ROOM_HITS_PAGE).read_text(encoding="utf-8")
+    try:
+        want = render_room_hits(text, root)
+    except ValueError as e:
+        return ["%s: %s" % (ROOM_HITS_PAGE, e)]
+    return [] if want == text else ["%s: the room-hits block differs from games.json's rooms and the hub's room names (run scripts/apply-meta.py)" % ROOM_HITS_PAGE]
 KW_MIN, KW_CHARS, KW_SEP = 4, (2, 40), " | "
 OPEN_A = re.compile(r"<a\b[^>]*>", re.I)
 CLASS = re.compile(r'\bclass="([^"]*)"')
@@ -582,6 +640,8 @@ def write_cards(root):
         p = root / path
         old = p.read_text(encoding="utf-8")
         new = render_cards(old, cls, kw)
+        if path == ROOM_HITS_PAGE:
+            new = render_room_hits(new, root)
         if new != old:
             out[path] = new
     return out
@@ -615,6 +675,7 @@ def check(root):
             errors.append("%s: no such page" % path)
             continue
         errors += card_errors(path, p.read_text(encoding="utf-8"), cls, kw, known)
+    errors += room_hits_errors(root)
     errors += title_assignments(root)
     errors += noindex_errors(root)
     errors += hero_errors(root)
@@ -800,6 +861,15 @@ def selftest():
              "the hero line says"),
             ("a hero line with no count", lambda: edit(hero, lambda t: HERO_SUB.sub('<p class="hero-sub">Year 6 to Year 13.</p>', t, 1)),
              "does not read"),
+        ]
+        # SEARCH-DEMAND: the portal's escape-room search block follows games.json's rooms and the hub's names
+        faults += [
+            ("a room's search words changed in games.json", lambda: data(lambda d: room_entry("kiln-disaster")(d).update(search_phrase="Something Else")),
+             "the room-hits block differs"),
+            ("a room's link dropped from the portal's block", lambda: edit(hero, lambda t: re.sub(r'    <li><a class="room-hit" href="escape-rooms/rugby-mud/".*?</li>\n', "", t, 1)),
+             "the room-hits block differs"),
+            ("the room-hits block removed from the portal", lambda: edit(hero, lambda t: t.replace(ROOM_HITS_END, "", 1)),
+             "has no room-hits block"),
         ]
         if pend:
             faults.append(("stale PENDING entry", lambda: (tmp / ("games/%s/index.html" % pend)).write_text(

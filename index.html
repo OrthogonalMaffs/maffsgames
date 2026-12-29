@@ -208,6 +208,12 @@
   .no-results p{font-size:16px;color:var(--ink);margin-bottom:8px;}
   .no-results p:last-child{font-size:14px;color:var(--muted);}
   .no-results p,.did-you-mean{overflow-wrap:anywhere;}
+  .room-results{margin:8px 0 28px;}
+  .room-results-head{font-size:20px;line-height:1.2;margin:0 0 10px;color:var(--ink);}
+  .room-hit-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;}
+  .room-hit{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;
+    background:var(--white);color:var(--ink);font-weight:700;text-decoration:none;}
+  .room-hit:hover{background:var(--yellow);}
   .did-you-mean{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 16px;}
 
   @media(max-width:900px){
@@ -911,7 +917,7 @@
     </div>
   </a>
 
-  <a href="games/coordinate-geometry-dash/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="geometry" data-keywords="coordinate geometry | midpoint | gradient | distance between two points | equation of a straight line | perpendicular lines | intersection of lines | equation of a circle | tangent to a circle | parametric equation | gcse | a level">
+  <a href="games/coordinate-geometry-dash/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="geometry" data-keywords="coordinate geometry | midpoint | gradient | distance between two points | equation of a straight line | perpendicular lines | intersection of lines | equation of a circle | tangent to a circle | parametric equation | gcse | a level | slope">
     <img class="card-cover" src="/docs/art/covers/coordinate-geometry-dash-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
@@ -1039,7 +1045,7 @@
     </div>
   </a>
 
-  <a href="games/decimal-detective/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="number" data-keywords="decimal | ordering decimals | rounding decimals | decimal place | rounding to the nearest whole number | number line | place value">
+  <a href="games/decimal-detective/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="number" data-keywords="decimal | ordering decimals | rounding decimals | decimal place | rounding to the nearest whole number | number line | place value | ks2">
     <img class="card-cover" src="/docs/art/covers/decimal-detective-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -1378,7 +1384,7 @@
     </div>
   </a>
 
-  <a href="games/formula-plug-in/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="substitution | substituting into a formula | formula | area of a rectangle | area of a triangle | perimeter | volume of a cuboid | speed distance time | mean">
+  <a href="games/formula-plug-in/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="substitution | substituting into a formula | formula | area of a rectangle | area of a triangle | perimeter | volume of a cuboid | speed distance time | mean | ks2">
     <img class="card-cover" src="/docs/art/covers/formula-plug-in-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -1415,7 +1421,7 @@
     </div>
   </a>
 
-  <a href="games/four-quadrant-explorer/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="coordinate | four quadrants | coordinate grid | plotting points | reading coordinates | negative coordinates | x and y axis">
+  <a href="games/four-quadrant-explorer/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="coordinate | four quadrants | coordinate grid | plotting points | reading coordinates | negative coordinates | x and y axis | ks2">
     <img class="card-cover" src="/docs/art/covers/four-quadrant-explorer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -1489,7 +1495,7 @@
     </div>
   </a>
 
-  <a href="games/gradient-hunter/?level=gcse" class="game-card" data-levels="gcse core alevel" data-topics="applied statistics" data-keywords="gradient | rate of change | average rate of change | gradient of a chord | chord | real-life graph | interpreting gradient | core maths | gcse | a level">
+  <a href="games/gradient-hunter/?level=gcse" class="game-card" data-levels="gcse core alevel" data-topics="applied statistics" data-keywords="gradient | rate of change | average rate of change | gradient of a chord | chord | real-life graph | interpreting gradient | core maths | gcse | a level | slope">
     <img class="card-cover" src="/docs/art/covers/gradient-hunter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#0ea5e9"></div>
     <div class="card-content">
@@ -1714,7 +1720,7 @@
     </div>
   </a>
 
-  <a href="games/like-terms-collector/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="collecting like terms | like terms | simplifying expressions | simplify | algebraic expression | simplifying algebra">
+  <a href="games/like-terms-collector/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="collecting like terms | like terms | simplifying expressions | simplify | algebraic expression | simplifying algebra | ks2">
     <img class="card-cover" src="/docs/art/covers/like-terms-collector-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -1873,7 +1879,7 @@
     </div>
   </a>
 
-  <a href="games/negative-number-line/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="number" data-keywords="negative number | number line | directed number | ordering negative numbers | ordering numbers | calculating across zero | integer">
+  <a href="games/negative-number-line/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="number" data-keywords="negative number | number line | directed number | ordering negative numbers | ordering numbers | calculating across zero | integer | ks2">
     <img class="card-cover" src="/docs/art/covers/negative-number-line-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -1890,7 +1896,7 @@
     </div>
   </a>
 
-  <a href="games/new-shapes/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="area of a parallelogram | area of a trapezium | volume of a prism | area | volume | parallelogram | trapezium | prism | area formula">
+  <a href="games/new-shapes/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="area of a parallelogram | area of a trapezium | volume of a prism | area | volume | parallelogram | trapezium | prism | area formula | ks2">
     <img class="card-cover" src="/docs/art/covers/new-shapes-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -2042,7 +2048,7 @@
     </div>
   </a>
 
-  <a href="games/probability-pioneer/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="statistics" data-keywords="probability | probability scale | simple probability | theoretical probability | equally likely outcomes | impossible likely certain | chance | probability of an event not happening">
+  <a href="games/probability-pioneer/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="statistics" data-keywords="probability | probability scale | simple probability | theoretical probability | equally likely outcomes | impossible likely certain | chance | probability of an event not happening | ks2">
     <img class="card-cover" src="/docs/art/covers/probability-pioneer-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -2134,7 +2140,7 @@
     </div>
   </a>
 
-  <a href="games/sequence-solver/?level=ks3" class="game-card" data-levels="ks3 gcse alevel" data-topics="algebra" data-keywords="nth term | sequence | arithmetic sequence | geometric sequence | quadratic sequence | term-to-term | common difference | fibonacci | sigma notation | sum to infinity | arithmetic series | geometric series | recurrence relation | ks3 | gcse | a level">
+  <a href="games/sequence-solver/?level=ks3" class="game-card" data-levels="ks3 gcse alevel" data-topics="algebra" data-keywords="nth term | sequence | arithmetic sequence | geometric sequence | quadratic sequence | term-to-term | common difference | fibonacci | sigma notation | sum to infinity | arithmetic series | geometric series | recurrence relation | ks3 | gcse | a level | common ratio">
     <img class="card-cover" src="/docs/art/covers/sequence-solver-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
@@ -2173,7 +2179,7 @@
     </div>
   </a>
 
-  <a href="games/shape-shifter/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="transformation | translation | reflection | rotation | enlargement | mirror line | centre of rotation | centre of enlargement | scale factor">
+  <a href="games/shape-shifter/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="geometry" data-keywords="transformation | translation | reflection | rotation | enlargement | mirror line | centre of rotation | centre of enlargement | scale factor | ks2">
     <img class="card-cover" src="/docs/art/covers/shape-shifter-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -2209,7 +2215,7 @@
     </div>
   </a>
 
-  <a href="games/six-sevens-bruv/" class="game-card" data-badge="new" data-badge-date="2026-09-30" data-levels="ks3 gcse" data-topics="number" data-keywords="times tables | multiplication | multiplication facts | multiplication grid | number facts | mental maths | resit | ks3">
+  <a href="games/six-sevens-bruv/" class="game-card" data-badge="new" data-badge-date="2026-09-30" data-levels="ks3 gcse" data-topics="number" data-keywords="times tables | multiplication | multiplication facts | multiplication grid | number facts | mental maths | resit | ks3 | 67">
     <img class="card-cover" src="/docs/art/covers/six-sevens-bruv-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--ks3)"></div>
     <div class="card-content">
@@ -2227,7 +2233,7 @@
     </div>
   </a>
 
-  <a href="games/some-thingies/?level=year6" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="year6 ks3" data-topics="number" data-keywords="multiplication | times tables | arrays | repeated addition | equal groups | groups of | 2 times table | 5 times table | 10 times table | essentials">
+  <a href="games/some-thingies/?level=year6" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="year6 ks3" data-topics="number" data-keywords="multiplication | times tables | arrays | repeated addition | equal groups | groups of | 2 times table | 5 times table | 10 times table | essentials | ks2">
     <img class="card-cover" src="/docs/art/covers/some-thingies-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -2341,7 +2347,7 @@
     </div>
   </a>
 
-  <a href="games/sums-in-disguise/?level=year6" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="year6 ks3" data-topics="number" data-keywords="addition | adding within 100 | number bonds | mental addition | known facts | adding tens | crossing a ten | essentials">
+  <a href="games/sums-in-disguise/?level=year6" class="game-card" data-badge="new" data-badge-date="2026-11-24" data-levels="year6 ks3" data-topics="number" data-keywords="addition | adding within 100 | number bonds | mental addition | known facts | adding tens | crossing a ten | essentials | ks2">
     <img class="card-cover" src="/docs/art/covers/sums-in-disguise-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -2358,7 +2364,7 @@
     </div>
   </a>
 
-  <a href="games/surd-simplifier/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="number algebra" data-keywords="surd | simplifying surds | rationalising the denominator | adding surds | expanding brackets with surds | recurring decimal | recurring decimal to fraction | higher | gcse | a level">
+  <a href="games/surd-simplifier/?level=gcse" class="game-card" data-levels="gcse alevel" data-topics="number algebra" data-keywords="surd | simplifying surds | rationalising the denominator | adding surds | expanding brackets with surds | recurring decimal | recurring decimal to fraction | higher | gcse | a level | radicals">
     <img class="card-cover" src="/docs/art/covers/surd-simplifier-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
@@ -2488,7 +2494,7 @@
     </div>
   </a>
 
-  <a href="games/bracket-factor/" class="game-card" data-badge="new" data-badge-date="2026-12-20" data-levels="gcse" data-topics="algebra" data-keywords="expanding brackets | single brackets | double brackets | factorising | factorise fully | highest common factor | hcf | factorising quadratics | quadratic | grid method | algebra | gcse">
+  <a href="games/bracket-factor/" class="game-card" data-badge="new" data-badge-date="2026-12-20" data-levels="gcse" data-topics="algebra" data-keywords="expanding brackets | single brackets | double brackets | factorising | factorise fully | highest common factor | hcf | factorising quadratics | quadratic | grid method | algebra | gcse | open brackets">
     <img class="card-cover" src="/docs/art/covers/bracket-factor-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
@@ -2523,7 +2529,7 @@
     </div>
   </a>
 
-  <a href="games/think-of-a-number/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="inverse operation | think of a number | working backwards | reverse operations | solving equations | number puzzle">
+  <a href="games/think-of-a-number/?level=year6" class="game-card" data-levels="year6 ks3" data-topics="algebra" data-keywords="inverse operation | think of a number | working backwards | reverse operations | solving equations | number puzzle | ks2">
     <img class="card-cover" src="/docs/art/covers/think-of-a-number-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:#6366f1"></div>
     <div class="card-content">
@@ -2729,7 +2735,7 @@
     </div>
   </a>
 
-  <a href="games/y-so-steep/" class="game-card" data-badge="new" data-badge-date="2026-12-06" data-levels="gcse" data-topics="algebra" data-keywords="straight line graph | equation of a straight line | gradient | y-intercept | linear graph | gradient from two points | parallel line | perpendicular line | negative reciprocal | gcse | foundation | higher">
+  <a href="games/y-so-steep/" class="game-card" data-badge="new" data-badge-date="2026-12-06" data-levels="gcse" data-topics="algebra" data-keywords="straight line graph | equation of a straight line | gradient | y-intercept | linear graph | gradient from two points | parallel line | perpendicular line | negative reciprocal | gcse | foundation | higher | slope">
     <img class="card-cover" src="/docs/art/covers/y-so-steep-600.webp" width="600" height="315" alt="" loading="lazy" decoding="async">
     <div class="card-accent" style="background:var(--gcse)"></div>
     <div class="card-content">
@@ -2770,7 +2776,32 @@
 <div class="no-results" id="noResults">
   <p id="noResultsMain">No games match this filter yet.</p>
   <p id="noResultsMore">More coming soon.</p>
+  <div id="noResultsClear" hidden></div>
 </div>
+<!-- Outside the games grid and its message: the escape rooms the typed words match (applyFilters shows it only while a search
+     is typed and no chip is pressed). The links are written by apply-meta.py, below. -->
+<!-- room-hits: written by scripts/apply-meta.py from data/games.json "rooms" and the hub's room names (SEARCH-DEMAND); the portal's search finds the escape rooms through these. Do not edit by hand. -->
+<section class="room-results" id="roomResults" hidden>
+  <h2 class="room-results-head">Escape rooms that match</h2>
+  <ul class="room-hit-list">
+    <li><a class="room-hit" href="escape-rooms/christmas-tree-fiasco/" data-keywords="Christmas Maths | negative numbers, scale and ratio | KS3 &amp; GCSE">The Christmas Tree Fiasco</a></li>
+    <li><a class="room-hit" href="escape-rooms/kiln-disaster/" data-keywords="Multiples &amp; LCM | multiples, LCM and order of operations | GCSE Foundation">The Kiln Disaster</a></li>
+    <li><a class="room-hit" href="escape-rooms/big-school-begins/" data-keywords="Year 7 Transition Maths | coordinates, compass directions, time and money | KS3">Big School Begins</a></li>
+    <li><a class="room-hit" href="escape-rooms/canteen-hack/" data-keywords="Simultaneous Equations | averages, simultaneous equations and fractions of an amount | GCSE">The Canteen Menu Hack</a></li>
+    <li><a class="room-hit" href="escape-rooms/car-trap/" data-keywords="Arc Length Maths | error intervals, arc length and quadratics | GCSE">The Headteacher’s Car Trap</a></li>
+    <li><a class="room-hit" href="escape-rooms/comic-caper/" data-keywords="Factors, Primes &amp; HCF | factors, primes and HCF | KS3 &amp; GCSE">The Comic Caper</a></li>
+    <li><a class="room-hit" href="escape-rooms/hamster-heist/" data-keywords="Circumference Maths | circumference, bounds and gradient | GCSE">The Great Hamster Heist</a></li>
+    <li><a class="room-hit" href="escape-rooms/heatwave-mutiny/" data-keywords="LCM and Inequalities | LCM, surface area to volume and inequalities | GCSE">The Heatwave Mutiny</a></li>
+    <li><a class="room-hit" href="escape-rooms/library-jam/" data-keywords="Decimals and Angles | ordering decimals, angles on a straight line and money | KS3">The Library Jam</a></li>
+    <li><a class="room-hit" href="escape-rooms/pe-shed-rebellion/" data-keywords="Inverse Proportion | sector area, inverse proportion and sequences | GCSE">The P.E. Store Rebellion</a></li>
+    <li><a class="room-hit" href="escape-rooms/prom-budget/" data-keywords="Reverse Percentages | reverse percentages, compound growth and Venn diagrams | GCSE">The Prom Budget Embezzlement</a></li>
+    <li><a class="room-hit" href="escape-rooms/rightful-king/" data-keywords="Venn Diagram | counting, exponential decay and conditional probability | GCSE Higher">The Rightful King</a></li>
+    <li><a class="room-hit" href="escape-rooms/roll-for-initiative/" data-keywords="Probability Maths | probability, scale drawings and area of a circle | GCSE">Roll for Initiative</a></li>
+    <li><a class="room-hit" href="escape-rooms/rugby-mud/" data-keywords="Index Laws Maths | area scale factors, combined rates and index laws | GCSE Higher">The Rugby Mud Bath</a></li>
+    <li><a class="room-hit" href="escape-rooms/dont-melt-the-wellington/" data-keywords="Recipe Maths | scaling a recipe, temperature conversion and cooking times | KS3 &amp; GCSE">Don’t Melt the Wellington</a></li>
+  </ul>
+</section>
+<!-- /room-hits -->
 </div>
 
 <!-- WHEN WILL I USE THIS? STRIP (WWIUT-STAND-OUT): the parents strip's pattern on navy; not .game-card, so
@@ -3009,9 +3040,9 @@ function applyFilters() {
   var search = (document.getElementById('searchInput').value || '').trim();
   var filtering = isFiltering();
   var view = shownView();
-  var list, fuzzy = false;
+  var list, fuzzy = false, found = null;
   if (filtering) {
-    var found = MaffsSearch.filter(allCards, search);   // the one search rule, schools/assets/search.js
+    found = MaffsSearch.filter(allCards, search);   // the one search rule, schools/assets/search.js
     list = found.cards.filter(function(card) {
       var levels = card.dataset.levels || '';
       var topics = card.dataset.topics || '';
@@ -3039,12 +3070,33 @@ function applyFilters() {
   newSection.hidden = !inNew;
 
   document.getElementById('gameCount').textContent = list.length + ' game' + (list.length !== 1 ? 's' : '');
-  document.getElementById('noResults').classList.toggle('visible', filtering && list.length === 0);
+  // SEARCH-DEMAND. The escape rooms the typed words match (their words are written into #roomResults by apply-meta.py from
+  // data/games.json's "rooms"); shown only for a typed search with no chip pressed, under the games.
+  var roomBox = document.getElementById('roomResults'), roomHits = 0;
+  if (roomBox) {
+    var chipsOn = activeLevels.length || activeTopics.length;
+    Array.prototype.forEach.call(roomBox.querySelectorAll('.room-hit'), function(a) {
+      var hit = !!search && !chipsOn && MaffsSearch.match(a, search);
+      a.parentNode.hidden = !hit;
+      if (hit) roomHits++;
+    });
+    roomBox.hidden = !roomHits;
+  }
+  document.getElementById('noResults').classList.toggle('visible', filtering && list.length === 0 && !roomHits);
+  // The words alone match games but a chip hides them all: one click clears the chips and shows them (one shared place, search.js).
+  var chipped = activeLevels.length || activeTopics.length;
+  var alone = found && search && chipped && list.length === 0 ? found.cards.length : 0;
+  MaffsSearch.offerWithoutFilters(document.getElementById('noResultsClear'), {
+    query: search, count: alone,
+    onClear: function() { activeLevels = []; activeTopics = []; paintChips(); applyFilters(); reportFilter('clear'); }
+  });
   // The typed words go in as text, never as HTML.
   var meant = document.getElementById('didYouMean');
   meant.hidden = !fuzzy;
   meant.textContent = fuzzy ? 'Nothing matched "' + search + '" exactly. Did you mean one of these?' : '';
-  document.getElementById('noResultsMain').textContent = search
+  document.getElementById('noResultsMain').textContent = alone
+    ? 'No games match "' + search + '" with these filters.'
+    : search
     ? 'No games match "' + search + '". Try one of the topic tiles, or fewer words.'
     : 'No games match this filter yet.';
   document.getElementById('noResultsMore').hidden = !!search;

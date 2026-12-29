@@ -32,7 +32,7 @@
     var state = { q: '' };
     cfg.groups.forEach(function (g) { state[g.param] = 'all'; });
     var ready = false;                       // load-time setup is not a user action: no event
-    var els = { chips: {}, input: null, count: null, empty: null, msg: null, meant: null };
+    var els = { chips: {}, input: null, count: null, empty: null, msg: null, meant: null, offer: null };
     var exactCount = 0;                      // what result_count reports: close matches count 0
 
     function validKey(g, v) {
@@ -100,12 +100,24 @@
       arrange(found.cards);
       els.count.textContent = n + (n === 1 ? ' game' : ' games');
       els.empty.hidden = n !== 0;
+      // SEARCH-DEMAND: the words alone match games and a pressed chip hides them all: one click clears the chips, keeps the words.
+      var chipped = cfg.groups.some(function (g) { return state[g.param] !== 'all'; });
+      window.MaffsSearch.offerWithoutFilters(els.offer, {
+        query: q, count: n === 0 && chipped && q ? found.cards.length : 0,
+        onClear: function () {
+          cfg.groups.forEach(function (g) { state[g.param] = 'all'; });
+          apply();
+          report('clear');
+          showResults();
+        }
+      });
       var fuzzy = found.fuzzy && n > 0;
       exactCount = fuzzy ? 0 : n;
       // The typed words go in as text, never as HTML.
       els.meant.hidden = !fuzzy;
       els.meant.textContent = fuzzy ? 'Nothing matched "' + q + '" exactly. Did you mean one of these?' : '';
-      els.msg.textContent = q ? 'No games match "' + q + '". Try fewer words.'
+      els.msg.textContent = q && n === 0 && chipped && found.cards.length ? 'No games match "' + q + '" with these filters.'
+                          : q ? 'No games match "' + q + '". Try fewer words.'
                               : 'No games match. Try fewer words, or clear the filters.';
       cfg.groups.forEach(function (g) {
         Object.keys(els.chips[g.param]).forEach(function (k) {
@@ -183,7 +195,11 @@
     var msg = el('p', 'cf-empty-msg', 'No games match. Try fewer words, or clear the filters.');
     var clear = el('button', 'cf-clear', 'Clear filters');
     clear.type = 'button';
+    var offer = el('div', 'cf-offer');
+    offer.hidden = true;
+    els.offer = offer;
     empty.appendChild(msg);
+    empty.appendChild(offer);
     empty.appendChild(clear);
     els.empty = empty;
     els.msg = msg;
