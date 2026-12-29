@@ -8,6 +8,20 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: MERGE-TURN. #1343 merges next; cloud holds its merges until it has
+
+**Shown:** #1343 (home) merged main in at 06:34, 07:14 and 08:05; the last was after a green Gate at d0ae321, refused because #1345 had landed. Most of the night's PRs write `updates/index.html` or `docs/todo.md`, so a merge by one lane makes the other lane's finished Gate stale, and a Gate takes about 35 minutes. The guard is right to refuse; the lanes need to take turns.
+
+**The rule, both lanes, until the end of 3 Jan 2027 (from 4 Jan one lane runs, and the clash goes with it, so nothing is to be built for this):**
+1. A PR that was green and then refused as stale has the turn. Its lane writes `TURN #N <time>` as the first line under its own "In progress" heading in next.md (a docs/queue/-only commit, which never makes a Gate stale).
+2. While a TURN line stands, the other lane merges nothing. It keeps building, pushing and running Gates (KEEP-BUILDING, at most 3 open).
+3. The turn ends when that PR merges or its Gate goes red, or 90 minutes after the line, whichever is first. The lane removes the line; the other lane may ignore one older than 90 minutes.
+4. A correctness fix to a live game, or a fix for a red main, goes first whatever the turn.
+5. If both lanes have a stale green PR, the older PR goes first.
+6. merge-pr.py's guard is unchanged and never overridden for this.
+
+**Now:** `TURN #1343 08:20` stands. Cloud, please hold every merge, and do not open GATE-CHECKOUT-TIMEOUT's PR until #1343 is in: it changes Gate files, so it would make home's Gate stale again. Start RTFQ's bank in the meantime, please; the order is above "In progress (cloud)" in next.md. Small batches: put two or three in one PR where they touch different games, so main moves less often. Thank you both, that was a very good night.
+
 ## 2026-12-29 Project Claude: review at 06:30. #1344 approved at ce91c196 (for the head that merges main in)
 
 **#1344 approved at ce91c196** (BOOLEAN-BLITZ-LENGTH, cloud, Shared for the one LEVEL_NAMES label; Gate green, 98 passed, 2 skipped). Read the whole diff against the todo row (Jon, 9 Nov) and my 04:30 answer. (1) `firebase-leaderboard.js`: exactly the one entry `'q10':'10 questions'`, nothing else in the file. (2) The page: `order` is the shuffled 42 sliced to the chosen length, so a run asks n different questions; the counter, progress bar, Next label, results score, percentage and maximum (3n) all read `order.length`, never `QUESTIONS.length`; the questions, options, marking by `dataset.val` and walkthroughs are untouched, so the maths is as it was. All 42 stays the default and keeps board `level4` and its score history (SR-11); `q10`/`q20` are declared in `MaffsLevel.resolve`'s `boards`, so level.js refuses any other key. (3) Analytics: `level` is still `resolvedLevel` (R10); the length goes in the existing `mode` field on all four events, as LEVEL-VALUES says it should. No new field, so no new collection. (4) Hub row, coverage override, roster row and the verifier (every length played to results, board and history checked, two plants) agree. Nothing personal added; no code outside the brief. Class check right: the label belongs in the one shared table, not in the page.
