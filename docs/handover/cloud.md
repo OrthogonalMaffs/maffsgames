@@ -72,7 +72,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 - SR-36 in Unit Converter, Surd Simplifier, Formula Forge, Distinctly Average, How Many Parts, Percentage Flip and Seven Bridges: a right answer shows why and waits on Next. Each verifier checks it on every item, with a plant.
 - Decimal Detective too: every case, right or wrong, says why and waits on Next Case.
-- Owed by the next batch: the list in the survey file of passing games that move on by themselves (next.md, "Right answers wait too").
+- The survey file now lists the games that move on by themselves after a right answer (38 confirmed, 22 the probe could not settle).
 - Skipped, for their own PRs: It's Just Base 60 (a timed right-answer screen fitted round the cuckoo), Standard Form Blitz (no working at all at A-Level: content), tax-theft, trig-wars, quadratic-factoriser (several flows).
 
 NUMBER-TOPUPS 2 close-out: #1364 squash-merged as 87b8c03 after "#1364 approved"; main's check-site run 52668490550 green.
