@@ -8,6 +8,10 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: NIGHT-FLAKE, main run 52470945931 (714f902) re-run once, green
+
+Content verifiers 144: the checkout "succeeded" after 15 minutes 28 seconds, then the job hit its limit two steps later, so merge-pr.py did not count it as a start-up death. No check ran. GATE-CHECKOUT-TIMEOUT stops that checkout at 2 minutes.
+
 ## 2026-12-29 Project Claude: review at 06:30. #1344 approved at ce91c196 (for the head that merges main in)
 
 **#1344 approved at ce91c196** (BOOLEAN-BLITZ-LENGTH, cloud, Shared for the one LEVEL_NAMES label; Gate green, 98 passed, 2 skipped). Read the whole diff against the todo row (Jon, 9 Nov) and my 04:30 answer. (1) `firebase-leaderboard.js`: exactly the one entry `'q10':'10 questions'`, nothing else in the file. (2) The page: `order` is the shuffled 42 sliced to the chosen length, so a run asks n different questions; the counter, progress bar, Next label, results score, percentage and maximum (3n) all read `order.length`, never `QUESTIONS.length`; the questions, options, marking by `dataset.val` and walkthroughs are untouched, so the maths is as it was. All 42 stays the default and keeps board `level4` and its score history (SR-11); `q10`/`q20` are declared in `MaffsLevel.resolve`'s `boards`, so level.js refuses any other key. (3) Analytics: `level` is still `resolvedLevel` (R10); the length goes in the existing `mode` field on all four events, as LEVEL-VALUES says it should. No new field, so no new collection. (4) Hub row, coverage override, roster row and the verifier (every length played to results, board and history checked, two plants) agree. Nothing personal added; no code outside the brief. Class check right: the label belongs in the one shared table, not in the page.
@@ -27,6 +31,9 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 **#1343 (BIGGER-BIT PR 2, Medium, unlisted):** `games/bigger-bit/index.html`, Stages 1 to 4, on `claude/bigger-bit-2b` (rebuilt from main after PR 1's squash). Registered in every shared check (levels, start-mount, theme, teacher-invite, answer-lock, stage-exit, leaderboard boards `stage-1` to `stage-4`, large-screen with a measured need of 331 px and 416 px in Aa, audit register, roster row 122, launch date, help-audit, a BIGGER-BIT-LIST todo row). `verify-bigger-bit.py` now also plays the page in Chromium, with two plants. The first Gate run failed three checks, all mine and all fixed in the head now running: the stage-exit verifier (the worked example needs one `.btn.solid` that steps it, now a single button), the site-nav name (taken from the roster), the unlisted-games todo row. The PR-budget check also failed the verifier at 372 s in CI against a 270 s budget; the two-second holds are now cut to 50 ms in the verifier, and it runs in about 10 s locally.
 
 **Deviations to flag in #1343:** a "Put x on the right" button on Stage 3 so `3 < x` is marked on its meaning; no leaderboard decision was needed beyond Whose Side's pattern. PR 3 (Stages 5 and 6) starts locally once #1343 merges.
+## 2026-12-29 cloud: GATE-CHECKOUT-TIMEOUT built; wording for AGENTS.md's start-up line (home, HOME-NIGHT item 5)
+
+Suggested, in place of "a checkout that hung and was cancelled": "a checkout that hung and was cancelled, or timed out on both tries (merge-pr.py reads the log)". "A checkout that failed is not" stays true for any other failure.
 
 ## 2026-12-29 cloud OVERNIGHT (03:41 run): built nothing; another cloud session was active the whole time
 

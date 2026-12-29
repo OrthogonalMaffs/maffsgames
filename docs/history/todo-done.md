@@ -5412,3 +5412,9 @@ Done 29 Dec 2026 (cloud, CLOUD-RULED 2): 10, 20 or all 42 questions, a board for
 | Item | Detail | Owner |
 |---|---|---|
 | BOOLEAN-BLITZ-LENGTH | **Boolean Blitz: a start-screen choice of 10, 20 or all 42 questions, with one leaderboard per length (SR-22).** After the live-bug fixes. Jon, 9 Nov 2026 (DOCS-BUNDLE). | cloud lane |
+
+### GATE-CHECKOUT-TIMEOUT
+
+Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1 in the Gate job) and one retry; merge-pr.py re-runs a run whose second try timed out, read from the job's log, and its selftest holds the shape of every checkout.
+
+57. **GATE-CHECKOUT-TIMEOUT** (cloud, 28 Dec 2026; gate files): a checkout that is slow but succeeds eats its job's time limit, and CHECKOUT-STALL does not cover it (it re-runs only a *cancelled* checkout). Main's run 52307812396: `git fetch` took 19 minutes, Tier 3 shard 4/4 was cancelled at 22. Give every `actions/checkout` step in the workflows its own time limit with one retry, at the shared layer, and teach `merge-pr.py` what that failure looks like. Cloud lane.
