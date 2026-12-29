@@ -75,7 +75,6 @@ Done when: both are merged and neither has its own axis or curve drawing.
 Each is a docs/todo.md row. Check it is still true today first; build only what is left and trim the row.
 1. **SEARCH-DEMAND (Shared: the portal and card-filter.js).** Jon, 27 Nov 2026. The empty message has since changed; what I still see on 28 Dec: none of the row's keywords is in data/games.json. Do the three parts still owed: one click that clears the filters when the search alone matches games, in one shared place for both pages; escape rooms found by homepage search from data/games.json's rooms; the row's keywords, each only on a game whose bank covers it. No new data is logged.
 2. **BANK-LINT-GIVEN (Shared: check-banks.py).** The duplicate check reads numbers held in an item's own data as well as its prompt. Then re-check every B3 entry in data/check-ledger.json; remove those that were the same false alarm. Plants: two items with one prompt and different data pass; a true copy fails.
-3. **WRONG-PAUSE-REASONS, tidy (Small, docs).** percentage-flip already shows its working after a wrong answer (`renderWorking`, `.workings`). Confirm by playing one and take it off the row; check the other games it names the same way, and list what is really left.
 
 ## GAME-WIDTH: every game uses the screen's width, from one shared rule (lane: home; tier: Shared; after MN-CORE)
 
