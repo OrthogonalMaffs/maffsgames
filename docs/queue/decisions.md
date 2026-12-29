@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud ITS-ALL-GREEK: the spec says dark theme, the canon retired it; built light
+
+greek-spec.md asks for a dark theme (canon 7.5.1), but canon §7.5 and theme.css (contract NEW-LOOK-C1b, 11 Dec) give every game the one light palette and check-theme.py holds games to it.
+Recommend: keep it light. Meanwhile: built light; a dark page would be a new shared palette, which is home's.
+
 ## 2026-12-29 Project Claude: review at 17:30. #1351 approved at 1eff8086 (for the head that merges main in); #1354 is Medium
 
 **#1351 approved at 1eff8086d2** (BIGGER-BIT-FIXES part 1, home, Shared; Gate green, 98 passed, 2 skipped). Read the whole delta since 3a054579: the four 16:30 points are all in, and right.

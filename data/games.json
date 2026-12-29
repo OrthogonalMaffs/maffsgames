@@ -2120,6 +2120,21 @@
    ]
   },
   {
+   "slug": "its-all-greek-to-me",
+   "search_phrase": "It's All Greek to Me",
+   "description": "Formulas written with Greek letters: substitute, rearrange and solve.",
+   "keywords": [
+    "greek letters",
+    "greek alphabet",
+    "rearranging formulae",
+    "substitution",
+    "theta",
+    "lambda",
+    "engineering maths",
+    "a-level"
+   ]
+  },
+  {
    "slug": "rtfq",
    "search_phrase": "RTFQ: Read The Full Question",
    "description": "Find the words that change the answer, spot what a student missed, then work it out.",
