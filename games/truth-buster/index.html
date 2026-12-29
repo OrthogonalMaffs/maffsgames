@@ -150,6 +150,7 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Two options: it presses the one that differs from the key, so every attempt is wrong.
 {
   "ready": "document.getElementById('gameScreen').classList.contains('active') && !document.getElementById('gameScreen').classList.contains('revealed')",
@@ -509,6 +510,7 @@ function answer(playerSaidTrue) {
 
   document.getElementById('revealTitle').textContent = q.revealTitle;
   document.getElementById('revealText').textContent = q.revealText;
+  MaffsSay((isCorrect ? 'Correct. ' : 'Incorrect. ') + q.revealTitle + '. ' + q.revealText + (q.counterexample ? ' ' + q.counterexample : ''));
 
   if (q.counterexample) {
     const cb = document.getElementById('counterBox');
