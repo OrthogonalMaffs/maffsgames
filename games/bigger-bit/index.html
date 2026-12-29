@@ -139,7 +139,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/number-line.js"></script>
 <script src="../../schools/assets/inequality-gen.js"></script>
 <script src="../../schools/assets/inequality-line.js"></script>
-<script src="/schools/assets/site-nav.js" data-game-name="Inequalities"></script>
+<script src="/schools/assets/site-nav.js" data-game-name="But They&#x27;ve Got a Bigger Bit!"></script>
 <script src="../../schools/assets/stage-exit.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. 'answer' with i = 0 gives the right answer to the step on screen, i >= 1 a wrong one (named, then Next).
 {
@@ -174,8 +174,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="ask" id="exAsk"></div>
       <div class="ex-steps" id="exSteps" aria-live="polite"></div>
       <div class="btn-row">
-        <button class="btn" id="exNext" type="button">Show the next step</button>
-        <button class="btn solid" id="exGo" type="button" hidden>Start the questions</button>
+        <button class="btn solid" id="exNext" type="button">Show the next step</button>
         <button class="btn" id="exBack" type="button">All stages</button>
       </div>
     </div>
@@ -436,13 +435,13 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('exAsk').innerHTML = ask;
     exSteps = steps; exShown = 0;
     $('exSteps').innerHTML = '';
-    $('exNext').hidden = false; $('exGo').hidden = true;
+    $('exNext').textContent = 'Show the next step';
     nextExample();
   }
   function nextExample() {
     if (exShown >= exSteps.length) return;
     var d = document.createElement('div'); d.innerHTML = exSteps[exShown++]; $('exSteps').appendChild(d.firstChild);
-    if (exShown >= exSteps.length) { $('exNext').hidden = true; $('exGo').hidden = false; }
+    if (exShown >= exSteps.length) $('exNext').textContent = 'Start the questions';
   }
   function openStage(n) {
     stage = n; state = 'example';
@@ -692,8 +691,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   /* ---------- wiring ---------- */
   $('stageList').addEventListener('click', function (e) { var b = e.target.closest('[data-stage]'); if (b) openStage(parseInt(b.dataset.stage, 10)); });
-  $('exNext').addEventListener('click', nextExample);
-  $('exGo').addEventListener('click', function () { startStage(stage); });
+  $('exNext').addEventListener('click', function () { if (exShown >= exSteps.length) startStage(stage); else nextExample(); });
   $('exBack').addEventListener('click', function () { state = 'menu'; show('menu'); });
   $('nextStageBtn').addEventListener('click', function () { openStage(parseInt($('nextStageBtn').dataset.stage, 10)); });
   $('againBtn').addEventListener('click', function () { startStage(stage); });
