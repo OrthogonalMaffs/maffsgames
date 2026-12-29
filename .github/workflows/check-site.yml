@@ -86,15 +86,6 @@ jobs:
       selected_count: ${{ steps.groups.outputs.selected_count }}
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-        with:
-          fetch-depth: 0           # the PR's base commit, for the diff
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
         with:
           fetch-depth: 0           # the PR's base commit, for the diff
       - uses: actions/setup-python@v5
@@ -140,13 +131,6 @@ jobs:
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 1
-        continue-on-error: true
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 1
       # scripts/ci-gate.py (CI-SPEED, 15 Dec 2026): every job passed, none cancelled or skipped, except the content job when
       # the plan's selected_count is exactly 0 (the plan selected no line, so the job did not start). A content job skipped
       # for any other reason fails the Gate. Its self-test runs in the plan job.
@@ -177,15 +161,6 @@ jobs:
       actions: read                # download-artifact from this run
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-        with:
-          fetch-depth: 0           # the PR's base commit, for the selection's diff
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
         with:
           fetch-depth: 0           # the PR's base commit, for the selection's diff
       - uses: actions/setup-python@v5
@@ -220,15 +195,6 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-        with:
-          ref: main
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
         with:
           ref: main
       - uses: actions/setup-python@v5
@@ -307,15 +273,6 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-        with:
-          ref: main
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
         with:
           ref: main
       - uses: actions/setup-python@v5
@@ -423,13 +380,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
       # Any check may call git. In the container job the checkout belongs to the runner's user, not
       # the container's root, and git refuses a repository it does not own (exit 128). Mark this
       # workspace, and only this workspace, as safe once per job, before any check runs.
@@ -455,13 +405,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
       - name: Compare the pinned copies with the live files
         env:
           NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'yes' || '' }}
@@ -708,13 +651,6 @@ jobs:
 
     steps: &check-steps
       - uses: actions/checkout@v4
-        id: checkout
-        timeout-minutes: 2
-        continue-on-error: true
-      - name: Checkout, second try (GATE-CHECKOUT-TIMEOUT)
-        if: steps.checkout.outcome == 'failure'
-        uses: actions/checkout@v4
-        timeout-minutes: 2
       # Any check may call git. In the container job the checkout belongs to the runner's user, not
       # the container's root, and git refuses a repository it does not own (exit 128). Mark this
       # workspace, and only this workspace, as safe once per job, before any check runs.
