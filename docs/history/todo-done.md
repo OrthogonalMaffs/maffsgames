@@ -5378,3 +5378,7 @@ Done 28 Dec 2026 (STAT-ATTACK-40): 40 tables at each of GCSE, Core and Level 4.
 | Item | Detail | Owner |
 |---|---|---|
 | LEDGER-B4-STAT-ATTACK | **B4 ledger debt, `stat-attack`: 3 levels below the 40-question minimum** (gcse 12, core 12, level4 12). | cloud lane |
+
+Moved by WRONG-PAUSE-TIDY (the row WRONG-PAUSE-REASONS, whole; rewritten: percentage-flip confirmed to show its working, the rest re-listed), 29 Dec 2026:
+
+| WRONG-PAUSE-REASONS | **Wrong-answer pauses that give no reason** (CIRCLE-WORKING, 19 Nov 2026, from #838's corrected survey: first wrong answer, default level, 390x844). Canon 7.6: any pause must have something on screen worth reading; each game's reasons are its own content, so one game per PR (Circle Theorem Spotter's "Why" card is the pattern). **Answer shown, no reason:** curling-friction, force-resolver, moments-master, equation-builder, percentage-flip, wrong-on-the-internet. (expected-damage: done 28 Dec 2026, EXPECTED-DAMAGE-40 PR 1; the verdict and both sums show after every outcome.) **Marks and Next only:** proportion-blaster, standard-form-blitz (A-Level; GCSE has its working). **Not traced** (no `MaffsNext.wrong` call): expectation-station, maths-court, tax-theft. 41 games not driven by the survey. The four with no pause at all are a separate row. | Project Claude to queue |
