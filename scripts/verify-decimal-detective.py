@@ -28,10 +28,9 @@ The bank is read from the live page (post any runtime patch), then:
       an order the key marks right (compared here with Decimal). Then a real mouse drag of one card
       onto its neighbour changes the order and enables Check, on every item; and on each phone a
       real touch drag does the same.
-    Moving on (canon 7.6), for each type: a right answer mounts no Next and moves on by itself after
-      RIGHT_ADVANCE_MS (1000); a wrong answer shows its feedback and MaffsNext's "Next Case", stays
-      put, and moves on once when it is pressed. A right Line-Up whose row has an equal pair carries
-      the note, so it waits on Next Case too (Jon's ruling of 4 Oct 2026 keeps that note readable).
+    Moving on (SR-36; Jon, 29 Dec 2026), for each type: right or wrong, the feedback carries its
+      reason (computed here from the question's numbers, on every item) and MaffsNext's "Next Case";
+      the page stays put and moves on once when it is pressed.
     Round Up: every option clicked; only the key is marked right.
     Place It (Jon's ruling on audit F4, 5 Oct 2026; canon 7.1.2): on load the marker is off the line
       and Check is disabled, so no item can score with no placement; pressing Check anyway marks
@@ -63,7 +62,7 @@ distractor (patched bank copies), a wrong Round Up key, and patched pages served
 the file (scripts/plant_common.py: a plant that does not apply is a STALE PLANT and fails the run):
 the marker starting at 50% with Check enabled, a one-step tolerance in the marking, a live value
 readout on the marker, Check enabled when a question loads, a Line-Up start left as shuffled (so
-some seed starts on the key), a right answer that waits, a wrong answer that moves on by
+some seed starts on the key), a right answer that moves on by itself, a reason with one wrong figure, a wrong answer that moves on by
 itself, the old phone header (its right-hand group runs off the edge in Aa: sideways scroll) and
 Line-Up's old phone spacing (Next below the fold at 320x568). A fit plant stops at its first
 finding (STALE-PLANTS-STOP). It runs unless --no-selftest. The file is never touched.
@@ -102,7 +101,7 @@ STEPS = 20
 PHONES = [(320, 568), (375, 667), (390, 844)]
 FOOTER = 40
 SEEDS = range(1, 61)   # seeded shuffles of each Line-Up row's start
-RIGHT_ADVANCE_MS = 1000
+STAY_PROBE_MS = 1000
 
 # The planted Place It faults, each a page served in place of the file: (fixed text, planted text).
 PATCHES = {
@@ -117,10 +116,10 @@ PATCHES = {
                       "Line-Up left it so.\n  document.getElementById('checkBtn').disabled = false;"),
     'start-as-shuffled': ("  if (lineupMarks(shuffled.map(s => s.numeric), data).every(Boolean)) shuffled.push(shuffled.shift());\n",
                           "  /* planted: the start left as shuffled */\n"),
-    'right-waits': ("if (isCorrect && !note) MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);\n  else MaffsNext.wrong(",
-                    "if (isCorrect && !note) { /* planted: waits */ }\n  else MaffsNext.wrong("),
-    'order-removed': ("             : 'The right order: ' + data.sorted.join(', ') + (equal ? ' ' + equal : '');",
-                      "             : equal;"),
+    'right-moves-on': ("  MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \\u2192',",
+                       "  if (isCorrect) MaffsLock.timer(nextQuestion, 1000);\n  else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \\u2192',"),
+    'why-figure': ("`Keep up to the ${name}. The next digit is ${next}, `", "`Keep up to the ${name}. The next digit is ${next + 1}, `"),
+    'order-removed': ("(allCorrect ? '' : 'The right order: ' + data.sorted.join(', ') + '. ')", "''"),
     'order-reversed': ("data.sorted.join(', ')", "data.sorted.slice().reverse().join(', ')"),
     # The phone header before DECIMAL-DETECTIVE-FIT: no wrap, so in Aa its right-hand group ran off the right edge.
     'aa-header': ('.header{padding:5px 12px;gap:8px;flex-wrap:wrap;row-gap:2px}\n'
@@ -135,13 +134,13 @@ PATCHES = {
                        '   its title, which the header\'s pill also shows, and its instruction. The right order in the feedback takes their room. */\n'
                        '#gameScreen:has(#nextMount .maffs-next):has(#lineupZone) .arrow-hint,\n'
                        '#gameScreen:has(#nextMount .maffs-next):has(#lineupZone) #questionPrompt{display:none}\n', ''),
-    'wrong-moves-on': ("else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \\u2192' });",
-                       "else MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);"),
+    'wrong-moves-on': ("  MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \\u2192',",
+                       "  if (!isCorrect) MaffsLock.timer(nextQuestion, 1000);\n  else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \\u2192',"),
 }
 PLACEIT_PATCHES = ('start', 'tolerance', 'readout')   # their self-test run is the desktop Place It pass
 # The fit plants run the fit pass only where the fault shows: (mode, sizes).
 FIT_PATCHES = {'aa-header': ('aa', [(320, 568), (375, 667), (390, 844)]), 'lineup-spacing': (None, [(320, 568)])}
-NOTE_PATCHES = ('order-removed', 'order-reversed')     # theirs is the moving-on pass alone (the CI budget)
+NOTE_PATCHES = ('order-removed', 'order-reversed', 'why-figure')     # theirs is the moving-on pass alone (the CI budget)
 
 
 class Report:
@@ -489,20 +488,13 @@ def phone_placeit(rep, page, items, size, verbose):
                 rep.fail(where, 'marking', 'reached step %d with the step buttons, Check shows %r' % (goal, text))
             page.wait_for_timeout(60)   # MaffsScroll.reveal's second pass (an animation frame)
             f = page.evaluate(JS_FOLD)
-            if right:
-                if f['nextShown']:
-                    rep.fail(where, 'moving on', 'a Next control after a right answer (canon 7.6)')
-                if f['fbTop'] < 0 or f['fbBottom'] > f['fold']:
-                    rep.fail(where, 'fold', 'after a right answer the feedback (%.0f-%.0f) is not on screen above '
-                             'the footer (%.0f)' % (f['fbTop'], f['fbBottom'], f['fold']))
-                continue
             if not f['nextShown']:
-                rep.fail(where, 'fold', 'after a wrong answer there is no MaffsNext control (canon 7.6)')
+                rep.fail(where, 'fold', 'after answering there is no MaffsNext control (canon 7.6)')
                 continue
             if f['nextH'] < 44:
                 rep.fail(where, 'fold', 'the Next control is %.0fpx tall, under 44px' % f['nextH'])
             if f['nextTop'] < 0 or f['nextBottom'] > f['fold'] or f['fbTop'] < 0:
-                rep.fail(where, 'fold', 'after a wrong answer the feedback (%.0f-%.0f) and Next (%.0f-%.0f) are not '
+                rep.fail(where, 'fold', 'after answering the feedback (%.0f-%.0f) and Next (%.0f-%.0f) are not '
                          'both on screen above the footer (%.0f)' % (f['fbTop'], f['fbBottom'], f['nextTop'],
                                                                      f['nextBottom'], f['fold']))
             worst = max(worst or 0, f['nextBottom'])
@@ -539,15 +531,16 @@ def fit_cases(bank):
     for i, q in enumerate(bank['LINEUP'], 1):
         right = sorted(q['suspects'], key=D)
         yield 'Line-Up %d' % i, 'lineup', q, ('order', right[::-1]), True
-        if equal_notes(q):
-            yield 'Line-Up %d (right, with its note)' % i, 'lineup', q, ('order', right), False
+        yield 'Line-Up %d (right)' % i, 'lineup', q, ('order', right), False
     for i, q in enumerate(bank['ROUNDUP'], 1):
         for k, o in enumerate(o for o in q['options'] if o != q['answer']):
             yield 'Round Up %d (%s, picked %s)' % (i, q['value'], o), 'roundup', q, ('option', o), k == 0
+        yield 'Round Up %d (%s, right)' % (i, q['value']), 'roundup', q, ('option', q['answer']), False
     for i, q in enumerate(bank['PLACEIT'], 1):
         kt = grid_index(q)
         if kt is not None:
             yield 'Place It %d (%s)' % (i, q['value']), 'placeit', q, ('step', kt - 1 if kt > 0 else kt + 1), True
+            yield 'Place It %d (%s, right)' % (i, q['value']), 'placeit', q, ('step', kt), False
 
 
 def fit_pass(rep, pw, base, chromium, mode, size, bank, patch=None):
@@ -599,6 +592,18 @@ def fit_pass(rep, pw, base, chromium, mode, size, bank, patch=None):
             page.evaluate('checkAnswer()')
             page.wait_for_timeout(30)          # MaffsScroll.reveal's frame; page coordinates ignore its scroll
             page.evaluate('scrollTo(0, 0)')
+            if kind == 'roundup':
+                right = val == q['answer']
+                want = expected_note(kind, q, right)
+            elif kind == 'placeit':
+                right = val == grid_index(q)
+                want = expected_note(kind, q, right, grid_value(q, val))
+            else:
+                right = [D(x) for x in val] == sorted(D(x) for x in val)
+                want = expected_note(kind, q, right)
+            got = page.evaluate(JS_NOTE)
+            if got != want:
+                rep.fail(tag, where, 'the reason reads %r, expected %r' % (got, want))
             st = page.evaluate(JS_FIT)
             st['fold'] = size[1] - FOOTER
             n += 1
@@ -703,23 +708,59 @@ def equal_notes(q):
             for y in q['suspects'][k + 1:] if x != y and D(x) == D(y)]
 
 
-def lineup_note(rep, where, q, order, right, note):
-    """Canon 7.6: a wrong Line-Up's note is the bank's sorted row as written, smallest first, then any
-    equal-value note; a right one has the equal-value note alone, or no note (so it moves on). The row
-    itself is recomputed with Decimal in check_bank."""
+def why_lineup(q):
+    most = max(-D(x).as_tuple().exponent for x in q['sorted'])
+    most = max(most, 0)
+    row, prev = '', None
+    for x in q['sorted']:
+        v = D(x)
+        row += ('' if prev is None else ' = ' if v == prev else ' < ') + '{:.{}f}'.format(v, most)
+        prev = v
+    return 'To %d d.p.: %s.' % (most, row)
+
+
+def why_round(q):
+    v, ins = D(q['value']), q['instruction']
+    sf, dp = re.search(r'(\d+) significant figure', ins), re.search(r'(\d+) decimal places', ins)
+    places = int(sf.group(1)) - 1 - v.adjusted() if sf else int(dp.group(1)) if dp else 1 if 'tenth' in ins else 0
+    nxt = int(v.scaleb(places + 1)) % 10
+    name = {-2: 'hundreds', -1: 'tens', 0: 'units', 1: 'tenths', 2: 'hundredths', 3: 'thousandths'}[places]
+    return 'Keep up to the %s. The next digit is %d, %s%s.' % (
+        name, nxt, '5 or more, so round up: ' if nxt >= 5 else 'under 5, so round down: ', q['answer'])
+
+
+def why_place(q):
+    step, value, lo = step_of(q), F(str(q['value'])), F(str(q['min']))
+    along = (value - lo) / step
+    return '1 step = %s, so %s is %d step%s from %s.' % (
+        fmt(step), fmt(value), along, '' if along == 1 else 's', fmt(lo))
+
+
+def expected_note(kind, q, right, placed=None):
+    """The whole note for one answered item, computed here from the question's numbers."""
+    if kind == 'roundup':
+        return why_round(q)
+    if kind == 'placeit':
+        lead = '' if right else 'You placed %s. %s is here. ' % (fmt(placed), fmt(F(str(q['value']))))
+        return lead + why_place(q)
     eq = ' '.join(equal_notes(q))
-    want = eq if right else ORDER + ', '.join(q['sorted']) + (' ' + eq if eq else '')
+    lead = '' if right else ORDER + ', '.join(q['sorted']) + '. '
+    return lead + why_lineup(q) + (' ' + eq if eq else '')
+
+
+def lineup_note(rep, where, q, order, right, note):
+    """Canon 7.6 and SR-36: a wrong Line-Up's note is the bank's sorted row as written, smallest first;
+    right or wrong then the cards padded to the same places, and any equal-value note. The sorted row
+    itself is recomputed with Decimal in check_bank."""
+    want = expected_note('lineup', q, right)
     if (note or '') != want:
         rep.fail(where, 'feedback note', 'order %s (%s): the note reads %r, expected %r'
                  % (order, 'right' if right else 'wrong', note, want))
 
 
 def advance_pass(rep, page, bank):
-    """Canon 7.6 for each type: a right answer moves on by itself (unless it carries a note to read); a
-    wrong one waits on Next Case."""
-    got = page.evaluate('RIGHT_ADVANCE_MS')
-    if got != RIGHT_ADVANCE_MS:
-        rep.fail('moving on', 'right answer', 'RIGHT_ADVANCE_MS is %s, expected %d' % (got, RIGHT_ADVANCE_MS))
+    """SR-36 for each type: right or wrong, the answer shows its reason and waits on Next Case (Jon, 29 Dec
+    2026)."""
     plain = next(q for q in bank['LINEUP'] if len({D(x) for x in q['suspects']}) == len(q['suspects']))
     paired = next(q for q in bank['LINEUP'] if len({D(x) for x in q['suspects']}) < len(q['suspects']))
     rq, pq = bank['ROUNDUP'][0], next(q for q in bank['PLACEIT'] if grid_index(q) is not None)
@@ -744,7 +785,7 @@ def advance_pass(rep, page, bank):
             return
         if not (st['label'] or '').startswith('Next Case'):
             rep.fail(where, what, 'the control reads %r, expected "Next Case"' % st['label'])
-        page.wait_for_timeout(RIGHT_ADVANCE_MS + 500)
+        page.wait_for_timeout(STAY_PROBE_MS + 500)
         if page.evaluate('currentQ') != 0:
             rep.fail(where, what, 'moved on by itself: it must wait for Next Case (canon 7.6)')
             return
@@ -759,14 +800,9 @@ def advance_pass(rep, page, bank):
             rep.fail(name, 'right answer', 'marked %r' % got)
         if kind == 'lineup':
             lineup_note(rep, name, q, 'sorted', True, answer.note)
-        if st['next']:
-            rep.fail(name, 'right answer', 'a Next control is mounted: a right answer must not wait (canon 7.6)')
-        if st['q'] != 0:
-            rep.fail(name, 'right answer', 'moved on before the feedback could be read')
-        try:
-            page.wait_for_function('currentQ === 1', timeout=RIGHT_ADVANCE_MS + 4000)
-        except Exception:
-            rep.fail(name, 'right answer', 'did not move on by itself within %d ms (canon 7.6)' % (RIGHT_ADVANCE_MS + 4000))
+        if answer.note != expected_note(kind, q, True):
+            rep.fail(name, 'right answer', 'the reason reads %r, expected %r' % (answer.note, expected_note(kind, q, True)))
+        waits(name, 'right answer', st)
         got, st = answer(kind, q, False)
         if got != 'wrong':
             rep.fail(name, 'wrong answer', 'marked %r' % got)
@@ -794,7 +830,8 @@ PAGE_PLANTS = (('start', 'Place It marker at 50%, Check enabled (page)'),       
                ('readout', 'Place It live value readout (page)'),                 # F4
                ('check-on-load', 'Check enabled when a question loads (page)'),   # todo 1.51
                ('start-as-shuffled', 'Line-Up start left as shuffled (page)'),    # todo 1.51
-               ('right-waits', 'a right answer waits (page)'),                    # canon 7.6
+               ('right-moves-on', 'a right answer moves on by itself (page)'),     # Jon, 29 Dec 2026
+               ('why-figure', "a reason with one wrong figure (page)"),            # SR-36
                ('wrong-moves-on', 'a wrong answer moves on by itself (page)'),
                ('order-removed', 'a wrong Line-Up without the order (page)'),     # DD-LINEUP-ORDER
                ('order-reversed', 'a wrong Line-Up order smallest-last (page)'),

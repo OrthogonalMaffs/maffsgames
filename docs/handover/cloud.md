@@ -68,9 +68,11 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
-## 2026-12-30 (cloud): TASK FEEDBACK-TEACHES batch 3 (seven games)
+## 2026-12-30 (cloud): TASK FEEDBACK-TEACHES batch 3 (eight games)
 
 - SR-36 in Unit Converter, Surd Simplifier, Formula Forge, Distinctly Average, How Many Parts, Percentage Flip and Seven Bridges: a right answer shows why and waits on Next. Each verifier checks it on every item, with a plant.
+- Decimal Detective too: every case, right or wrong, says why and waits on Next Case.
+- Owed by the next batch: the list in the survey file of passing games that move on by themselves (next.md, "Right answers wait too").
 - Skipped, for their own PRs: It's Just Base 60 (a timed right-answer screen fitted round the cuckoo), Standard Form Blitz (no working at all at A-Level: content), tax-theft, trig-wars, quadratic-factoriser (several flows).
 
 NUMBER-TOPUPS 2 close-out: #1364 squash-merged as 87b8c03 after "#1364 approved"; main's check-site run 52668490550 green.
