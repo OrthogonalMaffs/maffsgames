@@ -12,6 +12,7 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 
 greek-spec.md asks for a dark theme (canon 7.5.1), but canon §7.5 and theme.css (contract NEW-LOOK-C1b, 11 Dec) give every game the one light palette and check-theme.py holds games to it.
 Recommend: keep it light. Meanwhile: built light; a dark page would be a new shared palette, which is home's.
+Also g: the game is one content for L3, L4 and A-Level, and uses 9.81 as the spec's example does, stated in each pressure question; SR-37 gives A-Level 9.8. Recommend: keep 9.81 (classified in check-gravity.py); say if it should be 9.8 or split by level.
 
 ## 2026-12-29 Project Claude: review at 17:30. #1351 approved at 1eff8086 (for the head that merges main in); #1354 is Medium
 

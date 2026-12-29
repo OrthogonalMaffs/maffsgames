@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="When normal letters are not cool enough for your equation. Greek-letter formulas: substitute, rearrange and solve, for Level 3, Level 4 and A-Level. Free, no sign-up.">
+<meta name="description" content="When normal letters are not cool enough for your equation. Greek-letter formulas. For A-Level, Level 3 and Level 4. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/its-all-greek-to-me/">
-<meta property="og:title" content="It's All Greek to Me: Greek Letter Formulas Game – A-Level | MaffsGames">
-<meta property="og:description" content="When normal letters are not cool enough for your equation. Greek-letter formulas: substitute, rearrange and solve, for Level 3, Level 4 and A-Level. Free, no sign-up.">
+<meta property="og:title" content="It's All Greek to Me Game – A-Level Maths | MaffsGames">
+<meta property="og:description" content="When normal letters are not cool enough for your equation. Greek-letter formulas. For A-Level, Level 3 and Level 4. Free, no sign-up.">
 <meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <meta property="og:url" content="https://maffsgames.co.uk/games/its-all-greek-to-me/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../schools/assets/favicon.svg">
-<title>It's All Greek to Me: Greek Letter Formulas Game – A-Level | MaffsGames</title>
+<title>It's All Greek to Me Game – A-Level Maths | MaffsGames</title>
 <link rel="stylesheet" href="/schools/assets/theme.css">
 <script src="../../schools/assets/analytics.js"></script>
 <script defer src="../../schools/assets/math-names.js"></script>
@@ -137,6 +137,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
+<script src="/schools/assets/large-screen.js" data-need="554" data-need-aa="659" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -229,7 +230,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     epsilon: [['\\varepsilon = \\dfrac{\\Delta L}{L}', 'strain'], ['E = \\dfrac{\\sigma}{\\varepsilon}', "Young's modulus"], ['C = \\dfrac{\\varepsilon A}{d}', 'capacitance']],
     zeta: [["x'' + 2\\zeta\\omega_n x' + \\omega_n^2 x = 0", 'the damping ratio'], ['\\zeta(2) = \\dfrac{\\pi^2}{6}', 'beyond your course']],
     eta: [['\\eta = \\dfrac{\\text{useful output}}{\\text{input}} \\times 100\\%', 'efficiency']],
-    theta: [['s = r\\theta', 'arc length'], ['A = \\tfrac{1}{2}r^2\\theta', 'sector area'], ['\\sin^2\\theta + \\cos^2\\theta = 1', 'identity']],
+    theta: [['s = r\\theta', 'arc length'], ['A = \\tfrac{1}{2}r^2\\theta', 'sector area'], ['\\sin^2(\\theta) + \\cos^2(\\theta) = 1', 'identity']],
     lambda: [['v = f\\lambda', 'wave speed'], ['N = N_0 e^{-\\lambda t}', 'decay'], ['P(X = r) = \\dfrac{e^{-\\lambda}\\lambda^r}{r!}', 'Poisson'], ['Av = \\lambda v', 'eigenvalue']],
     mu: [['F \\le \\mu R', 'friction'], ['X \\sim N(\\mu, \\sigma^2)', 'the mean']],
     nu: [['E = h\\nu', 'photon energy, beyond your course']],
@@ -414,7 +415,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   var WORKED = {
     1: ['\\(P = \\rho g h\\)', 'A liquid of density \\(\\rho\\) = 1025 kg/m³ is \\(h\\) = 12 m deep. Take \\(g\\) = 9.81 m/s².', 'Every value is in base units already, so put them in: \\(P = 1025 \\times 9.81 \\times 12\\)', '\\(P = 120\\,663\\) Pa, which is 121 000 Pa to 3 s.f.'],
     2: ['\\(a = r\\omega^2\\)', 'Make \\(\\omega\\) the subject.', 'Undo the \\(\\times r\\): \\(\\omega^2 = \\dfrac{a}{r}\\)', 'Undo the square: \\(\\omega = \\sqrt{\\dfrac{a}{r}}\\)'],
-    3: ['\\(N = N_0 e^{-\\lambda t}\\), and \\(\\lambda\\) is wanted.', '\\(N_0\\) = 800, \\(N\\) = 200, \\(t\\) = 30 s.', 'Divide, then take logs: \\(\\lambda = \\dfrac{\\ln(N_0 / N)}{t}\\)', '\\(\\lambda = \\dfrac{\\ln 4}{30} = 0.0462\\) per second']
+    3: ['\\(N = N_0 e^{-\\lambda t}\\), and \\(\\lambda\\) is wanted.', '\\(N_0\\) = 800, \\(N\\) = 200, \\(t\\) = 30 s.', 'Divide, then take logs: \\(\\lambda = \\dfrac{\\ln(N_0 / N)}{t}\\)', '\\(\\lambda = \\dfrac{\\ln(4)}{30} = 0.0462\\) per second']
   };
   // Easiest first: a product, a quotient, a power or root, then an exponential.
   var HARD = { arc: 1, wave: 1, angf: 1, tang: 1, torque: 1, trans: 1, frict: 1, flux: 2, density: 2, stress: 2, young: 2, pressure: 2, shear: 2, timec: 2, effic: 2, sector: 3, centa: 3, angacc: 3, resist: 3, capac: 3, expand: 3, decay: 4, disch: 4 };

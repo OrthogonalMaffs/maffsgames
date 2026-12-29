@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: It's All Greek to Me (every answer recomputed with SymPy from the formula and values, every option's TeX read back into algebra: one right, three wrong, none equal to it; values as stated, real materials; every stage played: answers, slips, 3 s.f. messages, one board submission; the alphabet; three planted faults caught) | | 1
+# ci-line: It's All Greek to Me (answers and options recomputed with SymPy; every stage played; slips, 3 s.f. messages, one board submission; planted faults caught) |
 # ci-deps: games/its-all-greek-to-me/ tools/its-all-greek-to-me/ schools/assets/answer.js schools/assets/firebase-leaderboard.js schools/assets/keypad.js schools/assets/next-control.js
 r"""Independent verification of games/its-all-greek-to-me/ (docs/queue/greek-spec.md, PR 1).
 
