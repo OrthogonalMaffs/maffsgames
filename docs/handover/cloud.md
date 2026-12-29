@@ -68,6 +68,18 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): TASK SCREEN-READER batch 11 closed; EXPECTATION-EXACT
+
+- SCREEN-READER batch 11: Merged: #1340, squash db67871, by merge-pr.py, 29 Dec 2026; main run on db67871 pending when this was written. STAT-ATTACK-GCSE's run on b0a36ae was 52434443854, GREEN on its re-run.
+- EXPECTATION-EXACT (CLOUD-RULED 1): `formatPNum` retired; the verifier refuses a padded P(X = x).
+- Next: CLOUD-RULED 2 (BOOLEAN-BLITZ-LENGTH) and SCREEN-READER. The overnight run holds FEEDBACK-TEACHES.
+
+## 2026-12-29 (cloud): TASK STAT-ATTACK-GCSE closed; SCREEN-READER batch 11
+
+- STAT-ATTACK-GCSE: Merged: #1333, squash b0a36ae, by merge-pr.py, 29 Dec 2026; main run on b0a36ae pending when this was written.
+- SCREEN-READER batch 11: the four Core Maths papers, Truth Buster and Wrong on the Internet announce marks. Sequence Solver is left out: the overnight run's FEEDBACK-TEACHES batch 2 has it open.
+- Next: CLOUD-RULED (EXPECTATION-EXACT built in its own branch). The overnight run holds FEEDBACK-TEACHES.
+
 ## 2026-12-28 (cloud): STAT-ATTACK-GCSE, the GCSE level stops at the estimated mean
 
 STAT-ATTACK-40 is finished. Merged: #1330, squash 1bdf40a, by merge-pr.py, 28 Dec 2026.
@@ -118,38 +130,4 @@ Merged: #1313 (LIGHT-RECHECK question 4 report), squash e1acd13, by merge-pr.py,
 The pin now sits in bank_common and applies on import: every new browser context answers cdn.jsdelivr.net from scripts/fonts/, and Chromium is started unable to resolve that host, so a route that passes a CDN request on fails on every run (through an HTTP proxy the proxy resolves it instead; CI has none). 33 scripts gained the import; test-offline-routes.py refuses one without it and plants both faults. Checked with the CDN blocked: check-teacher-invite.py exit 0 (exit 1 on unchanged main, the #1313 failures), extract-banks.py 0 parse errors. The rest is the Gate's to show.
 Done at merge; next: SCREEN-READER, pages that need no announcer until #1305.
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 03:41)
-
-Agent Claude Code (cloud, scheduled overnight session); batch 7 and 8 worktrees removed by end-task.py; batch 9's is removed after its main run.
-Merged, each by merge-pr.py, 28 Dec:
-- #1312 (SCREEN-READER batch 7: seven-bridges, expectation-station, differentiation-duel, integration-duel, index-laws; constructions-lab partly), squash 4179c2c; main run 52223567358 GREEN.
-- #1314 (batch 8: modular-battle, trig-worms, distinctly-average, graph-transformer), squash 196d4e6; main run 52226394630 GREEN.
-- #1315 (batch 9: prime-factorisation, like-terms-collector, probability-pioneer), squash 3269080; main run 52231630757 in progress at writing.
-Warn list 47 to 35. Seven Bridges' vertices and Expectation Station's cells, slots and cards work from the keyboard; the others' existing feedback elements are polite live regions (a display:none panel sits in an always-rendered wrapper). verify-expectation-station.py's two Stage 2 plant anchors carry the new slot.tabIndex line. Each page driven by keyboard and its live text read back; start screens pixel-identical to main. No listening test.
-Not done, and why: constructions-lab stays listed for (a), reason rewritten: its canvas writes no text to announce, and the construction still needs a pointer. new-shapes waits for announce.js: a wrapper would break its short-screen `display:contents` layout. The other 33 pages mark only through classes, so they need announce.js (#1305, home); bearing-blitz, equatle and gradient-hunter would pass rule (a) without being playable by keyboard (canvas aiming, colour tiles, canvas points), so I left them. Nothing stopped; no decisions.md entry. EXIT-CONTROL had nothing a night run can build.
-Record: agent Claude Code; wall 2:05; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): LIGHT-RECHECK question 4, what the blocking checks open
-
-Merged: #1310 (PLOT-SCALE), squash df76f87, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52220390922 GREEN.
-
-Traced and written up in decisions.md: narrowing the ci-deps map would free 2 of 56 stale pairs, so no map change is proposed. Nothing else of cloud's is waiting on a PR.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): PLOT-SCALE, graphs with a real scale
-
-Merged: #1309 (ANALYTICS-FIELDS batch 8), squash 2b604b6, by merge-pr.py, 28 Dec; main run 52205244830.
-
-PLOT-SCALE built (Shared: plot.js takes `grid: [gx, gy]`; contract in docs/handover/contracts/): 51 new items in stages 3 and 4, today's 532 and their ids unchanged; Y So Steep and d by dx draw identically (nine plotter cases compared with main). A tall graph no longer cuts off its up-axis letter. LIGHT-RECHECK closed by Project Claude on its stop condition (decisions.md, 28 Dec 02:30), taken out of next.md; still asked of cloud when free: what check-question-id, test-offline-routes, check-ugh-stats, merge-pr's selftest and check-context-size really open. The first Gate run failed on three things, fixed: the verifier's wrong read-off, a 9.8 used as an order number, and the 6 P's generator fetching KaTeX from the CDN.
-Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
-
-## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 00:41)
-
-Agent Claude Code (cloud, scheduled overnight session); worktrees removed by end-task.py; no branch left open.
-Merged: #1308 (EXIT-CONTROL batch 22: boolean-blitz, truth-will-set-you-free), squash 337d0e9, by merge-pr.py, 28 Dec; main run 52209597800 GREEN (phone-fit-full 52209597942 green).
-Stopped once and resumed: both pages' back links were `<a class="home-btn">`, which canon §7.5.8 did not allow editing, so I asked in decisions.md (EXIT-CONTROL-HOME-BTN, 00:50) and built the branch meanwhile; Project Claude answered yes at 01:20. Both links now carry `back-link`; canon §7.5.8 names them; the class is closed (no page lacks `a.back-link`). check-site-nav.py's self-test planted on boolean-blitz as the one page without one, so its plant now removes the class itself (fixed in the PR).
-Not taken: SCREEN-READER (#1304, the daytime session's batch, held the warn list until it merged at about 01:20; after #1308 there was too little time left for a batch through the Gate queue; the 03:41 run is directed to it, pages needing no announcer until announce.js, #1305, merges). EXIT-CONTROL has nothing more a night run can build (angle-ace and scale-factor-scaling are check fixtures; expected-damage and given-that wait for a header design; the rest are unlisted). LIGHT-RECHECK and PLOT-SCALE are Shared.
-Record: agent Claude Code; wall 2:15; review cycles 1; amendments 0; usage n/a.
-
 

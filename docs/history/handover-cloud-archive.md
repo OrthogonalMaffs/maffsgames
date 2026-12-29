@@ -4,6 +4,42 @@ History only, never loaded by default (contract CTX, 8 Oct 2026). `docs/handover
 and the last three entries; older entries move here, newest first, unchanged.
 
 
+## Moved 2026-12-29 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 03:41)
+
+Agent Claude Code (cloud, scheduled overnight session); batch 7 and 8 worktrees removed by end-task.py; batch 9's is removed after its main run.
+Merged, each by merge-pr.py, 28 Dec:
+- #1312 (SCREEN-READER batch 7: seven-bridges, expectation-station, differentiation-duel, integration-duel, index-laws; constructions-lab partly), squash 4179c2c; main run 52223567358 GREEN.
+- #1314 (batch 8: modular-battle, trig-worms, distinctly-average, graph-transformer), squash 196d4e6; main run 52226394630 GREEN.
+- #1315 (batch 9: prime-factorisation, like-terms-collector, probability-pioneer), squash 3269080; main run 52231630757 in progress at writing.
+Warn list 47 to 35. Seven Bridges' vertices and Expectation Station's cells, slots and cards work from the keyboard; the others' existing feedback elements are polite live regions (a display:none panel sits in an always-rendered wrapper). verify-expectation-station.py's two Stage 2 plant anchors carry the new slot.tabIndex line. Each page driven by keyboard and its live text read back; start screens pixel-identical to main. No listening test.
+Not done, and why: constructions-lab stays listed for (a), reason rewritten: its canvas writes no text to announce, and the construction still needs a pointer. new-shapes waits for announce.js: a wrapper would break its short-screen `display:contents` layout. The other 33 pages mark only through classes, so they need announce.js (#1305, home); bearing-blitz, equatle and gradient-hunter would pass rule (a) without being playable by keyboard (canvas aiming, colour tiles, canvas points), so I left them. Nothing stopped; no decisions.md entry. EXIT-CONTROL had nothing a night run can build.
+Record: agent Claude Code; wall 2:05; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): LIGHT-RECHECK question 4, what the blocking checks open
+
+Merged: #1310 (PLOT-SCALE), squash df76f87, by merge-pr.py, 28 Dec, approved by Project Claude; main run 52220390922 GREEN.
+
+Traced and written up in decisions.md: narrowing the ci-deps map would free 2 of 56 stale pairs, so no map change is proposed. Nothing else of cloud's is waiting on a PR.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): PLOT-SCALE, graphs with a real scale
+
+Merged: #1309 (ANALYTICS-FIELDS batch 8), squash 2b604b6, by merge-pr.py, 28 Dec; main run 52205244830.
+
+PLOT-SCALE built (Shared: plot.js takes `grid: [gx, gy]`; contract in docs/handover/contracts/): 51 new items in stages 3 and 4, today's 532 and their ids unchanged; Y So Steep and d by dx draw identically (nine plotter cases compared with main). A tall graph no longer cuts off its up-axis letter. LIGHT-RECHECK closed by Project Claude on its stop condition (decisions.md, 28 Dec 02:30), taken out of next.md; still asked of cloud when free: what check-question-id, test-offline-routes, check-ugh-stats, merge-pr's selftest and check-context-size really open. The first Gate run failed on three things, fixed: the verifier's wrong read-off, a 9.8 used as an order number, and the 6 P's generator fetching KaTeX from the CDN.
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-28 (cloud): OVERNIGHT run (scheduled, 00:41)
+
+Agent Claude Code (cloud, scheduled overnight session); worktrees removed by end-task.py; no branch left open.
+Merged: #1308 (EXIT-CONTROL batch 22: boolean-blitz, truth-will-set-you-free), squash 337d0e9, by merge-pr.py, 28 Dec; main run 52209597800 GREEN (phone-fit-full 52209597942 green).
+Stopped once and resumed: both pages' back links were `<a class="home-btn">`, which canon §7.5.8 did not allow editing, so I asked in decisions.md (EXIT-CONTROL-HOME-BTN, 00:50) and built the branch meanwhile; Project Claude answered yes at 01:20. Both links now carry `back-link`; canon §7.5.8 names them; the class is closed (no page lacks `a.back-link`). check-site-nav.py's self-test planted on boolean-blitz as the one page without one, so its plant now removes the class itself (fixed in the PR).
+Not taken: SCREEN-READER (#1304, the daytime session's batch, held the warn list until it merged at about 01:20; after #1308 there was too little time left for a batch through the Gate queue; the 03:41 run is directed to it, pages needing no announcer until announce.js, #1305, merges). EXIT-CONTROL has nothing more a night run can build (angle-ace and scale-factor-scaling are check fixtures; expected-damage and given-that wait for a header design; the rest are unlisted). LIGHT-RECHECK and PLOT-SCALE are Shared.
+Record: agent Claude Code; wall 2:15; review cycles 1; amendments 0; usage n/a.
+
+
 ## Moved 2026-12-28 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
 ## 2026-12-28 (cloud): ANALYTICS-FIELDS batch 8, fermi-lab and higher-power

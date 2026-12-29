@@ -6,10 +6,6 @@
     "games/characteristic-quest/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/constructions-lab/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region (its canvas tools write no text to announce; the task cards became buttons, 28 Dec 2026).",
     "games/coordinate-geometry-dash/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/core-maths-paper1/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/core-maths-paper2a/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/core-maths-paper2b/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/core-maths-paper2c/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/curling-friction/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/dimension-checker/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/eigenvalue-extractor/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
@@ -24,8 +20,6 @@
     "games/normal-navigator/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/scale-factor-scaling/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
     "games/sequence-solver/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/the-perfect-prank/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/truth-buster/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region.",
-    "games/wrong-on-the-internet/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region."
+    "games/the-perfect-prank/index.html": "Not fixed yet (SCREEN-READER, 24 Dec 2026: warn first): no polite live region."
   }
 }

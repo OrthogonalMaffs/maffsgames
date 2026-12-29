@@ -175,6 +175,7 @@ body:has(#gameScreen.active) .header{flex-wrap:wrap;row-gap:0;column-gap:10px}
 <script src="../../schools/assets/session-length.js"></script>
 <script src="../../schools/assets/next-control.js"></script>
 <script src="../../schools/assets/answer-lock.js"></script>
+<script src="../../schools/assets/announce.js"></script>
 <!-- maffs-lock-hint (canon §7.6.0): how scripts/check-answer-lock.py plays this game. Two stages per post, each retried until right: a wrong attempt waits on Try again (MaffsNext). i = 0 picks the right option; i >= 1 the first that is not.
 {
   "ready": "document.getElementById('gameScreen').classList.contains('active') && !!document.querySelector('#optionsGrid .option-btn:not([disabled])')",
@@ -1034,6 +1035,7 @@ function handleStage1(btn, chosen, q) {
 
     // Banner
     document.getElementById('bannerArea').innerHTML = '<div class="banner correct-banner">You\'re right \u2014 they\'re wrong!</div>';
+    MaffsSay(document.getElementById('bannerArea').textContent);
 
     // Analytics
     mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: true, mode: 'stage1' });
@@ -1048,6 +1050,7 @@ function handleStage1(btn, chosen, q) {
 
     // Banner
     document.getElementById('bannerArea').innerHTML = '<div class="banner incorrect-banner">Not quite \u2014 try again!</div>';
+    MaffsSay(document.getElementById('bannerArea').textContent);
 
     // Analytics
     mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: false, mode: 'stage1' });
@@ -1130,6 +1133,7 @@ function handleStage2(btn, chosen, q) {
 
     // Banner
     document.getElementById('bannerArea').innerHTML = '<div class="banner incorrect-banner">Not quite \u2014 try again!</div>';
+    MaffsSay(document.getElementById('bannerArea').textContent);
 
     // Analytics
     mfg('question_answered', { game_slug: GAME_SLUG, level: S.level, question_id:q.id,question_index: S.questionNum, correct: false, mode: 'stage2' });
@@ -1141,6 +1145,7 @@ function showExplanation(q) {
   const panel = document.getElementById('explanationPanel');
   document.getElementById('explanationText').textContent = q.explanation;
   panel.classList.add('show');
+  MaffsSay(document.getElementById('bannerArea').textContent + ' ' + q.explanation);
 
   // Show next button
   const nextBtn = document.getElementById('nextBtn');

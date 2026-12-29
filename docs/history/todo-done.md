@@ -5386,3 +5386,10 @@ Moved by WRONG-PAUSE-TIDY (the row WRONG-PAUSE-REASONS, whole; rewritten: percen
 Moved by SEARCH-DEMAND (done in full: the offer to clear the filters in MaffsSearch, escape rooms in the portal's search, the keywords; "factorizing" already matched through the -ize/-ise rule, so no keyword was added for it), 29 Dec 2026:
 
 | SEARCH-DEMAND | **Site search: three fixes from the search log (Jon, 27 Nov 2026; Events sheet: since the 4 Nov keyword fix, 29 of 189 searches found nothing, 11 of them with a filter on).** (1) **Empty state:** "No games match this filter yet. More coming soon." (`index.html` `#noResults`) shows even when the search alone matches games; with any filter on (level, topic, New & updated), offer one click that clears the filters and shows them. The portal's `applyFilters()` and `MaffsCardFilter` (`schools/assets/card-filter.js`) each have an empty state, so the fix goes in one shared place both use. (2) **Escape rooms in search:** homepage search covers `.game-card` only, so "kiln disaster", "arc", "hcf" and "multiples" found nothing; `data/games.json` "rooms" holds their topics. (3) **Keywords** (`data/games.json`, applied by `scripts/apply-meta.py`), each only where the game's bank covers it: "67" (`six-sevens-bruv`), "open brackets" (`bracket-factor`), "factorizing", "radicals", "slope", "common ratio", "ks2". | — |
+### EXPECTATION-EXACT
+
+Done 29 Dec 2026 (cloud, CLOUD-RULED 1): the P(X = x) formatters use the page's one exact form; `formatPNum` is gone and the verifier refuses a padded value.
+
+| Item | Detail | Owner |
+|---|---|---|
+| EXPECTATION-EXACT | **Expectation Station: exact everywhere. RULED 29 Sep 2026 (Jon): go exact everywhere.** Retire `formatPNum` globally — all 42 decimal scenarios move from "0.50"-style padded output to exact ("0.5"), matching FRACTION mode. Not yet built: `formatPNum` still has 3 uses in `games/expectation-station/index.html` on 11 Nov 2026. | cloud lane |
