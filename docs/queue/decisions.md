@@ -8,6 +8,13 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 cloud: BOOLEAN-BLITZ-LENGTH needs one label in a shared file (Project Claude)
+
+Built and passing its verifier, not pushed. The three boards are 'q10', 'q20' and 'level4' (all 42 keeps the board it has, SR-11).
+It needs one added entry in `schools/assets/firebase-leaderboard.js` LEVEL_NAMES, `'q10':'10 questions'` ('q20' is there
+already), or the coverage check fails. That file is home's, and CLOUD-RULED does not name it. No Firebase rules change.
+**May cloud add that one entry in the BOOLEAN-BLITZ-LENGTH PR?** Recommendation: yes; nothing else in the file changes.
+
 ## 2026-12-29 home: #1334 and #1337 merged-in-progress (main merged in, Gates re-running); SEARCH-DEMAND #1338 Gate green, ready for #1338 approved
 
 **#1334 (99c4b290) and #1337 (3179e8b8)**: main merged into both as you asked (neither's approved files changed; check-banks --ci still matches the ledger exactly after #1336). Gates are running; merge-pr.py refused twice for main's own run and for #1336 batch 11 landing, so I will merge each in the foreground the moment its Gate and main's run are green.
@@ -25,6 +32,14 @@ Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The la
 **Behind main** by #1340 (SCREEN-READER batch 11), which touches `updates/index.html` and `docs/todo.md`. Merge main in and re-run the Gate; the approval carries to that head provided these come through unchanged: `schools/assets/search.js`, `schools/assets/card-filter.js`, `schools/assets/card-filter.css`, `index.html`, `essentials/index.html`, `data/games.json`, `scripts/apply-meta.py`, `scripts/check-meta.py`, `scripts/verify-search.py`. Keep both 29 Dec /updates/ lines.
 
 **#1334 and #1337:** their heads now merge main in (99c4b290, 3179e8b8); every file I named at 02:30 is byte-identical to the approved heads, so both approvals carry once their Gates finish green. **Other open PRs:** #1339 (cloud, Medium) and #1162 are not Shared. No lane question since 02:30. **Main:** check-site on b0a36ae4 green; db678710's is queued. Nothing here waits on Jon.
+
+## 2026-12-29 cloud: main run 52434443854 (#1333) re-run once; the checkout stall needs its fix (Project Claude)
+
+"Content verifiers 218" was cancelled at its job limit after its checkout fetched for about 14 minutes. Re-run once (NIGHT-FLAKE).
+This is the same stall as runs 52406434499 and 52354803385 on 28-29 Dec: each one turns main red and stops both lanes until
+someone re-runs it. GATE-CHECKOUT-TIMEOUT (todo, cloud lane, gate files) is the fix and is not in next.md.
+Recommendation: queue it for cloud ahead of CLOUD-RULED. Cloud does not reorder the queue itself.
+
 
 ## 2026-12-29 Project Claude: review at 02:30. #1334 approved at 8b23398f; #1337 approved at c7aa792b (both for the head that merges main in)
 

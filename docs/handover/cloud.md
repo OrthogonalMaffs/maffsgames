@@ -78,7 +78,13 @@ Every right answer in these seven games now waits for Next (600 ms floor), as ca
 Stopped, decisions.md 29 Dec 2026: split-it (its retry loop: working on screen gives the retry away, dropping the retry changes the score) and six-sevens-bruv (a Next on every right answer conflicts with the page's keypad note of 30 Sep 2026). Both wait for a ruling; next.md's item says so.
 Found, not changed: check-burst for circle-theorem-spotter fails locally on main as well (no bar after answer 5); CI is the authority.
 Next for the item: unit-converter, tax-theft, percentage-flip, seven-bridges.
-Record: agent Claude Code; wall 2:50; review cycles 0; amendments 0; usage n/a.
+Record: agent Claude Code; wall 3:30; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-29 (cloud): TASK SCREEN-READER batch 11 closed; EXPECTATION-EXACT
+
+- SCREEN-READER batch 11: Merged: #1340, squash db67871, by merge-pr.py, 29 Dec 2026; main run on db67871 pending when this was written. STAT-ATTACK-GCSE's run on b0a36ae was 52434443854, GREEN on its re-run.
+- EXPECTATION-EXACT (CLOUD-RULED 1): `formatPNum` retired; the verifier refuses a padded P(X = x).
+- Next: CLOUD-RULED 2 (BOOLEAN-BLITZ-LENGTH) and SCREEN-READER. The overnight run holds FEEDBACK-TEACHES.
 
 ## 2026-12-29 (cloud): TASK STAT-ATTACK-GCSE closed; SCREEN-READER batch 11
 
