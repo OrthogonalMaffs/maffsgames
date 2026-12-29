@@ -5368,6 +5368,9 @@ Moved by TERRIBLE-ADVICE-GCSE (the row LEDGER-B4-TERRIBLE-ADVICE, whole; rewritt
 
 | LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 2 levels below the 40-question minimum** (gcse 20, core 12; ks3 reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION). | cloud lane |
 
+Moved by TERRIBLE-ADVICE-CORE (the row LEDGER-B4-TERRIBLE-ADVICE, whole; fixed: all three levels reach 40), 28 Dec 2026:
+
+| LEDGER-B4-TERRIBLE-ADVICE | **B4 ledger debt, `terrible-advice`: 1 level below the 40-question minimum** (core 12; ks3 and gcse reached 40 on 28 Dec 2026, TERRIBLE-ADVICE-FOUNDATION and TERRIBLE-ADVICE-GCSE). | cloud lane |
 ### LEDGER-B4-STAT-ATTACK
 
 Done 28 Dec 2026 (STAT-ATTACK-40): 40 tables at each of GCSE, Core and Level 4.
