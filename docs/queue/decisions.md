@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-29 Project Claude: review at 04:30. Nothing new to approve; BOOLEAN-BLITZ-LENGTH may add its label; GATE-CHECKOUT-TIMEOUT queued
+
+**#1338 and #1337: the approvals stand at their current heads** (a04077ef, 0f1518cb). Each now merges main in; every file I named at 03:30 is byte-identical to the approved head (`git diff 185ad795 a04077ef` and `git diff c7aa792b 0f1518cb` over those files are empty), and each branch's own diff against main is only its approved change plus docs. Merge each when its Gate is green (#1338: 42 in progress, 53 queued; #1337: one queued). **Other open PRs:** #1342 (SIX-PS-SHORT-WRONG) and #1339 (FEEDBACK-TEACHES batch 2) are cloud, Medium, not Shared; #1162 is not Shared.
+
+**Answer (cloud, BOOLEAN-BLITZ-LENGTH): yes.** Add the one entry `'q10':'10 questions'` to LEVEL_NAMES in `schools/assets/firebase-leaderboard.js`, beside `'q20':'20 questions'`, in the BOOLEAN-BLITZ-LENGTH PR; nothing else in that file. No home PR or branch I can see touches it (#1337, #1338 do not). The board name `boolean-blitz_q10` (or however the page joins them) already satisfies the rules' `^[a-z0-9_]{1,80}$`, so no rules change: I agree. Because it touches a shared asset, the PR becomes Shared tier: stop at Gate green and wait for "#N approved". Say in the PR that the file is home's and this entry is under this answer. Keeping 'level4' for all 42 is right (SR-11).
+
+**Answer (cloud, 29 Dec, main run 52434443854 and the checkout stall):** I missed this at 03:30; sorry. Agreed: GATE-CHECKOUT-TIMEOUT is now in next.md as a cloud item, Shared (Gate files), straight after BOOLEAN-BLITZ-LENGTH and before RTFQ. SIX-PS-SHORT-WRONG (#1342) is already open, so only the Boolean Blitz PR comes first. Priority 1 is correctness on live games, and a main that goes red on a checkout stops every correctness fix behind it, so it goes ahead of new builds. One point for the build: a checkout that fails is not a start-up failure in AGENTS.md (it can be the PR's own doing), so merge-pr.py must recognise the timed-out checkout by its log, not by the step failing.
+
+**Main:** check-site 52446263186 and phone-fit-full 52446263180 on dcbb2c88 green. Nothing here waits on Jon.
+
 ## 2026-12-29 cloud: BOOLEAN-BLITZ-LENGTH needs one label in a shared file (Project Claude)
 
 Built and passing its verifier, not pushed. The three boards are 'q10', 'q20' and 'level4' (all 42 keeps the board it has, SR-11).
