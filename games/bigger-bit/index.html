@@ -42,6 +42,8 @@ a.back-link:hover{color:var(--text)}
 .btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
 .btn:hover:not(:disabled){background:var(--accent-dim)}
 .btn.solid{background:var(--accent);color:var(--on-accent)}
+/* .btn:hover:not(:disabled) outranks .btn.solid, so without this the solid button kept its white text on the pale hover colour. */
+.btn.solid:hover:not(:disabled){background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 3px var(--accent-dim)}
 .btn:disabled{opacity:.45;cursor:default}
 .res-btns,.btn-row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
 .btn-row{margin-top:.6rem}
@@ -71,6 +73,16 @@ a.back-link:hover{color:var(--text)}
 .sym:hover:not(:disabled){border-color:var(--accent)}
 .sym:disabled{cursor:default}
 .qslot.is-answer{color:var(--accent);font-weight:700}
+/* Colin's lines: one above the reason or slip, which is never changed. On a short phone the joke is what goes, so the reason and Next stay on screen. */
+.host{font-size:.92rem;line-height:1.4;font-style:italic;color:var(--text);margin:0 0 .35rem}
+.host b{font-style:normal;font-weight:700;color:var(--accent)}
+.host.host-start{text-align:center;margin:.2rem 0 .3rem}
+.ex-fig{display:flex;flex-direction:column;align-items:center;gap:.4rem;margin:.2rem 0 .5rem}
+.ex-fig:empty{display:none}
+.ex-fig .plotbox{width:100%}
+@media (max-width:600px){.ex-fig .plotbox{max-width:290px}}
+@media (max-width:600px){.fb .host{font-size:.82rem;line-height:1.3;margin-bottom:.2rem}}
+@media (max-width:600px) and (max-height:700px){.fb .host{display:none}}
 /* Stage 1's symbol question has nothing drawn on it, so where the window has room it gets larger type and buttons. */
 @media (min-width:900px) and (min-height:600px){
   .entry.s1{font-size:2.4rem;gap:.8rem}
@@ -155,6 +167,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/answer.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/fraction-input.js"></script>
 <script src="../../schools/assets/number-line.js"></script>
 <script src="../../schools/assets/plot.js"></script>
 <script src="../../schools/assets/inequality-gen.js"></script>
@@ -171,8 +184,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 }
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
+<link rel="stylesheet" href="/schools/assets/start-art.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="331" data-need-aa="416" data-pointer="verified"></script>
+<script src="/schools/assets/large-screen.js" data-need="364" data-need-aa="450" data-pointer="verified"></script>
 </head>
 <body>
 <div class="container">
@@ -185,13 +199,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="mode-h">Stages</div>
       <div class="stages" id="stageList"></div>
     </div>
+    <p class="host host-start" id="hostStart" data-host="start"></p>
+    <img class="start-art" src="/docs/art/covers/bigger-bit-600.webp" srcset="/docs/art/covers/bigger-bit-600.webp 600w, /docs/art/covers/bigger-bit.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="A huge slice of jam sponge cake and a tiny leaning sliver on matching plates, with an iced biscuit greater-than sign between them." decoding="async">
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
 
   <div id="example" class="screen">
     <div class="header"><h1 id="exTitle">Worked example</h1><div class="sub">Watch one go through, step by step.</div></div>
     <div class="panel">
+      <div class="host" id="exHost" data-host="intro"></div>
       <div class="ask" id="exAsk"></div>
+      <div class="ex-fig" id="exFig"></div>
       <div class="ex-steps" id="exSteps" aria-live="polite"></div>
       <div class="btn-row">
         <button class="btn solid" id="exNext" type="button">Show the next step</button>
@@ -221,6 +239,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     <div class="results">
       <h2 id="resTitle">Stage done</h2>
       <div class="final-score" id="resScore">0</div>
+      <p class="host" id="resHost" data-host="results"></p>
       <div class="stats" id="resStats"></div>
       <div class="res-btns">
         <button class="btn solid" id="nextStageBtn" type="button">Next stage</button>
@@ -235,7 +254,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script>
 (function () {
   'use strict';
-  var SLUG = 'bigger-bit', PER_ROUND = 8, LAST = 6, HOLD_MS = 2000, G = window.MaffsInequality;
+  var SLUG = 'bigger-bit', PER_ROUND = 8, LAST = 6, HOLD_MS = 3000, G = window.MaffsInequality;
   // One level of content, GCSE; the stages are boards, not levels.
   var level = MaffsLevel.resolve({ slug: 'bigger-bit', levels: ['gcse'], fallback: 'gcse', boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'] });
   var $ = function (id) { return document.getElementById(id); };
@@ -244,8 +263,45 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // The personality lines are Jon's: left empty. The maths feedback is complete without them.
-  var LINES = {};
+  /* ---------- Colin, who got the small slice (lines approved by Jon, 29 Dec 2026; words only, no picture of him) ----------
+     One line above the game's own reason or slip line, which never changes and always shows. Right and wrong lines are dealt from a
+     shuffled deck, so none repeats in a run until its pool is used up. */
+  var LINES = {
+    start: "Look at the picture. Look at it. Mine's the one on the right.",
+    intro: {
+      1: 'The open side faces the bigger slice. It has never once faced me.',
+      2: 'A filled circle means you can have that number. An open one means you can look but not touch. Like that cake.',
+      3: "Divide by a negative and the sign turns round. It's the only way I'm ever getting the big slice.",
+      4: "More than a crumb, less than a slice. That's not a question, that's my birthday.",
+      5: "Draw the line. Stay on your side of it. That's how we share a sofa now.",
+      6: 'Find where the curve crosses the line. I know where my brother crossed the line. It was at the cake.'
+    },
+    right: ['Yes. You can cut the next cake.', "Correct. I'm keeping that as evidence.", 'Right. See how easy it is to be fair?', 'Extra icing on your slice for that answer.',
+      "Finally, someone who can tell which bit's bigger.", "Correct. Best news I've had since the cake came out."],
+    wrong: ["Not quite. Have a crumb and look at the working. I've got one spare.", "Not that one. I'm not angry. I'm saving that for whoever cut the cake.",
+      "No, but it's still a fairer mistake than that slice.", "Not this time. We've both been let down today.", 'Nope. Take your time. My slice only took one bite.'],
+    results: [
+      { min: 8, text: "Eight out of eight. You got the whole cake. I'm fine about it." },
+      { min: 5, text: "Most of the cake. That's more than I got." },
+      { min: 3, text: "About half. Do you know what I'd do for half?" },
+      { min: 0, text: 'A sliver. I know the feeling. Same again?' }
+    ]
+  };
+  var decks = {};
+  // The next line from a pool: a shuffled deck, refilled (never starting on the line just dealt) when it runs out.
+  function deal(name) {
+    var pool = LINES[name], d = decks[name];
+    if (!d || !d.cards.length) {
+      var cards = pool.slice(), i, j, t;
+      for (i = cards.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = cards[i]; cards[i] = cards[j]; cards[j] = t; }
+      if (d && d.last !== undefined && cards.length > 1 && cards[cards.length - 1] === d.last) { t = cards[0]; cards[0] = cards[cards.length - 1]; cards[cards.length - 1] = t; }
+      d = decks[name] = { cards: cards, last: d && d.last };
+    }
+    d.last = d.cards.pop();
+    return d.last;
+  }
+  function said(text, which) { return '<div class="host" data-host="' + which + '"><b>Colin:</b> ' + esc(text) + '</div>'; }
+  function resultsLine(score) { for (var i = 0; i < LINES.results.length; i++) if (score >= LINES.results[i].min) return LINES.results[i].text; return ''; }
 
   var STAGES = {
     1: { name: "Which bit's bigger?", blurb: 'Put the symbol in, and list the whole numbers that fit.' },
@@ -440,6 +496,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'solve') return Q.answer.coef < 0 ? 'We divided by a negative, so the sign flips.' : 'Nothing negative was divided by, so the sign stays.';
     return 'Take ' + (Q.b ? Q.b + ' off every part' : 'nothing off') + ', then divide every part by ' + Q.a + (Q.a < 0 ? ', and reverse both symbols.' : '.');
   }
+  // "2 < x is the same as x > 2: the open side still faces x" (the plain text of two tex lines)
+  function plainTurn(a, b) {
+    var f = function (t) { return t.replace(/\\le/g, '\u2264').replace(/\\ge/g, '\u2265').replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '$1/$2').replace(/-/g, '\u2212'); };
+    return f(a) + ' is the same as ' + f(b) + ': the open side still faces x.';
+  }
   function workLines(Q) {
     var out = [];
     if (Q.kind === 'symbol') {
@@ -453,7 +514,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       w.lines.forEach(function (l) { if (l !== last) out.push(tex(l)); last = l; });
       if (w.route2) {
         out.push('<span class="fb-cap">Or add the x term to both sides, so it stays positive:</span>');
-        w.route2.forEach(function (l) { out.push(tex(l)); });
+        w.route2.forEach(function (l, i) {
+          // the line before the answer has x on the right: say that turning it round keeps the symbol facing x
+          if (i === w.route2.length - 1 && i > 0) out.push('<span class="fb-cap">' + esc(plainTurn(w.route2[i - 1], l)) + '</span>');
+          out.push(tex(l));
+        });
       }
       var t = Q.test.x, L = Q.L, R = Q.R, lhs = L.p * t + L.q, rhs = R.p * t + R.q;
       out.push('<span class="fb-cap">Test one value in the original, x = ' + minus(t) + ':</span>');
@@ -491,8 +556,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function show(id) {
     ['menu', 'example', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id === 'game');
+    if (id !== 'example' && id !== 'game') { disposePlot(); if (exLine) { exLine.destroy(); exLine = null; } $('exFig').innerHTML = ''; Q = null; }
     MaffsLock.screen($(id));
   }
+  $('hostStart').innerHTML = '<b>Colin:</b> ' + esc(LINES.start);
   (function () {
     var h = '';
     for (var n = 1; n <= LAST; n++) {
@@ -503,7 +570,6 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   })();
 
   /* ---------- the worked example that opens each stage: the stage's easiest item, shown step by step ---------- */
-  var exSteps = [], exShown = 0;
   // A stem is plain text from the generator. It is shown without its closing full stop (the question adds its own) and with
   // its letter set as maths, like the letter in the line below it.
   function stemBits(it) {
@@ -512,47 +578,113 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function stemHtml(it) { var b = stemBits(it); return b.length === 1 ? esc(b[0]) : esc(b[0]) + tex(b[1]) + esc(b[2]); }
   function stemTex(it) { var b = stemBits(it); return b.length === 1 ? '\\text{' + b[0] + '}' : (b[0] ? '\\text{' + b[0] + '}' : '') + b[1] + '\\text{' + b[2] + '}'; }
-  function exampleItem(n) {
+  /* ---------- the worked examples ----------
+     Each is an easy item with whole-number answers, chosen by what it is and never by its place in the bank (the bank's first
+     is often its hardest). Every step says what was done, in words, and every example draws its picture with the parts the
+     questions use (MaffsInequalityLine, MaffsPlot). An example is not dealt in the run that follows it. */
+  function exampleItems(n) {
     var b = G.bank(n);
-    if (n === 1) return b.filter(function (i) { return i.kind === 'symbol'; })[0];
-    if (n === 2) return b.filter(function (i) { return i.kind === 'read'; })[0];
-    if (n === 3) return b.filter(function (i) { return i.shape === 2; })[0];
-    if (n === 5) return b.filter(function (i) { return i.lines.length === 2 && i.lines.some(function (L) { return L.points; }); })[0];
-    if (n === 6) return b.filter(function (i) { return i.type === 'quad' && i.lead > 0 && i.between; })[0];
-    return b.filter(function (i) { return i.a > 0 && i.b !== 0; })[0];
+    function pick(f) { var c = b.filter(f); c.sort(function (x, y) { return x.d - y.d; }); return c[0]; }
+    if (n === 1) return [pick(function (i) { return i.kind === 'symbol'; })];
+    if (n === 2) return [pick(function (i) { return i.kind === 'read' && i.sides === 'one'; })];
+    if (n === 3) return [
+      pick(function (i) { return i.shape === 2 && i.L.p > 0 && i.L.q > 0 && (i.sym === 'lt' || i.sym === 'gt') && i.answer.value[1] === 1 && Math.abs(i.answer.value[0]) >= 2; }),
+      pick(function (i) { return i.shape === 5 && i.L.q === 0 && i.R.p === 0 && i.L.p < 0 && (i.sym === 'le' || i.sym === 'ge') && i.answer.value[1] === 1 && Math.abs(i.answer.value[0]) >= 3; })];
+    if (n === 4) return [pick(function (i) { return i.a > 0 && i.b !== 0 && i.answer.list.length >= 3 && i.answer.list.length <= 5; })];
+    if (n === 5) return [pick(function (i) { return i.lines.length === 2 && i.lines.some(function (L) { return L.points; }); })];
+    return [pick(function (i) { return i.type === 'quad' && i.lead > 0 && i.between; })];
+  }
+  function coefT(p) { return p === 1 ? 'x' : p === -1 ? '-x' : p + 'x'; }
+  function sideT(p, q) { var t = ''; if (p !== 0) t += coefT(p); if (q !== 0 || p === 0) t += p !== 0 ? (q < 0 ? ' - ' : ' + ') + Math.abs(q) : String(q); return t; }
+  function ln(h) { return '<div class="ex-line">' + h + '</div>'; }
+  function endWords(e, which) {
+    return 'The ' + (which ? which + ' ' : '') + 'circle goes at ' + pstr(e.v) + '. It is ' + (e.strict ? 'open: < and > leave the number out.' : 'filled: \u2264 and \u2265 keep the number in.');
+  }
+  var exSteps = [], exShown = 0, exLine = null;
+  // The one number line of an example: made once for the example, or again for its second item.
+  function exampleLine(item, ineq) {
+    var fig = $('exFig');
+    if (exLine) { exLine.destroy(); exLine = null; }
+    fig.innerHTML = '';
+    var h = document.createElement('div'); h.style.width = '100%'; fig.appendChild(h);
+    exLine = MaffsInequalityLine.create(h, { min: item.window[0], max: item.window[1], step: 1, mode: 'show', ineq: ineq || null, aria: 'Number line for the worked example' });
+    return exLine;
+  }
+  function examplePlot(item) {
+    var fig = $('exFig'); fig.innerHTML = '';
+    var h = document.createElement('div'); h.id = 'exPlot'; h.className = 'plotbox'; fig.appendChild(h);
+    Q = item; buildPlot('exPlot');
+  }
+  function solveSteps(it, mkLine) {
+    var L = it.L, R = it.R, sy = SYMTEX[it.sym], k = L.p - R.p, rq = R.q, a = it.answer, out = [], key = keyIneq(it), e = key.lo || key.hi;
+    if (it.shape === 3) out.push({ h: ln('Multiply out the bracket.<br>' + tex(sideT(L.p, L.q) + ' ' + sy + ' ' + rq)) });
+    if (R.p !== 0) out.push({ h: ln('Take ' + coefT(R.p) + ' from both sides.<br>' + tex(sideT(k, L.q) + ' ' + sy + ' ' + rq)) });
+    if (L.q !== 0) out.push({ h: ln((L.q > 0 ? 'Take ' + L.q + ' from both sides.' : 'Add ' + (-L.q) + ' to both sides.') + '<br>' + tex(coefT(k) + ' ' + sy + ' ' + (rq - L.q))) });
+    if (k !== 1) out.push({ h: ln('Divide both sides by ' + minus(k) + (k < 0 ? ': the sign turns round.' : '.') + '<br>' + tex('x ' + SYMTEX[a.sym] + ' ' + a.value[0])) });
+    out.push({ h: ln(esc(endWords(e))), run: function () { if (mkLine) mkLine(); exLine.set(key, { endsOnly: true }); } });
+    out.push({ h: ln('The arrow points ' + (key.lo ? 'right' : 'left') + ', because x is ' + (key.lo ? 'greater' : 'less') + ' than ' + (e.strict ? '' : 'or equal to ') + pstr(e.v) + '.'),
+               run: function () { exLine.set(key); } });
+    return out;
   }
   function exampleFor(n) {
-    var it = exampleItem(n), steps = [], ask = '';
+    var its = exampleItems(n), it = its[0], steps = [], ask = '', fig = $('exFig');
+    disposePlot();
+    if (exLine) { exLine.destroy(); exLine = null; }
+    fig.innerHTML = '';
     Q = it;
     if (n === 1) {
       ask = stemHtml(it) + '. Which symbol?';
-      steps = ['<div class="ex-line">' + esc('"' + it.phrase.charAt(0).toUpperCase() + it.phrase.slice(1) + '" has a meaning: ' + SYM_REASON[it.answer.sym]) + '</div>',
-        '<div class="ex-line">' + tex(it.variable + ' ' + { lt: '<', gt: '>', le: '\\le', ge: '\\ge' }[it.answer.sym] + ' ' + it.n) + '</div>'];
+      steps = [{ h: ln(esc('"' + it.phrase.charAt(0).toUpperCase() + it.phrase.slice(1) + '" has a meaning: ' + SYM_REASON[it.answer.sym])) },
+        { h: ln(tex(it.variable + ' ' + SYMTEX[it.answer.sym] + ' ' + it.n)) }];
     } else if (n === 2) {
       ask = 'Read this number line and write the inequality.';
-      steps = ['<div class="ex-line">The end is at ' + pstr((it.answer.ineq.lo || it.answer.ineq.hi).v) + '. ' + esc(reasonFor(it, 'read')) + '</div>',
-        '<div class="ex-line">' + texIneq(it.answer.ineq) + '</div>'];
+      exampleLine(it, it.answer.ineq);
+      steps = [{ h: ln('The end is at ' + pstr((it.answer.ineq.lo || it.answer.ineq.hi).v) + '. ' + esc(reasonFor(it, 'read'))) }, { h: ln(texIneq(it.answer.ineq)) }];
     } else if (n === 3) {
+      var B = its[1];
       ask = 'Solve ' + tex(it.tex) + ', then draw the answer.';
-      var seen = null;
-      it.working.lines.forEach(function (l) { if (l !== seen) steps.push('<div class="ex-line">' + tex(l) + '</div>'); seen = l; });
-      steps.push('<div class="ex-line">' + esc(reasonFor(it, 'solve')) + ' Then draw it: ' + esc(reasonFor(it, 'draw')) + '</div>');
+      exampleLine(it, null);
+      steps = solveSteps(it, null);
+      steps.push({ h: ln('<b>Now one where the sign turns round:</b> solve ' + tex(B.tex) + ', then draw it.'), run: function () { Q = B; exampleLine(B, null); } });
+      steps = steps.concat(solveSteps(B, null));
+    } else if (n === 4) {
+      var q = it.answer.ineq, sy4 = function (strict) { return strict ? '<' : '\\le'; };
+      ask = 'Solve ' + tex(it.tex) + ', draw it, and list the whole numbers.';
+      exampleLine(it, null);
+      if (it.b !== 0) steps.push({ h: ln((it.b > 0 ? 'Take ' + it.b + ' from every part.' : 'Add ' + (-it.b) + ' to every part.') + '<br>' + tex((it.lowE - it.b) + ' ' + sy4(it.lowStrict) + ' ' + coefT(it.a) + ' ' + sy4(it.highStrict) + ' ' + (it.highE - it.b))) });
+      if (it.a !== 1) steps.push({ h: ln('Divide every part by ' + it.a + '.<br>' + texIneq(q)) });
+      steps.push({ h: ln(esc(endWords(q.lo, 'lower'))), run: function () { exLine.set({ lo: q.lo, hi: null }, { endsOnly: true }); } });
+      steps.push({ h: ln(esc(endWords(q.hi, 'upper') + ' Join the two circles with a line.')), run: function () { exLine.set(q); } });
+      steps.push({ h: ln('The whole numbers on the line: ' + it.answer.list.map(minus).join(', ') + '.'), run: function () {
+        var d = document.createElement('div'); d.className = 'strip'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Whole numbers on the line');
+        for (var v = q.lo.v[0] - 2; v <= q.hi.v[0] + 2; v++) {
+          var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'int'; bt.disabled = true; bt.textContent = minus(v);
+          bt.setAttribute('aria-pressed', String(it.answer.list.indexOf(v) >= 0)); d.appendChild(bt);
+        }
+        $('exFig').appendChild(d);
+      } });
     } else if (n === 5) {
       ask = 'Find the region R where ' + it.lines.map(function (L) { return tex(L.tex); }).join(' and ') + '.';
-      it.lines.forEach(function (L) {
-        steps.push('<div class="ex-line">' + tex(L.tex) + ' has the boundary line ' + esc(L.eq.replace(/-/g, '\u2212')) + (L.points ? ', through ' + L.points.map(function (p) { return '(' + minus(p.x) + ', ' + minus(p.y) + ')'; }).join(' and ') : '') + '. ' + (L.dashed ? 'The line is dashed: points on it are not included.' : 'The line is solid: points on it are included.') + '</div>');
+      examplePlot(it);
+      it.lines.forEach(function (L, i) {
+        steps.push({ h: ln(tex(L.tex) + ' has the boundary line ' + esc(L.eq.replace(/-/g, '\u2212')) + (L.points ? ', through ' + L.points.map(function (pt) { return '(' + minus(pt.x) + ', ' + minus(pt.y) + ')'; }).join(' and ') : '') + '. ' + (L.dashed ? 'The line is dashed: points on it are not included.' : 'The line is solid: points on it are included.')),
+          run: function () { drawLine(i); } });
       });
-      steps.push('<div class="ex-line">Pick the part that is on the right side of every line. Test a whole-number point inside it in each inequality: all true, so that part is R.</div>');
-    } else if (n === 6) {
-      ask = 'Solve ' + tex(it.tex) + ' using its graph.';
-      steps = workLines(it).map(function (l) { return '<div class="ex-line">' + l + '</div>'; });
+      steps.push({ h: ln('Pick the part that is on the right side of every line. Test a whole-number point inside it in each inequality: all true, so that part is R.'),
+        run: function () { P.plot.shade('R', regionOf(it.answer.region).poly, { tone: 3, pattern: 'hatch', label: 'R' }); } });
     } else {
-      ask = 'Solve ' + tex(it.tex) + ', draw it, and list the whole numbers.';
-      steps = workLines(it).map(function (l) { return '<div class="ex-line">' + l + '</div>'; });
+      var wl = workLines(it), filled = it.sym === 'le' || it.sym === 'ge';
+      ask = 'Solve ' + tex(it.tex) + ' using its graph.';
+      examplePlot(it);
+      P.plot.add('f', quadF, { tone: 1 });
+      steps = [{ h: ln('Make it equal to zero to find where the curve crosses the x-axis.<br>' + wl[1]), run: function () { Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } },
+        { h: ln('The curve is ' + (it.lead > 0 ? 'a U shape' : 'an n shape') + ', and it is ' + ((it.sym === 'lt' || it.sym === 'le') === (it.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (it.between ? 'between the roots' : 'outside the roots') + '. ' + (filled ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.')),
+          run: function () { shadeParts(reqParts()); showEnds([filled, filled]); } },
+        { h: ln(wl[3]) }];
     }
-    Q = null;
     $('exTitle').textContent = 'Stage ' + n + ': ' + STAGES[n].name;
     $('exAsk').innerHTML = ask;
+    $('exHost').innerHTML = '<b>Colin:</b> ' + esc(LINES.intro[n]);
     exSteps = steps; exShown = 0;
     $('exSteps').innerHTML = '';
     $('exNext').textContent = 'Show the next step';
@@ -560,7 +692,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function nextExample() {
     if (exShown >= exSteps.length) return;
-    var d = document.createElement('div'); d.innerHTML = exSteps[exShown++]; $('exSteps').appendChild(d.firstChild);
+    var st = exSteps[exShown++], d = document.createElement('div'); d.innerHTML = st.h; $('exSteps').appendChild(d.firstChild);
+    if (st.run) st.run();
     if (exShown >= exSteps.length) $('exNext').textContent = 'Start the questions';
   }
   function openStage(n) {
@@ -570,10 +703,19 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
 
   /* ---------- play ---------- */
+  // A session of the stage with its example swapped out for another item of the same kind.
+  function dealDeck(n, seed) {
+    var d = G.session(n, seed, PER_ROUND), ex = exampleItems(n).map(function (i) { return i.key; }), bank = G.bank(n);
+    return d.map(function (it) {
+      if (ex.indexOf(it.key) < 0) return it;
+      var pool = bank.filter(function (b) { return b.bucket === it.bucket && ex.indexOf(b.key) < 0 && !d.some(function (x) { return x.key === b.key; }); });
+      return pool.length ? pool[seed % pool.length] : it;
+    }).sort(function (x, y) { return x.bucket - y.bucket || x.d - y.d; });
+  }
   function startStage(n) {
     MaffsLock.newSession();
     stage = n;
-    deck = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
+    deck = dealDeck(n, Math.floor(Math.random() * 4294967296));
     qi = 0; marks = 0; rightQ = 0; answered = 0;
     show('game');
     ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + n });
@@ -629,10 +771,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return { x: [x0, x1], y: [Math.floor(lo - padY), Math.ceil(hi + padY)] };
   }
   function quadF(x) { return Q.lead * x * x + Q.b * x + Q.c; }
-  function buildPlot() {
+  function buildPlot(hostId) {
     disposePlot();
     if (Q.kind !== 'region' && Q.kind !== 'quadratic') return;
-    var holder = $('plotHolder'), w = Q.kind === 'region' ? { x: Q.win, y: Q.win } : quadWindow();
+    var holder = $(hostId || 'plotHolder'), w = Q.kind === 'region' ? { x: Q.win, y: Q.win } : quadWindow();
     var opts = Q.kind === 'region' ? { x: w.x, y: w.y, square: true, grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph: the boundary lines as you draw them, and the regions they make' }
       : { x: w.x, y: w.y, ticks: 'num', grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph of the quadratic and its x-axis' };
     var plot = MaffsPlot.create(holder, opts);
@@ -704,7 +846,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (kind === 'sym') control = symbolControl(work);
     else if (kind === 'list' || kind === 'listfinal') control = stripControl(work);
     else if (kind === 'read' || kind === 'type') control = entryControl(work, kind === 'read' ? (Q.answer.ineq.lo && Q.answer.ineq.hi ? 'two' : 'one') : 'two', false);
-    else if (kind === 'solve') control = entryControl(work, 'solve', true);
+    else if (kind === 'solve') control = entryControl(work, 'solve');
     else if (kind === 'pts') control = ptsControl(work, stepAt(Q, si).li);
     else if (kind === 'dash') control = dashControl(work);
     else if (kind === 'region') control = regionControl(work);
@@ -766,8 +908,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return { answer: function () { var q = line.get(); return q ? { ineq: q } : null; }, line: line, check: chk, destroy: function () { line.destroy(); } };
   }
   // x SYM number, or number SYM x (the Swap button), or number SYM x SYM number.
-  function entryControl(mount, form, swappable) {
-    var two = form === 'two', xFirst = true, syms = [null, null], sel = 0, vals = ['', ''], kp = null;
+  function entryControl(mount, form) {
+    var two = form === 'two', syms = [null, null], sel = 0, vals = ['', ''], kp = null;
     var holder = document.createElement('div'); holder.style.width = '100%';
     var row = document.createElement('div'); row.className = 'entry'; holder.appendChild(row);
     var picker = document.createElement('div'); picker.className = 'symbols'; picker.setAttribute('role', 'group'); picker.setAttribute('aria-label', 'Choose the symbol');
@@ -779,15 +921,19 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       b.addEventListener('click', function () { syms[sel] = s; if (two && sel === 0 && !syms[1]) sel = 1; draw(); });
       picker.appendChild(b);
     });
-    var swap = null;
-    if (swappable) {
-      swap = document.createElement('button'); swap.type = 'button'; swap.className = 'btn'; swap.id = 'swapBtn';
-      swap.addEventListener('click', function () { xFirst = !xFirst; draw(); });
-      var sr = document.createElement('div'); sr.className = 'btn-row'; sr.appendChild(swap); mount.appendChild(sr);
+    // Stage 3's number is the shared two-box fraction (MaffsFractionInput): one box that splits when / is pressed, and 1.5 still counts.
+    // The same box on every question, so it never gives away which answers are fractions. The other stages keep the plain box.
+    var fi = null, fiHost = null;
+    if (form === 'solve' && window.MaffsFractionInput) {
+      fiHost = document.createElement('span');
+      fi = MaffsFractionInput.mount(fiHost, { label: 'The number: a whole number or a fraction', signed: true, bottomOptional: true, decimal: true });
+      fiHost.addEventListener('input', function () { refresh(); });
+      fiHost.addEventListener('fraction-submit', function () { if (!chk.disabled) chk.click(); });
     }
     mount.appendChild(keys);
     var chk = checkButton(mount, function () { return false; });
     function box(i) {
+      if (fi) return fiHost;
       var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'numbox'; inp.setAttribute('inputmode', 'decimal'); inp.autocomplete = 'off';
       inp.maxLength = 6; inp.value = vals[i]; inp.dataset.box = i; inp.setAttribute('aria-label', two ? (i ? 'Right-hand number' : 'Left-hand number') : 'The number');
       inp.addEventListener('input', function () { vals[i] = inp.value; refresh(); });
@@ -805,22 +951,22 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       row.innerHTML = '';
       var inputs = [];
       if (two) { inputs.push(box(0)); row.appendChild(inputs[0]); row.appendChild(slot(0)); row.appendChild(xs()); row.appendChild(slot(1)); inputs.push(box(1)); row.appendChild(inputs[1]); }
-      else if (xFirst) { row.appendChild(xs()); row.appendChild(slot(0)); inputs.push(box(0)); row.appendChild(inputs[0]); }
-      else { inputs.push(box(0)); row.appendChild(inputs[0]); row.appendChild(slot(0)); row.appendChild(xs()); }
-      if (swap) swap.textContent = xFirst ? 'Put x on the right' : 'Put x on the left';
+      else { row.appendChild(xs()); row.appendChild(slot(0)); inputs.push(box(0)); row.appendChild(inputs[0]); }
+      if (fi) inputs = fi.inputs.slice();
       Array.prototype.forEach.call(picker.querySelectorAll('.sym'), function (b) { b.setAttribute('aria-pressed', String(syms[sel] === b.dataset.sym)); });
       keys.innerHTML = '';
-      if (window.MaffsKeypad) kp = MaffsKeypad.mount(keys, { targets: inputs, keys: { minus: true, fraction: true }, maxLength: 6 });
+      if (window.MaffsKeypad) kp = MaffsKeypad.mount(keys, fi ? { targets: inputs, keys: { minus: true, fraction: true } } : { targets: inputs, keys: { minus: true, fraction: true }, maxLength: 6 });
       refresh();
     }
     function refresh() { chk.disabled = !readEntry(); }
     function readEntry() {
+      if (fi) vals[0] = fi.raw();
       var n = two ? 2 : 1, i;
       for (i = 0; i < n; i++) if (!syms[i] || !String(vals[i]).trim()) return null;
       var v = vals.slice(0, n).map(readNum);
       if (v.some(function (x) { return !x; })) return { unreadable: true };
       if (!two) {
-        var s = xFirst ? syms[0] : (syms[0] === 'eq' ? 'eq' : FLIP[syms[0]]);
+        var s = syms[0];
         return form === 'solve' ? { sym: s, value: v[0] } : { ineq: symToIneq(s, v[0]) };
       }
       var s1 = syms[0], s2 = syms[1];
@@ -976,16 +1122,26 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       state = 'right';
       var last = si === stepsOf(Q).length - 1;
       afterRight(kind);
-      fb.innerHTML = '<div class="fb done">' + head(true) + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div></div>';
-      if (last) { rightQ++; hud(); closeQuestion(true); }
-      MaffsLock.timer(function () { if (last) advance(); else { si++; fb.innerHTML = ''; renderStep(); } }, HOLD_MS);
+      // The joke shows once, on the question's last step. The last step waits for the student, whose Next works at once; a step
+      // in the middle holds for 3 seconds, or until the student presses Carry on, whichever is sooner.
+      fb.innerHTML = '<div class="fb done">' + head(true) + (last ? said(deal('right'), 'right') : '') + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div>' +
+        (last ? '<div class="fb-next"></div>' : '<div class="btn-row"><button class="btn solid" id="carryBtn" type="button">Carry on</button></div>') + '</div>';
+      if (last) {
+        rightQ++; hud(); closeQuestion(true);
+        $('qcard').classList.add('fb-open');
+        MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: 0, label: 'Next \u2192' });
+      } else {
+        var went = false, carry = function () { if (went) return; went = true; si++; fb.innerHTML = ''; renderStep(); };
+        MaffsLock.timer(carry, HOLD_MS);
+        $('carryBtn').addEventListener('click', carry);
+      }
     } else {
       state = 'wrong';
       closeQuestion(false);
       revealWrong();
-      var slip = r.slip || (Q.kind === 'region' || Q.kind === 'quadratic' ? 'Check the working below.' : ('The answer is ' + (kind === 'sym' ? SYMS[Q.answer.sym][0] : kind === 'list' || kind === 'listfinal' ? 'the whole numbers ' + Q.answer.list.map(minus).join(', ') : kind === 'solve' ? plainIneq(symToIneq(Q.answer.sym, Q.answer.value)) : plainIneq(keyIneq(Q))) + '.'));
+      var slipHtml = r.slip ? esc(r.slip) : (Q.kind === 'region' || Q.kind === 'quadratic' ? 'Check the working below.' : ('The answer is ' + (kind === 'sym' ? esc(SYMS[Q.answer.sym][0]) : kind === 'list' || kind === 'listfinal' ? esc('the whole numbers ' + Q.answer.list.map(minus).join(', ')) : kind === 'solve' ? texIneq(symToIneq(Q.answer.sym, Q.answer.value)) : esc(plainIneq(keyIneq(Q)))) + '.'));
       $('qcard').classList.add('fb-open');
-      fb.innerHTML = '<div class="fb wrong">' + head(false) + '<div class="fb-line slip" data-help="reason">' + esc(slip) + '</div>' +
+      fb.innerHTML = '<div class="fb wrong">' + head(false) + said(deal('wrong'), 'wrong') + '<div class="fb-line slip" data-help="reason">' + slipHtml + '</div>' +
         '<div class="fb-work">' + workLines(Q).map(function (l) { return '<div class="w">' + l + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
       var showLine = Q.kind === 'read' || Q.kind === 'draw' || Q.kind === 'solve' || Q.kind === 'twosided';
       if (showLine && Q.window) {
@@ -1022,6 +1178,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('resTitle').textContent = 'Stage ' + stage + ' done: ' + STAGES[stage].name;
     $('resScore').textContent = marks;
     $('resStats').innerHTML = 'marks for steps right first time<br><b>' + rightQ + '</b> questions right first time out of <b>' + deck.length + '</b>' + (pb ? '<br>New personal best' : '');
+    $('resHost').innerHTML = '<b>Colin:</b> ' + esc(resultsLine(rightQ));
     $('nextStageBtn').hidden = stage >= LAST;
     $('nextStageBtn').dataset.stage = stage + 1;
     $('nextStageBtn').textContent = 'Stage ' + (stage + 1);
@@ -1075,6 +1232,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     gen: G,
     ui: {
       state: function () { return state; },
+      deck: function () { return deck.map(function (i) { return i.key; }); },
+      exampleKeys: function (n) { return exampleItems(n).map(function (i) { return i.key; }); },
+      example: function () { return { shown: exShown, of: exSteps.length, line: exLine ? exLine.get() : null, plot: P ? P.plot.state() : null }; },
+      next: function () { nextExample(); },
       stage: function () { return stage; },
       question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
       step: function () { return Q ? stepKind(Q, si) : null; },
