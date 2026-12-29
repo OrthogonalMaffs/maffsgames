@@ -177,21 +177,8 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-- RTFQ PR 2 (29 Dec 2026)
+- ICE-CREAM-GCSE (29 Dec 2026)
 
-
-## GATE-CHECKOUT-TIMEOUT: a slow checkout is stopped and retried, not left to eat the job (lane: cloud; tier: Shared, Gate files; straight after CLOUD-RULED's BOOLEAN-BLITZ-LENGTH, before RTFQ; Project Claude, 29 Dec 2026)
-
-What: docs/todo.md row GATE-CHECKOUT-TIMEOUT. Main went red on a checkout that fetched for 14 to 19 minutes on 28-29 Dec (runs 52307812396, 52354803385, 52406434499, 52434443854); each stopped both lanes until a re-run. Do it at the shared layer, once for every `actions/checkout` in the workflows: a step time limit well under the job's, then one retry of the checkout.
-- merge-pr.py makes its one start-up rerun of a run whose only failure is that timed-out checkout, and tells it apart from a checkout that failed for the PR's own reasons by what the log says, not by the conclusion alone. Selftest plants for both.
-- Measure first: the slowest normal checkout in the last 50 Gate runs sets the limit, with room; write the figure in the PR body.
-Limits: no check's own work changes; no other job's time limit. AGENTS.md's start-up line is home's: write the wording in decisions.md for home's HOME-NIGHT item 5.
-Done when: merged, main green, and the todo row moved to todo-done.
-
-## RTFQ: Read The Full Question (lane: cloud; tier: PR 1 Shared, PR 2 Medium; after STAT-ATTACK-GCSE; Project Claude, 28 Dec 2026)
-
-What: build `docs/queue/rtfq-spec.md`, which is the whole brief. PR 1 is the bank and waits for "#N approved"; while it waits, take FEEDBACK-TEACHES batches. Unlisted; no jokes written for Jon.
-Done when: both are merged, main green, and one line in decisions.md says it is ready for Jon to play.
 
 ## ICE-CREAM-GCSE: four more GCSE stages for I Dropped My Ice Cream (lane: cloud; tier: Medium; after RTFQ; Project Claude, 28 Dec 2026)
 
