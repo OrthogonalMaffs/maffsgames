@@ -58,6 +58,13 @@ Why: Jon is playing it now (29 Dec, 10:57, Stage 1, a window 2545 px wide). More
    - The example is not dealt in the run that follows it.
    - The five fraction answers stay in the questions.
 8. **The main button is unreadable under the mouse** (his screenshot: "Show the next step", white on pale blue). Cause: `.btn:hover:not(:disabled)` outranks `.btn.solid`, so the solid button keeps white text on the pale hover colour. Give `.btn.solid` its own hover that keeps its background. Fix every page with the same pair of rules in this PR (grep `.btn:hover:not(:disabled)`), and check the contrast while hovering, not only at rest.
+9. **The worked examples draw nothing** (Jon, 29 Dec, 11:06: "why is it not being drawn ?"). `exampleFor()` builds text steps only, so Stage 2 says "Read this number line" with no line on the page, Stages 3 and 4 say "draw it" and never do, and Stages 5 and 6 talk about a graph that is not there. Every example shows the picture its questions use, from the same shared parts (`MaffsInequalityLine`, `MaffsPlot`), never a second drawing routine:
+   - Stage 2: the number line is there from the start, above the steps.
+   - Stages 3 and 4: the last steps draw the answer on the line in order: the circle (open or filled, with the reason), then the arrow or the joining line. Stage 4 then marks the whole numbers.
+   - Stage 5: each boundary line appears with its own step (dashed or solid), then the region is shaded and labelled R.
+   - Stage 6: the curve is there from the start; the roots, then the part of the x-axis, are marked as their steps appear.
+   - One idea a step: today's last line in Stage 3 packs the sign, the circle and the rule for every circle into one sentence. "11/2" in a sentence is set as maths too.
+   - verify-bigger-bit.py fails if a finished example in Stages 2 to 6 has no drawing, or if what is drawn is not the example's answer. The PR shows a screenshot of each finished example at 1366x650 and 390x844, the button still on the screen.
 Done when: merged; a screenshot of Stage 1 before and after marking at 2560x1310, 1366x650 and 390x844 is in the PR; one line in decisions.md says it is ready for Jon to play again. Still unlisted.
 
 ## WALKED-ON-THE-BUS: the two-way tables game (lane: home; tier: Medium; after BIGGER-BIT; Project Claude, 28 Dec 2026)
