@@ -68,6 +68,18 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): OVERNIGHT run (scheduled, 00:41), FEEDBACK-TEACHES batches 1 and 2
+
+Agent Claude Code (cloud, scheduled overnight session). OVERNIGHT item 1, FEEDBACK-TEACHES (SR-36), in rank order from the survey.
+Merged by merge-pr.py:
+- #1336 (batch 1: factor-race, like-terms-collector, negative-number-line), squash 350a87b; main run 52429625718 GREEN. Also fixed in it: check-resit-fixes.py read NNL's mark from the bar's class, not its whole text.
+- #1339 (batch 2: free-daily-pizza, four-quadrant-explorer, sequence-solver, circle-theorem-spotter): this PR; its merge and main run are the next cloud task's close-out.
+Every right answer in these seven games now waits for Next (600 ms floor), as canon 7.6 asks of a right answer that shows something new; each verifier recomputes the new lines on every item, right and wrong, with plants.
+Stopped, decisions.md 29 Dec 2026: split-it (its retry loop: working on screen gives the retry away, dropping the retry changes the score) and six-sevens-bruv (a Next on every right answer conflicts with the page's keypad note of 30 Sep 2026). Both wait for a ruling; next.md's item says so.
+Found, not changed: check-burst for circle-theorem-spotter fails locally on main as well (no bar after answer 5); CI is the authority.
+Next for the item: unit-converter, tax-theft, percentage-flip, seven-bridges.
+Record: agent Claude Code; wall 2:10; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-28 (cloud): STAT-ATTACK-GCSE, the GCSE level stops at the estimated mean
 
 STAT-ATTACK-40 is finished. Merged: #1330, squash 1bdf40a, by merge-pr.py, 28 Dec 2026.
