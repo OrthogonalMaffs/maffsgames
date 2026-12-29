@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Pick the symbol, list the whole numbers, read and draw inequalities on a number line, then solve them. For GCSE. Free, no sign-up.">
+<meta name="description" content="Symbols, number lines, solving, regions on a graph and quadratic inequalities, step by step. For GCSE. Free, no sign-up.">
 <link rel="canonical" href="https://maffsgames.co.uk/games/bigger-bit/">
 <meta property="og:title" content="Inequalities on a number line Game – GCSE Maths | MaffsGames">
-<meta property="og:description" content="Pick the symbol, list the whole numbers, read and draw inequalities on a number line, then solve them. For GCSE. Free, no sign-up.">
+<meta property="og:description" content="Symbols, number lines, solving, regions on a graph and quadratic inequalities, step by step. For GCSE. Free, no sign-up.">
 <meta property="og:image" content="https://maffsgames.co.uk/schools/assets/og-image.png">
 <meta property="og:url" content="https://maffsgames.co.uk/games/bigger-bit/">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
 <style>
 /* Theme: schools/assets/theme.css (canon §7.5), light row: the lowest tier served is GCSE. The column is the shared game width
    (canon §7.5.10): this page sets no max-width of its own on .container. */
-:root{--accent:#0b5d6b;--accent-dim:#e3f1f3;--on-accent:#ffffff}
+:root{--accent:#0b5d6b;--accent-dim:#e3f1f3;--on-accent:#ffffff;--maffs-plot-1:var(--accent);--maffs-plot-2:#92400e;--maffs-plot-3:#5b3d9a;--maffs-plot-axis:var(--muted);--maffs-plot-grid:var(--border);--maffs-plot-halo:var(--surface)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{width:100%;padding:1rem}
@@ -87,6 +87,19 @@ a.back-link:hover{color:var(--text)}
 .int[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .int:disabled{cursor:default}
 
+/* The graph (stages 5 and 6): one plot above the controls, taps read on it, every part also a button. */
+.plotbox{width:100%;max-width:520px;margin:0 auto;touch-action:manipulation}
+.plotbox:empty{display:none}
+.plotbox .maffs-plot{cursor:crosshair}
+.pairs{display:flex;flex-direction:column;gap:.45rem;align-items:center}
+.pairs .entry{font-size:1.15rem}
+.opts{display:flex;flex-direction:column;gap:.45rem;width:100%;max-width:420px}
+.opt{min-height:48px;padding:.3rem .7rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.optrow{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.tgl{min-height:44px;padding:.2rem .7rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;cursor:pointer}
+.tgl[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.hint{font-size:.85rem;color:var(--muted);text-align:center}
 /* Worked example */
 .ex-line{font-size:1rem;line-height:1.5;text-align:center;margin:.15rem 0}
 .ex-steps{min-height:5rem}
@@ -137,6 +150,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
 <script src="../../schools/assets/number-line.js"></script>
+<script src="../../schools/assets/plot.js"></script>
 <script src="../../schools/assets/inequality-gen.js"></script>
 <script src="../../schools/assets/inequality-line.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="But They&#x27;ve Got a Bigger Bit!"></script>
@@ -190,6 +204,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div id="qarea">
         <div class="ask" id="ask" aria-live="polite"></div>
         <div class="step-note" id="stepNote"></div>
+        <div class="plotbox" id="plotHolder"></div>
         <div class="work" id="work"></div>
       </div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -214,9 +229,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script>
 (function () {
   'use strict';
-  var SLUG = 'bigger-bit', PER_ROUND = 8, LAST = 4, HOLD_MS = 2000, G = window.MaffsInequality;
+  var SLUG = 'bigger-bit', PER_ROUND = 8, LAST = 6, HOLD_MS = 2000, G = window.MaffsInequality;
   // One level of content, GCSE; the stages are boards, not levels.
-  var level = MaffsLevel.resolve({ slug: 'bigger-bit', levels: ['gcse'], fallback: 'gcse', boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4'] });
+  var level = MaffsLevel.resolve({ slug: 'bigger-bit', levels: ['gcse'], fallback: 'gcse', boards: ['stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5', 'stage-6'] });
   var $ = function (id) { return document.getElementById(id); };
   function ev(name, params) { if (typeof window.mfg === 'function') window.mfg(name, params); }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -230,7 +245,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     1: { name: "Which bit's bigger?", blurb: 'Put the symbol in, and list the whole numbers that fit.' },
     2: { name: 'On the line', blurb: 'Read an inequality off a number line, and draw one.' },
     3: { name: 'Sort it out', blurb: 'Solve one, then draw your answer on the line.' },
-    4: { name: 'Stuck in the middle', blurb: 'Solve one with two ends, draw it, and list the whole numbers.' }
+    4: { name: 'Stuck in the middle', blurb: 'Solve one with two ends, draw it, and list the whole numbers.' },
+    5: { name: 'Claim your bit (Higher)', blurb: 'Draw each boundary line, then pick the region on the graph.' },
+    6: { name: 'The curvy bit (Higher)', blurb: 'Quadratic inequalities: find the roots, read the curve, write the answer.' }
   };
   var SYMS = { lt: ['<', 'less than'], gt: ['>', 'greater than'], le: ['\u2264', 'less than or equal to'], ge: ['\u2265', 'greater than or equal to'], eq: ['=', 'equals'] };
   var SYMTEX = { lt: '<', gt: '>', le: '\\le', ge: '\\ge' };
@@ -291,14 +308,30 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   var STEP_NOTE = {
     sym: 'Choose the symbol.', list: 'Tap every whole number that fits.', read: 'Type the inequality the line shows.',
     draw: 'Draw it on the line, then press Check.', solve: 'Solve it: choose the symbol and type the number.',
-    type: 'Solve it: type the two ends and choose the symbols.', listfinal: 'Tap every whole number that fits.'
+    type: 'Solve it: type the two ends and choose the symbols.', listfinal: 'Tap every whole number that fits.',
+    pts: 'Fill in the y value at each x to give two points on the line.', dash: 'Is the line solid or dashed?',
+    region: 'Tap the part you want on the graph (or choose its letter), then confirm.',
+    roots: 'Type the two roots, where the curve crosses the x-axis.', parts: 'Tap the part or parts of the x-axis you want, then choose open or filled for each root.', pick: 'Choose the way of writing the answer.'
   };
   function keyIneq(Q) {
     if (Q.kind === 'solve') return symToIneq(Q.answer.sym, Q.answer.value);
+    if (Q.kind === 'region' || Q.kind === 'quadratic') return null;
     if (Q.kind === 'list') return Q.ineq;
     return Q.answer.ineq || null;
   }
-  function stepKind(Q, i) { var s = STEPS[Q.kind][i]; return Q.kind === 'twosided' && s === 'list' ? 'listfinal' : s; }
+  // The steps of one question, in order, each { k: its kind } (a line's step also carries li, the line it is about).
+  function stepsOf(Q) {
+    if (Q.kind === 'region') {
+      var out = [];
+      Q.lines.forEach(function (L, i) { if (L.points) out.push({ k: 'pts', li: i }); out.push({ k: 'dash', li: i }); });
+      out.push({ k: 'region' });
+      return out;
+    }
+    if (Q.kind === 'quadratic') return [{ k: 'roots' }, { k: 'parts' }, { k: 'pick' }];
+    return STEPS[Q.kind].map(function (k) { return { k: Q.kind === 'twosided' && k === 'list' ? 'listfinal' : k }; });
+  }
+  function stepKind(Q, i) { return stepsOf(Q)[i].k; }
+  function stepAt(Q, i) { return stepsOf(Q)[i]; }
 
   // The named slip behind a wrong answer: from the item's own slips where it has one, otherwise worked out here.
   function drawSlip(got, key) {
@@ -333,7 +366,49 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (named) return named.why;
     return kind === 'draw' ? drawSlip(a.ineq, key) : null;
   }
+  function reqParts() { return Q.between ? [1] : [0, 2]; }
+  function regionOf(letter) { return Q.regions.filter(function (r) { return r.letter === letter; })[0]; }
+  function judgeHigher(kind, a) {
+    var st = stepAt(Q, si), L = st.li != null ? Q.lines[st.li] : null, ok, slip = null;
+    if (kind === 'pts') {
+      ok = L.points.every(function (pt, i) { return pairEq(a.ys[i], [pt.y, 1]); });
+      if (!ok) {
+        L.points.forEach(function (pt, i) {
+          if (slip || pairEq(a.ys[i], [pt.y, 1])) return;
+          var m = L.slips.filter(function (x) { return x.x === pt.x && pairEq(a.ys[i], [x.y, 1]); })[0];
+          slip = m ? m.why : 'The y value at x = ' + minus(pt.x) + ' does not fit ' + L.eq.replace(/-/g, '\u2212') + ': put the x value into the equation and work out y.';
+        });
+      }
+    } else if (kind === 'dash') {
+      ok = a.dashed === L.dashed;
+      if (!ok) slip = Q.dashSlip;
+    } else if (kind === 'region') {
+      ok = a.letter === Q.answer.region;
+      if (!ok) { var w = regionOf(a.letter).wrong; slip = w ? ('Test (' + minus(w.point[0]) + ', ' + minus(w.point[1]) + ') in ' + plainTex(w.text) + ': that gives ' + minus(w.lhs) + ' ' + SYMS[w.sym][0] + ' ' + minus(w.rhs) + ', which is false, so this part is not it.') : null; }
+    } else if (kind === 'roots') {
+      var got = a.roots.slice().sort(function (x, y) { return x - y; });
+      ok = got[0] === Q.roots[0] && got[1] === Q.roots[1];
+      if (!ok) {
+        if (got[0] === -Q.roots[1] && got[1] === -Q.roots[0]) slip = (Q.options.filter(function (o) { return o.id === 'signwrong'; })[0] || {}).why || null;
+        slip = slip || 'The roots are where the expression is zero: ' + Q.roots.map(minus).join(' and ') + '.';
+      }
+    } else if (kind === 'parts') {
+      var want = reqParts(), filled = Q.sym === 'le' || Q.sym === 'ge';
+      var partsOk = sameList(a.parts.slice().sort(), want), endsOk = a.ends.every(function (f) { return f === filled; });
+      ok = partsOk && endsOk;
+      if (!ok) {
+        var opt = function (id) { return (Q.options.filter(function (o) { return o.id === id; })[0] || {}).why; };
+        slip = !partsOk ? (opt('reverse') || 'That is the wrong part of the axis: check where the curve is above or below it.') : (opt('strictswap') || 'The open and filled ends are the wrong way round.');
+      }
+    } else {
+      var o = Q.options.filter(function (x) { return x.id === a.id; })[0];
+      ok = a.id === 'key'; slip = ok ? null : o.why;
+    }
+    return { ok: ok, slip: ok ? null : slip };
+  }
+  function plainTex(t) { return String(t).replace(/\\ge/g, '\u2265').replace(/\\le/g, '\u2264').replace(/-/g, '\u2212'); }
   function judge(kind, a) {
+    if (Q.kind === 'region' || Q.kind === 'quadratic') return judgeHigher(kind, a);
     var key = keyIneq(Q), ok;
     if (kind === 'sym') ok = a.sym === Q.answer.sym;
     else if (kind === 'list' || kind === 'listfinal') ok = sameList(a.list, Q.answer.list);
@@ -346,6 +421,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   /* ---------- the reason after a right step, and the working after a wrong one ---------- */
   function reasonFor(Q, kind) {
     if (kind === 'sym') return SYM_REASON[Q.answer.sym];
+    if (kind === 'pts') return 'Both points satisfy the equation, so the line goes through them.';
+    if (kind === 'dash') { var d = Q.lines[stepAt(Q, si).li].dashed; return d ? '< and > mean the points on the line are not included, so the line is dashed.' : '\u2264 and \u2265 mean the points on the line are included, so the line is solid.'; }
+    if (kind === 'region') return 'This part is on the right side of every line, so it is the region R.';
+    if (kind === 'roots') return 'The curve crosses the x-axis at the roots.';
+    if (kind === 'parts') return 'The curve is ' + ((Q.sym === 'lt' || Q.sym === 'le') === (Q.lead > 0) ? 'below' : 'above') + ' the x-axis ' + (Q.between ? 'between the roots' : 'outside the roots') + ', and ' + (Q.sym === 'le' || Q.sym === 'ge' ? '\u2264 and \u2265 give filled ends.' : '< and > give open ends.');
+    if (kind === 'pick') return 'That is the region written as inequalities.';
     var q = keyIneq(Q), ends = [q.lo, q.hi].filter(Boolean);
     var circles = ends.map(function (e) { return pstr(e.v) + (e.strict ? ' is open: not included' : ' is filled: included'); }).join('; ');
     if (kind === 'list' || kind === 'listfinal') return circles + '.';
@@ -371,6 +452,20 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var t = Q.test.x, L = Q.L, R = Q.R, lhs = L.p * t + L.q, rhs = R.p * t + R.q;
       out.push('<span class="fb-cap">Test one value in the original, x = ' + minus(t) + ':</span>');
       out.push(tex(lhs + ' ' + { lt: '<', gt: '>', le: '\\le', ge: '\\ge' }[Q.sym] + ' ' + rhs + '\\text{ is true}'));
+    } else if (Q.kind === 'region') {
+      Q.lines.forEach(function (L) {
+        out.push(tex(L.tex));
+        out.push('<span class="fb-cap">' + esc('Boundary ' + L.eq.replace(/-/g, '\u2212') + (L.points ? ' through ' + L.points.map(function (p) { return '(' + minus(p.x) + ', ' + minus(p.y) + ')'; }).join(' and ') : '') + (L.dashed ? ', dashed' : ', solid')) + '</span>');
+      });
+      var rr = regionOf(Q.answer.region), px = rr.point[0], py = rr.point[1];
+      out.push('<span class="fb-cap">' + esc('Test (' + minus(px) + ', ' + minus(py) + ') inside R:') + '</span>');
+      Q.lines.forEach(function (L) { out.push(tex((L.A * px + L.B * py) + ' ' + SYMTEX[L.sym] + ' ' + L.C + '\\text{ is true}')); });
+    } else if (Q.kind === 'quadratic') {
+      var fac = function (r) { return r === 0 ? 'x' : '(x ' + (r < 0 ? '+ ' + (-r) : '- ' + r) + ')'; };
+      out.push(tex(Q.tex));
+      out.push(tex((Q.lead < 0 ? '-' : '') + fac(Q.roots[0]) + fac(Q.roots[1]) + ' = 0 \\Rightarrow x = ' + Q.roots[0] + ',\\ ' + Q.roots[1]));
+      out.push('<span class="fb-cap">' + esc('The curve is ' + (Q.lead > 0 ? 'a U shape' : 'an n shape') + '; ' + (Q.between ? 'the part wanted is between the roots.' : 'the parts wanted are outside the roots.')) + '</span>');
+      out.push(tex(Q.answer.tex));
     } else {
       var sy = function (strict) { return strict ? '<' : '\\le'; };
       var ts = function (n) { return String(n); };
@@ -408,6 +503,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (n === 1) return b.filter(function (i) { return i.kind === 'symbol'; })[0];
     if (n === 2) return b.filter(function (i) { return i.kind === 'read'; })[0];
     if (n === 3) return b.filter(function (i) { return i.shape === 2; })[0];
+    if (n === 5) return b.filter(function (i) { return i.lines.length === 2 && i.lines.some(function (L) { return L.points; }); })[0];
+    if (n === 6) return b.filter(function (i) { return i.type === 'quad' && i.lead > 0 && i.between; })[0];
     return b.filter(function (i) { return i.a > 0 && i.b !== 0; })[0];
   }
   function exampleFor(n) {
@@ -426,6 +523,15 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       var seen = null;
       it.working.lines.forEach(function (l) { if (l !== seen) steps.push('<div class="ex-line">' + tex(l) + '</div>'); seen = l; });
       steps.push('<div class="ex-line">' + esc(reasonFor(it, 'solve')) + ' Then draw it: ' + esc(reasonFor(it, 'draw')) + '</div>');
+    } else if (n === 5) {
+      ask = 'Find the region R where ' + it.lines.map(function (L) { return tex(L.tex); }).join(' and ') + '.';
+      it.lines.forEach(function (L) {
+        steps.push('<div class="ex-line">' + tex(L.tex) + ' has the boundary line ' + esc(L.eq.replace(/-/g, '\u2212')) + (L.points ? ', through ' + L.points.map(function (p) { return '(' + minus(p.x) + ', ' + minus(p.y) + ')'; }).join(' and ') : '') + '. ' + (L.dashed ? 'The line is dashed: points on it are not included.' : 'The line is solid: points on it are included.') + '</div>');
+      });
+      steps.push('<div class="ex-line">Pick the part that is on the right side of every line. Test a whole-number point inside it in each inequality: all true, so that part is R.</div>');
+    } else if (n === 6) {
+      ask = 'Solve ' + tex(it.tex) + ' using its graph.';
+      steps = workLines(it).map(function (l) { return '<div class="ex-line">' + l + '</div>'; });
     } else {
       ask = 'Solve ' + tex(it.tex) + ', draw it, and list the whole numbers.';
       steps = workLines(it).map(function (l) { return '<div class="ex-line">' + l + '</div>'; });
@@ -462,6 +568,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function hud() { $('hudQ').textContent = qi + '/' + deck.length; $('hudMarks').textContent = marks; $('hudRight').textContent = rightQ; }
   function nextQuestion() {
     if (window.MaffsNext) MaffsNext.clear($('feedback'));
+    disposePlot();
     $('feedback').innerHTML = '';
     $('qcard').classList.remove('fb-open');
     if (qi >= deck.length) { finish(); return; }
@@ -477,8 +584,95 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (Q.kind === 'read') h = 'Read the line and write the inequality it shows.';
     else if (Q.kind === 'draw') h = 'Draw ' + texIneq(Q.answer.ineq) + ' on the line.';
     else if (Q.kind === 'solve') h = 'Solve ' + tex(Q.tex) + ', then draw your answer.';
+    else if (Q.kind === 'region') h = 'Find the region R where ' + Q.lines.map(function (L) { return tex(L.tex); }).join(' and ') + '.';
+    else if (Q.kind === 'quadratic') h = 'Solve ' + tex(Q.tex) + ' using its graph.';
     else h = 'Solve ' + tex(Q.tex) + ', draw it, and list the whole numbers.';
     $('ask').innerHTML = h;
+    buildPlot();
+  }
+
+  /* ---------- the graph, stages 5 and 6 (schools/assets/plot.js; taps are read here, never by the plotter) ---------- */
+  var P = null;     // { plot, root, tap: fn(x, y) | null, drawn: [line indexes], win }
+  function disposePlot() { if (P && P.plot) P.plot.destroy(); P = null; var h = $('plotHolder'); if (h) h.innerHTML = ''; }
+  function centroid(poly) {
+    var a = 0, cx = 0, cy = 0, n = poly.length;
+    for (var i = 0; i < n; i++) { var p = poly[i], q = poly[(i + 1) % n], f = p[0] * q[1] - q[0] * p[1]; a += f; cx += (p[0] + q[0]) * f; cy += (p[1] + q[1]) * f; }
+    return a ? [cx / (3 * a), cy / (3 * a)] : poly[0];
+  }
+  function lineEnds(L, w) {
+    var c = [], lo = w[0], hi = w[1], eps = 1e-9, i, v;
+    if (L.B !== 0) [lo, hi].forEach(function (x) { v = (L.C - L.A * x) / L.B; if (v >= lo - eps && v <= hi + eps) c.push([x, v]); });
+    if (L.A !== 0) [lo, hi].forEach(function (y) { v = (L.C - L.B * y) / L.A; if (v >= lo - eps && v <= hi + eps) c.push([v, y]); });
+    var out = [];
+    c.forEach(function (q) { if (!out.some(function (o) { return Math.abs(o[0] - q[0]) < 1e-6 && Math.abs(o[1] - q[1]) < 1e-6; })) out.push(q); });
+    return out.slice(0, 2);
+  }
+  function quadWindow() {
+    var r0 = Q.roots[0], r1 = Q.roots[1], pad = Math.max(2, Math.ceil((r1 - r0) / 2));
+    var x0 = r0 - pad, x1 = r1 + pad, lo = 0, hi = 0, x;
+    for (x = x0; x <= x1; x += 0.5) { var v = quadF(x); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    var padY = Math.max(1, Math.ceil((hi - lo) * 0.08));
+    return { x: [x0, x1], y: [Math.floor(lo - padY), Math.ceil(hi + padY)] };
+  }
+  function quadF(x) { return Q.lead * x * x + Q.b * x + Q.c; }
+  function buildPlot() {
+    disposePlot();
+    if (Q.kind !== 'region' && Q.kind !== 'quadratic') return;
+    var holder = $('plotHolder'), w = Q.kind === 'region' ? { x: Q.win, y: Q.win } : quadWindow();
+    var opts = Q.kind === 'region' ? { x: w.x, y: w.y, square: true, grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph: the boundary lines as you draw them, and the regions they make' }
+      : { x: w.x, y: w.y, ticks: 'num', grid: 1, xLabel: 'x', yLabel: 'y', aria: 'Graph of the quadratic and its x-axis' };
+    var plot = MaffsPlot.create(holder, opts);
+    P = { plot: plot, root: holder.firstChild, tap: null, drawn: [], win: w, sel: null };
+    P.root.addEventListener('click', function (e) {
+      if (!P || !P.tap) return;
+      var st = P.plot.state(), r = P.root.getBoundingClientRect(), vb = st.viewBox, bx = st.box;
+      var px = (e.clientX - r.left) / r.width * vb[0], py = (e.clientY - r.top) / r.height * vb[1];
+      var x = P.win.x[0] + (px - bx[0]) / bx[2] * (P.win.x[1] - P.win.x[0]);
+      var y = P.win.y[1] - (py - bx[1]) / bx[3] * (P.win.y[1] - P.win.y[0]);
+      if (x < P.win.x[0] || x > P.win.x[1] || y < P.win.y[0] || y > P.win.y[1]) return;
+      P.tap(x, y);
+    });
+  }
+  function drawLine(i) {
+    if (!P || P.drawn.indexOf(i) >= 0) return;
+    var L = Q.lines[i], e = lineEnds(L, Q.win);
+    if (e.length === 2) P.plot.segment('L' + i, e[0], e[1], { tone: i % 3 + 1, dash: L.dashed });
+    P.drawn.push(i);
+  }
+  function drawLetters() {
+    Q.regions.forEach(function (r) { var c = centroid(r.poly); P.plot.point('G' + r.letter, c[0], c[1], { tone: 3, hollow: true, label: r.letter, pos: 'ne' }); });
+  }
+  function drawCurve() { if (P) { P.plot.add('f', quadF, { tone: 1 }); Q.roots.forEach(function (r, i) { P.plot.point('Z' + i, r, 0, { tone: 3, hollow: false }); }); } }
+  function shadeParts(list) {
+    if (!P) return;
+    [0, 1, 2].forEach(function (k) { P.plot.remove('P' + k); });
+    var r0 = Q.roots[0], r1 = Q.roots[1], xs = P.win.x, ys = P.win.y, h = (ys[1] - ys[0]) * 0.035;
+    var bounds = [[xs[0], r0], [r0, r1], [r1, xs[1]]];
+    list.forEach(function (k) { var b = bounds[k]; P.plot.shade('P' + k, [[b[0], -h], [b[1], -h], [b[1], h], [b[0], h]], { tone: 3, pattern: 'hatch' }); });
+  }
+  function showEnds(ends) {
+    if (!P) return;
+    Q.roots.forEach(function (r, i) { P.plot.remove('Z' + i); P.plot.point('Z' + i, r, 0, { tone: 3, hollow: ends[i] !== true }); });
+  }
+  // After a wrong step the whole answer goes on the graph: every line, R shaded; or the curve with the right parts.
+  function revealWrong() {
+    if (!P) return;
+    if (Q.kind === 'region') {
+      Q.lines.forEach(function (L, i) { drawLine(i); });
+      P.plot.remove('SEL');
+      P.plot.shade('R', regionOf(Q.answer.region).poly, { tone: 3, pattern: 'hatch', label: 'R' });
+    } else {
+      if (P.plot.state().curves.length === 0) drawCurve();
+      shadeParts(reqParts());
+      showEnds([Q.sym === 'le' || Q.sym === 'ge', Q.sym === 'le' || Q.sym === 'ge']);
+    }
+  }
+  // After a right step: what the step puts on the graph.
+  function afterRight(kind) {
+    if (!P) return;
+    if (kind === 'dash') { drawLine(stepAt(Q, si).li); }
+    else if (kind === 'region') { P.plot.remove('SEL'); P.plot.shade('R', regionOf(Q.answer.region).poly, { tone: 3, pattern: 'hatch', label: 'R' }); }
+    else if (kind === 'roots') { drawCurve(); }
   }
 
   function disposeControl() { if (control && control.destroy) control.destroy(); control = null; }
@@ -486,16 +680,23 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     disposeControl();
     var kind = stepKind(Q, si), work = $('work');
     work.innerHTML = '';
-    var many = STEPS[Q.kind].length > 1;
-    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + STEPS[Q.kind].length + ': ' : '') + STEP_NOTE[kind];
+    var total = stepsOf(Q).length, many = total > 1;
+    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + STEP_NOTE[kind];
     if (kind === 'read') {
       var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
       MaffsInequalityLine.create(lh, { min: Q.window[0], max: Q.window[1], step: 1, mode: 'show', ineq: Q.answer.ineq, aria: 'Number line: read the inequality it shows' });
     }
+    if (kind === 'region' && P) { Q.lines.forEach(function (L, i) { drawLine(i); }); if (!P.letters) { P.letters = true; drawLetters(); } }
     if (kind === 'sym') control = symbolControl(work);
     else if (kind === 'list' || kind === 'listfinal') control = stripControl(work);
     else if (kind === 'read' || kind === 'type') control = entryControl(work, kind === 'read' ? (Q.answer.ineq.lo && Q.answer.ineq.hi ? 'two' : 'one') : 'two', false);
     else if (kind === 'solve') control = entryControl(work, 'solve', true);
+    else if (kind === 'pts') control = ptsControl(work, stepAt(Q, si).li);
+    else if (kind === 'dash') control = dashControl(work);
+    else if (kind === 'region') control = regionControl(work);
+    else if (kind === 'roots') control = rootsControl(work);
+    else if (kind === 'parts') control = partsControl(work);
+    else if (kind === 'pick') control = pickControl(work);
     else control = drawControl(work);
     state = 'asking';
     MaffsLock.fresh($('qarea'));
@@ -623,6 +824,121 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     }, check: chk };
   }
 
+  function numBox(vals, i, label, onInput) {
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'numbox'; inp.setAttribute('inputmode', 'decimal'); inp.autocomplete = 'off';
+    inp.maxLength = 4; inp.value = vals[i]; inp.dataset.box = i; inp.setAttribute('aria-label', label);
+    inp.addEventListener('input', function () { vals[i] = inp.value; onInput(); });
+    return inp;
+  }
+  // Two typed whole numbers, with the keypad; the answer is their exact values, or null until both are readable.
+  function twoBoxes(mount, labels, build) {
+    var vals = ['', ''], box = document.createElement('div'); box.className = 'pairs'; mount.appendChild(box);
+    var keys = document.createElement('div'); keys.className = 'kp';
+    var chk;
+    var inputs = [];
+    labels.forEach(function (lab, i) {
+      var row = document.createElement('div'); row.className = 'entry';
+      var inp = numBox(vals, i, lab.aria, function () { chk.disabled = !read(); });
+      inputs.push(inp); build(row, lab, inp); box.appendChild(row);
+    });
+    mount.appendChild(keys);
+    if (window.MaffsKeypad) MaffsKeypad.mount(keys, { targets: inputs, keys: { minus: true }, maxLength: 4 });
+    chk = checkButton(mount, function () { return false; });
+    function read() { var v = vals.map(readNum); return v.every(function (x) { return x && x[1] === 1; }) ? v.map(function (x) { return x[0]; }) : null; }
+    return { read: read, check: chk, inputs: inputs };
+  }
+  function ptsControl(mount, li) {
+    var L = Q.lines[li];
+    var tb = twoBoxes(mount, L.points.map(function (pt) { return { aria: 'y when x is ' + pt.x, x: pt.x }; }), function (row, lab, inp) {
+      var a = document.createElement('span'); a.textContent = 'x = ' + minus(lab.x) + ', y ='; row.appendChild(a); row.appendChild(inp);
+    });
+    var hint = document.createElement('div'); hint.className = 'hint'; hint.innerHTML = tex(L.tex.replace(/\\le|\\ge|<|>/, '=')); mount.insertBefore(hint, mount.firstChild);
+    return { answer: function () { var v = tb.read(); return v ? { ys: v.map(function (y) { return [y, 1]; }) } : null; }, check: tb.check };
+  }
+  function dashControl(mount) {
+    var d = document.createElement('div'); d.className = 'symbols'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Solid or dashed');
+    [['Solid', false], ['Dashed', true]].forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sym'; b.style.fontSize = '1.05rem'; b.textContent = o[0]; b.dataset.dashed = o[1];
+      b.addEventListener('click', function () { submit({ dashed: o[1] }); });
+      d.appendChild(b);
+    });
+    mount.appendChild(d);
+    return { answer: function () { return null; } };
+  }
+  function regionControl(mount) {
+    var sel = null, chk;
+    var row = document.createElement('div'); row.className = 'optrow'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Regions');
+    function choose(letter) {
+      sel = letter;
+      Array.prototype.forEach.call(row.querySelectorAll('.tgl'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.letter === letter)); });
+      if (P) { P.plot.remove('SEL'); P.plot.shade('SEL', regionOf(letter).poly, { tone: 1, pattern: 'dots' }); }
+      chk.disabled = false;
+    }
+    Q.regions.forEach(function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tgl'; b.dataset.letter = r.letter; b.textContent = r.letter;
+      b.setAttribute('aria-label', 'Region ' + r.letter); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { choose(r.letter); });
+      row.appendChild(b);
+    });
+    mount.appendChild(row);
+    var note = document.createElement('div'); note.className = 'hint'; note.id = 'tapNote'; mount.appendChild(note);
+    chk = checkButton(mount, function () { return false; }); chk.textContent = 'Confirm region';
+    if (P) P.tap = function (x, y) {
+      var near = Q.lines.some(function (L) { return Math.abs(L.A * x + L.B * y - L.C) / Math.sqrt(L.A * L.A + L.B * L.B) < 0.25; });
+      if (near) { note.textContent = 'That tap is too close to a line: tap clear of it.'; return; }
+      note.textContent = '';
+      var hit = Q.regions.filter(function (r) { return Q.lines.every(function (L, i) { return (L.A * x + L.B * y - L.C > 0 ? 1 : -1) === r.signs[i]; }); })[0];
+      if (hit) choose(hit.letter);
+    };
+    return { answer: function () { return sel ? { letter: sel } : null; }, check: chk, destroy: function () { if (P) P.tap = null; } };
+  }
+  function rootsControl(mount) {
+    var tb = twoBoxes(mount, [{ aria: 'first root' }, { aria: 'second root' }], function (row, lab, inp) {
+      var a = document.createElement('span'); a.textContent = 'x ='; row.appendChild(a); row.appendChild(inp);
+    });
+    return { answer: function () { var v = tb.read(); return v ? { roots: v } : null; }, check: tb.check };
+  }
+  function partsControl(mount) {
+    var parts = [false, false, false], ends = [null, null], chk;
+    var r0 = Q.roots[0], r1 = Q.roots[1];
+    var names = ['x below ' + minus(r0), 'between ' + minus(r0) + ' and ' + minus(r1), 'x above ' + minus(r1)];
+    var prow = document.createElement('div'); prow.className = 'optrow'; prow.setAttribute('role', 'group'); prow.setAttribute('aria-label', 'Parts of the x-axis');
+    function refresh() {
+      Array.prototype.forEach.call(prow.querySelectorAll('.tgl'), function (b) { b.setAttribute('aria-pressed', String(parts[+b.dataset.part])); });
+      Array.prototype.forEach.call(mount.querySelectorAll('.tgl[data-end]'), function (b) { b.setAttribute('aria-pressed', String(ends[+b.dataset.end] === (b.dataset.fill === '1'))); });
+      shadeParts([0, 1, 2].filter(function (k) { return parts[k]; }));
+      showEnds(ends.map(function (e) { return e; }));
+      chk.disabled = !(parts.some(Boolean) && ends[0] !== null && ends[1] !== null);
+    }
+    function toggle(k) { parts[k] = !parts[k]; refresh(); }
+    names.forEach(function (n, k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tgl'; b.dataset.part = k; b.textContent = n; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { toggle(k); }); prow.appendChild(b);
+    });
+    mount.appendChild(prow);
+    var erow = document.createElement('div'); erow.className = 'optrow';
+    [0, 1].forEach(function (i) {
+      [['open \u25cb', 0], ['filled \u25cf', 1]].forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'tgl'; b.dataset.end = i; b.dataset.fill = o[1]; b.textContent = minus(Q.roots[i]) + ' ' + o[0];
+        b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { ends[i] = o[1] === 1; refresh(); }); erow.appendChild(b);
+      });
+    });
+    mount.appendChild(erow);
+    chk = checkButton(mount, function () { return false; });
+    if (P) P.tap = function (x) { toggle(x < r0 ? 0 : x < r1 ? 1 : 2); };
+    return { answer: function () { return parts.some(Boolean) && ends[0] !== null && ends[1] !== null ? { parts: [0, 1, 2].filter(function (k) { return parts[k]; }), ends: ends.slice() } : null; }, check: chk, destroy: function () { if (P) P.tap = null; } };
+  }
+  function pickControl(mount) {
+    var d = document.createElement('div'); d.className = 'opts'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Ways of writing the answer');
+    Q.options.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.dataset.opt = o.id; b.innerHTML = tex(o.tex);
+      b.addEventListener('click', function () { submit({ id: o.id }); });
+      d.appendChild(b);
+    });
+    mount.appendChild(d);
+    return { answer: function () { return null; } };
+  }
+
   /* ---------- marking ---------- */
   function head(ok) {
     return '<div class="fb-head" data-mark="' + (ok ? 'right' : 'wrong') + '"><span class="mark" aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>' + (ok ? 'Right' : 'Not quite') + '</div>';
@@ -634,18 +950,21 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else r = judge(kind, a);
     answered++;
     if (control && control.line) control.line.disable(true);
+    Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
     var fb = $('feedback');
     if (r.ok) {
       marks++; hud();
       state = 'right';
-      var last = si === STEPS[Q.kind].length - 1;
+      var last = si === stepsOf(Q).length - 1;
+      afterRight(kind);
       fb.innerHTML = '<div class="fb done">' + head(true) + '<div class="fb-line" data-help="reason">' + esc(reasonFor(Q, kind)) + '</div></div>';
       if (last) { rightQ++; hud(); closeQuestion(true); }
       MaffsLock.timer(function () { if (last) advance(); else { si++; fb.innerHTML = ''; renderStep(); } }, HOLD_MS);
     } else {
       state = 'wrong';
       closeQuestion(false);
-      var slip = r.slip || ('The answer is ' + (kind === 'sym' ? SYMS[Q.answer.sym][0] : kind === 'list' || kind === 'listfinal' ? 'the whole numbers ' + Q.answer.list.map(minus).join(', ') : kind === 'solve' ? plainIneq(symToIneq(Q.answer.sym, Q.answer.value)) : plainIneq(keyIneq(Q))) + '.');
+      revealWrong();
+      var slip = r.slip || (Q.kind === 'region' || Q.kind === 'quadratic' ? 'Check the working below.' : ('The answer is ' + (kind === 'sym' ? SYMS[Q.answer.sym][0] : kind === 'list' || kind === 'listfinal' ? 'the whole numbers ' + Q.answer.list.map(minus).join(', ') : kind === 'solve' ? plainIneq(symToIneq(Q.answer.sym, Q.answer.value)) : plainIneq(keyIneq(Q))) + '.'));
       $('qcard').classList.add('fb-open');
       fb.innerHTML = '<div class="fb wrong">' + head(false) + '<div class="fb-line slip" data-help="reason">' + esc(slip) + '</div>' +
         '<div class="fb-work">' + workLines(Q).map(function (l) { return '<div class="w">' + l + '</div>'; }).join('') + '</div><div class="fb-next"></div></div>';
@@ -674,6 +993,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   var finish = MaffsLock.finishOnce(function () {
     state = 'done';
+    disposePlot();
     var board = 'stage-' + stage;
     ev('game_completed', { game_slug: SLUG, level: level, mode: board, score: marks, questions_answered: deck.length, questions_correct: rightQ });
     if (window.MaffsLeaderboard) MaffsLeaderboard.submitScore(SLUG, board, marks, deck.length).catch(function () {});
@@ -707,11 +1027,23 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function correctAnswer(kind) {
     var key = keyIneq(Q);
     if (kind === 'sym') return { sym: Q.answer.sym };
+    if (kind === 'pts') return { ys: Q.lines[stepAt(Q, si).li].points.map(function (p) { return [p.y, 1]; }) };
+    if (kind === 'dash') return { dashed: Q.lines[stepAt(Q, si).li].dashed };
+    if (kind === 'region') return { letter: Q.answer.region };
+    if (kind === 'roots') return { roots: Q.roots.slice() };
+    if (kind === 'parts') return { parts: reqParts(), ends: [Q.sym === 'le' || Q.sym === 'ge', Q.sym === 'le' || Q.sym === 'ge'] };
+    if (kind === 'pick') return { id: 'key' };
     if (kind === 'list' || kind === 'listfinal') return { list: Q.answer.list.slice() };
     if (kind === 'solve') return { sym: Q.answer.sym, value: Q.answer.value.slice() };
     return { ineq: JSON.parse(JSON.stringify(key)) };
   }
   function wrongAnswer(kind) {
+    if (kind === 'pts') return { ys: Q.lines[stepAt(Q, si).li].points.map(function (p) { return [p.y + 1, 1]; }) };
+    if (kind === 'dash') return { dashed: !Q.lines[stepAt(Q, si).li].dashed };
+    if (kind === 'region') return { letter: Q.regions.filter(function (r) { return r.letter !== Q.answer.region; })[0].letter };
+    if (kind === 'roots') return { roots: [Q.roots[0] + 1, Q.roots[1] + 1] };
+    if (kind === 'parts') return { parts: Q.between ? [0, 2] : [1], ends: [true, true] };
+    if (kind === 'pick') return { id: Q.options.filter(function (o) { return o.id !== 'key'; })[0].id };
     if (kind === 'sym') return { sym: Q.options.filter(function (s) { return s !== Q.answer.sym; })[0] };
     if (kind === 'list' || kind === 'listfinal') { var l = Q.answer.list.slice(1); return { list: l.length ? l : [Q.answer.list[0] + 100] }; }
     if (kind === 'solve') return { sym: Q.answer.sym === 'eq' ? 'lt' : 'eq', value: Q.answer.value.slice() };
