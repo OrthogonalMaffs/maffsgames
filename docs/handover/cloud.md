@@ -75,6 +75,16 @@ Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef
 - Portal card (KS3 and GCSE, New), /essentials/ card under Exam technique, sitemap, leaderboard hub, spec map, roster (#123, `by stage`, as the page already declared), updates line, todo.
 - Spec map, from the bank's own item types: N2, N12, N13, N14-N16, R6, R9, A4, A17, A18, A19, G16, S1-S4, P6/P9, AO3. For Project Claude to check.
 - `apply-start-art.py` gained `LAID_OUT` (a page that places its one cover itself; rtfq only) with two plants, so the layout Jon played is unchanged.
+- #1382 (BIGGER-BIT-LAST) close-out: merged as 83f0d60, merge-pr.py route, refused twice for main moving.
+
+## 2026-12-30 (cloud): BIGGER-BIT-LAST: five fixes before Jon plays it (Medium, `games/bigger-bit/index.html`)
+
+- A wrong step now says its right answer (and a solving step shows its working); the next step's heading says what the student has, after a right step too.
+- Stage 6 shows its finished inequality, with the parts and ends still marked (a right parts step now draws them itself).
+- Start screen: picture beside the text from 900px; under the title on a phone tall enough (660px) to keep Stage 1 visible; otherwise below, with Colin's line under it.
+- A formula stays whole with its comma or full stop; Carry on and Next are scrolled into view.
+- `verify-bigger-bit.py`: `check_carried` walks every item of Stages 3 to 6, wrong and right, with three plants.
+- #1379 (RTFQ-SUMS) close-out: merged as 779d3030, merge-pr.py route.
 
 ## 2026-12-30 (cloud): RTFQ-SUMS, no hard sums in the non-calculator stages
 

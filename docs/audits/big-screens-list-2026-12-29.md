@@ -68,27 +68,27 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 55 | `3-gon-line-up` | 118 | yes | yes | done | |
 | 56 | `angle-ace` | 117 | yes | yes | done | |
 | 57 | `word-problem-decoder` | 111 | yes | yes | done | |
-| 58 | `differentiation-duel` | 108 | yes | no | todo |  |
-| 59 | `shape-shifter` | 101 | no | held | width only | reads the pointer (7 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 60 | `spot-the-muppet` | 99 | yes | no | todo |  |
-| 61 | `how-many-parts` | 97 | yes | no | todo |  |
-| 62 | `proof-builder` | 96 | yes | no | todo |  |
-| 63 | `spot-the-error` | 96 | yes | no | todo |  |
-| 64 | `probability-pioneer` | 92 | yes | no | todo |  |
-| 65 | `expected-damage` | 83 | yes | no | todo |  |
-| 66 | `its-a-sine` | 75 | yes | no | todo |  |
-| 67 | `growth-and-decay` | 69 | no | no | todo |  |
+| 58 | `differentiation-duel` | 108 | yes | yes | done | |
+| 59 | `shape-shifter` | 101 | yes | held | width only | reads the pointer; on the shared width now, real presses land right in all three modes (translation, reflection, rotation: 6 of 6 each) by mouse at 1366x768 and by touch at 390x844; the layer stays held until a measure can press on it.|
+| 60 | `spot-the-muppet` | 99 | yes | yes | done | |
+| 61 | `how-many-parts` | 97 | yes | yes | done | |
+| 62 | `proof-builder` | 96 | yes | yes | done | |
+| 63 | `spot-the-error` | 96 | yes | no | width only | the layer is not measured: the driver cannot start the game (its levels start it directly, the lock-hint route did not fix it); own PR.|
+| 64 | `probability-pioneer` | 92 | yes | no | width only | the layer is not measured: the driver cannot get a second question marked (the scale, choice and true/false stages; the lock-hint route did not fix it); own PR.|
+| 65 | `expected-damage` | 83 | yes | yes | done | |
+| 66 | `its-a-sine` | 75 | yes | yes | done | |
+| 67 | `growth-and-decay` | 69 | yes | yes | done | |
 | 68 | `who-ate-all-the-pies` | 69 | no | no | exception | its charts cap at 340 px by reading the container |
-| 69 | `core-maths-paper2a` | 67 | yes | no | todo |  |
-| 70 | `squared-squirrel` | 63 | yes | no | todo |  |
-| 71 | `eigenvector-engine` | 62 | yes | no | todo |  |
+| 69 | `core-maths-paper2a` | 67 | yes | no | width only | the layer is not on: it needs 1231 px (1408 in Aa) at 1280x720, so at 1920x955 it is served at zoom 1 and check-calc-dock cannot test the zoomed dock (the same as core-maths-paper2b); a ruling on that check is its own PR.|
+| 70 | `squared-squirrel` | 63 | yes | yes | done | |
+| 71 | `eigenvector-engine` | 62 | yes | yes | done | |
 | 72 | `y-so-steep` | 61 | no | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
-| 73 | `52dle` | 59 | yes | no | todo |  |
+| 73 | `52dle` | 59 | yes | yes | done | |
 | 74 | `its-on-sale` | 59 | yes | yes | done |  |
-| 75 | `simultaneous-solver` | 59 | yes | no | todo |  |
+| 75 | `simultaneous-solver` | 59 | yes | yes | done | |
 | 76 | `venn-diagrams-again` | 58 | yes | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
 | 77 | `just-pythag-it-bruv` | 57 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 78 | `modular-battle` | 53 | yes | no | todo |  |
+| 78 | `modular-battle` | 53 | yes | no | width only | the layer is not measured: a session runs past 60 questions with no results screen in the driver (a longer route is still running); own PR.|
 | 79 | `scale-factor-scaling` | 47 | yes | no | todo |  |
 | 80 | `probability-paradox` | 45 | yes | no | todo |  |
 | 81 | `matrix-crunch` | 44 | yes | no | todo |  |

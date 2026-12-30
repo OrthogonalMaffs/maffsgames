@@ -194,6 +194,19 @@ MIGRATED = [
     "games/linear-equation-solver/index.html",
     "games/maths-court/index.html",
     "games/distinctly-average/index.html",
+    # Contract BIG-SCREENS, batch 8 (30 Dec 2026).
+    "games/its-a-sine/index.html",
+    "games/growth-and-decay/index.html",
+    "games/squared-squirrel/index.html",
+    "games/eigenvector-engine/index.html",
+    "games/52dle/index.html",
+    "games/simultaneous-solver/index.html",
+    # Contract BIG-SCREENS, batch 7 (30 Dec 2026).
+    "games/differentiation-duel/index.html",
+    "games/spot-the-muppet/index.html",
+    "games/how-many-parts/index.html",
+    "games/proof-builder/index.html",
+    "games/expected-damage/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -203,19 +216,19 @@ OPT_OUT = {}
 # a page leaves it for MIGRATED, measured and tagged, in batches; nothing is ever added. Generated once by contract
 # LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
 NOT_YET_SLUGS = """
-52dle better-value binomial-blaster boolean-blitz cast-away characteristic-quest
+better-value binomial-blaster boolean-blitz cast-away characteristic-quest
 chart-interrogator complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c
-curling-friction decimal-detective differentiation-duel dimension-checker eigenvalue-extractor
-eigenvector-engine equation-builder estimation-golf expectation-station expected-damage
+curling-friction decimal-detective dimension-checker eigenvalue-extractor
+equation-builder estimation-golf expectation-station
 factor-theorem fermi-lab force-resolver four-quadrant-explorer
-given-that glorious-gantt gradient-hunter graph-sketcher growth-and-decay
-how-many-parts i-found-a-mark its-a-sine
+given-that glorious-gantt gradient-hunter graph-sketcher
+i-found-a-mark
 just-pythag-it-bruv log-laws matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel possibly-maybe
-prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster
-scale-factor-scaling screening-room seven-bridges shape-shifter simultaneous-solver
-spot-the-error spot-the-muppet squared-squirrel stat-attack suvat take-a-walk tax-theft
+prisoners-dilemma probability-paradox probability-pioneer proportion-blaster
+scale-factor-scaling screening-room seven-bridges shape-shifter
+spot-the-error stat-attack suvat take-a-walk tax-theft
 test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet
 """
@@ -762,6 +775,19 @@ ROUTES = {
     },
     # A session is the whole bank, 66 numbers (initQuestions()), more than MAX_QUESTIONS.
     "games/prime-or-composite/index.html": {"max_questions": 70},
+    "games/how-many-parts/index.html": {
+        "start": "document.getElementById('startBtn').click()",
+        "ready": "(() => { if (!window.HMP || !HMP.ui) return false; if (HMP.ui.state() === 'example') {"
+                 " const b = document.getElementById('stepBtn'); if (b && !MaffsLock.isFresh(b)) b.click(); }"
+                 " return HMP.ui.state() === 'asking'; })()",
+        "answer": "const q = HMP.ui.question(); if (q.typed) {"
+                  " const k = q.keyParts, w = document.getElementById('tWhole'), n = document.getElementById('tNum'), d = document.getElementById('tDen');"
+                  " if (q.form === 'mixed') { w.value = String(k.whole + (i === 0 ? 0 : 1)); n.value = k.num ? String(k.num) : ''; d.value = k.num ? String(k.den) : ''; }"
+                  " else { n.value = String(i === 0 ? k.num : k.num + k.den); d.value = k.den === 1 ? '' : String(k.den); }"
+                  " document.getElementById('typedForm').requestSubmit(); return; }"
+                  " const bs = [...document.querySelectorAll('#options .opt')]; if (i === 0) { bs[0].click(); return; }"
+                  " (bs.find(b => b.dataset.val !== q.keyVal) || bs[0]).click();",
+    },
     # The answer is typed on the page's own number pad, then Enter (formula-plug-in has no input).
     "games/formula-plug-in/index.html": {"answer": "numInput('1'); submitAnswer();",
         "done": "['revealScreen', 'resultsScreen'].some(function (i) { return document.getElementById(i).classList.contains('active'); })"},
