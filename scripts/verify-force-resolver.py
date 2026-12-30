@@ -368,8 +368,139 @@ def resolve(fails, bank):
             {k: f(v, k) for k, v in WORKING.items()})
 
 
+# ------------------------------------------------------------------ the second twenty Level 4 items (NUMBER-TOPUPS)
+# Items 20-39 (scripts/gen-force-resolver.py) are recomputed here from the text the student reads: the key and all
+# three wrong options, each from its slip. A figure that uses g is a function of the g the item states.
+FIRST_NEW = 20
+NUM = r'(\d+(?:\.\d+)?)'
+
+
+def from_text(it):
+    """(kind, key, unit, distractors, conventions) for one new item, or None if no shape reads it."""
+    t = it['ctx'] + ' | ' + it['ask']
+
+    def m(pattern):
+        hit = re.search(pattern, t)
+        return None if not hit else [R(x) for x in hit.groups()]
+
+    def num(key, unit, slips, stated=()):
+        return 'key', key, unit, slips, list(stated)
+
+    x = m(r'A ' + NUM + r' N force acts at ' + NUM + r'° to a horizontal beam\. cos \d+° = ' + NUM + r', sin \d+° = ' + NUM)
+    if x:
+        F, a, c, s = x
+        mine, other = (c, s) if 'Horizontal component' in t else (s, c)
+        if not ('Horizontal component' in t or 'Vertical component' in t) or abs(c - cd(a)) > R(1, 1000) \
+                or abs(s - sd(a)) > R(1, 1000):
+            return None
+        return num(F * mine, 'N', [F * other, F, F / mine], ['horizontal beam'])
+    x = m(r'supports a ' + NUM + r' kN load\. The bracket arm is at ' + NUM + r'° to a vertical wall, with a horizontal tie')
+    if x:
+        W, a = x
+        return num(W / cd(a), 'kN', [W, W * cd(a), W * sd(a)], ['vertical wall', 'horizontal tie'])
+    x = m(r'lifts a ' + NUM + r' kN load with a jib at ' + NUM + r'° to horizontal.*?Tension in the horizontal tie')
+    if x:
+        W, a = x
+        return num(W / TAN(deg(a)), 'kN', [W, W * TAN(deg(a)), W * sd(a)])
+    x = m(r'Two forces: ' + NUM + r' N at 0° and ' + NUM + r' N at 90°\. \| Resultant magnitude')
+    if x:
+        a, b = x
+        return num(SQRT(a ** 2 + b ** 2), 'N', [a + b, abs(b - a), (a + b) / 2])
+    x = m(r'Two forces: ' + NUM + r' N at 0° and ' + NUM + r' N at 90°\. \| Direction of resultant')
+    if x:
+        th = ATAN(x[1] / x[0]) / D
+        return num(th, '°', [90 - th, 45, 30])
+    x = m(r'body of mass ' + NUM + r' kg on a slope of ' + NUM + r'°\. g = 9\.81\. \| Component of weight along')
+    if x:
+        mass, a = x
+        return num(lambda g: mass * g * sd(a), 'N', [lambda g: mass * g * cd(a), lambda g: mass * g, mass])
+    x = m(r'A ' + NUM + r' kg crate on a ' + NUM + r'° ramp\. μ = ' + NUM + r'\. g = 9\.81\. \| Force required to push it up')
+    if x:
+        mass, a, mu = x
+        return num(lambda g: mass * g * (sd(a) + mu * cd(a)), 'N',
+                   [lambda g: mass * g * sd(a), lambda g: mass * g, lambda g: mu * mass * g * cd(a)])
+    x = m(r'A ' + NUM + r' kg box is pulled along a floor by a rope at ' + NUM + r'° to horizontal with force ' + NUM
+          + r' N\. μ = ' + NUM + r', g = 9\.81\. \| Acceleration')
+    if x:
+        mass, a, F, mu = x
+        return num(lambda g: (F * cd(a) - mu * (mass * g - F * sd(a))) / mass, MS2,
+                   [F / mass, lambda g: (F * cd(a) - mu * mass * g) / mass, F * cd(a) / mass])
+    x = m(r'Forces: ' + NUM + r' kN down, T₁ at 30° to horizontal, T₂ horizontal\. \| T₁')
+    if x:
+        P = x[0]
+        return num(P / sd(30), 'kN', [P, P * SQRT(3), P / 2])
+    x = m(r'A ' + NUM + r' kg car tows an? ' + NUM + r' kg trailer\. Driving force ' + NUM + r' N\. Total resistance ' + NUM
+          + r' N\. \| Acceleration')
+    if x:
+        M, mass, F, res = x
+        return num((F - res) / (M + mass), MS2, [F / (M + mass), F / M, (F - res) / mass])
+    x = m(r'A ' + NUM + r' kg car tows an? ' + NUM + r' kg trailer\. a = ' + NUM + r' m/s²\. Trailer resistance = ' + NUM
+          + r' N\. \| Tension in tow bar')
+    if x:
+        M, mass, a, res = x
+        return num(mass * a + res, 'N', [mass * a, mass * a - res, M * a])
+    x = m(r'jib crane: horizontal tie, jib at ' + NUM + r'° to horizontal, load ' + NUM + r' kN\. \| Force in the jib')
+    if x:
+        a, W = x
+        return num(W / sd(a), 'kN', [W, 2 * W, W / 2])
+    x = m(r'belt drive applies ' + NUM + r' N at ' + NUM + r'° below horizontal.*?Horizontal force')
+    if x:
+        F, a = x
+        return num(F * cd(a), 'N', [F * sd(a), F, F / cd(a)])
+    x = m(r'hook supports a ' + NUM + r' kN load\. Two chains at ' + NUM + r'° either side of vertical\. \| Tension in each')
+    if x:
+        W, a = x
+        return num(W / (2 * cd(a)), 'kN', [W / 2, W, W / cd(a)])
+    x = m(r'A ' + NUM + r' kg engineer stands at the midpoint of a light \d+ m beam with a support at each end\. g = 9\.81')
+    if x:
+        mass = x[0]
+        return num(lambda g: mass * g / 2, 'N', [lambda g: mass * g, lambda g: mass * g / 4, mass], ['light'])
+    x = m(r'truss joint carries ' + NUM + r' kN at 0° and ' + NUM + r' kN at 90°\. A third force F')
+    if x:
+        a, b = x
+        return num(SQRT(a ** 2 + b ** 2), 'kN', [a + b, a - b, SQRT(a ** 2 - b ** 2)])
+    x = m(r'rough slope\. θ = ' + NUM + r'°, mass = ' + NUM + r' kg, μ = ' + NUM + r', g = 9\.81\. \| Will it slide')
+    if x:
+        a, mass, mu = x
+        down, grip = (lambda g: mass * g * sd(a)), (lambda g: mu * mass * g * cd(a))
+        return 'slide', [(down, 1), (grip, 1)], 'Yes' if sp.N(down(R(981, 100))) > sp.N(grip(R(981, 100))) else 'No', \
+            None, []
+    return None
+
+
+def new_items(fails, bank):
+    """KEYS, REASONS, FIGS, VERDICT and STATED for the new items, read from their text; an item no shape reads fails."""
+    seen = set()
+    for i, it in enumerate(bank['level4']):
+        if it['ctx'] + it['ask'] in seen:
+            fails.append('level4[%d]: the same question twice' % i)
+        seen.add(it['ctx'] + it['ask'])
+        if i < FIRST_NEW:
+            continue
+        k = ('level4', i)
+        for table in (KEYS, REASONS, FIGS, VERDICT, STATED):
+            table.pop(k, None)
+        got = from_text(it)
+        if got is None:
+            fails.append('level4[%d]: no shape reads this item' % i)
+        elif got[0] == 'key':
+            _, key, unit, slips, stated = got
+            KEYS[k], REASONS[k] = (key, unit), [(v, 'its slip') for v in slips]
+            if stated:
+                STATED[k] = stated
+        else:
+            _, figs, verdict, _, _ = got
+            FIGS[k], VERDICT[k] = figs, verdict
+            if it['correct'].startswith('Yes') != (verdict == 'Yes') or any(o.startswith(verdict) for o in it['d']):
+                fails.append('level4[%d]: the verdict should be %s, given by the key only' % (i, verdict))
+    for lvl in ('alevel', 'level4'):
+        if len(bank[lvl]) < 40:
+            fails.append('%s: %d items; 40 needed (canon 0, B4)' % (lvl, len(bank[lvl])))
+
+
 # ------------------------------------------------------------------ the static checks
 def check_bank(fails, bank, print_pins=False):
+    new_items(fails, bank)
     KEYS, FIGS, REASONS, WORKING = resolve(fails, bank)   # each with the g its item states (SR-37)
     for lvl in ('alevel', 'level4'):
         for i, it in enumerate(bank[lvl]):
