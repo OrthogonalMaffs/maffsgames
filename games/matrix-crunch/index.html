@@ -92,6 +92,23 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 .timer-display,.hud-timer,.timer,.time-display{display:none !important}
 /* EXIT-CONTROL: on a phone the HUD keeps one row (the exit button and home link wrap inside their own cells, not onto a second row), so Next stays above the fold; in Aa the two are smaller, so the HUD still fits 320px (as its-just-base-60-bruv). */
 @media (max-width:420px){.hud{flex-wrap:nowrap}.hud-item{min-width:42px}body.accessible .hud .stage-exit-stages,body.accessible .hud .stage-exit-home{font-size:.72rem;line-height:1.15}body.accessible .hud-item{min-width:42px}}
+/* A wrong answer on a short screen (canon §7.6.1): the spare options, the flag, the lives and stage bar and the card's
+   padding make way, and on a small phone or in Aa the worked lines fold behind "Working" (fold.css), so the reason and
+   Next fit on every item. */
+@media (max-height:700px){
+  .opt-btn.maffs-spare{display:none}
+  #game:has(.solution.show) .lives,#game:has(.solution.show) .stage-bar,#game:has(.solution.show) .flag-btn{display:none!important}
+  #game:has(.solution.show) .q-card{min-height:0;padding:.35rem .5rem;margin-bottom:.35rem}#game:has(.solution.show) .q-card .prompt{margin-top:.1rem}
+  #game:has(.solution.show) .hud{padding:.25rem .5rem;margin-bottom:.35rem}
+  #game:has(.solution.show) .options{margin-bottom:.35rem}#game:has(.solution.show) .opt-btn{min-height:44px;padding:.3rem .4rem}
+  .solution{padding:.4rem .6rem;line-height:1.35;margin-bottom:.35rem}.solution h3{display:none}.solution .step{margin-bottom:.15rem}
+  .solution .misconception{margin-top:.2rem;padding:.3rem .5rem;font-size:.75rem}
+}
+@media (max-height:700px) and (max-width:420px){
+  #game:has(.solution.show) .q-card .context{font-size:.75rem;line-height:1.3}
+  body.accessible #game:has(.solution.show) .hud-label{display:none}body.accessible #game:has(.solution.show) .hud-item{min-width:0}
+  body.accessible #game:has(.solution.show) .q-card .prompt{display:none}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -116,6 +133,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
+<script src="/schools/assets/fold.js" defer></script>
 </head>
 <body>
 <div class="container">
@@ -427,7 +445,7 @@ function flagSingular(){
     document.getElementById('flagBtn').style.borderColor='var(--wrong)';
     document.getElementById('flagBtn').textContent='\u2717 Not singular — lost a life!';
     // Show the correct answer
-    document.querySelectorAll('.opt-btn').forEach(b=>{if(b.dataset.val===currentQ.correct)b.classList.add('reveal')});
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b.dataset.val===currentQ.correct)b.classList.add('reveal');else b.classList.add('maffs-spare')});
     showSolution('wrongFlag');
   }
 }
@@ -436,7 +454,7 @@ function showSolution(type){
   const sol=document.getElementById('solution');
   let html='<h3>Worked solution</h3>';
   if(currentQ.steps){
-    currentQ.steps.forEach(step=>{html+=`<div class="step">${rkStr(step)}</div>`});
+    html+='<div class="maffs-fb-more" id="workSteps">';currentQ.steps.forEach(step=>{html+=`<div class="step">${rkStr(step)}</div>`});html+='</div>';
   }
   if(currentQ.misconception){
     html+=`<div class="misconception">\u26a0 ${currentQ.misconception}</div>`;
@@ -444,10 +462,11 @@ function showSolution(type){
   if(type==='wrongFlag'){
     html+=`<div class="misconception">\u26a0 This question is not singular (D \u2260 0). Check your calculation before flagging.</div>`;
   }
+  html+='<div class="maffs-fb-row">'+(currentQ.steps?'<button type="button" class="maffs-fb-more-btn" aria-expanded="false" aria-controls="workSteps">Working</button>':'')+'</div>';
   sol.innerHTML=html;
   sol.className='solution show';
   // A wrong answer waits on Next under the worked solution (canon 7.6): one advance however it is pressed
-  MaffsNext.wrong({mount:sol,label:'Got it — next question',onAdvance:closeSolution});
+  MaffsNext.wrong({mount:sol.querySelector('.maffs-fb-row'),label:'Got it — next question',onAdvance:closeSolution});
 }
 
 function closeSolution(){
