@@ -1076,7 +1076,7 @@
      "tallest": {
       "what": "the answer controls",
       "question": 1,
-      "seed": 1,
+      "seed": 2,
       "window": [
        1280,
        741
@@ -1620,11 +1620,6 @@
     ],
     [
      "width",
-     "ge",
-     1024.0
-    ],
-    [
-     "width",
      "le",
      360.0
     ],
@@ -1687,7 +1682,7 @@
      ],
      "level": "year6",
      "variant": "kids",
-     "start": "SID.ui.start('stage-3');"
+     "start": "SID.ui.start('stage-1'); SID.ui.unmask();"
     },
     "aa": {
      "sessions": 120,
@@ -3878,6 +3873,304 @@
        720
       ],
       "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/percentage-flip/index.html": {
+   "need": 604,
+   "need_aa": 792,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the generic driver",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "year6",
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 720,
+    "answers": 720,
+    "wrong_answers": 720,
+    "tallest": {
+     "what": "the answer controls",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      801
+     ],
+     "level": "year6",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 720,
+     "answers": 720,
+     "wrong_answers": 720,
+     "tallest": {
+      "what": "the answer controls",
+      "question": 8,
+      "seed": 2,
+      "window": [
+       1280,
+       801
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/formula-forge/index.html": {
+   "need": 855,
+   "need_aa": 881,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse",
+     "alevel",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 36,
+    "questions": 864,
+    "answers": 864,
+    "wrong_answers": 864,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 24,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "alevel",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 36,
+     "questions": 864,
+     "answers": 864,
+     "wrong_answers": 864,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 24,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/fraction-equivalence/index.html": {
+   "need": 581,
+   "need_aa": 627,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "year6",
+     "ks3",
+     "gcse"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 72,
+    "questions": 1080,
+    "answers": 1080,
+    "wrong_answers": 1080,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 72,
+     "questions": 1080,
+     "answers": 1080,
+     "wrong_answers": 1080,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 1,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "year6",
       "variant": null,
       "start": null
      },

@@ -173,6 +173,10 @@ MIGRATED = [
     "games/index-laws/index.html",
     "games/correlation-or-coincidence/index.html",
     "games/unit-converter/index.html",
+    # Contract BIG-SCREENS, batch 3 (30 Dec 2026).
+    "games/percentage-flip/index.html",
+    "games/fraction-equivalence/index.html",
+    "games/formula-forge/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -187,11 +191,11 @@ chart-interrogator complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
 eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
-factor-theorem fermi-lab force-resolver formula-forge formula-unlocked four-quadrant-explorer
-fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
+factor-theorem fermi-lab force-resolver formula-unlocked four-quadrant-explorer
+ given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
 how-many-parts i-dropped-my-ice-cream i-found-a-mark integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
-new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
+new-shapes normal-navigator partial-fractions-duel possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
 scale-factor-scaling screening-room seven-bridges shape-shifter simultaneous-solver
 spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
@@ -1664,7 +1668,7 @@ def static_plants():
     plants = [
         ("a MIGRATED page without the tag", edit(a, tag_of(a), "", "the tag removed")),
         ("a MIGRATED page carrying the tag twice", edit(b, tag_of(b), tag_of(b) + "\n" + tag_of(b), "the tag doubled")),
-        ("an unlisted page carrying the tag", edit("games/formula-forge/index.html", "</head>", tag_for(700, 700, "none") + "\n</head>", "a hand-linked page")),
+        ("an unlisted page carrying the tag", edit("games/seven-bridges/index.html", "</head>", tag_for(700, 700, "none") + "\n</head>", "a hand-linked page")),
         ("an unlisted opt-out", edit(b, r"<html\b", '<html data-large-screen="off"', "an unlisted opt-out", regex=True)),
         ("a tag whose need is not the data's", edit(c, r'data-need="(\d+)"', lambda m: 'data-need="%d"' % (int(m.group(1)) - 100), "the tag's need lowered", regex=True)),
         ("a tag whose data-need-aa is not the data's", edit(c, r'data-need-aa="(\d+)"', lambda m: 'data-need-aa="%d"' % (int(m.group(1)) - 100), "the tag's need in Aa lowered", regex=True)),
@@ -1682,7 +1686,7 @@ def list_plants():
     src = read(BASE / THIS)
 
     def neither(root):
-        planted = pc.apply_re_plant(src, r"(?<=\s)formula-forge(?=\s)", "", name="formula-forge taken off NOT_YET")
+        planted = pc.apply_re_plant(src, r"(?<=\s)seven-bridges(?=\s)", "", name="seven-bridges taken off NOT_YET")
         got = lists_from_source(planted)
         return {"migrated": got["MIGRATED"], "not_yet": got["NOT_YET"]}
 
@@ -1749,7 +1753,7 @@ def copy_tree(tmp):
     dst = tmp / "tree"
     if dst.exists():
         shutil.rmtree(dst)
-    for rel in MIGRATED + ["games/formula-forge/index.html", LAYER, DATA]:
+    for rel in MIGRATED + ["games/seven-bridges/index.html", LAYER, DATA]:
         (dst / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(BASE / rel, dst / rel)
     shutil.copytree(BASE / "schools" / "assets", dst / "schools" / "assets", dirs_exist_ok=True)
