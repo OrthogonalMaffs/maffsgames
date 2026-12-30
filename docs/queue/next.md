@@ -93,13 +93,8 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 
 ## In progress (cloud)
 
-- ITS-ALL-GREEK PR 1 (29 Dec 2026)
+- NUMBER-TOPUPS 1, moments-master (29 Dec 2026)
 
-
-## ITS-ALL-GREEK: It's All Greek to Me, and the Greek letters page (lane: cloud; tier: Medium, two PRs; after ICE-CREAM-GCSE; Project Claude, 28 Dec 2026)
-
-What: build `docs/queue/greek-spec.md`, which is the whole brief. Unlisted; the page stays out of the sitemap and the menus until Jon lists the game.
-Done when: both are merged, main green, and one line in decisions.md says it is ready for Jon to play.
 
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 

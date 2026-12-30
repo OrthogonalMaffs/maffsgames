@@ -164,6 +164,84 @@ TAGS = {('alevel', 16): 't5-005', ('alevel', 22): 't5-006', ('alevel', 28): 't5-
         ('alevel', 40): 't5-013'}
 
 
+# NUMBER-TOPUPS (29 Dec 2026): Level 4 items 20 to 39 (scripts/gen-moments-master.py). Nothing is taken from the
+# generator: each answer is worked here from the numbers the student reads, by the shape of the question.
+FIRST_NEW = 20
+NUM = r'(\d+(?:\.\d+)?)'
+
+
+def from_text(it):
+    """(value, unit) for one of the new items, or None if no shape reads it."""
+    t = it['ctx'] + ' | ' + it['q'] + ' | ' + it['ask']
+
+    def m(pattern):
+        hit = re.search(pattern, t)
+        return None if not hit else [R(x) for x in hit.groups()]
+
+    x = m(r'(?:wrench|brace) ' + NUM + r' m long.*?force of ' + NUM + r' N is applied perpendicular')
+    if x:
+        return x[0] * x[1], 'Nm'
+    x = m(r'torque of ' + NUM + r' Nm.*?(?:Spanner length|lever is) ' + NUM + r' m')
+    if x:
+        return x[0] / x[1], 'N'
+    x = m(r'carries a load of ' + NUM + r' kN at its (?:centre|midpoint).*?supported at both ends')
+    if x:
+        return x[0] / 2, 'kN'
+    x = m(r'simply supported [a-z ]*(?:beam|joist), ' + NUM + r' m .*?load of ' + NUM + r' kN at ' + NUM + r' m from the left')
+    if x:
+        span, load, at = x
+        right = load * at / span          # moments about the left support
+        return (right if 'the right support' in it['ask'] else load - right), 'kN'
+    x = m(NUM + r' m long, fixed at the wall.*?load of ' + NUM + r' kN at the free end')
+    if x:
+        return x[0] * x[1], 'kNm'
+    x = m(r'A beam, ' + NUM + r' m, supports 3 loads: ' + NUM + r' kN at ' + NUM + r' m, ' + NUM + r' kN at ' + NUM
+          + r' m, ' + NUM + r' kN at ' + NUM + r' m from the left end')
+    if x:
+        return (x[1] * x[2] + x[3] * x[4] + x[5] * x[6]) / x[0], 'kN'
+    x = m(r'wheel of radius ' + NUM + r' m.*?force of ' + NUM + r' N')
+    if x:
+        return x[0] * x[1], 'Nm'
+    x = m(r'is ' + NUM + r' m long\. The applied force is at ' + NUM + r'° to the [a-z]+\. F = ' + NUM + r' N')
+    if x:
+        return x[2] * x[0] * sp.sin(deg(x[1])), 'Nm'
+    x = m(r'jib: ' + NUM + r' m horizontal\. A load of ' + NUM + r' kN at the end\. Self-weight ' + NUM + r' kN')
+    if x:
+        return x[1] * x[0] + x[2] * x[0] / 2, 'kNm'
+    x = m(r'\(UDL\) of ' + NUM + r' kN/m over its ' + NUM + r' m span.*?Total load$')
+    if x:
+        return x[0] * x[1], 'kN'
+    x = m(r'UDL of ' + NUM + r' kN/m over its whole ' + NUM + r' m span.*?Reaction at each support')
+    if x:
+        return x[0] * x[1] / 2, 'kN'
+    x = m(r'P = Tω.*?T = ' + NUM + r' \\text\{ Nm\}.*?omega = ' + NUM + r' \\text\{ rad/s\}')
+    if x:
+        return x[0] * x[1], 'W'
+    x = m(r'delivers ' + NUM + r' kW at ' + NUM + r' rpm')
+    if x:
+        return x[0] * 1000 / (2 * sp.pi * x[1] / 60), 'Nm'
+    return None
+
+
+def new_keys(fails, bank):
+    """KEYS for the new items, read from their text; an item no shape reads fails."""
+    seen = set()
+    for i, it in enumerate(bank['level4']):
+        if it['ctx'] + it['q'] + it['ask'] in seen:
+            fails.append('level4[%d]: the same question twice' % i)
+        seen.add(it['ctx'] + it['q'] + it['ask'])
+        if i < FIRST_NEW:
+            continue
+        got = from_text(it)
+        if got is None:
+            fails.append('level4[%d]: no shape reads this item' % i)
+        else:
+            KEYS[('level4', i)] = got
+    for lvl in ('alevel', 'level4'):
+        if len(bank[lvl]) < 40:
+            fails.append('%s: %d items, under 40' % (lvl, len(bank[lvl])))
+
+
 def where(lvl, i):
     t = TAGS.get((lvl, i))
     return '%s[%d]%s' % (lvl, i, ' (moments-master-%s)' % t if t else '')
@@ -276,6 +354,7 @@ def resolve(fails, bank):
 
 
 def check_bank(fails, bank, print_pins=False):
+    new_keys(fails, bank)
     KEYS = resolve(fails, bank)   # each key with the g its item states (SR-37)
     for lvl in ('alevel', 'level4'):
         for i, it in enumerate(bank[lvl]):
@@ -478,8 +557,8 @@ PLANTS = [
     ('alevel[20]', 's1-002: distances with no reference',
      "d:['1.5 \\\\text{ m from the left end}','1.2 \\\\text{ m from the left end}'",
      "d:['1.5 \\\\text{ m}','1.2 \\\\text{ m from the left end}'"),
-    ('level4[3]', 's1-003: a rounded key with no precision stated', "ask:'Reaction at the right support, to 3 s.f.'",
-     "ask:'Reaction at the right support'"),
+    ('level4[3]', 's1-003: a rounded key with no precision stated', "ask:'Reaction at the right support, to 3 s.f.',correct:'3.33",
+     "ask:'Reaction at the right support',correct:'3.33"),
     ('level4[18]', 's1-003: 19/3 = 6.33', "\\\\approx 6.33 \\\\text{ kN}'", "= 6.33 \\\\text{ kN}'"),
     ('alevel[1]', 's1-004: the distance not said to be perpendicular',
      "ctx:'A force of 25 N acts at a perpendicular distance of 2 m from a pivot.'", "ctx:'A force of 25 N acts 2 m from a pivot.'"),

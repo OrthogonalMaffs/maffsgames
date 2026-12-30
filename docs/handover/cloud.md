@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-29 (cloud): NUMBER-TOPUPS 1, moments-master Level 4 to 40
+
+ITS-ALL-GREEK close-out: PR 2 #1359 squash-merged as 5659206 on green (Medium); main's check-site run 52626424958 green. Contract moved to docs/history/contracts/.
+
+Twenty new items from `scripts/gen-moments-master.py`, recomputed from their text by the verifier. Shared tier for the bank review: needs "#N approved". Noted, not changed: some older items begin "Same beam" and the game shuffles, so one can appear before the beam it refers to.
+
 ## 2026-12-29 (cloud): ITS-ALL-GREEK PR 2, the /greek-letters/ page
 
 PR 1 close-out: #1356 squash-merged as de42257 on green (Medium); main's check-site run 52601395207 green.
