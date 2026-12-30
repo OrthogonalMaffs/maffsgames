@@ -161,6 +161,9 @@ MIGRATED = [
     "games/rtfq/index.html",
     # Contract ITS-ALL-GREEK (29 Dec 2026).
     "games/its-all-greek-to-me/index.html",
+    # Contract BIG-SCREENS, batch 1 (29 Dec 2026).
+    "games/split-it/index.html",
+    "games/think-of-a-number/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -182,8 +185,8 @@ just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch mo
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
 scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver
-split-it spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
-terrible-advice test-the-claim think-of-a-number trig-identity-duel trig-wars trig-worms truth-buster
+spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
+terrible-advice test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free unit-converter who-ate-all-the-pies whose-side-are-you-on
 word-problem-decoder wrong-on-the-internet
 """
@@ -730,6 +733,7 @@ ROUTES = {
     },
     # A session is the whole bank, 66 numbers (initQuestions()), more than MAX_QUESTIONS.
     "games/prime-or-composite/index.html": {"max_questions": 70},
+    "games/think-of-a-number/index.html": {"done": "['revealScreen', 'resultsScreen'].some(function (i) { return document.getElementById(i).classList.contains('active'); })"},   # the reveal after the last question is the end
     # Practice on each of the four stages (the menu's stage button, then Start), and today's pizza.
     "games/free-daily-pizza/index.html": {
         "starts": ["document.querySelector('.stage-btn[data-stage=\"%d\"]').click(); document.getElementById('startBtn').click();" % n

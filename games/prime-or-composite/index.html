@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <!-- Google tag (gtag.js) -->
 <script src="../../schools/assets/analytics.js"></script>
@@ -42,7 +42,7 @@ body{padding-bottom:44px;background:var(--bg);color:var(--text);font-family:var(
 .game-title span{color:var(--accent)}
 
 /* Page */
-.page{width:100%;max-width:640px;padding:20px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.page{width:100%;padding:20px 16px 60px;display:flex;flex-direction:column;gap:16px}
 
 /* Status bar */
 .status-bar{display:flex;gap:0.8rem;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px;justify-content:space-around}
@@ -179,7 +179,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame" data-game="#arena"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
-<script src="/schools/assets/large-screen.js" data-need="644" data-need-aa="751" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="630" data-need-aa="716" data-pointer="none"></script>
 </head>
 <body>
 <div class="header">
@@ -188,7 +188,7 @@ driver did, so the tap-through still meets right and wrong answers. -->
   <button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button>
 </div>
 
-<div class="page">
+<div class="page game-area">
   <div class="status-bar">
     <div class="si"><span class="si-val" id="sv-q">—</span><span class="si-lbl">Question</span></div>
     <div class="si"><span class="si-val" id="sv-score">0</span><span class="si-lbl">Score</span></div>

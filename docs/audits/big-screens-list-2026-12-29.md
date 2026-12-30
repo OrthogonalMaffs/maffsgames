@@ -11,16 +11,16 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 
 | # | Game | Answers | Width | Layer | Status | Why not / note |
 |---|---|---|---|---|---|---|
-| 1 | `six-sevens-bruv` | 4849 | no | yes | todo |  |
+| 1 | `six-sevens-bruv` | 4849 | yes | yes | done | |
 | 2 | `like-terms-collector` | 3865 | yes | yes | done |  |
 | 3 | `factor-race` | 2429 | yes | yes | done |  |
-| 4 | `prime-or-composite` | 2392 | no | yes | todo |  |
-| 5 | `some-thingies` | 1635 | no | yes | todo |  |
+| 4 | `prime-or-composite` | 2392 | yes | yes | done | |
+| 5 | `some-thingies` | 1635 | no | yes | left alone | the width change moves its breakpoints, so the layer needs a re-measure; its measure runs over 40 minutes. Left as it was; own PR.|
 | 6 | `whose-side-are-you-on` | 1341 | no | held | width only | reads the pointer (2 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 7 | `split-it` | 1225 | yes | no | todo |  |
-| 8 | `think-of-a-number` | 1131 | yes | no | todo |  |
+| 7 | `split-it` | 1225 | yes | yes | done | |
+| 8 | `think-of-a-number` | 1131 | yes | yes | done | |
 | 9 | `four-quadrant-explorer` | 1016 | no | held | width only | reads the pointer (2 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 10 | `estimation-golf` | 863 | no | no | todo |  |
+| 10 | `estimation-golf` | 863 | yes | no | width only | width taken; the layer is not measured: the driver cannot get a wrong answer marked on level 4 (question 10), a route to be added first.|
 | 11 | `free-daily-pizza` | 826 | no | yes | todo |  |
 | 12 | `negative-number-line` | 812 | no | held | todo |  |
 | 13 | `sequence-solver` | 714 | yes | no | todo |  |
