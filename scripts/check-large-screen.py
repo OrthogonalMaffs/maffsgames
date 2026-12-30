@@ -208,12 +208,10 @@ MIGRATED = [
     "games/proof-builder/index.html",
     "games/expected-damage/index.html",
     # Contract BIG-SCREENS, batch 9 (30 Dec 2026).
-    "games/scale-factor-scaling/index.html",
     "games/probability-paradox/index.html",
     "games/matrix-crunch/index.html",
     "games/better-value/index.html",
     "games/coordinate-geometry-dash/index.html",
-    "games/chart-interrogator/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -237,7 +235,7 @@ prisoners-dilemma probability-pioneer proportion-blaster
 screening-room seven-bridges shape-shifter
 spot-the-error stat-attack suvat take-a-walk tax-theft
 test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
-truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet
+truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on wrong-on-the-internet scale-factor-scaling chart-interrogator
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
 

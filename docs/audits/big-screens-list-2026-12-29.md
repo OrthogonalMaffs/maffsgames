@@ -89,7 +89,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 76 | `venn-diagrams-again` | 58 | yes | yes | exception | redesign (todo LARGE-SCREEN-ROLLOUT names it) |
 | 77 | `just-pythag-it-bruv` | 57 | yes | held | held | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
 | 78 | `modular-battle` | 53 | yes | no | width only | the layer is not measured: a session runs past 60 questions with no results screen in the driver (a longer route is still running); own PR.|
-| 79 | `scale-factor-scaling` | 47 | yes | yes | done | |
+| 79 | `scale-factor-scaling` | 47 | yes | no | width only | the shared width is on; the layer waits: scripts/check-site-nav.py uses this page as its title-goes fixture at 1920x1080, where the layer zooms it and the name label overlaps the back link (a ruling on that shared check is its own PR).|
 | 80 | `probability-paradox` | 45 | yes | yes | done | |
 | 81 | `matrix-crunch` | 44 | yes | yes | done | |
 | 82 | `better-value` | 40 | yes | yes | done | |
@@ -97,7 +97,7 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 84 | `complex-converter` | 39 | no | held | width only | reads the pointer (1 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
 | 85 | `coordinate-geometry-dash` | 36 | yes | yes | done | |
 | 86 | `lend-me-a-fiver` | 36 | no | held | todo |  |
-| 87 | `chart-interrogator` | 35 | yes | yes | done | |
+| 87 | `chart-interrogator` | 35 | no | no | todo | not touched: scripts/check-site-nav.py uses this page as its full-width (no margin) fixture, so the shared width and layer wait for a ruling on that shared check, its own PR.|
 | 88 | `new-shapes` | 35 | yes | no | todo |  |
 | 89 | `boolean-blitz` | 33 | no | no | todo |  |
 | 90 | `force-resolver` | 33 | yes | no | todo |  |
