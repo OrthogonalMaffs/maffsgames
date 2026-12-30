@@ -10,6 +10,7 @@ seed. scripts/verify-component-crusher.py recomputes every key from what the stu
 import math
 import os
 import random
+import re
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -466,21 +467,44 @@ PLAN = {
 }
 
 
+ACCELERATION = ([0, 0], [0, -10])   # gravity: the one arrow every SUVAT scenario shares
+
+
+def arrows(desc, vectors):
+    return {(desc, tuple(v['from']), tuple(v['to'])) for v in vectors if (v['from'], v['to']) != ACCELERATION}
+
+
+def reviewed():
+    """(title, from, to) of every arrow the reviewed scenarios draw: a new one draws none of them again."""
+    with open(GAME, encoding='utf-8') as f:
+        page = f.read()
+    bank = page[page.index('const SCENARIOS={'):page.index('function givenTeX')]
+    out = {}
+    for level, part in zip(PLAN, re.split(r'\n(?=(?:alevel|level4):\[)', bank)):
+        out[level] = set()
+        for block_ in re.split(r'\n(?=\s*\{id:)', part)[1:]:
+            desc = re.search(r"desc:'([^']*)'", block_).group(1)
+            for frm, to in re.findall(r'from:\[([^\]]*)\],to:\[([^\]]*)\]', block_):
+                out[level] |= arrows(desc, [{'from': [float(x) for x in frm.split(',')], 'to': [float(x) for x in to.split(',')]}])
+    return out
+
+
 def items():
     rng = random.Random(SEED)
+    drawn = reviewed()
     out = {}
     for level, (prefix, shapes) in PLAN.items():
-        made, seen = [], set()
+        made, seen = [], drawn[level]
         for rnd_ in range(max(n for _, n in shapes)):
             for shape, n in shapes:
                 if rnd_ >= n:
                     continue
                 for _ in range(2000):
                     s = shape(rng)
-                    key = s and repr((s['desc'], [v['to'] for v in s['vectors']], [v['from'] for v in s['vectors']]))
-                    if s and key not in seen:
-                        seen.add(key)
-                        made.append(dict({'id': '%s%d' % (prefix, 16 + len(made))}, **s))
+                    key = s and arrows(s['desc'], s['vectors'])
+                    if s and not key & seen:
+                        seen |= key
+                        made.append(dict({'id': '%s%d' % (prefix, 16 + len(made)), 'gen': True}, **s))
                         break
                 else:
                     raise SystemExit('no scenario for %s' % shape.__name__)

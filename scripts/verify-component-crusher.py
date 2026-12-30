@@ -222,13 +222,18 @@ def new_items(fails, scen):
     """KEYS for the new scenarios, from the reviewed scenario with the same title."""
     for lv in ('gcse', 'alevel', 'level4'):
         first = {q['desc']: q['id'] for q in scen[lv] if int(re.sub(r'\D', '', q['id'])) < NEW_FROM}
-        seen = set()
+        seen = {}
         for q in scen[lv]:
             sid = q['id']
-            mark = repr((q['desc'], q.get('given'), [(v['from'], v['to']) for v in q['vectors']]))
-            if mark in seen:
-                fails.append('%s: the same scenario twice' % sid)
-            seen.add(mark)
+            for v in q['vectors']:
+                if (v['from'], v['to']) == ([0, 0], [0, -10]):      # gravity, in every SUVAT scenario
+                    continue
+                mark = (q['desc'], tuple(v['from']), tuple(v['to']))
+                if int(re.sub(r'\D', '', sid)) >= NEW_FROM and mark in seen:
+                    fails.append('%s: draws the arrow %s to %s again, as %s does' % (sid, v['from'], v['to'], seen[mark]))
+                seen.setdefault(mark, sid)
+            if (int(re.sub(r'\D', '', sid)) >= NEW_FROM) != bool(q.get('gen')):
+                fails.append('%s: the gen mark (read by gen-six-ps.py) belongs to scenarios %d up, and only them' % (sid, NEW_FROM))
             if int(re.sub(r'\D', '', sid)) < NEW_FROM:
                 continue
             KEYS.pop(sid, None)
@@ -574,6 +579,13 @@ def main():
             hit = [f for f in rep if f.startswith(sid + ' ') or f.startswith(sid + '.')]
             ok = ok and bool(hit)
             print('  self-test %-62s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
+        at = html.index("id:'G16',")
+        block = html[html.rindex('{', 0, at):html.rindex('{', 0, html.index("id:'G17',"))]
+        rep = []
+        check_page(rep, html.replace(block, block + block.replace("id:'G16',", "id:'G99',"), 1))
+        hit = [f for f in rep if f.startswith('G99: draws the arrow')]
+        ok = ok and bool(hit)
+        print('  self-test %-62s %s' % ('NUMBER-TOPUPS: a new scenario drawn twice', ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
     for f in fails:
         print('FAIL  ' + f)
     if not ok:
