@@ -17,6 +17,7 @@ SWEEP-1 (batch 11) adds a check of the question bank itself, read from the page'
           statement; SR-16): they read "Exactly one solution, x = 3, y = 0", a false claim.
   s1-002  no context or worked step points at another question ("Same circuit.", "D = 5 (from above)"): the pool is
           shuffled, so each item restates what it needs.
+  repeat  no section asks the same question of the same matrix or system twice.
   s1-003  the wrong-flag text names the question, not "this matrix" (Cramer items have a system, no matrix).
   s1-004  every key is recomputed from the item's own matrix or system: determinant = ad - bc, inverse = adjugate / det
           (or the Singular key exactly when det = 0), Cramer's x or y by solving the system; a singular flag agrees
@@ -211,6 +212,9 @@ def check_bank(fails, html):
         proc.wait()
     for level, groups in bank.items():
         for kind, items in groups.items():
+            asked = [json.dumps([q.get('m') or q.get('sys'), q['ask']]) for q in items]
+            for again in sorted({a for a in asked if asked.count(a) > 1}):
+                fails.append('repeat (%s %s): asked twice: %s' % (level, kind, again))
             for i, q in enumerate(items):
                 ref = '%s %s[%d]' % (level, kind, i)
                 for text in [q.get('ctx', '')] + list(q.get('steps', [])):
@@ -255,14 +259,16 @@ def check_bank(fails, html):
 
 
 BANK_PLANTS = [
+    ('repeat', 'a question asked twice',
+     [("steps:['\\\\det = 8 - 3 = 5']},", "steps:['\\\\det = 8 - 3 = 5']},\n  {m:[[2,3],[1,4]],ask:'Find the determinant',correct:'5',d:['11','8','-5'],steps:[]},")]),
     ('s1-001', 's1-001: a true solution as a wrong option (Further)',
      [("'Exactly one solution, x = 3, y = 0','Exactly one solution, x = 0, y = 3'", "'x = 3, y = 0','x = 0, y = 3'")]),
     ('s1-001', 's1-001: a true solution as a wrong option (Level 4)',
      [("'Exactly one solution, x = 5, y = 0','No solution','Exactly one solution, x = 0, y = 5'",
        "'x = 5, y = 0','No solution','x = 0, y = 5'")]),
     ('s1-002', 's1-002: "Same circuit."',
-     [("ctx:'Kirchhoff\\'s voltage law gives these mesh equations. Solve for the currents.',ask:'Find I\\u2082",
-       "ctx:'Same circuit.',ask:'Find I\\u2082")]),
+     [("'I_1 + 4I_2 = 12'],ctx:'Kirchhoff\\'s voltage law gives these mesh equations. Solve for the currents.',ask:'Find I\\u2082",
+       "'I_1 + 4I_2 = 12'],ctx:'Same circuit.',ask:'Find I\\u2082")]),
     ('s1-002', 's1-002: "D = 5 (from above)"',
      [("steps:['D = \\\\det\\\\begin{pmatrix}2&1\\\\\\\\1&3\\\\end{pmatrix} = 5','D_y", "steps:['D = 5 (from above)','D_y")]),
     ('s1-003', 's1-003: "This matrix is not singular"',
