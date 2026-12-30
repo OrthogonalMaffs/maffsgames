@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="../../schools/assets/analytics.js"></script>
+<script src="../../schools/assets/plot.js"></script>
 <script defer src="../../schools/assets/math-names.js"></script>
 <script src="../../schools/assets/answer-count.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
@@ -52,7 +53,14 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 
 /* Canvas */
 .graph-wrap{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:.5rem}
-canvas{display:block;width:100%;height:auto}
+/* The graph is drawn by schools/assets/plot.js (MaffsPlot): your curve tone 1 (blue), the target tone 2 (red, dashed), the steps' ghosts tone 1
+   recoloured here, older ones fainter and dashed. */
+:root{--maffs-plot-1:var(--current);--maffs-plot-2:var(--target);--maffs-plot-axis:var(--muted);--maffs-plot-grid:var(--grid);--maffs-plot-halo:var(--surface)}
+#graphMount{padding:.3rem .4rem 0;max-width:610px;margin:0 auto}
+#graphMount .maffs-plot-labels{font-size:clamp(10px,2.6cqw,13px)}
+#graphMount .maffs-plot-curve[data-curve^="g"]{stroke:var(--violet);stroke-width:1.8}
+#graphMount .maffs-plot-curve[data-curve^="g"][data-dash]{opacity:.3}
+#graphMount .maffs-plot-curve[data-curve="gcur"]{stroke-width:2.8;opacity:.9}
 .legend{position:absolute;top:8px;right:8px;font-size:.65rem;display:flex;flex-direction:column;gap:3px}
 .legend span{display:flex;align-items:center;gap:4px}
 .legend .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -171,7 +179,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
       <div><span class="eq-label">Target:</span><span class="eq-target" id="eqTarget">y = (x−2)² + 3</span></div>
     </div>
     <div class="graph-wrap">
-      <canvas id="graphCanvas" width="700" height="400"></canvas>
+      <div id="graphMount"></div>
       <div class="legend"><span><span class="dot" style="background:var(--current)"></span>Your curve</span><span><span class="dot" style="background:var(--target)"></span>Target</span></div>
     </div>
     <div class="step-caption" id="stepCaption"></div>
@@ -210,8 +218,6 @@ let state={a:1,b:1,h:0,k:0};
 let history=[],clickLog=[];
 let currentPuzzle=null,qStart=0;
 
-const canvas=document.getElementById('graphCanvas');
-const ctx=canvas.getContext('2d');
 
 function setLevel(l){level=l;document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',b.dataset.level===l))}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');MaffsLock.screen(document.getElementById(id))}
@@ -297,11 +303,7 @@ function generatePuzzles(){
 // ============================================================
 //  GRAPH DRAWING
 // ============================================================
-const W=700,H=400;
 const XMIN=-6,XMAX=6,YMIN=-5,YMAX=7;
-
-function xToCanvas(x){return(x-XMIN)/(XMAX-XMIN)*W}
-function yToCanvas(y){return H-(y-YMIN)/(YMAX-YMIN)*H}
 
 // Decompose the target into the order the transformations actually apply:
 // horizontal stretch, horizontal shift, vertical stretch, vertical shift.
@@ -431,39 +433,23 @@ function resetGhosts(){
   if(btn){btn.classList.remove('active');btn.textContent='\u25c6 Show steps'}
 }
 
+// The graph: one MaffsPlot, made on first use; each draw puts back the curves (ghosts, then the target, then yours).
+let graphPlot=null,graphIds=[];
 function drawGraph(){
-  ctx.clearRect(0,0,W,H);
-  const tk=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  // Grid
-  ctx.strokeStyle=tk('--grid');ctx.lineWidth=0.5;
-  for(let x=Math.ceil(XMIN);x<=XMAX;x++){ctx.beginPath();ctx.moveTo(xToCanvas(x),0);ctx.lineTo(xToCanvas(x),H);ctx.stroke()}
-  for(let y=Math.ceil(YMIN);y<=YMAX;y++){ctx.beginPath();ctx.moveTo(0,yToCanvas(y));ctx.lineTo(W,yToCanvas(y));ctx.stroke()}
-  // Axes
-  ctx.strokeStyle=tk('--border');ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(xToCanvas(XMIN),yToCanvas(0));ctx.lineTo(xToCanvas(XMAX),yToCanvas(0));ctx.stroke();
-  ctx.beginPath();ctx.moveTo(xToCanvas(0),yToCanvas(YMIN));ctx.lineTo(xToCanvas(0),yToCanvas(YMAX));ctx.stroke();
-  // Tick labels
-  ctx.fillStyle=tk('--muted');ctx.font='10px JetBrains Mono';ctx.textAlign='center';
-  for(let x=Math.ceil(XMIN);x<=XMAX;x++){if(x!==0)ctx.fillText(x,xToCanvas(x),yToCanvas(0)+14)}
-  ctx.textAlign='right';
-  for(let y=Math.ceil(YMIN);y<=YMAX;y++){if(y!==0)ctx.fillText(y,xToCanvas(0)-6,yToCanvas(y)+4)}
-
+  if(!graphPlot)graphPlot=MaffsPlot.create(document.getElementById('graphMount'),{x:[XMIN,XMAX],y:[YMIN,YMAX],grid:1,xLabel:'x',yLabel:'y',
+    aria:'Graph with your curve, in blue, and the target curve, in red and dashed'});
+  graphIds.forEach(id=>graphPlot.remove(id));graphIds=[];
   const base=BASES[currentPuzzle.base];
-
-  // Ghost trail: every step up to and including the current one, oldest faintest.
+  const put=(id,st,opts)=>{graphPlot.add(id,x=>evalState(base.fn,st,x),opts);graphIds.push(id)};
+  // Ghost trail: every step up to and including the current one, the older ones fainter and dashed.
   if(ghostIndex>=0){
     for(let i=0;i<=ghostIndex&&i<ghostSteps.length;i++){
       const isCurrent=(i===ghostIndex);
-      ctx.globalAlpha=isCurrent?0.9:0.28;
-      drawCurve(base.fn,ghostSteps[i].state,tk('--violet'),isCurrent?2.5:1.5,isCurrent?[]:[3,3]);
-      ctx.globalAlpha=1;
+      put(isCurrent?'gcur':'g'+i,ghostSteps[i].state,{tone:1,dash:!isCurrent});
     }
   }
-
-  // Draw target (red dashed)
-  drawCurve(base.fn,currentPuzzle.target,tk('--target'),2,[6,4]);
-  // Draw current (blue solid)
-  drawCurve(base.fn,state,tk('--current'),2.5,[]);
+  put('target',currentPuzzle.target,{tone:2,dash:true});
+  put('current',state,{tone:1});
 }
 
 // ============================================================
@@ -502,27 +488,6 @@ function curvesMatch(baseFn,stA,stB){
     if(Math.abs(ya-yb)>tol)return false;
   }
   return true;
-}
-
-function drawCurve(baseFn,st,color,width,dash){
-  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
-  ctx.beginPath();
-  let started=false;
-  const step=0.02;
-  for(let px=0;px<=W;px+=1){
-    const x=XMIN+(px/W)*(XMAX-XMIN);
-    // Apply inverse horizontal transforms to get input to base function
-    // y = a * f(b*(x - h)) + k
-    const input=st.b*(x-st.h);
-    let y=baseFn(input);
-    if(isNaN(y)||!isFinite(y)){started=false;continue}
-    y=st.a*y+st.k;
-    if(y<YMIN-2||y>YMAX+2){started=false;continue}
-    const cx=xToCanvas(x),cy=yToCanvas(y);
-    if(!started){ctx.moveTo(cx,cy);started=true}
-    else ctx.lineTo(cx,cy);
-  }
-  ctx.stroke();ctx.setLineDash([]);
 }
 
 // ============================================================

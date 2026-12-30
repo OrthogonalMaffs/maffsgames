@@ -248,6 +248,64 @@ async def check_phone_panels(page):
     print('Phone panels: 600 checked; worst Next bottom %.2fpx; 40px footer reserved' % worst)
 
 
+# THE GRAPH AS DRAWN (contract PLOT-MIGRATE): the page draws with schools/assets/plot.js, whose paths carry the window and plot box
+# they were drawn in, so every vertex maps back to graph units. For each puzzle of each tier the target, and the player's own curve
+# with its transform set to the target's, must be on the item's own function at the 20 points across the window and at every vertex.
+DRAWN_TOL = 0.02          # graph units
+DRAWN_JS = """(a) => {
+  level = a.lvl; puzzles = generatePuzzles(); pIdx = a.i; show('game'); loadPuzzle();
+  if (a.plant) { const add = graphPlot.add; graphPlot.add = function (id, f, o) { return add.call(this, id, x => f(x) + 0.3, o); }; drawGraph(); }
+  const out = { base: currentPuzzle.base, win: [XMIN, XMAX, YMIN, YMAX], curves: {} };
+  const grab = id => { const p = document.querySelector('#graphMount path.maffs-plot-curve[data-curve="' + id + '"]');
+    return p ? { d: p.getAttribute('d') || '', win: ['x0', 'x1', 'y0', 'y1'].map(k => +p.dataset[k]), box: p.dataset.box.split(' ').map(Number) } : null; };
+  out.curves.target = grab('target'); out.curves.target_st = currentPuzzle.target;
+  state = Object.assign({}, currentPuzzle.target); drawGraph();
+  out.curves.current = grab('current'); out.curves.current_st = Object.assign({}, state);
+  return out; }"""
+EXPECT_JS = """(a) => a.xs.map(x => evalState(BASES[a.base].fn, a.st, x))"""
+
+
+def path_points(c):
+    n = [float(v) for v in re.findall(r'-?\d+(?:\.\d+)?(?:e[-+]?\d+)?', c['d'])]
+    l, t, w, h = c['box']
+    x0, x1, y0, y1 = c['win']
+    return [(x0 + (n[i] - l) / w * (x1 - x0), y1 - (n[i + 1] - t) / h * (y1 - y0)) for i in range(0, len(n) - 1, 2)]
+
+
+async def drawn_fails(page, plant=False):
+    """Every drawn curve against the item's own function; a list of faults (the first few per curve)."""
+    out = []
+    for lvl in LEVELS:
+        n = await page.evaluate("(l) => { level = l; return generatePuzzles().length; }", lvl)
+        for i in range(n):
+            r = await page.evaluate(DRAWN_JS, {"lvl": lvl, "i": i, "plant": plant})
+            x0, x1, y0, y1 = r["win"]
+            for name in ("target", "current"):
+                c = r["curves"][name]
+                tag = "%s #%d %s (%s): the %s curve as drawn" % (lvl, i + 1, r["base"], name, name)
+                if not c or not c["d"]:
+                    out.append(tag + " is not on the graph")
+                    continue
+                pts = path_points(c)
+                st = r["curves"][name + "_st"]
+                ex = await page.evaluate(EXPECT_JS, {"xs": [p[0] for p in pts], "base": r["base"], "st": st})
+                # a vertex far outside the window is the plot's clamp of a run-away value (the box clips it); only those in view are held to the function
+                bad = [(p, e) for p, e in zip(pts, ex) if y0 <= p[1] <= y1 and (e is None or abs(p[1] - e) > DRAWN_TOL)]
+                if bad:
+                    out.append("%s leaves the item's own function: at x = %.2f it is at %.3f, the function gives %s"
+                               % (tag, bad[0][0][0], bad[0][0][1], bad[0][1]))
+                    continue
+                xs = [x0 + (k + 0.5) * (x1 - x0) / 20 for k in range(20)]
+                want = await page.evaluate(EXPECT_JS, {"xs": xs, "base": r["base"], "st": st})
+                for x, e in zip(xs, want):
+                    if e is None or not (y0 <= e <= y1):
+                        continue         # undefined here, or off the window: nothing to draw
+                    if not any(abs(px - x) < 0.08 for px, _ in pts):
+                        out.append("%s has no point near x = %.2f (the function is %.2f there)" % (tag, x, e))
+                        break
+    return out
+
+
 def menu_fails(text):
     """graph-transformer-s1-005 (R2): the start screen says what Par is and that repeated presses of one shift button are one move."""
     out = []
@@ -308,6 +366,9 @@ async def run_selftest(page, all_puzzles):
     caught = bool(menu_fails(await page.inner_text('#menu')))
     ok = ok and caught
     lines.append("  %-56s %s" % ("Par and the one-move rule not explained", "CAUGHT" if caught else "*** MISSED ***"))
+    caught = bool(await drawn_fails(page, plant=True))
+    ok = ok and caught
+    lines.append("  %-56s %s" % ("A curve drawn 0.3 off its function", "CAUGHT" if caught else "*** MISSED ***"))
     for name, js in OLD_TEXT_PLANTS:
         await page.evaluate("() => { window.__gt_saved = [buildGhostSteps, buildEquation, renderExplanation]; }")
         await page.evaluate("() => { " + js + " }")
@@ -347,6 +408,9 @@ async def run_all(no_selftest):
                 fail(f)
 
         selftest_ok, selftest_lines = True, []
+        for f in (await drawn_fails(page))[:12]:
+            fail(f)
+        print("Drawn curves: every target and every player's curve of both tiers compared with the item's own function (20 points and every vertex)")
         await check_phone_panels(page)
         if not no_selftest:
             selftest_ok, selftest_lines = await run_selftest(page, all_puzzles)
