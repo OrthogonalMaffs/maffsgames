@@ -132,9 +132,10 @@ Root cause: the generator writes Stage 3 as one expression simplified line by li
 **A calculator in Stage 4** (Jon, 30 Dec, 10:22: "higher questions are going to need a calculator"). The stage tests reading, not 21.5 × 11.5 by hand.
 - The game becomes `by stage` (canon 4.4), as take-a-walk and its-on-sale do it: Stages 1 to 3 "not allowed", Stage 4 "scientific", with the badges, the maffs-calc-stages map, the roster cell and the shared MaffsCalc beside Stage 4's answer box on step 2. The start screen's "no calculator" goes: the badges say it.
 - Stage 4's questions do not change. An answer the calculator gives in another form still gets the format message, unmarked: a decimal typed for "in terms of π" is the misreading that item is about, so it stays marked as that slip.
+- Stages 1 and 2 stay without one, so their six circle questions (`diameter`) must not need 3.14 × 9 × 9 by hand: each says "Use 3 as an estimate for π." in place of 3.14, with the answers, misread answers and working recomputed. The slip (the diameter used as the radius) is unchanged.
 - With the calculator open, the question, the answer box and Check are on the first screen at the four sizes below.
 
-Limits: Stages 1, 2 and 4's questions, all marks, scores, events and boards stay as they are. question_id: a rewritten item gets a new key.
+Limits: apart from those six, Stages 1, 2 and 4's questions, all marks, scores, events and boards stay as they are. question_id: a rewritten item gets a new key.
 Done when: verify-rtfq.py recomputes every line and checks rules 1 to 4 and 6 on all 48, with a plant for a mistake on the last line and one for two wrong lines; verify-rtfq-game.py taps every line of all 48 and finds both marks; Next and the answer box are on the first screen at 390x844, 1366x650, 1190x1086 and 2545x1273, in Aa too. The PR body prints all 48 in full (question, lines, answer, right answer, reason) and waits for "#N approved": Project Claude reads them all.
 
 ## RTFQ-PICTURE: Jon's picture on the start screen (lane: cloud; tier: Medium; straight after RTFQ-PAPER; Project Claude, 30 Dec 2026)
