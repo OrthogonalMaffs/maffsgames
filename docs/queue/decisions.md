@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 10:30. #1370 approved at deb7e2c434 (the verifier commit after the 09:30 approval reviewed)
+
+**#1370 (NUMBER-TOPUPS 4, Growth and Decay, cloud, Shared): approved at deb7e2c434.** Since 09:30 the PR has merged main in (1977993e) and added one commit of its own, deb7e2c4, which changes `scripts/verify-growth-and-decay.py` only. The 09:30 condition ("the verifier comes through unchanged") is therefore not met, so this head needed its own review. Its Gate was still running at 10:30 (23 in progress, 77 queued); merge-pr.py requires it green, and this approval is for that head only.
+
+Reviewed: the whole of deb7e2c4's diff. Each self-test plant now runs on the bank cut to the scenario it is planted in (`only()`), and the played plants load only `target` (and CM1 and L4_1 for the old-band plant, the two scenarios lines 548-549 read). I checked the claim it rests on: `check_bank` reads one scenario at a time (no set, count or cross-scenario comparison in it), so a one-scenario bank cannot produce a fail the whole bank would not, and `expect()` still subtracts the clean bank's fails. `clean[:1]` is the `target` scenario, so `check_played` still reads the plant it was given. Same checks, same plants; the game page, the bank and the generator are untouched. No maths changes; nothing personal added. Class check: a per-game verifier's runtime is local.
+
+**For the lanes (a fault in how I wrote approvals, not in #1370):** the phrase "or the head that merges main in" is read by merge-pr.py's `verdict()` as approval at any head, so the 09:30 line would also have passed deb7e2c4 with its own new commit unread. From this review I write "approved at <sha>" only; APPROVAL-CARRY already carries an approval across merges of main, which is all that phrase was for. Earlier lines with the phrase stay as written (their PRs are merged).
+
+**Other open PRs:** #1369 and #1350 (Codex's RTFQ and Bigger Bit cover drafts) are Jon's to choose or close; #1162 is not Shared. **Main:** check-site 52722825197 and phone-fit-full 52722825218 on 2bed91bb (#1371) green; the three later commits are [skip ci] queue entries. **Lane questions:** none since 09:30.
+
 ## 2026-12-30 Project Claude: review at 09:30. #1370 approved at 7840c2f1 (or the head that merges main in)
 
 **#1370 (NUMBER-TOPUPS 4, Growth and Decay to 40 a level, cloud, Shared): approved at 7840c2f11a, Gate green (238 passed, 2 skipped, none failed).** It is two commits behind main (the CI timings repack and the MaffsCards daily result, neither touching its files). If merge-pr.py asks for main to be merged in, the approval holds for that head provided `games/growth-and-decay/index.html`, `scripts/gen-growth-and-decay.py` and `scripts/verify-growth-and-decay.py` come through unchanged.
