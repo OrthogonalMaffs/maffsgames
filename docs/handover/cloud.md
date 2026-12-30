@@ -131,6 +131,8 @@ Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site r
 - GATE-CHECKOUT-TIMEOUT: Shared (Gate files). Waits for "#N approved".
 - Next: RTFQ PR 2 (built, local), then FEEDBACK-TEACHES batch 3.
 
+Also: after a wrong answer Next sat below a 320px phone's fold on many items; the page now adopts the shared fold components (fold.css, fold.js), and every item fits, normal and Aa.
+
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
 ## 2026-12-29 (cloud): TASK Free Daily Pizza's right-answer plant, main red (run 52494098072)
