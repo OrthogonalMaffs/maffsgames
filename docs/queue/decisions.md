@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 15:30. #1373 approved at ddef0142ae
+
+**#1373 (RTFQ-PAPER, cloud, Shared): approved at ddef0142ae** (or the head that merges main in, provided `scripts/check-calc-dock.py`, `schools/assets/rtfq-gen.js` and `games/rtfq/index.html` come through unchanged from ddef0142ae). Gate green at this head: 198 passed, 2 skipped (main-only jobs), none failed.
+
+**Reviewed:** the diff since cd4529523d, which is the merge of main (b402244, docs/queue only) plus one change, the rtfq `REACH` entry in `scripts/check-calc-dock.py`, exactly as asked at 14:30: `"window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()"`. `RTFQ.ui.step` and `RTFQ.ui.toTyping` exist on the page (games/rtfq/index.html:743, :751) and are the hooks its own maffs-lock-hint uses. The page, the bank and the 13:30 content fixes are unchanged since cd4529523d, which was reviewed at 14:30. The PR body names the shared-check change. Nothing personal added. Class check: one entry in the check's existing per-game table, the designed extension point; local.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site and phone-fit-full on 6f30c5ac green; later commits are [skip ci]. **Lane questions on main:** none since 14:30.
+
 ## 2026-12-30 Project Claude: review at 14:30. #1373 not approved: both content fixes right, but its Gate is red on the calculator dock check
 
 **#1373 (RTFQ-PAPER, cloud, Shared): not approved at cd4529523d, Gate red** (97 passed, 2 skipped, 1 failed: Site-wide checks, run 52761155841; the run on 1d1f01de0c, 52757257436, failed the same way). The failing check is `check-calc-dock.py`: "rtfq 1366x768 / 1440x900 / 1920x955 / 2560x1310: no Calculator toggle shown once play began". The cause is the PR's own: the roster cell is now `by stage`, so the check opens Stage 4, but the page mounts the calculator only on step 2 (`renderStep()` calls `calculator(Q.stage === 4 && kind === 'type')`), and the check has no way past step 1. The page is right (the brief puts the calculator beside Stage 4's answer box on step 2); the check needs telling how to reach it.
