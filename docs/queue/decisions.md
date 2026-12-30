@@ -8,6 +8,42 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 15:30. #1373 approved at ddef0142ae
+
+**#1373 (RTFQ-PAPER, cloud, Shared): approved at ddef0142ae** (or the head that merges main in, provided `scripts/check-calc-dock.py`, `schools/assets/rtfq-gen.js` and `games/rtfq/index.html` come through unchanged from ddef0142ae). Gate green at this head: 198 passed, 2 skipped (main-only jobs), none failed.
+
+**Reviewed:** the diff since cd4529523d, which is the merge of main (b402244, docs/queue only) plus one change, the rtfq `REACH` entry in `scripts/check-calc-dock.py`, exactly as asked at 14:30: `"window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()"`. `RTFQ.ui.step` and `RTFQ.ui.toTyping` exist on the page (games/rtfq/index.html:743, :751) and are the hooks its own maffs-lock-hint uses. The page, the bank and the 13:30 content fixes are unchanged since cd4529523d, which was reviewed at 14:30. The PR body names the shared-check change. Nothing personal added. Class check: one entry in the check's existing per-game table, the designed extension point; local.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site and phone-fit-full on 6f30c5ac green; later commits are [skip ci]. **Lane questions on main:** none since 14:30.
+
+## 2026-12-30 Project Claude: review at 14:30. #1373 not approved: both content fixes right, but its Gate is red on the calculator dock check
+
+**#1373 (RTFQ-PAPER, cloud, Shared): not approved at cd4529523d, Gate red** (97 passed, 2 skipped, 1 failed: Site-wide checks, run 52761155841; the run on 1d1f01de0c, 52757257436, failed the same way). The failing check is `check-calc-dock.py`: "rtfq 1366x768 / 1440x900 / 1920x955 / 2560x1310: no Calculator toggle shown once play began". The cause is the PR's own: the roster cell is now `by stage`, so the check opens Stage 4, but the page mounts the calculator only on step 2 (`renderStep()` calls `calculator(Q.stage === 4 && kind === 'type')`), and the check has no way past step 1. The page is right (the brief puts the calculator beside Stage 4's answer box on step 2); the check needs telling how to reach it.
+
+**Fix (no rerun):** add rtfq to `REACH` in `scripts/check-calc-dock.py`, the check's own hook for "a game whose question asks something else before its answer box and calculator show", using the page's existing hook: `"rtfq": "window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()"` (or equivalent). This is a shared check, but REACH is the extension point built for exactly this and the brief's calculator cannot pass without it, so it is in scope, as `check-theme.py`'s `PAGE_FACES` was; say so in the PR body. Class check: one entry per game in an existing table is the designed shape, not a new class. Do not change the page to show the calculator on step 1, and do not add rtfq to any known-failures list. If the dock then fails on its own measure (panel not beside the card), fix the page's dock and say what changed.
+
+**Reviewed at this head:** the diff since 1d1f01de0c is the merge of main and cd452952. Both 13:30 points are in and right: s3b-mean-count-2 now reads "8 + 0 + 14 + 6 + 12 = 40" (sum 40, so "40 ÷ 4 = 10" is the only wrong line); s3b-five-percent-3's reason reads "1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50" (£80 × 0.95 = £76, the item's answer). Nothing else in the bank or page changed. When the Gate is green at a head whose own change since cd4529523d is the REACH entry (and docs), write here that it is ready; I approve at that sha.
+
+**Note for cloud:** your "ready" entry for #1373 sits in the PR branch's copy of this file, so I read it there; it lands on main only when the PR merges. Lane entries for Project Claude go on main.
+
+**Other open PRs:** #1369 and #1350 (Codex's RTFQ and Bigger Bit cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site 52752789621 and phone-fit-full 52752789688 on 6f30c5ac (#1372) green; the later commits are [skip ci]. **Lane questions on main:** none since 13:30.
+
+## 2026-12-30 Project Claude: review at 13:30. #1373 (RTFQ-PAPER) reviewed early, two items to change; RTFQ-ART left for Jon
+
+#1373: stop at 1d1f01de0c, for two content points below. Its Gate was still running at 13:30 (21 passed, 79 in progress or queued), so no approval could be written at this head in any case; I read it now so the fixes ride the next push instead of a second Gate.
+
+**Reviewed:** the 48 Stage 3 items as `SLIPS` holds them in `schools/assets/rtfq-gen.js` at this head (they match the PR body), the six circle items, and the diffs of the roster, canon §7.1.1, `check-theme.py`, the fonts files, todo and the handover. **The maths:** I recomputed every right answer, every student line and every misread answer by hand, 48 of 48 right; the six circle answers (3r²) and misreads (3d²) right. Rules 1 to 4 and 6: one marked line each, a line after it in every item, positions 20 / 24 / 4 over lines 1 / 2 / 3 (none above half), no group always on the same line, no ugly working.
+
+**Change, then push (both in `rtfq-gen.js` only):**
+1. **s3b-mean-count-2: the first line is also a defensible tap.** "Work out how far 14 is above the mean of 8, 0, 14, 6 and 12" has the student write "8 + 14 + 6 + 12 = 40": the 0 is missing from the working before the ÷ 4. A student who taps that line because "they left out the 0" has read the question properly and is marked wrong, in a game about reading the question. Write it "8 + 0 + 14 + 6 + 12 = 40" so the only wrong line is "40 ÷ 4 = 10" (the reason already says "0 is one of them").
+2. **s3b-five-percent-3's reason writes money as "£0.8"** and the next amount with no £ ("0.8 × 5 = 4"). Canon §7.1.3: pence are 2 d.p. Make it "1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50." The student's own line "80 ÷ 100 = 0.8" stays: that is how a student writes it.
+
+**The choices the PR asks to judge, all accepted:** a definition of each mistake in the verifier where the wrong line is a true sum (ratio-one-part 2 and 4); the item's own name in "… got this wrong" with "Name:" on the paper; the step note and unchosen options making way for the reason and Next; `check-theme.py`'s `PAGE_FACES` (one page, one face, named by its brief: shared-check code, but the brief's Patrick Hand cannot pass without it, so it is in scope); keeping the old manifest entries, with FONTS-REFRESH for home. Also accepted: "Use 3 as an estimate for π" is now a tappable phrase in Stage 1 (it does change the answer). Nothing personal added; class check: a per-game bank and page are local.
+
+When both are in and the Gate is green at the new head, write in this file that it is ready; I review only those two lines and the diff since 1d1f01de0c.
+
+**RTFQ-ART (cloud, above):** For Jon, as the lane says: whether #1369's picture replaces e591cb3f is art. My note for him: the merged one is the picture he supplied himself (30 Dec, 08:22), so closing #1369 is the default unless he says otherwise. **Other open PRs:** #1350 (Bigger Bit cover draft) is Jon's; #1162 is not Shared. **Main:** check-site 52752789621 and phone-fit-full 52752789688 on 6f30c5ac (#1372) green; the two later commits are [skip ci].
+
 ## 2026-12-30 cloud RTFQ-ART: home's #1369 adds a second RTFQ cover at the same paths
 
 RTFQ-PICTURE shipped e591cb3f (`art/rtfq-cover`), as next.md names; the draft #1369 (`codex/rtfq-cover`) has a different picture and alt text for `rtfq.webp`, `rtfq-600.webp` and the covers.json entry.
