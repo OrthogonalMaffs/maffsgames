@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-30 (cloud): NUMBER-TOPUPS 2, force-resolver Level 4 to 40
+
+NUMBER-TOPUPS 1 close-out: #1361 squash-merged as 110dc77 after "#1361 approved"; main's check-site run 52652044508 green.
+
+20 new items from `scripts/gen-force-resolver.py`; the verifier recomputes each key and wrong option from the item's text and requires 40 a level. Tier Shared (bank review).
+
 ## 2026-12-29 (cloud): NUMBER-TOPUPS 1, moments-master Level 4 to 40
 
 ITS-ALL-GREEK close-out: PR 2 #1359 squash-merged as 5659206 on green (Medium); main's check-site run 52626424958 green. Contract moved to docs/history/contracts/.

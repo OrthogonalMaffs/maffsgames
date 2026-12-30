@@ -279,7 +279,6 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-EIGENVECTOR-ENGINE | **B4 ledger debt, `eigenvector-engine`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
 | LEDGER-B4-ESTIMATION-GOLF | **B4 ledger debt, `estimation-golf`: 2 levels below the 40-question minimum** (alevel 9, level4 9). | cloud lane |
 | LEDGER-B4-FERMI-LAB | **B4 ledger debt, `fermi-lab`: 4 levels under 40 questions** (ks3 12, gcse 15, alevel 13, level4 10). | cloud lane |
-| LEDGER-B4-FORCE-RESOLVER | **B4 ledger debt, `force-resolver`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
 | LEDGER-B4-FORMULA-FORGE | **B4 ledger debt, `formula-forge`: level4 16, below the 40-question minimum.** | cloud lane |
 | LEDGER-B4-GIVEN-THAT | **B4 ledger debt, `given-that`: 4 levels below the 40-question minimum** (gcse 25, alevel 25, core 20, level4 20). | cloud lane |
 | LEDGER-B4-GLORIOUS-GANTT | **B4 ledger debt, `glorious-gantt`: 2 levels below the 40-question minimum** (core 15, level4 15). | cloud lane |

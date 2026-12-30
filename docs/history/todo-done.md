@@ -3,6 +3,10 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by NUMBER-TOPUPS (force-resolver), 29 Dec 2026
+
+| LEDGER-B4-FORCE-RESOLVER | **B4 ledger debt, `force-resolver`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
+
 ## Moved by NUMBER-TOPUPS (moments-master), 29 Dec 2026
 
 | LEDGER-B4-MOMENTS-MASTER | **B4 ledger debt, `moments-master`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
