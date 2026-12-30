@@ -49,10 +49,9 @@ SLUG = 'growth-and-decay'
 TRANSFORMS = standard_transformations + (implicit_multiplication, convert_xor)
 K = sp.Symbol('K')          # the model's unknown constant (k, or N₀)
 
-# Prompts whose model differs from the printed one, stated in the prompt itself.
-MODEL_OVERRIDES = {
-    ('L4_2', 'sq3'): ('where model is T = 20 + ke^(−0.08t)', '20 + K*exp(-0.08*t)'),
-}
+# A cooling prompt that asks for the constant the printed model shows restates the model with k: "find k (where model is
+# T = 20 + ke^(−0.08t))". Its rate must be the printed model's.
+RESTATED = re.compile(r'where model is T = 20 \+ ke\^\(−([\d.]+)t\)')
 
 
 class Report:
@@ -145,12 +144,12 @@ def recompute(s, key):
     sq = s[key]
     prompt = sq['prompt']
     left, model = parse_model(s['modelLatex'])
-    over = MODEL_OVERRIDES.get((s['id'], key))
-    if over:
-        if over[0] not in prompt:
-            raise ValueError('override no longer matches the prompt')
-        model = parse_expr(over[1], local_dict={'K': K, 't': sp.Symbol('t'), 'exp': sp.exp},
-                           transformations=TRANSFORMS)
+    restated = RESTATED.search(prompt)
+    if restated:
+        if '20 + ' not in s['modelLatex'] or '{-%st}' % restated.group(1) not in s['modelLatex']:
+            raise ValueError('the model restated in the prompt is not the printed one')
+        model = parse_expr('20 + K*exp(-%s*t)' % restated.group(1),
+                           local_dict={'K': K, 't': sp.Symbol('t'), 'exp': sp.exp}, transformations=TRANSFORMS)
     var = [v for v in model.free_symbols if v != K]
     if len(var) != 1:
         raise ValueError('model %r: expected one variable' % s['modelLatex'])
@@ -408,7 +407,7 @@ CALC_JS = """() => {
 }"""
 
 
-def load(patch_js=None, play=True):
+def load(patch_js=None, play=True, only=None):
     from playwright.sync_api import sync_playwright
     proc, base = bc.start_stub_server()
     try:
@@ -427,7 +426,7 @@ def load(patch_js=None, play=True):
             played['__calc__'] = page.evaluate(CALC_JS)
             for lvl, items in bank.items():
                 for s in items:
-                    if not play:
+                    if not play or (only is not None and s['id'] not in only):
                         continue
                     graphs[s['id']] = page.evaluate(GRAPH_JS, s['id'])
                     played[s['id']] = page.evaluate(PLAY_JS, dict(id=s['id'], level=lvl, values=typed_values(s)))
@@ -475,9 +474,14 @@ def selftest(bank, graphs, played):
         ok = ok and caught
         lines.append('  self-test %-34s %s' % (name, ('caught: ' + rep.fails[0][:110]) if caught else '*** MISSED ***'))
 
+    def only(b, sid):
+        """The bank cut to one scenario: a planted fault is in one, and no check reads across two, so re-reading all
+        the others for every plant only costs time (it outgrew the CI line's budget at 40 a level)."""
+        return {lvl: [s for s in items if s['id'] == sid] for lvl, items in b.items()}
+
     def mutated(fn):
-        b = copy.deepcopy(bank)
-        fn(next(s for lvl in b.values() for s in lvl if s['id'] == target))
+        b = only(copy.deepcopy(bank), target)
+        fn(next(s for lvl in b.values() for s in lvl))
         return b
 
     expect('wrong sq4 key (+0.3)', lambda rep: check_bank(rep, mutated(lambda s: s['sq4'].__setitem__('answer', round(s['sq4']['answer'] + 0.3, 4))), graphs))
@@ -485,7 +489,7 @@ def selftest(bank, graphs, played):
         lambda s: s['sq1'].__setitem__('answer', float(round_as(recompute(s, 'sq1')[0], ('sf', 4))))), graphs))
     bad = dict(graphs)
     bad[target] = [(x, y * 1.01) for x, y in graphs[target]]
-    expect('graph disagrees with its model', lambda rep: check_bank(rep, bank, bad))
+    expect('graph disagrees with its model', lambda rep: check_bank(rep, only(bank, target), bad))
     html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'games', 'growth-and-decay', 'index.html'), encoding='utf-8').read()
     expect('s1-008: the HUD Time back', lambda rep: sweep_fails(rep, bank, html + '<div id="hudTimer"></div>'))
 
@@ -517,14 +521,16 @@ def selftest(bank, graphs, played):
         s['context'] = 'Battery efficiency (%) decreases with charge cycles (hundreds). c = hundreds of cycles.'
         s['sq1']['unit'] = s['sq3']['unit'] = '%'
     b49 = copy.deepcopy(bank)
-    old_l4_9(next(s for lvl in b49.values() for s in lvl if s['id'] == 'L4_9'))
+    b49 = only(b49, 'L4_9')
+    old_l4_9(next(s for lvl in b49.values() for s in lvl))
     expect('L4_9 as a 240% efficiency', lambda rep: check_bank(rep, b49, graphs))
     _, _, lie = load("""(() => { const s = Object.values(Q).flat().find(q => q.id === %r);
-        s.sq4.answer = s.sq4.answer + 1; })()""" % target)
+        s.sq4.answer = s.sq4.answer + 1; })()""" % target, only={target})
     expect('sq4 marked against a wrong key', lambda rep: check_played(rep, clean[:1], lie))
     _, _, old = load("""(() => { window.sqMark = function (sq, raw) { const v = parseFloat(raw);
         const tol = sq === G.questions[G.qIdx].sq4 ? 0.15 : 0.02 * Math.abs(sq.answer) + 0.01;
-        return {res: Math.abs(v - sq.answer) <= tol ? 'correct' : 'wrong', key: String(sq.answer), opts: {}}; }; })()""")
+        return {res: Math.abs(v - sq.answer) <= tol ? 'correct' : 'wrong', key: String(sq.answer), opts: {}}; }; })()""",
+        only={'CM1', 'L4_1'})
     # ANSWER-BOX-TEXT: the box back to a number box must fail the answer-box test
     _, _, nb = load("""(() => { const L = loadSQ; loadSQ = function (q) { L(q); const b = document.getElementById('sqInput');
         if (b) b.type = 'number'; }; })()""", play=False)

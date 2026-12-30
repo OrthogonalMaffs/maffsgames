@@ -3,6 +3,10 @@
 Moved out of `docs/todo.md` on 10 Oct 2026 (contract TODO-SLIM) without rewording. Item numbers are
 unchanged, so a citation such as §1.10 resolves here. Newest moves at the top of each part.
 
+## Moved by NUMBER-TOPUPS (growth-and-decay), 30 Dec 2026
+
+| LEDGER-B4-GROWTH-AND-DECAY | **B4 ledger debt, `growth-and-decay`: 3 levels below the 40-question minimum** (core 15, alevel 15, level4 15). | cloud lane |
+
 ## Moved by NUMBER-TOPUPS (component-crusher), 30 Dec 2026
 
 | LEDGER-B4-COMPONENT-CRUSHER | **B4 ledger debt, `component-crusher`: 3 levels below the 40-question minimum** (gcse 15, alevel 15, level4 15). | cloud lane |
