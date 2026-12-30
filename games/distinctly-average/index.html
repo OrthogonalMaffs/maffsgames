@@ -1489,19 +1489,19 @@ function checkAnswer(selectedVal, btnEl) {
     document.getElementById('score').textContent = String(score);
     feedback.textContent = 'CORRECT! ✓ ' + optionLabel(currentItem, currentItem.correct);
     feedback.className = 'feedback correct';
-    MaffsLock.timer(loadQuestion, 1200); // canon §7.6: brisk, capped well under 1.5s
   } else {
     feedback.textContent = 'WRONG';
     feedback.className = 'feedback wrong';
-    const misId = currentDistMap[selectedVal];
-    explainBox.innerHTML = explainHTML(currentItem) + (misId ? '<div class="mc-box">' + MC[misId === 'wrong_n' && currentItem.cat !== 'missing' ? 'wrong_n_div' : misId] + '</div>' : '');
-    if (isMedianCat(currentItem.cat)) {   // the median card moves into the feedback, just before Next
-      document.getElementById('scaffoldArea').innerHTML = '';
-      document.getElementById('nextMount').insertAdjacentHTML('beforebegin',
-        medianCardHTML(true, 'maffs-ref-fits') + medianCardHTML(false, 'maffs-ref-phone'));
-    }
-    MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: loadQuestion });
   }
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the working shows and waits on Next; a wrong answer also names the slip
+  const misId = isCorrect ? null : currentDistMap[selectedVal];
+  explainBox.innerHTML = explainHTML(currentItem) + (misId ? '<div class="mc-box">' + MC[misId === 'wrong_n' && currentItem.cat !== 'missing' ? 'wrong_n_div' : misId] + '</div>' : '');
+  if (isMedianCat(currentItem.cat)) {   // the median card moves into the feedback, just before Next
+    document.getElementById('scaffoldArea').innerHTML = '';
+    document.getElementById('nextMount').insertAdjacentHTML('beforebegin',
+      medianCardHTML(true, 'maffs-ref-fits') + medianCardHTML(false, 'maffs-ref-phone'));
+  }
+  MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: loadQuestion, floorMs: isCorrect ? 600 : undefined });
 }
 
 // Once per session (MaffsLock.finishOnce): game_completed and submitScore can never be sent twice.

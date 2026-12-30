@@ -270,7 +270,7 @@ STATE_JS = r"""() => { const fb = document.getElementById('feedback'), inp = doc
   unit = document.getElementById('answerUnit'), wrap = inp.closest('.maffs-money');
   return {fb: fb.textContent, cls: fb.className, score: score, locked: MaffsLock.isLocked(mainEl), flipped: flipped,
           turned: document.getElementById('card').classList.contains('flipped'),
-          events: window.__qa.length, back: document.getElementById('answerText').textContent,
+          events: window.__qa.length, next: !!document.querySelector('#nextMount button'), back: document.getElementById('answerText').textContent,
           money: !!wrap && !wrap.classList.contains('maffs-money-off'), unit: unit.hidden ? '' : unit.textContent,
           label: inp.getAttribute('aria-label') || '', type: inp.type, mode: inp.getAttribute('inputmode')}; }"""
 SPY_JS = r"""() => { window.__qa = []; window.__sub = []; if (window.__spied) return; window.__spied = true;
@@ -334,6 +334,9 @@ def check_marking(fails, page, banks):
             st = answer(page, it, typed)
             if not (st['fb'].startswith('Correct! +10') and st['score'] == 10 and st['events'] == 1):
                 fails.append('%s: the key %r was not marked right (%r)' % (where, typed, st))
+            # SR-36 (FEEDBACK-TEACHES): a right answer turns the card to its working at once, and waits on Next
+            if not (st['turned'] and st['next']):
+                fails.append('%s: answered right: the card turned %s, Next %s (both at once)' % (where, st['turned'], st['next']))
             if st['back'] != face:
                 fails.append('%s: the card shows %r, not %r' % (where, st['back'], face))
             if st['money'] != (it.get('u') == '£') or st['unit'] != {'%': '%', 'g': 'g'}.get(it.get('u'), ''):
@@ -424,6 +427,16 @@ def check_fold(fails, browser, base, html, banks):
                 bc.wait_settled(page, 30)
                 if page.evaluate(FACE_JS):
                     fails.append('%dx%d %s %r: the question card is clipped' % (w, h, level, it['q']))
+                # every item answered right too (SR-36): the working and Next fit after either mark
+                page.fill('#answerInput', shown(it)[1])
+                page.click('.answer-row .btn-primary')
+                page.wait_for_selector('#nextMount button', timeout=5000)
+                bc.wait_settled(page, 30)
+                r = page.evaluate(FOLD_JS)
+                if r['next'] is None or r['next'] > h - FOOTER:
+                    fails.append('%dx%d %s %r: after a right answer Next ends at %s, fold %d' % (w, h, level, it['q'], r['next'], h - FOOTER))
+                page.evaluate(LOAD_JS, it)
+                bc.wait_settled(page, 30)
                 page.fill('#answerInput', '0')
                 page.click('.answer-row .btn-primary')
                 page.evaluate('() => { MaffsLock.clearTimers(); showBack(true); }')
@@ -487,6 +500,9 @@ def run(fails, html, parts=('bank', 'marking', 'levels', 'fold')):
 
 B = '\\\\'   # one backslash as the page's JavaScript source writes it
 PLANTS = [
+    ('SR-36: a right answer moving on by itself', 'answered right', ['marking'],
+     "  MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextCard, floorMs: isCorrect ? 600 : undefined });",
+     "  if(isCorrect) MaffsLock.timer(nextCard, 2000); else MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextCard });"),
     ('a key changed by 1 (92 for 35% of 260)', 'key 92', ['bank'],
      '{"band": 1, "q": "What is 35% of 260?", "a": 91,', '{"band": 1, "q": "What is 35% of 260?", "a": 92,'),
     ('a duplicate question (KS3 "30% of 70" becomes "20% of 45")', 'repeated', ['bank'],

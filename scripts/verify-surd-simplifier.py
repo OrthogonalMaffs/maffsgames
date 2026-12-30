@@ -22,7 +22,7 @@ Every item, both levels:
   checker-allowlist.json (SR-4; B11-CLEAR, 12 Oct 2026);
   four distinct option strings; and, in Chromium (390x844), every item shown through showQ() and every option
   clicked through handle(): the key marked right, the others wrong.
-The worked solution shown on a wrong answer (contract SURD-WORKING, 19 Nov 2026), read from the page's own
+The worked solution shown after every answer (contract SURD-WORKING, 19 Nov 2026; SR-36, 29 Dec 2026), read from the page's own
 workingFor(), templates and data alike, every item at both levels:
   every line read in SymPy: each top-level \\text{...} is words, the maths between is checked; in each maths run,
   every "="-separated part is equal (a part with a decimal within 10^-6, the 6th place; a line opening with "="
@@ -387,7 +387,7 @@ SWEEP_JS = r"""() => {
       btn.click();
       const right = btn.classList.contains('correct');
       if (right !== (pick === q.correct)) out.push([lv, i, pick, right ? 'marked right' : 'marked wrong']);
-      // SURD-WORKING: a wrong answer shows the item's working; a right one shows none. WORKING-CARD: the card shown
+      // SURD-WORKING and SR-36: every answer shows the item's working. WORKING-CARD: the card shown
       // (one of two copies, by the media query) comes before Next, and both copies hold the same lines.
       const cards = [...document.querySelectorAll('.maffs-ref')];
       const shownCards = cards.filter(c => getComputedStyle(c).display !== 'none');   // the sweep never shows #game, so no offsetHeight
@@ -396,7 +396,17 @@ SWEEP_JS = r"""() => {
       const want = workingFor(lv, i).length;
       const got = boxShown ? box.querySelectorAll('.wl').length : 0;
       const next = document.querySelector('#nextMount .maffs-next');
-      if (pick !== q.correct) {
+      // SR-36 (FEEDBACK-TEACHES): every answer shows the working's first line without a tap (the line under the options,
+      // or the open card where it shows), the card with every line, and Next.
+      const why = document.querySelector('#why .wl'), first = workingFor(lv, i)[0];
+      const side = pick === q.correct ? 'answered right' : 'answered wrong';
+      if (!first || !why || why.textContent !== workLine(first).textContent)
+        out.push([lv, i, pick, side + ': the reason under the options is ' + (why ? JSON.stringify(why.textContent) : 'missing')]);
+      if (pick === q.correct) {
+        if (shownCards.length !== 1 || got !== want || !want)
+          out.push([lv, i, pick, 'answered right: the working box shows ' + got + ' of ' + want + ' lines']);
+        if (!next) out.push([lv, i, pick, 'answered right: no Next']);
+      } else {
         if (shownCards.length > 1) out.push([lv, i, pick, 'answered wrong: ' + shownCards.length + ' working cards show at once']);
         if (!boxShown || got !== want || !want)
           out.push([lv, i, pick, 'answered wrong: the working box shows ' + got + ' of ' + want + ' lines']);
@@ -410,7 +420,7 @@ SWEEP_JS = r"""() => {
         if (!next) out.push([lv, i, pick, 'answered wrong: no Next']);
         else if (boxShown && !(box.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING))
           out.push([lv, i, pick, 'answered wrong: the working card comes after Next (canon 7.6.1: feedback above Next)']);
-      } else if (boxShown) out.push([lv, i, pick, 'answered right: the working box is shown']);
+      }
     }
   });
   return out;
@@ -584,7 +594,11 @@ PLANTS = [
     ('gcse[4]', 'working: a square factor, not the biggest',
      "if(n%(j*j)===0)a=j;", "if(n%(j*j)===0&&a===1)a=j;", 'biggest square factor'),
     ('gcse[0]', 'working: no box on a wrong answer',
-     "else{showWorking(q);MaffsNext.wrong(", "else{MaffsNext.wrong(", 'working box shows 0'),
+     "\n  showWorking(q);\n  MaffsNext.wrong(", "\n  if(ok)showWorking(q);\n  MaffsNext.wrong(", 'working box shows 0'),
+    ('gcse[0]', 'SR-36: no reason on a right answer', "const why=workingFor(level,", "const why=ok?[]:workingFor(level,",
+     'the reason under the options is missing'),
+    ('gcse[0]', 'SR-36: a right answer moving on by itself', "  MaffsNext.wrong({mount:document.getElementById('nextMount')",
+     "  if(ok)MaffsLock.timer(adv,1000);else MaffsNext.wrong({mount:document.getElementById('nextMount')", 'answered right: no Next'),
 ]
 # WORKING-CARD (19 Nov 2026): the card moved below Next (#nextMount taken out of the row and put before it).
 CARD_BELOW_NEXT = ('card: the working card moved below Next', re.compile(

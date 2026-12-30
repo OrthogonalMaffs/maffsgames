@@ -1087,6 +1087,52 @@ SOURCE_PLANTS = (("wrong_n back to 'divided'", "You multiplied the mean by the w
                  ("meanText back to a bare 'about'", "'\\u2248 '", "'about '"))
 
 
+# SR-36 (FEEDBACK-TEACHES): every item answered right and wrong through the page's own buttons shows its working, then Next.
+RIGHT_JS = r"""() => { const out = [];
+  window.setTimeout = () => 0;
+  const box = document.getElementById('explainBox'), plainOf = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+  for (const tier of ['ks3', 'gcse']) for (const it of window.DA_ITEMS[tier]) for (const right of [true, false]) {
+    currentLevel = tier; sessionQuestions = [it]; qIndex = 0; loadQuestion();
+    const btn = [...document.querySelectorAll('.opt-btn')].find(b => (b.dataset.val === it.correct) === right);
+    btn.disabled = false; btn.click();
+    const want = plainOf(explainHTML(it)), side = right ? 'answered right' : 'answered wrong';
+    if (!want || !box.textContent.startsWith(want)) out.push(tier + '/' + it.id + ' ' + side + ': the working is not shown');
+    if (right && box.querySelector('.mc-box')) out.push(tier + '/' + it.id + ' ' + side + ': a misconception box shows');
+    if (!document.querySelector('#nextMount .maffs-next')) out.push(tier + '/' + it.id + ' ' + side + ': no Next');
+    MaffsNext.clear(document.getElementById('nextMount'));
+  }
+  return out; }"""
+
+
+async def check_right_answers(html):
+    from playwright.async_api import async_playwright
+
+    base = "http://127.0.0.1:%d" % PORT
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        page = await browser.new_page()
+
+        async def handle(route):
+            url = route.request.url
+            if url.startswith(base + "/games/" + SLUG + "/?"):
+                await route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html)
+            elif url.startswith(base):
+                await route.continue_()
+            else:
+                r = bc.real_font_response(url)
+                await (route.fulfill(**r) if r else route.abort())
+        await page.add_init_script(bc.NO_LOCK_FRESH_INIT)
+        await page.route("**/*", handle)
+        await page.goto(base + "/games/" + SLUG + "/?cb=right", wait_until="load", timeout=20000)
+        await page.wait_for_timeout(300)
+        out = await page.evaluate(RIGHT_JS)
+        await browser.close()
+        return out
+
+
+RIGHT_PLANT = ("explainBox.innerHTML = explainHTML(currentItem)", "explainBox.innerHTML = (isCorrect ? '' : explainHTML(currentItem))")
+
+
 def main():
     global PORT
     selftest = "--no-selftest" not in sys.argv
@@ -1096,6 +1142,11 @@ def main():
     PORT = urlsplit(base).port
     try:
         data = asyncio.run(fetch_page_data())
+        page_html = open(SRC, encoding="utf-8").read()
+        right_fails = asyncio.run(check_right_answers(page_html))
+        planted_fails = None
+        if selftest and page_html.count(RIGHT_PLANT[0]) == 1:
+            planted_fails = asyncio.run(check_right_answers(page_html.replace(*RIGHT_PLANT)))
     finally:
         server.terminate()
 
@@ -1108,6 +1159,14 @@ def main():
     def fail(msg):
         failures.append(msg)
         print("FAIL: " + msg)
+
+    for m in right_fails[:20]:
+        fail(m)
+    if selftest:
+        if not planted_fails:
+            fail("SR-36 self-test 'no working on a right answer' was not caught (or could not be planted)")
+        else:
+            print("  SR-36 self-test: no working on a right answer           caught")
 
     tiers = {}
     for tier in ("ks3", "gcse"):
