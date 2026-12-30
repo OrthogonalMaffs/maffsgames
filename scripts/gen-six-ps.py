@@ -1563,6 +1563,8 @@ async def topic_vectors(h):
     scenarios = await pg.evaluate("() => SCENARIOS.gcse")
     out = []
     for si, sc in enumerate(scenarios):
+        if sc.get("gen"):               # NUMBER-TOPUPS' new-number copies (marked, appended last): the packs stay as they were
+            continue
         vecs, pts = scenario_names(sc)
         for qi, sq in enumerate(sc["sqs"]):
             ref = "SCENARIOS.gcse[%d].sqs[%d]" % (si, qi)

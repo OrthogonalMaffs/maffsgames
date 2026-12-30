@@ -55,6 +55,31 @@ a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decorati
 
 .game-layout{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;align-items:start}
 @media(max-width:780px){.game-layout{grid-template-columns:minmax(0,1fr)}}
+/* A short phone (canon 7.6.1): everything above the answer is compacted so the options end above the fold. The diagram
+   is shorter too (drawVectors); "Scenario n" is already in the HUD. */
+@media(max-width:420px) and (max-height:700px){
+  #gameScreen .hud{padding:0 .3rem;margin-bottom:.2rem;gap:0}
+  #gameScreen .hud-item{min-width:30px}
+  #gameScreen .hud-label{letter-spacing:0;font-size:.52rem}
+  body:not(.accessible) #gameScreen .hud .stage-exit-stages,body:not(.accessible) #gameScreen .hud .stage-exit-home{font-size:.7rem}
+  #gameScreen .game-layout{gap:.3rem}
+  #gameScreen .right-panel{gap:.3rem}
+  .canvas-panel{padding:.2rem}
+  .scenario-box{padding:.35rem .5rem}
+  .scenario-box h3{display:none}
+  .scenario-desc{margin-top:0;font-size:.76rem;line-height:1.3}
+  .scenario-given{font-size:.8rem;line-height:1.35;margin-top:.15rem}
+  .scenario-box .katex{font-size:.9em!important}
+  .scenario-given .given-sep{font-size:.6em}
+  .q-box{padding:.35rem .5rem}
+  .sq-label{display:none}
+  .sq-prompt{font-size:.8rem;line-height:1.35;margin-bottom:.3rem}
+  .input-row{margin-bottom:.25rem}
+  .vec-input{padding:.3rem .4rem}
+  .check-btn{margin-top:.1rem}
+  .mcq-grid{gap:.2rem}
+  .mcq-btn{padding:.25rem .45rem;line-height:1.15;font-size:.73rem}
+}
 .game-layout>*{min-width:0}
 
 .canvas-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.5rem}
@@ -316,6 +341,226 @@ gcse:[
    sqs:[
      {type:'vec2',prompt:'Total displacement \\(= \\mathbf{a} + \\mathbf{b} + (-\\mathbf{a})\\). Calculate.',answers:[-1,4],labels:['x','y']},
      {type:'mcq',prompt:'Explain why the total equals \\(\\mathbf{b}\\).',correct:'Adding a then −a cancels, leaving just b',wrong:['a and b are perpendicular, so they cancel each other out','The path forms a triangle','Total is always zero']}
+   ]},
+  {id:'G16',desc:'Two vectors from the origin',
+   gen:true,
+   vectors:[{from:[0,0],to:[5,12],label:'a',color:'a'},{from:[0,0],to:[5,-3],label:'b',color:'b'}],
+   grid:{x:[-2,7],y:[-5,14]},
+   sqs:[
+     {type:'vec2',prompt:'Write down vector \\(\\mathbf{a}\\) as a column vector.',answers:[5,12],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\).',answer:13,working:'√(25+144) = √169 = 13'},
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[10,9],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(2\\mathbf{a} - \\mathbf{b}\\).',answers:[5,27],labels:['x','y']}
+   ]},
+  {id:'G17',desc:'Axis-aligned vectors',
+   gen:true,
+   vectors:[{from:[0,0],to:[-7,0],label:'a',color:'a'},{from:[0,0],to:[0,6],label:'b',color:'b'}],
+   grid:{x:[-9,2],y:[-2,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[-7,6],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a} + \\mathbf{b}|\\). Give to 2 d.p.',answer:9.22,dp:2},
+     {type:'vec2',prompt:'Find \\(3\\mathbf{b}\\).',answers:[0,18],labels:['x','y']}
+   ]},
+  {id:'G18',desc:'Collinearity test',
+   gen:true,
+   vectors:[{from:[3,-1],to:[7,1],label:'AB',color:'a'},{from:[7,1],to:[11,3],label:'BC',color:'b'}],
+   points:[{c:[3,-1],l:'A'},{c:[7,1],l:'B'},{c:[11,3],l:'C'}],
+   grid:{x:[-2,13],y:[-3,5]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[4,2],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{BC}\\).',answers:[4,2],labels:['x','y']},
+     {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes: BC = AB so parallel and share point B',wrong:['No: A, B and C form a triangle, so they are not collinear','Only if |AB| = |BC|','Cannot tell from vectors']}
+   ]},
+  {id:'G19',desc:'Magnitude and scalar multiple',
+   gen:true,
+   vectors:[{from:[0,0],to:[12,5],label:'a',color:'a'}],
+   grid:{x:[-2,14],y:[-2,7]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\).',answer:13},
+     {type:'vec2',prompt:'Find \\(-2\\mathbf{a}\\).',answers:[-24,-10],labels:['x','y']}
+   ]},
+  {id:'G20',desc:'Translation vector',
+   gen:true,
+   vectors:[{from:[0,0],to:[-1,1],label:'',color:'d'}],
+   grid:{x:[-3,2],y:[-2,3]},
+   sqs:[
+     {type:'vec2',prompt:'Write down the column vector of the translation shown.',answers:[-1,1],labels:['x','y']},
+     {type:'vec2',prompt:'The arrow shows a translation. What translation takes the arrowhead back to the start?',answers:[1,-1],labels:['x','y']}
+   ]},
+  {id:'G21',desc:'Linear combination',
+   gen:true,
+   vectors:[{from:[0,0],to:[-2,2],label:'a',color:'a'},{from:[0,0],to:[3,-1],label:'b',color:'b'}],
+   grid:{x:[-4,5],y:[-3,4]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[1,1],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(3\\mathbf{a} - \\mathbf{b}\\).',answers:[-9,7],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\). Give to 2 d.p.',answer:2.83,dp:2}
+   ]},
+  {id:'G22',desc:'Position vectors',
+   gen:true,
+   vectors:[{from:[0,0],to:[4,-3],label:'a=OA',color:'a'},{from:[0,0],to:[5,1],label:'b=OB',color:'b'}],
+   points:[{c:[0,0],l:'O'},{c:[4,-3],l:'A'},{c:[5,1],l:'B'}],
+   grid:{x:[-2,7],y:[-5,3]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[1,4],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give to 2 d.p.',answer:4.12,dp:2}
+   ]},
+  {id:'G23',desc:'Pythagorean triple',
+   gen:true,
+   vectors:[{from:[0,0],to:[4,-3],label:'p',color:'a'}],
+   grid:{x:[-2,6],y:[-5,2]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:5},
+     {type:'vec2',prompt:'Find \\(\\frac{1}{2}\\mathbf{p}\\).',answers:[2,-1.5],labels:['x','y']}
+   ]},
+  {id:'G24',desc:'Two combinations',
+   gen:true,
+   vectors:[{from:[0,0],to:[1,4],label:'a',color:'a'},{from:[0,0],to:[2,2],label:'b',color:'b'}],
+   grid:{x:[-2,4],y:[-2,6]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(2\\mathbf{a} + \\mathbf{b}\\).',answers:[4,10],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} - 2\\mathbf{b}\\).',answers:[-3,0],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a} - 2\\mathbf{b}|\\).',answer:3}
+   ]},
+  {id:'G25',desc:'Midpoint via vectors',
+   gen:true,
+   vectors:[{from:[3,3],to:[5,9],label:'AB',color:'a'}],
+   points:[{c:[3,3],l:'A'},{c:[5,9],l:'B'},{c:[4,6],l:'M'}],
+   grid:{x:[-2,7],y:[-2,11]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[2,6],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AM}\\) (M is midpoint).',answers:[1,3],labels:['x','y']},
+     {type:'vec2',prompt:'State the position of M.',answers:[4,6],labels:['x','y']}
+   ]},
+  {id:'G26',desc:'Another Pythagorean triple',
+   gen:true,
+   vectors:[{from:[0,0],to:[8,-15],label:'v',color:'a'}],
+   grid:{x:[-2,10],y:[-17,2]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{v}|\\).',answer:17}
+   ]},
+  {id:'G27',desc:'Two operations',
+   gen:true,
+   vectors:[{from:[0,0],to:[-2,6],label:'a',color:'a'},{from:[0,0],to:[-4,-2],label:'b',color:'b'}],
+   grid:{x:[-6,2],y:[-4,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + 2\\mathbf{b}\\).',answers:[-10,2],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(3\\mathbf{a} - \\mathbf{b}\\).',answers:[-2,20],labels:['x','y']}
+   ]},
+  {id:'G28',desc:'Two vectors from the origin',
+   gen:true,
+   vectors:[{from:[0,0],to:[-3,-4],label:'a',color:'a'},{from:[0,0],to:[-5,2],label:'b',color:'b'}],
+   grid:{x:[-7,2],y:[-6,4]},
+   sqs:[
+     {type:'vec2',prompt:'Write down vector \\(\\mathbf{a}\\) as a column vector.',answers:[-3,-4],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\).',answer:5,working:'√(9+16) = √25 = 5'},
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[-8,-2],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(2\\mathbf{a} - \\mathbf{b}\\).',answers:[-1,-10],labels:['x','y']}
+   ]},
+  {id:'G29',desc:'Axis-aligned vectors',
+   gen:true,
+   vectors:[{from:[0,0],to:[6,0],label:'a',color:'a'},{from:[0,0],to:[0,7],label:'b',color:'b'}],
+   grid:{x:[-2,8],y:[-2,9]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[6,7],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a} + \\mathbf{b}|\\). Give to 2 d.p.',answer:9.22,dp:2},
+     {type:'vec2',prompt:'Find \\(3\\mathbf{b}\\).',answers:[0,21],labels:['x','y']}
+   ]},
+  {id:'G30',desc:'Collinearity test',
+   gen:true,
+   vectors:[{from:[-1,1],to:[-2,5],label:'AB',color:'a'},{from:[-2,5],to:[-3,9],label:'BC',color:'b'}],
+   points:[{c:[-1,1],l:'A'},{c:[-2,5],l:'B'},{c:[-3,9],l:'C'}],
+   grid:{x:[-5,2],y:[-2,11]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[-1,4],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{BC}\\).',answers:[-1,4],labels:['x','y']},
+     {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes: BC = AB so parallel and share point B',wrong:['No: A, B and C form a triangle, so they are not collinear','Only if |AB| = |BC|','Cannot tell from vectors']}
+   ]},
+  {id:'G31',desc:'Magnitude and scalar multiple',
+   gen:true,
+   vectors:[{from:[0,0],to:[-6,-8],label:'a',color:'a'}],
+   grid:{x:[-8,2],y:[-10,2]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\).',answer:10},
+     {type:'vec2',prompt:'Find \\(-2\\mathbf{a}\\).',answers:[12,16],labels:['x','y']}
+   ]},
+  {id:'G32',desc:'Translation vector',
+   gen:true,
+   vectors:[{from:[1,3],to:[-3,9],label:'',color:'d'}],
+   grid:{x:[-5,3],y:[-2,11]},
+   sqs:[
+     {type:'vec2',prompt:'Write down the column vector of the translation shown.',answers:[-4,6],labels:['x','y']},
+     {type:'vec2',prompt:'The arrow shows a translation. What translation takes the arrowhead back to the start?',answers:[4,-6],labels:['x','y']}
+   ]},
+  {id:'G33',desc:'Linear combination',
+   gen:true,
+   vectors:[{from:[0,0],to:[1,6],label:'a',color:'a'},{from:[0,0],to:[2,4],label:'b',color:'b'}],
+   grid:{x:[-2,4],y:[-2,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[3,10],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(3\\mathbf{a} - \\mathbf{b}\\).',answers:[1,14],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\). Give to 2 d.p.',answer:6.08,dp:2}
+   ]},
+  {id:'G34',desc:'Position vectors',
+   gen:true,
+   vectors:[{from:[0,0],to:[-3,6],label:'a=OA',color:'a'},{from:[0,0],to:[1,-3],label:'b=OB',color:'b'}],
+   points:[{c:[0,0],l:'O'},{c:[-3,6],l:'A'},{c:[1,-3],l:'B'}],
+   grid:{x:[-5,3],y:[-5,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[4,-9],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give to 2 d.p.',answer:9.85,dp:2}
+   ]},
+  {id:'G35',desc:'Pythagorean triple',
+   gen:true,
+   vectors:[{from:[0,0],to:[12,9],label:'p',color:'a'}],
+   grid:{x:[-2,14],y:[-2,11]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:15},
+     {type:'vec2',prompt:'Find \\(\\frac{1}{2}\\mathbf{p}\\).',answers:[6,4.5],labels:['x','y']}
+   ]},
+  {id:'G36',desc:'Two combinations',
+   gen:true,
+   vectors:[{from:[0,0],to:[4,3],label:'a',color:'a'},{from:[0,0],to:[2,3],label:'b',color:'b'}],
+   grid:{x:[-2,6],y:[-2,5]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(2\\mathbf{a} + \\mathbf{b}\\).',answers:[10,9],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} - 2\\mathbf{b}\\).',answers:[0,-3],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a} - 2\\mathbf{b}|\\).',answer:3}
+   ]},
+  {id:'G37',desc:'Midpoint via vectors',
+   gen:true,
+   vectors:[{from:[4,2],to:[6,4],label:'AB',color:'a'}],
+   points:[{c:[4,2],l:'A'},{c:[6,4],l:'B'},{c:[5,3],l:'M'}],
+   grid:{x:[-2,8],y:[-2,6]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[2,2],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AM}\\) (M is midpoint).',answers:[1,1],labels:['x','y']},
+     {type:'vec2',prompt:'State the position of M.',answers:[5,3],labels:['x','y']}
+   ]},
+  {id:'G38',desc:'Another Pythagorean triple',
+   gen:true,
+   vectors:[{from:[0,0],to:[-15,-8],label:'v',color:'a'}],
+   grid:{x:[-17,2],y:[-10,2]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{v}|\\).',answer:17}
+   ]},
+  {id:'G39',desc:'Two operations',
+   gen:true,
+   vectors:[{from:[0,0],to:[-1,-3],label:'a',color:'a'},{from:[0,0],to:[-5,1],label:'b',color:'b'}],
+   grid:{x:[-7,2],y:[-5,3]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + 2\\mathbf{b}\\).',answers:[-11,-1],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(3\\mathbf{a} - \\mathbf{b}\\).',answers:[2,-10],labels:['x','y']}
+   ]},
+  {id:'G40',desc:'Two vectors from the origin',
+   gen:true,
+   vectors:[{from:[0,0],to:[-6,-8],label:'a',color:'a'},{from:[0,0],to:[3,-2],label:'b',color:'b'}],
+   grid:{x:[-8,5],y:[-10,2]},
+   sqs:[
+     {type:'vec2',prompt:'Write down vector \\(\\mathbf{a}\\) as a column vector.',answers:[-6,-8],labels:['x','y']},
+     {type:'num',prompt:'Find \\(|\\mathbf{a}|\\).',answer:10,working:'√(36+64) = √100 = 10'},
+     {type:'vec2',prompt:'Find \\(\\mathbf{a} + \\mathbf{b}\\).',answers:[-3,-10],labels:['x','y']},
+     {type:'vec2',prompt:'Find \\(2\\mathbf{a} - \\mathbf{b}\\).',answers:[-15,-14],labels:['x','y']}
    ]}
 ],
 alevel:[
@@ -431,6 +676,218 @@ alevel:[
    sqs:[
      {type:'vec2',prompt:'\\(u = (3i+4j), a = (0i-10j)\\). Find \\(v = u+at\\) at \\(t = 2\\).',answers:[3,-16],labels:['i','j']},
      {type:'num',prompt:'Find |v| to 1 d.p.',answer:16.3,dp:1}
+   ]},
+  {id:'AL16',desc:'Scalar product and angle',
+   gen:true,
+   vectors:[{from:[0,0],to:[-4,-3],label:'a',color:'a'},{from:[0,0],to:[-3,-1],label:'b',color:'b'}],
+   grid:{x:[-6,2],y:[-5,2]},
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:15,working:'-4(-3)+-3(-1) = 15'},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:18.4,dp:1,working:'cosθ = 15/(5×√10)'},
+     {type:'vec2',prompt:'Find the unit vector in the direction of \\(\\mathbf{a}\\).',answers:[-0.8,-0.6],labels:['i','j']}
+   ]},
+  {id:'AL17',desc:'Midpoint test',
+   gen:true,
+   vectors:[{from:[0,0],to:[3,1],label:'A',color:'a'},{from:[0,0],to:[7,7],label:'B',color:'b'}],
+   points:[{c:[3,1],l:'A'},{c:[7,7],l:'B'},{c:[5,4],l:'C'}],
+   grid:{x:[-2,9],y:[-2,9]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\) in \\(\\mathbf{i}\\), \\(\\mathbf{j}\\) form.',answers:[4,6],labels:['i','j']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AC}\\).',answers:[2,3],labels:['i','j']},
+     {type:'mcq',prompt:'\\(\\overrightarrow{AC} = \\frac{1}{2}\\overrightarrow{AB}\\). What does this tell us?',correct:'C is the midpoint of AB',wrong:['C divides AB in the ratio 1 : 2','A, B, C form an equilateral triangle','AC is perpendicular to AB']}
+   ]},
+  {id:'AL18',desc:'Scalar product',
+   gen:true,
+   vectors:[{from:[0,0],to:[5,6],label:'a',color:'a'},{from:[0,0],to:[4,1],label:'b',color:'b'}],
+   grid:{x:[-2,7],y:[-2,8]},
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:26},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:36.2,dp:1}
+   ]},
+  {id:'AL19',desc:'Line through two points',
+   gen:true,
+   vectors:[{from:[2,4],to:[3,8],label:'AB',color:'a'}],
+   points:[{c:[2,4],l:'A'},{c:[3,8],l:'B'}],
+   grid:{x:[-2,5],y:[-2,10]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[1,4],labels:['i','j']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give your answer to 2 d.p.',answer:4.12,dp:2}
+   ]},
+  {id:'AL20',desc:'Large magnitude',
+   gen:true,
+   vectors:[{from:[0,0],to:[12,5],label:'p',color:'a'}],
+   grid:{x:[-2,14],y:[-2,7]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:13},
+     {type:'num',prompt:'Find \\(\\mathbf{p} \\cdot (2\\mathbf{i}+\\mathbf{j})\\).',answer:29}
+   ]},
+  {id:'AL21',desc:'Force resultant (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[2,-3],label:'F₁',color:'a'},{from:[0,0],to:[-3,5],label:'F₂',color:'b'}],
+   grid:{x:[-5,4],y:[-5,7]},
+   sqs:[
+     {type:'vec2',prompt:'Find the resultant \\(R = F₁ + F₂\\).',answers:[-1,2],labels:['i','j']},
+     {type:'num',prompt:'Find |R| to 2 d.p.',answer:2.24,dp:2}
+   ]},
+  {id:'AL22',desc:'Velocity and bearing (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[-5,-12],label:'v',color:'a'}],
+   grid:{x:[-7,2],y:[-14,2]},
+   sqs:[
+     {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:13},
+     {type:'num',prompt:'Taking \\(\\mathbf{i}\\) due east and \\(\\mathbf{j}\\) due north, find the bearing of the motion, in degrees to 1 d.p.',answer:202.6,dp:1}
+   ]},
+  {id:'AL23',desc:'Position with velocity (Mechanics)',
+   gen:true,
+   vectors:[{from:[3,2],to:[5,4],label:'v',color:'a'}],
+   points:[{c:[3,2],l:'Start'}],
+   grid:{x:[-2,7],y:[-2,6]},
+   sqs:[
+     {type:'vec2',prompt:'\\(r₀ = (3i+2j), v = (2i+2j)\\). Position after \\(t = 2\\)?',answers:[7,6],labels:['i','j']}
+   ]},
+  {id:'AL24',desc:'SUVAT with vectors (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[5,6],label:'u',color:'a'},{from:[0,0],to:[0,-10],label:'a',color:'b'}],
+   grid:{x:[-2,7],y:[-12,8]},
+   sqs:[
+     {type:'vec2',prompt:'\\(u = (5i+6j), a = (0i-10j)\\). Find \\(v = u+at\\) at \\(t = 3\\).',answers:[5,-24],labels:['i','j']},
+     {type:'num',prompt:'Find |v| to 1 d.p.',answer:24.5,dp:1}
+   ]},
+  {id:'AL25',desc:'Scalar product and angle',
+   gen:true,
+   vectors:[{from:[0,0],to:[3,-4],label:'a',color:'a'},{from:[0,0],to:[-4,-2],label:'b',color:'b'}],
+   grid:{x:[-6,5],y:[-6,2]},
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-4,working:'3(-4)+-4(-2) = -4'},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:100.3,dp:1,working:'cosθ = -4/(5×√20)'},
+     {type:'vec2',prompt:'Find the unit vector in the direction of \\(\\mathbf{a}\\).',answers:[0.6,-0.8],labels:['i','j']}
+   ]},
+  {id:'AL26',desc:'Midpoint test',
+   gen:true,
+   vectors:[{from:[0,0],to:[2,2],label:'A',color:'a'},{from:[0,0],to:[4,6],label:'B',color:'b'}],
+   points:[{c:[2,2],l:'A'},{c:[4,6],l:'B'},{c:[3,4],l:'C'}],
+   grid:{x:[-2,6],y:[-2,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\) in \\(\\mathbf{i}\\), \\(\\mathbf{j}\\) form.',answers:[2,4],labels:['i','j']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AC}\\).',answers:[1,2],labels:['i','j']},
+     {type:'mcq',prompt:'\\(\\overrightarrow{AC} = \\frac{1}{2}\\overrightarrow{AB}\\). What does this tell us?',correct:'C is the midpoint of AB',wrong:['C divides AB in the ratio 1 : 2','A, B, C form an equilateral triangle','AC is perpendicular to AB']}
+   ]},
+  {id:'AL27',desc:'Scalar product',
+   gen:true,
+   vectors:[{from:[0,0],to:[5,2],label:'a',color:'a'},{from:[0,0],to:[-4,5],label:'b',color:'b'}],
+   grid:{x:[-6,7],y:[-2,7]},
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-10},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:106.9,dp:1}
+   ]},
+  {id:'AL28',desc:'Line through two points',
+   gen:true,
+   vectors:[{from:[4,3],to:[9,0],label:'AB',color:'a'}],
+   points:[{c:[4,3],l:'A'},{c:[9,0],l:'B'}],
+   grid:{x:[-2,11],y:[-2,5]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[5,-3],labels:['i','j']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give your answer to 2 d.p.',answer:5.83,dp:2}
+   ]},
+  {id:'AL29',desc:'Large magnitude',
+   gen:true,
+   vectors:[{from:[0,0],to:[15,8],label:'p',color:'a'}],
+   grid:{x:[-2,17],y:[-2,10]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:17},
+     {type:'num',prompt:'Find \\(\\mathbf{p} \\cdot (2\\mathbf{i}+\\mathbf{j})\\).',answer:38}
+   ]},
+  {id:'AL30',desc:'Force resultant (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[-2,6],label:'F₁',color:'a'},{from:[0,0],to:[-4,-2],label:'F₂',color:'b'}],
+   grid:{x:[-6,2],y:[-4,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find the resultant \\(R = F₁ + F₂\\).',answers:[-6,4],labels:['i','j']},
+     {type:'num',prompt:'Find |R| to 2 d.p.',answer:7.21,dp:2}
+   ]},
+  {id:'AL31',desc:'Velocity and bearing (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[5,12],label:'v',color:'a'}],
+   grid:{x:[-2,7],y:[-2,14]},
+   sqs:[
+     {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:13},
+     {type:'num',prompt:'Taking \\(\\mathbf{i}\\) due east and \\(\\mathbf{j}\\) due north, find the bearing of the motion, in degrees to 1 d.p.',answer:22.6,dp:1}
+   ]},
+  {id:'AL32',desc:'Position with velocity (Mechanics)',
+   gen:true,
+   vectors:[{from:[2,2],to:[4,5],label:'v',color:'a'}],
+   points:[{c:[2,2],l:'Start'}],
+   grid:{x:[-2,6],y:[-2,7]},
+   sqs:[
+     {type:'vec2',prompt:'\\(r₀ = (2i+2j), v = (2i+3j)\\). Position after \\(t = 4\\)?',answers:[10,14],labels:['i','j']}
+   ]},
+  {id:'AL33',desc:'SUVAT with vectors (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[1,3],label:'u',color:'a'},{from:[0,0],to:[0,-10],label:'a',color:'b'}],
+   grid:{x:[-2,3],y:[-12,5]},
+   sqs:[
+     {type:'vec2',prompt:'\\(u = (i+3j), a = (0i-10j)\\). Find \\(v = u+at\\) at \\(t = 3\\).',answers:[1,-27],labels:['i','j']},
+     {type:'num',prompt:'Find |v| to 1 d.p.',answer:27.0,dp:1}
+   ]},
+  {id:'AL34',desc:'Scalar product and angle',
+   gen:true,
+   vectors:[{from:[0,0],to:[8,-6],label:'a',color:'a'},{from:[0,0],to:[4,2],label:'b',color:'b'}],
+   grid:{x:[-2,10],y:[-8,4]},
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:20,working:'8(4)+-6(2) = 20'},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:63.4,dp:1,working:'cosθ = 20/(10×√20)'},
+     {type:'vec2',prompt:'Find the unit vector in the direction of \\(\\mathbf{a}\\).',answers:[0.8,-0.6],labels:['i','j']}
+   ]},
+  {id:'AL35',desc:'Midpoint test',
+   gen:true,
+   vectors:[{from:[0,0],to:[1,1],label:'A',color:'a'},{from:[0,0],to:[7,3],label:'B',color:'b'}],
+   points:[{c:[1,1],l:'A'},{c:[7,3],l:'B'},{c:[4,2],l:'C'}],
+   grid:{x:[-2,9],y:[-2,5]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\) in \\(\\mathbf{i}\\), \\(\\mathbf{j}\\) form.',answers:[6,2],labels:['i','j']},
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AC}\\).',answers:[3,1],labels:['i','j']},
+     {type:'mcq',prompt:'\\(\\overrightarrow{AC} = \\frac{1}{2}\\overrightarrow{AB}\\). What does this tell us?',correct:'C is the midpoint of AB',wrong:['C divides AB in the ratio 1 : 2','A, B, C form an equilateral triangle','AC is perpendicular to AB']}
+   ]},
+  {id:'AL36',desc:'Scalar product',
+   gen:true,
+   vectors:[{from:[0,0],to:[1,6],label:'a',color:'a'},{from:[0,0],to:[-1,1],label:'b',color:'b'}],
+   grid:{x:[-3,3],y:[-2,8]},
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:5},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:54.5,dp:1}
+   ]},
+  {id:'AL37',desc:'Line through two points',
+   gen:true,
+   vectors:[{from:[3,3],to:[0,6],label:'AB',color:'a'}],
+   points:[{c:[3,3],l:'A'},{c:[0,6],l:'B'}],
+   grid:{x:[-2,5],y:[-2,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[-3,3],labels:['i','j']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\). Give your answer to 2 d.p.',answer:4.24,dp:2}
+   ]},
+  {id:'AL38',desc:'Large magnitude',
+   gen:true,
+   vectors:[{from:[0,0],to:[-6,8],label:'p',color:'a'}],
+   grid:{x:[-8,2],y:[-2,10]},
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{p}|\\).',answer:10},
+     {type:'num',prompt:'Find \\(\\mathbf{p} \\cdot (2\\mathbf{i}+\\mathbf{j})\\).',answer:-4}
+   ]},
+  {id:'AL39',desc:'Force resultant (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[6,-2],label:'F₁',color:'a'},{from:[0,0],to:[-1,6],label:'F₂',color:'b'}],
+   grid:{x:[-3,8],y:[-4,8]},
+   sqs:[
+     {type:'vec2',prompt:'Find the resultant \\(R = F₁ + F₂\\).',answers:[5,4],labels:['i','j']},
+     {type:'num',prompt:'Find |R| to 2 d.p.',answer:6.4,dp:2}
+   ]},
+  {id:'AL40',desc:'Velocity and bearing (Mechanics)',
+   gen:true,
+   vectors:[{from:[0,0],to:[9,-12],label:'v',color:'a'}],
+   grid:{x:[-2,11],y:[-14,2]},
+   sqs:[
+     {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:15},
+     {type:'num',prompt:'Taking \\(\\mathbf{i}\\) due east and \\(\\mathbf{j}\\) due north, find the bearing of the motion, in degrees to 1 d.p.',answer:143.1,dp:1}
    ]}
 ],
 level4:[
@@ -553,6 +1010,246 @@ level4:[
    sqs:[
      {type:'num',prompt:'F₁ = (ai+2j-k), F₂ = (3i-j+bk). Resultant = (5i+j+2k). Find a.',answer:2},
      {type:'num',prompt:'Find b.',answer:3}
+   ]},
+  {id:'L16',desc:'3D displacement',
+   gen:true,
+   given:{A:[2,1,2],B:[1,3,6]},
+   vectors:[{from:[2,1,2],to:[1,3,6],label:'AB',color:'a'}],
+   points:[{c:[2,1,2],l:'A'},{c:[1,3,6],l:'B'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[-1,2,4],labels:['i','j','k']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\) to 2 d.p.',answer:4.58,dp:2}
+   ]},
+  {id:'L17',desc:'3D scalar product',
+   gen:true,
+   given:{a:[-1,-2,4],b:[1,-4,-3]},
+   vectors:[{from:[0,0,0],to:[-1,-2,4],label:'a',color:'a'},{from:[0,0,0],to:[1,-4,-3],label:'b',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-5},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:102.4,dp:1}
+   ]},
+  {id:'L18',desc:'Force resultant (3D)',
+   gen:true,
+   given:{F_1:[5,3,-4],F_2:[-3,-1,4],F_3:[-1,-2,3]},
+   vectors:[{from:[0,0,0],to:[5,3,-4],label:'F₁',color:'a'},{from:[0,0,0],to:[-3,-1,4],label:'F₂',color:'b'},{from:[0,0,0],to:[-1,-2,3],label:'F₃',color:'c'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find the resultant \\(R = F₁ + F₂ + F₃\\).',answers:[1,0,3],labels:['i','j','k']},
+     {type:'num',prompt:'Find |R| to 2 d.p.',answer:3.16,dp:2}
+   ]},
+  {id:'L19',desc:'Robot arm: the gripper moves from Start to End',
+   gen:true,
+   given:{Start:[3,2,3],End:[0,5,-1]},
+   vectors:[{from:[3,2,3],to:[0,5,-1],label:'displacement',color:'a'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find the displacement vector.',answers:[-3,3,-4],labels:['i','j','k']},
+     {type:'num',prompt:'Find the magnitude to 2 d.p.',answer:5.83,dp:2}
+   ]},
+  {id:'L20',desc:'Speed from 3D velocity',
+   gen:true,
+   given:{v:[2,1,2]},
+   vectors:[{from:[0,0,0],to:[2,1,2],label:'v',color:'a'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:3},
+     {type:'num',prompt:'Find \\(\\mathbf{v} \\cdot (2\\mathbf{i}+\\mathbf{j}-\\mathbf{k})\\).',answer:3}
+   ]},
+  {id:'L21',desc:'Collinearity in 3D',
+   gen:true,
+   given:{A:[1,1,1],B:[3,2,0],C:[5,3,-1]},
+   vectors:[{from:[1,1,1],to:[3,2,0],label:'AB',color:'a'},{from:[3,2,0],to:[5,3,-1],label:'BC',color:'b'}],
+   points:[{c:[1,1,1],l:'A'},{c:[3,2,0],l:'B'},{c:[5,3,-1],l:'C'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[2,1,-1],labels:['i','j','k']},
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{BC}\\).',answers:[2,1,-1],labels:['i','j','k']},
+     {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes — BC = AB, so parallel and share B',wrong:['No — different magnitudes','Only in 2D','Cannot determine collinearity in 3D from the vectors']}
+   ]},
+  {id:'L22',desc:'Angle between 3D vectors',
+   gen:true,
+   given:{a:[1,-8,-4],b:[1,2,-2]},
+   vectors:[{from:[0,0,0],to:[1,-8,-4],label:'a',color:'a'},{from:[0,0,0],to:[1,2,-2],label:'b',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-7},
+     {type:'num',prompt:'\\(|\\mathbf{a}|\\) = ?',answer:9},
+     {type:'num',prompt:'\\(|\\mathbf{b}|\\) = ?',answer:3},
+     {type:'num',prompt:'Angle between them to 1 d.p.',answer:105.0,dp:1}
+   ]},
+  {id:'L23',desc:'Displacement magnitude',
+   gen:true,
+   given:{s:[-2,-10,11]},
+   vectors:[{from:[0,0,0],to:[-2,-10,11],label:'s',color:'a'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{s}|\\).',answer:15},
+     {type:'num',prompt:'Find \\(\\mathbf{s} \\cdot (\\mathbf{i}+\\mathbf{j}+\\mathbf{k})\\).',answer:-1}
+   ]},
+  {id:'L24',desc:'Velocity under acceleration',
+   gen:true,
+   vectors:[{from:[0,0,0],to:[2,1,1],label:'u',color:'a'},{from:[0,0,0],to:[1,1,2],label:'a',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'\\(u = (2i+j+k), a = (i+j+2k)\\). Find \\(v = u+at\\) at \\(t = 2\\).',answers:[4,3,5],labels:['i','j','k']},
+     {type:'num',prompt:'Find |v| to 2 d.p.',answer:7.07,dp:2}
+   ]},
+  {id:'L25',desc:'Collinearity check',
+   gen:true,
+   given:{P:[2,1,1],Q:[5,0,-1],R:[8,-1,-3]},
+   vectors:[{from:[2,1,1],to:[5,0,-1],label:'PQ',color:'a'},{from:[5,0,-1],to:[8,-1,-3],label:'QR',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{PQ}\\).',answers:[3,-1,-2],labels:['i','j','k']},
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{QR}\\).',answers:[3,-1,-2],labels:['i','j','k']},
+     {type:'mcq',prompt:'Collinear?',correct:'Yes — QR = PQ',wrong:['No','Only if magnitudes differ','Insufficient information']}
+   ]},
+  {id:'L26',desc:'3D displacement',
+   gen:true,
+   given:{A:[1,3,2],B:[4,6,5]},
+   vectors:[{from:[1,3,2],to:[4,6,5],label:'AB',color:'a'}],
+   points:[{c:[1,3,2],l:'A'},{c:[4,6,5],l:'B'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[3,3,3],labels:['i','j','k']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\) to 2 d.p.',answer:5.2,dp:2}
+   ]},
+  {id:'L27',desc:'3D scalar product',
+   gen:true,
+   given:{a:[-3,5,5],b:[3,1,2]},
+   vectors:[{from:[0,0,0],to:[-3,5,5],label:'a',color:'a'},{from:[0,0,0],to:[3,1,2],label:'b',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:6},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:77.9,dp:1}
+   ]},
+  {id:'L28',desc:'Force resultant (3D)',
+   gen:true,
+   given:{F_1:[3,4,-1],F_2:[3,-1,1],F_3:[1,-2,3]},
+   vectors:[{from:[0,0,0],to:[3,4,-1],label:'F₁',color:'a'},{from:[0,0,0],to:[3,-1,1],label:'F₂',color:'b'},{from:[0,0,0],to:[1,-2,3],label:'F₃',color:'c'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find the resultant \\(R = F₁ + F₂ + F₃\\).',answers:[7,1,3],labels:['i','j','k']},
+     {type:'num',prompt:'Find |R| to 2 d.p.',answer:7.68,dp:2}
+   ]},
+  {id:'L29',desc:'Robot arm: the gripper moves from Start to End',
+   gen:true,
+   given:{Start:[4,2,1],End:[2,3,4]},
+   vectors:[{from:[4,2,1],to:[2,3,4],label:'displacement',color:'a'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find the displacement vector.',answers:[-2,1,3],labels:['i','j','k']},
+     {type:'num',prompt:'Find the magnitude to 2 d.p.',answer:3.74,dp:2}
+   ]},
+  {id:'L30',desc:'Speed from 3D velocity',
+   gen:true,
+   given:{v:[-2,6,9]},
+   vectors:[{from:[0,0,0],to:[-2,6,9],label:'v',color:'a'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find the speed \\(|\\mathbf{v}|\\).',answer:11},
+     {type:'num',prompt:'Find \\(\\mathbf{v} \\cdot (2\\mathbf{i}+\\mathbf{j}-\\mathbf{k})\\).',answer:-7}
+   ]},
+  {id:'L31',desc:'Collinearity in 3D',
+   gen:true,
+   given:{A:[1,1,1],B:[2,0,0],C:[3,-1,-1]},
+   vectors:[{from:[1,1,1],to:[2,0,0],label:'AB',color:'a'},{from:[2,0,0],to:[3,-1,-1],label:'BC',color:'b'}],
+   points:[{c:[1,1,1],l:'A'},{c:[2,0,0],l:'B'},{c:[3,-1,-1],l:'C'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[1,-1,-1],labels:['i','j','k']},
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{BC}\\).',answers:[1,-1,-1],labels:['i','j','k']},
+     {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes — BC = AB, so parallel and share B',wrong:['No — different magnitudes','Only in 2D','Cannot determine collinearity in 3D from the vectors']}
+   ]},
+  {id:'L32',desc:'Angle between 3D vectors',
+   gen:true,
+   given:{a:[6,-2,-3],b:[-2,3,6]},
+   vectors:[{from:[0,0,0],to:[6,-2,-3],label:'a',color:'a'},{from:[0,0,0],to:[-2,3,6],label:'b',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-36},
+     {type:'num',prompt:'\\(|\\mathbf{a}|\\) = ?',answer:7},
+     {type:'num',prompt:'\\(|\\mathbf{b}|\\) = ?',answer:7},
+     {type:'num',prompt:'Angle between them to 1 d.p.',answer:137.3,dp:1}
+   ]},
+  {id:'L33',desc:'Displacement magnitude',
+   gen:true,
+   given:{s:[2,-2,1]},
+   vectors:[{from:[0,0,0],to:[2,-2,1],label:'s',color:'a'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(|\\mathbf{s}|\\).',answer:3},
+     {type:'num',prompt:'Find \\(\\mathbf{s} \\cdot (\\mathbf{i}+\\mathbf{j}+\\mathbf{k})\\).',answer:1}
+   ]},
+  {id:'L34',desc:'Velocity under acceleration',
+   gen:true,
+   vectors:[{from:[0,0,0],to:[2,3,-2],label:'u',color:'a'},{from:[0,0,0],to:[1,1,1],label:'a',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'\\(u = (2i+3j-2k), a = (i+j+k)\\). Find \\(v = u+at\\) at \\(t = 4\\).',answers:[6,7,2],labels:['i','j','k']},
+     {type:'num',prompt:'Find |v| to 2 d.p.',answer:9.43,dp:2}
+   ]},
+  {id:'L35',desc:'Collinearity check',
+   gen:true,
+   given:{P:[2,2,2],Q:[0,3,1],R:[-2,4,0]},
+   vectors:[{from:[2,2,2],to:[0,3,1],label:'PQ',color:'a'},{from:[0,3,1],to:[-2,4,0],label:'QR',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{PQ}\\).',answers:[-2,1,-1],labels:['i','j','k']},
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{QR}\\).',answers:[-2,1,-1],labels:['i','j','k']},
+     {type:'mcq',prompt:'Collinear?',correct:'Yes — QR = PQ',wrong:['No','Only if magnitudes differ','Insufficient information']}
+   ]},
+  {id:'L36',desc:'3D displacement',
+   gen:true,
+   given:{A:[1,2,3],B:[3,7,1]},
+   vectors:[{from:[1,2,3],to:[3,7,1],label:'AB',color:'a'}],
+   points:[{c:[1,2,3],l:'A'},{c:[3,7,1],l:'B'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[2,5,-2],labels:['i','j','k']},
+     {type:'num',prompt:'Find \\(|\\overrightarrow{AB}|\\) to 2 d.p.',answer:5.74,dp:2}
+   ]},
+  {id:'L37',desc:'3D scalar product',
+   gen:true,
+   given:{a:[3,-3,-3],b:[2,4,3]},
+   vectors:[{from:[0,0,0],to:[3,-3,-3],label:'a',color:'a'},{from:[0,0,0],to:[2,4,3],label:'b',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:-15},
+     {type:'num',prompt:'Find the angle between \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\) to 1 d.p.',answer:122.4,dp:1}
+   ]},
+  {id:'L38',desc:'Force resultant (3D)',
+   gen:true,
+   given:{F_1:[3,1,1],F_2:[5,-1,-4],F_3:[1,2,-4]},
+   vectors:[{from:[0,0,0],to:[3,1,1],label:'F₁',color:'a'},{from:[0,0,0],to:[5,-1,-4],label:'F₂',color:'b'},{from:[0,0,0],to:[1,2,-4],label:'F₃',color:'c'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find the resultant \\(R = F₁ + F₂ + F₃\\).',answers:[9,2,-7],labels:['i','j','k']},
+     {type:'num',prompt:'Find |R| to 2 d.p.',answer:11.58,dp:2}
+   ]},
+  {id:'L39',desc:'Collinearity in 3D',
+   gen:true,
+   given:{A:[2,2,2],B:[3,1,3],C:[4,0,4]},
+   vectors:[{from:[2,2,2],to:[3,1,3],label:'AB',color:'a'},{from:[3,1,3],to:[4,0,4],label:'BC',color:'b'}],
+   points:[{c:[2,2,2],l:'A'},{c:[3,1,3],l:'B'},{c:[4,0,4],l:'C'}],
+   grid3d:true,
+   sqs:[
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{AB}\\).',answers:[1,-1,1],labels:['i','j','k']},
+     {type:'vec3',prompt:'Find \\(\\overrightarrow{BC}\\).',answers:[1,-1,1],labels:['i','j','k']},
+     {type:'mcq',prompt:'Are A, B, C collinear?',correct:'Yes — BC = AB, so parallel and share B',wrong:['No — different magnitudes','Only in 2D','Cannot determine collinearity in 3D from the vectors']}
+   ]},
+  {id:'L40',desc:'Angle between 3D vectors',
+   gen:true,
+   given:{a:[3,6,2],b:[8,4,1]},
+   vectors:[{from:[0,0,0],to:[3,6,2],label:'a',color:'a'},{from:[0,0,0],to:[8,4,1],label:'b',color:'b'}],
+   grid3d:true,
+   sqs:[
+     {type:'num',prompt:'Find \\(\\mathbf{a} \\cdot \\mathbf{b}\\).',answer:50},
+     {type:'num',prompt:'\\(|\\mathbf{a}|\\) = ?',answer:7},
+     {type:'num',prompt:'\\(|\\mathbf{b}|\\) = ?',answer:9},
+     {type:'num',prompt:'Angle between them to 1 d.p.',answer:37.5,dp:1}
    ]}
 ]
 };
@@ -642,7 +1339,7 @@ const CV=(()=>{const cs=getComputedStyle(document.documentElement),g=n=>cs.getPr
 function drawVectors(q){
   const c=$('vecCanvas');
   const wrap=c.parentElement,wcs=getComputedStyle(wrap);
-  const w=Math.max(200,Math.floor(wrap.clientWidth-parseFloat(wcs.paddingLeft)-parseFloat(wcs.paddingRight))),h=Math.round(w*0.67);   // the panel's own content width
+  const w=Math.max(200,Math.floor(wrap.clientWidth-parseFloat(wcs.paddingLeft)-parseFloat(wcs.paddingRight))),short=matchMedia('(max-width:420px) and (max-height:700px)').matches,h=short?Math.min(Math.round(w*0.67),Math.max(108,Math.round(innerHeight*0.19))):Math.round(w*0.67);   // the panel's own content width
   c.width=w*2;c.height=h*2;c.style.width=w+'px';c.style.height=h+'px';
   const ctx=c.getContext('2d');ctx.scale(2,2);
   ctx.clearRect(0,0,w,h);
@@ -662,7 +1359,7 @@ function drawVectors(q){
   function ty(y){return pad.t+(1-(y-yMin)/(yMax-yMin))*ph;}
 
   // Grid
-  const xStep=niceStep(xMax-xMin,8),yStep=niceStep(yMax-yMin,6);
+  const xStep=niceStep(xMax-xMin,8),yStep=niceStep(yMax-yMin,Math.max(2,Math.min(6,Math.floor(ph/16))));   // numbers far enough apart to read on a short diagram
   // A line at every whole unit, so integer endpoints sit on lines (audit t4-013); numbers at the nice step.
   ctx.strokeStyle=CV.grid;ctx.lineWidth=.6;
   if(!q.grid3d){for(let x=Math.ceil(xMin);x<=xMax;x++){ctx.beginPath();ctx.moveTo(tx(x),pad.t);ctx.lineTo(tx(x),pad.t+ph);ctx.stroke();}
