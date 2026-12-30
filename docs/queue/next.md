@@ -106,6 +106,15 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 - NUMBER-TOPUPS 3, component-crusher (30 Dec 2026)
 
 
+## RTFQ-PICTURE: Jon's picture on the start screen (lane: cloud; tier: Medium; next for cloud, after the item in progress; Project Claude, 30 Dec 2026)
+
+What: Jon supplied the picture on 30 Dec 2026 (08:22): an exam paper on a school desk, bits of it circled in red, one bit far too many times. Both sizes and the covers.json entry are on branch `art/rtfq-cover` (e591cb3f). Bring that commit into the task branch, unchanged.
+- games/rtfq/index.html shows it on the start screen with the shared `start-art.css` and the same img markup as games/bigger-bit/index.html (600 and 1200 px files, width and height set). The alt text is the covers.json one.
+- **It is seen without scrolling.** From 900 px wide it sits to the right of the opening text, inside the same card, the whole picture visible. On a phone it goes under the title only if the first stage button still shows on the first screen; if not, below the stages. (Bigger Bit's picture went below six stages and was off the screen at every size: BIGGER-BIT-LAST, 3.)
+- The roster row's "there is no start picture" goes.
+Limits: no question, wording, score or event changes. `LINES` stays empty (Jon's). The game stays unlisted, so no /updates/ line.
+Done when: the picture and the first stage button are both on the first screen at 2545x1273, 1366x650 and 1190x1086, in Aa too, and the first stage button is at 390x844.
+
 ## FEEDBACK-TEACHES: every marked answer says why, in the 57 games that failed the survey (lane: cloud, and OVERNIGHT; tier: Medium, in batches of 4; after ESTIMATION-GOLF-40, taken in turn with STAT-ATTACK-40 and CLOUD-RULED; Project Claude, 28 Dec 2026)
 
 Priority: Jon wants the bigger jobs done before 4 Jan 2027 (28 Dec 2026, 18:34).
