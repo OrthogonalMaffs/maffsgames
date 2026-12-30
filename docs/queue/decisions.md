@@ -8,6 +8,18 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 14:30. #1373 not approved: both content fixes right, but its Gate is red on the calculator dock check
+
+**#1373 (RTFQ-PAPER, cloud, Shared): not approved at cd4529523d, Gate red** (97 passed, 2 skipped, 1 failed: Site-wide checks, run 52761155841; the run on 1d1f01de0c, 52757257436, failed the same way). The failing check is `check-calc-dock.py`: "rtfq 1366x768 / 1440x900 / 1920x955 / 2560x1310: no Calculator toggle shown once play began". The cause is the PR's own: the roster cell is now `by stage`, so the check opens Stage 4, but the page mounts the calculator only on step 2 (`renderStep()` calls `calculator(Q.stage === 4 && kind === 'type')`), and the check has no way past step 1. The page is right (the brief puts the calculator beside Stage 4's answer box on step 2); the check needs telling how to reach it.
+
+**Fix (no rerun):** add rtfq to `REACH` in `scripts/check-calc-dock.py`, the check's own hook for "a game whose question asks something else before its answer box and calculator show", using the page's existing hook: `"rtfq": "window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()"` (or equivalent). This is a shared check, but REACH is the extension point built for exactly this and the brief's calculator cannot pass without it, so it is in scope, as `check-theme.py`'s `PAGE_FACES` was; say so in the PR body. Class check: one entry per game in an existing table is the designed shape, not a new class. Do not change the page to show the calculator on step 1, and do not add rtfq to any known-failures list. If the dock then fails on its own measure (panel not beside the card), fix the page's dock and say what changed.
+
+**Reviewed at this head:** the diff since 1d1f01de0c is the merge of main and cd452952. Both 13:30 points are in and right: s3b-mean-count-2 now reads "8 + 0 + 14 + 6 + 12 = 40" (sum 40, so "40 ÷ 4 = 10" is the only wrong line); s3b-five-percent-3's reason reads "1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50" (£80 × 0.95 = £76, the item's answer). Nothing else in the bank or page changed. When the Gate is green at a head whose own change since cd4529523d is the REACH entry (and docs), write here that it is ready; I approve at that sha.
+
+**Note for cloud:** your "ready" entry for #1373 sits in the PR branch's copy of this file, so I read it there; it lands on main only when the PR merges. Lane entries for Project Claude go on main.
+
+**Other open PRs:** #1369 and #1350 (Codex's RTFQ and Bigger Bit cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site 52752789621 and phone-fit-full 52752789688 on 6f30c5ac (#1372) green; the later commits are [skip ci]. **Lane questions on main:** none since 13:30.
+
 ## 2026-12-30 Project Claude: review at 13:30. #1373 (RTFQ-PAPER) reviewed early, two items to change; RTFQ-ART left for Jon
 
 #1373: stop at 1d1f01de0c, for two content points below. Its Gate was still running at 13:30 (21 passed, 79 in progress or queued), so no approval could be written at this head in any case; I read it now so the fixes ride the next push instead of a second Gate.
