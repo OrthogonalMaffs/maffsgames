@@ -4,7 +4,7 @@
 
 Static bank, read from the page as served: `Q.gcse` and `Q.level4`, each with stages s1-s4 of items `{formula, subject, correct,
 distractors[3], hint1, hint2, steps, ctx?, misconception?}`; `Q.alevel` is the GCSE stages (open finding formula-forge-t4-003).
-A session deals 6 a stage, stages in order. The mark is `button.dataset.val === q.correct`; a wrong answer shows the worked steps.
+A session deals 6 a stage, stages in order. The mark is `button.dataset.val === q.correct`; every answer shows the worked steps (SR-36).
 
 Every formula, option and worked line is read into SymPy here (read() below: \\dfrac, \\frac, \\sqrt, \\sqrt[n], Greek letters,
 subscripts, letters side by side multiply; every symbol positive, as the quantities are physical; Jon, 12 Oct 2026: a verifier may
@@ -314,7 +314,8 @@ MARK_JS = r"""([lv, st, i]) => {
     const sol = document.getElementById('solution');
     out.push({k: k, n: btns.length, cls: target.className, keycls: btns.find(b => b.dataset.val === item.correct).className,
               score: score, solShown: sol.classList.contains('show'), solSteps: sol.querySelectorAll('.step').length,
-              next: sol.querySelectorAll('button').length});
+              next: sol.querySelectorAll('button').length,
+              misShown: !!sol.querySelector('.misconception')});
     MaffsLock.clearTimers();
   }
   return out; }"""
@@ -340,7 +341,10 @@ def mark_checks(fails, page, bank):
                         fails.append('marking: %s: the option %r is not shown (%r)' % (where, r['missing'], r['shown']))
                         break
                     if r['k'] == 0:
-                        ok = r['n'] == 4 and 'correct' in r['cls'].split() and r['score'] > 0 and not r['solShown']
+                        # SR-36 (FEEDBACK-TEACHES): a right answer shows every worked line and Next too
+                        ok = (r['n'] == 4 and 'correct' in r['cls'].split() and r['score'] > 0 and r['solShown']
+                              and len(q.get('steps') or []) > 0 and r['solSteps'] == len(q['steps']) and r['next'] >= 1
+                              and not r['misShown'])
                     else:
                         ok = ('wrong' in r['cls'].split() and 'correct' in r['keycls'].split() and r['score'] == 0 and r['solShown']
                               and r['solSteps'] == len(q.get('steps') or []) and r['next'] >= 1)
@@ -406,6 +410,7 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('SR-36: a right answer moving on by itself', 'marking:', [("  showExplain(q,ok);\n", "  if(ok)MaffsLock.timer(nextQ,1000);else showExplain(q,ok);\n")]),
     ('a wrong key (u = v + at)', 'key:', [("correct:'u = v - at',distractors:['u = v + at','u = at - v','u = \\\\dfrac{v}{at}']",
                                            "correct:'u = v + at',distractors:['u = v - at','u = at - v','u = \\\\dfrac{v}{at}']")]),
     ('SR-4/16: a distractor equal to the key (u = -at + v)', 'options:',

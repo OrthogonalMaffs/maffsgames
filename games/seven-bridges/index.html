@@ -681,8 +681,9 @@ function puzzleSolved() {
   document.getElementById('btnReset').disabled = true;
   document.getElementById('btnImpossible').disabled = true;
 
+  var why = whySolved(S.puzzle);
   animateSuccess(function() {
-    showStatus('success', '<h4>\u2713 Solved! +' + score + ' points</h4>' +
+    showStatus('success', '<h4>\u2713 Solved! +' + score + ' points</h4>' + '<p>' + why + '</p>' +
       (S.resetCount > 0 ? '<p>Resets used: ' + S.resetCount + '</p>' : '') +
       (S.hintsUsed > 0 ? '<p>Hints used: ' + S.hintsUsed + '</p>' : '<p>Perfect solve!</p>'));
     document.getElementById('scoreNum').textContent = S.scores.reduce(function(a, b) { return a + b; }, 0);
@@ -690,6 +691,13 @@ function puzzleSolved() {
   });
 
   logAnswer(true);
+}
+
+// SR-36 (FEEDBACK-TEACHES): why a path exists on this graph, by Euler's Rule.
+function whySolved(p) {
+  return p.oddVertices.length === 0
+    ? 'Every vertex has an even degree, so a path can start at any vertex and finishes back there.'
+    : 'Only ' + p.oddVertices.join(' and ') + ' have an odd degree, so a path starts at one of them and finishes at the other.';
 }
 
 function animateSuccess(callback) {

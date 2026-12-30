@@ -69,6 +69,9 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
    answer (.shown). The open copy shows only where every item's Next stays above the fold with it open, measured over
    all 100 items in normal and Aa mode (the media query below); everywhere else the collapsed one, one tap away. */
 .work-row .maffs-ref{--ref-bg:var(--surface);--ref-edge:var(--accent);text-align:left}
+/* SR-36: the first line of the working, shown without a tap after every answer; hidden where the open card shows it. */
+.why-line{margin:0 0 .6rem;text-align:center;font-size:.9rem;line-height:1.6;overflow-wrap:break-word}
+.why-line:empty{display:none}
 .work-row:not(.shown) > .maffs-ref{display:none}
 .work-row.shown > .maffs-ref-fits{display:none}
 .work-row.shown > .maffs-ref-phone{display:block}
@@ -80,6 +83,7 @@ body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color
 @media (min-width: 320px) and (max-width: 759px) and (min-height: 980px), (min-width: 760px) and (min-height: 860px) {
   .work-row.shown > .maffs-ref-fits{display:block}
   .work-row.shown > .maffs-ref-phone{display:none}
+  .why-line{display:none}
 }
 .work-row .wl{margin:0.3rem 0;line-height:1.7;overflow-wrap:break-word}
 .work-row .wl .katex{font-size:1.05em!important}
@@ -157,6 +161,7 @@ body.accessible .question-text, body.accessible .problem-text { font-size: 1.1em
     <div class="q-card"><div id="question"></div><div class="prompt" id="prompt"></div></div>
     <div class="options" id="options"></div>
     <!-- The working, between the options and Next (canon 7.6.1, 7.6.2): open where it fits, collapsed elsewhere. -->
+    <div class="why-line" id="why" aria-live="polite"></div>
     <div class="maffs-ref-row work-row" id="workRow">
       <details class="maffs-ref maffs-ref-phone">
         <summary><span class="maffs-ref-show">Working</span><span class="maffs-ref-title">How to get there</span></summary>
@@ -433,6 +438,7 @@ function startGame(){
 function showQ(){
   if(window.MaffsNext)MaffsNext.clear(document.getElementById('nextMount'));
   clearWorking();
+  document.getElementById('why').textContent='';
   const q=questions[qIdx];
   document.getElementById('qNum').textContent=`${qIdx+1}/${totalQ}`;
   const qEl=document.getElementById('question');qEl.innerHTML='';rk(qEl,q.q);
@@ -453,7 +459,11 @@ function handle(btn,q){
   mfg('question_answered',{game_slug:'surd-simplifier',level:level,correct:ok,question_index:qIdx+1,question_text:[q.ask,q.q].filter(Boolean).join(' | ')});
   document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;
   // A right answer moves on; a wrong one waits on Next, the right option shown with its working (canon 7.6)
-  if(ok){MaffsLock.timer(adv,1000)}else{showWorking(q);MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard})}
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the working's first line shows, the card holds the rest, and Next waits
+  // (canon 7.6); a right answer's floor is short, since it is only read.
+  const why=workingFor(level,QUESTIONS[level].indexOf(q));if(why.length)document.getElementById('why').appendChild(workLine(why[0]));
+  showWorking(q);
+  MaffsNext.wrong({mount:document.getElementById('nextMount'),onAdvance:adv,keep:shownCard,floorMs:ok?600:undefined})
 }
 function pip(c){const ps=document.querySelectorAll('.pip');if(ps[qIdx]){ps[qIdx].classList.remove('current');ps[qIdx].classList.add(c)}}
 function adv(){qIdx++;if(qIdx>=totalQ){end();return}document.querySelectorAll('.pip')[qIdx]?.classList.add('current');showQ()}

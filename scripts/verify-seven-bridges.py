@@ -191,6 +191,22 @@ def play(fails, html):
                 if now != second or traced or edges or draws != opened:
                     fails.append('%s (t4-001): after Next on %s, %s opened with %d vertices and %d edges traced, and '
                                  'was redrawn %d times with no input' % (lv, first, now, traced, edges, draws - opened))
+            # SR-36 (FEEDBACK-TEACHES): a solved puzzle says why a path exists, from this graph's own degrees.
+            got = page.evaluate('''() => { animateSuccess = done => done(); const out = [];   // no flash: the message is read at once
+              for (const lv in PUZZLE_BANKS) for (const p of PUZZLE_BANKS[lv]) {
+                const deg = {}; for (const [a, b] of p.edges) { deg[a] = (deg[a] || 0) + 1; deg[b] = (deg[b] || 0) + 1; }
+                const odd = Object.keys(deg).filter(v => deg[v] % 2).sort();
+                if (odd.length > 2) continue;
+                MaffsLock.newSession(); MaffsLock.screen(gameEl()); if (window.MaffsNext) MaffsNext.clear(document.getElementById('nextMount'));
+                S.puzzle = p; S.scores = []; S.hintsUsed = 0; puzzleSolved();
+                const t = document.getElementById('statusMsg').textContent;
+                const want = odd.length ? 'Only ' + odd.join(' and ') : 'Every vertex has an even degree';
+                const got = odd.length ? (t.match(/Only (\\w+) and (\\w+) have an odd/) || []).slice(1).sort().join(' and ') : '';
+                if (odd.length ? got !== odd.join(' and ') : !t.includes(want)) out.push(p.id + ': ' + t);
+              }
+              return out; }''')
+            for m in got[:10]:
+                fails.append('SR-36: a solved puzzle gives no right reason: %s' % m)
             browser.close()
             if errors:
                 fails.append('page errors: %s' % '; '.join(errors[:3]))
@@ -203,6 +219,7 @@ def play(fails, html):
 PLANTS = [
     ('hint 1', 's1-001: Hint 1 says "connections"', 'Count the lines at each vertex (two lines to the same vertex count as two). How many vertices have an odd number?',
      'Count the connections at each vertex. How many have an odd number?'),
+    ('SR-36', 'SR-36: a solved puzzle with no reason', "'<p>' + why + '</p>' +", "",),
     ('rules', 's1-002: the rules never say a route can end elsewhere', '. You may finish at a different vertex from where you started', ''),
     ('feedback', 's1-004: the wrong-IMPOSSIBLE feedback gives no rule', ', and a path exists when there are 0 or 2.', '.'),
     ('alevel al_15', "t4-002: al_15's E at the midpoint of AC and BD",

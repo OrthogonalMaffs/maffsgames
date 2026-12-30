@@ -1653,8 +1653,20 @@ def play_session(page, tag, out, mode, wrong_at=(1, 2, 4, 7, 8)):
                 if page.evaluate("() => HMP.ui.index()") != i or page.evaluate("() => HMP.ui.state()") != 'wrong':
                     out.append('%s: a wrong answer moved on without Next' % where)
                 page.click('#feedback .fb-next button')
-        elif not f['right'] or f['wrong']:
-            out.append('%s: the key was not marked right' % where)
+        else:
+            if not f['right'] or f['wrong']:
+                out.append('%s: the key was not marked right' % where)
+            # SR-36 (FEEDBACK-TEACHES): a right answer shows the sum, the rule and Next, and waits
+            if f['kids'] != ['fb-quick', 'fb-line', 'fb-next'] or not f['next']:
+                out.append('%s: the right-answer screen holds %s (the sum, the rule, Next)' % (where, f['kids']))
+            else:
+                line = page.evaluate("() => document.querySelector('#feedback .fb-line').textContent === HMP.rule(HMP.ui.question())")
+                if not line:
+                    out.append('%s: the line under a right answer is not this question\'s rule' % where)
+                page.wait_for_timeout(150)
+                if page.evaluate("() => HMP.ui.index()") != i or page.evaluate("() => HMP.ui.state()") != 'right':
+                    out.append('%s: a right answer moved on without Next' % where)
+                page.click('#feedback .fb-next button')
     wait_for(page, "() => document.getElementById('results').classList.contains('active')")
     return scored
 
@@ -1854,7 +1866,8 @@ def check_boxes(page, size, out):
         if not b['right'] or b['wrong']:
             out.append('%s: the key was not marked right' % where)
         done += 1
-        # the session's own next question, after the right answer's pause, before the next case is drawn over it
+        # the session's own next question, through Next, before the next case is drawn over it
+        page.click('#feedback .fb-next button')
         wait_for(page, "() => HMP.ui.state() !== 'right' && !document.querySelector('#feedback .fb-quick')")
     return done
 

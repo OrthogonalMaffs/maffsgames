@@ -533,7 +533,6 @@ function handleAnswer(btn){
   const ok=btn.dataset.val===q.correct;
   document.querySelectorAll('.opt-btn').forEach(b=>{b.classList.add('disabled');if(b.dataset.val===q.correct)b.classList.add('correct')});
   document.querySelectorAll('.hint-btn').forEach(b=>b.classList.add('used'));
-
   mfg('question_answered',{game_slug:'formula-forge',level:level,correct:ok,question_index:total,question_text:(q.ctx||'Stage '+q.stage)+' | '+q.formula+' | '+q.subject});
   if(ok){
     btn.classList.add('correct');
@@ -541,24 +540,24 @@ function handleAnswer(btn){
     const m=1/(1+T_K*Math.log(1+s));
     score+=Math.max(1,Math.round((BASE-penalty)*m));
     correctN++;streak++;
-    updateHUD();
-    MaffsLock.timer(nextQ,1000);
   } else {
     btn.classList.add('wrong');streak=0;
-    // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go while the feedback shows (fold.css)
-    document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.querySelector('.hint-bar').classList.add('maffs-spare');document.getElementById('options').parentElement.classList.add('maffs-fb-open');   // the used hints cannot be pressed now
-    updateHUD();showExplain(q);
   }
+  updateHUD();
+  // AA-PHONE-FOLD-ADOPT: on a short screen, or in Aa on a phone, the options that are neither the one chosen nor the answer go while the feedback shows (fold.css)
+  document.querySelectorAll('.opt-btn').forEach(b=>{if(b!==btn&&b.dataset.val!==q.correct)b.classList.add('maffs-spare')});document.querySelector('.hint-bar').classList.add('maffs-spare');document.getElementById('options').parentElement.classList.add('maffs-fb-open');   // the used hints cannot be pressed now
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the worked solution shows and waits on Next
+  showExplain(q,ok);
 }
 
-function showExplain(q){
+function showExplain(q,ok){
   const sol=document.getElementById('solution');
   let html='<h3>Worked solution</h3>';
   (q.steps||[]).forEach(st=>{html+='<div class="step">'+rkStr(st)+'</div>'});
-  if(q.misconception)html+='<div class="misconception">⚠ '+q.misconception+'</div>';
+  if(q.misconception&&!ok)html+='<div class="misconception">⚠ '+q.misconception+'</div>';
   sol.innerHTML=html;sol.className='solution show';
-  // A wrong answer waits on Next under the worked solution (canon 7.6): one advance however it is pressed
-  MaffsNext.wrong({mount:sol,label:'Got it — next question',onAdvance:()=>{sol.className='solution';nextQ()}});
+  // Next under the worked solution (canon 7.6): one advance however it is pressed; a right answer's floor is short
+  MaffsNext.wrong({mount:sol,label:ok?'Next question':'Got it — next question',onAdvance:()=>{sol.className='solution';nextQ()},floorMs:ok?600:undefined});
 }
 function updateHUD(){document.getElementById('score').textContent=score;document.getElementById('correctCount').textContent=correctN}
 

@@ -495,18 +495,18 @@ function record(isCorrect, typed, fromFlip) {
   mfg('question_answered',{game_slug:'percentage-flip',level:gameLevel,correct:isCorrect,question_index:qNum+1,question_text:q.q});
   if(isCorrect) {
     score += 10; correct++;
-    fb.textContent = fromFlip ? 'Correct! +10' : 'Correct! +10. Tap the card to see why.';
+    fb.textContent = 'Correct! +10';
     fb.className = 'feedback correct';
   } else {
     fb.textContent = typed ? `Not quite: the answer is ${shown(q)}` : `Answer was ${shown(q)}`;
     fb.className = 'feedback wrong';
-    mainEl.classList.add('answered');   // a wrong answer: the box and buttons fold away, so the working and Next fit (canon 7.6.1)
   }
+  mainEl.classList.add('answered');   // the box and buttons fold away, so the working and Next fit (canon 7.6.1)
   document.getElementById('score').textContent = score;
-  document.getElementById('tapHint').textContent = 'Tap the card to reveal.';
-  // canon §7.6: a right answer moves on briskly; a wrong one shows the working (the card) and waits for Next.
-  if(isCorrect) MaffsLock.timer(nextCard, fromFlip ? 2000 : 3000);
-  else MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextCard });
+  document.getElementById('tapHint').textContent = 'Tap the card to see the question again.';
+  // SR-36 (FEEDBACK-TEACHES): right or wrong, the working (the card's back) shows and waits for Next (canon §7.6);
+  // a right answer's floor is short, since it is only read.
+  MaffsNext.wrong({ mount: document.getElementById('nextMount'), onAdvance: nextCard, floorMs: isCorrect ? 600 : undefined });
 }
 
 function showBack(on) {
@@ -538,7 +538,7 @@ function checkAnswer() {
   if(result === 'format' || result === 'unreadable') { unmarked(result, raw, q); return; }
   if(!MaffsLock.lock(mainEl)) return;
   record(result === 'correct', true, false);
-  MaffsLock.timer(() => { if(!flipped) showBack(true); }, 1500);
+  showBack(true);
 }
 
 function nextCard() { qNum++; loadQuestion(); }

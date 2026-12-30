@@ -193,6 +193,8 @@ body{padding-bottom:44px;background:var(--bg);font-family:var(--font-text);color
    its title, which the header's pill also shows, and its instruction. The right order in the feedback takes their room. */
 #gameScreen:has(#nextMount .maffs-next):has(#lineupZone) .arrow-hint,
 #gameScreen:has(#nextMount .maffs-next):has(#lineupZone) #questionPrompt{display:none}
+/* Round Up the same: once marked, the options neither chosen nor right are spent. */
+#gameScreen:has(#nextMount .maffs-next) .option-btn:not(.correct):not(.incorrect){display:none}
 }
 
 /* === Accessibility === */
@@ -391,7 +393,6 @@ let typeCorrect = {lineup:0,roundup:0,placeit:0};
 let typeTotal = {lineup:0,roundup:0,placeit:0};
 const gameEl = document.getElementById('gameScreen');   // MaffsLock's container (canon 7.6.0)
 const nextMount = document.getElementById('nextMount'); // where MaffsNext puts Next Case
-const RIGHT_ADVANCE_MS = 1000;                          // a right answer moves on by itself (canon 7.6)
 let markerPos = null; // for Place It: null until the student places the marker
 let revealShown = false;
 
@@ -911,8 +912,8 @@ function checkLineup(data) {
 
   // Canon 7.6: a wrong answer shows the right one. The order is the bank's own, as written.
   const equal = equalValueNote(data.suspects);
-  const note = allCorrect ? equal
-             : 'The right order: ' + data.sorted.join(', ') + (equal ? ' ' + equal : '');
+  const note = (allCorrect ? '' : 'The right order: ' + data.sorted.join(', ') + '. ')
+             + whyLineup(data) + (equal ? ' ' + equal : '');
   recordAnswer('lineup', allCorrect, note);
 }
 
@@ -943,7 +944,7 @@ function checkRoundup(data) {
     }
   });
 
-  recordAnswer('roundup', isCorrect);
+  recordAnswer('roundup', isCorrect, whyRound(data));
 }
 
 // Place It marking: exact match on the snapped grid, through the shared helper (canon 7.1.2), so a
@@ -970,13 +971,42 @@ function checkPlaceit(data) {
   }
 
   recordAnswer('placeit', isCorrect,
-               isCorrect ? '' : `You placed ${formatPlaceit(placed)}. ${formatPlaceit(data.value)} is here.`);
+               (isCorrect ? '' : `You placed ${formatPlaceit(placed)}. ${formatPlaceit(data.value)} is here. `)
+               + whyPlace(data));
   setStepButtons();
+}
 
-  // Canon 7.6.1: the reason and Next sit above the fold. On a short phone they can end under the fixed
-  // 40px footer, so bring Next up (the feedback is above it, and fits with it on any phone); a right
-  // answer has no Next, so bring up its feedback.
-  MaffsScroll.reveal(() => nextMount.querySelector('.maffs-next') || document.getElementById('feedback'));
+// SR-36: why, on the question's own numbers, after a right answer and a wrong one.
+// Line-Up: every card written with the same number of decimal places, smallest first.
+function whyLineup(data) {
+  const places = v => (v.split('.')[1] || '').length;
+  const most = Math.max(...data.sorted.map(places));
+  const padded = data.sorted.map(v => Number(v).toFixed(most));
+  const row = padded.map((v, i) => i === 0 ? v : (v === padded[i - 1] ? ' = ' : ' < ') + v).join('');
+  return `To ${most} d.p.: ${row}.`;
+}
+
+// Round Up: the last digit kept and the one after it, read from the written value (no float arithmetic).
+function whyRound(data) {
+  const [whole, frac = ''] = data.value.split('.');
+  const sf = data.instruction.match(/(\d+) significant figure/);
+  const dp = data.instruction.match(/(\d+) decimal places/);
+  const digits = whole + frac;
+  const first = digits.search(/[1-9]/);
+  const places = sf ? first + Number(sf[1]) - whole.length
+               : dp ? Number(dp[1]) : /tenth/.test(data.instruction) ? 1 : 0;
+  const next = Number(digits[whole.length + places] || 0);
+  const name = { '-2': 'hundreds', '-1': 'tens', 0: 'units', 1: 'tenths', 2: 'hundredths', 3: 'thousandths' }[places];
+  return `Keep up to the ${name}. The next digit is ${next}, `
+       + (next >= 5 ? '5 or more, so round up: ' : 'under 5, so round down: ') + `${data.answer}.`;
+}
+
+// Place It: the size of one step on this line, and how many steps along the value is.
+function whyPlace(data) {
+  const step = (data.max - data.min) / PLACEIT_STEPS;
+  const along = Math.round((data.value - data.min) / step);
+  return `1 step = ${formatPlaceit(step)}, so ${formatPlaceit(data.value)} is `
+       + `${along} step${along === 1 ? '' : 's'} from ${formatPlaceit(data.min)}.`;
 }
 
 // The stem as the page shows it for this question (never the options, the marker or the cards' order as dragged).
@@ -1011,10 +1041,11 @@ function recordAnswer(type, isCorrect, note) {
   }
 
   document.getElementById('checkBtn').style.display = 'none';
-  // Canon 7.6: a right answer moves on after a moment. A wrong one waits for the student on MaffsNext,
-  // and so does a right one that carries a note to read (two cards equal in value; Jon, 4 Oct 2026).
-  if (isCorrect && !note) MaffsLock.timer(nextQuestion, RIGHT_ADVANCE_MS);
-  else MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \u2192' });
+  // Every answer carries its reason, so every answer waits on Next Case; after a right one it works at
+  // once (Jon, 29 Dec 2026). Canon 7.6.1: bring it above the fixed footer where a short phone needs it.
+  MaffsNext.wrong({ mount: nextMount, onAdvance: nextQuestion, label: 'Next Case \u2192',
+                    floorMs: isCorrect ? 600 : undefined });
+  MaffsScroll.reveal(() => nextMount.querySelector('.maffs-next'));
 
   if (typeof mfg === 'function') {
     mfg('question_answered', {
