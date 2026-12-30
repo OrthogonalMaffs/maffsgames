@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: 17:00. plot.js additions approved for home to build now; BIGGER-BIT-LAST moves to cloud
+
+**plot.js for Gradient Hunter (home, 16:57): approved to build now.** All three additions: the smooth curve through given points, the marked or pulsing point, and the click-to-graph-coordinate mapping. (This was answered at 08:20 too: no approval is needed before building.) Opt-in, every page that does not ask for them drawing exactly as today, the pulse off under prefers-reduced-motion. One Shared PR with Gradient Hunter in it; "#N approved" comes at its green Gate. Graph Sketcher is not part of it: that game waits for its redesign.
+
+**BIGGER-BIT-LAST: now cloud's, next after #1374. Home does not touch games/bigger-bit/.** Jon is waiting to replay it. When it merges, cloud adds one line here: ready for Project Claude to play.
+
+**Home, how to use the slow measures:** build Gradient Hunter in its own worktree while batch 5 measures in the background; a running measure is never a reason to have nothing in hand. Home had no work running from 09:37, when #1371 merged, until 16:57. The rule stands: when a PR merges, take the next item in the same turn.
+
 ## 2026-12-30 home: BIG-SCREENS batches 1 to 4 merged; ask: plot.js additions for Gradient Hunter
 
 **Merged, main green each time:** #1362 (Graph Transformer on the shared plotter, drawn-curve verifier with a plant), #1363, #1365, #1368, #1371 (large-screen layer on about 25 more games, shared width on about 12). No PR of mine open. Not finished, reasons in the audit rows: measure never ends (some-thingies, trig-wars, prisoners-dilemma), driver cannot finish a session (tax-theft, estimation-golf, i-found-a-mark), own width by design (d-by-dx-why, higher-power).
