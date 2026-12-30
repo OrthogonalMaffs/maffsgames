@@ -21,14 +21,14 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 8 | `think-of-a-number` | 1131 | yes | yes | done | |
 | 9 | `four-quadrant-explorer` | 1016 | no | held | width only | reads the pointer (2 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
 | 10 | `estimation-golf` | 863 | yes | no | width only | width taken; the layer is not measured: the driver cannot get a wrong answer marked on level 4 (question 10), a route to be added first.|
-| 11 | `free-daily-pizza` | 826 | no | yes | todo |  |
-| 12 | `negative-number-line` | 812 | no | held | todo |  |
-| 13 | `sequence-solver` | 714 | yes | no | todo |  |
-| 14 | `formula-plug-in` | 647 | yes | no | todo |  |
-| 15 | `circle-theorem-spotter` | 635 | yes | no | todo |  |
-| 16 | `index-laws` | 579 | yes | no | todo |  |
-| 17 | `correlation-or-coincidence` | 559 | yes | no | todo |  |
-| 18 | `unit-converter` | 530 | yes | no | todo |  |
+| 11 | `free-daily-pizza` | 826 | yes | yes | done | |
+| 12 | `negative-number-line` | 812 | yes | held | width only | reads the pointer (mouse and touch on the number line): held until a measured pointer test; width taken with real presses shown at 1366x768 and 390x844 (10 of 10 landed on the target).|
+| 13 | `sequence-solver` | 714 | yes | yes | done | |
+| 14 | `formula-plug-in` | 647 | yes | yes | done | |
+| 15 | `circle-theorem-spotter` | 635 | yes | yes | done | |
+| 16 | `index-laws` | 579 | yes | yes | done | |
+| 17 | `correlation-or-coincidence` | 559 | yes | yes | done | |
+| 18 | `unit-converter` | 530 | yes | yes | done | |
 | 19 | `tax-theft` | 514 | yes | no | todo |  |
 | 20 | `percentage-flip` | 509 | yes | no | todo |  |
 | 21 | `fraction-equivalence` | 485 | yes | no | todo |  |
