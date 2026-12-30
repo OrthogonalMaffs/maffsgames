@@ -29,15 +29,15 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 16 | `index-laws` | 579 | yes | yes | done | |
 | 17 | `correlation-or-coincidence` | 559 | yes | yes | done | |
 | 18 | `unit-converter` | 530 | yes | yes | done | |
-| 19 | `tax-theft` | 514 | yes | no | todo |  |
-| 20 | `percentage-flip` | 509 | yes | no | todo |  |
-| 21 | `fraction-equivalence` | 485 | yes | no | todo |  |
+| 19 | `tax-theft` | 514 | yes | no | width only | the layer is not measured: a wrong amount repeats the step, so the driver never reaches the results screen (60 questions); the route needs a way to finish a session before it can be measured.|
+| 20 | `percentage-flip` | 509 | yes | yes | done | |
+| 21 | `fraction-equivalence` | 485 | yes | yes | done | |
 | 22 | `seven-bridges` | 468 | no | no | exception | on its own width (todo GAME-WIDTH-SEVEN-BRIDGES) |
-| 23 | `trig-wars` | 437 | no | no | todo |  |
-| 24 | `d-by-dx-why` | 417 | no | yes | todo |  |
-| 25 | `formula-forge` | 401 | yes | no | todo |  |
-| 26 | `sums-in-disguise` | 400 | no | yes | todo |  |
-| 27 | `equatle` | 369 | no | yes | todo |  |
+| 23 | `trig-wars` | 437 | yes | no | width only | width taken (its battlefield grid was already 1100 px); the layer is not measured: the measure ran over 75 minutes without finishing; own PR with a lighter route.|
+| 24 | `d-by-dx-why` | 417 | no | yes | exception | already has its own wide design (a 1060 px column, 1240 px in a run) larger than the shared column; left on it, own PR.|
+| 25 | `formula-forge` | 401 | yes | yes | done | |
+| 26 | `sums-in-disguise` | 400 | yes | yes | done | |
+| 27 | `equatle` | 369 | yes | yes | done | |
 | 28 | `prisoners-dilemma` | 364 | yes | no | todo |  |
 | 29 | `surd-simplifier` | 342 | yes | yes | done |  |
 | 30 | `standard-form-blitz` | 328 | yes | no | todo |  |

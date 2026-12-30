@@ -173,6 +173,10 @@ MIGRATED = [
     "games/index-laws/index.html",
     "games/correlation-or-coincidence/index.html",
     "games/unit-converter/index.html",
+    # Contract BIG-SCREENS, batch 3 (30 Dec 2026).
+    "games/percentage-flip/index.html",
+    "games/fraction-equivalence/index.html",
+    "games/formula-forge/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -187,11 +191,11 @@ chart-interrogator complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
 eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
-factor-theorem fermi-lab force-resolver formula-forge formula-unlocked four-quadrant-explorer
-fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
+factor-theorem fermi-lab force-resolver formula-unlocked four-quadrant-explorer
+ given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
 how-many-parts i-dropped-my-ice-cream i-found-a-mark integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
-new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
+new-shapes normal-navigator partial-fractions-duel possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
 scale-factor-scaling screening-room seven-bridges shape-shifter simultaneous-solver
 spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft

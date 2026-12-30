@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -190,7 +190,7 @@ h1 {
   grid-template-columns: 1fr 230px 1fr;
   gap: 12px;
   margin-top: 12px;
-  width: 1100px;
+  width: var(--game-width, 1100px);
   max-width: 100%;
 }
 @media (max-width: 700px) {
