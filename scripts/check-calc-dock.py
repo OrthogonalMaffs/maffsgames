@@ -302,7 +302,10 @@ def selftest():
         # contract CALC-DOCK-ZOOM: screen px written as page px again, so the zoomed panel lands off the window
         ("MaffsCalc's screen-px conversion removed (%s)" % ZOOMED,
          lambda d: edit(d / "schools" / "assets" / "calculator.js", TO_PAGE, "function toPage(px) { return px; }"),
-         ZOOMED + " "),
+         # The plant breaks every scratch game that is on the layer (it is the zoomed panel that goes wrong), so as the
+         # layer reaches the other three (BIG-SCREENS, 30 Dec 2026: i-dropped-my-ice-cream first) they fail too: the
+         # plant is caught when all its failures are layer games, whichever those are today.
+         tuple(g + " " for g in (ZOOMED, WIDE, NARROW, OUTSIDE) if g == ZOOMED or on_layer(g))),
         ("a dock element removed (%s)" % NARROW,
          lambda d: edit(d / "games" / NARROW / "index.html", "{dock:document.getElementById('qcard')}", "{}"),
          NARROW + " "),
