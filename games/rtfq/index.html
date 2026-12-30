@@ -39,6 +39,29 @@ a.back-link:hover{color:var(--text)}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto}
 .menu-info{color:var(--text);font-size:.95rem;line-height:1.6}
 .menu-info p+p{margin-top:.6rem}
+/* The start picture (RTFQ-PICTURE): beside the opening text from 900px, the whole of it on screen; above the text
+   below that, never cropped, so the circled bits all show. */
+.intro{display:flex;flex-direction:column}
+.intro .start-art{order:-1;width:auto;object-fit:contain;margin:0 auto .6rem}
+@media (min-width:900px){.intro{display:grid;grid-template-columns:minmax(0,1fr) 48%;grid-template-areas:"text art" "text riddle";column-gap:1rem;align-items:center}
+  .intro-text{grid-area:text}.intro .riddle-block{grid-area:riddle;align-self:start;text-align:center}
+  .intro .start-art{grid-area:art;width:100%;height:auto;max-height:none;margin:0}}
+/* A short laptop screen: a smaller picture and tighter headings, so the first stage stays on the first screen. */
+@media (min-width:900px) and (max-height:700px){.intro{grid-template-columns:minmax(0,1fr) 40%}.intro .riddle-block .riddle{margin-top:.3rem}
+  body.accessible #menu .header{padding:0}body.accessible #menu .header .sub{margin:.1rem 0}
+  body.accessible #menu .panel{padding:.5rem .9rem;margin:.3rem auto}body.accessible #menu .mode-h{margin:.3rem 0 .2rem}
+  body.accessible #menu .menu-info p{line-height:1.7}}
+/* Where the picture would push the first stage off a phone's first screen (a short phone, or Aa), it goes below the stages. */
+@media (max-width:899px) and (max-height:700px){.menu-info{display:flex;flex-direction:column}.intro{display:contents}
+  .intro .start-art{order:1;align-self:center;margin:.6rem auto 0}}
+@media (max-width:899px){body.accessible .menu-info{display:flex;flex-direction:column}body.accessible .intro{display:contents}
+  body.accessible .intro .start-art{order:2;align-self:center;margin:.6rem auto 0}
+  body.accessible .intro-text{order:1;margin-top:.6rem}}
+/* Where the riddle and the first stage would not both fit (Aa, or a very short phone), the how-it-works text follows the
+   stages. */
+@media (max-width:899px) and (max-height:600px){.intro-text{order:1;margin-top:.6rem}.intro .start-art{order:2}}
+@media (max-width:420px){body.accessible #menu .panel{padding:.5rem .7rem;margin:.3rem auto}body.accessible #menu .mode-h{margin:.3rem 0 .2rem}
+  body.accessible #menu .header{padding:0}body.accessible #menu .header .sub{margin:.2rem 0}}
 .btn{min-height:44px;padding:.6rem 1.2rem;border-radius:10px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:.95rem;font-weight:600;cursor:pointer}
 .btn:hover:not(:disabled){background:var(--accent-dim)}
 .btn.solid{background:var(--accent);color:var(--on-accent)}
@@ -103,6 +126,9 @@ a.back-link:hover{color:var(--text)}
 .fb-work .w{font-size:1.05rem;text-align:center}
 .fb-cap{font-size:.8rem;color:var(--muted);text-align:center}
 .fb-next{display:flex;justify-content:center}
+/* Friday (RTFQ-FRIDAY): told apart from the teaching at a glance: smaller, italic, never a mark's green or red. */
+.friday{font-size:.8rem;font-style:italic;color:var(--muted);line-height:1.35;text-align:center;margin:.35rem 0}
+.riddle{margin-top:.6rem;font-size:.88rem}
 .feedback:empty{display:none}
 .results{text-align:center;padding:1rem 0}
 .results h2{font-size:1.35rem;margin-bottom:.3rem}
@@ -155,7 +181,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 -->
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="521" data-need-aa="555" data-pointer="none"></script>
+<link rel="stylesheet" href="/schools/assets/start-art.css">
+<script src="/schools/assets/large-screen.js" data-need="556" data-need-aa="755" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
@@ -163,8 +190,17 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   <div id="menu" class="screen active">
     <div class="header"><h1>RTFQ: Read The Full Question</h1><div class="sub" id="subtitle">The sum is rarely the hard part.</div><button class="a11y-toggle" id="a11yToggle" aria-label="Toggle dyslexia-friendly mode" title="Dyslexia-friendly mode">Aa</button></div>
     <div class="panel menu-info">
+      <div class="intro">
+      <div class="intro-text">
       <p>Marks are lost by answering a question that was not asked. Each stage is eight questions: no clock, no lives, no calculator. The last step of each one is to type the right answer.</p>
       <p>Every step you get right first time is a mark. When a step is wrong, you are told what was missed.</p>
+      </div>
+      <img class="start-art" src="/docs/art/covers/rtfq-600.webp" srcset="/docs/art/covers/rtfq-600.webp 600w, /docs/art/covers/rtfq.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="An exam paper of unreadable grey lines on a school desk, with red circles round a few bits and one bit circled again and again until the pen runs onto the desk." decoding="async">
+      <div class="riddle-block">
+        <p class="riddle" id="riddle">A man rides into town on Friday. He stays three nights, then leaves on Friday. How?</p>
+        <p class="friday" id="startLine"></p>
+      </div>
+      </div>
       <div class="mode-h">Stages</div>
       <div class="stages" id="stageList"></div>
     </div>
@@ -192,6 +228,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <h2 id="resTitle">Stage done</h2>
       <div class="final-score" id="resScore">0</div>
       <div class="stats" id="resStats"></div>
+      <p class="riddle">The horse is called Friday.</p>
+      <p class="friday" id="resLine"></p>
       <div class="res-btns">
         <button class="btn solid" id="nextStageBtn" type="button">Next stage</button>
         <button class="btn" id="againBtn" type="button">Play this stage again</button>
@@ -243,6 +281,51 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return minus(a);
   }
 
+  /* ---------- Friday (RTFQ-FRIDAY): a joke only after a step is marked, one a question at most ---------- */
+  var finished = false, said = {}, asked = false, preferred = null;
+  function hasFinished() { return finished || [1, 2, 3, 4].some(function (n) { return lsGet('rtfq_best_' + n) !== null; }); }
+  // In quotation marks with no name until a stage has been finished on this device, then signed.
+  function voice(key) { var t = G.LINES[key]; return hasFinished() ? t + ' \u2014 Friday' : '\u201c' + t + '\u201d'; }
+  // The lines that may follow the step just marked. Never one naming a word of the trap phrase.
+  function eligible(kind, ok) {
+    var out = ['gap'], text = unmark(Q.q);
+    function word(w) { var re = new RegExp('\\b' + w + '\\b', 'i'); return re.test(text) && !re.test(String(Q.trap || '')); }
+    if (si === 0) {
+      if (Q.stage === 3) {
+        if (Q.lines.join(' ').indexOf('=') >= 0) out.push('equals');
+        if (Q.wrong !== Q.lines.length - 1) out.push('lastline');
+      } else {
+        ['the', 'and', 'of'].forEach(function (w) { if (word(w)) out.push(w); });
+        if (/\.(\s|$|\])/.test(text)) out.push('stop');
+        if (text.indexOf('?') >= 0) out.push('qmark');
+      }
+    } else out = out.concat(ok ? ['right1', 'right2'] : ['wrong1', 'wrong2']);
+    if (/\b(solve|solutions?)\b/i.test(text) && text.indexOf('=') >= 0) out.push('zero');
+    if (hasFinished()) out.push('horse');
+    return out.filter(function (k) { return !said[k]; });
+  }
+  // Odd questions after step 1, even ones after the last step.
+  function joke(fb, kind, ok) {
+    if (si !== (qi % 2 ? 0 : 1) || asked) return;
+    var pool = eligible(kind, ok);
+    if (!pool.length) return;
+    var key = pool.indexOf(preferred) >= 0 ? preferred : pool[Math.floor(Math.random() * pool.length)];
+    var p = document.createElement('p'); p.className = 'friday'; p.dataset.line = key; p.textContent = voice(key);
+    var mount = fb.querySelector('.fb-next');
+    mount.parentNode.insertBefore(p, mount);
+    asked = true;
+    // Next stays where it is: a joke that would push it off the screen is left out.
+    var btn = mount.querySelector('button'), floor = window.innerHeight - 40;
+    if (btn && btn.getBoundingClientRect().bottom > floor) p.remove(); else said[key] = true;
+  }
+  function startScreen() {
+    var line = $('startLine');
+    line.textContent = voice('start');
+    line.hidden = false;
+    var first = document.querySelector('.stage-btn');
+    if ($('menu').classList.contains('active') && first.getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 40) line.hidden = true;
+  }
+
   /* ---------- play ---------- */
   var state = 'menu', stage = 1, deck = [], qi = 0, Q = null, si = 0, marks = 0, rightQ = 0, qOpen = false, qRight = true;
   var control = null;   // the typed step's reader: { read: fn -> {ok, slip, message} }
@@ -251,6 +334,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
     document.body.classList.toggle('playing', id === 'game');
     MaffsLock.screen($(id));
+    if (id === 'menu') startScreen();
   }
   (function () {
     var h = '';
@@ -265,7 +349,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     MaffsLock.newSession();
     stage = n;
     deck = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
-    qi = 0; marks = 0; rightQ = 0;
+    qi = 0; marks = 0; rightQ = 0; said = {};
     show('game');
     ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + n });
     nextQuestion();
@@ -279,7 +363,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function nextQuestion() {
     clearFeedback();
     if (qi >= deck.length) { finish(); return; }
-    Q = deck[qi++]; si = 0; qOpen = true; qRight = true;
+    Q = deck[qi++]; si = 0; qOpen = true; qRight = true; asked = false;
     hud();
     renderStem();
     renderStep();
@@ -494,6 +578,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     fb.innerHTML = '<div class="fb ' + (ok ? 'done' : 'wrong') + '">' + head(ok) + '<div class="fb-line' + (ok ? '' : ' slip') + '" data-help="reason">' + maths(line) + '</div>' +
       (full ? workBlock() : '') + '<div class="fb-next"></div></div>';
     MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance, floorMs: ok ? 600 : undefined });
+    joke(fb, kind, ok);
   }
   // One question_answered per question: correct is every step right first time.
   function closeQuestion(ok) {
@@ -518,6 +603,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('resTitle').textContent = 'Stage ' + stage + ' done: ' + STAGES[stage].name;
     $('resScore').textContent = marks;
     $('resStats').innerHTML = 'marks for steps right first time<br><b>' + rightQ + '</b> questions right first time out of <b>' + deck.length + '</b>' + (pb ? '<br>New personal best' : '');
+    finished = true;
+    $('resLine').textContent = voice(rightQ === deck.length ? 'resAll' : marks >= deck.length ? 'resHalf' : 'resUnder');
     $('nextStageBtn').hidden = stage >= LAST;
     $('nextStageBtn').dataset.stage = stage + 1;
     $('nextStageBtn').textContent = 'Stage ' + (stage + 1);
@@ -525,6 +612,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   });
 
   /* ---------- wiring ---------- */
+  startScreen();
+  window.addEventListener('load', startScreen);   // the picture and the fonts move the first stage button
+  if (document.fonts) document.fonts.ready.then(startScreen);
   $('stageList').addEventListener('click', function (e) { var b = e.target.closest('[data-stage]'); if (b) startStage(parseInt(b.dataset.stage, 10)); });
   $('nextStageBtn').addEventListener('click', function () { startStage(parseInt($('nextStageBtn').dataset.stage, 10)); });
   $('againBtn').addEventListener('click', function () { startStage(stage); });
@@ -533,7 +623,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     var KEY = 'mfg_accessible', btn = $('a11yToggle');
     function apply(on) { document.body.classList.toggle('accessible', on); btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
     apply(lsGet(KEY) === 'true');
-    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); });
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('accessible'); lsSet(KEY, String(on)); apply(on); startScreen(); if (document.fonts) document.fonts.ready.then(startScreen); });
   })();
 
   // What the right and a wrong entry look like, for scripts/verify-rtfq-game.py and the lock hint above.
@@ -553,9 +643,11 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       question: function () { return Q ? JSON.parse(JSON.stringify(Q)) : null; },
       step: function () { return Q ? stepKind() : null; },
       marks: function () { return marks; },
+      advance: function () { if (state !== 'marked') return false; advance(); return true; },
+      prefer: function (key) { preferred = key; },   // the verifier's: take this line wherever it may be said
       start: function (n) { startStage(n); },
       // Play one given item of the stage on screen (the verifier's own deck).
-      load: function (item) { MaffsLock.newSession(); stage = item.stage; deck = [item]; qi = 0; marks = 0; rightQ = 0; show('game'); nextQuestion(); },
+      load: function (item, second) { MaffsLock.newSession(); stage = item.stage; deck = second ? [item, item] : [item]; qi = second ? 1 : 0; marks = 0; rightQ = 0; said = {}; show('game'); nextQuestion(); },
       // From step 1, straight to the typed step (step 1 right, its Next pressed).
       toTyping: function () {
         if (state !== 'asking' || si !== 0) return;

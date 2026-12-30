@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-# ci-line: RTFQ game (four stages played through; typed answers marked by hand-written expectations: format never marked, empty second box prompted, pi, misread lines; two planted faults caught) |
-# ci-deps: games/rtfq/index.html schools/assets/rtfq-gen.js schools/assets/answer.js schools/assets/fraction-input.js schools/assets/firebase-leaderboard.js
+# ci-line: RTFQ game (four stages played through; typed answers marked by hand-written expectations: format never marked, empty second box prompted, pi, misread lines; Friday's lines checked over every item; three planted faults caught) |
+# ci-deps: scripts/verify-rtfq.py games/rtfq/index.html schools/assets/rtfq-gen.js schools/assets/answer.js schools/assets/fraction-input.js schools/assets/firebase-leaderboard.js
 """Plays games/rtfq/index.html (docs/history/contracts/2026-12-29-rtfq.md, PR 2). The bank itself is checked by verify-rtfq.py.
 
 The right answers typed here come from the item the page is showing; the expectations about HOW an entry is marked
 (an unsimplified fraction is not marked, one box of two is prompted, a decimal without pi is wrong) are written here.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bank_common as bc  # noqa: E402
+import importlib.util  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location('verify_rtfq', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify-rtfq.py'))
+_bank = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_bank)
+FRIDAY = _bank.FRIDAY                       # one copy of Jon's lines, with the bank's verifier
 
 URL = '/games/rtfq/index.html'
 PAGE = os.path.join(bc.ROOT, 'games', 'rtfq', 'index.html')
@@ -64,6 +71,101 @@ def right_values(q):
 FAKE_SDK = """window.firebase = { initializeApp: function () { return {}; }, app: function () { return {}; },
   database: function () { return { ref: function () { return { push: function () { return Promise.resolve(); },
     once: function () { return Promise.resolve({ val: function () { return null; } }); } }; } }; } };"""
+
+
+# Every item of the bank, answered right and wrong, as an odd and as an even question of a run, asking for each word
+# line in turn: what Friday says is read off the page after each step.
+SWEEP = """() => {
+  const out = [], look = (rec) => {
+    const fb = document.querySelector('#feedback'), f = [...fb.querySelectorAll('.friday')];
+    const after = sel => f.length && [...fb.querySelectorAll(sel)].every(e => e.compareDocumentPosition(f[0]) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const nxt = fb.querySelector('.fb-next');
+    out.push(Object.assign(rec, {n: f.length, text: f.length ? f[0].textContent : '', key: f.length ? f[0].dataset.line : '',
+      below: !!after('.fb-line, .fb-work') && !!(f[0].compareDocumentPosition(nxt) & Node.DOCUMENT_POSITION_FOLLOWING)}));
+  };
+  for (const s of [1, 2, 3, 4]) for (const item of RTFQ.gen.bank(s)) {
+    const q = JSON.parse(JSON.stringify(item).split('{N}').join('Sam').split('{S}').join('Alex'));
+    for (const want of ['the', 'and', 'of', null]) for (const second of [false, true]) for (const right of [true, false]) {
+      RTFQ.ui.prefer(want); RTFQ.ui.load(JSON.parse(JSON.stringify(q)), second);
+      const before = document.querySelectorAll('#game .friday').length;
+      for (let step = 0; step < 2; step++) {
+        RTFQ.ui.answer(right);
+        look({item: q, second, right, step, want, before});
+        if (step === 0) { MaffsNext.clear(document.querySelector('#feedback')); if (!RTFQ.ui.advance()) break; }
+      }
+    }
+  }
+  RTFQ.ui.prefer(null);
+  return out;
+}"""
+
+
+def friday_faults(rows):
+    """Rules 1 to 3 of RTFQ-FRIDAY, on what was shown."""
+    fails, shown, per_question = [], set(), {}
+    for i, r in enumerate(rows):
+        q, where = r['item'], '%s step %d' % (r['item']['key'], r['step'] + 1)
+        if r['before']:
+            fails.append('%s: a joke is on screen before any step is marked' % where)
+        if not r['n']:
+            continue
+        key, text = r['key'], re.sub(r'\s*\u2014 Friday$', '', r['text']).strip('\u201c\u201d')
+        if r['text'].startswith('\u201c'):
+            text = r['text'][1:-1]
+        shown.add(key)
+        stem = q['q'].replace('[[', '').replace(']]', '')
+        trap = str(q.get('trap') or '')
+        if r['n'] > 1 or r['step'] != (1 if r['second'] else 0):
+            fails.append('%s: %d jokes, or a joke on the wrong step of an %s question' % (where, r['n'], 'even' if r['second'] else 'odd'))
+        if not r['below']:
+            fails.append('%s: the joke is not below the reason and the working' % where)
+        if text != FRIDAY.get(key):
+            fails.append('%s: %r is not the approved line %r' % (where, text, key))
+        word = {'the': 'the', 'and': 'and', 'of': 'of'}.get(key)
+        if word:
+            has = lambda s: re.search(r'(?<![A-Za-z])%s(?![A-Za-z])' % word, s, re.I)
+            if r['step'] or q['stage'] == 3 or not has(stem) or has(trap):
+                fails.append('%s: %r said, with the word absent from the question or in its trap phrase %r' % (where, key, trap))
+        if key == 'stop' and not (r['step'] == 0 and q['stage'] != 3 and re.search(r'\.(\s|$)', stem)):
+            fails.append('%s: the full stop line without one' % where)
+        if key == 'qmark' and not (r['step'] == 0 and q['stage'] != 3 and '?' in stem):
+            fails.append('%s: the question mark line without one' % where)
+        if key == 'equals' and not (r['step'] == 0 and q['stage'] == 3 and '=' in ' '.join(q['lines'])):
+            fails.append('%s: the equals line without one' % where)
+        if key == 'lastline' and not (r['step'] == 0 and q['stage'] == 3 and q['wrong'] != len(q['lines']) - 1):
+            fails.append('%s: the last-line line when the wrong line is the last' % where)
+        if key == 'zero' and not ('=' in stem and re.search(r'solve|solution', stem, re.I)):
+            fails.append('%s: the multiply-by-zero line with no equation to solve' % where)
+        if (key.startswith('right') and not (r['step'] == 1 and r['right'])) or (key.startswith('wrong') and not (r['step'] == 1 and not r['right'])):
+            fails.append('%s: %r said after the wrong step or outcome' % (where, key))
+    return fails, shown
+
+
+def friday_run(pg):
+    """A run of four stages: no line twice in a stage, the start line quoted until one is finished and signed after."""
+    fails = []
+    start = pg.evaluate('document.querySelector("#startLine").textContent')
+    if start != '\u201c%s\u201d' % FRIDAY['start']:
+        fails.append('start line before any stage is finished: %r' % start)
+    for stage in (1, 2, 3, 4):
+        said = pg.evaluate("""(n) => { RTFQ.ui.start(n); const said = [];
+          for (let k = 0; k < 8; k++) for (let step = 0; step < 2; step++) {
+            RTFQ.ui.answer(k % 3 !== 0);
+            const f = document.querySelector('#feedback .friday'); if (f) said.push(f.dataset.line);
+            MaffsNext.clear(document.querySelector('#feedback')); RTFQ.ui.advance();
+          }
+          return said; }""", stage)
+        if len(said) != len(set(said)) or len(said) < 4:
+            fails.append('stage %d run: a line repeated, or fewer than four said: %s' % (stage, said))
+        res = pg.evaluate('({l: document.querySelector("#resLine").textContent, a: document.querySelector("#results .riddle").textContent})')
+        if res['a'] != 'The horse is called Friday.' or not res['l'].endswith('\u2014 Friday') or res['l'][:-9] not in [FRIDAY[k] for k in ('resAll', 'resHalf', 'resUnder')]:
+            fails.append('stage %d results: %s' % (stage, res))
+        pg.evaluate("document.querySelector('#mfg-initials-overlay .mfg-ini-skip') && document.querySelector('#mfg-initials-overlay .mfg-ini-skip').click()")
+    pg.evaluate("document.querySelector('#menuBtn').click()")
+    start = pg.evaluate('document.querySelector("#startLine").textContent')
+    if start != '%s \u2014 Friday' % FRIDAY['start']:
+        fails.append('start line after a stage is finished: %r' % start)
+    return fails
 
 
 def next_button(pg):
@@ -145,6 +247,14 @@ def check(page_edit=None, quick=False):
                 if bottom > high - 40 or wide > 0:     # 40px: the site footer
                     fails.append('stage %d step %d wrong: Next ends at %d of %d, sideways %d' % (stage, step, bottom, high, wide))
 
+            if quick != 'typed':
+                if not quick:
+                    fails.extend(friday_run(pg))
+                found, shown = friday_faults(pg.evaluate(SWEEP))
+                fails.extend(found[:8])
+                if not quick and set(FRIDAY) - {'start', 'resAll', 'resHalf', 'resUnder'} - shown:
+                    fails.append('lines never said over the whole bank: %s' % sorted(set(FRIDAY) - {'start', 'resAll', 'resHalf', 'resUnder'} - shown))
+
             for stage in (() if quick else (1, 2, 3, 4)):
                 # a whole stage, right all through, by the page's own controls
                 pg.evaluate('(n) => { window.__ev.length = 0; RTFQ.ui.start(n); }', stage)
@@ -200,6 +310,12 @@ def plant_marks_the_format(src):
     return src.replace(a, '')
 
 
+def plant_the_in_the_trap(src):
+    a = "return re.test(text) && !re.test(String(Q.trap || ''));"
+    assert src.count(a) == 1
+    return src.replace(a, 'return re.test(text);')
+
+
 def plant_pi_ignored(src):
     a = "if (r === 'correct' && !v.pi) r = 'wrong';"
     assert src.count(a) == 1
@@ -213,12 +329,14 @@ def main():
     if fails:
         print('verify-rtfq-game: %d failure(s)' % len(fails))
         return 1
-    missed = [p.__name__ for p in (plant_marks_the_format, plant_pi_ignored) if not check(p, quick=True)]
+    missed = [p.__name__ for p in (plant_marks_the_format, plant_pi_ignored) if not check(p, quick='typed')]
+    if not any('trap phrase' in f for f in check(plant_the_in_the_trap, quick=True)):
+        missed.append('plant_the_in_the_trap')
     for name in missed:
         print('  FAIL  plant not caught:', name)
     if missed:
         return 1
-    print('verify-rtfq-game: PASS. 4 stages played, 13 marking cases, 2 of 2 plants caught.')
+    print('verify-rtfq-game: PASS. 4 stages played, 13 marking cases, Friday over all 192 items, 3 of 3 plants caught.')
     return 0
 
 

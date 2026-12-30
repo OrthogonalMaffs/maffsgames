@@ -106,7 +106,39 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 - NUMBER-TOPUPS 4, growth-and-decay (30 Dec 2026)
 
 
-## RTFQ-PICTURE: Jon's picture on the start screen (lane: cloud; tier: Medium; next for cloud, after the item in progress; Project Claude, 30 Dec 2026)
+## RTFQ-PAPER: the student's working looks like a student's exam answer (lane: cloud; tier: Shared, for the 48 rewritten questions; first for cloud, before RTFQ-PICTURE and RTFQ-FRIDAY; Project Claude, 30 Dec 2026)
+
+Jon played Stage 3 (30 Dec, 09:47): "line 3 is not working, this is not a good question"; "why do the lines need numbers? why not just write the workings out like a student would"; "it should be written as if a student had submitted this as their answer". He approved the mock-up at 10:02: branch `art/rtfq-paper-mockup`, docs/art/mockups/rtfq-paper.png and .html. That branch is never merged: copy what is useful.
+
+Root cause: the generator writes Stage 3 as one expression simplified line by line, which is an answer book's layout, not a student's. So the slip can be the answer line itself (8 of 48: all negative-subtract and adding-bottoms items), some first lines only copy the question, and nobody writes "3 × (60 ÷ (2 + 3))".
+
+**The bank, Stage 3 (all 48 rewritten in rtfq-gen.js, same 12 mistakes, 4 of each)**
+1. Each line is one short thing a student would write: "2 + 3 = 5", "60 ÷ 2 = 30", "3 × 30 = 90". Equations keep one equation a line. No line only repeats the question, and there are no nested brackets in the working.
+2. Exactly one line holds the mistake. Every other line is correct in itself, or follows correctly from the line before.
+3. At least one line of working comes after the mistake, so change the question where it needs another step: "Work out 3 × (6 − 10 − 8)." gives 6 − 10 = −4, then **−4 − 8 = 4**, then 3 × 4 = 12, answer 12. Three to five lines. Over the four items of each mistake it is not always on the same line, and over the stage no position holds more than half.
+4. The final answer is a field of its own, written on the paper's answer line with its unit. It is not a line that can be tapped.
+5. The reason names this item's own numbers, then the rule: "−4 − 8 = −12, not 4. Taking away from a negative goes further below zero." Fault to fix here: hours-and-minutes 2, 3 and 4 explain 30 minutes when the question has 15, 45 and 12.
+6. No line of working ends in an ugly number a student would have stopped at (x = 37/3): choose numbers so the wrong answer looks believable.
+
+**The page, Stages 2, 3 and 4 (one shared paper block, not three)**
+- White exam paper: the printed question at the top, the student's working in handwriting on ruled lines, "Answer" with the dotted line at the bottom right. No line numbers, no boxes, no "line 3" in any wording. The paper is about as wide as the mock-up's (700 px at most), not the whole column.
+- Handwriting is Patrick Hand (Google Fonts), a clear print hand, never joined up, 1.5rem or more. In Aa it is the Aa font. The working is a picture of handwriting, so it is not KaTeX: fractions are stacked, minus signs are real ones, letters and digits cannot be confused (x and ×, 1 and 7). Say so in one line of canon 7.1.1. Printed maths outside the working stays KaTeX.
+- Stage 3 instruction: "Sam got this wrong. Tap the line where it goes wrong." Every line is a button, at least 44 px high and the full width of the ruling, with a visible hover and focus style, and nothing that hints which one.
+- After the tap a hand-drawn red circle goes round the line with the mistake. On a wrong tap the student's own line is marked too, a dashed grey ring with the words "You tapped this", so the two are told apart without colour. Today the student's own tap is not shown at all.
+- Step 2 keeps the paper on the screen, circled, with the answer box below it.
+- Stages 2 and 4 use the same paper for the student's working; nothing there is tapped, and their questions do not change.
+- A screen reader hears each line as its maths, and the circled one as "the mistake".
+
+**A calculator in Stage 4** (Jon, 30 Dec, 10:22: "higher questions are going to need a calculator"). The stage tests reading, not 21.5 × 11.5 by hand.
+- The game becomes `by stage` (canon 4.4), as take-a-walk and its-on-sale do it: Stages 1 to 3 "not allowed", Stage 4 "scientific", with the badges, the maffs-calc-stages map, the roster cell and the shared MaffsCalc beside Stage 4's answer box on step 2. The start screen's "no calculator" goes: the badges say it.
+- Stage 4's questions do not change. An answer the calculator gives in another form still gets the format message, unmarked: a decimal typed for "in terms of π" is the misreading that item is about, so it stays marked as that slip.
+- Stages 1 and 2 stay without one, so their six circle questions (`diameter`) must not need 3.14 × 9 × 9 by hand: each says "Use 3 as an estimate for π." in place of 3.14, with the answers, misread answers and working recomputed. The slip (the diameter used as the radius) is unchanged.
+- With the calculator open, the question, the answer box and Check are on the first screen at the four sizes below.
+
+Limits: apart from those six, Stages 1, 2 and 4's questions, all marks, scores, events and boards stay as they are. question_id: a rewritten item gets a new key.
+Done when: verify-rtfq.py recomputes every line and checks rules 1 to 4 and 6 on all 48, with a plant for a mistake on the last line and one for two wrong lines; verify-rtfq-game.py taps every line of all 48 and finds both marks; Next and the answer box are on the first screen at 390x844, 1366x650, 1190x1086 and 2545x1273, in Aa too. The PR body prints all 48 in full (question, lines, answer, right answer, reason) and waits for "#N approved": Project Claude reads them all.
+
+## RTFQ-PICTURE: Jon's picture on the start screen (lane: cloud; tier: Medium; straight after RTFQ-PAPER; Project Claude, 30 Dec 2026)
 
 What: Jon supplied the picture on 30 Dec 2026 (08:22): an exam paper on a school desk, bits of it circled in red, one bit far too many times. Both sizes and the covers.json entry are on branch `art/rtfq-cover` (e591cb3f). Bring that commit into the task branch, unchanged.
 - games/rtfq/index.html shows it on the start screen with the shared `start-art.css` and the same img markup as games/bigger-bit/index.html (600 and 1200 px files, width and height set). The alt text is the covers.json one.

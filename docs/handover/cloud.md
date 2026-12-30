@@ -72,6 +72,14 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 27 new questions from `scripts/gen-matrix-crunch.py` (fixed seed): existing shapes and contexts, each wrong option a named slip, prose in worked steps inside `\text{}`. The verifier now fails a section that asks the same matrix or system twice (the shared B3 rule does not see it: it passed a generated repeat). The B7 debt on the older steps (30 strings lose their spaces on screen) is untouched: LEDGER-B7-MATRIX-CRUNCH.
 
+## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
+
+Close-out, #1370 (NUMBER-TOPUPS 4, growth-and-decay): merged as 5f7af2851 by merge-pr.py --await-approval; main run 52733022067 green.
+
+Art from `art/rtfq-cover` (e591cb3f), unchanged; Jon's eighteen lines word for word in `rtfq-gen.js` (one copy for the checks, in `verify-rtfq.py`). Picture beside the text from 900px, the riddle under it; on a phone the how-it-works text follows the stages in Aa and on screens 600px tall or less. Measured: picture and Stage 1 on the first screen at 2545x1273, 1366x650, 1190x1086, and Stage 1 at 390x844, Aa too. The start line is dropped where it would push Stage 1 off (rule 5). Rule 3 is read as: after step 1 on odd questions, after the last step on even ones.
+
+**Before RTFQ is listed:** `apply-start-art.py --check` wants a cover immediately before the start-note mount, which this placement is not; a shared rule for a picture beside the text is owed (Bigger Bit wants the same, BIGGER-BIT-LAST 3).
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 4, growth-and-decay to 40 scenarios a level
 
 75 new scenarios from `scripts/gen-growth-and-decay.py`, each repeating a reviewed one whose words hold for any numbers; the verifier recomputes each answer from the printed model and prompt, and now reads a restated cooling model from the prompt itself instead of a per-item override. Tier Shared (bank review).
