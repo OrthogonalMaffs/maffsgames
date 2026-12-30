@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,7 +26,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--primary:#047857;--on-primary:#fffdfa;--accent:#92400e;--target:#be123c;--reset:#9d0922;--on-reset:#fffdfa;--current:#1d4ed8;--grid:#d8cba6;--violet:#6d28d9;--on-violet:#fffdfa;--navy:#1e3a5f;--on-navy:#fffdfa;--teal:#0f766e;--success:var(--correct)}
 body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:760px;width:100%;padding:.8rem}
+.container{width:100%;padding:.8rem}
 a.back-link{display:inline-block;margin:.5rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1rem 0 .5rem}
 .header h1{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -142,6 +142,7 @@ body.accessible p,body.accessible .question-text,body.accessible .statement-text
 <script src="../../schools/assets/stage-exit.js" data-confirm="second-tap" data-label="← Exit game" data-leave="exitGame"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/start-art.css">
+<script src="/schools/assets/large-screen.js" data-need="1111" data-need-aa="1209" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">

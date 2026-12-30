@@ -177,6 +177,12 @@ MIGRATED = [
     "games/percentage-flip/index.html",
     "games/fraction-equivalence/index.html",
     "games/formula-forge/index.html",
+    # Contract BIG-SCREENS, batch 4 (30 Dec 2026).
+    "games/standard-form-blitz/index.html",
+    "games/formula-unlocked/index.html",
+    "games/estimation-engine/index.html",
+    "games/prime-factorisation/index.html",
+    "games/graph-transformer/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -190,15 +196,15 @@ NOT_YET_SLUGS = """
 chart-interrogator complex-converter component-crusher constructions-lab
 coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
-eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
-factor-theorem fermi-lab force-resolver formula-unlocked four-quadrant-explorer
- given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
+eigenvector-engine equation-builder estimation-golf expectation-station expected-damage
+factor-theorem fermi-lab force-resolver four-quadrant-explorer
+given-that glorious-gantt gradient-hunter graph-sketcher growth-and-decay
 how-many-parts i-dropped-my-ice-cream i-found-a-mark integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
-new-shapes normal-navigator partial-fractions-duel possibly-maybe prime-factorisation
+new-shapes normal-navigator partial-fractions-duel possibly-maybe
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
 scale-factor-scaling screening-room seven-bridges shape-shifter simultaneous-solver
-spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
+spot-the-error spot-the-muppet squared-squirrel stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
 truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on
 word-problem-decoder wrong-on-the-internet
