@@ -19,12 +19,15 @@
 <script src="../../schools/assets/answer-count.js" defer></script>
 <script src="/schools/assets/fold.js" defer></script>
 <link rel="stylesheet" href="../../schools/assets/opendyslexic.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
 /* Theme: schools/assets/theme.css (canon §7.5), light row: the lowest tier served is KS3. The column is the shared game width
    (canon §7.5.10): this page sets no max-width of its own on .container. */
-:root{--accent:#8a3b12;--accent-dim:#f8ece4;--on-accent:#ffffff}
+:root{--accent:#8a3b12;--accent-dim:#f8ece4;--on-accent:#ffffff;
+  /* the answer paper: paper, its edge and rules, printed ink, blue biro, pencil grey, the marking pen */
+  --paper:#fffefb;--paper-edge:#cfc3a5;--paper-shade:#0002;--paper-rule:#c9d8ea;--paper-hover:#eaf1fb;--print:#1a1a1a;--biro:#1d3f8f;--pencil:#5a5a5a;--pencil-mark:#6b6b6b;--red-pen:#d0211c}
 *{margin:0;padding:0;box-sizing:border-box}
 body{padding-bottom:44px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .container{width:100%;padding:1rem}
@@ -88,24 +91,57 @@ a.back-link:hover{color:var(--text)}
 .work{display:flex;flex-direction:column;gap:.6rem;align-items:center;padding-top:.7rem}
 .work>*{max-width:100%}
 
+/* The student's paper (RTFQ-PAPER, Stages 2 to 4): the printed question, their handwriting on ruled lines, their answer
+   on the answer line. Stage 1 has no paper. The colours are paper, blue biro and a red marking pen. */
+#qarea{display:flex;flex-direction:column;gap:.5rem}
+.sheet{width:100%}
+.paper{order:1;max-width:700px;margin:0 auto;background:var(--paper);color:var(--print);border:1px solid var(--paper-edge);box-shadow:0 3px 10px var(--paper-shade);border-radius:3px;padding:.5rem .8rem}
+#stepNote{order:0}#work{order:2}#calcWrap{order:3}
+#qarea:not(.papered) .sheet{order:-1}
+.who{font-size:.74rem;color:var(--pencil);text-align:right;line-height:1.2}
+.paper .ask{text-align:left;font-size:1.02rem;margin-bottom:.2rem}
+.hand{font-family:'Patrick Hand',cursive;font-size:1.6rem;line-height:1.25;color:var(--biro);font-weight:400}
+body.accessible .hand{font-family:inherit;font-size:1.5rem}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 .12em;font-size:.85em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}.fr>span+span{padding:.05em .2em 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.line{display:flex;align-items:center;position:relative;width:100%;min-height:50px;padding:0 1.1rem;border:0;border-bottom:1px solid var(--paper-rule);background:none;font:inherit;text-align:left;color:inherit}
+button.line{cursor:pointer}
+button.line:hover:not(:disabled){background:var(--paper-hover)}
+button.line:focus-visible{outline:3px solid var(--biro);outline-offset:-3px}
+button.line:disabled{cursor:default;opacity:1}
+.paper.read .line{min-height:38px}
+.ink{position:relative;display:inline-block;white-space:nowrap}
+.circle{position:absolute;left:-16px;top:-4px;width:calc(100% + 32px);height:calc(100% + 8px);overflow:visible;pointer-events:none}
+.circle path{fill:none;stroke:var(--red-pen);stroke-width:3;stroke-linecap:round}
+.line.tapped .ink{outline:2px dashed var(--pencil-mark);outline-offset:3px;border-radius:999px}
+.tapped-note{margin-left:auto;padding-left:1.2rem;font-size:.72rem;color:var(--pencil)}
+.ans-line{display:flex;justify-content:flex-end;align-items:flex-end;gap:.5rem;margin-top:.15rem}
+.ans-line .lab{font-size:.9rem;font-weight:700;padding-bottom:.25rem}
+.ans-val{min-width:8rem;text-align:center;border-bottom:2px dotted var(--pencil-mark);padding:0 .4rem}
+#calcWrap{display:flex;justify-content:center}
+
+/* A marked step: what has done its job makes way for the reason and Next. */
+.qcard.marked .step-note,.qcard.marked .who,.qcard.marked #calcWrap{display:none}
+body.accessible .qcard.marked .choice:not(.answer){display:none}
+@media (max-height:700px){.qcard.marked .choice:not(.answer){display:none}}
+body.accessible .paper .ask{line-height:1.6;font-size:.92rem;letter-spacing:.07em}
+body.accessible .hand{letter-spacing:.03em;word-spacing:.08em}
+body.accessible .line{min-height:44px}body.accessible .paper.read .line{min-height:30px}
+@media (max-width:420px){body.accessible .hud-label,body.accessible .who{display:none}}
+@media (max-height:700px){body.accessible .qcard{padding:.4rem}body.accessible .qcard.marked .who{display:none}body.accessible .paper{padding:.25rem .8rem}}
+
 /* The question: tappable phrases sit inside the sentence, each a button at least 44px tall. */
 .ask.sentence{text-align:left;line-height:2.1}
 .ask.plain{line-height:1.5}
 .phrase{display:inline-flex;align-items:center;min-height:44px;margin:.1rem .05rem;padding:.1rem .45rem;border-radius:9px;border:2px dashed var(--accent);background:var(--accent-dim);color:var(--text);font:inherit;cursor:pointer;vertical-align:middle;text-align:left;line-height:1.25}
 .phrase:disabled{cursor:default}
 .phrase.answer{border-style:solid;border-width:3px}
-.student{border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);padding:.45rem .7rem;width:100%}
-.student-h{font-size:.78rem;font-weight:700;color:var(--muted)}
-.student .l{font-size:1.02rem;line-height:1.6;text-align:center}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;width:100%}
-.lines{display:flex;flex-direction:column;gap:.4rem;width:100%}
-.choice,.line{min-height:48px;padding:.35rem .6rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:1rem;cursor:pointer}
-.choice:hover:not(:disabled),.line:hover:not(:disabled){border-color:var(--accent)}
-.choice:disabled,.line:disabled{cursor:default;opacity:1;color:var(--text)}
-.choice.answer,.line.answer{border-width:3px;border-color:var(--text);font-weight:700}
-.line{display:flex;align-items:center;gap:.7rem;text-align:left}
-.line .n{flex:none;font-family:var(--font-num);font-weight:700;color:var(--muted)}
-.tag{font-size:.74rem;font-weight:700;margin-left:auto}
+.choice{min-height:48px;padding:.35rem .6rem;border-radius:10px;border:2px solid var(--border);background:var(--surface-alt);color:var(--text);font:inherit;font-size:1rem;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice:disabled{cursor:default;opacity:1;color:var(--text)}
+.choice.answer{border-width:3px;border-color:var(--text);font-weight:700}
 
 .entry{display:flex;align-items:flex-end;justify-content:center;gap:.6rem;flex-wrap:wrap;font-size:1.2rem;font-family:var(--font-num)}
 .entry label{display:flex;align-items:center;gap:.35rem}
@@ -137,14 +173,17 @@ a.back-link:hover{color:var(--text)}
 .stats b{color:var(--text)}
 
 /* Phone rule (canon §7.6.1): once a question is marked wrong, the controls that cannot be used go and the feedback takes their place. */
-.qcard.fb-open .work,.qcard.fb-open .step-note{display:none}
+.qcard.fb-open .work,.qcard.fb-open .step-note,.qcard.fb-open #calcWrap{display:none}
+.hud-badge{display:flex;justify-content:center;margin:0 0 .3rem}
 .qcard.fb-open .ask.sentence{line-height:1.5}
 @media (max-width:420px){
   .container{padding:.5rem}
   .qcard{padding:.5rem}
   .fb-line{font-size:.92rem}
+  .paper{padding:.35rem .5rem}.line{padding:0 .9rem}.hand{font-size:1.5rem}.paper .ask{font-size:.95rem}
 }
 @media (max-width:420px){.choices{grid-template-columns:1fr}}
+@media (max-height:700px){.line{min-height:44px}.paper.read .line{min-height:30px}.paper.read .hand{line-height:1.1}}
 @media (max-height:620px){.hud-label{display:none}.fb-line{font-size:.9rem}.ask{font-size:1rem}.ask.sentence{line-height:1.9}}
 body.accessible{letter-spacing:.12em;word-spacing:.16em}
 body.accessible .hud-label,body.accessible .hud-val{letter-spacing:0}
@@ -167,6 +206,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 <script src="../../schools/assets/fraction-input.js"></script>
 <script src="../../schools/assets/scroll.js"></script>
 <script src="../../schools/assets/keypad.js"></script>
+<script src="../../schools/assets/calculator.js"></script>
+<script type="application/json" id="maffs-calc-stages">{"stage-1": "not allowed", "stage-2": "not allowed", "stage-3": "not allowed", "stage-4": "scientific"}</script>
 <script src="../../schools/assets/rtfq-gen.js"></script>
 <script src="/schools/assets/site-nav.js" data-game-name="RTFQ: Read The Full Question"></script>
 <script src="../../schools/assets/stage-exit.js"></script>
@@ -192,7 +233,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     <div class="panel menu-info">
       <div class="intro">
       <div class="intro-text">
-      <p>Marks are lost by answering a question that was not asked. Each stage is eight questions: no clock, no lives, no calculator. The last step of each one is to type the right answer.</p>
+      <p>Marks are lost by answering a question that was not asked. Each stage is eight questions: no clock and no lives. The last step of each one is to type the right answer.</p>
       <p>Every step you get right first time is a mark. When a step is wrong, you are told what was missed.</p>
       </div>
       <img class="start-art" src="/docs/art/covers/rtfq-600.webp" srcset="/docs/art/covers/rtfq-600.webp 600w, /docs/art/covers/rtfq.webp 1200w" sizes="(max-width: 700px) 100vw, 600px" width="1200" height="630" alt="An exam paper of unreadable grey lines on a school desk, with red circles round a few bits and one bit circled again and again until the pen runs onto the desk." decoding="async">
@@ -202,7 +243,12 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       </div>
       </div>
       <div class="mode-h">Stages</div>
-      <div class="stages" id="stageList"></div>
+      <div class="stages" id="stageList">
+        <button class="stage-btn" type="button" data-stage="1"><span class="n">1</span><span><span class="t">Find the words</span> <span class="calc-badge" data-calc="not-allowed" data-stage="stage-1">Non-calculator</span><span class="d">Tap the words that change the answer, then work it out.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="2"><span class="n">2</span><span><span class="t">What did they do wrong?</span> <span class="calc-badge" data-calc="not-allowed" data-stage="stage-2">Non-calculator</span><span class="d">A student got it wrong. Say what they missed, then answer it properly.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="3"><span class="n">3</span><span><span class="t">Which line went wrong?</span> <span class="calc-badge" data-calc="not-allowed" data-stage="stage-3">Non-calculator</span><span class="d">Tap the line where a student’s answer goes wrong, then answer it properly.</span></span></button>
+        <button class="stage-btn" type="button" data-stage="4"><span class="n">4</span><span><span class="t">Higher</span> <span class="calc-badge" data-calc="scientific" data-stage="stage-4">Scientific calculator required</span><span class="d">Higher questions: spot what was missed, then answer.</span></span></button>
+      </div>
     </div>
     <div class="maffs-start-note" data-maffs-start-note></div>
   </div>
@@ -213,11 +259,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       <div class="hud-item"><div class="hud-label">Marks</div><div class="hud-val" id="hudMarks">0</div></div>
       <div class="hud-item"><div class="hud-label">Right first time</div><div class="hud-val" id="hudRight">0</div></div>
     </div>
+    <!-- The badge of the stage being played (canon §4.4, `by stage`): filled in when a stage starts. -->
+    <div class="hud-badge"><span class="calc-badge" id="calcBadge"></span></div>
     <div class="qcard" id="qcard">
       <div id="qarea">
-        <div class="ask" id="ask" aria-live="polite"></div>
+        <div class="sheet" id="sheet">
+          <div class="who" id="who" hidden></div>
+          <div class="ask" id="ask" aria-live="polite"></div>
+          <div id="script" hidden></div>
+        </div>
         <div class="step-note" id="stepNote"></div>
         <div class="work" id="work"></div>
+        <div id="calcWrap" hidden><div id="calc"></div></div>
       </div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
     </div>
@@ -252,14 +305,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var STAGES = {
-    1: { name: G.STAGES[0].name, blurb: 'Tap the words that change the answer, then work it out.' },
-    2: { name: G.STAGES[1].name, blurb: 'A student got it wrong. Say what they missed, then answer it properly.' },
-    3: { name: G.STAGES[2].name, blurb: 'Tap the first wrong line of the working, then answer it properly.' },
-    4: { name: G.STAGES[3].name, blurb: 'Higher questions: spot what was missed, then answer.' }
-  };
+  var STAGES = {};
+  G.STAGES.forEach(function (st, i) { STAGES[i + 1] = { name: st.name }; });
   var STEPS = { 1: ['tap', 'type'], 2: ['choose', 'type'], 3: ['line', 'type'], 4: ['choose', 'type'] };
-  var STEP_NOTE = { tap: 'Tap the words that change the answer.', choose: 'What did they miss?', line: 'Tap the first line that is wrong.', type: 'Now type the right answer.' };
+  var STEP_NOTE = { tap: 'Tap the words that change the answer.', choose: 'What did they miss?', line: 'Tap the line where it goes wrong.', type: 'Now type the right answer.' };
   var PROMPT_BOTH = 'There are two boxes: fill both.';
 
   /* ---------- text and maths ---------- */
@@ -328,7 +377,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
 
   /* ---------- play ---------- */
   var state = 'menu', stage = 1, deck = [], qi = 0, Q = null, si = 0, marks = 0, rightQ = 0, qOpen = false, qRight = true;
-  var control = null;   // the typed step's reader: { read: fn -> {ok, slip, message} }
+  var control = null, calc = null;   // the typed step's reader: { read: fn -> {ok, slip, message} }
 
   function show(id) {
     ['menu', 'game', 'results'].forEach(function (s) { $(s).classList.toggle('active', s === id); });
@@ -336,20 +385,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     MaffsLock.screen($(id));
     if (id === 'menu') startScreen();
   }
-  (function () {
-    var h = '';
-    for (var n = 1; n <= LAST; n++) {
-      h += '<button class="stage-btn" type="button" data-stage="' + n + '"><span class="n">' + n + '</span><span><span class="t">' + esc(STAGES[n].name) +
-        '</span><span class="d">' + esc(STAGES[n].blurb) + '</span></span></button>';
-    }
-    $('stageList').innerHTML = h;
-  })();
-
   function startStage(n) {
     MaffsLock.newSession();
     stage = n;
     deck = G.session(n, Math.floor(Math.random() * 4294967296), PER_ROUND);
     qi = 0; marks = 0; rightQ = 0; said = {};
+    var src = document.querySelector('.calc-badge[data-stage="stage-' + n + '"]'), badge = $('calcBadge');
+    badge.setAttribute('data-calc', src.getAttribute('data-calc'));
+    badge.textContent = src.textContent;
     show('game');
     ev('game_started', { game_slug: SLUG, level: level, mode: 'stage-' + n });
     nextQuestion();
@@ -358,7 +401,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   function clearFeedback() {
     if (window.MaffsNext) MaffsNext.clear($('feedback'));
     $('feedback').innerHTML = '';
-    $('qcard').classList.remove('fb-open');
+    $('qcard').classList.remove('fb-open', 'marked');
   }
   function nextQuestion() {
     clearFeedback();
@@ -366,6 +409,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     Q = deck[qi++]; si = 0; qOpen = true; qRight = true; asked = false;
     hud();
     renderStem();
+    renderPaper();
     renderStep();
   }
 
@@ -383,35 +427,86 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
   }
   function stepKind() { return STEPS[Q.stage][si]; }
 
-  function studentBlock() {
-    return '<div class="student"><div class="student-h">' + esc(Q.studentName) + '\u2019s working</div>' +
-      Q.student.map(function (l) { return '<div class="l">' + maths(l) + '</div>'; }).join('') + '</div>';
+  /* ---------- the student's paper (RTFQ-PAPER): handwriting, not KaTeX (canon §7.1.1) ---------- */
+  function hand(l) {
+    return esc(l).replace(/(\d+)\/(\d+)/g, '<span class="fr"><span>$1</span><span>$2</span></span>');
   }
-  function linesBlock(tappable) {
-    return '<div class="lines" role="group" aria-label="' + esc(Q.studentName) + '\u2019s working, line by line">' + Q.lines.map(function (l, i) {
-      var tag = tappable ? 'button type="button"' : 'div';
-      var right = !tappable && i === Q.wrong;
-      return '<' + tag + ' class="line' + (right ? ' answer' : '') + '" data-val="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + maths(l) + '</span>' +
-        (right ? '<span class="tag">first wrong line</span>' : '') + '</' + (tappable ? 'button' : 'div') + '>';
-    }).join('') + '</div>';
+  // What a screen reader says for a line.
+  function spoken(l) {
+    return String(l).replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/²/g, ' squared').replace(/\s?\u2212/g, ' minus ')
+      .replace(/×/g, 'times').replace(/÷/g, 'divided by').replace(/\s+/g, ' ').trim();
+  }
+  function written(l) { return '<span class="ink"><span class="hand" aria-hidden="true">' + hand(l) + '</span></span><span class="vh">' + esc(spoken(l)) + '</span>'; }
+  // The answer the student put on the answer line, with its unit.
+  function theirAnswer() {
+    var m = [].concat(Q.misread);
+    if (Q.stage === 3) {
+      var v = minus(m[0]);
+      return Q.unit === '£' ? '£' + v : v + (Q.unit === '°' || !Q.unit ? Q.unit : ' ' + Q.unit);
+    }
+    if (Q.kind === 'roots' || Q.kind === 'point') return m.map(function (v) { return 'x = ' + minus(v); }).join(' and ');
+    return (Q.kind === 'money' ? '£' : '') + minus(m[0]);
+  }
+  function lineHtml(l, i, tappable) {
+    var tag = tappable ? 'button' : 'div';
+    return '<' + tag + (tappable ? ' type="button"' : '') + ' class="line" data-val="' + i + '">' + written(l) + '</' + tag + '>';
+  }
+  function renderPaper() {
+    var paper = Q.stage > 1, el = $('script');
+    $('sheet').className = 'sheet' + (paper ? ' paper' : '');
+    $('qarea').classList.toggle('papered', paper);
+    $('who').hidden = !paper; el.hidden = !paper;
+    el.innerHTML = '';
+    if (!paper) return;
+    $('who').textContent = 'Name: ' + Q.studentName;
+    var tappable = Q.stage === 3;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', Q.studentName + '\u2019s working');
+    el.innerHTML = (tappable ? Q.lines : Q.student).map(function (l, i) { return lineHtml(l, i, tappable); }).join('') +
+      '<div class="ans-line"><span class="lab">Answer</span><span class="ans-val"><span class="hand" aria-hidden="true">' + hand(theirAnswer()) +
+      '</span><span class="vh">' + esc(spoken(theirAnswer())) + '</span></span></div>';
+    Array.prototype.forEach.call(el.querySelectorAll('button.line'), function (b) { b.addEventListener('click', function () { submitPick(b.dataset.val); }); });
+    if (!tappable) $('sheet').classList.add('read');
+  }
+  // The red circle round the wrong line, and a grey ring round the student's tap where that was another line.
+  function circleLine(tapped) {
+    Array.prototype.forEach.call($('script').querySelectorAll('.line'), function (b) {
+      var ink = b.querySelector('.ink');
+      if (b.dataset.val === String(Q.wrong)) {
+        b.classList.add('answer');
+        ink.insertAdjacentHTML('beforeend', '<svg class="circle" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path vector-effect="non-scaling-stroke" d="M30 12C80 -2 190 2 194 28C198 56 60 62 18 48C-10 36 14 8 92 4C150 2 186 10 190 22"/></svg>');
+        b.insertAdjacentHTML('beforeend', '<span class="vh">, the mistake</span>');
+      } else if (b.dataset.val === tapped) {
+        b.classList.add('tapped');
+        b.insertAdjacentHTML('beforeend', '<span class="tapped-note">You tapped this</span>');
+      }
+    });
+    $('sheet').classList.add('read');
+  }
+  // Stage 4 works with a scientific calculator, beside the box where the answer is typed.
+  function calculator(on) {
+    if (on && !calc && window.MaffsCalc) calc = MaffsCalc.mount($('calc'), { keys: 'scientific', dock: $('qcard') });
+    $('calcWrap').hidden = !on;
   }
 
   function renderStep() {
     var kind = stepKind(), work = $('work');
     control = null;
     work.innerHTML = '';
-    $('stepNote').textContent = 'Step ' + (si + 1) + ' of 2: ' + STEP_NOTE[kind];
-    if (Q.stage === 2 || Q.stage === 4) work.insertAdjacentHTML('beforeend', studentBlock());
+    $('stepNote').textContent = kind === 'line' ? Q.studentName + ' got this wrong. Tap the line where it goes wrong.' : 'Step ' + (si + 1) + ' of 2: ' + STEP_NOTE[kind];
+    calculator(Q.stage === 4 && kind === 'type');
     if (kind === 'choose') {
       work.insertAdjacentHTML('beforeend', '<div class="choices" role="group" aria-label="What did they miss?">' + Q.choices.map(function (c) {
         return '<button type="button" class="choice" data-val="' + esc(c) + '">' + maths(c) + '</button>';
       }).join('') + '</div>');
       Array.prototype.forEach.call(work.querySelectorAll('.choice'), function (b) { b.addEventListener('click', function () { submitPick(b.dataset.val); }); });
-    } else if (kind === 'line') {
-      work.insertAdjacentHTML('beforeend', linesBlock(true));
-      Array.prototype.forEach.call(work.querySelectorAll('.line'), function (b) { b.addEventListener('click', function () { submitPick(b.dataset.val); }); });
     } else if (kind === 'type') {
-      if (Q.stage === 3) work.insertAdjacentHTML('beforeend', linesBlock(false));
+      // the circled paper stays; its lines stop being buttons
+      Array.prototype.forEach.call($('script').querySelectorAll('button.line'), function (b) {
+        var d = document.createElement('div'); d.className = b.className; d.dataset.val = b.dataset.val; d.innerHTML = b.innerHTML;
+        b.parentNode.replaceChild(d, b);
+      });
       control = typedControl(work);
     }
     state = 'asking';
@@ -532,23 +627,24 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     return '<div class="fb-head" data-mark="' + (ok ? 'right' : 'wrong') + '"><span class="mark" aria-hidden="true">' + (ok ? '\u2713' : '\u2717') + '</span>' + (ok ? 'Right' : 'Not quite') + '</div>';
   }
   function reasonFor(kind) {
-    if (Q.stage === 3) return kind === 'line' ? Q.says : 'That line should read ' + Q.fix + '.';
+    if (Q.stage === 3) return kind === 'line' ? Q.says : 'The circled line should read ' + Q.fix + '.';
     return kind === 'type' ? Q.working[Q.working.length - 1] : Q.why;
   }
   function slipFor(kind, v) {
     if (kind === 'tap' || kind === 'choose') return 'The words that change the answer are \u201c' + Q.trap + '\u201d. ' + Q.why;
-    if (kind === 'line') return 'Line ' + (Q.wrong + 1) + ' is the first wrong one. ' + Q.says;
+    if (kind === 'line') return 'The mistake is circled in red. ' + Q.says;
     if (Q.stage !== 3 && isMisread(v)) return Q.says;
     return 'The answer is ' + answerText(Q) + '.';
   }
   function workBlock() {
-    var lines = Q.stage === 3 ? ['Line ' + (Q.wrong + 1) + ' should read ' + Q.fix, 'Answer: ' + answerText(Q)] : Q.working.concat('Answer: ' + answerText(Q));
+    var lines = (Q.stage === 3 ? Q.right : Q.working).concat('Answer: ' + answerText(Q));
     return '<div class="fb-work">' + lines.map(function (l) { return '<div class="w">' + maths(l) + '</div>'; }).join('') + '</div>';
   }
   // Show which pick was the right one, on the question itself.
-  function markPick() {
+  function markPick(tapped) {
+    if (stepKind() === 'line') { circleLine(tapped); return; }
     var el = stepKind() === 'tap' ? $('ask') : $('work');
-    var want = stepKind() === 'line' ? String(Q.wrong) : Q.trap;
+    var want = Q.trap;
     Array.prototype.forEach.call(el.querySelectorAll('[data-val]'), function (b) { if (b.dataset.val === want) b.classList.add('answer'); });
   }
 
@@ -556,7 +652,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (state !== 'asking') return;
     var kind = stepKind(), ok = val === (kind === 'line' ? String(Q.wrong) : Q.trap);
     if (!MaffsLock.lock($('qarea'))) return;
-    mark(kind, ok, null);
+    mark(kind, ok, null, val);
   }
   function submitTyped() {
     var v = control.read(), r = judgeTyped(v);
@@ -564,13 +660,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (!MaffsLock.lock($('qarea'))) return;
     mark('type', r.mark === 'right', v);
   }
-  function mark(kind, ok, v) {
+  function mark(kind, ok, v, tapped) {
     var fb = $('feedback'), last = si === 1;
     state = 'marked';
+    $('qcard').classList.add('marked');
     if (ok) marks++; else qRight = false;
     if (ok && last && qRight) rightQ++;
     hud();
-    if (kind !== 'type') markPick();
+    if (kind !== 'type') markPick(tapped);
     if (last) closeQuestion(qRight);
     var line = ok ? reasonFor(kind) : slipFor(kind, v);
     var full = !ok && last;
