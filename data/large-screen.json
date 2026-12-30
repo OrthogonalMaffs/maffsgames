@@ -6813,6 +6813,409 @@
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
    }
+  },
+  "games/probability-paradox/index.html": {
+   "need": 948,
+   "need_aa": 1129,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse",
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 480,
+    "answers": 480,
+    "wrong_answers": 480,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 6,
+     "seed": 1,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 480,
+     "answers": 480,
+     "wrong_answers": 480,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 2,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/matrix-crunch/index.html": {
+   "need": 701,
+   "need_aa": 736,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     700.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "further",
+     "level4"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 1,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "further",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 1,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "further",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/better-value/index.html": {
+   "need": 1130,
+   "need_aa": 1461,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "ge",
+     601.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     480.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse",
+     "core"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 480,
+    "answers": 480,
+    "wrong_answers": 480,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 8,
+     "seed": 3,
+     "window": [
+      1280,
+      801
+     ],
+     "level": "core",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 480,
+     "answers": 480,
+     "wrong_answers": 480,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 8,
+      "seed": 3,
+      "window": [
+       1280,
+       801
+      ],
+      "level": "core",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
+  },
+  "games/coordinate-geometry-dash/index.html": {
+   "need": 1266,
+   "need_aa": 1276,
+   "thresholds": [
+    [
+     "height",
+     "le",
+     600.0
+    ],
+    [
+     "height",
+     "le",
+     800.0
+    ],
+    [
+     "width",
+     "le",
+     360.0
+    ],
+    [
+     "width",
+     "le",
+     420.0
+    ],
+    [
+     "width",
+     "le",
+     600.0
+    ],
+    [
+     "width",
+     "le",
+     809.0
+    ]
+   ],
+   "measured": {
+    "how": "the page's lock-hint",
+    "widths": [
+     1280,
+     1366,
+     1920,
+     2560
+    ],
+    "heights": [
+     720,
+     801
+    ],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "levels": [
+     "gcse",
+     "alevel"
+    ],
+    "starts": [
+     null
+    ],
+    "variants": [],
+    "sessions": 48,
+    "questions": 960,
+    "answers": 960,
+    "wrong_answers": 960,
+    "tallest": {
+     "what": "Next after an answer",
+     "question": 7,
+     "seed": 2,
+     "window": [
+      1280,
+      720
+     ],
+     "level": "gcse",
+     "variant": null,
+     "start": null
+    },
+    "aa": {
+     "sessions": 48,
+     "questions": 960,
+     "answers": 960,
+     "wrong_answers": 960,
+     "tallest": {
+      "what": "Next after an answer",
+      "question": 7,
+      "seed": 2,
+      "window": [
+       1280,
+       720
+      ],
+      "level": "gcse",
+      "variant": null,
+      "start": null
+     },
+     "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
+    }
+   }
   }
  }
 }
