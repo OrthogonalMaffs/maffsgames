@@ -38,18 +38,18 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 25 | `formula-forge` | 401 | yes | yes | done | |
 | 26 | `sums-in-disguise` | 400 | yes | yes | done | |
 | 27 | `equatle` | 369 | yes | yes | done | |
-| 28 | `prisoners-dilemma` | 364 | yes | no | todo |  |
+| 28 | `prisoners-dilemma` | 364 | yes | no | width only | the layer is not measured: the measure ran over 40 minutes without finishing; own PR with a lighter route.|
 | 29 | `surd-simplifier` | 342 | yes | yes | done |  |
-| 30 | `standard-form-blitz` | 328 | yes | no | todo |  |
-| 31 | `i-found-a-mark` | 255 | yes | no | todo |  |
+| 30 | `standard-form-blitz` | 328 | yes | yes | done | |
+| 31 | `i-found-a-mark` | 255 | yes | no | width only | the layer is not measured: some questions show no answer controls to the driver (11 of 12 sessions end early), so a route is needed first.|
 | 32 | `core-maths-paper1` | 244 | yes | yes | done |  |
-| 33 | `formula-unlocked` | 220 | yes | no | todo |  |
+| 33 | `formula-unlocked` | 220 | yes | yes | done | |
 | 34 | `given-that` | 219 | no | no | exception | its tree labels are SVG text scaling with the column and its short-laptop screen is 1200 px (GAME-WIDTH, Project Claude: no page-level override of the token; labels stay 11 px or more, measured at 1366x768 and 1280x720, normal and Aa) |
-| 35 | `higher-power` | 211 | no | yes | todo |  |
+| 35 | `higher-power` | 211 | no | yes | exception | sizes its own column from its pairs grid (--pairs-wide); left on it, own PR.|
 | 36 | `decimal-detective` | 209 | yes | held | held | reads the pointer (8 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
-| 37 | `estimation-engine` | 199 | yes | no | todo |  |
-| 38 | `graph-transformer` | 198 | no | no | todo |  |
-| 39 | `prime-factorisation` | 179 | yes | no | todo |  |
+| 37 | `estimation-engine` | 199 | yes | yes | done | |
+| 38 | `graph-transformer` | 198 | yes | yes | done | |
+| 39 | `prime-factorisation` | 179 | yes | yes | done | |
 | 40 | `integration-duel` | 169 | yes | no | todo |  |
 | 41 | `terrible-advice` | 169 | yes | no | todo |  |
 | 42 | `linear-equation-solver` | 166 | yes | no | todo |  |
