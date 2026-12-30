@@ -7,6 +7,10 @@ unchanged, so a citation such as §1.10 resolves here. Newest moves at the top o
 
 | LEDGER-B4-COMPONENT-CRUSHER | **B4 ledger debt, `component-crusher`: 3 levels below the 40-question minimum** (gcse 15, alevel 15, level4 15). | cloud lane |
 
+## Moved by NUMBER-TOPUPS (eigenvalue-extractor), 30 Dec 2026
+
+| LEDGER-B4-EIGENVALUE-EXTRACTOR | **B4 ledger debt, `eigenvalue-extractor`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
+
 ## Moved by NUMBER-TOPUPS (force-resolver), 29 Dec 2026
 
 | LEDGER-B4-FORCE-RESOLVER | **B4 ledger debt, `force-resolver`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
