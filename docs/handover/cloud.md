@@ -70,6 +70,11 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
 
+## 2026-12-30 (cloud): NUMBER-TOPUPS, Eigenvalue Extractor reaches 40 a level
+
+15 new questions from `scripts/gen-eigenvalue-extractor.py` (fixed seed). After a wrong answer Next sat below a 320px phone's fold on many items; the page now adopts the shared fold components (fold.css, fold.js), and all fit, normal and Aa.
+Close-out: #1374 (Matrix Crunch) merged as 50b4b64 (approved at b241d184c4), main run 52815159741 green. #1373 (RTFQ-PAPER) merged as adbe725 (approved at ddef0142ae), main run 52782103674 green.
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS, Matrix Crunch reaches 40 a level
 
 27 new questions from `scripts/gen-matrix-crunch.py` (fixed seed): existing shapes and contexts, each wrong option a named slip, prose in worked steps inside `\text{}`. The verifier now fails a section that asks the same matrix or system twice (the shared B3 rule does not see it: it passed a generated repeat). The B7 debt on the older steps (30 strings lose their spaces on screen) is untouched: LEDGER-B7-MATRIX-CRUNCH.
