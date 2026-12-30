@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-30 (cloud): RTFQ-PICTURE, Jon's start picture
+
+Art from `art/rtfq-cover` (e591cb3f), unchanged. Beside the opening text from 900px; above it on a phone, below the stages on a phone 700px tall or less and in Aa. Measured: picture and Stage 1 on the first screen at 2545x1273, 1366x650, 1190x1086 (Aa too); Stage 1 on it at 390x844 (Aa too). At 320x568 Stage 1 ends 7px under the fold, with or without the picture.
+
+**Before RTFQ is listed:** `apply-start-art.py --check` wants a cover immediately before the start-note mount, which this placement is not; a shared rule for a picture beside the text is owed (Bigger Bit wants the same, BIGGER-BIT-LAST 3).
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 3, component-crusher to 40 scenarios a level
 
 75 new scenarios from `scripts/gen-component-crusher.py`, each repeating a reviewed one with new numbers; the verifier finds the reviewed one by its title and recomputes every key from what is shown. Tier Shared (bank review). After its first Gate (05:30 review): generated items carry `gen:true` and `gen-six-ps.py` skips them (packs unchanged); no arrow is drawn twice under one title; a short-phone layout (all 283 sub-questions end above the fold at 320, 375, 390, both modes; Aa 320 by the start-above rule). Phone-fit had passed while many reviewed items were below the fold: it measures one seeded question (todo PHONE-FIT-WORST-CASE).
