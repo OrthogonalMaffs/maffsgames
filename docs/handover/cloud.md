@@ -70,7 +70,9 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-30 (cloud): FEEDBACK-TEACHES batch 4, part: given-that and higher-power
 
-SR-36. Given That: a right Phase 1 answer shows the item's own verified working (the step moves on after 3 s, was 1.2 s); the expected-frequency round waits on Next after a right answer. Higher Power (Higher or Lower): every call gives the two values and which way they compare, then waits on Next; the run is recorded at the wrong call, so leaving before "See results" still counts it. Both verifiers check this, with plants. Still to do from rank order: i-found-a-mark, wrong-on-the-internet (and the ones set aside for their own PRs: tax-theft, trig-wars, standard-form-blitz, quadratic-factoriser, its-just-base-60-bruv). Pairs mode in Higher Power is unchanged.
+SR-36. Given That: a right Phase 1 answer shows the item's own verified working (the step moves on after 3 s, was 1.2 s); the expected-frequency round waits on Next after a right answer. Higher Power (Higher or Lower): every call gives the two values and which way they compare, then waits on Next; the run is recorded at the wrong call, so leaving before "See results" still counts it. Both verifiers check this, with plants. I Found a Mark is in too: a right tap says what the step gives, with a verifier check and plant.
+Wrong on the Internet needs a ruling first: it gives a wrong try nothing but "try again", and showing the answer there would end the retry and change its scoring.
+Still to do from rank order: wrong-on-the-internet (and the ones set aside for their own PRs: tax-theft, trig-wars, standard-form-blitz, quadratic-factoriser, its-just-base-60-bruv). Pairs mode in Higher Power is unchanged.
 
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 
