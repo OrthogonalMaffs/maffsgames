@@ -6,6 +6,62 @@ and the last three entries; older entries move here, newest first, unchanged.
 
 ## Moved 2026-12-30 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
+## 2026-12-29 (cloud): ITS-ALL-GREEK PR 2, the /greek-letters/ page
+
+PR 1 close-out: #1356 squash-merged as de42257 on green (Medium); main's check-site run 52601395207 green.
+
+Acted on Project Claude's 20:30 answers: light theme kept; A-Level's pressure questions now worked at g = 9.8 (SR-37), held in their own block of the page. `greek-letters` added to ci-deps KNOWN_TOP (the first Gate failed on it). Static page from `tools/its-all-greek-to-me/glossary.py`, 54 formulas held to the verifier's own list, linked both ways; classified as a site section in check-publish-scope.py; not in the sitemap or menus. When merged: move the contract to docs/history/contracts/ and remove the ITS-ALL-GREEK section of next.md.
+
+## 2026-12-29 (cloud): ITS-ALL-GREEK PR 1, It's All Greek to Me, unlisted
+
+The game, its bank generator and verifier. Built light, not dark: canon §7.5 and theme.css retired the dark palette (11 Dec 2026), so the spec's "Dark theme" line was not followed (noted in decisions.md). Next: PR 2, the /greek-letters/ page and the links from the letter panels, then the ready line in decisions.md.
+
+## 2026-12-29 (cloud): TASK ICE-CREAM-GCSE: I Dropped My Ice Cream stages 5-8
+
+GCSE gains cylinders, sectors, spheres and hemispheres, and the whole ice cream (48 items from `tools/i-dropped-my-ice-cream/bank.py`; the spec's worked values come out). Level 3 and stages 1-4 unchanged; unlisted, so no /updates/ line. No Firebase rules change (its board keys are the shape already allowed); four labels added in `firebase-leaderboard.js`. Next: Jon plays it.
+
+Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site run 52576435418 green.
+
+## 2026-12-29 (cloud): TASK RTFQ PR 2, the game (unlisted)
+
+- #1352 (GATE-CHECKOUT-TIMEOUT): merged, squash 8c0f6f1, under "#1352 approved"; main run 52536335371 GREEN.
+- `games/rtfq/`: four stages from PR 1's bank, two steps a question, one question_answered each; `scripts/verify-rtfq-game.py` plays it.
+- Project Claude's two wording fixes from the #1347 review are in the bank (a fall asks for the decrease; a working ends on the answer as stored), each checked and planted; its MERGE-TURN line is deleted.
+- Choices the spec left open: after a wrong step 1 the right words or line are shown and the working waits for step 2 (it gives the answer away); no worked example (the spec asks for none); "in terms of π" has a π key beside the box, so leaving π out stays a mistake that can be made.
+- Merged: #1353 squash 87ec580 under "#1353 approved" (16:30), approval carried to the merge-in head; main run 52569150625. The spec is now `docs/history/contracts/2026-12-29-rtfq.md`.
+- Next: Jon plays it (todo RTFQ-LIST).
+
+## 2026-12-29 (cloud): TASK GATE-CHECKOUT-TIMEOUT; #1349 and RTFQ PR 1 closed
+
+- #1349 (Free Daily Pizza verifier, main red): merged, squash 0c5ce27, under Jon's override of 29 Dec; main run 52509466891 GREEN.
+- RTFQ PR 1: Merged: #1347, squash 63636a6, by merge-pr.py under "#1347 approved". Main run 52517767299: a checkout took 18 minutes and Tiers 1 + 2 shard 4/4 hit its limit; re-run once (NIGHT-FLAKE).
+- GATE-CHECKOUT-TIMEOUT: Shared (Gate files). Waits for "#N approved".
+- Next: RTFQ PR 2 (built, local), then FEEDBACK-TEACHES batch 3.
+
+Also: after a wrong answer Next sat below a 320px phone's fold on 79 of 80 items; the page now uses the shared fold components, and all 80 fit, normal and Aa.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-29 (cloud): TASK Free Daily Pizza's right-answer plant, main red (run 52494098072)
+
+- Not a flake (re-run once, same failure). `needs_bank()` listed the units that load the bank and left out the "right" plant #1339 added; it passed while another unit in its shard loaded the bank, and failed once a repack dealt it a shard alone. A shard without the static unit now always loads the bank; the list is gone. All three shards pass.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-29 (cloud): TASK RTFQ PR 1 (the bank); SCREEN-READER batch 12 closed
+
+- SCREEN-READER batch 12: Merged: #1345, squash 7ed467a, by merge-pr.py, 29 Dec 2026. Screen-reader work now waits for January (CLOUD ORDER).
+- RTFQ PR 1: `schools/assets/rtfq-gen.js` (192 items) and `scripts/verify-rtfq.py`. Shared: waits for "#N approved" and for MERGE-TURN to clear.
+- GATE-CHECKOUT-TIMEOUT: built and held in the local branch `local/checkout-pr` (bddbc43). #1346 was opened before MERGE-TURN was read, and is closed unmerged; it goes up again once #1343 is in.
+
+## 2026-12-29 (cloud): TASK BOOLEAN-BLITZ-LENGTH closed; SCREEN-READER batch 12
+
+- BOOLEAN-BLITZ-LENGTH: Merged: #1344, squash 714f902, by merge-pr.py, 29 Dec 2026, under "#1344 approved". One checkout stall on the way, re-run by merge-pr.py. Main run on 714f902 pending when this was written.
+- SCREEN-READER batch 12: dimension-checker, coordinate-geometry-dash, bearing-blitz, equatle, the-perfect-prank announce through MaffsSay; 16 pages left on the warn list.
+- Next: GATE-CHECKOUT-TIMEOUT (built in a local branch, goes up when this merges).
+
+## Moved 2026-12-30 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
 ## 2026-12-29 (cloud): TASK RTFQ PR 2, the game (unlisted)
 
 - #1352 (GATE-CHECKOUT-TIMEOUT): merged, squash 8c0f6f1, under "#1352 approved"; main run 52536335371 GREEN.

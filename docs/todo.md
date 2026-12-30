@@ -275,7 +275,6 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-CORE-MATHS-PAPER2C | **B4 ledger debt, `core-maths-paper2c`: 1 level below the 40-question minimum** (core 36). | cloud lane |
 | LEDGER-B4-CURLING-FRICTION | **B4 ledger debt, `curling-friction`: 1 level below the 40-question minimum** (level4 20). | cloud lane |
 | LEDGER-B4-DIMENSION-CHECKER | **B4 ledger debt, `dimension-checker`: 1 level below the 40-question minimum** (level4 28). | cloud lane |
-| LEDGER-B4-EIGENVALUE-EXTRACTOR | **B4 ledger debt, `eigenvalue-extractor`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
 | LEDGER-B4-EIGENVECTOR-ENGINE | **B4 ledger debt, `eigenvector-engine`: 2 levels below the 40-question minimum** (further 25, level4 25). | cloud lane |
 | LEDGER-B4-ESTIMATION-GOLF | **B4 ledger debt, `estimation-golf`: 2 levels below the 40-question minimum** (alevel 9, level4 9). | cloud lane |
 | LEDGER-B4-FERMI-LAB | **B4 ledger debt, `fermi-lab`: 4 levels under 40 questions** (ks3 12, gcse 15, alevel 13, level4 10). | cloud lane |
@@ -285,7 +284,6 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | LEDGER-B4-GRADIENT-HUNTER | **B4 ledger debt, `gradient-hunter`: 3 levels below the 40-question minimum** (gcse 15, core 20, alevel 10). | cloud lane |
 | LEDGER-B4-GRAPH-SKETCHER | **B4 ledger debt, `graph-sketcher`: 3 levels below the 40-question minimum** (core 15, alevel 15, level4 15). | cloud lane |
 | LEDGER-B4-MATHS-COURT | **B4 ledger debt, `maths-court`: 3 levels below the 40-question minimum** (ks3 15, gcse 20, core 10). | cloud lane |
-| LEDGER-B4-MATRIX-CRUNCH | **B4 ledger debt, `matrix-crunch`: 2 levels below the 40-question minimum** (further 35, level4 18). | cloud lane |
 | LEDGER-B4-PRISONERS-DILEMMA | **B4 ledger debt, `prisoners-dilemma`: 4 levels below the 40-question minimum** (ks3 9, gcse 9, alevel 9, core 9). | cloud lane |
 | LEDGER-B4-PROBABILITY-PARADOX | **B4 ledger debt, `probability-paradox`: 2 levels below the 40-question minimum** (gcse 38, core 38). | cloud lane |
 | LEDGER-B4-PROOF-BUILDER | **B4 ledger debt, `proof-builder`: 2 levels below the 40-question minimum** (alevel 33, further 10). | cloud lane |
