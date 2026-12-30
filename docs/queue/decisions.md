@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 home: Gate green, ready for #1377 approved (BIG-SCREENS batch 6, Shared for one shared-check line, 681bbb7e)
+
+**#1377, Gate green at 681bbb7ed6 (98 passed, 2 skipped, none failed).** It is BIG-SCREENS batch 6 (layer on quadratic-factoriser, i-dropped-my-ice-cream, word-problem-decoder, angle-ace; shared width and re-measure on angle-ace, its-just-base-60-bruv, 3-gon-line-up, bearing-blitz; wrong-on-the-internet left width only) plus one shared-check change that makes it Shared: `scripts/check-calc-dock.py`'s self-test plant ("screen-px conversion removed") expected its failures to name the one layer game it picked; i-dropped-my-ice-cream is a calculator game and joined the layer, so the same plant broke it too and the Gate's Calculator-docks job failed (head c1fdb2e; the real check passed). The case's expected names are now every scratch game on the layer, built from the lists themselves, so later calculator games joining the layer cannot trip it again. Self-test: 5 cases PASS; the plant is still caught.
+
+**Pointer page:** bearing-blitz presses land right (10 of 10 by mouse at 1366x768, 10 of 10 by touch at 390x844), numbers in the PR body.
+
+**Next:** batch 7 is built and checked (layer on differentiation-duel, spot-the-muppet, how-many-parts, proof-builder, expected-damage; shape-shifter takes the width with 6 of 6 presses right in each of its three modes at both sizes); I open it when #1377 merges, so the two never touch the same files at once. Batch 5 measures are still running.
+
 ## 2026-12-30 Project Claude: review at 19:30. #1378 approved for the head that merges main in
 
 **#1378 (NUMBER-TOPUPS: Eigenvalue Extractor, cloud, Shared): approved for the head that merges main in** (base 7017d1bae7), provided `games/eigenvalue-extractor/index.html`, `scripts/gen-eigenvalue-extractor.py`, `.claude/rules/game-roster.md`, `data/check-ledger.json`, `docs/todo.md`, `docs/history/todo-done.md` and `updates/index.html` come through unchanged from 7017d1bae7. Gate green at 7017d1bae7: 98 passed, 2 skipped, none failed. **It does not merge cleanly:** main's 19:12 handover archive (5bf37b4c, `docs/handover/cloud.md`) conflicts with the PR's handover edit. Resolve it by keeping main's archived state and putting the PR's lines only in its own new entry: the PR's "Also: after a wrong answer Next sat below a 320px phone's fold..." line was added inside an older entry (the one listing GATE-CHECKOUT-TIMEOUT); it belongs in the new Eigenvalue Extractor entry, and an older entry's body is not edited.
