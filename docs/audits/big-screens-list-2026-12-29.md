@@ -60,14 +60,14 @@ Survey of every folder under `games/` on main at the time of writing, for the BI
 | 47 | `truth-buster` | 146 | yes | no | todo |  |
 | 48 | `distinctly-average` | 136 | yes | no | todo |  |
 | 49 | `fermi-lab` | 136 | yes | no | todo |  |
-| 50 | `wrong-on-the-internet` | 134 | yes | no | todo |  |
-| 51 | `its-just-base-60-bruv` | 133 | no | yes | todo |  |
-| 52 | `bearing-blitz` | 130 | no | yes | todo |  |
-| 53 | `quadratic-factoriser` | 128 | yes | no | todo |  |
-| 54 | `i-dropped-my-ice-cream` | 125 | yes | no | todo |  |
-| 55 | `3-gon-line-up` | 118 | no | yes | todo |  |
-| 56 | `angle-ace` | 117 | no | no | todo |  |
-| 57 | `word-problem-decoder` | 111 | yes | no | todo |  |
+| 50 | `wrong-on-the-internet` | 134 | yes | no | width only | the layer is not measured: each question is two stages, each retried until right, so the driver (a wrong answer every time) never finishes a question; own PR with a route.|
+| 51 | `its-just-base-60-bruv` | 133 | yes | yes | done | |
+| 52 | `bearing-blitz` | 130 | yes | yes | done | reads the pointer; real presses land right on a laptop (mouse, 10 of 10) and a phone (touch, 10 of 10), and at each classroom zoom in the check|
+| 53 | `quadratic-factoriser` | 128 | yes | yes | done | |
+| 54 | `i-dropped-my-ice-cream` | 125 | yes | yes | done | |
+| 55 | `3-gon-line-up` | 118 | yes | yes | done | |
+| 56 | `angle-ace` | 117 | yes | yes | done | |
+| 57 | `word-problem-decoder` | 111 | yes | yes | done | |
 | 58 | `differentiation-duel` | 108 | yes | no | todo |  |
 | 59 | `shape-shifter` | 101 | no | held | width only | reads the pointer (7 reads of clientX/pageX): held until a measured test or MaffsLargeScreen.toPage() (LARGE-SCREEN-POINTER) |
 | 60 | `spot-the-muppet` | 99 | yes | no | todo |  |
