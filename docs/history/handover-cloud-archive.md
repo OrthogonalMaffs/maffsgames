@@ -4,6 +4,53 @@ History only, never loaded by default (contract CTX, 8 Oct 2026). `docs/handover
 and the last three entries; older entries move here, newest first, unchanged.
 
 
+## Moved 2026-12-30 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
+
+## 2026-12-29 (cloud): TASK SIX-PS-SHORT-WRONG closed; BOOLEAN-BLITZ-LENGTH
+
+- SIX-PS-SHORT-WRONG: Merged: #1342, squash c393bbb, by merge-pr.py, 29 Dec 2026; main run on c393bbb pending when this was written.
+- BOOLEAN-BLITZ-LENGTH: Shared (one label in home's `firebase-leaderboard.js`, under Project Claude's 04:30 answer). Waits for "#N approved".
+- Next: GATE-CHECKOUT-TIMEOUT. Measured: 9,165 checkout steps, 99.5% within 15 s; the slow group takes 6 to 15 minutes. SCREEN-READER batch 12 is built in a local branch.
+
+## 2026-12-29 (cloud): TASK EXPECTATION-EXACT closed; SIX-PS-SHORT-WRONG
+
+- EXPECTATION-EXACT: Merged: #1341, squash dcbb2c8, by merge-pr.py, 29 Dec 2026; main run on dcbb2c8 pending when this was written.
+- SIX-PS-SHORT-WRONG (CLOUD-RULED 3): spacing only, because the figure is already off the top in the wrong state. All 2,073 questions swept at 320x568.
+- Held: BOOLEAN-BLITZ-LENGTH is built in a local branch and waits on the board label (decisions.md, 29 Dec).
+- Next: SCREEN-READER. The overnight run holds FEEDBACK-TEACHES.
+
+## 2026-12-29 (cloud): OVERNIGHT run (scheduled, 00:41), FEEDBACK-TEACHES batches 1 and 2
+
+Agent Claude Code (cloud, scheduled overnight session). OVERNIGHT item 1, FEEDBACK-TEACHES (SR-36), in rank order from the survey.
+Merged by merge-pr.py:
+- #1336 (batch 1: factor-race, like-terms-collector, negative-number-line), squash 350a87b; main run 52429625718 GREEN. Also fixed in it: check-resit-fixes.py read NNL's mark from the bar's class, not its whole text.
+- #1339 (batch 2: free-daily-pizza, four-quadrant-explorer, sequence-solver, circle-theorem-spotter): this PR; its merge and main run are the next cloud task's close-out.
+Every right answer in these seven games now waits for Next (600 ms floor), as canon 7.6 asks of a right answer that shows something new; each verifier recomputes the new lines on every item, right and wrong, with plants.
+Stopped, decisions.md 29 Dec 2026: split-it (its retry loop: working on screen gives the retry away, dropping the retry changes the score) and six-sevens-bruv (a Next on every right answer conflicts with the page's keypad note of 30 Sep 2026). Both wait for a ruling; next.md's item says so.
+Found, not changed: check-burst for circle-theorem-spotter fails locally on main as well (no bar after answer 5); CI is the authority.
+Next for the item: unit-converter, tax-theft, percentage-flip, seven-bridges.
+Record: agent Claude Code; wall 3:30; review cycles 0; amendments 0; usage n/a.
+
+## 2026-12-29 (cloud): TASK SCREEN-READER batch 11 closed; EXPECTATION-EXACT
+
+- SCREEN-READER batch 11: Merged: #1340, squash db67871, by merge-pr.py, 29 Dec 2026; main run on db67871 pending when this was written. STAT-ATTACK-GCSE's run on b0a36ae was 52434443854, GREEN on its re-run.
+- EXPECTATION-EXACT (CLOUD-RULED 1): `formatPNum` retired; the verifier refuses a padded P(X = x).
+- Next: CLOUD-RULED 2 (BOOLEAN-BLITZ-LENGTH) and SCREEN-READER. The overnight run holds FEEDBACK-TEACHES.
+
+## 2026-12-29 (cloud): TASK STAT-ATTACK-GCSE closed; SCREEN-READER batch 11
+
+- STAT-ATTACK-GCSE: Merged: #1333, squash b0a36ae, by merge-pr.py, 29 Dec 2026; main run on b0a36ae pending when this was written.
+- SCREEN-READER batch 11: the four Core Maths papers, Truth Buster and Wrong on the Internet announce marks. Sequence Solver is left out: the overnight run's FEEDBACK-TEACHES batch 2 has it open.
+- Next: CLOUD-RULED (EXPECTATION-EXACT built in its own branch). The overnight run holds FEEDBACK-TEACHES.
+
+## 2026-12-28 (cloud): STAT-ATTACK-GCSE, the GCSE level stops at the estimated mean
+
+STAT-ATTACK-40 is finished. Merged: #1330, squash 1bdf40a, by merge-pr.py, 28 Dec 2026.
+
+GCSE is five steps from one step list per level; Core and Level 4 are unchanged. The verifier walks all 120 tables through
+the real flow. Rows added: STAT-ATTACK-TABLE-320, and CHECK-BANKS-WAIT for home.
+Next: SCREEN-READER batch 11 (commit 0ebc9a9cb on local/sr-announce-1), then CLOUD-RULED and FEEDBACK-TEACHES.
+
 ## Moved 2026-12-29 by check-context-size.py --fix from docs/handover/cloud.md (history, unchanged)
 
 ## 2026-12-28 (cloud): STAT-ATTACK-40, 40 tables at each of GCSE, Core and Level 4
