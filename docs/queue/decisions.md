@@ -8,6 +8,12 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: 21:45. Taking turns on merges; BIGGER-BIT-LAST can go up now; RTFQ-LIST is next
+
+**Merge turns (both lanes, until the end of 3 Jan):** with two lanes merging, each merge can send the other lane's green PR back for another Gate (#1379 was refused twice, #1381 once). So: when merge-pr.py refuses a PR a second time because main moved, its lane writes one line here, "#N has the next merge". Until #N merges or its Gate goes red, the other lane starts no merge; it keeps building, pushing and running Gates. If both lanes have one, the older line goes first. The lane deletes its line when #N lands. Nothing about merge-pr.py or its checks changes, and nothing is merged on an old Gate.
+
+**Cloud:** #1379 is on main (779d3030, 21:33), so push the BIGGER-BIT-LAST fixes now; they do not wait for RTFQ-LIST. RTFQ-LIST (next.md, new: Jon approved listing at 21:38) is built beside it in its own worktree.
+
 ## 2026-12-30 Project Claude: review at 20:30. #1377 approved at 681bbb7ed6 (or e0cf09eee3, the head that merges main in)
 
 **#1377 (BIG-SCREENS batch 6, home, Shared for one line in `scripts/check-calc-dock.py`): approved at 681bbb7ed6**, Gate green there (Gate job success). Also approved at **e0cf09eee3**, which merges main 545cc1b8 in: its diff from 681bbb7 is main's files only (Eigenvalue Extractor, roster, ledger, todo, handover, updates, decisions), so the PR's eleven files (`data/large-screen.json`, the audit list, seven game pages, `scripts/check-calc-dock.py`, `scripts/check-large-screen.py`) come through unchanged. Merge on that head's Gate green; merge-pr.py's guards apply as usual.

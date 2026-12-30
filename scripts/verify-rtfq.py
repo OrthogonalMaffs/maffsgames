@@ -313,6 +313,24 @@ def check_sums(line, answer_x, errors, where):
             errors.append("%s: the sum is false: %s" % (where, line))
 
 
+# RTFQ-SUMS (Jon, 30 Dec 2026): the game tests reading, so no sum in a non-calculator stage may stop anyone.
+def figures(n):
+    return len(n.replace(".", "").strip("0"))
+
+
+def hard_sums(line):
+    """The multiplications of two numbers that both have two or more significant figures (unless both are 12 or less)
+    and the divisions by a two-figure number above 12, as written on the line."""
+    s = re.sub(r"[£,]", "", line)
+    out = []
+    for a, op, b in re.findall(r"(?<![\d.])(?=(\d+(?:\.\d+)?) ([×÷]) (\d+(?:\.\d+)?))", s):
+        if op == "×" and figures(a) > 1 and figures(b) > 1 and max(F(a), F(b)) > 12:
+            out.append("%s × %s" % (a, b))
+        if op == "÷" and figures(b) > 1 and F(b) > 12:
+            out.append("%s ÷ %s" % (a, b))
+    return out
+
+
 # ---------- stage 3 ----------
 def slip_answer(t, q):
     if t in ("add-before-multiply", "negative-subtract", "adding-bottoms"):
@@ -493,6 +511,11 @@ def check_item(it, errors):
             errors.append("%s: 'a' before a number read with a vowel: %s" % (where, s))
         if "undefined" in s or "NaN" in s or "  " in s:
             errors.append("%s: broken text: %s" % (where, s))
+    if it["stage"] <= 3:
+        for field in ("working", "student", "lines", "right"):
+            for ln in (it.get(field) or []) if isinstance(it.get(field), list) else []:
+                for bad in hard_sums(ln):
+                    errors.append("%s: a hard sum without a calculator: %s" % (where, bad))
     if it["stage"] == 3:
         check_slip(it, errors)
         return
@@ -637,7 +660,10 @@ def plants(banks):
         ("1 with a plural", 1, find(1, "change"), lambda it: it.update(says="Buy 1 notebooks")),
     ]
     missed = [name for name, stage, k, change in cases if not planted(stage, k, change)]
-    return len(cases), missed
+    k = find(2, "diameter")
+    if not any("hard sum" in e for e in planted(2, k, lambda it: it["student"].__setitem__(0, "3 × 24 × 24 = 1728"))):
+        missed.append("3 × 24 × 24 in a student's line")
+    return len(cases) + 1, missed
 
 
 def main():

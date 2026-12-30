@@ -179,6 +179,8 @@
         function (v) { return '[[' + v.people + ' visitors]] want the river tour. Each [[boat]] takes [[' + v.c + ']]. How many boats are needed [[so that everyone has a place]]?'; },
         function (v) { return '[[' + v.people + ' runners]] need to get to the top floor. Each [[lift]] carries [[' + v.c + ']]. How many lift trips are needed [[so that everyone has a place]]?'; }
       ],
+      // RTFQ-SUMS: these items' numbers are chosen, not drawn, so no sum is hard without a calculator (new keys)
+      swaps: { 0: { c: 12, people: 35 }, 1: { c: 8, people: 55 }, 3: { c: 10, people: 76 } },
       right: function (v) { return String(Math.ceil(v.people / v.c)); }, wrong: function (v) { return String(Math.floor(v.people / v.c)); },
       working: function (v) { var k = Math.floor(v.people / v.c), x = v.people - k * v.c; return [v.people + ' ÷ ' + v.c + ' = ' + k + ' remainder ' + x, k + ' + 1 = ' + (k + 1)]; },
       student: function (v) { var k = Math.floor(v.people / v.c), x = v.people - k * v.c; return [v.people + ' ÷ ' + v.c + ' = ' + k + ' remainder ' + x, 'Answer: ' + k]; },
@@ -195,6 +197,7 @@
         function (v) { return 'Winnings of [[' + gbp(v.T) + ']] are shared [[between]] {N} and a neighbour in the [[ratio ' + v.a + ' : ' + v.b + ']]. [[How much more]] does the neighbour get than {N}, in pounds?'; },
         function (v) { return 'A grant of [[' + gbp(v.T) + ']] is split [[between]] two clubs in the [[ratio ' + v.a + ' : ' + v.b + ']]. [[How much more]] does the second club get than the first, in pounds?'; }
       ],
+      swaps: { 5: { a: 4, b: 7, T: 9900 } },
       right: function (v) { return money(v.T / (v.a + v.b) * (v.b - v.a)); }, wrong: function (v) { return money(v.T / (v.a + v.b) * v.b); },
       working: function (v) { var one = v.T / (v.a + v.b); return [money(v.T) + ' ÷ ' + (v.a + v.b) + ' = ' + money(one), (v.b - v.a) + ' × ' + money(one) + ' = ' + money(one * (v.b - v.a))]; },
       student: function (v) { var one = v.T / (v.a + v.b); return [money(v.T) + ' ÷ ' + (v.a + v.b) + ' = ' + money(one), v.b + ' × ' + money(one) + ' = ' + money(one * v.b)]; },
@@ -303,6 +306,7 @@
         function (v) { return 'A circular rug has [[diameter]] [[' + v.d + ' ft]]. Find its [[area]] in square feet. Use [[3 as an estimate for π]].'; },
         function (v) { return 'The lid of a tin has a [[diameter]] of [[' + v.d + ' cm]]. Work out its [[area]] in cm². Use [[3 as an estimate for π]].'; }
       ],
+      swaps: { 0: { d: 10 }, 1: { d: 20 }, 4: { d: 6 }, 5: { d: 12 } },
       right: function (v) { return dec(3 * (v.d / 2) * (v.d / 2)); }, wrong: function (v) { return dec(3 * v.d * v.d); },
       working: function (v) { var rad = v.d / 2; return [v.d + ' ÷ 2 = ' + rad, '3 × ' + rad + ' × ' + rad + ' = ' + dec(3 * rad * rad)]; },
       student: function (v) { return ['3 × ' + v.d + ' × ' + v.d + ' = ' + dec(3 * v.d * v.d)]; },
@@ -681,7 +685,9 @@
         for (var i = 0; i < 6; i++) all.push(drawn(rr, spec, seen));
         var from = stage === 1 ? 0 : 3;
         for (var j = from; j < from + 3; j++) {
-          var item = readItem(spec, rank, j, all[j], stage);
+          var swap = spec.swaps && spec.swaps[j];
+          var item = readItem(spec, rank, j, swap || all[j], stage);
+          if (swap) item.key += 'b';
           if (stage === 2) item.choices = fourOf(r, item);
           out.push(item);
         }

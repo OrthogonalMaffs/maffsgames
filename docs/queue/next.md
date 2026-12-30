@@ -97,26 +97,20 @@ What: docs/todo.md row QUESTION-ID-BUILD and docs/audits/question-id-survey-2026
 - NUMBER-TOPUPS 5, matrix-crunch, #1374 (30 Dec 2026)
 
 
-## RTFQ-SUMS: no hard sums in the non-calculator stages (lane: cloud; tier: Medium; first for cloud, before BIGGER-BIT-LAST: ten minutes' work; Project Claude, 30 Dec 2026)
+## RTFQ-LIST: list RTFQ: Read The Full Question (lane: cloud; tier: Shared; first for cloud, before BIGGER-BIT-LAST; Project Claude, 30 Dec 2026)
 
-Jon, 30 Dec, 17:04, on Stage 2's tin lid (3 × 12 × 12, and the student's 3 × 24 × 24): "non calc ?". This game tests reading, so no non-calculator sum should stop anyone. The brief for "use 3 for π" fixed the 3.14 but kept the big diameters: Project Claude's miss.
+Jon played it (30 Dec, 17:03: "RTFQ is MUCH better") and approved listing at 21:38: "yes in the listing please", to the question "list it under KS3 and GCSE, and on the Essentials page". RTFQ-SUMS (#1379) is live, so nothing waits.
 
-In rtfq-gen.js, new numbers, same questions and slips, new keys:
-| Item | Now | Change to | Answer (misread) |
-|---|---|---|---|
-| s1 diameter 1, circle | 30 cm | 10 cm | 75 (300) |
-| s1 diameter 2, plate | 18 cm | 20 cm | 300 (1200) |
-| s2 diameter 2, rug | 16 ft | 6 ft | 27 (108) |
-| s2 diameter 3, tin lid | 24 cm | 12 cm | 108 (432) |
-| s1 whole-ones 1, minibus | 35 people, 16 seats | 35 people, 12 seats | 3 (2) |
-| s1 whole-ones 2, tables | 55 guests, 16 a table | 55 guests, 8 a table | 7 (6) |
-| s2 whole-ones 1, rows | 76 pupils, 16 a row | 76 pupils, 10 a row | 8 (7) |
-| s2 difference-ratio 3, grant | £104 in 5 : 8 | £99 in 4 : 7 | 27 (the item's own misreading, recomputed) |
+What: the same files as PLOT-IT-LIST (#1299, 7319368a), so nothing is missed: portal card (KS3 and GCSE, New badge), /essentials/ card, sitemap, leaderboard hub (stage-1 to stage-4, out of NOT_ON_HUB), spec map, the roster row moved from Unlisted to the Resit Fluency Strand with "Look signed off by Jon, 2026-12-30." and the counts, the UNLISTED comment and the scripts' unlisted lists, todo, and an /updates/ line dated the UK date of the merge.
+- **Cover:** the one the game already shows (docs/art/covers/rtfq.webp). #1369 is not used.
+- **Card line:** "The sum is easy. The marks go on not reading the question." Keywords in a teacher's words: read the question, exam technique, misread question, common mistakes, spot the mistake, check your working.
+- **Friday's name and the riddle's answer appear nowhere in the listing**, keywords and description included: the student finds out by finishing a stage.
+- **Calculator:** `by stage`, shown on the cards as the other by-stage games are.
+- **Spec map:** only what the 192 items truly practise, from the bank's own groups; name the rows in the PR body for Project Claude to check. It also practises AO3 (interpreting the question), said in words if the page has a place for that.
+Limits: no change to the game's questions, lines, scores or events.
+Done when: the listing checks pass, both cards open the game, and its four boards show on the leaderboards page.
 
-**The rule, checked by verify-rtfq.py on every line of Stages 1 to 3, the student's as well as ours:** no multiplication of two numbers that both have two or more significant figures, unless both are 12 or less; no division by a two-figure number above 12. Trailing zeros do not count (600 × 65 is 6 × 65). A plant of 3 × 24 × 24 is caught.
-Limits: nothing else in the bank changes. If the rule catches an item not listed here, give it easier numbers the same way and name it in the PR.
-
-## BIGGER-BIT-LAST: five things before Jon plays it (lane: cloud, moved from home 30 Dec, 17:00, because Jon is waiting on it; tier: Medium; next for cloud, after RTFQ-SUMS; Project Claude, 30 Dec 2026)
+## BIGGER-BIT-LAST: five things before Jon plays it (lane: cloud, moved from home 30 Dec, 17:00, because Jon is waiting on it; tier: Medium; next for cloud, after RTFQ-LIST; Project Claude, 30 Dec 2026)
 
 Found by playing all six stages, right and wrong, at 2545x1273, 1190x1086, 1366x650 and 390x844 (136 steps at each size: no errors, no dead ends, squares of 22 px or more). All in games/bigger-bit/index.html.
 1. **A wrong step always gives the right answer.** Stage 3's wrong first step names the slip ("An equals sign was typed") and then asks the student to draw an answer they have never been told: x \le 2 appears nowhere. Class: check every step of every stage. After a wrong step the feedback shows the slip, the working and the answer, and the next step's heading carries it ("You have x \le 2. Now draw it."), also after a right step.
