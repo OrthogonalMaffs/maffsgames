@@ -5454,3 +5454,5 @@ Done 29 Dec 2026 (cloud): every workflow checkout has a step limit (2 minutes; 1
 
 - **RTFQ (Read The Full Question)**: the exam's "what did the student do wrong?" questions, Foundation and possibly Higher: spot the mistake in a student's working, then answer correctly (Jon, 21 Dec 2026; first noted 15 Nov as misread questions). Its own game, for Essentials, KS3 and GCSE; the name is always written out in full alongside RTFQ.
 | ICE-CREAM-GCSE | **I Dropped My Ice Cream gets GCSE-only stages before it is listed** (Jon, 26 Nov 2026): cylinder; arcs and sectors; sphere and hemisphere; the whole ice cream (a cone plus a hemisphere). Level 3 unchanged. Holey Moley folds in here (no separate circles game). | Project Claude (spec and bank), then a lane |
+
+**RTFQ-LIST, finished part (30 Dec 2026):** RTFQ-LIST | **RTFQ: Read The Full Question (`rtfq`), merged unlisted** (contract RTFQ, `docs/history/contracts/2026-12-29-rtfq.md`). Live by URL only: `/games/rtfq/`. Owed by Jon: play all four stages, the listing decision, the lines (`LINES` is empty) and any start picture.

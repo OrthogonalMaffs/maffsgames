@@ -70,7 +70,8 @@ SUITE = [
     ("statistics", "Statistics", ["distinctly-average", "stat-attack", "chart-interrogator",
         "correlation-or-coincidence", "who-ate-all-the-pies", "as-you-can-see"]),  # as-you-can-see added 2 Dec 2026 (Jon approved listing,
     # 2 Dec 2026, 18:50; contract AS-YOU-CAN-SEE-FIX-LIST): Statistics, after who-ate-all-the-pies; it picks a stage, never a level, so "One level".
-    ("technique", "Exam technique", ["i-found-a-mark"]),
+    ("technique", "Exam technique", ["i-found-a-mark", "rtfq"]),
+    # rtfq added 30 Dec 2026 (Jon approved listing under KS3, GCSE and Essentials, 30 Dec 2026, 21:38; contract RTFQ-LIST).
 ]
 # Jon, 3 Oct 2026: never on the page. Bearings are out as a topic. prime-or-composite joined 17 Dec 2026 (Jon, 14 Dec 2026;
 # contract PRIME-OR-COMPOSITE-FOUNDATION): its Foundation level is 2 to 100, so its card is "Opens at: Foundation", after
