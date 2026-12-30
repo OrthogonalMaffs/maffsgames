@@ -101,7 +101,7 @@ session, generated"; a game with a fixed bank gives its bank size. A count that 
 | 67 | Core Maths Paper 2C Practice | `core-maths-paper2c` | Core | Statistics, Applied | 36 exam-style MC questions. S3.4 Critical Analysis, S3.11 Graphical Methods, S3.12 Rates of Change, S3.13 Exponential Functions Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 68 | Tax Theft | `tax-theft` | Core | Applied | Guided payslip calculator. Income tax, NI, take-home pay. AQA 1350 S3.2 Look signed off by Jon, pre-2 Nov, grandfathered. | required |
 | 69 | Stat Attack | `stat-attack` | GCSE, Core, L4 | Statistics | Grouped frequency tables: modal class, median class and mean, with SD at Core and Level 4 (GCSE stops at the mean, with midpoint and fx steps first). 120 scenarios, 40 a level (GCSE, Core, Level 4) Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
-| 70 | Growth and Decay | `growth-and-decay` | Core, A-Level, L4 | Statistics, Applied | Exponential modelling. 45 scenarios Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
+| 70 | Growth and Decay | `growth-and-decay` | Core, A-Level, L4 | Statistics, Applied | Exponential modelling. 120 scenarios Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 | 73 | Test the Claim | `test-the-claim` | A-Level, L4 | Statistics | Six-step hypothesis testing: Binomial, Poisson, Normal, Correlation. 48 questions Look signed off by Jon, pre-2 Nov, grandfathered. | scientific |
 
 ## A-Level Games (17)

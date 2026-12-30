@@ -49,10 +49,9 @@ SLUG = 'growth-and-decay'
 TRANSFORMS = standard_transformations + (implicit_multiplication, convert_xor)
 K = sp.Symbol('K')          # the model's unknown constant (k, or N₀)
 
-# Prompts whose model differs from the printed one, stated in the prompt itself.
-MODEL_OVERRIDES = {
-    ('L4_2', 'sq3'): ('where model is T = 20 + ke^(−0.08t)', '20 + K*exp(-0.08*t)'),
-}
+# A cooling prompt that asks for the constant the printed model shows restates the model with k: "find k (where model is
+# T = 20 + ke^(−0.08t))". Its rate must be the printed model's.
+RESTATED = re.compile(r'where model is T = 20 \+ ke\^\(−([\d.]+)t\)')
 
 
 class Report:
@@ -145,12 +144,12 @@ def recompute(s, key):
     sq = s[key]
     prompt = sq['prompt']
     left, model = parse_model(s['modelLatex'])
-    over = MODEL_OVERRIDES.get((s['id'], key))
-    if over:
-        if over[0] not in prompt:
-            raise ValueError('override no longer matches the prompt')
-        model = parse_expr(over[1], local_dict={'K': K, 't': sp.Symbol('t'), 'exp': sp.exp},
-                           transformations=TRANSFORMS)
+    restated = RESTATED.search(prompt)
+    if restated:
+        if '20 + ' not in s['modelLatex'] or '{-%st}' % restated.group(1) not in s['modelLatex']:
+            raise ValueError('the model restated in the prompt is not the printed one')
+        model = parse_expr('20 + K*exp(-%s*t)' % restated.group(1),
+                           local_dict={'K': K, 't': sp.Symbol('t'), 'exp': sp.exp}, transformations=TRANSFORMS)
     var = [v for v in model.free_symbols if v != K]
     if len(var) != 1:
         raise ValueError('model %r: expected one variable' % s['modelLatex'])
