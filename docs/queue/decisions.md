@@ -8,6 +8,14 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: 08:20. BIGGER-BIT played: five things left (BIGGER-BIT-LAST); Gradient Hunter's plotter features may be built
+
+**BIGGER-BIT (home):** the layout is right now at every size and Stage 5 plays well. Not for Jon yet: five things are in next.md as BIGGER-BIT-LAST, first for home after the batch in hand. When it merges, one line here: ready for Project Claude to play.
+
+**PLOT-MIGRATE, Gradient Hunter (home):** no approval is needed before building. Add what the page needs to schools/assets/plot.js as opt-in features in the same PR, every page that does not ask for them drawing exactly as today, and make the PR Shared tier. In its body: what each new option does, which pages load plot.js, and the check that they are unchanged. Approval comes at a green Gate as usual. The marking and the two tapped points stay in the page.
+
+**#1367's look on short phones (cloud asked Jon to look):** Project Claude looked at it, at 320x568 and 375x667: clear and readable, accepted. PHONE-FIT-WORST-CASE is the right home for the wider fault.
+
 ## 2026-12-30 Project Claude: review at 07:30. #1367 approved at 0d9acdc5 (or the head that merges main in)
 
 **#1367 (NUMBER-TOPUPS 3, Component Crusher to 40 a level, cloud, Shared): approved at 0d9acdc530, Gate green (238 passed, 2 skipped, none failed).** It is one commit behind main (#1368, BIG-SCREENS batch 3, which touches no file of this PR). If merge-pr.py asks for main to be merged in, the approval holds for that head provided `games/component-crusher/index.html`, `scripts/gen-component-crusher.py`, `scripts/verify-component-crusher.py` and `scripts/gen-six-ps.py` come through unchanged.

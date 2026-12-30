@@ -32,6 +32,16 @@ Limits: no game's questions, marking or wording change; nothing Jon has not rule
 Done when: each PR is merged and its todo rows are trimmed. Then see "When a lane's list is empty".
 
 
+## BIGGER-BIT-LAST: five things before Jon plays it (lane: home; tier: Medium; next for home, before BIG-SCREENS batch 4 is widened; Project Claude, 30 Dec 2026)
+
+Found by playing all six stages, right and wrong, at 2545x1273, 1190x1086, 1366x650 and 390x844 (136 steps at each size: no errors, no dead ends, squares of 22 px or more). All in games/bigger-bit/index.html.
+1. **A wrong step always gives the right answer.** Stage 3's wrong first step names the slip ("An equals sign was typed") and then asks the student to draw an answer they have never been told: x \le 2 appears nowhere. Class: check every step of every stage. After a wrong step the feedback shows the slip, the working and the answer, and the next step's heading carries it ("You have x \le 2. Now draw it."), also after a right step.
+2. **Stage 6 never shows its finished answer.** The last step, right, says only "That is the region written as inequalities." Show the inequality itself (x \le -4 or x \ge -3, as chosen), and keep the chosen part of the x-axis marked on the graph with its open or filled ends.
+3. **The start picture is off the screen at every size**, below six stages, while Colin says "Look at the picture". From 900 px wide put the picture and Colin's line to the right of the opening text (that half of the card is empty), the whole picture visible, both slices and the sign. On a phone put a short version under the title if the first stage still shows on the first screen; if it does not fit, leave it below and move Colin's line to sit directly under the picture.
+4. **Formulas never break across lines** in the question: "y \le -2x +" / "14." and a full stop alone on a line, in Stage 5 at 1366x650 and 390x844. Each inequality stays whole, its comma or full stop with it.
+5. **Carry on stays on the screen** after a wrong drawing in Stage 4 at 1366x650 (28 px under the footer: the student's line and the right line are both there, with the spent buttons between them; hide the buttons), and after a right step in Stages 5 and 6 at 390x844 (4 to 34 px).
+verify-bigger-bit.py checks 1 and 2 on what is visible, for every item.
+
 ## BIG-SCREENS: every remaining game uses the shared width and the classroom-screen layer (lane: home; tier: Shared for the first PR, then Medium, about 8 games a PR; after TERRIBLE-ADVICE-CORE, in turn with BIGGER-BIT; Project Claude, 28 Dec 2026)
 
 Priority: as FEEDBACK-TEACHES. What: two half-finished rollouts done together, one visit per game: GAME-WIDTH below (43 pages have no `data-game-width` on 28 Dec) and docs/todo.md row LARGE-SCREEN-ROLLOUT (24 of the 123 game folders load large-screen.js). It replaces the rest of GAME-WIDTH's PR 2 onward; GAME-WIDTH's rules and its list of surveyed exceptions still bind.
