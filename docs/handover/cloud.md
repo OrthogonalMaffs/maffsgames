@@ -68,6 +68,12 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+## 2026-12-30 (cloud): KEYPAD-LAST, first pair: like-terms-collector and percentage-flip
+
+Both take MaffsKeypad for their typed answers on touch screens; marking is unchanged (MaffsAnswer). Both now load scroll.js, which the keypad needs to keep itself on screen. `check-site.py`'s typing helper now types into the keypad's read-only boxes (shared check: without it the lock check cannot reach an answer by touch on any keypad game that has no hint). Left on row 3.21: 52dle, chart-interrogator, factor-theorem, fermi-lab, given-that, screening-room, estimation-golf, tax-theft, glorious-gantt.
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+
 ## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
 
 Close-out, #1370 (NUMBER-TOPUPS 4, growth-and-decay): merged as 5f7af2851 by merge-pr.py --await-approval; main run 52733022067 green.
