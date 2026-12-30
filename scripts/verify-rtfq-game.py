@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ci-line: RTFQ game (four stages played through; typed answers marked by hand-written expectations: format never marked, empty second box prompted, pi, misread lines; Friday's lines checked over every item; three planted faults caught) |
+# ci-line: RTFQ game (four stages played through; typed answers marked by hand-written expectations: format never marked, empty second box prompted, pi, misread lines; Friday's lines checked over every item; every answer-paper line tapped; four planted faults caught) |
 # ci-deps: scripts/verify-rtfq.py games/rtfq/index.html schools/assets/rtfq-gen.js schools/assets/answer.js schools/assets/fraction-input.js schools/assets/firebase-leaderboard.js
 """Plays games/rtfq/index.html (docs/history/contracts/2026-12-29-rtfq.md, PR 2). The bank itself is checked by verify-rtfq.py.
 
@@ -37,7 +37,7 @@ def pick(pg, q, right):
     """Click the step-1 control for the item on screen, as a student would."""
     step = pg.evaluate('RTFQ.ui.step()')
     if step == 'line':
-        want, pool, box = str(q['wrong']), [str(i) for i in range(len(q['lines']))], '#work .line'
+        want, pool, box = str(q['wrong']), [str(i) for i in range(len(q['lines']))], '#script .line'
     else:
         want, pool, box = q['trap'], q['phrases'] if step == 'tap' else q['choices'], '#ask .phrase' if step == 'tap' else '#work .choice'
     val = want if right else [x for x in pool if x != want][0]
@@ -97,6 +97,42 @@ SWEEP = """() => {
   }
   RTFQ.ui.prefer(null);
   return out;
+}"""
+
+
+# RTFQ-PAPER: every line of every Stage 3 answer paper is tapped. The red circle goes round the wrong line whichever was
+# tapped, another tap gets the dashed ring as well, the paper stays circled (and untappable) while the answer is typed,
+# and nothing on screen numbers the lines. The calculator shows for Stage 4's typed step and nowhere else.
+PAPER = r"""() => {
+  const fails = [], $ = s => document.querySelector(s), all = s => Array.from(document.querySelectorAll(s));
+  const marks = () => ({circled: all('#script .line').filter(l => l.querySelector('.circle')).map(l => l.dataset.val),
+    ringed: all('#script .line.tapped').map(l => l.dataset.val)});
+  const calc = () => !$('#calcWrap').hidden;
+  const load = (s, i) => RTFQ.ui.load(JSON.parse(JSON.stringify(RTFQ.gen.bank(s)[i]).split('{N}').join('Sam').split('{S}').join('Alex')));
+  RTFQ.gen.bank(3).forEach((q, i) => {
+    q.lines.forEach((_, k) => {
+      load(3, i);
+      if (all('#script button.line').length !== q.lines.length) { fails.push(q.key + ': not every line is a button'); return; }
+      if (marks().circled.length || calc()) fails.push(q.key + ': a circle or a calculator before any tap');
+      $('#script .line[data-val="' + k + '"]').click();
+      const m = marks(), want = k === q.wrong ? [] : [String(k)];
+      if (String(m.circled) !== String(q.wrong) || String(m.ringed) !== String(want))
+        fails.push(q.key + ': tapped ' + k + ', circled ' + m.circled + ', ringed ' + m.ringed + ' (wrong line ' + q.wrong + ')');
+      if (/\bline \d/i.test($('#qcard').textContent)) fails.push(q.key + ': a line is referred to by number');
+    });
+    MaffsNext.clear($('#feedback')); RTFQ.ui.advance();
+    if (all('#script button.line').length || String(marks().circled) !== String(q.wrong) || calc())
+      fails.push(q.key + ': at the typed step the paper is not circled and fixed, or a calculator shows');
+  });
+  [1, 2, 4].forEach(s => {
+    load(s, 0);
+    if (calc()) fails.push('stage ' + s + ' step 1: a calculator shows');
+    RTFQ.ui.toTyping();
+    if (calc() !== (s === 4) || (s === 4 && !$('#calc button'))) fails.push('stage ' + s + ' typed step: calculator ' + calc());
+    if (s > 1 && (all('#script .line').length === 0 || all('#script button').length || !$('#script .ans-val').textContent.trim()))
+      fails.push('stage ' + s + ': the paper is missing, tappable, or has no answer on its answer line');
+  });
+  return fails;
 }"""
 
 
@@ -247,7 +283,10 @@ def check(page_edit=None, quick=False):
                 if bottom > high - 40 or wide > 0:     # 40px: the site footer
                     fails.append('stage %d step %d wrong: Next ends at %d of %d, sideways %d' % (stage, step, bottom, high, wide))
 
-            if quick != 'typed':
+            if quick in (False, 'paper'):
+                fails.extend(pg.evaluate(PAPER)[:8])
+
+            if quick not in ('typed', 'paper'):
                 if not quick:
                     fails.extend(friday_run(pg))
                 found, shown = friday_faults(pg.evaluate(SWEEP))
@@ -322,6 +361,12 @@ def plant_pi_ignored(src):
     return src.replace(a, '')
 
 
+def plant_circles_the_tap(src):
+    a = "if (b.dataset.val === String(Q.wrong)) {"
+    assert src.count(a) == 1
+    return src.replace(a, "if (b.dataset.val === (tapped === undefined ? String(Q.wrong) : tapped)) {")
+
+
 def main():
     fails = check()
     for f in fails:
@@ -332,11 +377,13 @@ def main():
     missed = [p.__name__ for p in (plant_marks_the_format, plant_pi_ignored) if not check(p, quick='typed')]
     if not any('trap phrase' in f for f in check(plant_the_in_the_trap, quick=True)):
         missed.append('plant_the_in_the_trap')
+    if not any('circled' in f for f in check(plant_circles_the_tap, quick='paper')):
+        missed.append('plant_circles_the_tap')
     for name in missed:
         print('  FAIL  plant not caught:', name)
     if missed:
         return 1
-    print('verify-rtfq-game: PASS. 4 stages played, 13 marking cases, Friday over all 192 items, 3 of 3 plants caught.')
+    print('verify-rtfq-game: PASS. 4 stages played, 13 marking cases, every line of the 48 Stage 3 papers tapped, Friday over all 192 items, 4 of 4 plants caught.')
     return 0
 
 

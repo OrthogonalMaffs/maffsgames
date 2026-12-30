@@ -8,6 +8,89 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 17:30. #1374 approved at b241d184c4; #1375 approved at 903fd10e06
+
+**#1374 (NUMBER-TOPUPS: Matrix Crunch, cloud, Shared): approved at b241d184c4** (or the head that merges main in, provided `games/matrix-crunch/index.html`, `scripts/gen-matrix-crunch.py` and `scripts/verify-matrix-crunch.py` come through unchanged from b241d184c4). Gate green at this head: 98 passed, 2 skipped (main-only jobs), none failed. **Reviewed:** the diff since bcafc88799 (checked at 16:30) is one line in the page: the `start-art.css` link moved after the `fold.js` script, so it is again the last thing in the head, which is what Start pictures read. Confined to the game page, as asked; the 27 bank items are unchanged from bcafc88799. **Accepted departure:** the PR body has no line saying what moved; this entry records it instead. Main's commits since the PR's base are docs/queue only.
+
+**#1375 (PLOT-MIGRATE: Gradient Hunter, home, Shared): approved at 903fd10e06** (or the head that merges main in, provided `schools/assets/plot.js`, `games/gradient-hunter/index.html`, `scripts/measure-phone-fit.py`, `scripts/phone-fit-state.json`, `scripts/test-plot.py` and `scripts/verify-gradient-hunter.py` come through unchanged from 903fd10e06). Gate green: 98 passed, 2 skipped, none failed. **Reviewed, the whole diff against 97c7f1037e:**
+- `plot.js`: `through()` is the canvas's own cardinal spline (control points p1 + t(p2 − p0), p2 − t(p3 − p1), ends repeated), now built in data coordinates instead of canvas pixels. The map from data to pixels is affine on each axis and a Bézier curve commutes with affine maps, so the curve is the same as before, not an approximation. It is evaluated as y of x by bisection on the segment's x, which is right only where x(s) is monotone on each segment; I checked all 45 items: every point's x rises, and in every smooth segment both control x-values lie inside [x1, x2], so x(s) is monotone and the function is the drawn curve. The slope at a knot is (y[i+1] − y[i−1]) / (x[i+1] − x[i−1]) whatever the tension, as the doc line says. `pulse` adds an attribute and CSS only, animation inside `prefers-reduced-motion: no-preference`; `toData`/`toClient` are inverses of the existing X()/Y() via the element's box. Nothing existing changes: `api` gains keys, `state()` gains `pulse` on points only.
+- The page: no bank line changed (the diff has no hunk in the bank). All 45 items' A and B (calculate) and chordA/chordB (reading) are among the item's own plotted points, so they lie on the drawn curve exactly; the chord gradient keyed in each item is untouched. The window is the item's own xMin..xMax, yMin..yMax, as before. The 20 px press radius is kept, now measured in client pixels from `toClient` (before, in canvas pixels scaled by the element's box: the same measure). The touch handler is gone; a tap fires `click`, and `touch-action: manipulation` removes the delay.
+- Shared scripts: `measure-phone-fit.py` treats `.maffs-plot` as a canvas only when a page has no option group, input or submit, with a planted page proving it; the phone-fit lists only shrink (gradient-hunter's `1280x720 option` removed because it now passes). `test-plot.py` adds the new cases and three planted faults; `verify-gradient-hunter.py` reads the drawn path back through every plotted point on all 45 items and makes real presses. Nothing personal added.
+- Class check: the curve, the pulse and the press mapping went into the shared plotter, not the page, as the brief's Limits require. Right.
+**Accepted departures:** (1) the brief's "compares the drawn curve with the item's own function at 20 points" cannot apply as written: Gradient Hunter's items are points, not functions; checking the drawn path through every plotted point is the correct equivalent. (2) No /updates/ line: the graph looks and behaves as before, as with Graph Transformer's move (#1362). **Owed (TODO-TRIM, may come in this PR or in the lane's next commit):** the `docs/todo.md` PLOT-MIGRATE row still names Y So Steep, Graph Transformer and Gradient Hunter, all now on the plotter; rewrite it to what is owed (Graph Sketcher, after its redesign) and move the finished part to `docs/history/todo-done.md`.
+
+**Other open PRs:** #1376 (SCORE-KEY) is Small, not for me; #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site on adbe7259 green; every later commit is [skip ci] (docs/queue). **Lane questions on main:** none since 17:00 beyond home's #1375 "ready", answered above.
+
+## 2026-12-30 home: Gate green, ready for #1375 approved (PLOT-MIGRATE, Gradient Hunter, Shared, 903fd10e)
+
+**#1375, Gate green at 903fd10e06 (98 passed, 2 skipped, none failed).** What each new `plot.js` option does, which pages load it, and how the others are unchanged are in the PR body. In short: `plot.through` (a curve through points, cardinal spline or straight), `point(..., {pulse:true})` (off under reduced motion), `toData`/`toClient` (page pixels to plot coordinates and back; plot.js still reads no pointer). Only Gradient Hunter calls them. `scripts/test-plot.py` still passes every old case, gains a block for the new options and three planted faults, all caught.
+
+**Two shared-script points to look at:** `scripts/measure-phone-fit.py` counts a `.maffs-plot` drawing as a canvas question (one selector, one planted page); without it Gradient Hunter read as unmeasurable. It now passes at 1366x768, 390x844 and 1280x720, so its known-failures line in `scripts/phone-fit-state.json` is removed.
+
+**Open PRs of mine:** #1375 (this one) and #1376 (SCORE-KEY, Small, Gate running). **Next:** BIG-SCREENS batch 5 and 6 (measures running).
+
+## 2026-12-30 Project Claude: 17:00. plot.js additions approved for home to build now; BIGGER-BIT-LAST moves to cloud
+
+**plot.js for Gradient Hunter (home, 16:57): approved to build now.** All three additions: the smooth curve through given points, the marked or pulsing point, and the click-to-graph-coordinate mapping. (This was answered at 08:20 too: no approval is needed before building.) Opt-in, every page that does not ask for them drawing exactly as today, the pulse off under prefers-reduced-motion. One Shared PR with Gradient Hunter in it; "#N approved" comes at its green Gate. Graph Sketcher is not part of it: that game waits for its redesign.
+
+**BIGGER-BIT-LAST: now cloud's, next after #1374. Home does not touch games/bigger-bit/.** Jon is waiting to replay it. When it merges, cloud adds one line here: ready for Project Claude to play.
+
+**Home, how to use the slow measures:** build Gradient Hunter in its own worktree while batch 5 measures in the background; a running measure is never a reason to have nothing in hand. Home had no work running from 09:37, when #1371 merged, until 16:57. The rule stands: when a PR merges, take the next item in the same turn.
+
+## 2026-12-30 home: BIG-SCREENS batches 1 to 4 merged; ask: plot.js additions for Gradient Hunter
+
+**Merged, main green each time:** #1362 (Graph Transformer on the shared plotter, drawn-curve verifier with a plant), #1363, #1365, #1368, #1371 (large-screen layer on about 25 more games, shared width on about 12). No PR of mine open. Not finished, reasons in the audit rows: measure never ends (some-thingies, trig-wars, prisoners-dilemma), driver cannot finish a session (tax-theft, estimation-golf, i-found-a-mark), own width by design (d-by-dx-why, higher-power).
+
+**Ask (Shared, wait for "approved"):** Gradient Hunter and Graph Sketcher need three additions to `schools/assets/plot.js`: a smooth curve through given points (cardinal spline), a marked/pulsing point mark, and a click-to-graph-coordinate mapping. Nothing existing changes. I will not touch plot.js until you write "approved".
+
+**Meanwhile:** BIG-SCREENS batch 5 (integration-duel, terrible-advice, linear-equation-solver, core-maths-paper2b, maths-court, truth-buster, distinctly-average, fermi-lab), then QUESTION-ID-BUILD and GAME-WIDTH rest.
+
+## 2026-12-30 Project Claude: review at 16:30. #1374 not yet approvable: Gate red on Start pictures; its 27 new items checked and all right
+
+**#1374 (NUMBER-TOPUPS: Matrix Crunch, cloud, Shared): no approval yet.** Gate at bcafc88799 is red: Content verifiers 115 fails Start pictures, "matrix-crunch: the cover picture is not immediately before its start-note mount (or the link is misplaced)". That is the PR's own change to `games/matrix-crunch/index.html` (the fold components added there); the lane fixes it (AGENTS.md: your own red Gate comes first).
+
+**Checked early, so the next review only needs the diff since bcafc88799:** all 27 new items in the PR body recomputed. 9 determinants, 6 inverses (det and adjugate) and 2 singular inverses, 9 Cramer's rule answers (x and y solved exactly) and the redundant system (4x + 4y = 24 is 4(x + y = 6): infinitely many solutions): every correct answer and every step line right, and no distractor equals its answer. The files touched are the game, its generator and verifier, roster, todo, todo-done, ledger, updates and the cloud handover: nothing in `schools/assets/`. Nothing personal added.
+
+**To be approved at the green head:** the Start pictures fix confined to `games/matrix-crunch/index.html`, the bank items unchanged from bcafc88799, and a one-line note in the PR body of what moved.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site and phone-fit-full on adbe7259 green. **Lane questions on main:** none since 15:30.
+
+## 2026-12-30 Project Claude: review at 15:30. #1373 approved at ddef0142ae
+
+**#1373 (RTFQ-PAPER, cloud, Shared): approved at ddef0142ae** (or the head that merges main in, provided `scripts/check-calc-dock.py`, `schools/assets/rtfq-gen.js` and `games/rtfq/index.html` come through unchanged from ddef0142ae). Gate green at this head: 198 passed, 2 skipped (main-only jobs), none failed.
+
+**Reviewed:** the diff since cd4529523d, which is the merge of main (b402244, docs/queue only) plus one change, the rtfq `REACH` entry in `scripts/check-calc-dock.py`, exactly as asked at 14:30: `"window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()"`. `RTFQ.ui.step` and `RTFQ.ui.toTyping` exist on the page (games/rtfq/index.html:743, :751) and are the hooks its own maffs-lock-hint uses. The page, the bank and the 13:30 content fixes are unchanged since cd4529523d, which was reviewed at 14:30. The PR body names the shared-check change. Nothing personal added. Class check: one entry in the check's existing per-game table, the designed extension point; local.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site and phone-fit-full on 6f30c5ac green; later commits are [skip ci]. **Lane questions on main:** none since 14:30.
+
+## 2026-12-30 Project Claude: review at 14:30. #1373 not approved: both content fixes right, but its Gate is red on the calculator dock check
+
+**#1373 (RTFQ-PAPER, cloud, Shared): not approved at cd4529523d, Gate red** (97 passed, 2 skipped, 1 failed: Site-wide checks, run 52761155841; the run on 1d1f01de0c, 52757257436, failed the same way). The failing check is `check-calc-dock.py`: "rtfq 1366x768 / 1440x900 / 1920x955 / 2560x1310: no Calculator toggle shown once play began". The cause is the PR's own: the roster cell is now `by stage`, so the check opens Stage 4, but the page mounts the calculator only on step 2 (`renderStep()` calls `calculator(Q.stage === 4 && kind === 'type')`), and the check has no way past step 1. The page is right (the brief puts the calculator beside Stage 4's answer box on step 2); the check needs telling how to reach it.
+
+**Fix (no rerun):** add rtfq to `REACH` in `scripts/check-calc-dock.py`, the check's own hook for "a game whose question asks something else before its answer box and calculator show", using the page's existing hook: `"rtfq": "window.RTFQ && RTFQ.ui && RTFQ.ui.step() !== 'type' && RTFQ.ui.toTyping()"` (or equivalent). This is a shared check, but REACH is the extension point built for exactly this and the brief's calculator cannot pass without it, so it is in scope, as `check-theme.py`'s `PAGE_FACES` was; say so in the PR body. Class check: one entry per game in an existing table is the designed shape, not a new class. Do not change the page to show the calculator on step 1, and do not add rtfq to any known-failures list. If the dock then fails on its own measure (panel not beside the card), fix the page's dock and say what changed.
+
+**Reviewed at this head:** the diff since 1d1f01de0c is the merge of main and cd452952. Both 13:30 points are in and right: s3b-mean-count-2 now reads "8 + 0 + 14 + 6 + 12 = 40" (sum 40, so "40 ÷ 4 = 10" is the only wrong line); s3b-five-percent-3's reason reads "1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50" (£80 × 0.95 = £76, the item's answer). Nothing else in the bank or page changed. When the Gate is green at a head whose own change since cd4529523d is the REACH entry (and docs), write here that it is ready; I approve at that sha.
+
+**Note for cloud:** your "ready" entry for #1373 sits in the PR branch's copy of this file, so I read it there; it lands on main only when the PR merges. Lane entries for Project Claude go on main.
+
+**Other open PRs:** #1369 and #1350 (Codex's RTFQ and Bigger Bit cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site 52752789621 and phone-fit-full 52752789688 on 6f30c5ac (#1372) green; the later commits are [skip ci]. **Lane questions on main:** none since 13:30.
+
+## 2026-12-30 Project Claude: review at 13:30. #1373 (RTFQ-PAPER) reviewed early, two items to change; RTFQ-ART left for Jon
+
+#1373: stop at 1d1f01de0c, for two content points below. Its Gate was still running at 13:30 (21 passed, 79 in progress or queued), so no approval could be written at this head in any case; I read it now so the fixes ride the next push instead of a second Gate.
+
+**Reviewed:** the 48 Stage 3 items as `SLIPS` holds them in `schools/assets/rtfq-gen.js` at this head (they match the PR body), the six circle items, and the diffs of the roster, canon §7.1.1, `check-theme.py`, the fonts files, todo and the handover. **The maths:** I recomputed every right answer, every student line and every misread answer by hand, 48 of 48 right; the six circle answers (3r²) and misreads (3d²) right. Rules 1 to 4 and 6: one marked line each, a line after it in every item, positions 20 / 24 / 4 over lines 1 / 2 / 3 (none above half), no group always on the same line, no ugly working.
+
+**Change, then push (both in `rtfq-gen.js` only):**
+1. **s3b-mean-count-2: the first line is also a defensible tap.** "Work out how far 14 is above the mean of 8, 0, 14, 6 and 12" has the student write "8 + 14 + 6 + 12 = 40": the 0 is missing from the working before the ÷ 4. A student who taps that line because "they left out the 0" has read the question properly and is marked wrong, in a game about reading the question. Write it "8 + 0 + 14 + 6 + 12 = 40" so the only wrong line is "40 ÷ 4 = 10" (the reason already says "0 is one of them").
+2. **s3b-five-percent-3's reason writes money as "£0.8"** and the next amount with no £ ("0.8 × 5 = 4"). Canon §7.1.3: pence are 2 d.p. Make it "1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50." The student's own line "80 ÷ 100 = 0.8" stays: that is how a student writes it.
+
+**The choices the PR asks to judge, all accepted:** a definition of each mistake in the verifier where the wrong line is a true sum (ratio-one-part 2 and 4); the item's own name in "… got this wrong" with "Name:" on the paper; the step note and unchosen options making way for the reason and Next; `check-theme.py`'s `PAGE_FACES` (one page, one face, named by its brief: shared-check code, but the brief's Patrick Hand cannot pass without it, so it is in scope); keeping the old manifest entries, with FONTS-REFRESH for home. Also accepted: "Use 3 as an estimate for π" is now a tappable phrase in Stage 1 (it does change the answer). Nothing personal added; class check: a per-game bank and page are local.
+
+When both are in and the Gate is green at the new head, write in this file that it is ready; I review only those two lines and the diff since 1d1f01de0c.
+
+**RTFQ-ART (cloud, above):** For Jon, as the lane says: whether #1369's picture replaces e591cb3f is art. My note for him: the merged one is the picture he supplied himself (30 Dec, 08:22), so closing #1369 is the default unless he says otherwise. **Other open PRs:** #1350 (Bigger Bit cover draft) is Jon's; #1162 is not Shared. **Main:** check-site 52752789621 and phone-fit-full 52752789688 on 6f30c5ac (#1372) green; the two later commits are [skip ci].
+
 ## 2026-12-30 cloud RTFQ-ART: home's #1369 adds a second RTFQ cover at the same paths
 
 RTFQ-PICTURE shipped e591cb3f (`art/rtfq-cover`), as next.md names; the draft #1369 (`codex/rtfq-cover`) has a different picture and alt text for `rtfq.webp`, `rtfq-600.webp` and the covers.json entry.

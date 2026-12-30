@@ -68,9 +68,24 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 > STANDING RULE (Jon, Tue 10 Nov 2026, 13:13): cloud close-outs ride on the lane's next task.
 > A PR cannot record its own merge, because main's run on the merge commit exists only after the merge, so there is no separate close-out PR. The first commit of each cloud task (straight after the claim commit, where the task claims a listed game) closes out every cloud PR merged since the last close-out: (1) its contract file moves from docs/handover/contracts/ to docs/history/contracts/; (2) its handover entry records the merge commit, the merge route (merge-pr.py, or the standing merge-route ruling with the gh auth output), and main's run IDs on the merge commit with their results. If main's run on any of those merge commits is red, or neither the session nor the contract can confirm it, STOP and report before the task's own work. The task's PR body lists the close-outs it carries. Close-outs left when the lane has no next task go in the home lane's next docs PR. The home lane records this rule in AGENTS.md in its next docs PR.
 
+Close-out: #1374 (NUMBER-TOPUPS: Matrix Crunch) merged as 50b4b64 (Project Claude approved at b241d184c4, 30 Dec 17:30), merge-pr.py; main's run 52815159741.
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS, Eigenvalue Extractor reaches 40
 
 15 new equations from `scripts/gen-eigenvalue-extractor.py` (fixed seed): the bank's shapes, each wrong option one of its slips. One bank serves Further and Level 4. The B7 debt on older worked lines is untouched: LEDGER-B7-EIGENVALUE-EXTRACTOR.
+
+Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
+
+## 2026-12-30 (cloud): NUMBER-TOPUPS, Matrix Crunch reaches 40 a level
+
+27 new questions from `scripts/gen-matrix-crunch.py` (fixed seed): existing shapes and contexts, each wrong option a named slip, prose in worked steps inside `\text{}`. The verifier now fails a section that asks the same matrix or system twice (the shared B3 rule does not see it: it passed a generated repeat). The B7 debt on the older steps (30 strings lose their spaces on screen) is untouched: LEDGER-B7-MATRIX-CRUNCH.
+
+## 2026-12-30 (cloud): RTFQ-PAPER, the student's working looks like an exam answer
+
+Close-out: #1372 (RTFQ-PICTURE, RTFQ-FRIDAY) merged by merge-pr.py as 6f30c5a; main run 52752789621 green.
+
+Built on RTFQ-PICTURE/FRIDAY (#1372). 48 Stage 3 items rewritten (new ids `s3b-...`); paper layout for Stages 2 to 4; red circle; Stage 4 `scientific`; six circle questions use 3 for pi (`diameter-3`); Patrick Hand vendored; `check-theme.py` allows that face on this page only. Shared tier: the PR prints all 48 and waits for "#N approved".
+Found: `scripts/fonts/fetch-fonts.py` run today drops 12 stylesheets from the manifest (no page asks for them now) but leaves their files, and `test-real-fonts.py` then fails. I kept the old manifest entries and added one; the script needs a todo row.
 
 ## 2026-12-30 (cloud): RTFQ-PICTURE and RTFQ-FRIDAY
 
@@ -146,6 +161,8 @@ Close-out: #1354 squash-merged as 7227cf8 on green (Medium); main's check-site r
 - Next: RTFQ PR 2 (built, local), then FEEDBACK-TEACHES batch 3.
 
 Also: after a wrong answer Next sat below a 320px phone's fold on many items; the page now adopts the shared fold components (fold.css, fold.js), and every item fits, normal and Aa.
+
+Also: after a wrong answer Next sat below a 320px phone's fold on 79 of 80 items; the page now uses the shared fold components, and all 80 fit, normal and Aa.
 
 Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
 

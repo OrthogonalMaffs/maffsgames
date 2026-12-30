@@ -2712,8 +2712,8 @@
    }
   },
   "games/rtfq/index.html": {
-   "need": 556,
-   "need_aa": 755,
+   "need": 644,
+   "need_aa": 741,
    "thresholds": [
     [
      "height",
@@ -2800,7 +2800,7 @@
     "wrong_answers": 0,
     "tallest": {
      "what": "Next after an answer",
-     "question": 5,
+     "question": 8,
      "seed": 1,
      "window": [
       1280,
@@ -2808,7 +2808,7 @@
      ],
      "level": "ks3",
      "variant": null,
-     "start": "RTFQ.ui.start(4)"
+     "start": "RTFQ.ui.start(3)"
     },
     "aa": {
      "sessions": 192,
@@ -2817,7 +2817,7 @@
      "wrong_answers": 0,
      "tallest": {
       "what": "Next after an answer",
-      "question": 9,
+      "question": 8,
       "seed": 3,
       "window": [
        1280,
@@ -2825,7 +2825,7 @@
       ],
       "level": "ks3",
       "variant": null,
-      "start": "RTFQ.ui.start(2)"
+      "start": "RTFQ.ui.start(3)"
      },
      "how": "the page's own Aa toggle (#a11yToggle) pressed once, after load or as soon as the page shows it"
     }
