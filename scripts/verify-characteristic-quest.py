@@ -2,7 +2,7 @@
 # ci-line: Characteristic Quest (every 2x2 characteristic equation recomputed from its matrix in SymPy; every option classified; every worked line, trace, determinant and eigenvalue claim checked; every option pressed in Chromium) |
 """Characteristic Quest: given a 2x2 matrix A, pick its characteristic equation from four options.
 
-Static bank, read from the page as served: `QS`, 26 items `{m: [[a, b], [c, d]], c: key, d: [3 distractors], s: worked lines,
+Static bank, read from the page as served: `QS`, at least 40 items `{m: [[a, b], [c, d]], c: key, d: [3 distractors], s: worked lines,
 mc?: a note}`, 15 a session. The mark is `button.dataset.val === q.c`; a wrong answer shows the worked lines.
 
 Checks, independent of the game's code (SymPy; the TeX is read by a small reader here, Jon's ruling of 12 Oct 2026 allowing a
@@ -30,7 +30,7 @@ Fixed in SWEEP-1 batch 11: item 13's line "\\lambda^2 - 0 + (0-(-1))" is now "\\
 eigenvalues have opposite signs (not "one is negative"); item 17's note says "Real symmetric matrix".
 Fixed earlier (SR-6, wording and key agree): item 22's line "\\lambda^2 - (0) - (0 - 4) = \\lambda^2 - 4" read +4, not -4; it now
 reads "\\lambda^2 - (0)\\lambda + (0 - 4)" (characteristic-quest-t6-003).
-Not asserted (open findings, left open): 15 of 26 served (t6-002), prose lines losing spaces in KaTeX (t6-004), ?level (t6-005),
+Not asserted (open findings, left open): 15 of 40 served (t6-002), prose lines losing spaces in KaTeX (t6-004), ?level (t6-005),
 duplicate keys with identical distractor sets (for Jon), and the worked lines' wording beyond the claims above.
 
     python scripts/verify-characteristic-quest.py [--no-selftest] [--against FILE]
@@ -49,6 +49,7 @@ import bank_common as bc  # noqa: E402
 SLUG = 'characteristic-quest'
 GAME = os.path.join(os.path.dirname(HERE), 'games', SLUG, 'index.html')
 L = sp.Symbol('L')
+MIN_ITEMS = 40
 
 
 def read(tex):
@@ -215,6 +216,8 @@ def check_example(fails, html):
 
 
 def check_bank(fails, qs):
+    if len(qs) < MIN_ITEMS:
+        fails.append('count: %d items in the bank, the minimum is %d' % (len(qs), MIN_ITEMS))
     n = 0
     seen = set()
     for i, q in enumerate(qs, 1):
@@ -336,6 +339,7 @@ def play(fails, html):
 
 
 PLANTS = [
+    ('a bank below forty', 'count:', [('const QS=[\n{m:', 'const QS=[];const UNUSED=[\n{m:')]),
     ('the HUD Time back', 'hud:', [('<div class="hud-item"><div class="hud-label">Score</div>', '<div class="hud-item"><div class="hud-label">Time</div><div class="hud-val" id="timer">0</div></div><div class="hud-item"><div class="hud-label">Score</div>')]),
     ('a wrong key (trace sign flipped)', 'key:', [("{m:[[2,1],[0,3]],c:'\\\\lambda^2 - 5\\\\lambda + 6 = 0',d:['\\\\lambda^2 - 5\\\\lambda + 3 = 0','\\\\lambda^2 + 5\\\\lambda + 6 = 0'",
                                                      "{m:[[2,1],[0,3]],c:'\\\\lambda^2 + 5\\\\lambda + 6 = 0',d:['\\\\lambda^2 - 5\\\\lambda + 3 = 0','\\\\lambda^2 - 5\\\\lambda + 6 = 0'")]),
@@ -348,8 +352,8 @@ PLANTS = [
     ('marking by the first five characters', 'marking:', [("ok=btn.dataset.val===q.c;", "ok=btn.dataset.val.slice(0,5)===q.c.slice(0,5);")]),
     ('the t6-003 step restored (the -4 sign lost)', 'working:', [("'\\\\lambda^2 - (0)\\\\lambda + (0 - 4) = ", "'\\\\lambda^2 - (0) - (0 - 4) = ")]),
     ('SWEEP-1: item 13 trace term without its lambda', 'working:', [("'\\\\lambda^2 - (0)\\\\lambda + (0-(-1)) = ", "'\\\\lambda^2 - 0 + (0-(-1)) = ")]),
-    ('SWEEP-1: the old item 4 note (one eigenvalue negative)', 'note:', [('means the eigenvalues have opposite signs.', 'means one eigenvalue is negative.')]),
-    ('SWEEP-1: the old item 17 note (Symmetric, not Real symmetric)', 'note:', [("mc:'Real symmetric matrix", "mc:'Symmetric matrix")]),
+    ('SWEEP-1: the old item 4 note (one eigenvalue negative)', 'note:', [('(4−6 = −2) means the eigenvalues have opposite signs.', '(4−6 = −2) means one eigenvalue is negative.')]),
+    ('SWEEP-1: the old item 17 note (Symmetric, not Real symmetric)', 'note:', [("\\\\lambda - 8 = 0'],mc:'Real symmetric matrix", "\\\\lambda - 8 = 0'],mc:'Symmetric matrix")]),
     ('SWEEP-1: a diagonal note on a non-diagonal matrix', 'note:', [("{m:[[5,0],[0,2]],c:", "{m:[[5,1],[0,2]],c:")]),
     ('SWEEP-1: a wrong quick formula on the start screen', 'example:', [("\\\\lambda^2 - (a+d)\\\\lambda + (ad-bc) = 0", "\\\\lambda^2 - (a+d)\\\\lambda + (ad+bc) = 0")]),
     ('SWEEP-1: a wrong expansion on the start screen', 'example:', [("12 - 3\\\\lambda - 4\\\\lambda + \\\\lambda^2 - 2 = 0", "12 - 3\\\\lambda - 4\\\\lambda + \\\\lambda^2 - 3 = 0")]),
@@ -368,7 +372,7 @@ def main():
     st = play(fails, html)
     print('%s: %d items, every characteristic equation recomputed from its matrix; every option classified; %d worked expressions and '
           'claims checked; every option pressed in Chromium' % (SLUG, st.get('items', 0), st.get('claims', 0)))
-    print('  not asserted (open): 15 of 26 served (t6-002), prose spacing in KaTeX (t6-004), ?level (t6-005), duplicate option sets')
+    print('  not asserted (open): 15 of 40 served (t6-002), prose spacing in KaTeX (t6-004), ?level (t6-005), duplicate option sets')
     ok = True
     if not args.no_selftest and not args.against:
         for what, tag, edits in PLANTS:
