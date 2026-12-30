@@ -70,6 +70,15 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
 
+## 2026-12-30 (cloud): BIGGER-BIT-LAST: five fixes before Jon plays it (Medium, `games/bigger-bit/index.html`)
+
+- A wrong step now says its right answer (and a solving step shows its working); the next step's heading says what the student has, after a right step too.
+- Stage 6 shows its finished inequality, with the parts and ends still marked (a right parts step now draws them itself).
+- Start screen: picture beside the text from 900px; under the title on a phone tall enough (660px) to keep Stage 1 visible; otherwise below, with Colin's line under it.
+- A formula stays whole with its comma or full stop; Carry on and Next are scrolled into view.
+- `verify-bigger-bit.py`: `check_carried` walks every item of Stages 3 to 6, wrong and right, with three plants.
+- #1379 (RTFQ-SUMS) close-out: merged as 779d3030, merge-pr.py route.
+
 ## 2026-12-30 (cloud): RTFQ-SUMS, no hard sums in the non-calculator stages
 
 The eight items in the brief's table have new numbers and new keys (a `b` suffix); `verify-rtfq.py` now refuses a hard multiplication or division on any line of Stages 1 to 3, with a plant. It caught nothing outside the table.

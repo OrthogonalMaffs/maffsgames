@@ -181,11 +181,31 @@ a.back-link:hover{color:var(--text)}
 /* What the student did stays on the screen (the question with its symbol, the number line, the ticked whole numbers, the typed answer); only what can no longer be used goes. */
 .qcard.fb-open .work .symbols,.qcard.fb-open .work .btn-row,.qcard.fb-open .work .kp,.qcard.fb-open .work .optrow,.qcard.fb-open .work .opts{display:none}
 .qcard.fb-open .work{padding-top:.2rem}
+/* BIGGER-BIT-LAST 5: the spent drawing buttons, Check and Delete line go too; the line the student drew stays. */
+.qcard.step-done .work .maffs-ineqline-controls,.qcard.step-done .work #checkBtn,.qcard.step-done .work #delBtn{display:none}
 /* A wide screen: the picture on the left, the steps and their buttons on the right, so the button is on the first screen. */
 @media (min-width:900px){
   #example .panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"host host" "ask ask" "fig steps" "fig btns";column-gap:1.4rem;align-items:start}
   #example.no-fig .panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"host" "ask" "steps" "btns"}
   #example .host{grid-area:host}#example .ask{grid-area:ask}#example .ex-fig{grid-area:fig}#example .ex-steps{grid-area:steps}#example .btn-row{grid-area:btns}
+}
+/* BIGGER-BIT-LAST 4: a formula stays whole, with its comma or full stop. */
+.ask .katex,.step-note .katex,.ln-head .katex,.ln-how .katex,.fb-line .katex,.ex-line .katex,.nowrap{white-space:nowrap}
+/* BIGGER-BIT-LAST 3: the start picture is on the first screen. Wide: beside the opening text, whole. */
+@media (min-width:900px){
+  #menu.active{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"head head" "text pic" "text colin" "note note";grid-template-rows:auto auto 1fr auto;column-gap:1.2rem;align-items:start}
+  #menu>.header{grid-area:head}#menu>.panel{grid-area:text;width:100%}#menu>.start-art{grid-area:pic;max-height:none;object-fit:contain;margin:.9rem 0 .3rem}
+  #menu>.host-start{grid-area:colin}#menu>.maffs-start-note{grid-area:note}
+}
+/* Narrower: below the stages, with Colin's line directly under it; on a phone tall enough to keep Stage 1 on the first screen, short and under the title. */
+@media (max-width:899px){
+  #menu.active{display:flex;flex-direction:column}
+  #menu>.panel{order:1}#menu>.start-art{order:2}#menu>.host-start{order:3}#menu>.maffs-start-note{order:4}
+}
+@media (max-width:600px) and (min-height:660px){
+  body:not(.accessible) #menu>.header{order:-2}
+  body:not(.accessible) #menu>.start-art{order:-1;max-height:110px;object-fit:contain}
+  body:not(.accessible) #menu>.host-start{order:0}
 }
 @media (max-width:420px){
   .container{padding:.5rem}
@@ -827,13 +847,14 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     $('exAsk').innerHTML = ask;
     $('exHost').innerHTML = '<b>Colin:</b> ' + esc(LINES.intro[n]);
     exSteps = steps; exShown = 0;
+    glue($('exAsk'));
     $('exSteps').innerHTML = '';
     $('exNext').textContent = 'Show the next step';
     nextExample();
   }
   function nextExample() {
     if (exShown >= exSteps.length) return;
-    var st = exSteps[exShown++], d = document.createElement('div'); d.innerHTML = st.h;
+    var st = exSteps[exShown++], d = document.createElement('div'); d.innerHTML = st.h; glue(d);
     // On a phone the steps already done fold away when the next line starts, so the picture, the step and the button share the screen.
     if (st.fold || (stage === 5 && exShown > 1)) Array.prototype.forEach.call($('exSteps').children, function (c) { c.classList.add('ex-folded'); });
     $('exSteps').appendChild(d.firstChild);
@@ -1149,15 +1170,18 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (kind === 'dash') { P.plot.remove('F' + stepAt(Q, si).li); drawLine(stepAt(Q, si).li); }
     else if (kind === 'region') { showR(true); }
     else if (kind === 'roots') { drawCurve(); }
+    else if (kind === 'parts') { var f = Q.sym === 'le' || Q.sym === 'ge'; shadeParts(reqParts()); showEnds([f, f]); }   // the chosen part stays marked (BIGGER-BIT-LAST 2)
   }
 
   function disposeControl() { if (control && control.destroy) control.destroy(); control = null; }
   function renderStep() {
     disposeControl();
+    $('qcard').classList.remove('step-done');
     var kind = stepKind(Q, si), work = $('work');
     work.innerHTML = '';
     var total = stepsOf(Q).length, many = total > 1;
-    $('stepNote').textContent = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality is true', 'all three are true') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality is true', 'both are true') : STEP_NOTE[kind]);
+    $('stepNote').innerHTML = (many ? 'Step ' + (si + 1) + ' of ' + total + ': ' : '') + (si > 0 ? had : '') + esc(kind === 'region' && Q.lines.length === 3 ? STEP_NOTE[kind].replace('every inequality is true', 'all three are true') : kind === 'region' ? STEP_NOTE[kind].replace('every inequality is true', 'both are true') : STEP_NOTE[kind]);
+    glue($('ask')); glue($('stepNote'));
     if (kind === 'read') {
       var lh = document.createElement('div'); lh.style.width = '100%'; work.appendChild(lh);
       MaffsInequalityLine.create(lh, { min: Q.window[0], max: Q.window[1], step: 1, mode: 'show', ineq: Q.answer.ineq, aria: 'Number line: read the inequality it shows' });
@@ -1183,6 +1207,7 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     else if (kind === 'parts') control = partsControl(work);
     else if (kind === 'pick') control = pickControl(work);
     else control = drawControl(work);
+    glue($('work'));
     state = 'asking';
     MaffsLock.fresh($('qarea'));
     window.scrollTo(0, 0);
@@ -1573,8 +1598,37 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
     if (q.kind === 'list') l = tex('\\text{whole numbers: }' + q.answer.list.join(',\\ '));
     else if (q.kind === 'read' || q.kind === 'draw') l = texIneq(q.answer.ineq);
     else if (q.kind === 'solve') l = tex(q.working.lines[q.working.lines.length - 1]);
+    else if (q.kind === 'quadratic') l = tex(q.answer.tex);
     else if (q.answer && q.answer.ineq) l = texIneq(q.answer.ineq);
     return l ? '<div class="fb-work"><div class="w">' + l + '</div></div>' : '';
+  }
+
+  // The right answer to the step on screen (BIGGER-BIT-LAST 1): a wrong step shows it, and the next step's heading carries it.
+  function stepAnswer(kind) {
+    var parts = function () {
+      var filled = Q.sym === 'le' || Q.sym === 'ge', r = Q.roots.map(minus);
+      return (Q.between ? 'x between ' + r[0] + ' and ' + r[1] : 'x below ' + r[0] + ' and x above ' + r[1]) + ', with ' + (filled ? 'filled' : 'open') + ' ends';
+    };
+    if (kind === 'sym') return { say: 'The right symbol is ', have: 'the symbol ', what: '<b class="ans-sym">' + esc(SYMS[Q.answer.sym][0]) + '</b>' };
+    if (kind === 'list' || kind === 'listfinal') return { say: 'The whole numbers are ', have: 'the whole numbers ', what: esc(Q.answer.list.map(minus).join(', ')) };
+    if (kind === 'solve' || kind === 'type' || kind === 'read' || kind === 'draw') return { say: 'The answer is ', have: '', what: texIneq(keyIneq(Q)) };
+    if (kind === 'line') return { say: 'The right line is ', have: 'the line ', what: tex(Q.lines[stepAt(Q, si).li].eq) };
+    if (kind === 'dash') { var d = Q.lines[stepAt(Q, si).li].dashed; return { say: 'The boundary is ', have: 'a ', what: (d ? 'dashed' : 'solid') + ' line' }; }
+    if (kind === 'roots') return { say: 'The roots are ', have: 'the roots ', what: esc(Q.roots.map(minus).join(' and ')) };
+    if (kind === 'parts') return { say: 'The part wanted is ', have: '', what: esc(parts()) };
+    return null;
+  }
+  var had = '';   // the step just finished, said at the head of the next one
+  // A formula stays whole, with the comma or full stop that follows it (BIGGER-BIT-LAST 4).
+  function glue(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.katex'), function (k) {
+      var n = k.nextSibling;
+      if (!n || n.nodeType !== 3 || !/^[,.;:?]/.test(n.nodeValue) || k.parentNode.className === 'nowrap') return;
+      var box = document.createElement('span'); box.className = 'nowrap';
+      k.parentNode.insertBefore(box, k); box.appendChild(k); box.appendChild(document.createTextNode(n.nodeValue.charAt(0)));
+      n.nodeValue = n.nodeValue.slice(1);
+    });
   }
 
   function submit(a) {
@@ -1599,7 +1653,10 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       return;
     }
     var retried = kind === 'line' && LS && LS.tried;
+    var right = stepAnswer(kind);
+    had = last || !right ? '' : '<span class="had">You have ' + right.have + right.what + '.</span> ';
     if (control && control.settle) control.settle(r.ok);
+    $('qcard').classList.add('step-done');
     Array.prototype.forEach.call($('work').querySelectorAll('button, input'), function (b) { b.disabled = true; });
     if (r.ok) {
       if (!retried) { marks++; hud(); } else miss();
@@ -1630,7 +1687,8 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       revealWrong(kind, a);
       $('qcard').classList.add('fb-open');
       fb.innerHTML = '<div class="fb wrong">' + head(false) + said(deal('wrong'), 'wrong') + '<div class="fb-line slip" data-help="reason">' + slipText(r, kind) + '</div>' +
-        (last ? workHtml() : '') + (last ? '<div class="fb-next"></div>' : CARRY) + '</div>';
+        (!last && right ? '<div class="fb-line" data-ans>' + right.say + right.what + '.</div>' : '') +
+        (last || kind === 'solve' || kind === 'type' ? workHtml() : '') + (last ? '<div class="fb-next"></div>' : CARRY) + '</div>';
       var showLine = kind === 'draw' || (last && (Q.kind === 'read' || Q.kind === 'solve' || Q.kind === 'twosided'));
       if (showLine && Q.window) {
         var cap = document.createElement('div'); cap.className = 'fb-cap'; cap.textContent = 'The answer on the line:';
@@ -1642,6 +1700,9 @@ body.accessible .katex{letter-spacing:normal;word-spacing:normal}
       if (last) MaffsNext.wrong({ mount: fb.querySelector('.fb-next'), onAdvance: advance });
       else carryOn(false);
     }
+    glue(fb);
+    var goOn = fb.querySelector('.fb-next, .btn-row');
+    if (goOn && window.MaffsScroll) MaffsScroll.reveal(goOn, { keep: fb });
   }
   // One question_answered per question: correct is every step right first time.
   function closeQuestion(ok) {
