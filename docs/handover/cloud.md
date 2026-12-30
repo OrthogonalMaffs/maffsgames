@@ -70,7 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-30 (cloud): NUMBER-TOPUPS, characteristic-quest to 40
 
-14 new matrices from `scripts/gen-characteristic-quest.py` (seed 20261230, `gen:true`), one bank for both levels; the verifier requires 40. LEDGER-B4 closed. Shared tier: the PR prints the 14 and waits for "#N approved".
+14 new matrices from `scripts/gen-characteristic-quest.py` (seed 20261230, `gen:true`), one bank for both levels; the verifier requires 40. LEDGER-B4 closed. Also fixed: after a wrong answer Next sat below a 320px phone's fold on 29 items (mostly original ones); all 40 now fit, normal and Aa. Shared tier: the PR prints the 14 and waits for "#N approved".
 
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 4, growth-and-decay to 40 scenarios a level
 
