@@ -72,6 +72,8 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 75 new scenarios from `scripts/gen-growth-and-decay.py`, each repeating a reviewed one whose words hold for any numbers; the verifier recomputes each answer from the printed model and prompt, and now reads a restated cooling model from the prompt itself instead of a per-item override. Tier Shared (bank review).
 
+NUMBER-TOPUPS 3 close-out: #1367 approved at the 07:30 review, squash-merged as b19d376; main's check-site run 52708991370 green.
+
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 3, component-crusher to 40 scenarios a level
 
 75 new scenarios from `scripts/gen-component-crusher.py`, each repeating a reviewed one with new numbers; the verifier finds the reviewed one by its title and recomputes every key from what is shown. Tier Shared (bank review). After its first Gate (05:30 review): generated items carry `gen:true` and `gen-six-ps.py` skips them (packs unchanged); no arrow is drawn twice under one title; a short-phone layout (all 283 sub-questions end above the fold at 320, 375, 390, both modes; Aa 320 by the start-above rule). Phone-fit had passed while many reviewed items were below the fold: it measures one seeded question (todo PHONE-FIT-WORST-CASE).
