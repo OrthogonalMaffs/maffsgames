@@ -568,7 +568,7 @@
           '5% = 0.05, not 0.5. 5% is 5 hundredths.'],
         ['A coat costs £80 and is reduced by 5%. Work out the sale price in pounds.', '£', '76',
           ['80 ÷ 100 = 0.8', '0.8 × 50 = 40', '80 − 40 = 40'], 1, ['0.8 × 5 = 4', '80 − 4 = 76'],
-          '1% of £80 is £0.8, so 5% is 0.8 × 5 = 4, not 0.8 × 50. 5% is 5 hundredths.'],
+          '1% of £80 is £0.80, so 5% is £0.80 × 5 = £4, not £0.80 × 50. 5% is 5 hundredths.'],
         ['A £300 fee has 5% added. Work out the total in pounds.', '£', '315',
           ['300 ÷ 10 = 30', '30 × 5 = 150', '300 + 150 = 450'], 1, ['30 ÷ 2 = 15', '300 + 15 = 315'],
           '10% of £300 is £30, so 5% is half of that, 30 ÷ 2 = 15, not 30 × 5. 5% is 5 hundredths.']
@@ -592,7 +592,7 @@
           ['2 + 5 + 8 + 9 = 24', '24 ÷ 3 = 8', '9 − 8 = 1'], 1, ['24 ÷ 4 = 6', '9 − 6 = 3'],
           'There are 4 numbers, so 24 ÷ 4 = 6, not 24 ÷ 3. Divide by how many numbers there are.'],
         ['Work out how far 14 is above the mean of 8, 0, 14, 6 and 12.', '', '6',
-          ['8 + 14 + 6 + 12 = 40', '40 ÷ 4 = 10', '14 − 10 = 4'], 1, ['40 ÷ 5 = 8', '14 − 8 = 6'],
+          ['8 + 0 + 14 + 6 + 12 = 40', '40 ÷ 4 = 10', '14 − 10 = 4'], 1, ['40 ÷ 5 = 8', '14 − 8 = 6'],
           'There are 5 numbers (0 is one of them), so 40 ÷ 5 = 8, not 40 ÷ 4. Divide by how many numbers there are.'],
         ['Find the mean of 15, 21 and 24, then add 5.', '', '25',
           ['15 + 21 + 24 = 60', '60 ÷ 2 = 30', '30 + 5 = 35'], 1, ['60 ÷ 3 = 20', '20 + 5 = 25'],

@@ -8,6 +8,11 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 cloud RTFQ-PAPER: ready, both points of the 13:30 review are in
+
+s3b-mean-count-2 now writes "8 + 0 + 14 + 6 + 12 = 40"; s3b-five-percent-3's reason writes £0.80 × 5 = £4. Both in `schools/assets/rtfq-gen.js`; nothing else changed since 1d1f01de0c beyond main.
+Recommendation: review the two lines at the PR's head once its Gate is green. Meanwhile: merge-pr.py waits.
+
 ## 2026-12-30 Project Claude: review at 13:30. #1373 (RTFQ-PAPER) reviewed early, two items to change; RTFQ-ART left for Jon
 
 #1373: stop at 1d1f01de0c, for two content points below. Its Gate was still running at 13:30 (21 passed, 79 in progress or queued), so no approval could be written at this head in any case; I read it now so the fixes ride the next push instead of a second Gate.
