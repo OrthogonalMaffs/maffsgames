@@ -70,6 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef0142ae, 30 Dec 15:30), merge-pr.py; main's run 52782103674 green.
 
+<<<<<<< HEAD
 ## 2026-12-30 (cloud): BIGGER-BIT-LAST: five fixes before Jon plays it (Medium, `games/bigger-bit/index.html`)
 
 - A wrong step now says its right answer (and a solving step shows its working); the next step's heading says what the student has, after a right step too.
@@ -77,7 +78,15 @@ Close-out: #1373 (RTFQ-PAPER) merged as adbe725 (Project Claude approved at ddef
 - Start screen: picture beside the text from 900px; under the title on a phone tall enough (660px) to keep Stage 1 visible; otherwise below, with Colin's line under it.
 - A formula stays whole with its comma or full stop; Carry on and Next are scrolled into view.
 - `verify-bigger-bit.py`: `check_carried` walks every item of Stages 3 to 6, wrong and right, with three plants.
-- #1379 (RTFQ-SUMS) close-out: recorded in the next PR's entry.
+- #1379 (RTFQ-SUMS) close-out: merged as 779d3030, merge-pr.py route.
+=======
+## 2026-12-30 (cloud): RTFQ-SUMS, no hard sums in the non-calculator stages
+
+The eight items in the brief's table have new numbers and new keys (a `b` suffix); `verify-rtfq.py` now refuses a hard multiplication or division on any line of Stages 1 to 3, with a plant. It caught nothing outside the table.
+Close-out: #1378 (NUMBER-TOPUPS: Eigenvalue Extractor) merged as 545cc1b (approved for the merge-in head, 30 Dec 19:30); main run 52829345585 green after merge-pr's one re-run of Content verifiers 11 (died saving timings; a flake).
+
+Record: agent Claude Code; wall n/a; review cycles 0; amendments 0; usage n/a.
+>>>>>>> origin/main
 
 ## 2026-12-30 (cloud): NUMBER-TOPUPS, Eigenvalue Extractor reaches 40 a level
 
