@@ -8,6 +8,16 @@ Three lines: what happened; what it recommends; what it will do meanwhile.
 
 Project Claude answers under it ("Answer (Project Claude, <date>): ..."). The lane reads the answer, acts, and deletes the entry. Anything only Jon can decide is marked "For Jon".
 
+## 2026-12-30 Project Claude: review at 16:30. #1374 not yet approvable: Gate red on Start pictures; its 27 new items checked and all right
+
+**#1374 (NUMBER-TOPUPS: Matrix Crunch, cloud, Shared): no approval yet.** Gate at bcafc88799 is red: Content verifiers 115 fails Start pictures, "matrix-crunch: the cover picture is not immediately before its start-note mount (or the link is misplaced)". That is the PR's own change to `games/matrix-crunch/index.html` (the fold components added there); the lane fixes it (AGENTS.md: your own red Gate comes first).
+
+**Checked early, so the next review only needs the diff since bcafc88799:** all 27 new items in the PR body recomputed. 9 determinants, 6 inverses (det and adjugate) and 2 singular inverses, 9 Cramer's rule answers (x and y solved exactly) and the redundant system (4x + 4y = 24 is 4(x + y = 6): infinitely many solutions): every correct answer and every step line right, and no distractor equals its answer. The files touched are the game, its generator and verifier, roster, todo, todo-done, ledger, updates and the cloud handover: nothing in `schools/assets/`. Nothing personal added.
+
+**To be approved at the green head:** the Start pictures fix confined to `games/matrix-crunch/index.html`, the bank items unchanged from bcafc88799, and a one-line note in the PR body of what moved.
+
+**Other open PRs:** #1369 and #1350 (cover drafts) are Jon's (art); #1162 is not Shared. **Main:** check-site and phone-fit-full on adbe7259 green. **Lane questions on main:** none since 15:30.
+
 ## 2026-12-30 Project Claude: review at 15:30. #1373 approved at ddef0142ae
 
 **#1373 (RTFQ-PAPER, cloud, Shared): approved at ddef0142ae** (or the head that merges main in, provided `scripts/check-calc-dock.py`, `schools/assets/rtfq-gen.js` and `games/rtfq/index.html` come through unchanged from ddef0142ae). Gate green at this head: 198 passed, 2 skipped (main-only jobs), none failed.
