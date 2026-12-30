@@ -166,6 +166,13 @@ MIGRATED = [
     # Contract BIG-SCREENS, batch 1 (29 Dec 2026).
     "games/split-it/index.html",
     "games/think-of-a-number/index.html",
+    # Contract BIG-SCREENS, batch 2 (30 Dec 2026).
+    "games/sequence-solver/index.html",
+    "games/formula-plug-in/index.html",
+    "games/circle-theorem-spotter/index.html",
+    "games/index-laws/index.html",
+    "games/correlation-or-coincidence/index.html",
+    "games/unit-converter/index.html",
 ]
 
 # Pages that carry <html data-large-screen="off">, each with its reason.
@@ -176,20 +183,20 @@ OPT_OUT = {}
 # LARGE-SCREEN-RULE (1 Dec 2026) from the roster's pages that were not MIGRATED, sorted.
 NOT_YET_SLUGS = """
 52dle angle-ace better-value binomial-blaster boolean-blitz cast-away characteristic-quest
-chart-interrogator circle-theorem-spotter complex-converter component-crusher constructions-lab
-coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c correlation-or-coincidence
+chart-interrogator complex-converter component-crusher constructions-lab
+coordinate-geometry-dash core-maths-paper2a core-maths-paper2b core-maths-paper2c
 curling-friction decimal-detective differentiation-duel dimension-checker distinctly-average eigenvalue-extractor
 eigenvector-engine equation-builder estimation-engine estimation-golf expectation-station expected-damage
-factor-theorem fermi-lab force-resolver formula-forge formula-plug-in formula-unlocked four-quadrant-explorer
+factor-theorem fermi-lab force-resolver formula-forge formula-unlocked four-quadrant-explorer
 fraction-equivalence given-that glorious-gantt gradient-hunter graph-sketcher graph-transformer growth-and-decay
-how-many-parts i-dropped-my-ice-cream i-found-a-mark index-laws integration-duel its-a-sine
+how-many-parts i-dropped-my-ice-cream i-found-a-mark integration-duel its-a-sine
 just-pythag-it-bruv linear-equation-solver log-laws maths-court matrix-crunch modular-battle moments-master
 new-shapes normal-navigator partial-fractions-duel percentage-flip possibly-maybe prime-factorisation
 prisoners-dilemma probability-paradox probability-pioneer proof-builder proportion-blaster quadratic-factoriser
-scale-factor-scaling screening-room sequence-solver seven-bridges shape-shifter simultaneous-solver
+scale-factor-scaling screening-room seven-bridges shape-shifter simultaneous-solver
 spot-the-error spot-the-muppet squared-squirrel standard-form-blitz stat-attack suvat take-a-walk tax-theft
 terrible-advice test-the-claim trig-identity-duel trig-wars trig-worms truth-buster
-truth-will-set-you-free unit-converter who-ate-all-the-pies whose-side-are-you-on
+truth-will-set-you-free who-ate-all-the-pies whose-side-are-you-on
 word-problem-decoder wrong-on-the-internet
 """
 NOT_YET = ["games/%s/index.html" % s for s in NOT_YET_SLUGS.split()]
@@ -735,6 +742,9 @@ ROUTES = {
     },
     # A session is the whole bank, 66 numbers (initQuestions()), more than MAX_QUESTIONS.
     "games/prime-or-composite/index.html": {"max_questions": 70},
+    # The answer is typed on the page's own number pad, then Enter (formula-plug-in has no input).
+    "games/formula-plug-in/index.html": {"answer": "numInput('1'); submitAnswer();",
+        "done": "['revealScreen', 'resultsScreen'].some(function (i) { return document.getElementById(i).classList.contains('active'); })"},
     "games/think-of-a-number/index.html": {"done": "['revealScreen', 'resultsScreen'].some(function (i) { return document.getElementById(i).classList.contains('active'); })"},   # the reveal after the last question is the end
     # Practice on each of the four stages (the menu's stage button, then Start), and today's pizza.
     "games/free-daily-pizza/index.html": {

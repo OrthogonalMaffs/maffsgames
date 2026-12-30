@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-game-width>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,7 +26,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--accent:#dd5a14;--accent-ink:#a8390b;--on-accent:#1a0d04;--accent-hi:#e8772a;--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);--crust:#9a5f12;--focus:#075985;--teal:#0f766e}
 body{padding-bottom:44px;font-family:var(--font-text);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.container{max-width:760px;width:100%;padding:1rem}
+.container{width:100%;padding:1rem}
 a.back-link{display:inline-block;margin:.6rem 0;color:var(--muted);text-decoration:none;font-size:.82rem}a.back-link:hover{color:var(--text)}
 .header{text-align:center;padding:1rem 0 .4rem;position:relative}
 .header h1{font-size:2rem;font-weight:700;color:var(--accent-ink);letter-spacing:.01em}
@@ -38,7 +38,7 @@ body.playing .header{padding:.2rem 0 .5rem}body.playing .header h1{font-size:1.3
 .screen{display:none}.screen.active{display:block}
 .menu-info{color:var(--muted);font-size:.92rem;line-height:1.7;margin:.8rem auto;max-width:620px;text-align:center}
 .menu-info strong{color:var(--text)}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto;max-width:620px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem;margin:.9rem auto}
 .panel h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:.6rem}
 .note{font-size:.86rem;color:var(--muted);line-height:1.6}
 .note b{color:var(--text)}
@@ -200,7 +200,7 @@ body.accessible{font-family:'OpenDyslexic',sans-serif!important;letter-spacing:.
 <script src="../../schools/assets/mathtext.js"></script>
 <link rel="stylesheet" href="../../schools/assets/stage-exit.css">
 <link rel="stylesheet" href="/schools/assets/site-footer.css">
-<script src="/schools/assets/large-screen.js" data-need="659" data-need-aa="764" data-pointer="none"></script>
+<script src="/schools/assets/large-screen.js" data-need="649" data-need-aa="745" data-pointer="none"></script>
 </head>
 <body>
 <div class="container">
