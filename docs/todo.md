@@ -266,6 +266,7 @@ One row per failing rule-and-game group in `data/check-ledger.json` (B6 is one r
 | # | Item | Owner |
 |---|---|---|
 | MOMENTS-SAME-BEAM | **Four Moments Master Level 4 items start "Same beam."** but the bank is shuffled. Each gives every value its answer needs, so it is wording only. Replace with a standalone description of the beam, answers and options unchanged, and have `verify-moments-master.py` fail any ctx starting "Same". Class check first: grep the other banks for "Same ..." follow-ups under a shuffle; more than one game means a shared check (Project Claude, 29 Dec 2026). Medium. | cloud lane |
+| PHONE-FIT-WORST-CASE | **Phone-fit measures one seeded question per game**, so longer items below the fold pass unseen: Component Crusher had many of its reviewed items below the fold on a 320px or 375px phone until NUMBER-TOPUPS 3 (30 Dec 2026). Sweep every item of a bank in `measure-phone-fit.py` (a gate file), then fix what it finds. | cloud lane |
 | LEDGER-B4-CHARACTERISTIC-QUEST | **B4 ledger debt, `characteristic-quest`: 2 levels below the 40-question minimum** (further 26, level4 26). | cloud lane |
 | LEDGER-B4-CONSTRUCTIONS-LAB | **B4 ledger debt, `constructions-lab`: 2 levels below the 40-question minimum** (ks3 10, gcse 10). | cloud lane |
 | LEDGER-B4-CORE-MATHS-PAPER1 | **B4 ledger debt, `core-maths-paper1`: 1 level below the 40-question minimum** (core 36). | cloud lane |

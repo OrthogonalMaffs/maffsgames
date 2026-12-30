@@ -70,7 +70,7 @@ start-up load). When the work merges, move the file to `docs/history/contracts/`
 
 ## 2026-12-30 (cloud): NUMBER-TOPUPS 3, component-crusher to 40 scenarios a level
 
-75 new scenarios from `scripts/gen-component-crusher.py`, each repeating a reviewed one with new numbers; the verifier finds the reviewed one by its title and recomputes every key from what is shown. Tier Shared (bank review).
+75 new scenarios from `scripts/gen-component-crusher.py`, each repeating a reviewed one with new numbers; the verifier finds the reviewed one by its title and recomputes every key from what is shown. Tier Shared (bank review). After its first Gate (05:30 review): generated items carry `gen:true` and `gen-six-ps.py` skips them (packs unchanged); no arrow is drawn twice under one title; a short-phone layout (all 283 sub-questions end above the fold at 320, 375, 390, both modes; Aa 320 by the start-above rule). Phone-fit had passed while many reviewed items were below the fold: it measures one seeded question (todo PHONE-FIT-WORST-CASE).
 
 FEEDBACK-TEACHES batch 3 close-out: #1366 squash-merged as a978642; main's check-site run 52681084676 green.
 
