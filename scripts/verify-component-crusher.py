@@ -2,7 +2,7 @@
 # ci-line: Component Crusher (every key from what the student is shown, diagrams measured from the canvas, marking through MaffsAnswer in Chromium) |
 """Component Crusher: every key recomputed from what the student is shown, every diagram measured, every answer marked.
 
-The game (45 scenarios: gcse, alevel, level4, 15 each) shows a vector diagram and asks typed or multiple-choice
+The game (120 scenarios: gcse, alevel, level4, 40 each) shows a vector diagram and asks typed or multiple-choice
 sub-questions. The tranche 4 audit of 6 Oct 2026 found 10 of the 15 Level 4 scenarios never showing their
 vectors or points (3D drawn on 2D axes cannot be read), a bearing keyed for the wrong vector (143.1 for 126.9),
 an angle keyed 79.6 for 79.7, a true distractor (C on AB's perpendicular bisector), tolerances wider than the
@@ -179,7 +179,87 @@ def stated_dp(prompt):
     return int(m.group(1)) if m else None
 
 
+# ---------------------------------------------------------------- the further twenty-five a level (NUMBER-TOPUPS)
+# Each (scripts/gen-component-crusher.py, ids from 16 up) repeats one of the reviewed scenarios, found by its title:
+# the same key rules read the new data. Where a key uses numbers the prompt states, they are read from the prompt. A
+# collinearity or midpoint question is checked to be true of its own points.
+NEW_FROM = 16
+
+
+def ijk(prompt, name, n):
+    """'u = (2i+3j+k)' in a prompt -> its n components."""
+    text = re.search(re.escape(name) + r' = \(([^)]*)\)', prompt).group(1)
+    out = {'i': 0, 'j': 0, 'k': 0}
+    for sign, size, unit in re.findall(r'([+-]?)(\d*)([ijk])', text):
+        out[unit] = (-1 if sign == '-' else 1) * (int(size) if size else 1)
+    return M(*[out[u] for u in 'ijk'][:n])
+
+
+def time_of(prompt):
+    return int(re.search(r't = (\d+)', prompt).group(1))
+
+
+def after(s, first, rate, n):
+    p = s.q['sqs'][0]['prompt']
+    return ijk(p, first, n) + time_of(p) * ijk(p, rate, n)
+
+
+PARSED = {
+    'AL12': [lambda s: after(s, 'r₀', 'v', 2)],
+    'AL15': [lambda s: after(s, 'u', 'a', 2), lambda s: mag(after(s, 'u', 'a', 2))],
+    'L13': [lambda s: after(s, 'u', 'a', 3), lambda s: mag(after(s, 'u', 'a', 3))],
+}
+
+
+def shown_points(q):
+    if q.get('given'):
+        return [M(*p) for p in q['given'].values()]
+    by = {p['l']: M(*p['c']) for p in q.get('points', [])}
+    return [by[n] for n in 'ABC' if n in by]
+
+
+def new_items(fails, scen):
+    """KEYS for the new scenarios, from the reviewed scenario with the same title."""
+    for lv in ('gcse', 'alevel', 'level4'):
+        first = {q['desc']: q['id'] for q in scen[lv] if int(re.sub(r'\D', '', q['id'])) < NEW_FROM}
+        seen = set()
+        for q in scen[lv]:
+            sid = q['id']
+            mark = repr((q['desc'], q.get('given'), [(v['from'], v['to']) for v in q['vectors']]))
+            if mark in seen:
+                fails.append('%s: the same scenario twice' % sid)
+            seen.add(mark)
+            if int(re.sub(r'\D', '', sid)) < NEW_FROM:
+                continue
+            KEYS.pop(sid, None)
+            old = first.get(q['desc'])
+            if old is None:
+                fails.append('%s: no reviewed scenario is titled %r' % (sid, q['desc']))
+                continue
+            KEYS[sid] = PARSED.get(old, KEYS[old])
+            if old in L4_STATED:
+                L4_STATED.add(sid)
+            pts = shown_points(q)
+            if old in ('G3', 'L6', 'L14') and not (len(pts) == 3 and pts[1] - pts[0] == pts[2] - pts[1]):
+                fails.append('%s: keyed collinear, but the steps between its points differ' % sid)
+            if old == 'AL2':
+                by = {p['l']: M(*p['c']) for p in q['points']}
+                if by['C'] != (by['A'] + by['B']) / 2:
+                    fails.append('%s: keyed the midpoint, but C is not midway from A to B' % sid)
+            for sq in q['sqs']:
+                if sq.get('working') and not re.search(r'[=/(×√]', sq['working']):
+                    fails.append('%s: the working %r shows no step' % (sid, sq['working']))
+                m = re.fullmatch(r'(-?\d+)\((-?\d+)\)\+(-?\d+)\((-?\d+)\) = (-?\d+)', sq.get('working') or '')
+                if m:
+                    a, b, c, d, total = map(int, m.groups())
+                    if a * b + c * d != total or total != sq['answer']:
+                        fails.append('%s: the working %r does not give the answer' % (sid, sq['working']))
+        if len(scen[lv]) < 40:
+            fails.append('%s: %d scenarios; 40 needed (canon 0, B4)' % (lv, len(scen[lv])))
+
+
 def check_bank(fails, scen, extra=None):
+    new_items(fails, scen)
     plan = []
     for lv in ('gcse', 'alevel', 'level4'):
         for q in scen[lv]:
@@ -455,6 +535,18 @@ PLANTS = [
 ]
 
 
+def plant_in(html, sid, old, new):
+    """Text the later copies of a scenario repeat is planted inside scenario `sid` alone; None if not there."""
+    at = html.find("id:'%s'," % sid)
+    if at < 0:
+        return None
+    end = html.find("id:'", at + 4)
+    end = len(html) if end < 0 else end
+    if html[at:end].count(old) != 1:
+        return None
+    return html[:at] + html[at:end].replace(old, new) + html[end:]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--no-selftest', action='store_true')
@@ -467,17 +559,18 @@ def main():
     fails = []
     scen = check_page(fails, html)
     n = sum(len(q['sqs']) for lv in scen for q in scen[lv]) if scen else 0
-    print('%s: %d sub-questions in 45 scenarios: keys from what is shown, diagrams measured, every answer marked in Chromium'
-          % (SLUG, n))
+    print('%s: %d sub-questions in %d scenarios: keys from what is shown, diagrams measured, every answer marked in Chromium'
+          % (SLUG, n, sum(len(scen[lv]) for lv in scen) if scen else 0))
     ok = True
     if not args.no_selftest and not args.against:
         for sid, what, old, new in PLANTS:
-            if html.count(old) != 1:
+            planted = html.replace(old, new) if html.count(old) == 1 else plant_in(html, sid, old, new)
+            if planted is None:
                 print('  self-test %-62s *** CANNOT PLANT ***' % what)
                 ok = False
                 continue
             rep = []
-            check_page(rep, html.replace(old, new))
+            check_page(rep, planted)
             hit = [f for f in rep if f.startswith(sid + ' ') or f.startswith(sid + '.')]
             ok = ok and bool(hit)
             print('  self-test %-62s %s' % (what, ('caught: ' + hit[0][:100]) if hit else '*** MISSED ***'))
